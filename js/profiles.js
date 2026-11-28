@@ -5,7 +5,9 @@
 // Each profile can carry a date of birth (month and year, `born: {y, m}`) for age-restricted content:
 // Profiles.ageOk(minAge, who) is false when the age isn't known, so guests and older profiles are kept out.
 // A parent PIN (db.pin, salted hash) locks every date of birth, making profiles and deleting them,
-// and playing as an adult's profile (ADULT_AGE+), so a child can't borrow a parent's age.
+// and playing as a 15+ profile (PIN_AGE), so a child can't borrow an older player's age.
+// Content ratings: RATINGS.all (everyone, guests too), RATINGS.age8 (8+), RATINGS.age15 (15+);
+// gate content with Profiles.canSee(rating[, who]) or, for a shared screen, everyoneCanSee(rating).
 // Uses game.js globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before game.js.
 const Profiles = (() => {
   const KEY = 'wd-profiles',
@@ -132,6 +134,24 @@ const Profiles = (() => {
     const a = ageOf(who);
     return a != null && a >= minAge;
   }
+  // The content ratings: under 8 sees only 'all', 8–14 adds age8, 15 and over sees everything
+  const RATINGS = { all: 0, age8: 8, age15: 15 };
+  const RATING_NAMES = { 0: 'All ages', 8: '8+', 15: '15+' };
+  // The highest rating this player may see (0 / 8 / 15); unknown age → 0
+  function tierOf(who) {
+    const a = ageOf(who);
+    if (a == null) return 0;
+    return a >= RATINGS.age15 ? RATINGS.age15 : a >= RATINGS.age8 ? RATINGS.age8 : RATINGS.all;
+  }
+  // May this player see content with this rating? 'all' content is open to everyone, guests included.
+  const canSee = (rating, who) => (rating || 0) <= tierOf(who);
+  // For content everyone at the screen sees: the youngest seated profile decides (or the active
+  // profile when no seats are set); with no known age, only 'all' content.
+  function everyoneCanSee(rating) {
+    const y = Object.keys(seats).length ? youngest() : ageOf();
+    const t = y == null ? 0 : y >= RATINGS.age15 ? RATINGS.age15 : y >= RATINGS.age8 ? RATINGS.age8 : 0;
+    return (rating || 0) <= t;
+  }
   // The youngest age among the profiles seated in this match (null if none is known), so content
   // shown to everyone at the screen can follow the youngest player.
   function youngest() {
@@ -157,9 +177,9 @@ const Profiles = (() => {
     return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
   }
   const hasPin = () => !!db.pin;
-  // With a PIN set, playing as an adult's profile (here or in another seat) needs it
-  const ADULT_AGE = 18;
-  const needsPin = id => !!db.pin && (ageOfProfile(db.list[id]) || 0) >= ADULT_AGE;
+  // With a PIN set, playing as a profile that sees everything (15+, here or in another seat) needs it
+  const PIN_AGE = 15;
+  const needsPin = id => !!db.pin && (ageOfProfile(db.list[id]) || 0) >= PIN_AGE;
   const checkPin = pin => !db.pin || hashPin(String(pin || ''), db.pin.salt) === db.pin.h;
   function setPin(newPin, oldPin) {
     if (db.pin && !checkPin(oldPin)) return { error: 'Wrong parent PIN.' };
@@ -425,12 +445,12 @@ const Profiles = (() => {
 
   const pinInput = (id, ph) =>
     `<input class="pf-pin" id="${id}" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" autocomplete="off" placeholder="${ph}" aria-label="${ph}">`;
-  // Asking for the PIN before playing as an adult's profile
+  // Asking for the PIN before playing as a 15+ profile
   function renderUnlock() {
     const p = db.list[unlockId];
     if (!p) return '';
     return (
-      `<div class="mo-title">🔒 ${esc(p.name)}</div><div class="mo-sub">★ An adult's profile ★</div>` +
+      `<div class="mo-title">🔒 ${esc(p.name)}</div><div class="mo-sub">★ A 15+ profile ★</div>` +
       `<div class="pf-intro">Enter the parent PIN to play as ${esc(p.name)}.</div>` +
       `<form class="pf-new pf-pin-form" id="pf-unlock-form" autocomplete="off">${pinInput('pf-unlock-pin', 'Parent PIN')}` +
       `<button class="mo-opt on" type="submit">Unlock</button></form><div class="pf-err" id="pf-err"></div>` +
@@ -618,7 +638,7 @@ const Profiles = (() => {
       .join('');
     return `<div class="mo-title">${esc(p.name)}</div>
       <div class="pf-rank">${r.ico} ${r.name}</div>
-      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) : 'Age not set'}</div>
+      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) + ' · sees ' + RATING_NAMES[tierOf(p.id)] + ' content' : 'Age not set · sees All ages content'}</div>
       <div class="pf-xpbar"><div style="width:${Math.round(r.pct * 100)}%"></div></div>
       <div class="pf-xptxt">${p.xp} XP${r.next ? ' · ' + (r.next.xp - p.xp) + ' to ' + r.next.name : ' · Highest rank'}</div>
       <div class="pf-tiles">${tile(p.games, 'Games')}${tile(pct({ g: p.games, w: p.wins }) + '%', 'Win rate')}${tile(`${p.wins}-${p.losses}-${p.draws}`, 'W-L-D')}
@@ -847,6 +867,10 @@ const Profiles = (() => {
     ageOf,
     ageOk,
     youngest,
+    RATINGS,
+    tierOf,
+    canSee,
+    everyoneCanSee,
     remove,
     setActive,
     active,
