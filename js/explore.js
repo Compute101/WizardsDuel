@@ -1376,7 +1376,7 @@
   };
   const ARENA_MAPS = {
     hollowmere: 'hollowmere',
-    gilden: 'hollowmere', // a stand-in until backgrounds/gilden.jpg arrives (placeholder arena_gilden, js/placeholders.js)
+    gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
     elfhome: 'forest',
     spirewatch: 'spirewatch',
@@ -1591,7 +1591,18 @@
     'tomb',
     'tombGrand',
     'spireTower',
-    'foundry'
+    'foundry',
+    'palace',
+    'warehouse',
+    'gdHouse1',
+    'gdHouse2',
+    'gdHouse3',
+    'gdHouse4',
+    'gdHouse5',
+    'countingHouse',
+    'exchange',
+    'customsHouse',
+    'guildhall'
   ];
   const FIXED_LABEL = {
     safehouse: "Enter the Gleaners' Rest",
@@ -1689,7 +1700,8 @@
         });
       }
     for (const o of fronts) {
-      const base = P.baseKind(o.kind),
+      // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
+      const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
         f = fixed[o.id];
       // how near the Wound: by height on the map, within the map's own range (an inner district's is 0.55–1)
       const dr = MAP.depth || [0, 1],
@@ -1708,7 +1720,8 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
-      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label: f ? FIXED_LABEL[f] : 'Enter' });
+      const label = f ? FIXED_LABEL[f] : o.lore === 'saltpurse' ? 'Enter the Salt Purse' : 'Enter';
+      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label });
     }
   }
   // a room's stair (js/explore_rooms.js: the Remnant Library's up to the Geological Cabinet): the floor
@@ -5950,7 +5963,13 @@
     'ruins25',
     'ruins26',
     'ruins27',
-    'ruins28'
+    'ruins28',
+    'ruins29',
+    'ruins30',
+    'ruins31',
+    'ruins32',
+    'ruins33',
+    'ruins34'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
