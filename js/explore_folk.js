@@ -438,16 +438,17 @@
     },
     // townsfolk who stand about by day and point the way (guide): the place you need next comes first;
     // asking leaves a gold trail to it (api.showWay). Not out at night (night: absent once it's dark).
+    // Art from the user, cut by tools/cut_guides.py (sprites/folk/guide_<name>.png, faces portraits/small/guide_<name>.jpg).
     guide_tull: {
       kind: 'local',
       guide: true,
       night: true,
       title: 'A Carter',
       name: 'Tull',
-      sprite: 'sprites/folk/peasant_man_1.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_tull.png',
+      face: 'guide_tull',
       hello:
-        'A carter leans on his wheel, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
+        'A carter idles his whip, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
     },
     guide_dilly: {
       kind: 'local',
@@ -455,8 +456,8 @@
       night: true,
       title: 'A Flower-Seller',
       name: 'Dilly Marsh',
-      sprite: 'sprites/folk/peasant_woman_1.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_dilly.png',
+      face: 'guide_dilly',
       hello:
         'A girl with a basket of violets bobs at you. "Flowers for your tutor? No? Directions, then. They\'re free."'
     },
@@ -466,10 +467,11 @@
       night: true,
       title: 'A Washerwoman',
       name: 'Nan Pottle',
-      sprite: 'sprites/folk/peasant_woman_2.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_nan.png',
+      face: 'guide_nan',
+      scale: 1.2, // her laundry basket sits on her head
       hello:
-        "A washerwoman sets down her basket at the crossroads. \"I've done the colleges' linen thirty years. I know every gate in this town. Where d'you want?\""
+        "A washerwoman steadies the laundry basket on her head. \"I've done the colleges' linen thirty years. I know every gate in this town. Where d'you want?\""
     },
     guide_hob: {
       kind: 'local',
@@ -477,8 +479,8 @@
       night: true,
       title: "A Lamplighter's Boy",
       name: 'Hob Ferris',
-      sprite: 'sprites/folk/peasant_man_2.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_hob.png',
+      face: 'guide_hob',
       hello:
         'A lad with a ladder over his shoulder grins. "Not lit till dusk, so I\'ve time. Where are you after?"'
     },
@@ -488,8 +490,8 @@
       night: true,
       title: "A Baker's Wife",
       name: 'Goody Sparrow',
-      sprite: 'sprites/folk/peasant_woman_3.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_sparrow.png',
+      face: 'guide_sparrow',
       hello:
         'A woman with flour to the elbows stops you. "You\'ve that look, love. Found nothing and asked nobody. Go on, ask."'
     },
@@ -499,8 +501,8 @@
       night: true,
       title: 'A Road-Sweeper',
       name: 'Wat Hollis',
-      sprite: 'sprites/folk/peasant_man_3.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_wat.png',
+      face: 'guide_wat',
       hello:
         'A sweeper leans on his broom outside the Library. "Sweep this street every morning. Know where it goes, too. Where\'s it you want?"'
     },
@@ -510,8 +512,8 @@
       night: true,
       title: 'A Goose-Girl',
       name: 'Moll Kettle',
-      sprite: 'sprites/folk/peasant_woman_4.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_kettle.png',
+      face: 'guide_kettle',
       hello:
         'A goose-girl in from the west road shoos her birds aside. "Mind the geese. They bite scholars special. Where you going?"'
     },
@@ -521,8 +523,8 @@
       night: true,
       title: 'A Cowherd',
       name: 'Ned Pike',
-      sprite: 'sprites/folk/peasant_man_4.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_ned.png',
+      face: 'guide_ned',
       hello:
         'A cowherd in off the Meadow touches his cap. "Cows know their way home. Students never do. Where to?"'
     }
