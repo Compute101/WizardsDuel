@@ -102,6 +102,14 @@
   let CHARS = null,
     loading = null;
   let G = null; // the table: {human, ai, phase, sel, ...}
+  // A game-flow timer belongs to the game that set it: ↺ New or closing the table mid-timer used to let it
+  // run on G = null (a TypeError) or play into the next game. `later` drops it if the game has changed.
+  const later = (fn, ms) => {
+    const g = G;
+    return setTimeout(() => {
+      if (G && G === g) fn();
+    }, ms);
+  };
   let opts = {
     me: 'cinder',
     foe: 'random',
@@ -533,7 +541,7 @@
     if (w === G.ai) {
       $('wk-hint').textContent = `${G.foeName} is choosing an element for ${suit.name}…`;
       hidePanel();
-      setTimeout(() => {
+      later(() => {
         const e = TT.draftPick(G.ai);
         s.elems.push(e);
         addLog(`${G.foeName} picks ${EL[e].name} for ${suit.name}.`);
@@ -706,8 +714,8 @@
     G.phase = 'laid';
     addLog('Both picks are face down.');
     render();
-    setTimeout(() => {
-      if (G && G.phase === 'laid') reveal();
+    later(() => {
+      if (G.phase === 'laid') reveal();
     }, 700);
   }
   function cmdOfPick(w, a) {
@@ -739,7 +747,7 @@
     render();
     // Who flicks: anyone casting a spell they can pay for, the one with less HP first
     G.flickers = ['p1', 'p2'].filter(w => flicks(w, G.picks[w])).sort((a, b) => st(a).hp - st(b).hp);
-    setTimeout(nextFlicker, 900);
+    later(nextFlicker, 900);
   }
   const isSpell = a => !a.act && a.cat !== 'meditate' && a.cat !== 'pass';
   function flicks(w, a) {
@@ -836,7 +844,7 @@
     const mine = winks.filter(k => k.w === G.ai && k.state === 'ready');
     const ins = new Set(shuffle([0, 1, 2, 3, 4, 5]).slice(0, n));
     mine.forEach((k, j) =>
-      setTimeout(() => {
+      later(() => {
         let to;
         if (ins.has(j)) to = inCupSpot();
         else {
@@ -847,11 +855,11 @@
         fly(k, to, ins.has(j));
       }, 350 * j)
     );
-    setTimeout(
+    later(
       () => {
         addLog(`${G.foeName} pots ${n} of 6.`);
         render();
-        setTimeout(nextFlicker, 700);
+        later(nextFlicker, 700);
       },
       350 * 6 + 800
     );
@@ -893,7 +901,7 @@
     });
     $('wk-actions').innerHTML = '';
     addLog(`You pot ${n} of 6.`);
-    setTimeout(() => {
+    later(() => {
       render();
       nextFlicker();
     }, 900);
@@ -983,16 +991,16 @@
     fly(k, to, inCup, 380 + a.dist * 0.9);
     G.flicked++;
     if (inCup) G.potted++;
-    setTimeout(
+    later(
       () => {
-        if (!G || G.phase !== 'flick') return;
+        if (G.phase !== 'flick') return;
         flickHint();
         if (G.flicked >= 6) {
           $('wk-fx').classList.remove('live');
           G.flickRes[G.human] = G.potted;
           addLog(`You pot ${G.potted} of 6.`);
           G.phase = 'revealed';
-          setTimeout(() => {
+          later(() => {
             render();
             nextFlicker();
           }, 700);
@@ -1201,11 +1209,9 @@
     G.lastPicks = picks;
     G.resolvedRound = roundNo;
     render();
-    setTimeout(() => {
-      if (G) {
-        G.floats = {};
-        afterRound();
-      }
+    later(() => {
+      G.floats = {};
+      afterRound();
     }, 1600);
   }
   // After the round: an offer from the AI, your Meditate trade, the hand limit, then the next round
