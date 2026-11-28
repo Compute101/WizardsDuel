@@ -104,10 +104,16 @@
   let G = null; // the table: {human, ai, phase, sel, ...}
   // A game-flow timer belongs to the game that set it: ↺ New or closing the table mid-timer used to let it
   // run on G = null (a TypeError) or play into the next game. `later` drops it if the game has changed.
+  // Closing keeps the game (open() resumes it) but switches the engine back to Normal rules, so a timer that
+  // comes due while the table is shut waits (`parked`) and runs when it opens again, under the winks rules.
+  let parked = [];
   const later = (fn, ms) => {
     const g = G;
     return setTimeout(() => {
-      if (G && G === g) fn();
+      if (!G || G !== g) return;
+      const d = $('wk-screen');
+      if (d && !d.classList.contains('active')) parked.push(() => G === g && fn());
+      else fn();
     }, ms);
   };
   let opts = {
@@ -365,6 +371,9 @@
         if (G && !S().over && G.phase !== 'setup') {
           render();
           fit();
+          const due = parked; // what came due while the table was shut
+          parked = [];
+          due.forEach(f => f());
         } else setupPanel();
       })
       .catch(e => {
@@ -432,6 +441,7 @@
   }
   function setupPanel() {
     G = null;
+    parked = [];
     stopFx();
     [
       'wk-osheet',
