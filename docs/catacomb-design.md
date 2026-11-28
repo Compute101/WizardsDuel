@@ -22,6 +22,11 @@ details are our own**: no borrowed unit names, terms or looks.
   Gravemarches' answer").
 - **Trial a first-person view through a knight's visor** early; fall back to top-down only if it plays
   badly (see "The visor view").
+- **The Order of the Shooting Star**, and Mary is one of its knights.
+- **The armour is huge and bulky**, a walking fortress of plate; the wizards wear it too (see "The
+  armour on the sprites").
+- **Daveron isn't in this one**: the user has other plans for him. The necromancers down here are
+  others of his kind, none of the roster.
 
 ## The pitch in one line
 
@@ -45,7 +50,7 @@ goes through plate like it isn't there.
 ## Where it sits in the world
 
 - **The two countries** (`docs/world-design.md`, "The Mainland"): **the Gravemarches?** (necromancer-
-  lords like Daveron, the dead work the fields; the capital **Barrowcourt?** on the Mourne?) and, to
+  lords, the dead work the fields; the capital **Barrowcourt?** on the Mourne?) and, to
   their east beyond Velumbra, **the Lumen Hierarchy?** (a theocracy that worships magic; its priests
   are mages; the holy city **Lumen?**). The road from Lumen west through Velumbra to Barrowcourt is
   already on the sketch.
@@ -58,15 +63,18 @@ goes through plate like it isn't there.
   that raises its dead is little better. When the Unquiet began coming up out of the catacombs, Lumen
   didn't write to Barrowcourt: it opened a **Translation?** (the Hierarchy's teleport, a circle of
   arcane glyphs that folds a lance from a chapel in Lumen to a marked point below ground) and sent the
-  Votaries in. It's the sort of thing they do. The necromancer-lords take it as an invasion, which it
+  Star-Knights in. It's the sort of thing they do. The necromancer-lords take it as an invasion, which it
   is.
 - **Getting in and out:** each mission starts at a **landing** (the lance arrives in a flash of blue
   glyphs, sometimes not quite together: a knight can land a few tiles off, or facing the wrong way)
   and ends at an **anchor** the lance must reach or hold for the Translation home. A knight who can't
   reach the anchor in time is left behind (lost).
-- **The Order:** the **Votaries of the Font?**, knights who are also ordained mages. Their **reliquary
-  plate?** is armour warded by prayer: heavy, slow to turn, proof against bone and blade, not against
-  a ghost's touch. Their staves are focus and weapon in one and shoot **arcane** bolts.
+- **The Order:** **the Order of the Shooting Star** (the user's name), knights who are also ordained mages; Mary the
+  Devoted is one of them. Their badge is the eight-pointed star (✸, the Arcana alphabet's Octagram).
+  Their **reliquary plate?** is armour warded by prayer: huge and bulky, a walking shrine of plate
+  half again as wide as the wizard inside it, slow to turn, proof against bone and blade, not against
+  a ghost's touch. Their staves are focus and weapon in one and shoot **arcane** bolts that streak like
+  falling stars (the Order's name).
 - **The element match is already in the engine:** Arcane and Dark are opposites (`ELEMENTS`,
   `opposedElem`). The Unquiet are **Dark**, so arcane does ×1.5 to them and they shrug off other Dark
   (`ECHO_RULES` already work this way for Echoes). That's why the Hierarchy sends arcane knights and
@@ -119,11 +127,11 @@ touches), a facing, a staff and a rank.
 |---|---|---|
 | **You** (your wizard, as the Order's **Confessor?**) | arcane bolts | your own spells as well, from what your wizard knows. See "The Confessor" |
 | **Mary the Devoted** (the **Preceptor?**, the lance's leader) | arcane bolts | carries the Reliquary; once a mission, **Rally**: the Stillness bar refills; her **Radiant** (a burst of light that lights the whole room for a few seconds and makes every ghost in it show) |
-| **Votary?** ×2 | arcane bolts | none; the backbone |
+| **Star-Knight?** ×2 | arcane bolts | none; the backbone |
 | **Censer-bearer?** | a censer on a chain, not a staff | **Holy Fire**: fills a 3-tile stretch of corridor (or a 3×3 room patch) with burning incense for 6 s; any ghost in it or passing through takes heavy Fire damage. Limited charges (6 a mission), refilled at shrines |
 
 Mary is a roster wizard, so she can't die for good: if she falls she's carried back by the
-Translation, wounded, and sits out the next mission (the lance gets a green Preceptor). The Votaries
+Translation, wounded, and sits out the next mission (the lance gets a green Preceptor). The Star-Knights
 and the Censer-bearer are the Order's own, named, and stay dead.
 
 **The staff:** each shot is a burst of arcane orbs (the existing `arcaneOrb` look). Range is the light
@@ -138,6 +146,27 @@ cone. A shot kills a shade on a good roll, a revenant only with several.
 - **Melee:** if a ghost touches a knight, they grapple: a roll of the ghost's Chill against the knight's
   staff Guard (the Actions' Guard, a parry). Most knights lose most of these; the Preceptor and a few
   veterans are better at it. Facing matters: a ghost from behind or the side gets a big bonus.
+
+## The armour on the sprites
+
+Every knight is a wizard in the Order's plate, and the player should still see whose face is in it.
+Two ways, and the first is worth trying first:
+- **Plate over the wizard (recommended):** one big armour sprite per pose, drawn over the wizard's own
+  battle sprite or Explore figure, with an open-faced helm or no helm, so the wizard's painted head
+  shows through. The armour is a separate layer cut to a **head window** (a mask, like the hero
+  figures' `head` / `face` boxes in `sprites/hero/figures.json`): the wizard is drawn first, the armour
+  on top, and everything of the wizard outside the window is hidden. The armour's trim takes the
+  wizard's trim colour and its glow the element's (as the hero's robes are recoloured), so your knight
+  is yours. Works for Mary, your made wizard, and any stand-in knight painted from the hero figures.
+  The armour is drawn bigger than the wizard (about 1.4× as wide, a little taller), to look the part.
+- **Head cut out:** crop each wizard's head from their sprite (the face boxes already exist for every
+  hero figure and roster portrait) and set it on a whole armoured body. Simpler to draw, but the head
+  sits on someone else's neck and may not match the lighting.
+- Top-down on the map, only the plate shows (a helmet or a head seen from above); the wizard's face is
+  on the squad bar and in the visor panels.
+- Art: the armour front-on (a battle-sprite still like the others, facing right, feet on the bottom
+  edge, with the helm open and the head area left empty or flat green so the window can be cut), a
+  Censer-bearer variant, and top-down knights.
 
 ## The Unquiet
 
@@ -181,8 +210,8 @@ Fire does well against bone).
 
 Because the lance came uninvited, the catacombs' owners fight back. They're a second foe with a
 different shape from the Unquiet:
-- **The bound dead:** skeletons and graveguard (the existing sprites and numbers' shape, as Valdris's
-  and Daveron's). Slow, solid, physical: they can't pass ossuary walls, plate soaks their blows well,
+- **The bound dead:** skeletons and graveguard (the engine's skeletons and graveguard, their sprites and
+  numbers' shape). Slow, solid, physical: they can't pass ossuary walls, plate soaks their blows well,
   a Guard blocks them, and Holy Fire barely slows them. Arcane does them only normal damage. They
   come in files down corridors and mostly clog them, which is what makes them dangerous when the
   Unquiet come in behind.
@@ -269,7 +298,7 @@ in small panels and the map one tap away.
    about 60–70% with knights lost. Re-run after every number change.
 6. **Campaign** (knights' names and records, replacements, save in `localStorage`); missions 7–8, the
    grave-lord.
-7. **Your spells** (the Confessor's) and the Explore hook. (In steps 1–6 you play as a plain Votary.)
+7. **Your spells** (the Confessor's) and the Explore hook. (In steps 1–6 you play as a plain Star-Knight.)
 8. Art and music swapped in as they arrive.
 
 ## Art needed (top-down, for later)
@@ -282,7 +311,7 @@ in small panels and the map one tap away.
 - The bound dead and necromancers top-down (the dead can borrow the skeleton sprites front-on for the
   visor).
 - The Unquiet top-down: shade, wailer, revenant, grave-lord; translucent, pale green-white or violet.
-- Battle sprites (front-on, for a later fought-out duel or portraits): a Votary, a revenant.
+- Battle sprites (front-on, for a later fought-out duel or portraits): a Star-Knight, a revenant.
 - A portrait per knight for the squad bar (a few base faces, helmets on).
 - Loading painting: a lance in a bone corridor, staff light ahead.
 
@@ -296,14 +325,20 @@ in small panels and the map one tap away.
 
 ## Open questions (with recommendations)
 
-1. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
-   Hierarchy reveres any mage, and a lance of five needs a fifth after a knight is lost; she's met you
+1. **Does Mary go with you, or do you go alone as the lance's sergeant?** (The user isn't sure yet.)
+   - *Mary leads, you're the fifth:* the start of the campaign as written; she's the story's voice and
+     the squad's best fighter, and you learn the Order's ways under her.
+   - *You lead alone:* you are the squad's sergeant, giving the orders as the one in command; the
+     knights are the Order's, and it's your call who dies. Stronger as a game (the player is the
+     commander anyway) and it keeps Mary free for her own story.
+   - Recommended: both, in order: Mary leads the first missions and you learn from her, then she's
+     called away (or wounded holding a door so the lance gets out) and you take the lance as sergeant
+     for the rest, with her Reliquary. The handover is a strong mid-campaign beat.
+2. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
+   Order reveres any mage, and a lance of five needs a fifth after a knight is lost; she's met you
    before (in Explore) and vouches for you. You're ordained a lay Confessor for the crusade.
-2. **Is Mary already of the Order?** Her character says only "the Devoted". Recommended: yes, she's a
-   Preceptor of the Votaries; that fixes her country as the Hierarchy.
-3. **Names:** the Ossuary Crusade, the Unquiet, the Votaries of the Font, reliquary plate, the
-   Stillness, the Reliquary, Seep, the Translation, the Alarm: all placeholders.
+3. **Names:** the Ossuary Crusade, the Unquiet, Star-Knights, reliquary plate, the Stillness, the
+   Reliquary, Seep, the Translation, the Alarm: all placeholders. The Order of the Shooting Star is the
+   user's.
 4. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (Mary
    finds you in Gilden?).
-5. **Daveron:** the Gravelord is a necromancer-lord of exactly this country. A final mission against
-   him, or does he turn up as a reluctant ally against the Grave-lord?
