@@ -78,7 +78,8 @@
   // Just walk about, look at things and hear the music: no story (no quests, lectures, plot or incidents;
   // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
   // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
-  // and never into Corvanthe (too scary): only KID_MAPS. A few lone weak Echoes wander KID_ECHO_MAPS so
+  // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
+  // lone "evil boxers" (his words; the Boxing Club's boxer_* fighters, no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
@@ -92,7 +93,9 @@
     'lantern',
     'chepstead'
   ];
-  const KID_ECHO_MAPS = { hollowmere: 4, corvanthe_road: 5 };
+  const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
+  const KID_BOXERS = ['boxer_tolley', 'boxer_meg', 'boxer_horace', 'boxer_jem'];
+  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
   const KID_HELLO = [
     'Hello there, little wizard!',
     'What a fine staff you have!',
@@ -527,9 +530,9 @@
         n: ev.foes.length + (ev.wizard ? 1 : 0)
       };
     });
-    if (isKid() && !MAP.interior && KID_ECHO_MAPS[MAP.id] && !MAP._kidEchoes) MAP._kidEchoes = kidEchoes();
+    if (isKid() && !MAP.interior && KID_BOXER_MAPS[MAP.id] && !MAP._kidBoxers) MAP._kidBoxers = kidBoxers();
     actors = crews.concat(
-      (isKid() && MAP._kidEchoes ? (MAP.echoes || []).concat(MAP._kidEchoes) : MAP.echoes || [])
+      (isKid() ? MAP._kidBoxers || [] : MAP.echoes || []) // no Echoes for a little explorer
         .filter(e => !(cleared[MAP.id + ':' + e.id] > now - ECHO.respawnMs))
         .map(e => {
           const strong = echoLeader(e).endsWith('_strong');
@@ -543,14 +546,18 @@
             face: Math.random() < 0.5 ? 1 : -1,
             walk: Math.random() * 6,
             strong,
-            img: imgOf('sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'),
+            img: imgOf(
+              e.kid
+                ? (fighters[e.foes[0][0]] || {}).sprite
+                : 'sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'
+            ),
             n: e.foes.length
           };
         })
     );
   }
-  // a few lone weak Echoes on the streets for a little explorer, well away from where you arrive
-  function kidEchoes() {
+  // a few lone boxers on the streets for a little explorer, well away from where you arrive
+  function kidBoxers() {
     roadsOf();
     const spawns = Object.values(MAP.spawns || {}),
       far = i => {
@@ -560,13 +567,12 @@
       },
       pool = roadList.filter(far),
       out = [];
-    for (let i = 0; i < KID_ECHO_MAPS[MAP.id] && pool.length; i++) {
-      const t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
-        el = ELEM_IDS[Math.floor(Math.random() * ELEM_IDS.length)];
+    for (let i = 0; i < KID_BOXER_MAPS[MAP.id] && pool.length; i++) {
+      const t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
       out.push({
         id: 'kid' + i,
-        el,
-        foes: [['echo_' + el + '_weak', 0]],
+        kid: true,
+        foes: [[KID_BOXERS[i % KID_BOXERS.length], 0]],
         x: (t % COLS) * T + T / 2,
         y: Math.floor(t / COLS) * T + T / 2,
         r: 140
@@ -1561,6 +1567,12 @@
       actors = actors.filter(x => x !== a);
       gold += (MAP.ev || {}).gold || 0;
       toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
+      grace = ECHO.grace;
+    } else if (won && a.e.kid) {
+      cleared[MAP.id + ':' + a.e.id] = Date.now();
+      actors = actors.filter(x => x !== a);
+      gold += KID_BOXER_GOLD;
+      toast('🥊 Knocked out! +' + KID_BOXER_GOLD + ' gold');
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
