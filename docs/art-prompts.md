@@ -96,6 +96,58 @@ The fat Bulldogs, the seated students, the lecturers and the examiner are done (
 Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
 sheet is still wanted: its piece list is in Part 2, 5b.
 
+#### Wrenford's own art (sheets 37–38)
+
+The rule: never reuse art that doesn't fit a place; make new art for it. Wrenford is a prosperous, well-kept
+university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's ruined-city pieces, mossy,
+ivy-hung and bannered in the Collegium's purple. They stay on the map until their own art arrives (the town would
+be empty without its library and church); this is what each is meant to be:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
+| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
+| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
+| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
+| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
+| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
+| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
+| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
+| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
+| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
+| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
+| Hollowmere's cottages | the town's houses (still wanted from 5b): honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+
+**Prompt.** Attach `sprites/ruins/tileset_source.png` and `tileset34_source.png` (Gilden's houses) for the style and
+scale. Replace `[PIECES]` with one sheet's list:
+
+> Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached sheets. A
+> prosperous, well-kept English university town in honey-coloured limestone with grey slate and lead roofs, like
+> Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no glowing
+> magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no grid lines,
+> no dividers, no text, no shadows touching other pieces. The pieces: [PIECES]
+
+- **Sheet 37, buildings** (`tileset37_source.png`): the Remnant Library, a domed round library like a rotunda with a
+  columned porch and a lantern on the dome, about as wide as the attached palace; the University Church, a gothic
+  church front with a tall traceried window of clear and amber glass and a slender spire; a college gate tower,
+  square, three storeys, an arched gateway through the bottom with oak doors, a clock face and battlements; the
+  Examination Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
+  office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded Laboratory, a
+  small round stone tower with a copper roof, big leaded windows and brass vents, standing alone; three town houses
+  in honey stone with slate roofs and painted doors, from the front, and the same three from behind and from the
+  side.
+- **Sheet 38, props** (`tileset38_source.png`): the Great Orrery, a large polished brass orrery of planets on arms
+  on a carved stone plinth, taller than a man, the size of a small cottage; a stone bust of a scholar on a
+  plinth; the Orrin Memorial, a tall stone figure of a robed magister with a staff on a stepped base and a bronze
+  plaque; a wooden bench with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on
+  top; a testing circle of chalk glyphs on flagstones (flat, for the ground); a wooden landing stage with mooring
+  posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's stall; a handcart of
+  books.
+
+When they arrive: cut them with `python3 tools/cut_ruins_tileset.py` (`RECTS37` / `RECTS38`), set their sizes from a
+map render with a test wizard (see `CLAUDE.md`, "Placeholder art"), and swap them in `tools/mapgen/wrenford.js`
+where the table says. Each is a `piece` placeholder in `js/placeholders.js` (`piece_wr_*`).
+
 #### Gilden, third pass (sheets 35–36)
 
 Never reuse art that doesn't fit a place (the user's rule): if nothing suits, leave it out and ask for art here.
@@ -321,7 +373,7 @@ Every place's backdrop is done but one (the done ones and their settings are in 
 
 #### 5b. Wrenford's own tileset (one sheet, tileset house rules)
 
-Wrenford is built from Hollowmere's houses at the moment. A sheet of its own would make it look like a university town. Attach `tileset4_source.png` and `tileset16_source.png` as references.
+Superseded by "Wrenford's own art (sheets 37–38)" in Part 1, which covers these and every Corvanthe piece Wrenford borrows. Kept for the record.
 
 > …pieces for a prosperous Oxford-style university town, honey-coloured limestone, slate and lead roofs, nothing ruined: a college gate tower with an arched gateway and a clock (front view), a stretch of college wall with a small door, a cloister walk segment, a domed round library (like a rotunda), a gothic chapel front with a tall window, a quad lawn tile with a 3×3 stone-kerb edge set, a stone bust on a plinth, a sundial, a wrought-iron lamp post, a bench, a bookseller's stall, a covered-market arcade front, glasshouse frames for a physic garden, raised herb beds, a punt moored at a wooden landing stage, a boathouse, a notice board covered in lecture lists, a pile of books on a handcart.
 

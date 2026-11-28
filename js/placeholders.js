@@ -423,6 +423,151 @@
       file: 'sprites/ruins/tileset36_source.png (cut as piece `oreWagon`)',
       standIn: 'oreCart',
       usedBy: 'tools/mapgen/gilden.js'
+    },
+    // Wrenford's own art (docs/art-prompts.md, "Wrenford's own art")
+    {
+      id: 'piece_wr_wrLibrary',
+      kind: 'piece',
+      piece: 'wrLibrary',
+      what: 'the Remnant Library',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrLibrary`)',
+      standIn: 'hall',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrChurch',
+      kind: 'piece',
+      piece: 'wrChurch',
+      what: 'the University Church',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrChurch`)',
+      standIn: 'temple',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrGateTower',
+      kind: 'piece',
+      piece: 'wrGateTower',
+      what: 'a college gate tower',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrGateTower`)',
+      standIn: 'bellTower',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrSchools',
+      kind: 'piece',
+      piece: 'wrSchools',
+      what: 'the Examination Schools',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrSchools`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrProctors',
+      kind: 'piece',
+      piece: 'wrProctors',
+      what: 'the Proctors\u2019 office',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrProctors`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrLab',
+      kind: 'piece',
+      piece: 'wrLab',
+      what: 'the Warded Laboratory',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrLab`)',
+      standIn: 'watchTower',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrHouse1',
+      kind: 'piece',
+      piece: 'wrHouse1',
+      what: 'a Wrenford town house',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrHouse1`)',
+      standIn: 'house1 (Hollowmere)',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrOrrery',
+      kind: 'piece',
+      piece: 'wrOrrery',
+      what: 'the Great Orrery',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrOrrery`)',
+      standIn: 'orrery',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrBust',
+      kind: 'piece',
+      piece: 'wrBust',
+      what: 'a Founder\u2019s bust',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrBust`)',
+      standIn: 'scholarStatue',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrMemorial',
+      kind: 'piece',
+      piece: 'wrMemorial',
+      what: 'the Orrin Memorial',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrMemorial`)',
+      standIn: 'scholarStatue',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrBench',
+      kind: 'piece',
+      piece: 'wrBench',
+      what: 'a quad bench',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrBench`)',
+      standIn: 'bench',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrUrn',
+      kind: 'piece',
+      piece: 'wrUrn',
+      what: 'a garden urn',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrUrn`)',
+      standIn: 'urn',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrWardPost',
+      kind: 'piece',
+      piece: 'wrWardPost',
+      what: 'a Laboratory ward-post',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrWardPost`)',
+      standIn: 'lightningRod',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrTestCircle',
+      kind: 'piece',
+      piece: 'wrTestCircle',
+      what: 'the Laboratory testing circle',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrTestCircle`)',
+      standIn: 'runeCircle',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrPuntStage',
+      kind: 'piece',
+      piece: 'wrPuntStage',
+      what: 'the punt stage',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPuntStage`)',
+      standIn: 'jetty',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrPunt',
+      kind: 'piece',
+      piece: 'wrPunt',
+      what: 'a punt',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPunt`)',
+      standIn: 'boat',
+      usedBy: 'tools/mapgen/wrenford.js'
     }
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
