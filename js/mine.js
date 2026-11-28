@@ -668,7 +668,7 @@
       m.innerHTML = Object.entries(M.ROOMS)
         .map(
           ([k, R]) =>
-            `<button class="mn-btn${ui.tool === 'room:' + k ? ' on' : ''}" data-pick="room:${k}" type="button"><span class="mn-swatch" style="background:${R.col}"></span><small>${R.name}</small></button>`
+            `<button class="mn-btn${ui.tool === 'room:' + k ? ' on' : ''}" data-pick="room:${k}" type="button"><span class="mn-swatch" style="background:${R.col}">${R.icon}</span><small>${R.name}</small></button>`
         )
         .join('');
     m.querySelectorAll('[data-pick]').forEach(b => (b.onclick = () => pickFromMenu(b.dataset.pick)));
@@ -838,7 +838,7 @@
         );
       if (walls.length && wk / walls.length < 0.8)
         tips.push('smooth its walls for a third star (' + wk + ' / ' + walls.length + ' worked)');
-      return `${x}<b>${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
+      return `${x}<b>${R.icon} ${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
       <p class="mn-note">${ROOM_HELP[r.type]}</p>${tips.length ? '<p class="mn-note">To make it finer: ' + tips.join('; ') + '.</p>' : ''}
       <button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
     }
@@ -1391,6 +1391,28 @@
   let ROCK = ROCKS[0][0],
     ROCK_W = ROCKS[0][1];
   let durinImg = null;
+  // Room icons are emoji, drawn once per size into a small canvas and stamped with drawImage after that:
+  // colour-emoji text is slow to rasterise every frame on some phones.
+  const iconCache = new Map();
+  function roomIcon(ch, px) {
+    const k = ch + px;
+    let cv = iconCache.get(k);
+    if (!cv) {
+      if (iconCache.size > 200) iconCache.clear();
+      cv = document.createElement('canvas');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = cv.height = Math.ceil(px * dpr);
+      const g = cv.getContext('2d');
+      g.scale(dpr, dpr);
+      g.font = `${Math.round(px * 0.86)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(ch, px / 2, px * 0.55);
+      iconCache.set(k, cv);
+    }
+    return cv;
+  }
+
   function draw() {
     const c = cx,
       s = ts();
@@ -1608,24 +1630,29 @@
       c.lineWidth = Math.max(1, s * 0.07);
       c.strokeRect(X + 1, Y + 1, w - 2, h - 2);
       c.globalAlpha = 1;
-      if (s >= 14) {
-        c.font = `bold ${Math.max(9, Math.floor(s * 0.42))}px Georgia,serif`;
-        c.textAlign = 'left';
-        c.textBaseline = 'middle';
-        // the name and stars where they fit, else the stars alone, else nothing (tap the room to read it).
+      if (s >= 9) {
+        // icon, name and stars where they fit; else icon and stars; else the icon alone.
         // Written on the wall just above the room, so it never covers the furniture in its top corner
         // (inside the room only when it's against the top of the map).
-        const st = '★'.repeat(M.roomStars(S, r));
-        let lab = R.name + ' ' + st;
-        if (c.measureText(lab).width > w - 6) lab = c.measureText(st).width <= w - 6 ? st : '';
-        if (lab) {
-          const fh = Math.max(9, Math.floor(s * 0.42)),
-            ly = r.y0 > 0 ? Y - fh * 0.62 : Y + fh * 0.7,
-            lw = c.measureText(lab).width;
+        const fh = Math.max(9, Math.floor(s * 0.42)),
+          ip = Math.round(fh * 1.15);
+        c.font = `bold ${fh}px Georgia,serif`;
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        const st = '★'.repeat(M.roomStars(S, r)),
+          room = w - 6 - ip - 3;
+        let lab = s >= 14 ? R.name + ' ' + st : st;
+        if (c.measureText(lab).width > room) lab = c.measureText(st).width <= room ? st : '';
+        if (ip <= w - 4) {
+          const ly = r.y0 > 0 ? Y - fh * 0.62 : Y + fh * 0.7,
+            lw = ip + (lab ? 3 + c.measureText(lab).width : 0);
           c.fillStyle = 'rgba(12,10,14,.62)';
           c.fillRect(X + 1, ly - fh * 0.62, lw + 6, fh * 1.24);
-          c.fillStyle = '#ffe9b0';
-          c.fillText(lab, X + 4, ly);
+          c.drawImage(roomIcon(R.icon, ip), X + 4, ly - ip / 2, ip, ip);
+          if (lab) {
+            c.fillStyle = '#ffe9b0';
+            c.fillText(lab, X + 4 + ip + 3, ly);
+          }
         }
       }
       if (ui.sel && ui.sel.kind === 'room' && ui.sel.id === r.id) {
