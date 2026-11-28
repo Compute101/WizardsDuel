@@ -2,6 +2,12 @@
 // Named player profiles saved on this device (localStorage 'wd-profiles'): win rates, who you've
 // beaten, favourite wizards, rank/XP progression and recent matches. game.js reports results through
 // Profiles.record*() and maps seats to profiles with Profiles.seats; training and the balance sim never record.
+// Each profile can carry a date of birth (month and year, `born: {y, m}`) for age-restricted content:
+// Profiles.ageOk(minAge, who) is false when the age isn't known, so guests and older profiles are kept out.
+// A parent PIN (db.pin, salted hash) locks every date of birth, making profiles and deleting them,
+// and playing as a 15+ profile (PIN_AGE), so a child can't borrow an older player's age.
+// Content ratings: RATINGS.all (everyone, guests too), RATINGS.age8 (8+), RATINGS.age15 (15+);
+// gate content with Profiles.canSee(rating[, who]) or, for a shared screen, everyoneCanSee(rating).
 // Uses game.js globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before game.js.
 const Profiles = (() => {
   const KEY = 'wd-profiles',
@@ -48,10 +54,11 @@ const Profiles = (() => {
   }
 
   const rec = () => ({ g: 0, w: 0, l: 0, d: 0 });
-  function blank(name) {
+  function blank(name, born) {
     return {
       id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name,
+      born: born || null,
       created: Date.now(),
       lastPlayed: null,
       xp: 0,
@@ -95,12 +102,127 @@ const Profiles = (() => {
   const charCol = k => (typeof CHAR_DEFS !== 'undefined' && CHAR_DEFS[k] && CHAR_DEFS[k].col) || '#f0cc6a';
   const isChar = k => typeof CHAR_DEFS !== 'undefined' && !!CHAR_DEFS[k];
 
+  // ── Age ──
+  // A date of birth is a month and year ({y, m}, m 1–12); no day, so it asks for as little as it can.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const AGE_MAX = 110;
+  function cleanBorn(y, m) {
+    y = parseInt(y, 10);
+    m = parseInt(m, 10);
+    const now = new Date();
+    if (!y || !m) return { error: 'Enter your month and year of birth.' };
+    if (m < 1 || m > 12 || y < now.getFullYear() - AGE_MAX)
+      return { error: 'That date of birth looks wrong.' };
+    if (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth() + 1))
+      return { error: "That date of birth hasn't happened yet." };
+    return { born: { y, m } };
+  }
+  // Age in whole years (a birthday month counts from its first day); null when unknown
+  function ageOfProfile(p, now) {
+    if (!p || !p.born) return null;
+    now = now || new Date();
+    let a = now.getFullYear() - p.born.y;
+    if (now.getMonth() + 1 < p.born.m) a--;
+    return Math.max(0, a);
+  }
+  // who: a profile id, a seat ('p1', 'p2', …) or nothing for the active profile
+  const profileFor = who =>
+    who == null ? active() : db.list[who] || (seats[who] !== undefined ? db.list[seats[who]] : null) || null;
+  const ageOf = who => ageOfProfile(profileFor(who));
+  // May this player see content rated minAge+? Unknown age (guest, no date of birth) → no.
+  function ageOk(minAge, who) {
+    const a = ageOf(who);
+    return a != null && a >= minAge;
+  }
+  // The content ratings: under 8 sees only 'all', 8–14 adds age8, 15 and over sees everything
+  const RATINGS = { all: 0, age8: 8, age15: 15 };
+  const RATING_NAMES = { 0: 'All ages', 8: '8+', 15: '15+' };
+  // The highest rating this player may see (0 / 8 / 15); unknown age → 0
+  function tierOf(who) {
+    const a = ageOf(who);
+    if (a == null) return 0;
+    return a >= RATINGS.age15 ? RATINGS.age15 : a >= RATINGS.age8 ? RATINGS.age8 : RATINGS.all;
+  }
+  // May this player see content with this rating? 'all' content is open to everyone, guests included.
+  const canSee = (rating, who) => (rating || 0) <= tierOf(who);
+  // For content everyone at the screen sees: the youngest seated profile decides (or the active
+  // profile when no seats are set); with no known age, only 'all' content.
+  function everyoneCanSee(rating) {
+    const y = Object.keys(seats).length ? youngest() : ageOf();
+    const t = y == null ? 0 : y >= RATINGS.age15 ? RATINGS.age15 : y >= RATINGS.age8 ? RATINGS.age8 : 0;
+    return (rating || 0) <= t;
+  }
+  // The youngest age among the profiles seated in this match (null if none is known), so content
+  // shown to everyone at the screen can follow the youngest player.
+  function youngest() {
+    const ages = Object.values(seats)
+      .map(id => ageOfProfile(db.list[id]))
+      .filter(a => a != null);
+    return ages.length ? Math.min(...ages) : null;
+  }
+  // ── Parent PIN ──
+  // 4–8 digits, kept as a salted hash so it isn't readable at a glance in storage. It stops a child
+  // changing their age in the game; it can't stop someone clearing the browser's site data.
+  const PIN_RE = /^\d{4,8}$/;
+  function hashPin(pin, salt) {
+    let h1 = 0x811c9dc5,
+      h2 = 0x01000193;
+    const str = salt + ':' + pin;
+    for (let r = 0; r < 500; r++)
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ (c + r), 2246822519) >>> 0;
+      }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+  const hasPin = () => !!db.pin;
+  // With a PIN set, playing as a profile that sees everything (15+, here or in another seat) needs it
+  const PIN_AGE = 15;
+  const needsPin = id => !!db.pin && (ageOfProfile(db.list[id]) || 0) >= PIN_AGE;
+  const checkPin = pin => !db.pin || hashPin(String(pin || ''), db.pin.salt) === db.pin.h;
+  function setPin(newPin, oldPin) {
+    if (db.pin && !checkPin(oldPin)) return { error: 'Wrong parent PIN.' };
+    newPin = String(newPin || '');
+    if (!PIN_RE.test(newPin)) return { error: 'A PIN is 4 to 8 digits.' };
+    const salt = Math.random().toString(36).slice(2, 10);
+    db.pin = { salt, h: hashPin(newPin, salt) };
+    save();
+    return { ok: true };
+  }
+  function removePin(oldPin) {
+    if (!db.pin) return { ok: true };
+    if (!checkPin(oldPin)) return { error: 'Wrong parent PIN.' };
+    delete db.pin;
+    save();
+    return { ok: true };
+  }
+
+  function setBorn(id, y, m, pin) {
+    const p = db.list[id];
+    if (!p) return { error: 'No such profile.' };
+    const pe = pinError(pin);
+    if (pe) return pe;
+    const b = cleanBorn(y, m);
+    if (b.error) return b;
+    p.born = b.born;
+    save();
+    return { profile: p };
+  }
+
   // ── Profile management ──
-  function create(name) {
+  // With a parent PIN set, only a parent can make a profile (and so set its age)
+  const pinError = pin =>
+    checkPin(pin) ? null : { error: pin ? 'Wrong parent PIN.' : 'Enter the parent PIN.' };
+  function create(name, y, m, pin) {
     name = cleanName(name);
     if (!name) return { error: 'Enter a name.' };
     if (byName(name)) return { error: 'That name is taken.' };
-    const p = blank(name);
+    const pe = pinError(pin);
+    if (pe) return pe;
+    const b = cleanBorn(y, m);
+    if (b.error) return b;
+    const p = blank(name, b.born);
     db.list[p.id] = p;
     save();
     return { profile: p };
@@ -115,7 +237,9 @@ const Profiles = (() => {
     save();
     return { profile: p };
   }
-  function remove(id) {
+  function remove(id, pin) {
+    const pe = pinError(pin);
+    if (pe) return pe;
     delete db.list[id];
     Object.values(db.list).forEach(p => delete p.vsPlayer[id]);
     if (db.active === id) db.active = null;
@@ -131,11 +255,13 @@ const Profiles = (() => {
     } catch (e) {}
     save();
   }
-  function setActive(id) {
+  function setActive(id, pin) {
+    if (id && needsPin(id) && !checkPin(pin)) return pinError(pin);
     db.active = id && db.list[id] ? id : null;
     db.asked = true;
     save();
     refreshChip();
+    return { ok: true };
   }
   const active = () => db.list[db.active] || null;
   const get = id => db.list[id] || null;
@@ -283,7 +409,9 @@ const Profiles = (() => {
     viewId = null,
     pickCb = null,
     pickCancel = null,
-    pickExclude = [];
+    pickExclude = [],
+    unlockId = null,
+    unlockFrom = 'main';
 
   function refreshChip() {
     const chip = $('btn-profile');
@@ -315,10 +443,66 @@ const Profiles = (() => {
     refreshChip();
   }
 
+  const pinInput = (id, ph) =>
+    `<input class="pf-pin" id="${id}" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" autocomplete="off" placeholder="${ph}" aria-label="${ph}">`;
+  // Asking for the PIN before playing as a 15+ profile
+  function renderUnlock() {
+    const p = db.list[unlockId];
+    if (!p) return '';
+    return (
+      `<div class="mo-title">🔒 ${esc(p.name)}</div><div class="mo-sub">★ A 15+ profile ★</div>` +
+      `<div class="pf-intro">Enter the parent PIN to play as ${esc(p.name)}.</div>` +
+      `<form class="pf-new pf-pin-form" id="pf-unlock-form" autocomplete="off">${pinInput('pf-unlock-pin', 'Parent PIN')}` +
+      `<button class="mo-opt on" type="submit">Unlock</button></form><div class="pf-err" id="pf-err"></div>` +
+      `<button class="btn btn-training-back-btn" data-act="unlock-back">← Back</button>`
+    );
+  }
+  function askUnlock(id) {
+    unlockId = id;
+    unlockFrom = view;
+    view = 'unlock';
+    render();
+    const f = $('pf-unlock-pin');
+    if (f) f.focus();
+  }
+  function renderPin() {
+    return (
+      `<div class="mo-title">Parent PIN</div><div class="mo-sub">★ Locks every profile's date of birth ★</div>` +
+      `<div class="pf-intro">${
+        db.pin
+          ? 'A parent PIN is set. Ages can only be set or changed with it.'
+          : "Set a PIN so only a parent can set or change a profile's date of birth, which decides what age-restricted content it can see."
+      }</div>` +
+      `<form class="pf-new pf-pin-form" id="pf-pin-form" autocomplete="off">` +
+      (db.pin ? pinInput('pf-pin-old', 'Current PIN') : '') +
+      pinInput('pf-pin-new', db.pin ? 'New PIN' : 'New PIN (4–8 digits)') +
+      pinInput('pf-pin-new2', 'New PIN again') +
+      `<button class="mo-opt on" type="submit">${db.pin ? 'Change PIN' : 'Set PIN'}</button></form>` +
+      `<div class="pf-err" id="pf-err"></div>` +
+      (db.pin ? `<button class="mo-opt pf-del" data-act="pin-remove">Remove PIN</button>` : '') +
+      `<div class="pf-note">Forgot it? Clearing this site's data in the browser removes the PIN, but also every profile and save.</div>` +
+      `<button class="btn btn-training-back-btn" data-act="back">← Back</button>`
+    );
+  }
+  // Month and year pickers for a date of birth
+  function bornPickers(pre, born) {
+    const y0 = new Date().getFullYear();
+    const mo = MONTHS.map(
+      (n, i) => `<option value="${i + 1}"${born && born.m === i + 1 ? ' selected' : ''}>${n}</option>`
+    ).join('');
+    let ys = '';
+    for (let y = y0; y >= y0 - AGE_MAX; y--)
+      ys += `<option value="${y}"${born && born.y === y ? ' selected' : ''}>${y}</option>`;
+    return (
+      `<span class="pf-born"><span>Born</span>` +
+      `<select id="${pre}-m" aria-label="Month of birth"><option value="">Month</option>${mo}</select>` +
+      `<select id="${pre}-y" aria-label="Year of birth"><option value="">Year</option>${ys}</select></span>`
+    );
+  }
   function newForm(btnLabel) {
     return `<form class="pf-new" id="pf-new-form" autocomplete="off">
       <input id="pf-new-name" maxlength="${NAME_MAX}" placeholder="Enter your name" aria-label="Your name">
-      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button></form><div class="pf-err" id="pf-err"></div>`;
+      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button>${bornPickers('pf-new')}${db.pin ? pinInput('pf-new-pin', 'Parent PIN') : ''}</form>${db.pin ? '<div class="pf-note">🔒 Only a parent can add a profile: it needs the parent PIN.</div>' : ''}<div class="pf-err" id="pf-err"></div>`;
   }
   function profileRow(p, attrs, extra) {
     const r = rankOf(p.xp);
@@ -332,6 +516,14 @@ const Profiles = (() => {
     if (!box) return;
     if (view === 'pick') {
       box.innerHTML = renderPick();
+      return;
+    }
+    if (view === 'unlock') {
+      box.innerHTML = renderUnlock();
+      return;
+    }
+    if (view === 'pin') {
+      box.innerHTML = renderPin();
       return;
     }
     if (view === 'stats') {
@@ -358,6 +550,7 @@ const Profiles = (() => {
       `<div class="pf-section">New player</div>` +
       newForm() +
       (a ? `<button class="btn" data-stats="${a.id}">📊 ${esc(a.name)}'s Stats</button>` : '') +
+      `<button class="btn btn-training-back-btn" data-act="pin">🔒 Parent PIN${db.pin ? ' (set)' : ''}</button>` +
       `<button class="btn btn-training-back-btn" data-act="guest">${a ? 'Sign out (Guest)' : 'Play as Guest'}</button>` +
       `<button class="btn btn-training-back-btn" data-act="close">Done</button>`;
   }
@@ -445,6 +638,7 @@ const Profiles = (() => {
       .join('');
     return `<div class="mo-title">${esc(p.name)}</div>
       <div class="pf-rank">${r.ico} ${r.name}</div>
+      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) + ' · sees ' + RATING_NAMES[tierOf(p.id)] + ' content' : 'Age not set · sees All ages content'}</div>
       <div class="pf-xpbar"><div style="width:${Math.round(r.pct * 100)}%"></div></div>
       <div class="pf-xptxt">${p.xp} XP${r.next ? ' · ' + (r.next.xp - p.xp) + ' to ' + r.next.name : ' · Highest rank'}</div>
       <div class="pf-tiles">${tile(p.games, 'Games')}${tile(pct({ g: p.games, w: p.wins }) + '%', 'Win rate')}${tile(`${p.wins}-${p.losses}-${p.draws}`, 'W-L-D')}
@@ -463,6 +657,8 @@ const Profiles = (() => {
       <div class="pf-section">Recent matches</div>${hist || '<div class="pf-empty">No matches yet. Training doesn\'t count.</div>'}
       <div class="pf-section">Manage</div>
       <form class="pf-new" id="pf-rename-form" autocomplete="off"><input id="pf-rename" maxlength="${NAME_MAX}" value="${esc(p.name)}" aria-label="Name"><button class="mo-opt" type="submit">Rename</button></form>
+      <form class="pf-new" id="pf-born-form" autocomplete="off">${bornPickers('pf-born', p.born)}<button class="mo-opt" type="submit">${p.born ? 'Save' : 'Set age'}</button>${db.pin ? pinInput('pf-manage-pin', 'Parent PIN') : ''}</form>
+      ${db.pin ? '<div class="pf-note">🔒 Changing the age or deleting the profile needs the parent PIN.</div>' : ''}
       <div class="pf-err" id="pf-err"></div>
       <button class="mo-opt pf-del" data-del="${p.id}">Delete profile</button>
       <button class="btn btn-training-back-btn" data-act="back">← Back</button>`;
@@ -502,7 +698,13 @@ const Profiles = (() => {
       e.preventDefault();
       const err = $('pf-err');
       if (e.target.id === 'pf-new-form') {
-        const res = create($('pf-new-name').value);
+        const pinEl = $('pf-new-pin');
+        const res = create(
+          $('pf-new-name').value,
+          $('pf-new-y').value,
+          $('pf-new-m').value,
+          pinEl ? pinEl.value : undefined
+        );
         if (res.error) {
           err.textContent = res.error;
           return;
@@ -511,7 +713,23 @@ const Profiles = (() => {
           pickCb(res.profile.id);
           return;
         }
-        setActive(res.profile.id);
+        setActive(res.profile.id, pinEl ? pinEl.value : undefined);
+        render();
+      } else if (e.target.id === 'pf-unlock-form') {
+        const pin = $('pf-unlock-pin').value;
+        const pe = pinError(pin);
+        if (pe) {
+          err.textContent = pe.error;
+          return;
+        }
+        const id = unlockId;
+        view = unlockFrom;
+        unlockId = null;
+        if (view === 'pick' && pickCb) {
+          pickCb(id);
+          return;
+        }
+        setActive(id, pin);
         render();
       } else if (e.target.id === 'pf-rename-form') {
         const res = rename(viewId, $('pf-rename').value);
@@ -521,6 +739,33 @@ const Profiles = (() => {
         }
         render();
         refreshChip();
+      } else if (e.target.id === 'pf-born-form') {
+        const pinEl = $('pf-manage-pin');
+        const res = setBorn(
+          viewId,
+          $('pf-born-y').value,
+          $('pf-born-m').value,
+          pinEl ? pinEl.value : undefined
+        );
+        if (res.error) {
+          err.textContent = res.error;
+          return;
+        }
+        render();
+      } else if (e.target.id === 'pf-pin-form') {
+        const n = $('pf-pin-new').value;
+        if (n !== $('pf-pin-new2').value) {
+          err.textContent = "The new PINs don't match.";
+          return;
+        }
+        const old = $('pf-pin-old');
+        const res = setPin(n, old ? old.value : undefined);
+        if (res.error) {
+          err.textContent = res.error;
+          return;
+        }
+        view = 'main';
+        render();
       }
     });
     ov.addEventListener('click', e => {
@@ -535,18 +780,32 @@ const Profiles = (() => {
         return;
       }
       if (t.dataset.use) {
+        if (needsPin(t.dataset.use) && t.dataset.use !== db.active) {
+          askUnlock(t.dataset.use);
+          return;
+        }
         setActive(t.dataset.use);
         render();
         return;
       }
       if (t.dataset.pick !== undefined && view === 'pick' && pickCb) {
+        if (t.dataset.pick && needsPin(t.dataset.pick)) {
+          askUnlock(t.dataset.pick);
+          return;
+        }
         pickCb(t.dataset.pick || null);
         return;
       }
       if (t.dataset.del) {
         const p = db.list[t.dataset.del];
+        const pinEl = $('pf-manage-pin');
+        const pe = pinError(pinEl ? pinEl.value : undefined);
+        if (pe) {
+          $('pf-err').textContent = pe.error;
+          return;
+        }
         if (p && confirm('Delete ' + p.name + "'s profile and all its stats?")) {
-          remove(p.id);
+          remove(p.id, pinEl ? pinEl.value : undefined);
           view = 'main';
           render();
           refreshChip();
@@ -558,6 +817,22 @@ const Profiles = (() => {
       else if (a === 'guest') {
         setActive(null);
         close();
+      } else if (a === 'unlock-back') {
+        view = unlockFrom;
+        unlockId = null;
+        render();
+      } else if (a === 'pin') {
+        view = 'pin';
+        render();
+      } else if (a === 'pin-remove') {
+        const old = $('pf-pin-old');
+        const res = removePin(old ? old.value : '');
+        if (res.error) {
+          $('pf-err').textContent = res.error;
+          return;
+        }
+        view = 'main';
+        render();
       } else if (a === 'back') {
         view = 'main';
         render();
@@ -584,6 +859,18 @@ const Profiles = (() => {
   return {
     create,
     rename,
+    setBorn,
+    hasPin,
+    needsPin,
+    setPin,
+    removePin,
+    ageOf,
+    ageOk,
+    youngest,
+    RATINGS,
+    tierOf,
+    canSee,
+    everyoneCanSee,
     remove,
     setActive,
     active,

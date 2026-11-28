@@ -80,7 +80,8 @@ button:focus:not(:focus-visible) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(
+  background:
+    repeating-linear-gradient(
       0deg,
       transparent,
       transparent 39px,
@@ -3272,6 +3273,44 @@ button:focus:not(:focus-visible) {
 .pf-new .mo-opt {
   flex: 0 0 auto;
   padding: 9px 14px;
+}
+.pf-new {
+  flex-wrap: wrap;
+}
+.pf-born {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: #cbb;
+}
+#pf-born-form .pf-born {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pf-born select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 6px;
+  font:
+    14px 'Cinzel',
+    serif;
+  color: #f0e6cc;
+  background: rgba(20, 10, 40, 0.9);
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  border-radius: 6px;
+}
+.pf-new input.pf-pin {
+  flex: 1 1 100%;
+}
+.pf-pin-form .mo-opt {
+  flex: 1 1 100%;
+}
+.pf-age {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 4px;
 }
 .pf-err {
   font-size: 12px;

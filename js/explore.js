@@ -74,6 +74,48 @@
   const FADE_MS = 280;
   // ── Echoes on the map ──
   const ECHO = { wander: 42, chase: 118, sight: 210, touch: 26, respawnMs: 8 * 60 * 1000, grace: 2.5 };
+  // ── Little explorer (a profile under 8, js/profiles.js) ──
+  // Just walk about, look at things and hear the music: no story (no quests, lectures, plot or incidents;
+  // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
+  // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
+  // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
+  // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
+  // there's something to fight. The campaign waits until they're older.
+  const KID_AGE = 8;
+  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
+  const KID_PLACES = [
+    'wrenford',
+    'hollowmere',
+    'corvanthe_road',
+    'gilden',
+    'moriquende',
+    'eynham',
+    'lantern',
+    'chepstead'
+  ];
+  const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
+  const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
+  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
+  const KID_HELLO = [
+    'Hello there, little wizard!',
+    'What a fine staff you have!',
+    'Lovely day for a walk.',
+    'Mind how you go!',
+    'Ooh, a wizard! Can you do a spell?',
+    'Have you seen the river? It sparkles.',
+    'Good day to you!'
+  ];
+  function isKid() {
+    const P = typeof Profiles !== 'undefined' ? Profiles : null; // a script-level const, not on window
+    if (!P || !P.ageOf) return false;
+    const a = P.ageOf();
+    return a != null && a < KID_AGE;
+  }
+  const kidBarredMap = id => {
+    if (!id) return false;
+    const m = id.startsWith('room:') ? id.slice(5).split('#')[0] : id;
+    return !KID_MAPS.has(m);
+  };
   // what a destroyed Echo leaves: quintessence, 'spill' (docs/world-design.md); a strong Echo leaves more
   const SPILL = {
     fire: ['cinderglass', '#ff8a3a'],
@@ -173,8 +215,13 @@
   };
   let awake = 2 * 60,
     drainAcc = 0;
-  const tired = () => awake >= AWAKE.tired;
+  const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
+    if (isKid()) {
+      awake = 0;
+      renderTired();
+      return;
+    }
     const before = awake;
     awake += min;
     if (before < AWAKE.warn && awake >= AWAKE.warn && awake < AWAKE.tired)
@@ -483,8 +530,9 @@
         n: ev.foes.length + (ev.wizard ? 1 : 0)
       };
     });
+    if (isKid() && !MAP.interior && KID_BOXER_MAPS[MAP.id] && !MAP._kidBoxers) MAP._kidBoxers = kidBoxers();
     actors = crews.concat(
-      (MAP.echoes || [])
+      (isKid() ? MAP._kidBoxers || [] : MAP.echoes || []) // no Echoes for a little explorer
         .filter(e => !(cleared[MAP.id + ':' + e.id] > now - ECHO.respawnMs))
         .map(e => {
           const strong = echoLeader(e).endsWith('_strong');
@@ -498,11 +546,39 @@
             face: Math.random() < 0.5 ? 1 : -1,
             walk: Math.random() * 6,
             strong,
-            img: imgOf('sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'),
+            img: imgOf(
+              e.kid
+                ? (fighters[e.foes[0][0]] || {}).sprite
+                : 'sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'
+            ),
             n: e.foes.length
           };
         })
     );
+  }
+  // a few lone boxers on the streets for a little explorer, well away from where you arrive
+  function kidBoxers() {
+    roadsOf();
+    const spawns = Object.values(MAP.spawns || {}),
+      far = i => {
+        const x = (i % COLS) * T + T / 2,
+          y = Math.floor(i / COLS) * T + T / 2;
+        return spawns.every(p => Math.hypot(p[0] - x, p[1] - y) > 9 * T) && !blocked(x, y);
+      },
+      pool = roadList.filter(far),
+      out = [];
+    for (let i = 0; i < KID_BOXER_MAPS[MAP.id] && pool.length; i++) {
+      const t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      out.push({
+        id: 'kid' + i,
+        kid: true,
+        foes: [[KID_BOXERS[i % KID_BOXERS.length], 0]],
+        x: (t % COLS) * T + T / 2,
+        y: Math.floor(t / COLS) * T + T / 2,
+        r: 140
+      });
+    }
+    return out;
   }
   function updateEchoes(dt) {
     for (const a of actors) {
@@ -616,7 +692,7 @@
     crews = [];
     parley = null;
     clashes = [];
-    if (MAP.interior || !window.ExploreBands) return;
+    if (MAP.interior || !window.ExploreBands || isKid()) return;
     const here = window.ExploreBands.BANDS.filter(b => b.map === MAP.id);
     if (!here.length) return;
     roadsOf();
@@ -1440,6 +1516,7 @@
         foes,
         hp: hpOf(key),
         fists: tired(),
+        easy: isKid(),
         allies: fighting.map(x => ({
           key: x.key,
           level: x.level,
@@ -1462,7 +1539,9 @@
     syncMusic();
     navGrid = null; // the door may have just opened
     addTime(20); // a fight takes a while
-    if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
+    if (isKid())
+      vit[key] = maxHp(key); // a little explorer keeps no wounds
+    else if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
     else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
     renderHp();
     // allies who fought: they keep their wounds; the fallen are gone
@@ -1489,6 +1568,12 @@
       gold += (MAP.ev || {}).gold || 0;
       toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
       grace = ECHO.grace;
+    } else if (won && a.e.kid) {
+      cleared[MAP.id + ':' + a.e.id] = Date.now();
+      actors = actors.filter(x => x !== a);
+      gold += KID_BOXER_GOLD;
+      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
+      grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
@@ -1505,10 +1590,14 @@
       a.y = a.e.y;
       a.tx = a.x;
       a.ty = a.y;
-      toast('You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.');
+      toast(
+        isKid()
+          ? 'Phew! You hop back up, good as new. Try again!'
+          : 'You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.'
+      );
       grace = ECHO.grace * 2;
     }
-    if (Year)
+    if (Year && !isKid())
       Year.afterFight(folkApi, {
         won,
         party: !!a.e.party,
@@ -1664,7 +1753,7 @@
     objs = objs.filter(o => !o.yearDoor);
     bridges = bridges.filter(o => !o.yearDoor);
     if (Year)
-      for (const d of Year.doors(folkApi)) {
+      for (const d of isKid() ? [] : Year.doors(folkApi)) {
         const mark = {
           kind: 'trapdoor',
           x: d.x,
@@ -2550,6 +2639,12 @@
           : 'Someone';
   }
   function talkTo(n) {
+    if (isKid()) {
+      showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
+        { label: '👋 Bye!' }
+      ]);
+      return;
+    }
     if (Folk && Folk.knows(n.role)) {
       Folk.talk(n, folkApi);
       return;
@@ -3271,6 +3366,10 @@
   async function enterMap(id, at, instant) {
     closeChart();
     if (busy) return;
+    if (isKid() && kidBarredMap(id) && !instant) {
+      toast("🚫 That way's too scary for now. Let's explore somewhere else!");
+      return;
+    }
     busy = true;
     keys.clear();
     target = null;
@@ -3313,9 +3412,11 @@
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
       if (!id.startsWith('room:')) visited.add(id);
-      if (Year) Year.onMap(folkApi);
-      if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
-      if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
+      if (!isKid()) {
+        if (Year) Year.onMap(folkApi);
+        if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
+        if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
+      }
       save();
       syncMusic();
     } catch (err) {
@@ -3429,7 +3530,7 @@
     } // older saves knew only world-map places
   }
   function takeExit(x) {
-    if (Year && !MAP.interior) {
+    if (Year && !MAP.interior && !isKid()) {
       const no = Year.blockExit(folkApi, x);
       if (no) {
         toast(no);
@@ -3553,8 +3654,9 @@
           : '')
     );
   };
+  const kidBarredLoc = l => isKid() && (l.id === 'corvanthe' || (!!l.map && kidBarredMap(l.map)));
   function reachable(l) {
-    return !l.locked && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
+    return !l.locked && !kidBarredLoc(l) && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
   }
   function visible(l) {
     return l.known || found.has(l.id) || (l.seenFrom || []).some(id => found.has(id));
@@ -3601,8 +3703,8 @@
     } else if (isHere) {
       label = worldMode === 'travel' ? 'Stay here' : 'You are here';
       can = worldMode === 'travel';
-    } else if (l.locked) {
-      label = 'Not yet';
+    } else if (l.locked || kidBarredLoc(l)) {
+      label = kidBarredLoc(l) ? '🚫 Too scary' : 'Not yet';
     } else if (!reachable(l)) {
       label = 'Unknown';
     } else if (worldMode !== 'travel') {
@@ -4543,6 +4645,7 @@
   function applyMagic() {
     const d = chars && chars.hero;
     if (!d || !hero) return;
+    if (isKid() && !(magic && magic.grad)) magic = fullMagic(hero.elem); // a little explorer knows it all
     if (!magic) magic = freshMagic();
     d.known = magic;
     d.forbidden = [oppOf(hero.elem)];
@@ -4929,7 +5032,7 @@
         save();
       } // saved before the intro, so closing during it loses nothing
       // a new wizard gets the introduction scroll, with the theme playing on under it
-      if (h && !edit && window.ExploreIntro) await window.ExploreIntro.play(el.root, h);
+      if (h && !edit && window.ExploreIntro && !isKid()) await window.ExploreIntro.play(el.root, h);
     } finally {
       stopTheme();
       creating = false;
@@ -5016,7 +5119,7 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
-    else if (!(Folk && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
+    else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
   // (by length: TOAST_MS + TOAST_PER_CHAR, up to TOAST_MAX_MS), only count down
@@ -5198,7 +5301,7 @@
       if (moved > 0.1) hideSay();
     }
     if (grace > 0) grace -= dt;
-    if (Year && (yearT += dt) > 2) {
+    if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
       if (busy) return;
@@ -6108,6 +6211,7 @@
     setWizard(Math.max(0, wizKeys.indexOf(saved || 'eldrin')));
     renderClock();
     renderTired();
+    if (isKid()) KID_PLACES.forEach(id => found.add(id)); // every place a little explorer may go is on the map
     if (!hero && window.ExploreHero && opts.random) await randomGraduate();
     else if (!hero && window.ExploreHero) await createHero(false);
     else {
