@@ -2,6 +2,8 @@
 // Named player profiles saved on this device (localStorage 'wd-profiles'): win rates, who you've
 // beaten, favourite wizards, rank/XP progression and recent matches. game.js reports results through
 // Profiles.record*() and maps seats to profiles with Profiles.seats; training and the balance sim never record.
+// Each profile can carry a date of birth (month and year, `born: {y, m}`) for age-restricted content:
+// Profiles.ageOk(minAge, who) is false when the age isn't known, so guests and older profiles are kept out.
 // Uses game.js globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before game.js.
 const Profiles = (() => {
   const KEY = 'wd-profiles',
@@ -48,10 +50,11 @@ const Profiles = (() => {
   }
 
   const rec = () => ({ g: 0, w: 0, l: 0, d: 0 });
-  function blank(name) {
+  function blank(name, born) {
     return {
       id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name,
+      born: born || null,
       created: Date.now(),
       lastPlayed: null,
       xp: 0,
@@ -95,12 +98,64 @@ const Profiles = (() => {
   const charCol = k => (typeof CHAR_DEFS !== 'undefined' && CHAR_DEFS[k] && CHAR_DEFS[k].col) || '#f0cc6a';
   const isChar = k => typeof CHAR_DEFS !== 'undefined' && !!CHAR_DEFS[k];
 
+  // ── Age ──
+  // A date of birth is a month and year ({y, m}, m 1–12); no day, so it asks for as little as it can.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const AGE_MAX = 110;
+  function cleanBorn(y, m) {
+    y = parseInt(y, 10);
+    m = parseInt(m, 10);
+    const now = new Date();
+    if (!y || !m) return { error: 'Enter your month and year of birth.' };
+    if (m < 1 || m > 12 || y < now.getFullYear() - AGE_MAX)
+      return { error: 'That date of birth looks wrong.' };
+    if (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth() + 1))
+      return { error: "That date of birth hasn't happened yet." };
+    return { born: { y, m } };
+  }
+  // Age in whole years (a birthday month counts from its first day); null when unknown
+  function ageOfProfile(p, now) {
+    if (!p || !p.born) return null;
+    now = now || new Date();
+    let a = now.getFullYear() - p.born.y;
+    if (now.getMonth() + 1 < p.born.m) a--;
+    return Math.max(0, a);
+  }
+  // who: a profile id, a seat ('p1', 'p2', …) or nothing for the active profile
+  const profileFor = who =>
+    who == null ? active() : db.list[who] || (seats[who] !== undefined ? db.list[seats[who]] : null) || null;
+  const ageOf = who => ageOfProfile(profileFor(who));
+  // May this player see content rated minAge+? Unknown age (guest, no date of birth) → no.
+  function ageOk(minAge, who) {
+    const a = ageOf(who);
+    return a != null && a >= minAge;
+  }
+  // The youngest age among the profiles seated in this match (null if none is known), so content
+  // shown to everyone at the screen can follow the youngest player.
+  function youngest() {
+    const ages = Object.values(seats)
+      .map(id => ageOfProfile(db.list[id]))
+      .filter(a => a != null);
+    return ages.length ? Math.min(...ages) : null;
+  }
+  function setBorn(id, y, m) {
+    const p = db.list[id];
+    if (!p) return { error: 'No such profile.' };
+    const b = cleanBorn(y, m);
+    if (b.error) return b;
+    p.born = b.born;
+    save();
+    return { profile: p };
+  }
+
   // ── Profile management ──
-  function create(name) {
+  function create(name, y, m) {
     name = cleanName(name);
     if (!name) return { error: 'Enter a name.' };
     if (byName(name)) return { error: 'That name is taken.' };
-    const p = blank(name);
+    const b = cleanBorn(y, m);
+    if (b.error) return b;
+    const p = blank(name, b.born);
     db.list[p.id] = p;
     save();
     return { profile: p };
@@ -315,10 +370,25 @@ const Profiles = (() => {
     refreshChip();
   }
 
+  // Month and year pickers for a date of birth
+  function bornPickers(pre, born) {
+    const y0 = new Date().getFullYear();
+    const mo = MONTHS.map(
+      (n, i) => `<option value="${i + 1}"${born && born.m === i + 1 ? ' selected' : ''}>${n}</option>`
+    ).join('');
+    let ys = '';
+    for (let y = y0; y >= y0 - AGE_MAX; y--)
+      ys += `<option value="${y}"${born && born.y === y ? ' selected' : ''}>${y}</option>`;
+    return (
+      `<span class="pf-born"><span>Born</span>` +
+      `<select id="${pre}-m" aria-label="Month of birth"><option value="">Month</option>${mo}</select>` +
+      `<select id="${pre}-y" aria-label="Year of birth"><option value="">Year</option>${ys}</select></span>`
+    );
+  }
   function newForm(btnLabel) {
     return `<form class="pf-new" id="pf-new-form" autocomplete="off">
       <input id="pf-new-name" maxlength="${NAME_MAX}" placeholder="Enter your name" aria-label="Your name">
-      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button></form><div class="pf-err" id="pf-err"></div>`;
+      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button>${bornPickers('pf-new')}</form><div class="pf-err" id="pf-err"></div>`;
   }
   function profileRow(p, attrs, extra) {
     const r = rankOf(p.xp);
@@ -445,6 +515,7 @@ const Profiles = (() => {
       .join('');
     return `<div class="mo-title">${esc(p.name)}</div>
       <div class="pf-rank">${r.ico} ${r.name}</div>
+      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) : 'Age not set'}</div>
       <div class="pf-xpbar"><div style="width:${Math.round(r.pct * 100)}%"></div></div>
       <div class="pf-xptxt">${p.xp} XP${r.next ? ' · ' + (r.next.xp - p.xp) + ' to ' + r.next.name : ' · Highest rank'}</div>
       <div class="pf-tiles">${tile(p.games, 'Games')}${tile(pct({ g: p.games, w: p.wins }) + '%', 'Win rate')}${tile(`${p.wins}-${p.losses}-${p.draws}`, 'W-L-D')}
@@ -463,6 +534,7 @@ const Profiles = (() => {
       <div class="pf-section">Recent matches</div>${hist || '<div class="pf-empty">No matches yet. Training doesn\'t count.</div>'}
       <div class="pf-section">Manage</div>
       <form class="pf-new" id="pf-rename-form" autocomplete="off"><input id="pf-rename" maxlength="${NAME_MAX}" value="${esc(p.name)}" aria-label="Name"><button class="mo-opt" type="submit">Rename</button></form>
+      <form class="pf-new" id="pf-born-form" autocomplete="off">${bornPickers('pf-born', p.born)}<button class="mo-opt" type="submit">${p.born ? 'Save' : 'Set age'}</button></form>
       <div class="pf-err" id="pf-err"></div>
       <button class="mo-opt pf-del" data-del="${p.id}">Delete profile</button>
       <button class="btn btn-training-back-btn" data-act="back">← Back</button>`;
@@ -502,7 +574,7 @@ const Profiles = (() => {
       e.preventDefault();
       const err = $('pf-err');
       if (e.target.id === 'pf-new-form') {
-        const res = create($('pf-new-name').value);
+        const res = create($('pf-new-name').value, $('pf-new-y').value, $('pf-new-m').value);
         if (res.error) {
           err.textContent = res.error;
           return;
@@ -521,6 +593,13 @@ const Profiles = (() => {
         }
         render();
         refreshChip();
+      } else if (e.target.id === 'pf-born-form') {
+        const res = setBorn(viewId, $('pf-born-y').value, $('pf-born-m').value);
+        if (res.error) {
+          err.textContent = res.error;
+          return;
+        }
+        render();
       }
     });
     ov.addEventListener('click', e => {
@@ -584,6 +663,10 @@ const Profiles = (() => {
   return {
     create,
     rename,
+    setBorn,
+    ageOf,
+    ageOk,
+    youngest,
     remove,
     setActive,
     active,
