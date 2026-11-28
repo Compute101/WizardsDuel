@@ -884,6 +884,133 @@ for _r, (_y0, _y1) in enumerate([(631, 748), (757, 872), (880, 999)]):
     for _c, (_x0, _x1) in enumerate([(866, 982), (991, 1106), (1115, 1231)]):
         RECTS28['tr_elfpath_%d%d' % (_r, _c)] = (_x0 + 1, _y0 + 1, _x1 - _x0 - 2, _y1 - _y0 - 2)
 
+# ── sheets 29 and 30, from the user: Gilden's great buildings (29: the gnome airship at its mooring mast,
+#    a merchant palace, a dockside warehouse with its hoist, a galleon moored at a stone stage) and five
+#    market stalls (30: cloth, lamps and rope, pies and bread, tools, charms) for Hollowmere's and Gilden's
+#    markets. Drawn at about twice the first sheets' scale (KIND_SCALE in js/explore_pieces.js) ──
+RECTS29 = {
+    k: _pad(v, 4)
+    for k, v in {
+        'airship': (66, 8, 631, 504),
+        'palace': (763, 7, 759, 507),
+        'warehouse': (20, 534, 746, 463),
+        'galleon': (796, 534, 719, 464),
+    }.items()
+}
+RECTS30 = {
+    k: _pad(v, 4)
+    for k, v in {
+        'stallCloth': (33, 22, 461, 432),
+        'stallLamps': (529, 22, 453, 436),
+        'stallBakery': (1025, 22, 483, 432),
+        'stallTools': (146, 502, 521, 460),
+        'stallCharms': (786, 501, 589, 450),
+    }.items()
+}
+
+# ── sheet 31, from the user: one ship at rest from five sides, each drawn on its own picture
+#    (sprites/ruins/ships_source/<piece>.png), laid out on one sheet by `python3 tools/cut_ruins_tileset.py
+#    --ships` (SHIP_LAYOUT). shipBow: three-quarter bow, facing left; shipFront: bow-on; shipBack: stern-on;
+#    shipStern: three-quarter stern, the stern to the left; shipSide: side-on, the stern to the left. Each hull
+#    is cut off at its waterline (WATERLINE, sheet y) so the ship floats on the map's water. ──
+SHIP_LAYOUT = [
+    ('shipBow', 0, 0, (194, 17, 1118, 1155), 960),
+    ('shipFront', 1312, 0, (332, 17, 979, 1151), 1000),
+    ('shipBack', 2624, 0, (292, 17, 1019, 1149), 1010),
+    ('shipStern', 0, 1199, (318, 18, 1276, 968), 880),
+    ('shipSide', 1536, 1199, (160, 17, 1419, 949), 860),
+]
+# above each deck (sheet y) the ratlines hold specks of the dark background; those are bluish-black, the ship's
+# own outlines are brown, so dark pixels with no warmth are knocked out there (`unspeck`)
+DECK = {'shipBow': 560, 'shipFront': 560, 'shipBack': 470, 'shipStern': 1199 + 400, 'shipSide': 1199 + 590}
+RECTS31 = {n: _pad((x + a, y + b, c - a + 1, d - b + 1), 4) for n, x, y, (a, b, c, d), _ in SHIP_LAYOUT}
+WATERLINE = {n: y + w for n, x, y, _, w in SHIP_LAYOUT}
+
+
+def compose_ships():
+    sheet = Image.new('RGB', (3936, 2223), (14, 16, 22))
+    for n, x, y, _, _ in SHIP_LAYOUT:
+        sheet.paste(Image.open(os.path.join(DIR, 'ships_source', n + '.png')).convert('RGB'), (x, y))
+    sheet.save(os.path.join(DIR, 'tileset31_source.png'))
+    print('tileset31_source.png composed')
+
+
+def unspeck(c, deck, top):
+    a = np.array(c).astype(int)
+    rows = max(0, min(a.shape[0], deck - top))
+    r, g, b = a[:rows, :, 0], a[:rows, :, 1], a[:rows, :, 2]
+    dark = (np.maximum(np.maximum(r, g), b) < 70) & (r <= b + 6)
+    a[:rows, :, 3] = np.where(dark, 0, a[:rows, :, 3])
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def sink(c, y, top):
+    """cut a hull off at its waterline (sheet y; the crop's top is at sheet y `top`) and darken the last
+    rows above it, wet where it meets the water"""
+    a = np.array(c).astype(float)
+    cut = max(0, min(a.shape[0], y - top))
+    a[cut:, :, 3] = 0
+    wet = 18
+    for i in range(max(0, cut - wet), cut):
+        k = 1 - 0.45 * (i - (cut - wet)) / wet
+        a[i, :, :3] *= k
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+# ── sheets 32–34, from the user: Gilden's second pass (docs/art-prompts.md, "Gilden, second pass"). 32 the
+#    harbour (lighters in the three houses' colours, piles, a bollard, the treadwheel crane, anchor, capstan,
+#    the Fish Market's stalls, nets, pots, fish crates and barrels, rope, house-marked crates, a gangplank,
+#    Fettle's hull on the slip, timber, tar); 33 the civic buildings (the Exchange, the Customs House, the
+#    Guildhall, the Harbour Light, the Sky Office, the Ore Gate, the Old Man of the Narrows, Vellacourt House shut
+#    up); 34 Gilden's own merchant houses (stepped-gable fronts, backs and gable ends in five colours, and a
+#    counting-house). Sizes in KIND_SCALE (js/explore_pieces.js) ──
+RECTS32 = {
+    k: _pad(v, 2)
+    for k, v in {
+        'lighterRed': (39, 23, 290, 145),
+        'lighterBlue': (366, 23, 286, 146),
+        'lighterViolet': (689, 23, 289, 145),
+        'pierPiles': (1062, 11, 129, 160),
+        'bollard': (1303, 54, 96, 90),
+        'dockCrane': (19, 172, 371, 289),
+        'gdAnchor': (631, 202, 220, 224),
+        'gdFishStall': (868, 180, 332, 259),
+        'gdEelStall': (1211, 180, 299, 259),
+        'capstan': (433, 271, 188, 156),
+        'netRack': (16, 464, 345, 190),
+        'lobsterPots': (374, 467, 203, 136),
+        'herringBarrels': (1032, 458, 212, 145),
+        'ropeCoils': (1295, 470, 213, 140),
+        'fishCrates': (599, 488, 397, 110),
+        'gangplank': (1011, 585, 330, 193),
+        'crateAnchor': (412, 617, 164, 123),
+        'crateForge': (591, 617, 171, 124),
+        'crateScale': (774, 618, 170, 122),
+        'slipHull': (33, 676, 693, 320),
+        'timberStack': (745, 778, 387, 200),
+        'tarBarrels': (1162, 750, 336, 216),
+    }.items()
+}
+RECTS33 = {
+    k: _pad(v, 2)
+    for k, v in {
+        'exchange': (36, 0, 578, 380),
+        'customsHouse': (639, 5, 414, 381),
+        'guildhall': (1080, 12, 440, 372),
+        'harbourLight': (9, 379, 321, 346),
+        'skyOffice': (330, 393, 236, 303),
+        'oreGate': (612, 385, 416, 297),
+        'seaGodStatue': (1119, 384, 334, 324),
+        'palaceShut': (210, 675, 1144, 334),
+    }.items()
+}
+_G34 = [(36, 270, 497, 725, 954), (28, 278, 528, 771, 1009), (38, 286, 533, 779, 1024)]
+RECTS34 = {'countingHouse': (1184, 8, 348, 416)}
+for _i in range(5):
+    RECTS34['gdHouse%d' % (_i + 1)] = (_G34[0][_i], 2, 200, 406)
+    RECTS34['gdBack%d' % (_i + 1)] = (_G34[1][_i], 409, 216, 268)
+    RECTS34['gdSide%d' % (_i + 1)] = (_G34[2][_i], 681, 204, 319)
+
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
 ERASE = {'armillary': [(150, 0, 372, 325)]}
 
@@ -1042,6 +1169,67 @@ SHEETS = {
         square=TR,
         holes=40,
     ),
+    '29': dict(
+        src='tileset29_source.png',
+        bg=(16, 17, 22),
+        rects=RECTS29,
+        ground=set(),
+        out='ruins29',
+        key='29',
+        clean=True,
+        holes=40,
+    ),
+    '30': dict(
+        src='tileset30_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS30,
+        ground=set(),
+        out='ruins30',
+        key='30',
+        clean=True,
+        holes=40,
+    ),
+    '31': dict(
+        src='tileset31_source.png',
+        bg=(14, 16, 22),
+        rects=RECTS31,
+        ground=set(),
+        out='ruins31',
+        key='31',
+        clean=True,
+        holes=3,
+        shrink=0.5,
+    ),
+    '32': dict(
+        src='tileset32_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS32,
+        ground=set(),
+        out='ruins32',
+        key='32',
+        clean=True,
+        holes=40,
+    ),
+    '33': dict(
+        src='tileset33_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS33,
+        ground=set(),
+        out='ruins33',
+        key='33',
+        clean=True,
+        holes=40,
+    ),
+    '34': dict(
+        src='tileset34_source.png',
+        bg=(14, 16, 22),
+        rects=RECTS34,
+        ground=set(),
+        out='ruins34',
+        key='34',
+        clean=True,
+        holes=40,
+    ),
     '3': dict(
         src='tileset3_source.png',
         bg=(13, 16, 21),
@@ -1062,6 +1250,7 @@ STYLES = {
     'slate': dict(roof=(215, 0.35, 0.85)),  # blue-grey slate
     'moss': dict(roof=(95, 0.55, 0.75)),  # green-glazed tiles
     'sand': dict(stone=((1.16, 0.98, 0.72), 1.0)),  # terracotta on sandstone
+    'rose': dict(stone=((1.1, 0.9, 0.92), 1.0)),  # rose-pink stone (Gilden's Quarrender House)
     'dusk': dict(roof=(275, 0.55, 0.75), stone=((0.85, 0.85, 1.0), 0.72)),  # college purple, dark stone
     'char': dict(roof=(20, 0.12, 0.55), stone=((0.95, 0.95, 1.0), 0.85)),  # burnt, weathered
     'ash': dict(
@@ -1074,6 +1263,9 @@ STYLES = {
 HOUSE_STYLES = ['slate', 'moss', 'sand', 'dusk', 'char']
 _TR = ['%d%d' % (r, c) for r in range(3) for c in range(3)] + ['alt00', 'alt02', 'alt20', 'alt22']
 RECOLOUR = {
+    '29': {
+        'palace': ['sand', 'rose']
+    },  # Gilden's palaces: Ashcombe sandstone, Quarrender rose, Varenne marble
     '1': dict(
         {h: HOUSE_STYLES + ['burnt'] for h in ['house1', 'house2', 'house3', 'house4', 'house5', 'house6']},
         **{g: ['ash'] for g in ['grass', 'grass2', 'dirtGrass', 'flagCracked', 'flagMoss']}
@@ -1280,6 +1472,8 @@ def transparent_sheet(path, bg, holes=0):
 
 
 def main():
+    if '--ships' in sys.argv:
+        return compose_ships()
     which = sys.argv[sys.argv.index('--sheet') + 1] if '--sheet' in sys.argv else None
     base = {}
     for key, sh in SHEETS.items():
@@ -1309,6 +1503,10 @@ def cut(sh, write=True):
             lum = a[..., :3].mean(2)
             a[..., 3] = np.clip((lum - lo) / (hi - lo), 0, 1) * a[..., 3]
             c = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        if k in WATERLINE:
+            c = sink(c, WATERLINE[k], y)
+        if k in DECK:
+            c = unspeck(c, DECK[k], y)
         if sh.get('clean'):
             c = drop_edge_scraps(c, 1.0 if sh['clean'] == 'strict' else 0.15)
         if k not in sh['ground']:
@@ -1352,7 +1550,9 @@ def cut(sh, write=True):
 
 def pack(crops, name):
     order = sorted(crops, key=lambda k: -crops[k].size[1])
-    W = 1024
+    W = max(
+        1024, max(c.size[0] for c in crops.values())
+    )  # wider only for a piece wider than 1024 (palaceShut)
     x = y = rh = 0
     pos = {}
     for k in order:

@@ -92,11 +92,181 @@ The fat Bulldogs, the seated students, the lecturers and the examiner are done (
 
 | Sheet / pieces | What | Stands in now | Used by | [PIECES] |
 |---|---|---|---|---|
-| market stalls (a sheet of their own) | the stalls of Hollowmere's market | carts, crates, sacks and barrels from sheet 14 stand in (`tools/mapgen/hollowmere.js`, the boom-town block) | add the pieces to the cutter, then place them in the plaza | four or five market stalls seen from above at a slight angle, no snow: striped canvas awnings on wooden frames, one with bolts of cloth, one with lamps and rope, one with pies and loaves, one with tools and crowbars, one with charms and bottles |
-| `sprites/ruins/tileset29_source.png`, pieces `airship`, `palace`, `warehouse` (placeholders `piece_airship`, `piece_palace`, `piece_warehouse`) | Gilden's Skyport and Hill | the Mooring Mast stands empty (`spireTower`); the palaces are a townhouse, the hall and a damaged house; warehouses are ordinary houses | `tools/mapgen/gilden.js` | a gnome airship moored nose-first at a lattice mast (a gas-bag with brass ribs, a wooden gondola, propellers); a grand merchant palace with a gilt dome and a balcony; a tall dockside warehouse with a hoist beam and loading doors; a merchant ship's stern at a quay |
 
 Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
 sheet is still wanted: its piece list is in Part 2, 5b.
+
+#### Wrenford's own art (sheets 37–38)
+
+The rule: never reuse art that doesn't fit a place; make new art for it. Wrenford is a prosperous, well-kept
+university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's ruined-city pieces, mossy,
+ivy-hung and bannered in the Collegium's purple. They stay on the map until their own art arrives (the town would
+be empty without its library and church); this is what each is meant to be:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
+| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
+| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
+| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
+| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
+| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
+| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
+| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
+| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
+| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
+| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
+| Hollowmere's cottages | the town's houses (still wanted from 5b): honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+
+**Prompt.** Attach `sprites/ruins/tileset_source.png` and `tileset34_source.png` (Gilden's houses) for the style and
+scale. Replace `[PIECES]` with one sheet's list:
+
+> Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached sheets. A
+> prosperous, well-kept English university town in honey-coloured limestone with grey slate and lead roofs, like
+> Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no glowing
+> magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no grid lines,
+> no dividers, no text, no shadows touching other pieces. The pieces: [PIECES]
+
+- **Sheet 37, buildings** (`tileset37_source.png`): the Remnant Library, a domed round library like a rotunda with a
+  columned porch and a lantern on the dome, about as wide as the attached palace; the University Church, a gothic
+  church front with a tall traceried window of clear and amber glass and a slender spire; a college gate tower,
+  square, three storeys, an arched gateway through the bottom with oak doors, a clock face and battlements; the
+  Examination Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
+  office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded Laboratory, a
+  small round stone tower with a copper roof, big leaded windows and brass vents, standing alone; three town houses
+  in honey stone with slate roofs and painted doors, from the front, and the same three from behind and from the
+  side.
+- **Sheet 38, props** (`tileset38_source.png`): the Great Orrery, a large polished brass orrery of planets on arms
+  on a carved stone plinth, taller than a man, the size of a small cottage; a stone bust of a scholar on a
+  plinth; the Orrin Memorial, a tall stone figure of a robed magister with a staff on a stepped base and a bronze
+  plaque; a wooden bench with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on
+  top; a testing circle of chalk glyphs on flagstones (flat, for the ground); a wooden landing stage with mooring
+  posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's stall; a handcart of
+  books.
+
+When they arrive: cut them with `python3 tools/cut_ruins_tileset.py` (`RECTS37` / `RECTS38`), set their sizes from a
+map render with a test wizard (see `CLAUDE.md`, "Placeholder art"), and swap them in `tools/mapgen/wrenford.js`
+where the table says. Each is a `piece` placeholder in `js/placeholders.js` (`piece_wr_*`).
+
+#### Gilden, third pass (sheets 35–36)
+
+Never reuse art that doesn't fit a place (the user's rule): if nothing suits, leave it out and ask for art here.
+Gilden takes only the first town sheets (1–5), less the pieces that don't suit a rich port, and its own (29–34);
+`tools/mapgen/gilden.js` refuses to build otherwise. What's still missing, and what stands in now:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| a slate merchant house (`gdHouse3`) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
+| a counting-house (`countingHouse`) | the Charterhouse in the Caravanserai | `charterhouse` |
+| a blue merchant house (`gdHouse5`) | the Narrows Office, House Varenne's shipping office on the quay | `narrowsOffice` |
+| nothing (Corvanthe's banners were taken out) | the three houses' banners at their palace gates | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender` |
+| nothing | Vellacourt's bare banner pole | `bannerVellacourt` |
+| nothing (the rubble walls were taken out) | the palaces' garden railings | `railing`, `railGate` |
+| nothing (the Drift's kites were taken out) | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
+| nothing | something kept up on the mole by the Harbour Light | `moleFigurehead` |
+| a house-marked crate (`crateScale`) | the quintessence strongbox going south under guard | `quintBox` |
+| nothing (the Master stands by the Charterhouse) | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
+| the plain cart (`cart`, sheet 2) | copper ore come down the Ore Road | `oreWagon` |
+| nothing (a Corvanthe well, far too big, was taken out) | a well for Exchange Square | `gdWell` |
+
+**Prompt.** Attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png` for the style. Replace `[PIECES]`:
+
+> Top-down 3/4 view pixel-art game assets in exactly the same style and palette as the attached sheets. A rich,
+> well-kept merchant port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true
+> proportion to the attached sheets' buildings and props. Loose separate pieces on a flat #101217
+> background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+> pieces. The pieces: [PIECES]
+
+- **Sheet 35, buildings** (`tileset35_source.png`): the
+  Salt Purse, a low two-storey dockside tavern, wider than a merchant house, tarred timber over a stone ground
+  floor, small leaded windows, a hanging sign of a leather purse spilling salt, a coil of rope and a bench by the
+  door; the Charterhouse, a solid three-storey stone hall with a wide arched cart gate, iron-studded doors, a
+  balcony where the Master reads out the charters, a carved caravan wagon over the gate and the three houses'
+  small shields under it; the Narrows Office, a narrow two-storey shipping office painted deep blue with a silver
+  anchor sign and a bow window full of ship models.
+- **Sheet 36, props** (`tileset36_source.png`): three silk
+  banners on tall gilt-topped poles, about twice a door's height, one red with a gold flame over a hammer,
+  one deep blue with a silver anchor, one violet with a gold winged scale; a fourth pole, bare, with a scrap of
+  torn gold cloth and a coin mark half scraped off; a stretch of black wrought-iron railing with gilt spear-head
+  finials on a low stone plinth, about chest high to a person, between two stone gate piers topped with urns, and a matching
+  double gate; two gnome wind kites in brass and coloured silk flying from tether posts with winches, the kite
+  high above the post; a brass wind gauge on a pole with spinning cups and a little propeller; a ship's
+  figurehead (a crowned sea-queen) restored, painted and gilded, mounted on a clean stone plinth with a brass
+  plaque; an iron-bound strongbox sealed with three red wax seals on a handcart, about knee high, with a glowing
+  violet light through its keyhole, and a halberd stand beside it; the Charter Board, a big notice board under its
+  own small slate roof, covered in charters with red and blue seals, about a man's height; a slate on an easel
+  listing sailings in chalk; a city well-head in pale stone with a gilt wrought-iron crown, a pulley and a
+  brass cup on a chain, a little brass coin-box on its rim, the rim about waist high to a person; a heavy wagon of green-streaked copper ore with iron-tyred wheels, about a man's
+  height.
+
+When they arrive: set each piece's `KIND_SCALE` by checking it beside a wizard in a map render (see `CLAUDE.md`,
+"Placeholder art"), and swap them in
+`tools/mapgen/gilden.js`. Each is a `piece` placeholder in `js/placeholders.js` (`piece_gd3_*`).
+
+#### Gilden, second pass (sheets 32–34): arrived
+
+All three sheets have arrived and are in the game (see `docs/gilden-design.md`, "As built"). The table and prompt are
+kept as a record and as a model for the next city's set. Still borrowed in Gilden: the Salt Purse (Hollowmere's
+tavern), the Charterhouse and the Narrows Office (the townhouse), the Skyport's kites and the mole's figurehead.
+
+Gilden's first art is in (sheets 29–31: palaces, airship, warehouses, ships, stalls). Most of the rest of the city
+still borrows pieces from Corvanthe's ruined districts, so its harbour looks abandoned, and some pieces are far too
+big for it. What each stand-in is meant to be:
+
+| Stand-in now (piece, sheet) | Meant to be | Real piece |
+|---|---|---|
+| the mossy, slime-hung `rowboat` from the Sunken Harbour (sheet 19), 3½ tiles long | the houses' lighters and jolly-boats, painted in house colours (`LORE.boats`) | `lighterRed`, `lighterBlue`, `lighterViolet` |
+| `pilesRope` (drowned piles with a rope, sheet 19), as wide as a cottage | mooring piles at a pier's end | `pierPiles` |
+| `postRing` (a tiny ring post, sheet 2) | iron bollards on the quay and piers | `bollard` |
+| the small gallows-like `crane` (sheet 2) at each pier's root | a treadwheel dock crane (`LORE.crane`: two men walk inside the wheel) | `dockCrane` |
+| the torn, burnt `awningRed` / `awningCream` / `awningPurple` (Cindergate) | the Fish Market's stalls | `gdFishStall`, `gdEelStall` |
+| `lobsterPots1`, `netFrame1/2`, `nets` (mossy, from the Drowned Quarter) | clean nets drying on racks, lobster pots, fish crates | `netRack`, `lobsterPots`, `fishCrates`, `herringBarrels` |
+| `watchTower` (ruined and smoking) on the mole | the Harbour Light, a working lighthouse | `harbourLight` |
+| `hall` (purple banners, a book crest) | the Customs House, and the Guildhall | `customsHouse`, `guildhall` |
+| `temple` (a purple gothic church) | the Gilded Exchange, gilt-domed | `exchange` |
+| `seaGod` (mossy, half drowned) | the Old Man of the Narrows, a kept-up statue with coins in his basin | `seaGodStatue` |
+| `watchTower` on Beacon Hill | the Sky Office | `skyOffice` |
+| `stoneArch` | the Ore Gate, a city gate with towers | `oreGate` |
+| `house3_dusk` (a broken cottage) | Vellacourt House, a palace shut up and stripped | `palaceShut` |
+| `boat`, `scaffold1/2`, `rowboatWreck` | Fettle's Yard: a hull on the slipway | `slipHull`, `timberStack`, `tarBarrels` |
+| Hollowmere's cottages on every street | Gilden's own merchant houses (tall, narrow, stepped gables) | `gdHouse*`, `gdBack*`, `gdSide*`, `countingHouse` |
+
+**Prompt for sheets 32–34.** Attach `sprites/ruins/tileset29_source.png` and `tileset30_source.png` (Gilden's palace,
+warehouse and stalls) so the new pieces come out in the same style and at the same scale. Replace `[PIECES]` with
+one sheet's list:
+
+> Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached sheets (the
+> palace is about 760 px wide, the warehouse about 750 px, a market stall about 460 px). A rich, well-kept merchant
+> port: clean paint, gilt and brass, no moss, no ruin, no snow. Loose separate pieces on a flat #101217 background,
+> 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces.
+> The pieces: [PIECES]
+
+- **Sheet 32, the harbour** (`tileset32_source.png`): three small rowing boats (lighters) afloat, each about 240 px
+  long, hulls painted red, blue and violet with a house mark on the bow, oars shipped, no moss; a pair of tarred
+  mooring piles bound with rope, about 120 px wide; a single iron bollard, about 50 px tall; a wooden treadwheel
+  dock crane with a jib and a hook, about 300 px tall; a capstan; a big iron anchor laid on the stones; two fish
+  stalls with blue-and-white awnings, one with herring, cod and a big crab on ice, one with eels in buckets; nets
+  drying on a wooden rack; a stack of lobster pots; three fish crates; herring barrels; coils of rope; crates
+  stencilled with house marks (an anchor, a flame over a hammer, a winged scale); a gangplank; a ship's hull half
+  planked on a slipway; a stack of timber; tar barrels by a small fire.
+- **Sheet 33, the civic buildings** (`tileset33_source.png`): the Gilded Exchange, a domed marble hall with a gilt
+  dome, columns and four niches with statues, one niche empty, about 760 px wide; the Customs House, a broad grey
+  stone building with a clock and the city's arms over the door; the Guildhall, half-timbered on a stone ground
+  floor with guild banners; the Harbour Light, a tall white-and-red lighthouse on rocks with a lit lamp room; the
+  Sky Office, a small brass-and-glass gnome booth with a ticket window and a propeller weathervane; the Ore Gate, a
+  city gate with two round towers and a portcullis, about 500 px wide; the Old Man of the Narrows, a bearded
+  sea-god statue with a trident over a basin of coins, clean stone; Vellacourt House, the same palace as the
+  attached one but shut up: shutters closed, banners torn down, the gate chained, weeds on the steps, the gilt
+  scraped off.
+- **Sheet 34, Gilden's houses** (`tileset34_source.png`): tall narrow merchant houses with stepped gables facing
+  the street (Hanseatic, like Lübeck or Bruges), three to four storeys, a hoist beam in each gable, in five colour
+  ways (red brick, cream render, slate grey, ochre, pale blue), each about 220 px wide; the same houses seen from
+  behind; their gable ends from the side; a counting-house with iron shutters and a brass plate by the door.
+
+When they arrive: cut them with `python3 tools/cut_ruins_tileset.py` (new `RECTS32`–`RECTS34`, `KIND_SCALE` like
+sheet 29's), then swap them in `tools/mapgen/gilden.js` where the table says. The main ones are registered as
+`piece` placeholders in `js/placeholders.js` (`piece_gd_*`), so `node tools/placeholders.js` lists what's still
+missing.
 
 ### Battle backdrops
 
@@ -112,7 +282,6 @@ sheet is still wanted: its piece list is in Part 2, 5b.
 | File | What | Stands in now | Used by | [SETTING] |
 |---|---|---|---|---|
 | `backgrounds/deck.jpg` (1672×941; placeholder `arena_deck`) | the boarding fights in Run the Narrows (`js/sailing.js`) | the Drowned Quarter's painting | `fight()` in `js/sailing.js` | the deck of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with grappling hooks biting into it, a black-sailed Varg raider with a wolf's-head prow grinding alongside, spray; open planking in the foreground for the fighters to stand on |
-| `backgrounds/gilden.jpg` (1672×941; placeholder `arena_gilden`) | Gilden's battle backdrop (the bravos in town) | Hollowmere's painting (`ARENA_MAPS.gilden` in `js/explore.js`) | `ARENA_MAPS.gilden` | a rich harbour city's quay at dusk: marble warehouses and counting-houses, cranes, a forest of masts, a gilt dome on the hill behind and a gnome airship moored at a lattice mast; cobbles in the foreground for the fighters to stand on |
 
 Also wanted: `wound` (Part 2, 5a) and the duel wizards' own grounds (Part 2, section 1, item 6).
 
@@ -205,7 +374,7 @@ Every place's backdrop is done but one (the done ones and their settings are in 
 
 #### 5b. Wrenford's own tileset (one sheet, tileset house rules)
 
-Wrenford is built from Hollowmere's houses at the moment. A sheet of its own would make it look like a university town. Attach `tileset4_source.png` and `tileset16_source.png` as references.
+Superseded by "Wrenford's own art (sheets 37–38)" in Part 1, which covers these and every Corvanthe piece Wrenford borrows. Kept for the record.
 
 > …pieces for a prosperous Oxford-style university town, honey-coloured limestone, slate and lead roofs, nothing ruined: a college gate tower with an arched gateway and a clock (front view), a stretch of college wall with a small door, a cloister walk segment, a domed round library (like a rotunda), a gothic chapel front with a tall window, a quad lawn tile with a 3×3 stone-kerb edge set, a stone bust on a plinth, a sundial, a wrought-iron lamp post, a bench, a bookseller's stall, a covered-market arcade front, glasshouse frames for a physic garden, raised herb beds, a punt moored at a wooden landing stage, a boathouse, a notice board covered in lecture lists, a pile of books on a handcart.
 

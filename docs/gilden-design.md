@@ -178,8 +178,10 @@ too, which sails as Nerissa):
   with background and sail holes cleared, quantised to 256 colours; mirroring gives eight headings,
   `viewFor`; `ships.json` holds each view's size and waterline). A ship crossfades between views as it
   turns, bobs and rolls, draws its hull below the waterline faint, leaves a wake and a shadow.
-- Steer with ◀ ▶ / A D / the arrows, or hold a finger on the sea; sails − / + or W / S (reefed / half /
-  full: faster, but turns wider; `SAILS`). Speed comes from the wind (`POLAR`: almost nothing within 40° of
+- Steer with ◀ ▶ / A D / the arrows, or hold a finger on the sea; sails on a three-notch slider
+  (`#sl-sail-sl`: drag the thumb, or tap the track or a notch's name; the user found the old − / + buttons
+  too hard to press; it lets go of focus after each change so the arrow keys still steer) or W / S (reefed /
+  half / full: faster, but turns wider; `SAILS`). Speed comes from the wind (`POLAR`: almost nothing within 40° of
   it, in irons; best across it); the wind wanders about 75° either side of a north-easterly and gusts
   (`windNow`). A rose shows it, with your point of sail and knots.
 - The course (`buildCourse`, a new seed each run): coasts from sums of sines, pinching to the Narrows proper
@@ -256,8 +258,43 @@ a gnome (a dwarf figure drawn small stands in for the Sky Office clerk), and The
   A run in progress survives a reload: arriving in Gilden with `run` set offers "On the road" again.
 - `battle()` in `js/explore.js` takes an `arena` (charters fight on `road`).
 - A map NPC may carry `scale` (the gnome clerk: 0.6), read by `drawNpc` after `FOLK[role].scale`.
-- `REST.gilden.saltpurse` (sleep to full at the Salt Purse); `ARENA_MAPS.gilden` is `hollowmere` until
-  Gilden's own painting; the loading screen shows `tabletop` or `duel`.
+- `REST.gilden.saltpurse` (sleep to full at the Salt Purse); fights in Gilden use the user's painting of the
+  Long Quay at dusk (`backgrounds/gilden.jpg`, `ARENA_MAPS.gilden`); the loading screen shows `tabletop` or `duel`.
+- **The user's art for the city** (sheet 29, `tileset29_source.png` → `ruins29`; sizes in `KIND_SCALE`, footprints
+  and night lights in `js/explore_pieces.js`): the merchant **palace** for Ashcombe (`palace_sand`), Varenne
+  (`palace`, white marble) and Quarrender (`palace_rose`; recolours in the cutter's `RECOLOUR`), while
+  Vellacourt keeps its fallen stand-in; the **airship** moored at its own lattice mast on the Skyport (it
+  replaces the empty `spireTower`); three **warehouses** on the quay; and House Varenne's galleon, the
+  **Silver Anchor** (`galleon`), at a new deep-water stage of flagstones off the third pier (rows 46–47; no
+  rowboats there). Palaces and warehouses have doors (rich houses and workshops inside, `typeFor`).
+- **Ships at rest** (sheet 31, `ruins31`: one ship drawn from five sides, `shipBow`, `shipFront`, `shipBack`,
+  `shipStern`, `shipSide`; the user's five pictures are in `sprites/ruins/ships_source/`, laid out on one sheet
+  by `python3 tools/cut_ruins_tileset.py --ships`; each hull is cut at its waterline (`WATERLINE`, darkened
+  where it meets the water) and the background specks in the rigging knocked out (`DECK`, `unspeck`)). The map
+  is 55 rows now, five more of open harbour: the Narrows Maid (bow-on) and the Saltwife (stern-on) moor
+  between the piers, the Gull's Purse, a Brassmouth trader and the Fourth Coin ride at anchor beyond them
+  (lore for each in `LORE`).
+- **No Corvanthe art** (the user's rule): Gilden uses only the first town sheets (1–5) and its own (29–34); the
+  generator throws if a piece from another sheet is placed. The Corvanthe props went (banners on posts, the Drift's
+  kites and wind rod, the drowned figurehead, the well, bench and cats, urns, notice boards); lamp posts, wagons,
+  carts and sacks come from sheets 1–2; the Charterhouse is a counting-house and the Narrows Office a blue merchant
+  house until their own art (third pass, `docs/art-prompts.md`). More broadly, nothing borrowed that doesn't suit a
+  rich port (`UNFIT` in the generator): Hollowmere's ivy tavern, the rubble garden walls and the gallows-like
+  milestone went too, and the Salt Purse is a slate merchant house whose door opens on a tavern room.
+- **Second pass** (sheets 32–34, `ruins32`–`ruins34`, the user's art for the prompts in `docs/art-prompts.md`,
+  "Gilden, second pass"): the harbour (lighters in the three houses' colours instead of the Sunken Harbour's mossy
+  boats, piles and bollards on the piers, treadwheel cranes at their roots, anchors, capstans, net racks,
+  house-marked crates, fish crates and herring barrels on the quay; the Fish Market's fish and eel stalls; Fettle's
+  hull on the slip with timber and tar), the civic buildings (the gilt-domed Exchange, the Guildhall, the Customs
+  House, the Ore Gate at the top of the Caravanserai, the Sky Office by the airship, the Old Man of the Narrows,
+  the Harbour Light on the mole, and Vellacourt House shut up and chained, `palaceShut`) and Gilden's own
+  stepped-gable merchant houses on every street (`SETS`: `gdHouse1`–`5` fronts, `gdBack`, `gdSide` drawn at 0.48
+  so they don't stack into towers along the lanes) with two counting-houses on Counting-house Row. Doors: the
+  houses, counting-houses (rich), the Exchange, Customs House and Guildhall (study). The purple stand-in tower by
+  the docks went. Atlases may now be wider than 1024 px when a piece is (`pack`; `palaceShut` is 1144).
+- **Market stalls** (sheet 30, `ruins30`: `stallCloth`, `stallLamps`, `stallBakery`, `stallTools`,
+  `stallCharms`): cloth, charms and pies in Exchange Square, a chandler's on the quay by the Narrows Office, a
+  tinker's in the Caravanserai. Hollowmere's plaza has the charms, pies (Bessie's) and tools (Torvi's).
 - Tests: Playwright, serving the repo's files through `page.route` (no web server), `Explore.open({random:true})`,
   `Explore.enterMap('gilden','north')`, `Explore._talk({role})`, and a forced battle result
   (`showMultiEnd('A')`, then `#btn-continue`): a quiet Chepstead run paid 46 gold and moved standing
