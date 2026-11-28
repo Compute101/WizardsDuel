@@ -25,6 +25,10 @@ details are our own**: no borrowed unit names, terms or looks.
 - **The Order of the Shooting Star**, and Mary is one of its knights.
 - **The armour is huge and bulky**, a walking fortress of plate; the wizards wear it too (see "The
   armour on the sprites").
+- **Mary leads, then hands over:** she commands the lance for the first missions while you learn the
+  Order's ways; at the end of mission 4 she's wounded holding a door so the rest of the lance gets out,
+  and from mission 5 you lead as the lance's **sergeant**, carrying her Reliquary. The handover is the
+  campaign's mid-point beat; Mary is free for her own story after it.
 - **Daveron isn't in this one**: the user has other plans for him. The necromancers down here are
   others of his kind, none of the roster.
 
@@ -130,8 +134,10 @@ touches), a facing, a staff and a rank.
 | **Star-Knight?** ×2 | arcane bolts | none; the backbone |
 | **Censer-bearer?** | a censer on a chain, not a staff | **Holy Fire**: fills a 3-tile stretch of corridor (or a 3×3 room patch) with burning incense for 6 s; any ghost in it or passing through takes heavy Fire damage. Limited charges (6 a mission), refilled at shrines |
 
-Mary is a roster wizard, so she can't die for good: if she falls she's carried back by the
-Translation, wounded, and sits out the next mission (the lance gets a green Preceptor). The Star-Knights
+Mary leads missions 1–4 (then you take over; see Decided). She's a roster wizard, so she can't die for
+good: if she falls before then she's carried back by the Translation, wounded, and sits out the next
+mission (you lead that one early). From mission 5 the lance is you, two Star-Knights, the
+Censer-bearer and a new knight in Mary's place; the Reliquary and Rally are yours. The Star-Knights
 and the Censer-bearer are the Order's own, named, and stay dead.
 
 **The staff:** each shot is a burst of arcane orbs (the existing `arcaneOrb` look). Range is the light
@@ -238,7 +244,9 @@ falls is gone for the rest of the campaign; replacements are green.
 3. **The Lamplit Way:** light six old braziers of the Hierarchy's (they were here first, centuries
    ago); each lit one lights its room for good. Wailers appear, and the first bound dead.
 4. **The Sealed Ossuary:** seal four doors to close off a wing, with only three seals. Find the fourth
-   way: collapse a passage with Holy Fire on a cracked roof, or hold it.
+   way: collapse a passage with Holy Fire on a cracked roof, or hold it. **The handover:** as the
+   Translation opens, Mary holds the last door alone so the lance gets out; she comes home wounded and
+   is sent back to Lumen, and gives you the lance and her Reliquary. From here you're the sergeant.
 5. **Reliquary Lost:** a lance went missing. Find its Preceptor's reliquary; until you do, your own
    Reliquary is jammed (no cold spots on the map).
 6. **The Revenant Knights:** the missing lance, risen. Revenants in corridors full of ossuary walls.
@@ -325,20 +333,11 @@ in small panels and the map one tap away.
 
 ## Open questions (with recommendations)
 
-1. **Does Mary go with you, or do you go alone as the lance's sergeant?** (The user isn't sure yet.)
-   - *Mary leads, you're the fifth:* the start of the campaign as written; she's the story's voice and
-     the squad's best fighter, and you learn the Order's ways under her.
-   - *You lead alone:* you are the squad's sergeant, giving the orders as the one in command; the
-     knights are the Order's, and it's your call who dies. Stronger as a game (the player is the
-     commander anyway) and it keeps Mary free for her own story.
-   - Recommended: both, in order: Mary leads the first missions and you learn from her, then she's
-     called away (or wounded holding a door so the lance gets out) and you take the lance as sergeant
-     for the rest, with her Reliquary. The handover is a strong mid-campaign beat.
-2. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
+1. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
    Order reveres any mage, and a lance of five needs a fifth after a knight is lost; she's met you
    before (in Explore) and vouches for you. You're ordained a lay Confessor for the crusade.
-3. **Names:** the Ossuary Crusade, the Unquiet, Star-Knights, reliquary plate, the Stillness, the
+2. **Names:** the Ossuary Crusade, the Unquiet, Star-Knights, reliquary plate, the Stillness, the
    Reliquary, Seep, the Translation, the Alarm: all placeholders. The Order of the Shooting Star is the
    user's.
-4. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (Mary
+3. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (Mary
    finds you in Gilden?).
