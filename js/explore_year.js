@@ -46,7 +46,12 @@
 
   // ── who's who (stand-in art until theirs arrives: docs/art-prompts.md) ──
   const PEOPLE = {
-    lecturer: { title: 'The Bedel of the Schools', name: 'Mr Hobday', sprite: 'sprites/hero/old_man_3.png' }, // keeps the lecture list, by its notice board
+    lecturer: {
+      title: 'The Bedel of the Schools',
+      name: 'Mr Hobday',
+      sprite: 'sprites/folk/bedel.png',
+      face: 'portraits/small/bedel.jpg'
+    }, // keeps the lecture list, by its notice board
     examiner: {
       title: 'The Chair of Examiners',
       name: 'Professor Thorley',
@@ -57,7 +62,11 @@
     partnerLost: { title: 'Your Tutorial Partner', sprite: null },
     ashgrove: { title: 'The Sub-Warden of All Absent', name: 'Dr Edwin Ashgrove', sprite: null },
     fancy: { title: 'The Wrenford Fancy', name: 'Gentleman Jem', sprite: 'sprites/soldier.png' },
-    hooded: { title: 'A Hooded Figure', sprite: 'sprites/hero/mid_man_2.png' },
+    hooded: {
+      title: 'A Hooded Figure',
+      sprite: 'sprites/folk/hooded.png',
+      face: 'portraits/small/hooded.jpg'
+    },
     brawl: { title: 'Town v Gown', sprite: 'sprites/soldier.png' },
     gateward: { title: 'A Failing Ward', sprite: 'sprites/halberdier.png' },
     landlady: {
@@ -278,6 +287,19 @@
       })
     ])
       .then(([p, a]) => {
+        // the user's art for them (tools/cut_townsfolk.py); the painted look keeps only its glow's colour,
+        // moved to a raised fist (Wil, Nell) or the teacup (Ashgrove), as they carry no staff
+        const art = (d, key, x, y) =>
+          d &&
+          Object.assign({}, d, {
+            sprite: 'sprites/folk/' + key + '.png',
+            face: 'portraits/small/' + key + '.jpg',
+            spriteWidth: undefined,
+            spriteHeight: undefined,
+            glow: d.glow && Object.assign({}, d.glow, { x, y, r: 0.035, lamp: false })
+          });
+        p = sex === 'm' ? art(p, 'wil', 0.87, 0.22) : art(p, 'nell', 0.9, 0.22);
+        a = art(a, 'ashgrove', 0.6, 0.15);
         if (p)
           api.registerChar(
             'partner',
@@ -1270,7 +1292,7 @@
         });
       // beat 2: the hooded figure, after dark
       if (t >= 1 && y.plot.b1 && !y.plot.b2 && api.night())
-        api.addNpc({ role: 'hooded', x: 31.2 * T, y: 32.6 * T });
+        api.addNpc({ role: 'hooded', x: 31.2 * T, y: 32.6 * T, scale: 0.8 }); // kneeling at the chalk
       else if (!api.night()) api.dropNpc('hooded');
       // your partner, in Founders' Quad (gone the night of the finale)
       if (W(api).stage >= 1 && !(y.plot.b6go && !y.plot.b6))
@@ -1565,8 +1587,8 @@
     return learning(api) && term(api) >= 2 && !m.skin;
   }
 
-  // a face for the dialog box: Wil / Nell and Ashgrove have the faces painted from their looks; the rest
-  // wait for their art (docs/art-prompts.md)
+  // a face for the dialog box: Wil / Nell and Ashgrove have theirs on their character entries (their art,
+  // see ensureChars); the rest have a `face` in PEOPLE or wait for their art (docs/art-prompts.md)
   function face(n, api) {
     const k =
         n.role === 'partner' || n.role === 'partnerLost'

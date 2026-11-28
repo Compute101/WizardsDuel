@@ -323,15 +323,15 @@
       kind: 'local',
       title: 'A Factor of House Ashcombe',
       name: 'Master Orme',
-      sprite: 'sprites/folk/peasant_man_3.png',
-      face: 'peasant_man'
+      sprite: 'sprites/folk/hm_factor.png',
+      face: 'hm_factor'
     },
     hm_carter: {
       kind: 'local',
       title: 'An Ore Carter',
       name: 'Dunnock',
-      sprite: 'sprites/folk/peasant_man_2.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/hm_carter.png',
+      face: 'hm_carter',
       lines: [
         'A carter with a face full of copper dust sits on the tail of his cart. "Down from Varg\'s Delve, three days, on to Gilden, two more. Ore one way, salt and silver back. Hollowmere\'s the halfway house." He spits. "Halfway to everywhere, and nobody\'s home on the far bank."',
         '"See the east bank? My gran was born over there. Nobody\'s slept on that side since the white day. You can hear them walking, nights. The Echoes."',
@@ -342,8 +342,8 @@
       kind: 'local',
       title: 'A Pie-Seller',
       name: 'Bessie Hesketh',
-      sprite: 'sprites/folk/peasant_woman_2.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/hm_pies.png',
+      face: 'hm_pies',
       lines: [
         'A broad woman with a tray of pies on a strap round her neck. "Mutton or eel? Hot! Gleaners going in eat like they won\'t eat again." A look. "Some of them won\'t. Mutton, then."',
         '"Hollowmere was a dead town, after. Then the gleaners came, and the factors after the gleaners, and the carts after the factors. Now look at it. Can\'t move for money, this side of the water."',
@@ -351,26 +351,15 @@
       ]
     },
     // traders from the north at Hollowmere's market: dwarves of the Anvilfells holds, Varg from Ulfvik
+    // (Hollowmere's folk and the ostler are the user's art, cut by tools/cut_townsfolk.py)
     // (scale: drawn at that share of a person's height; dwarves stand as short as Durin, Varg a head taller)
     hm_smith: {
       kind: 'local',
       title: 'An Anvilmoot Smith',
       name: 'Torvi Anvilson',
       scale: 0.72,
-      look: {
-        name: 'Torvi',
-        sex: 'm',
-        age: 'middle',
-        fig: 'dwarf_mid_man_2',
-        robe: 'Russet',
-        trim: 'Copper',
-        hair: 'Black',
-        skin: 'Tan',
-        eyes: 'Brown',
-        elem: 'earth',
-        staff: 'Blackthorn',
-        topper: ''
-      },
+      sprite: 'sprites/folk/hm_smith.png',
+      face: 'hm_smith',
       lines: [
         'A dwarf stands over a table of knives, hinges, lamp-brackets and crowbars, every one of them better made than it needs to be. "Anvilmoot work. Price is on the tag." He doesn\'t look up. "Tag doesn\'t move."',
         '"Gleaners buy crowbars. Then they come back and buy more crowbars." A grunt that might be a laugh. "The city eats iron."',
@@ -381,21 +370,9 @@
       kind: 'local',
       title: 'A Coldforge Factor',
       name: 'Grimma',
-      scale: 0.72,
-      look: {
-        name: 'Grimma',
-        sex: 'f',
-        age: 'old',
-        fig: 'dwarf_old_woman_1',
-        robe: 'Midnight',
-        trim: 'Silver',
-        hair: 'White',
-        skin: 'Fair',
-        eyes: 'Grey',
-        elem: 'ice',
-        staff: 'Ash',
-        topper: ''
-      },
+      scale: 0.7, // sitting on her strongbox
+      sprite: 'sprites/folk/hm_tin.png',
+      face: 'hm_tin',
       lines: [
         'An old dwarf woman sits on a strongbox, counting ingots of tin into rows with a stick, and keeping the stick between the rows and you. "Coldforge tin. Bound for Gilden, by the Ore Road, by the end of the week. Not for sale here. I am only resting."',
         '"Anvilmoot sends smiths down to sell. Coldforge sends me, to count." She taps an ingot. "Smiths can\'t count."',
@@ -433,12 +410,12 @@
       kind: 'local',
       title: 'The Ostler',
       name: 'Abel Coppin',
-      sprite: 'sprites/folk/peasant_man_4.png',
-      face: 'peasant_man'
+      sprite: 'sprites/folk/ostler.png',
+      face: 'ostler'
     },
     // townsfolk who stand about by day and point the way (guide): the place you need next comes first;
     // asking leaves a gold trail to it (api.showWay). Not out at night (night: absent once it's dark).
-    // Art from the user, cut by tools/cut_guides.py (sprites/folk/guide_<name>.png, faces portraits/small/guide_<name>.jpg).
+    // Art from the user, cut by tools/cut_townsfolk.py (sprites/folk/guide_<name>.png, faces portraits/small/guide_<name>.jpg).
     guide_tull: {
       kind: 'local',
       guide: true,
@@ -447,8 +424,7 @@
       name: 'Tull',
       sprite: 'sprites/folk/guide_tull.png',
       face: 'guide_tull',
-      hello:
-        'A carter idles his whip, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
+      hello: 'A carter idles his whip, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
     },
     guide_dilly: {
       kind: 'local',
