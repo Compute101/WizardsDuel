@@ -178,8 +178,10 @@ too, which sails as Nerissa):
   with background and sail holes cleared, quantised to 256 colours; mirroring gives eight headings,
   `viewFor`; `ships.json` holds each view's size and waterline). A ship crossfades between views as it
   turns, bobs and rolls, draws its hull below the waterline faint, leaves a wake and a shadow.
-- Steer with ◀ ▶ / A D / the arrows, or hold a finger on the sea; sails − / + or W / S (reefed / half /
-  full: faster, but turns wider; `SAILS`). Speed comes from the wind (`POLAR`: almost nothing within 40° of
+- Steer with ◀ ▶ / A D / the arrows, or hold a finger on the sea; sails on a three-notch slider
+  (`#sl-sail-sl`: drag the thumb, or tap the track or a notch's name; the user found the old − / + buttons
+  too hard to press; it lets go of focus after each change so the arrow keys still steer) or W / S (reefed /
+  half / full: faster, but turns wider; `SAILS`). Speed comes from the wind (`POLAR`: almost nothing within 40° of
   it, in irons; best across it); the wind wanders about 75° either side of a north-easterly and gusts
   (`windNow`). A rose shows it, with your point of sail and knots.
 - The course (`buildCourse`, a new seed each run): coasts from sums of sines, pinching to the Narrows proper

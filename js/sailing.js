@@ -348,7 +348,7 @@
         <div class="sl-hint" id="sl-hint"></div>
       </div>
       <div class="sl-bar">
-        <div class="sl-sails"><button class="sl-btn" id="sl-down" title="Shorten sail (S)">−</button><span id="sl-sail"></span><button class="sl-btn" id="sl-up" title="Make sail (W)">+</button></div>
+        <div class="sl-sails" title="Sails: drag or tap (W / S)"><input type="range" id="sl-sail-sl" min="0" max="2" step="1" value="1" aria-label="Sails"><div class="sl-notches"><span data-s="0">Reefed</span><span data-s="1">Half</span><span data-s="2">Full</span></div></div>
         <div class="sl-rud"><button class="sl-btn" id="sl-left" title="Port (A)">◀</button><button class="sl-btn" id="sl-right" title="Starboard (D)">▶</button></div>
         <div class="sl-spells" id="sl-spells"></div>
       </div>
@@ -365,8 +365,17 @@
       renderMus();
       Music.sync();
     };
-    $('sl-up').onclick = () => setSail(1);
-    $('sl-down').onclick = () => setSail(-1);
+    // the sails are a three-notch slider (the old − / + buttons were too small to hit on a phone): drag the
+    // thumb or tap anywhere on the track or on a notch's name
+    const sl = $('sl-sail-sl');
+    sl.addEventListener('input', () => setSail(+sl.value - (S ? S.me.sail : 0)));
+    // let go of focus, or the arrow keys would move the sails as well as steer
+    for (const t of ['change', 'pointerup']) sl.addEventListener(t, () => sl.blur());
+    for (const n of document.querySelectorAll('#sl-screen .sl-notches span'))
+      n.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (S) setSail(+n.dataset.s - S.me.sail);
+      });
     const hold = (id, k) => {
       const b = $(id);
       b.addEventListener('pointerdown', e => {
@@ -533,7 +542,11 @@
     renderSail();
   }
   function renderSail() {
-    if (S) $('sl-sail').textContent = SAILS[S.me.sail][0];
+    if (!S) return;
+    $('sl-sail-sl').value = S.me.sail;
+    $('sl-sail-sl').style.setProperty('--fill', S.me.sail * 50 + '%');
+    for (const n of document.querySelectorAll('#sl-screen .sl-notches span'))
+      n.classList.toggle('on', +n.dataset.s === S.me.sail);
   }
   function renderMus() {
     $('sl-mus').classList.toggle('off', !musicOn());
