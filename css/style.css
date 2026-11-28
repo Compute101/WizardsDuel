@@ -3301,6 +3301,12 @@ button:focus:not(:focus-visible) {
   border: 1px solid rgba(201, 168, 76, 0.5);
   border-radius: 6px;
 }
+.pf-new input.pf-pin {
+  flex: 1 1 100%;
+}
+.pf-pin-form .mo-opt {
+  flex: 1 1 100%;
+}
 .pf-age {
   font-size: 12px;
   color: #aaa;

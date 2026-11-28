@@ -4,6 +4,7 @@
 // Profiles.record*() and maps seats to profiles with Profiles.seats; training and the balance sim never record.
 // Each profile can carry a date of birth (month and year, `born: {y, m}`) for age-restricted content:
 // Profiles.ageOk(minAge, who) is false when the age isn't known, so guests and older profiles are kept out.
+// A parent PIN (db.pin, salted hash) locks every date of birth: setting or changing one needs the PIN.
 // Uses game.js globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before game.js.
 const Profiles = (() => {
   const KEY = 'wd-profiles',
@@ -138,9 +139,45 @@ const Profiles = (() => {
       .filter(a => a != null);
     return ages.length ? Math.min(...ages) : null;
   }
-  function setBorn(id, y, m) {
+  // ── Parent PIN ──
+  // 4–8 digits, kept as a salted hash so it isn't readable at a glance in storage. It stops a child
+  // changing their age in the game; it can't stop someone clearing the browser's site data.
+  const PIN_RE = /^\d{4,8}$/;
+  function hashPin(pin, salt) {
+    let h1 = 0x811c9dc5,
+      h2 = 0x01000193;
+    const str = salt + ':' + pin;
+    for (let r = 0; r < 500; r++)
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ (c + r), 2246822519) >>> 0;
+      }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+  const hasPin = () => !!db.pin;
+  const checkPin = pin => !db.pin || hashPin(String(pin || ''), db.pin.salt) === db.pin.h;
+  function setPin(newPin, oldPin) {
+    if (db.pin && !checkPin(oldPin)) return { error: 'Wrong parent PIN.' };
+    newPin = String(newPin || '');
+    if (!PIN_RE.test(newPin)) return { error: 'A PIN is 4 to 8 digits.' };
+    const salt = Math.random().toString(36).slice(2, 10);
+    db.pin = { salt, h: hashPin(newPin, salt) };
+    save();
+    return { ok: true };
+  }
+  function removePin(oldPin) {
+    if (!db.pin) return { ok: true };
+    if (!checkPin(oldPin)) return { error: 'Wrong parent PIN.' };
+    delete db.pin;
+    save();
+    return { ok: true };
+  }
+
+  function setBorn(id, y, m, pin) {
     const p = db.list[id];
     if (!p) return { error: 'No such profile.' };
+    if (!checkPin(pin)) return { error: pin ? 'Wrong parent PIN.' : 'Enter the parent PIN.' };
     const b = cleanBorn(y, m);
     if (b.error) return b;
     p.born = b.born;
@@ -149,13 +186,20 @@ const Profiles = (() => {
   }
 
   // ── Profile management ──
-  function create(name, y, m) {
+  // With a parent PIN set, a date of birth needs the PIN; without one, the profile is made with no
+  // age (so ageOk keeps it out of restricted content until a parent sets it).
+  function create(name, y, m, pin) {
     name = cleanName(name);
     if (!name) return { error: 'Enter a name.' };
     if (byName(name)) return { error: 'That name is taken.' };
-    const b = cleanBorn(y, m);
-    if (b.error) return b;
-    const p = blank(name, b.born);
+    let born = null;
+    if (!db.pin || y || m || pin) {
+      if (!checkPin(pin)) return { error: pin ? 'Wrong parent PIN.' : 'Enter the parent PIN to set an age.' };
+      const b = cleanBorn(y, m);
+      if (b.error) return b;
+      born = b.born;
+    }
+    const p = blank(name, born);
     db.list[p.id] = p;
     save();
     return { profile: p };
@@ -370,6 +414,27 @@ const Profiles = (() => {
     refreshChip();
   }
 
+  const pinInput = (id, ph) =>
+    `<input class="pf-pin" id="${id}" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" autocomplete="off" placeholder="${ph}" aria-label="${ph}">`;
+  function renderPin() {
+    return (
+      `<div class="mo-title">Parent PIN</div><div class="mo-sub">★ Locks every profile's date of birth ★</div>` +
+      `<div class="pf-intro">${
+        db.pin
+          ? 'A parent PIN is set. Ages can only be set or changed with it.'
+          : "Set a PIN so only a parent can set or change a profile's date of birth, which decides what age-restricted content it can see."
+      }</div>` +
+      `<form class="pf-new pf-pin-form" id="pf-pin-form" autocomplete="off">` +
+      (db.pin ? pinInput('pf-pin-old', 'Current PIN') : '') +
+      pinInput('pf-pin-new', db.pin ? 'New PIN' : 'New PIN (4–8 digits)') +
+      pinInput('pf-pin-new2', 'New PIN again') +
+      `<button class="mo-opt on" type="submit">${db.pin ? 'Change PIN' : 'Set PIN'}</button></form>` +
+      `<div class="pf-err" id="pf-err"></div>` +
+      (db.pin ? `<button class="mo-opt pf-del" data-act="pin-remove">Remove PIN</button>` : '') +
+      `<div class="pf-note">Forgot it? Clearing this site's data in the browser removes the PIN, but also every profile and save.</div>` +
+      `<button class="btn btn-training-back-btn" data-act="back">← Back</button>`
+    );
+  }
   // Month and year pickers for a date of birth
   function bornPickers(pre, born) {
     const y0 = new Date().getFullYear();
@@ -388,7 +453,7 @@ const Profiles = (() => {
   function newForm(btnLabel) {
     return `<form class="pf-new" id="pf-new-form" autocomplete="off">
       <input id="pf-new-name" maxlength="${NAME_MAX}" placeholder="Enter your name" aria-label="Your name">
-      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button>${bornPickers('pf-new')}</form><div class="pf-err" id="pf-err"></div>`;
+      <button class="mo-opt on" type="submit">${btnLabel || 'Create'}</button>${bornPickers('pf-new')}${db.pin ? pinInput('pf-new-pin', 'Parent PIN (to set an age)') : ''}</form>${db.pin ? '<div class="pf-note">🔒 Ages are locked by a parent PIN. Leave it blank to make the profile without an age.</div>' : ''}<div class="pf-err" id="pf-err"></div>`;
   }
   function profileRow(p, attrs, extra) {
     const r = rankOf(p.xp);
@@ -402,6 +467,10 @@ const Profiles = (() => {
     if (!box) return;
     if (view === 'pick') {
       box.innerHTML = renderPick();
+      return;
+    }
+    if (view === 'pin') {
+      box.innerHTML = renderPin();
       return;
     }
     if (view === 'stats') {
@@ -428,6 +497,7 @@ const Profiles = (() => {
       `<div class="pf-section">New player</div>` +
       newForm() +
       (a ? `<button class="btn" data-stats="${a.id}">📊 ${esc(a.name)}'s Stats</button>` : '') +
+      `<button class="btn btn-training-back-btn" data-act="pin">🔒 Parent PIN${db.pin ? ' (set)' : ''}</button>` +
       `<button class="btn btn-training-back-btn" data-act="guest">${a ? 'Sign out (Guest)' : 'Play as Guest'}</button>` +
       `<button class="btn btn-training-back-btn" data-act="close">Done</button>`;
   }
@@ -534,7 +604,8 @@ const Profiles = (() => {
       <div class="pf-section">Recent matches</div>${hist || '<div class="pf-empty">No matches yet. Training doesn\'t count.</div>'}
       <div class="pf-section">Manage</div>
       <form class="pf-new" id="pf-rename-form" autocomplete="off"><input id="pf-rename" maxlength="${NAME_MAX}" value="${esc(p.name)}" aria-label="Name"><button class="mo-opt" type="submit">Rename</button></form>
-      <form class="pf-new" id="pf-born-form" autocomplete="off">${bornPickers('pf-born', p.born)}<button class="mo-opt" type="submit">${p.born ? 'Save' : 'Set age'}</button></form>
+      <form class="pf-new" id="pf-born-form" autocomplete="off">${bornPickers('pf-born', p.born)}<button class="mo-opt" type="submit">${p.born ? 'Save' : 'Set age'}</button>${db.pin ? pinInput('pf-born-pin', 'Parent PIN') : ''}</form>
+      ${db.pin ? '<div class="pf-note">🔒 Locked by the parent PIN.</div>' : ''}
       <div class="pf-err" id="pf-err"></div>
       <button class="mo-opt pf-del" data-del="${p.id}">Delete profile</button>
       <button class="btn btn-training-back-btn" data-act="back">← Back</button>`;
@@ -574,7 +645,13 @@ const Profiles = (() => {
       e.preventDefault();
       const err = $('pf-err');
       if (e.target.id === 'pf-new-form') {
-        const res = create($('pf-new-name').value, $('pf-new-y').value, $('pf-new-m').value);
+        const pinEl = $('pf-new-pin');
+        const res = create(
+          $('pf-new-name').value,
+          $('pf-new-y').value,
+          $('pf-new-m').value,
+          pinEl ? pinEl.value : undefined
+        );
         if (res.error) {
           err.textContent = res.error;
           return;
@@ -594,11 +671,31 @@ const Profiles = (() => {
         render();
         refreshChip();
       } else if (e.target.id === 'pf-born-form') {
-        const res = setBorn(viewId, $('pf-born-y').value, $('pf-born-m').value);
+        const pinEl = $('pf-born-pin');
+        const res = setBorn(
+          viewId,
+          $('pf-born-y').value,
+          $('pf-born-m').value,
+          pinEl ? pinEl.value : undefined
+        );
         if (res.error) {
           err.textContent = res.error;
           return;
         }
+        render();
+      } else if (e.target.id === 'pf-pin-form') {
+        const n = $('pf-pin-new').value;
+        if (n !== $('pf-pin-new2').value) {
+          err.textContent = "The new PINs don't match.";
+          return;
+        }
+        const old = $('pf-pin-old');
+        const res = setPin(n, old ? old.value : undefined);
+        if (res.error) {
+          err.textContent = res.error;
+          return;
+        }
+        view = 'main';
         render();
       }
     });
@@ -637,6 +734,18 @@ const Profiles = (() => {
       else if (a === 'guest') {
         setActive(null);
         close();
+      } else if (a === 'pin') {
+        view = 'pin';
+        render();
+      } else if (a === 'pin-remove') {
+        const old = $('pf-pin-old');
+        const res = removePin(old ? old.value : '');
+        if (res.error) {
+          $('pf-err').textContent = res.error;
+          return;
+        }
+        view = 'main';
+        render();
       } else if (a === 'back') {
         view = 'main';
         render();
@@ -664,6 +773,9 @@ const Profiles = (() => {
     create,
     rename,
     setBorn,
+    hasPin,
+    setPin,
+    removePin,
     ageOf,
     ageOk,
     youngest,
