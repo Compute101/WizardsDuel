@@ -7492,14 +7492,24 @@ function startEncounter(wizKey) {
 let exploreFight = null;
 // allies: [{key, level, hp, name}] fighters on your side (rescued gleaners), seated while there's room
 // (4 seats in all); a foe with wizard:true is a roster wizard leading a rival party. text: {win, lose}.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists }) {
+// easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
+// foes at half strength and the easy AI for this fight only.
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy }) {
   survival = null;
   encounterPending = false;
+  if (easy)
+    foes = foes.map(f =>
+      f.wizard
+        ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
+        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
+    );
   const seats = exploreSeats({ wizKey, foes, hp, allies, fists }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
     foes,
+    easy: !!easy,
+    aiWas: aiDifficulty,
     low: Infinity,
     allies: allyList.length,
     text: text || {},
@@ -7510,8 +7520,12 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
   trainingMode = false;
   twoPlayerMode = false;
   if (window.Profiles && Profiles.setSeats) Profiles.setSeats({});
+  if (easy) aiDifficulty = 'easy';
   startMultiBattle(seats);
 }
+const EASY_FOE_HP = 0.5;
+// a little explorer's cast: no minigame, it always goes off
+const kidCast = () => !!(exploreFight && exploreFight.easy);
 // The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
 // you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
@@ -8452,9 +8466,10 @@ function castSkin() {
   if (!canSkin(who)) return;
   const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: 1 };
   gs.busy = true;
-  launchBuffTileMatch(spell, 'stoneskin', who, ok =>
-    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok })
-  );
+  const done = ok =>
+    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
+  if (kidCast()) done(true);
+  else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
 function executeSkin(who) {
   const st = gs[who],
@@ -8515,7 +8530,8 @@ function castElemental(cat, elemId, tier, self) {
   };
   const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier, self, ok });
   gs.busy = true;
-  if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
+  if (kidCast()) commit(true);
+  else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
   else ELEM_MINIGAME[elemId](spell, commit);
 }
@@ -8653,7 +8669,8 @@ function castSignature(id, tier) {
         who,
         Object.assign({ type: 'el', cat: el.cat, elem: elemId, tier, sig: id, ok }, call ? { call } : {})
       );
-    if (el.cat === 'dispel') launchDispelPattern(spell, commit);
+    if (kidCast()) commit(true);
+    else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
     else launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   };
@@ -17993,6 +18010,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (exploreFight) {
       const f = exploreFight;
       exploreFight = null;
+      if (f.easy) aiDifficulty = f.aiWas;
       battleRunning = false;
       gameEnded = false;
       endMultiMode();
