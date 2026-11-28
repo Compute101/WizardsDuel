@@ -398,11 +398,20 @@
 .mn-hint[hidden] {
   display: none;
 }
-/* a toast can be tapped away */
-.mn-toast.on {
-  pointer-events: auto;
-  cursor: pointer;
+/* the hint fades after a few seconds, and the hint and toasts get out of the way while you drag a mark */
+.mn-hint {
+  transition: opacity 0.4s;
 }
+.mn-hint.faded,
+.mn-map.drawing .mn-hint {
+  opacity: 0;
+}
+.mn-map.drawing .mn-toast {
+  opacity: 0;
+  pointer-events: none;
+}
+/* a toast can be tapped away: touches pass through it to the map (so you can still mark out floor under it),
+   and a tap inside it dismisses it (pDown in js/mine.js) */
 /* the Delve-book */
 .mn-bookent {
   display: flex;

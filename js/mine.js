@@ -588,6 +588,7 @@
   // the tool bar button a tool belongs to
   const barOf = t => (isBuild(t) ? 'build' : t.startsWith('room') ? 'room' : t);
   function pickTool(t) {
+    hintFresh = true;
     if (t === 'build' || t === 'room') {
       // open (or close) that button's menu; the tool in hand stays until something is picked
       ui.menu = ui.menu === t ? null : t;
@@ -600,12 +601,19 @@
     renderSide(true);
   }
   function pickFromMenu(t) {
+    hintFresh = true;
     ui.tool = t;
     ui.menu = null;
     renderTools();
     renderSide(true);
   }
-  // what the tool in hand does, in a line over the tool bar (it changes with the tool; no need to dismiss it)
+  // what the tool in hand does, in a line over the tool bar (it changes with the tool; no need to dismiss it).
+  // It fades after HINT_MS so it isn't left over the floor you're marking out (tap the tool again to read it),
+  // and it and the toasts fade while you drag (the map's 'drawing' class).
+  const HINT_MS = 5000;
+  let hintT = 0,
+    hintFresh = false,
+    hintLast = '';
   function renderHint() {
     let text = '';
     if (ui.menu === 'build')
@@ -621,6 +629,14 @@
     const el = $('mn-hint');
     el.textContent = text;
     el.hidden = !text || (ui.tool === 'look' && !ui.menu);
+    if (hintFresh || text !== hintLast) {
+      hintFresh = false;
+      hintLast = text;
+      el.classList.remove('faded');
+      clearTimeout(hintT);
+      // a menu stays up until something's picked, so its question does too
+      if (!ui.menu) hintT = setTimeout(() => el.classList.add('faded'), HINT_MS);
+    }
     // sit above the tool bar, and above the menu when one is open
     const bar = $('mn-tools'),
       m = $('mn-menu');
@@ -1142,6 +1158,11 @@
   }
 
   // ── the map ──
+  // the height the tool bar takes off the bottom of the map, so the layer fits above it and its last rows can be panned clear
+  function barInset() {
+    const b = $('mn-tools');
+    return b && b.offsetHeight ? b.offsetHeight + 12 : 0;
+  }
   function fitCanvas(reset) {
     const m = $('mn-map');
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1154,16 +1175,16 @@
     cv.height = h * dpr;
     cv.style.width = w + 'px';
     cv.style.height = h + 'px';
-    base = Math.min(w / W, (h - 8) / LH);
+    base = Math.min(w / W, (h - 8 - barInset()) / LH);
     if (reset) {
       view.zoom = Math.max(1, Math.min(4, MIN_TILE / base));
       const s = ts(),
         gy = Math.floor(LH / 2);
       view.ox = (w - W * s) / 2;
-      view.oy = (h - LH * s) / 2;
+      view.oy = (h - barInset() - LH * s) / 2;
       if (view.zoom > 1) {
         view.ox = 20;
-        view.oy = h / 2 - gy * s;
+        view.oy = (h - barInset()) / 2 - gy * s;
       }
     }
     clampView();
@@ -1172,9 +1193,10 @@
   function clampView() {
     const s = ts(),
       mw = W * s,
-      mh = LH * s;
+      mh = LH * s,
+      ah = ch - barInset(); // the map above the tool bar
     view.ox = mw < cw ? (cw - mw) / 2 : Math.min(40, Math.max(cw - mw - 40, view.ox));
-    view.oy = mh < ch ? (ch - mh) / 2 : Math.min(40, Math.max(ch - mh - 40, view.oy));
+    view.oy = mh < ah ? (ah - mh) / 2 : Math.min(40, Math.max(ah - mh - 40, view.oy));
   }
   function zoomBy(f, px, py) {
     if (px == null) {
@@ -1198,15 +1220,23 @@
   let pinch = null;
   function pDown(e) {
     cv.setPointerCapture(e.pointerId);
+    // the toast lets touches through; one that lands on it also dismisses it
+    const tEl = $('mn-toast');
+    if (tEl.classList.contains('on')) {
+      const r = tEl.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) dismissToast();
+    }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     if (pts.size === 2) {
       ui.drag = null;
+      $('mn-map').classList.remove('drawing');
       const [a, b] = [...pts.values()];
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
       return;
     }
     const t = toTile(e.offsetX, e.offsetY),
       mark = ui.tool !== 'look' && ui.tool !== 'room';
+    if (mark) $('mn-map').classList.add('drawing');
     ui.drag = {
       sx: e.offsetX,
       sy: e.offsetY,
@@ -1252,6 +1282,7 @@
     if (pts.size < 2) pinch = null;
     const g = ui.drag;
     ui.drag = null;
+    if (!pts.size) $('mn-map').classList.remove('drawing');
     if (!g || pts.size) return;
     if (g.mark) {
       const tool = /^(wall|door|well)$/.test(ui.tool) ? 'build:' + ui.tool : ui.tool;
