@@ -79,7 +79,7 @@
   // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
   // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
   // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
-  // lone "evil boxers" (his words; the Boxing Club's boxer_* fighters, no spill) wander KID_BOXER_MAPS so
+  // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
@@ -94,7 +94,7 @@
     'chepstead'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
-  const KID_BOXERS = ['boxer_tolley', 'boxer_meg', 'boxer_horace', 'boxer_jem'];
+  const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
   const KID_BOXER_GOLD = 2; // a few coins for knocking one down
   const KID_HELLO = [
     'Hello there, little wizard!',
@@ -1572,7 +1572,7 @@
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
       gold += KID_BOXER_GOLD;
-      toast('🥊 Knocked out! +' + KID_BOXER_GOLD + ' gold');
+      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
