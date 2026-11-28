@@ -7492,7 +7492,8 @@ function startEncounter(wizKey) {
 let exploreFight = null;
 // allies: [{key, level, hp, name}] fighters on your side (rescued gleaners), seated while there's room
 // (4 seats in all); a foe with wizard:true is a roster wizard leading a rival party. text: {win, lose}.
-// bind (the Stoneheart Delve): {by, runes:{rune, silverrune}, silver:[foe keys needing a silver rune]}:
+// bind (the Stoneheart Delve): {by, runes:{rune, silverrune}, silver:[foe keys needing a silver rune],
+// never:[keys he can't bind now], cost:{key: runes}}:
 // while the `by` wizard (Durin) stands on your side, an Echo foe worn to half its HP or less is bound
 // instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
 function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, bind }) {
@@ -11484,10 +11485,13 @@ function exploreBind() {
     const w = foes[i],
       st = gs[w];
     if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
-    const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune';
-    if (!(B.runes[rune] > 0)) continue;
-    B.runes[rune]--;
-    B.used[rune] = (B.used[rune] || 0) + 1;
+    // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
+    if ((B.never || []).includes(seatKey(w))) continue;
+    const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',
+      cost = (B.cost && B.cost[seatKey(w)]) || 1;
+    if (!(B.runes[rune] >= cost)) continue;
+    B.runes[rune] -= cost;
+    B.used[rune] = (B.used[rune] || 0) + cost;
     B.bound.push(i);
     gs.bindRound = gs.round;
     st.hp = 0;

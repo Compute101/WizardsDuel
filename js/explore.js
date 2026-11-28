@@ -3418,6 +3418,12 @@
       inn = null;
     if (!l) {
       label = 'Travel';
+    } else if (isHere && l.kind === 'hold') {
+      const mq = quests.mine || {};
+      label = '⛏ Go down into the Delve';
+      can = !!window.Mine && !!hero && !!mq.asked;
+      if (!mq.asked) text += " The gate wardens turn you away: you've no business here.";
+      else if (mq.best) text += ' The Thane has named the Delve ' + mq.best + '.';
     } else if (isHere && l.kind === 'inn') {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       label = sleepy() || !full ? '🛏 Sleep here' + stableTag() : 'Not tired yet';
@@ -3458,12 +3464,29 @@
     el.wpGo.disabled = !can;
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
+    // a hold has a guest-hall too
+    if (isHere && l.kind === 'hold' && (quests.mine || {}).asked) {
+      const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
+      el.wpInn.hidden = false;
+      el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
+      el.wpInn.disabled = !(sleepy() || !full);
+    } else el.wpInn.disabled = false;
   }
   function worldGo(toInn) {
     const l = worldSel;
     if (!l || worldBusy) return;
     const here = hereLoc();
     if (here && l.id === here.id) {
+      if (l.kind === 'hold') {
+        if (toInn === true) {
+          const st = stabling(),
+            t = sleep(1);
+          save();
+          toast("You sleep in Stonedeep's guest-hall. You wake at " + t + '.' + st);
+          showWorldPanel();
+        } else openMine();
+        return;
+      }
       if (l.kind === 'inn') {
         const st = stabling(),
           t = sleep(1);
@@ -3481,7 +3504,7 @@
       addTime(j.hours * 60);
       found.add(j.stop.id);
       worldBusy = false;
-      if (j.stop.kind === 'inn') {
+      if (j.stop.kind === 'inn' || j.stop.kind === 'hold') {
         roadAt = j.stop.id;
         worldSel = j.stop;
         worldView = { cx: j.stop.x, cy: j.stop.y };
@@ -3507,6 +3530,93 @@
     });
   }
   let worldBusy = false;
+
+  // ═══ THE STONEHEART DELVE ═══════════════════════════════════════════
+  // Torvi's letter (js/explore_folk.js, after Finals) puts Stonedeep on the world map; there the Delve
+  // (js/mine.js) opens with your own wizard: its duels use your Explore HP (one pool, hp / setHp), it lives in
+  // quests.mine.S, and closing it leaves you at Stonedeep on the map. Each name the Thane gives the Delve pays
+  // once, only when it beats your best (MINE_PRIZE); a Hold of Renown or better brings Durin into your company.
+  const MINE_PRIZE = {
+    'a Hole in the Hill': { gold: 10, spill: 0 },
+    'a Fair Working': { gold: 30, spill: 2 },
+    'a Hold of Renown': { gold: 60, spill: 4 },
+    'a Wonder of the Anvilfells': { gold: 100, spill: 8 }
+  };
+  const MINE_RANK = Object.keys(MINE_PRIZE);
+  function openMine() {
+    if (!window.Mine || busy || !hero) return;
+    const key = wizKeys[wizIdx],
+      q = quests.mine || (quests.mine = {});
+    busy = true;
+    keys.clear();
+    target = null;
+    hideSay();
+    save();
+    fade(true).then(() => {
+      running = false;
+      el.root.classList.remove('active');
+      fade(false);
+      syncMusic();
+      if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = chars[key];
+      window.Mine.open({
+        explore: {
+          wizKey: key,
+          name: folkApi.wizName(),
+          hp: () => hpOf(key),
+          maxHp: () => maxHp(key),
+          setHp: v => {
+            vit[key] = Math.max(0, Math.min(maxHp(key), Math.round(v)));
+          },
+          state: q.S || null,
+          onSave: S => {
+            q.S = S;
+            save();
+          },
+          onEnd: (S, E) => mineEnd(q, E),
+          onClose: () => {
+            el.root.classList.add('active');
+            running = true;
+            busy = false;
+            resize();
+            syncMusic();
+            renderHp();
+            renderSpill();
+            save();
+            last = performance.now();
+            requestAnimationFrame(frame);
+            openWorld('travel');
+          }
+        }
+      });
+    });
+  }
+  function mineEnd(q, E) {
+    const was = q.best ? MINE_RANK.indexOf(q.best) : -1,
+      now = MINE_RANK.indexOf(E.name),
+      out = [];
+    if (now > was) {
+      const P = MINE_PRIZE[E.name],
+        O = was >= 0 ? MINE_PRIZE[q.best] : { gold: 0, spill: 0 };
+      const g = P.gold - O.gold,
+        sp = P.spill - O.spill;
+      if (g > 0) {
+        gold += g;
+        out.push(g + ' gold from the Thane');
+      }
+      if (sp > 0) {
+        spill.earth = (spill.earth || 0) + sp;
+        out.push(sp + ' ' + SPILL.earth[0]);
+      }
+      q.best = E.name;
+    }
+    if (now >= MINE_RANK.indexOf('a Hold of Renown') && !q.durin) {
+      q.durin = true;
+      folkApi.addAlly({ key: 'durin', wizard: true, name: 'Durin' });
+      out.push('Durin himself, who joins your companions');
+    }
+    save();
+    return out.length ? 'You take from the Delve ' + out.join(', ') + '.' : '';
+  }
 
   // ═══ THE MORIQUENDE ═════════════════════════════════════════════════
   // Mother Agathe's errand (js/explore_folk.js, after Finals) leads to Elfhome (maps/elfhome.json; its people
@@ -3684,7 +3794,7 @@
   const INK_MS = 2400,
     INK_GAP = 750,
     INK_WAIT = 400;
-  const INK_REACH = { city: 360, town: 330, university: 350, forest: 340, inn: 240, road: 180 }; // how much country a place clears
+  const INK_REACH = { city: 360, town: 330, university: 350, forest: 340, inn: 240, road: 180, hold: 260 }; // how much country a place clears
   function inkProgress(shown, here, t) {
     if (!inked) inked = new Set(shown.map(l => l.id));
     const fresh = shown.filter(l => !inked.has(l.id) && !inkStart.has(l.id));
@@ -3873,6 +3983,28 @@
         gl.addColorStop(1, 'rgba(255,200,110,0)');
         g.fillStyle = gl;
         g.fillRect(l.x - 17, l.y - 12, 28, 28);
+      } else if (l.kind === 'hold') {
+        // a dwarf hold: a great door cut in the mountain's flank, with a lit lamp over it
+        g.fillStyle = '#3a2810';
+        g.beginPath();
+        g.moveTo(l.x - 16, l.y + 8);
+        g.lineTo(l.x - 6, l.y - 14);
+        g.lineTo(l.x + 2, l.y - 6);
+        g.lineTo(l.x + 9, l.y - 16);
+        g.lineTo(l.x + 18, l.y + 8);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#f0e2c0';
+        g.fillRect(l.x - 4, l.y - 2, 8, 10);
+        g.fillStyle = '#3a2810';
+        g.beginPath();
+        g.arc(l.x, l.y - 2, 4, Math.PI, 0);
+        g.fill();
+        const gl = g.createRadialGradient(l.x, l.y - 8, 1, l.x, l.y - 8, 12);
+        gl.addColorStop(0, 'rgba(255,200,110,0.7)');
+        gl.addColorStop(1, 'rgba(255,200,110,0)');
+        g.fillStyle = gl;
+        g.fillRect(l.x - 12, l.y - 20, 24, 24);
       } else {
         g.fillStyle = '#3a2810';
         g.beginPath();

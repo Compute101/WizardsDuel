@@ -547,6 +547,13 @@
         }
       });
     if (F.shop) ch.push({ label: 'Look at her staff heads', fn: () => topperShop(n, api, F.shop) });
+    if (n.role === 'hm_smith') {
+      const mq = api.quest('mine');
+      ch.unshift({
+        label: (mq.asked ? '' : '★ ') + 'Ask about the holds',
+        fn: () => durinLetter(n, api)
+      });
+    }
     if (n.role === 'agathe') {
       const fq = api.quest('forest');
       ch.unshift({
@@ -666,6 +673,52 @@
     scarred: 'The Wood Scarred',
     fallen: 'Elfhome Falls'
   };
+  // Torvi carries Durin's letter (docs/mine-design.md, "Where it sits in the world"): after Finals it puts
+  // Stonedeep on the world map, up the mountain road from Copperhythe; the Delve opens from there.
+  function durinLetter(n, api) {
+    const mq = api.quest('mine'),
+      say = (x, ch) => api.dialog(title(n, api), x, ch || []);
+    if (!api.fullMagic()) {
+      say(
+        '"The holds?" Torvi sets down a hinge. "Three of them up in the Anvilfells. Anvilmoot, Coldforge, Stonedeep. Closed to your kind." He looks you over. "There\'s a dwarf at Stonedeep asking after wizards, mind. Not students. Come back with your Finals behind you."'
+      );
+      return;
+    }
+    if (!mq.asked) {
+      say(
+        'Torvi wipes his hands and takes a letter from inside his apron, sealed with a hammer pressed into grey wax. "From Durin of Stonedeep. The Stoneheart, they call him." He holds onto it a moment. "Since the Unweaving the stone\'s been waking. Elementals, under the holds. Stonedeep\'s old workings were the first they took. The Thane wants a new delve dug in the Greyhorn, and Durin has his leave to dig it. He wants a planner with a straight eye, and someone who can throw the one element the stone can\'t shrug off."',
+        [
+          {
+            label: "I'll go",
+            fn: () => {
+              mq.asked = true;
+              api.reveal('copperhythe');
+              api.reveal('stonedeep');
+              api.save();
+              say(
+                '"Good." He hands it over. "North up the Ore Road to Copperhythe, then the mountain path. Show the letter at the gatehouse. Don\'t touch anything you didn\'t dig." He picks up the hinge again. "And Durin\'s banned from Air. You\'re not. That\'s why he wrote."'
+              );
+              api.toast('Stonedeep is on your map, up the mountain path from Copperhythe.');
+            }
+          },
+          {
+            label: 'Not yet',
+            fn: () => say("\"The stone's waited a long while. It'll wait a bit longer. Durin won't.\"")
+          }
+        ]
+      );
+      return;
+    }
+    if (mq.best) {
+      say(
+        '"Heard from Stonedeep." Torvi doesn\'t look up, but he\'s smiling. "They\'re calling the Delve ' +
+          mq.best +
+          '. Not bad for a wizard." (Stonedeep is still on your map.)'
+      );
+      return;
+    }
+    say('"Durin\'s waiting on you at Stonedeep. North to Copperhythe, then up the mountain path."');
+  }
   function westWood(n, api) {
     const fq = api.quest('forest'),
       say = (x, ch) => api.dialog(title(n, api), x, ch || []);

@@ -857,5 +857,30 @@
     ],
     "desc": "A soldier of the Delve with a war-hammer. Shield Wall: while guarding, his shield also halves a spell aimed at him.",
     "arena": "quarry"
+  },
+  "mine_heart": {
+    "name": "THE MOUNTAIN'S HEART",
+    "title": "The great elemental at the root of the mountain",
+    "fighter": true,
+    "trait": "echo",
+    "echo": "earth",
+    "echoTier": "strong",
+    "explore": true,
+    "sprite": "sprites/echoes/earth_strong.png",
+    "face": "portraits/small/echo_earth_strong.jpg",
+    "spriteHeight": 1.6,
+    "col": "#b890e8",
+    "hp": 150,
+    "phys": {
+      "atk": 11
+    },
+    "spells": [],
+    "taunts": [
+      "…",
+      "(the stone around it groans)",
+      "(its eyes burn in the dark)"
+    ],
+    "desc": "The great elemental asleep at the bottom of the Heartstone, whose waking stirs all the others. Its blow is an earth strike; Air tears at it. Worn to half inside an engraved ring, Durin can bind it.",
+    "arena": "quarry"
   }
 }

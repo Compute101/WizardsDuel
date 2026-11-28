@@ -800,7 +800,7 @@ const WorldInk = (() => {
     const W = world.w || 1000,
       H = world.h || 700;
     if (!paperLow) return;
-    if (fogCv.key !== key) {
+    if (fogCv.key !== key || !fogCv.comp) {
       // a coarse mask (the holes are wide and soft): what the mountains and furniture leave is worked out once
       const K = 8,
         MW = Math.ceil(W / K),

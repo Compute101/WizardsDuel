@@ -275,12 +275,39 @@
   // by the veteran level (FIGHT.levels[2]), and they keep it if stood down
   const DWARF_HP = 30;
   const WARRIOR_HP = 50;
+  // "the shard-wight", "the Mountain's Heart": every foe's name with its article
+  const theName = K => 'the ' + K.name;
+  const aName = K => (K.proper ? 'the ' : 'a ') + K.name; // "a shard-wight", but "the Mountain's Heart"
+  const cap = x => x[0].toUpperCase() + x.slice(1);
   const FOES = {
     wight: { name: 'shard-wight', hp: 30, atk: 3, speed: 1.6, col: '#a8acb4' },
     stonewake: { name: 'stonewake', hp: 80, atk: 9, speed: 1.2, col: '#8a7a68' },
     crystal: { name: 'crystal wight', hp: 55, atk: 7, speed: 1.5, col: '#c8a0ff' },
-    ember: { name: 'ember-wake', hp: 70, atk: 10, speed: 1.4, col: '#ff8a40' }
+    ember: { name: 'ember-wake', hp: 70, atk: 10, speed: 1.4, col: '#ff8a40' },
+    // the great elemental asleep at the bottom of the Heartstone: it never strays from its hollow
+    heart: { name: "Mountain's Heart", proper: true, hp: 260, atk: 10, speed: 0.6, col: '#b890e8' }
   };
+  // ── The Mountain's Heart (step 6): it sleeps in the Heartstone's deep spot, a 3 × 3 hollow, inside a ring of 16
+  // tiles (HEART.ring, Chebyshev 2 from its middle). Three ends: SEAL it (every ring tile worked stone, no
+  // door: smoothed or built, then Seal the Heart away), BIND it (every ring wall engraved, up to HEART.doors
+  // doors for the warriors to get in; rouse it, wear it below half, Durin binds it with HEART.runes silver
+  // runes over HEART.bindS seconds), or SLAY it (it leaves HEART.silver heartsilver). Each names the Delve
+  // with the Assays' stars (ENDINGS).
+  const HEART = {
+    ring: 2,
+    doors: 2,
+    runes: 2,
+    bindS: 30,
+    roam: 4,
+    silver: 3,
+    bonus: { bound: 12, slain: 6, sealed: 0 }
+  };
+  const ENDINGS = [
+    { at: 0, name: 'a Hole in the Hill' },
+    { at: 24, name: 'a Fair Working' },
+    { at: 42, name: 'a Hold of Renown' },
+    { at: 58, name: 'a Wonder of the Anvilfells' }
+  ];
   const CHAMBERS = [2, 2, 3, 3, 3]; // sleeping hollows on each layer
   const CHAMBER_FOES = [
     ['wight'],
@@ -571,10 +598,10 @@
   // elemental serves as a stone-servant for SERVANT.s, digging marked rock, then sinks back at peace.
   const BIND = {
     at: 0.5,
-    s: { wight: 6, stonewake: 12, crystal: 10, ember: 14 },
+    s: { wight: 6, stonewake: 12, crystal: 10, ember: 14, heart: 24 },
     worked: 0.6,
     slip: 0.04,
-    silver: { crystal: true, ember: true },
+    silver: { crystal: true, ember: true, heart: true },
     breakAt: 10,
     standOff: 3.5, // how close he comes before it's worn down
     rage: DAY * 0.25,
@@ -667,7 +694,7 @@
   function newGame(seed) {
     seed = (seed == null ? Math.floor(Math.random() * 1e9) : seed) >>> 0;
     const S = {
-      v: 11,
+      v: 12,
       seed,
       rs: seed,
       layer: 1,
@@ -711,8 +738,9 @@
         t.o = '';
         S.gate.push(idx(x, y));
       }
-    for (let z = 0; z < LAYERS.length - 1; z++) placeDeep(S, z);
+    for (let z = 0; z < LAYERS.length; z++) placeDeep(S, z); // the last layer's deep spot is the Heart's hollow
     for (let z = 0; z < LAYERS.length; z++) placeChambers(S, z);
+    placeHeart(S);
     for (const i of S.gate) reveal(S, i % W, (i / W) | 0);
     // the crew
     const used = {};
@@ -1927,7 +1955,8 @@
       return go({ type: 'tend', tile: -1, at: best, ph: 1, w: TEND_S }, best);
     }
     if (kind === 'engrave') {
-      // a smoothed wall bordering a room's floor, not yet carved: stand on the floor beside it
+      // a smoothed wall bordering a room's floor (or ringing the Heart), not yet carved: stand on the floor beside it
+      const ringSet = new Set(S.heart && S.depth >= LAYERS.length - 1 ? heartRing(S) : []);
       let best = -1,
         wall = -1,
         bd = 1e9;
@@ -1938,7 +1967,7 @@
         for (const [dx, dy] of D4) {
           if (!inB(x + dx, y + dy)) continue;
           const n = idx(x + dx, y + dy);
-          if (T[n].k === 'f' && T[n].r && dm.dist[n] >= 0 && dm.dist[n] < bd) {
+          if (T[n].k === 'f' && (T[n].r || ringSet.has(i)) && dm.dist[n] >= 0 && dm.dist[n] < bd) {
             bd = dm.dist[n];
             best = n;
             wall = i;
@@ -2287,7 +2316,7 @@
         return;
       case 'hunt': {
         const f = S.foes.find(x => x.id === j.foe && x.hp > 0);
-        d.act = f ? 'Fighting a ' + FOES[f.kind].name : 'Looking for the elemental';
+        d.act = f ? 'Fighting ' + aName(FOES[f.kind]) : 'Looking for the elemental';
         j.w -= dt;
         // look again every couple of seconds: it moves
         if (!f || j.w <= 0) d.job = null;
@@ -2952,7 +2981,13 @@
   // hang back in the rock and fight on on the map).
   const LEAD = {
     foes: 2,
-    key: { wight: 'mine_wight', stonewake: 'mine_stonewake', crystal: 'mine_crystal', ember: 'mine_ember' },
+    key: {
+      wight: 'mine_wight',
+      stonewake: 'mine_stonewake',
+      crystal: 'mine_crystal',
+      ember: 'mine_ember',
+      heart: 'mine_heart'
+    },
     woundAfter: 0.25, // a lost duel leaves your wizard at a quarter
     mend: DAY // your wizard mends to full over a day
   };
@@ -3054,6 +3089,18 @@
     if (S.durin.down) return 'Durin is mending at Stonedeep.';
     if (layerOf(Math.round(f.y)) !== layerOf(Math.round(S.durin.y)) && !S.links.length)
       return "Durin can't reach that layer yet.";
+    if (f.kind === 'heart') {
+      const H = heartState(S);
+      if (!H.bindReady)
+        return (
+          'To bind the Heart, Durin needs every wall round its hollow engraved (no more than ' +
+          HEART.doors +
+          ' doors in the ring, and no raw rock or open gaps).'
+        );
+      if (have(S, 'silverrune') < HEART.runes)
+        return 'Binding the Heart takes ' + HEART.runes + ' silver runes.';
+      return '';
+    }
     const r = runeFor(f);
     if (!have(S, r))
       return r === 'rune'
@@ -3068,7 +3115,7 @@
     const why = bindWhy(S, f);
     if (why) return { ok: false, why };
     S.durin.bind = { foe: f.id, ph: 'go', t: 0, took: 0, need: 0, repath: 0 };
-    S.durin.act = 'Going to bind the ' + FOES[f.kind].name;
+    S.durin.act = 'Going to bind ' + theName(FOES[f.kind]);
     return { ok: true };
   }
   function stopBind(S, msg) {
@@ -3099,7 +3146,9 @@
         f.rage = S.t + BIND.rage;
         stopBind(
           S,
-          '💥 The ' + FOES[f.kind].name + " tears free of Durin's chant, enraged! Hold it off him next time."
+          '💥 ' +
+            cap(theName(FOES[f.kind])) +
+            " tears free of Durin's chant, enraged! Hold it off him next time."
         );
       }
     }
@@ -3136,10 +3185,10 @@
         // he keeps a few tiles off until the warriors have worn it down, then closes in
         const worn = f.hp <= f.max * BIND.at,
           dist = Math.hypot(D.x - f.x, D.y - f.y);
-        if (!worn && dist < BIND.standOff) {
+        if (!worn && dist < (f.home != null ? HEART.roam + 1.5 : BIND.standOff)) {
           B.ph = 'wait';
           D.path = [];
-          D.act = 'Waiting for the ' + K.name + ' to be worn down';
+          D.act = 'Waiting for ' + theName(K) + ' to be worn down';
           return;
         }
         if (!near) {
@@ -3161,16 +3210,16 @@
                 best = i;
               }
             }
-            if (best < 0) return stopBind(S, '🪨 Durin: "I can\'t get at the ' + K.name + ' from here."');
+            if (best < 0) return stopBind(S, '🪨 Durin: "I can\'t get at ' + theName(K) + ' from here."');
             D.path = pathTo(dm, best) || [];
           }
-          D.act = 'Going to bind the ' + K.name;
+          D.act = 'Going to bind ' + theName(K);
           walk(S, D, dt);
         } else {
           D.path = [];
           if (f.hp > f.max * BIND.at) {
             B.ph = 'wait';
-            D.act = 'Waiting for the ' + K.name + ' to be worn down';
+            D.act = 'Waiting for ' + theName(K) + ' to be worn down';
           } else {
             // the chant begins: the rune is set in the stone now
             const r = runeFor(f);
@@ -3181,18 +3230,22 @@
                   (r === 'rune' ? 'rune-stone' : 'silver rune') +
                   ' left! I can\'t bind without one."'
               );
-            S.stock[r]--;
+            S.stock[r] -= f.kind === 'heart' ? HEART.runes : 1;
             B.ph = 'chant';
             B.t = 0;
             B.took = 0;
             B.need = BIND.s[f.kind] * (boxedIn(S, f) ? BIND.worked : 1);
-            D.act = 'Binding the ' + K.name;
+            D.act = 'Binding ' + theName(K);
             logMsg(
               S,
-              '🪨 Durin sets a ' +
-                (r === 'rune' ? 'rune-stone' : 'silver rune') +
-                ' and begins to chant over the ' +
-                K.name +
+              '🪨 Durin sets ' +
+                (f.kind === 'heart'
+                  ? HEART.runes + ' silver runes'
+                  : r === 'rune'
+                    ? 'a rune-stone'
+                    : 'a silver rune') +
+                ' and begins to chant over ' +
+                theName(K) +
                 '.'
             );
           }
@@ -3229,6 +3282,15 @@
     if (!D.path.length && D.act === 'Walking') D.act = 'Watching the work';
   }
   function boundNow(S, f) {
+    if (f.kind === 'heart') {
+      S.durin.bind = null;
+      S.durin.act = 'Watching the work';
+      S.bound = (S.bound || 0) + 1;
+      f.state = 'sleep';
+      f.path = [];
+      f.hp = f.max;
+      return endDelve(S, 'bound');
+    }
     const K = FOES[f.kind];
     S.durin.bind = null;
     S.durin.act = 'Watching the work';
@@ -3344,7 +3406,9 @@
       S.deepSeen[z] = true;
       logMsg(
         S,
-        '🔍 Durin: "Hear that? The stone thins here. This is where the stair goes down." (the deep spot)'
+        z === LAYERS.length - 1
+          ? '🫀 Durin: "Hear that? Slow, like a drum under the floor. The Mountain\'s Heart sleeps there." (the Quota tab has what you can do about it)'
+          : '🔍 Durin: "Hear that? The stone thins here. This is where the stair goes down." (the deep spot)'
       );
     }
     logMsg(
@@ -3389,7 +3453,7 @@
   // a few hidden hollows on a layer, each with its sleepers, away from the gate and the deep spot
   function placeChambers(S, z) {
     const y0 = topOf(z),
-      deep = new Set(z < LAYERS.length - 1 ? deepTiles(S, z) : []);
+      deep = new Set(S.deep[z] != null ? deepTiles(S, z).concat(heartRingAt(S.deep[z])) : []);
     for (let c = 0; c < CHAMBERS[z]; c++)
       for (let tries = 0; tries < 200; tries++) {
         const cx = ri(S, z ? 6 : 12, W - 4),
@@ -3425,6 +3489,126 @@
         break;
       }
   }
+  // ── The Mountain's Heart ──
+  function placeHeart(S) {
+    const z = LAYERS.length - 1;
+    if (S.heart) return;
+    if (S.deep[z] == null) placeDeep(S, z);
+    const cells = deepTiles(S, z);
+    for (const i of cells) Object.assign(S.tiles[i], { k: 'f', o: '', vd: true, d: false, m: false });
+    const ch = { id: S.chambers.length, z, cells, woke: false, tremor: -1e9, heart: true };
+    S.chambers.push(ch);
+    const c = S.deep[z];
+    const f = newFoe(S, 'heart', c % W, (c / W) | 0, true, ch.id);
+    f.home = c;
+    S.heart = { foe: f.id, chamber: ch.id, c, state: 'sleep' };
+  }
+  // the ring of tiles round a hollow centred on c (also kept clear of other hollows when they're placed)
+  function heartRingAt(c) {
+    const out = [],
+      cx = c % W,
+      cy = (c / W) | 0;
+    for (let dy = -HEART.ring - 1; dy <= HEART.ring + 1; dy++)
+      for (let dx = -HEART.ring - 1; dx <= HEART.ring + 1; dx++)
+        if (inB(cx + dx, cy + dy)) out.push(idx(cx + dx, cy + dy));
+    return out;
+  }
+  const heartFoe = S => S.heart && S.foes.find(f => f.id === S.heart.foe && f.hp > 0);
+  function heartRing(S) {
+    const c = S.heart.c,
+      cx = c % W,
+      cy = (c / W) | 0,
+      R = HEART.ring,
+      out = [];
+    for (let dy = -R; dy <= R; dy++)
+      for (let dx = -R; dx <= R; dx++)
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === R && inB(cx + dx, cy + dy))
+          out.push(idx(cx + dx, cy + dy));
+    return out;
+  }
+  // how the ring stands: worked walls, engraved ones, doors, and what's still raw or open
+  function heartState(S) {
+    if (!S.heart) return null;
+    const ring = heartRing(S),
+      T = S.tiles;
+    let worked = 0,
+      engraved = 0,
+      doors = 0,
+      raw = 0,
+      open = 0;
+    for (const i of ring) {
+      const t = T[i];
+      if (t.k === 'r' && t.w) {
+        worked++;
+        if (t.en) engraved++;
+      } else if (t.k === 'f' && t.dr) doors++;
+      else if (t.k === 'r') raw++;
+      else open++;
+    }
+    const n = ring.length,
+      f = heartFoe(S);
+    return {
+      ring: n,
+      worked,
+      engraved,
+      doors,
+      raw,
+      open,
+      canSeal: !S.ending && worked === n,
+      bindReady: worked + doors === n && engraved === worked && doors <= HEART.doors,
+      awake: !!(f && f.state === 'awake'),
+      hp: f ? f.hp / f.max : 0,
+      found: deepKnown(S, LAYERS.length - 1)
+    };
+  }
+  function sealHeart(S) {
+    const H = heartState(S);
+    if (!H || !H.canSeal)
+      return {
+        ok: false,
+        why: 'Every tile round the Heart must be worked stone first: smoothed or built, and no door.'
+      };
+    const f = heartFoe(S);
+    if (f) {
+      f.state = 'sleep';
+      f.path = [];
+    }
+    endDelve(S, 'sealed');
+    return { ok: true };
+  }
+  function rouseHeart(S) {
+    const f = heartFoe(S);
+    if (!f || f.state !== 'sleep') return { ok: false, why: 'The Heart is not asleep.' };
+    const ch = S.chambers.find(c => c.id === S.heart.chamber);
+    if (ch) ch.woke = true;
+    for (const i of heartRing(S).concat(ch ? ch.cells : [])) reveal(S, i % W, (i / W) | 0);
+    f.state = 'awake';
+    logMsg(S, "🫀 Durin strikes the stone three times with his staff, and the Mountain's Heart wakes.");
+    askLead(S, [f], 'heart');
+    return { ok: true };
+  }
+  // the end of the Delve: its name from every Assay's stars and how the Heart ended
+  function endDelve(S, kind) {
+    if (S.ending) return;
+    S.heart.state = kind;
+    assay(S, LAYERS.length - 1);
+    const stars = Object.values(S.assays || {}).reduce((n, a) => n + a.total, 0),
+      score = stars + HEART.bonus[kind];
+    let name = ENDINGS[0].name;
+    for (const e of ENDINGS) if (score >= e.at) name = e.name;
+    S.ending = { kind, stars, score, name, day: dayOf(S), best: name === ENDINGS[ENDINGS.length - 1].name };
+    S.endingNew = true;
+    const how = {
+      bound:
+        "Durin binds the Mountain's Heart. The stone goes still, and every elemental in the mountain with it.",
+      slain: "The Mountain's Heart breaks apart. Its heartsilver lies among the rubble.",
+      sealed: 'The Heart is walled in, worked stone all round, and left to sleep. The mountain is quiet.'
+    }[kind];
+    logMsg(S, '🫀 ' + how + ' The Thane names the Delve ' + name + '.');
+    if (kind === 'bound')
+      for (const f of S.foes)
+        if (f.state === 'awake' && f.hp > 0) Object.assign(f, { state: 'sleep', path: [] });
+  }
   // a tile has just been dug: tremors from a hollow close by, or a breach that wakes it
   function chamberNews(S, x, y) {
     for (const ch of S.chambers) {
@@ -3444,10 +3628,10 @@
             '! ' +
             (woken.length > 1
               ? woken.length + ' ' + FOES[woken[0].kind].name + 's wake'
-              : 'A ' + FOES[woken[0].kind].name + ' wakes') +
+              : cap(aName(FOES[woken[0].kind])) + ' wakes') +
             '. Warriors to arms; everyone else, run.'
         );
-        askLead(S, woken, 'hollow');
+        askLead(S, woken, ch.heart ? 'heart' : 'hollow');
       } else if (near <= TREMOR.r && S.t - ch.tremor > TREMOR.again) {
         ch.tremor = S.t;
         const c = ch.cells[(ch.cells.length / 2) | 0];
@@ -3525,11 +3709,13 @@
       f.repath -= dt;
       if (f.repath <= 0) {
         f.repath = 2;
-        // the nearest dwarf it can reach on its layer
+        // the nearest dwarf it can reach on its layer (the Heart only those come close to its hollow)
         const dm = foeDist(S, f.x, f.y);
         let best = null,
           bd = 1e9;
         for (const d of S.dwarves.concat(S.durin.down ? [] : [S.durin])) {
+          if (f.home != null && Math.hypot(d.x - (f.home % W), d.y - ((f.home / W) | 0)) > HEART.roam)
+            continue;
           const i = idx(Math.round(d.x), Math.round(d.y)),
             dd = dm.dist[i];
           if (dd >= 0 && dd < bd) {
@@ -3540,6 +3726,13 @@
         f.path = best >= 0 && best != null ? pathTo(dm, best) || [] : [];
         if (best == null) {
           f.idleT += 2;
+          // the Heart goes home when there's no one near
+          if (
+            f.home != null &&
+            f.path.length === 0 &&
+            Math.hypot(f.x - (f.home % W), f.y - ((f.home / W) | 0)) > 0.5
+          )
+            f.path = pathTo(dm, f.home) || [];
           if (f.wander && f.idleT > FOE_GIVE_UP) {
             f.hp = 0;
             f.gone = true;
@@ -3553,7 +3746,7 @@
           r = t.r && roomById(S, t.r);
         if (r && !ROOMS[r.type].open) {
           f.breached = true;
-          logMsg(S, '⚠ A ' + K.name + ' has broken into the ' + ROOMS[r.type].name.toLowerCase() + '!');
+          logMsg(S, '⚠ ' + cap(aName(K)) + ' has broken into the ' + ROOMS[r.type].name.toLowerCase() + '!');
           askLead(S, [f], 'breach');
         }
       }
@@ -3622,7 +3815,7 @@
       if (target.hp <= 0) {
         f.victims.push(target.name.split(' ')[0]);
         f.killT = S.t;
-        killDwarf(S, target, 'slain by a ' + K.name + ' on ' + LAYERS[layerOf(Math.round(f.y))].name);
+        killDwarf(S, target, 'slain by ' + aName(K) + ' on ' + LAYERS[layerOf(Math.round(f.y))].name);
       }
       // only warriors hit back: the rest of the crew are miners and brewers, and run. Once it's worn down and
       // Durin's coming to bind it, the warriors only hold it (pin it, take its blows) until he's done.
@@ -3637,6 +3830,14 @@
     S.foes = S.foes.filter(f => f.hp > 0 || f.state === 'sleep');
   }
   function foeDies(S, f, by) {
+    if (f.kind === 'heart') {
+      const c = S.heart.c;
+      addItem(S, c, 'heartsilver', HEART.silver);
+      f.hp = 0;
+      S.foeKills = (S.foeKills || 0) + 1;
+      endDelve(S, 'slain');
+      return;
+    }
     if (S.durin.bind && S.durin.bind.foe === f.id) {
       S.durin.bind = null;
       S.durin.act = 'Watching the work';
@@ -3672,7 +3873,7 @@
     let best = null,
       bd = r;
     for (const f of S.foes) {
-      if (f.hp <= 0 || f.state !== 'awake' || !f.path.length) continue;
+      if (f.hp <= 0 || f.state !== 'awake' || (!f.path.length && f.home == null)) continue;
       if (layerOf(Math.round(f.y)) !== layerOf(Math.round(d.y))) continue;
       const dd = Math.hypot(f.x - d.x, f.y - d.y);
       if (dd < bd) {
@@ -4066,13 +4267,21 @@
 
   // an older save: the new stock, picks and wounds, and the smith who came with the new rooms
   function migrate(S) {
-    if (!S || S.v >= 11) return S;
+    if (!S || S.v >= 12) return S;
+    if (S.v === 11) {
+      // the Mountain's Heart: an older save gets its hollow (if the Heartstone's deep spot is still raw rock)
+      const z = LAYERS.length - 1;
+      if (S.deep[z] == null || deepTiles(S, z).every(i => S.tiles[i].k === 'r' && !S.tiles[i].s))
+        placeHeart(S);
+      S.v = 12;
+      return S;
+    }
     if (S.v === 10) {
       // the Assay and caravans: layers already opened go unassayed (it starts from the next stair)
       S.mark = { dead: S.dead.length, caveIns: S.caveIns || 0 };
       S.caravanT = Math.max(CARAVAN.first, S.t + DAY * 0.5);
       S.v = 11;
-      return S;
+      return migrate(S);
     }
     if (S.v < 9)
       S.owed = S.dead.map(d => ({ trade: d.trade, t: S.t - LETTERS.mourn, for: d.name.split(' ')[0] }));
@@ -4085,7 +4294,7 @@
     S.mark = { dead: S.dead.length, caveIns: S.caveIns || 0 };
     S.caravanT = Math.max(CARAVAN.first, S.t + DAY * 0.5);
     S.v = 11;
-    return S;
+    return migrate(S);
   }
   function migrate8(S) {
     if (S.v < 7) migrate7(S);
@@ -4105,6 +4314,7 @@
     Object.assign(S, { foes: [], chambers: [], tremors: [], wanderT: 0, fightT: 0, foeKills: 0 });
     for (const d of S.dwarves) Object.assign(d, { hp: DWARF_HP, drafted: false, gear: {}, fx: 0 });
     for (let z = 0; z < LAYERS.length; z++) placeChambers(S, z);
+    placeHeart(S);
     S.v = 6;
     logMsg(
       S,
@@ -4236,6 +4446,13 @@
     roomWalls,
     durinMove,
     LEAD,
+    HEART,
+    ENDINGS,
+    heartState,
+    heartRing,
+    sealHeart,
+    rouseHeart,
+    endDelve,
     LETTERS,
     ASSAY,
     CARAVAN,

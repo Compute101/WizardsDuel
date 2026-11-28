@@ -161,14 +161,24 @@
   const STOCK_ALWAYS = new Set(['food', 'ale', 'water', 'stone', 'block']); // the rest show once there's some
 
   // ── Save ──
+  // ctx: opened from Explore (openMine in js/explore.js): its save, its wizard and its HP, not the Test menu's
+  let ctx = null;
   function save() {
+    if (ctx) {
+      if (S) ctx.onSave(JSON.parse(JSON.stringify(S)));
+      return;
+    }
     try {
       localStorage.setItem(SAVE, JSON.stringify(S));
     } catch (e) {}
   }
   function loadSave() {
     try {
-      const s = JSON.parse(localStorage.getItem(SAVE) || 'null');
+      const s = ctx
+        ? ctx.state
+          ? JSON.parse(JSON.stringify(ctx.state))
+          : null
+        : JSON.parse(localStorage.getItem(SAVE) || 'null');
       return s && s.v >= 1 ? M.migrate(s) : null; // any version: migrate brings it up to date
     } catch (e) {
       return null;
@@ -289,10 +299,12 @@
     return !!(d && d.classList.contains('active'));
   };
 
-  function open() {
+  function open(o) {
+    ctx = (o && o.explore) || null;
+    window.__mineCtx = ctx;
     if (!$('mn-screen')) build();
     $('mn-screen').classList.add('active');
-    if (window.Explore && Explore.titleMusic)
+    if (!ctx && window.Explore && Explore.titleMusic)
       try {
         Explore.titleMusic();
       } catch (e) {}
@@ -303,6 +315,13 @@
     cancelAnimationFrame(raf);
     raf = 0;
     $('mn-screen').classList.remove('active');
+    if (ctx) {
+      const c = ctx;
+      ctx = null;
+      window.__mineCtx = null;
+      c.onClose();
+      return;
+    }
     if (window.Explore && Explore.titleMusic)
       try {
         Explore.titleMusic();
@@ -338,6 +357,7 @@
     S.canLead = typeof window.startExploreBattle === 'function' && typeof CHAR_DEFS !== 'undefined';
     if (S.pending && $('mn-modal').hidden && !leading) leadPrompt();
     if (S.assayNew != null && $('mn-modal').hidden) showAssay(S.assayNew);
+    else if (S.endingNew && $('mn-modal').hidden) showEnding();
     if (speed && $('mn-modal').hidden) M.tick(S, real * speed);
     if (now - eyeAt > 1500) {
       eyeAt = now;
@@ -591,6 +611,26 @@
             renderSide(true);
           })
       );
+    const sl = $('mn-seal');
+    if (sl)
+      sl.onclick = () => {
+        const r = M.sealHeart(S);
+        if (!r.ok) say(r.why);
+        renderSide(true);
+      };
+    const ro = $('mn-rouse');
+    if (ro)
+      ro.onclick = () => {
+        modal(`<h3>🫀 Rouse the Heart?</h3><p>Durin will wake the Mountain's Heart. It's the hardest fight in the mountain: ${M.FOES.heart.hp} strength, hitting for ${M.FOES.heart.atk}, and it never strays far from its hollow.${M.heartState(S).bindReady ? ' The ring is engraved: wear it below half and Durin can bind it.' : " The ring isn't engraved, so it can only be slain."}</p>
+        <div class="mn-row"><button class="mn-btn" id="mn-rouse-go" type="button">Wake it</button><button class="mn-btn" id="mn-rouse-no" type="button">Not yet</button></div>`);
+        $('mn-rouse-no').onclick = closeModal;
+        $('mn-rouse-go').onclick = () => {
+          closeModal();
+          const r = M.rouseHeart(S);
+          if (!r.ok) say(r.why);
+          renderSide(true);
+        };
+      };
     const bk = $('mn-book');
     if (bk) bk.onclick = delveBook;
     const sc = $('mn-stair');
@@ -827,7 +867,7 @@
           ? `<p class="mn-note">🪨 Durin is ${B.ph === 'chant' ? 'binding it' : B.ph === 'wait' ? 'waiting for it to be worn down below half' : 'on his way to bind it'}. ${half ? 'The warriors hold it for him rather than finish it.' : ''}</p>`
           : `<p class="mn-note">Durin can bind it once it's worn below half its strength (the line on its bar), for ${rune}. The warriors then hold it for him; keep its blows off him while he chants.</p>
       <button class="mn-btn sm" id="mn-bind" data-id="${f.id}" type="button"${why ? ' disabled' : ''}>🪨 Have Durin bind it</button>${why ? `<p class="mn-note">${why}</p>` : ''}`;
-    return `${x}<b>A ${K.name}</b> <small>${f.state === 'sleep' ? 'asleep in its hollow' : f.rage > S.t ? 'enraged!' : 'awake'}</small>
+    return `${x}<b>${K.proper ? 'The' : 'A'} ${K.name}</b> <small>${f.state === 'sleep' ? 'asleep in its hollow' : f.rage > S.t ? 'enraged!' : 'awake'}</small>
     <div class="mn-needs"><span>Strength</span>${bar((f.hp / f.max) * 100, '#c86a50')}</div>
     <p class="mn-note">An earth elemental: it swims through raw rock and walks the floor, but can't pass smoothed or built stone, pillars or doors. It hits for ${K.atk}${f.rage > S.t ? ' (half again while enraged)' : ''}. ${f.wander ? 'It rose through the rock, and sinks back if it finds no way in.' : ''}</p>${bindLine}`;
   }
@@ -888,8 +928,7 @@
     const st = M.stairOf(S, z),
       why = M.stairWhy(S, z);
     let stair = '';
-    if (last)
-      stair = `<p class="mn-note">${M.quotaMet(S, z) ? "The Mountain's Heart lies below. That descent comes later." : "This is the deepest layer. Below it lies the Mountain's Heart."}</p>`;
+    if (last) stair = heartHtml();
     else if (st && !st.done) {
       const dug = M.deepTiles(S, z).filter(i => S.tiles[i].k === 'f').length;
       stair = `<p>🪜 The stair is being cut: ${dug} / 9.</p>`;
@@ -926,6 +965,56 @@
     <p class="mn-note">Cave-ins: a roof left open wider than its stone can span cracks (red hairlines), and after a while comes down, burying what's under it. Pillars, walls or rock left standing hold it.</p>`;
   }
   // applications: who asks to join, who's on the road, the next letter, and the renown that draws them
+  // ── The Mountain's Heart: the ring round its hollow, the three ends, and the Delve's name ──
+  const END_WORD = {
+    bound: "Durin bound the Mountain's Heart",
+    slain: "The Mountain's Heart was slain",
+    sealed: "The Mountain's Heart was walled in and left to sleep"
+  };
+  function heartHtml() {
+    const H = M.heartState(S);
+    if (!H) return '';
+    if (S.ending)
+      return `<p><b>🫀 The Mountain's Heart</b></p><p class="mn-note">${END_WORD[S.ending.kind]}. The Thane named the Delve <b>${S.ending.name}</b> (${S.ending.score} by the Assays' stars and the Heart).</p>`;
+    if (!H.found)
+      return `<p><b>🫀 The Mountain's Heart</b></p><p class="mn-note">Somewhere in the Heartstone the great elemental sleeps, whose waking stirs all the others. Durin's prospecting will find where.</p>`;
+    const ring = `${H.worked} of ${H.ring} worked (${H.engraved} engraved), ${H.doors} door${H.doors === 1 ? '' : 's'}, ${H.raw} raw rock${H.open ? ', ' + H.open + ' open floor' : ''}`;
+    return `<p><b>🫀 The Mountain's Heart</b> <small>${H.awake ? 'awake!' : 'asleep'}</small></p>
+    <p class="mn-note">It sleeps in a hollow at the gold ring on the map. The 16 tiles round it decide its end. Dig a passage round them (not into them: breaking in wakes it) and work them from outside.</p>
+    <ul class="mn-ledger">
+      <li><b>Seal it away</b>: every one of the 16 smoothed or built, no door. The mountain stays quiet; no heartsilver.</li>
+      <li><b>Bind it</b> (the best end): every wall engraved (the engravers do it; up to ${M.HEART.doors} doors for the warriors), then rouse it, wear it below half, and Durin binds it with ${M.HEART.runes} silver runes.</li>
+      <li><b>Slay it</b>: rouse it and fight. It leaves heartsilver.</li>
+    </ul>
+    <p class="mn-note">The ring: ${ring}.</p>
+    <div class="mn-row">
+      <button class="mn-btn sm" id="mn-seal" type="button"${H.canSeal ? '' : ' disabled'}>🧱 Seal the Heart away</button>
+      <button class="mn-btn sm" id="mn-rouse" type="button"${H.awake ? ' disabled' : ''}>🫀 Rouse the Heart</button>
+    </div>
+    ${H.bindReady ? '<p class="mn-note">✓ The ring is ready for a binding.</p>' : ''}`;
+  }
+  function showEnding() {
+    S.endingNew = false;
+    const E = S.ending,
+      ctx = window.__mineCtx;
+    const reward = ctx && ctx.onEnd ? ctx.onEnd(S, E) : '';
+    modal(`<h3>🫀 ${E.name[0].toUpperCase() + E.name.slice(1)}</h3>
+    <p>${END_WORD[E.kind]}. The Thane names the Stoneheart Delve <b>${E.name}</b>.</p>
+    <p class="mn-note">${Object.keys(S.assays || {}).length} Assays, ${E.stars} stars, and ${M.HEART.bonus[E.kind]} for the Heart: ${E.score}. (${M.ENDINGS.map(e => e.name + ' from ' + e.at).join('; ')}.)</p>
+    <p class="mn-note">Durin: ${
+      E.best
+        ? '"There\'s not been a delve like it since the holds were young. Your name goes in the Hall of Delvers, and I\'m coming with you, wherever you go next."'
+        : E.kind === 'bound'
+          ? '"Bound. The mountain\'s at peace. I\'ll not forget it."'
+          : E.kind === 'slain'
+            ? '"It\'s done. A hard end for an old thing, but it\'s done."'
+            : '"Walled in and sleeping. The Thane would have liked the heartsilver. I\'d rather the quiet."'
+    }</p>
+    ${reward ? '<p>' + reward + '</p>' : ''}
+    <p class="mn-note">The Delve stays open: dig on as long as you like.</p>
+    <div class="mn-row"><button class="mn-btn" id="mn-end-ok" type="button">So be it</button></div>`);
+    $('mn-end-ok').onclick = closeModal;
+  }
   // ── The Thane's Assay ──
   const ASSAY_PARTS = [
     ['ore', '⛏ Ore', a => 'carried ' + a.note.ore + '× the quota (the least of its ores)'],
@@ -1080,6 +1169,7 @@
   const LEAD_WIZ_KEY = 'wd-mine-wiz';
   // your wizard for the Delve's duels (no Explore hero here yet: picked from the roster, remembered)
   function leadWizard() {
+    if (ctx) return ctx.wizKey;
     let k = null;
     try {
       k = localStorage.getItem(LEAD_WIZ_KEY);
@@ -1088,6 +1178,7 @@
   }
   // your wizard's HP carries between the Delve's fights and mends over a day
   function wizHp(key) {
+    if (ctx) return Math.round(ctx.hp());
     const max = CHAR_DEFS[key].hp;
     const w = S.wiz && S.wiz.key === key ? S.wiz : { key, hp: max, at: S.t };
     return Math.min(max, Math.round(w.hp + (max * (S.t - w.at)) / M.LEAD.mend));
@@ -1098,18 +1189,28 @@
       M.resolvePending(S, null);
       return;
     }
-    const names = set.foes.map(f => 'a ' + M.FOES[f.kind].name).join(' and ');
+    const names = set.foes
+      .map(f => (M.FOES[f.kind].proper ? 'the ' : 'a ') + M.FOES[f.kind].name)
+      .join(' and ');
     const withYou = set.allies.map(a => (a.wizard ? 'Durin' : a.name + ' (a warrior)')).join(' and ');
     const wk = leadWizard(),
       roster = Object.keys(CHAR_DEFS).filter(
         k => !CHAR_DEFS[k].fighter && k !== 'hero' && CHAR_DEFS[k].sprite
       );
     const why =
-      S.pending.why === 'breach' ? 'An elemental has broken into the quarters!' : 'A hollow has woken!';
+      S.pending.why === 'heart'
+        ? "The Mountain's Heart wakes!"
+        : S.pending.why === 'breach'
+          ? 'An elemental has broken into the quarters!'
+          : 'A hollow has woken!';
     modal(`<h3>⚔ ${why}</h3>
     <p>${names[0].toUpperCase() + names.slice(1)}${set.left ? `, and ${set.left} more hanging back in the rock` : ''}. ${withYou ? 'With you: ' + withYou + '.' : "Durin is away; you'd be alone."}</p>
     <p class="mn-note">Lead it yourself and you fight it as a duel, on your wizard's own magic. Air tears these elementals apart (the ember-wake fears Water). ${set.allies.some(a => a.wizard) ? "Wear one to half and Durin binds it, if there's a rune in the stock (" + (S.stock.rune || 0) + ' rune-stones' + (S.stock.silverrune ? ', ' + S.stock.silverrune + ' silver' : '') + ').' : ''} Or let it play out on the map.</p>
-    <label class="mn-note">Your wizard: <select id="mn-lead-wiz">${roster
+    ${
+      ctx
+        ? `<p class="mn-note">You fight as ${ctx.name}, at ${wizHp(wk)} / ${Math.round(ctx.maxHp())} HP.</p><input type="hidden" id="mn-lead-wiz" value="${wk}">`
+        : ''
+    }<label class="mn-note"${ctx ? ' hidden' : ''}>Your wizard: <select id="mn-lead-wiz-pick">${roster
       .map(
         k =>
           `<option value="${k}"${k === wk ? ' selected' : ''}>${CHAR_DEFS[k].name} (${wizHp(k)} / ${CHAR_DEFS[k].hp} HP)</option>`
@@ -1127,10 +1228,11 @@
     };
     $('mn-lead-go').onclick = () => {
       off();
-      const k = $('mn-lead-wiz').value;
-      try {
-        localStorage.setItem(LEAD_WIZ_KEY, k);
-      } catch (e) {}
+      const k = ctx ? ctx.wizKey : $('mn-lead-wiz-pick').value;
+      if (!ctx)
+        try {
+          localStorage.setItem(LEAD_WIZ_KEY, k);
+        } catch (e) {}
       closeModal();
       leadFight(set, k);
     };
@@ -1168,7 +1270,10 @@
       bind: {
         by: 'durin',
         runes: { rune: S.stock.rune || 0, silverrune: S.stock.silverrune || 0 },
-        silver: ['mine_crystal', 'mine_ember']
+        silver: ['mine_crystal', 'mine_ember', 'mine_heart'],
+        cost: { mine_heart: M.HEART.runes },
+        // the Heart binds only inside its engraved ring
+        never: S.heart && M.heartState(S).bindReady ? [] : ['mine_heart']
       },
       text: {
         winTitle: 'The Delve Holds',
@@ -1179,8 +1284,11 @@
       },
       onEnd: (won, low, allyHp, info) => {
         leading = false;
-        const max = CHAR_DEFS[wk].hp;
-        S.wiz = { key: wk, hp: won ? Math.max(1, info.hpEnd) : Math.round(max * M.LEAD.woundAfter), at: S.t };
+        const max = ctx ? ctx.maxHp() : CHAR_DEFS[wk].hp,
+          after = won ? Math.max(1, info.hpEnd) : Math.round(max * M.LEAD.woundAfter);
+        // from Explore: one HP pool with the rest of the game; else the Delve keeps its own
+        if (ctx) ctx.setHp(after);
+        else S.wiz = { key: wk, hp: after, at: S.t };
         // allyHp is in the order the seats were given; Durin's seat is left out if you played him
         const fr = [];
         let k = 0;
@@ -1783,6 +1891,10 @@
         if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
         if (t.g) drawCrop(c, t, X, Y, s, x, y);
       }
+    // the ring round the Mountain's Heart, once Durin has found it
+    const HS = ui.lz === M.LAYERS.length - 1 && !S.ending && M.heartState(S);
+    if (HS && HS.found)
+      for (const i of M.heartRing(S)) drawRingMark(c, T[i], (i % W) * s, ((i / W) | 0) * s, s);
     // daylight at the gate
     if (ui.lz === 0) {
       const gy = Math.floor(LH / 2);
@@ -2676,6 +2788,16 @@
       c.arc(X + j, Y, s * (0.4 + ph * 1.6), 0, 7);
       c.stroke();
     }
+    c.restore();
+  }
+  // the 16 tiles round the Heart: a gold frame, solid once engraved (or a door), dashed while still to do
+  function drawRingMark(c, t, X, Y, s) {
+    const done = (t.k === 'r' && t.w && t.en) || (t.k === 'f' && t.dr);
+    c.save();
+    c.strokeStyle = done ? 'rgba(255,226,138,.9)' : 'rgba(255,200,90,.7)';
+    c.lineWidth = Math.max(1, s * 0.06);
+    if (!done) c.setLineDash([s * 0.15, s * 0.1]);
+    c.strokeRect(X + s * 0.08, Y + s * 0.08, s * 0.84, s * 0.84);
     c.restore();
   }
   // what an engraver carves: the Earth set and Dispel's, the Delve's own runes

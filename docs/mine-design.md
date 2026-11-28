@@ -729,3 +729,48 @@ now, so the traders come from **Anvilmoot**.
   8–12 stars a layer (seed 3: 12 on the Topstone), 21–42 worth traded. Seed 4 now loses 10 to stonewakes
   (the sim never leads fights or drafts more), which costs it most of its renown.
 - **Next:** the story (step 6): Torvi's letter, the hold on the world map, the Heart, one HP pool with Explore.
+
+## As built (step 6: the Mountain's Heart, the endings, and the way in from Explore)
+
+*"Let's do it."*
+- **The Mountain's Heart** (`FOES.heart`, `HEART`, `placeHeart`): the Heartstone gets a deep spot too
+  (`placeDeep` for every layer; other hollows keep clear of it and its ring), and it's the Heart's 3 × 3
+  hollow, with the Heart asleep in the middle (`S.heart`, a chamber with `heart:true`; `f.home`: it never
+  strays more than `HEART.roam` (4) from home and goes back when no one's near). 260 strength, hits 10, slow.
+  Durin's prospecting says where it sleeps ("slow, like a drum under the floor"). Name "Mountain's Heart"
+  with `proper:true`, so messages say "the Mountain's Heart" (`theName`, `aName`), never "a".
+- **Its ring** (`heartRing`: the 16 tiles two from its middle; `heartState`: worked, engraved, doors, raw,
+  open) is the puzzle: dig a passage round it (digging into the ring wakes it, a tremor warns you) and work
+  it from outside. The Quota tab's Heart panel counts it, and the ring is drawn on the map in gold (dashed
+  until engraved or a door, `drawRingMark`). Engravers carve ring walls as well as room walls.
+- **Three ends** (`endDelve`):
+  - **Seal it away** (`sealHeart`): all 16 worked stone (smoothed or built), no door. It sleeps on; no
+    heartsilver.
+  - **Bind it**: all ring walls engraved, at most `HEART.doors` (2) doors in it for the warriors (doors stop
+    elementals, so it can't come out; the warriors go after it anyway, `danger` lets a homed foe count with
+    no path); 🫀 Rouse the Heart (`rouseHeart`, a confirm first), wear it below half, and Durin binds it
+    with `HEART.runes` (2) silver runes over 24 s (×0.6 inside worked stone). Durin waits outside its reach
+    till then (`HEART.roam` + 1.5). Bound, every elemental in the mountain goes to sleep. The best end.
+  - **Slay it**: it leaves `HEART.silver` (3) heartsilver.
+  A first test had the Heart hit 14 and the chant take 30 s: two veteran soldiers in mail fell back hurt in
+  seconds and it beat Durin down mid-chant. At 10 and 24 s three veterans held it and he bound it.
+- **The endings** (`ENDINGS`): the last layer is assayed when the Heart's done, and the Delve is named by
+  every Assay's stars plus the Heart (`HEART.bonus`: bound 12, slain 6, sealed 0): **a Hole in the Hill**,
+  **a Fair Working** (24), **a Hold of Renown** (42), **a Wonder of the Anvilfells** (58). A scroll says so
+  (`showEnding`) with Durin's word; the Delve stays open to dig on. `S.ending`. In a duel the Heart is
+  `mine_heart` (150 / 11, the Earth Echo art at 1.6 for now); Durin can bind it there only inside an
+  engraved ring (`startExploreBattle`'s `bind.never` / `bind.cost`).
+- **The way in from Explore:** after Finals, **Torvi Anvilson** in Hollowmere's market has ★ Ask about the
+  holds (`durinLetter` in `js/explore_folk.js`, `quests.mine.asked`): Durin's letter puts **Copperhythe**
+  (an inn stop, a copper town) and **Stonedeep** (`kind:'hold'`, drawn as a door in the mountain's flank)
+  on the world map, up the Ore Road from Hollowmere. Stonedeep has no walkable map yet (no gatehouse art):
+  arriving keeps the world map open like an inn, with ⛏ Go down into the Delve and 🛏 Sleep in the
+  guest-hall. The Delve opens with your own wizard (`openMine` in `js/explore.js` → `Mine.open({explore})`,
+  `ctx` in `js/mine.js`): its save is `quests.mine.S`, its duels are fought by your wizard from your Explore
+  HP and write wounds back (one HP pool; no roster picker), and closing it leaves you at Stonedeep on the map.
+  An ending pays once, only when it beats your best (`MINE_PRIZE`: 10 / 30 / 60 / 100 gold, 0–8 earth
+  spill), and a Hold of Renown or better brings **Durin** into your companions (`mineEnd`). Torvi then
+  knows what the Thane named it.
+- Also fixed: the world map's fog drew a canvas that didn't exist yet on its first frame when the fog's key
+  was empty (`drawFog` in `js/world_ink.js`).
+- `migrate` v12: an older save gets the Heart if the Heartstone's deep spot is still untouched.
