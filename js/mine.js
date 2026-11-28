@@ -1224,7 +1224,8 @@
     const tEl = $('mn-toast');
     if (tEl.classList.contains('on')) {
       const r = tEl.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) dismissToast();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+        dismissToast();
     }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     if (pts.size === 2) {
@@ -1413,6 +1414,260 @@
     return cv;
   }
 
+  // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
+  function drawTile(c, x, y, s, gate) {
+    const t = S.tiles[M.idx(x, y)],
+      X = x * s,
+      Y = y * s;
+    if (!t.s) {
+      c.fillStyle = '#0d0c10';
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      // stone-sense: a faint shimmer of ore one tile into the dark
+      if (t.dm && nearSeen(x, y)) {
+        c.fillStyle = 'rgba(110,170,255,.22)';
+        c.beginPath();
+        c.arc(X + s * 0.35, Y + s * 0.6, s * 0.12, 0, 7);
+        c.arc(X + s * 0.65, Y + s * 0.4, s * 0.1, 0, 7);
+        c.fill();
+      }
+      if (t.o && t.o !== 'soil' && nearSeen(x, y)) {
+        c.fillStyle = M.ORES[t.o].col;
+        c.globalAlpha = 0.18;
+        c.beginPath();
+        c.arc(X + s / 2, Y + s / 2, s * 0.18, 0, 7);
+        c.fill();
+        c.globalAlpha = 1;
+      }
+      if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
+      return;
+    }
+    if (t.k === 'f' || t.p) {
+      // floor (pillars stand on it)
+      c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      c.strokeStyle = 'rgba(0,0,0,.12)';
+      c.lineWidth = 1;
+      c.strokeRect(X + 0.5, Y + 0.5, s - 1, s - 1);
+      if (t.o === 'soil') {
+        c.fillStyle = '#4c3520';
+        for (let k = 0; k < 4; k++)
+          c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
+      }
+    }
+    if (t.k === 'r' && !t.p) {
+      c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      if (t.o === 'soil') {
+        c.fillStyle = '#5a4028';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+      }
+      if (t.rb) {
+        // cave-in rubble: a heap of broken stone
+        c.fillStyle = '#3a3430';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+        for (let k = 0; k < 6; k++) {
+          c.fillStyle = k % 2 ? ROCK[1] : ROCK[2];
+          const rx = X + (0.1 + hash(x, y, k) * 0.7) * s,
+            ry = Y + (0.1 + hash(x, y, k + 7) * 0.7) * s,
+            rs = s * (0.18 + hash(y, x, k) * 0.14);
+          c.beginPath();
+          c.moveTo(rx, ry + rs * 0.5);
+          c.lineTo(rx + rs * 0.4, ry);
+          c.lineTo(rx + rs, ry + rs * 0.3);
+          c.lineTo(rx + rs * 0.8, ry + rs);
+          c.lineTo(rx + rs * 0.1, ry + rs);
+          c.closePath();
+          c.fill();
+        }
+      } else if (!t.w)
+        for (let k = 0; k < 3; k++) {
+          c.fillStyle = 'rgba(0,0,0,.18)';
+          c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 5) * s * 0.85, s * 0.1, s * 0.1);
+        }
+      else if (t.bt) {
+        // a built wall: dressed blocks in courses, so it reads as masonry, not smoothed rock
+        c.fillStyle = '#8a7f74';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+        c.strokeStyle = 'rgba(40,34,30,.55)';
+        c.lineWidth = Math.max(1, s * 0.04);
+        c.beginPath();
+        for (let r = 1; r < 3; r++) {
+          c.moveTo(X, Y + (s * r) / 3);
+          c.lineTo(X + s, Y + (s * r) / 3);
+        }
+        for (let r = 0; r < 3; r++) {
+          const off = r % 2 ? s / 2 : 0;
+          for (let k = off; k < s; k += s / 2) {
+            if (k === 0) continue;
+            c.moveTo(X + k, Y + (s * r) / 3);
+            c.lineTo(X + k, Y + (s * (r + 1)) / 3);
+          }
+        }
+        c.stroke();
+      } else {
+        c.strokeStyle = 'rgba(255,240,210,.28)';
+        c.lineWidth = Math.max(1, s * 0.05);
+        c.strokeRect(X + s * 0.12, Y + s * 0.12, s * 0.76, s * 0.76);
+      }
+      if (t.o && t.o !== 'soil') {
+        c.fillStyle = M.ORES[t.o].col;
+        for (let k = 0; k < 4; k++) {
+          c.beginPath();
+          c.arc(X + (0.2 + hash(x, y, k) * 0.6) * s, Y + (0.2 + hash(x, y, k + 3) * 0.6) * s, s * 0.09, 0, 7);
+          c.fill();
+        }
+        if (t.o === 'c') {
+          c.strokeStyle = 'rgba(255,255,255,.15)';
+          c.lineWidth = 1;
+          c.strokeRect(X + 1, Y + 1, s - 2, s - 2);
+        }
+      }
+      // a dug edge casts a shadow onto the floor beside it
+    }
+    if (t.p) {
+      // a pillar
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.beginPath();
+      c.ellipse(X + s * 0.55, Y + s * 0.6, s * 0.38, s * 0.3, 0, 0, 7);
+      c.fill();
+      const g = c.createRadialGradient(X + s * 0.4, Y + s * 0.38, s * 0.05, X + s / 2, Y + s / 2, s * 0.42);
+      g.addColorStop(0, t.w ? '#d8ccb8' : '#a2968a');
+      g.addColorStop(1, t.w ? '#857a6c' : ROCK[t.h]);
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(X + s / 2, Y + s / 2, s * 0.38, 0, 7);
+      c.fill();
+      if (t.w) {
+        c.strokeStyle = '#e8d49a';
+        c.lineWidth = Math.max(1, s * 0.05);
+        c.beginPath();
+        c.arc(X + s / 2, Y + s / 2, s * 0.3, 0, 7);
+        c.stroke();
+      }
+    }
+    if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
+    if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
+    drawMarks(c, t, X, Y, s);
+    if (t.fu) drawFurn(c, t, X, Y, s);
+    if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
+    if (t.wl) drawWell(c, X, Y, s);
+    if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
+    if (t.g) drawCrop(c, t, X, Y, s, x, y);
+  }
+
+  // ── the terrain cache ──
+  // The layer's tiles are drawn once into an off-screen canvas and stamped each frame with one drawImage.
+  // A tile is repainted only when its key (what its drawing depends on) changes; its eight neighbours are
+  // repainted with it, since doors, stone-sense and edge overlaps read them. Tiles that animate (a lit
+  // hearth, the memorial's candle, a well's ripple) are drawn live on top every frame. Zoomed in past
+  // TILE_CAP device pixels a tile, few tiles are on screen, so those alone are drawn straight to the map.
+  // The cache is drawn at the screen's own tile size and only its visible part is copied, 1:1, unsmoothed.
+  const TILE_CAP = 48;
+  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], full: 0, painted: 0, direct: 0 };
+  function tileKey(t) {
+    return (
+      t.k +
+      t.h +
+      t.o +
+      +t.s +
+      +t.d +
+      +t.p +
+      +t.m +
+      +t.w +
+      +!!t.r +
+      t.fu +
+      +t.fb +
+      t.g +
+      +!!t.cl +
+      '|' +
+      (t.b || '') +
+      +!!t.bt +
+      (t.cr ? Math.min(8, Math.round((t.cr / M.CAVE.grace) * 8)) + 1 : 0) +
+      (t.crop || '') +
+      +!!t.dm +
+      +!!t.dr +
+      +!!t.rb +
+      (t.sr || '') +
+      +!!t.wl
+    );
+  }
+  const isLive = t => t.wl || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
+  // repaint one tile: clip to it and draw it with its neighbours in drawing order
+  function paintTile(c, x, y, s, y0, gate) {
+    c.save();
+    c.beginPath();
+    c.rect(x * s, y * s, s, s);
+    c.clip();
+    c.fillStyle = '#08070a';
+    c.fillRect(x * s, y * s, s, s);
+    for (let b = y - 1; b <= y + 1; b++)
+      for (let a = x - 1; a <= x + 1; a++)
+        if (a >= 0 && a < W && b >= y0 && b < y0 + LH) drawTile(c, a, b, s, gate);
+    c.restore();
+  }
+  function drawTerrain(c, s, y0, gate) {
+    const cs = Math.round(s * dpr);
+    if (cs > TILE_CAP) {
+      // zoomed right in: draw only what's on screen
+      const xa = Math.max(0, Math.floor(-view.ox / s) - 1),
+        xb = Math.min(W - 1, Math.ceil((cw - view.ox) / s) + 1),
+        ya = Math.max(y0, y0 + Math.floor(-view.oy / s) - 1),
+        yb = Math.min(y0 + LH - 1, y0 + Math.ceil((ch - view.oy) / s) + 1);
+      for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) drawTile(c, x, y, s, gate);
+      tc.direct++;
+      return;
+    }
+    const sc = s,
+      gkey = [ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
+    let full = false;
+    if (!tc.cv) {
+      tc.cv = document.createElement('canvas');
+      tc.g = tc.cv.getContext('2d');
+    }
+    if (tc.gkey !== gkey || tc.S !== S) {
+      tc.gkey = gkey;
+      tc.S = S;
+      tc.cv.width = Math.ceil(W * s * dpr);
+      tc.cv.height = Math.ceil(LH * s * dpr);
+      tc.keys = [];
+      full = true;
+    }
+    const g = tc.g;
+    g.setTransform(dpr, 0, 0, dpr, 0, -y0 * s * dpr);
+    const dirty = new Set();
+    tc.live = [];
+    for (let y = y0; y < y0 + LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = S.tiles[M.idx(x, y)],
+          j = (y - y0) * W + x,
+          k = tileKey(t);
+        if (isLive(t)) tc.live.push([x, y]);
+        if (tc.keys[j] === k) continue;
+        tc.keys[j] = k;
+        if (full) continue;
+        for (let b = y - 1; b <= y + 1; b++)
+          for (let a = x - 1; a <= x + 1; a++)
+            if (a >= 0 && a < W && b >= y0 && b < y0 + LH) dirty.add(b * W + a);
+      }
+    if (full) tc.full++;
+    else tc.painted += dirty.size;
+    if (full) {
+      g.fillStyle = '#08070a';
+      g.fillRect(0, y0 * sc, W * sc, LH * sc);
+      for (let y = y0; y < y0 + LH; y++) for (let x = 0; x < W; x++) drawTile(g, x, y, sc, gate);
+    } else for (const i of dirty) paintTile(g, i % W, (i / W) | 0, sc, y0, gate);
+    const vx0 = Math.max(0, -view.ox),
+      vy0 = Math.max(0, -view.oy),
+      vw = Math.min(W * s, cw - view.ox) - vx0,
+      vh = Math.min(LH * s, ch - view.oy) - vy0;
+    if (vw > 0 && vh > 0) {
+      c.imageSmoothingEnabled = false;
+      c.drawImage(tc.cv, vx0 * dpr, vy0 * dpr, vw * dpr, vh * dpr, vx0, y0 * s + vy0, vw, vh);
+      c.imageSmoothingEnabled = true;
+    }
+    for (const [x, y] of tc.live) paintTile(c, x, y, s, y0, gate);
+  }
+
   function draw() {
     const c = cx,
       s = ts();
@@ -1423,161 +1678,8 @@
     const y0 = Y0();
     c.translate(view.ox, view.oy - y0 * s);
     [ROCK, ROCK_W] = ROCKS[ui.lz] || ROCKS[0];
-    const T = S.tiles,
-      gate = new Set(S.gate);
-    for (let y = y0; y < y0 + LH; y++)
-      for (let x = 0; x < W; x++) {
-        const t = T[M.idx(x, y)],
-          X = x * s,
-          Y = y * s;
-        if (!t.s) {
-          c.fillStyle = '#0d0c10';
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          // stone-sense: a faint shimmer of ore one tile into the dark
-          if (t.dm && nearSeen(x, y)) {
-            c.fillStyle = 'rgba(110,170,255,.22)';
-            c.beginPath();
-            c.arc(X + s * 0.35, Y + s * 0.6, s * 0.12, 0, 7);
-            c.arc(X + s * 0.65, Y + s * 0.4, s * 0.1, 0, 7);
-            c.fill();
-          }
-          if (t.o && t.o !== 'soil' && nearSeen(x, y)) {
-            c.fillStyle = M.ORES[t.o].col;
-            c.globalAlpha = 0.18;
-            c.beginPath();
-            c.arc(X + s / 2, Y + s / 2, s * 0.18, 0, 7);
-            c.fill();
-            c.globalAlpha = 1;
-          }
-          if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
-          continue;
-        }
-        if (t.k === 'f' || t.p) {
-          // floor (pillars stand on it)
-          c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          c.strokeStyle = 'rgba(0,0,0,.12)';
-          c.lineWidth = 1;
-          c.strokeRect(X + 0.5, Y + 0.5, s - 1, s - 1);
-          if (t.o === 'soil') {
-            c.fillStyle = '#4c3520';
-            for (let k = 0; k < 4; k++)
-              c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
-          }
-        }
-        if (t.k === 'r' && !t.p) {
-          c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          if (t.o === 'soil') {
-            c.fillStyle = '#5a4028';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-          }
-          if (t.rb) {
-            // cave-in rubble: a heap of broken stone
-            c.fillStyle = '#3a3430';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-            for (let k = 0; k < 6; k++) {
-              c.fillStyle = k % 2 ? ROCK[1] : ROCK[2];
-              const rx = X + (0.1 + hash(x, y, k) * 0.7) * s,
-                ry = Y + (0.1 + hash(x, y, k + 7) * 0.7) * s,
-                rs = s * (0.18 + hash(y, x, k) * 0.14);
-              c.beginPath();
-              c.moveTo(rx, ry + rs * 0.5);
-              c.lineTo(rx + rs * 0.4, ry);
-              c.lineTo(rx + rs, ry + rs * 0.3);
-              c.lineTo(rx + rs * 0.8, ry + rs);
-              c.lineTo(rx + rs * 0.1, ry + rs);
-              c.closePath();
-              c.fill();
-            }
-          } else if (!t.w)
-            for (let k = 0; k < 3; k++) {
-              c.fillStyle = 'rgba(0,0,0,.18)';
-              c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 5) * s * 0.85, s * 0.1, s * 0.1);
-            }
-          else if (t.bt) {
-            // a built wall: dressed blocks in courses, so it reads as masonry, not smoothed rock
-            c.fillStyle = '#8a7f74';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-            c.strokeStyle = 'rgba(40,34,30,.55)';
-            c.lineWidth = Math.max(1, s * 0.04);
-            c.beginPath();
-            for (let r = 1; r < 3; r++) {
-              c.moveTo(X, Y + (s * r) / 3);
-              c.lineTo(X + s, Y + (s * r) / 3);
-            }
-            for (let r = 0; r < 3; r++) {
-              const off = r % 2 ? s / 2 : 0;
-              for (let k = off; k < s; k += s / 2) {
-                if (k === 0) continue;
-                c.moveTo(X + k, Y + (s * r) / 3);
-                c.lineTo(X + k, Y + (s * (r + 1)) / 3);
-              }
-            }
-            c.stroke();
-          } else {
-            c.strokeStyle = 'rgba(255,240,210,.28)';
-            c.lineWidth = Math.max(1, s * 0.05);
-            c.strokeRect(X + s * 0.12, Y + s * 0.12, s * 0.76, s * 0.76);
-          }
-          if (t.o && t.o !== 'soil') {
-            c.fillStyle = M.ORES[t.o].col;
-            for (let k = 0; k < 4; k++) {
-              c.beginPath();
-              c.arc(
-                X + (0.2 + hash(x, y, k) * 0.6) * s,
-                Y + (0.2 + hash(x, y, k + 3) * 0.6) * s,
-                s * 0.09,
-                0,
-                7
-              );
-              c.fill();
-            }
-            if (t.o === 'c') {
-              c.strokeStyle = 'rgba(255,255,255,.15)';
-              c.lineWidth = 1;
-              c.strokeRect(X + 1, Y + 1, s - 2, s - 2);
-            }
-          }
-          // a dug edge casts a shadow onto the floor beside it
-        }
-        if (t.p) {
-          // a pillar
-          c.fillStyle = 'rgba(0,0,0,.35)';
-          c.beginPath();
-          c.ellipse(X + s * 0.55, Y + s * 0.6, s * 0.38, s * 0.3, 0, 0, 7);
-          c.fill();
-          const g = c.createRadialGradient(
-            X + s * 0.4,
-            Y + s * 0.38,
-            s * 0.05,
-            X + s / 2,
-            Y + s / 2,
-            s * 0.42
-          );
-          g.addColorStop(0, t.w ? '#d8ccb8' : '#a2968a');
-          g.addColorStop(1, t.w ? '#857a6c' : ROCK[t.h]);
-          c.fillStyle = g;
-          c.beginPath();
-          c.arc(X + s / 2, Y + s / 2, s * 0.38, 0, 7);
-          c.fill();
-          if (t.w) {
-            c.strokeStyle = '#e8d49a';
-            c.lineWidth = Math.max(1, s * 0.05);
-            c.beginPath();
-            c.arc(X + s / 2, Y + s / 2, s * 0.3, 0, 7);
-            c.stroke();
-          }
-        }
-        if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
-        if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
-        drawMarks(c, t, X, Y, s);
-        if (t.fu) drawFurn(c, t, X, Y, s);
-        if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
-        if (t.wl) drawWell(c, X, Y, s);
-        if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
-        if (t.g) drawCrop(c, t, X, Y, s, x, y);
-      }
+    const gate = new Set(S.gate);
+    drawTerrain(c, s, y0, gate);
     // daylight at the gate
     if (ui.lz === 0) {
       const gy = Math.floor(LH / 2);
@@ -2396,6 +2498,11 @@
     open,
     close,
     _state: () => S,
+    // _terrain(true) throws the terrain cache away, so the next frame redraws it whole
+    _terrain: reset => (
+      reset && (tc.gkey = ''),
+      { full: tc.full, painted: tc.painted, direct: tc.direct, live: tc.live.length }
+    ),
     _speed: setSpeed,
     _select: sel => {
       ui.sel = sel;

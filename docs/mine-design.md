@@ -320,6 +320,7 @@ Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_
 ## Art needed (later, briefs to `docs/art-prompts.md`)
 
 Until then the map is drawn in canvas (as the forest was at first).
+Prompts for the two tile sheets (stone and floor, furniture): `docs/art-prompts.md`, 5g. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
 - **Tiles (top-down, the Explore tilesets' scale):** raw stone in five colours, ore veins (copper,
   tin, coal, iron, silver, gems, galestone, gold, heartsilver), dug floor, smoothed and engraved
   walls, pillars, water, magma, soil, mushroom farm, doors, the stair.

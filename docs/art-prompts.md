@@ -407,6 +407,17 @@ Fire: molten slag and forge chains · Air: a whirlwind of roof tiles and torn sa
 - **Element icons** (one sheet, black background, 8 round pixel-art icons with a thin gold rim: flame, swirl of wind, lightning bolt, violet star rune, wave, rock, snowflake, crescent moon with a skull). They could replace the emoji on the wheel and in the satchel.
 - **Spell minigame backdrops** (one each, 9:16 portrait, very dark so the glyphs show up): a forge's fire pit (Inferno), a storm sky (Lightning), a frozen lake from above (Ice), a starfield nebula (Arcane), a cracked quaking stone floor (Rockfall), a purple moon circle (Shadow), a pale windy sky (Gale), a dark rippling pool (Tide), an unravelling violet veil (Dispel). The code draws these now, so they're optional polish.
 
+#### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
+
+The Delve is drawn in canvas now. Its map is a grid of square tiles seen **straight from above** (not the towns' 3/4 view), shown at about 20–48 px a tile, so the art wants bold shapes and clear colours that still read small; fine detail is lost. Two sheets, cut like the tilesets (`tools/cut_ruins_tileset.py`, hand-set rects) into one Delve atlas; every piece is drawn from it with `drawImage` into the terrain cache (see `drawTile`), so the art costs nothing per frame. Attach a crop of the current Delve (a screenshot) for layout and one Explore sheet for the pixel style.
+
+House rules for both: "Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square of about 64 × 64 px, bold readable shapes and strong colour contrast (they're shown as small as 20 px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no text, no perspective, no shadows touching other pieces."
+
+1. **Delve sheet 1, stone and floor:** "Raw rock in five tints (grey Topstone, rusty Ironroots, blue-black Glimmerdark, red-brown Emberdeep, pale gold-flecked Heartstone), each with two variants; the same five smoothed (a polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold, heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a cave-in; a built masonry wall in dressed blocks; a round pillar rough and smoothed; a wooden door with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with dark water; a damp patch; a crack across a floor tile."
+2. **Delve sheet 2, furniture:** "One tile each, seen from above: a dwarf's bed with a blue blanket, a stone table with four stools, a mason's bench with chisels, a brewing still with copper coils, a kitchen hearth with a pot, an anvil, a forge, a keg on a stand, an infirmary cot, a weapon rack, a memorial plaque with a candle, stockpile crates, a mushroom bed (sprouting and ripe), a barley bed (sprouting and ripe)."
+
+Lit hearths, the memorial candle and the well's ripple stay animated in code over the art. The dwarves stay as code-drawn figures with their trade icons until a small figure sheet is wanted (`docs/mine-design.md`, "Art needed").
+
 ---
 
 When you're back with usage: drop new tilesets in `sprites/ruins/` as `tileset<N>_source.png`, hero figures in `sprites/hero/source/`, and fighters / NPCs in `sprites/fighters/source/`, then ask Claude to cut them and wire them in.
