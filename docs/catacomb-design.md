@@ -10,6 +10,19 @@ pour out of the dark at them. The feel comes from the old corridor-squad video g
 unknown contacts; a pause to think that runs out), but **the names, the art, the setting and the
 details are our own**: no borrowed unit names, terms or looks.
 
+## Decided (November 2026)
+
+- **Real time with a pause** (the Stillness), not turn-based.
+- **A lance of five, and you're the fifth.** You play your own wizard, in reliquary plate like everyone
+  else, with **Mary the Devoted** on the team. No one walks in robes: all five are slow, heavy and
+  armoured. (The old game's squads were five as well.)
+- **No truce: they teleport in uninvited.** The Hierarchy decided the catacombs had to be cleansed,
+  didn't ask the Gravemarches, and sent the lance in by teleport. Any necromancer who gets in the way
+  is put down too. So there are two foes down there: the Unquiet and the necromancers' dead (see "The
+  Gravemarches' answer").
+- **Trial a first-person view through a knight's visor** early; fall back to top-down only if it plays
+  badly (see "The visor view").
+
 ## The pitch in one line
 
 Lead a five-knight lance of the Hierarchy down into the catacombs under Barrowcourt, hold the
@@ -40,12 +53,17 @@ goes through plate like it isn't there.
   raise bodies, not spirits; a soul that slips its body wanders. Since the Unweaving, spill has seeped
   down into the old catacombs the way it woke the stonewakes under the Anvilfells, and the Unquiet
   there have thickened into something that hunts.
-- **Why crusaders are allowed in** (recommended; see Open questions): the **Truce of the Tombs?**. The
-  Hierarchy teaches that a mage's magic returns to the Font when they die; a ghost is a soul stuck on
-  the way, an abomination to them. The necromancer-lords despise the priests but can't touch spirits,
-  and the Unquiet are coming up into their fields. So the Lord of Barrowcourt lets one Order in, under
-  his banner and for a fee, to lay what his own servants can't. Neither side trusts the other, which
-  gives the campaign its politics.
+- **Why the crusaders go in** (decided: uninvited): the Hierarchy teaches that a mage's magic returns
+  to the Font when they die; a ghost is a soul stuck on the way, an abomination to them, and a country
+  that raises its dead is little better. When the Unquiet began coming up out of the catacombs, Lumen
+  didn't write to Barrowcourt: it opened a **Translation?** (the Hierarchy's teleport, a circle of
+  arcane glyphs that folds a lance from a chapel in Lumen to a marked point below ground) and sent the
+  Votaries in. It's the sort of thing they do. The necromancer-lords take it as an invasion, which it
+  is.
+- **Getting in and out:** each mission starts at a **landing** (the lance arrives in a flash of blue
+  glyphs, sometimes not quite together: a knight can land a few tiles off, or facing the wrong way)
+  and ends at an **anchor** the lance must reach or hold for the Translation home. A knight who can't
+  reach the anchor in time is left behind (lost).
 - **The Order:** the **Votaries of the Font?**, knights who are also ordained mages. Their **reliquary
   plate?** is armour warded by prayer: heavy, slow to turn, proof against bone and blade, not against
   a ghost's touch. Their staves are focus and weapon in one and shoot **arcane** bolts.
@@ -53,9 +71,9 @@ goes through plate like it isn't there.
   `opposedElem`). The Unquiet are **Dark**, so arcane does ×1.5 to them and they shrug off other Dark
   (`ECHO_RULES` already work this way for Echoes). That's why the Hierarchy sends arcane knights and
   not anybody else.
-- **How you get there in Explore:** much later, once the Mainland exists. Until then it's a 🧪 Test
-  menu entry like the Delve and the Moriquende (`Catacomb.open()`, its own save). See Open questions
-  for who you play.
+- **How you get there in Explore:** much later, once the Mainland exists (see Open questions for how
+  your wizard comes to wear the Order's plate). Until then it's a 🧪 Test menu entry like the Delve and
+  the Moriquende (`Catacomb.open()`, its own save, your wizard picked on the setup screen).
 
 ## The map
 
@@ -94,14 +112,19 @@ Real time, like the Delve, with a pause.
 
 ## The knights
 
-Five in a lance. Each has HP (plate is about two ghost touches), a facing, a staff and a rank.
+Five in a lance, all in reliquary plate, all equally slow. Each has HP (plate is about two ghost
+touches), a facing, a staff and a rank.
 
-| Role | Staff | Special |
+| Who | Staff | Special |
 |---|---|---|
-| **Preceptor?** (leader) | arcane bolts | carries the Reliquary; once a mission, **Rally**: the whole lance's Stillness bar refills |
-| **Votary?** ×3 | arcane bolts | none; the backbone |
+| **You** (your wizard, as the Order's **Confessor?**) | arcane bolts | your own spells as well, from what your wizard knows. See "The Confessor" |
+| **Mary the Devoted** (the **Preceptor?**, the lance's leader) | arcane bolts | carries the Reliquary; once a mission, **Rally**: the Stillness bar refills; her **Radiant** (a burst of light that lights the whole room for a few seconds and makes every ghost in it show) |
+| **Votary?** ×2 | arcane bolts | none; the backbone |
 | **Censer-bearer?** | a censer on a chain, not a staff | **Holy Fire**: fills a 3-tile stretch of corridor (or a 3×3 room patch) with burning incense for 6 s; any ghost in it or passing through takes heavy Fire damage. Limited charges (6 a mission), refilled at shrines |
-| **Confessor?** (optional sixth, your wizard or a roster mage) | the plain wheel's spells, through the duel engine's numbers | Wards a knight, Seals a door at range, Dispels a Wail, a Dark strike's opposite. See "The Confessor" |
+
+Mary is a roster wizard, so she can't die for good: if she falls she's carried back by the
+Translation, wounded, and sits out the next mission (the lance gets a green Preceptor). The Votaries
+and the Censer-bearer are the Order's own, named, and stay dead.
 
 **The staff:** each shot is a burst of arcane orbs (the existing `arcaneOrb` look). Range is the light
 cone. A shot kills a shade on a good roll, a revenant only with several.
@@ -136,21 +159,43 @@ and hunt the nearest knight they can reach without being seen if they can.
   and move unseen.
 - **Not in the light:** a ghost won't willingly step into a lit cone it can see the end of; it goes round.
   Knights back to back with their cones covering a crossing are a fortress, which is the point.
-- **Sealing:** a knight (or the Confessor at range) can **seal** a door: the existing Seal Ward idea
+- **Sealing:** a knight (or you, at range) can **seal** a door: the existing Seal Ward idea
   and its gold glyph ring (`drawWardSeal`). A sealed door holds the Unquiet for good unless a revenant
   or the grave-lord breaks it. Seals cost a resource (the lance's **wax?**, 3 a mission), so you can't
   seal everything.
 
-## The Confessor
+## The Confessor (you)
 
-The slot for a wizard, so this joins the rest of the game:
-- Your Explore hero or a roster wizard (see Open questions) walks with the lance in robes, not plate:
-  faster, more fragile, and with real spells: the wheel's categories and rings, costed in mana that
-  refills slowly, from what that wizard knows (`known`, as Explore's battles do). In practice: **Ward** a
-  knight (soaks a ghost's touch), **Seal** a door from range, **Dispel** a Wail or a fade (the ghost
-  shows), **Strike** at range in an element (Arcane does ×1.5 to the Unquiet; anything else does less).
-- No minigame for the Confessor's casts in real time (too much at once): their cost and ring are the
-  choice. The rekindle strip is the only glyph tapping in a mission.
+Your wizard is the lance's fifth man, in the same plate, as slow as the rest and with the same staff.
+What sets you apart is your own magic: the wheel's categories and rings, costed in mana that refills
+slowly, from what your wizard knows (`known`, as Explore's battles do). In practice: **Ward** a knight
+(soaks a ghost's touch), **Seal** a door from range, **Dispel** a Wail, a fade (the ghost shows) or a
+necromancer's binding, **Strike** at range in an element (Arcane does ×1.5 to the Unquiet; Earth or
+Fire does well against bone).
+- No minigame for your casts in real time (too much at once): their cost and ring are the choice. The
+  rekindle strip is the only glyph tapping in a mission.
+- You are the one piece the whole campaign can't lose: if you fall, the mission fails and the lance is
+  pulled out.
+
+## The Gravemarches' answer (necromancers)
+
+Because the lance came uninvited, the catacombs' owners fight back. They're a second foe with a
+different shape from the Unquiet:
+- **The bound dead:** skeletons and graveguard (the existing sprites and numbers' shape, as Valdris's
+  and Daveron's). Slow, solid, physical: they can't pass ossuary walls, plate soaks their blows well,
+  a Guard blocks them, and Holy Fire barely slows them. Arcane does them only normal damage. They
+  come in files down corridors and mostly clog them, which is what makes them dangerous when the
+  Unquiet come in behind.
+- **Necromancers:** wizards with the plain wheel and Dark curses, who stay back, raise more dead from
+  the niches and try to **bind** a shade (it fights for them for a while). Killing one breaks every
+  binding and drops their raised dead. Some missions name one to take out.
+- **Ghosts hate them too:** the Unquiet are souls that slipped the necromancers' bonds, so an unbound
+  ghost attacks the bound dead and the living necromancer on sight. Three sides in a corridor:
+  sometimes the right move is to seal a door and let them have each other.
+- **The Alarm?:** the longer the lance stays and the louder it is (Holy Fire, a broken seal, a dead
+  necromancer), the higher the Gravemarches' alarm; each step sends more dead down from the surface
+  stairs. A reason not to linger.
+
 
 ## Missions (a campaign of eight)
 
@@ -161,16 +206,20 @@ falls is gone for the rest of the campaign; replacements are green.
    bearing down.
 2. **Consecrate the Crossing:** hold a four-way junction for 3 minutes while shades come up shafts on
    three sides. Teaches facing and back to back.
-3. **The Lamplit Way:** escort a lamplighter (a living servant of the Lord of Barrowcourt) to light six
-   braziers; each lit one lights its room for good. Wailers appear.
+3. **The Lamplit Way:** light six old braziers of the Hierarchy's (they were here first, centuries
+   ago); each lit one lights its room for good. Wailers appear, and the first bound dead.
 4. **The Sealed Ossuary:** seal four doors to close off a wing, with only three seals. Find the fourth
    way: collapse a passage with Holy Fire on a cracked roof, or hold it.
 5. **Reliquary Lost:** a lance went missing. Find its Preceptor's reliquary; until you do, your own
    Reliquary is jammed (no cold spots on the map).
 6. **The Revenant Knights:** the missing lance, risen. Revenants in corridors full of ossuary walls.
 7. **Down the Mourne Stair:** two levels; the second is flooded (slow knights, ghosts unaffected).
-8. **The Grave-lord:** lay the old necromancer in his tomb. The Lord of Barrowcourt's own dead are
-   down there too, and they're not neutral if the Truce has gone sour (see Open questions).
+8. **The Grave-lord:** lay the old necromancer in his tomb, with the Lord of Barrowcourt's own
+   necromancers coming down to stop you and the Unquiet hunting everyone.
+
+Between them, missions where the necromancers are the target: **Unbinding** (kill the necromancer who
+has bound a pack of shades before he leads them up into a village) and **Burn the Charnel House** (Holy
+Fire the raising-pits while the Alarm climbs).
 
 Later: a **skirmish** mode with generated maps (rooms and corridors from a seed, like the city maps),
 and a "last stand" endless mode scored by minutes survived.
@@ -185,28 +234,53 @@ and a "last stand" endless mode scored by minutes survived.
 - **VFX:** arcane orbs (`spawnArcaneVolley` looks), Dark rituals on the ghosts' deaths
   (`spawnDarkRitual`'s embers), ward unravel when a Wailer's Wail is dispelled.
 
+## The visor view (to trial)
+
+The old game's look: you see the corridor through the selected knight's eyes, with the other four
+in small panels and the map one tap away.
+- **How:** a grid raycaster on the canvas (the map is already a grid of one-tile corridors, the ideal
+  case): walls, floor and ceiling textured, doors and seals drawn on the walls, ghosts and the dead
+  as billboarded sprites (front-on, which suits the game's existing sprite style: battle sprites are
+  already front-on stills). The staff's light cone becomes literal: the view is dark beyond its reach.
+  Arcane bolts fly down the corridor as the existing orbs.
+- **Layout:** big view of the selected knight; four small views of the others (cheap, low-resolution
+  casts) along the bottom; the map and the Reliquary's cold spots as a corner inset. Orders are still
+  given on the map (pause, tap, drag); the visor is for watching and firing.
+- **On a phone:** one view at a time, swipe between knights, the map a tap away. Five live raycasts at
+  once may be too much for older phones; the small panels can update a few times a second.
+- **The test:** build it in step 1 alongside the top-down map, on mission 1's map. Play it; if it's
+  confusing (losing track of where everyone is) or too slow, the game goes top-down and the visor stays
+  as an optional "watch" inset at most.
+- **Art it needs if it stays:** wall, floor and ceiling textures (ossuary niches, plain stone, doors),
+  and front-on sprites of the Unquiet and the dead in a few angles. Placeholder: flat-shaded walls and
+  the Echo sprites (`sprites/echoes/dark_*.png`) for ghosts.
+
 ## Build order
 
 1. **Engine and one map** (`js/catacomb_engine.js`, pure, runs in Node; every number at the top;
    `js/catacomb.js` screen, `css/catacomb.css`; 🧪 Test → ⚰ Ossuary Crusade). Knights, facing, light
-   cones, Move / Turn / Vigil / Fire, shades, the Reliquary's cold spots, the Stillness. Mission 1 and
-   2. Canvas drawing.
+   cones, Move / Turn / Vigil / Fire, shades, the Reliquary's cold spots, the Stillness, the landing and
+   the anchor. Mission 1 and 2. Canvas drawing, top-down **and the visor trial** (decide which stays).
 2. **Doors, seals, Seep, the Censer, Wailers, revenants**; missions 3–6.
-3. **The staff guttering and rekindle strip.**
-4. **`node tools/catacomb_sim.js`**: a scripted squad (a simple hold-the-corridor bot) plays each
+3. **The Gravemarches' answer:** bound dead, necromancers, binding, the Alarm; the necromancer missions.
+4. **The staff guttering and rekindle strip.**
+5. **`node tools/catacomb_sim.js`**: a scripted squad (a simple hold-the-corridor bot) plays each
    mission many times. Targets: a careless bot loses missions 2+ most of the time, a careful bot wins
    about 60–70% with knights lost. Re-run after every number change.
-5. **Campaign** (knights' names and records, replacements, save in `localStorage`); missions 7–8, the
+6. **Campaign** (knights' names and records, replacements, save in `localStorage`); missions 7–8, the
    grave-lord.
-6. **The Confessor** and the Explore hook.
-7. Art and music swapped in as they arrive.
+7. **Your spells** (the Confessor's) and the Explore hook. (In steps 1–6 you play as a plain Votary.)
+8. Art and music swapped in as they arrive.
 
 ## Art needed (top-down, for later)
 
 - Tiles: catacomb floor, ossuary wall (bone niches, skulls), solid rock wall, door shut / open / sealed,
   rubble, grave shaft, shrine, brazier lit / unlit, stairs, flooded floor.
 - Knights top-down in five facings (or one we rotate), in white-and-blue reliquary plate with a staff;
-  the Censer-bearer; the Preceptor with the reliquary on his back.
+  the Censer-bearer; Mary in plate with the reliquary on her back; your wizard's plate (one suit,
+  recoloured by your robe and trim colours, so you can tell yourself apart).
+- The bound dead and necromancers top-down (the dead can borrow the skeleton sprites front-on for the
+  visor).
 - The Unquiet top-down: shade, wailer, revenant, grave-lord; translucent, pale green-white or violet.
 - Battle sprites (front-on, for a later fought-out duel or portraits): a Votary, a revenant.
 - A portrait per knight for the squad bar (a few base faces, helmets on).
@@ -222,17 +296,14 @@ and a "last stand" endless mode scored by minutes survived.
 
 ## Open questions (with recommendations)
 
-1. **Real time with a pause, or turn-based?** Recommended: real time with the Stillness, which is
-   closest to the old video game and works on a phone. Turn-based with action points is the other
-   choice and much easier to balance.
-2. **Who do you play?** Recommended: you're the Confessor, a foreign mage the Order hires because the
-   Truce lets in only so many knights; the knights are NPCs you command. Alternatives: no wizard at
-   all (only knights), or Mary the Devoted as the Order's own priest-mage.
-3. **Why are they there?** Recommended: the Truce of the Tombs (above). Alternative: a raid the
-   Gravemarches don't allow, so the necromancers' skeletons fight you too.
-4. **First-person views?** The old game had a view through each soldier's eyes. Recommended: no, a
-   top-down map only; perhaps later a small "through his visor" inset for the selected knight.
-5. **Names:** the Ossuary Crusade, the Unquiet, the Votaries of the Font, reliquary plate, the
-   Stillness, the Reliquary, Seep, the Truce of the Tombs: all placeholders.
-6. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (a
-   recruiter in Gilden?).
+1. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
+   Hierarchy reveres any mage, and a lance of five needs a fifth after a knight is lost; she's met you
+   before (in Explore) and vouches for you. You're ordained a lay Confessor for the crusade.
+2. **Is Mary already of the Order?** Her character says only "the Devoted". Recommended: yes, she's a
+   Preceptor of the Votaries; that fixes her country as the Hierarchy.
+3. **Names:** the Ossuary Crusade, the Unquiet, the Votaries of the Font, reliquary plate, the
+   Stillness, the Reliquary, Seep, the Translation, the Alarm: all placeholders.
+4. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (Mary
+   finds you in Gilden?).
+5. **Daveron:** the Gravelord is a necromancer-lord of exactly this country. A final mission against
+   him, or does he turn up as a reluctant ally against the Grave-lord?
