@@ -506,6 +506,47 @@
   ];
   const KIN = { m: ['brother', 'cousin', 'son', 'uncle'], f: ['sister', 'cousin', 'daughter', 'aunt'] };
   const ENGRAVE_S = 25;
+  // ── The Thane's Assay: when a layer's stair is cut, the assayer gives it 1–3 stars on four things (ASSAY:
+  // ore against the quota, the Mason's Eye, the crew, the stone), each star worth renown, with a gift by the
+  // total. "Since the last Assay" is kept in S.mark (deaths, cave-ins).
+  const ASSAY = {
+    ore: [1, 1.5, 2], // ore carried over the quota (the least of its kinds), for 1 / 2 / 3 stars
+    eye: [0, 45, 70], // the Mason's Eye score
+    renown: 1, // a star
+    gifts: [
+      { at: 6, give: { rune: 2 }, say: "two rune-stones from the Thane's own runesmiths" },
+      { at: 9, give: { ironhammer: 1, ale: 10 }, say: 'an iron war-hammer and a cask of Anvilmoot ale' },
+      { at: 12, give: { mail: 1, silverrune: 1, food: 12 }, say: 'iron mail, a silver rune and a feast' }
+    ]
+  };
+  // ── Caravans: a trader's cart from Anvilmoot every CARAVAN.every from CARAVAN.first, half a day at the gate
+  // (not while the road in isn't safe). They buy the Delve's goods at their worth (VALUE) and sell at twice
+  // it (SELLS), on a running account with Stonedeep (S.credit) that carries over between caravans.
+  const CARAVAN = { first: DAY * 4, every: DAY * 3, stay: DAY * 0.5, markup: 2 };
+  const VALUE = {
+    block: 1,
+    copper: 1,
+    tin: 1,
+    coal: 1,
+    limestone: 1,
+    iron: 2,
+    bronze: 3,
+    galestone: 4,
+    silver: 4,
+    gems: 6,
+    gold: 6,
+    heartsilver: 10,
+    pick: 5,
+    hammer: 7,
+    ironhammer: 10,
+    mail: 10,
+    airhammer: 18,
+    food: 1,
+    meal: 1,
+    ale: 1,
+    water: 1
+  };
+  const SELLS = ['food', 'ale', 'coal', 'copper', 'tin', 'iron', 'pick', 'hammer'];
   const TEND_S = 30;
   // renown at or above each figure brings one more newcomer a wave (0 at the bottom)
   const RENOWN_TIERS = [12, 28, 48, 72];
@@ -626,7 +667,7 @@
   function newGame(seed) {
     seed = (seed == null ? Math.floor(Math.random() * 1e9) : seed) >>> 0;
     const S = {
-      v: 10,
+      v: 11,
       seed,
       rs: seed,
       layer: 1,
@@ -1220,6 +1261,8 @@
     );
     if (stars) parts.push(['Fine rooms (stars past the first)', stars * R.star]);
     if (S.depth) parts.push([S.depth + ' layer' + (S.depth > 1 ? 's' : '') + ' opened', S.depth * R.layer]);
+    const aStars = Object.values(S.assays || {}).reduce((n, a) => n + a.total, 0);
+    if (aStars) parts.push([aStars + " stars from the Thane's Assays", aStars * ASSAY.renown]);
     if (S.bound)
       parts.push([S.bound + ' elemental' + (S.bound > 1 ? 's' : '') + ' bound', S.bound * R.bound]);
     if (S.foeKills)
@@ -2542,6 +2585,104 @@
       quotaCheck(S);
     }
   }
+  // ── The Assay ──
+  function assay(S, z) {
+    if ((S.assays = S.assays || {})[z]) return;
+    const mk = S.mark || { dead: 0, caveIns: 0 };
+    const tier = (v, steps) => (v >= steps[2] ? 3 : v >= steps[1] ? 2 : 1);
+    const q = LAYERS[z].quota,
+      oreRatio = Math.min(...Object.keys(q).map(k => (S.got[k] || 0) / q[k]));
+    const eye = masonEye(S, z).score || 0;
+    const dead = S.dead.length - mk.dead,
+      grudges = S.dwarves.length ? S.dwarves.reduce((n, d) => n + d.grudges.length, 0) / S.dwarves.length : 0;
+    const caves = (S.caveIns || 0) - mk.caveIns,
+      loose = S.foes.filter(f => f.state === 'awake' && f.hp > 0 && layerOf(Math.round(f.y)) === z).length;
+    const stars = {
+      ore: tier(oreRatio, ASSAY.ore),
+      eye: tier(eye, ASSAY.eye),
+      crew: !dead && grudges < 1 ? 3 : dead <= 1 && grudges < 2 ? 2 : 1,
+      stone: !caves && !loose ? 3 : caves <= 1 && !loose ? 2 : 1
+    };
+    const total = stars.ore + stars.eye + stars.crew + stars.stone;
+    const gifts = ASSAY.gifts.filter(g => total >= g.at);
+    for (const g of gifts) for (const k in g.give) addStock(S, k, g.give[k]);
+    const verdict =
+      total >= 12
+        ? '"There\'s not a hold in the Anvilfells cut finer. The Thane will hear your name, planner."'
+        : total >= 9
+          ? '"Good work. Honest work. The assayer had to look twice for a fault."'
+          : total >= 6
+            ? '"Fair. It\'ll stand, and it paid. We\'ll do better below."'
+            : '"A hole in the hill. We\'ll not speak of this one at Anvilmoot."';
+    S.assays[z] = {
+      stars,
+      total,
+      note: {
+        ore: Math.round(oreRatio * 10) / 10,
+        eye: Math.round(eye),
+        dead,
+        grudges: Math.round(grudges * 10) / 10,
+        caves,
+        loose
+      },
+      gifts: gifts.map(g => g.say),
+      verdict,
+      day: dayOf(S)
+    };
+    S.mark = { dead: S.dead.length, caveIns: S.caveIns || 0 };
+    S.assayNew = z; // the screen shows it
+    logMsg(S, "⚖ The Thane's Assay of " + LAYERS[z].name + ': ' + total + ' stars of 12. Durin: ' + verdict);
+  }
+  // ── Caravans ──
+  function caravanStep(S) {
+    if (S.caravanT == null) S.caravanT = CARAVAN.first;
+    const C = S.caravan;
+    if (C && S.t >= C.leave) {
+      S.caravan = null;
+      logMsg(
+        S,
+        '🐴 The caravan rolls back down to Anvilmoot.' +
+          (S.credit ? ' Your account stands at ' + S.credit + '.' : '')
+      );
+    }
+    if (S.caravan || S.t < S.caravanT) return;
+    if (roadUnsafe(S)) {
+      S.caravanT = S.t + 30;
+      return;
+    }
+    S.caravanT = S.t + CARAVAN.every;
+    S.caravan = { leave: S.t + CARAVAN.stay };
+    logMsg(
+      S,
+      "🐴 A trader's caravan from Anvilmoot is at the gate for half a day: trade on the Letters tab."
+    );
+  }
+  // what the caravan buys and sells now (only what's in the stock)
+  function tradeList(S) {
+    const sell = Object.keys(VALUE)
+      .filter(k => have(S, k) > 0 && k !== 'water')
+      .map(k => ({ kind: k, have: have(S, k), worth: VALUE[k] }));
+    const buy = SELLS.map(k => ({ kind: k, price: VALUE[k] * CARAVAN.markup }));
+    return { sell, buy, credit: S.credit || 0 };
+  }
+  function trade(S, kind, n, buying) {
+    if (!S.caravan) return { ok: false, why: 'No caravan at the gate.' };
+    n = n || 1;
+    if (buying) {
+      if (!SELLS.includes(kind)) return { ok: false, why: 'They have none of that.' };
+      const cost = VALUE[kind] * CARAVAN.markup * n;
+      if ((S.credit || 0) < cost)
+        return { ok: false, why: 'Your account with Stonedeep is too low: sell them something first.' };
+      S.credit -= cost;
+      S.stock[kind] = have(S, kind) + n; // straight into the stock, not counted toward a quota
+      return { ok: true };
+    }
+    if (!VALUE[kind] || have(S, kind) < n) return { ok: false, why: 'Not enough in the stock.' };
+    S.stock[kind] -= n;
+    S.credit = (S.credit || 0) + VALUE[kind] * n;
+    S.traded = (S.traded || 0) + VALUE[kind] * n;
+    return { ok: true };
+  }
   function quotaOf(S, z) {
     const q = LAYERS[z].quota;
     return Object.keys(q).map(k => ({ kind: k, need: q[k], got: Math.min(q[k], S.got[k] || 0) }));
@@ -2622,6 +2763,7 @@
         }
       S.links.push([st.c, below]);
       S.depth = Math.max(S.depth, st.z + 1);
+      assay(S, st.z);
       logMsg(
         S,
         '🪜 The stair is cut! ' +
@@ -3595,6 +3737,7 @@
         );
     }
     letterStep(S);
+    caravanStep(S);
     S.wanderT += dt;
     if (
       S.soldiersCame &&
@@ -3923,7 +4066,14 @@
 
   // an older save: the new stock, picks and wounds, and the smith who came with the new rooms
   function migrate(S) {
-    if (!S || S.v >= 10) return S;
+    if (!S || S.v >= 11) return S;
+    if (S.v === 10) {
+      // the Assay and caravans: layers already opened go unassayed (it starts from the next stair)
+      S.mark = { dead: S.dead.length, caveIns: S.caveIns || 0 };
+      S.caravanT = Math.max(CARAVAN.first, S.t + DAY * 0.5);
+      S.v = 11;
+      return S;
+    }
     if (S.v < 9)
       S.owed = S.dead.map(d => ({ trade: d.trade, t: S.t - LETTERS.mourn, for: d.name.split(' ')[0] }));
     if (S.v < 8) migrate8(S);
@@ -3932,7 +4082,9 @@
     S.coming = [];
     S.letterT = Math.max(LETTERS.first, S.t + DAY * 0.5);
     delete S.waveT;
-    S.v = 10;
+    S.mark = { dead: S.dead.length, caveIns: S.caveIns || 0 };
+    S.caravanT = Math.max(CARAVAN.first, S.t + DAY * 0.5);
+    S.v = 11;
     return S;
   }
   function migrate8(S) {
@@ -4085,6 +4237,11 @@
     durinMove,
     LEAD,
     LETTERS,
+    ASSAY,
+    CARAVAN,
+    VALUE,
+    tradeList,
+    trade,
     SPECIAL,
     specialWhy,
     RENOWN_TIERS,

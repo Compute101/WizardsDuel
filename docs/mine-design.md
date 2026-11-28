@@ -705,4 +705,27 @@ just turn up unexpectedly."* (A first version had parties simply arrive every tw
   on the two seeds that reach the Glimmerdark, engravers where renown passed 28), renown 23–63. Seed 5's
   early stonewakes still kill 13 (no player leading fights). Without applications seed 7 ends with 8
   dwarves and two dead, against 17 and none.
-- **Next:** caravans and the Assay.
+
+## As built (step 5, part 2: caravans and the Thane's Assay)
+
+*"Continue."* The design doc's caravans came from "Varg's Delve"; the Varg are the Moriquende's wolfmen
+now, so the traders come from **Anvilmoot**.
+- **Caravans** (`caravanStep`, `CARAVAN`): a trader's cart every three days from day 4, at the gate for half a
+  day (`S.caravan`; it waits while the road in isn't safe, `roadUnsafe`). On the Letters tab (the tab glows
+  gold while one's here): sell one of anything in the stock at its worth (`VALUE`: ores 1–2, bronze 3,
+  silver and galestone 4, gems and gold 6, heartsilver 10, a pick 5, hammers 7–18, mail 10, food and ale
+  1), buy from `SELLS` (food, ale, coal, copper, tin, iron, picks, bronze hammers) at twice their worth, on
+  a running account with Stonedeep (`S.credit`, kept between caravans; `trade`, `tradeList`). Bought goods
+  go straight into the stock and don't count toward a quota.
+- **The Thane's Assay** (`assay`, `ASSAY`): when a layer's stair is finished, 1–3 stars each for **ore**
+  (the least of the quota's kinds carried, 1× / 1.5× / 2×), **the Mason's Eye** (under 45 / 45 / 70),
+  **the crew** (none lost and under 1 grudge each: 3; at most one lost and under 2: 2) and **the stone** (no
+  cave-ins and no elementals left loose: 3; one cave-in: 2), counted since the last Assay (`S.mark`). Each
+  star is a point of renown; 6+ stars bring two rune-stones, 9+ an iron war-hammer and a cask of ale, 12 iron
+  mail, a silver rune and a feast; Durin gives his verdict in four grades. It opens as a scroll over the map
+  (`showAssay`) and the Quota tab keeps every one (`assaysHtml`). `migrate` v11: layers already opened go
+  unassayed.
+- **Sim** (12 days; it sells gems, gold, silver and copper / tin past 12, and buys food and ale when short):
+  8–12 stars a layer (seed 3: 12 on the Topstone), 21–42 worth traded. Seed 4 now loses 10 to stonewakes
+  (the sim never leads fights or drafts more), which costs it most of its renown.
+- **Next:** the story (step 6): Torvi's letter, the hold on the world map, the Heart, one HP pool with Explore.

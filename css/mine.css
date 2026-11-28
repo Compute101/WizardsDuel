@@ -565,3 +565,18 @@
   justify-content: flex-start;
   margin-top: 4px;
 }
+/* the caravan's goods */
+.mn-trade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+.mn-dim {
+  opacity: 0.25;
+}
+/* a caravan at the gate: the Letters tab glows gold */
+.mn-tab.mn-caravan {
+  border-color: #e2b84c;
+  box-shadow: 0 0 6px rgba(226, 184, 76, 0.6);
+}

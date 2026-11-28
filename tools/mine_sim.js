@@ -152,6 +152,14 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     for (const a of S.apps.slice())
       if (a.kin || M.SPECIAL[a.trade] || S.dwarves.length + (S.coming || []).length < 16)
         M.acceptApp(S, a.id);
+  // trade with a caravan: sell gems, gold, silver and spare gear; buy food and ale when short
+  if (S.caravan && s % 30 === 20) {
+    for (const k of ['gems', 'gold', 'silver', 'heartsilver']) while ((S.stock[k] || 0) > 2) M.trade(S, k, 1);
+    for (const k of ['copper', 'tin']) while ((S.stock[k] || 0) > 12) M.trade(S, k, 1);
+    const crew = S.dwarves.length;
+    while ((S.stock.food || 0) < crew * 3 && M.trade(S, 'food', 1, true).ok);
+    while ((S.stock.ale || 0) < crew * 2 && M.trade(S, 'ale', 1, true).ok);
+  }
   // a door on every way into a room (the way a player would, before it can earn a second star)
   if (s % 30 === 15)
     for (const r of S.rooms)
@@ -262,6 +270,16 @@ console.log(
   'tier',
   ren.tier,
   ren.parts.map(p => p[0] + ' ' + p[1]).join('; ')
+);
+console.log(
+  'assays',
+  Object.entries(S.assays || {})
+    .map(([z, a]) => 'L' + (+z + 1) + ' ' + a.total + '★ ' + JSON.stringify(a.stars))
+    .join(' | ') || 'none',
+  'traded',
+  S.traded || 0,
+  'credit',
+  S.credit || 0
 );
 console.log('log tail:');
 S.log.slice(-14).forEach(l => console.log('  d' + (Math.floor(l.t / M.DAY) + 1), l.msg));

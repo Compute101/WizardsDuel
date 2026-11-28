@@ -337,6 +337,7 @@
     if (!isOpen()) return;
     S.canLead = typeof window.startExploreBattle === 'function' && typeof CHAR_DEFS !== 'undefined';
     if (S.pending && $('mn-modal').hidden && !leading) leadPrompt();
+    if (S.assayNew != null && $('mn-modal').hidden) showAssay(S.assayNew);
     if (speed && $('mn-modal').hidden) M.tick(S, real * speed);
     if (now - eyeAt > 1500) {
       eyeAt = now;
@@ -522,7 +523,8 @@
         ['quota', 'Quota'],
         [
           'letters',
-          'Letters' + (S.apps && S.apps.length ? '<span class="mn-badge">' + S.apps.length + '</span>' : '')
+          'Letters' + (S.apps && S.apps.length ? '<span class="mn-badge">' + S.apps.length + '</span>' : ''),
+          S.caravan ? 'mn-caravan' : ''
         ],
         ['eye', "Mason's Eye"],
         ['log', 'Log']
@@ -542,8 +544,8 @@
     $('mn-sel').hidden = !sel;
     $('mn-tabs').innerHTML = tabs
       .map(
-        ([k, n]) =>
-          `<button class="mn-tab${ui.tab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`
+        ([k, n, cls]) =>
+          `<button class="mn-tab${ui.tab === k ? ' on' : ''}${cls ? ' ' + cls : ''}" data-tab="${k}" type="button"${cls === 'mn-caravan' ? ' title="A caravan is at the gate"' : ''}>${n}</button>`
       )
       .join('');
     $('mn-panel').innerHTML = body;
@@ -564,6 +566,16 @@
             ui.sel = { kind: 'dwarf', id: +b.dataset.dw };
             const d = S.dwarves.find(w => w.id === ui.sel.id);
             if (d) showLayer(M.layerOf(Math.round(d.y)));
+            renderSide(true);
+          })
+      );
+    $('mn-panel')
+      .querySelectorAll('[data-trade]')
+      .forEach(
+        b =>
+          (b.onclick = () => {
+            const r = M.trade(S, b.dataset.trade, 1, b.dataset.buy === '1');
+            if (!r.ok) say(r.why);
             renderSide(true);
           })
       );
@@ -909,10 +921,78 @@
     return `${thane}<p><b>Layer ${z + 1}: ${L.name}</b></p>
     <p class="mn-note">The Thane's quota: ore carried to the stockpile. Meet it to cut the stair down.</p>
     <div class="mn-needs">${bars}</div>${deep}${stair}
+    ${assaysHtml()}
     <p><b>The layers so far</b></p><ul class="mn-ledger">${layers}</ul>
     <p class="mn-note">Cave-ins: a roof left open wider than its stone can span cracks (red hairlines), and after a while comes down, burying what's under it. Pillars, walls or rock left standing hold it.</p>`;
   }
   // applications: who asks to join, who's on the road, the next letter, and the renown that draws them
+  // ── The Thane's Assay ──
+  const ASSAY_PARTS = [
+    ['ore', '⛏ Ore', a => 'carried ' + a.note.ore + '× the quota (the least of its ores)'],
+    ['eye', "👁 The Mason's Eye", a => 'scored ' + a.note.eye],
+    [
+      'crew',
+      '🧔 The crew',
+      a => (a.note.dead ? a.note.dead + ' lost' : 'none lost') + ', ' + a.note.grudges + ' grudges each'
+    ],
+    [
+      'stone',
+      '🪨 The stone',
+      a =>
+        (a.note.caves ? a.note.caves + ' cave-in' + (a.note.caves > 1 ? 's' : '') : 'no cave-ins') +
+        (a.note.loose ? ', ' + a.note.loose + ' elementals loose' : '')
+    ]
+  ];
+  const starRow = n => '★'.repeat(n) + '<span class="mn-dim">' + '★'.repeat(3 - n) + '</span>';
+  function assayBody(z) {
+    const a = S.assays[z];
+    return `<ul class="mn-ledger">${ASSAY_PARTS.map(([k, n, why]) => `<li>${n}: ${starRow(a.stars[k])} <small>${why(a)}</small></li>`).join('')}</ul>
+    <p><b>${a.total} stars of 12</b>${a.gifts.length ? '. The Thane sends ' + a.gifts.join(', and ') + '.' : '.'}</p>
+    <p class="mn-note">Durin: ${a.verdict}</p>`;
+  }
+  function showAssay(z) {
+    S.assayNew = null;
+    modal(`<h3>⚖ The Thane's Assay: ${M.LAYERS[z].name}</h3>
+    <p class="mn-note">The stair is cut, and the Thane's assayer has come down from Stonedeep to judge the layer.</p>
+    ${assayBody(z)}
+    <div class="mn-row"><button class="mn-btn" id="mn-assay-ok" type="button">Down we go</button></div>`);
+    $('mn-assay-ok').onclick = closeModal;
+  }
+  function assaysHtml() {
+    const zs = Object.keys(S.assays || {});
+    if (!zs.length)
+      return `<p class="mn-note">⚖ When a layer's stair is cut, the Thane's assayer judges it: ore past the quota, the Mason's Eye, the crew, and the stone. Stars bring renown and gifts.</p>`;
+    return `<p><b>⚖ The Thane's Assays</b></p>${zs
+      .map(z => `<p><b>${M.LAYERS[z].name}</b></p>${assayBody(z)}`)
+      .join('')}`;
+  }
+  // the caravan at the gate: sell from the stock, buy on the account
+  const GOOD_NAME = k => {
+    const r = STOCK_ICON.find(x => x[0] === k);
+    return r ? r[1] + ' ' + k : k;
+  };
+  function caravanHtml() {
+    if (!S.caravan)
+      return `<p class="mn-note">🐴 A trader's caravan comes up from Anvilmoot every three days and stays half a day. ${S.credit ? 'Your account stands at ' + S.credit + '.' : ''}</p>`;
+    const T = M.tradeList(S),
+      hrs = Math.max(1, Math.round((S.caravan.leave - S.t) / (M.DAY / 24)));
+    const sell = T.sell
+      .map(
+        g =>
+          `<button class="mn-btn sm" data-trade="${g.kind}" data-buy="0" type="button">${GOOD_NAME(g.kind)} <small>×${g.have} · +${g.worth}</small></button>`
+      )
+      .join('');
+    const buy = T.buy
+      .map(
+        g =>
+          `<button class="mn-btn sm" data-trade="${g.kind}" data-buy="1" type="button"${T.credit < g.price ? ' disabled' : ''}>${GOOD_NAME(g.kind)} <small>−${g.price}</small></button>`
+      )
+      .join('');
+    return `<div class="mn-app"><b>🐴 A caravan from Anvilmoot</b> <small>at the gate for about ${hrs} more hours</small>
+    <p class="mn-note">They pay what a thing is worth and sell at twice that, on your account with Stonedeep: <b>${T.credit}</b>. Gear and gems fetch most.</p>
+    <p><small>Sell one from the stock:</small></p><div class="mn-trade">${sell || '<small>Nothing in the stock they want.</small>'}</div>
+    <p><small>Buy one:</small></p><div class="mn-trade">${buy}</div></div>`;
+  }
   function lettersHtml() {
     const ren = M.renown(S),
       L = M.LETTERS,
@@ -939,7 +1019,7 @@
         return `<li>${M.TRADES[tr].icon} ${M.TRADES[tr].name}: ${why ? '<small>needs ' + why + '</small>' : '<small>may apply</small>'}</li>`;
       })
       .join('');
-    return `<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${L.max} dwarves</small></p>
+    return `${caravanHtml()}<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${L.max} dwarves</small></p>
     <p class="mn-note">No one comes to the Delve unasked: every two days a letter brings those who'd join, and you take them on or turn them away. Answer before the next letter, or they find work elsewhere. Each brings a little food and ale. Next letter in about ${hrs} hours.</p>
     ${apps || '<p class="mn-note">No applications waiting.</p>'}
     ${road ? `<p><b>On the road</b></p><ul class="mn-ledger">${road}</ul>` : ''}
@@ -1157,6 +1237,8 @@
       <li><b>Water</b>: the brewer needs a bucket of water for every brew. Until there's a well he fetches meltwater from outside the gate, which is slow. Damp stone shows as a blue shimmer in the dark: dig it out, then 🧱 Build ▴ → Well. A well never runs dry.</li>
       <li><b>Earth elementals</b>: they swim through raw rock and walk the floor, but can't pass smoothed or built stone, pillars or doors, so a worked, doored living quarter is safe. Some sleep in hidden hollows: digging close sends a tremor (purple rings), and breaking in wakes them. Others rise through the rock now and then (orange rings), more the deeper you go. Once you've sown a farm, sunk a well and set up a brewery (the Quota tab keeps the list), the Thane sends two soldiers from Stonedeep, and the elementals only start rising a day later: they train at the barracks and stand guard over the crew. Only soldiers and warriors fight; everyone else runs, behind worked stone or a door if one's near, or towards the soldiers. To have more, tap a dwarf and ⚔ Draft them as a warrior (they keep their trade, go after elementals, fall back when badly hurt and train when idle). The smith forges war-hammers (bronze, then iron) and iron mail for them.</li>
       <li><b>📜 Letters</b>: no one comes to the Delve unasked. Every two days from day 3 a letter from Stonedeep brings those who'd join: kin of the dead asking to take their place, and as many more as the Delve's <b>renown</b> draws (the Mason's Eye, named patterns, fine rooms, layers opened, elementals bound and slain, engraved walls; every death lowers it). Take each on or turn them away on the Letters tab, before the next letter. Some trades only come this way: <b>soldiers</b>, a <b>bonesetter</b> (with an infirmary: the hurt mend twice as fast), a <b>runesmith</b> (from the Glimmerdark: silver runes and Air-runed hammers at a Runesmith's hall) and <b>engravers</b> (they carve your rooms' smoothed walls). Those you take on walk up in a few hours with a little food and ale, but wait at Stonedeep while an elemental prowls near the gate or one that has killed is loose. At most 20 dwarves.</li>
+      <li><b>🐴 Caravans</b>: every three days from day 4 a trader comes up from Anvilmoot and stays half a day at the gate (not while the road in isn't safe). On the Letters tab, sell from the stock at what a thing is worth and buy food, ale, coal, ore, picks and hammers at twice that, on a running account with Stonedeep. Forged gear and gems fetch most.</li>
+      <li><b>⚖ The Thane's Assay</b>: when a layer's stair is cut, the assayer judges it, 1 to 3 stars each for ore past the quota, the Mason's Eye, the crew (lost, grudges) and the stone (cave-ins, elementals left loose). Stars add to renown, 6 or more bring a gift, and Durin says what he thinks. The Quota tab keeps them.</li>
       <li><b>Leading a fight yourself</b>: when a hollow wakes or an elemental breaks into the quarters, the Delve stops and asks. Lead it yourself and it's a duel on the battle screen: your wizard, with Durin and maybe a warrior beside you, against up to two of them. Air tears earth elementals apart. Wear one to half and Durin binds it there and then, if there's a rune. Your wizard's wounds mend over a day.</li>
       <li><b>Durin's binding</b>: select Durin and tap an awake elemental (or its 🪨 button). He goes to it and, once it's worn below half its strength (the gold notch on its bar), sets a rune-stone and chants. The warriors stop striking it and hold it for him; if it lands 10 or more on him while he chants, it tears free, enraged. It's quicker where the walls round it are worked, and in a raw tunnel it may slip away into the stone. A bound elemental serves for two days as a stone-servant, digging whatever you've marked, and every dwarf strikes out a grudge for pride. If Durin is struck down he's carried to Stonedeep and back in half a day.</li>
       <li><b>Mind the roof</b>: each stone spans only so far. Floor more than 3 tiles from rock, a wall or a pillar (on the Topstone) is unsound: red hairline cracks show, and after a while it comes down. Rubble is quick to dig out, but anyone under it may die, and the crew mourn. A Wall of Remembrance eases that.</li>
