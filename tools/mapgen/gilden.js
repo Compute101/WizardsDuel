@@ -250,7 +250,7 @@ const SETS = {
   backs: { 0: GD('gdBack'), 1: GD('gdBack'), 2: ['backSlate'] },
   sides: { 0: GD('gdSide'), 1: GD('gdSide'), 2: ['sideSlate'] },
   yard: {
-    0: ['barrel', 'crate1', 'crate2', 'flowerbush', 'bush', 'lowwall', 'barrel2'],
+    0: ['barrel', 'crate1', 'crate2', 'flowerbush', 'bush', 'barrel2'],
     1: [
       'barrel',
       'crate1',
@@ -437,8 +437,6 @@ module.exports = function gilden(rects) {
     m.fill(x0, 3, x1, 11, 'G');
     m.fill(Math.floor(tx), 10, Math.floor(tx) + 1, 11, 'P'); // the drive
     put(kind, tx, 9.6, lore);
-    for (let x = x0 + 0.5; x < x1 + 0.6; x += 1)
-      if (Math.abs(x - tx) > 1.4 && Math.abs(x - (tx + 1)) > 1.4) put('lowwall', x, 11.95);
     for (const [x, y] of [
       [x0 + 1.2, 6.4],
       [x1 - 0.4, 6.8],
@@ -598,7 +596,7 @@ module.exports = function gilden(rects) {
   for (let x = 3; x < COLS - 6; x += 7) drop('lamppost', x + 0.3, QUAY + 0.25, 'lamp');
 
   // the docks' landmarks and the town's houses: terraces along every street, warehouses on the quay
-  city.landmark('tavern', 13, 29, 'saltpurse');
+  city.landmark('gdHouse3', 13, 29, 'saltpurse'); // the Salt Purse (its own art wanted: piece_gd3_saltPurse)
   // warehouses facing the quay
   for (const x of [8, 26, 48]) city.landmark('warehouse', x, QUAY - 1, 'cargo');
   for (const x of [14, 40]) city.landmark('countingHouse', x, 23, 'counting');
@@ -656,7 +654,6 @@ module.exports = function gilden(rects) {
     { x: 3 * T, y: 0, w: 3 * T, h: 44, label: 'The Ore Road (Chepstead, Hollowmere)', to: 'world' },
     { x: 0, y: 30 * T, w: 44, h: 2 * T, label: 'The Coast Road (Ferryhythe)', to: 'world' }
   ];
-  put('post', 1.4, 29.6, 'coast');
   // no Corvanthe art in Gilden (the user's rule): only the first town sheets (1–5) and Gilden's own (29–34)
   const sheetOf = {};
   for (const f of fs.readdirSync(path.join(__dirname, '../../sprites/ruins')))
@@ -665,7 +662,14 @@ module.exports = function gilden(rects) {
       for (const k in JSON.parse(fs.readFileSync(path.join(__dirname, '../../sprites/ruins', f), 'utf8')))
         sheetOf[k] = n;
     }
-  const corv = [...new Set(m.objs.map(o => o.kind).filter(k => !(sheetOf[k] <= 5 || sheetOf[k] >= 29)))];
-  if (corv.length) throw new Error('gilden: Corvanthe art in Gilden: ' + corv.join(', '));
+  // and nothing from those first sheets that doesn't suit a rich port: Hollowmere's ivy tavern, rubble walls, the
+  // gallows-like post (the user's rule: never reuse art that doesn't fit; leave it out and ask for art instead)
+  const UNFIT = ['tavern', 'lowwall', 'post', 'house3_dusk', 'house1_dusk', 'house2_dusk'];
+  const corv = [
+    ...new Set(
+      m.objs.map(o => o.kind).filter(k => !(sheetOf[k] <= 5 || sheetOf[k] >= 29) || UNFIT.includes(k))
+    )
+  ];
+  if (corv.length) throw new Error("gilden: art that doesn't fit Gilden: " + corv.join(', '));
   return m;
 };

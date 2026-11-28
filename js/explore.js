@@ -1700,7 +1700,8 @@
         });
       }
     for (const o of fronts) {
-      const base = P.baseKind(o.kind),
+      // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
+      const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
         f = fixed[o.id];
       // how near the Wound: by height on the map, within the map's own range (an inner district's is 0.55–1)
       const dr = MAP.depth || [0, 1],
@@ -1719,7 +1720,8 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
-      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label: f ? FIXED_LABEL[f] : 'Enter' });
+      const label = f ? FIXED_LABEL[f] : o.lore === 'saltpurse' ? 'Enter the Salt Purse' : 'Enter';
+      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label });
     }
   }
   // a room's stair (js/explore_rooms.js: the Remnant Library's up to the Geological Cabinet): the floor

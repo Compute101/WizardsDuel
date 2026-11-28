@@ -98,22 +98,24 @@ sheet is still wanted: its piece list is in Part 2, 5b.
 
 #### Gilden, third pass (sheets 35–36)
 
-No Corvanthe art in Gilden (the user's rule; `tools/mapgen/gilden.js` refuses to build with any): only the first town
-sheets (1–5) and Gilden's own (29–34). What's still missing, and what stands in now:
+Never reuse art that doesn't fit a place (the user's rule): if nothing suits, leave it out and ask for art here.
+Gilden takes only the first town sheets (1–5), less the pieces that don't suit a rich port, and its own (29–34);
+`tools/mapgen/gilden.js` refuses to build otherwise. What's still missing, and what stands in now:
 
 | Stand-in now (piece, from) | Meant to be | Real piece |
 |---|---|---|
-| `tavern` (Hollowmere's Drowned Crow) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
+| a slate merchant house (`gdHouse3`) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
 | a counting-house (`countingHouse`) | the Charterhouse in the Caravanserai | `charterhouse` |
 | a blue merchant house (`gdHouse5`) | the Narrows Office, House Varenne's shipping office on the quay | `narrowsOffice` |
 | nothing (Corvanthe's banners were taken out) | the three houses' banners at their palace gates | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender` |
 | nothing | Vellacourt's bare banner pole | `bannerVellacourt` |
-| `lowwall` (grey rubble) | the palaces' garden railings | `railing`, `railGate` |
+| nothing (the rubble walls were taken out) | the palaces' garden railings | `railing`, `railGate` |
 | nothing (the Drift's kites were taken out) | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
 | nothing | something kept up on the mole by the Harbour Light | `moleFigurehead` |
 | a house-marked crate (`crateScale`) | the quintessence strongbox going south under guard | `quintBox` |
 | nothing (the Master stands by the Charterhouse) | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
 | the plain cart (`cart`, sheet 2) | copper ore come down the Ore Road | `oreWagon` |
+| nothing (a Corvanthe well, far too big, was taken out) | a well for Exchange Square | `gdWell` |
 
 **Prompt.** Attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png` for the style. Replace `[PIECES]`:
 
@@ -141,7 +143,8 @@ sheets (1–5) and Gilden's own (29–34). What's still missing, and what stands
   plaque; an iron-bound strongbox sealed with three red wax seals on a handcart, about knee high, with a glowing
   violet light through its keyhole, and a halberd stand beside it; the Charter Board, a big notice board under its
   own small slate roof, covered in charters with red and blue seals, about a man's height; a slate on an easel
-  listing sailings in chalk; a heavy wagon of green-streaked copper ore with iron-tyred wheels, about a man's
+  listing sailings in chalk; a city well-head in pale stone with a gilt wrought-iron crown, a pulley and a
+  brass cup on a chain, a little brass coin-box on its rim, the rim about waist high to a person; a heavy wagon of green-streaked copper ore with iron-tyred wheels, about a man's
   height.
 
 When they arrive: set each piece's `KIND_SCALE` by checking it beside a wizard in a map render (see `CLAUDE.md`,
