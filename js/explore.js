@@ -1990,6 +1990,9 @@
       showSayPage(sayPage + 1);
       return;
     }
+    // during a scene (a lecture's questions) a question with choices must be answered: closing it
+    // would leave the scene waiting for an answer that never comes, and you frozen in your seat
+    if (scene && el.say.querySelector('.ex-choice')) return;
     hideSay();
   }
   const heal = (key, amt) => {
@@ -2043,6 +2046,7 @@
       el.hint.classList.add('fade');
     } else {
       wiz.seated = false;
+      wiz.standAt = null;
       sayFace = null;
       last = performance.now();
     }
@@ -2201,6 +2205,7 @@
     },
     WIZ_H,
     seat: (x, y, face, lift, scale, crop) => {
+      if (!wiz.seated) wiz.standAt = { x: wiz.x, y: wiz.y }; // where you stood: saved instead of the seat
       wiz.x = x;
       wiz.y = y;
       wiz.face = face || 1;
@@ -2212,6 +2217,7 @@
     },
     stand: (x, y) => {
       wiz.seated = false;
+      wiz.standAt = null;
       if (x != null) {
         wiz.x = x;
         wiz.y = y;
@@ -3419,6 +3425,16 @@
       wiz.y = p[1];
       wiz.face = 1;
       unstick(); // never set down inside a wall (a stall's crates by the Undercroft's trapdoor)
+      // a saved spot indoors that the door can't reach (a pocket behind furniture, a lecture bench
+      // from an older save) would trap you: start at the door instead
+      if (Array.isArray(at) && MAP.interior) {
+        const d = data.spawns.door || data.spawns.start;
+        if (d && !navPath(d[0], d[1], wiz.x, wiz.y)) {
+          wiz.x = d[0];
+          wiz.y = d[1];
+          unstick();
+        }
+      }
       exitArmed = false; // arriving in an exit doesn't send you straight back
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
@@ -3468,8 +3484,9 @@
           t: Date.now(),
           place: lastPlace,
           map: MAP.id,
-          x: Math.round(wiz.x),
-          y: Math.round(wiz.y),
+          // seated in a scene (a lecture), keep where you stood before sitting, not the bench
+          x: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
+          y: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
           found: [...found],
           inked: inked ? [...inked] : undefined,
           visited: [...visited],
