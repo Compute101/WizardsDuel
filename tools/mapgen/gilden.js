@@ -7,13 +7,13 @@
 // place on Albra where a gnome airship may moor. Design: docs/gilden-design.md. People: js/explore_gilden.js.
 // A safe town (no Echoes, rooms hold no fights); the houses' feuds are fought on the roads (charters).
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const { MapBuilder, T, P } = require('./builder');
 const { City } = require('./city');
-// stand-in art (js/placeholders.js): a piece named there is used once it's been cut into an atlas
-const PH = require('../../js/placeholders.js');
 
 const COLS = 64,
-  ROWS = 50;
+  ROWS = 55; // five rows of open harbour south of the piers, where the ships ride at anchor
 const QUAY = 37; // the Long Quay's top row; the harbour is below row 39
 const SEA = 40;
 const PIERS = [
@@ -183,6 +183,54 @@ const LORE = {
     'The gnomes fly them from the mast to read the wind before a ship comes in. Children chase their shadows across the paving.'
   ],
   // ways out
+  shipSide: [
+    "The Gull's Purse",
+    'An Ashcombe merchantman riding at anchor, low in the water with Anvilfells copper for the Mainland. The crew are ashore; the purser is not, and is counting the cargo for the third time.'
+  ],
+  shipFront: [
+    'The Narrows Maid',
+    "Varenne's packet to Halemouth, moored bow out so she can slip the moment the tide turns. Every passenger is searched for charms before boarding: Hallowmark's witch-finders wait at the other end, and Varenne would rather lose a fare than a ship."
+  ],
+  shipBack: [
+    'The Saltwife',
+    'Back from Ulfvik with furs, whale oil and a Varg pilot who sleeps on deck and will not come ashore. Her stern lanterns are lit day and night: a promise, the sailors say, to whoever is watching from the sea.'
+  ],
+  shipBow: [
+    'A Brassmouth Trader',
+    "Flying the Varenne pennant, but her crew speak with the Dominion's flat vowels and her hold was loaded under guard. Whatever she carries south, the Customs House was paid well not to weigh it."
+  ],
+  shipStern: [
+    'The Fourth Coin',
+    'A fine ship with her name freshly painted over. The harbour boys say she was a Vellacourt ship once, and that the house mark still shows under the gilt when the light is low.'
+  ],
+  galleon: [
+    'The Silver Anchor',
+    "House Varenne's flagship, moored at the deep-water stage where nothing else in the harbour is allowed to tie up. Gilt on the stern, cannon behind the gunports, and a captain who has never once paid the Varg's sea-toll out of his own pocket."
+  ],
+  airship: [
+    'A Gnome Airship',
+    "Moored nose-in to the gnomes' mast: a gasbag of patched silk under brass hoops, a gondola of riveted copper, a propeller as tall as a man. It hums. The gnomes say that is the engine. The porters say that is the gnomes."
+  ],
+  stallCloth: [
+    'A Cloth Stall',
+    "Bolts of Mainland wool, Southland silk and dyed linen from the Ropewalk's vats, and a tapestry with a gold star on it that the clothier swears was woven for a queen. Which queen, he can't say."
+  ],
+  stallBakery: [
+    'A Pie Stall',
+    'Mutton pies, eel pies, apple pies and a loaf the length of your arm. The baker counts the Exchange clock by her ovens: when the noon shouting starts, the pies go up a penny.'
+  ],
+  stallCharms: [
+    'A Charm Stall',
+    "Bottled cures, a skull of doubtful origin, a little brass orrery and a crystal 'charged under three moons'. None of it is magic. The stallholder knows that, and knows the sailors don't, and charges accordingly."
+  ],
+  stallLamps: [
+    "A Chandler's Stall",
+    'Rope by the coil and the fathom, lanterns, wicks and a spool of tarred twine. Every ship that leaves Gilden buys something here; every ship that comes back buys more.'
+  ],
+  stallTools: [
+    "A Tinker's Stall",
+    'Hammers, tongs, crowbars and a box of nails sold by weight. Carters mend their wagons here before the Ore Road, and the tinker mends whatever they bring back.'
+  ],
   coast: [
     'The Coast Road',
     "West along the shore to Ferryhythe, where Hallowmark's witch-finders search everyone off the ferry. The milestone says FERRYHYTHE 40; someone has scratched under it, WIZARDS 0."
@@ -191,31 +239,29 @@ const LORE = {
 
 // the city's houses, all standing (it's rich): townhouses on the Hill and Counting-house Row, cottages in
 // five colours, and the docks in slate and green
+const GD = n => [1, 2, 3, 4, 5].map(i => n + i);
 const SETS = {
+  // Gilden's own stepped-gable merchant houses (the user's sheet 34) everywhere
   fronts: {
-    0: [
-      'house1',
-      'house1_slate',
-      'house1_sand',
-      'house1_moss',
-      'house2',
-      'house2_slate',
-      'house2_sand',
-      'house4_slate',
-      'townhouse'
-    ],
-    1: ['house1_slate', 'house2_moss', 'house4', 'house4_moss', 'house2_slate'],
+    0: GD('gdHouse'),
+    1: GD('gdHouse'),
     2: ['house1_dusk', 'house2_dusk']
   },
-  backs: {
-    0: ['backTerra1', 'backTerra2', 'backSlate', 'backPurple', 'backSlate'],
-    1: ['backSlate', 'backTerra2'],
-    2: ['backSlate']
-  },
-  sides: { 0: ['sideTerra', 'sideSlate', 'sidePurple'], 1: ['sideSlate', 'sideTerra'], 2: ['sideSlate'] },
+  backs: { 0: GD('gdBack'), 1: GD('gdBack'), 2: ['backSlate'] },
+  sides: { 0: GD('gdSide'), 1: GD('gdSide'), 2: ['sideSlate'] },
   yard: {
-    0: ['barrel', 'crate1', 'crate2', 'flowerbush', 'bush', 'fence', 'urn', 'lowwall', 'barrel2'],
-    1: ['barrel', 'crate1', 'crate3', 'sacks', 'barrel2', 'crate5', 'planks1', 'barrelsTrio', 'logs'],
+    0: ['barrel', 'crate1', 'crate2', 'flowerbush', 'bush', 'barrel2'],
+    1: [
+      'barrel',
+      'crate1',
+      'crateAnchor',
+      'crateForge',
+      'crateScale',
+      'ropeCoils',
+      'barrel2',
+      'sacks',
+      'barrel3'
+    ],
     2: ['barrel', 'crate2']
   }
 };
@@ -267,6 +313,14 @@ module.exports = function gilden(rects) {
   m.fill(0, QUAY, COLS - 4, SEA - 1, 'P');
   // five piers out into the harbour, plank decks on piles
   for (const [a, b] of PIERS) m.fill(a, SEA, b, SEA + 5 + ((a * 7) % 3), 'K');
+  // the deep-water stage: a stone walk out from the third pier, where House Varenne's galleon moors (the
+  // user's sheet 29; the stage's bollards are drawn with the ship)
+  const GALLEON = 'galleon' in rects,
+    SHIPS = 'shipSide' in rects;
+  if (GALLEON) {
+    m.fill(29, 46, 39, 47, 'P');
+    RES(28.5, 40, 41, 48.5); // no terrace on the stage
+  }
   // the mole: a stone arm round the east of the harbour, the Harbour Light at its end
   m.fill(56, SEA, 58, 46, 'P');
   m.fill(56, 46, 60, 47, 'P');
@@ -376,93 +430,73 @@ module.exports = function gilden(rects) {
 
   // ── landmarks ──
   // the Hill: four palaces north of Hill Street, each in its gardens
-  const realPiece = id => (rects[PH.get(id).piece] ? PH.get(id).piece : null);
-  // the great houses' palaces: a townhouse / the hall stand in (placeholder piece_palace)
-  const palace = (kind0, tx, lore, sc0, banners, x0, x1) => {
-    const kind = lore !== 'vellacourt' && realPiece('piece_palace') ? 'palace' : kind0,
-      sc = kind === kind0 ? sc0 : 1;
+  // the great houses' palaces, the user's art in each house's stone (palace_sand, palace_rose: recolours in the
+  // cutter); Vellacourt's shut up and stripped. Their banners are painted on the palaces.
+  const palace = (tx, lore, x0, x1) => {
+    const kind = lore === 'vellacourt' ? 'palaceShut' : PALACE_LOOK[lore];
     m.fill(x0, 3, x1, 11, 'G');
     m.fill(Math.floor(tx), 10, Math.floor(tx) + 1, 11, 'P'); // the drive
-    put(kind, tx, 9.6, lore, { scale: sc });
-    for (const [x, y] of [
-      [x0 + 0.8, 11.9],
-      [x1 + 0.2, 11.9]
-    ])
-      put(banners, x, y, 'bravo');
-    for (let x = x0 + 0.5; x < x1 + 0.6; x += 1)
-      if (Math.abs(x - tx) > 1.4 && Math.abs(x - (tx + 1)) > 1.4) put('lowwall', x, 11.95);
+    put(kind, tx, 9.6, lore);
     for (const [x, y] of [
       [x0 + 1.2, 6.4],
       [x1 - 0.4, 6.8],
       [x0 + 1.8, 8.6]
     ])
-      m.tryPlace(P.pick(m.r, ['flowerbush', 'bush', 'urn', 'tree']), x * T, y * T, 4);
+      m.tryPlace(P.pick(m.r, ['flowerbush', 'bush', 'tree']), x * T, y * T, 4);
     RES(x0, x1 + 1, 2, 12);
   };
-  palace('hall', 18, 'ashcombe', 1.0, 'bannerAnvil', 14, 22);
-  palace('house3_dusk', 27.5, 'vellacourt', 1.45, 'post', 24, 30);
-  palace('townhouse', 38, 'varenne', 1.15, 'bannerFrame', 34, 42);
-  palace('townhouse', 48.4, 'quarrender', 1.1, 'bannerP', 45, 51);
-  put('tower', 51.2, 8.6, 'quarrender', { scale: 0.55 });
-  put('frozenFountain', 40.6, 7.6, 'garden', { scale: 0.42 }); // Varenne's fountain (a frosted stand-in)
-  put('scholarStatue', 15.4, 7.4, 'garden', { scale: 0.5 });
+  const PALACE_LOOK = { ashcombe: 'palace_sand', varenne: 'palace', quarrender: 'palace_rose' };
+  palace(18, 'ashcombe', 14, 22);
+  palace(27.5, 'vellacourt', 24, 30);
+  palace(38, 'varenne', 34, 42);
+  palace(48.4, 'quarrender', 45, 51);
 
   // the Exchange and the Guildhall on Exchange Square
-  put('temple', 32, 18.9, 'exchange', { scale: 0.92 });
+  put('exchange', 32, 18.9, 'exchange');
   RES(28.4, 35.6, 13, 19);
-  put('hall', 24.4, 18.9, 'guildhall', { scale: 0.8 });
+  put('guildhall', 24.4, 18.9, 'guildhall');
   RES(21.8, 27, 13.5, 19);
   for (const [x, y] of [
-    [27.2, 22.6],
-    [37.4, 22.6]
+    [26.6, 22.6],
+    [37.6, 22.2]
   ])
-    put('lanternPost', x, y, 'lamp');
-  put('well', 36.6, 20.6, 'well', { scale: 0.7 });
-  for (const [k, x, y] of [
-    ['handcartSacks', 28.6, 21.4],
-    ['crateBooks', 35.4, 22.8],
-    ['benchPlain', 30, 23.4],
-    ['catGinger', 34.2, 21.2],
-    ['tableBooks', 27.9, 20.2]
+    put('lamppost', x, y, 'lamp');
+  // market stalls round the square (the user's sheet 30): cloth and charms for the factors' wives, pies for
+  // everyone
+  for (const [k, x, y, l] of [
+    ['stallCloth', 29.0, 21.5, 'stallCloth'],
+    ['stallCharms', 29.0, 23.95, 'stallCharms'],
+    ['stallBakery', 35.4, 23.95, 'stallBakery']
   ])
-    put(k, x, y, 'exchangeSq', { scale: k === 'catGinger' ? 0.5 : 0.7 });
+    if (k in rects) put(k, x, y, l);
   RES(26, 39, 19, 24);
 
   // the Caravanserai: the yard inside the Ore Gate, the Charterhouse facing it, wagons everywhere
-  put('stoneArch', 4.5, 1.2, 'oregate', { scale: 1.2 });
-  put('townhouse', 8.6, 5.2, 'charterhouse', { scale: 0.85 });
-  put('noticeBoard', 6.3, 6.6, 'charters');
+  put('oreGate', 4.5, 2.4, 'oregate');
+  put('countingHouse', 8.6, 5.2, 'charterhouse'); // the Charterhouse (its own art wanted: piece_gd3_charterhouse)
   for (const [k, x, y, l] of [
-    ['wagonCovered', 2.2, 8.4, 'wagons'],
-    ['wagonCovered', 9.6, 8.6, 'wagons'],
-    ['wagon', 2.4, 5.2, 'wagons'],
-    ['cartLoaded', 6.2, 9.4, 'wagons'],
-    ['oreCart', 10.2, 10.2, 'ore'],
-    ['oreCart', 1.9, 10.4, 'ore'],
-    ['sacksGrain', 4.6, 9.8],
-    ['barrelsTrio', 8, 9.9],
-    ['handcartGreens', 5.2, 3.4],
-    ['stonePallet', 10.4, 3.2, 'ore'],
-    ['lanternPost', 1.2, 6.6, 'lamp']
+    ['wagon', 2.2, 8.4, 'wagons'],
+    ['wagon', 9.6, 8.6, 'wagons'],
+    ['stallTools', 1.9, 5.0, 'stallTools'],
+    ['cart', 6.2, 9.4, 'wagons'],
+    ['cart', 10.2, 10.2, 'ore'],
+    ['cart', 1.9, 10.4, 'ore'],
+    ['sacks', 4.6, 9.8],
+    ['barrel2', 8, 9.9],
+    ['crateForge', 10.4, 3.2, 'cargo'],
+    ['lamppost', 1.2, 6.6, 'lamp']
   ])
     put(k, x, y, l);
   RES(0, 12, 0, 11);
 
   // the Skyport on Beacon Hill: the mast, the Sky Office, kites, the porters' cargo
-  put('spireTower', 58.4, 7.6, 'mast', { scale: 1.05 });
-  if (realPiece('piece_airship')) put('airship', 57.2, 5.2, 'mast'); // placeholder piece_airship: the mast stands empty till then
-  put('watchTower', 54.2, 9.4, 'skyOffice', { scale: 0.62 });
-  for (const [k, x, y] of [
-    ['kite1', 56.2, 4.2],
-    ['kite2', 60.6, 4.8],
-    ['kite3', 57.4, 3],
-    ['rodTall', 60.8, 9.1]
-  ])
-    put(k, x, y, 'kites', { scale: 0.8 });
+  // the user's airship comes with its own lattice mast and landing stage
+  put('airship', 57.9, 8.7, 'airship');
+  put('skyOffice', 53.8, 9.6, 'skyOffice');
   for (const [k, x, y] of [
     ['crate4', 56, 9.3],
     ['crateStand', 56.8, 9.4],
-    ['sacksPurple', 59.6, 9.6],
+    ['sacks', 59.6, 9.6],
     ['barrel2', 55.6, 9.8]
   ])
     put(k, x, y, 'skyport');
@@ -470,20 +504,17 @@ module.exports = function gilden(rects) {
 
   // the Docks: the Customs House on Customs Square, the Harbourmaster's tower, the Narrows Office,
   // the Fish Market's awnings, the Old Man of the Narrows
-  put('hall', 34.6, QUAY - 0.1, 'customs', { scale: 0.86 });
+  put('customsHouse', 34.6, QUAY - 0.1, 'customs');
   RES(32.4, 36.8, 31.5, QUAY + 0.2);
-  put('seaGod', 37.6, 35.8, 'seaGod', { scale: 0.62 });
+  put('seaGodStatue', 37.9, 35.9, 'seaGod');
   for (const [k, x, y] of [
-    ['awningRed', 19.2, 33.2],
-    ['awningCream', 21, 32.8],
-    ['awningPurple', 23.4, 33.1],
-    ['awningRed', 24.4, 35.4],
-    ['lobsterPots1', 18.6, 35.2],
-    ['basketApples', 20.4, 35.4],
-    ['barrel3', 22.6, 35.6],
-    ['catTabby', 21.8, 34.4]
+    ['gdFishStall', 19.6, 33.4],
+    ['gdEelStall', 23.4, 33.4],
+    ['fishCrates', 19.4, 35.6],
+    ['herringBarrels', 24.4, 35.7],
+    ['lobsterPots', 22.0, 35.8]
   ])
-    put(k, x, y, 'fishmarket', { scale: /awning/.test(k) ? 0.85 : 0.75 });
+    put(k, x, y, 'fishmarket', null);
   RES(17.6, 25.6, 31.6, 36);
   // the waterfront: cranes, cargo and boats along the quay and its piers
   const cargo = [
@@ -494,73 +525,90 @@ module.exports = function gilden(rects) {
     'barrel',
     'barrel2',
     'sacks',
-    'barrelsTrio',
-    'crate6'
+    'barrel3',
+    'crateAnchor',
+    'crateForge',
+    'crateScale',
+    'crateAnchor',
+    'crateForge',
+    'crateScale',
+    'herringBarrels',
+    'ropeCoils',
+    'fishCrates'
   ];
+  const LIGHTERS = ['lighterRed', 'lighterBlue', 'lighterViolet'];
   for (const [a, b] of PIERS) {
     const mx = (a + b + 1) / 2;
-    put('crane', a + 0.4, SEA + 0.6, 'crane');
-    put('postRing', b + 0.9, SEA + 1.2, 'pier', { scale: 0.8 });
-    put(P.pick(m.r, ['rowboat', 'rowboat', 'boat']), b + 2.2, SEA + 3.4, 'boats', { scale: 0.8 });
-    if (a > 10) put('rowboat', a - 1.4, SEA + 2.4, 'boats', { scale: 0.7 });
+    put('dockCrane', a + 0.6, SEA + 0.4, 'crane');
+    put('bollard', b + 0.7, SEA + 1.2, 'pier');
+    // no boats where the ships lie: the galleon off the third pier, the bow-on and stern-on ships between piers
+    const byShip = x =>
+      (GALLEON && x > 29 && x < 40.5) || (SHIPS && ((x > 18.6 && x < 25) || (x > 44 && x < 49.4)));
+    if (!byShip(b + 2.2)) put(P.pick(m.r, LIGHTERS), b + 2.2, SEA + 3.4, 'boats');
+    if (a > 10 && !byShip(a - 1.4)) put(P.pick(m.r, LIGHTERS), a - 1.4, SEA + 2.4, 'boats');
     put(P.pick(m.r, cargo), mx, SEA + 2.6, 'cargo');
-    put('pilesRope', mx + 0.3, SEA + 4.4, 'pier', { scale: 0.8 });
+    put('pierPiles', mx + 0.3, SEA + 4.6, 'pier');
   }
+  // the chandler's stall on the quay by the Customs House (placed before the loose cargo so it has room)
+  if ('stallLamps' in rects) drop('stallLamps', 46.4, QUAY + 2.2, 'stallLamps');
   for (let x = 1.5; x < COLS - 5; x += 1.6 + m.r() * 1.8) {
     if (x > 32 && x < 37.5) continue;
-    const k = P.pick(m.r, cargo.concat(['nets', 'netFrame1', 'cartLoaded', 'crane', 'moorings']));
-    const y = k === 'moorings' || k === 'crane' ? SEA - 0.05 : QUAY + 1 + m.r() * 1.4;
+    const k = P.pick(m.r, cargo.concat(['netRack', 'cart', 'capstan', 'bollard', 'gdAnchor']));
+    const y = k === 'bollard' ? SEA - 0.1 : QUAY + 1 + m.r() * 1.4;
     const lore = /crate|barrel|sacks/.test(k)
       ? 'cargo'
       : /net/.test(k)
         ? 'nets'
-        : k === 'crane'
+        : k === 'dockCrane'
           ? 'crane'
-          : k === 'cartLoaded'
+          : k === 'cart'
             ? 'wagons'
             : 'quay';
     drop(k, x, y, lore);
   }
-  put('chestOld', 30.2, QUAY + 2.2, 'quint', { scale: 0.7 });
-  put('halberdStand' in rects ? 'halberdStand' : 'swordRack', 29.2, QUAY + 2.3, 'quint', { scale: 0.5 });
+  put('crateScale', 30.2, QUAY + 2.2, 'quint'); // the strongbox (its own art wanted: piece_gd3_quintBox)
   // the shipyard at the west end of the quay: a hull on the slip, timber, tar and rope
   m.fill(0, 31, 8, QUAY - 1, 'D');
   RES(0, 9.2, 30.6, QUAY + 0.2);
   for (const [k, x, y, l, sc] of [
-    ['boat', 4.2, 35.6, 'shipyard', 1.1],
-    ['scaffold1', 2, 34.6, 'shipyard', 0.6],
-    ['scaffold2', 6.6, 34.4, 'shipyard', 0.6],
-    ['logs', 1.6, 36.6, 'shipyard'],
-    ['planksPile', 7.4, 36.4, 'shipyard'],
-    ['planks2', 5.6, 32.6, 'shipyard'],
-    ['barrel3', 1.2, 32.4, 'shipyard'],
-    ['netFrame2', 8, 32.8, 'nets', 0.8],
-    ['rowboatWreck', 3.6, 32.6, 'shipyard', 0.7]
+    ['slipHull', 4.2, 36.2, 'shipyard'],
+    ['timberStack', 2.0, 32.9, 'shipyard'],
+    ['tarBarrels', 6.6, 32.8, 'shipyard'],
+    ['ropeCoils', 8.2, 34.6, 'shipyard'],
+    ['planks2', 8.0, 36.6, 'shipyard']
   ])
     drop(k, x, y, l, sc ? { scale: sc } : null);
+  if (GALLEON) put('galleon', 34.4, 46.6, 'galleon');
+  // ships at rest (the user's sheet 31): two moored between the piers, three riding at anchor in the outer harbour
+  if (SHIPS)
+    for (const [k, x, y] of [
+      ['shipFront', 21.5, 46.2],
+      ['shipBack', 46.6, 46.2],
+      ['shipSide', 11.4, 52.6],
+      ['shipBow', 24.6, 53.4],
+      ['shipStern', 47.2, 53.2]
+    ])
+      put(k, x, y, k);
   // the mole and the Harbour Light
-  put('watchTower', 58.2, 47.4, 'harbourLight', { scale: 0.7 });
-  put('figurehead', 56.8, 43.2, 'harbourLight', { scale: 0.6 });
-  for (const y of [41.4, 44.2]) put('postRing', 58.8, y, 'quay', { scale: 0.8 });
+  put('harbourLight', 58.2, 47.6, 'harbourLight');
+  for (const y of [41.4, 44.2]) put('bollard', 58.8, y, 'quay');
   // lanterns along the quay
-  for (let x = 3; x < COLS - 6; x += 7) drop('lanternPost', x + 0.3, QUAY + 0.25, 'lamp');
+  for (let x = 3; x < COLS - 6; x += 7) drop('lamppost', x + 0.3, QUAY + 0.25, 'lamp');
 
   // the docks' landmarks and the town's houses: terraces along every street, warehouses on the quay
-  city.landmark('tavern', 13, 29, 'saltpurse');
-  // warehouses facing the quay (placeholder piece_warehouse: ordinary houses line it till then)
-  if (realPiece('piece_warehouse'))
-    for (const x of [8, 26, 48]) city.landmark('warehouse', x, QUAY - 1, 'cargo');
-  const ship = city.landmark('townhouse', 46, 36, 'shipping');
-  m.place('noticeBoard', ship.cx + 120, ship.base + 30, { lore: 'shipping', scale: 0.8 });
-  city.landmark('tower', 48, 30, 'pier');
+  city.landmark('gdHouse3', 13, 29, 'saltpurse'); // the Salt Purse (its own art wanted: piece_gd3_saltPurse)
+  // warehouses facing the quay
+  for (const x of [8, 26, 48]) city.landmark('warehouse', x, QUAY - 1, 'cargo');
+  for (const x of [14, 40]) city.landmark('countingHouse', x, 23, 'counting');
+  city.landmark('gdHouse5', 46, 36, 'shipping'); // the Narrows Office (its own art wanted: piece_gd3_narrowsOffice)
   city.build({ sets: SETS, gap: 0.04, yards: 0.22 });
-  for (const o of m.objs) if (/lanternPost/.test(o.kind) && !o.lore) o.lore = 'lamp';
+  for (const o of m.objs) if (o.kind === 'lamppost' && !o.lore) o.lore = 'lamp';
   // lanterns along the main streets
   for (let x = 6; x < COLS - 6; x += 7) {
-    if (m.at(x, 23) !== 'R' && m.at(x, 24) === 'R') m.tryPlace('lanternPost', x * T + 20, 24 * T - 2, 4);
-    if (m.at(x, 29) !== 'R' && m.at(x, 30) === 'R') m.tryPlace('lanternPost', x * T + 20, 30 * T - 2, 4);
+    if (m.at(x, 23) !== 'R' && m.at(x, 24) === 'R') m.tryPlace('lamppost', x * T + 20, 24 * T - 2, 4);
+    if (m.at(x, 29) !== 'R' && m.at(x, 30) === 'R') m.tryPlace('lamppost', x * T + 20, 30 * T - 2, 4);
   }
-  for (const o of m.objs) if (o.kind === 'lanternPost' && !o.lore) o.lore = 'lamp';
+  for (const o of m.objs) if (o.kind === 'lamppost' && !o.lore) o.lore = 'lamp';
   // the grass that's left: trees in the gardens and along the cliff behind the Skyport
   m.scatter(90, [
     ['tree', 4],
@@ -590,7 +638,9 @@ module.exports = function gilden(rects) {
   // night light: the Harbour Light, the mast, the Exchange's dome
   m.glows.push(
     { x: 58.2 * T, y: 42.5 * T, r: 320, c: '255,215,140' },
-    { x: 58.4 * T, y: 3 * T, r: 220, c: '200,170,255' },
+    'airship' in rects
+      ? { x: 59.2 * T, y: 5.4 * T, r: 220, c: '255,210,140' } // the airship's mast lantern
+      : { x: 58.4 * T, y: 3 * T, r: 220, c: '200,170,255' },
     { x: 32 * T, y: 14 * T, r: 200, c: '255,220,150' }
   );
 
@@ -605,6 +655,22 @@ module.exports = function gilden(rects) {
     { x: 3 * T, y: 0, w: 3 * T, h: 44, label: 'The Ore Road (Chepstead, Hollowmere)', to: 'world' },
     { x: 0, y: 30 * T, w: 44, h: 2 * T, label: 'The Coast Road (Ferryhythe)', to: 'world' }
   ];
-  put('milestone' in rects ? 'milestone' : 'post', 1.4, 29.6, 'coast');
+  // no Corvanthe art in Gilden (the user's rule): only the first town sheets (1–5) and Gilden's own (29–34)
+  const sheetOf = {};
+  for (const f of fs.readdirSync(path.join(__dirname, '../../sprites/ruins')))
+    if (/^ruins\d*\.json$/.test(f)) {
+      const n = +(f.match(/\d+/) || [1])[0];
+      for (const k in JSON.parse(fs.readFileSync(path.join(__dirname, '../../sprites/ruins', f), 'utf8')))
+        sheetOf[k] = n;
+    }
+  // and nothing from those first sheets that doesn't suit a rich port: Hollowmere's ivy tavern, rubble walls, the
+  // gallows-like post (the user's rule: never reuse art that doesn't fit; leave it out and ask for art instead)
+  const UNFIT = ['tavern', 'lowwall', 'post', 'house3_dusk', 'house1_dusk', 'house2_dusk'];
+  const corv = [
+    ...new Set(
+      m.objs.map(o => o.kind).filter(k => !(sheetOf[k] <= 5 || sheetOf[k] >= 29) || UNFIT.includes(k))
+    )
+  ];
+  if (corv.length) throw new Error("gilden: art that doesn't fit Gilden: " + corv.join(', '));
   return m;
 };
