@@ -1816,6 +1816,8 @@
   // a room's stair (js/explore_rooms.js: the Remnant Library's up to the Geological Cabinet): the floor
   // above is a room of its own, built from a spec that keeps the one below, so the way down and a load find it
   function climb(dir) {
+    if (busy || !roomSpec) return;
+    const was = roomSpec;
     if (dir === 'up')
       roomSpec = Object.assign({}, roomSpec, {
         id: roomSpec.id + '/up',
@@ -1823,9 +1825,13 @@
         label: null,
         below: roomSpec
       });
-    else if (roomSpec && roomSpec.below) roomSpec = roomSpec.below;
+    else if (roomSpec.below) roomSpec = roomSpec.below;
     else return;
-    enterMap(roomSpec.id, dir === 'up' ? 'door' : 'stairs');
+    const want = roomSpec;
+    // if the floor couldn't be built, stay on this one: a save must never pair this room with the other's spec
+    enterMap(want.id, dir === 'up' ? 'door' : 'stairs').then(() => {
+      if (roomSpec === want && (!MAP || MAP.id !== want.id)) roomSpec = was;
+    });
   }
   function enterDoor(dr) {
     roomSpec = Object.assign({}, dr.spec, {
@@ -2800,7 +2806,7 @@
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
     // ?placeholders (or localStorage wd-show-ph = 1): tag people still drawn with stand-in art
-    if (window.Placeholders && Placeholders.show() && Folk && Folk.placeholder && Folk.placeholder(n)) {
+    if (showPlaceholders() && Folk && Folk.placeholder && Folk.placeholder(n)) {
       ctx.save();
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
@@ -2813,6 +2819,11 @@
       ctx.restore();
     }
   }
+
+  // read once (a URL search and a localStorage read for every person every frame was waste); reload to change it
+  let phShow = null;
+  const showPlaceholders = () =>
+    phShow != null ? phShow : (phShow = !!(window.Placeholders && Placeholders.show()));
 
   // ── the satchel: what you carry, who's with you, what you've found ──
   const esc = t =>
@@ -3664,7 +3675,10 @@
   function openWorld(mode) {
     worldMode = mode;
     worldOpen = true;
-    inkStart = new Map(); // a drawing cut short starts again keys.clear(); target=null; hideSay();
+    inkStart = new Map(); // a drawing cut short starts again
+    keys.clear();
+    target = null;
+    hideSay();
     const here = hereLoc(),
       [WW, WH] = worldDims();
     worldSel = here || null;

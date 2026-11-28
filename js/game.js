@@ -9131,13 +9131,12 @@ function executeAction(who, action, cb) {
     combatTimeout(cb, 1100);
     return;
   }
-  // Forge-fists (`forgefist` buff, a forge mage's): every Attack also lands `fire` magic fire damage, after the blow
-  // (so a Guard that blocks the blow blocks the fire too, and a ward stops the fire but not the blow)
+  // Forge-fists (`forgefist` buff, a forge mage's): every Attack that lands also burns for `fire` magic fire
+  // damage, after the blow, on whoever the blow landed on (so a Guard, a dodge or Foresight that stops the blow
+  // stops the fire too, and a ward stops the fire but not the blow)
   const forge = effectsOf(gs[who], 'forgefist')[0];
   lunge(who, 0.24, () => {
-    const hpBefore = gs[tgt].hp,
-      guarded = isGuarding(tgt);
-    elemStrike(who, [tgt], {
+    const res = elemStrike(who, [tgt], {
       elem: 'earth',
       tier: 2,
       power,
@@ -9150,9 +9149,11 @@ function executeAction(who, action, cb) {
         spawnParts(c.tx, c.ty, '#c8a070', 6);
       }
     });
-    if (forge && !guarded && !isVanished(tgt) && !gs[tgt].out && hpBefore > 0) {
-      spawnParts(seatX(tgt), wizMidY(tgt), '#ff8a3a', 14);
-      elemIncoming(tgt, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
+    const r = res && res[0],
+      hit = r && !r.miss ? r.tgt : null;
+    if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
+      spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
+      elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
     }
   });
   combatTimeout(cb, 1000);
@@ -10024,8 +10025,9 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
 // Bewitch, the caster's boosts (Empower, Frenzy, Weave) and recoil apply once for the whole cast.
 function elemStrike(who, tgts, o) {
   const p = strikePrep(who, tgts, o);
-  p.tgts.forEach(t => strikeOne(who, t, o, p.b));
+  const res = p.tgts.map(t => strikeOne(who, t, o, p.b)); // how each landed: {tgt, miss} or {tgt, dmg}
   if (o.recoil) elemFloatDmg(who, o.recoil, '💥', '#ff6644');
+  return res;
 }
 // An arcane strike: resolved up front (dodge, Vanish, resistances — once for the whole strike),
 // then each target's damage arrives as a volley of ARCANE_ORB_DMG-point hits, one per orb.
@@ -10112,8 +10114,12 @@ function strikePrep(who, tgts, o) {
 }
 function strikeOne(who, tgt, o, b) {
   const r = strikeResolve(who, tgt, o, b);
-  if (r.miss) return strikeMiss(who, r, o);
+  if (r.miss) {
+    strikeMiss(who, r, o);
+    return r;
+  }
   strikeFinish(who, r, o, b, strikeChunk(who, r, o, r.dmg));
+  return r;
 }
 // How much a strike deals this target, or how it misses. Rolls and spends, but draws nothing.
 function strikeResolve(who, tgt, o, b) {
@@ -10918,7 +10924,8 @@ function aiPhysAction(who, cat, tgt, smart) {
         target: tgt,
         ok: _rng() < 0.9
       };
-    if (brawler) return null; // the wheel: his forge-fists buff, or a ward
+    // the wheel: his forge-fists buff, or a ward; with nothing there he can afford, a Guard as for anyone
+    if (brawler && ELEMENTS.some(e => sectorOk(who, 'protect', e.id, 1))) return null;
     if (
       canSkin(who) &&
       (!on || on.hp < sk.soak * 0.3) &&
