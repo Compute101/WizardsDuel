@@ -22,6 +22,7 @@ HEIGHT = 768
 PEOPLE = {
     'gd_magus_varenne': ('sprites/gilden/source/gd_magus_varenne.png', None, 'sprites/gd_magus_varenne.png'),
     'gd_magus_ashcombe': ('sprites/gilden/source/gd_magus_ashcombe.png', None, 'sprites/gd_magus_ashcombe.png'),
+    'gd_magus_quarrender': ('sprites/gilden/source/gd_magus_quarrender.png', None, 'sprites/gd_magus_quarrender.png'),
     'gd_guard1': ('sprites/gilden/source/gd_guards.png', (0, 760), 'sprites/gilden/gd_guard1.png'),
     'gd_guard2': ('sprites/gilden/source/gd_guards.png', (760, 1536), 'sprites/gilden/gd_guard2.png'),
     'gd_sky': ('sprites/gilden/source/gd_sky.png', None, 'sprites/gilden/gd_sky.png'),
@@ -38,6 +39,7 @@ FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep t
 FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_magus_varenne': (205, 15, 135),
     'gd_magus_ashcombe': (212, 12, 135),
+    'gd_magus_quarrender': (160, 40, 200),
     'gd_guard1': (180, 5, 150),
     'gd_guard2': (250, 12, 110),
     'gd_sky': (150, 10, 200),
