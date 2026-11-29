@@ -1563,8 +1563,10 @@
     scene: s => setScene(s),
     dialog: (t, x) => showDialog(t, x),
     toast: m => toast(m),
+    ctx: () => ctx, // the duel draws its fighters and effects straight onto the map's canvas
     placeHero: p => {
       if (p) {
+        wiz.hidden = !!p.hide; // the battle draws the hero itself (the duel's drawWiz)
         heroAt = { x: p.x, y: p.y };
         wiz.x = p.x;
         wiz.y = p.y;
@@ -2258,6 +2260,7 @@
       el.hint.classList.add('fade');
     } else {
       wiz.seated = false;
+      wiz.hidden = false;
       wiz.standAt = null;
       sayFace = null;
       last = performance.now();
@@ -5789,6 +5792,7 @@
   }
   const SEAT_CROP = 0.6; // seated on a bench (a lecture): the upper body, the bench hides the rest
   function drawWizard(t) {
+    if (wiz.hidden) return;
     if (!wiz.seated) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
