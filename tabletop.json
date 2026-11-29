@@ -24,7 +24,7 @@
     ]
   },
   "sylvara": {
-    "skin": {"name": "Barkskin", "cost": 1, "soak": 3},
+    "skin": {"name": "Oakhide", "cost": 1, "soak": 3},
     "hp": 11,
     "rules": {"winks": {"difficulty": {"heal": 1}}},
     "spells": [

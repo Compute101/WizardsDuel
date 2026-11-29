@@ -9877,7 +9877,7 @@ function wardLayerOfKind(st, kind) {
     if (wardKind(st.wardInner[i].type) === kind) return i;
   return null;
 }
-// Ironskin (and Barkskin, Stoneskin): a buff that soaks physical damage until it's used up or dispelled
+// Ironskin (and Oakhide, Stoneskin): a buff that soaks physical damage until it's used up or dispelled
 function soakSkin(tgt, dmg) {
   const ts = gs[tgt],
     sk = skinOn(ts);

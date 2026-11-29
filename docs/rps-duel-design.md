@@ -898,7 +898,7 @@ Feedback: a Guard drawn as a bubble looked like magic, and a soldier raising a w
   atk, Grapple for half, Guard does nothing. A Guard also blocks physical signature strikes that round.
   The Guard layer, its orbiters and `grappleGuard` are gone; every ward is magic again.
 - **Ironskin** (every wizard; a Protection-wheel button): a magic, dispellable buff that soaks physical
-  damage until used up (3 mana, 15). Sylvara's Barkskin is cheaper (2, 15); Durin's Stoneskin stronger
+  damage until used up (3 mana, 15). Sylvara's Oakhide is cheaper (2, 15); Durin's Stoneskin stronger
   (4, 30) and no longer a wheel signature. Drawn as a metallic sheen on the sprite.
 - Most wizards are poor fighters: atk 4 by default, 3 for the slight ones, 5–6 for brutes. The AI reads
   the foe's last pick (Guard a habitual attacker, Grapple a habitual guard) and keeps Actions a sideline
@@ -1035,7 +1035,7 @@ Feedback: skins shouldn't wear, but you should have to maintain them, so that ag
 
 - **Rule:** a skin costs **1 mana at every round end, after income**, or it fades (app `SKIN_UPKEEP`, tabletop `RULES.skin.upkeep`). Income is 4 in both games, so upkeep is a quarter of it.
 - **Why it was needed:** before, a skin sat untouched about 70% of the rounds it was up, and about 45% were still on at the end of the game: cheap insurance cast once and forgotten.
-- **What it took in the app:** upkeep alone pushed the minion casters to about 60% (skins were the counter to their bites). Two changes fixed it: the AI counts only blows that are coming (`physThreat`: a physical strike card and minions on the table, not minions the foe could summon, which had it skin up early and pay for nothing), and Ironskin got cheaper and stronger per cast (3 mana / 15 → 2 / 20; Barkskin 2 / 15 → 1 / 15, Stoneskin 4 / 30 → 3 / 30). Nerissa HP 58 → 55. Result: 44.5–56.9%, skins 2.4% of picks (was 4%).
+- **What it took in the app:** upkeep alone pushed the minion casters to about 60% (skins were the counter to their bites). Two changes fixed it: the AI counts only blows that are coming (`physThreat`: a physical strike card and minions on the table, not minions the foe could summon, which had it skin up early and pay for nothing), and Ironskin got cheaper and stronger per cast (3 mana / 15 → 2 / 20; Oakhide 2 / 15 → 1 / 15, Stoneskin 4 / 30 → 3 / 30). Nerissa HP 58 → 55. Result: 44.5–56.9%, skins 2.4% of picks (was 4%).
 - **Encounters (app):** the better Ironskin made wizards win about 71% of the time; soldiers atk 7 → 8, band scales Patrol 1.3, Skirmishers 1.18, Warband 0.95: 52.7–53.6%.
 - **Tabletop:** the AI skins only at a threat of 0.6+: skins against wizards fell from 6% to under 1% of picks. Nerissa Beginner HP 9. Duels 43.3–57.7% across the three rule sets; encounters 46–53%.
 

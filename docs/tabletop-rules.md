@@ -82,7 +82,7 @@ Every wizard can fight with their hands as well as with magic. Most are poor at 
   - **A ward stops magic, never blows.** A blow walks straight past it.
   - **A Guard stops blows, never magic.**
   - **Ironskin** stops blows for longer: a Protection spell (**2 mana**, Lesser flick) that soaks **3** blows, then it's gone. Put 3 winks of your fourth colour on your card and take one off for each point it soaks. It's a buff, so a Dispel can strip it. Casting it again refills it.
-  - **Upkeep:** at every round end, after income, pay **1 mana** to keep your skin, or it fades. Against a wizard who rarely throws a blow it isn't worth it: stay with magic. Against fighters, bites and blades, it pays for itself. Some wizards have their own skin instead (Sylvara's Barkskin, Durin's Stoneskin; see **Wizards**).
+  - **Upkeep:** at every round end, after income, pay **1 mana** to keep your skin, or it fades. Against a wizard who rarely throws a blow it isn't worth it: stay with magic. Against fighters, bites and blades, it pays for itself. Some wizards have their own skin instead (Sylvara's Oakhide, Durin's Stoneskin; see **Wizards**).
 
 ## The flick
 
@@ -289,7 +289,7 @@ How many waves can your wizard last? Ten waves of soldiers and archers come at y
 | **Drain** | Damage | Dark | Normal | 4 | Dark strike of 5. Heal half the HP damage it deals (round down). |
 
 ### SYLVARA — The Verdant
-**HP 11** · Attack **1** · Skin: **Barkskin** (1 mana, soaks 3 blows) instead of Ironskin · Can't cast: Fire, Dark
+**HP 11** · Attack **1** · Skin: **Oakhide** (1 mana, soaks 3 blows) instead of Ironskin · Can't cast: Fire, Dark
 
 | Spell | Type | Element | Level | Cost | Effect |
 |---|---|---|---|---|---|

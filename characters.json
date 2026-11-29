@@ -163,8 +163,8 @@
     ],
     "hp": 68,
     "skin": {
-      "id": "barkskin",
-      "name": "Barkskin",
+      "id": "oakhide",
+      "name": "Oakhide",
       "icon": "🌳",
       "cost": 1,
       "soak": 15,
