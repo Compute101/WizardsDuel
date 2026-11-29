@@ -312,7 +312,7 @@ Targets get written here once the first numbers are in.
 5. **Grudges, renown, caravans, the Assay.**
 6. **The story:** Torvi's letter, the hold on the world map (gatehouse map), Durin, the Heart, the
    endings; one HP pool and gold with Explore (`quests.mine`).
-7. Art, sound. (Music is done: see "Music" under As built.)
+7. Art, sound. (Music is done: see "Music" under As built; sound effects too, "As built (step 7)"; the art is briefed in `docs/art-prompts.md` 1c, 5g and 5h, waiting on the user's sheets.)
 
 Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_sim.js`; a gatehouse map
 `tools/mapgen/hammerhall.js` later.
@@ -805,3 +805,11 @@ now, so the traders come from **Anvilmoot**.
 - Also fixed: the world map's fog drew a canvas that didn't exist yet on its first frame when the fog's key
   was empty (`drawFog` in `js/world_ink.js`).
 - `migrate` v12: an older save gets the Heart if the Heartstone's deep spot is still untouched.
+
+## As built (step 7: sound effects; art briefed)
+
+- **21 sound effects**, synthesised from scratch with numpy like the forest's (`python3 tools/sfx/delve_sfx.py [name] [--wav]`, reusing `tools/sfx/forest_sfx.py`'s building blocks, each sound its own fixed random stream) into `audio/sfx/delve/*.mp3` (876 KB in all). Every room is stone, so the reverbs are short and dark (`cave`). Work: `pick`, `dig` (a face gives way and stones tumble), `chisel`, `anvil` (with the quench), `build` (a block set in place). The mountain: `creak` (the roof complains), `cavein`, `tremor`, `roar` (an elemental breaks out), `clash` (a war-hammer on stone hide). The crew: `toll` (a death, one low bell twice), `letter` (the gate bell and a seal broken), `arrive` (a two-note dwarf horn), `caravan` (iron tyres, harness bells, a horn), `coins`. Durin: `chant` (a sung drone on D in fifths, runes ringing), `bound` (a stone gong and every rune at once), `heart` (three staff blows, then a slow huge heartbeat). Milestones: `pattern` (a rising chime), `stair` (a horn call down the shaft, answered from below), `assay` (horns in the forge rhythm 3+3+2, then a held D major chord).
+- **How they play:** the engine queues them (`sound(S, name, tile)` → `S.snd`, capped at 24) where things happen: `dig`, `build` (walls, pillars, doors, wells), a roof span starting to crack (15% of new cracks, so a long gallery doesn't groan at every tile), `caveIn`, tremors (hollows and wanderers), a hollow waking or an elemental breaking into the quarters, a warrior's blow, Durin's chant beginning and a binding (`boundNow`), a death (`killDwarf`), each letter, arrivals and the Thane's soldiers, a caravan, a stair finished, a pattern named, the Heart roused. `drainSfx` in `js/mine.js` plays each frame's queue: a sound at a tile only if it's on the layer you're looking at, news (a tile of null) wherever you are. `MINE_SFX` gives each a volume and a least gap between two (picks 260 ms, a cave-in 1.5 s, a creak 6 s); picks, digs and clashes vary their pitch a little. Picks, the mason's chisel and the forge are ambience (`ambience`): from what the crew on this layer are doing (their `act`), more hands more often, held back at ×3 speed. The screen plays `coins` on a trade, `assay` with the Assay's scroll (after the stair's horn) and the ending. 🔊 in the top bar turns them off (`wd-mine-sfx`); `S.snd` is cleared on opening and after a led fight, so nothing stale plays.
+- **Music in a led fight:** the Delve's music stops for the battle (which has its own) and comes back after.
+- Checked by spectrogram and loudness, not by ear (as the forest's were): listen before trusting a change.
+- **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).

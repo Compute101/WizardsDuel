@@ -197,6 +197,7 @@
       <div class="mn-top-btns">
         <span class="mn-speed" id="mn-speed"></span>
         <button class="mn-btn" id="mn-music" type="button" title="Music on / off">\u266A\uFE0E</button>
+        <button class="mn-btn" id="mn-sfx" type="button">🔊</button>
         <button class="mn-btn" id="mn-help" type="button">?</button>
         <button class="mn-btn" id="mn-new" type="button" title="Start a new Delve">↺</button>
         <button class="mn-btn" id="mn-close" type="button">✕</button>
@@ -230,6 +231,12 @@
       if (on) Music.play();
       else Music.stop();
       renderMusic();
+    };
+    $('mn-sfx').onclick = () => {
+      try {
+        localStorage.setItem('wd-mine-sfx', sfxOn() ? 'off' : 'on');
+      } catch (e) {}
+      renderSfx();
     };
     $('mn-help').onclick = help;
     $('mn-new').onclick = () =>
@@ -445,6 +452,105 @@
     );
     return { play, stop };
   })();
+  // ── Sound effects (audio/sfx/delve/, synthesised by tools/sfx/delve_sfx.py) ──
+  // The engine queues what happened (S.snd: `sound` in js/mine_engine.js), at a tile or for the whole
+  // Delve; a sound at a tile is heard only on the layer you're looking at. Each has a volume and a gap it
+  // won't repeat inside (MINE_SFX). Picks, chisels and the forge are the screen's own ambience, from what
+  // the crew on this layer are doing (`ambience`). 🔊 in the top bar turns them off (wd-mine-sfx).
+  const SFX_DIR = 'audio/sfx/delve/',
+    SFX_V = '?v=1',
+    SFX_VOL = 0.75;
+  const MINE_SFX = {
+    // name: [volume, least ms between two]
+    pick: [0.22, 260],
+    chisel: [0.2, 900],
+    anvil: [0.22, 2400],
+    dig: [0.35, 350],
+    build: [0.4, 300],
+    creak: [0.5, 6000],
+    cavein: [1.0, 1500],
+    tremor: [0.8, 3000],
+    roar: [0.9, 2500],
+    clash: [0.45, 220],
+    toll: [0.7, 4000],
+    letter: [0.6, 2000],
+    arrive: [0.6, 2500],
+    caravan: [0.7, 4000],
+    coins: [0.5, 150],
+    chant: [0.6, 3000],
+    bound: [0.85, 2000],
+    heart: [1.0, 6000],
+    pattern: [0.55, 1200],
+    stair: [0.85, 3000],
+    assay: [0.8, 3000]
+  };
+  const sfxOn = () => {
+    try {
+      return localStorage.getItem('wd-mine-sfx') !== 'off';
+    } catch (e) {
+      return true;
+    }
+  };
+  const sfxCache = {},
+    sfxLast = {};
+  function sfx(name, vol) {
+    const L = MINE_SFX[name];
+    if (!L || !sfxOn() || !isOpen()) return;
+    const now = performance.now();
+    if (now - (sfxLast[name] || -1e9) < L[1]) return;
+    sfxLast[name] = now;
+    try {
+      let a = sfxCache[name];
+      if (!a) {
+        a = sfxCache[name] = new Audio(SFX_DIR + name + '.mp3' + SFX_V);
+        a.preload = 'auto';
+      }
+      const p = a.cloneNode();
+      p.volume = Math.max(0, Math.min(1, L[0] * (vol == null ? 1 : vol) * SFX_VOL));
+      p.playbackRate =
+        name === 'pick' || name === 'clash' || name === 'dig' ? 0.92 + Math.random() * 0.16 : 1;
+      const r = p.play();
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+  function preloadSfx() {
+    for (const n in MINE_SFX)
+      if (!sfxCache[n]) {
+        const a = (sfxCache[n] = new Audio(SFX_DIR + n + '.mp3' + SFX_V));
+        a.preload = 'auto';
+      }
+  }
+  // what the engine queued since the last frame
+  function drainSfx() {
+    const q = S.snd;
+    if (!q || !q.length) return;
+    S.snd = [];
+    for (const e of q) if (e.i == null || M.layerOf((e.i / W) | 0) === ui.lz) sfx(e.n);
+  }
+  // the work you can hear on this layer: picks while anyone digs, the mason's chisel, the forge
+  let ambAt = 0;
+  function ambience(now) {
+    if (!speed || now - ambAt < 180) return;
+    ambAt = now;
+    const here = S.dwarves.filter(d => M.layerOf(Math.round(d.y)) === ui.lz),
+      n = re => here.filter(d => re.test(d.act || '')).length;
+    const digs = n(/^(Digging|Smoothing)/),
+      chis = n(/^(Cutting|Building|Engraving|Inlaying)/),
+      forge = n(/^(Smelting|Forging|Setting Air)/);
+    // more hands, more often, but never a wall of noise; at speed ×3 it would be, so slower then
+    const k = Math.min(speed, 2);
+    if (digs && Math.random() < Math.min(0.6, 0.18 * digs) * k)
+      sfx('pick', 0.8 + 0.2 * Math.min(1, digs / 3));
+    if (chis && Math.random() < 0.08 * Math.min(2, chis) * k) sfx('chisel');
+    if (forge && Math.random() < 0.05 * k) sfx('anvil');
+  }
+  function renderSfx() {
+    const b = $('mn-sfx');
+    if (b) {
+      b.textContent = sfxOn() ? '🔊' : '🔇';
+      b.title = sfxOn() ? 'Sound effects on' : 'Sound effects off';
+    }
+  }
   const musicOn = () => {
     try {
       return localStorage.getItem('wd-mine-music') !== 'off';
@@ -471,6 +577,8 @@
         Explore.titleMusic();
       } catch (e) {}
     renderMusic();
+    renderSfx();
+    preloadSfx();
     if (musicOn()) Music.play();
     start(false);
   }
@@ -495,6 +603,7 @@
   function start(fresh) {
     S = (!fresh && loadSave()) || M.newGame();
     logSeen = S.log.length;
+    S.snd = []; // nothing left over from the last time it was open
     ui.sel = null;
     ui.tool = 'look';
     ui.menu = null;
@@ -535,6 +644,8 @@
       save();
     }
     while (logSeen < S.log.length) toast(S.log[logSeen++].msg);
+    drainSfx();
+    ambience(now);
     draw();
     renderTop();
     renderSide(false);
@@ -777,6 +888,7 @@
           (b.onclick = () => {
             const r = M.trade(S, b.dataset.trade, 1, b.dataset.buy === '1');
             if (!r.ok) say(r.why);
+            else sfx('coins');
             renderSide(true);
           })
       );
@@ -1176,6 +1288,7 @@
   }
   function showEnding() {
     S.endingNew = false;
+    sfx('assay');
     const E = S.ending,
       ctx = window.__mineCtx;
     const reward = ctx && ctx.onEnd ? ctx.onEnd(S, E) : '';
@@ -1222,6 +1335,7 @@
   }
   function showAssay(z) {
     S.assayNew = null;
+    setTimeout(() => sfx('assay'), 1800); // after the stair's horn call
     modal(`<h3>⚖ The Thane's Assay: ${M.LAYERS[z].name}</h3>
     <p class="mn-note">The stair is cut, and the Thane's assayer has come down from Stonedeep to judge the layer.</p>
     ${assayBody(z)}
@@ -1442,6 +1556,7 @@
     $('mn-screen').classList.remove('active');
     cancelAnimationFrame(raf);
     raf = 0;
+    Music.stop(); // the battle has its own
     window.startExploreBattle({
       wizKey: wk,
       foes,
@@ -1494,7 +1609,9 @@
         fitCanvas(true);
         last = performance.now();
         if (!raf) raf = requestAnimationFrame(loop);
-        if (window.Explore && Explore.titleMusic)
+        S.snd = [];
+        if (musicOn()) Music.play();
+        if (!ctx && window.Explore && Explore.titleMusic)
           try {
             Explore.titleMusic();
           } catch (e) {}

@@ -970,6 +970,12 @@
     S.log.push({ t: S.t, msg });
     if (S.log.length > 80) S.log.shift();
   }
+  // a sound for the screen to play (js/mine.js MINE_SFX drains S.snd each frame): at a tile, so it's heard
+  // only on the layer you're looking at, or i null for news that carries through the whole Delve
+  function sound(S, n, i) {
+    (S.snd = S.snd || []).push({ n, i: i == null ? null : i });
+    if (S.snd.length > 24) S.snd.shift();
+  }
 
   function reveal(S, x, y) {
     for (const [dx, dy] of D8.concat([[0, 0]])) {
@@ -1416,6 +1422,7 @@
           Object.assign(d, { drafted: true, fx: 0, gear: Object.assign({}, SOLDIERS.gear) });
         d.hp = maxHp(d);
         S.dwarves.push(d);
+        sound(S, 'arrive', null);
         for (const k in LETTERS.bring) addStock(S, k, LETTERS.bring[k]);
         S.arrived = (S.arrived || 0) + 1;
         logMsg(
@@ -1444,6 +1451,7 @@
       );
     }
     S.apps = [];
+    sound(S, 'letter', null);
     const room = LETTERS.max - S.dwarves.length - (S.coming || []).length;
     if (room <= 0) {
       logMsg(S, '📜 A letter from Stonedeep: they know the Delve is full, and send no one.');
@@ -1522,6 +1530,7 @@
   function soldiersArrive(S, why) {
     if (S.soldiersCame) return;
     S.soldiersCame = true;
+    sound(S, 'arrive', null);
     S.soldiersT = S.t;
     const g = S.gate[0],
       names = [];
@@ -2578,6 +2587,7 @@
     const t = S.tiles[i],
       what = t.b;
     t.b = '';
+    sound(S, 'build', i);
     if (what === 'door') {
       t.dr = true;
       return;
@@ -2626,6 +2636,7 @@
       t.o = '';
     } else if (t.o !== 'soil' && rnd(S) < STONE_CHANCE) addItem(S, i, 'stone', 1);
     reveal(S, x, y);
+    sound(S, 'dig', i);
     if (t.sr === 'down') stairCheck(S);
     chamberNews(S, x, y);
   }
@@ -2706,6 +2717,7 @@
     }
     S.caravanT = S.t + CARAVAN.every;
     S.caravan = { leave: S.t + CARAVAN.stay };
+    sound(S, 'caravan', null);
     logMsg(
       S,
       "🐴 A trader's caravan from Anvilmoot is at the gate for half a day: trade on the Letters tab."
@@ -2817,6 +2829,7 @@
         }
       S.links.push([st.c, below]);
       S.depth = Math.max(S.depth, st.z + 1);
+      sound(S, 'stair', null);
       assay(S, st.z);
       logMsg(
         S,
@@ -2876,8 +2889,10 @@
       T = S.tiles;
     T.forEach((t, i) => {
       if (t.k !== 'f') return;
-      if (unsound(S, dist, i)) t.cr += CAVE.check;
-      else t.cr = 0;
+      if (unsound(S, dist, i)) {
+        if (!t.cr && t.s && rnd(S) < 0.15) sound(S, 'creak', i); // the roof starts to complain
+        t.cr += CAVE.check;
+      } else t.cr = 0;
     });
     if (S.t < CAVE.start) return;
     // each unsound span, as one piece (tiles touching), may come down once it has been unsound long enough
@@ -2908,6 +2923,7 @@
     const T = S.tiles,
       set = new Set(cells),
       z = layerOf((cells[0] / W) | 0);
+    sound(S, 'cavein', cells[(cells.length / 2) | 0]);
     const rooms = new Set(cells.map(i => T[i].r).filter(Boolean)),
       where = rooms.size
         ? 'the ' + ROOMS[roomById(S, [...rooms][0]).type].name.toLowerCase()
@@ -2991,6 +3007,7 @@
     drop(S, d);
     S.dwarves = S.dwarves.filter(w => w !== d);
     S.dead.push({ name: d.name, trade: d.trade, day: dayOf(S), how, warrior: !!d.drafted });
+    sound(S, 'toll', null);
     // the Thane sends someone to take their place, once they've been mourned
     (S.owed = S.owed || []).push({ trade: d.trade, t: S.t, for: d.name.split(' ')[0] });
     const first = d.name.split(' ')[0];
@@ -3257,6 +3274,7 @@
               );
             S.stock[r] -= f.kind === 'heart' ? HEART.runes : 1;
             B.ph = 'chant';
+            sound(S, 'chant', idx(Math.round(f.x), Math.round(f.y)));
             B.t = 0;
             B.took = 0;
             B.need = BIND.s[f.kind] * (boxedIn(S, f) ? BIND.worked : 1);
@@ -3307,6 +3325,7 @@
     if (!D.path.length && D.act === 'Walking') D.act = 'Watching the work';
   }
   function boundNow(S, f) {
+    sound(S, 'bound', idx(Math.round(f.x), Math.round(f.y)));
     if (f.kind === 'heart') {
       S.durin.bind = null;
       S.durin.act = 'Watching the work';
@@ -3608,6 +3627,7 @@
     if (ch) ch.woke = true;
     for (const i of heartRing(S).concat(ch ? ch.cells : [])) reveal(S, i % W, (i / W) | 0);
     f.state = 'awake';
+    sound(S, 'heart', null);
     logMsg(S, "🫀 Durin strikes the stone three times with his staff, and the Mountain's Heart wakes.");
     askLead(S, [f], 'heart');
     return { ok: true };
@@ -3645,6 +3665,7 @@
         for (const i of ch.cells) reveal(S, i % W, (i / W) | 0);
         const woken = S.foes.filter(f => f.chamber === ch.id && f.hp > 0);
         for (const f of woken) f.state = 'awake';
+        sound(S, 'roar', ch.cells[(ch.cells.length / 2) | 0]);
         soldiersArrive(S, 'They heard the stone stir, and came at a run.');
         logMsg(
           S,
@@ -3661,6 +3682,7 @@
         ch.tremor = S.t;
         const c = ch.cells[(ch.cells.length / 2) | 0];
         S.tremors.push({ x: c % W, y: (c / W) | 0, t: S.t, sleep: true });
+        sound(S, 'tremor', c);
         logMsg(
           S,
           "〰 A tremor in the stone: something sleeps close by. Dig on and you'll wake it, or go round."
@@ -3694,6 +3716,7 @@
       kind = pick(S, WANDER_FOES[z]);
     newFoe(S, kind, i % W, (i / W) | 0, false);
     S.tremors.push({ x: i % W, y: (i / W) | 0, t: S.t });
+    sound(S, 'tremor', i);
     logMsg(S, '〰 A tremor on ' + LAYERS[z].name + ': a ' + FOES[kind].name + ' is rising through the rock.');
   }
   // a breadth-first search through what an elemental can cross, from (x, y)
@@ -3771,6 +3794,7 @@
           r = t.r && roomById(S, t.r);
         if (r && !ROOMS[r.type].open) {
           f.breached = true;
+          sound(S, 'roar', idx(Math.round(f.x), Math.round(f.y)));
           logMsg(S, '⚠ ' + cap(aName(K)) + ' has broken into the ' + ROOMS[r.type].name.toLowerCase() + '!');
           askLead(S, [f], 'breach');
         }
@@ -3849,6 +3873,7 @@
           if (!S.dwarves.includes(d)) continue;
           f.hp -= hitOf(d);
           d.fx = (d.fx || 0) + 1;
+          sound(S, 'clash', idx(Math.round(f.x), Math.round(f.y)));
         }
       if (f.hp <= 0) foeDies(S, f, fighters);
     }
@@ -4285,6 +4310,7 @@
       if (!S.found[p]) {
         S.found[p] = dayOf(S);
         fresh.push(p);
+        sound(S, 'pattern', null);
         logMsg(S, '✨ Durin: "That\'s ' + PATTERNS[p].name + '! I\'ll have it written in the Delve-book."');
       }
     return { eye, fresh };
