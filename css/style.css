@@ -5462,3 +5462,16 @@ button:focus:not(:focus-visible) {
   min-height: 0;
   font-size: 11px;
 }
+/* a field battle: the duel's wheel and casting minigames show over the Explore map */
+body.fb-on #wheel-overlay,
+body.fb-on #target-overlay {
+  z-index: 450;
+}
+body.fb-on #wheel-help {
+  z-index: 455;
+}
+body.fb-on #puzzle-screen.active {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+}

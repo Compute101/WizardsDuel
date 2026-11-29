@@ -1547,25 +1547,6 @@
     for (const c of MAP.blocks || []) if (overlap(b, c)) return true;
     return false;
   }
-  // a spell's minigame in the middle of a field battle (practise() refuses while a scene keeps you busy)
-  function fieldCast(o) {
-    if (typeof window.practiseCast !== 'function') return Promise.resolve(true);
-    return new Promise(res => {
-      fade(true).then(() => {
-        running = false;
-        el.root.classList.remove('active');
-        fade(false);
-        window.practiseCast(Object.assign({ known: wizKeys[wizIdx] === 'hero' ? magic : null }, o), ok => {
-          el.root.classList.add('active');
-          running = true;
-          resize();
-          last = performance.now();
-          requestAnimationFrame(frame);
-          res(ok);
-        });
-      });
-    });
-  }
   let heroAt = null; // where the hero stood in a field battle, while they're down (drawn by the battle)
   const fieldApi = {
     get T() {
@@ -1580,7 +1561,6 @@
     homeElem: () => hero && hero.elem,
     root: () => el.root,
     scene: s => setScene(s),
-    cast: o => fieldCast(o),
     dialog: (t, x) => showDialog(t, x),
     toast: m => toast(m),
     placeHero: p => {

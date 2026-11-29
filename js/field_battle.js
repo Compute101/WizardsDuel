@@ -176,6 +176,8 @@
       quick: !!o.quick,
       plan: null,
       wasMulti: multiMode,
+      fightWas: exploreFight,
+      screenWas: (document.querySelector('.screen.active') || {}).id,
       done: false
     };
     if (!bW) {
@@ -183,6 +185,8 @@
       bH = 300;
     }
     multiMode = true;
+    exploreFight = { easy: B.quick, field: true }; // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast)
+    document.body.classList.add('fb-on'); // the wheel and the minigames show over the map
     setupSeats(seats);
     newState();
     battleRunning = true;
@@ -260,7 +264,16 @@
     orig = {
       exec: window.executeElemental,
       ticks: window.runRoundTicks,
-      targets: window.strikeTargets
+      targets: window.strikeTargets,
+      choose: window.chooseTarget
+    };
+    // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): in a field battle
+    // you aim it by tapping someone on the map instead of the duel's target list
+    window.chooseTarget = function (who, action) {
+      const h = B && B.plan && hero();
+      if (!h || who !== h.who) return orig.choose(who, action);
+      backFromWheel();
+      heroPick(action);
     };
     window.executeElemental = function (who, a, cb) {
       if (!B || !B.capturing) return orig.exec(who, a, cb);
@@ -307,6 +320,7 @@
     window.executeElemental = orig.exec;
     window.runRoundTicks = orig.ticks;
     window.strikeTargets = orig.targets;
+    window.chooseTarget = orig.choose;
     orig = null;
   }
   function snapAll() {
@@ -353,11 +367,14 @@
     B.plan = { step: 'move', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
     renderPanel();
   }
-  const ACT_IDS = { damage: 'attack', protect: 'guard', dispel: 'grapple' };
   function heroPick(a) {
     const P = B.plan,
       h = hero();
     P.action = a;
+    if (a.ok === false) {
+      commitHero(a); // it fizzled in the weaving: no need to aim it
+      return;
+    }
     if (needsTarget(h.who, a)) {
       P.step = 'target';
       renderPanel();
@@ -368,7 +385,7 @@
       renderPanel();
       return;
     }
-    castThen(a);
+    commitHero(a);
   }
   function validTargets() {
     const P = B.plan,
@@ -380,31 +397,26 @@
       );
     return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
   }
-  function castThen(a) {
-    const P = B.plan;
-    if (a.act || a.cat === 'meditate' || a.cat === 'pass' || B.quick) {
-      a.ok = a.ok !== false;
-      commitHero(a);
-      return;
-    }
-    P.step = 'casting';
-    renderPanel();
-    const o = { cat: a.cat, tier: a.tier || 1 };
-    if (a.skin) Object.assign(o, { cat: 'protect', elem: 'earth', theme: 'stoneskin' });
-    else if (a.self && a.cat === 'dispel') o.elem = null;
-    else o.elem = a.elem || api.homeElem() || 'arcane';
-    if (a.sig) o.name = describeElemAction(a, hero().who).name;
-    api.cast(o).then(ok => {
-      if (!B) return;
-      a.ok = !!ok;
-      commitHero(a);
-    });
+  // back from the wheel and the minigame: the duel would show its battle screen now (puzzleFinish); the
+  // map is the battle, so put back whatever screen was under Explore and stop the duel's draw loop
+  function backFromWheel() {
+    cancelAnimationFrame(battleRAF);
+    if (B.screenWas && document.getElementById(B.screenWas)) showScreen(B.screenWas);
+    gs.busy = false;
+  }
+  function openWheel(cat) {
+    const h = hero();
+    gs.turnPlayer = h.who;
+    gs.myTurn = true;
+    gs.busy = false;
+    openElemWheel(cat);
   }
   function commitHero(a) {
     const h = hero(),
       P = B.plan;
     if (!a.target) a.target = foesOf(h.who)[0];
     gs.pending[h.who] = a;
+    gs.myTurn = false;
     h.planTile = { x: P.dest.x, y: P.dest.y };
     P.step = 'wait';
     renderPanel();
@@ -794,6 +806,9 @@
     battleRunning = false;
     gameEnded = false;
     multiMode = B.wasMulti;
+    exploreFight = B.fightWas;
+    document.body.classList.remove('fb-on');
+    if (typeof closeElemWheel === 'function') closeElemWheel();
     setupSeats(null);
     if (B.panel) B.panel.remove();
     B = null;
@@ -1364,7 +1379,7 @@
         }
         if (P.step === 'ally') P.action.ally = tapped.who;
         else P.action.target = tapped.who;
-        castThen(P.action);
+        commitHero(P.action);
         return;
       }
       if (P.step === 'move') {
@@ -1437,7 +1452,6 @@
       body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there.</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
       B.msg = '';
     } else if (P.step === 'act') body = actButtons(h);
-    else if (P.step === 'elem') body = elemButtons(h);
     else if (P.step === 'target' || P.step === 'ally') {
       const n = validTargets().length;
       body =
@@ -1452,81 +1466,27 @@
         (P.step === 'ally' ? btn('me', '🙋 Myself', { cls: 'fb-go' }) : '') +
         btn('back', '↩ Back');
       B.msg = '';
-    } else if (P.step === 'casting') body = `<div class="fb-msg">Weaving the spell…</div>`;
-    else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
+    } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
     B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
   }
+  // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
+  // and the free Action in the centre)
   function actButtons(h) {
-    const w = h.who,
-      st = gs[w];
-    const cats = ['damage', 'protect', 'dispel'];
-    let s = `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>Your pick</b> (from where you'll stand):</div><div class="fb-row">`;
-    for (const c of cats) {
-      const C = ELEM_CATS[c],
-        dis = !elemCanPick(w, c) || catLocked(w, c) || !anyCast(w, c);
-      s += btn('cat:' + c, `${C.icon} ${C.name}`, { cls: 'fb-cat fb-' + c, dis });
+    const w = h.who;
+    let s = `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>Your pick</b> (from where you'll stand). The Action (Attack, Guard, Grapple) is in the middle of each wheel.</div><div class="fb-row">`;
+    for (const c of ['damage', 'protect', 'dispel']) {
+      const C = ELEM_CATS[c];
+      s += btn('cat:' + c, `${C.icon} ${C.name}`, {
+        cls: 'fb-cat fb-' + c,
+        dis: !elemCanPick(w, c) || catLocked(w, c)
+      });
     }
     s += btn('meditate', '🧘 Meditate', {
       dis: !canMeditate(w),
-      title: '+' + (MEDITATE ? MEDITATE.gain : 3) + ' mana, not two rounds running'
+      title: '+' + MEDITATE.gain + ' mana, not two rounds running'
     });
-    s += `</div><div class="fb-row">`;
-    for (const c of cats) {
-      const A = ACTIONS[c];
-      s += btn('act:' + c, `${A.icon} ${A.name}`, { cls: 'fb-act', dis: catLocked(w, c) });
-    }
-    s += btn('back', '↩ Move', {});
-    s += `</div>`;
+    s += btn('back', '↩ Move', {}) + `</div>`;
     B.msg = '';
-    void st;
-    return s;
-  }
-  function anyCast(w, c) {
-    const st = gs[w];
-    return ELEMENTS.some(e => {
-      const sp = sigAt(w, c, e.id);
-      if (!sp && elemForbidden(w, e.id, c)) return false;
-      return [1, 2, 3].some(
-        t => !ringUnlearnt(w, t) && (sp ? sigCost(w, sp, t) : elemCost(w, c, t, e.id)) <= st.mana
-      );
-    });
-  }
-  function elemButtons(h) {
-    const w = h.who,
-      st = gs[w],
-      P = B.plan,
-      c = P.cat,
-      C = ELEM_CATS[c];
-    let s = `<div class="fb-msg"><b>${C.icon} ${C.name}:</b> pick an element and a ring.</div><div class="fb-grid">`;
-    for (const e of ELEMENTS) {
-      const sp = sigAt(w, c, e.id);
-      const banned = !sp && elemForbidden(w, e.id, c);
-      s += `<div class="fb-el${banned ? ' fb-off' : ''}" style="--el:${e.col}"><span class="fb-eln">${e.icon} ${sp ? esc(sigName(sp)) : e.name}</span>`;
-      for (const t of [1, 2, 3]) {
-        const cost = sp ? sigCost(w, sp, t) : elemCost(w, c, t, e.id);
-        const dis = banned || ringUnlearnt(w, t) || cost > st.mana || (sp && sigBlocked(w, sp, t));
-        s += btn(`el:${e.id}:${t}`, `${['Lesser', 'Normal', 'Greater'][t - 1]} <i>${cost}</i>`, {
-          cls: 'fb-ring',
-          dis
-        });
-      }
-      s += `</div>`;
-    }
-    s += `</div><div class="fb-row">`;
-    if (c === 'protect') {
-      if (WARD_RULES.seals) s += btn('seal', '🔒 Seal Ward', { dis: !canSeal(w) });
-      const sk = skinOf(w);
-      const k = knownOf(w);
-      s += btn('skin', `${sk.icon} ${sk.name} <i>${sk.cost}</i>`, { dis: !canSkin(w) || (k && !k.skin) });
-    }
-    if (c === 'dispel')
-      [1, 2, 3].forEach(t => {
-        const cost = elemCost(w, 'dispel', t);
-        s += btn('cleanse:' + t, `✨ ${CLEANSE_NAMES[t - 1]} <i>${cost}</i>`, {
-          dis: cost > st.mana || cleanseUnlearnt(w, t) || !(st.effects || []).some(e => e.kind === 'curse')
-        });
-      });
-    s += btn('back', '↩ Back') + '</div>';
     return s;
   }
   function onPanelClick(e) {
@@ -1537,6 +1497,7 @@
       h = hero();
     if (id === 'quick') {
       B.quick = !B.quick;
+      exploreFight = { easy: B.quick, field: true };
       renderPanel();
       return;
     }
@@ -1551,7 +1512,7 @@
         'Fights happen where they start, with everyone who is there.\n\n' +
           '• Each round: move up to ' +
           MOVE +
-          ' tiles, then pick a Strike, Ward or Dispel (and its ring), an Action or Meditate, then a target. Everyone else picks in secret too.\n\n' +
+          " tiles, then pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
           "• The picks are revealed together, everyone moves at once, then the picks play out in the duel's order: wards, then dispels, then strikes.\n\n" +
           '• Reach is checked after the moves: spells fly ' +
           SPELL_R +
@@ -1577,45 +1538,16 @@
       P.dest = { x: h.tx, y: h.ty };
       P.step = 'act';
     } else if (id === 'back') {
-      P.step =
-        P.step === 'target' || P.step === 'ally'
-          ? P.action && (P.action.act || P.action.cat === 'meditate')
-            ? 'act'
-            : P.cat
-              ? 'elem'
-              : 'act'
-          : P.step === 'elem'
-            ? 'act'
-            : 'move';
-      if (P.step === 'act') P.cat = null;
+      P.step = P.step === 'target' || P.step === 'ally' ? 'act' : 'move';
     } else if (id.startsWith('cat:')) {
-      P.cat = id.slice(4);
-      P.step = 'elem';
-    } else if (id.startsWith('act:')) {
-      P.cat = null;
-      const c = id.slice(4);
-      heroPick({ type: 'el', cat: c, act: ACT_IDS[c], ok: true });
+      openWheel(id.slice(4));
       return;
     } else if (id === 'meditate') {
       heroPick({ type: 'el', cat: 'meditate', ok: true });
       return;
-    } else if (id.startsWith('el:')) {
-      const [, elem, t] = id.split(':'),
-        sp = sigAt(h.who, P.cat, elem);
-      heroPick(Object.assign({ type: 'el', cat: P.cat, elem, tier: +t }, sp ? { sig: sp.id } : {}));
-      return;
-    } else if (id === 'seal') {
-      heroPick({ type: 'el', cat: 'protect', self: true, tier: 1, elem: api.homeElem() || 'arcane' });
-      return;
-    } else if (id === 'skin') {
-      heroPick({ type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1 });
-      return;
-    } else if (id.startsWith('cleanse:')) {
-      heroPick({ type: 'el', cat: 'dispel', self: true, tier: +id.slice(8) });
-      return;
     } else if (id === 'me') {
       P.action.ally = h.who;
-      castThen(P.action);
+      commitHero(P.action);
       return;
     }
     renderPanel();
