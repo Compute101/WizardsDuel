@@ -1,0 +1,793 @@
+{
+ "id": "gilden",
+ "name": "Gilden",
+ "cols": 64,
+ "rows": 55,
+ "seed": 9311,
+ "flow": "N",
+ "fx": null,
+ "haze": null,
+ "palette": null,
+ "windowGlow": null,
+ "storm": 0,
+ "ground": [
+  "GGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
+  "GPPPPPPPPPPPGGGGGGPPGGGGGGGPPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGRRGGGG",
+  "GGGRRRGGGGGGGGGGGGPPGGGGGGGPPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGRRGGGG",
+  "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGG",
+  "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGG",
+  "GGGRRRGGGGGGGGGGRGGGGGGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGPPPPPPPPPPPPPGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGPPPPPPPPPPPPPGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGPPPPPPPPPPPPPGGGGGRGGGGGGGGGGGGGRRGGGG",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGPPPPPPPPPPPPPGGGGGRGGGGGGGGGGGGGRRGGWW",
+  "GGGRRGGGGGGGGGGGRGGGGGGGGGPPPPPPPPPPPPPGGGGGRGGGGGGGGGGGGGRRGGWW",
+  "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGWW",
+  "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGWW",
+  "GGGGGGGGGGRGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "GGGGGGGGGGRGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "GGGGGGGGGGRGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "GGGGGGGGGGRGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRWWW",
+  "DDDDDDDDDRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRWWW",
+  "DDDDDDDDDGRGGGGGGGGPPPPPGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "DDDDDDDDDGRGGGGGGGPPPPPPPGGGGGGRRPPPGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "DDDDDDDDDGRGGGGGGGGPPPPPGGGGGGGPPPPPPGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "DDDDDDDDDGRGGGGGGGGGGRGGGGGGGGGRPPPPPGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "DDDDDDDDDGRGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGRGGGGGGGGWWW",
+  "PPPPPPPPPPRPPPPPPPPPPRPPPPPPPPPRRPPPPPPPPPPPRPPPPPPPRPPPPPPPPWWW",
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPPPPPPPPPPPPPPPPPPPPWWW",
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWKKKWWWWWWWWKKKWWWWWWWWWWWWKKKWWWWWWKKKWWWPPPWWWWW",
+  "WWWWKKKWWWWWWWWWWWWWWWWWWWKKKPPPPPPPPPPPWKKKWWWWWWKKKWWWPPPPPWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWKKKPPPPPPPPPPPWKKKWWWWWWKKKWWWPPPPPWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+ ],
+ "objects": [
+  ["palace_sand",1152,614.4,{"lore":"ashcombe"}],
+  ["flowerbush",972.8,409.6],
+  ["tree",1382.4,435.2],
+  ["palaceShut",1760,614.4,{"lore":"vellacourt"}],
+  ["bush",1612.8,409.6],
+  ["tree",1894.4,435.2],
+  ["tree",1651.2,550.4],
+  ["palace",2432,614.4,{"lore":"varenne"}],
+  ["flowerbush",2252.8,409.6],
+  ["flowerbush",2662.4,435.2],
+  ["palace_rose",3097.6,614.4,{"lore":"quarrender"}],
+  ["tree",2956.8,409.6],
+  ["flowerbush",3238.4,435.2],
+  ["exchange",2048,1209.6,{"lore":"exchange"}],
+  ["guildhall",1561.6,1209.6,{"lore":"guildhall"}],
+  ["lamppost",1702.4,1446.4,{"lore":"lamp"}],
+  ["lamppost",2406.4,1420.8,{"lore":"lamp"}],
+  ["stallCloth",1856,1376,{"lore":"stallCloth"}],
+  ["stallCharms",1856,1532.8,{"lore":"stallCharms"}],
+  ["stallBakery",2265.6,1532.8,{"lore":"stallBakery"}],
+  ["oreGate",288,153.6,{"lore":"oregate"}],
+  ["countingHouse",550.4,332.8,{"lore":"charterhouse"}],
+  ["wagon",140.8,537.6,{"lore":"wagons"}],
+  ["wagon",614.4,550.4,{"lore":"wagons"}],
+  ["stallTools",121.6,320,{"lore":"stallTools"}],
+  ["cart",396.8,601.6,{"lore":"wagons"}],
+  ["cart",652.8,652.8,{"lore":"ore"}],
+  ["cart",121.6,665.6,{"lore":"ore"}],
+  ["sacks",294.4,627.2],
+  ["barrel2",512,633.6],
+  ["crateForge",665.6,204.8,{"lore":"cargo"}],
+  ["lamppost",76.8,422.4,{"lore":"lamp"}],
+  ["airship",3705.6,556.8,{"lore":"airship"}],
+  ["skyOffice",3443.2,614.4,{"lore":"skyOffice"}],
+  ["crate4",3584,595.2,{"lore":"skyport"}],
+  ["crateStand",3635.2,601.6,{"lore":"skyport"}],
+  ["sacks",3814.4,614.4,{"lore":"skyport"}],
+  ["barrel2",3558.4,627.2,{"lore":"skyport"}],
+  ["customsHouse",2214.4,2361.6,{"lore":"customs"}],
+  ["seaGodStatue",2425.6,2297.6,{"lore":"seaGod"}],
+  ["gdFishStall",1254.4,2137.6,{"lore":"fishmarket"}],
+  ["gdEelStall",1497.6,2137.6,{"lore":"fishmarket"}],
+  ["fishCrates",1241.6,2278.4,{"lore":"fishmarket"}],
+  ["herringBarrels",1561.6,2284.8,{"lore":"fishmarket"}],
+  ["lobsterPots",1408,2291.2,{"lore":"fishmarket"}],
+  ["dockCrane",294.4,2585.6,{"lore":"crane"}],
+  ["bollard",428.8,2636.8,{"lore":"pier"}],
+  ["lighterRed",524.8,2777.6,{"lore":"boats"}],
+  ["crate5",352,2726.4,{"lore":"cargo"}],
+  ["pierPiles",371.2,2854.4,{"lore":"pier"}],
+  ["dockCrane",998.4,2585.6,{"lore":"crane"}],
+  ["bollard",1132.8,2636.8,{"lore":"pier"}],
+  ["lighterRed",870.4,2713.6,{"lore":"boats"}],
+  ["herringBarrels",1056,2726.4,{"lore":"cargo"}],
+  ["pierPiles",1075.2,2854.4,{"lore":"pier"}],
+  ["dockCrane",1702.4,2585.6,{"lore":"crane"}],
+  ["bollard",1836.8,2636.8,{"lore":"pier"}],
+  ["fishCrates",1760,2726.4,{"lore":"cargo"}],
+  ["pierPiles",1779.2,2854.4,{"lore":"pier"}],
+  ["dockCrane",2662.4,2585.6,{"lore":"crane"}],
+  ["bollard",2796.8,2636.8,{"lore":"pier"}],
+  ["crate2",2720,2726.4,{"lore":"cargo"}],
+  ["pierPiles",2739.2,2854.4,{"lore":"pier"}],
+  ["dockCrane",3238.4,2585.6,{"lore":"crane"}],
+  ["bollard",3372.8,2636.8,{"lore":"pier"}],
+  ["lighterRed",3468.8,2777.6,{"lore":"boats"}],
+  ["crate5",3296,2726.4,{"lore":"cargo"}],
+  ["pierPiles",3315.2,2854.4,{"lore":"pier"}],
+  ["stallLamps",2969.6,2508.8,{"lore":"stallLamps"}],
+  ["herringBarrels",96,2477.2,{"lore":"quay"}],
+  ["crate3",208.7,2434.4,{"lore":"cargo"}],
+  ["barrel",402.6,2464.1,{"lore":"cargo"}],
+  ["crate1",583.4,2505.6,{"lore":"cargo"}],
+  ["gdAnchor",753.7,2490.8,{"lore":"quay"}],
+  ["crateForge",954.8,2449.8,{"lore":"cargo"}],
+  ["crateAnchor",1095.9,2474.8,{"lore":"cargo"}],
+  ["barrel2",1228.5,2516.8,{"lore":"cargo"}],
+  ["crateForge",1398.7,2436.1,{"lore":"cargo"}],
+  ["ropeCoils",1581,2475.4,{"lore":"quay"}],
+  ["ropeCoils",1734.3,2519.1,{"lore":"quay"}],
+  ["crateScale",1909.7,2480.5,{"lore":"cargo"}],
+  ["netRack",2032.9,2495.6,{"lore":"nets"}],
+  ["gdAnchor",2429.2,2492.8,{"lore":"quay"}],
+  ["crate3",2541.8,2433.8,{"lore":"cargo"}],
+  ["bollard",2732.7,2553.6,{"lore":"quay"}],
+  ["fishCrates",2913.6,2451.5,{"lore":"quay"}],
+  ["crateAnchor",3073.6,2485.3,{"lore":"cargo"}],
+  ["crateAnchor",3226.3,2466.9,{"lore":"cargo"}],
+  ["barrel",3339.2,2497.3,{"lore":"cargo"}],
+  ["crate2",3553.6,2446.3,{"lore":"cargo"}],
+  ["crate1",3730.5,2485.8,{"lore":"cargo"}],
+  ["crateScale",1932.8,2508.8,{"lore":"quint"}],
+  ["slipHull",268.8,2316.8,{"lore":"shipyard"}],
+  ["timberStack",128,2105.6,{"lore":"shipyard"}],
+  ["tarBarrels",422.4,2099.2,{"lore":"shipyard"}],
+  ["ropeCoils",524.8,2214.4,{"lore":"shipyard"}],
+  ["planks2",512,2342.4,{"lore":"shipyard"}],
+  ["galleon",2201.6,2982.4,{"lore":"galleon"}],
+  ["shipFront",1376,2956.8,{"lore":"shipFront"}],
+  ["shipBack",2982.4,2956.8,{"lore":"shipBack"}],
+  ["shipSide",729.6,3366.4,{"lore":"shipSide"}],
+  ["shipBow",1574.4,3417.6,{"lore":"shipBow"}],
+  ["shipStern",3020.8,3404.8,{"lore":"shipStern"}],
+  ["harbourLight",3724.8,3046.4,{"lore":"harbourLight"}],
+  ["bollard",3763.2,2649.6,{"lore":"quay"}],
+  ["bollard",3763.2,2828.8,{"lore":"quay"}],
+  ["lamppost",211.2,2384,{"lore":"lamp"}],
+  ["lamppost",659.2,2384,{"lore":"lamp"}],
+  ["lamppost",1107.2,2384,{"lore":"lamp"}],
+  ["lamppost",1555.2,2384,{"lore":"lamp"}],
+  ["lamppost",2003.2,2384,{"lore":"lamp"}],
+  ["lamppost",2451.2,2384,{"lore":"lamp"}],
+  ["lamppost",2899.2,2384,{"lore":"lamp"}],
+  ["lamppost",3347.2,2384,{"lore":"lamp"}],
+  ["gdHouse3",832,1916,{"lore":"saltpurse"}],
+  ["warehouse",896,2364,{"lore":"cargo"}],
+  ["warehouse",1824,2364,{"lore":"cargo"}],
+  ["warehouse",3072,2364,{"lore":"cargo"}],
+  ["countingHouse",896,1532,{"lore":"counting"}],
+  ["countingHouse",2624,1532,{"lore":"counting"}],
+  ["gdHouse5",2752,2364,{"lore":"shipping"}],
+  ["gdHouse4",2096.4,764],
+  ["gdHouse5",699.5,1148],
+  ["gdHouse4",830.8,1148],
+  ["gdHouse4",963.1,1148],
+  ["gdHouse2",1148.5,1148],
+  ["gdHouse5",1331.3,1148],
+  ["gdHouse3",2343.4,1148],
+  ["gdHouse3",2476.3,1148],
+  ["gdHouse3",2609.1,1148],
+  ["gdHouse1",2941.1,1148],
+  ["gdHouse1",3074.5,1148],
+  ["gdHouse2",3207.4,1148],
+  ["gdHouse3",3339.9,1148],
+  ["gdHouse1",3473.1,1148],
+  ["gdHouse4",3606,1148],
+  ["gdHouse4",380.5,1532],
+  ["gdHouse5",511.8,1532],
+  ["gdHouse2",643.1,1532],
+  ["gdHouse1",1149.1,1532],
+  ["gdHouse2",1281.9,1532],
+  ["gdHouse4",1414.2,1532],
+  ["gdHouse2",1546.4,1532],
+  ["gdHouse3",2940.8,1532],
+  ["gdHouse1",3073.9,1532],
+  ["gdHouse4",3206.8,1532],
+  ["gdHouse1",3339.6,1532],
+  ["gdHouse3",3472.8,1532],
+  ["gdHouse4",3605.3,1532],
+  ["gdHouse4",3900.5,1532],
+  ["gdHouse4",60.5,1916],
+  ["gdHouse2",192.7,1916],
+  ["gdHouse1",325.5,1916],
+  ["gdHouse5",457.5,1916],
+  ["gdHouse4",588.8,1916],
+  ["gdHouse3",1008,1916],
+  ["gdHouse5",1139.6,1916],
+  ["gdHouse2",1270.9,1916],
+  ["gdHouse4",1468.5,1916],
+  ["gdHouse5",1599.8,1916],
+  ["gdHouse2",1731.1,1916],
+  ["gdHouse3",1863.6,1916],
+  ["gdHouse3",2172.8,1916],
+  ["gdHouse4",2305.3,1916],
+  ["gdHouse5",2436.6,1916],
+  ["gdHouse4",2567.9,1916],
+  ["gdHouse1",2700.8,1916],
+  ["gdHouse2",2940.5,1916],
+  ["gdHouse3",3073,1916],
+  ["gdHouse3",3205.8,1916],
+  ["gdHouse5",3451.5,1916],
+  ["gdHouse5",3581.9,1916],
+  ["gdHouse2",3713.2,1916],
+  ["gdHouse4",3845.4,1916],
+  ["gdHouse4",2616.9,2364],
+  ["gdHouse2",3525,2364],
+  ["gdHouse4",3803.4,2364],
+  ["gdBack3",447.2,980],
+  ["gdBack1",586.9,980],
+  ["gdBack4",726.6,980],
+  ["gdBack1",866.3,980],
+  ["gdBack3",1151.2,980],
+  ["gdBack5",1291.8,980],
+  ["gdBack1",2381,980],
+  ["gdBack5",2523.5,980],
+  ["gdBack4",2664.1,980],
+  ["gdBack2",2945.1,980],
+  ["gdBack4",3243.2,980],
+  ["gdBack4",3381.1,980],
+  ["gdBack1",3520.7,980],
+  ["gdBack1",3662.3,980],
+  ["gdBack5",706,1300],
+  ["gdBack1",1153.1,1300],
+  ["gdBack1",1294.6,1300],
+  ["gdBack4",3019.1,1300],
+  ["gdBack5",3159.7,1300],
+  ["gdBack4",3300.3,1300],
+  ["gdBack3",3438.1,1300],
+  ["gdBack4",3576,1300],
+  ["gdBack3",255.2,1748],
+  ["gdBack2",394.9,1748],
+  ["gdBack3",534.6,1748],
+  ["gdBack5",1007.1,1748],
+  ["gdBack2",1225.5,1748],
+  ["gdBack4",1471.2,1748],
+  ["gdBack4",1609.1,1748],
+  ["gdBack5",1749.7,1748],
+  ["gdBack5",1893,1748],
+  ["gdBack3",2175.2,1748],
+  ["gdBack4",2313.1,1748],
+  ["gdBack5",2453.7,1748],
+  ["gdBack1",2596.1,1748],
+  ["gdBack3",2735.8,1748],
+  ["gdBack2",2945.1,1748],
+  ["gdBack3",3084.8,1748],
+  ["gdBack2",3224.4,1748],
+  ["gdBack3",3455.2,1748],
+  ["gdBack2",3673,1748],
+  ["gdBack5",3815.5,1748],
+  ["gdBack5",848.2,2132],
+  ["gdBack1",1045.2,2132],
+  ["gdBack2",1707.8,2132],
+  ["gdBack3",1847.4,2132],
+  ["gdBack4",2510.5,2132],
+  ["gdBack2",2945.1,2132],
+  ["gdBack3",3084.8,2132],
+  ["gdBack5",3283.3,2132],
+  ["gdBack4",3455.2,2132],
+  ["gdBack3",3668.9,2132],
+  ["gdBack3",3806.8,2132],
+  ["gdSide2",142.5,890],
+  ["gdSide5",142.7,1018],
+  ["gdSide5",142.7,1146],
+  ["gdSide3",142.5,1274],
+  ["gdSide2",142.5,1466],
+  ["gdSide3",142.5,1594],
+  ["gdSide1",370,1082],
+  ["gdSide5",369.3,1210],
+  ["gdSide1",370,1338],
+  ["gdSide5",590.7,1210],
+  ["gdSide5",817.3,698],
+  ["gdSide1",974,1018],
+  ["gdSide2",1137.5,1402],
+  ["gdSide4",1614.2,1402],
+  ["gdSide1",2766,1082],
+  ["gdSide1",2930,1402],
+  ["gdSide5",3441.3,2234],
+  ["gdSide5",3662.7,1402],
+  ["gdSide1",3890,890],
+  ["gdSide2",3889.5,1018],
+  ["gdSide4",3889.8,1146],
+  ["gdSide1",3890,1274],
+  ["gdSide5",3889.3,1402],
+  ["flowerbush",109.4,1756.7],
+  ["flowerbush",1273.2,1348.3],
+  ["crate2",3957.5,745.5],
+  ["barrel",2760.7,303.1],
+  ["barrel2",677.3,733.7],
+  ["barrel2",2822.5,196.9],
+  ["sacks",371.5,1808.1],
+  ["crate1",3551.6,2096.4],
+  ["barrel",2940.1,1025.3],
+  ["crate1",856.1,140],
+  ["barrel3",3768.1,2222.8],
+  ["sacks",1115.5,1700],
+  ["crateForge",1596.5,2340.1],
+  ["flowerbush",2947.9,1438.2],
+  ["bush",4022.4,1159.2],
+  ["flowerbush",3234.3,1431.5],
+  ["barrel2",3284.2,1013.7],
+  ["flowerbush",3675.5,728.9],
+  ["crate1",2906.4,1288.6],
+  ["crate2",615.3,1101.2],
+  ["crateScale",1020.5,1793.3],
+  ["flowerbush",2800.6,555.1],
+  ["barrel",879,623.6],
+  ["crate1",1552.8,1446.2],
+  ["crate2",789.4,445.2],
+  ["flowerbush",4019,840.5],
+  ["crateForge",3883.4,2245],
+  ["barrel",2048.1,342],
+  ["bush",3082.6,988.8],
+  ["crate2",3049.7,931.7],
+  ["sacks",3813.2,2191.6],
+  ["crate1",3986.4,1342.1],
+  ["bush",2820.3,454.6],
+  ["bush",538.9,1329.6],
+  ["barrel",426.8,1382.5],
+  ["barrel",247.2,1829.2],
+  ["barrel",483.4,1063.5],
+  ["bush",382.4,1133.2],
+  ["crate2",3710.5,2166.1],
+  ["ropeCoils",465.1,1814.9],
+  ["barrel2",3520.4,1038.8],
+  ["crate2",1473.2,682.9],
+  ["crate1",2809.2,150.3],
+  ["crate1",3906.5,1181.1],
+  ["crate2",1505.5,716.3],
+  ["bush",449.2,1238.9],
+  ["crate1",3369.2,1429.7],
+  ["crate2",1585.8,1317.8],
+  ["barrel2",1648.3,1256.1],
+  ["barrel2",708.7,1442],
+  ["barrel3",2601.1,2256.1],
+  ["crate1",1284.9,2314.2],
+  ["crate2",3035.3,1051.9],
+  ["tree",2604.1,1782.9],
+  ["flowerbush",1066.5,305.6],
+  ["bush",3463.9,1022.5],
+  ["flowerbush",3285.2,351.4],
+  ["tree",2341.2,734.7],
+  ["tree",1496.1,584.9],
+  ["bush",1083.3,1793.3],
+  ["tree",2537.2,450.9],
+  ["flowerbush",1748.3,278.3],
+  ["bush",2291.4,359.5],
+  ["tree",2957.5,655.5],
+  ["bush",1748.1,2254],
+  ["flowerbush",3104.9,222.2],
+  ["bush",1309.1,330.6],
+  ["tree",853.1,235.3],
+  ["tree",1032,216.8],
+  ["flowerbush",2185.4,352.2],
+  ["tree",2395,105.7],
+  ["tree",4081.6,920.5],
+  ["tree",1263.3,149.3],
+  ["tree",1273.4,124.1],
+  ["tree",35.6,333.5],
+  ["tree",19.4,187.5],
+  ["tree",45.4,222.5],
+  ["tree",4070.2,222.9],
+  ["tree",3276.4,138.5],
+  ["tree",3886.3,109.5],
+  ["tree",1602.2,159.6],
+  ["tree",34.6,1029.8],
+  ["tree",1746,153.2],
+  ["tree",3151.4,103.4],
+  ["tree",1076.2,107.7],
+  ["tree",4060,747.8],
+  ["tree",1430,149.7],
+  ["tree",1949.4,147.3],
+  ["tree",705.3,93.9],
+  ["tree",33.4,494.5],
+  ["tree",4042.1,282.3],
+  ["tree",17.9,627.3],
+  ["tree",2131.2,142.7],
+  ["tree",4073.1,466.1],
+  ["tree",1683.2,100.6],
+  ["tree",1418,107.3],
+  ["tree",2921.6,98.4],
+  ["tree",74.5,1182.2],
+  ["tree",1429.7,128.3],
+  ["tree",61.9,1742.1],
+  ["tree",948.1,97.8],
+  ["tree",2545.1,137.9],
+  ["tree",4032.7,863.9],
+  ["tree",72.7,1011.4],
+  ["tree",2146.1,97.6],
+  ["tree",4026.2,605],
+  ["tree",4022.4,1094.8],
+  ["tree",3327.5,93.8],
+  ["tree",2061,98.5],
+  ["tree",521.5,121.8],
+  ["tree",4024.3,434.1]
+ ],
+ "lore": {
+  "quay": [
+   "The Long Quay",
+   "Half a mile of granite, worn smooth by four hundred years of barrels. Everything Albra sells goes out across these stones, and everything it buys comes in. The gulls know the difference between a full sack and an empty one."
+  ],
+  "pier": [
+   "A Pier",
+   "Tarred planks on oak piles, numbered in brass. The houses rent them by the tide. A chalk board at the root says whose ship is in and whose is overdue."
+  ],
+  "crane": [
+   "A Dock Crane",
+   "A treadwheel crane: two men walk inside the wheel and a ton of copper rises out of a hold. They are paid by the lift, and they sing."
+  ],
+  "customs": [
+   "The Customs House",
+   "Where the city weighs, counts and taxes everything that crosses the quay, and where the four houses send their cleverest clerks to argue about it. Over the door: \"THE SEA IS FREE. THE QUAY IS NOT.\""
+  ],
+  "harbourLight": [
+   "The Harbour Light",
+   "The lighthouse on the mole. Its lamp burns whale oil, never a spell: the Varg reavers took it for a signal, once, and the houses have paid them a sea-toll every year since so that it never happens again."
+  ],
+  "fishmarket": [
+   "The Fish Market",
+   "Herring, cod, eels by the bucket and a crab the size of a shield that nobody will buy. The fishwives' prices are not negotiable and neither are their opinions."
+  ],
+  "ropewalk": [
+   "The Ropewalk",
+   "The docks' long street, where rope was once twisted along its whole length. Now it is chandlers, sailmakers, net-menders, dockers' lodgings and taverns, and the rope is made in a shed at the end."
+  ],
+  "cargo": [
+   "Cargo",
+   "Crates stencilled with house marks: an anchor (Varenne), a flame over a hammer (Ashcombe), a winged scale (Quarrender). Somebody has chalked a fourth mark, a gold coin, on one of them, and somebody else has scrubbed most of it off."
+  ],
+  "quint": [
+   "A Strongbox",
+   "Iron-bound, sealed in three places, guarded by a man who will not meet your eye. Quintessence, going south to the Brazen Dominion, where they pay for it in silver and spend it on their war."
+  ],
+  "nets": [
+   "Nets",
+   "Drying in the wind. The net-menders sit among them all day with bone needles, and they hear everything said on the quay."
+  ],
+  "shipyard": [
+   "Fettle's Yard",
+   "The last shipyard in Gilden that isn't owned by a house: a hull on the slip, half planked, and old Fettle shouting at it. Varenne wants the yard. Fettle wants Varenne in the harbour with a stone tied to him."
+  ],
+  "boats": [
+   "Rowing Boats",
+   "Lighters and jolly-boats for taking cargo out to the ships too big for the piers. Each house paints its own a different colour, so a boat on the wrong side of the harbour is an argument."
+  ],
+  "seaGod": [
+   "The Old Man of the Narrows",
+   "A sea-god nobody prays to any more, except the dockers, and the fishwives, and the captains, and the houses before a big cargo goes out. Coins in the basin at his feet."
+  ],
+  "saltpurse": [
+   "The Salt Purse",
+   "The dockers' tavern on the Ropewalk, low-beamed and loud, with beds upstairs for sailors between ships and wizards between jobs. The landlady keeps a cudgel under the bar with each house's mark carved on it, so nobody can say she favours one."
+  ],
+  "shipping": [
+   "The Narrows Office",
+   "House Varenne's shipping office, where passage is sold to the Mainland and beyond. A slate by the door lists the sailings: Halemouth (Hallowmark: no magic aboard), Brassmouth (the Dominion), Varrow, \"and further, for a price\"."
+  ],
+  "exchange": [
+   "The Gilded Exchange",
+   "A temple to money, and nobody pretends otherwise: the dome is gilt, the floor is marble, and at noon the four houses send their factors to shout prices at each other under it. Three of the four statues in its niches are of living people. The fourth niche is empty."
+  ],
+  "exchangeSq": [
+   "Exchange Square",
+   "The busiest square on Albra: money-changers, notaries, letter-writers, porters with handcarts and pickpockets with handcarts. A clock on a post tells the time to the minute, which is the only honest thing in the square."
+  ],
+  "guildhall": [
+   "The Guildhall",
+   "Where Gilden's guilds meet: carters, coopers, chandlers, lightermen, and the newest, the Guild of Hired Wizards, which the houses pretend not to have noticed. Its noticeboard is mostly fines."
+  ],
+  "counting": [
+   "Counting-house Row",
+   "Narrow fronts, deep cellars, iron shutters. Every house on the row belongs to one of the four houses, or to someone who owes them money, which is the same thing."
+  ],
+  "well": [
+   "A Well",
+   "The water is good. The bucket costs a copper. The copper goes to House Ashcombe, who dug it."
+  ],
+  "lamp": [
+   "A Lantern Post",
+   "Lit at dusk by the city watch, who are paid by all four houses and trusted by none of them."
+  ],
+  "hill": [
+   "Hill Street",
+   "The street of palaces. Each house has its gate, its gardens and its bravos on the gate; a stranger walking from one end to the other is watched by four different people, and noted in four different ledgers."
+  ],
+  "ashcombe": [
+   "Ashcombe Hall",
+   "The seat of House Ashcombe: copper, tin and quintessence, down the Ore Road from the Anvilfells. A flame over a hammer on every banner. Its bravos wear red, and its carters swear by it."
+  ],
+  "varenne": [
+   "Varenne House",
+   "The seat of House Varenne, who own the fleet: half the ships in the harbour fly the silver anchor. It is House Varenne that pays the Varg their sea-toll every spring, and House Varenne that never lets anyone forget it."
+  ],
+  "quarrender": [
+   "Quarrender House",
+   "The seat of House Quarrender, the newest of the great houses: bankers, and agents to the gnomes of Gimbaldry, whose airships moor on Beacon Hill. A winged scale on the banners. Their money is younger than the others', and they are the only house that doesn't mind saying so."
+  ],
+  "vellacourt": [
+   "Vellacourt House",
+   "A palace with its banners taken down. The gate is chained, the garden gone to seed, and the gilt on the shutters has been scraped off by somebody with a knife. A gold coin is carved over the door; someone has tried to chisel it out and given up."
+  ],
+  "garden": [
+   "A Palace Garden",
+   "Clipped hedges, gravel walks, a fountain with a house mark in the basin. A gardener rakes the gravel smooth behind you as you go."
+  ],
+  "bravo": [
+   "A House Banner",
+   "Silk, in the house's colours. In Gilden you can tell who a man works for by the colour of his sash, and who he used to work for by the colour of the bruise."
+  ],
+  "oregate": [
+   "The Ore Gate",
+   "Where the Ore Road comes in from Chepstead and Hollowmere, and the Anvilfells beyond. Copper and tin come in, salt, silver and cloth go out, and quintessence comes in sealed, under guard, and never stops moving."
+  ],
+  "yard": [
+   "The Caravanserai",
+   "The great yard inside the Ore Gate, where caravans load and unload: wagons, oxen, mules, carters, and the houses' guards counting everything twice. It smells of tar, dung and money."
+  ],
+  "charters": [
+   "The Charter Board",
+   "Every caravan leaving Gilden posts a charter here: the house, the road, the cargo, the pay. Below them all in red: \"BANDITS ON THE ORE ROAD. ESCORTS WANTED. WIZARDS PREFERRED, PAID DOUBLE.\" Below that, smaller, in another hand: \"Ask who hired the bandits.\""
+  ],
+  "charterhouse": [
+   "The Charterhouse",
+   "Where escorts are hired, paid and, now and then, buried. The Master of the Charterhouse keeps a ledger of every wizard who has ridden for every house, and the houses pay him well to read it."
+  ],
+  "wagons": [
+   "A Caravan Wagon",
+   "Iron-tyred, tarred canvas, a house mark painted on the tailboard. The axle has been greased with something that smells of the Anvilfells."
+  ],
+  "ore": [
+   "An Ore Cart",
+   "Copper ore from Copperhythe, green-streaked and heavy. The dwarves won't sell it smelted; they say it's better smelted, and they're right."
+  ],
+  "skyport": [
+   "The Skyport",
+   "Beacon Hill, levelled and paved by the gnomes of Gimbaldry, who will moor nowhere else on Albra. When an airship is due, the whole hill is cleared, the mast lit, and the porters wait with their faces turned up like flowers."
+  ],
+  "mast": [
+   "The Mooring Mast",
+   "A tower of iron lattice and brass, with a ring at the top for an airship's nose. The gnomes built it in a week and charge the city rent for it."
+  ],
+  "skyOffice": [
+   "The Sky Office",
+   "House Quarrender sells passage on the gnome airships here. The prices on the board are in gold, and they are not a misprint."
+  ],
+  "kites": [
+   "Wind Kites",
+   "The gnomes fly them from the mast to read the wind before a ship comes in. Children chase their shadows across the paving."
+  ],
+  "shipSide": [
+   "The Gull's Purse",
+   "An Ashcombe merchantman riding at anchor, low in the water with Anvilfells copper for the Mainland. The crew are ashore; the purser is not, and is counting the cargo for the third time."
+  ],
+  "shipFront": [
+   "The Narrows Maid",
+   "Varenne's packet to Halemouth, moored bow out so she can slip the moment the tide turns. Every passenger is searched for charms before boarding: Hallowmark's witch-finders wait at the other end, and Varenne would rather lose a fare than a ship."
+  ],
+  "shipBack": [
+   "The Saltwife",
+   "Back from Ulfvik with furs, whale oil and a Varg pilot who sleeps on deck and will not come ashore. Her stern lanterns are lit day and night: a promise, the sailors say, to whoever is watching from the sea."
+  ],
+  "shipBow": [
+   "A Brassmouth Trader",
+   "Flying the Varenne pennant, but her crew speak with the Dominion's flat vowels and her hold was loaded under guard. Whatever she carries south, the Customs House was paid well not to weigh it."
+  ],
+  "shipStern": [
+   "The Fourth Coin",
+   "A fine ship with her name freshly painted over. The harbour boys say she was a Vellacourt ship once, and that the house mark still shows under the gilt when the light is low."
+  ],
+  "galleon": [
+   "The Silver Anchor",
+   "House Varenne's flagship, moored at the deep-water stage where nothing else in the harbour is allowed to tie up. Gilt on the stern, cannon behind the gunports, and a captain who has never once paid the Varg's sea-toll out of his own pocket."
+  ],
+  "airship": [
+   "A Gnome Airship",
+   "Moored nose-in to the gnomes' mast: a gasbag of patched silk under brass hoops, a gondola of riveted copper, a propeller as tall as a man. It hums. The gnomes say that is the engine. The porters say that is the gnomes."
+  ],
+  "stallCloth": [
+   "A Cloth Stall",
+   "Bolts of Mainland wool, Southland silk and dyed linen from the Ropewalk's vats, and a tapestry with a gold star on it that the clothier swears was woven for a queen. Which queen, he can't say."
+  ],
+  "stallBakery": [
+   "A Pie Stall",
+   "Mutton pies, eel pies, apple pies and a loaf the length of your arm. The baker counts the Exchange clock by her ovens: when the noon shouting starts, the pies go up a penny."
+  ],
+  "stallCharms": [
+   "A Charm Stall",
+   "Bottled cures, a skull of doubtful origin, a little brass orrery and a crystal 'charged under three moons'. None of it is magic. The stallholder knows that, and knows the sailors don't, and charges accordingly."
+  ],
+  "stallLamps": [
+   "A Chandler's Stall",
+   "Rope by the coil and the fathom, lanterns, wicks and a spool of tarred twine. Every ship that leaves Gilden buys something here; every ship that comes back buys more."
+  ],
+  "stallTools": [
+   "A Tinker's Stall",
+   "Hammers, tongs, crowbars and a box of nails sold by weight. Carters mend their wagons here before the Ore Road, and the tinker mends whatever they bring back."
+  ],
+  "coast": [
+   "The Coast Road",
+   "West along the shore to Ferryhythe, where Hallowmark's witch-finders search everyone off the ferry. The milestone says FERRYHYTHE 40; someone has scratched under it, WIZARDS 0."
+  ]
+ },
+ "spawns": {
+  "north": [
+   288,
+   153.6
+  ],
+  "west": [
+   102.4,
+   1977.6
+  ],
+  "start": [
+   288,
+   153.6
+  ],
+  "charter": [
+   416,
+   524.8
+  ]
+ },
+ "exits": [
+  {
+   "x": 192,
+   "y": 0,
+   "w": 192,
+   "h": 44,
+   "label": "The Ore Road (Chepstead, Hollowmere)",
+   "to": "world"
+  },
+  {
+   "x": 0,
+   "y": 1920,
+   "w": 44,
+   "h": 128,
+   "label": "The Coast Road (Ferryhythe)",
+   "to": "world"
+  }
+ ],
+ "blocks": [],
+ "glows": [
+  {
+   "x": 3724.8,
+   "y": 2720,
+   "r": 320,
+   "c": "255,215,140"
+  },
+  {
+   "x": 3788.8,
+   "y": 345.6,
+   "r": 220,
+   "c": "255,210,140"
+  },
+  {
+   "x": 2048,
+   "y": 896,
+   "r": 200,
+   "c": "255,220,150"
+  }
+ ],
+ "echoes": [],
+ "walk": [],
+ "npcs": [
+  {
+   "role": "gd_charter",
+   "x": 339.2,
+   "y": 486.4
+  },
+  {
+   "role": "gd_ashcombe",
+   "x": 1254.4,
+   "y": 697.6
+  },
+  {
+   "role": "gd_ashmagus",
+   "x": 1350.4,
+   "y": 672
+  },
+  {
+   "role": "gd_varmagus",
+   "x": 2624,
+   "y": 672
+  },
+  {
+   "role": "gd_quarmagus",
+   "x": 3014.4,
+   "y": 684.8,
+   "scale": 0.6
+  },
+  {
+   "role": "thessaly",
+   "x": 1817.6,
+   "y": 838.4
+  },
+  {
+   "role": "gd_guard1",
+   "x": 1702.4,
+   "y": 819.2
+  },
+  {
+   "role": "gd_guard2",
+   "x": 1932.8,
+   "y": 819.2
+  },
+  {
+   "role": "gd_varenne",
+   "x": 2534.4,
+   "y": 697.6
+  },
+  {
+   "role": "gd_quarrender",
+   "x": 3193.6,
+   "y": 697.6
+  },
+  {
+   "role": "gd_harbour",
+   "x": 2508.8,
+   "y": 2470.4
+  },
+  {
+   "role": "gd_sky",
+   "x": 3558.4,
+   "y": 665.6,
+   "scale": 0.6
+  },
+  {
+   "role": "gd_fishwife",
+   "x": 1420.8,
+   "y": 2195.2
+  },
+  {
+   "role": "gd_crake",
+   "x": 601.6,
+   "y": 2476.8
+  }
+ ],
+ "safe": 1,
+ "music": "audio/gilden_theme.mp3",
+ "greet": [
+  "Mind the cart!",
+  "Fish! Fresh fish!",
+  "Which house are you with?",
+  "Copper is up again.",
+  "Out the way, wizard.",
+  "Good day to you.",
+  "Ship in from Brassmouth!",
+  "Penny for the Old Man?",
+  "Don't stand on the rope.",
+  "Ashcombe pays, Varenne pays more.",
+  "Airship due Thursday, they say.",
+  "Lovely day for a sailing.",
+  "Mind your purse round here.",
+  "Herring, three a penny!"
+ ]
+}

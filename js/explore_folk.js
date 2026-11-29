@@ -406,8 +406,8 @@
       kind: 'local',
       title: 'A Varg Furrier from Ulfvik',
       name: 'Gunnulf',
-      sprite: 'sprites/forest/varg_alpha.png',
-      face: 'varg_alpha',
+      sprite: 'sprites/folk/hm_furs.png',
+      face: 'hm_furs',
       scale: 1.12,
       lines: [
         'A great grey wolfman sits on a handcart piled with pelts, ears turning at every voice in the square. "Furs from the Wolf coast. Bear, seal, white fox. Warm for the city at night." His lip lifts over a fang: a smile, probably. "Warmer than the Echoes are."',
@@ -419,9 +419,9 @@
       kind: 'local',
       title: 'A Varg Fishwife from Ulfvik',
       name: 'Hrafna',
-      sprite: 'sprites/forest/varg.png',
-      face: 'varg',
-      scale: 1.08,
+      sprite: 'sprites/folk/hm_fish.png',
+      face: 'hm_fish',
+      scale: 1.05,
       lines: [
         'A Varg with a salt-stiff apron and a voice that carries across the whole square: "Smoked herring! Wolf-coast cod! Eels from the Hollow mouth, caught this morning, two days ago!"',
         '"Gleaners going in want something that keeps. Smoked fish keeps. Gleaners do not." She wraps a fish in a leaf for someone and takes his coin. "That is the trade."',
@@ -844,7 +844,24 @@
     return !!api.quest('met')[key];
   }
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
-  const Elf = () => window.ExploreElfhome || null; // Elfhome's people (js/explore_elfhome.js)
+  // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
+  const Elf = () => {
+    const xs = [window.ExploreElfhome, window.ExploreGilden].filter(Boolean);
+    return {
+      knows: r => xs.some(x => x.knows(r)),
+      of: r => xs.find(x => x.knows(r)),
+      absent: (n, a) => Elf().of(n.role).absent(n, a),
+      title: (n, a) => Elf().of(n.role).title(n, a),
+      sprite: (n, a) => Elf().of(n.role).sprite(n, a),
+      face: (n, a) => Elf().of(n.role).face(n, a),
+      talk: (n, a) => Elf().of(n.role).talk(n, a),
+      inspect: (o, a) => xs.some(x => x.inspect && x.inspect(o, a)),
+      placeholder: n => {
+        const x = Elf().of(n.role);
+        return !!(x && x.placeholder && x.placeholder(n));
+      }
+    };
+  };
   function title(n, api) {
     const F = FOLK[n.role];
     if (!F) return Elf() && Elf().knows(n.role) ? Elf().title(n, api) : Year() ? Year().title(n, api) : null;
@@ -971,6 +988,8 @@
       out.push(
         "The Moriquende: take Mother Agathe's letter to Sylvara in Elfhome. The West Road out of Wrenford, then on past where it stops."
       );
+    const gj = window.ExploreGilden ? window.ExploreGilden.journal(api) : '';
+    if (gj) out.push(gj);
     return out.join('\n');
   }
 
@@ -2151,7 +2170,10 @@
     return o.lore === 'q:satchel' && (s.satchel || s.satchelDone);
   }
 
+  // is this person still drawn with stand-in art? (js/placeholders.js; only the extension modules say so yet)
+  const placeholder = n => !FOLK[n.role] && Elf().placeholder(n);
   window.ExploreFolk = {
+    placeholder,
     knows,
     title,
     sprite,

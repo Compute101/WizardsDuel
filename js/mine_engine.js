@@ -351,10 +351,11 @@
   const EYE_MIN_FLOOR = 30; // the Mason's Eye judges once there's this much worked floor
 
   const ROOMS = {
-    stockpile: { name: 'Stockpile', col: '#c9a04a', furn: null, open: true },
-    bedroom: { name: 'Bedroom', col: '#6f8fd0', furn: 'bed', count: () => 1, good: 4 },
+    stockpile: { name: 'Stockpile', icon: '📦', col: '#c9a04a', furn: null, open: true },
+    bedroom: { name: 'Bedroom', icon: '🛏️', col: '#6f8fd0', furn: 'bed', count: () => 1, good: 4 },
     workshop: {
       name: "Mason's workshop",
+      icon: '🧱',
       col: '#a8a098',
       furn: 'bench',
       count: () => 1,
@@ -363,6 +364,7 @@
     },
     dorm: {
       name: 'Dormitory',
+      icon: '🛌',
       col: '#5a78b0',
       furn: 'bed',
       count: a => Math.max(1, Math.ceil(a / 3)),
@@ -370,17 +372,35 @@
     },
     dining: {
       name: 'Dining hall',
+      icon: '🍽️',
       col: '#d07a4a',
       furn: 'table',
       count: a => Math.max(1, Math.ceil(a / 6)),
       good: 12
     },
-    farm: { name: 'Mushroom farm', col: '#6aa84f', furn: null, good: 6, open: true },
-    brewery: { name: 'Brewery', col: '#a0702a', furn: 'still', count: () => 1, good: 4, open: true },
-    kitchen: { name: 'Kitchen', col: '#d0a060', furn: 'hearth', count: () => 1, good: 4, open: true },
-    forge: { name: 'Forge', col: '#c05030', furn: 'anvil', count: () => 1, good: 6, open: true },
+    farm: { name: 'Mushroom farm', icon: '🍄', col: '#6aa84f', furn: null, good: 6, open: true },
+    brewery: {
+      name: 'Brewery',
+      icon: '🛢️',
+      col: '#a0702a',
+      furn: 'still',
+      count: () => 1,
+      good: 4,
+      open: true
+    },
+    kitchen: {
+      name: 'Kitchen',
+      icon: '🍲',
+      col: '#d0a060',
+      furn: 'hearth',
+      count: () => 1,
+      good: 4,
+      open: true
+    },
+    forge: { name: 'Forge', icon: '⚒️', col: '#c05030', furn: 'anvil', count: () => 1, good: 6, open: true },
     tavern: {
       name: 'Tavern hall',
+      icon: '🍻',
       col: '#b05a7a',
       furn: 'keg',
       count: a => Math.max(1, Math.ceil(a / 8)),
@@ -389,6 +409,7 @@
     // a taproom: kegs in an open room, no door wanted, but never as good as a tavern
     taproom: {
       name: 'Taproom',
+      icon: '🍺',
       col: '#8a5a6a',
       furn: 'keg',
       count: a => Math.max(1, Math.ceil(a / 8)),
@@ -397,6 +418,7 @@
     },
     infirmary: {
       name: 'Infirmary',
+      icon: '🩹',
       col: '#e0e0e0',
       furn: 'cot',
       count: a => Math.max(1, Math.ceil(a / 4)),
@@ -404,6 +426,7 @@
     },
     barracks: {
       name: 'Barracks',
+      icon: '🛡️',
       col: '#8a8aa8',
       furn: 'rack',
       count: a => Math.max(1, Math.ceil(a / 4)),
@@ -419,6 +442,7 @@
     },
     memorial: {
       name: 'Wall of Remembrance',
+      icon: '🕯️',
       col: '#9aa8c0',
       furn: 'plaque',
       count: () => 1,
@@ -427,6 +451,7 @@
     },
     greathall: {
       name: 'Great Hall',
+      icon: '👑',
       col: '#e8c050',
       furn: 'table',
       count: a => Math.max(1, Math.ceil(a / 6)),

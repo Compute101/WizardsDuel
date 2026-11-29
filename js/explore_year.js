@@ -46,7 +46,12 @@
 
   // ── who's who (stand-in art until theirs arrives: docs/art-prompts.md) ──
   const PEOPLE = {
-    lecturer: { title: 'The Bedel of the Schools', name: 'Mr Hobday', sprite: 'sprites/hero/old_man_3.png' }, // keeps the lecture list, by its notice board
+    lecturer: {
+      title: 'The Bedel of the Schools',
+      name: 'Mr Hobday',
+      sprite: 'sprites/folk/bedel.png',
+      face: 'sprites/folk/bedel_face.png'
+    }, // keeps the lecture list, by its notice board
     examiner: {
       title: 'The Chair of Examiners',
       name: 'Professor Thorley',
@@ -1083,7 +1088,7 @@
     const fight = turned => {
       const foes = [{ key: 'ashgrove', wizard: true, name: 'Dr Edwin Ashgrove' }].concat(
         turned
-          ? [{ key: 'echo_water_weak', level: 1, name: "Clemency's Echo" }]
+          ? [{ key: 'echo_clemency', level: 1, name: "Clemency's Echo" }]
           : [{ key: 'partner', wizard: true, known: partnerKnown(api) }]
       );
       api.battle({

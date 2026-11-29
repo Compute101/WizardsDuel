@@ -7496,14 +7496,24 @@ let exploreFight = null;
 // never:[keys he can't bind now], cost:{key: runes}}:
 // while the `by` wizard (Durin) stands on your side, an Echo foe worn to half its HP or less is bound
 // instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, bind }) {
+// easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
+// foes at half strength and the easy AI for this fight only.
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind }) {
   survival = null;
   encounterPending = false;
+  if (easy)
+    foes = foes.map(f =>
+      f.wizard
+        ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
+        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
+    );
   const seats = exploreSeats({ wizKey, foes, hp, allies, fists }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
     foes,
+    easy: !!easy,
+    aiWas: aiDifficulty,
     low: Infinity,
     allies: allyList.length,
     text: text || {},
@@ -7515,8 +7525,12 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
   trainingMode = false;
   twoPlayerMode = false;
   if (window.Profiles && Profiles.setSeats) Profiles.setSeats({});
+  if (easy) aiDifficulty = 'easy';
   startMultiBattle(seats);
 }
+const EASY_FOE_HP = 0.5;
+// a little explorer's cast: no minigame, it always goes off
+const kidCast = () => !!(exploreFight && exploreFight.easy);
 // The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
 // you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
@@ -8056,7 +8070,7 @@ function sigAtTier(sp, tier) {
   else if (e && e.soak) {
     e.raise = Math.max(1, (e.raise || 1) + tier - 2);
   } else if (e) {
-    ['perRound', 'retaliate', 'dmg', 'n', 'bonus', 'burn', 'extra', 'steal'].forEach(k => {
+    ['perRound', 'retaliate', 'dmg', 'n', 'bonus', 'burn', 'extra', 'steal', 'fire'].forEach(k => {
       if (e[k]) e[k] = n(e[k]);
     });
     if (e.ramp) e.ramp = e.ramp.map(n);
@@ -8065,6 +8079,11 @@ function sigAtTier(sp, tier) {
     if (['absorbNext', 'warding', 'bewitch'].includes(e.type)) e.rounds = Math.max(1, e.rounds + tier - 2);
     if (e.type === 'absorbNext' && !e.keep) e.charges = tier; // Foresight: blocks 1 / 2 / 3 strikes by ring
     if (e.extend && tier === 3) e.extend++; // Ward: the outer ring holds the ward one round longer
+  }
+  for (const x of el.also || []) {
+    // a curse's extra effects (Drown's silence) scale by ring too
+    if (x.dmg) x.dmg = n(x.dmg);
+    if (x.pct) x.pct = pct(x.pct, 0.7);
   }
   const a = el.action;
   if (a) {
@@ -8453,9 +8472,10 @@ function castSkin() {
   if (!canSkin(who)) return;
   const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: 1 };
   gs.busy = true;
-  launchBuffTileMatch(spell, 'stoneskin', who, ok =>
-    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok })
-  );
+  const done = ok =>
+    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
+  if (kidCast()) done(true);
+  else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
 function executeSkin(who) {
   const st = gs[who],
@@ -8516,7 +8536,8 @@ function castElemental(cat, elemId, tier, self) {
   };
   const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier, self, ok });
   gs.busy = true;
-  if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
+  if (kidCast()) commit(true);
+  else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
   else ELEM_MINIGAME[elemId](spell, commit);
 }
@@ -8654,7 +8675,8 @@ function castSignature(id, tier) {
         who,
         Object.assign({ type: 'el', cat: el.cat, elem: elemId, tier, sig: id, ok }, call ? { call } : {})
       );
-    if (el.cat === 'dispel') launchDispelPattern(spell, commit);
+    if (kidCast()) commit(true);
+    else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
     else launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   };
@@ -9115,8 +9137,12 @@ function executeAction(who, action, cb) {
     combatTimeout(cb, 1100);
     return;
   }
-  lunge(who, 0.24, () =>
-    elemStrike(who, [tgt], {
+  // Forge-fists (`forgefist` buff, a forge mage's): every Attack that lands also burns for `fire` magic fire
+  // damage, after the blow, on whoever the blow landed on (so a Guard, a dodge or Foresight that stops the blow
+  // stops the fire too, and a ward stops the fire but not the blow)
+  const forge = effectsOf(gs[who], 'forgefist')[0];
+  lunge(who, 0.24, () => {
+    const res = elemStrike(who, [tgt], {
       elem: 'earth',
       tier: 2,
       power,
@@ -9128,8 +9154,14 @@ function executeAction(who, action, cb) {
         spawnParts(c.tx, c.ty, '#e8e8f0', 12);
         spawnParts(c.tx, c.ty, '#c8a070', 6);
       }
-    })
-  );
+    });
+    const r = res && res[0],
+      hit = r && !r.miss ? r.tgt : null;
+    if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
+      spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
+      elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
+    }
+  });
   combatTimeout(cb, 1000);
 }
 function executeWheel(who, action, cb) {
@@ -9377,6 +9409,16 @@ function executeSignature(who, sp, action, cb) {
         if (addEffect(tgt, eff, who)) {
           if (fx.hit) fx.hit(ctx);
           else spawnParts(tx, wizMidY(tx), e.col, 16);
+          // `also`: more effects that land with this curse (Drown: water damage and a silence), each its own id
+          for (const x of el.also || [])
+            addEffect(
+              tgt,
+              Object.assign({ name: sigName(sp), icon: sigIcon(sp), tier: el.tier, elem: el.elem }, x, {
+                id: sp.id + '-' + x.type,
+                kind: 'curse'
+              }),
+              who
+            );
         }
       }
       if (el.drainNow) {
@@ -9989,8 +10031,9 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
 // Bewitch, the caster's boosts (Empower, Frenzy, Weave) and recoil apply once for the whole cast.
 function elemStrike(who, tgts, o) {
   const p = strikePrep(who, tgts, o);
-  p.tgts.forEach(t => strikeOne(who, t, o, p.b));
+  const res = p.tgts.map(t => strikeOne(who, t, o, p.b)); // how each landed: {tgt, miss} or {tgt, dmg}
   if (o.recoil) elemFloatDmg(who, o.recoil, '💥', '#ff6644');
+  return res;
 }
 // An arcane strike: resolved up front (dodge, Vanish, resistances — once for the whole strike),
 // then each target's damage arrives as a volley of ARCANE_ORB_DMG-point hits, one per orb.
@@ -10077,8 +10120,12 @@ function strikePrep(who, tgts, o) {
 }
 function strikeOne(who, tgt, o, b) {
   const r = strikeResolve(who, tgt, o, b);
-  if (r.miss) return strikeMiss(who, r, o);
+  if (r.miss) {
+    strikeMiss(who, r, o);
+    return r;
+  }
   strikeFinish(who, r, o, b, strikeChunk(who, r, o, r.dmg));
+  return r;
 }
 // How much a strike deals this target, or how it misses. Rolls and spends, but draws nothing.
 function strikeResolve(who, tgt, o, b) {
@@ -10842,17 +10889,25 @@ const AI_ACTIONS = {
   skinCast: 0.6,
   skinWeight: 0.5
 };
+// a brawler (`aiBrawler`: Gilden's forge mage): Attacks this often, more with forge-fists lit; skins up this often
+const AI_BRAWLER = { attack: 0.55, attackForged: 0.85, skin: 0.75, damageW: 0.6, protectW: 0.4 };
 function aiPhysAction(who, cat, tgt, smart) {
   const me = gs[who],
     opp = gs[tgt],
     last = opp.lastPick || {},
     act = c => ({ type: 'el', cat: c, act: ACTIONS[c].id, target: tgt, ok: true });
   const foeBroke = opp.mana < elemCost(tgt, 'damage', 1); // can only fight physically this round
+  const brawler = !!seatCfg(who).aiBrawler; // a warrior wizard: Attacks most rounds, skins up, wards the magic
   if (cat === 'damage') {
     // Vanished: an Attack would reveal me; a Vanished foe: it would only miss
     if (effectsOf(me, 'absorbNext').some(e => e.keep) || effectsOf(opp, 'absorbNext').some(e => e.keep))
       return null;
     if (me.mana < elemCost(who, 'damage', 1)) return act('damage'); // nothing else to throw
+    if (brawler) {
+      let b = effectsOf(me, 'forgefist').length ? AI_BRAWLER.attackForged : AI_BRAWLER.attack;
+      if (last.act === 'guard') b *= 0.5;
+      return _rng() < b ? act('damage') : null;
+    }
     let p = AI_ACTIONS.attackBase;
     if (hasWard(opp) && !skinOn(opp)) p += AI_ACTIONS.attackOpen; // a ward doesn't stop blows
     if (skinOn(opp)) p *= 0.5;
@@ -10864,6 +10919,19 @@ function aiPhysAction(who, cat, tgt, smart) {
   if (cat === 'protect') {
     const sk = skinOf(who),
       on = skinOn(me);
+    // a brawler keeps his skin up whatever's coming, and lights his fists before anything else
+    if (brawler && canSkin(who) && (!on || on.hp < sk.soak * 0.4) && _rng() < AI_BRAWLER.skin)
+      return {
+        type: 'el',
+        cat: 'protect',
+        skin: true,
+        elem: 'earth',
+        tier: 1,
+        target: tgt,
+        ok: _rng() < 0.9
+      };
+    // the wheel: his forge-fists buff, or a ward; with nothing there he can afford, a Guard as for anyone
+    if (brawler && ELEMENTS.some(e => sectorOk(who, 'protect', e.id, 1))) return null;
     if (
       canSkin(who) &&
       (!on || on.hp < sk.soak * 0.3) &&
@@ -11131,6 +11199,11 @@ function elemAIChooseCore(who) {
     if (guardSp && guardLow(who)) w.protect += 1.2;
     if (me.hp < me.maxHp * 0.35) w.protect += 0.3;
     w.dispel = myCurses ? 0.5 : hexes ? 0.25 * hexes : 0;
+  }
+  if (seatCfg(who).aiBrawler) {
+    w.damage += AI_BRAWLER.damageW;
+    w.protect += AI_BRAWLER.protectW;
+    if (!effectsOf(me, 'forgefist').length) w.protect += 0.5;
   }
   const free = hasFreeSpell(who);
   if (free) w.damage += 1.2; // a free spell: make it a big strike
@@ -17995,6 +18068,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (exploreFight) {
       const f = exploreFight;
       exploreFight = null;
+      if (f.easy) aiDifficulty = f.aiWas;
       battleRunning = false;
       gameEnded = false;
       endMultiMode();

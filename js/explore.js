@@ -74,6 +74,48 @@
   const FADE_MS = 280;
   // ── Echoes on the map ──
   const ECHO = { wander: 42, chase: 118, sight: 210, touch: 26, respawnMs: 8 * 60 * 1000, grace: 2.5 };
+  // ── Little explorer (a profile under 8, js/profiles.js) ──
+  // Just walk about, look at things and hear the music: no story (no quests, lectures, plot or incidents;
+  // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
+  // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
+  // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
+  // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
+  // there's something to fight. The campaign waits until they're older.
+  const KID_AGE = 8;
+  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
+  const KID_PLACES = [
+    'wrenford',
+    'hollowmere',
+    'corvanthe_road',
+    'gilden',
+    'moriquende',
+    'eynham',
+    'lantern',
+    'chepstead'
+  ];
+  const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
+  const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
+  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
+  const KID_HELLO = [
+    'Hello there, little wizard!',
+    'What a fine staff you have!',
+    'Lovely day for a walk.',
+    'Mind how you go!',
+    'Ooh, a wizard! Can you do a spell?',
+    'Have you seen the river? It sparkles.',
+    'Good day to you!'
+  ];
+  function isKid() {
+    const P = typeof Profiles !== 'undefined' ? Profiles : null; // a script-level const, not on window
+    if (!P || !P.ageOf) return false;
+    const a = P.ageOf();
+    return a != null && a < KID_AGE;
+  }
+  const kidBarredMap = id => {
+    if (!id) return false;
+    const m = id.startsWith('room:') ? id.slice(5).split('#')[0] : id;
+    return !KID_MAPS.has(m);
+  };
   // what a destroyed Echo leaves: quintessence, 'spill' (docs/world-design.md); a strong Echo leaves more
   const SPILL = {
     fire: ['cinderglass', '#ff8a3a'],
@@ -142,6 +184,12 @@
     },
     corvanthe_road: { camp: [0.6, "You sleep by the gleaners' cold firepit, one eye open."] },
     cindergate: { camp: [0.6, "You rest in the gate's shadow. The pot on the fire is still warm."] },
+    gilden: {
+      saltpurse: [
+        1,
+        'You take a bed above the Salt Purse and sleep to the creak of rigging. Someone below is singing about a drowned purser, every verse.'
+      ]
+    },
     wrenford: {
       inn: [
         1,
@@ -167,8 +215,13 @@
   };
   let awake = 2 * 60,
     drainAcc = 0;
-  const tired = () => awake >= AWAKE.tired;
+  const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
+    if (isKid()) {
+      awake = 0;
+      renderTired();
+      return;
+    }
     const before = awake;
     awake += min;
     if (before < AWAKE.warn && awake >= AWAKE.warn && awake < AWAKE.tired)
@@ -477,8 +530,9 @@
         n: ev.foes.length + (ev.wizard ? 1 : 0)
       };
     });
+    if (isKid() && !MAP.interior && KID_BOXER_MAPS[MAP.id] && !MAP._kidBoxers) MAP._kidBoxers = kidBoxers();
     actors = crews.concat(
-      (MAP.echoes || [])
+      (isKid() ? MAP._kidBoxers || [] : MAP.echoes || []) // no Echoes for a little explorer
         .filter(e => !(cleared[MAP.id + ':' + e.id] > now - ECHO.respawnMs))
         .map(e => {
           const strong = echoLeader(e).endsWith('_strong');
@@ -492,11 +546,39 @@
             face: Math.random() < 0.5 ? 1 : -1,
             walk: Math.random() * 6,
             strong,
-            img: imgOf('sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'),
+            img: imgOf(
+              e.kid
+                ? (fighters[e.foes[0][0]] || {}).sprite
+                : 'sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'
+            ),
             n: e.foes.length
           };
         })
     );
+  }
+  // a few lone boxers on the streets for a little explorer, well away from where you arrive
+  function kidBoxers() {
+    roadsOf();
+    const spawns = Object.values(MAP.spawns || {}),
+      far = i => {
+        const x = (i % COLS) * T + T / 2,
+          y = Math.floor(i / COLS) * T + T / 2;
+        return spawns.every(p => Math.hypot(p[0] - x, p[1] - y) > 9 * T) && !blocked(x, y);
+      },
+      pool = roadList.filter(far),
+      out = [];
+    for (let i = 0; i < KID_BOXER_MAPS[MAP.id] && pool.length; i++) {
+      const t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      out.push({
+        id: 'kid' + i,
+        kid: true,
+        foes: [[KID_BOXERS[i % KID_BOXERS.length], 0]],
+        x: (t % COLS) * T + T / 2,
+        y: Math.floor(t / COLS) * T + T / 2,
+        r: 140
+      });
+    }
+    return out;
   }
   function updateEchoes(dt) {
     for (const a of actors) {
@@ -610,7 +692,7 @@
     crews = [];
     parley = null;
     clashes = [];
-    if (MAP.interior || !window.ExploreBands) return;
+    if (MAP.interior || !window.ExploreBands || isKid()) return;
     const here = window.ExploreBands.BANDS.filter(b => b.map === MAP.id);
     if (!here.length) return;
     roadsOf();
@@ -1365,10 +1447,12 @@
     undercroft2: 'wren_orrery',
     lectures: 'wren_schools',
     library: 'library',
-    remnant: 'library'
+    remnant: 'library',
+    cabinet: 'library'
   };
   const ARENA_MAPS = {
     hollowmere: 'hollowmere',
+    gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
     elfhome: 'forest',
     spirewatch: 'spirewatch',
@@ -1392,7 +1476,8 @@
     if (MAP.interior && ARENA_ROOMS[MAP.type]) return ARENA_ROOMS[MAP.type];
     const id = MAP.id.startsWith('room:') ? MAP.id.slice(5).split('#')[0] : MAP.id;
     if (id === 'wrenford') return darkness() > 0.5 ? 'wren_quad' : 'wren_schools';
-    return ARENA_MAPS[id] || 'ruins';
+    // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
+    return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
   // walk into an Echo: the battle plays on the duel screen, then we come back here
   function fight(a) {
@@ -1431,6 +1516,7 @@
         foes,
         hp: hpOf(key),
         fists: tired(),
+        easy: isKid(),
         allies: fighting.map(x => ({
           key: x.key,
           level: x.level,
@@ -1453,7 +1539,9 @@
     syncMusic();
     navGrid = null; // the door may have just opened
     addTime(20); // a fight takes a while
-    if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
+    if (isKid())
+      vit[key] = maxHp(key); // a little explorer keeps no wounds
+    else if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
     else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
     renderHp();
     // allies who fought: they keep their wounds; the fallen are gone
@@ -1480,6 +1568,12 @@
       gold += (MAP.ev || {}).gold || 0;
       toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
       grace = ECHO.grace;
+    } else if (won && a.e.kid) {
+      cleared[MAP.id + ':' + a.e.id] = Date.now();
+      actors = actors.filter(x => x !== a);
+      gold += KID_BOXER_GOLD;
+      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
+      grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
@@ -1496,10 +1590,14 @@
       a.y = a.e.y;
       a.tx = a.x;
       a.ty = a.y;
-      toast('You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.');
+      toast(
+        isKid()
+          ? 'Phew! You hop back up, good as new. Try again!'
+          : 'You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.'
+      );
       grace = ECHO.grace * 2;
     }
-    if (Year)
+    if (Year && !isKid())
       Year.afterFight(folkApi, {
         won,
         party: !!a.e.party,
@@ -1582,7 +1680,18 @@
     'tomb',
     'tombGrand',
     'spireTower',
-    'foundry'
+    'foundry',
+    'palace',
+    'warehouse',
+    'gdHouse1',
+    'gdHouse2',
+    'gdHouse3',
+    'gdHouse4',
+    'gdHouse5',
+    'countingHouse',
+    'exchange',
+    'customsHouse',
+    'guildhall'
   ];
   const FIXED_LABEL = {
     safehouse: "Enter the Gleaners' Rest",
@@ -1644,7 +1753,7 @@
     objs = objs.filter(o => !o.yearDoor);
     bridges = bridges.filter(o => !o.yearDoor);
     if (Year)
-      for (const d of Year.doors(folkApi)) {
+      for (const d of isKid() ? [] : Year.doors(folkApi)) {
         const mark = {
           kind: 'trapdoor',
           x: d.x,
@@ -1680,7 +1789,8 @@
         });
       }
     for (const o of fronts) {
-      const base = P.baseKind(o.kind),
+      // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
+      const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
         f = fixed[o.id];
       // how near the Wound: by height on the map, within the map's own range (an inner district's is 0.55–1)
       const dr = MAP.depth || [0, 1],
@@ -1699,8 +1809,29 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
-      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label: f ? FIXED_LABEL[f] : 'Enter' });
+      const label = f ? FIXED_LABEL[f] : o.lore === 'saltpurse' ? 'Enter the Salt Purse' : 'Enter';
+      doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label });
     }
+  }
+  // a room's stair (js/explore_rooms.js: the Remnant Library's up to the Geological Cabinet): the floor
+  // above is a room of its own, built from a spec that keeps the one below, so the way down and a load find it
+  function climb(dir) {
+    if (busy || !roomSpec) return;
+    const was = roomSpec;
+    if (dir === 'up')
+      roomSpec = Object.assign({}, roomSpec, {
+        id: roomSpec.id + '/up',
+        fixed: 'cabinet',
+        label: null,
+        below: roomSpec
+      });
+    else if (roomSpec.below) roomSpec = roomSpec.below;
+    else return;
+    const want = roomSpec;
+    // if the floor couldn't be built, stay on this one: a save must never pair this room with the other's spec
+    enterMap(want.id, dir === 'up' ? 'door' : 'stairs').then(() => {
+      if (roomSpec === want && (!MAP || MAP.id !== want.id)) roomSpec = was;
+    });
   }
   function enterDoor(dr) {
     roomSpec = Object.assign({}, dr.spec, {
@@ -1859,6 +1990,9 @@
       showSayPage(sayPage + 1);
       return;
     }
+    // during a scene (a lecture's questions) a question with choices must be answered: closing it
+    // would leave the scene waiting for an answer that never comes, and you frozen in your seat
+    if (scene && el.say.querySelector('.ex-choice')) return;
     hideSay();
   }
   const heal = (key, amt) => {
@@ -1912,6 +2046,7 @@
       el.hint.classList.add('fade');
     } else {
       wiz.seated = false;
+      wiz.standAt = null;
       sayFace = null;
       last = performance.now();
     }
@@ -2031,6 +2166,11 @@
       hideSay();
       openForest(o);
     },
+    // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
+    sail: o => {
+      hideSay();
+      openSailing(o || {});
+    },
     allies: () => allies,
     addAlly: a => {
       if (!allies.some(x => x.key === a.key)) allies.push(Object.assign({ level: 0, hp: null }, a));
@@ -2065,6 +2205,7 @@
     },
     WIZ_H,
     seat: (x, y, face, lift, scale, crop) => {
+      if (!wiz.seated) wiz.standAt = { x: wiz.x, y: wiz.y }; // where you stood: saved instead of the seat
       wiz.x = x;
       wiz.y = y;
       wiz.face = face || 1;
@@ -2076,6 +2217,7 @@
     },
     stand: (x, y) => {
       wiz.seated = false;
+      wiz.standAt = null;
       if (x != null) {
         wiz.x = x;
         wiz.y = y;
@@ -2205,7 +2347,7 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  function battle({ foes, allies: al, text, onWin, onLose, fists }) {
+  function battle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -2228,7 +2370,7 @@
         allies: al || [],
         text,
         fists: fists || tired(),
-        arena: arenaHere(),
+        arena: arena || arenaHere(),
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;
@@ -2273,12 +2415,125 @@
     });
   }
 
+  // ── the Remnant Library's wall charts: a parchment you can pan and zoom, pinned up, never taken
+  //    (pictures from tools/render_lore_maps.js in backgrounds/charts/, the list is ExploreRooms.CHARTS) ──
+  let chart = null;
+  function openChart(id) {
+    const C = (window.ExploreRooms.CHARTS || []).find(c => c.id === id);
+    if (!C) return;
+    closeChart();
+    hideSay();
+    const box = document.createElement('div');
+    box.id = 'ex-chart';
+    box.innerHTML =
+      '<div class="exc-top"><div class="exc-title"></div><button class="ex-btn exc-out" type="button" aria-label="Zoom out">−</button><button class="ex-btn exc-in" type="button" aria-label="Zoom in">+</button><button class="ex-btn exc-x" type="button" aria-label="Close">✕</button></div>' +
+      '<div class="exc-view"><img alt="" draggable="false"></div><div class="exc-note"></div>';
+    box.querySelector('.exc-title').textContent = C.title;
+    box.querySelector('.exc-note').textContent =
+      C.text + ' It is pinned and chained to the panelling: you can study it, but it stays here.';
+    const view = box.querySelector('.exc-view'),
+      img = box.querySelector('img');
+    const ch = { id, box, view, img, z: 1, ptrs: new Map(), pinch: null, drag: null };
+    chart = ch;
+    el.root.appendChild(box);
+    // zoom about a point of the view (vx, vy), keeping what's under it in place
+    const fit = () => {
+      const w = img.naturalWidth || 1,
+        h = img.naturalHeight || 1;
+      return Math.min(view.clientWidth / w, view.clientHeight / h);
+    };
+    const setZ = (z, vx, vy) => {
+      z = Math.max(1, Math.min(5, z));
+      if (vx == null) {
+        vx = view.clientWidth / 2;
+        vy = view.clientHeight / 2;
+      }
+      const k = z / ch.z,
+        px = view.scrollLeft + vx,
+        py = view.scrollTop + vy;
+      ch.z = z;
+      img.style.width = Math.round((img.naturalWidth || 1) * fit() * z) + 'px';
+      view.scrollLeft = px * k - vx;
+      view.scrollTop = py * k - vy;
+      box.classList.toggle('zoomed', z > 1);
+    };
+    ch.setZ = setZ;
+    img.onload = () => setZ(1);
+    img.onerror = () => {
+      box.querySelector('.exc-note').textContent = '(The chart has faded past reading.)';
+    };
+    img.src = 'backgrounds/charts/' + id + '.jpg';
+    box.querySelector('.exc-x').onclick = closeChart;
+    box.querySelector('.exc-in').onclick = () => setZ(ch.z * 1.5);
+    box.querySelector('.exc-out').onclick = () => setZ(ch.z / 1.5);
+    view.addEventListener(
+      'wheel',
+      e => {
+        e.preventDefault();
+        const r = view.getBoundingClientRect();
+        setZ(ch.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX - r.left, e.clientY - r.top);
+      },
+      { passive: false }
+    );
+    view.addEventListener('dblclick', e => {
+      const r = view.getBoundingClientRect();
+      setZ(ch.z > 1.5 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top);
+    });
+    // a mouse drags the parchment about; two fingers pinch (one finger scrolls natively)
+    view.addEventListener('pointerdown', e => {
+      ch.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (e.pointerType === 'mouse') {
+        ch.drag = [e.clientX, e.clientY, view.scrollLeft, view.scrollTop];
+        view.setPointerCapture(e.pointerId);
+      }
+      if (ch.ptrs.size === 2) {
+        const [a, b] = [...ch.ptrs.values()];
+        ch.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: ch.z };
+      }
+    });
+    view.addEventListener('pointermove', e => {
+      if (!ch.ptrs.has(e.pointerId)) return;
+      ch.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ch.drag) {
+        view.scrollLeft = ch.drag[2] - (e.clientX - ch.drag[0]);
+        view.scrollTop = ch.drag[3] - (e.clientY - ch.drag[1]);
+      }
+      if (ch.pinch && ch.ptrs.size === 2) {
+        const [a, b] = [...ch.ptrs.values()],
+          r = view.getBoundingClientRect();
+        setZ(
+          (ch.pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1])) / ch.pinch.d,
+          (a[0] + b[0]) / 2 - r.left,
+          (a[1] + b[1]) / 2 - r.top
+        );
+      }
+    });
+    const up = e => {
+      ch.ptrs.delete(e.pointerId);
+      if (ch.ptrs.size < 2) ch.pinch = null;
+      if (!ch.ptrs.size) ch.drag = null;
+    };
+    view.addEventListener('pointerup', up);
+    view.addEventListener('pointercancel', up);
+    view.style.touchAction = 'pan-x pan-y';
+  }
+  function closeChart() {
+    if (chart) {
+      chart.box.remove();
+      chart = null;
+    }
+  }
+
   // things in rooms: returns true if it handled the inspect
   function roomAct(o) {
     if (!MAP.interior) return false;
     const ev = MAP.ev || {},
       st = roomState(),
       key = wizKeys[wizIdx];
+    if (o.lore && o.lore.startsWith('chart:')) {
+      openChart(o.lore.slice(6));
+      return true;
+    }
     if (o.lore && o.lore.startsWith('book:')) {
       const id = o.lore.slice(5),
         L = MAP.lore[o.lore],
@@ -2396,6 +2651,12 @@
           : 'Someone';
   }
   function talkTo(n) {
+    if (isKid()) {
+      showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
+        { label: '👋 Bye!' }
+      ]);
+      return;
+    }
     if (Folk && Folk.knows(n.role)) {
       Folk.talk(n, folkApi);
       return;
@@ -2533,7 +2794,7 @@
     const sheet = img.naturalWidth === 192 && img.naturalHeight === 320,
       sw = sheet ? 48 : img.naturalWidth,
       sh = sheet ? 64 : img.naturalHeight;
-    const fs = (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) || 1; // dwarves stand short, Varg tall
+    const fs = (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) || n.scale || 1; // dwarves stand short, Varg tall
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -2550,7 +2811,25 @@
     if (sheet) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
+    // ?placeholders (or localStorage wd-show-ph = 1): tag people still drawn with stand-in art
+    if (showPlaceholders() && Folk && Folk.placeholder && Folk.placeholder(n)) {
+      ctx.save();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      const lab = 'PH ' + n.role;
+      const tw = ctx.measureText(lab).width + 8;
+      ctx.fillStyle = 'rgba(255,40,160,0.88)';
+      ctx.fillRect(n.x - tw / 2, n.y - h - 20, tw, 17);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(lab, n.x, n.y - h - 7);
+      ctx.restore();
+    }
   }
+
+  // read once (a URL search and a localStorage read for every person every frame was waste); reload to change it
+  let phShow = null;
+  const showPlaceholders = () =>
+    phShow != null ? phShow : (phShow = !!(window.Placeholders && Placeholders.show()));
 
   // ── the satchel: what you carry, who's with you, what you've found ──
   const esc = t =>
@@ -3020,6 +3299,7 @@
     if (id === 'wrenford') return Math.random() < 0.75 ? 'wrenford' : 'library';
     if (id === 'old_schools') return 'library';
     if (id === 'hollowmere' || id === 'corvanthe_road') return 'corvanthe';
+    if (id === 'gilden') return Math.random() < 0.5 ? 'tabletop' : 'duel';
     if (INNER_MAPS.includes(id)) return 'wound';
     return Math.random() < 0.6 ? 'gleaners' : 'corvanthe'; // the outer sectors
   }
@@ -3101,7 +3381,12 @@
   })();
   // go to a map; at = a spawn name or [x, y]
   async function enterMap(id, at, instant) {
+    closeChart();
     if (busy) return;
+    if (isKid() && kidBarredMap(id) && !instant) {
+      toast("🚫 That way's too scary for now. Let's explore somewhere else!");
+      return;
+    }
     busy = true;
     keys.clear();
     target = null;
@@ -3125,6 +3410,7 @@
       if (data.interior && roomSpec && roomSpec.outside) await getMap(roomSpec.outside.map).catch(() => {}); // a room plays its town's theme
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
+      if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       setupMap(data);
       prefetchAround(data);
       {
@@ -3139,12 +3425,25 @@
       wiz.y = p[1];
       wiz.face = 1;
       unstick(); // never set down inside a wall (a stall's crates by the Undercroft's trapdoor)
+      // a saved spot indoors that the door can't reach (a pocket behind furniture, a lecture bench
+      // from an older save) would trap you: start at the door instead
+      if (Array.isArray(at) && MAP.interior) {
+        const d = data.spawns.door || data.spawns.start;
+        if (d && !navPath(d[0], d[1], wiz.x, wiz.y)) {
+          wiz.x = d[0];
+          wiz.y = d[1];
+          unstick();
+        }
+      }
       exitArmed = false; // arriving in an exit doesn't send you straight back
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
       if (!id.startsWith('room:')) visited.add(id);
-      if (Year) Year.onMap(folkApi);
-      if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
+      if (!isKid()) {
+        if (Year) Year.onMap(folkApi);
+        if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
+        if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
+      }
       save();
       syncMusic();
     } catch (err) {
@@ -3185,8 +3484,9 @@
           t: Date.now(),
           place: lastPlace,
           map: MAP.id,
-          x: Math.round(wiz.x),
-          y: Math.round(wiz.y),
+          // seated in a scene (a lecture), keep where you stood before sitting, not the bench
+          x: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
+          y: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
           found: [...found],
           inked: inked ? [...inked] : undefined,
           visited: [...visited],
@@ -3258,12 +3558,16 @@
     } // older saves knew only world-map places
   }
   function takeExit(x) {
-    if (Year && !MAP.interior) {
+    if (Year && !MAP.interior && !isKid()) {
       const no = Year.blockExit(folkApi, x);
       if (no) {
         toast(no);
         return;
       }
+    }
+    if (x.to && x.to.stairs) {
+      climb(x.to.stairs);
+      return;
     }
     if (x.to === 'out') {
       const o = roomSpec.outside;
@@ -3378,8 +3682,9 @@
           : '')
     );
   };
+  const kidBarredLoc = l => isKid() && (l.id === 'corvanthe' || (!!l.map && kidBarredMap(l.map)));
   function reachable(l) {
-    return !l.locked && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
+    return !l.locked && !kidBarredLoc(l) && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
   }
   function visible(l) {
     return l.known || found.has(l.id) || (l.seenFrom || []).some(id => found.has(id));
@@ -3387,7 +3692,10 @@
   function openWorld(mode) {
     worldMode = mode;
     worldOpen = true;
-    inkStart = new Map(); // a drawing cut short starts again keys.clear(); target=null; hideSay();
+    inkStart = new Map(); // a drawing cut short starts again
+    keys.clear();
+    target = null;
+    hideSay();
     const here = hereLoc(),
       [WW, WH] = worldDims();
     worldSel = here || null;
@@ -3432,8 +3740,8 @@
     } else if (isHere) {
       label = worldMode === 'travel' ? 'Stay here' : 'You are here';
       can = worldMode === 'travel';
-    } else if (l.locked) {
-      label = 'Not yet';
+    } else if (l.locked || kidBarredLoc(l)) {
+      label = kidBarredLoc(l) ? '🚫 Too scary' : 'Not yet';
     } else if (!reachable(l)) {
       label = 'Unknown';
     } else if (worldMode !== 'travel') {
@@ -3683,6 +3991,54 @@
       });
     });
   }
+  // Run the Narrows (js/sailing.js, from Captain Crake in Gilden): Explore steps aside like the Moriquende;
+  // a boarding fight uses your HP, and the run takes six hours at sea
+  function openSailing(o) {
+    if (!window.Sailing || busy) return;
+    const key = wizKeys[wizIdx];
+    busy = true;
+    keys.clear();
+    target = null;
+    hideSay();
+    save();
+    fade(true).then(() => {
+      running = false;
+      el.root.classList.remove('active');
+      fade(false);
+      syncMusic();
+      if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = chars[key];
+      window.Sailing.open({
+        explore: {
+          wizKey: key,
+          element: key === 'hero' && hero ? hero.elem : null,
+          runs: o.runs || 0,
+          cats: key === 'hero' && magic && !magic.grad ? magic.cats || [] : null,
+          tired: () => tired(),
+          hp: () => hpOf(key),
+          setHp: v => {
+            vit[key] = Math.max(0, Math.min(maxHp(key), Math.round(v)));
+          },
+          onEnd: res => {
+            addTime(6 * 60);
+            return o.onEnd ? o.onEnd(res) : null;
+          },
+          onClose: () => {
+            el.root.classList.add('active');
+            running = true;
+            busy = false;
+            resize();
+            syncMusic();
+            renderHp();
+            renderSpill();
+            save();
+            grace = 1.5;
+            last = performance.now();
+            requestAnimationFrame(frame);
+          }
+        }
+      });
+    });
+  }
   function forestEnd(q, sc) {
     q.years = (q.years || 0) + 1;
     const was = q.best ? FOREST_RANK.indexOf(q.best) : -1,
@@ -3794,7 +4150,16 @@
   const INK_MS = 2400,
     INK_GAP = 750,
     INK_WAIT = 400;
-  const INK_REACH = { city: 360, town: 330, university: 350, forest: 340, inn: 240, road: 180, hold: 260 }; // how much country a place clears
+  const INK_REACH = {
+    city: 360,
+    port: 340,
+    town: 330,
+    university: 350,
+    forest: 340,
+    inn: 240,
+    road: 180,
+    hold: 260
+  }; // how much country a place clears
   function inkProgress(shown, here, t) {
     if (!inked) inked = new Set(shown.map(l => l.id));
     const fresh = shown.filter(l => !inked.has(l.id) && !inkStart.has(l.id));
@@ -3962,6 +4327,40 @@
           g.lineTo(l.x + dx + 7, l.y + dy - 3);
           g.fill();
         }
+      } else if (l.kind === 'port') {
+        // a rich harbour city: a ring wall, towers and a dome, an anchor on the water side, a golden glow
+        const gl = g.createRadialGradient(l.x, l.y, 4, l.x, l.y, 64);
+        gl.addColorStop(0, 'rgba(255,205,90,0.42)');
+        gl.addColorStop(1, 'rgba(255,205,90,0)');
+        g.fillStyle = gl;
+        g.fillRect(l.x - 64, l.y - 64, 128, 128);
+        g.strokeStyle = '#3a2810';
+        g.fillStyle = '#3a2810';
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.arc(l.x, l.y, 22, Math.PI * 0.95, Math.PI * 2.05);
+        g.stroke();
+        for (const [dx, h] of [
+          [-15, 12],
+          [-6, 18],
+          [6, 15],
+          [15, 10]
+        ])
+          g.fillRect(l.x + dx - 3, l.y + 2 - h, 6, h);
+        g.beginPath();
+        g.arc(l.x, l.y - 16, 6, Math.PI, 0);
+        g.fill();
+        g.fillRect(l.x - 22, l.y + 1, 44, 4);
+        // the anchor below the quay line
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(l.x, l.y + 8);
+        g.lineTo(l.x, l.y + 22);
+        g.moveTo(l.x - 5, l.y + 11);
+        g.lineTo(l.x + 5, l.y + 11);
+        g.moveTo(l.x - 7, l.y + 17);
+        g.quadraticCurveTo(l.x, l.y + 26, l.x + 7, l.y + 17);
+        g.stroke();
       } else if (l.kind === 'inn') {
         // a wayside inn: one house, a hanging sign and a lit lantern
         g.fillStyle = '#3a2810';
@@ -4021,7 +4420,12 @@
         if (name)
           WorldInk.label(g, { text: l.name, x: lx, y: ly, style: 'danger', size: 22, upto: name.length });
       } else if (name) {
-        g.font = l.kind === 'inn' ? `italic 15px ${WorldInk.FELL}` : `20px ${WorldInk.FELL}`;
+        g.font =
+          l.kind === 'inn'
+            ? `italic 15px ${WorldInk.FELL}`
+            : l.kind === 'port'
+              ? `23px ${WorldInk.FELL}`
+              : `20px ${WorldInk.FELL}`;
         g.textAlign = 'left';
         const x0 = lx - g.measureText(l.name).width / 2;
         g.strokeStyle = 'rgba(228,212,168,0.85)';
@@ -4289,6 +4693,17 @@
       }
       return;
     }
+    if (chart) {
+      if (k === 'escape' || k === 'e') {
+        closeChart();
+        e.preventDefault();
+      } else if (k === '+' || k === '=') {
+        chart.setZ(chart.z * 1.5);
+      } else if (k === '-') {
+        chart.setZ(chart.z / 1.5);
+      }
+      return;
+    }
     if (bagOpen) {
       if (k === 'escape' || k === 'i') {
         closeBag();
@@ -4402,6 +4817,7 @@
   function applyMagic() {
     const d = chars && chars.hero;
     if (!d || !hero) return;
+    if (isKid() && !(magic && magic.grad)) magic = fullMagic(hero.elem); // a little explorer knows it all
     if (!magic) magic = freshMagic();
     d.known = magic;
     d.forbidden = [oppOf(hero.elem)];
@@ -4650,12 +5066,16 @@
     const t = document.getElementById('title-screen');
     const wk = document.getElementById('wk-screen'); // the Winks Table plays its own tavern music
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
+    const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
+    const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
     if (
       t &&
       t.classList.contains('active') &&
       !running &&
       !(wk && wk.classList.contains('active')) &&
-      !(fr && fr.classList.contains('active'))
+      !(fr && fr.classList.contains('active')) &&
+      !(mn && mn.classList.contains('active')) &&
+      !(sl && sl.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
@@ -4784,7 +5204,7 @@
         save();
       } // saved before the intro, so closing during it loses nothing
       // a new wizard gets the introduction scroll, with the theme playing on under it
-      if (h && !edit && window.ExploreIntro) await window.ExploreIntro.play(el.root, h);
+      if (h && !edit && window.ExploreIntro && !isKid()) await window.ExploreIntro.play(el.root, h);
     } finally {
       stopTheme();
       creating = false;
@@ -4871,7 +5291,7 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
-    else if (!(Folk && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
+    else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
   // (by length: TOAST_MS + TOAST_PER_CHAR, up to TOAST_MAX_MS), only count down
@@ -5053,7 +5473,7 @@
       if (moved > 0.1) hideSay();
     }
     if (grace > 0) grace -= dt;
-    if (Year && (yearT += dt) > 2) {
+    if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
       if (busy) return;
@@ -5804,7 +6224,13 @@
     'ruins25',
     'ruins26',
     'ruins27',
-    'ruins28'
+    'ruins28',
+    'ruins29',
+    'ruins30',
+    'ruins31',
+    'ruins32',
+    'ruins33',
+    'ruins34'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -5957,6 +6383,7 @@
     setWizard(Math.max(0, wizKeys.indexOf(saved || 'eldrin')));
     renderClock();
     renderTired();
+    if (isKid()) KID_PLACES.forEach(id => found.add(id)); // every place a little explorer may go is on the map
     if (!hero && window.ExploreHero && opts.random) await randomGraduate();
     else if (!hero && window.ExploreHero) await createHero(false);
     else {
@@ -5973,6 +6400,7 @@
     }, 7000);
   }
   function close() {
+    closeChart();
     save();
     stopTheme();
     running = false;
@@ -6200,6 +6628,8 @@
     _doors: () => doors,
     _rects: () => rects,
     _enterDoor: d => enterDoor(d),
+    _chart: id => openChart(id),
+    _climb: d => climb(d),
     _state: () => ({ gold, potions, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,

@@ -196,6 +196,7 @@
       <div class="mn-stock" id="mn-stock"></div>
       <div class="mn-top-btns">
         <span class="mn-speed" id="mn-speed"></span>
+        <button class="mn-btn" id="mn-music" type="button" title="Music on / off">\u266A\uFE0E</button>
         <button class="mn-btn" id="mn-help" type="button">?</button>
         <button class="mn-btn" id="mn-new" type="button" title="Start a new Delve">↺</button>
         <button class="mn-btn" id="mn-close" type="button">✕</button>
@@ -221,6 +222,15 @@
     <div class="mn-modal" id="mn-modal" hidden><div class="mn-card" id="mn-card"></div></div>`;
     document.body.appendChild(d);
     $('mn-close').onclick = close;
+    $('mn-music').onclick = () => {
+      const on = !musicOn();
+      try {
+        localStorage.setItem('wd-mine-music', on ? 'on' : 'off');
+      } catch (e) {}
+      if (on) Music.play();
+      else Music.stop();
+      renderMusic();
+    };
     $('mn-help').onclick = help;
     $('mn-new').onclick = () =>
       modal(
@@ -294,6 +304,158 @@
     });
     return d;
   }
+
+  // ── Mining music ───────────────────────────────────────────
+  // Six loops from tools/music/delve.py (audio/delve/): Hammer and Hold, Pick and Lantern, The Deep Seam
+  // Jig, Lamplight in the Deep, Ale at the Shift's End and Halls of the Stoneheart, upbeat and calm in turn. Each plays twice round (a gapless
+  // Web Audio loop), then crossfades into the next, in that order. ♪ turns it off (localStorage wd-mine-music).
+  // It starts from the tap that opened the Delve, so phones allow it; a blocked start retries on the next tap.
+  const DELVE_TUNES = ['hammer', 'work', 'jig', 'deep', 'ale', 'halls'],
+    DELVE_VOL = 0.6,
+    DELVE_TIMES = 2,
+    DELVE_FADE = 3;
+  const delveSrc = n => 'audio/delve/' + n + '.mp3?v=1';
+  const Music = (() => {
+    let ctx = null,
+      out = null,
+      cur = null,
+      el = null,
+      want = false,
+      pos = 0,
+      timer = 0,
+      token = 0,
+      blocked = false;
+    const bufs = {};
+    const load = n =>
+      bufs[n] ||
+      (bufs[n] = fetch(delveSrc(n))
+        .then(r => r.arrayBuffer())
+        .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))));
+    function fadeOut(v, sec) {
+      const t = ctx.currentTime;
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.linearRampToValueAtTime(0, t + sec);
+      setTimeout(
+        () => {
+          try {
+            v.src.stop();
+          } catch (e) {}
+        },
+        sec * 1000 + 100
+      );
+    }
+    function startTune(fade) {
+      const my = ++token,
+        n = DELVE_TUNES[pos % DELVE_TUNES.length];
+      load(n)
+        .then(buf => {
+          if (!want || my !== token) return;
+          const g = ctx.createGain(),
+            src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          src.connect(g);
+          g.connect(out);
+          const t = ctx.currentTime;
+          g.gain.setValueAtTime(fade ? 0 : 1, t);
+          if (fade) g.gain.linearRampToValueAtTime(1, t + DELVE_FADE);
+          src.start();
+          if (cur) fadeOut(cur, DELVE_FADE);
+          cur = { src, g };
+          clearTimeout(timer);
+          timer = setTimeout(
+            () => {
+              if (!want || my !== token) return;
+              pos++;
+              startTune(true);
+            },
+            (buf.duration * DELVE_TIMES - DELVE_FADE) * 1000
+          );
+          load(DELVE_TUNES[(pos + 1) % DELVE_TUNES.length]).catch(() => {}); // the next one, ready in time
+        })
+        .catch(fallback);
+    }
+    function play() {
+      want = true;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw 0;
+        if (!ctx) {
+          ctx = new AC();
+          out = ctx.createGain();
+          out.gain.value = 0;
+          out.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          const p = ctx.resume();
+          if (p && p.then)
+            p.then(() => {
+              if (ctx.state !== 'running') blocked = true;
+            });
+        }
+        const t = ctx.currentTime;
+        out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(out.gain.value, t);
+        out.gain.linearRampToValueAtTime(DELVE_VOL, t + 1.5);
+        if (!cur) startTune(false);
+      } catch (e) {
+        fallback();
+      }
+    }
+    function fallback() {
+      if (!want) return;
+      if (!el) {
+        el = new Audio();
+        el.onended = () => {
+          if (want) {
+            pos++;
+            el.src = delveSrc(DELVE_TUNES[pos % DELVE_TUNES.length]);
+            const p = el.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        };
+      }
+      if (!el.src) el.src = delveSrc(DELVE_TUNES[pos % DELVE_TUNES.length]);
+      el.volume = DELVE_VOL;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => (blocked = true));
+    }
+    function stop() {
+      want = false;
+      token++;
+      clearTimeout(timer);
+      if (el) el.pause();
+      if (ctx && cur) {
+        fadeOut(cur, 0.8);
+        cur = null;
+      }
+    }
+    ['pointerdown', 'keydown'].forEach(t =>
+      window.addEventListener(
+        t,
+        () => {
+          if (blocked && want) {
+            blocked = false;
+            play();
+          }
+        },
+        true
+      )
+    );
+    return { play, stop };
+  })();
+  const musicOn = () => {
+    try {
+      return localStorage.getItem('wd-mine-music') !== 'off';
+    } catch (e) {
+      return true;
+    }
+  };
+  function renderMusic() {
+    const b = $('mn-music');
+    if (b) b.style.opacity = musicOn() ? '1' : '0.45';
+  }
   const isOpen = () => {
     const d = $('mn-screen');
     return !!(d && d.classList.contains('active'));
@@ -308,6 +470,8 @@
       try {
         Explore.titleMusic();
       } catch (e) {}
+    renderMusic();
+    if (musicOn()) Music.play();
     start(false);
   }
   function close() {
@@ -315,6 +479,7 @@
     cancelAnimationFrame(raf);
     raf = 0;
     $('mn-screen').classList.remove('active');
+    Music.stop();
     if (ctx) {
       const c = ctx;
       ctx = null;
@@ -462,6 +627,7 @@
   // the tool bar button a tool belongs to
   const barOf = t => (isBuild(t) ? 'build' : t.startsWith('room') ? 'room' : t);
   function pickTool(t) {
+    hintFresh = true;
     if (t === 'build' || t === 'room') {
       // open (or close) that button's menu; the tool in hand stays until something is picked
       ui.menu = ui.menu === t ? null : t;
@@ -474,12 +640,19 @@
     renderSide(true);
   }
   function pickFromMenu(t) {
+    hintFresh = true;
     ui.tool = t;
     ui.menu = null;
     renderTools();
     renderSide(true);
   }
-  // what the tool in hand does, in a line over the tool bar (it changes with the tool; no need to dismiss it)
+  // what the tool in hand does, in a line over the tool bar (it changes with the tool; no need to dismiss it).
+  // It fades after HINT_MS so it isn't left over the floor you're marking out (tap the tool again to read it),
+  // and it and the toasts fade while you drag (the map's 'drawing' class).
+  const HINT_MS = 5000;
+  let hintT = 0,
+    hintFresh = false,
+    hintLast = '';
   function renderHint() {
     let text = '';
     if (ui.menu === 'build')
@@ -495,6 +668,14 @@
     const el = $('mn-hint');
     el.textContent = text;
     el.hidden = !text || (ui.tool === 'look' && !ui.menu);
+    if (hintFresh || text !== hintLast) {
+      hintFresh = false;
+      hintLast = text;
+      el.classList.remove('faded');
+      clearTimeout(hintT);
+      // a menu stays up until something's picked, so its question does too
+      if (!ui.menu) hintT = setTimeout(() => el.classList.add('faded'), HINT_MS);
+    }
     // sit above the tool bar, and above the menu when one is open
     const bar = $('mn-tools'),
       m = $('mn-menu');
@@ -526,7 +707,7 @@
       m.innerHTML = Object.entries(M.ROOMS)
         .map(
           ([k, R]) =>
-            `<button class="mn-btn${ui.tool === 'room:' + k ? ' on' : ''}" data-pick="room:${k}" type="button"><span class="mn-swatch" style="background:${R.col}"></span><small>${R.name}</small></button>`
+            `<button class="mn-btn${ui.tool === 'room:' + k ? ' on' : ''}" data-pick="room:${k}" type="button"><span class="mn-swatch" style="background:${R.col}">${R.icon}</span><small>${R.name}</small></button>`
         )
         .join('');
     m.querySelectorAll('[data-pick]').forEach(b => (b.onclick = () => pickFromMenu(b.dataset.pick)));
@@ -784,7 +965,7 @@
         );
       if (walls.length && wk / walls.length < 0.8)
         tips.push('smooth its walls for a third star (' + wk + ' / ' + walls.length + ' worked)');
-      return `${x}<b>${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
+      return `${x}<b>${R.icon} ${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
       <p class="mn-note">${ROOM_HELP[r.type]}</p>${tips.length ? '<p class="mn-note">To make it finer: ' + tips.join('; ') + '.</p>' : ''}
       <button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
     }
@@ -1469,6 +1650,11 @@
   }
 
   // ── the map ──
+  // the height the tool bar takes off the bottom of the map, so the layer fits above it and its last rows can be panned clear
+  function barInset() {
+    const b = $('mn-tools');
+    return b && b.offsetHeight ? b.offsetHeight + 12 : 0;
+  }
   function fitCanvas(reset) {
     const m = $('mn-map');
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1481,16 +1667,16 @@
     cv.height = h * dpr;
     cv.style.width = w + 'px';
     cv.style.height = h + 'px';
-    base = Math.min(w / W, (h - 8) / LH);
+    base = Math.min(w / W, (h - 8 - barInset()) / LH);
     if (reset) {
       view.zoom = Math.max(1, Math.min(4, MIN_TILE / base));
       const s = ts(),
         gy = Math.floor(LH / 2);
       view.ox = (w - W * s) / 2;
-      view.oy = (h - LH * s) / 2;
+      view.oy = (h - barInset() - LH * s) / 2;
       if (view.zoom > 1) {
         view.ox = 20;
-        view.oy = h / 2 - gy * s;
+        view.oy = (h - barInset()) / 2 - gy * s;
       }
     }
     clampView();
@@ -1499,9 +1685,10 @@
   function clampView() {
     const s = ts(),
       mw = W * s,
-      mh = LH * s;
+      mh = LH * s,
+      ah = ch - barInset(); // the map above the tool bar
     view.ox = mw < cw ? (cw - mw) / 2 : Math.min(40, Math.max(cw - mw - 40, view.ox));
-    view.oy = mh < ch ? (ch - mh) / 2 : Math.min(40, Math.max(ch - mh - 40, view.oy));
+    view.oy = mh < ah ? (ah - mh) / 2 : Math.min(40, Math.max(ah - mh - 40, view.oy));
   }
   function zoomBy(f, px, py) {
     if (px == null) {
@@ -1525,15 +1712,24 @@
   let pinch = null;
   function pDown(e) {
     cv.setPointerCapture(e.pointerId);
+    // the toast lets touches through; one that lands on it also dismisses it
+    const tEl = $('mn-toast');
+    if (tEl.classList.contains('on')) {
+      const r = tEl.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+        dismissToast();
+    }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     if (pts.size === 2) {
       ui.drag = null;
+      $('mn-map').classList.remove('drawing');
       const [a, b] = [...pts.values()];
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
       return;
     }
     const t = toTile(e.offsetX, e.offsetY),
       mark = ui.tool !== 'look' && ui.tool !== 'room';
+    if (mark) $('mn-map').classList.add('drawing');
     ui.drag = {
       sx: e.offsetX,
       sy: e.offsetY,
@@ -1579,6 +1775,7 @@
     if (pts.size < 2) pinch = null;
     const g = ui.drag;
     ui.drag = null;
+    if (!pts.size) $('mn-map').classList.remove('drawing');
     if (!g || pts.size) return;
     if (g.mark) {
       const tool = /^(wall|door|well)$/.test(ui.tool) ? 'build:' + ui.tool : ui.tool;
@@ -1710,6 +1907,299 @@
   let ROCK = ROCKS[0][0],
     ROCK_W = ROCKS[0][1];
   let durinImg = null;
+  // Room icons are emoji, drawn once per size into a small canvas and stamped with drawImage after that:
+  // colour-emoji text is slow to rasterise every frame on some phones.
+  const iconCache = new Map();
+  function roomIcon(ch, px) {
+    const k = ch + px;
+    let cv = iconCache.get(k);
+    if (!cv) {
+      if (iconCache.size > 200) iconCache.clear();
+      cv = document.createElement('canvas');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = cv.height = Math.ceil(px * dpr);
+      const g = cv.getContext('2d');
+      g.scale(dpr, dpr);
+      g.font = `${Math.round(px * 0.86)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(ch, px / 2, px * 0.55);
+      iconCache.set(k, cv);
+    }
+    return cv;
+  }
+
+  // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
+  function drawTile(c, x, y, s, gate) {
+    const t = S.tiles[M.idx(x, y)],
+      X = x * s,
+      Y = y * s;
+    if (!t.s) {
+      c.fillStyle = '#0d0c10';
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      // stone-sense: a faint shimmer of ore one tile into the dark
+      if (t.dm && nearSeen(x, y)) {
+        c.fillStyle = 'rgba(110,170,255,.22)';
+        c.beginPath();
+        c.arc(X + s * 0.35, Y + s * 0.6, s * 0.12, 0, 7);
+        c.arc(X + s * 0.65, Y + s * 0.4, s * 0.1, 0, 7);
+        c.fill();
+      }
+      if (t.o && t.o !== 'soil' && nearSeen(x, y)) {
+        c.fillStyle = M.ORES[t.o].col;
+        c.globalAlpha = 0.18;
+        c.beginPath();
+        c.arc(X + s / 2, Y + s / 2, s * 0.18, 0, 7);
+        c.fill();
+        c.globalAlpha = 1;
+      }
+      if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
+      return;
+    }
+    if (t.k === 'f' || t.p) {
+      // floor (pillars stand on it)
+      c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      c.strokeStyle = 'rgba(0,0,0,.12)';
+      c.lineWidth = 1;
+      c.strokeRect(X + 0.5, Y + 0.5, s - 1, s - 1);
+      if (t.o === 'soil') {
+        c.fillStyle = '#4c3520';
+        for (let k = 0; k < 4; k++)
+          c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
+      }
+    }
+    if (t.k === 'r' && !t.p) {
+      c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
+      c.fillRect(X, Y, s + 0.5, s + 0.5);
+      if (t.o === 'soil') {
+        c.fillStyle = '#5a4028';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+      }
+      if (t.rb) {
+        // cave-in rubble: a heap of broken stone
+        c.fillStyle = '#3a3430';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+        for (let k = 0; k < 6; k++) {
+          c.fillStyle = k % 2 ? ROCK[1] : ROCK[2];
+          const rx = X + (0.1 + hash(x, y, k) * 0.7) * s,
+            ry = Y + (0.1 + hash(x, y, k + 7) * 0.7) * s,
+            rs = s * (0.18 + hash(y, x, k) * 0.14);
+          c.beginPath();
+          c.moveTo(rx, ry + rs * 0.5);
+          c.lineTo(rx + rs * 0.4, ry);
+          c.lineTo(rx + rs, ry + rs * 0.3);
+          c.lineTo(rx + rs * 0.8, ry + rs);
+          c.lineTo(rx + rs * 0.1, ry + rs);
+          c.closePath();
+          c.fill();
+        }
+      } else if (t.en) {
+        // an engraved wall: a carved Arcana glyph in a gold-lit relief
+        c.fillStyle = '#8a7c68';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+        c.strokeStyle = 'rgba(30,24,18,.5)';
+        c.lineWidth = Math.max(1, s * 0.04);
+        c.strokeRect(X + s * 0.1, Y + s * 0.1, s * 0.8, s * 0.8);
+        c.fillStyle = 'rgba(240,210,140,.8)';
+        c.font = `${Math.max(8, s * 0.5)}px serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(
+          ENGRAVE_GLYPHS[Math.floor(hash(x, y, 3) * ENGRAVE_GLYPHS.length)],
+          X + s / 2,
+          Y + s * 0.55
+        );
+      } else if (!t.w)
+        for (let k = 0; k < 3; k++) {
+          c.fillStyle = 'rgba(0,0,0,.18)';
+          c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 5) * s * 0.85, s * 0.1, s * 0.1);
+        }
+      else if (t.bt) {
+        // a built wall: dressed blocks in courses, so it reads as masonry, not smoothed rock
+        c.fillStyle = '#8a7f74';
+        c.fillRect(X, Y, s + 0.5, s + 0.5);
+        c.strokeStyle = 'rgba(40,34,30,.55)';
+        c.lineWidth = Math.max(1, s * 0.04);
+        c.beginPath();
+        for (let r = 1; r < 3; r++) {
+          c.moveTo(X, Y + (s * r) / 3);
+          c.lineTo(X + s, Y + (s * r) / 3);
+        }
+        for (let r = 0; r < 3; r++) {
+          const off = r % 2 ? s / 2 : 0;
+          for (let k = off; k < s; k += s / 2) {
+            if (k === 0) continue;
+            c.moveTo(X + k, Y + (s * r) / 3);
+            c.lineTo(X + k, Y + (s * (r + 1)) / 3);
+          }
+        }
+        c.stroke();
+      } else {
+        c.strokeStyle = 'rgba(255,240,210,.28)';
+        c.lineWidth = Math.max(1, s * 0.05);
+        c.strokeRect(X + s * 0.12, Y + s * 0.12, s * 0.76, s * 0.76);
+      }
+      if (t.o && t.o !== 'soil') {
+        c.fillStyle = M.ORES[t.o].col;
+        for (let k = 0; k < 4; k++) {
+          c.beginPath();
+          c.arc(X + (0.2 + hash(x, y, k) * 0.6) * s, Y + (0.2 + hash(x, y, k + 3) * 0.6) * s, s * 0.09, 0, 7);
+          c.fill();
+        }
+        if (t.o === 'c') {
+          c.strokeStyle = 'rgba(255,255,255,.15)';
+          c.lineWidth = 1;
+          c.strokeRect(X + 1, Y + 1, s - 2, s - 2);
+        }
+      }
+      // a dug edge casts a shadow onto the floor beside it
+    }
+    if (t.p) {
+      // a pillar
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.beginPath();
+      c.ellipse(X + s * 0.55, Y + s * 0.6, s * 0.38, s * 0.3, 0, 0, 7);
+      c.fill();
+      const g = c.createRadialGradient(X + s * 0.4, Y + s * 0.38, s * 0.05, X + s / 2, Y + s / 2, s * 0.42);
+      g.addColorStop(0, t.w ? '#d8ccb8' : '#a2968a');
+      g.addColorStop(1, t.w ? '#857a6c' : ROCK[t.h]);
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(X + s / 2, Y + s / 2, s * 0.38, 0, 7);
+      c.fill();
+      if (t.w) {
+        c.strokeStyle = '#e8d49a';
+        c.lineWidth = Math.max(1, s * 0.05);
+        c.beginPath();
+        c.arc(X + s / 2, Y + s / 2, s * 0.3, 0, 7);
+        c.stroke();
+      }
+    }
+    if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
+    if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
+    drawMarks(c, t, X, Y, s);
+    if (t.fu) drawFurn(c, t, X, Y, s);
+    if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
+    if (t.wl) drawWell(c, X, Y, s);
+    if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
+    if (t.g) drawCrop(c, t, X, Y, s, x, y);
+  }
+
+  // ── the terrain cache ──
+  // The layer's tiles are drawn once into an off-screen canvas and stamped each frame with one drawImage.
+  // A tile is repainted only when its key (what its drawing depends on) changes; its eight neighbours are
+  // repainted with it, since doors, stone-sense and edge overlaps read them. Tiles that animate (a lit
+  // hearth, the memorial's candle, a well's ripple) are drawn live on top every frame. Zoomed in past
+  // TILE_CAP device pixels a tile, few tiles are on screen, so those alone are drawn straight to the map.
+  // The cache is drawn at the screen's own tile size and only its visible part is copied, 1:1, unsmoothed.
+  const TILE_CAP = 48;
+  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], full: 0, painted: 0, direct: 0 };
+  function tileKey(t) {
+    return (
+      t.k +
+      t.h +
+      t.o +
+      +t.s +
+      +t.d +
+      +t.p +
+      +t.m +
+      +t.w +
+      +!!t.r +
+      t.fu +
+      +t.fb +
+      t.g +
+      +!!t.cl +
+      '|' +
+      (t.b || '') +
+      +!!t.bt +
+      (t.cr ? Math.min(8, Math.round((t.cr / M.CAVE.grace) * 8)) + 1 : 0) +
+      (t.crop || '') +
+      +!!t.dm +
+      +!!t.dr +
+      +!!t.rb +
+      (t.sr || '') +
+      +!!t.wl +
+      +!!t.en
+    );
+  }
+  const isLive = t => t.wl || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
+  // repaint one tile: clip to it and draw it with its neighbours in drawing order
+  function paintTile(c, x, y, s, y0, gate) {
+    c.save();
+    c.beginPath();
+    c.rect(x * s, y * s, s, s);
+    c.clip();
+    c.fillStyle = '#08070a';
+    c.fillRect(x * s, y * s, s, s);
+    for (let b = y - 1; b <= y + 1; b++)
+      for (let a = x - 1; a <= x + 1; a++)
+        if (a >= 0 && a < W && b >= y0 && b < y0 + LH) drawTile(c, a, b, s, gate);
+    c.restore();
+  }
+  function drawTerrain(c, s, y0, gate) {
+    const cs = Math.round(s * dpr);
+    if (cs > TILE_CAP) {
+      // zoomed right in: draw only what's on screen
+      const xa = Math.max(0, Math.floor(-view.ox / s) - 1),
+        xb = Math.min(W - 1, Math.ceil((cw - view.ox) / s) + 1),
+        ya = Math.max(y0, y0 + Math.floor(-view.oy / s) - 1),
+        yb = Math.min(y0 + LH - 1, y0 + Math.ceil((ch - view.oy) / s) + 1);
+      for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) drawTile(c, x, y, s, gate);
+      tc.direct++;
+      return;
+    }
+    const sc = s,
+      gkey = [ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
+    let full = false;
+    if (!tc.cv) {
+      tc.cv = document.createElement('canvas');
+      tc.g = tc.cv.getContext('2d');
+    }
+    if (tc.gkey !== gkey || tc.S !== S) {
+      tc.gkey = gkey;
+      tc.S = S;
+      tc.cv.width = Math.ceil(W * s * dpr);
+      tc.cv.height = Math.ceil(LH * s * dpr);
+      tc.keys = [];
+      full = true;
+    }
+    const g = tc.g;
+    g.setTransform(dpr, 0, 0, dpr, 0, -y0 * s * dpr);
+    const dirty = new Set();
+    tc.live = [];
+    for (let y = y0; y < y0 + LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = S.tiles[M.idx(x, y)],
+          j = (y - y0) * W + x,
+          k = tileKey(t);
+        if (isLive(t)) tc.live.push([x, y]);
+        if (tc.keys[j] === k) continue;
+        tc.keys[j] = k;
+        if (full) continue;
+        for (let b = y - 1; b <= y + 1; b++)
+          for (let a = x - 1; a <= x + 1; a++)
+            if (a >= 0 && a < W && b >= y0 && b < y0 + LH) dirty.add(b * W + a);
+      }
+    if (full) tc.full++;
+    else tc.painted += dirty.size;
+    if (full) {
+      g.fillStyle = '#08070a';
+      g.fillRect(0, y0 * sc, W * sc, LH * sc);
+      for (let y = y0; y < y0 + LH; y++) for (let x = 0; x < W; x++) drawTile(g, x, y, sc, gate);
+    } else for (const i of dirty) paintTile(g, i % W, (i / W) | 0, sc, y0, gate);
+    const vx0 = Math.max(0, -view.ox),
+      vy0 = Math.max(0, -view.oy),
+      vw = Math.min(W * s, cw - view.ox) - vx0,
+      vh = Math.min(LH * s, ch - view.oy) - vy0;
+    if (vw > 0 && vh > 0) {
+      c.imageSmoothingEnabled = false;
+      c.drawImage(tc.cv, vx0 * dpr, vy0 * dpr, vw * dpr, vh * dpr, vx0, y0 * s + vy0, vw, vh);
+      c.imageSmoothingEnabled = true;
+    }
+    for (const [x, y] of tc.live) paintTile(c, x, y, s, y0, gate);
+  }
+
   function draw() {
     const c = cx,
       s = ts();
@@ -1720,181 +2210,12 @@
     const y0 = Y0();
     c.translate(view.ox, view.oy - y0 * s);
     [ROCK, ROCK_W] = ROCKS[ui.lz] || ROCKS[0];
-    const T = S.tiles,
-      gate = new Set(S.gate);
-    for (let y = y0; y < y0 + LH; y++)
-      for (let x = 0; x < W; x++) {
-        const t = T[M.idx(x, y)],
-          X = x * s,
-          Y = y * s;
-        if (!t.s) {
-          c.fillStyle = '#0d0c10';
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          // stone-sense: a faint shimmer of ore one tile into the dark
-          if (t.dm && nearSeen(x, y)) {
-            c.fillStyle = 'rgba(110,170,255,.22)';
-            c.beginPath();
-            c.arc(X + s * 0.35, Y + s * 0.6, s * 0.12, 0, 7);
-            c.arc(X + s * 0.65, Y + s * 0.4, s * 0.1, 0, 7);
-            c.fill();
-          }
-          if (t.o && t.o !== 'soil' && nearSeen(x, y)) {
-            c.fillStyle = M.ORES[t.o].col;
-            c.globalAlpha = 0.18;
-            c.beginPath();
-            c.arc(X + s / 2, Y + s / 2, s * 0.18, 0, 7);
-            c.fill();
-            c.globalAlpha = 1;
-          }
-          if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
-          continue;
-        }
-        if (t.k === 'f' || t.p) {
-          // floor (pillars stand on it)
-          c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          c.strokeStyle = 'rgba(0,0,0,.12)';
-          c.lineWidth = 1;
-          c.strokeRect(X + 0.5, Y + 0.5, s - 1, s - 1);
-          if (t.o === 'soil') {
-            c.fillStyle = '#4c3520';
-            for (let k = 0; k < 4; k++)
-              c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
-          }
-        }
-        if (t.k === 'r' && !t.p) {
-          c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
-          c.fillRect(X, Y, s + 0.5, s + 0.5);
-          if (t.o === 'soil') {
-            c.fillStyle = '#5a4028';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-          }
-          if (t.rb) {
-            // cave-in rubble: a heap of broken stone
-            c.fillStyle = '#3a3430';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-            for (let k = 0; k < 6; k++) {
-              c.fillStyle = k % 2 ? ROCK[1] : ROCK[2];
-              const rx = X + (0.1 + hash(x, y, k) * 0.7) * s,
-                ry = Y + (0.1 + hash(x, y, k + 7) * 0.7) * s,
-                rs = s * (0.18 + hash(y, x, k) * 0.14);
-              c.beginPath();
-              c.moveTo(rx, ry + rs * 0.5);
-              c.lineTo(rx + rs * 0.4, ry);
-              c.lineTo(rx + rs, ry + rs * 0.3);
-              c.lineTo(rx + rs * 0.8, ry + rs);
-              c.lineTo(rx + rs * 0.1, ry + rs);
-              c.closePath();
-              c.fill();
-            }
-          } else if (t.en) {
-            // an engraved wall: a carved Arcana glyph in a gold-lit relief
-            c.fillStyle = '#8a7c68';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-            c.strokeStyle = 'rgba(30,24,18,.5)';
-            c.lineWidth = Math.max(1, s * 0.04);
-            c.strokeRect(X + s * 0.1, Y + s * 0.1, s * 0.8, s * 0.8);
-            c.fillStyle = 'rgba(240,210,140,.8)';
-            c.font = `${Math.max(8, s * 0.5)}px serif`;
-            c.textAlign = 'center';
-            c.textBaseline = 'middle';
-            c.fillText(
-              ENGRAVE_GLYPHS[Math.floor(hash(x, y, 3) * ENGRAVE_GLYPHS.length)],
-              X + s / 2,
-              Y + s * 0.55
-            );
-          } else if (!t.w)
-            for (let k = 0; k < 3; k++) {
-              c.fillStyle = 'rgba(0,0,0,.18)';
-              c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 5) * s * 0.85, s * 0.1, s * 0.1);
-            }
-          else if (t.bt) {
-            // a built wall: dressed blocks in courses, so it reads as masonry, not smoothed rock
-            c.fillStyle = '#8a7f74';
-            c.fillRect(X, Y, s + 0.5, s + 0.5);
-            c.strokeStyle = 'rgba(40,34,30,.55)';
-            c.lineWidth = Math.max(1, s * 0.04);
-            c.beginPath();
-            for (let r = 1; r < 3; r++) {
-              c.moveTo(X, Y + (s * r) / 3);
-              c.lineTo(X + s, Y + (s * r) / 3);
-            }
-            for (let r = 0; r < 3; r++) {
-              const off = r % 2 ? s / 2 : 0;
-              for (let k = off; k < s; k += s / 2) {
-                if (k === 0) continue;
-                c.moveTo(X + k, Y + (s * r) / 3);
-                c.lineTo(X + k, Y + (s * (r + 1)) / 3);
-              }
-            }
-            c.stroke();
-          } else {
-            c.strokeStyle = 'rgba(255,240,210,.28)';
-            c.lineWidth = Math.max(1, s * 0.05);
-            c.strokeRect(X + s * 0.12, Y + s * 0.12, s * 0.76, s * 0.76);
-          }
-          if (t.o && t.o !== 'soil') {
-            c.fillStyle = M.ORES[t.o].col;
-            for (let k = 0; k < 4; k++) {
-              c.beginPath();
-              c.arc(
-                X + (0.2 + hash(x, y, k) * 0.6) * s,
-                Y + (0.2 + hash(x, y, k + 3) * 0.6) * s,
-                s * 0.09,
-                0,
-                7
-              );
-              c.fill();
-            }
-            if (t.o === 'c') {
-              c.strokeStyle = 'rgba(255,255,255,.15)';
-              c.lineWidth = 1;
-              c.strokeRect(X + 1, Y + 1, s - 2, s - 2);
-            }
-          }
-          // a dug edge casts a shadow onto the floor beside it
-        }
-        if (t.p) {
-          // a pillar
-          c.fillStyle = 'rgba(0,0,0,.35)';
-          c.beginPath();
-          c.ellipse(X + s * 0.55, Y + s * 0.6, s * 0.38, s * 0.3, 0, 0, 7);
-          c.fill();
-          const g = c.createRadialGradient(
-            X + s * 0.4,
-            Y + s * 0.38,
-            s * 0.05,
-            X + s / 2,
-            Y + s / 2,
-            s * 0.42
-          );
-          g.addColorStop(0, t.w ? '#d8ccb8' : '#a2968a');
-          g.addColorStop(1, t.w ? '#857a6c' : ROCK[t.h]);
-          c.fillStyle = g;
-          c.beginPath();
-          c.arc(X + s / 2, Y + s / 2, s * 0.38, 0, 7);
-          c.fill();
-          if (t.w) {
-            c.strokeStyle = '#e8d49a';
-            c.lineWidth = Math.max(1, s * 0.05);
-            c.beginPath();
-            c.arc(X + s / 2, Y + s / 2, s * 0.3, 0, 7);
-            c.stroke();
-          }
-        }
-        if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
-        if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
-        drawMarks(c, t, X, Y, s);
-        if (t.fu) drawFurn(c, t, X, Y, s);
-        if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
-        if (t.wl) drawWell(c, X, Y, s);
-        if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
-        if (t.g) drawCrop(c, t, X, Y, s, x, y);
-      }
+    const gate = new Set(S.gate);
+    drawTerrain(c, s, y0, gate);
     // the ring round the Mountain's Heart, once Durin has found it
     const HS = ui.lz === M.LAYERS.length - 1 && !S.ending && M.heartState(S);
     if (HS && HS.found)
-      for (const i of M.heartRing(S)) drawRingMark(c, T[i], (i % W) * s, ((i / W) | 0) * s, s);
+      for (const i of M.heartRing(S)) drawRingMark(c, S.tiles[i], (i % W) * s, ((i / W) | 0) * s, s);
     // daylight at the gate
     if (ui.lz === 0) {
       const gy = Math.floor(LH / 2);
@@ -1947,24 +2268,29 @@
       c.lineWidth = Math.max(1, s * 0.07);
       c.strokeRect(X + 1, Y + 1, w - 2, h - 2);
       c.globalAlpha = 1;
-      if (s >= 14) {
-        c.font = `bold ${Math.max(9, Math.floor(s * 0.42))}px Georgia,serif`;
-        c.textAlign = 'left';
-        c.textBaseline = 'middle';
-        // the name and stars where they fit, else the stars alone, else nothing (tap the room to read it).
+      if (s >= 9) {
+        // icon, name and stars where they fit; else icon and stars; else the icon alone.
         // Written on the wall just above the room, so it never covers the furniture in its top corner
         // (inside the room only when it's against the top of the map).
-        const st = '★'.repeat(M.roomStars(S, r));
-        let lab = R.name + ' ' + st;
-        if (c.measureText(lab).width > w - 6) lab = c.measureText(st).width <= w - 6 ? st : '';
-        if (lab) {
-          const fh = Math.max(9, Math.floor(s * 0.42)),
-            ly = r.y0 > 0 ? Y - fh * 0.62 : Y + fh * 0.7,
-            lw = c.measureText(lab).width;
+        const fh = Math.max(9, Math.floor(s * 0.42)),
+          ip = Math.round(fh * 1.15);
+        c.font = `bold ${fh}px Georgia,serif`;
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        const st = '★'.repeat(M.roomStars(S, r)),
+          room = w - 6 - ip - 3;
+        let lab = s >= 14 ? R.name + ' ' + st : st;
+        if (c.measureText(lab).width > room) lab = c.measureText(st).width <= room ? st : '';
+        if (ip <= w - 4) {
+          const ly = r.y0 > 0 ? Y - fh * 0.62 : Y + fh * 0.7,
+            lw = ip + (lab ? 3 + c.measureText(lab).width : 0);
           c.fillStyle = 'rgba(12,10,14,.62)';
           c.fillRect(X + 1, ly - fh * 0.62, lw + 6, fh * 1.24);
-          c.fillStyle = '#ffe9b0';
-          c.fillText(lab, X + 4, ly);
+          c.drawImage(roomIcon(R.icon, ip), X + 4, ly - ip / 2, ip, ip);
+          if (lab) {
+            c.fillStyle = '#ffe9b0';
+            c.fillText(lab, X + 4 + ip + 3, ly);
+          }
         }
       }
       if (ui.sel && ui.sel.kind === 'room' && ui.sel.id === r.id) {
@@ -2877,6 +3203,11 @@
     open,
     close,
     _state: () => S,
+    // _terrain(true) throws the terrain cache away, so the next frame redraws it whole
+    _terrain: reset => (
+      reset && (tc.gkey = ''),
+      { full: tc.full, painted: tc.painted, direct: tc.direct, live: tc.live.length }
+    ),
     _speed: setSpeed,
     _select: sel => {
       ui.sel = sel;
