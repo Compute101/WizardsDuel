@@ -69,6 +69,22 @@ for (const p of plan) {
   if (m) planned.push(m[1].split(',').map(v => eval(v.replace(/k/g, '0'))));
 }
 for (let k = 0; k < 4; k++) planned.push([3 + k * 4, gy + 2, 5 + k * 4, gy + 3]);
+// a planned room the stair has come up through (the deep spot can lie under the plan): a player would put
+// it somewhere else, so it's dug fresh off the gallery further east, the gallery run on to reach it
+let spareX = 33;
+function elsewhere(f) {
+  const m = /room:(\w+)', ([^)]*)\)/.exec(f.toString()),
+    [x0, y0, x1, y1] = m[2].split(',').map(v => eval(v.replace(/k/g, '0'))),
+    w = Math.abs(x1 - x0) + 1,
+    h = Math.abs(y1 - y0) + 1,
+    nx = spareX;
+  spareX += w + 1;
+  dig(31, gy - 1, nx + w, gy);
+  dig(nx, gy + 2, nx + w - 1, gy + 1 + h);
+  dig(nx, gy + 1);
+  planned.push([nx, gy + 2, nx + w - 1, gy + 1 + h]);
+  return () => M.designate(S, 'room:' + m[1], nx, gy + 2, nx + w - 1, gy + 1 + h);
+}
 const deepCut = {};
 const noWell = process.env.NOWELL === '1';
 const noArms = process.env.NOARMS === '1'; // NOARMS=1: the Thane's soldiers never come; DRAFT=1: two miners are drafted too // NOWELL=1: never sink a well (meltwater only)
@@ -80,13 +96,16 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     if (!p.done && s >= p[0] * M.DAY && s % 20 === 0) {
       const r = p[1]();
       if (!r || r.ok !== false) p.done = 1;
+      else if (/stair/.test(r.why || '')) p[1] = elsewhere(p[1]);
     }
   // like a player: follow any ore in sight, cut a passage to the deep spot once it's known (or to where
   // Durin will find it), and the stair down as soon as the quota allows; then the same on the next layer
   if (s % 30 === 5) {
     const z = S.depth;
     S.tiles.forEach((t, i) => {
-      if (t.s && t.k === 'r' && t.o && t.o !== 'soil' && !t.d && !t.sr && M.layerOf((i / M.W) | 0) >= 0) {
+      // ore in sight, and loam too until there's a farm
+      const want = t.o && (t.o !== 'soil' || !S.rooms.some(r => r.type === 'farm'));
+      if (t.s && t.k === 'r' && want && !t.d && !t.sr && M.layerOf((i / M.W) | 0) >= 0) {
         const x = i % M.W,
           y = (i / M.W) | 0;
         if (
@@ -102,7 +121,12 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     });
     // a well: dig out damp stone in sight beside the workings, then sink one on the first damp floor
     if (!noWell && !S.tiles.some(t => t.wl || t.b === 'well')) {
-      const wet = S.tiles.findIndex((t, i) => t.k === 'f' && t.dm && !t.r && !S.gate.includes(i));
+      // damp floor the crew can walk to (a sleeping hollow's floor is damp sometimes too, but out of reach)
+      const g = S.gate[0],
+        reach = M.distMap(S, g % M.W, (g / M.W) | 0).dist;
+      const wet = S.tiles.findIndex(
+        (t, i) => t.k === 'f' && t.s && t.dm && !t.vd && !t.fu && reach[i] >= 0 && !S.gate.includes(i)
+      );
       if (wet >= 0) M.designate(S, 'build:well', wet % M.W, (wet / M.W) | 0, wet % M.W, (wet / M.W) | 0);
       else
         S.tiles.forEach((t, i) => {
@@ -137,6 +161,29 @@ for (let s = 0; s < days * M.DAY; s += 1) {
       M.designate(S, 'dig', dx, Math.min(fy, dy + 2), dx, Math.max(fy, dy + 2));
     }
     if (!M.stairWhy(S, z) && !M.stairOf(S, z)) M.cutStair(S, z);
+  }
+  // like a player who has seen the blue shimmer: early on day 1, a passage to the nearest damp patch on
+  // the Topstone, for the well (an L from the main gallery, along its row and then up or down)
+  if (!noWell && s === Math.round(M.DAY * 0.3)) {
+    let best = -1,
+      bd = 1e9;
+    S.tiles.forEach((t, i) => {
+      const x = i % M.W,
+        y = (i / M.W) | 0;
+      if (!t.dm || M.layerOf(y) !== 0 || t.vd || t.pk) return;
+      const d = Math.abs(y - gy) + Math.max(0, x - 31) + Math.max(0, 3 - x);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    if (best >= 0) {
+      const bx = best % M.W,
+        by = (best / M.W) | 0,
+        cx = Math.max(3, Math.min(31, bx));
+      M.designate(S, 'dig', Math.min(cx, bx), by, Math.max(cx, bx), by);
+      M.designate(S, 'dig', cx, Math.min(gy, by), cx, Math.max(gy, by));
+    }
   }
   // with DRAFT=1, two miners take up arms on day 1 as well (the smith forges their hammers once there's bronze)
   if (
@@ -186,7 +233,7 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     S.tiles.forEach((t, i) => {
       const x = i % M.W,
         y = (i / M.W) | 0;
-      if (t.k === 'f' && t.dm && !t.r && !t.wl && !t.b && !S.gate.includes(i))
+      if (t.k === 'f' && t.dm && !t.r && !t.wl && !t.b && !S.gate.includes(i) && S.tiles.some(u => u.wl))
         if (!planned.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1))
           M.designate(S, 'room:grove', x, y, x, y);
       if (t.k === 'f' && t.cr > 0 && !t.b && !t.pr && !t.fu) M.designate(S, 'build:prop', x, y, x, y);
@@ -240,7 +287,9 @@ console.log(
   'wet',
   (S.wet || []).length,
   'reliefs',
-  S.reliefs || 0
+  S.reliefs || 0,
+  'rallies',
+  S.rallies || 0
 );
 console.log(
   'doors',

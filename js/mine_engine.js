@@ -104,6 +104,7 @@
     prop: { name: 'timber prop', inRoom: true, mat: 'plank' }
   };
   BUILDS.drain = { name: 'drain', inRoom: true }; // a grate: water runs into it and away
+  const BUILD_FIRST = { well: 1000, drain: 1000 };
   const buildMat = what => (BUILDS[what] && BUILDS[what].mat) || 'block';
   // ── Timber: timbercaps, a woody mushroom, grow on damp floor in a Timbercap grove (the farmer's), slower than
   // deepcaps (TIMBER.grow ×) but TIMBER.well × faster within TIMBER.wellR of a well. A harvest gives capwood,
@@ -1749,6 +1750,29 @@
     d.grudges.push({ why, t: S.t });
     logMsg(S, '📕 ' + d.name.split(' ')[0] + ': "' + why + '." (in the Ledger)');
   }
+  // ── Durin's rally: grudges can't stop a Delve for good. When half the crew (soldiers aside) have downed
+  // tools, once a day (RALLY.every) Durin talks them round: everyone strikes out their RALLY.strike oldest
+  // grudges and works through the rest for RALLY.s, time to fix what's wrong. He names the commonest grudge.
+  const RALLY = { every: DAY, strike: 2, s: DAY * 0.5 };
+  function rallyCheck(S) {
+    const crew = S.dwarves.filter(d => d.trade !== 'soldier');
+    const down = crew.filter(d => openGrudges(d) >= DOWN_TOOLS && !(d.rallied > S.t));
+    if (!crew.length || down.length * 2 < crew.length || S.t - (S.rallyT || -1e9) < RALLY.every) return;
+    S.rallyT = S.t;
+    S.rallies = (S.rallies || 0) + 1;
+    const count = {};
+    for (const d of crew) for (const g of d.grudges) count[g.why] = (count[g.why] || 0) + 1;
+    const worst = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    for (const d of crew) {
+      d.grudges.splice(0, RALLY.strike);
+      d.rallied = S.t + RALLY.s;
+    }
+    logMsg(
+      S,
+      'Durin: "Enough! Downing tools won\'t mend anything. Back to work, the lot of you, and we\'ll put it right."' +
+        (worst ? ' (The crew\'s worst grudge: "' + worst + '". Fix that first.)' : '')
+    );
+  }
   function settleGrudge(S, d, how) {
     if (!d.grudges.length) return;
     const g = d.grudges.shift();
@@ -1874,7 +1898,7 @@
       if (wall >= 0 && go({ type: 'mourn', tile: -1, at: wall, ph: 1, w: MOURN_S, why: grief.why }, wall))
         return;
     }
-    if (openGrudges(d) >= DOWN_TOOLS) {
+    if (openGrudges(d) >= DOWN_TOOLS && !(d.rallied > S.t)) {
       d.act = 'Has downed tools';
       idle(S, d, dm);
       return;
@@ -1882,7 +1906,7 @@
     const order = {
       // (timber work, CARPENTRY, is anyone's: props first, they hold up a cracking roof)
       miner: ['getpick', 'prop', 'dig', 'haul', ...CARPENTRY],
-      mason: ['rune', 'build', 'construct', 'cut', 'smooth', 'haul', 'dig'],
+      mason: ['rune', 'urgent', 'build', 'construct', 'cut', 'smooth', 'haul', 'dig'],
       farmer: ['harvest', 'plant', 'cook', 'prop', ...CARPENTRY, 'haul', 'dig'],
       brewer: ['brew', 'draw', 'melt', 'cook', 'prop', ...CARPENTRY, 'haul', 'dig'],
       smith: [
@@ -2063,7 +2087,8 @@
       T[best].cl = d.id;
       return true;
     }
-    if (kind === 'construct' || kind === 'constructwood' || kind === 'prop') {
+    // urgent: a well or a drain, before any furniture (the brewery waits on one, a flood on the other)
+    if (kind === 'construct' || kind === 'constructwood' || kind === 'prop' || kind === 'urgent') {
       let best = -1,
         stand = -1,
         bd = 1e9;
@@ -2072,12 +2097,16 @@
         if (!t.b || t.cl || t.k !== 'f') continue;
         const mat = buildMat(t.b);
         if (have(S, mat) < 1) continue;
-        if (kind !== 'construct' && mat !== 'plank') continue;
+        if ((kind === 'constructwood' || kind === 'prop') && mat !== 'plank') continue;
         if (kind === 'prop' && t.b !== 'prop') continue;
+        if (kind === 'urgent' && !BUILD_FIRST[t.b]) continue;
         const s = standBy(S, dm, i);
         if (s < 0) continue;
-        if (dm.dist[s] < bd) {
-          bd = dm.dist[s];
+        // a well and a drain come before anything else (the brewery waits on one, a flood on the other);
+        // then the nearest
+        const c = dm.dist[s] - (BUILD_FIRST[t.b] || 0);
+        if (c < bd) {
+          bd = c;
           best = i;
           stand = s;
         }
@@ -4741,6 +4770,7 @@
     }
     letterStep(S);
     caravanStep(S);
+    if (Math.floor(S.t / 10) !== Math.floor((S.t - dt) / 10)) rallyCheck(S);
     S.wanderT += dt;
     if (
       S.soldiersCame &&
@@ -5292,6 +5322,7 @@
     FLOOD,
     LAVA,
     RELIEF,
+    RALLY,
     SELF_FIX,
     bind,
     bindWhy,

@@ -874,3 +874,29 @@ drain is the sump, Durin says what to do and a button does it for you.
   spread to about 35 tiles and drained with Durin's drain, leaving 36 damp tiles; a magma breach crept 10 tiles,
   Durin's door was 4 tiles ahead of the edge, the spill set to obsidian and the pocket stayed molten; five props held
   a 9 × 11 hall's 15 cracked tiles for 3 days, warned once, then gave way together.
+
+## As built (the test sim fixed; wells first; Durin's rally)
+
+`tools/mine_sim.js` never sank a well, on any seed. Four causes, three of them the sim's and one the game's:
+- **The sim picked unreachable damp floor:** a sleeping hollow's floor is damp sometimes, and the sim took the
+  first damp floor tile anywhere, so it believed it had a well spot and never dug out a real damp patch. Now only
+  seen, reachable floor (`distMap` from the gate, not `vd`). It also digs an L-shaped passage to the nearest damp
+  patch early on day 1, as a player who has seen the blue shimmer would, follows loam until there's a farm, and
+  only makes groves once there's a well.
+- **The mason built furniture before the well:** his list had furniture (`build`) before anything marked
+  (`construct`), and of what's marked he took the nearest, so the well, far off by the damp patch, waited behind
+  every bed, table and door. That's the game's, not the sim's: now `urgent` comes first in his list, a well or a
+  drain (`BUILD_FIRST`) before any furniture, as the brewery waits on one and a flood on the other.
+- **The deep spot under the plan:** on some maps the Topstone's deep spot falls inside the planned workshop, the
+  stair gets cut there and the workshop can never be laid out, so there are no blocks at all. The sim now digs any
+  planned room the stair took fresh off the gallery further east (`elsewhere`).
+- **Downed tools for good (a soft-lock in the game):** with no workshop, no blocks, so no beds; the crew slept on
+  the floor, piled up grudges and downed tools, miners included, so nothing was ever dug again. Against the rule
+  that no Delve may be lost beyond recovery. Now **Durin's rally** (`RALLY`, `rallyCheck`): when half the crew
+  (soldiers aside) have downed tools, once a day he talks them round: everyone strikes out their two oldest
+  grudges and works through the rest for half a day (`d.rallied`), and he names the crew's commonest grudge so you
+  know what to fix. The sim prints `rallies`.
+
+Last run (10 days, seeds 1–12): every seed sinks its well and is ready for the soldiers (farm, well, brewery) on
+day 3–7 (it was never, on all but one); rallies 0–2 a run. Seeds 10 and 12 still lose miners to stonewakes: the
+sim never leads a fight.
