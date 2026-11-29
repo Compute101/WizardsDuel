@@ -4616,7 +4616,9 @@
     }
     el.cv.style.width = vw + 'px';
     el.cv.style.height = vh + 'px';
-    baseZoom = Math.max(0.62, Math.min(1.35, Math.min(vw / 620, vh / 620)));
+    // outdoors: close enough to see the character art (was / 620, capped at 1.35, which drew the
+    // wizard small; the user asked for it a little closer)
+    baseZoom = Math.max(0.8, Math.min(1.75, Math.min(vw / 480, vh / 480)));
     // a room fits the screen, walls and all
     if (MAP && MAP.interior)
       baseZoom = Math.max(
