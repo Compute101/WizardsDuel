@@ -7492,9 +7492,13 @@ function startEncounter(wizKey) {
 let exploreFight = null;
 // allies: [{key, level, hp, name}] fighters on your side (rescued gleaners), seated while there's room
 // (4 seats in all); a foe with wizard:true is a roster wizard leading a rival party. text: {win, lose}.
+// bind (the Stoneheart Delve): {by, runes:{rune, silverrune}, silver:[foe keys needing a silver rune],
+// never:[keys he can't bind now], cost:{key: runes}}:
+// while the `by` wizard (Durin) stands on your side, an Echo foe worn to half its HP or less is bound
+// instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
 // easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
 // foes at half strength and the easy AI for this fight only.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy }) {
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind }) {
   survival = null;
   encounterPending = false;
   if (easy)
@@ -7513,7 +7517,8 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
     low: Infinity,
     allies: allyList.length,
     text: text || {},
-    arena: arena || null
+    arena: arena || null,
+    bind: bind ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] }) : null
   };
   arenaFor(p2Key); // start loading the backdrop now (Explore preloads it on entering the map)
   multiMode = true;
@@ -7536,6 +7541,7 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true }) {
     const cfg = fighterCfg(f.key, f.level || 0);
     if (f.name) cfg.name = f.name.toUpperCase();
     if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+    if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
     if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
     // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
     // Bulldog gets the fat halberdier's own sprite and face; any other kind is stretched a little (1.3x at most)
@@ -11546,8 +11552,48 @@ function timeUp() {
 // 3–4 seats: whoever lands a knock-out claims a bounty, so allies race each other for the kill
 const ELEM_KO_BOUNTY = { hp: 12, mana: 5 };
 // 3–4 seats: knock out every seat at 0 HP; the duel ends when one team (or nobody) is left
+// Durin's binding in a Delve fight: once a round, an Echo foe at half its HP or less, while he stands
+function exploreBind() {
+  const B = exploreFight && exploreFight.bind;
+  if (!B || gs.bindRound === gs.round) return;
+  const me = seatTeam('p1');
+  const by = PLAYERS.find(
+    w => gs[w] && !gs[w].out && gs[w].hp > 0 && seatTeam(w) === me && seatKey(w) === B.by
+  );
+  if (!by) return;
+  const foes = PLAYERS.filter(w => gs[w] && seatTeam(w) !== me);
+  for (let i = 0; i < foes.length; i++) {
+    const w = foes[i],
+      st = gs[w];
+    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
+    // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
+    if ((B.never || []).includes(seatKey(w))) continue;
+    const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',
+      cost = (B.cost && B.cost[seatKey(w)]) || 1;
+    if (!(B.runes[rune] >= cost)) continue;
+    B.runes[rune] -= cost;
+    B.used[rune] = (B.used[rune] || 0) + cost;
+    B.bound.push(i);
+    gs.bindRound = gs.round;
+    st.hp = 0;
+    st.bound = true;
+    addFloat(seatX(w), bH * 0.22, '✨ Bound by ' + seatCfg(by).name + '!', '#ffe28a', 15);
+    if (!simMode)
+      vfxRing(seatX(w), wizFeetY(), ['#ffe28a', '#fff2b0', '#e2b84c'], 26, {
+        r: 0.1,
+        ry: 0.03,
+        spd: 0.5,
+        lift: -0.4,
+        out: false,
+        noGrav: true,
+        dec: 0.012
+      });
+    return;
+  }
+}
 function eliminateSeats() {
   dmgSource = null;
+  exploreBind();
   const down = activeSeats().filter(w => gs[w].hp <= 0);
   down.forEach((w, i) => {
     const st = gs[w];
@@ -11571,6 +11617,7 @@ function eliminateSeats() {
       ks = k && gs[k];
     if (!ks || ks.out || ks.hp <= 0 || (!ELEM_KO_BOUNTY.hp && !ELEM_KO_BOUNTY.mana)) return;
     if (seatCfg(w).fighter || seatCfg(k).fighter) return; // encounters: no bounty either way
+    if (gs[w].bound) return;
     const hp0 = ks.hp,
       mana0 = ks.mana;
     ks.hp = Math.min(ks.maxHp, ks.hp + ELEM_KO_BOUNTY.hp);
@@ -11639,7 +11686,11 @@ function showMultiEnd(team) {
       foeLeft: foeSeats.reduce((t, w) => t + (gs[w].out ? 0 : Math.max(0, gs[w].hp)), 0) / foeMax,
       hpEnd: Math.max(0, gs.p1.hp),
       maxHp: gs.p1.maxHp,
-      rounds: gs.round
+      rounds: gs.round,
+      // each foe seat's HP left (as a share of its max), and the ones Durin bound (by foe index)
+      foeHp: foeSeats.map(w => (gs[w].out ? 0 : Math.max(0, gs[w].hp) / gs[w].maxHp)),
+      bound: exploreFight.bind ? exploreFight.bind.bound.slice() : [],
+      runesUsed: exploreFight.bind ? Object.assign({}, exploreFight.bind.used) : {}
     };
     setTimeout(() => {
       battleRunning = false;

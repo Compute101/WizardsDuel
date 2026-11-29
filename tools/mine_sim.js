@@ -44,7 +44,10 @@ dig(24, gy + 5, 27, gy + 7); // workshop, through a door from the stockpile
 dig(23, gy + 6);
 dig(29, gy + 2, 31, gy + 4); // infirmary
 dig(30, gy + 1);
+dig(3, gy - 4, 4, gy - 3); // a carpenter's shop, off the gallery by the gate
+dig(3, gy - 2);
 const plan = [
+  [0.8, () => M.designate(S, 'room:carpentry', 3, gy - 4, 4, gy - 3)],
   [0.4, () => M.designate(S, 'room:workshop', 24, gy + 5, 27, gy + 7)],
   [0.6, () => M.designate(S, 'room:stockpile', 19, gy + 1, 22, gy + 6)],
   ...[0, 1, 2, 3].map(k => [0.9, () => M.designate(S, 'room:bedroom', 3 + k * 4, gy + 2, 5 + k * 4, gy + 3)]),
@@ -66,21 +69,43 @@ for (const p of plan) {
   if (m) planned.push(m[1].split(',').map(v => eval(v.replace(/k/g, '0'))));
 }
 for (let k = 0; k < 4; k++) planned.push([3 + k * 4, gy + 2, 5 + k * 4, gy + 3]);
+// a planned room the stair has come up through (the deep spot can lie under the plan): a player would put
+// it somewhere else, so it's dug fresh off the gallery further east, the gallery run on to reach it
+let spareX = 33;
+function elsewhere(f) {
+  const m = /room:(\w+)', ([^)]*)\)/.exec(f.toString()),
+    [x0, y0, x1, y1] = m[2].split(',').map(v => eval(v.replace(/k/g, '0'))),
+    w = Math.abs(x1 - x0) + 1,
+    h = Math.abs(y1 - y0) + 1,
+    nx = spareX;
+  spareX += w + 1;
+  dig(31, gy - 1, nx + w, gy);
+  dig(nx, gy + 2, nx + w - 1, gy + 1 + h);
+  dig(nx, gy + 1);
+  planned.push([nx, gy + 2, nx + w - 1, gy + 1 + h]);
+  return () => M.designate(S, 'room:' + m[1], nx, gy + 2, nx + w - 1, gy + 1 + h);
+}
 const deepCut = {};
-const noWell = process.env.NOWELL === '1'; // NOWELL=1: never sink a well (meltwater only)
+const noWell = process.env.NOWELL === '1';
+const noArms = process.env.NOARMS === '1'; // NOARMS=1: the Thane's soldiers never come; DRAFT=1: two miners are drafted too // NOWELL=1: never sink a well (meltwater only)
+if (noArms) S.soldiersCame = true;
+let readyDay = null;
 let logged = 0;
 for (let s = 0; s < days * M.DAY; s += 1) {
   for (const p of plan)
     if (!p.done && s >= p[0] * M.DAY && s % 20 === 0) {
       const r = p[1]();
       if (!r || r.ok !== false) p.done = 1;
+      else if (/stair/.test(r.why || '')) p[1] = elsewhere(p[1]);
     }
   // like a player: follow any ore in sight, cut a passage to the deep spot once it's known (or to where
   // Durin will find it), and the stair down as soon as the quota allows; then the same on the next layer
   if (s % 30 === 5) {
     const z = S.depth;
     S.tiles.forEach((t, i) => {
-      if (t.s && t.k === 'r' && t.o && t.o !== 'soil' && !t.d && !t.sr && M.layerOf((i / M.W) | 0) >= 0) {
+      // ore in sight, and loam too until there's a farm
+      const want = t.o && (t.o !== 'soil' || !S.rooms.some(r => r.type === 'farm'));
+      if (t.s && t.k === 'r' && want && !t.d && !t.sr && M.layerOf((i / M.W) | 0) >= 0) {
         const x = i % M.W,
           y = (i / M.W) | 0;
         if (
@@ -96,7 +121,12 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     });
     // a well: dig out damp stone in sight beside the workings, then sink one on the first damp floor
     if (!noWell && !S.tiles.some(t => t.wl || t.b === 'well')) {
-      const wet = S.tiles.findIndex((t, i) => t.k === 'f' && t.dm && !t.r && !S.gate.includes(i));
+      // damp floor the crew can walk to (a sleeping hollow's floor is damp sometimes too, but out of reach)
+      const g = S.gate[0],
+        reach = M.distMap(S, g % M.W, (g / M.W) | 0).dist;
+      const wet = S.tiles.findIndex(
+        (t, i) => t.k === 'f' && t.s && t.dm && !t.vd && !t.fu && reach[i] >= 0 && !S.gate.includes(i)
+      );
       if (wet >= 0) M.designate(S, 'build:well', wet % M.W, (wet / M.W) | 0, wet % M.W, (wet / M.W) | 0);
       else
         S.tiles.forEach((t, i) => {
@@ -132,6 +162,54 @@ for (let s = 0; s < days * M.DAY; s += 1) {
     }
     if (!M.stairWhy(S, z) && !M.stairOf(S, z)) M.cutStair(S, z);
   }
+  // like a player who has seen the blue shimmer: early on day 1, a passage to the nearest damp patch on
+  // the Topstone, for the well (an L from the main gallery, along its row and then up or down)
+  if (!noWell && s === Math.round(M.DAY * 0.3)) {
+    let best = -1,
+      bd = 1e9;
+    S.tiles.forEach((t, i) => {
+      const x = i % M.W,
+        y = (i / M.W) | 0;
+      if (!t.dm || M.layerOf(y) !== 0 || t.vd || t.pk) return;
+      const d = Math.abs(y - gy) + Math.max(0, x - 31) + Math.max(0, 3 - x);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    if (best >= 0) {
+      const bx = best % M.W,
+        by = (best / M.W) | 0,
+        cx = Math.max(3, Math.min(31, bx));
+      M.designate(S, 'dig', Math.min(cx, bx), by, Math.max(cx, bx), by);
+      M.designate(S, 'dig', cx, Math.min(gy, by), cx, Math.max(gy, by));
+    }
+  }
+  // with DRAFT=1, two miners take up arms on day 1 as well (the smith forges their hammers once there's bronze)
+  if (
+    process.env.DRAFT === '1' &&
+    s === Math.round(M.DAY) &&
+    !S.dwarves.some(d => d.drafted && d.trade !== 'soldier')
+  )
+    for (const d of S.dwarves.filter(d => d.trade === 'miner').slice(0, 2)) M.draft(S, d.id, true);
+  // Durin binds whatever's awake and within his reach, when he can (NOBIND=1: never)
+  if (process.env.NOBIND !== '1' && s % 10 === 5 && !S.durin.bind && !S.durin.down) {
+    const f = S.foes.find(q => q.state === 'awake' && q.hp > 0 && !M.bindWhy(S, q));
+    if (f) M.bind(S, f.id);
+  }
+  // answer the letters: take every specialist and kin, and others while the crew is under 16 (NOAPPS=1: none)
+  if (process.env.NOAPPS !== '1' && S.apps && S.apps.length && s % 20 === 10)
+    for (const a of S.apps.slice())
+      if (a.kin || M.SPECIAL[a.trade] || S.dwarves.length + (S.coming || []).length < 16)
+        M.acceptApp(S, a.id);
+  // trade with a caravan: sell gems, gold, silver and spare gear; buy food and ale when short
+  if (S.caravan && s % 30 === 20) {
+    for (const k of ['gems', 'gold', 'silver', 'heartsilver']) while ((S.stock[k] || 0) > 2) M.trade(S, k, 1);
+    for (const k of ['copper', 'tin']) while ((S.stock[k] || 0) > 12) M.trade(S, k, 1);
+    const crew = S.dwarves.length;
+    while ((S.stock.food || 0) < crew * 3 && M.trade(S, 'food', 1, true).ok);
+    while ((S.stock.ale || 0) < crew * 2 && M.trade(S, 'ale', 1, true).ok);
+  }
   // a door on every way into a room (the way a player would, before it can earn a second star)
   if (s % 30 === 15)
     for (const r of S.rooms)
@@ -149,7 +227,25 @@ for (let s = 0; s < days * M.DAY; s += 1) {
       }
     });
   }
+  // timber: a grove on any damp floor that isn't spoken for; props under a cracking roof; a flood or a
+  // breach: do what Durin says
+  if (s % 30 === 25) {
+    S.tiles.forEach((t, i) => {
+      const x = i % M.W,
+        y = (i / M.W) | 0;
+      if (t.k === 'f' && t.dm && !t.r && !t.wl && !t.b && !S.gate.includes(i) && S.tiles.some(u => u.wl))
+        if (!planned.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1))
+          M.designate(S, 'room:grove', x, y, x, y);
+      if (t.k === 'f' && t.cr > 0 && !t.b && !t.pr && !t.fu) M.designate(S, 'build:prop', x, y, x, y);
+    });
+    if (S.alert && !S.alert.asked) M.durinSays(S);
+  }
   M.tick(S, 1);
+  // when the hold could feed soldiers (they may have come sooner, if a hollow woke)
+  if (s % 30 === 0 && readyDay == null) {
+    const R = M.soldiersReady(S);
+    if (R.farm && R.well && R.brewery) readyDay = M.dayOf(S);
+  }
 }
 const eye = M.notePatterns(S).eye;
 const dug = S.tiles.filter(t => t.k === 'f').length,
@@ -166,10 +262,34 @@ console.log(
     .join(', '),
   'well',
   S.tiles.some(t => t.wl),
+  'bound',
+  S.bound || 0,
+  'runes',
+  (S.stock.rune || 0) + '/' + (S.stock.silverrune || 0),
   'cave-ins',
   S.caveIns || 0,
   'dead',
-  S.dead.map(d => d.name).join(', ') || 'none'
+  S.dead
+    .map(
+      d =>
+        d.name + (d.warrior ? ' ⚔' : '') + ' ' + d.trade + ' d' + d.day + ' (' + d.how.split(' on ')[0] + ')'
+    )
+    .join(', ') || 'none',
+  'elementals slain',
+  S.foeKills || 0,
+  'props',
+  S.tiles.filter(t => t.pr > S.t).length,
+  'floods',
+  (S.pockets || [])
+    .filter(p => p.open)
+    .map(p => p.kind)
+    .join(',') || 'none',
+  'wet',
+  (S.wet || []).length,
+  'reliefs',
+  S.reliefs || 0,
+  'rallies',
+  S.rallies || 0
 );
 console.log(
   'doors',
@@ -203,5 +323,39 @@ for (const d of S.dwarves)
     d.pick ? '| ' + d.pick.kind + ' pick ' + d.pick.uses : '',
     d.hurt ? '| hurt' : ''
   );
+console.log(
+  'soldiers',
+  S.soldiersCame ? 'came day ' + (S.soldiersT / M.DAY + 1).toFixed(1) : 'not yet',
+  '· farm, well and brewery ready',
+  readyDay ? 'day ' + readyDay : 'never'
+);
+const ren = M.renown(S);
+console.log(
+  'crew',
+  S.dwarves.length,
+  'arrived',
+  S.arrived || 0,
+  'owed',
+  (S.owed || []).length,
+  'trades',
+  Object.entries(S.dwarves.reduce((m, d) => ((m[d.trade] = (m[d.trade] || 0) + 1), m), {}))
+    .map(([k, n]) => k + ' ' + n)
+    .join(', '),
+  'renown',
+  ren.total,
+  'tier',
+  ren.tier,
+  ren.parts.map(p => p[0] + ' ' + p[1]).join('; ')
+);
+console.log(
+  'assays',
+  Object.entries(S.assays || {})
+    .map(([z, a]) => 'L' + (+z + 1) + ' ' + a.total + '★ ' + JSON.stringify(a.stars))
+    .join(' | ') || 'none',
+  'traded',
+  S.traded || 0,
+  'credit',
+  S.credit || 0
+);
 console.log('log tail:');
 S.log.slice(-14).forEach(l => console.log('  d' + (Math.floor(l.t / M.DAY) + 1), l.msg));

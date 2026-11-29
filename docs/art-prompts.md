@@ -55,6 +55,29 @@ The fat Bulldogs, the seated students, the lecturers and the examiner are done (
 
 ---
 
+## 1c. The Stoneheart Delve's battle figures
+
+The duels you lead in Durin's mine (`docs/mine-design.md`, "As built (step 4)") use stand-ins: the
+Echoes' Earth art for the elementals, the Echoes' Fire art for the ember-wake, the soldier shrunk to a
+dwarf's height for the warrior, and the Quarry Ward's painting (an open quarry in daylight, not a mine)
+for the backdrop. Same format and shared prompt as 1b above (black background, facing right, the figure
+filling the height; the game sets the sizes in `fighters.json`).
+
+| File | Stands in now | Used by | [DESCRIPTION] |
+|---|---|---|---|
+| `mine_wight.png` | `sprites/echoes/earth_weak.png` | `fighters.json` `mine_wight` (sprite, face) | a shard-wight, a small earth elemental: a hunched figure of split grey granite slabs held together by nothing, jagged shards for fingers, two cold blue lights for eyes in a crack of a face, loose grit trickling from its joints. Lurching forward, claws out |
+| `mine_stonewake.png` | `sprites/echoes/earth_strong.png` | `fighters.json` `mine_stonewake` | a stonewake, a great earth elemental, twice a dwarf's height: a hulking body of dark basalt boulders, moss and old tool marks on its shoulders, a seam of glowing pale-blue ore running down its chest like a vein, a slab of a head with deep-set glowing eyes, huge fists of rock. Stepping forward, one fist raised |
+| `mine_crystal.png` | `sprites/echoes/earth_strong.png` | `fighters.json` `mine_crystal` | a crystal wight of the Glimmerdark: a tall, thin figure grown out of violet and white quartz, clusters of crystal points along its back and arms, light caught and glinting inside it, a face of faceted stone with a cold white glow. Arms spread, crystal claws |
+| `mine_ember.png` | `sprites/echoes/fire_strong.png` | `fighters.json` `mine_ember` | an ember-wake of the Emberdeep: a bulky elemental of black cooling lava, its cracks glowing orange and yellow, smoke curling off its shoulders, molten drips at its fingers, eyes like coals. Hunched, heavy, a fist glowing hot |
+| `mine_heart.png` | `sprites/echoes/earth_strong.png` at 1.6 height | `fighters.json` `mine_heart` | the Mountain's Heart, the great elemental at the root of a mountain: a huge hunched figure of living rock veined with glowing violet heartsilver, a slow pulse of light in its chest like a heartbeat, crystals and old roots grown into its shoulders, eyes like deep amethyst lamps. Rising up, massive and ancient |
+| `mine_warrior.png` | `sprites/soldier.png` at 0.72 height | `fighters.json` `mine_warrior` | a dwarf warrior of the Anvilfells: short, very broad, a braided red-brown beard tucked into his belt, a round iron helm with a nose guard, a bronze scale hauberk over a padded jerkin, heavy boots; a big bronze war-hammer held in both hands and a round shield with an anvil emblem on his back. Planted square, ready to swing |
+
+**Backdrop:** `backgrounds/mine.jpg` (1672 × 941, like the other arena paintings): *the underground
+working of a dwarven mine by lantern light: a wide hewn gallery with square stone pillars and smoothed
+walls carved with runes, rails and an ore cart, a rough tunnel mouth into raw rock at one side, glints of
+ore in the walls, a floor wide enough for a fight in the foreground. Painted, moody, no people.* Then set
+`arena:'mine'` in `leadFight` in `js/mine.js` and in the five `mine_*` entries in `fighters.json`.
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -395,7 +418,17 @@ House rules for both: "Top-down, straight overhead pixel-art game tiles for an u
 1. **Delve sheet 1, stone and floor:** "Raw rock in five tints (grey Topstone, rusty Ironroots, blue-black Glimmerdark, red-brown Emberdeep, pale gold-flecked Heartstone), each with two variants; the same five smoothed (a polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold, heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a cave-in; a built masonry wall in dressed blocks; a round pillar rough and smoothed; a wooden door with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with dark water; a damp patch; a crack across a floor tile."
 2. **Delve sheet 2, furniture:** "One tile each, seen from above: a dwarf's bed with a blue blanket, a stone table with four stools, a mason's bench with chisels, a brewing still with copper coils, a kitchen hearth with a pot, an anvil, a forge, a keg on a stand, an infirmary cot, a weapon rack, a memorial plaque with a candle, stockpile crates, a mushroom bed (sprouting and ripe), a barley bed (sprouting and ripe)."
 
-Lit hearths, the memorial candle and the well's ripple stay animated in code over the art. The dwarves stay as code-drawn figures with their trade icons until a small figure sheet is wanted (`docs/mine-design.md`, "Art needed").
+   Add to sheet 2 (pieces built since): "a rune anvil (a small dark anvil with a glowing blue rune on its face, silver wire coiled beside it), a runesmith's tool rack, a carved rune-stone lying on the floor (a grey slab with a gold rune), a silver rune (the same, inlaid with bright silver)."
+   Add to sheet 2 (timber, built since): "a carpenter's bench (a trestle with a plank and a saw), a wooden door seen from above (paler planks than the stone door's slab), a timber prop (a post with a head-beam), a drain grate in the floor, timbercaps (thick woody brown stalks with flat dark caps, sprouting and ripe), a bucket, a stack of planks, a pile of capwood."
+   Add to sheet 1 (water and magma): "shallow and deep water over a stone floor (two tiles), molten magma (bright orange with a dark crust, two variants), obsidian rock (glassy black with violet glints), and a faint blue and a faint red shimmer in dark rock, for water and magma heard behind it."
+   Add to sheet 1: "a smoothed wall carved with one large Greek-style glyph in gold-lit relief (four versions, different glyphs: Δ, Ψ, Ω, ✸), and a ring-stone of the Mountain's Heart (a dark smoothed block with a thin glowing violet seam round its edge)."
+3. **Delve sheet 3, figures on the map:** "Tiny top-down-ish figures for a dwarf colony game (seen from above and a little in front, about 40 × 48 px each, a big head and beard so they read at 20 px), each facing down. Dwarves, one per trade, each with the tool that tells it apart: a miner with a pick and a lantern on his helmet; a mason with a chisel and mallet; a farmer with a hoe and a sack; a brewer with a foaming tankard; a smith with a hammer and leather apron; a tavern keeper with a tray of mugs; a soldier in a round helm with a war-hammer and round shield; a bonesetter with a bag and bandages; a runesmith in a blue hood with a glowing rune; an engraver with a fine chisel. Then Durin (white beard to his belt, a staff topped with a stone, a grey travelling cloak). Then five elementals, one each, about the same size: a shard-wight (a hunched figure of grey granite shards with two blue eye-lights), a stonewake (a hulking boulder body, larger, 64 × 64), a crystal wight (violet quartz), an ember-wake (black lava with orange cracks) and the Mountain's Heart (96 × 96, rock veined with violet heartsilver, a glowing heart in its chest)." Today they're code-drawn (`drawDwarf`, `drawFoe` in `js/mine.js`) with trade icons; the code keeps the HP bars, the bound servants' gold glow and the enraged red eyes over the art.
+
+Lit hearths, the memorial candle and the well's ripple stay animated in code over the art.
+
+#### 5h. Stonedeep's gatehouse (planned walkable map)
+
+Stonedeep is only a world-map stop now (`kind:'hold'` in `maps/world.json`, ⛏ Go down into the Delve and 🛏 the guest-hall from its panel). A walkable gatehouse map would follow the Explore towns' 3/4 view at the first sheets' scale (a cottage about 220 × 265). Prompt: "Pixel-art game pieces, 3/4 top-down like the attached town sheets, same scale, loose on a flat #101217 background, 16 px gaps, no labels: a great dwarf gate cut into a mountainside (carved stone doors with an anvil emblem, two huge bearded statues either side, braziers), a stone guest-hall with a turf roof and a lantern, a covered smithy with a glowing forge, an ore-cart rail line with two carts, a stack of timber props, barrels of ale, a stone well with a winch, a caravan wagon with an ox, snowy boulders and pine trees for the edges, a rough stone road tile, a flagstone courtyard tile with its edge pieces, a banner post with a red-and-gold anvil banner, a notice board of letters." Once it arrives it would be built like the other maps (`tools/mapgen/stonedeep.js`) with the guest-hall and the Delve's door as fixed rooms.
 
 ---
 
