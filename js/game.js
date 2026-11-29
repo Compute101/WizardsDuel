@@ -7536,6 +7536,7 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true }) {
     const cfg = fighterCfg(f.key, f.level || 0);
     if (f.name) cfg.name = f.name.toUpperCase();
     if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+    if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
     // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
     // Bulldog gets the fat halberdier's own sprite and face; any other kind is stretched a little (1.3x at most)
     if (/^bulldog /i.test(f.name || '') && Math.random() < 0.5) {
