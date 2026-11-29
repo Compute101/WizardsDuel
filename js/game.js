@@ -10551,7 +10551,14 @@ function elemTickEffects(who) {
 // ── OPTIONS (⚙ on the title screen; kept in this browser) ──
 // longDuels: 'draw' ends a duel that reaches roundLimit as a draw; 'sudden' starts sudden death instead
 // diff / ai: ritual difficulty (diffName) and opponent AI (aiDifficulty)
-const GAME_OPTIONS = { longDuels: 'draw', roundLimit: 50, diff: 'normal', ai: 'normal', music: true }; // music: battle music on/off
+const GAME_OPTIONS = {
+  longDuels: 'draw',
+  roundLimit: 50,
+  diff: 'normal',
+  ai: 'normal',
+  music: true,
+  glyphSound: 'voice'
+}; // music: battle music on/off; glyphSound: 'voice' / 'chime' / 'off' (GLYPH SOUNDS)
 try {
   Object.assign(GAME_OPTIONS, JSON.parse(localStorage.getItem('wd-options') || '{}'));
 } catch (e) {}
@@ -12151,6 +12158,194 @@ function mgSpawnInterval(n, delay, tail) {
 // wanted pulses gold, the slot row reveals the rest of the sequence, and a FIZZLED banner
 // says why. Success: a short gold flash and SPELL WOVEN.
 const MG_SYMS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
+
+// ── GLYPH SOUNDS (shared) ──────────────────────────────────
+// Every glyph has its own sound, so the sequence can be heard as well as seen. Each sequence glyph
+// sounds once as it appears in the watch phase (mgHear, called where a minigame first draws it;
+// noise and Dispel's decoys stay silent), and a correct tap (or a tile turned in the tile match) plays its chime. GAME_OPTIONS.glyphSound
+// (Options → Glyph sounds): 'voice' says the glyph's Wrenford name (the primers' names, ExploreStudy
+// NAMES) through the browser's speech synthesis over a quiet chime that keeps the timing exact;
+// 'chime' plays the chime alone; 'off'. With no speech synthesis, voice falls back to the chime.
+// Chimes: one note of D minor pentatonic per glyph (MG_GLYPH_NOTE, semitones from D4, so any
+// sequence sounds like a tune) in one of four timbres (MG_GLYPH_TONE).
+const MG_GLYPH_WORDS = [
+  'Bolt',
+  'Peak',
+  'Well',
+  'Fork',
+  'Arch',
+  'Knot',
+  'Moon',
+  'Star',
+  'Wheel',
+  'Seal',
+  'Eye',
+  'Spindle'
+];
+const MG_GLYPH_NOTE = [24, 7, -5, 12, 0, 3, 15, 19, 10, -2, 17, 5];
+const MG_GLYPH_TONE = [
+  'zap',
+  'pluck',
+  'glass',
+  'pluck',
+  'bell',
+  'glass',
+  'glass',
+  'bell',
+  'bell',
+  'pluck',
+  'glass',
+  'bell'
+];
+const MG_SOUND_VOL = 0.32;
+const mgSound = { ctx: null, voice: null, voices: false };
+function mgSoundMode() {
+  let m;
+  try {
+    m = GAME_OPTIONS.glyphSound;
+  } catch (e) {} // not declared yet during load
+  return m === 'off' || m === 'chime' ? m : 'voice';
+}
+function mgAudio() {
+  try {
+    if (!mgSound.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      mgSound.ctx = new AC();
+    }
+    if (mgSound.ctx.state === 'suspended') mgSound.ctx.resume().catch(() => {});
+    return mgSound.ctx;
+  } catch (e) {
+    return null;
+  }
+}
+// Phones only allow sound after a tap: open the audio and speech on the first one.
+function mgSoundUnlock() {
+  mgAudio();
+  try {
+    if (window.speechSynthesis && !mgSound.voices) {
+      mgSound.voices = true;
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, mgSoundUnlock, { passive: true }));
+// An English voice, a deeper one if the device has a choice of names it knows.
+function mgPickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    if (!vs.length) return null;
+    const en = vs.filter(v => /^en/i.test(v.lang));
+    const pool = en.length ? en : vs;
+    const pref = pool.find(v => /daniel|arthur|george|male|uk|gb/i.test(v.name + ' ' + v.lang)) || pool[0];
+    mgSound.voice = pref;
+    return pref;
+  } catch (e) {
+    return null;
+  }
+}
+function mgChime(ai, vol) {
+  const ac = mgAudio();
+  if (!ac || ac.state !== 'running') return;
+  const f = 293.66 * Math.pow(2, MG_GLYPH_NOTE[ai] / 12),
+    t = ac.currentTime + 0.01,
+    v = (vol == null ? 1 : vol) * MG_SOUND_VOL,
+    tone = MG_GLYPH_TONE[ai];
+  const out = ac.createGain();
+  out.connect(ac.destination);
+  const osc = (type, freq) => {
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    return o;
+  };
+  const env = (g, peak, len, atk) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + (atk || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  };
+  let len = 0.9;
+  if (tone === 'bell') {
+    // FM bell: a sine carrier rung by an inharmonic modulator
+    const c = osc('sine', f),
+      m = osc('sine', f * 3.5),
+      mg = ac.createGain();
+    mg.gain.setValueAtTime(f * 2.2, t);
+    mg.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.7);
+    m.connect(mg).connect(c.frequency);
+    c.connect(out);
+    env(out, v, (len = 1.1));
+    [c, m].forEach(o => (o.start(t), o.stop(t + len)));
+  } else if (tone === 'glass') {
+    // glass: the note with a high, quickly fading partial
+    const a = osc('sine', f),
+      b = osc('sine', f * 2.76),
+      bg = ac.createGain();
+    env(bg, 0.5, 0.35);
+    a.connect(out);
+    b.connect(bg).connect(out);
+    env(out, v * 0.9, (len = 0.95), 0.02);
+    [a, b].forEach(o => (o.start(t), o.stop(t + len)));
+  } else if (tone === 'pluck') {
+    const a = osc('triangle', f),
+      lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(f * 8, t);
+    lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.4);
+    a.connect(lp).connect(out);
+    env(out, v * 1.1, (len = 0.55), 0.004);
+    a.start(t);
+    a.stop(t + len);
+  } else {
+    // zap: a crackling saw that drops onto the note
+    const a = osc('sawtooth', f * 2),
+      lp = ac.createBiquadFilter();
+    a.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(f * 6, t);
+    lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.45);
+    a.connect(lp).connect(out);
+    env(out, v * 0.55, (len = 0.5), 0.003);
+    a.start(t);
+    a.stop(t + len);
+  }
+}
+function mgSpeak(ai) {
+  try {
+    if (!window.speechSynthesis) return false;
+    const u = new SpeechSynthesisUtterance(MG_GLYPH_WORDS[ai]);
+    const vc = mgSound.voice || mgPickVoice();
+    if (vc) u.voice = vc;
+    u.lang = vc ? vc.lang : 'en-GB';
+    u.rate = 1.15;
+    u.pitch = 0.75;
+    u.volume = 1;
+    speechSynthesis.speak(u);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+// A glyph of the sequence appearing: its sound, once per glyph (o is the glyph's state object).
+function mgHear(o, ai) {
+  if (!o || o._heard) return;
+  o._heard = true;
+  const mode = mgSoundMode();
+  if (mode === 'off') return;
+  if (mode === 'voice' && mgSpeak(ai)) mgChime(ai, 0.45);
+  else mgChime(ai);
+}
+// A correct tap in the input phase: its chime.
+function mgTapSound(ai) {
+  if (mgSoundMode() !== 'off') mgChime(ai, 0.8);
+}
+function mgSoundStop() {
+  try {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  } catch (e) {}
+}
 const MG_FAIL_MS = 1300,
   MG_WIN_MS = 750;
 const MG_SLOT = 26,
@@ -12447,6 +12642,7 @@ function mgDrawWin(info, snap, e, dur) {
 // or bannerY for layouts without a keyboard}. Runs on mazeRAF so the training-mode exit
 // button still cancels it.
 function mgEnd(ok, info, cb) {
+  mgSoundStop();
   const snap = document.createElement('canvas');
   snap.width = mc.width;
   snap.height = mc.height;
@@ -12646,6 +12842,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     const tile = tileAt(px, py);
     if (!tile || tile.flipped || tile.matched) return;
     tile.flipped = true;
+    mgTapSound(tile.gIdx);
     revealed.push(tile);
     if (revealed.length === 2) {
       locked = true;
@@ -13004,6 +13201,7 @@ function launchPatternEcho(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -13078,6 +13276,7 @@ function launchPatternEcho(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         s.y = ch - 20 - age * RISE_SPD;
         let alpha = Math.min(1, age / FADE_IN);
         if (s.y < 55) alpha = Math.min(alpha, Math.max(0, s.y / 55));
@@ -13291,7 +13490,8 @@ function mgGlyphGame(spell, cb, opts) {
       const d = 300,
         iv = mgSpawnInterval(seq.length, d, MG_GLYPH_MS);
       return seq.map((_, i) => d + i * iv);
-    })()
+    })(),
+    heard: seq.map(() => ({}))
   };
   const state = opts.init ? opts.init(game) : {};
 
@@ -13325,6 +13525,7 @@ function mgGlyphGame(spell, cb, opts) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -13388,6 +13589,7 @@ function mgGlyphGame(spell, cb, opts) {
     }
     if (phase === 'watch') {
       opts.drawWatch(game, state, t, elapsed);
+      game.seq.forEach((ai, i) => elapsed >= game.spawnAt[i] && mgHear(game.heard[i], ai));
       mx.globalAlpha = 1;
       mx.shadowBlur = 0;
       mx.fillStyle = opts.badge;
@@ -13930,6 +14132,7 @@ function launchRockfallPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -14072,6 +14275,7 @@ function launchRockfallPattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         if (age < FALL_MS) {
           s.y = START_Y + 0.5 * GRAV * age * age;
         } else {
@@ -14405,6 +14609,7 @@ function launchLightningPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -14482,6 +14687,7 @@ function launchLightningPattern(spell, cb) {
       symStates.forEach(s => {
         const age = t - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
 
         // Lightning bolt — visible for BOLT_DUR with a flicker pattern
         if (age < BOLT_DUR) {
@@ -14832,6 +15038,7 @@ function launchShadowCirclePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -15003,6 +15210,7 @@ function launchShadowCirclePattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         if (!s.risen) {
           s.risen = true;
           pulseAt = elapsed;
@@ -15293,6 +15501,7 @@ function launchIcePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -15362,6 +15571,7 @@ function launchIcePattern(spell, cb) {
       symStates.forEach(s => {
         const age = t - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         let alpha, scale;
         if (age < FADE_IN) {
           const p = age / FADE_IN;
@@ -15672,6 +15882,7 @@ function launchArcanePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -15746,6 +15957,7 @@ function launchArcanePattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         s.x = 10 + age * DRIFT_SPEED;
         if (s.x > cw + 30) return; // drifted off-screen — don't wrap
 
@@ -16072,6 +16284,7 @@ function launchDispelPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -16205,6 +16418,7 @@ function launchDispelPattern(spell, cb) {
       innerGlyphs.forEach(s => {
         const al = veilAlpha(elapsed, s.at, G_IN, G_HOLD, G_OUT);
         if (al <= 0.01) return;
+        mgHear(s, s.ai);
         const a = s.angle + rot;
         const gx = cx + R_INNER * Math.cos(a);
         const gy = cy + R_INNER * Math.sin(a);
@@ -17740,6 +17954,9 @@ window.addEventListener('DOMContentLoaded', () => {
     optOv
       .querySelectorAll('[data-music]')
       .forEach(b => b.classList.toggle('on', (b.dataset.music === 'on') === (GAME_OPTIONS.music !== false)));
+    optOv
+      .querySelectorAll('[data-glyphsound]')
+      .forEach(b => b.classList.toggle('on', b.dataset.glyphsound === mgSoundMode()));
     document.getElementById('op-limit-group').style.display = GAME_OPTIONS.longDuels === 'draw' ? '' : 'none';
     document.getElementById('op-long-help').textContent =
       GAME_OPTIONS.longDuels === 'draw'
@@ -17761,7 +17978,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (b.dataset.long) GAME_OPTIONS.longDuels = b.dataset.long;
     else if (b.dataset.limit) GAME_OPTIONS.roundLimit = +b.dataset.limit;
     else if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
-    else return;
+    else if (b.dataset.glyphsound) {
+      GAME_OPTIONS.glyphSound = b.dataset.glyphsound;
+      if (GAME_OPTIONS.glyphSound === 'voice') mgSpeak(8);
+      else if (GAME_OPTIONS.glyphSound === 'chime') mgChime(8);
+    } else return;
     saveOptions();
     renderOptions();
   });
