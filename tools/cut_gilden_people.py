@@ -25,6 +25,13 @@ PEOPLE = {
     'gd_guard1': ('sprites/gilden/source/gd_guards.png', (0, 760), 'sprites/gilden/gd_guard1.png'),
     'gd_guard2': ('sprites/gilden/source/gd_guards.png', (760, 1536), 'sprites/gilden/gd_guard2.png'),
     'gd_sky': ('sprites/gilden/source/gd_sky.png', None, 'sprites/gilden/gd_sky.png'),
+    'gd_charter': ('sprites/gilden/source/gd_charter.png', None, 'sprites/gilden/gd_charter.png'),
+    'gd_ashcombe': ('sprites/gilden/source/gd_ashcombe.png', None, 'sprites/gilden/gd_ashcombe.png'),
+    'gd_varenne': ('sprites/gilden/source/gd_varenne.png', None, 'sprites/gilden/gd_varenne.png'),
+    'gd_quarrender': ('sprites/gilden/source/gd_quarrender.png', None, 'sprites/gilden/gd_quarrender.png'),
+    'gd_harbour': ('sprites/gilden/source/gd_harbour.png', None, 'sprites/gilden/gd_harbour.png'),
+    'gd_fishwife': ('sprites/gilden/source/gd_fishwife.png', None, 'sprites/gilden/gd_fishwife.png'),
+    'gd_crake': ('sprites/gilden/source/gd_crake.png', None, 'sprites/gilden/gd_crake.png'),
     'bedel': ('sprites/folk/source/bedel.png', None, 'sprites/folk/bedel.png'),
 }
 FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep their faces by their sprites
@@ -35,6 +42,13 @@ FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_guard2': (250, 12, 110),
     'gd_sky': (150, 10, 200),
     'bedel': (100, 22, 118),
+    'gd_charter': (125, 10, 135),
+    'gd_ashcombe': (110, 15, 135),
+    'gd_varenne': (125, 5, 130),
+    'gd_quarrender': (115, 10, 130),
+    'gd_harbour': (145, 10, 125),
+    'gd_fishwife': (135, 15, 125),
+    'gd_crake': (130, 8, 120),
 }
 
 
@@ -58,7 +72,8 @@ def face_of(fig, name):
 
 
 def main():
-    figs = {n: cut(n) for n in PEOPLE}
+    only = [a for a in sys.argv[1:] if a in PEOPLE]
+    figs = {n: cut(n) for n in (only or PEOPLE)}
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]
         W = sum(f.width for f in figs.values()) + 20 * len(figs)
