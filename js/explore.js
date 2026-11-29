@@ -4683,6 +4683,13 @@
     el.cv.addEventListener('pointerdown', e => {
       if (scene) {
         el.cv.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        // two fingers in a scene that zooms (a field battle): a pinch, not a drag or a tap
+        if (touches.size === 2 && scene.zoomBy) {
+          pinch = { d: spread(), scene: true };
+          sceneDrag = null;
+          return;
+        }
         sceneDrag = { x: e.clientX, y: e.clientY, moved: 0 };
         return;
       }
@@ -4700,6 +4707,15 @@
       dragging = true;
     });
     el.cv.addEventListener('pointermove', e => {
+      if (scene && pinch && pinch.scene) {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2 && scene.zoomBy) {
+          const d = spread();
+          scene.zoomBy(d / pinch.d);
+          pinch.d = d;
+        }
+        return;
+      }
       if (scene && sceneDrag) {
         const dx = e.clientX - sceneDrag.x,
           dy = e.clientY - sceneDrag.y;
@@ -4724,11 +4740,18 @@
       'wheel',
       e => {
         e.preventDefault();
-        setZoom(zoomGoal * Math.exp(-e.deltaY * 0.0015));
+        if (scene && scene.zoomBy) scene.zoomBy(Math.exp(-e.deltaY * 0.0015));
+        else setZoom(zoomGoal * Math.exp(-e.deltaY * 0.0015));
       },
       { passive: false }
     );
     const up = e => {
+      if (scene && pinch && pinch.scene) {
+        touches.delete(e.pointerId);
+        if (touches.size < 2) pinch = null;
+        return;
+      }
+      if (scene) touches.delete(e.pointerId);
       if (scene && sceneDrag) {
         if (sceneDrag.moved <= 10 && scene.tap) {
           const b = el.cv.getBoundingClientRect();

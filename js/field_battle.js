@@ -173,6 +173,7 @@
       floats: [],
       queue: [],
       speed: 1,
+      zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
       quick: !!o.quick,
       plan: null,
       wasMulti: multiMode,
@@ -557,7 +558,11 @@
       if (needsTarget(u.who, a)) {
         const t = unitOf(a.target);
         if (t && !t.out && !canHit(u, a, t)) {
-          B.whiffs.push({ who: u.who, t: a.act ? '💨 Out of reach' : '🚫 No clear shot' });
+          B.whiffs.push({
+            who: u.who,
+            t: a.act ? '💨 Out of reach' : '🚫 No clear shot',
+            lost: describeElemAction(a, u.who).name
+          });
           gs.pending[u.who] = { type: 'el', cat: 'pass', ok: true };
         }
       } else if (a.ally && a.ally !== u.who) {
@@ -571,6 +576,22 @@
     B.phase = 'resolve';
     B.intents = null;
     B.events = [];
+    // what everyone picked this round, after reach was checked (FB._log, for tests)
+    (B.pickLog || (B.pickLog = [])).push(
+      B.units
+        .filter(u => !u.out && gs.pending[u.who])
+        .map(u => {
+          const a = gs.pending[u.who],
+            w = (B.whiffs || []).find(x => x.who === u.who);
+          return {
+            r: B.round,
+            key: u.key,
+            mana: gs[u.who].mana,
+            pick: w ? w.t + ' (' + w.lost + ')' : describeElemAction(a, u.who).name,
+            at: a.target && needsTarget(u.who, a) ? (unitOf(a.target) || {}).key : null
+          };
+        })
+    );
     B.capturing = true;
     simMode = true;
     try {
@@ -973,7 +994,14 @@
       const span = B.focus && B.focus.wide ? 13 : 9; // tiles across
       let z = Math.min(vw / (span * Tw), (vh - ph) / (span * 0.62 * Tw));
       z = Math.max(baseZoom * 0.72, Math.min(baseZoom * 1.05, z));
+      // your zoom: as far in as the duel screen draws a wizard (about 40% of the screen's height)
+      const maxZ = Math.max(z, (0.4 * (vh - ph)) / api.WIZ_H);
+      B.zoomMax = maxZ / z;
+      z = Math.max(baseZoom * 0.5, Math.min(maxZ, z * B.zoomMul));
       return { x: B.cam.x, y: B.cam.y + ph / 2 / z, zoom: z };
+    },
+    zoomBy(f) {
+      zoomBy(f);
     },
     holdPan() {
       return !!(B && B.phase === 'plan'); // look around while you plan; it eases back once the round plays
@@ -983,7 +1011,7 @@
       onTap(wx, wy);
     },
     skip() {
-      if (B && B.phase !== 'plan' && B.phase !== 'end') B.speed = B.speed >= 3 ? 1 : 3;
+      if (B && B.phase !== 'plan' && B.phase !== 'end') nextSpeed();
     }
   };
   function focusNow() {
@@ -1005,6 +1033,17 @@
       y += u.y;
     }
     return live.length ? { x: x / live.length, y: y / live.length - 30 } : { x: h.x, y: h.y };
+  }
+  // playback speed: ×1 (the default), ×3 to hurry, ×½ to follow it closely
+  const SPEEDS = [1, 3, 0.5],
+    SPEED_LABEL = { 1: '▶ ×1', 3: '⏩ ×3', 0.5: '🐢 ×½' };
+  function nextSpeed() {
+    B.speed = SPEEDS[(SPEEDS.indexOf(B.speed) + 1) % SPEEDS.length] || 1;
+    renderPanel();
+  }
+  function zoomBy(f) {
+    if (!B) return;
+    B.zoomMul = Math.max(0.6, Math.min(B.zoomMax || 4, B.zoomMul * f));
   }
   function lungeOff(u) {
     if (!u.lunge) return { x: 0, y: 0 };
@@ -1435,7 +1474,7 @@
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
       head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('speed', B.speed > 1 ? '⏩ ×3' : '▶ ×1', { cls: 'fb-small' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}</span></div>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
       body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
@@ -1501,8 +1540,12 @@
       renderPanel();
       return;
     }
+    if (id === 'zin' || id === 'zout') {
+      zoomBy(id === 'zin' ? 1.35 : 1 / 1.35);
+      return;
+    }
     if (id === 'speed') {
-      B.speed = B.speed > 1 ? 1 : 3;
+      nextSpeed();
       renderPanel();
       return;
     }
@@ -1570,6 +1613,7 @@
       }))
     };
   FB._speed = s => B && (B.speed = s);
+  FB._log = () => (B && B.pickLog) || [];
   FB._auto = on => B && (B.auto = on !== false);
   FB._los = (ax, ay, bx, by) => los(ax, ay, bx, by);
   // tap the first unit you could aim at now (tests)
