@@ -217,7 +217,7 @@ const Profiles = (() => {
   function create(name, y, m, pin) {
     name = cleanName(name);
     if (!name) return { error: 'Enter a name.' };
-    if (byName(name)) return { error: 'That name is taken.' };
+    if (byName(name)) return { error: 'That name is taken.', taken: byName(name).id };
     const pe = pinError(pin);
     if (pe) return pe;
     const b = cleanBorn(y, m);
@@ -411,7 +411,10 @@ const Profiles = (() => {
     pickCancel = null,
     pickExclude = [],
     unlockId = null,
-    unlockFrom = 'main';
+    unlockFrom = 'main',
+    bornId = null, // the profile whose birthday the 'born' view sets
+    bornFrom = 'main',
+    flash = ''; // a one-off line at the top of the profiles list
 
   function refreshChip() {
     const chip = $('btn-profile');
@@ -522,6 +525,10 @@ const Profiles = (() => {
       box.innerHTML = renderUnlock();
       return;
     }
+    if (view === 'born') {
+      box.innerHTML = renderBorn();
+      return;
+    }
     if (view === 'pin') {
       box.innerHTML = renderPin();
       return;
@@ -534,6 +541,10 @@ const Profiles = (() => {
       a = active();
     box.innerHTML =
       `<div class="mo-title">Wizard Profiles</div><div class="mo-sub">★ Saved on this device ★</div>` +
+      (flash ? `<div class="pf-flash">${flash}</div>` : '') +
+      (list.some(p => !p.born)
+        ? `<div class="pf-note">🎂 Tap <b>Add birthday</b> on a profile to give it an age. Its stats and saved games stay as they are.</div>`
+        : '') +
       (list.length
         ? `<div class="pf-section">Who's playing?</div>` +
           list
@@ -542,6 +553,9 @@ const Profiles = (() => {
                 p,
                 `data-use="${p.id}"`,
                 (p.id === db.active ? '<span class="pf-tag">Active</span>' : '') +
+                  (p.born
+                    ? ''
+                    : `<span class="pf-bday-btn" data-born="${p.id}" role="button">🎂 Add birthday</span>`) +
                   `<span class="pf-stats-btn" data-stats="${p.id}" role="button" aria-label="Stats">📊</span>`
               )
             )
@@ -553,6 +567,29 @@ const Profiles = (() => {
       `<button class="btn btn-training-back-btn" data-act="pin">🔒 Parent PIN${db.pin ? ' (set)' : ''}</button>` +
       `<button class="btn btn-training-back-btn" data-act="guest">${a ? 'Sign out (Guest)' : 'Play as Guest'}</button>` +
       `<button class="btn btn-training-back-btn" data-act="close">Done</button>`;
+    flash = '';
+  }
+  // Setting one profile's birthday on its own page (reached from the list, the stats page, or typing
+  // an existing name into New player). Only the date of birth changes: stats and saves are untouched.
+  function renderBorn() {
+    const p = db.list[bornId];
+    if (!p) return '';
+    return (
+      `<div class="mo-title">🎂 ${esc(p.name)}'s birthday</div><div class="mo-sub">★ Month and year ★</div>` +
+      `<div class="pf-intro">${esc(p.name)}'s stats and saved games stay just as they are.</div>` +
+      `<form class="pf-new" id="pf-bday-form" autocomplete="off">${bornPickers('pf-bday', p.born)}` +
+      (db.pin ? pinInput('pf-bday-pin', 'Parent PIN') : '') +
+      `<button class="mo-opt on" type="submit">Save</button></form><div class="pf-err" id="pf-err"></div>` +
+      `<button class="btn btn-training-back-btn" data-act="born-back">← Back</button>`
+    );
+  }
+  function askBorn(id) {
+    bornId = id;
+    bornFrom = view === 'stats' ? 'stats' : 'main';
+    view = 'born';
+    render();
+    const box = document.querySelector('#profile-overlay .pf-box');
+    if (box) box.scrollTop = 0;
   }
   // Choosing the profile for another player seat (2 Player, 3–4 Wizards)
   let pickLabel = '';
@@ -638,7 +675,7 @@ const Profiles = (() => {
       .join('');
     return `<div class="mo-title">${esc(p.name)}</div>
       <div class="pf-rank">${r.ico} ${r.name}</div>
-      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) + ' · sees ' + RATING_NAMES[tierOf(p.id)] + ' content' : 'Age not set · sees All ages content'}</div>
+      <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) + ' · sees ' + RATING_NAMES[tierOf(p.id)] + ' content' : `<button class="mo-opt on pf-bday-cta" data-born="${p.id}">🎂 Add birthday</button>`}</div>
       <div class="pf-xpbar"><div style="width:${Math.round(r.pct * 100)}%"></div></div>
       <div class="pf-xptxt">${p.xp} XP${r.next ? ' · ' + (r.next.xp - p.xp) + ' to ' + r.next.name : ' · Highest rank'}</div>
       <div class="pf-tiles">${tile(p.games, 'Games')}${tile(pct({ g: p.games, w: p.wins }) + '%', 'Win rate')}${tile(`${p.wins}-${p.losses}-${p.draws}`, 'W-L-D')}
@@ -705,6 +742,30 @@ const Profiles = (() => {
           $('pf-new-m').value,
           pinEl ? pinEl.value : undefined
         );
+        if (res.taken) {
+          // an existing name with a date: that profile's birthday, nothing new made
+          const old = db.list[res.taken],
+            y = $('pf-new-y').value,
+            m = $('pf-new-m').value;
+          if (old && !old.born && y && m) {
+            const r2 = setBorn(old.id, y, m, pinEl ? pinEl.value : undefined);
+            if (r2.error) {
+              err.textContent = r2.error;
+              return;
+            }
+            flash = '🎂 Birthday added to ' + esc(old.name) + "'s profile. Stats and saves kept.";
+            if (view === 'pick' && pickCb) {
+              pickCb(old.id);
+              return;
+            }
+            render();
+            return;
+          }
+          if (old && !old.born) {
+            askBorn(old.id);
+            return;
+          }
+        }
         if (res.error) {
           err.textContent = res.error;
           return;
@@ -752,6 +813,22 @@ const Profiles = (() => {
           return;
         }
         render();
+      } else if (e.target.id === 'pf-bday-form') {
+        const pinEl = $('pf-bday-pin');
+        const res = setBorn(
+          bornId,
+          $('pf-bday-y').value,
+          $('pf-bday-m').value,
+          pinEl ? pinEl.value : undefined
+        );
+        if (res.error) {
+          err.textContent = res.error;
+          return;
+        }
+        flash = '🎂 Birthday saved for ' + esc(res.profile.name) + '. Stats and saves kept.';
+        view = bornFrom;
+        if (view === 'stats') viewId = bornId;
+        render();
       } else if (e.target.id === 'pf-pin-form') {
         const n = $('pf-pin-new').value;
         if (n !== $('pf-pin-new2').value) {
@@ -769,8 +846,13 @@ const Profiles = (() => {
       }
     });
     ov.addEventListener('click', e => {
-      const t = e.target.closest('[data-stats],[data-use],[data-pick],[data-act],[data-del]');
+      const t = e.target.closest('[data-born],[data-stats],[data-use],[data-pick],[data-act],[data-del]');
       if (!t) return;
+      if (t.dataset.born) {
+        e.stopPropagation();
+        askBorn(t.dataset.born);
+        return;
+      }
       if (t.dataset.stats) {
         e.stopPropagation();
         view = 'stats';
@@ -817,6 +899,10 @@ const Profiles = (() => {
       else if (a === 'guest') {
         setActive(null);
         close();
+      } else if (a === 'born-back') {
+        view = bornFrom;
+        if (view === 'stats') viewId = bornId;
+        render();
       } else if (a === 'unlock-back') {
         view = unlockFrom;
         unlockId = null;
