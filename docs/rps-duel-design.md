@@ -207,7 +207,7 @@ so each spell's numbers can be tuned there.
 | Ponder | 👻 Vanish | 🛡 Protection | 🌀 Arcane | Enchantment (self) | 2 / 3 / 5 | The next strike within 2 rounds misses |
 | Ponder | 🌀 Mana Siphon | ✦ Dispel | 🌀 Arcane | Instant (quick) | 2 / 3 / 5 | Steal 3 mana as the round begins, before they pay |
 | Ponder | 💫 Blink | 🛡 Protection | ⚡ Lightning | Enchantment (self) + ward | 2 / 4 / 6 | 45% dodge × 3 rounds, plus a 10 HP Lightning ward. Dodge rolls before Vanish, so a dodged strike keeps Vanish up |
-| Durin | 🧱 Stoneskin | 🛡 Protection | 👊 Physical | Ward | 4 / 6 / 10 | Physical ward of 40 |
+| Durin | 🧱 Stonehide | 🛡 Protection | 👊 Physical | Ward | 4 / 6 / 10 | Physical ward of 40 |
 | Durin | 💎 Stonesoul | 🛡 Protection | 🌀 Arcane | Enchantment (self) | 2 / 4 / 6 | −35% damage × 3 |
 | Durin | ⛰️ Rockfall | ⚔️ Damage | 👊 Physical | Strike | 4 / 6 / 10 | 22 physical |
 | Weizan | 🗡️ Conjure Blade | 🛡 Protection | 👊 Physical | Enchantment (self) | 1 / 2 / 3 | Blade (max 3): 4 a round |
@@ -336,7 +336,7 @@ Signature elements are never forbidden. Fire is the most common ban, so a Fire w
 | Nyxara | Lightning | the void swallows energy |
 
 Number changes made alongside: Mary's Heal 22 → 19 and HP 88 → 85; Entangle 65% → 55%; Feint 12 → 11;
-Stoneskin 35 → 40; Stonesoul −40% non-Physical → −35% all damage; Nyxara HP 86 → 90; Thessaly HP 92 → 95.
+Stonehide 35 → 40; Stonesoul −40% non-Physical → −35% all damage; Nyxara HP 86 → 90; Thessaly HP 92 → 95.
 After damage over time started hitting wards — Normal AI (100 games per matchup): **43.6–56.6%**, no
 matchup under 25%. Easy: 40.9–61.7%. Nyxara fell most (50 → 44), as Singularity's ramp now meets wards, so Singularity
 went from 4 / 8 / 12 to 5 / 9 / 13: Normal **45.8–56.4%**, no matchup under 25%; Easy 40.2–60.5%.
@@ -556,7 +556,7 @@ balanced on its own before the next:
 
 1. **Recast to boost (built, on).** Recasting a ward of the element already up tops it up instead of
    replacing it: it gains the new cast's HP, up to `boostCap` (1.5) × that cast's HP, and never drops
-   below what's there (`wardBoostTo`). It keeps its signature twist (Flame Shield, Stoneskin, …); a
+   below what's there (`wardBoostTo`). It keeps its signature twist (Flame Shield, Stonehide, …); a
    signature recast sets its own. A buff's light side-ward (Blink) never boosts. A ward in a different
    element still replaces the old one. The AI tops up a ward below `WARD_BOOST_AI_HP` (25) HP and, when
    it wards, picks its own ward's element 75% of the time (Normal; 40% Easy) unless the foe just used
@@ -808,7 +808,7 @@ Groundwork for RPG fights against non-wizards, who won't cast magic. Every hit i
 
 First run: Daveron 65%, Valdris 59% (minion blows pass magic wards), Sylvara 35% (her Physical sector
 was Vine Whip, briefly all-magic, and she's banned from Fire and Dark: no hole-finding strike), Durin 46%
-(Stoneskin now stops blows only). Then graveguard soak 11 → 10, and HP: Daveron 53, Valdris 48,
+(Stonehide now stops blows only). Then graveguard soak 11 → 10, and HP: Daveron 53, Valdris 48,
 Ponder 54, Weizan 55, Gretch 53, Frederick 50, Gnash 63, Cinder 56, Sylvara 69, Zakkit 65, Mordant 56,
 Nyxara 56, Durin 66, Skadi 51, Thessaly 54. Result (80 games a matchup): **47.3–53.3%**, about 13.4
 rounds. In the sim (3 games a matchup): 28% of wards raised are Physical, about a third of strikes are
@@ -831,7 +831,7 @@ folk have **Actions**; wizards have Actions **and Magic**. Groundwork for RPG fi
   (the yellow winks).
 - **Magic** (wizards only): the element wheel, Damage / Protection / Dispel × 8 elements.
 - **Physical damage** (Attack, minion blows, weapons, bodies) is stopped only by physical defence (Guard,
-  armour, bodyguard minions, spells that grant physical defence such as Stoneskin). **Magic damage** (every
+  armour, bodyguard minions, spells that grant physical defence such as Stonehide). **Magic damage** (every
   cast, Earth included) is stopped only by magic wards. Dispels unravel magic wards; Grapple breaks guards.
 - An Earth spell is magic; throwing a rock is an Attack.
 
@@ -853,7 +853,7 @@ Tidecaster (original name and look if ever published).
   defence), Bladestorm and Weizan's blades, every minion blow, Vine Whip (a physical strike and physical
   damage over time, not a minion).
 - Boost physical attack: War Paint, Frenzy, Empower-style buffs.
-- Physical defence: Stoneskin, Iron Patience, Stonesoul, Dragon Scales.
+- Physical defence: Stonehide, Iron Patience, Stonesoul, Dragon Scales.
 - Frost Armor: both ice magic and a physical guard.
 
 **Phases** (each balanced before the next)
@@ -873,7 +873,7 @@ Tidecaster (original name and look if ever published).
   not sealable, dispels and curses can't touch it, wears like a ward), Grapple (`GRAPPLE_MULT` 2 × atk off
   a Guard; nothing else). Free, no minigame, never fizzle, silence or risk.
 - Signatures re-sorted: `dmgKind:"physical"` on Savage Charge, Ancient Wrath, Caustic Bomb, Bladestorm,
-  Vine Whip (and its vines); Stoneskin `guard:true` (a 40 Guard); Stonesoul, Iron Patience, Dragon Scales
+  Vine Whip (and its vines); Stonehide `guard:true` (a 40 Guard); Stonesoul, Iron Patience, Dragon Scales
   `physOnly` resists; Frost Armor resists both.
 - `phys` stats: default 5 / 15; Gnash, Durin 6 / 20; Korvath, Gretch, Weizan 6 / 18; Daveron 5 / 18;
   Frederick 5 / 15; Zakkit, Mirel, Ponder, Fizzwick, Aurelia 4 / 14. A wider spread (brutes 7–8 attack)
@@ -890,26 +890,26 @@ Tidecaster (original name and look if ever published).
 - Result (80 games a matchup, twice): 45.4–55.0% and 45.4–54.1%, about 15.5 rounds. Picks: Attack 8%,
   Guard 12.5%, Grapple 7%, wheel Damage 15%, Protection 10.5%, Dispel 12%, Seal 9%, signatures 22.5%.
 
-### Actions rework: one-round melee, Ironskin for lasting protection
+### Actions rework: one-round melee, Steelhide for lasting protection
 
 Feedback: a Guard drawn as a bubble looked like magic, and a soldier raising a ward isn't melee. Now:
 - **Actions last the round they're made.** Attack vs Guard: blocked, the guard counters for its own atk.
   Grapple vs Guard: lands in full. Attack vs Grapple: ×1.5, the grapple fails. Otherwise Attack hits for
   atk, Grapple for half, Guard does nothing. A Guard also blocks physical signature strikes that round.
   The Guard layer, its orbiters and `grappleGuard` are gone; every ward is magic again.
-- **Ironskin** (every wizard; a Protection-wheel button): a magic, dispellable buff that soaks physical
-  damage until used up (3 mana, 15). Sylvara's Oakhide is cheaper (2, 15); Durin's Stoneskin stronger
+- **Steelhide** (every wizard; a Protection-wheel button): a magic, dispellable buff that soaks physical
+  damage until used up (3 mana, 15). Sylvara's Oakhide is cheaper (2, 15); Durin's Stonehide stronger
   (4, 30) and no longer a wheel signature. Drawn as a metallic sheen on the sprite.
 - Most wizards are poor fighters: atk 4 by default, 3 for the slight ones, 5–6 for brutes. The AI reads
   the foe's last pick (Guard a habitual attacker, Grapple a habitual guard) and keeps Actions a sideline
-  (Attack 5%, Ironskin 4%, Guard 2%, Grapple 1% of picks).
-- HP after: Ponder 62 (was 70; at 70 he hit 61%), Durin 68 (lost his Stoneskin signature: 38%), Malachar
+  (Attack 5%, Steelhide 4%, Guard 2%, Grapple 1% of picks).
+- HP after: Ponder 62 (was 70; at 70 he hit 61%), Durin 68 (lost his Stonehide signature: 38%), Malachar
   56, Gnash 58, Sylvara 63, Nyxara 58, Fizzwick 54, Mirel 54, Frederick 53, Eldrin 50, Aurelia 54,
   Daveron 53. Result (80 games a matchup, twice): 45.8–54.4% and 46.0–54.4%, about 16.7 rounds.
 
-Durin's third signature: **Bedrock** (Earth Protection sector, freed when Stoneskin became his skin spell).
+Durin's third signature: **Bedrock** (Earth Protection sector, freed when Stonehide became his skin spell).
 An Earth ward of 40 for 7 mana (`holdWear`) that never wears away at round end; strikes and dispels break it
-as usual, and topping it up with a plain Earth ward keeps the hold. Stoneskin's rock-coat visual. About 9%
+as usual, and topping it up with a plain Earth ward keeps the hold. Stonehide's rock-coat visual. About 9%
 of his picks; Durin HP 68 → 65, 49.5% (roster 44.8–54.0%, 80 games a matchup). Tabletop keeps his old cards.
 
 ### Phase 2 built: Air and Water
@@ -1008,11 +1008,11 @@ Agreed: an **Encounter** mode (your wizard alone against a band of 2–3 fighter
   - **Soldier** (HP 50, atk 7), *Shield Wall*: while he Guards, his shield halves a spell aimed at him as well as stopping blows. Striking a guarding soldier is half wasted: hit someone else or Grapple him.
   - **Archer** (HP 30, atk 6), *At Range*: her Attack is an arrow that slips past a Guard (no block, no counter), and a Grapple can't reach her.
 - Bands (`BANDS`, HP `scale`): Patrol (2 soldiers, 1.35), Skirmishers (3 archers, 0.9), Warband (soldier + 2 archers, 0.8).
-- Wizard AI against a band: magic wards, seals and fortress are wasted against blows, so it keeps Ironskin up (about half its picks), Guards a swordsman who just Attacked, and strikes (about a quarter). Phase Shift (a wizard-brawl bet) and the KO bounty (it snowballed) are off in encounters.
+- Wizard AI against a band: magic wards, seals and fortress are wasted against blows, so it keeps Steelhide up (about half its picks), Guards a swordsman who just Attacked, and strikes (about a quarter). Phase Shift (a wizard-brawl bet) and the KO bounty (it snowballed) are off in encounters.
 - First tries: the bands were far too weak (wizards won 90–100%) once the AI stopped warding and Phase-Shifting. Raising attack was what mattered: HP alone barely moved the archers, who were dying before they did much. Three-bodied bands at high attack ended in 4–5 rounds and swung wildly, so attacks settled at 7 / 6 with HP doing the rest.
 - The archer HP cliff: an outer-ring strike does 26. At 26 HP each archer dies to one (Skirmishers 56–60% for the wizard); at 27 she survives on 1 (42–45%).
-- Results (`node tools/encounter_sim.js 30`, every wizard × 30 games a band): Patrol 48.0% (about 12 rounds), Skirmishers 42–45% (about 6.5), Warband 50.1% (about 7). Wizards spread widely: Durin (Stoneskin soaks 30) and Malachar (lifesteal) win about 90%+, while Mirel, Mordant and Aurelia win 10–30%. Wizards weren't built for this, and the spread is part of picking a wizard for a fight.
-- Open: Ironskin is about half the wizard AI's picks against bands (re-skin, strike, re-skin). If that feels samey in play, fighters could get a skin-breaker (a Knight's mace, or an armour-piercing shot), as planned for later fighters. Real art can replace the placeholders.
+- Results (`node tools/encounter_sim.js 30`, every wizard × 30 games a band): Patrol 48.0% (about 12 rounds), Skirmishers 42–45% (about 6.5), Warband 50.1% (about 7). Wizards spread widely: Durin (Stonehide soaks 30) and Malachar (lifesteal) win about 90%+, while Mirel, Mordant and Aurelia win 10–30%. Wizards weren't built for this, and the spread is part of picking a wizard for a fight.
+- Open: Steelhide is about half the wizard AI's picks against bands (re-skin, strike, re-skin). If that feels samey in play, fighters could get a skin-breaker (a Knight's mace, or an armour-piercing shot), as planned for later fighters. Real art can replace the placeholders.
 
 ## Merge note: main's Dispel nerf
 
@@ -1020,10 +1020,10 @@ Main nerfed Dispel to 15 / 24 / 40 with a 1.5× matching bonus (Durin HP 110 →
 
 ## Phase 5 built: the tabletop mirror
 
-Agreed: eight elements with the opposite counting +2 against a ward (no riders or ward traits at the table); Actions and Ironskin in all three rule sets; minion stances and aiming at bodies in Normal and Advanced; Encounters at the table now.
+Agreed: eight elements with the opposite counting +2 against a ward (no riders or ward traits at the table); Actions and Steelhide in all three rule sets; minion stances and aiming at bodies in Normal and Advanced; Encounters at the table now.
 
 - **Engine:** `js/tabletop.js` now seats any number of players on teams (`newTable`), so a wizard can face a band. Duels are unchanged in shape.
-- **Actions and blows:** free, no flick, one round, the same circle as the app. Attack is 1 for most wizards and 2 for the brutes, so blows are a sideline next to 2 / 4 / 6 spells, as in the app. Wards stop magic only; Ironskin (2 mana, soaks 3) stops blows. Durin's Stoneskin became his skin (3 mana, soaks 6) and his ward card became Bedrock (a pile that never wears).
+- **Actions and blows:** free, no flick, one round, the same circle as the app. Attack is 1 for most wizards and 2 for the brutes, so blows are a sideline next to 2 / 4 / 6 spells, as in the app. Wards stop magic only; Steelhide (2 mana, soaks 3) stops blows. Durin's Stonehide became his skin (3 mana, soaks 6) and his ward card became Bedrock (a pile that never wears).
 - **Stances without a brace:** the app's brace (a guarding body loses half of what it stops) made Gretch's totem stop double and put him at 66–74%. With whole winks, one wink per point is the simpler rule and kept the roster at 42–58% before HP nudges.
 - **Encounters:** a wizard who fizzles half their Normal flicks can't keep up with three archers hitting every round, so Beginner and Normal archers have 1 HP (one hit and she's down), and Warband's soldier 4. Advanced wizards pot 3 flicks in 4, so their fighters are much tougher (soldier Attack 2, archers 8 HP). Archer HP is a cliff there too (8: 56%, 9: 42%).
 - **Results:** duels (300 games) Beginner 43.4–57.0%, Normal 44.2–57.4%, Advanced 44.3–55.2%; encounters (30 games a wizard) 41–56% per band and rule set, Skirmishers the hardest in Beginner and Normal.
@@ -1035,8 +1035,8 @@ Feedback: skins shouldn't wear, but you should have to maintain them, so that ag
 
 - **Rule:** a skin costs **1 mana at every round end, after income**, or it fades (app `SKIN_UPKEEP`, tabletop `RULES.skin.upkeep`). Income is 4 in both games, so upkeep is a quarter of it.
 - **Why it was needed:** before, a skin sat untouched about 70% of the rounds it was up, and about 45% were still on at the end of the game: cheap insurance cast once and forgotten.
-- **What it took in the app:** upkeep alone pushed the minion casters to about 60% (skins were the counter to their bites). Two changes fixed it: the AI counts only blows that are coming (`physThreat`: a physical strike card and minions on the table, not minions the foe could summon, which had it skin up early and pay for nothing), and Ironskin got cheaper and stronger per cast (3 mana / 15 → 2 / 20; Oakhide 2 / 15 → 1 / 15, Stoneskin 4 / 30 → 3 / 30). Nerissa HP 58 → 55. Result: 44.5–56.9%, skins 2.4% of picks (was 4%).
-- **Encounters (app):** the better Ironskin made wizards win about 71% of the time; soldiers atk 7 → 8, band scales Patrol 1.3, Skirmishers 1.18, Warband 0.95: 52.7–53.6%.
+- **What it took in the app:** upkeep alone pushed the minion casters to about 60% (skins were the counter to their bites). Two changes fixed it: the AI counts only blows that are coming (`physThreat`: a physical strike card and minions on the table, not minions the foe could summon, which had it skin up early and pay for nothing), and Steelhide got cheaper and stronger per cast (3 mana / 15 → 2 / 20; Oakhide 2 / 15 → 1 / 15, Stonehide 4 / 30 → 3 / 30). Nerissa HP 58 → 55. Result: 44.5–56.9%, skins 2.4% of picks (was 4%).
+- **Encounters (app):** the better Steelhide made wizards win about 71% of the time; soldiers atk 7 → 8, band scales Patrol 1.3, Skirmishers 1.18, Warband 0.95: 52.7–53.6%.
 - **Tabletop:** the AI skins only at a threat of 0.6+: skins against wizards fell from 6% to under 1% of picks. Nerissa Beginner HP 9. Duels 43.3–57.7% across the three rule sets; encounters 46–53%.
 
 ## Encounters become Survival

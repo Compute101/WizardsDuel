@@ -131,7 +131,7 @@
   },
   "durin": {
     "hp": 12,
-    "skin": {"name": "Stoneskin", "cost": 3, "soak": 6},
+    "skin": {"name": "Stonehide", "cost": 3, "soak": 6},
     "spells": [
       {"id": "bedrock", "name": "Bedrock", "cat": "protect", "elem": "earth", "ring": 2, "cost": 5, "kind": "ward", "ward": 9, "holdWear": true,
        "text": "Earth ward of 9 that never wears away at round end."},

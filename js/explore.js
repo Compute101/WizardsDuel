@@ -3523,7 +3523,7 @@
     'A ward lasts until it runs out, but it wears a little every round.',
     "A strike in a ward's opposite element unravels it faster: Fire and Water, Air and Earth, Lightning and Ice, Arcane and Dark.",
     'Attack, Guard and Grapple cost no mana. A Guard blocks an Attack and hits back; a Grapple goes straight through a Guard.',
-    'Wards stop magic, not blows. Against swords and arrows, Ironskin or a Guard serves you better.',
+    'Wards stop magic, not blows. Against swords and arrows, Steelhide or a Guard serves you better.',
     'Meditate to skip your spell for +3 mana, but not two rounds running.',
     'A Seal keeps your ward from wearing, and a dispel must break the seal before it can touch the ward.',
     "Your wounds carry from fight to fight. Rest at an inn or a gleaners' camp to recover.",

@@ -33,8 +33,8 @@
     // Actions (everyone, free, no winks, last the round they're made): Attack hits for your atk (+1 into a foe
     // grappling you); a Guard blocks every blow aimed at you that round and counters an Attack for your atk;
     // a Grapple hits a Guard for your atk, anyone else for half (rounded down), and fails against an Attack at you.
-    // Wards stop magic only: blows (Attacks, minion bites, physical cards) go past them. Ironskin soaks blows.
-    skin: { name: 'Ironskin', cost: 2, soak: 3, upkeep: 1 }, // upkeep: mana at every round end (after income) to keep it, or it fades
+    // Wards stop magic only: blows (Attacks, minion bites, physical cards) go past them. Steelhide soaks blows.
+    skin: { name: 'Steelhide', cost: 2, soak: 3, upkeep: 1 }, // upkeep: mana at every round end (after income) to keep it, or it fades
     // Minions as bodies (Normal and Advanced): each round you set your bodies' stance, free. Guard: they stand in
     // front of you and take hits first, braced (each stops 2 damage per wink of its HP), and don't bite.
     // Attack: they bite at round end and shield no one. A strike, Attack or Grapple can be aimed at one body.
@@ -125,7 +125,7 @@
     normal: { flickMode: 'chances', chances: { budget: 10 }, pot: 0.12, squops: 0 },
     advanced: {},
     // Winks (docs/winks-design.md): its own game, Normal rules first. 12 mana and ward at most (25 tokens
-    // a colour cover two wizards), one ward pile, no seals, no Ironskin card.
+    // a colour cover two wizards), one ward pile, no seals, no Steelhide card.
     // Abilities: difficulty 1 / 2 / 3 from the card's old level (2 / 3 / 4 left ability-heavy wizards at 35%).
     // At most 12 rounds (roundLimit): a knockout wins, else the most HP after round 12 (level is a draw).
     winks: {
@@ -659,7 +659,7 @@
     const sp = a.sig && sigById(st, a.sig);
     return sp ? sp.ring : a.skin ? 1 : a.ring;
   }
-  // Ironskin (or a character's own skin card): a Lesser flick, soaks blows until used up or dispelled
+  // Steelhide (or a character's own skin card): a Lesser flick, soaks blows until used up or dispelled
   const skinOf = st => Object.assign({}, RULES.skin, st.c.skin || {});
   const skinOn = st => st.effects.find(e => e.type === 'skin');
   // This round's Actions (gs.acts): who Guards, who Grapples whom
@@ -1570,7 +1570,7 @@
     if (isSeal(a)) return canSeal(st) && sealCost(st) <= st.mana;
     if (a.elem && !a.sig && st.c.forbidden.includes(a.elem)) return false;
     if (RULES.cards) {
-      if (a.skin) return false; // no Ironskin card in Winks
+      if (a.skin) return false; // no Steelhide card in Winks
       const e = cardOf(st, a);
       if (e && !holds(st, e)) return false;
     }
@@ -1713,7 +1713,7 @@
         ? act('protect', 'guard')
         : act('dispel', 'grapple');
   }
-  // The wizard's Actions and Ironskin, read from the foe's last pick (like the app's aiPhysAction)
+  // The wizard's Actions and Steelhide, read from the foe's last pick (like the app's aiPhysAction)
   const AI_ACTIONS = {
     attackBase: 0.08,
     attackOpen: 0.25,

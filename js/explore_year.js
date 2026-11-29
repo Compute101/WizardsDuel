@@ -132,7 +132,7 @@
     },
     wards: {
       who: 'Professor Ingrid Rime',
-      text: '"Today: walls." Professor Rime raises a ward round herself, and frost orbits it. "A ward stops magic. It does not stop a fist, a blade or a bite; for those you want Ironskin, and the Master of the Schools will teach you that. A ward resists every element but one: its opposite, across the wheel, unravels it. A sealed ward does not wear, and a dispel must break the seal before it can touch the ward." She taps it. "Build your walls in an element your foe cannot cast."'
+      text: '"Today: walls." Professor Rime raises a ward round herself, and frost orbits it. "A ward stops magic. It does not stop a fist, a blade or a bite; for those you want Steelhide, and the Master of the Schools will teach you that. A ward resists every element but one: its opposite, across the wheel, unravels it. A sealed ward does not wear, and a dispel must break the seal before it can touch the ward." She taps it. "Build your walls in an element your foe cannot cast."'
     },
     unmaking: {
       who: 'Dr Oriel Nightingale',
@@ -239,7 +239,7 @@
       );
     if (t >= 2 && !m.cats.includes('protect'))
       left.push("learn to ward (the lecture On Wards, then Fizzwick's practical)");
-    if (t >= 2 && !m.skin) left.push('learn Ironskin (the Master of the Schools)');
+    if (t >= 2 && !m.skin) left.push('learn Steelhide (the Master of the Schools)');
     if (t === 2 && !y.plot.b4)
       left.push(
         y.plot.b3
@@ -1596,7 +1596,7 @@
       out.push({ cat: 'dispel', elem: home, name: 'your first dispel' });
     return out;
   }
-  // the Master of the Schools' Ironskin practical (Hilary)
+  // the Master of the Schools' Steelhide practical (Hilary)
   function skinDue(api) {
     const m = mg(api);
     return learning(api) && term(api) >= 2 && !m.skin;
