@@ -606,9 +606,11 @@
         ? `wounded, ${e.wounded} wk`
         : e.moved
           ? 'moved'
-          : e.task
-            ? e.task.label || e.task.t
-            : '';
+          : e.hold
+            ? 'holding'
+            : e.task
+              ? e.task.label || e.task.t
+              : '';
       return `<button class="fr-elf${e.wounded ? ' hurt' : ''}" data-id="${e.id}" type="button"><span>${R.icon}</span> ${esc(e.name)} <small>${R.name}${st ? ' · ' + esc(st) : ''}</small></button>`;
     };
     modal(`<h2>The elves of Elfhome</h2>
@@ -875,7 +877,9 @@
             return e && !e.moved && !e.wounded && e.role !== 'sylvara'
               ? e.task
                 ? 'Busy here this week. Pick \u2018No task\u2019 to move instead.'
-                : 'Tap a lit hex to move there.'
+                : e.hold
+                  ? 'Holding here this week.'
+                  : 'Tap a lit hex to move there, or Hold.'
               : '';
           })();
     h.style.display = h.textContent ? '' : 'none';
@@ -907,7 +911,9 @@
           h += `<button class="fr-btn" id="fr-wait" type="button" ${S.sylWait ? 'disabled' : ''}>${S.sylWait ? 'She will wait this week' : 'Ask her to wait a week'}</button>`;
       } else if (e.wounded) h += `<p>Wounded: resting at Elfhome for ${e.wounded} more weeks.</p>`;
       else {
-        h += `<p class="fr-note">${e.moved ? 'Moved this week.' : e.task ? 'Busy here this week. Pick \u2018No task\u2019 to move instead.' : 'Tap a lit hex to move (up to ' + R.move + ').'}</p>`;
+        h += `<p class="fr-note">${e.moved ? 'Moved this week.' : e.task ? 'Busy here this week. Pick \u2018No task\u2019 to move instead.' : e.hold ? 'Holding here this week: taps on the map won\u2019t move them.' : 'Tap a lit hex to move (up to ' + R.move + '), or Hold to keep them here.'}</p>`;
+        if (!e.moved && !e.task)
+          h += `<button class="fr-btn${e.hold ? ' on' : ''}" id="fr-hold" type="button">${e.hold ? '\u270B Holding \u00b7 let them move' : '\u270B Hold here'}</button>`;
         const ts = F.tasksFor(S, e);
         if (ts.length)
           h += `<div class="fr-tasks">${ts.map((t, i) => `<button class="fr-btn${e.task && e.task.t === t.t && e.task.id === t.id && e.task.to === t.to ? ' on' : ''}" data-task="${i}" type="button">${esc(t.label)}</button>`).join('')}${e.task ? '<button class="fr-btn" data-task="-1" type="button">No task</button>' : ''}</div>`;
@@ -974,6 +980,17 @@
           render();
         })
     );
+    if ($('fr-hold'))
+      $('fr-hold').onclick = () => {
+        const e = S.elves.find(x => x.id === ui.elf);
+        if (!e) return;
+        const on = !e.hold;
+        const err = F.hold(S, e.id, on);
+        if (err) toast(err);
+        save();
+        if (on) ui.elf = null; // it has its orders: let go of it
+        render();
+      };
     if ($('fr-desel'))
       $('fr-desel').onclick = () => {
         ui.elf = null;
@@ -1172,7 +1189,7 @@
       return;
     }
     const e = ui.elf && S.elves.find(x => x.id === ui.elf);
-    if (e && e.role !== 'sylvara' && !e.wounded && !e.moved && !e.task && k !== e.pos) {
+    if (e && e.role !== 'sylvara' && !e.wounded && !e.moved && !e.hold && !e.task && k !== e.pos) {
       const err = F.canMove(S, e, k);
       if (!err) {
         F.move(S, e.id, k);
@@ -1229,7 +1246,7 @@
       T = performance.now();
     const e = ui.elf && S.elves.find(x => x.id === ui.elf);
     const reach =
-      e && !e.moved && !e.task && !e.wounded && e.role !== 'sylvara'
+      e && !e.moved && !e.hold && !e.task && !e.wounded && e.role !== 'sylvara'
         ? F.reachable(S, e.pos, F.ROLES[e.role].move)
         : null;
     for (const k in S.hexes) {
@@ -1489,7 +1506,7 @@
   // a figure standing on a little round base, feet at the base's middle; n is a count badge
   // an elf has its orders for the week once it has moved or been given a task (Sylvara keeps her own counsel)
   function hasActed(e) {
-    return e.role === 'sylvara' || e.wounded || e.moved || !!e.task;
+    return e.role === 'sylvara' || e.wounded || e.moved || e.hold || !!e.task;
   }
   function figure(c, img, x, y, r, col, n, alpha, base) {
     c.save();
@@ -1519,7 +1536,121 @@
     }
     c.restore();
   }
+  // zoomed out (the whole wood on screen): the map is an overview, with plain icons for your elves,
+  // sentry posts and what's seen; zoom in to see the figures and give orders
+  const OVERVIEW_ZOOM = 1.35;
+  function overview() {
+    return view.zoom < OVERVIEW_ZOOM;
+  }
+  const ELF_RANK = { wizard: 0, sylvara: 1, talon: 2, seer: 3, guild: 4, charm: 5 };
+  function elfCol(role) {
+    return role === 'sylvara' ? '#2e9a55' : role === 'wizard' ? '#5b3c99' : '#c9a84c';
+  }
+  function drawOverview(c, k, s, T) {
+    const [x, y] = hexXY(k),
+      hx = S.hexes[k],
+      v = S.vis[k];
+    // a sentry post: a tower badge at the top of the hex
+    if (hx.talan && hx.t !== 'home') {
+      const r = Math.max(6, s * 0.24),
+        tx = x,
+        ty = y - s * 0.6;
+      c.save();
+      c.globalAlpha = hx.build ? 0.6 : 1;
+      c.beginPath();
+      c.arc(tx, ty, r, 0, 7);
+      c.fillStyle = '#3b2814';
+      c.fill();
+      if (hx.build) c.setLineDash([3, 2]);
+      c.strokeStyle = '#e0b070';
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.setLineDash([]);
+      emoji(c, '\u{1F5FC}', tx, ty + 1, r * 1.25);
+      c.restore();
+    }
+    // the wild: seen now, or remembered (faded), as small tokens either side
+    let what = null,
+      alpha = 1;
+    if (v === 'clear') what = (S.intel[k] && S.intel[k].what) || [];
+    else if (S.intel[k] && S.intel[k].what.length) {
+      what = S.intel[k].what;
+      alpha = Math.max(0.3, 0.6 - 0.06 * (S.turn - S.intel[k].turn));
+    }
+    if (what && what.length) {
+      const r = Math.max(5, s * 0.2);
+      what.slice(0, 2).forEach((w, i) => {
+        const col =
+          w.t === 'orc'
+            ? w.march
+              ? '#c0241b'
+              : '#7a2a1f'
+            : w.t === 'varg'
+              ? '#5c5a6e'
+              : w.t === 'herd'
+                ? '#8a6a3a'
+                : '#4d5a20';
+        const icon = w.t === 'warren' ? TOKEN.warren : TOKEN[w.t] || '?';
+        token(c, icon, x + (i ? 0.5 : -0.5) * s, y - s * 0.2, r, col, null, alpha);
+        if (w.t === 'orc' && w.drums && alpha === 1) {
+          c.beginPath();
+          c.arc(x + (i ? 0.5 : -0.5) * s, y - s * 0.2, r * (1.3 + 0.15 * Math.sin(T / 150)), 0, 7);
+          c.strokeStyle = '#ff4433';
+          c.lineWidth = 2;
+          c.stroke();
+        }
+      });
+    } else if (v === 'dim' && dimMoves(k)) emoji(c, '\u2754', x, y - s * 0.05, s * 0.45);
+    // your elves: one badge for the hex, the most important elf's icon, a count if more than one
+    const elves = S.elves
+      .filter(e => e.pos === k && !e.wounded)
+      .sort((a, b) => (ELF_RANK[a.role] ?? 9) - (ELF_RANK[b.role] ?? 9));
+    if (!elves.length) return;
+    const top = elves[0],
+      r = Math.max(9, s * 0.42),
+      ex = x,
+      ey = y + s * 0.25;
+    const mine = elves.filter(e => e.role !== 'sylvara');
+    const done = !S.over && mine.length && mine.every(hasActed);
+    c.save();
+    c.beginPath();
+    c.arc(ex, ey, r, 0, 7);
+    c.fillStyle = elfCol(top.role);
+    c.fill();
+    if (done) {
+      // every elf here has its orders: the badge darkens (still easy to see)
+      c.fillStyle = 'rgba(0,0,0,0.4)';
+      c.fill();
+    }
+    c.lineWidth = 2;
+    c.strokeStyle = elves.some(e => e.id === ui.elf) ? '#fff' : '#000';
+    c.stroke();
+    emoji(c, F.ROLES[top.role].icon, ex, ey + 1, r * 1.2);
+    // still has orders to give this week: a gold pip
+    if (!done && mine.some(e => !hasActed(e)) && !S.over) {
+      c.beginPath();
+      c.arc(ex - r * 0.8, ey - r * 0.8, Math.max(2.5, r * 0.25), 0, 7);
+      c.fillStyle = '#ffe27a';
+      c.fill();
+      c.strokeStyle = '#000';
+      c.lineWidth = 1;
+      c.stroke();
+    }
+    if (elves.length > 1) {
+      const n = String(elves.length);
+      c.font = `bold ${Math.round(r * 0.9)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#fff';
+      c.strokeStyle = '#000';
+      c.lineWidth = 3;
+      c.strokeText(n, ex + r * 0.85, ey + r * 0.65);
+      c.fillText(n, ex + r * 0.85, ey + r * 0.65);
+    }
+    c.restore();
+  }
   function drawContents(c, k, s, T) {
+    if (overview()) return drawOverview(c, k, s, T);
     const [x, y] = hexXY(k),
       v = S.vis[k],
       r = Math.max(7, s * 0.27);

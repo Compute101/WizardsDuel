@@ -61,21 +61,39 @@
     partner: { title: 'Your Tutorial Partner', sprite: null }, // drawn from their made look (chars.partner)
     partnerLost: { title: 'Your Tutorial Partner', sprite: null },
     ashgrove: { title: 'The Sub-Warden of All Absent', name: 'Dr Edwin Ashgrove', sprite: null },
-    fancy: { title: 'The Wrenford Fancy', name: 'Gentleman Jem', sprite: 'sprites/soldier.png' },
-    hooded: { title: 'A Hooded Figure', sprite: 'sprites/hero/mid_man_2.png' },
-    brawl: { title: 'Town v Gown', sprite: 'sprites/soldier.png' },
-    gateward: { title: 'A Failing Ward', sprite: 'sprites/halberdier.png' },
+    fancy: {
+      title: 'The Wrenford Fancy',
+      name: 'Gentleman Jem',
+      sprite: 'sprites/folk/boxer_jem.png',
+      face: 'portraits/small/boxer_jem.jpg'
+    },
+    hooded: {
+      title: 'A Hooded Figure',
+      sprite: 'sprites/folk/hooded.png',
+      face: 'portraits/small/hooded.jpg'
+    },
+    brawl: { title: 'Town v Gown', sprite: 'sprites/folk/townie.png', face: 'portraits/small/townie.jpg' },
+    gateward: {
+      title: 'A Failing Ward',
+      sprite: 'sprites/folk/college_porter.png', // a college porter holding up the gatepost
+      face: 'portraits/small/college_porter.jpg'
+    },
     landlady: {
       title: "The Landlady of the Wren's Nest",
       name: 'Mrs Dorcas Pegg',
-      sprite: 'sprites/hero/mid_woman_1.png'
+      sprite: 'sprites/folk/landlady.png',
+      face: 'portraits/small/landlady.jpg'
     },
     squop: {
       title: 'A Winks Player',
       name: 'Old Bartholomew "Squop" Finch',
-      sprite: 'sprites/hero/old_man_1.png'
+      sprite: 'sprites/folk/squop.png',
+      face: 'portraits/small/squop.jpg'
     }
   };
+  // the brawl's townies keep the soldier's and archer's numbers but wear the user's townie
+  const TOWNIE = 'sprites/folk/townie.png',
+    TOWNIE_FACE = 'portraits/small/townie.jpg';
   const knows = role => !!PEOPLE[role];
 
   // ── the lecturers and what they say (each student hears their home element's and three electives') ──
@@ -283,6 +301,19 @@
       })
     ])
       .then(([p, a]) => {
+        // the user's art for them (tools/cut_townsfolk.py); the painted look keeps only its glow's colour,
+        // moved to a raised fist (Wil, Nell) or the teacup (Ashgrove), as they carry no staff
+        const art = (d, key, x, y) =>
+          d &&
+          Object.assign({}, d, {
+            sprite: 'sprites/folk/' + key + '.png',
+            face: 'portraits/small/' + key + '.jpg',
+            spriteWidth: undefined,
+            spriteHeight: undefined,
+            glow: d.glow && Object.assign({}, d.glow, { x, y, r: 0.035, lamp: false })
+          });
+        p = sex === 'm' ? art(p, 'wil', 0.87, 0.22) : art(p, 'nell', 0.9, 0.22);
+        a = art(a, 'ashgrove', 0.6, 0.15);
         if (p)
           api.registerChar(
             'partner',
@@ -704,8 +735,8 @@
                 api.battle({
                   fists: true,
                   foes: [
-                    { key: 'soldier', level: 0, name: 'A Townie' },
-                    { key: 'archer', level: 0, name: 'His Mate' }
+                    { key: 'soldier', level: 0, name: 'A Townie', sprite: TOWNIE, face: TOWNIE_FACE },
+                    { key: 'archer', level: 0, name: 'His Mate', sprite: TOWNIE, face: TOWNIE_FACE }
                   ],
                   text: {
                     winTitle: 'Town Nil, Gown One',
@@ -1239,7 +1270,8 @@
           api.toast('The Echo breaks. +' + REWARD.echo + " gold from the Proctors' reward box");
         }
       });
-    else api.addNpc({ role: inc.type, x: inc.x, y: inc.y });
+    else
+      api.addNpc({ role: inc.type, x: inc.x, y: inc.y, scale: inc.type === 'gateward' ? 1.15 : undefined }); // the porter crouches by a gatepost taller than him
   }
   function endIncident(api) {
     const y = Y(api),
@@ -1275,7 +1307,7 @@
         });
       // beat 2: the hooded figure, after dark
       if (t >= 1 && y.plot.b1 && !y.plot.b2 && api.night())
-        api.addNpc({ role: 'hooded', x: 31.2 * T, y: 32.6 * T });
+        api.addNpc({ role: 'hooded', x: 31.2 * T, y: 32.6 * T, scale: 0.8 }); // kneeling at the chalk
       else if (!api.night()) api.dropNpc('hooded');
       // your partner, in Founders' Quad (gone the night of the finale)
       if (W(api).stage >= 1 && !(y.plot.b6go && !y.plot.b6))
@@ -1570,8 +1602,8 @@
     return learning(api) && term(api) >= 2 && !m.skin;
   }
 
-  // a face for the dialog box: Wil / Nell and Ashgrove have the faces painted from their looks; the rest
-  // wait for their art (docs/art-prompts.md)
+  // a face for the dialog box: Wil / Nell and Ashgrove have theirs on their character entries (their art,
+  // see ensureChars); the rest have a `face` in PEOPLE or wait for their art (docs/art-prompts.md)
   function face(n, api) {
     const k =
         n.role === 'partner' || n.role === 'partnerLost'
@@ -1581,7 +1613,6 @@
             : null,
       c = k && api.chars[k];
     if (c && c.face) return c.face;
-    if (n.role === 'fancy') return 'portraits/small/soldier.jpg';
     return (PEOPLE[n.role] && PEOPLE[n.role].face) || null;
   }
   window.ExploreYear = {

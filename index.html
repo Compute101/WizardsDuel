@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.53">
+<link rel="stylesheet" href="css/style.css?v=1.56">
 <link rel="stylesheet" href="css/winks.css?v=5">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
@@ -40,6 +40,7 @@
       <button class="btn" id="btn-mine">⛏ Stoneheart Delve</button>
       <button class="btn" id="btn-sail">⛵ Run the Narrows</button>
       <button class="btn" id="btn-explore">🗺 Explore</button>
+      <button class="btn" id="btn-field-battle">⚔ Battle in the Streets</button>
       <button class="btn" id="btn-random-grad">🎲 Random Graduate</button>
       <button class="btn" id="btn-options">⚙ Options</button>
     </div>
@@ -363,6 +364,14 @@
           <button class="mo-opt" data-music="off">Off</button>
         </div>
       </div>
+      <div class="op-group">
+        <div class="op-name">Glyph sounds</div>
+        <div class="mo-row">
+          <button class="mo-opt" data-glyphsound="voice">Voice</button>
+          <button class="mo-opt" data-glyphsound="chime">Chimes</button>
+          <button class="mo-opt" data-glyphsound="off">Off</button>
+        </div>
+      </div>
       <button class="btn" id="btn-options-done">Done</button>
     </div>
   </div>
@@ -476,15 +485,15 @@
 
 </div>
 
-<script src="js/profiles.js?v=12"></script>
+<script src="js/profiles.js?v=13"></script>
 <script src="js/staff_glow.js?v=3"></script>
-<script src="js/game.js?v=1.74"></script>
+<script src="js/game.js?v=1.76"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=12"></script>
 <script src="js/tabletop_ui.js?v=3"></script>
 <script src="js/winks_table.js?v=11"></script>
-<script src="js/forest_engine.js?v=6"></script>
-<script src="js/forest.js?v=16"></script>
+<script src="js/forest_engine.js?v=7"></script>
+<script src="js/forest.js?v=17"></script>
 <script src="js/mine_engine.js?v=28"></script>
 <script src="js/mine.js?v=30"></script>
 <script src="js/sailing.js?v=2"></script>
@@ -494,8 +503,8 @@
 <script src="js/explore_elfhome.js?v=6"></script>
 <script src="js/placeholders.js?v=7"></script>
 <script src="js/explore_gilden.js?v=8"></script>
-<script src="js/explore_folk.js?v=26"></script>
-<script src="js/explore_year.js?v=11"></script>
+<script src="js/explore_folk.js?v=27"></script>
+<script src="js/explore_year.js?v=13"></script>
 <script src="js/explore_lecture.js?v=12"></script>
 <script src="js/explore_pub.js?v=3"></script>
 <script src="js/explore_bands.js?v=5"></script>
@@ -503,6 +512,7 @@
 <script src="js/explore_hero.js?v=32"></script>
 <script src="js/explore_intro.js?v=5"></script>
 <script src="js/world_ink.js?v=5"></script>
-<script src="js/explore.js?v=84"></script>
+<script src="js/field_battle.js?v=2"></script>
+<script src="js/explore.js?v=87"></script>
 </body>
 </html>

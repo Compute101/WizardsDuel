@@ -1481,6 +1481,7 @@
   }
   // walk into an Echo: the battle plays on the duel screen, then we come back here
   function fight(a) {
+    if (fieldMode && FieldB && !a.e.party && !a.e.band) return fieldFight(a);
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -1529,6 +1530,217 @@
         arena: arenaHere(),
         onEnd: (won, low, allyHp) => afterFight(a, won, low, key, fighting, allyHp)
       });
+    });
+  }
+  // ── Field battles (trial, js/field_battle.js): the fight plays out here on the map, with everyone nearby ──
+  // Test → ⚔ Battle in the Streets opens Explore in field mode (fieldMode, this session only): a set piece on
+  // Hollowmere's east bank (startFieldTrial), and every Echo you touch after that fights where it stands, with
+  // every other Echo group within FIELD_JOIN of it joining in (fieldFight).
+  const FieldB = window.FieldBattle;
+  let fieldMode = false;
+  const FIELD_JOIN = 8; // tiles
+  const FIELD_SLOT = 'wd-field-slot'; // the trial reuses one save slot instead of making a new one each time
+  // something that stops a line of sight: a house, a wall, a big prop (water and the map's edge don't)
+  function solid(x, y) {
+    const b = { x: x - 3, y: y - 3, w: 6, h: 6 };
+    for (const c of boxes) if (overlap(b, c)) return true;
+    for (const c of MAP.blocks || []) if (overlap(b, c)) return true;
+    return false;
+  }
+  let heroAt = null; // where the hero stood in a field battle, while they're down (drawn by the battle)
+  const fieldApi = {
+    get T() {
+      return T;
+    },
+    WIZ_H,
+    map: () => ({ cols: COLS, rows: ROWS, id: MAP.id }),
+    blocked: (x, y) => blocked(x, y),
+    solid: (x, y) => solid(x, y),
+    img: src => imgOf(src),
+    heroSprite: () => chars[wizKeys[wizIdx]].sprite,
+    homeElem: () => hero && hero.elem,
+    root: () => el.root,
+    scene: s => setScene(s),
+    dialog: (t, x) => showDialog(t, x),
+    toast: m => toast(m),
+    placeHero: p => {
+      if (p) {
+        heroAt = { x: p.x, y: p.y };
+        wiz.x = p.x;
+        wiz.y = p.y;
+        wiz.face = p.face;
+        wiz.moving = !!p.moving;
+        if (p.moving) wiz.walk += 0.35;
+      } else wiz.x = -9999; // down: the battle draws the fallen hero
+    }
+  };
+  if (FieldB) FieldB.attach(fieldApi);
+  // the hero's seat: what they know (too tired: fists only)
+  function fieldHero(tx, ty) {
+    const key = wizKeys[wizIdx];
+    if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
+    const u = { key, hero: true, team: 'A', hp: hpOf(key), tx, ty };
+    if (tired()) u.known = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
+    return u;
+  }
+  const tileOf = (x, y) => ({ tx: Math.floor(x / T), ty: Math.floor(y / T) });
+  // an Echo touched in field mode: it and every group near it fight here, your allies with you
+  function fieldFight(a) {
+    if (busy || FieldB.active()) return;
+    const groups = actors.filter(
+      x => x === a || (!x.e.party && !x.e.band && Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T)
+    );
+    const me = tileOf(wiz.x, wiz.y),
+      units = [fieldHero(me.tx, me.ty)];
+    allies.forEach((al, i) =>
+      units.push({
+        key: al.key,
+        level: al.level,
+        name: al.name,
+        hp: al.hp,
+        wizard: al.wizard,
+        team: 'A',
+        tx: me.tx - 1,
+        ty: me.ty + (i ? 1 : -1),
+        tag: 'ally:' + i
+      })
+    );
+    groups.forEach((g, gi) => {
+      // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
+      let { tx, ty } = tileOf(g.x, g.y);
+      const d = Math.max(Math.abs(tx - me.tx), Math.abs(ty - me.ty));
+      if (d < 3) {
+        tx += Math.sign(tx - me.tx || g.face || 1) * (3 - d);
+      }
+      if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team: 'B', tx, ty, tag: 'g:' + gi });
+      g.e.foes.forEach(([k, lv], i) =>
+        units.push({
+          key: k,
+          level: lv,
+          team: 'B',
+          tx: tx + (i % 2),
+          ty: ty + (i > 1 ? 1 : 0),
+          tag: 'g:' + gi
+        })
+      );
+    });
+    const n = groups.reduce((s, g) => s + g.e.foes.length, 0);
+    fieldStart({
+      title: groups.length > 1 ? groups.length + ' Echo groups close in!' : 'Echoes!',
+      intro:
+        n > 1
+          ? n + ' Echoes, and they all come for you. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.',
+      units,
+      cx: me.tx,
+      cy: me.ty,
+      onEnd: res => fieldEnd(res, groups)
+    });
+  }
+  function fieldStart(o) {
+    if (tired()) toast('Too tired to cast: you fight with your fists.');
+    hideSay();
+    keys.clear();
+    target = null;
+    heroAt = null;
+    save();
+    if (!FieldB.start(o)) return;
+    syncMusic();
+  }
+  function fieldEnd(res, groups) {
+    const key = wizKeys[wizIdx];
+    if (wiz.x < 0 && heroAt) {
+      wiz.x = heroAt.x;
+      wiz.y = heroAt.y;
+    }
+    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
+    vit[key] = res.won
+      ? Math.max(1, Math.round(res.heroHp))
+      : isKid()
+        ? maxHp(key)
+        : Math.max(1, Math.round(maxHp(key) * 0.25));
+    // allies keep their wounds; the fallen are gone
+    const fighting = allies.slice();
+    res.units.forEach(u => {
+      if (!u.tag || !u.tag.startsWith('ally:')) return;
+      const al = fighting[+u.tag.slice(5)];
+      if (!al) return;
+      if (u.out) {
+        allies = allies.filter(x => x !== al);
+        toast(al.name + ' fell. You leave them where they lie.');
+      } else al.hp = u.hp;
+    });
+    // every Echo group whose members all fell is gone for a while and leaves its spill
+    let gotSpill = 0;
+    groups.forEach((g, gi) => {
+      const mine = res.units.filter(u => u.tag === 'g:' + gi);
+      if (!mine.length || !mine.every(u => u.out)) return;
+      cleared[MAP.id + ':' + g.e.id] = Date.now();
+      actors = actors.filter(x => x !== g);
+      if (g.e.el) {
+        const got = g.e.foes.reduce(
+          (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
+          0
+        );
+        spill[g.e.el] = (spill[g.e.el] || 0) + got;
+        gotSpill += got;
+      }
+    });
+    if (res.won) {
+      toast('⚔ The street is yours.' + (gotSpill ? ' +' + gotSpill + ' spill.' : ''));
+    } else {
+      const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
+      wiz.x = p[0];
+      wiz.y = p[1];
+      groups.forEach(g => {
+        g.x = g.tx = g.e.x;
+        g.y = g.ty = g.e.y;
+      });
+      toast('You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.');
+    }
+    grace = ECHO.grace * (res.won ? 1 : 2);
+    renderHp();
+    renderSpill();
+    syncMusic();
+    save();
+  }
+  // the set piece: Hollowmere's east bank. Echoes come down the lane from the north, the Ashwell crew up from
+  // the docks, and you're on the street with two of the Watch and Sylvara, who happened to be passing
+  async function startFieldTrial() {
+    if (!FieldB || FieldB.active()) return;
+    if (!MAP || MAP.id !== 'hollowmere') await enterMap('hollowmere', 'east');
+    const key = wizKeys[wizIdx];
+    vit[key] = maxHp(key);
+    renderHp();
+    const units = [
+      fieldHero(43, 17),
+      { key: 'soldier', level: 1, team: 'A', name: 'Sergeant Pell', tx: 42, ty: 16 },
+      { key: 'archer', level: 1, team: 'A', name: 'Watchwoman Ivy', tx: 44, ty: 16 },
+      { key: 'sylvara', wizard: true, team: 'A', tx: 44, ty: 18 },
+      { key: 'echo_fire_weak', level: 1, team: 'B', name: 'Ember Apprentice', tx: 39, ty: 13 },
+      { key: 'echo_fire_weak', level: 1, team: 'B', name: 'Ember Journeyman', tx: 40, ty: 12 },
+      { key: 'echo_earth_strong', level: 0, team: 'B', tx: 39, ty: 11 },
+      { key: 'halberdier', level: 1, team: 'C', name: 'Ashwell Bravo', tx: 35, ty: 16 },
+      { key: 'archer', level: 1, team: 'C', name: 'Ashwell Bowman', tx: 34, ty: 17 },
+      { key: 'zakkit', wizard: true, team: 'C', name: 'Zakkit, hired', tx: 35, ty: 18 }
+    ];
+    fieldStart({
+      title: 'Battle in the Streets',
+      intro:
+        'Echoes down the lane, the Ashwell crew up from the docks, and you with the Watch and Sylvara. Three sides: everyone else is a foe.',
+      units,
+      cx: 39,
+      cy: 15,
+      onEnd: res => {
+        fieldEnd(res, []);
+        setTimeout(
+          () =>
+            toast(
+              'Field battles stay on this session: Echoes on the Corvanthe Road and in Corvanthe fight right where you meet them.'
+            ),
+          400
+        );
+      }
     });
   }
   function afterFight(a, won, low, key, fighting, allyHp) {
@@ -2852,6 +3064,7 @@
     return f ? f.hp : 30;
   }
   function openBag(tab) {
+    if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
     bagOpen = true;
     keys.clear();
     target = null;
@@ -3690,6 +3903,7 @@
     return l.known || found.has(l.id) || (l.seenFrom || []).some(id => found.has(id));
   }
   function openWorld(mode) {
+    if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
     worldMode = mode;
     worldOpen = true;
     inkStart = new Map(); // a drawing cut short starts again
@@ -4657,7 +4871,10 @@
     );
     const up = e => {
       if (scene && sceneDrag) {
-        if (sceneDrag.moved <= 10 && scene.tap) scene.tap();
+        if (sceneDrag.moved <= 10 && scene.tap) {
+          const b = el.cv.getBoundingClientRect();
+          scene.tap(cam.x + (e.clientX - b.left) / zoom, cam.y + (e.clientY - b.top) / zoom); // where, for a field battle
+        }
         sceneDrag = null;
         return;
       }
@@ -4757,7 +4974,9 @@
     }
     el.cv.style.width = vw + 'px';
     el.cv.style.height = vh + 'px';
-    baseZoom = Math.max(0.62, Math.min(1.35, Math.min(vw / 620, vh / 620)));
+    // outdoors: close enough to see the character art (was / 620, capped at 1.35, which drew the
+    // wizard small; the user asked for it a little closer)
+    baseZoom = Math.max(0.8, Math.min(1.75, Math.min(vw / 480, vh / 480)));
     // a room fits the screen, walls and all
     if (MAP && MAP.interior)
       baseZoom = Math.max(
@@ -5113,6 +5332,8 @@
     musicFade = 0;
   function mapMusic() {
     if (!MAP) return null;
+    if (FieldB && FieldB.active() && (typeof GAME_OPTIONS === 'undefined' || GAME_OPTIONS.music !== false))
+      return 'audio/battle_theme.mp3'; // a field battle: the battle theme, on the map
     if (MAP.interior) {
       const o = roomSpec && roomSpec.outside,
         d = o && mapCache[o.map];
@@ -5650,7 +5871,7 @@
       cy += (s.y - ch / 2 - cy) * sceneBlend;
     } // a scene frames itself
     if (scene) {
-      if (!sceneDrag && t - scenePan.t > 3000) {
+      if (!sceneDrag && !(scene.holdPan && scene.holdPan()) && t - scenePan.t > 3000) {
         const k = Math.min(1, dt * 2);
         scenePan.x -= scenePan.x * k;
         scenePan.y -= scenePan.y * k;
@@ -6315,6 +6536,16 @@
   // open({slot:key}) loads that slot (Load Game); open() (Test → Explore) the profile's latest, or a new one.
   async function open(opts) {
     opts = opts || {};
+    fieldMode = !!opts.field;
+    if (opts.field) {
+      // the trial reuses its own save slot (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(FIELD_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (!el.root) buildDom();
     el.root.classList.add('active');
     if (opts.random) opts.fresh = true;
@@ -6398,6 +6629,12 @@
     setTimeout(() => {
       if (el.hint) el.hint.classList.add('fade');
     }, 7000);
+    if (opts.field) {
+      try {
+        localStorage.setItem(FIELD_SLOT, saveKey);
+      } catch (e) {}
+      startFieldTrial();
+    }
   }
   function close() {
     closeChart();
@@ -6529,6 +6766,8 @@
   window.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('btn-explore');
     if (b) b.addEventListener('click', () => open());
+    const fbb = document.getElementById('btn-field-battle');
+    if (fbb) fbb.addEventListener('click', () => open({ field: true }));
     const rg = document.getElementById('btn-random-grad');
     if (rg) rg.addEventListener('click', () => open({ random: true }));
     const nb = document.getElementById('btn-new-game'),
@@ -6645,6 +6884,22 @@
       target = null;
     },
     _blocked: (x, y) => blocked(x, y),
+    _fieldTrial: () => startFieldTrial(),
+    // tests: a field fight with the nearest Echo group, as if you'd walked into it
+    _touchEcho: () => {
+      const a = actors
+        .filter(x => !x.e.party && !x.e.band)
+        .sort((p, q) => Math.hypot(p.x - wiz.x, p.y - wiz.y) - Math.hypot(q.x - wiz.x, q.y - wiz.y))[0];
+      if (!a) return false;
+      wiz.x = a.x - 60;
+      wiz.y = a.y;
+      busy = false;
+      fieldMode = true;
+      fight(a);
+      return true;
+    },
+    _hpNow: () => hpOf(wizKeys[wizIdx]),
+    _fieldMode: on => (fieldMode = on !== false),
     _crews: () => crews,
     _hero: () => hero,
     _bands: () => bandState,

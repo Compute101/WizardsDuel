@@ -446,3 +446,15 @@ spell plays its own (strike, ward, dispel). 🔊 in the top bar mutes them.
   and the Seers' talan and Healing House (east) sit clear of it, with the paths going round (the user found
   them hidden).
 
+
+## Hold and the zoomed-out overview (the user's feedback)
+- **Hold:** the user moved elves by accident. A selected elf with no task that hasn't moved has
+  ✋ Hold here: it stays put this week, counts as having its orders (dimmed, not listed as idle at End
+  week), and taps on the map no longer move it; the button again releases it (`hold(S, id, on)` in
+  `js/forest_engine.js`, `e.hold`, cleared at the week's end; `canMove` refuses while it holds).
+- **Overview:** fully zoomed out the figures were too small to read, and the user wanted the whole map
+  as an overview: zoom in to pick an elf and give orders. Below `OVERVIEW_ZOOM` (1.35) `drawOverview`
+  in `js/forest.js` draws plain badges instead: one per hex for your elves (the most important role's
+  icon, `ELF_RANK`: you, Sylvara, Talon, Seer, Builder, Beast-speaker; a count if more; a gold pip while
+  any still needs orders; darkened once all have them), a 🗼 badge for each sentry post (dashed while
+  it's being built), and up to two small tokens for the wild seen or remembered there.

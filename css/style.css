@@ -3253,6 +3253,26 @@ button:focus:not(:focus-visible) {
   font-size: 18px;
   padding: 2px 4px;
 }
+.pf-bday-btn {
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid #c9a84c;
+  border-radius: 10px;
+  color: #f0cc6a;
+  white-space: nowrap;
+}
+.pf-bday-cta {
+  margin: 4px auto 2px;
+}
+.pf-flash {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(80, 160, 90, 0.18);
+  border: 1px solid #5a5;
+  color: #bfeac4;
+  font-size: 13px;
+}
 .pf-new {
   display: flex;
   gap: 8px;
@@ -5314,4 +5334,144 @@ button:focus:not(:focus-visible) {
   line-height: 1.4;
   font-style: italic;
   max-width: 70ch;
+}
+
+/* ── FIELD BATTLES (trial, js/field_battle.js): the panel along the bottom of the map ── */
+#fb-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 20px));
+  max-height: 46%;
+  overflow-y: auto;
+  background: rgba(14, 10, 30, 0.93);
+  border: 1px solid #c9a84c;
+  border-radius: 8px;
+  padding: 8px 10px 10px;
+  box-shadow: 0 4px 20px #000;
+  color: #e8dcc0;
+  font-size: 13px;
+  touch-action: pan-y;
+}
+#fb-panel .fb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+#fb-panel .fb-round {
+  font-family: 'Cinzel', serif;
+  color: #f0cc6a;
+  font-weight: 700;
+}
+#fb-panel .fb-me {
+  color: #cfe8ff;
+}
+#fb-panel .fb-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+#fb-panel .fb-msg {
+  margin: 2px 0 6px;
+  line-height: 1.4;
+}
+#fb-panel .fb-dim {
+  color: #8a8070;
+}
+#fb-panel .fb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+#fb-panel .fb-b {
+  background: #2a2140;
+  color: #f0e6cc;
+  border: 1px solid #6a5a90;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 34px;
+}
+#fb-panel .fb-b:hover:not([disabled]) {
+  border-color: #f0cc6a;
+}
+#fb-panel .fb-b[disabled] {
+  opacity: 0.38;
+  cursor: default;
+}
+#fb-panel .fb-b i {
+  font-style: normal;
+  color: #7fb8ff;
+  margin-left: 3px;
+}
+#fb-panel .fb-small {
+  padding: 3px 7px;
+  min-height: 0;
+  font-size: 12px;
+}
+#fb-panel .fb-go {
+  background: #4a3a14;
+  border-color: #c9a84c;
+}
+#fb-panel .fb-cat {
+  flex: 1 1 120px;
+  font-weight: 700;
+}
+#fb-panel .fb-damage {
+  border-color: #c85040;
+}
+#fb-panel .fb-protect {
+  border-color: #4a90d0;
+}
+#fb-panel .fb-dispel {
+  border-color: #c060d0;
+}
+#fb-panel .fb-act {
+  flex: 1 1 90px;
+  background: #241c18;
+}
+#fb-panel .fb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 5px;
+}
+#fb-panel .fb-el {
+  border-left: 3px solid var(--el);
+  padding: 3px 4px 4px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+}
+#fb-panel .fb-el.fb-off {
+  opacity: 0.4;
+}
+#fb-panel .fb-eln {
+  width: 100%;
+  font-size: 12px;
+}
+#fb-panel .fb-ring {
+  padding: 4px 6px;
+  min-height: 0;
+  font-size: 11px;
+}
+/* a field battle: the duel's wheel and casting minigames show over the Explore map */
+body.fb-on #wheel-overlay,
+body.fb-on #target-overlay {
+  z-index: 450;
+}
+body.fb-on #wheel-help {
+  z-index: 455;
+}
+body.fb-on #puzzle-screen.active {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
 }
