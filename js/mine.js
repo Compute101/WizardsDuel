@@ -489,7 +489,7 @@
   // won't repeat inside (MINE_SFX). Picks, chisels and the forge are the screen's own ambience, from what
   // the crew on this layer are doing (`ambience`). 🔊 in the top bar turns them off (wd-mine-sfx).
   const SFX_DIR = 'audio/sfx/delve/',
-    SFX_V = '?v=2',
+    SFX_V = '?v=3',
     SFX_VOL = 0.75;
   const MINE_SFX = {
     // name: [volume, least ms between two]

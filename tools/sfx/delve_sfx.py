@@ -264,17 +264,18 @@ def knock(gain=1.0):
     t = T(sec)
     boom = np.sin(2 * np.pi * 95 * t * (1 + 0.15 * np.exp(-t / 0.01))) * np.exp(-t / 0.07)
     wood = filt(noise(sec), 250, 1400) * np.exp(-t / 0.025)
-    mode = np.sin(2 * np.pi * rng().uniform(330, 370) * t) * np.exp(-t / 0.04) * 0.35
+    mode = np.sin(2 * np.pi * 350 * t) * np.exp(-t / 0.04) * 0.35
     rap = filt(noise(sec), 1500, 5000) * np.exp(-t / 0.004) * 0.5
     return (boom * 0.9 + wood * 0.8 + mode + rap) * np.minimum(1, t / 0.0008) * gain
 
 
 def letter():
-    """A letter from Stonedeep: a messenger knocks at the gate door (knock-knock, knock), the seal snaps,
+    """A letter from Stonedeep: a messenger knocks three times at the gate door, the seal snaps,
     the paper unfolds."""
     out = np.zeros(int(2.0 * SR))
-    for at, g in ((0.0, 0.9), (0.17, 1.0), (0.5, 1.0)):
-        place(out, knock(g * rng().uniform(0.92, 1.0)), max(0, at + rng().uniform(-0.01, 0.01)), 0.8)
+    k = knock()  # one knock, the same each time
+    for at in (0.0, 0.25, 0.5):
+        place(out, k, at, 0.8)
     place(out, tick(0.03, 1500, 6000, 0.006), 1.0, 0.55)  # the wax seal snaps
     for k in range(3):  # paper unfolding
         L = 0.12
