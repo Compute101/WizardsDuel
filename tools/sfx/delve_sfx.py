@@ -258,18 +258,30 @@ def toll():
     return finish(cave(out, rt=2.8, wet=0.45, dark=2200))
 
 
+def knock(gain=1.0):
+    """A knuckle on a heavy oak door: the door's low boom, a woody knock, the rap of the knuckle."""
+    sec = 0.35
+    t = T(sec)
+    boom = np.sin(2 * np.pi * 95 * t * (1 + 0.15 * np.exp(-t / 0.01))) * np.exp(-t / 0.07)
+    wood = filt(noise(sec), 250, 1400) * np.exp(-t / 0.025)
+    mode = np.sin(2 * np.pi * rng().uniform(330, 370) * t) * np.exp(-t / 0.04) * 0.35
+    rap = filt(noise(sec), 1500, 5000) * np.exp(-t / 0.004) * 0.5
+    return (boom * 0.9 + wood * 0.8 + mode + rap) * np.minimum(1, t / 0.0008) * gain
+
+
 def letter():
-    """A letter from Stonedeep: the gate bell, and a sealed letter broken open."""
-    out = np.zeros(int(1.8 * SR))
-    place(out, bell(880, sec=1.2), 0, 0.35)
-    place(out, bell(1318.5, sec=1.0), 0.16, 0.25)
-    place(out, tick(0.03, 1500, 6000, 0.006), 0.55, 0.6)  # the wax seal snaps
+    """A letter from Stonedeep: a messenger knocks at the gate door (knock-knock, knock), the seal snaps,
+    the paper unfolds."""
+    out = np.zeros(int(2.0 * SR))
+    for at, g in ((0.0, 0.9), (0.17, 1.0), (0.5, 1.0)):
+        place(out, knock(g * rng().uniform(0.92, 1.0)), max(0, at + rng().uniform(-0.01, 0.01)), 0.8)
+    place(out, tick(0.03, 1500, 6000, 0.006), 1.0, 0.55)  # the wax seal snaps
     for k in range(3):  # paper unfolding
         L = 0.12
         place(
-            out, filt(noise(L), 1800, 8000) * np.sin(np.linspace(0, np.pi, int(L * SR))), 0.65 + k * 0.13, 0.2
+            out, filt(noise(L), 1800, 8000) * np.sin(np.linspace(0, np.pi, int(L * SR))), 1.1 + k * 0.13, 0.2
         )
-    return finish(cave(out, rt=0.9, wet=0.22, dark=5000))
+    return finish(cave(out, rt=0.9, wet=0.22, dark=4000))
 
 
 def horn_note(f, sec, bright=1.0):
