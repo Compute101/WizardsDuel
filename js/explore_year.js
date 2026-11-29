@@ -61,25 +61,39 @@
     partner: { title: 'Your Tutorial Partner', sprite: null }, // drawn from their made look (chars.partner)
     partnerLost: { title: 'Your Tutorial Partner', sprite: null },
     ashgrove: { title: 'The Sub-Warden of All Absent', name: 'Dr Edwin Ashgrove', sprite: null },
-    fancy: { title: 'The Wrenford Fancy', name: 'Gentleman Jem', sprite: 'sprites/soldier.png' },
+    fancy: {
+      title: 'The Wrenford Fancy',
+      name: 'Gentleman Jem',
+      sprite: 'sprites/folk/boxer_jem.png',
+      face: 'portraits/small/boxer_jem.jpg'
+    },
     hooded: {
       title: 'A Hooded Figure',
       sprite: 'sprites/folk/hooded.png',
       face: 'portraits/small/hooded.jpg'
     },
-    brawl: { title: 'Town v Gown', sprite: 'sprites/soldier.png' },
-    gateward: { title: 'A Failing Ward', sprite: 'sprites/halberdier.png' },
+    brawl: { title: 'Town v Gown', sprite: 'sprites/folk/townie.png', face: 'portraits/small/townie.jpg' },
+    gateward: {
+      title: 'A Failing Ward',
+      sprite: 'sprites/folk/college_porter.png', // a college porter holding up the gatepost
+      face: 'portraits/small/college_porter.jpg'
+    },
     landlady: {
       title: "The Landlady of the Wren's Nest",
       name: 'Mrs Dorcas Pegg',
-      sprite: 'sprites/hero/mid_woman_1.png'
+      sprite: 'sprites/folk/landlady.png',
+      face: 'portraits/small/landlady.jpg'
     },
     squop: {
       title: 'A Winks Player',
       name: 'Old Bartholomew "Squop" Finch',
-      sprite: 'sprites/hero/old_man_1.png'
+      sprite: 'sprites/folk/squop.png',
+      face: 'portraits/small/squop.jpg'
     }
   };
+  // the brawl's townies keep the soldier's and archer's numbers but wear the user's townie
+  const TOWNIE = 'sprites/folk/townie.png',
+    TOWNIE_FACE = 'portraits/small/townie.jpg';
   const knows = role => !!PEOPLE[role];
 
   // ── the lecturers and what they say (each student hears their home element's and three electives') ──
@@ -721,8 +735,8 @@
                 api.battle({
                   fists: true,
                   foes: [
-                    { key: 'soldier', level: 0, name: 'A Townie' },
-                    { key: 'archer', level: 0, name: 'His Mate' }
+                    { key: 'soldier', level: 0, name: 'A Townie', sprite: TOWNIE, face: TOWNIE_FACE },
+                    { key: 'archer', level: 0, name: 'His Mate', sprite: TOWNIE, face: TOWNIE_FACE }
                   ],
                   text: {
                     winTitle: 'Town Nil, Gown One',
@@ -1256,7 +1270,8 @@
           api.toast('The Echo breaks. +' + REWARD.echo + " gold from the Proctors' reward box");
         }
       });
-    else api.addNpc({ role: inc.type, x: inc.x, y: inc.y });
+    else
+      api.addNpc({ role: inc.type, x: inc.x, y: inc.y, scale: inc.type === 'gateward' ? 1.15 : undefined }); // the porter crouches by a gatepost taller than him
   }
   function endIncident(api) {
     const y = Y(api),
@@ -1598,7 +1613,6 @@
             : null,
       c = k && api.chars[k];
     if (c && c.face) return c.face;
-    if (n.role === 'fancy') return 'portraits/small/soldier.jpg';
     return (PEOPLE[n.role] && PEOPLE[n.role].face) || null;
   }
   window.ExploreYear = {
