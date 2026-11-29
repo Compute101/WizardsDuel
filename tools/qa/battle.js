@@ -5,6 +5,7 @@ const fs = require('fs');
 const L = (k, level) => ({ key: k, level: level || 0 });
 const SCEN = {
   echo_weak: { foes: [L('echo_fire_weak')] },
+  clemency: { foes: [L('echo_clemency', 1)] },
   echo_pair_champ: { foes: [L('echo_dark_strong', 3), L('echo_ice_strong', 3)] },
   echo_trio_mixed: { foes: [L('echo_air_weak', 1), L('echo_water_weak', 1), L('echo_lightning_strong', 2)] },
   crew: { foes: [L('soldier', 1), L('archer', 1), L('halberdier', 1)] },
@@ -154,6 +155,18 @@ const STALL = 90000,
         }
         res.rounds = st.round;
         res.last = st;
+        // QA_SHOT=1: one screenshot mid-fight, to see how the foes look
+        if (
+          process.env.QA_SHOT &&
+          !res.shot &&
+          st.round >= 2 &&
+          /battle/.test(st.scr) &&
+          !st.puzzle &&
+          !st.ended
+        ) {
+          res.shot = true;
+          await page.screenshot({ path: `${OUT}/shots/battle_${name}_mid.png` });
+        }
         if (st.ended) break;
         if (Date.now() - lastChange > STALL) {
           res.stall = true;

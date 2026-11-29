@@ -67,9 +67,8 @@ as style references; replace `[DESCRIPTION]`):
 | `sprites/gd_magus_<house>.png` + `portraits/small/gd_magus_<house>.jpg` (placeholders `gd_magus_quarrender`, `gd_magus_varenne`, `gd_magus_ashcombe`) | Gilden's house wizards (battle sprites, facing right, feet on the bottom edge, like the roster's stills) | the gnome: a dwarf hero figure painted teal and drawn small; the sea-witch: the forest's Varg; the forge mage: the forest's big orc | `MAGI` in `js/explore_gilden.js` | one at a time, the roster's painted style, full figure facing right: a small gnome air mage of Gimbaldry, about half a man's height, big nose, brass flight goggles, a teal flight-coat with brass buttons, wind swirling round a short brass-capped staff, tiny propeller charms; a grey-furred Varg (wolf-headed) sea-witch and pirate, a salt-stained sea-coat hung with fish-bones and silver toll-coins, a wet rope at her belt, a driftwood staff dripping seawater; a huge green-grey orc forge mage, a warrior wizard, scorched leather apron over mail, massive arms, fists glowing orange-hot like iron from the forge, a short heavy hammer-staff on his back |
 | `sprites/gilden/gd_guard1.png` / `gd_guard2.png` + faces (placeholders `gd_guard1`, `gd_guard2`) | Thessaly's two hired bodyguards in Gilden (a Varg and a woman) | the halberdier (`sprites/halberdier.png`) | `PEOPLE.gd_guard1` / `gd_guard2` in `js/explore_gilden.js` (`fighter`) | sellswords in gold sashes: a big grey Varg (wolfman) in a breastplate with a halberd grounded; a hard-faced woman in a battered breastplate, a halberd over her shoulder |
 
-The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits; Clemency's Echo in the finale
-uses the weak Water Echo (`sprites/echoes/water_weak.png`), which also fits, though a girl-shaped one
-in a student's gown would be better (ask with the Echo brief in `docs/world-design.md`).
+The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits. Clemency's Echo in the finale
+is done (`sprites/echoes/clemency.png`, fighter `echo_clemency`).
 
 The fat Bulldogs, the seated students, the lecturers and the examiner are done (prompts in the archive).
 
@@ -400,7 +399,6 @@ Fire: molten slag and forge chains · Air: a whirlwind of roof tiles and torn sa
 
 #### 5f. Smaller items
 
-- **Clemency's Echo** (the finale, which uses the weak Water Echo now): fighter rules plus the weak Water Echo as a reference: "a young woman student in a short academic gown, made of translucent water, hair drifting as if underwater, sorrowful, reaching out."
 - **Rank badges** for the profile page (one sheet, green background, 8 round pixel-art medallions in a row, from plain to grand): Novice (candle), Apprentice (scroll), Initiate (crystal ball), Adept (four-point star), Magus (crescent moon), Sorcerer (flame), Archmage (lightning bolt), Grand Archmage (crown over a staff). They would replace the emoji in `RANKS` in `js/profiles.js`.
 - **Tabletop card frame and card back**: "a blank fantasy trading-card frame, portrait 5:7, ornate gold-and-leather border, a parchment text box in the lower half, an empty art window in the upper half, a small round gem socket top-left for the mana cost; and a matching card back with the 12-glyph Arcana circle in gold on deep purple." Use them in the Tabletop tutorial and for printing cards.
 - **A winks table** (`js/explore_pub.js`, drawn in CSS now): "top-down pixel art of a green baize pub table on a dark wooden floor, a small brass cup in the middle, a scatter of red, blue, green and yellow tiddlywinks, a tankard ring stain on the edge."
