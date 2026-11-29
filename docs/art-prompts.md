@@ -62,9 +62,8 @@ as style references; replace `[DESCRIPTION]`):
 | `squop.png` | Old Bartholomew "Squop" Finch, winks player | `sprites/hero/old_man_1.png` | `PEOPLE.squop` | a little old man in a shabby tweed coat and flat cap, a small cup and a handful of coloured tiddlywinks counters (no gown) |
 | `proctor.png` | Mr Ravel, the Senior Proctor (not in the game yet) | none | planned | a severe thin man, black gown with velvet bands, white bands at the throat, a tall black hat, a short black staff of office |
 
-The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits; Clemency's Echo in the finale
-uses the weak Water Echo (`sprites/echoes/water_weak.png`), which also fits, though a girl-shaped one
-in a student's gown would be better (ask with the Echo brief in `docs/world-design.md`).
+The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits. Clemency's Echo in the finale
+is done (`sprites/echoes/clemency.png`, fighter `echo_clemency`).
 
 The fat Bulldogs, the seated students, the lecturers and the examiner are done (prompts in the archive).
 
@@ -395,7 +394,6 @@ Fire: molten slag and forge chains · Air: a whirlwind of roof tiles and torn sa
 
 #### 5f. Smaller items
 
-- **Clemency's Echo** (the finale, which uses the weak Water Echo now): fighter rules plus the weak Water Echo as a reference: "a young woman student in a short academic gown, made of translucent water, hair drifting as if underwater, sorrowful, reaching out."
 - **Rank badges** for the profile page (one sheet, green background, 8 round pixel-art medallions in a row, from plain to grand): Novice (candle), Apprentice (scroll), Initiate (crystal ball), Adept (four-point star), Magus (crescent moon), Sorcerer (flame), Archmage (lightning bolt), Grand Archmage (crown over a staff). They would replace the emoji in `RANKS` in `js/profiles.js`.
 - **Tabletop card frame and card back**: "a blank fantasy trading-card frame, portrait 5:7, ornate gold-and-leather border, a parchment text box in the lower half, an empty art window in the upper half, a small round gem socket top-left for the mana cost; and a matching card back with the 12-glyph Arcana circle in gold on deep purple." Use them in the Tabletop tutorial and for printing cards.
 - **A winks table** (`js/explore_pub.js`, drawn in CSS now): "top-down pixel art of a green baize pub table on a dark wooden floor, a small brass cup in the middle, a scatter of red, blue, green and yellow tiddlywinks, a tankard ring stain on the edge."

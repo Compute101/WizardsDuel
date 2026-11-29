@@ -173,6 +173,29 @@
     "desc": "An Echo of Corvanthe, remade in water. Its blow is a water strike (a ward stops it); it shrugs off water and its opposite tears it apart.",
     "arena": "ruins"
   },
+  "echo_clemency": {
+    "name": "CLEMENCY'S ECHO",
+    "title": "A first-year of the Collegium, remade in water",
+    "fighter": true,
+    "trait": "echo",
+    "echo": "water",
+    "echoTier": "weak",
+    "sprite": "sprites/echoes/clemency.png",
+    "spriteHeight": 1.0,
+    "col": "#4aa8e0",
+    "hp": 26,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "…",
+      "(she reaches for someone who isn't there)",
+      "(her lips move: a name you can't hear)"
+    ],
+    "desc": "An Echo of Corvanthe, once Clemency Ashby, a first-year at the Collegium on the day of the Unweaving. Her blow is a water strike (a ward stops it); she shrugs off water and its opposite tears her apart.",
+    "arena": "ruins"
+  },
   "echo_water_strong": {
     "name": "HARBOUR-WARDEN",
     "title": "Deep water in barnacled armour",
