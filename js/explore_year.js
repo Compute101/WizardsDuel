@@ -50,7 +50,7 @@
       title: 'The Bedel of the Schools',
       name: 'Mr Hobday',
       sprite: 'sprites/folk/bedel.png',
-      face: 'portraits/small/bedel.jpg'
+      face: 'sprites/folk/bedel_face.png'
     }, // keeps the lecture list, by its notice board
     examiner: {
       title: 'The Chair of Examiners',
@@ -1119,7 +1119,7 @@
     const fight = turned => {
       const foes = [{ key: 'ashgrove', wizard: true, name: 'Dr Edwin Ashgrove' }].concat(
         turned
-          ? [{ key: 'echo_water_weak', level: 1, name: "Clemency's Echo" }]
+          ? [{ key: 'echo_clemency', level: 1, name: "Clemency's Echo" }]
           : [{ key: 'partner', wizard: true, known: partnerKnown(api) }]
       );
       api.battle({

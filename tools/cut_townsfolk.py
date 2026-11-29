@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Townsfolk drawn by the user, one figure a picture on flat green (sprites/folk/source/<id>.png):
 Wrenford's way-pointers (`FOLK.guide_*`), the ostler, Hollowmere's market folk (`hm_*`), and the
-University Year's people (the Bedel, Wil and Nell Ashby, Dr Ashgrove, the hooded figure, the Boxing
+University Year's people (Wil and Nell Ashby, Dr Ashgrove, the hooded figure, the Boxing
 Club's four boxers, the townie, the college porter, Mrs Pegg, Squop and the Senior Proctor). Keyed out like
 the hero figures (tools/cut_hero_figures.py's key_out / drop_specks), cropped, 768 px tall, facing right,
 feet on the bottom edge, into sprites/folk/<id>.png; plus each one's face for the dialog box
@@ -39,7 +39,6 @@ FACES = {
     'hm_pies': (100, 4, 130),
     'hm_smith': (190, 10, 150),
     'hm_tin': (225, 28, 150),
-    'bedel': (150, 4, 130),
     'wil': (115, 6, 130),
     'nell': (108, 8, 130),
     'ashgrove': (97, 0, 130),

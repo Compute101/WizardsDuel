@@ -10,6 +10,7 @@ far each pixel is from the background colour, so glows and sparks fade out inste
 a dark halo. The two figures are split at the emptiest column between them.
 
     python3 tools/cut_echoes.py                 # every sheet
+    python3 tools/cut_echoes.py clemency        # one sheet (an element, or a single in SINGLES)
     python3 tools/cut_echoes.py --preview out.png
 Needs Pillow, numpy and scipy.
 """
@@ -91,7 +92,30 @@ FACES = {
     'arcane_strong': (0.50, 0.16, 0.17),
     'dark_weak': (0.55, 0.12, 0.20),
     'dark_strong': (0.60, 0.16, 0.17),
+    'clemency': (0.55, 0.115, 0.13),
 }
+
+# Single figures on their own sheet (sprites/echoes/source/<name>.png), no weak / strong split:
+# story Echoes. Clemency's Echo, Wil / Nell Ashby's sister, fought in the Year's finale.
+SINGLES = ['clemency']
+
+
+def cut_single(name):
+    rgb = np.array(Image.open(os.path.join(DIR, 'source', name + '.png')).convert('RGB'))
+    alpha, _ = matte(rgb)
+    ys, xs = np.nonzero(alpha > 40)
+    img = np.dstack(
+        [
+            rgb[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1],
+            alpha[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1],
+        ]
+    )
+    im = Image.fromarray(img, 'RGBA')
+    if im.height > 768:
+        im = im.resize((round(im.width * 768 / im.height), 768), Image.LANCZOS)
+    im.save(os.path.join(DIR, name + '.png'), optimize=True)
+    portrait(im, name, os.path.join(HERE, '..', 'portraits', 'small', 'echo_%s.jpg' % name))
+    return im
 
 
 def portrait(im, key, path):
@@ -107,7 +131,10 @@ def portrait(im, key, path):
 
 
 def main():
-    which = [a for a in sys.argv[1:] if a in ELEMENTS] or ELEMENTS
+    named = [a for a in sys.argv[1:] if a in ELEMENTS + SINGLES]
+    which = [a for a in named if a in ELEMENTS] if named else ELEMENTS
+    for name in [a for a in named if a in SINGLES] if named else SINGLES:
+        print('%-10s %s' % (name, cut_single(name).size))
     res = {}
     for el in which:
         res[el], split = cut(el)

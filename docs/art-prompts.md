@@ -42,16 +42,14 @@ as style references; replace `[DESCRIPTION]`):
 > Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the
 > ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 
+Every person once listed here has arrived (Wrenford's guides, the ostler, Hollowmere's market folk, the Year's
+people, the Boxing Club, Gilden's people and house wizards). Add a row here for any new stand-in:
+
 | File | Who | Stands in now | Used by | [DESCRIPTION] |
 |---|---|---|---|---|
-| `sprites/gilden/<id>.png` + `portraits/small/<id>.jpg` (placeholders `gd_charter`, `gd_ashcombe`, `gd_varenne`, `gd_quarrender`, `gd_harbour`, `gd_fishwife`, `gd_crake`) | Gilden's people (`docs/gilden-design.md`): Ezra Pollock, Master of the Charterhouse; Dame Constance Ashcombe; Gaspard Varenne; Perpetua Quarrender; Captain Morwen Hask, the Harbourmaster; Mag Thrush, a fishwife; Captain Nan Crake of the Kittiwake (Run the Narrows) | painted from the hero figures (`look` in `PEOPLE`, so they carry wizards' staves) | `PEOPLE.gd_*` in `js/explore_gilden.js` (`sprite`, `face`) | one at a time, the townsfolk's painted style, full figure facing the viewer, no staves: a grey old clerk with a huge ledger chained to his wrist; a small upright old lady in red silk and copper-dusted gloves, a flame-and-hammer brooch; a sleek merchant prince in midnight blue with a silver anchor at his throat; a sharp woman banker in violet with an abacus; a weathered woman harbourmaster in a sea-coat with a spyglass and a slate; a broad fishwife in an apron, gutting knife in hand, a basket of herring; a lean, weathered woman sea-captain in a tarred blue coat and boots, a sailmaker's palm on one hand and a coil of rope over her shoulder, no house badge |
-| `sprites/gilden/gd_sky.png` + `portraits/small/gd_sky.jpg` (placeholder `gd_sky`) | Tibbet Quillaby, the gnome at Gilden's Sky Office | a dwarf hero figure (`dwarf_young_man_1`) painted violet and drawn at 0.6 (`scale` on the map NPC) | `PEOPLE.gd_sky` in `js/explore_gilden.js`; the NPC in `tools/mapgen/gilden.js` | a gnome of Gimbaldry, about half a man's height, big nose, brass goggles pushed up on his forehead, a pencil behind each ear, a neat violet clerk's coat with brass buttons, holding a ticket punch and a bundle of airship tickets |
-| `sprites/gd_magus_<house>.png` + `portraits/small/gd_magus_<house>.jpg` (placeholders `gd_magus_quarrender`, `gd_magus_varenne`, `gd_magus_ashcombe`) | Gilden's house wizards (battle sprites, facing right, feet on the bottom edge, like the roster's stills) | the gnome: a dwarf hero figure painted teal and drawn small; the sea-witch: the forest's Varg; the forge mage: the forest's big orc | `MAGI` in `js/explore_gilden.js` | one at a time, the roster's painted style, full figure facing right: a small gnome air mage of Gimbaldry, about half a man's height, big nose, brass flight goggles, a teal flight-coat with brass buttons, wind swirling round a short brass-capped staff, tiny propeller charms; a grey-furred Varg (wolf-headed) sea-witch and pirate, a salt-stained sea-coat hung with fish-bones and silver toll-coins, a wet rope at her belt, a driftwood staff dripping seawater; a huge green-grey orc forge mage, a warrior wizard, scorched leather apron over mail, massive arms, fists glowing orange-hot like iron from the forge, a short heavy hammer-staff on his back |
-| `sprites/gilden/gd_guard1.png` / `gd_guard2.png` + faces (placeholders `gd_guard1`, `gd_guard2`) | Thessaly's two hired bodyguards in Gilden (a Varg and a woman) | the halberdier (`sprites/halberdier.png`) | `PEOPLE.gd_guard1` / `gd_guard2` in `js/explore_gilden.js` (`fighter`) | sellswords in gold sashes: a big grey Varg (wolfman) in a breastplate with a halberd grounded; a hard-faced woman in a battered breastplate, a halberd over her shoulder |
 
-The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits; Clemency's Echo in the finale
-uses the weak Water Echo (`sprites/echoes/water_weak.png`), which also fits, though a girl-shaped one
-in a student's gown would be better (ask with the Echo brief in `docs/world-design.md`).
+The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits. Clemency's Echo in the finale
+is done (`sprites/echoes/clemency.png`, fighter `echo_clemency`).
 
 The fat Bulldogs, the seated students, the lecturers and the examiner are done (prompts in the archive).
 
@@ -382,12 +380,22 @@ Fire: molten slag and forge chains · Air: a whirlwind of roof tiles and torn sa
 
 #### 5f. Smaller items
 
-- **Clemency's Echo** (the finale, which uses the weak Water Echo now): fighter rules plus the weak Water Echo as a reference: "a young woman student in a short academic gown, made of translucent water, hair drifting as if underwater, sorrowful, reaching out."
 - **Rank badges** for the profile page (one sheet, green background, 8 round pixel-art medallions in a row, from plain to grand): Novice (candle), Apprentice (scroll), Initiate (crystal ball), Adept (four-point star), Magus (crescent moon), Sorcerer (flame), Archmage (lightning bolt), Grand Archmage (crown over a staff). They would replace the emoji in `RANKS` in `js/profiles.js`.
 - **Tabletop card frame and card back**: "a blank fantasy trading-card frame, portrait 5:7, ornate gold-and-leather border, a parchment text box in the lower half, an empty art window in the upper half, a small round gem socket top-left for the mana cost; and a matching card back with the 12-glyph Arcana circle in gold on deep purple." Use them in the Tabletop tutorial and for printing cards.
 - **A winks table** (`js/explore_pub.js`, drawn in CSS now): "top-down pixel art of a green baize pub table on a dark wooden floor, a small brass cup in the middle, a scatter of red, blue, green and yellow tiddlywinks, a tankard ring stain on the edge."
 - **Element icons** (one sheet, black background, 8 round pixel-art icons with a thin gold rim: flame, swirl of wind, lightning bolt, violet star rune, wave, rock, snowflake, crescent moon with a skull). They could replace the emoji on the wheel and in the satchel.
 - **Spell minigame backdrops** (one each, 9:16 portrait, very dark so the glyphs show up): a forge's fire pit (Inferno), a storm sky (Lightning), a frozen lake from above (Ice), a starfield nebula (Arcane), a cracked quaking stone floor (Rockfall), a purple moon circle (Shadow), a pale windy sky (Gale), a dark rippling pool (Tide), an unravelling violet veil (Dispel). The code draws these now, so they're optional polish.
+
+#### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
+
+The Delve is drawn in canvas now. Its map is a grid of square tiles seen **straight from above** (not the towns' 3/4 view), shown at about 20–48 px a tile, so the art wants bold shapes and clear colours that still read small; fine detail is lost. Two sheets, cut like the tilesets (`tools/cut_ruins_tileset.py`, hand-set rects) into one Delve atlas; every piece is drawn from it with `drawImage` into the terrain cache (see `drawTile`), so the art costs nothing per frame. Attach a crop of the current Delve (a screenshot) for layout and one Explore sheet for the pixel style.
+
+House rules for both: "Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square of about 64 × 64 px, bold readable shapes and strong colour contrast (they're shown as small as 20 px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no text, no perspective, no shadows touching other pieces."
+
+1. **Delve sheet 1, stone and floor:** "Raw rock in five tints (grey Topstone, rusty Ironroots, blue-black Glimmerdark, red-brown Emberdeep, pale gold-flecked Heartstone), each with two variants; the same five smoothed (a polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold, heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a cave-in; a built masonry wall in dressed blocks; a round pillar rough and smoothed; a wooden door with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with dark water; a damp patch; a crack across a floor tile."
+2. **Delve sheet 2, furniture:** "One tile each, seen from above: a dwarf's bed with a blue blanket, a stone table with four stools, a mason's bench with chisels, a brewing still with copper coils, a kitchen hearth with a pot, an anvil, a forge, a keg on a stand, an infirmary cot, a weapon rack, a memorial plaque with a candle, stockpile crates, a mushroom bed (sprouting and ripe), a barley bed (sprouting and ripe)."
+
+Lit hearths, the memorial candle and the well's ripple stay animated in code over the art. The dwarves stay as code-drawn figures with their trade icons until a small figure sheet is wanted (`docs/mine-design.md`, "Art needed").
 
 ---
 
