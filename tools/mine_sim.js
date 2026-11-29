@@ -44,7 +44,10 @@ dig(24, gy + 5, 27, gy + 7); // workshop, through a door from the stockpile
 dig(23, gy + 6);
 dig(29, gy + 2, 31, gy + 4); // infirmary
 dig(30, gy + 1);
+dig(3, gy - 4, 4, gy - 3); // a carpenter's shop, off the gallery by the gate
+dig(3, gy - 2);
 const plan = [
+  [0.8, () => M.designate(S, 'room:carpentry', 3, gy - 4, 4, gy - 3)],
   [0.4, () => M.designate(S, 'room:workshop', 24, gy + 5, 27, gy + 7)],
   [0.6, () => M.designate(S, 'room:stockpile', 19, gy + 1, 22, gy + 6)],
   ...[0, 1, 2, 3].map(k => [0.9, () => M.designate(S, 'room:bedroom', 3 + k * 4, gy + 2, 5 + k * 4, gy + 3)]),
@@ -177,6 +180,19 @@ for (let s = 0; s < days * M.DAY; s += 1) {
       }
     });
   }
+  // timber: a grove on any damp floor that isn't spoken for; props under a cracking roof; a flood or a
+  // breach: do what Durin says
+  if (s % 30 === 25) {
+    S.tiles.forEach((t, i) => {
+      const x = i % M.W,
+        y = (i / M.W) | 0;
+      if (t.k === 'f' && t.dm && !t.r && !t.wl && !t.b && !S.gate.includes(i))
+        if (!planned.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1))
+          M.designate(S, 'room:grove', x, y, x, y);
+      if (t.k === 'f' && t.cr > 0 && !t.b && !t.pr && !t.fu) M.designate(S, 'build:prop', x, y, x, y);
+    });
+    if (S.alert && !S.alert.asked) M.durinSays(S);
+  }
   M.tick(S, 1);
   // when the hold could feed soldiers (they may have come sooner, if a hollow woke)
   if (s % 30 === 0 && readyDay == null) {
@@ -213,7 +229,18 @@ console.log(
     )
     .join(', ') || 'none',
   'elementals slain',
-  S.foeKills || 0
+  S.foeKills || 0,
+  'props',
+  S.tiles.filter(t => t.pr > S.t).length,
+  'floods',
+  (S.pockets || [])
+    .filter(p => p.open)
+    .map(p => p.kind)
+    .join(',') || 'none',
+  'wet',
+  (S.wet || []).length,
+  'reliefs',
+  S.reliefs || 0
 );
 console.log(
   'doors',

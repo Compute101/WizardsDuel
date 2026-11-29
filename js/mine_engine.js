@@ -23,7 +23,7 @@
       hard: 0,
       quota: { copper: 8, tin: 6 },
       gen: [
-        ['blob', 'soil', 2, 1.8, 2.8, true],
+        ['blob', 'soil', 3, 1.8, 2.8, true],
         ['vein', 'cu', 4, 10, 16],
         ['vein', 'sn', 3, 8, 13],
         ['blob', 'c', 3, 1.2, 2.0]
@@ -94,12 +94,27 @@
   const WALK = 3.2; // tiles a second
   const DIG_S = [0, 2.5, 4, 6]; // seconds to dig rock of hardness 1 / 2 / 3 (a novice)
   const ORE_DIG = 1.5; // ore takes this much longer
+  // mat: what it's built from (a dressed block unless said); anyone with a spare moment puts up the timber ones
   const BUILDS = {
     wall: { name: 'wall', inRoom: false },
     pillar: { name: 'pillar', inRoom: true },
     door: { name: 'door', inRoom: true },
-    well: { name: 'well', inRoom: true, damp: true } // only on a damp spot
+    well: { name: 'well', inRoom: true, damp: true }, // only on a damp spot
+    wooddoor: { name: 'wooden door', inRoom: true, mat: 'plank' },
+    prop: { name: 'timber prop', inRoom: true, mat: 'plank' }
   };
+  BUILDS.drain = { name: 'drain', inRoom: true }; // a grate: water runs into it and away
+  const buildMat = what => (BUILDS[what] && BUILDS[what].mat) || 'block';
+  // ── Timber: timbercaps, a woody mushroom, grow on damp floor in a Timbercap grove (the farmer's), slower than
+  // deepcaps (TIMBER.grow ×) but TIMBER.well × faster within TIMBER.wellR of a well. A harvest gives capwood,
+  // sawn into planks at a carpenter's bench by anyone with a spare moment. Planks make wooden doors, props,
+  // wooden furniture (a room furnished in wood tops out at 2 stars: stone makes it grand), buckets and pick
+  // hafts; capwood burns into charcoal (coal) at the forge. Ember-wakes burn wooden doors at once; anything
+  // else smashes through one in TIMBER.bash seconds.
+  const TIMBER = { grow: 1.6, well: 1.6, wellR: 3, harvest: 2, spare: 3, bash: 15, buckets: 2 };
+  // a timber prop holds the roof over its tile and the tiles round it like a pillar, for PROP.s, groaning a
+  // warning PROP.warn before it gives out; it doesn't block the way, and it isn't worked stone
+  const PROP = { s: DAY * 3, warn: DAY * 0.5, tipEvery: DAY * 0.5 };
   const SMOOTH_S = 3.5,
     BUILD_S = 4,
     PLANT_S = 2.5,
@@ -109,7 +124,8 @@
     DRINK_S = 3;
   const SLEEP_S = DAY * 0.22; // a night's sleep
   const GROW_S = DAY * 0.45; // planted to ripe
-  const HARVEST = { cap: 2, barley: 2 }; // what a ripe soil tile gives (they alternate)
+  const HARVEST = { cap: 2, barley: 2, timber: 2 }; // what a ripe tile gives (soil alternates cap and barley)
+  const CROP_ITEM = { cap: 'food', barley: 'barley', timber: 'capwood' };
   const BREW_ALE = 3; // ale from one barley
   const STONE_CHANCE = 0.35; // a dug rock tile leaves a stone block this often (ore always leaves ore)
   const NEED = { food: DAY * 1.0, ale: DAY * 1.4, sleep: DAY * 1.2 }; // seconds for a need to fall from 100 to 0
@@ -140,7 +156,9 @@
     meal: 0,
     bronze: 0,
     pick: 0,
-    water: 6 // the wagon's water barrels, enough for the first brews
+    water: 6, // the wagon's water barrels, enough for the first brews
+    capwood: 6, // enough for a carpenter's bench and the first planks
+    plank: 2
   };
   // Rough stone (from digging) is cut into dressed blocks at a mason's workshop; everything built takes a
   // block, except the workshop's own bench, which is roughed out of rough stone (or there'd be no first bench)
@@ -249,9 +267,37 @@
       act: 'Setting Air in a hammer',
       want: S => gearWanted(S, 'w', 3)
     },
+    // capwood burnt down to charcoal, when there's no coal for the forge
+    charcoal: {
+      at: 'anvil',
+      takes: { capwood: 2 },
+      makes: { coal: 1 },
+      s: 6,
+      act: 'Burning charcoal',
+      want: S =>
+        stockOf(S, 'coal') < 1 &&
+        ((stockOf(S, 'copper') >= 1 && stockOf(S, 'tin') >= 1) || stockOf(S, 'iron') >= 2)
+    },
+    // the carpenter's bench: anyone with a spare moment saws capwood into planks, and makes buckets
+    saw: {
+      at: 'sawbench',
+      takes: { capwood: 1 },
+      makes: { plank: 2 },
+      s: 4,
+      act: 'Sawing planks',
+      want: S => planksWanted(S) > 0
+    },
+    bucket: {
+      at: 'sawbench',
+      takes: { plank: 1 },
+      makes: { bucket: 1 },
+      s: 4,
+      act: 'Making a bucket',
+      want: S => stockOf(S, 'bucket') < TIMBER.buckets
+    },
     forge: {
       at: 'anvil',
-      takes: { bronze: 1 },
+      takes: { bronze: 1, capwood: 1 }, // a bronze head on a capwood haft (rough-cut: no bench needed)
       makes: { pick: 1 },
       s: 6,
       act: 'Forging a pick',
@@ -379,6 +425,16 @@
       good: 12
     },
     farm: { name: 'Mushroom farm', icon: '🍄', col: '#6aa84f', furn: null, good: 6, open: true },
+    grove: { name: 'Timbercap grove', icon: '🪵', col: '#8a6a3a', furn: null, good: 6, open: true },
+    carpentry: {
+      name: "Carpenter's shop",
+      icon: '🪚',
+      col: '#b08850',
+      furn: 'sawbench',
+      count: () => 1,
+      good: 4,
+      open: true
+    },
     brewery: {
       name: 'Brewery',
       icon: '🛢️',
@@ -434,6 +490,7 @@
     },
     runehall: {
       name: "Runesmith's hall",
+      icon: '💠',
       col: '#7ab0d8',
       furn: 'runeanvil',
       count: () => 1,
@@ -596,9 +653,13 @@
     food: 1,
     meal: 1,
     ale: 1,
-    water: 1
+    water: 1,
+    capwood: 1,
+    plank: 1,
+    bucket: 1,
+    obsidian: 3
   };
-  const SELLS = ['food', 'ale', 'coal', 'copper', 'tin', 'iron', 'pick', 'hammer'];
+  const SELLS = ['food', 'ale', 'coal', 'copper', 'tin', 'iron', 'pick', 'hammer', 'capwood', 'plank'];
   const TEND_S = 30;
   // renown at or above each figure brings one more newcomer a wave (0 at the bottom)
   const RENOWN_TIERS = [12, 28, 48, 72];
@@ -666,7 +727,8 @@
     gm: { name: 'gems', col: '#4ad0a0' },
     ga: { name: 'galestone', col: '#a0e0ff' },
     au: { name: 'gold', col: '#f0c838' },
-    hs: { name: 'heartsilver', col: '#c8a0ff' }
+    hs: { name: 'heartsilver', col: '#c8a0ff' },
+    ob: { name: 'obsidian', col: '#2a1838' } // cooled magma
   };
   const ORE_ITEMS = new Set(Object.values(ORES).map(o => o.name));
 
@@ -719,7 +781,7 @@
   function newGame(seed) {
     seed = (seed == null ? Math.floor(Math.random() * 1e9) : seed) >>> 0;
     const S = {
-      v: 12,
+      v: 13,
       seed,
       rs: seed,
       layer: 1,
@@ -750,7 +812,10 @@
       tremors: [], // recent tremor markers for the map: {x, y, t}
       wanderT: 0,
       fightT: 0,
-      foeKills: 0
+      foeKills: 0,
+      pockets: [], // water and magma: {id, z, kind, cells, near, open, left, at}
+      wet: [], // tiles with water on them
+      alert: null // a flood or a breach Durin is telling you about
     };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) S.tiles.push(newTile(y % STRIDE === LH));
     for (let z = 0; z < LAYERS.length; z++) genLayer(S, z);
@@ -766,6 +831,7 @@
     for (let z = 0; z < LAYERS.length; z++) placeDeep(S, z); // the last layer's deep spot is the Heart's hollow
     for (let z = 0; z < LAYERS.length; z++) placeChambers(S, z);
     placeHeart(S);
+    for (let z = 0; z < LAYERS.length; z++) placePockets(S, z);
     for (const i of S.gate) reveal(S, i % W, (i / W) | 0);
     // the crew
     const used = {};
@@ -1016,7 +1082,7 @@
           ny = cy + dy;
         if (!isFloor(S, nx, ny)) continue;
         const n = idx(nx, ny);
-        if (dist[n] < 0) {
+        if (dist[n] < 0 && !S.tiles[n].lv) {
           dist[n] = dist[c] + 1;
           prev[n] = c;
           q[tl++] = n;
@@ -1093,7 +1159,8 @@
     const r = { id: S.nextId++, type, x0, y0, x1, y1 },
       ts = roomTiles(S, r);
     let floor = 0,
-      soil = 0;
+      soil = 0,
+      damp = 0;
     for (const i of ts) {
       const t = S.tiles[i];
       if (t.r) return { ok: false, why: 'That overlaps another room.' };
@@ -1102,12 +1169,18 @@
       if (t.k === 'f') {
         floor++;
         if (t.o === 'soil') soil++;
+        if (t.dm && !t.wl) damp++;
       } else if (!t.p)
         return { ok: false, why: 'Dig it out first: a room can hold only dug floor and pillars.' };
     }
     if (!floor) return { ok: false, why: 'Dig it out first.' };
     if (type === 'farm' && !soil)
       return { ok: false, why: 'A farm needs soil: dig out a loam pocket (the brown stone) first.' };
+    if (type === 'grove' && !damp)
+      return {
+        ok: false,
+        why: 'Timbercaps grow on damp floor: dig out a damp patch (blue flecks) first. They grow faster by a well.'
+      };
     if (ROOMS[type].one && S.rooms.some(x => x.type === type))
       return { ok: false, why: 'A Delve has only one ' + ROOMS[type].name + '.' };
     if (ROOMS[type].min && floor < ROOMS[type].min)
@@ -1185,6 +1258,8 @@
     if (furnDone && area >= (R.good || 1) && !roomOpenings(S, r).length) stars++;
     const walls = roomWalls(S, r);
     if (walls.length && walls.filter(i => S.tiles[i].w).length / walls.length >= 0.8 && stars >= 2) stars++;
+    // wooden furniture: quick to make, but a room isn't grand till it's furnished in stone
+    if (stars > 2 && ts.some(i => S.tiles[i].fw && S.tiles[i].fb)) stars = 2;
     return stars;
   }
   // the rock tiles round a room's edge and its pillars: what a mason smooths
@@ -1244,17 +1319,33 @@
           }
         } else if (tool.startsWith('build:')) {
           const what = tool.slice(6);
-          if (!BUILDS[what] || t.k !== 'f' || t.b || t.dr || t.wl || t.fu || S.gate.includes(i)) continue;
+          if (
+            !BUILDS[what] ||
+            t.k !== 'f' ||
+            t.b ||
+            t.dr ||
+            t.wl ||
+            t.fu ||
+            t.pr ||
+            t.dn ||
+            t.lv ||
+            S.gate.includes(i)
+          )
+            continue;
           if (BUILDS[what].damp && !t.dm) continue;
           if (t.r && !BUILDS[what].inRoom) continue; // a wall would cut a room in two
           t.b = what;
           n++;
         } else if (tool === 'cancel') {
-          if (t.dr || t.wl) {
-            // a built door or well comes out again, its stone back in the stock
+          if (t.dr || t.wl || t.pr || t.dn) {
+            // a built door, well or prop comes out again, its stone (or timber) back in the stock
+            const mat = t.pr || t.wd ? 'plank' : 'block';
             t.dr = false;
+            t.wd = false;
             t.wl = false;
-            S.stock.block = have(S, 'block') + 1;
+            t.dn = false;
+            t.pr = 0;
+            S.stock[mat] = have(S, mat) + 1;
             n++;
           }
           if (t.d || t.p || t.m || t.b) {
@@ -1334,6 +1425,11 @@
         S.engraved + ' wall' + (S.engraved > 1 ? 's' : '') + ' engraved',
         Math.min(R.engraveCap, S.engraved * R.engrave)
       ]);
+    if (S.selfFix)
+      parts.push([
+        S.selfFix + ' flood' + (S.selfFix > 1 ? 's or breaches' : ' or breach') + ' set right unaided',
+        S.selfFix * SELF_FIX
+      ]);
     if (S.dead.length) parts.push([S.dead.length + ' of the crew lost', S.dead.length * R.dead]);
     const total = Math.max(0, Math.round(parts.reduce((n, p) => n + p[1], 0)));
     let tier = 0;
@@ -1350,6 +1446,7 @@
     const n = tr => S.dwarves.filter(d => d.trade === tr).length,
       crew = S.dwarves.length;
     if (have(S, 'food') + have(S, 'meal') < crew * 3 && n('farmer') < 3) return 'farmer';
+    if (crew >= 12 && n('farmer') < 2) return 'farmer'; // a big crew needs a second pair of hands in the fields
     if (have(S, 'ale') < crew * 2 && n('brewer') < 2) return 'brewer';
     const builds = S.tiles.filter(t => t.b || (t.fu && !t.fb)).length;
     if (builds > 12 && n('mason') < 3) return 'mason';
@@ -1452,6 +1549,7 @@
     }
     S.apps = [];
     sound(S, 'letter', null);
+    relief(S);
     const room = LETTERS.max - S.dwarves.length - (S.coming || []).length;
     if (room <= 0) {
       logMsg(S, '📜 A letter from Stonedeep: they know the Delve is full, and send no one.');
@@ -1491,6 +1589,36 @@
         S,
         "📜 A letter from Stonedeep: no one asks to join yet. The Delve hasn't the renown: fine halls, named patterns and deeper layers would draw them."
       );
+  }
+  // ── The relief party: however badly it goes, the Delve can't be lost. When the crew is down below RELIEF.crew,
+  // or the stores are out of food or ale, the Thane sends help with the letter (not more often than RELIEF.gap):
+  // dwarves of the trades most needed, free, walking up like any newcomer, and supplies straight to the stock.
+  const RELIEF = { crew: 4, gap: DAY * 3, send: 3, food: 20, ale: 15 };
+  function relief(S) {
+    const crew = S.dwarves.filter(d => d.trade !== 'soldier').length + (S.coming || []).length,
+      hungry = have(S, 'food') + have(S, 'meal') <= 0,
+      dry = have(S, 'ale') <= 0;
+    if (!(crew < RELIEF.crew || hungry || dry) || S.t - (S.reliefT || -1e9) < RELIEF.gap) return;
+    S.reliefT = S.t;
+    S.reliefs = (S.reliefs || 0) + 1;
+    addStock(S, 'food', RELIEF.food);
+    addStock(S, 'ale', RELIEF.ale);
+    const names = [];
+    const n = Math.min(RELIEF.send, Math.max(0, RELIEF.crew + 1 - crew), LETTERS.max - S.dwarves.length);
+    for (let k = 0; k < n; k++) {
+      const a = applicant(S, k === 0 ? neededTrade(S) : pick(S, ['miner', 'mason', 'farmer', 'brewer']));
+      (S.coming = S.coming || []).push(Object.assign(a, { at: S.t + LETTERS.road }));
+      names.push(a.name.split(' ')[0] + ' (' + TRADES[a.trade].name.toLowerCase() + ')');
+    }
+    logMsg(
+      S,
+      "📜 The Thane has heard it's gone hard with the Delve, and sends help: " +
+        RELIEF.food +
+        ' food and ' +
+        RELIEF.ale +
+        ' ale' +
+        (names.length ? ', and ' + names.join(', ') + ' on the road up.' : '.')
+    );
   }
   function acceptApp(S, id) {
     const a = (S.apps || []).find(x => x.id === id);
@@ -1752,16 +1880,28 @@
       return;
     }
     const order = {
-      miner: ['getpick', 'dig', 'haul'],
+      // (timber work, CARPENTRY, is anyone's: props first, they hold up a cracking roof)
+      miner: ['getpick', 'prop', 'dig', 'haul', ...CARPENTRY],
       mason: ['rune', 'build', 'construct', 'cut', 'smooth', 'haul', 'dig'],
-      farmer: ['harvest', 'plant', 'cook', 'haul', 'dig'],
-      brewer: ['brew', 'draw', 'melt', 'cook', 'haul', 'dig'],
-      smith: ['ironhammer', 'hammer', 'mail', 'forge', 'smelt', 'haul', 'dig'],
-      keeper: ['serve', 'haul'],
+      farmer: ['harvest', 'plant', 'cook', 'prop', ...CARPENTRY, 'haul', 'dig'],
+      brewer: ['brew', 'draw', 'melt', 'cook', 'prop', ...CARPENTRY, 'haul', 'dig'],
+      smith: [
+        'ironhammer',
+        'hammer',
+        'mail',
+        'forge',
+        'smelt',
+        'charcoal',
+        'prop',
+        ...CARPENTRY,
+        'haul',
+        'dig'
+      ],
+      keeper: ['serve', 'prop', ...CARPENTRY, 'haul'],
       soldier: [],
-      bonesetter: ['tend', 'haul'],
-      runesmith: ['silverrune', 'airhammer', 'haul'],
-      engraver: ['engrave', 'smooth', 'haul']
+      bonesetter: ['tend', ...CARPENTRY, 'haul'],
+      runesmith: ['silverrune', 'airhammer', ...CARPENTRY, 'haul'],
+      engraver: ['engrave', 'smooth', ...CARPENTRY, 'haul']
     }[d.trade] || ['haul'];
     // a warrior arms first, keeps to their trade, and trains when there's nothing else; a soldier only
     // trains and guards, turn about
@@ -1772,10 +1912,16 @@
           ? ['arm'].concat(order, ['train'])
           : order;
     for (const kind of all) if (findWork(S, d, dm, kind, stocks, go)) return;
+    if (d.trade !== 'soldier' && findWork(S, d, dm, 'bail', stocks, go)) return; // a flood: anyone spare bails
     idle(S, d, dm);
   }
+  // the timber work anyone takes on when their own trade has nothing: put up wooden things, saw, make buckets
+  const CARPENTRY = ['buildwood', 'constructwood', 'saw', 'bucket'];
   // what a piece is built from: the bench from rough stone, everything else from dressed blocks
-  const matOf = t => (t.fu === 'bench' ? 'stone' : 'block');
+  // (a carpenter's bench is knocked together from capwood; furniture in a room furnished in wood, `fw`, from planks)
+  const matOf = t =>
+    t.fu === 'bench' ? 'stone' : t.fu === 'sawbench' ? 'capwood' : t.fw ? 'plank' : 'block';
+  const woodMat = m => m === 'plank' || m === 'capwood';
   const have = (S, k) => S.stock[k] || 0;
   const stockOf = have;
   // gear's wanted while a warrior has worse than it in that slot, counting what's already made
@@ -1796,10 +1942,51 @@
   // blocks still wanted: unbuilt furniture and building orders, and a few spare, less what's cut already
   function blocksWanted(S) {
     let want = BLOCK_SPARE;
-    for (const t of S.tiles) if ((t.fu && !t.fb && t.fu !== 'bench') || t.b) want++;
+    for (const t of S.tiles)
+      if ((t.fu && !t.fb && matOf(t) === 'block') || (t.b && buildMat(t.b) === 'block')) want++;
     want -= have(S, 'block') + S.items.filter(it => it.kind === 'block').reduce((n, it) => n + it.n, 0);
     for (const d of S.dwarves) if (d.carry && d.carry.kind === 'block') want--;
     return want;
+  }
+  // planks wanted: wooden furniture and timber builds still to do, a pick's haft, a bucket, and a few spare
+  function planksWanted(S) {
+    let want = TIMBER.spare;
+    for (const t of S.tiles) if ((t.fu && !t.fb && t.fw) || (t.b && buildMat(t.b) === 'plank')) want++;
+    if (stockOf(S, 'bucket') < TIMBER.buckets) want++;
+    want -= have(S, 'plank') + S.items.filter(it => it.kind === 'plank').reduce((n, it) => n + it.n, 0);
+    for (const d of S.dwarves) if (d.carry && d.carry.kind === 'plank') want--;
+    return want;
+  }
+  // a well within TIMBER.wellR of tile i (timbercaps grow faster by water)
+  function nearWell(S, i) {
+    const x = i % W,
+      y = (i / W) | 0,
+      R = TIMBER.wellR;
+    for (let dy = -R; dy <= R; dy++)
+      for (let dx = -R; dx <= R; dx++)
+        if (inB(x + dx, y + dy) && layerOf(y + dy) === layerOf(y) && S.tiles[idx(x + dx, y + dy)].wl)
+          return true;
+    return false;
+  }
+  // a tile that grows: soil in a farm, or damp floor in a grove
+  function growTile(S, t) {
+    if (!t.r || t.k !== 'f' || t.fu || t.wl || t.pr || t.dn || t.lv || t.wa >= FLOOD.wet) return '';
+    const r = roomById(S, t.r);
+    if (!r) return '';
+    if (r.type === 'farm' && t.o === 'soil') return 'farm';
+    if (r.type === 'grove' && t.dm) return 'grove';
+    return '';
+  }
+  // furnish a room in wood (on) or stone: the furniture not yet built changes; what's built stays as it is
+  function woodRoom(S, id, on) {
+    const r = roomById(S, id);
+    if (!r) return { ok: false };
+    r.wood = !!on;
+    for (const i of roomTiles(S, r)) {
+      const t = S.tiles[i];
+      if (t.fu && !t.fb && t.fu !== 'bench' && t.fu !== 'sawbench') t.fw = !!on;
+    }
+    return { ok: true };
   }
   // how much a dwarf wants a bed: its room's kind, then the room's stars
   function bedWorth(S, i) {
@@ -1859,10 +2046,11 @@
       best.cl = d.id;
       return true;
     }
-    if (kind === 'build') {
+    if (kind === 'build' || kind === 'buildwood') {
       let best = -1,
         bd = 1e9;
       T.forEach((t, i) => {
+        if (kind === 'buildwood' && !woodMat(matOf(t))) return;
         if (t.fu && !t.fb && !t.cl && have(S, matOf(t)) >= 1 && dm.dist[i] >= 0 && dm.dist[i] < bd) {
           bd = dm.dist[i];
           best = i;
@@ -1875,14 +2063,17 @@
       T[best].cl = d.id;
       return true;
     }
-    if (kind === 'construct') {
-      if (have(S, 'block') < 1) return false;
+    if (kind === 'construct' || kind === 'constructwood' || kind === 'prop') {
       let best = -1,
         stand = -1,
         bd = 1e9;
       for (let i = 0; i < T.length; i++) {
         const t = T[i];
         if (!t.b || t.cl || t.k !== 'f') continue;
+        const mat = buildMat(t.b);
+        if (have(S, mat) < 1) continue;
+        if (kind !== 'construct' && mat !== 'plank') continue;
+        if (kind === 'prop' && t.b !== 'prop') continue;
         const s = standBy(S, dm, i);
         if (s < 0) continue;
         if (dm.dist[s] < bd) {
@@ -1894,14 +2085,16 @@
       if (best < 0) return false;
       const st = nearest(dm, stocks);
       if (st < 0) return false;
-      if (!go({ type: 'construct', tile: best, ph: 0, st, stand }, st)) return false;
+      if (!go({ type: 'construct', tile: best, ph: 0, st, stand, mat: buildMat(T[best].b) }, st))
+        return false;
       T[best].cl = d.id;
       return true;
     }
     if (RECIPES[kind]) {
       const R = RECIPES[kind];
       if (!R.want(S)) return false;
-      for (const k in R.takes) if (have(S, k) < R.takes[k]) return false;
+      const takes = takesOf(S, R);
+      for (const k in takes) if (have(S, k) < takes[k]) return false;
       let best = -1,
         bd = 1e9;
       const atOk = (t, i) => (R.atTile ? R.atTile(S, i, t) : t.fu === R.at && t.fb);
@@ -1915,7 +2108,7 @@
       const st = nearest(dm, stocks);
       if (st < 0) return false;
       // nothing to carry: straight to the well (or the gate)
-      if (!Object.keys(R.takes).length) {
+      if (!Object.keys(takes).length) {
         if (!go({ type: 'craft', rec: kind, tile: best, ph: 1, w: R.s, st }, best)) return false;
         T[best].cl = d.id;
         return true;
@@ -1923,6 +2116,20 @@
       if (!go({ type: 'craft', rec: kind, tile: best, ph: 0, st }, st)) return false;
       T[best].cl = d.id;
       return true;
+    }
+    if (kind === 'bail') {
+      if (!S.wet || !S.wet.length) return false;
+      const bailing = S.dwarves.filter(o => o.job && o.job.type === 'bail').length;
+      if (bailing >= 1 + have(S, 'bucket')) return false; // one without a bucket, one more for each in the stock
+      let best = -1,
+        bd = 1e9;
+      for (const i of S.wet) {
+        if (S.tiles[i].wa < FLOOD.wet || dm.dist[i] < 0 || dm.dist[i] >= bd) continue;
+        bd = dm.dist[i];
+        best = i;
+      }
+      if (best < 0) return false;
+      return go({ type: 'bail', tile: -1, at: best, ph: 1, w: FLOOD.bailS }, best);
     }
     if (kind === 'arm') {
       // a better weapon or armour waiting in the stock
@@ -2049,9 +2256,7 @@
       let best = -1,
         bd = 1e9;
       T.forEach((t, i) => {
-        if (!t.r || t.cl || t.k !== 'f' || t.o !== 'soil') return;
-        const r = roomById(S, t.r);
-        if (!r || r.type !== 'farm') return;
+        if (t.cl || !growTile(S, t)) return;
         if (kind === 'harvest' ? t.g !== 2 : t.g !== 0) return;
         const c = dm.dist[i];
         if (c >= 0 && c < bd) {
@@ -2070,12 +2275,13 @@
 
   // ── doing it ─────────────────────────────────────────────────────
   function walk(S, d, dt) {
-    let left = dt * WALK;
+    const here = S.tiles[idx(Math.round(d.x), Math.round(d.y))];
+    let left = dt * WALK * (here && here.wa >= FLOOD.wet ? FLOOD.wade : 1);
     while (d.path.length && left > 0) {
       const n = d.path[0],
         nx = n % W,
         ny = (n / W) | 0;
-      if (!isFloor(S, nx, ny)) {
+      if (!isFloor(S, nx, ny) || S.tiles[n].lv) {
         d.path = [];
         break;
       }
@@ -2129,7 +2335,8 @@
     arm: 'Taking up arms',
     train: 'Training at the barracks',
     guard: 'Standing guard',
-    heal: 'Abed in the infirmary'
+    heal: 'Abed in the infirmary',
+    bail: 'Bailing water'
   };
   const actOf = j => (j.type === 'craft' ? RECIPES[j.rec].act : ACT[j.type]);
   function work(S, d, dt) {
@@ -2224,12 +2431,13 @@
           return;
         }
         if (j.ph === 0) {
-          if (have(S, 'block') < 1) {
+          const mat = j.mat || 'block';
+          if (have(S, mat) < 1) {
             drop(S, d);
             return;
           }
-          S.stock.block--;
-          d.carry = { kind: 'block', n: 1 };
+          S.stock[mat]--;
+          d.carry = { kind: mat, n: 1 };
           j.ph = 1;
           j.w = BUILD_S;
           // stand beside it, never on it (or the mason would wall himself in)
@@ -2305,14 +2513,15 @@
           return;
         }
         if (j.ph === 0) {
-          for (const k in R.takes)
-            if (have(S, k) < R.takes[k]) {
+          const takes = takesOf(S, R);
+          for (const k in takes)
+            if (have(S, k) < takes[k]) {
               drop(S, d);
               return;
             }
-          for (const k in R.takes) S.stock[k] -= R.takes[k];
-          j.took = Object.assign({}, R.takes);
-          d.carry = { kind: Object.keys(R.takes)[0], n: 1 };
+          for (const k in takes) S.stock[k] -= takes[k];
+          j.took = Object.assign({}, takes);
+          d.carry = { kind: Object.keys(takes)[0], n: 1 };
           j.ph = 1;
           j.w = R.s;
           goTo(j.tile);
@@ -2448,6 +2657,15 @@
         logMsg(S, '🩹 ' + d.name.split(' ')[0] + ' is back on their feet, mended in the infirmary.');
         return;
       }
+      case 'bail': {
+        const t = T[j.at];
+        d.act = ACT.bail;
+        j.w -= dt * speedOf(S, d);
+        if (j.w > 0) return;
+        d.job = null;
+        if (t) t.wa = Math.max(0, (t.wa || 0) - FLOOD.bail * (have(S, 'bucket') ? 2 : 1));
+        return;
+      }
       case 'plant':
       case 'harvest': {
         const t = T[j.tile];
@@ -2460,10 +2678,10 @@
         if (j.type === 'plant') {
           t.g = 1;
           t.gt = 0;
-          t.crop = t.crop === 'cap' ? 'barley' : 'cap';
+          t.crop = growTile(S, t) === 'grove' ? 'timber' : t.crop === 'cap' ? 'barley' : 'cap';
         } else {
           const c = t.crop || 'cap';
-          addItem(S, j.tile, c === 'cap' ? 'food' : 'barley', HARVEST[c]);
+          addItem(S, j.tile, CROP_ITEM[c], HARVEST[c]);
           t.g = 0;
         }
         return;
@@ -2588,10 +2806,21 @@
       what = t.b;
     t.b = '';
     sound(S, 'build', i);
-    if (what === 'door') {
+    if (what === 'door' || what === 'wooddoor') {
       t.dr = true;
+      t.wd = what === 'wooddoor';
       return;
     }
+    if (what === 'prop') {
+      t.pr = S.t + PROP.s;
+      t.prw = false;
+      return;
+    }
+    if (what === 'drain') {
+      t.dn = true;
+      return;
+    }
+    t.wa = 0;
     if (what === 'well') {
       t.wl = true;
       return;
@@ -2639,6 +2868,7 @@
     sound(S, 'dig', i);
     if (t.sr === 'down') stairCheck(S);
     chamberNews(S, x, y);
+    pocketNews(S, x, y);
   }
 
   // ── stock, the Thane's quota and the stair down ──────────────────
@@ -2855,7 +3085,7 @@
     let h = 0,
       tl = 0;
     S.tiles.forEach((t, i) => {
-      if (t.k !== 'f' || t.sr) {
+      if (t.k !== 'f' || t.sr || t.pr > S.t) {
         dist[i] = 0;
         q[tl++] = i;
       } else {
@@ -2887,13 +3117,62 @@
   function roofCheck(S) {
     const dist = roofDist(S),
       T = S.tiles;
+    let tip = -1;
     T.forEach((t, i) => {
       if (t.k !== 'f') return;
       if (unsound(S, dist, i)) {
-        if (!t.cr && t.s && rnd(S) < 0.15) sound(S, 'creak', i); // the roof starts to complain
+        if (!t.cr && t.s) {
+          if (rnd(S) < 0.15) sound(S, 'creak', i); // the roof starts to complain
+          tip = i;
+        }
         t.cr += CAVE.check;
       } else t.cr = 0;
     });
+    // Durin's advice when a roof first cracks (not too often)
+    if (tip >= 0 && S.t - (S.crackTipT || -1e9) > PROP.tipEvery) {
+      S.crackTipT = S.t;
+      logMsg(
+        S,
+        'Durin: "The roof\'s cracking on ' +
+          LAYERS[layerOf((tip / W) | 0)].name +
+          '! Put timber props under it (Build ▴ → Prop) to hold it now, and raise a pillar there to mend it for good."'
+      );
+    }
+    // props wear out: a groan of warning, then they give
+    let warned = 0,
+      gave = 0,
+      gaveAt = -1;
+    T.forEach((t, i) => {
+      if (!t.pr) return;
+      if (S.t >= t.pr) {
+        t.pr = 0;
+        t.prw = false;
+        gave++;
+        gaveAt = i;
+      } else if (!t.prw && S.t >= t.pr - PROP.warn) {
+        t.prw = true;
+        if (!warned++) {
+          sound(S, 'creak', i);
+          logMsg(
+            S,
+            'Durin: "That timber on ' +
+              LAYERS[layerOf((i / W) | 0)].name +
+              ' is groaning. Raise a pillar there, or put in fresh props."'
+          );
+        }
+      }
+    });
+    if (gave) {
+      sound(S, 'creak', gaveAt);
+      logMsg(
+        S,
+        '🪵 ' +
+          (gave > 1 ? gave + ' timber props' : 'A timber prop') +
+          ' on ' +
+          LAYERS[layerOf((gaveAt / W) | 0)].name +
+          (gave > 1 ? ' give way.' : ' gives way.')
+      );
+    }
     if (S.t < CAVE.start) return;
     // each unsound span, as one piece (tiles touching), may come down once it has been unsound long enough
     const seen = new Set();
@@ -3470,7 +3749,7 @@
   // hollows (chambers) that wake when a miner breaks in; digging near one sends tremors. Wanderers rise
   // through the rock now and then, more the deeper the Delve. Warriors (drafted dwarves) hunt them;
   // everyone else runs. Durin and binding come with step 4.
-  const foePass = t => (t.k === 'f' && !t.dr) || (t.k === 'r' && !t.w && !t.bt && !t.p);
+  const foePass = t => (t.k === 'f' && (!t.dr || t.wd)) || (t.k === 'r' && !t.w && !t.bt && !t.p);
   function foeAt(S, i) {
     return S.foes.find(f => f.hp > 0 && idx(Math.round(f.x), Math.round(f.y)) === i);
   }
@@ -3532,6 +3811,442 @@
         }
         break;
       }
+  }
+  // ── Water and magma (none of it can ruin a Delve) ──
+  // Hidden pockets in the rock: water on the Ironroots and Glimmerdark, magma on the Emberdeep and Heartstone
+  // (POCKETS). Dig within POCKET.warn of one and Durin hears it (and it shimmers on the map); dig beside one
+  // and it breaks in. Water (t.wa, a depth) pours out of the pocket over FLOOD.pour seconds and spreads over
+  // dug floor, stopped by walls and doors; it runs away down drains (and out of the gate), idle dwarves bail
+  // it (more at once with buckets), and what's left dries slowly, leaving the floor damp: timbercap ground.
+  // Nobody drowns; wading is slow and a flood drowns the crops it covers. Magma (t.lv) creeps one tile at
+  // a time (LAVA.creep), never onto a dwarf's head (they're moved aside, hurt at worst), burns what's wooden,
+  // and is stopped by any wall or stone door; after LAVA.cool it sets into obsidian rock, worth digging. The
+  // pocket itself stays molten: a forge within LAVA.forgeR of it needs no coal. Durin says what to do (an
+  // alert, S.alert, with "Do what Durin says": `durinSays` marks the drain and the walls for you).
+  const POCKETS = [[], [['water', 2]], [['water', 2]], [['magma', 2]], [['magma', 1]]];
+  const POCKET = { warn: 2 };
+  const FLOOD = {
+    vol: 45, // how much a pocket holds
+    pour: 40, // seconds it takes to pour out
+    flow: 0.25,
+    still: 0.45, // water this shallow spreads no further (so a flood stops at a limit)
+    wet: 0.3, // deep enough to wade (slow) and to drown a crop
+    dry: 0.003, // a second, from every wet tile
+    drain: 1.2,
+    bail: 1, // a bucket's worth (two with a bucket from the stock)
+    bailS: 3,
+    wade: 0.55,
+    tick: 0.5
+  };
+  const LAVA = { reach: 10, creep: 12, cool: DAY, forgeR: 4, tick: 1 };
+  const SELF_FIX = 2; // renown for setting a flood or a breach right without asking Durin
+  function placePockets(S, z) {
+    const y0 = topOf(z),
+      keep = new Set(S.deep[z] != null ? deepTiles(S, z).concat(heartRingAt(S.deep[z])) : []);
+    for (const c of S.chambers) if (c.z === z) for (const i of c.cells) keep.add(i);
+    for (const [kind, n] of POCKETS[z])
+      for (let b = 0; b < n; b++)
+        for (let tries = 0; tries < 200; tries++) {
+          const cx = ri(S, 10, W - 4),
+            cy = ri(S, 3, LH - 4),
+            cells = [];
+          let ok = true;
+          for (let dy = -2; dy <= 2 && ok; dy++)
+            for (let dx = -2; dx <= 2; dx++) {
+              const i = idx(cx + dx, y0 + cy + dy),
+                t = S.tiles[i];
+              if (t.k !== 'r' || t.s || t.vd || t.pk || keep.has(i)) {
+                ok = false;
+                break;
+              }
+              if (
+                Math.abs(dx) <= 1 &&
+                Math.abs(dy) <= 1 &&
+                !(Math.abs(dx) + Math.abs(dy) === 2 && rnd(S) < 0.5)
+              )
+                cells.push(i);
+            }
+          if (!ok) continue;
+          const p = { id: (S.pockets.length || 0) + 1, z, kind, cells, near: false, open: false, left: 0 };
+          for (const i of cells)
+            Object.assign(S.tiles[i], { pk: p.id, o: '', dm: kind === 'water' || S.tiles[i].dm });
+          S.pockets.push(p);
+          break;
+        }
+  }
+  const pocketById = (S, id) => S.pockets && S.pockets.find(p => p.id === id);
+  // a tile just dug: is it near a pocket (Durin hears it), or beside one (it breaks in)?
+  function pocketNews(S, x, y) {
+    if (!S.pockets) return;
+    for (const p of S.pockets) {
+      if (p.open || p.z !== layerOf(y)) continue;
+      let near = 1e9,
+        touch = false;
+      for (const i of p.cells) {
+        const cx = i % W,
+          cy = (i / W) | 0;
+        near = Math.min(near, Math.max(Math.abs(cx - x), Math.abs(cy - y)));
+        if (Math.abs(cx - x) + Math.abs(cy - y) <= 1) touch = true;
+      }
+      if (touch) breach(S, p, idx(x, y));
+      else if (near <= POCKET.warn && !p.near) {
+        p.near = true;
+        logMsg(
+          S,
+          p.kind === 'water'
+            ? 'Durin: "Hush! I can hear water behind this rock on ' +
+                LAYERS[p.z].name +
+                '. Dig into it and it\'ll flood: put a drain down first, or go round."'
+            : 'Durin: "Feel that heat? There\'s magma behind this rock on ' +
+                LAYERS[p.z].name +
+                '. Dig into it and it\'ll creep out: have walls ready, or go round."'
+        );
+      }
+    }
+  }
+  function breach(S, p, at) {
+    p.open = true;
+    p.at = at;
+    p.t = S.t;
+    for (const i of p.cells) {
+      const t = S.tiles[i];
+      Object.assign(t, { k: 'f', s: true, d: false, m: false, o: '' });
+      reveal(S, i % W, (i / W) | 0);
+      if (p.kind === 'water') t.wa = 1.5;
+      else t.lv = -1; // the pocket itself stays molten for good
+    }
+    if (p.kind === 'water') {
+      p.left = FLOOD.vol;
+      sound(S, 'flood', at);
+    } else {
+      p.left = LAVA.reach;
+      p.creepT = 0;
+      sound(S, 'magma', at);
+      for (const i of p.cells) lavaOnto(S, i, p);
+    }
+    for (const d of S.dwarves) if (d.job && p.cells.includes(d.job.tile)) drop(S, d);
+    S.alert = { pid: p.id, kind: p.kind, z: p.z, t: S.t, asked: false };
+    logMsg(
+      S,
+      p.kind === 'water'
+        ? '🌊 Water! The miners broke into a flooded seam on ' +
+            LAYERS[p.z].name +
+            '. Durin: "Put a drain down where it\'s coming in, and doors across the tunnels to hold it!"'
+        : '🌋 Magma! The miners broke into a molten seam on ' +
+            LAYERS[p.z].name +
+            '. Durin: "Stone doors across its path, quick, before it reaches anything that burns!"'
+    );
+    durinAdvice(S);
+  }
+  // what Durin would do: the drain where the water comes in, and doors across the edge of it, if that edge
+  // is short enough to close (doors, not walls: water and magma stop at a door, and nobody is shut in)
+  function durinAdvice(S) {
+    const A = S.alert;
+    if (!A) return null;
+    const p = pocketById(S, A.pid),
+      T = S.tiles;
+    if (!p) return null;
+    const front = p.kind === 'water' ? waterFront(S, p) : lavaFront(S, p);
+    A.walls = chokeRing(S, front, p.z);
+    A.drain = -1;
+    if (
+      p.kind === 'water' &&
+      !T.some((t, i) => t.dn && layerOf((i / W) | 0) === p.z && dist2(i, p.at) <= 9)
+    ) {
+      // the floor just outside the pocket, where it broke in
+      let best = -1;
+      for (const i of [p.at].concat(p.cells)) {
+        const t = T[i];
+        if (t.k === 'f' && !t.dn && !t.b && !t.dr && !t.fu && !t.sr && !S.gate.includes(i)) {
+          best = i;
+          break;
+        }
+      }
+      A.drain = best;
+    }
+    return A;
+  }
+  // where to hang the doors: walking out from the edge of the water or magma (ring 1 is the edge itself),
+  // the narrowest ring of floor up to CHOKE.far tiles ahead, preferring one further off (more time to build)
+  // when it's as narrow; none if even the narrowest is wider than CHOKE.max
+  const CHOKE = { far: 4, max: 5 };
+  function chokeRing(S, front, z) {
+    if (!front.length) return [];
+    const T = S.tiles,
+      ring = new Map(),
+      q = [];
+    for (const i of front) {
+      ring.set(i, 1);
+      q.push(i);
+    }
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h],
+        r = ring.get(c);
+      if (r >= CHOKE.far) continue;
+      const x = c % W,
+        y = (c / W) | 0;
+      for (const [dx, dy] of D4) {
+        if (!inB(x + dx, y + dy)) continue;
+        const n = idx(x + dx, y + dy),
+          t = T[n];
+        if (ring.has(n) || t.k !== 'f' || t.lv || t.wa > 0.05 || (t.dr && !t.wd) || layerOf(y + dy) !== z)
+          continue;
+        ring.set(n, r + 1);
+        q.push(n);
+      }
+    }
+    let best = null;
+    for (let r = 1; r <= CHOKE.far; r++) {
+      const cells = [...ring].filter(([, v]) => v === r).map(([i]) => i);
+      if (!cells.length) break;
+      // a ring is only a choke if nothing beyond it can be reached except through it: true when the next
+      // ring out is reached only from this one, which the BFS guarantees
+      if (cells.length <= CHOKE.max && (!best || cells.length <= best.length)) best = cells;
+    }
+    return (best || []).filter(i => !T[i].sr && !S.gate.includes(i) && !T[i].fu);
+  }
+  const dist2 = (a, b) => ((a % W) - (b % W)) ** 2 + (((a / W) | 0) - ((b / W) | 0)) ** 2;
+  // dry floor next to the flood's wet tiles that it would spread onto
+  function waterFront(S, p) {
+    const T = S.tiles,
+      out = new Set(),
+      z = p.z;
+    for (const i of S.wet || []) {
+      if (T[i].wa < 0.05 || layerOf((i / W) | 0) !== z) continue;
+      const x = i % W,
+        y = (i / W) | 0;
+      for (const [dx, dy] of D4) {
+        if (!inB(x + dx, y + dy)) continue;
+        const n = idx(x + dx, y + dy),
+          t = T[n];
+        if (t.k === 'f' && !t.dr && !(t.wa > 0.05) && !t.sr && !S.gate.includes(n)) out.add(n);
+      }
+    }
+    return [...out];
+  }
+  function lavaFront(S, p) {
+    const T = S.tiles,
+      out = [];
+    T.forEach((t, i) => {
+      if (t.k !== 'f' || t.lv || t.sr || S.gate.includes(i) || (t.dr && !t.wd)) return;
+      if ((t.fu && t.fb && !t.fw) || layerOf((i / W) | 0) !== p.z) return;
+      const x = i % W,
+        y = (i / W) | 0;
+      if (D4.some(([dx, dy]) => inB(x + dx, y + dy) && T[idx(x + dx, y + dy)].lp === p.id)) out.push(i);
+    });
+    return out;
+  }
+  // "Do what Durin says": mark the drain and the doors
+  function durinSays(S) {
+    const A = durinAdvice(S);
+    if (!A) return { ok: false, why: 'Nothing to put right.' };
+    A.asked = true;
+    let n = 0;
+    if (A.drain >= 0 && !S.tiles[A.drain].b) {
+      S.tiles[A.drain].b = 'drain';
+      n++;
+    }
+    for (const i of A.walls) {
+      const t = S.tiles[i];
+      if (t.b || t.dr || t.fu) continue;
+      if (S.dwarves.some(d => idx(Math.round(d.x), Math.round(d.y)) === i)) continue;
+      t.b = 'door';
+      n++;
+    }
+    if (!n)
+      return {
+        ok: true,
+        n,
+        why:
+          A.kind === 'water'
+            ? 'Durin: "The drain\'s down: let it run, and the lads will bail the rest."'
+            : 'Durin: "Too wide to wall in yet. Keep the crew clear; it\'ll set hard by tomorrow."'
+      };
+    logMsg(
+      S,
+      'Durin: "Right, lads: ' + (A.kind === 'water' ? 'a drain and ' : '') + 'doors, where I\'ve marked."'
+    );
+    return { ok: true, n };
+  }
+  function lavaOnto(S, i, p) {
+    const t = S.tiles[i];
+    if (t.lv !== -1) t.lv = S.t;
+    t.lp = p.id;
+    t.wa = 0;
+    if (t.b) {
+      // a build marked here is swallowed; whoever was coming to do it finds something else
+      t.b = '';
+      for (const d of S.dwarves) if (d.job && d.job.tile === i) drop(S, d);
+    }
+    t.g = 0;
+    t.pr = 0;
+    if (t.dr && t.wd) t.dr = t.wd = false;
+    if (t.fu && (t.fw || t.fu === 'sawbench' || !t.fb)) {
+      t.fu = '';
+      t.fb = false;
+      t.fw = false;
+    }
+    // what lies there burns, all but stone and ore
+    S.items = S.items.filter(
+      it => it.i !== i || it.kind === 'stone' || it.kind === 'block' || ORE_ITEMS.has(it.kind)
+    );
+    // nobody is caught: they're pulled aside, scorched at worst
+    for (const d of S.dwarves.concat([S.durin]))
+      if (idx(Math.round(d.x), Math.round(d.y)) === i) {
+        const x = i % W,
+          y = (i / W) | 0;
+        for (const [dx, dy] of D8) {
+          const n = idx(x + dx, y + dy);
+          if (inB(x + dx, y + dy) && S.tiles[n].k === 'f' && !S.tiles[n].lv) {
+            d.x = x + dx;
+            d.y = y + dy;
+            break;
+          }
+        }
+        d.path = [];
+        if (d.needs && !d.hurt) {
+          d.hurt = S.t || 1;
+          logMsg(S, '🔥 ' + d.name.split(' ')[0] + ' is scorched getting clear of the magma.');
+        }
+        if (d.job) drop(S, d);
+      }
+  }
+  function waterStep(S, dt) {
+    const T = S.tiles;
+    const wet = new Set(S.wet || []);
+    for (const p of S.pockets || [])
+      if (p.open && p.kind === 'water' && p.left > 0) {
+        const add = Math.min(p.left, (FLOOD.vol / FLOOD.pour) * dt);
+        p.left -= add;
+        for (const i of p.cells) {
+          T[i].wa = (T[i].wa || 0) + add / p.cells.length;
+          wet.add(i);
+        }
+      }
+    if (!wet.size) {
+      S.wet = [];
+      return;
+    }
+    const delta = new Map(),
+      add = (i, v) => delta.set(i, (delta.get(i) || 0) + v);
+    for (const i of wet) {
+      const t = T[i],
+        a = t.wa || 0;
+      if (a <= FLOOD.still) continue;
+      const x = i % W,
+        y = (i / W) | 0;
+      for (const [dx, dy] of D4) {
+        if (!inB(x + dx, y + dy)) continue;
+        const n = idx(x + dx, y + dy),
+          u = T[n];
+        if (u.k !== 'f' || u.dr || u.lv) continue;
+        const b = u.wa || 0;
+        if (a > b) {
+          const f = (a - b) * FLOOD.flow * dt * 2;
+          add(i, -f);
+          add(n, f);
+        }
+      }
+    }
+    for (const [i, v] of delta) {
+      T[i].wa = (T[i].wa || 0) + v;
+      wet.add(i);
+    }
+    const out = [];
+    for (const i of wet) {
+      const t = T[i];
+      if (t.dn || S.gate.includes(i)) t.wa = Math.max(0, (t.wa || 0) - FLOOD.drain * dt * 3);
+      t.wa = Math.max(0, (t.wa || 0) - FLOOD.dry * dt);
+      if (t.k !== 'f') t.wa = 0;
+      if (t.wa > 0.02) {
+        out.push(i);
+        if (t.wa >= FLOOD.wet && t.g) {
+          t.g = 0; // drowned
+          t.gt = 0;
+        }
+      } else if (t.wa > 0) {
+        t.wa = 0;
+        if (!t.lv && !t.sr) t.dm = true; // left damp: good ground for timbercaps (and a well)
+      }
+    }
+    S.wet = out;
+  }
+  function lavaStep(S, dt) {
+    const T = S.tiles;
+    for (const p of S.pockets || []) {
+      if (!p.open || p.kind !== 'magma' || p.left <= 0) continue;
+      p.creepT = (p.creepT || 0) + dt;
+      if (p.creepT < LAVA.creep) continue;
+      p.creepT = 0;
+      const front = lavaFront(S, p);
+      if (!front.length) continue;
+      // toward where it's been going: the nearest to the breach first
+      front.sort((a, b) => dist2(a, p.at) - dist2(b, p.at));
+      lavaOnto(S, front[0], p);
+      p.left--;
+      sound(S, 'magma', front[0]);
+      if (S.alert && S.alert.pid === p.id) durinAdvice(S);
+    }
+    // spilt magma sets into obsidian rock
+    T.forEach((t, i) => {
+      if (t.lv > 0 && S.t - t.lv >= LAVA.cool) {
+        Object.assign(t, { lv: 0, lp: 0, k: 'r', h: 3, o: 'ob', w: false, bt: false, d: false });
+        S.cooled = (S.cooled || 0) + 1;
+      }
+    });
+  }
+  // the alert: settled once the water's gone, or the magma can't spread any further
+  function alertStep(S) {
+    const A = S.alert;
+    if (!A) return;
+    const p = pocketById(S, A.pid);
+    if (!p) {
+      S.alert = null;
+      return;
+    }
+    let done;
+    if (p.kind === 'water') done = p.left <= 0 && !(S.wet || []).some(i => S.tiles[i].wa >= FLOOD.wet);
+    else done = p.left <= 0 || !lavaFront(S, p).length;
+    if (!done) {
+      if (Math.floor(S.t / 4) !== Math.floor((S.t - 1) / 4)) durinAdvice(S);
+      return;
+    }
+    S.alert = null;
+    if (!A.asked) S.selfFix = (S.selfFix || 0) + 1;
+    logMsg(
+      S,
+      p.kind === 'water'
+        ? 'Durin: "That\'s the water dealt with. The floor\'s left damp: good ground for timbercaps."' +
+            (A.asked ? '' : ' (Set right without asking: renown!)')
+        : "Durin: \"The magma's held. It'll set into obsidian by tomorrow, and that's worth digging.\"" +
+            (A.asked ? '' : ' (Set right without asking: renown!)')
+    );
+  }
+  // a forge with molten rock beside it needs no coal
+  function hotForge(S) {
+    const T = S.tiles;
+    for (let i = 0; i < T.length; i++) {
+      if (T[i].fu !== 'anvil' || !T[i].fb) continue;
+      const x = i % W,
+        y = (i / W) | 0,
+        R = LAVA.forgeR;
+      for (let dy = -R; dy <= R; dy++)
+        for (let dx = -R; dx <= R; dx++) if (inB(x + dx, y + dy) && T[idx(x + dx, y + dy)].lv) return true;
+    }
+    return false;
+  }
+  // what a recipe takes now: no coal at a forge with magma beside it
+  function takesOf(S, R) {
+    if (
+      !R.takes.coal ||
+      R.at !== 'anvil' ||
+      !(S.pockets && S.pockets.some(p => p.open && p.kind === 'magma')) ||
+      !hotForge(S)
+    )
+      return R.takes;
+    const t = Object.assign({}, R.takes);
+    delete t.coal;
+    return t;
   }
   // ── The Mountain's Heart ──
   function placeHeart(S) {
@@ -3809,6 +4524,23 @@
           f.path = [];
           break;
         }
+        // a wooden door: an ember-wake burns it at once, anything else beats on it till it gives
+        const dn = S.tiles[n];
+        if (dn.dr && dn.wd) {
+          f.bash = (f.bash || 0) + (f.kind === 'ember' ? TIMBER.bash : dt);
+          if (f.bash < TIMBER.bash) break;
+          f.bash = 0;
+          dn.dr = false;
+          dn.wd = false;
+          sound(S, f.kind === 'ember' ? 'roar' : 'clash', n);
+          logMsg(
+            S,
+            '⚠ ' +
+              cap(aName(K)) +
+              (f.kind === 'ember' ? ' burns through a wooden door!' : ' smashes through a wooden door!') +
+              ' (Stone doors hold.)'
+          );
+        }
         const inRock = S.tiles[n].k === 'r',
           dx = nx - f.x,
           dy = ny - f.y,
@@ -3961,13 +4693,33 @@
   }
   function step(S, dt) {
     S.t += dt;
-    for (const t of S.tiles)
-      if (t.g === 1) {
-        t.gt += dt;
-        if (t.gt >= GROW_S) t.g = 2;
-      }
+    for (let i = 0; i < S.tiles.length; i++) {
+      const t = S.tiles[i];
+      if (t.g !== 1) continue;
+      if (t.crop === 'timber') {
+        // slower than deepcaps, quicker by a well (looked for once a second, not every step)
+        if (t.wn == null || Math.floor(S.t) !== Math.floor(S.t - dt)) t.wn = nearWell(S, i) ? 1 : 0;
+        t.gt += (dt / TIMBER.grow) * (t.wn ? TIMBER.well : 1);
+      } else t.gt += dt;
+      if (t.gt >= GROW_S) t.g = 2;
+    }
     durinStep(S, dt);
     servantsStep(S, dt);
+    if ((S.wet && S.wet.length) || (S.pockets || []).some(p => p.open && p.left > 0)) {
+      S.waterT = (S.waterT || 0) + dt;
+      if (S.waterT >= FLOOD.tick) {
+        waterStep(S, S.waterT);
+        S.waterT = 0;
+      }
+    }
+    if ((S.pockets || []).some(p => p.open && p.kind === 'magma')) {
+      S.lavaT = (S.lavaT || 0) + dt;
+      if (S.lavaT >= LAVA.tick) {
+        lavaStep(S, S.lavaT);
+        S.lavaT = 0;
+      }
+    }
+    if (S.alert && Math.floor(S.t) !== Math.floor(S.t - dt)) alertStep(S);
     S.caveT = (S.caveT || 0) + dt;
     if (S.caveT >= CAVE.check) {
       S.caveT -= CAVE.check;
@@ -4318,14 +5070,25 @@
 
   // an older save: the new stock, picks and wounds, and the smith who came with the new rooms
   function migrate(S) {
-    if (!S || S.v >= 12) return S;
+    if (!S || S.v >= 13) return S;
+    if (S.v === 12) {
+      // timber, water and magma: the wagon's capwood, and the pockets in rock nobody has seen yet
+      S.stock.capwood = have(S, 'capwood') + 6;
+      S.stock.plank = have(S, 'plank') + 4;
+      S.pockets = [];
+      S.wet = [];
+      S.alert = null;
+      for (let z = 0; z < LAYERS.length; z++) placePockets(S, z);
+      S.v = 13;
+      return S;
+    }
     if (S.v === 11) {
       // the Mountain's Heart: an older save gets its hollow (if the Heartstone's deep spot is still raw rock)
       const z = LAYERS.length - 1;
       if (S.deep[z] == null || deepTiles(S, z).every(i => S.tiles[i].k === 'r' && !S.tiles[i].s))
         placeHeart(S);
       S.v = 12;
-      return S;
+      return migrate(S);
     }
     if (S.v === 10) {
       // the Assay and caravans: layers already opened go unassayed (it starts from the next stair)
@@ -4518,6 +5281,18 @@
     declineApp,
     leadSetup,
     resolvePending,
+    woodRoom,
+    BUILDS,
+    durinSays,
+    _breach: (S, pid, at) => breach(S, pocketById(S, pid), at),
+    durinAdvice,
+    planksWanted,
+    TIMBER,
+    PROP,
+    FLOOD,
+    LAVA,
+    RELIEF,
+    SELF_FIX,
     bind,
     bindWhy,
     stopBind,

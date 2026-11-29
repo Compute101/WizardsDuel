@@ -593,3 +593,34 @@
   border-color: #e2b84c;
   box-shadow: 0 0 6px rgba(226, 184, 76, 0.6);
 }
+
+/* Durin's alert: a flood or a magma breach, under the toasts */
+.mn-alert {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  transform: translateX(-50%);
+  width: min(520px, 92%);
+  background: rgba(24, 14, 10, 0.94);
+  border: 2px solid #e0a040;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  z-index: 6;
+  box-shadow: 0 0 18px rgba(255, 140, 40, 0.35);
+}
+.mn-alert .mn-row {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mn-alert .mn-btn {
+  font-size: 15px;
+  padding: 8px 12px;
+}
+.mn-map.drawing .mn-alert {
+  opacity: 0.25;
+  pointer-events: none;
+}

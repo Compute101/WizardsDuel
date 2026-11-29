@@ -92,6 +92,24 @@
       '💧',
       'Well',
       'Tap dug damp floor (the blue-flecked stone) for the mason to sink a well (a dressed block). The brewer draws water there.'
+    ],
+    [
+      'wooddoor',
+      '🪵',
+      'Wood door',
+      'Drag over dug floor for anyone with a spare moment to hang a wooden door (a plank each). Quick and cheap, and it stops water like a stone one. But an ember-wake burns it at once, and other elementals smash through in a while: stone doors hold.'
+    ],
+    [
+      'prop',
+      'Π',
+      'Prop',
+      'Drag over a cracking roof for timber props (a plank each). A prop holds the roof round it for 3 days, then gives way: raise a pillar there to mend it for good.'
+    ],
+    [
+      'drain',
+      '🕳',
+      'Drain',
+      'Tap floor where water is coming in for the mason to set a drain (a dressed block). Water runs into it and away.'
     ]
   ];
   const ROOM_HELP = {
@@ -100,6 +118,10 @@
     dorm: 'A bed for every 3 tiles. Cheaper than bedrooms, never as good.',
     dining: 'A table for every 6 tiles. Eating anywhere else is a grudge after the first day and a half.',
     farm: 'Needs soil (the brown loam you dig out). The farmer grows deepcaps (food) and cave barley (for ale), turn about.',
+    grove:
+      'Needs damp floor (dig out the blue-flecked stone; a flood leaves floor damp too). The farmer grows timbercaps, a woody mushroom: slower than deepcaps, faster within 3 tiles of a well. Each harvest is 2 capwood.',
+    carpentry:
+      "One carpenter's bench, knocked together from capwood. Anyone with a spare moment saws capwood into planks here (and makes buckets, for bailing). Planks make wooden doors, props and wooden furniture: tap a room and choose 🪵 Furnish in wood. Wood is fast; stone is strong.",
     brewery:
       'One still. The brewer turns a barley and a bucket of water into 3 ale. Water comes from a well on damp stone, or, slowly, as meltwater from outside the gate.',
     workshop:
@@ -156,7 +178,15 @@
     ['gems', '💎', 'Gems'],
     ['galestone', '🌀', 'Galestone (air-touched ore)'],
     ['gold', '🟡', 'Gold ore'],
-    ['heartsilver', '✨', 'Heartsilver']
+    ['heartsilver', '✨', 'Heartsilver'],
+    [
+      'capwood',
+      '🪵',
+      "Capwood (timbercaps from a grove): planks at a carpenter's bench, pick hafts, charcoal"
+    ],
+    ['plank', '▤', "Planks (sawn at a carpenter's bench): wooden doors, props, wooden furniture"],
+    ['bucket', '🪣', 'Buckets: each lets one more dwarf bail a flood'],
+    ['obsidian', '⬛', 'Obsidian (cooled magma): the caravan pays well for it']
   ];
   const STOCK_ALWAYS = new Set(['food', 'ale', 'water', 'stone', 'block']); // the rest show once there's some
 
@@ -211,6 +241,7 @@
         <div class="mn-lzname" id="mn-lzname"></div>
         <div class="mn-tools" id="mn-tools"></div>
         <div class="mn-toast" id="mn-toast" title="Tap to dismiss"></div>
+        <div class="mn-alert" id="mn-alert" hidden></div>
         <div class="mn-hint" id="mn-hint"></div>
         <div class="mn-menu" id="mn-menu" hidden></div>
       </div>
@@ -471,6 +502,8 @@
     cavein: [1.0, 1500],
     tremor: [0.8, 3000],
     roar: [0.9, 2500],
+    flood: [0.85, 4000],
+    magma: [0.75, 5000],
     clash: [0.45, 220],
     toll: [0.7, 4000],
     letter: [0.6, 2000],
@@ -603,6 +636,9 @@
   function start(fresh) {
     S = (!fresh && loadSave()) || M.newGame();
     logSeen = S.log.length;
+    toastQ = [];
+    showToast();
+    alertLast = null;
     S.snd = []; // nothing left over from the last time it was open
     ui.sel = null;
     ui.tool = 'look';
@@ -644,6 +680,7 @@
       save();
     }
     while (logSeen < S.log.length) toast(S.log[logSeen++].msg);
+    renderAlert();
     drainSfx();
     ambience(now);
     draw();
@@ -684,6 +721,43 @@
     $('mn-stock').innerHTML = st;
   }
 
+  // ── Durin's alert: a flood or a magma breach, what to do, and a button that does it ──
+  let alertLast = '';
+  function renderAlert() {
+    const el = $('mn-alert'),
+      A = S.alert;
+    const key = A ? [A.kind, A.z, A.asked, (A.walls || []).length, A.drain].join('/') : '';
+    if (key === alertLast) return;
+    alertLast = key;
+    el.hidden = !A;
+    if (!A) return;
+    const L = M.LAYERS[A.z].name,
+      n = (A.walls || []).length;
+    const msg =
+      A.kind === 'water'
+        ? `🌊 <b>Flood on ${L}!</b> Durin: "${A.drain >= 0 ? 'A drain where it comes in' : 'Let the drain do its work'}${n ? ', and ' + (n > 1 ? n + ' doors' : 'a door') + ' across the tunnels to hold it' : ''}. The lads will bail meanwhile."`
+        : `🌋 <b>Magma on ${L}!</b> Durin: "${n ? (n > 1 ? n + ' stone doors' : 'A stone door') + ' across its path, before it reaches anything that burns.' : 'Too wide to close off yet: keep the crew clear. It stops soon, and sets hard by tomorrow.'}"`;
+    el.innerHTML = `<div>${msg}</div>${
+      A.asked ? '<div class="mn-note">Durin\'s marks are down: the crew are on it.</div>' : ''
+    }<div class="mn-row">${!A.asked && (n || A.drain >= 0) ? '<button class="mn-btn" id="mn-durin-says" type="button">⛏ Do what Durin says</button>' : ''}<button class="mn-btn" id="mn-alert-show" type="button">👁 Show me</button></div>`;
+    const ds = $('mn-durin-says');
+    if (ds)
+      ds.onclick = () => {
+        const r = M.durinSays(S);
+        if (r.why) say(r.why);
+        alertLast = '';
+        renderAlert();
+      };
+    $('mn-alert-show').onclick = () => {
+      const p = (S.pockets || []).find(q => q.id === A.pid);
+      if (!p) return;
+      showLayer(A.z);
+      const s2 = ts();
+      view.ox = cw / 2 - ((p.at % W) + 0.5) * s2;
+      view.oy = ch / 2 - (((p.at / W) | 0) - Y0() + 0.5) * s2;
+      clampView();
+    };
+  }
   // ── toasts (the log's news) ──
   let toastQ = [],
     toastT = 0;
@@ -767,7 +841,8 @@
   function renderHint() {
     let text = '';
     if (ui.menu === 'build')
-      text = 'What should the mason build? A dressed block each, cut at a mason\u2019s workshop.';
+      text =
+        'What should be built? Stone things take a dressed block (the mason builds them); wooden ones a plank (anyone does).';
     else if (ui.menu === 'room') text = 'Which room? Then drag over dug floor.';
     else if (ui.tool.startsWith('room:')) {
       const k = ui.tool.slice(5);
@@ -971,6 +1046,12 @@
         if (!r.ok) say(r.why);
         renderSide(true);
       };
+    const wd = $('mn-wood');
+    if (wd)
+      wd.onclick = () => {
+        M.woodRoom(S, +wd.dataset.id, wd.dataset.on === '1');
+        renderSide(true);
+      };
     const rm = $('mn-rmroom');
     if (rm)
       rm.onclick = () => {
@@ -1063,7 +1144,13 @@
             ' ' +
             R.furn +
             (fu.length - done > 1 ? 's' : '') +
-            (R.furn === 'bench' ? ' to rough out (1 rough stone)' : ' to build (1 dressed block each)')
+            (R.furn === 'bench'
+              ? ' to rough out (1 rough stone)'
+              : R.furn === 'sawbench'
+                ? ' to knock together (1 capwood)'
+                : r.wood
+                  ? ' to build (1 plank each)'
+                  : ' to build (1 dressed block each)')
         );
       if (R.good && M.roomArea(S, r) < R.good)
         tips.push('it wants ' + R.good + ' tiles of floor for a second star');
@@ -1077,9 +1164,12 @@
         );
       if (walls.length && wk / walls.length < 0.8)
         tips.push('smooth its walls for a third star (' + wk + ' / ' + walls.length + ' worked)');
+      if (ts.some(t => t.fw && t.fb))
+        tips.push('wooden furniture tops out at 2 stars: furnish it in stone for a third');
+      const canWood = R.furn && R.furn !== 'bench' && R.furn !== 'sawbench';
       return `${x}<b>${R.icon} ${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
       <p class="mn-note">${ROOM_HELP[r.type]}</p>${tips.length ? '<p class="mn-note">To make it finer: ' + tips.join('; ') + '.</p>' : ''}
-      <button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
+      ${canWood ? `<button class="mn-btn sm" id="mn-wood" data-id="${r.id}" data-on="${r.wood ? 0 : 1}" type="button" title="${r.wood ? 'Stone is slower, but a room furnished in stone can earn its third star' : 'Wood is quick (anyone builds it, a plank each) but a wooden room tops out at 2 stars'}">${r.wood ? '🧱 Furnish in stone' : '🪵 Furnish in wood'}</button> ` : ''}<button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
     }
     if (s.kind === 'tile') {
       const t = S.tiles[M.idx(s.x, s.y)];
@@ -1087,11 +1177,13 @@
         return `${x}<b>Unknown stone</b><p class="mn-note">Dig beside it, or have Durin prospect, to see what's there.</p>`;
       const what =
         t.k === 'f'
-          ? t.dr
-            ? 'A door (✖ Clear takes it out)'
-            : t.o === 'soil'
-              ? 'Dug soil (farmable)'
-              : 'Dug floor'
+          ? t.lv
+            ? 'Magma'
+            : t.dr
+              ? (t.wd ? 'A wooden door' : 'A stone door') + ' (✖ Clear takes it out)'
+              : t.o === 'soil'
+                ? 'Dug soil (farmable)'
+                : 'Dug floor'
           : t.bt
             ? (t.p ? 'A built pillar' : 'A built wall') + ' (dig it out to undo; you get the stone back)'
             : t.p
@@ -1115,6 +1207,35 @@
               '</p>'
             : '') +
         (t.sr ? '<p class="mn-note">🪜 The stair ' + (t.sr === 'down' ? 'down' : 'up') + '.</p>' : '') +
+        (t.lv
+          ? '<p class="mn-note mn-bad">🌋 ' +
+            (t.lv === -1
+              ? 'Molten rock, welling up from the deep. It never cools: a forge within 4 tiles of it needs no coal.'
+              : 'Spilt magma. It burns anything wooden and nobody can cross it; it sets into obsidian rock in a day. A wall or a stone door stops it.') +
+            '</p>'
+          : '') +
+        (t.wa >= 0.05
+          ? '<p class="mn-note">🌊 Water, ' +
+            (t.wa >= M.FLOOD.wet ? 'deep enough to wade (slow) and to drown crops' : 'shallow') +
+            '. It stops at walls and doors, runs down drains, and idle dwarves bail it.</p>'
+          : '') +
+        (t.dn ? '<p class="mn-note">🕳 A drain: water runs into it and away.</p>' : '') +
+        (t.pr > S.t
+          ? '<p class="mn-note' +
+            (t.prw ? ' mn-bad' : '') +
+            '">Π A timber prop, holding the roof here' +
+            (t.prw ? ": it's groaning, and will give way soon" : '') +
+            ' (about ' +
+            Math.max(1, Math.round(((t.pr - S.t) / M.DAY) * 24)) +
+            ' hours left). Raise a pillar to mend it for good.</p>'
+          : '') +
+        (t.pk && t.k === 'r' && pocketNear(t)
+          ? '<p class="mn-note mn-bad">' +
+            (pocketKind(t) === 'water'
+              ? '🌊 Water behind this rock: dig into it and it floods. Put a drain down first, or go round.'
+              : '🌋 Heat behind this rock: magma. Dig into it and it creeps out. Have stone doors ready, or go round.') +
+            '</p>'
+          : '') +
         (t.rb
           ? '<p class="mn-note">Rubble from a cave-in: quick to dig, all rough stone. Dig it out and the roof is open again.</p>'
           : '') +
@@ -1126,7 +1247,8 @@
         M.deepKnown(S, M.layerOf(s.y))
           ? '<p class="mn-note">The deep spot: the stair down goes here.</p>'
           : '');
-      return `${x}<b>${what}</b>${extra}${t.d ? '<p class="mn-note">Marked for digging.</p>' : ''}${t.m ? '<p class="mn-note">Marked for smoothing.</p>' : ''}${t.b ? '<p class="mn-note">The mason is to build a ' + t.b + ' here (a dressed block).</p>' : ''}`;
+      const B = t.b && M.BUILDS[t.b];
+      return `${x}<b>${what}</b>${extra}${t.d ? '<p class="mn-note">Marked for digging.</p>' : ''}${t.m ? '<p class="mn-note">Marked for smoothing.</p>' : ''}${B ? '<p class="mn-note">' + (B.mat === 'plank' ? 'A ' + B.name + ' is to go up here (a plank).' : 'The mason is to build a ' + B.name + ' here (a dressed block).') + '</p>' : ''}`;
     }
     return '';
   }
@@ -1647,7 +1769,10 @@
       <li><b>⚖ The Thane's Assay</b>: when a layer's stair is cut, the assayer judges it, 1 to 3 stars each for ore past the quota, the Mason's Eye, the crew (lost, grudges) and the stone (cave-ins, elementals left loose). Stars add to renown, 6 or more bring a gift, and Durin says what he thinks. The Quota tab keeps them.</li>
       <li><b>Leading a fight yourself</b>: when a hollow wakes or an elemental breaks into the quarters, the Delve stops and asks. Lead it yourself and it's a duel on the battle screen: your wizard, with Durin and maybe a warrior beside you, against up to two of them. Air tears earth elementals apart. Wear one to half and Durin binds it there and then, if there's a rune. Your wizard's wounds mend over a day.</li>
       <li><b>Durin's binding</b>: select Durin and tap an awake elemental (or its 🪨 button). He goes to it and, once it's worn below half its strength (the gold notch on its bar), sets a rune-stone and chants. The warriors stop striking it and hold it for him; if it lands 10 or more on him while he chants, it tears free, enraged. It's quicker where the walls round it are worked, and in a raw tunnel it may slip away into the stone. A bound elemental serves for two days as a stone-servant, digging whatever you've marked, and every dwarf strikes out a grudge for pride. If Durin is struck down he's carried to Stonedeep and back in half a day.</li>
-      <li><b>Mind the roof</b>: each stone spans only so far. Floor more than 3 tiles from rock, a wall or a pillar (on the Topstone) is unsound: red hairline cracks show, and after a while it comes down. Rubble is quick to dig out, but anyone under it may die, and the crew mourn. A Wall of Remembrance eases that.</li>
+      <li><b>Mind the roof</b>: each stone spans only so far. Floor more than 3 tiles from rock, a wall or a pillar (on the Topstone) is unsound: red hairline cracks show, and after a while it comes down. Rubble is quick to dig out, but anyone under it may die, and the crew mourn. A Wall of Remembrance eases that. In a hurry, 🧱 Build ▴ → <b>Prop</b>: a timber prop holds the roof round it for 3 days (it groans before it gives), time to raise a proper pillar.</li>
+      <li><b>🪵 Timber</b>: timbercaps are a woody mushroom the farmer grows on damp floor in a <b>Timbercap grove</b> (faster beside a well). A <b>Carpenter's shop</b> turns the capwood into planks, and anyone with a spare moment does the work, not just the mason. Planks make wooden doors, props, buckets and wooden furniture (tap a room: 🪵 Furnish in wood). Wood is fast; stone is strong: a wooden room tops out at 2 stars, an ember-wake burns a wooden door at once, and other elementals smash through one in a while. The smith also burns capwood into charcoal when there's no coal, and every new pick needs a capwood haft.</li>
+      <li><b>🌊 Water and 🌋 magma</b>: there are pockets in the deeper rock. Dig near one and Durin hears it (it shimmers blue or red on the map): go round, or get ready. Dig into one and it breaks in. Water spreads over the floor, stops at walls and doors, and runs away down a <b>Drain</b> (Build ▴ → Drain); idle dwarves bail it, more at once with buckets, and it leaves the floor damp, good ground for timbercaps. Magma creeps a tile at a time, burns anything wooden and stops at walls and stone doors; it sets into obsidian (worth selling) by the next day, and the pocket itself stays molten: a forge beside it needs no coal. Nobody drowns or burns to death. Durin always says what to do, and <b>⛏ Do what Durin says</b> marks it for you; putting it right yourself earns renown.</li>
+      <li><b>The Thane won't let the Delve fail</b>: if the crew falls below four, or the food or ale runs out, the next letter brings a relief party: supplies, and dwarves to fill the gaps.</li>
       <li><b>Going deeper</b>: the Thane sets each layer a quota of ore (the Quota tab). Meet it, find the layer's deep spot (Durin's prospecting, or digging nearby), and cut the stair down. Five layers, each harder stone. ▲ ▼ by the map, or [ and ], change the layer you see.</li>
       <li><b>✨ Smooth</b>: the mason smooths walls and pillars. Finer rooms, and worked stone will keep elementals out.</li>
       <li><b>Durin</b>: tap him, then tap floor to send him there; he prospects the stone round him once a day.</li>
@@ -2046,6 +2171,92 @@
     return cv;
   }
 
+  // water and magma pockets in the rock: Durin hears one once you dig near it
+  const pocketOf = t => (t.pk && S.pockets ? S.pockets.find(p => p.id === t.pk) : null);
+  const pocketNear = t => {
+    const p = pocketOf(t);
+    return !!(p && p.near && !p.open);
+  };
+  const pocketKind = t => (pocketOf(t) || {}).kind;
+  function drawPocket(c, t, X, Y, s, x, y) {
+    const water = pocketKind(t) === 'water',
+      a = pocketNear(t) ? 0.55 : 0.25;
+    c.fillStyle = water ? `rgba(60,130,230,${a * 0.6})` : `rgba(230,80,30,${a * 0.6})`;
+    c.fillRect(X, Y, s + 0.5, s + 0.5);
+    c.strokeStyle = water ? `rgba(150,200,255,${a})` : `rgba(255,170,60,${a})`;
+    c.lineWidth = Math.max(1, s * 0.05);
+    c.beginPath();
+    for (let k = 0; k < 2; k++) {
+      const yy = Y + s * (0.35 + k * 0.3);
+      c.moveTo(X + s * 0.15, yy);
+      c.quadraticCurveTo(X + s * 0.35, yy - s * 0.1, X + s * 0.5, yy);
+      c.quadraticCurveTo(X + s * 0.65, yy + s * 0.1, X + s * 0.85, yy);
+    }
+    c.stroke();
+  }
+  function drawWater(c, t, X, Y, s, x, y) {
+    const d = Math.min(1, t.wa);
+    c.fillStyle = `rgba(50,110,200,${0.25 + 0.45 * d})`;
+    c.fillRect(X, Y, s + 0.5, s + 0.5);
+    c.strokeStyle = 'rgba(190,225,255,.45)';
+    c.lineWidth = 1;
+    c.beginPath();
+    const yy = Y + s * (0.3 + hash(x, y, 41) * 0.4);
+    c.moveTo(X + s * 0.15, yy);
+    c.lineTo(X + s * 0.55, yy);
+    c.stroke();
+  }
+  function drawLava(c, t, X, Y, s, x, y) {
+    const now = performance.now() / 1000,
+      g = 0.5 + 0.5 * Math.sin(now * 2 + hash(x, y, 51) * 6);
+    c.fillStyle = `rgb(${200 + 40 * g},${70 + 50 * g},20)`;
+    c.fillRect(X, Y, s + 0.5, s + 0.5);
+    c.fillStyle = 'rgba(40,10,0,.55)'; // the cooling crust
+    for (let k = 0; k < 3; k++) {
+      c.beginPath();
+      c.ellipse(
+        X + (0.2 + hash(x, y, k + 60) * 0.6) * s,
+        Y + (0.2 + hash(x, y, k + 70) * 0.6) * s,
+        s * 0.16,
+        s * 0.1,
+        hash(x, y, k) * 3,
+        0,
+        7
+      );
+      c.fill();
+    }
+    c.fillStyle = `rgba(255,230,120,${0.4 + 0.4 * g})`;
+    c.beginPath();
+    c.arc(X + s * (0.3 + 0.4 * hash(x, y, 81)), Y + s * (0.3 + 0.4 * hash(x, y, 82)), s * 0.07, 0, 7);
+    c.fill();
+  }
+  function drawDrain(c, X, Y, s) {
+    const cx = X + s / 2,
+      cy = Y + s / 2;
+    c.fillStyle = '#2a2a30';
+    c.beginPath();
+    c.arc(cx, cy, s * 0.34, 0, 7);
+    c.fill();
+    c.strokeStyle = '#9a9aa4';
+    c.lineWidth = Math.max(1, s * 0.05);
+    c.stroke();
+    c.beginPath();
+    for (let k = -1; k <= 1; k++) {
+      c.moveTo(cx + k * s * 0.12, cy - s * 0.28);
+      c.lineTo(cx + k * s * 0.12, cy + s * 0.28);
+    }
+    c.stroke();
+  }
+  function drawProp(c, t, X, Y, s) {
+    const warn = t.prw;
+    c.fillStyle = warn ? '#a0583a' : '#8a6438';
+    c.fillRect(X + s * 0.4, Y + s * 0.15, s * 0.2, s * 0.7); // the post
+    c.fillRect(X + s * 0.15, Y + s * 0.12, s * 0.7, s * 0.14); // the head-tree under the roof
+    c.strokeStyle = warn ? '#ff8060' : '#3e2a18';
+    c.lineWidth = Math.max(1, s * 0.04);
+    c.strokeRect(X + s * 0.4, Y + s * 0.15, s * 0.2, s * 0.7);
+    c.strokeRect(X + s * 0.15, Y + s * 0.12, s * 0.7, s * 0.14);
+  }
   // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
   function drawTile(c, x, y, s, gate) {
     const t = S.tiles[M.idx(x, y)],
@@ -2062,6 +2273,7 @@
         c.arc(X + s * 0.65, Y + s * 0.4, s * 0.1, 0, 7);
         c.fill();
       }
+      if (t.pk && (nearSeen(x, y) || pocketNear(t))) drawPocket(c, t, X, Y, s, x, y);
       if (t.o && t.o !== 'soil' && nearSeen(x, y)) {
         c.fillStyle = M.ORES[t.o].col;
         c.globalAlpha = 0.18;
@@ -2199,8 +2411,15 @@
     if (t.fu) drawFurn(c, t, X, Y, s);
     if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
     if (t.wl) drawWell(c, X, Y, s);
-    if (t.dr) drawDoor(c, X, Y, s, x, y, 1);
+    if (t.dr) drawDoor(c, X, Y, s, x, y, 1, t.wd);
     if (t.g) drawCrop(c, t, X, Y, s, x, y);
+    if (t.k === 'r' && t.pk && !t.p) drawPocket(c, t, X, Y, s, x, y);
+    if (t.k === 'f') {
+      if (t.dn) drawDrain(c, X, Y, s);
+      if (t.wa >= 0.05) drawWater(c, t, X, Y, s, x, y);
+      if (t.lv) drawLava(c, t, X, Y, s, x, y);
+      if (t.pr > S.t) drawProp(c, t, X, Y, s);
+    }
   }
 
   // ── the terrain cache ──
@@ -2237,10 +2456,18 @@
       +!!t.rb +
       (t.sr || '') +
       +!!t.wl +
-      +!!t.en
+      +!!t.en +
+      '|' +
+      +!!t.wd +
+      +!!t.fw +
+      +!!t.dn +
+      (t.pr > S.t ? (t.prw ? 2 : 1) : 0) +
+      (t.wa >= 0.05 ? Math.min(6, Math.round(t.wa * 5)) : 0) +
+      (t.lv ? 'L' : '') +
+      (t.pk ? (pocketNear(t) ? 'P' : 'p') : '')
     );
   }
-  const isLive = t => t.wl || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
+  const isLive = t => t.wl || t.lv || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
   // repaint one tile: clip to it and draw it with its neighbours in drawing order
   function paintTile(c, x, y, s, y0, gate) {
     c.save();
@@ -2333,6 +2560,17 @@
     const HS = ui.lz === M.LAYERS.length - 1 && !S.ending && M.heartState(S);
     if (HS && HS.found)
       for (const i of M.heartRing(S)) drawRingMark(c, S.tiles[i], (i % W) * s, ((i / W) | 0) * s, s);
+    // Durin's advice for a flood or a breach: where the drain and the doors would go, glowing
+    const A = S.alert;
+    if (A && !A.asked && A.z === ui.lz) {
+      const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 250);
+      c.save();
+      c.strokeStyle = `rgba(255,215,90,${pulse})`;
+      c.lineWidth = Math.max(2, s * 0.1);
+      for (const i of (A.walls || []).concat(A.drain >= 0 ? [A.drain] : []))
+        c.strokeRect((i % W) * s + s * 0.08, ((i / W) | 0) * s + s * 0.08, s * 0.84, s * 0.84);
+      c.restore();
+    }
     // daylight at the gate
     if (ui.lz === 0) {
       const gy = Math.floor(LH / 2);
@@ -2610,7 +2848,7 @@
     c.stroke();
   }
   // a door: planks in a stone frame, turned to run across the passage it stands in
-  function drawDoor(c, X, Y, s, x, y, alpha) {
+  function drawDoor(c, X, Y, s, x, y, alpha, wood) {
     const across = M.isFloor(S, x - 1, y) || M.isFloor(S, x + 1, y); // the passage runs east–west, so the door runs north–south
     c.save();
     c.globalAlpha = alpha;
@@ -2619,9 +2857,9 @@
     c.fillStyle = '#5a5058';
     c.fillRect(-s * 0.5, -s * 0.16, s * 0.12, s * 0.32);
     c.fillRect(s * 0.38, -s * 0.16, s * 0.12, s * 0.32);
-    c.fillStyle = '#7a5432';
+    c.fillStyle = wood ? '#9a6a3a' : '#8e8478'; // planks, or a dressed stone slab
     c.fillRect(-s * 0.38, -s * 0.12, s * 0.76, s * 0.24);
-    c.strokeStyle = '#3e2a18';
+    c.strokeStyle = wood ? '#3e2a18' : '#4a4440';
     c.lineWidth = Math.max(1, s * 0.03);
     for (let k = -1; k <= 1; k++) {
       c.beginPath();
@@ -2658,10 +2896,22 @@
       c.beginPath();
       c.arc(X + s / 2, Y + s / 2, s * 0.26, 0, 7);
       c.stroke();
-    } else if (t.b === 'door') {
+    } else if (t.b === 'door' || t.b === 'wooddoor') {
       c.restore();
-      drawDoor(c, X, Y, s, x, y, 0.45);
+      drawDoor(c, X, Y, s, x, y, 0.45, t.b === 'wooddoor');
       return;
+    } else if (t.b === 'prop') {
+      c.globalAlpha = 0.5;
+      c.restore();
+      c.save();
+      c.globalAlpha = 0.5;
+      drawProp(c, t, X, Y, s);
+      c.restore();
+      return;
+    } else if (t.b === 'drain') {
+      c.beginPath();
+      c.arc(X + s / 2, Y + s / 2, s * 0.34, 0, 7);
+      c.stroke();
     }
     c.restore();
   }
@@ -2926,6 +3176,23 @@
         c.arc(X + s * 0.5, Y + s * 0.92, s * 0.05, 0, 7);
         c.fill();
       }
+    } else if (t.fu === 'sawbench') {
+      // a trestle with a plank on it and a saw
+      c.fillStyle = t.fb ? '#8a6438' : 'transparent';
+      c.strokeStyle = '#e0c090';
+      c.lineWidth = 1.5;
+      c.fillRect(X + s * 0.12, Y + s * 0.3, s * 0.76, s * 0.4);
+      c.strokeRect(X + s * 0.12, Y + s * 0.3, s * 0.76, s * 0.4);
+      if (t.fb) {
+        c.fillStyle = '#c8a070';
+        c.fillRect(X + s * 0.18, Y + s * 0.38, s * 0.64, s * 0.12);
+        c.strokeStyle = '#b8c0c8';
+        c.lineWidth = Math.max(1, s * 0.05);
+        c.beginPath();
+        c.moveTo(X + s * 0.3, Y + s * 0.62);
+        c.lineTo(X + s * 0.75, Y + s * 0.55);
+        c.stroke();
+      }
     } else if (t.fu === 'still') {
       c.fillStyle = t.fb ? '#b8743a' : 'transparent';
       c.strokeStyle = '#f0c890';
@@ -2943,9 +3210,39 @@
         c.stroke();
       }
     }
+    if (t.fw && t.fb) {
+      // made in wood: a little grain mark in the corner
+      c.globalAlpha = 1;
+      c.fillStyle = '#b8864a';
+      c.fillRect(X + s * 0.04, Y + s * 0.04, s * 0.2, s * 0.12);
+      c.strokeStyle = '#5a3a1e';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(X + s * 0.06, Y + s * 0.1);
+      c.lineTo(X + s * 0.22, Y + s * 0.1);
+      c.stroke();
+    }
     c.restore();
   }
   function drawCrop(c, t, X, Y, s, x, y) {
+    if (t.crop === 'timber') {
+      // timbercaps: woody stalks, thick and brown, with dark flat caps once ripe
+      const ripe = t.g === 2;
+      for (let k = 0; k < 3; k++) {
+        const a = X + (0.22 + k * 0.28) * s,
+          h = ripe ? 0.5 : 0.22,
+          b = Y + (0.82 - h) * s;
+        c.fillStyle = '#a07a4a';
+        c.fillRect(a - s * 0.05, b, s * 0.1, h * s);
+        if (ripe) {
+          c.fillStyle = '#5a3a1e';
+          c.beginPath();
+          c.ellipse(a, b, s * 0.13, s * 0.06, 0, 0, 7);
+          c.fill();
+        }
+      }
+      return;
+    }
     if (t.g === 1) {
       c.fillStyle = '#7cc060';
       for (let k = 0; k < 4; k++)
@@ -3001,7 +3298,11 @@
         gems: '#4ad0a0',
         galestone: '#a0e0ff',
         gold: '#f0c838',
-        heartsilver: '#c8a0ff'
+        heartsilver: '#c8a0ff',
+        capwood: '#8a6a3a',
+        plank: '#c8a070',
+        bucket: '#9a7a4a',
+        obsidian: '#2a1838'
       }[kind] || '#fff';
     c.fillStyle = col;
     c.strokeStyle = 'rgba(0,0,0,.6)';

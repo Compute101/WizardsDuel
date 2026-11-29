@@ -166,11 +166,9 @@ layer's stars.
 
 ### Water and magma
 
-- Breaking into the stream (layer 2) or a water pocket floods nearby tiles. A tile dug *beside* water
-  leaks slowly instead, and the stone-sense shimmer warns you. Channelled properly (dig a channel
-  with a flood-gate), water is what makes farms possible.
-- Magma (layer 4) is a free forge fire next to it, heat that tires dwarves, and lava that runs if you
-  breach it.
+Built (see "As built (timber, floods and magma, the relief party)"). The rule, from the user: dwarves can die,
+but **no disaster may ruin a Delve beyond recovery, and the way to recover must be easy to work out** (a 9-year-old
+should manage it). So water and magma give warning, never kill, stop at a limit, and Durin always says what to do.
 
 ### Earth elementals
 
@@ -813,3 +811,66 @@ now, so the traders come from **Anvilmoot**.
 - **Music in a led fight:** the Delve's music stops for the battle (which has its own) and comes back after.
 - Checked by spectrogram and loudness, not by ear (as the forest's were): listen before trusting a change.
 - **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).
+
+## As built (timber, floods and magma, the relief party)
+
+The user's rule for disasters: dwarves can die, but nothing may ruin a Delve beyond recovery, and the way back must
+be easy to work out (they asked how a 9-year-old would build a sump or a floodgate). So: a door is the floodgate, a
+drain is the sump, Durin says what to do and a button does it for you.
+
+- **Timbercaps** (`TIMBER`): a woody mushroom the farmer grows in a **Timbercap grove** (`ROOMS.grove`) on damp
+  floor, not soil, so it never competes with food (the user worried it would; soil was 9–21 tiles on the Topstone,
+  5–17 on the Ironroots, none deeper, and damp is about 21–30 tiles a layer in four patches). Slower than deepcaps
+  (×1.6) but as quick within 3 tiles of a well (`nearWell`, `t.wn`), so wells and groves go together; a well can
+  still be sunk on a grove tile. A harvest is 2 capwood (`CROP_ITEM`, `growTile`). A flood leaves floor damp, so a
+  disaster turns into timber ground.
+- **The carpenter's shop** (`ROOMS.carpentry`, its `sawbench` knocked together from capwood): **anyone** with a
+  spare moment saws capwood into planks (`RECIPES.saw`, `planksWanted`) and makes buckets (`RECIPES.bucket`): the
+  timber work is `CARPENTRY` (`buildwood`, `constructwood`, `saw`, `bucket`) at the end of every trade's list, so
+  it takes load off the mason. Planks make **wooden doors** (`BUILDS.wooddoor`, `t.wd`), **props** and **wooden
+  furniture**: tap a room, 🪵 Furnish in wood (`woodRoom`, `r.wood`, `t.fw`; `matOf` gives plank): quick, but a
+  room with wooden furniture tops out at 2 stars (`roomStars`). An ember-wake burns a wooden door at once and other
+  elementals smash through one in `TIMBER.bash` (15 s) (`foePass` lets them path through, `f.bash`); stone doors
+  hold. The smith burns capwood into charcoal (coal) when there's none (`RECIPES.charcoal`), and every new pick takes
+  a capwood haft (`RECIPES.forge`). The wagon brings 6 capwood and 2 planks; the caravan sells both. "Wood is fast,
+  stone is strong."
+- **Props** (`BUILDS.prop`, `PROP`): a plank wedged under a cracking roof holds it like a pillar for 3 days
+  (`t.pr` is when it gives; `roofDist` counts it as support), doesn't block the way and isn't worked stone; it
+  groans half a day before (`t.prw`, one warning a check) and gives way (one message for all that go together).
+  Miners, farmers, brewers, the smith and the keeper put props up before their other timber work (`prop` in their
+  lists). Durin's tip when a roof first cracks (`S.crackTipT`, not more than every half day).
+- **Pockets** (`POCKETS`, `placePockets`, `S.pockets`, `t.pk`): water on the Ironroots and Glimmerdark (2 each),
+  magma on the Emberdeep (2) and Heartstone (1), 3 × 3-ish, in untouched rock clear of the deep spot, the Heart's
+  ring and the hollows. Dug within `POCKET.warn` (2) Durin hears it and it shimmers on the map (`pocketNews`,
+  `p.near`; blue or red ripples in the dark, `drawPocket`); dug beside, it breaks in (`breach`) with a sound
+  (`flood` / `magma`), a log line and **Durin's alert** (`S.alert`).
+- **Water** (`FLOOD`): the pocket pours `vol` 45 over 40 s; water (`t.wa`, a depth) flows between floor tiles
+  (`waterStep`, every half second, only while there's water: `S.wet` lists the wet tiles), stopped by walls and
+  any door, and no shallower than `still` (0.45) spreads further, so a flood stops at a limit (about 35 tiles in a
+  test). Drains (`BUILDS.drain`, `t.dn`, a block, the mason) and the gate take it away; every idle dwarf bails
+  (`bail` job, `FLOOD.bail`, two at once per bucket in the stock, double with a bucket) and it slowly dries
+  (`dry`); what dries leaves the floor damp. Wading is slow (`wade` ×0.55) and a flood drowns the crops it covers.
+  Nobody drowns.
+- **Magma** (`LAVA`): the pocket stays molten for good (`t.lv = -1`); it spreads one tile every `creep` (12 s) up
+  to `reach` (10), onto floor (never through walls or stone doors, `lavaFront`), burning wooden doors, props,
+  wooden furniture, crops and items that aren't stone or ore (`lavaOnto`); nobody is caught: a dwarf on a tile it
+  reaches is moved aside and scorched (hurt). Spilt magma sets into **obsidian** rock after `cool` (a day; ore
+  `ob`, worth 3 to the caravan). A forge within `forgeR` (4) of molten rock needs no coal (`hotForge`, `takesOf`).
+  Dwarves can't walk on it (`distMap`, `walk`).
+- **Durin's alert** (`durinAdvice`, `chokeRing`, `durinSays`; the banner `#mn-alert`, `renderAlert` in
+  `js/mine.js`): what to do in his words, the spots glowing gold on the map, **⛏ Do what Durin says** (marks a
+  drain where water breaks in and **doors**, never walls, so nobody is shut in, across the narrowest ring of floor
+  up to `CHOKE.far` (4) tiles ahead of the edge, at most `CHOKE.max` (5) tiles wide: further off when it's as
+  narrow, so there's time to build; refreshed as magma spreads) and **👁 Show me**. It clears when the water's
+  gone or the magma can't spread (`alertStep`); set right without asking, it's `SELF_FIX` (2) renown
+  (`S.selfFix`).
+- **The relief party** (`RELIEF`, `relief` in `letterStep`): when the crew (soldiers aside, counting those on the
+  road) is below 4, or food or ale has run out, the next letter brings 20 food, 15 ale and up to 3 dwarves of the
+  trades most needed, free (not more often than every 3 days, `S.reliefs`). So nothing can leave a Delve stuck.
+- Also: a third loam pocket on the Topstone (so no map starts as short of soil), a second farmer asks to join once
+  the crew is 12 (`neededTrade`), and the Runesmith's hall got its icon. `migrate` v13 adds pockets to rock nobody
+  has seen, and 6 capwood and 4 planks. The sim (`tools/mine_sim.js`) makes a carpenter's shop and groves, props
+  cracking roofs and does what Durin says; it prints props, floods and reliefs. Tests: a water breach in a corridor
+  spread to about 35 tiles and drained with Durin's drain, leaving 36 damp tiles; a magma breach crept 10 tiles,
+  Durin's door was 4 tiles ahead of the edge, the spill set to obsidian and the pocket stayed molten; five props held
+  a 9 × 11 hall's 15 cracked tiles for 3 days, warned once, then gave way together.

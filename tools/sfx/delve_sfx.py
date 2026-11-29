@@ -209,6 +209,45 @@ def clash():
     return finish(cave(out))
 
 
+def flood():
+    """Water breaks in: rock splits, a rushing gush that settles into a running stream, a few gurgles."""
+    sec = 4.0
+    t = T(sec)
+    u = t / sec
+    out = np.zeros(int(4.6 * SR))
+    place(out, tick(0.06, 300, 5000, 0.015), 0, 0.9)
+    rush = filt(noise(sec), 200, 3500) * np.minimum(1, u / 0.05) * (0.35 + 0.65 * np.exp(-u * 3))
+    rush *= 1 + 0.3 * filt(noise(sec), None, 6) * 8
+    place(out, rush, 0.03, 0.8)
+    for k in range(9):  # bubbles: little rising blips
+        L = 0.07
+        f0 = rng().uniform(300, 700)
+        place(
+            out,
+            osc(glide(f0, f0 * 1.8, L), [(1, 1)]) * np.sin(np.linspace(0, np.pi, int(L * SR))),
+            0.4 + k * 0.33 + rng().uniform(0, 0.1),
+            0.25,
+        )
+    return finish(cave(out, rt=1.3, wet=0.35, dark=3000))
+
+
+def magma():
+    """Magma breaks in: a deep rumble, thick slow bubbles bursting, and the hiss of rock scorching."""
+    sec = 4.2
+    t = T(sec)
+    u = t / sec
+    out = np.zeros(int(4.8 * SR))
+    rum = filt(noise(sec), 20, 120) * np.sin(np.pi * np.minimum(1, u * 1.3)) * 1.2
+    place(out, rum, 0, 1.0)
+    for k in range(7):  # thick bubbles: a low thump and a pop
+        at = 0.3 + k * 0.52 + rng().uniform(0, 0.15)
+        place(out, drum(rng().uniform(60, 95), 0.12, drop=0.4, body=0.5, click=0.2, sec=0.4), at, 0.55)
+        place(out, tick(0.02, 600, 3000, 0.005), at + 0.08, 0.3)
+    hiss = filt(noise(sec), 2500, 9000) * np.sin(np.pi * u) ** 2
+    place(out, hiss, 0.2, 0.12)
+    return finish(cave(out, rt=1.6, wet=0.35, dark=1800))
+
+
 # ── the crew ───────────────────────────────────────────────────────────
 def toll():
     """A death: one low bell, tolled twice, far up at the hold."""
@@ -384,6 +423,8 @@ SOUNDS = {
     'cavein': cavein,
     'tremor': tremor,
     'roar': roar,
+    'flood': flood,
+    'magma': magma,
     'clash': clash,
     'toll': toll,
     'letter': letter,
