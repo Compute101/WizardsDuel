@@ -318,7 +318,8 @@
     }
   ];
 
-  // ── Act II: the Hallowmark war. Beat the orcs (the chains or spared endings) and the Dominion gets carried
+  // ── Act II: the Hallowmark war. Win the Dominion its ground on the Tusk March (the chains or spared endings; the
+  // Tuskholds aren't beaten, but the Dominion has its victory and a slice of the March) and it gets carried
   // away: it breaks its truce with Hallowmark and marches west. Hallowmark outlaws magic and shuts every wizard
   // it finds in warded gaols, where they're made to craft the weapons it fights magic with: silence staffs,
   // enchanted bolts, warded plate and potions (fighters.json hm_*, their `gear`; HALLOW_GEAR in js/game.js). Five
@@ -343,7 +344,7 @@
         ['hm_crossbow', 0, 33, 20]
       ],
       enter:
-        'The Tusk March is quiet behind you, and the Dominion is drunk on it. Six months ago it signed a truce with Hallowmark under the crossed hammers. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Hallowmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
+        'The Dominion took a slice of the Tusk March and has been drunk on it since. Six months ago it signed a truce with Hallowmark under the crossed hammers. Then Hallowmark’s envoy sat through the Creed at the victory feast, and a Hale broadsheet called the March “a squabble over pigsties”. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Hallowmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
       brief:
         'Captain. You are wondering why a nation of farmers who hate magic should worry a battle-mage. Here is why.\n\nHallowmark keeps every wizard it catches in its gaols, and makes them work: staffs that silence a mage when they strike, bolts that unpick a ward, plate that magic slides off, and potions, which Hallowmark is happy enough to drink. Wizards’ work, in the hands of people who would hang you.\n\nTheir wardens carry silence staffs. Do not let one touch you. The Prefect will read the Creed.\n\n“One Brass, One Will. Hallowmark broke faith with the Dominion the day it was born.”\n\nThe border patrol is at the truce-stone. Take it.',
       aside:
@@ -637,7 +638,7 @@
   // the act you're in: its skirmishes (Act I the Tusk March, Act II the Hallowmark war)
   const list = s => (s.act === 2 ? MISSIONS2 : MISSIONS);
   const zoneOf = s => list(s)[Math.min(s.step, list(s).length - 1)].map;
-  // Act II follows the Act I endings where the orcs were beaten
+  // Act II follows the Act I endings where the Dominion won its ground (the Tuskholds aren't beaten, only pushed back)
   const ACT2_AFTER = ['chains', 'spared'];
   const HALLOW = ['hm_warden', 'hm_crossbow', 'hm_captain'];
   // ── setting up: register Urzog, and borrow the right looks for his spells ──
@@ -798,7 +799,7 @@
           'A conscript who goes down may die, or be carried off badly wounded and miss the next skirmish. Survivors grow into Veterans, Elites and Champions. A night in camp after each skirmish heals everyone a good deal. 🏳 Withdraw pulls your side out of a fight that’s going badly: you lose the skirmish, but nobody else falls.\n\n' +
           'The front pushes east: through the Mire, where the Tuskhold line is dug in, into the Hollin Scrub, where their soldiers fall back fighting, and on into the Hollin Holdings, their farms.\n\n' +
           'Your orders come from Battle-Mage Malachar and Prefect Sallow of the Brazen Creed. You can carry them out to the letter, or show the Tuskholders a little mercy. They notice. So does the Prefecture.\n\n' +
-          'Beat the orcs and the Dominion turns west on Hallowmark (Act II). Hallowmark hates magic, and arms its soldiers with what its gaoled wizards are made to craft: a warden’s silence staff Silences you when it lands (your spells may fail), enchanted bolts unpick your ward, a captain’s warded plate takes 40% off magic strikes, and they all drink potions when they’re hurt. Let your squad’s steel deal with the captains.',
+          'Win the Dominion its ground on the March and, emboldened by the victory and stung by a slight, it turns west on Hallowmark (Act II). Hallowmark hates magic, and arms its soldiers with what its gaoled wizards are made to craft: a warden’s silence staff Silences you when it lands (your spells may fail), enchanted bolts unpick your ward, a captain’s warded plate takes 40% off magic strikes, and they all drink potions when they’re hurt. Let your squad’s steel deal with the captains.',
         [{ label: 'Back to camp', fn: () => openCamp() }]
       );
     }
@@ -1074,12 +1075,12 @@
     closeCamp();
     const was =
       s.act1 === 'chains'
-        ? 'Hollin Hold opened its gates to the Dominion. The Prefect read the Creed from its walls, and the broadsheets in Varrow called it the greatest victory in a hundred years.'
-        : 'Urzog went home, and Hollin Hold never opened, but the Tuskholds’ host is broken and the March is the Dominion’s now. The Prefect’s report calls it a victory; yours calls it something else, and nobody reads it.';
+        ? 'Hollin Hold opened its gates to the Dominion, and the March up to the Greywater is Dominion land now. The Tuskholds are far from beaten (they have other holds and other hosts, and they’ll be back), but in Varrow the broadsheets call it the greatest victory in a hundred years.'
+        : 'Urzog went home, and Hollin Hold never opened, but the March up to the Greywater is Dominion land now. The Tuskholds are far from beaten, but the Prefect’s report calls it a famous victory; yours calls it something else, and nobody reads it.';
     say(
       'Westward',
       was +
-        '\n\nThe Dominion is drunk on it. By midsummer the army that took the Tusk March is marching the other way, west, to the border of Hallowmark, where they hate magic and keep every wizard they catch behind wards. Supply wagons, Captain, or not, every mage is needed. Your squad is still yours. Your orders come from the same tent.',
+        '\n\nThe Dominion is drunk on it. At the victory feast in Varrow, Hallowmark’s envoy would not stand for the Creed, and left before the toasts; a week later a broadsheet in Hale called the Tusk March “a squabble over pigsties”. The Prefecture has taken it very personally. By midsummer the army that took the Tusk March is marching the other way, west, to the border of Hallowmark, where they hate magic and keep every wizard they catch behind wards. Supply wagons, Captain, or not, every mage is needed. Your squad is still yours. Your orders come from the same tent.',
       [
         {
           label: 'March west',

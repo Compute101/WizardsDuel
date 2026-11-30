@@ -243,8 +243,8 @@ the world a shape and a few quests.
   east of Hale, is the great one; like Spellhold in Baldur's Gate II) and makes them craft weapons against magic:
   silence staffs, enchanted crossbow bolts, warded plate and potions. It has no quarrel with magical *objects*, which
   it controls, only with wizards, which it can't: a bit hypocritical. Its faith is the **Still Flame** (magic is a
-  fire that eats whoever holds it; the faithful keep their candles snuffed). If the Dominion beats the Tuskholds it
-  gets carried away and breaks its truce with Hallowmark (the Front Lines' Act II, `docs/frontlines-design.md`).
+  fire that eats whoever holds it; the faithful keep their candles snuffed). If the Dominion wins ground from the Tuskholds (a victory, not
+  their defeat) it gets carried away and breaks its truce with Hallowmark over a slight (the Front Lines' Act II, `docs/frontlines-design.md`).
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
 - **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will

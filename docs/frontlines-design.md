@@ -104,13 +104,13 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
 
 ## Act II: the Hallowmark war (as built, November 2026)
 
-The user's idea: **beat the orcs and the Dominion gets carried away and attacks Hallowmark.** Hallowmark hates
+The user's idea: **beat the orcs and the Dominion gets carried away and attacks Hallowmark.** "Beaten" means the Dominion makes a territorial gain and scores a victory, not that the orcs are defeated (the user, later): emboldened, it attacks Hallowmark over **a slight** (Hallowmark's envoy wouldn't stand for the Creed at the victory feast in Varrow, and a Hale broadsheet called the Tusk March "a squabble over pigsties"). Hallowmark hates
 wizards and shuts every one it finds in **magically warded prisons** (like Spellhold in Baldur's Gate II), where
 they're **forced to make weapons effective against magic**: silence staffs, potions (Hallowmark doesn't mind magical
 artifacts, being objects it controls, unlike wizards: a bit hypocritical), magic-resistant armour and enchanted
 crossbow bolts. Its squads have **soldiers with silence staffs and potions**, and **captains in magical armour**.
 
-- **When:** after an Act I ending where the orcs are beaten (**Hammer of the March** or **The Spirit-Speaker Goes
+- **When:** after an Act I ending where the Dominion wins its ground on the March, the Tuskholds pushed back but not defeated (**Hammer of the March** or **The Spirit-Speaker Goes
   Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Hallowmark war** (`startAct2`): Act I's ending is kept as
   `act1`, the squad comes with you healed, and zeal, mercy and notes start again (`act: 2`; `list(s)` gives the
   act's skirmishes, `MISSIONS2`). The Truce and the Turned Coat don't lead there: the Dominion never won.
