@@ -38,11 +38,16 @@ SR = 44100
 WORDS = ['Bolt', 'Peak', 'Well', 'Fork', 'Arch', 'Knot', 'Moon', 'Star', 'Wheel', 'Seal', 'Eye', 'Spindle']
 
 # Piper model, how slowly to speak (length_scale), pitch shift in semitones, and the effect mix.
+# Both are declaimed like stage actors (the user asked for something more Shakespearean): `hold`
+# holds the stressed vowel, `intone` sweeps the pitch and adds a vibrato; `hold_for` overrides
+# `hold` per word. The user chose Spike (a Semaine speaker recorded to sound fierce) and Cori from
+# six declaimed candidates; the game plays the 'arcane' style of them (the default --style).
+DECLAIM = dict(hold=3, intone=dict(rise=2.5, fall=-2.5, vib=0.35))
 VOICES = {
     'wizard': dict(
-        model='en_GB-alan-medium',
-        say={'Seal': 'Seal!'},  # read "Seal." it was often heard as "See you"
-        slow=1.45,
+        DECLAIM,
+        model='en_GB-semaine-medium#1',  # Spike; was en_GB-alan-medium
+        slow=1.35,
         semis=-1.5,  # -3 turned Moon into "me" and Star into "stall"
         sub=0.5,  # the octave-below voice, low-passed
         shimmer=0.0,  # the octave-above voice
@@ -51,8 +56,10 @@ VOICES = {
         verb=dict(len_s=1.8, mix=0.28, bright=0.35, pre=0.03),
     ),
     'witch': dict(
+        DECLAIM,
         model='en_GB-cori-high',  # with the clearest of 6 takes: 12/12 words heard right (jenny_dioco 10/12)
-        slow=1.45,
+        hold_for={'Spindle': 0},  # a held short i made her say "sitindle" (a recogniser: 0/4 held, 4/4 not)
+        slow=1.35,
         semis=0.0,
         sub=0.0,
         shimmer=0.14,
@@ -64,7 +71,7 @@ VOICES = {
 LEN = 1.7  # seconds a clip may last, tail included
 
 # Bolder takes on the same voices, for the user to judge by ear (--style): overrides of VOICES
-# (verb merged), plus `len` for a longer clip. 'clear' is VOICES as written.
+# (verb merged), plus `len` for a longer clip. 'clear' is VOICES as written; the game uses 'arcane'.
 STYLES = {
     'clear': {},
     # the hall rings through the word, deeper and more layered
@@ -212,7 +219,13 @@ def best_take(V, word):
     """Record ARGS.takes takes of the word and keep the one a speech recogniser (faster-whisper,
     if installed) hears as the word most surely; Piper reads a word differently each time."""
     takes = [
-        shift(V['model'], V.get('say', {}).get(word, word + '.'), V['slow'], V['semis'], V.get('hold', 0))
+        shift(
+            V['model'],
+            V.get('say', {}).get(word, word + '.'),
+            V['slow'],
+            V['semis'],
+            V.get('hold_for', {}).get(word, V.get('hold', 0)),
+        )
         for _ in range(ARGS.takes)
     ]
     if ARGS.takes == 1:
@@ -362,7 +375,7 @@ if __name__ == '__main__':
     ap.add_argument(
         '--takes', type=int, default=6, help='takes a word; the clearest is kept (needs faster-whisper)'
     )
-    ap.add_argument('--style', default='clear', choices=list(STYLES), help='a bolder take (STYLES)')
+    ap.add_argument('--style', default='arcane', choices=list(STYLES), help='a bolder take (STYLES)')
     ap.add_argument('--out', help='write here instead of audio/glyphs (for trying a style)')
     ARGS = ap.parse_args()
     st = STYLES[ARGS.style]
