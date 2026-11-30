@@ -165,6 +165,7 @@
     "skin": {
       "id": "oakhide",
       "name": "Oakhide",
+      "share": "many",
       "icon": "🌳",
       "cost": 1,
       "soak": 15,
@@ -877,6 +878,7 @@
     "skin": {
       "id": "stoneskin",
       "name": "Stonehide",
+      "share": "self",
       "icon": "🪨",
       "cost": 3,
       "soak": 30,

@@ -1047,3 +1047,22 @@ Feedback: encounters don't need to be 50%. A wizard should comfortably wipe thre
 - **Breather:** keep HP, wards, skins, buffs and minions; heal a share of max HP, gain 4 mana, curses cleared.
 - **App tuning:** first try (Veteran ×1.35 / +1 atk) put a wall at wave 4 (66%) and 1% full clears. Veteran ×1.2 / +0, Elite ×1.45 / +1, Champion ×1.75 / +2 and a 25% heal give a steady decline: 100 / 99 / 99 / 83 / 80 / 71 / 53 / 33 / 14 / 9% (share of runs clearing each wave), 6.4 waves on average.
 - **Tabletop tuning:** at Normal flicking (half the spells fizzle) even two 4-HP soldiers beat 15% of wizards. Three fixes: recruits just swing (only veterans and up read your picks), the AI punches any fighter its free Attack can drop, and skins only when the band hits for 3+ a round. Fighters are 2 / 1 HP at Normal (6 / 4 at Advanced); the breather heals half; Champions get HP, not Attack. Result: waves 1–3 cleared 95–99% of the time, 5–8% full clears.
+
+## Who a skin can go on
+
+The user's rules (standard game only; the tabletop is its own game now and keeps one skin on yourself):
+
+- **Steelhide** can go on yourself or an ally, but there's only one of yours: casting it on someone new
+  takes it off whoever had it (`share: 'one'`).
+- **Oakhide** (Sylvara) can go on yourself and any allies, one each: never two Oakhides on one wizard
+  (`share: 'many'`).
+- **Stonehide** (Durin) and Grozdak's **Forged Hide** are yours alone (`share: 'self'`).
+- **Upkeep is per instance:** the caster pays 1 mana at every round end for each of their skins still up,
+  their own first; any they can't pay for fades.
+- **One skin a wizard:** a different skin replaces the one there; the same caster's refreshes it.
+- **AI:** `aiSkinAlly` puts Oakhide on an unskinned ally while blows are coming and the upkeep stays
+  payable, and Steelhide on an ally clearly worse off than itself if its own isn't up anywhere; `skinLent`
+  keeps it from pulling a lent Steelhide back.
+- **Balance:** duels can't change (no allies). In a 2 v 2 test (100 games each) Sylvara wore Oakhide on
+  herself and her ally at once and cast about a third of hers on the ally; Eldrin and Mary passed
+  Steelhide across about one cast in ten.

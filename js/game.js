@@ -6617,7 +6617,8 @@ function needsTarget(who, action) {
 // Blood Pact or Purge.
 function canShareProtection(who, action) {
   if (action.cat !== 'protect' || action.self) return false;
-  if (action.act || action.skin) return false; // a Guard and a skin are your own
+  if (action.act) return false; // a Guard is your own
+  if (action.skin) return skinOf(who).share !== 'self'; // Stonehide is his own; Steelhide and Oakhide aren't
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return true;
   const el = sp.el;
@@ -7322,9 +7323,13 @@ const ACTIONS = {
 };
 const ACT_RULES = { counterMult: 1, attackVsGrapple: 1.5, grappleOther: 0.5 };
 const PHYS_DEFAULT = { atk: 4 };
+// A skin's `share` says who it can go on: 'self' (Stonehide), 'one' (Steelhide: yourself or one ally, one
+// at a time, so casting it on someone new moves it) or 'many' (Oakhide: yourself and any allies, one each).
+// The caster pays SKIN_UPKEEP for every one of theirs still up. A wizard wears one skin at a time.
 const SKIN_DEFAULT = {
   id: 'ironskin',
   name: 'Steelhide',
+  share: 'one',
   icon: '🛡️',
   cost: 2,
   soak: 20,
@@ -7871,6 +7876,14 @@ function skinOf(who) {
 function skinOn(st) {
   return effectsOf(st, 'skin')[0] || null;
 }
+// Every skin `who` cast that's still up, on anyone: [{w, e}] (upkeep is paid per one)
+function skinsCastBy(who) {
+  const out = [];
+  PLAYERS.forEach(w => {
+    if (gs[w] && !gs[w].out) effectsOf(gs[w], 'skin').forEach(e => e.from === who && out.push({ w, e }));
+  });
+  return out;
+}
 // The Action a seat chose this round (null for spells), and whether it's guarding
 function roundAct(w) {
   const a = gs.roundActs && gs.roundActs[w];
@@ -8286,7 +8299,15 @@ function openElemWheel(cat) {
     ' a round) — soaks ' +
     sk.soak +
     ' from blows' +
-    (skOn ? ' · now ' + skOn.hp : '');
+    (alliesOf(who).length && sk.share !== 'self'
+      ? sk.share === 'many'
+        ? ' · one each on you and allies'
+        : ' · on you or an ally, one at a time'
+      : '') +
+    skinsCastBy(who)
+      .map(s => ' · ' + (s.w === who ? 'on you' : 'on ' + seatCfg(s.w).name) + ' ' + s.e.hp)
+      .join('') +
+    (skOn && skOn.from !== who ? ' · now ' + skOn.hp : '');
   if (knownOf(who) && !knownOf(who).skin) skinBtn.textContent = sk.icon + ' ' + sk.name + ' — not learnt yet';
   skinBtn.disabled = cat === 'protect' && !canSkin(who);
   // Cleanse Self, one button per ring: 1 curse, 2 curses, all of them
@@ -8317,7 +8338,7 @@ function openElemWheel(cat) {
     protect:
       "Wards stop magic, never blows · Steelhide (the button below) soaks blows until it's used up or dispelled, for " +
       SKIN_UPKEEP +
-      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
+      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · in team games Steelhide can go on an ally (one at a time: casting it again moves it), Oakhide on you and any allies (one each, upkeep for each), Stonehide only on yourself · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
       ELEM_WARD_WEAR +
       ' HP a round and last until worn out · wards resist every element but their opposite, which unravels them · an Air ward may deflect a spell; a Water ward ebbs and flows (regains ' +
       ELEM_WARD_TRAITS.tide +
@@ -8478,16 +8499,23 @@ function castSkin() {
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
-function executeSkin(who) {
-  const st = gs[who],
-    sk = skinOf(who),
+function executeSkin(who, action) {
+  const sk = skinOf(who),
+    to = sk.share === 'self' ? who : protectTarget(who, action || {}),
+    st = gs[to],
     on = skinOn(st),
-    x = seatX(who);
-  if (on)
-    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it
-  else
+    x = seatX(to);
+  // Steelhide is one at a time: casting it on someone new takes it off whoever had it
+  if (sk.share === 'one')
+    skinsCastBy(who)
+      .filter(s => s.w !== to)
+      .forEach(s => (gs[s.w].effects = gs[s.w].effects.filter(e => e !== s.e)));
+  if (on && on.id === sk.id && on.from === who)
+    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it (one of a kind on a wizard: no stacking)
+  else {
+    if (on) st.effects = st.effects.filter(e => e !== on); // one skin a wizard: the new one replaces it
     addEffect(
-      who,
+      to,
       {
         id: sk.id,
         type: 'skin',
@@ -8502,8 +8530,9 @@ function executeSkin(who) {
       },
       who
     );
+  }
   addFloat(x, bH * 0.3, sk.icon + ' ' + sk.name + ' ' + sk.soak, sk.col, 14);
-  vfxPhaseIn(x, wizMidY(who), [sk.col, sk.col, '#ffffff'], 14);
+  vfxPhaseIn(x, wizMidY(to), [sk.col, sk.col, '#ffffff'], 14);
 }
 function castAction(cat) {
   const who = gs.turnPlayer;
@@ -9023,7 +9052,7 @@ function executeElemental(who, action, cb) {
     return;
   }
   if (action.skin) {
-    executeSkin(who);
+    executeSkin(who, action);
     combatTimeout(cb, 900);
     return;
   }
@@ -10595,17 +10624,22 @@ function incomeDrainOf(who) {
 // Skins need upkeep (SKIN_UPKEEP mana at every round end, after income) or they fade: against a wizard
 // who rarely throws blows it isn't worth it, so you stay with magic; against fighters or minions it pays.
 let SKIN_UPKEEP = 1;
+// The caster pays for every skin of theirs still up (an Oakhide on each of three allies is 3 a round);
+// their own first, and any they can't pay for fades.
 function skinUpkeep(who) {
-  const st = gs[who],
-    sk = effectsOf(st, 'skin')[0];
-  if (!sk || !SKIN_UPKEEP) return;
-  if (st.mana >= SKIN_UPKEEP) {
-    st.mana -= SKIN_UPKEEP;
-    return;
-  }
-  st.effects = st.effects.filter(e => e !== sk);
-  if (!simMode)
-    addFloat(seatX(who), bH * 0.24, '🛡 ' + (sk.name || 'Steelhide') + ' fades (no upkeep)', '#b8c4d4', 12);
+  const st = gs[who];
+  if (!SKIN_UPKEEP) return;
+  skinsCastBy(who)
+    .sort((a, b) => (a.w === who ? -1 : 0) - (b.w === who ? -1 : 0))
+    .forEach(({ w, e }) => {
+      if (st.mana >= SKIN_UPKEEP) {
+        st.mana -= SKIN_UPKEEP;
+        return;
+      }
+      gs[w].effects = gs[w].effects.filter(f => f !== e);
+      if (!simMode)
+        addFloat(seatX(w), bH * 0.24, '🛡 ' + (e.name || 'Steelhide') + ' fades (no upkeep)', '#b8c4d4', 12);
+    });
 }
 function elemIncome(who) {
   return Math.max(0, ELEM_INCOME - incomeDrainOf(who)) + suddenDeathMana();
@@ -10895,8 +10929,30 @@ const AI_ACTIONS = {
   grappleRead: 0.5,
   skinThreat: 0.35,
   skinCast: 0.6,
-  skinWeight: 0.5
+  skinWeight: 0.5,
+  skinAlly: 0.35 // team games: how often it puts a shareable skin on an ally who needs one
 };
+// Team games: an ally to put my Steelhide or Oakhide on (unskinned, blows coming), or null. Oakhide goes on
+// anyone who lacks one; Steelhide only if mine isn't up anywhere and they're clearly worse off than me.
+function aiSkinAlly(who, smart) {
+  const me = gs[who],
+    sk = skinOf(who),
+    mine = skinsCastBy(who);
+  if (sk.share === 'self' || !canSkin(who) || _rng() >= AI_ACTIONS.skinAlly * (smart ? 1 : 0.5)) return null;
+  if (me.mana < sk.cost + (mine.length + 1) * SKIN_UPKEEP) return null; // keep the upkeep payable
+  if (sk.share === 'one' && mine.length) return null;
+  const threat = Math.max(0, ...foesOf(who).map(physThreat));
+  if (threat < AI_ACTIONS.skinThreat) return null;
+  const frac = w => gs[w].hp / gs[w].maxHp;
+  const mate = alliesOf(who)
+    .filter(a => !skinOn(gs[a]) && !inGate(a) && (sk.share === 'many' || frac(a) < frac(who) - 0.15))
+    .sort((a, b) => frac(a) - frac(b))[0];
+  return mate || null;
+}
+// My Steelhide is on an ally: casting it on myself would take it off them
+function skinLent(who) {
+  return skinOf(who).share === 'one' && skinsCastBy(who).some(s => s.w !== who);
+}
 // a brawler (`aiBrawler`: Gilden's forge mage): Attacks this often, more with forge-fists lit; skins up this often
 const AI_BRAWLER = { attack: 0.55, attackForged: 0.85, skin: 0.75, damageW: 0.6, protectW: 0.4 };
 function aiPhysAction(who, cat, tgt, smart) {
@@ -10940,8 +10996,21 @@ function aiPhysAction(who, cat, tgt, smart) {
       };
     // the wheel: his forge-fists buff, or a ward; with nothing there he can afford, a Guard as for anyone
     if (brawler && ELEMENTS.some(e => sectorOk(who, 'protect', e.id, 1))) return null;
+    const mate = alliesOf(who).length ? aiSkinAlly(who, smart) : null;
+    if (mate)
+      return {
+        type: 'el',
+        cat: 'protect',
+        skin: true,
+        ally: mate,
+        elem: 'earth',
+        tier: 1,
+        target: tgt,
+        ok: _rng() < (smart ? 0.9 : 0.78)
+      };
     if (
       canSkin(who) &&
+      !skinLent(who) &&
       (!on || on.hp < sk.soak * 0.3) &&
       physThreat(tgt) >= AI_ACTIONS.skinThreat &&
       _rng() < (smart ? AI_ACTIONS.skinCast : AI_ACTIONS.skinCast * 0.5)
@@ -11147,7 +11216,7 @@ function elemAIChooseCore(who) {
     if (smart && roomForLayer && !hasWardOfKind(me, 'magic')) w.protect += 0.4;
   }
   // A real physical threat and no skin yet: Steelhide is worth a Protection pick
-  if (smart && !skinOn(me) && canSkin(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
+  if (smart && !skinOn(me) && canSkin(who) && !skinLent(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
     w.protect += AI_ACTIONS.skinWeight;
   else {
     if (foesOf(who).some(f => gs[f].mana >= elemCost(f, 'damage', 2))) w.protect += 0.35;

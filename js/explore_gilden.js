@@ -341,6 +341,7 @@
       skin: {
         id: 'forgedhide',
         name: 'Forged Hide',
+        share: 'self', // his own forged skin
         icon: '🛡️',
         cost: 2,
         soak: 25,
