@@ -186,6 +186,7 @@
       speed: 1,
       zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
       quick: !!o.quick,
+      orders: o.orders === false ? null : 'advance', // the captain's order to your side (ORDERS)
       plan: null,
       wasMulti: multiMode,
       fightWas: exploreFight,
@@ -509,11 +510,22 @@
   }
   function planAI(u, a, taken) {
     const r = reach(u, taken),
-      tiles = [...r.values()];
-    const foes = B.units.filter(f => !f.out && f.team !== u.team);
+      foes = B.units.filter(f => !f.out && f.team !== u.team),
+      ord = orderFor(u);
+    let tiles = [...r.values()];
+    const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
+    if (ord === 'hold')
+      tiles = tiles.filter(t => t.d === 0); // hold the ground: nobody moves
+    else if (ord === 'fallback') {
+      // fall back: only tiles further from the foe than where they stand (or as far)
+      const now = nearFoe({ x: u.tx, y: u.ty });
+      const back = tiles.filter(t => nearFoe(t) >= now + (t.d ? 0.5 : 0));
+      if (back.length) tiles = back;
+    }
     const meleeFoes = foes.filter(f => f.cfg.fighter && !isRangedFighter(f.cfg));
     const threat = t => meleeFoes.filter(f => cheb(t.x, t.y, f.tx, f.ty) <= 1).length;
-    const keepsAway = !(u.cfg.fighter && !isRangedFighter(u.cfg)); // casters and archers don't want company
+    // casters and archers don't want company; on Fall back nobody does
+    const keepsAway = ord === 'fallback' || !(u.cfg.fighter && !isRangedFighter(u.cfg));
     let pick = null;
     const best = (list, score) => {
       let b = null,
@@ -572,6 +584,27 @@
     taken.add(key(pick.x, pick.y));
   }
 
+  // ── the captain's orders (Front Lines and any fight where you have a side): what your side does this round ──
+  //   advance  the team AI as it is: close in, take the shot
+  //   hold     nobody on your side moves; they cast or swing from where they stand
+  //   fallback they only step away from the foe, and keep their distance
+  //   focus    everyone who can reach it goes for the foe your own pick is aimed at
+  const ORDERS = {
+    advance: ['⚔', 'Advance', 'Close in and take the shot (as they would anyway).'],
+    hold: ['🛡', 'Hold', 'Stay where you stand: cast or swing from here.'],
+    fallback: ['↩', 'Fall back', 'Step away from the foe and keep your distance.'],
+    focus: ['🎯', 'Focus', 'Everyone who can reach them goes for the foe you aim at.']
+  };
+  // the order that applies to this unit: your side, not you, while you're up and giving orders
+  function orderFor(u) {
+    const h = hero();
+    if (!B.orders || !h || h.out || u === h || u.team !== h.team) return null;
+    return B.orders;
+  }
+  const hasSquad = () => {
+    const h = hero();
+    return !!h && B.units.some(u => u !== h && !u.out && u.team === h.team);
+  };
   // ── the team AI (field battles only: the duel's own AI, for one-on-one, is left as it is) ──
   // The duel AI (elemAIChoose) knows how to beat the one wizard in front of it. In a team fight on the map
   // it also has to think about its side and the ground, so teamChoose starts from the duel AI's pick, then:
@@ -594,7 +627,8 @@
     keep: 1, // the duel AI's own choice (it knows about wards, curses and buffs)
     healAlly: 0.7, // how often a healer mends a hurt ally (healPick) …
     healBelow: 0.7, // … one below this share of their HP, and worse off than the healer
-    burst: 1.5 // per other foe a Greater strike would catch
+    burst: 1.5, // per other foe a Greater strike would catch
+    focusOrder: 8 // the captain's 🎯 Focus: the foe the hero is aiming at
   };
   const aimAt = (u, w) => {
     const m = B.teamAim[u.team] || (B.teamAim[u.team] = {});
@@ -728,6 +762,11 @@
       if (!f.cfg.fighter) sc += TEAM_AI.caster;
       sc -= TEAM_AI.near * Math.min(...tiles.map(t => dist(t.x, t.y, f.tx, f.ty)));
       if (f.who === a.target) sc += TEAM_AI.keep;
+      // 🎯 Focus: the foe your own pick is aimed at
+      if (orderFor(u) === 'focus') {
+        const ha = gs.pending[hero().who];
+        if (ha && ha.target === f.who && needsTarget(hero().who, ha)) sc += TEAM_AI.focusOrder;
+      }
       if (a.cat === 'dispel') sc += ward / 20;
       else if (!a.act) sc -= ward / 30;
       if (melee && casters.some(c => cheb(c.tx, c.ty, f.tx, f.ty) <= 2)) sc += TEAM_AI.bodyguard;
@@ -1713,7 +1752,7 @@
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
       head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}</span></div>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
       body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
@@ -1745,6 +1784,8 @@
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
+    if (B.phase === 'plan' && P && (P.step === 'move' || P.step === 'act') && B.orders && hasSquad())
+      body += orderRow();
     B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
   }
   // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
@@ -1766,6 +1807,16 @@
     s += btn('back', '↩ Move', {}) + `</div>`;
     B.msg = '';
     return s;
+  }
+  // 📣 the captain's orders, under the move and the pick
+  function orderRow() {
+    let s = `<div class="fb-row fb-orders"><span class="fb-dim">📣 Your side:</span>`;
+    for (const [id, [ic, name, tip]] of Object.entries(ORDERS))
+      s += btn('order:' + id, ic + ' ' + name, {
+        cls: 'fb-small' + (B.orders === id ? ' fb-sel' : ''),
+        title: tip
+      });
+    return s + `</div>`;
   }
   function onPanelClick(e) {
     const b = e.target.closest('[data-b]');
@@ -1790,7 +1841,7 @@
     }
     if (id === 'help') {
       api.dialog(
-        '⚔ Battle in the Streets (trial)',
+        B.o.helpTitle || '⚔ Battle in the Streets (trial)',
         'Fights happen where they start, with everyone who is there.\n\n' +
           '• Each round: move up to ' +
           MOVE +
@@ -1808,12 +1859,24 @@
           AOE_R +
           ' tiles of them. Bunched-up foes are a gift.\n\n' +
           '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
-          '• Tap anyone to see their HP, ward and what is on them. ⏩ hurries the playback.'
+          '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
+          '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
     }
     if (id === 'leave') {
       FB.leave();
+      return;
+    }
+    if (id.startsWith('order:')) {
+      B.orders = id.slice(6);
+      float(hero().who, ORDERS[B.orders][0] + ' ' + ORDERS[B.orders][1] + '!', '#ffd866');
+      renderPanel();
+      return;
+    }
+    if (id === 'withdraw') {
+      if (B.o.onWithdraw) B.o.onWithdraw();
+      FB.fail('withdraw');
       return;
     }
     if (!P) return;

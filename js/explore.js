@@ -1739,6 +1739,52 @@
     syncMusic();
     save();
   }
+  // ── The Front Lines (js/front_lines.js): Test → ⚔ The Front Lines opens Explore on its own save slot on the
+  // Tusk March, and the campaign runs its skirmishes as field battles through frontFight ──
+  const FRONT_SLOT = 'wd-front-slot';
+  let frontMode = false;
+  function frontFight(o) {
+    const key = wizKeys[wizIdx];
+    fieldStart(
+      Object.assign({}, o, {
+        onEnd: res => {
+          wiz.hidden = false;
+          if (wiz.x < 0 && heroAt) {
+            wiz.x = heroAt.x;
+            wiz.y = heroAt.y;
+          }
+          if (res.aborted) vit[key] = Math.max(1, Math.round(res.heroHp));
+          else
+            vit[key] = res.won
+              ? Math.max(1, Math.round(res.heroHp))
+              : Math.max(1, Math.round(maxHp(key) * 0.25));
+          renderHp();
+          syncMusic();
+          save();
+          o.onEnd && o.onEnd(res);
+        },
+        fallback: () => {
+          toast("The skirmish couldn't be fought here.");
+          o.onEnd && o.onEnd({ won: false, aborted: 'failed', heroHp: hpOf(key), units: [] });
+        }
+      })
+    );
+  }
+  async function startFront() {
+    if (!window.FrontLines || !FieldB) return;
+    frontMode = true;
+    try {
+      localStorage.setItem(FRONT_SLOT, saveKey);
+    } catch (e) {}
+    if (!MAP || MAP.id !== 'tusk_march') await enterMap('tusk_march', 'camp');
+    window.FrontLines.begin(
+      Object.assign(Object.create(folkApi), {
+        fieldHero: (tx, ty) => fieldHero(tx, ty),
+        fight: o => frontFight(o),
+        root: () => el.root
+      })
+    );
+  }
   // the set piece: Hollowmere's east bank. Echoes come down the lane from the north, the Ashwell crew up from
   // the docks, and you're on the street with two of the Watch and Sylvara, who happened to be passing
   async function startFieldTrial() {
@@ -6596,6 +6642,15 @@
   async function open(opts) {
     opts = opts || {};
     fieldMode = !!opts.field;
+    if (opts.front) {
+      // the Front Lines keep their own save slot too (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(FRONT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -6694,9 +6749,12 @@
       } catch (e) {}
       startFieldTrial();
     }
+    if (opts.front) startFront();
   }
   function close() {
     if (FieldB && FieldB.active()) FieldB.fail('left'); // never leave the duel pointed at the map
+    if (frontMode && window.FrontLines) window.FrontLines.leave();
+    frontMode = false;
     closeChart();
     save();
     stopTheme();
@@ -6828,6 +6886,8 @@
     if (b) b.addEventListener('click', () => open());
     const fbb = document.getElementById('btn-field-battle');
     if (fbb) fbb.addEventListener('click', () => open({ field: true }));
+    const flb = document.getElementById('btn-front-lines');
+    if (flb) flb.addEventListener('click', () => open({ front: true }));
     const rg = document.getElementById('btn-random-grad');
     if (rg) rg.addEventListener('click', () => open({ random: true }));
     const nb = document.getElementById('btn-new-game'),

@@ -578,7 +578,41 @@
       file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPunt`)',
       standIn: 'boat',
       usedBy: 'tools/mapgen/wrenford.js'
-    }
+    },
+    // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
+    // the Tuskholders' own soldiers: settled farming orcs, not the Moriquende's raiders whose art stands in
+    {
+      id: 'tusk_militia',
+      kind: 'person',
+      what: 'Tuskhold militia: an orc farmer called out with the muster, a boar-spear, a smock and a quilted jerkin',
+      file: 'sprites/frontline/tusk_militia.png',
+      face: 'portraits/small/tusk_militia.jpg',
+      standIn: 'the Moriquende orc (sprites/forest/orc.png)',
+      usedBy: 'fighters.json tusk_militia, js/front_lines.js'
+    },
+    {
+      id: 'tusk_guard',
+      kind: 'person',
+      what: 'a Tuskguard: a hold-warden of the Tuskholds in scale and a boar-crested helm, round shield and spear',
+      file: 'sprites/frontline/tusk_guard.png',
+      face: 'portraits/small/tusk_guard.jpg',
+      standIn: 'the Moriquende orc brute (sprites/forest/orc_bigun.png)',
+      usedBy: 'fighters.json tusk_guard, js/front_lines.js'
+    },
+    ...[
+      ['tuskFarmhouse', 'a Tuskhold farmhouse: thick-walled, turf-roofed, a carved boar over the door', null],
+      ['tuskGranary', 'a Tuskhold granary raised on staddle stones', null],
+      ['tuskSpiralShrine', 'the spiral shrine: a cairn with a deep-cut spiral, offerings on it', 'shrine'],
+      ['tuskPalisade', "a length of Hollin Hold's oak palisade with a walkway behind", null]
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_tm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset39_source.png (cut as piece `' + piece + '`)',
+      standIn: standIn || 'left out until it exists',
+      usedBy: 'tools/mapgen/tusk_march.js'
+    }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const found = {}; // url → true / false once probed

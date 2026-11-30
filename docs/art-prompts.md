@@ -78,6 +78,24 @@ walls carved with runes, rails and an ore cart, a rough tunnel mouth into raw ro
 ore in the walls, a floor wide enough for a fight in the foreground. Painted, moody, no people.* Then set
 `arena:'mine'` in `leadFight` in `js/mine.js` and in the five `mine_*` entries in `fighters.json`.
 
+## 1d. The Front Lines: the Tuskholders (and the Dominion's conscripts)
+
+The Front Lines (`docs/frontlines-design.md`) pits your Dominion squad against the **Tuskholders**: settled
+orcs with farms, walled holds and their own faith (the ancestors and the spiral), defending their land.
+Their captain is the user's art (Urzog, `sprites/frontline/urzog.png`). His people stand in with the
+Moriquende's raider orcs, who look like what the Tuskholders are not. Same format as the people above, with
+Urzog's sprite attached as the style reference (`sprites/frontline/source/urzog.png`), black or green background;
+drop the files at `sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`,
+ids `tusk_militia`, `tusk_guard`; the game uses them as soon as they're there).
+
+| File | Stands in now | Used by | [DESCRIPTION] |
+|---|---|---|---|
+| `tusk_militia.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_militia` | a Tuskhold militiaman: a green-skinned orc farmer called out with the muster, short tusks, a tired weathered face, a linen smock under a quilted jerkin, a red family rag tied round one arm, a boar-spear taken down from over the hearth held two-handed, a sickle at his belt, worn boots. Standing his ground, not charging |
+| `tusk_guard.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_guard` | a Tuskguard, a sworn hold-warden of the Tuskholds: a big disciplined orc in bronze scale armour and a helm with a carved boar crest, a round wooden shield painted with a red spiral, a long spear, a cloak of dark wool pinned with a bone clasp, ancestor beads in his braids. Shield up, steady |
+
+The Dominion's conscripts stand in with the soldier, archer and halberdier, which fit; Brazen Dominion versions
+(brass-trimmed armour, crossed-hammer tabards) would be nice later.
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -98,6 +116,17 @@ ore in the walls, a floor wide enough for a fight in the foreground. Painted, mo
 
 Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
 sheet is still wanted: its piece list is in Part 2, 5b.
+
+**The Tusk March** (`sprites/ruins/tileset39_source.png`; `tools/mapgen/tusk_march.js` places each piece once it's cut,
+registry ids `piece_tm_*`): the Tuskholders' own buildings. Until then the farms are fields, fences and the harvest,
+and the shrine stands in with the wayside shrine. [PIECES]: *`tuskFarmhouse`: an orc farmhouse, low and
+thick-walled, rough stone below and timber above, a turf roof with grass on it, a carved wooden boar's head over a
+round-topped door, smoke from the chimney, a woodpile and a rain barrel; `tuskGranary`: a square granary of
+planks raised on mushroom-shaped staddle stones, a ladder to its door, sacks stacked beside it; `tuskSpiralShrine`:
+a waist-high cairn of fitted stones with a big flat stone on top cut with a deep spiral, little offerings on it
+(bread, a carved boar, beads, a lock of hair), small standing stones round it; `tuskPalisade`: a straight length of
+oak palisade, sharpened stakes as thick as a man bound with iron bands, a plank walkway behind, a red spiral banner
+on one stake; `tuskGate`: the gatehouse of Hollin Hold in the same palisade, two timber towers and a heavy gate.*
 
 #### Wrenford's own art (sheets 37–38)
 

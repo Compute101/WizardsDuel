@@ -5414,6 +5414,15 @@ button:focus:not(:focus-visible) {
   min-height: 0;
   font-size: 12px;
 }
+#fb-panel .fb-orders {
+  margin-top: 6px;
+  align-items: center;
+}
+#fb-panel .fb-sel {
+  background: #4a3a14;
+  border-color: #ffd866;
+  color: #ffe9a8;
+}
 #fb-panel .fb-go {
   background: #4a3a14;
   border-color: #c9a84c;
@@ -5474,4 +5483,170 @@ body.fb-on #puzzle-screen.active {
   position: fixed;
   inset: 0;
   z-index: 460;
+}
+
+/* ── The Front Lines: the camp between skirmishes (js/front_lines.js) ── */
+#explore-screen .fl-camp {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 4, 12, 0.55);
+  padding: 16px;
+  overflow-y: auto;
+}
+#explore-screen .fl-card {
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(#2a2016, #1a140e);
+  border: 1px solid #b08a3e;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px #000;
+  padding: 14px 16px 16px;
+  color: #eadcbc;
+  font-family: Georgia, serif;
+}
+#explore-screen .fl-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+#explore-screen .fl-title {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  color: #e0b85a;
+  font-size: 22px;
+}
+#explore-screen .fl-sub {
+  font-size: 13px;
+  color: #bca77c;
+  margin-top: 2px;
+}
+#explore-screen .fl-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+#explore-screen .fl-m {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(176, 138, 62, 0.4);
+  color: #8f8064;
+}
+#explore-screen .fl-m span {
+  margin-right: 5px;
+}
+#explore-screen .fl-m.fl-done {
+  color: #b9d48a;
+  border-color: rgba(150, 190, 100, 0.5);
+}
+#explore-screen .fl-m.fl-next {
+  color: #ffe9a8;
+  border-color: #e0b85a;
+  background: rgba(120, 90, 30, 0.35);
+}
+#explore-screen .fl-sec {
+  font-family: 'Cinzel', serif;
+  color: #e0b85a;
+  margin: 10px 0 6px;
+  font-size: 14px;
+}
+#explore-screen .fl-squad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+#explore-screen .fl-man {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(176, 138, 62, 0.35);
+  border-radius: 7px;
+  padding: 6px;
+}
+#explore-screen .fl-man img {
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+#explore-screen .fl-man.fl-wounded img {
+  filter: grayscale(0.7) sepia(0.4);
+}
+#explore-screen .fl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+#explore-screen .fl-info small {
+  color: #a8987a;
+  font-size: 11px;
+}
+#explore-screen .fl-bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+#explore-screen .fl-bar i {
+  display: block;
+  height: 100%;
+  background: #6ac06a;
+}
+#explore-screen .fl-wounded .fl-bar i {
+  background: #d06a40;
+}
+#explore-screen .fl-fallen,
+#explore-screen .fl-rep {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #bca77c;
+}
+#explore-screen .fl-ending {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #e0b85a;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+  line-height: 1.45;
+}
+#explore-screen .fl-etitle {
+  font-family: 'Cinzel', serif;
+  color: #ffe9a8;
+  font-size: 17px;
+}
+#explore-screen .fl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+#explore-screen .fl-go {
+  background: #4a3a14;
+  border-color: #e0b85a;
+  font-weight: 700;
+}
+#explore-screen .fl-tab {
+  position: absolute;
+  left: 12px;
+  top: 58px;
+  z-index: 6;
+}
+@media (max-width: 600px) {
+  #explore-screen .fl-camp {
+    padding: 8px;
+  }
+  #explore-screen .fl-title {
+    font-size: 18px;
+  }
 }

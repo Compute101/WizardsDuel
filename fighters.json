@@ -901,5 +901,49 @@
     ],
     "desc": "The great elemental asleep at the bottom of the Heartstone, whose waking stirs all the others. Its blow is an earth strike; Air tears at it. Worn to half inside an engraved ring, Durin can bind it.",
     "arena": "quarry"
+  },
+  "tusk_militia": {
+    "name": "TUSKHOLD MILITIA",
+    "title": "Farmer of the Tuskholds",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#8a9a5a",
+    "hp": 28,
+    "phys": {
+      "atk": 4
+    },
+    "spells": [],
+    "taunts": [
+      "Off our fields!",
+      "My father broke this ground.",
+      "Go home, little soldier."
+    ],
+    "desc": "A farmer called out with the hold's muster, with a boar-spear from over the hearth. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails."
+  },
+  "tusk_guard": {
+    "name": "TUSKGUARD",
+    "title": "Hold-warden of the Tuskholds",
+    "fighter": true,
+    "trait": "shieldwall",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc_bigun.png",
+    "spriteHeight": 1.05,
+    "col": "#5e7a34",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "The wall holds.",
+      "Not one more furrow.",
+      "For the hold and the ancestors."
+    ],
+    "desc": "A sworn warden of a walled hold, trained and patient. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
   }
 }

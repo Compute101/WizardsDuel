@@ -31,6 +31,7 @@ const GENERATORS = {
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
   gilden: require('./mapgen/gilden'),
+  tusk_march: require('./mapgen/tusk_march'),
   // the inner districts, between each sector's north barrier and the Wound
   ...Object.fromEntries(
     Object.entries(require('./mapgen/inner').INNER_IDS).map(([outer, id]) => [
