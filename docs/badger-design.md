@@ -52,15 +52,30 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   - So it's a puzzle of reading the badger, not a fight: try elements, watch how it takes each, avoid the one
     that sets it off, keep your skin up.
 
+- **Riding:** no player-ridden badger art (the user doesn't want to draw it); only if it can be done easily from the
+  sprites we have (e.g. the hero's sprite drawn seated on the riderless badger and its saddle frame, as the
+  lectures seat a wizard by cropping their figure, `SEAT_CROP`). Calming badgers **earns a good name with the
+  Anvilmoot dwarves** (a standing, like Gilden's houses).
+- **A badger's favourite element: nature and nurture.** Each breed (coat) has a favourite most of its badgers
+  share; some badgers don't, with their own instead. So the breed is a good first guess and a badger can still
+  surprise you.
+- **Breeding:** put a boar and a sow in the same pen, go away, come back later (in game days). The cub's coat
+  comes from its parents (one colour, one pattern).
+- **Rearing, a bit Tamagotchi:** keep cubs with their mother; if one gets sick, give it a potion; bring food and
+  water; muck out the stables. What a giant badger eats: **giant worms**, which Anvilmoot farms too (a worm
+  farm by the pens). Neglect shows: a hungry, dirty or sick cub is unhappy, and an unhappy badger is the one that
+  gets loose or goes wild.
+- **The wild Spine King Badger is a real fight** (a boss): these are wild badgers. The Greatspine is 8+ only:
+  a profile under 8 never goes there (Explore's `KID_MAPS` keeps little explorers to Wrenford, Hollowmere, the Road,
+  Gilden and Elfhome).
+- **The deep dwarves' giant moles** are all three: **ridden** (mole cavalry), **wild** in the deep places, and
+  **set loose** on intruders when one is too fierce to tame.
+
 ## Still to decide
 
-- How a calmed badger shows it (it lies down, eats from your hand?), and what calming earns (the Badgermaster's
-  trust, a cub of your own, a badger to ride).
-- How breeding plays on the map: what you do at the pens, how long a cub takes to grow, what rearing asks of you.
-- Does a badger's favourite element come from its coat (gold ones like Arcane?) or is it its own, so each badger
-  has to be learned?
-- The wild Spine King Badger as a boss: the same calming, harder, or a true fight?
-- The giant mole: ridden by the deep dwarves, or a beast they set loose? Blind, digging up under you?
+- How a calmed badger shows it (lies down, eats from your hand?).
+- How long a cub takes to grow up, and what a grown one is for (sold to the riders, given as a mark of honour).
+- The Anvilmoot map itself (no art for a dwarf hold yet).
 
 ## Art
 
