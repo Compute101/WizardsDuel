@@ -245,6 +245,11 @@ the world a shape and a few quests.
   it controls, only with wizards, which it can't: a bit hypocritical. Its faith is the **Still Flame** (magic is a
   fire that eats whoever holds it; the faithful keep their candles snuffed). If the Dominion wins ground from the Tuskholds (a victory, not
   their defeat) it gets carried away and breaks its truce with Hallowmark over a slight (the Front Lines' Act II, `docs/frontlines-design.md`).
+- **The Greatspine sortie:** carried further by its hubris, the Dominion marches an army south through the deep
+  dwarves' Greatspine to seize a foothold in the **Concord**. The deep dwarves' traps and an earthquake-trap send
+  most of it into a ravine (the Front Lines' Act III). Later plans: press gangs in the Dominion that conscript you
+  into the campaign, the Tuskholds and Wyrmreach open to you if you went over to the orcs, and witch-finders and a
+  prison-escape minigame in Hallowmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
 - **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will

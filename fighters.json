@@ -1114,5 +1114,110 @@
       "Hallowmark stands."
     ],
     "desc": "A captain of Hallowmark in warded plate: steel inlaid with silver runes by wizards in the gaols, so that magic slides off it. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Warded Plate: magic strikes at him do 40% less, and no dispel can strip it. Carries two healing potions."
+  },
+  "deep_warden": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP WARDEN",
+    "title": "Warden of the Deepholds",
+    "trait": "shieldwall",
+    "sprite": "sprites/soldier.png",
+    "face": "portraits/small/soldier.jpg",
+    "spriteHeight": 0.72,
+    "col": "#6a6f80",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "gear": {
+      "magicResist": 0.25
+    },
+    "taunts": [
+      "Turn back, surface-man.",
+      "The mountain is ours.",
+      "You were warned. The skulls on your maps were the warning."
+    ],
+    "desc": "A deep dwarf of the Deepholds in rune-scribed mail, pale from a life underground, eyes narrowed against the daylight he loathes; a great shield and a hammer. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
+  },
+  "deep_bolter": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP BOLTER",
+    "title": "Crossbow of the Deepholds",
+    "trait": "ranged",
+    "sprite": "sprites/archer.png",
+    "face": "portraits/small/archer.jpg",
+    "spriteHeight": 0.72,
+    "col": "#5a6070",
+    "hp": 24,
+    "phys": {
+      "atk": 5
+    },
+    "gear": {
+      "unravel": 6
+    },
+    "taunts": [
+      "From the dark.",
+      "Hold still, tall one.",
+      "Rune-bolt."
+    ],
+    "desc": "A deep dwarf with a heavy steel crossbow, its bolts cut with unmaking runes, firing from behind the rocks. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 6 from a magic ward."
+  },
+  "deep_delver": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP DELVER",
+    "title": "Delver of the Deepholds",
+    "trait": "reach",
+    "sprite": "sprites/halberdier.png",
+    "face": "portraits/small/halberdier.jpg",
+    "spriteHeight": 0.72,
+    "col": "#706858",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "taunts": [
+      "Mind the long pick.",
+      "Down you go.",
+      "Into the dark with you."
+    ],
+    "desc": "A deep dwarf miner called up to fight, with a long-hafted war-mattock. Long Reach: the mattock holds you off, so a Grapple can't reach him."
+  },
+  "prefect": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "PREFECT CORVEL SALLOW",
+    "title": "Prefect of the Brazen Creed",
+    "trait": "reach",
+    "sprite": "sprites/folk/proctor.png",
+    "face": "portraits/small/proctor.jpg",
+    "col": "#b08a3a",
+    "hp": 56,
+    "phys": {
+      "atk": 5
+    },
+    "gear": {
+      "silence": {
+        "pct": 0.35,
+        "rounds": 2
+      },
+      "magicResist": 0.3,
+      "potions": 2
+    },
+    "taunts": [
+      "One Brass, One Will.",
+      "This failure has a name, Captain. Yours.",
+      "I will write your report myself."
+    ],
+    "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions."
   }
 }

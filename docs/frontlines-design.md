@@ -150,6 +150,54 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
 
 The wider politics this fits are in `docs/world-design.md`, "The Mainland's politics".
 
+## Act III: the Greatspine (as built, November 2026)
+
+The user's brief: **due to hubris the Dominion sends a sortie through the mountains to establish a foothold in the
+country on the other side**, the magitech country (the **Concord**, `docs/world-design.md`). It's the final act,
+and **it goes wrong for the Dominion on purpose, though hopefully not for you**: monsters in the mountains, a
+**trapped battlescape**, an **ambush by the deep dwarves**, then a **cutscene where a magical earthquake trap sends
+most of the army down a ravine**. You and the Prefect survive; **he blames you** and you fight it out in squads. Win
+and **you escape through the mountains to the Concord**.
+
+- **When:** after Act II's **New Chains** or **The Open Gaol** (`ACT3_AFTER`: you're still the Dominion's; the
+  Wardbreaker has deserted), the camp offers 📜 **Act III: the Greatspine** (`startAct3`, `act: 3`, `MISSIONS3`;
+  Act II's ending is kept as `act2`). The Prefect leads the sortie himself, so the credit isn't wasted on a general.
+- **Two maps** (`tools/mapgen/spine.js`, one generator): **the Greatspine Pass** (`spine_pass`: a track winding south
+  through boulders, rock spires and snowdrifts; the Scree and the Rune Stair, two open stretches) and **the Deepgate
+  Gorge** (`spine_gorge`: the track along a ravine's lip, the Spinewater far below, the sortie's camp, the ledge
+  looking down on the Concord). Snow falls; the rock either side is walled off (`blocks`).
+- **Traps** (in `js/field_battle.js`, any field battle: `o.traps` `[{tx, ty, kind}]`, `o.trapTeam`, `TRAPS`):
+  rockfall (9, a blow), rune-mine (8 magic and a 35% Silence), snare (4 and rooted next round). Hidden until a
+  wizard of the trapped side comes within `TRAP_SENSE` (2.5) tiles, then a pulsing rune ring; your side's moves
+  step round traps it has seen (`reach`). One springs on whoever steps on or through it (`movesDone`); a trap
+  never kills (it leaves at least 1 HP). The Rune Stair scatters 16 at random each try (`trapsFor`).
+- **Four skirmishes:** **the Scree** (stonewakes and shard-wights getting up out of the rock, mountain goblins),
+  **the Rune Stair** (a crystal wight, a wight and goblins on the trapped shelf), **the Deepgate Ambush** (dusk:
+  deep dwarves from the rocks on both sides, Thane-Warden Ostra Gloomhelm), then **the quake** (`quake`, `QUAKE`:
+  four pages, and on the third the map shakes for four seconds (`api.scene` with `shake`) with the Delve's cave-in
+  and tremor sounds), and **the Prefect's Reckoning** on the ledge (the Prefect and four Prefecture guards).
+- **Fighters:** `deep_warden` (Shield Wall, rune-mail 25% off magic), `deep_bolter` (At Range, rune bolts unravel 6),
+  `deep_delver` (Long Reach, a war-mattock), all drawn dwarf-height; `prefect` (Long Reach, HP 56, a Stillwater
+  silence staff, a warded vest 30%, 2 potions). Stand-in art (`js/placeholders.js`, docs/art-prompts.md 1f). The
+  monsters are the Delve's stonewakes and wights (`mine_*`) and the Moriquende's goblins.
+- **Choices:** at the Rune Stair's warning stone, say nothing or tell the Prefect to his face it's a trap; after
+  the ambush, **Corra**, a young deep-dwarf trap-warden with a broken leg: hang her as the Prefect wants, or splint
+  her leg and let her go. On the ledge: leave the Prefect to the mountain, or send him north to tell Varrow.
+- **Endings:** **The Deep Stair** (you spared Corra: she opens a hidden door and leads you down inside the mountain
+  to the Concord) or **The Far Side** (four days down the ice the hard way). Either way you reach the Concord.
+- **Tests:** `FrontLines._act3()` (as if Act II ended in New Chains), `_go(i)`; `FieldBattle._traps()`.
+
+## Later: the Front Lines in the open world (the user's plan, not built)
+
+- **Press gangs:** journey into the Brazen Dominion and you're often set on by press gangs. Lose to one and you're
+  **Conscripted**: the three-act campaign starts from there.
+- **Side with the orcs in Act I** (the Turned Coat) and you escape into the Tuskholds, free to explore unharassed,
+  and on to Wyrmreach, the dragon country.
+- **The Wardbreaker** leaves Hallowmark open to you once the prisoners have reached Albra, but it's dangerous:
+  **witch-finders** roam it, and if they beat you, you're sent to a magical prison, and must **escape in a
+  minigame**.
+- The Concord, where Act III ends, is the way on into the south.
+
 ## Still to do
 
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion

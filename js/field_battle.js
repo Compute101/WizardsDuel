@@ -81,6 +81,62 @@
     B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
   // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
   const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
+  // ── Traps (the Front Lines' Act III: the deep dwarves' rune-traps in the Greatspine). A battle's `o.traps`
+  // ([{tx, ty, kind}], TRAPS) hurt anyone of `o.trapTeam` (your side, 'A') who steps on or through them. They're
+  // hidden until a wizard of that side comes within TRAP_SENSE tiles (senseTraps): then they glow, and your side
+  // steps round them (reach). Each springs once and never kills (it leaves at least 1 HP).
+  const TRAP_SENSE = 2.5;
+  const TRAPS = {
+    rockfall: { name: 'Rockfall', icon: '🪨', dmg: 9, kind: 'physical', col: '#c8b090' },
+    rune: { name: 'Rune-mine', icon: '✴', dmg: 8, kind: 'magic', col: '#ff7a4a', silence: 0.35 },
+    snare: { name: 'Snare', icon: '🪤', dmg: 4, kind: 'physical', col: '#b0a080', root: true }
+  };
+  const trapAt = (x, y) => B && B.traps && B.traps.find(t => !t.sprung && t.tx === x && t.ty === y);
+  function senseTraps() {
+    if (!B || !B.traps || !B.traps.length) return;
+    const eyes = B.units.filter(u => !u.out && u.team === B.trapTeam && !u.cfg.fighter);
+    for (const t of B.traps)
+      if (!t.seen && eyes.some(u => dist(u.tx, u.ty, t.tx, t.ty) <= TRAP_SENSE)) {
+        t.seen = true;
+        float(eyes[0].who, '👁 A rune-trap', '#ffb070');
+      }
+  }
+  function springTrap(u, t) {
+    const T0 = TRAPS[t.kind] || TRAPS.rockfall,
+      st = gs[u.who];
+    t.sprung = t.seen = true;
+    float(u.who, T0.icon + ' ' + T0.name + '!', T0.col);
+    dmgSource = null;
+    try {
+      elemIncoming(u.who, T0.dmg, 'earth', T0.icon, T0.col, false, null, false, 0, T0.kind);
+    } catch (e) {
+      st.hp -= T0.dmg;
+    }
+    st.hp = Math.max(1, st.hp);
+    if (T0.root)
+      st.effects.push({
+        id: 'snare',
+        type: 'snare',
+        kind: 'curse',
+        root: true,
+        rounds: 2,
+        name: 'Snared',
+        icon: '🪤'
+      });
+    if (T0.silence)
+      st.effects.push({
+        id: 'runesilence',
+        type: 'silence',
+        kind: 'curse',
+        pct: T0.silence,
+        rounds: 2,
+        name: 'Rune-hush',
+        icon: '🔇'
+      });
+    try {
+      spawnParts(u.x, u.y - 20, T0.col, 16);
+    } catch (e) {}
+  }
   function reach(u, taken) {
     const out = new Map(),
       q = rooted(u) ? [] : [[u.tx, u.ty, 0]];
@@ -99,6 +155,8 @@
           if (dx && dy && (!walkable(x + dx, y) || !walkable(x, y + dy))) continue;
           const o = unitAt(nx, ny);
           if (o && o !== u) continue;
+          const tr = u.team === B.trapTeam && trapAt(nx, ny);
+          if (tr && tr.seen) continue; // a trap you've seen: you step round it
           out.set(k, { x: nx, y: ny, d: d + 1, prev: key(x, y) });
           q.push([nx, ny, d + 1]);
         }
@@ -191,7 +249,9 @@
       wasMulti: multiMode,
       fightWas: exploreFight,
       screenWas: (document.querySelector('.screen.active') || {}).id,
-      done: false
+      done: false,
+      traps: [],
+      trapTeam: o.trapTeam || 'A'
     };
     B.bWas = [bW, bH];
     multiMode = true;
@@ -210,6 +270,9 @@
     gameEnded = false;
     simOutcome = null;
     installWrappers();
+    for (const t of o.traps || [])
+      if (walkable(t.tx, t.ty) && !B.traps.some(q => q.tx === t.tx && q.ty === t.ty))
+        B.traps.push({ tx: t.tx, ty: t.ty, kind: t.kind || 'rockfall', seen: false, sprung: false });
     // place everyone: on their tile if given, else the nearest free tile
     const used = new Set();
     list.forEach((u, i) => {
@@ -865,6 +928,15 @@
     renderPanel();
   }
   function movesDone() {
+    // traps on the way: the first one each of your side steps on or through springs (o.traps)
+    if (B.traps && B.traps.length)
+      for (const u of B.units) {
+        if (u.out || u.team !== B.trapTeam) continue;
+        const way = (u.track || []).slice(1);
+        if (u.planTile) way.push(u.planTile);
+        const t = way.map(p => trapAt(p.x, p.y)).find(Boolean);
+        if (t) springTrap(u, t);
+      }
     for (const u of B.units) {
       if (u.out || !u.planTile) continue;
       u.tx = u.planTile.x;
@@ -875,6 +947,7 @@
       u.blocked = null;
     }
     faceFoes();
+    senseTraps();
     // a blade whose foe got away swings at whoever is in its face instead (engaged first)
     for (const u of B.units) {
       const a = !u.out && gs.pending[u.who];
@@ -1380,6 +1453,37 @@
     const P = B.plan,
       h = hero(),
       Tw = T();
+    senseTraps();
+    // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
+    for (const tr of B.traps || []) {
+      if (!tr.seen) continue;
+      const cx = tr.tx * Tw + Tw / 2,
+        cy = tr.ty * Tw + Tw / 2,
+        T0 = TRAPS[tr.kind] || TRAPS.rockfall;
+      c.save();
+      if (tr.sprung) {
+        c.fillStyle = 'rgba(30,20,15,0.45)';
+        c.beginPath();
+        c.ellipse(cx, cy, Tw * 0.36, Tw * 0.22, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const p = 0.55 + 0.45 * Math.sin(t / 260 + tr.tx);
+        c.strokeStyle = T0.col;
+        c.globalAlpha = 0.5 + 0.4 * p;
+        c.lineWidth = 2;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.arc(cx, cy, Tw * 0.32, spinAngle(t, 4000), spinAngle(t, 4000) + Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+        c.font = Math.round(Tw * 0.34) + 'px serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = T0.col;
+        c.fillText(T0.icon, cx, cy);
+      }
+      c.restore();
+    }
     // the tiles you can move to, and where you'll stand
     if (B.phase === 'plan' && P && P.step === 'move') {
       c.save();
@@ -1766,7 +1870,7 @@
       }[B.phase];
       body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''} <span class="fb-dim">(tap ⏩ to hurry)</span></div>`;
     } else if (P.step === 'move') {
-      body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there. A dashed red edge: next to a foe, so your move ends there.</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
+      body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there. A dashed red edge: next to a foe, so your move ends there.${B.traps && B.traps.length ? ' Rune-traps hide in this ground: you sense one when you come within two tiles, and your side steps round those you\u2019ve seen.' : ''}</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
       B.msg = '';
     } else if (P.step === 'act') body = actButtons(h);
     else if (P.step === 'target' || P.step === 'ally') {
@@ -1921,6 +2025,7 @@
   FB._auto = on => B && (B.auto = on !== false);
   FB._reach = () => B && B.plan && B.plan.reach && B.plan.reach.size; // tiles you can move to now
   FB._select = k => B && (B.sel = B.units.find(u => u.key === k || u.who === k) || null); // wizard sight (tests)
+  FB._traps = () => (B ? (B.traps || []).map(t => ({ ...t })) : []);
   FB._links = () => (B && B.sel ? sightLinks(B.sel).map(l => [l.from.key, l.to.key, l.icons.join('')]) : []);
   FB._los = (ax, ay, bx, by) => los(ax, ay, bx, by);
   // tap the first unit you could aim at now (tests)

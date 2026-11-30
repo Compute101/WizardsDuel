@@ -704,6 +704,54 @@
       file: 'sprites/ruins/tileset40_source.png (cut as piece `' + piece + '`)',
       standIn,
       usedBy: 'tools/mapgen/hallow_gaol.js'
+    })),
+    // ── The Front Lines, Act III: the Greatspine (deep dwarves, the Prefect; docs/art-prompts.md 1f) ──
+    ...[
+      [
+        'deep_warden',
+        'a deep dwarf warden in rune-scribed mail, pale from life underground, squinting at daylight; a great shield and a hammer',
+        'the soldier, drawn dwarf-height (sprites/soldier.png)'
+      ],
+      [
+        'deep_bolter',
+        'a deep dwarf crossbowman with rune-cut bolts',
+        'the archer, drawn dwarf-height (sprites/archer.png)'
+      ],
+      [
+        'deep_delver',
+        'a deep dwarf miner with a long-hafted war-mattock and a lantern on his helm',
+        'the halberdier, drawn dwarf-height (sprites/halberdier.png)'
+      ],
+      [
+        'prefect',
+        'Prefect Corvel Sallow: a thin pale man in a high-collared black coat with brass buttons and a crossed-hammer gorget, a silver-wound silence staff',
+        'the Senior Proctor (sprites/folk/proctor.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['spWarnStone', 'a standing stone cut with TURN BACK in four scripts', 'spine_pass'],
+      ['spTrapRune', 'a carved rune-trap plate half under the dust, glowing faintly', 'spine_pass'],
+      [
+        'spHoldDoor',
+        "a deep dwarves' hidden door: a straight seam in a rock face, a rune over it",
+        'spine_gorge'
+      ]
+    ].map(([piece, what, map]) => ({
+      id: 'piece_sp_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset41_source.png (cut as piece `' + piece + '`)',
+      standIn: 'left out until it exists',
+      usedBy: 'tools/mapgen/spine.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

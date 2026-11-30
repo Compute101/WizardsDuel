@@ -130,7 +130,10 @@
     tusk_march: { name: 'The Hollin Holdings', spawn: 'west' },
     // Act II: the Hallowmark war (west of the Dominion)
     hallow_march: { name: 'The Hale Marches', spawn: 'camp' },
-    hallow_gaol: { name: 'The Stillwater Gaol', spawn: 'shore' }
+    hallow_gaol: { name: 'The Stillwater Gaol', spawn: 'shore' },
+    // Act III: the Greatspine (south of the Dominion, the deep dwarves' mountains)
+    spine_pass: { name: 'The Greatspine Pass', spawn: 'north' },
+    spine_gorge: { name: 'The Deepgate Gorge', spawn: 'camp' }
   };
 
   // ── the seven skirmishes, pushing east: the Mire (no-man's land, the Tuskhold line), the Hollin Scrub (forest
@@ -454,6 +457,121 @@
     }
   ];
 
+  // ── Act III: the Greatspine. After Stillwater (New Chains or the Open Gaol: you're still the Dominion's), its
+  // hubris runs on: a sortie south through the deep dwarves' mountains to seize a foothold in the Concord, the
+  // magiscience country beyond. It goes wrong on purpose (the user's brief), though not for you: monsters in
+  // the pass, the Rune Stair sown with traps (o.traps in js/field_battle.js), the deep dwarves' ambush, then
+  // their earthquake-trap sends most of the army down the ravine (quake), and the Prefect, who survives with
+  // you, blames you for it. Beat his squad and you escape south to the Concord. Maps: tools/mapgen/spine.js. ──
+  const MISSIONS3 = [
+    {
+      id: 'scree',
+      map: 'spine_pass',
+      name: 'The Scree',
+      you: [31, 4],
+      squad: [
+        [30, 3],
+        [32, 3],
+        [29, 4],
+        [33, 4]
+      ],
+      foes: [
+        ['mine_stonewake', 0, 32, 13],
+        ['mine_wight', 0, 35, 11],
+        ['mine_wight', 1, 28, 12],
+        ['goblin', 1, 36, 14],
+        ['goblin', 0, 27, 15],
+        ['goblin', 0, 33, 16]
+      ],
+      enter:
+        'The Greatspine. The Dominion’s maps show nothing south of the foothills but a row of little skulls. The Prefect had a broadsheet printed before the sortie left Varrow: THE GREATSPINE IS OURS. Four thousand men, mules, a battery of brass, and you.\n\nThe track climbs into snow. On the second day the scouts stop coming back.',
+      brief:
+        'Captain. Something in the scree ahead has killed two scouting parties: the men say the rocks got up. Mountain goblins too, in the cracks.\n\nThe Prefect says the Dominion does not fear stones. Clear the scree.',
+      aside:
+        'Loose stone, sliding under your boots. Then, ahead, a heap of it stands up, and keeps standing up, until it’s taller than a man. In the cracks either side, small yellow eyes.'
+    },
+    {
+      id: 'runestair',
+      map: 'spine_pass',
+      name: 'The Rune Stair',
+      you: [27, 21],
+      squad: [
+        [26, 20],
+        [28, 20],
+        [25, 21],
+        [29, 21]
+      ],
+      foes: [
+        ['mine_crystal', 0, 19, 34],
+        ['mine_wight', 1, 16, 33],
+        ['goblin', 1, 22, 33],
+        ['goblin', 1, 13, 31],
+        ['goblin', 0, 24, 35]
+      ],
+      // the deep dwarves' rune-traps, hidden on the shelf: [count, x0, y0, x1, y1] (springTrap in field_battle.js)
+      traps: [16, 9, 23, 30, 33],
+      brief:
+        'A shelf of flat rock below the pass, swept clean. The engineers call it the Rune Stair, for the marks under the dust. More of those things are on it, and goblins.\n\nThe Prefect has been told the marks are dwarf-work, and traps. He says they are a primitive superstition. Lead the way, Captain. A wizard can feel such things, I am told.',
+      aside:
+        'The dust on the shelf has been swept into little spirals. Under it, here and there, a carved line catches the light. Your magic pricks, faintly, like a limb waking up. Walk carefully: you’ll feel a rune-trap when you come within a couple of strides of it.'
+    },
+    {
+      id: 'ambush',
+      map: 'spine_gorge',
+      name: 'The Deepgate Ambush',
+      dusk: true,
+      you: [17, 22],
+      squad: [
+        [16, 21],
+        [18, 21],
+        [16, 23],
+        [18, 23]
+      ],
+      foes: [
+        ['deep_warden', 1, 16, 29, 'Thane-Warden Ostra Gloomhelm'],
+        ['deep_warden', 0, 12, 27],
+        ['deep_bolter', 1, 20, 27],
+        ['deep_bolter', 0, 11, 24],
+        ['deep_delver', 0, 19, 19],
+        ['deep_delver', 1, 14, 30]
+      ],
+      enter:
+        'The Deepgate Gorge. The track runs along the lip of a ravine so deep it’s dusk at the bottom at noon, the Spinewater a grey thread far below. The whole army is strung out along it, four thousand men in single file, the brass battery groaning on its mules.\n\nThe men have stopped singing.',
+      brief:
+        'We are through the worst of it, Captain. Beyond this gorge the track drops to the Concord, and the Prefect will plant the hammers on its first canal.\n\nYour squad has the rearguard of the vanguard. Keep the column moving.',
+      aside:
+        'Dusk. The sun goes behind the peaks and the gorge goes blue. Then, all along the rocks above the track, small lanterns open, one after another, dozens of them, and under each one a pale face that has never liked the daylight.'
+    },
+    {
+      id: 'reckoning',
+      map: 'spine_gorge',
+      name: 'The Prefect’s Reckoning',
+      you: [15, 37],
+      squad: [
+        [14, 36],
+        [16, 36],
+        [13, 37],
+        [17, 37]
+      ],
+      foes: [
+        ['prefect', 0, 16, 41, 'Prefect Corvel Sallow'],
+        ['soldier', 2, 13, 40, 'Prefecture Guard'],
+        ['halberdier', 2, 19, 40, 'Prefecture Guard'],
+        ['archer', 1, 15, 43, 'Prefecture Guard'],
+        ['soldier', 1, 18, 42, 'Prefecture Guard']
+      ],
+      aside:
+        'The ledge, where the track drops south. Far below, through a gap in the cloud, a flat country of straight canals and smoke: the Concord. Between you and it, the Prefect, his brass-collared guards, and a Stillwater silence staff.'
+    }
+  ];
+  // the quake: the deep dwarves' earthquake-trap takes the army (a scene that shakes the map, then the story)
+  const QUAKE = [
+    'The Thane-Warden is down, and the deep dwarves melt back into the rock as fast as they came. The column starts moving again. Nobody cheers.\n\nThen the ground hums.',
+    'It comes up through your boots: a note too low to hear, and every rune on every rock along the gorge lights at once, a line of fire running the length of the ravine’s lip. The Prefect is shouting something.\n\nThe track goes.',
+    'A mile of it, all at once, and four thousand men with it: the column, the mules, the brass battery, the standards, down into the dusk of the ravine. The noise goes on for a long time. Then it stops, and the Spinewater goes on, a grey thread far below, exactly as it did before.',
+    'Where you stood the lip held: a stretch of track no longer than a street, your squad on it, and a few dozen others. Among them, white with dust, the Prefect.\n\nHe looks at the ravine, and then at you.\n\n“You led us onto that shelf. You said you could feel their traps. You walked us into this. This failure has a name, Captain, and it is going in my report.” He raises his hand to his guards. “Arrest the battle-mage.”'
+  ];
+
   // what happened after each skirmish, from the other side (and the choice it asks of you)
   const AFTER = {
     overthetop: {
@@ -529,6 +647,26 @@
       title: 'The gate of Stillwater',
       text: 'The gate is yours. Sergeant-Warden Pike drinks the last of her potions and is still fighting when they drag her off the causeway. Over the arch, LET THE FLAME BE STILL. Under it, scratched small: “it isn’t”.\n\nIn the gatehouse, the gaol’s ledger: every prisoner, what they were taken for, and what they’ve made since. One name has made eleven hundred bolts.'
     },
+    scree: {
+      title: 'The scree',
+      text: 'The stonewake falls apart into scree again, and the goblins scatter into the cracks, screeching. In the rubble of the thing, a stone carved with a rune you don’t know, still faintly warm. Somebody made it get up.\n\nThe Prefect has the stone thrown down the slope, and the army marches on.'
+    },
+    runestair: {
+      title: 'A warning',
+      text: 'At the bottom of the Rune Stair, a standing stone, cut with the same words in four languages, Dominion among them: TURN BACK. THE MOUNTAIN IS SPOKEN FOR. THIS IS THE ONLY WARNING.\n\nThe Prefect has his engineers chisel the Dominion line off it, and orders the army on through the Deepgate Gorge, “the quickest way down”.',
+      options: [
+        { label: '📜 Say nothing: orders are orders', zeal: 1 },
+        { label: '🗣 Tell him, in front of his officers, that it’s a trap', mercy: 1, note: 'warned' }
+      ]
+    },
+    ambush: {
+      title: 'A captive',
+      text: 'Among the fallen at the gorge’s edge, a young deep dwarf, a trap-warden by the runes on her gloves, her leg broken. Corra, she says her name is, and nothing else. She won’t look at the sky.\n\nThe Prefect wants her hanged from the nearest spire, as a lesson to the mountain.',
+      options: [
+        { label: '⚒ Let the Prefect have his lesson', zeal: 1, note: 'corraHanged' },
+        { label: '🩹 Splint her leg and let her crawl back into the dark', mercy: 1, note: 'corraFreed' }
+      ]
+    },
     shrine: {
       title: 'The Spiral Shrine',
       text: 'The wardens carry Urzog off down the far side of the rise. He is alive; you saw him look back.\n\nThe shrine stands over you, a spiral cut deep in the stone. Bread on it. A lock of grey hair. A child’s carved boar. The Prefect’s orders were plain.',
@@ -561,6 +699,19 @@
       title: 'The Spirit-Speaker Goes Home',
       text: 'Urzog is on his knees on the road, his staff broken. You tell your squad to let him go. Nobody moves to stop him.\n\nHollin Hold doesn’t open that spring, nor the next. The Prefect writes you up for “softness” and moves you to the supply wagons. Your squad, all that’s left of it, ask to come with you.',
       rank: 2
+    },
+    // Act III
+    deepstair: {
+      title: 'The Deep Stair',
+      act: 3,
+      text: 'The Prefect is down on the ledge, his staff broken. As you stand over him there’s a scrape of stone behind you: a door in the rock face that wasn’t there before, and in it a young deep dwarf on a crutch. Corra. She doesn’t say anything; she just jerks her head at the dark.\n\nThe Deep Stair goes down inside the mountain for a day and a night, lit by blue lanterns, past halls the Dominion will never see. It comes out at dawn among vineyards above a straight canal, where a Concord magistrate in spectacles is waiting with a clipboard to ask your business, and nobody, for the first time in years, is wearing brass.',
+      rank: 4
+    },
+    concord: {
+      title: 'The Far Side',
+      act: 3,
+      text: 'The Prefect is down on the ledge, his staff broken, and his guards have thrown theirs down. You take the track south.\n\nIt takes four days, roped together, down ice and scree, and not everyone you set out with reaches the bottom. But at the foot of the Greatspine the snow gives way to vineyards and a straight canal running, impossibly, uphill, and a Concord patrol in sensible coats takes your names, gives you soup, and asks, with great interest, about your magic.',
+      rank: 3
     },
     // Act II
     newchains: {
@@ -636,11 +787,21 @@
   // a fighter whose own art isn't in yet (the war-boars) stays out of the fight
   const hasArt = k => !!(window.Placeholders && Placeholders.real(k));
   // the act you're in: its skirmishes (Act I the Tusk March, Act II the Hallowmark war)
-  const list = s => (s.act === 2 ? MISSIONS2 : MISSIONS);
+  const list = s => (s.act === 3 ? MISSIONS3 : s.act === 2 ? MISSIONS2 : MISSIONS);
   const zoneOf = s => list(s)[Math.min(s.step, list(s).length - 1)].map;
   // Act II follows the Act I endings where the Dominion won its ground (the Tuskholds aren't beaten, only pushed back)
   const ACT2_AFTER = ['chains', 'spared'];
-  const HALLOW = ['hm_warden', 'hm_crossbow', 'hm_captain'];
+  const HALLOW = [
+    'hm_warden',
+    'hm_crossbow',
+    'hm_captain',
+    'deep_warden',
+    'deep_bolter',
+    'deep_delver',
+    'prefect'
+  ];
+  // Act III follows the Act II endings where you're still the Dominion's (New Chains, the Open Gaol)
+  const ACT3_AFTER = ['newchains', 'opengaol'];
   // ── setting up: register Urzog, and borrow the right looks for his spells ──
   function prep() {
     api.registerChar('urzog', JSON.parse(JSON.stringify(URZOG)));
@@ -724,6 +885,7 @@
     // the campaign
     h += `<div class="fl-track">`;
     if (s.act === 2) h += `<div class="fl-act">Act II · The Hallowmark war</div>`;
+    if (s.act === 3) h += `<div class="fl-act">Act III · The Greatspine</div>`;
     const L = list(s);
     L.forEach((m, i) => {
       const st = s.ending ? 'done' : i < s.step ? 'done' : i === s.step ? 'next' : 'locked';
@@ -731,9 +893,13 @@
       h += `<div class="fl-m fl-${st}"><span>${st === 'done' ? '✓' : st === 'next' ? '▶' : '·'}</span>${esc(m.name)}</div>`;
     });
     h += `</div>`;
-    if (s.act === 2 && s.act1) {
+    if (s.act >= 2 && s.act1) {
       const E1 = ENDINGS[s.act1];
       h += `<div class="fl-prev">Act I, the Tusk March: <b>${esc(E1.title)}</b></div>`;
+    }
+    if (s.act === 3 && s.act2) {
+      const E2 = ENDINGS[s.act2];
+      h += `<div class="fl-prev">Act II, the Hallowmark war: <b>${esc(E2.title)}</b></div>`;
     }
     if (s.ending) {
       const E = ENDINGS[s.ending];
@@ -759,8 +925,10 @@
       if (fit().length < SQUAD_MAX && s.squad.length < SQUAD_MAX + 2)
         h += `<button class="ex-btn" data-f="recruit" title="The Dominion has plenty more conscripts">🧑‍🌾 Take on a conscript</button>`;
     } else {
-      if (s.act !== 2 && ACT2_AFTER.includes(s.ending))
+      if (!s.act && ACT2_AFTER.includes(s.ending))
         h += `<button class="ex-btn fl-go" data-f="act2" title="The Dominion turns on Hallowmark">📜 Act II: the Hallowmark war</button>`;
+      if (s.act === 2 && ACT3_AFTER.includes(s.ending))
+        h += `<button class="ex-btn fl-go" data-f="act3" title="The Dominion's sortie through the mountains">📜 Act III: the Greatspine</button>`;
       h += `<button class="ex-btn" data-f="again">↺ Begin the campaign again</button>`;
     }
     h += `<button class="ex-btn" data-f="help">ⓘ How it works</button></div></div>`;
@@ -784,6 +952,7 @@
       api.save();
       openCamp();
     } else if (f === 'brief') briefing();
+    else if (f === 'act3') startAct3();
     else if (f === 'act2') startAct2();
     else if (f === 'again') {
       const q = api.quest('front');
@@ -814,6 +983,12 @@
     const s = S(),
       m = list(s)[s.step];
     closeCamp();
+    // the reckoning follows the quake: no briefing but the ledge itself
+    if (m.id === 'reckoning')
+      return say('The ledge', m.aside, [
+        { label: '⚔ Fight', fn: () => march(m) },
+        { label: 'Not yet', fn: () => openCamp() }
+      ]);
     const go = () => {
       if (m.aside)
         say(m.name, m.aside, [
@@ -895,6 +1070,7 @@
     const s = S();
     if (api.mapId() !== m.map) await api.enterMap(m.map, ZONES[m.map].spawn);
     if (m.night) api.setClock(23 * 60);
+    else if (m.dusk) api.setClock(19 * 60 + 40);
     else api.setClock(10 * 60);
     const units = [api.fieldHero(m.you[0], m.you[1])];
     fit().forEach((c, i) => {
@@ -942,8 +1118,24 @@
       cx: m.you[0],
       cy: m.you[1],
       canWithdraw: true,
+      traps: trapsFor(m),
       onEnd: res => afterFight(m, res)
     });
+  }
+  // the rune-traps for a skirmish that has them: [n, x0, y0, x1, y1] scattered at random (fresh every try)
+  function trapsFor(m) {
+    if (!m.traps) return null;
+    const [n, x0, y0, x1, y1] = m.traps,
+      kinds = ['rockfall', 'rockfall', 'rune', 'snare'],
+      out = [];
+    for (let i = 0; i < n * 3 && out.length < n; i++) {
+      const tx = x0 + Math.floor(Math.random() * (x1 - x0 + 1)),
+        ty = y0 + Math.floor(Math.random() * (y1 - y0 + 1));
+      if (out.some(t => Math.abs(t.tx - tx) + Math.abs(t.ty - ty) < 2)) continue;
+      if (Math.abs(tx - m.you[0]) + Math.abs(ty - m.you[1]) < 3) continue;
+      out.push({ tx, ty, kind: kinds[Math.floor(Math.random() * kinds.length)] });
+    }
+    return out;
   }
   function afterFight(m, res) {
     const s = S();
@@ -984,8 +1176,11 @@
         res.aborted === 'withdraw' ? 'You pull back' : 'Driven back',
         (res.aborted === 'withdraw'
           ? 'You sound the withdrawal and your squad falls back over the March to the camp.'
-          : (s.act === 2 ? 'Hallowmark holds.' : 'The Tuskholders hold.') +
-            ' Your squad drags you back to the camp.') +
+          : (s.act === 3
+              ? 'The mountain holds.'
+              : s.act === 2
+                ? 'Hallowmark holds.'
+                : 'The Tuskholders hold.') + ' Your squad drags you back to the camp.') +
           lossNote +
           '\n\nMalachar says nothing at all, which is worse. You’ll go again when you’re ready.',
         [{ label: 'To the camp', fn: () => openCamp() }]
@@ -1000,6 +1195,8 @@
         api.save();
         if (m.id === 'road') return finalChoice();
         if (m.id === 'yard') return finalChoice2();
+        if (m.id === 'reckoning') return finalChoice3();
+        if (m.id === 'ambush') return quake();
         if (prefectCalls()) return;
         const nm = list(s)[s.step];
         // the front moves on to the next zone: you go with it
@@ -1108,6 +1305,97 @@
       opts
     );
   }
+  // Act III: the sortie into the Greatspine
+  function startAct3() {
+    const s = S();
+    s.act2 = s.ending;
+    Object.assign(s, { act: 3, ending: null, step: 0, mercy: 0, zeal: 0, notes: {} });
+    for (const c of s.squad) {
+      c.status = 'ok';
+      c.hp = null;
+    }
+    api.healFull();
+    api.save();
+    closeCamp();
+    const was =
+      s.act2 === 'newchains'
+        ? 'Stillwater makes silence staffs for the Dominion now. The Prefect has a medal for it, and a taste for more.'
+        : 'You’re stripped of your rank, and your squad was to be split up; but the Prefect has thought of something better. “A battle-mage who knows so much about wards and traps,” he says, “is exactly what the Greatspine needs.”';
+    say(
+      'The Greatspine',
+      was +
+        '\n\nThe Dominion has its slice of the Tusk March, and the Hale Road, and a war it can’t stop winning. So, says the Creed, it shall have the Concord too: the rich magiscience country south of the mountains, with its canals that run uphill. Nobody has ever marched an army through the deep dwarves’ Greatspine. The Prefect will lead the sortie himself, so the credit isn’t wasted on a general.\n\nYour squad is still yours.',
+      [
+        {
+          label: 'March south',
+          fn: () => api.enterMap('spine_pass', ZONES.spine_pass.spawn).then(() => openCamp())
+        }
+      ],
+      CO.face
+    );
+  }
+  // the deep dwarves' earthquake-trap: the map shakes while the track goes, the story is told, then the
+  // Prefect turns on you (the last skirmish)
+  const later2 = (ms, fn) => setTimeout(fn, ms);
+  function quake() {
+    const s = S();
+    let t0 = performance.now();
+    const shake = () => {
+      const k = (performance.now() - t0) / 4200;
+      return k > 1 ? 0 : 26 * Math.sin(Math.PI * Math.min(1, k * 1.4)) + 4;
+    };
+    const sound = (f, v) => {
+      try {
+        const a = new Audio(f);
+        a.volume = v;
+        a.play().catch(() => {});
+      } catch (e) {}
+    };
+    const tell = i => {
+      if (i >= QUAKE.length) {
+        s.notes.quake = 1;
+        api.save();
+        return openCamp();
+      }
+      if (i === 2) {
+        // the track goes: the map shakes, rock falls
+        t0 = performance.now();
+        sound('audio/sfx/delve/cavein.mp3', 0.8);
+        later2(1500, () => sound('audio/sfx/delve/tremor.mp3', 0.7));
+        api.scene({ update() {}, actors: () => [], over() {}, shake });
+        return later2(4200, () => {
+          api.scene(null);
+          say('The Deepgate Gorge', QUAKE[i], [{ label: '…', fn: () => tell(i + 1) }]);
+        });
+      }
+      say('The Deepgate Gorge', QUAKE[i], [
+        {
+          label: i === QUAKE.length - 1 ? '⚔ Stand your ground' : '…',
+          fn: () => (i === QUAKE.length - 1 ? march(list(s)[s.step]) : tell(i + 1))
+        }
+      ]);
+    };
+    tell(0);
+  }
+  // the Prefect beaten on the ledge: the way south, and what's left of the Dominion's report
+  function finalChoice3() {
+    const s = S();
+    const end = () => endCampaign(s.notes.ambush === 'corraFreed' ? 'deepstair' : 'concord');
+    say(
+      'The ledge',
+      'The Prefect is on his knees, his Stillwater staff in two pieces, his report blowing away page by page over the ravine. His guards have thrown down their weapons.\n\n“They will hear of this in Varrow,” he says. “Every word of it. Your name on every broadsheet.”',
+      [
+        { label: '🚶 Leave him to the mountain, and go south', fn: end },
+        {
+          label: '🧭 Send him north with the survivors: let him tell Varrow',
+          fn: () => {
+            s.notes.prefectSent = 1;
+            end();
+          }
+        }
+      ]
+    );
+  }
   function endCampaign(id) {
     const s = S();
     s.ending = id;
@@ -1124,8 +1412,16 @@
     if (i != null) s.step = i;
     march(list(s)[s.step]);
   };
-  FL._mission = id => MISSIONS.concat(MISSIONS2).find(m => m.id === id);
+  FL._mission = id => MISSIONS.concat(MISSIONS2, MISSIONS3).find(m => m.id === id);
   // jump to Act II (tests): as if the orcs had been beaten in chains
+  FL._quake = () => quake(); // the earthquake scene (tests)
+  // jump to Act III (tests): as if Act II ended in New Chains
+  FL._act3 = () => {
+    const s = S();
+    s.act = 2;
+    s.ending = 'newchains';
+    startAct3();
+  };
   FL._act2 = () => {
     const s = S();
     s.ending = 'chains';
@@ -1139,5 +1435,6 @@
   };
   FL.MISSIONS = MISSIONS;
   FL.MISSIONS2 = MISSIONS2;
+  FL.MISSIONS3 = MISSIONS3;
   window.FrontLines = FL;
 })();

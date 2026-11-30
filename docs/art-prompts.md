@@ -129,6 +129,27 @@ silver-barred windows), `hmWardStone` (a standing stone carved with pale glowing
 `hmWorkhouse` (a stone workshop with a forge chimney, racks of black staves outside). The Stillwater Gaol
 (`tools/mapgen/hallow_gaol.js`) uses low walls, an arch, slate house backs and plain stones until they exist.
 
+## 1f. The Front Lines, Act III: the Greatspine
+
+The deep dwarves of the Greatspine (`docs/world-design.md`, the Mainland): they live deep under the mountains,
+**loathe daylight** and set traps round their holds. Pale, heavy-browed, beards braided with iron rings,
+squinting or hooded against the sun, gear dark iron cut with faintly glowing blue runes; shorter than a man
+(drawn at dwarf height, `spriteHeight` 0.72, like Durin). Same format as the people above; drop the files at
+`sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`).
+
+| File | Stands in now | Used by | [DESCRIPTION] |
+|---|---|---|---|
+| `deep_warden.png` | `sprites/soldier.png` (dwarf height) | `fighters.json` `deep_warden` | a deep dwarf warden: dark iron mail scribed with glowing blue runes, a great round shield and a war-hammer, a hood over a low helm, pale skin, eyes narrowed against the light |
+| `deep_bolter.png` | `sprites/archer.png` (dwarf height) | `fighters.json` `deep_bolter` | a deep dwarf crossbowman kneeling to aim a heavy steel crossbow, its bolts cut with runes, a lantern shuttered at his belt |
+| `deep_delver.png` | `sprites/halberdier.png` (dwarf height) | `fighters.json` `deep_delver` | a deep dwarf miner called up to fight: leather apron over mail, a lantern on his helm, a long-hafted war-mattock |
+| `prefect.png` | `sprites/folk/proctor.png` | `fighters.json` `prefect` | **Prefect Corvel Sallow** standing to fight: the thin pale man of the portrait prompt above (black high-collared coat, brass buttons, crossed-hammer gorget, round spectacles), holding a Stillwater **silence staff** of black wood wound in silver wire, a brass-plated vest under the coat |
+
+**Their pieces** (one sheet, `sprites/ruins/tileset41_source.png`): `spWarnStone` (a standing stone with TURN
+BACK cut in four scripts, about a wizard's height and a half), `spTrapRune` (a round carved trap-plate in the
+rock, half under dust, faint blue glow, flat on the ground), `spHoldDoor` (a hidden door in a cliff face: a
+straight seam and a small rune over it, about two wizards tall). The maps (`tools/mapgen/spine.js`) leave them
+out until they exist.
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
