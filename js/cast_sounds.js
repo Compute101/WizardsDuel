@@ -17,7 +17,8 @@ const CastSounds = (() => {
     FADE_IN = 0.6,
     FADE_OUT = 0.7,
     AHEAD = 0.35,
-    TICK_MS = 100;
+    TICK_MS = 100,
+    DIP = 0.35;
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   let live = null,
@@ -554,7 +555,9 @@ const CastSounds = (() => {
       def = EL[el] || EL.arcane;
     const S = { rig: r, ctx, def, held: [], nx: [], t0: ctx.currentTime + 0.05, vol: VOL * (def.trim || 1) };
     S.level = ctx.createGain();
-    S.level.connect(r.out);
+    S.dipG = ctx.createGain();
+    S.level.connect(S.dipG);
+    S.dipG.connect(r.out);
     S.bus = ctx.createGain();
     S.bus.connect(S.level);
     S.send = ctx.createConvolver();
@@ -637,9 +640,21 @@ const CastSounds = (() => {
     schedule(S, secs);
     return ctx.startRendering();
   }
+  // dip under a glyph's own sound (game.js mgHear) so its chime or name is heard clearly
+  function dip(secs = 1) {
+    if (!cur) return;
+    try {
+      const g = cur.dipG.gain,
+        t = cur.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setTargetAtTime(DIP, t, 0.03);
+      g.setTargetAtTime(1, t + secs, 0.25);
+    } catch (e) {}
+  }
   return {
     start,
     stop,
+    dip,
     playing: () => (cur ? cur.el : null),
     elements: Object.keys(EL),
     _render
