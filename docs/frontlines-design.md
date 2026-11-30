@@ -8,7 +8,12 @@ attacked.
 **The user's picture of the Tuskholders** (November 2026): civilised orcs, with towns, farms and their own
 religion, not particularly warlike, but they **do have real soldiers**, or they wouldn't have lasted against the
 Dominion. Their soldiers wear **bone and furs, well made and kept**. Their shaman captain dresses more tribally,
-since that's the Spirit-Speakers' traditional dress. They're **vegetable and pig farmers** more than grain
+since that's the Spirit-Speakers' traditional dress. And (the user, later): the bone is **ceremonial**. For the
+orcs **magic is mystical**, passed on by word of mouth, never taught in a university; but they're no technological
+laggards: they **mine and smith and make good steel**, skilled craftsmen. So their soldiers wear good steel with
+bone and fur over it. The Dominion attacks them because they aren't human, and above all because they're orcs; the
+wider politics (Hallowmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
+politics". They're **vegetable and pig farmers** more than grain
 farmers, and keep **a lot of boars**: **small holdings tended by orc families**. The player should come to feel
 more for the orcs than for the Dominion, which is **a bit fascist**.
 
@@ -34,7 +39,7 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
   `SURVIVAL_LEVELS`). Short of four fit conscripts, take on another (`RECRUITS`; up to six with the wounded).
   Names stay clear of the hero creator's. Those the Prefecture takes are listed apart.
 - **The Tuskholders** (`fighters.json`, `front:true`, kept off Survival with `explore:true`): **warriors**
-  (`tusk_warrior`, bone-and-fur hauberk, hide shield, axe; Shield Wall, HP 34, atk 6), **spears** (`tusk_spear`,
+  (`tusk_warrior`, steel hauberk under ceremonial bone and fur, shield, axe; Shield Wall, HP 34, atk 6), **spears** (`tusk_spear`,
   Long Reach, HP 30, atk 5), **hunters** (`tusk_hunter`, horn bows; At Range, HP 20, atk 4), **hold-wardens**
   (`tusk_guard`, veterans in boar-bone plate and bear fur; Shield Wall, HP 40, atk 6), **smallholders**
   (`tusk_militia`, pig-farmers with boar-spears; Long Reach, HP 28, atk 4) and **war-boars** (`tusk_boar`, Brute,
@@ -83,7 +88,7 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
   - Zeal 2+ makes the night counterattack and the last stand a level harder (`angry`).
 - **Endings** (`ENDINGS`): mercy 3+ brings Urzog down the Hollin Road under a green branch before the last fight
   (he's heard of what you did): **The Furrow Truce** (talk: the Greywater is the border again; you're sent to the
-  Hallowmark front), or at mercy 4+ **The Turned Coat** (take off the brass and go over; your squad follows; the
+  Greatspine, where the deep dwarves' traps are the only enemy), or at mercy 4+ **The Turned Coat** (take off the brass and go over; your squad follows; the
   Prefecture puts a price on your head and Hollin's children pin the poster to the pigsty door), or fight. Beat him
   and choose **The Spirit-Speaker Goes Home** (let him go) or **Hammer of the March** (chains, a medal, a name
   among the orcs nobody will translate). The camp shows the ending and lets you begin again.

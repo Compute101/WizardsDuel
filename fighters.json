@@ -944,7 +944,7 @@
       "Not one more holding.",
       "For the hold and the ancestors."
     ],
-    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in boar-bone plate over thick furs, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her."
+    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in fine Tuskhold steel plate with ceremonial boar-bone and a bear-fur cloak, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her."
   },
   "tusk_warrior": {
     "name": "TUSKHOLD WARRIOR",
@@ -966,7 +966,7 @@
       "We were here before your Dominion.",
       "Hold the line!"
     ],
-    "desc": "A soldier of the Tuskholds' standing host: a bone-and-fur hauberk, oiled and mended, a round hide shield with a red spiral, a heavy axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
+    "desc": "A soldier of the Tuskholds' standing host: a hauberk of good Tuskhold steel under ceremonial boar-bone plates and furs, everything oiled and mended, a round shield with a red spiral, a heavy steel axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
   },
   "tusk_spear": {
     "name": "TUSK-SPEAR",
@@ -988,7 +988,7 @@
       "The spear remembers.",
       "For the holdings."
     ],
-    "desc": "A spearman in bone scale and a wolf-fur cape, with a long boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails."
+    "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails."
   },
   "tusk_hunter": {
     "name": "TUSKHOLD HUNTER",
@@ -1010,7 +1010,7 @@
       "From the thorns, conscript.",
       "Loose!"
     ],
-    "desc": "A hunter in a fur hood with a horn bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her."
+    "desc": "A hunter in a fur hood over a steel-ringed jerkin, with a horn-and-steel bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her."
   },
   "tusk_boar": {
     "name": "WAR-BOAR",

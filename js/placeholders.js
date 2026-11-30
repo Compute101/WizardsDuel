@@ -580,28 +580,28 @@
       usedBy: 'tools/mapgen/wrenford.js'
     },
     // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
-    // the Tuskholders: settled orcs, but with a standing host of real soldiers: bone and furs, well made and
-    // well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
+    // the Tuskholders: settled orcs, skilled smiths, with a standing host of real soldiers in good steel under
+    // ceremonial bone and fur, well made and well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
     // traditional garb of a Spirit-Speaker.
     ...[
       [
         'tusk_warrior',
-        'a Tuskhold warrior: a soldier of the standing host in a hauberk of boar-bone plates over thick furs, oiled and mended, a round hide shield painted with a red spiral, a heavy bearded axe',
+        'a Tuskhold warrior: a soldier of the standing host in a well-forged steel hauberk, with ceremonial boar-bone plates and furs over it, a round steel-rimmed shield painted with a red spiral, a heavy bearded steel axe',
         'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
       ],
       [
         'tusk_spear',
-        'a Tuskhold spearman: bone scale over a padded jerkin, a wolf-fur cape, a long boar-spear with a crossbar, beads of the ancestors in his braids',
+        'a Tuskhold spearman: steel scale with a ceremonial wolf-fur cape and bone beads, a long steel-headed boar-spear with a crossbar',
         'the Moriquende orc (sprites/forest/orc.png)'
       ],
       [
         'tusk_hunter',
-        'a Tuskhold hunter: a lean orc woman in a fur hood and soft leathers, a horn-and-sinew bow, a quiver of fletched arrows, a boar-tusk knife',
+        'a Tuskhold hunter: a lean orc woman in a fur hood over a steel-ringed jerkin, a horn-and-steel bow, a quiver of fletched arrows, a fine steel knife',
         'the Moriquende orc (sprites/forest/orc.png)'
       ],
       [
         'tusk_guard',
-        'a Hold-Warden: a veteran orc woman of a walled hold in polished boar-bone plate and a cloak of black bear fur, a boar-crested helm, a tall shield and a spear',
+        'a Hold-Warden: a veteran orc woman of a walled hold in polished steel plate with ceremonial boar-bone, a cloak of black bear fur, a boar-crested steel helm, a tall shield and a spear',
         'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
       ],
       [

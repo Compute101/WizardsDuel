@@ -218,17 +218,33 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 
 | Country | Who | The idea |
 |---|---|---|
-| **Hallowmark?** (just across the Narrows; capital Hale?) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal |
-| **The Brazen Dominion?** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike; hires and drafts wizards** into its armies; at war with Hallowmark. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026) |
-| **The Tuskholds?** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | farms, herds, walled towns; they call the Harrow's orcs savages |
+| **Hallowmark?** (just across the Narrows; capital Hale?) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal. An **uneasy truce with the Brazen Dominion** to its east: they despise each other, but each is busy with its own ends (see "The Mainland's politics") |
+| **The Brazen Dominion?** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike, a bit fascist** (the Brazen Creed, "One Brass, One Will", a Prefect at every officer's elbow); **hires and drafts wizards** into its armies; keeps attacking **the Tuskholds**, because they aren't human, and above all because they're orcs (the Front Lines, docs/frontlines-design.md); an uneasy truce with Hallowmark; trades mostly within its own borders, and with Albra above all for quintessence. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026) |
+| **The Tuskholds?** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | walled towns and family smallholdings (pigs, boars and vegetables more than grain); **skilled craftsmen who mine and smith, and make good steel**: no technological laggards; their own faith (the ancestors and the spiral), and **magic is mystical**, passed on by word of mouth from Spirit-Speaker to apprentice, never taught in a university; their bone and fur is ceremonial, worn over the steel. **Good relations with Wyrmreach**: they don't fight the dragon nation and trade freely with it. They call the Harrow's orcs savages |
 | **Gimbaldry?** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch) |
-| **The Greatspine? and the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade |
+| **The Greatspine? and the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing |
 | **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields and guard the roads |
 | **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **drow**: dark elves, purple skin, pale hair | a twilight forest over deep caverns |
 | **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages |
 | **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps) |
-| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic |
+| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds |
 | The southern coast | not decided | free ports, a trade league or pirates? |
+
+### The Mainland's politics (the user's, November 2026)
+
+Kept light on purpose: the user doesn't want to go deep into WW2-style politics, just enough realpolitik to give
+the world a shape and a few quests.
+- **The Brazen Dominion** attacks the Tuskholds whenever it can, because they aren't human and, above all, because
+  they're orcs. It despises **Hallowmark**, which despises it back, but the two keep an uneasy truce while each
+  pursues its own ends. It dislikes the **deep dwarves** too, but their trapped mountains to its south aren't worth
+  crossing. It trades mostly within its own borders, and with **Albra**, above all for quintessence.
+- **The Tuskholds** and **Wyrmreach** are on good terms: no fighting, free trade.
+- **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
+  nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
+- **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will
+  really resist. The player finds out and foils it somehow, for instance by **sinking their ships** (a fleet
+  gathering in a Dominion port, or crossing the Narrows; Gilden, Captain Crake and the sailing minigame are the
+  natural way in). One quest line, not a war campaign.
 
 ### The Southlands (over **the Middle Sea?**)
 

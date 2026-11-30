@@ -160,7 +160,7 @@
       brief:
         'Captain. You are a conscript, and a wizard, so the Dominion has given you a commission. Do not mistake it for trust.\n\nPrefect Sallow will read the Creed.\n\n“One Brass, One Will. What we strike, we own. The orc is a weed in the Dominion’s garden, and a garden is not asked whether it wants weeding.”\n\nThank you, Prefect. At the whistle you go over the top and take their line. Anyone who turns back, the Prefect will deal with.',
       aside:
-        'Through a gap in the sandbags: orc soldiers in bone and fur behind their earthworks. One is mending a strap. One is eating an apple. One looks straight at you through the rain and doesn’t look away.'
+        'Through a gap in the sandbags: orc soldiers behind their earthworks, in mail of good Tuskhold steel with bone and fur over it, the old way. Better steel than yours. One is mending a strap. One is eating an apple. One looks straight at you through the rain and doesn’t look away.'
     },
     {
       id: 'redoubt',
@@ -229,7 +229,7 @@
         ['tusk_boar', 1, 47, 21, null, true]
       ],
       brief:
-        'The Greywater, Captain. Over that old bridge is the Hollin Salient: their farms, and beyond them Hollin Hold. Their soldiers have made a stand on the far bank.\n\nThe Dominion does not stop at rivers.'
+        'The Greywater, Captain. Over that old bridge is the Hollin Salient: their farms, and beyond them Hollin Hold. Their soldiers have made a stand on the far bank.\n\nYou are wondering why the Dominion bothers. The witch-finders of Hallowmark would burn every mage in this camp, and we would hang theirs, but for now we each have better things to do. The orcs are not human, Captain. The Prefect will tell you that is reason enough. The Dominion does not stop at rivers.'
     },
     {
       id: 'holdings',
@@ -288,7 +288,7 @@
       brief:
         'Their priest has come down from the hold. Urzog, they call him: a Spirit-Speaker. He has gathered wardens at the spiral shrine on the rise.\n\nWizards break wizards, Captain. That is why the Dominion keeps us. Break him, and then pull that shrine down. The Prefect says a people who see their gods fall, fall after them.',
       aside:
-        'On the rise, an old orc in a ragged hooded robe, the dress of the Spirit-Speakers since before the holds had walls, a bone staff hung with feathers and beads. He isn’t shouting. He is talking quietly to the wardens beside him, and they are nodding.'
+        'On the rise, an old orc in a ragged hooded robe, the dress of the Spirit-Speakers since before the holds had walls, a bone staff hung with feathers and beads. No college taught him: Spirit-Speakers learn at the knee of the one before, by word of mouth, and the orcs say the magic is the ancestors\u2019, only lent. He isn’t shouting. He is talking quietly to the wardens beside him, and they are nodding.'
     },
     {
       id: 'road',
@@ -383,7 +383,7 @@
     },
     truce: {
       title: 'The Furrow Truce',
-      text: 'You walk out under a green branch, alone, and you and Urzog sit on the verge of the Hollin Road and talk until dark. The Greywater becomes the border again. The Tuskholders bring their harvest in and drive their pigs home.\n\nThe Prefect has your commission torn up in front of the camp and sends you, under guard, to the Hallowmark front. Your squad salute you as you go. So, from the walls of Hollin Hold, does a child.',
+      text: 'You walk out under a green branch, alone, and you and Urzog sit on the verge of the Hollin Road and talk until dark. The Greywater becomes the border again. The Tuskholders bring their harvest in and drive their pigs home.\n\nThe Prefect has your commission torn up in front of the camp and sends you, under guard, to a garrison on the edge of the Greatspine, where the deep dwarves\u2019 traps are the only enemy and nobody is ever relieved. Your squad salute you as you go. So, from the walls of Hollin Hold, does a child.',
       rank: 3
     },
     spared: {

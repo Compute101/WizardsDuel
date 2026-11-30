@@ -82,8 +82,8 @@ ore in the walls, a floor wide enough for a fight in the foreground. Painted, mo
 
 The Front Lines (`docs/frontlines-design.md`) pits your Dominion squad against the **Tuskholders**: settled
 orcs, pig and vegetable farmers on family holdings, with walled towns and their own faith (the ancestors and the
-spiral), and a standing host of real soldiers. **Their soldiers wear bone and furs, well made and well kept**
-(the user's brief): not ragged raiders. Their captain is the user's art (Urzog, `sprites/frontline/urzog.png`),
+spiral), skilled miners and smiths who make good steel, and a standing host of real soldiers. **Their soldiers wear good
+steel, with bone and fur over it as ceremony, well made and well kept** (the user's brief): not ragged raiders. Their captain is the user's art (Urzog, `sprites/frontline/urzog.png`),
 whose more tribal look is the Spirit-Speakers' traditional dress. Everyone else stands in with the Moriquende's
 raider orcs, who look like what the Tuskholders are not. Same format as the people above, with Urzog's sprite
 attached as the style reference (`sprites/frontline/source/urzog.png`), black or green background; drop the files
@@ -92,10 +92,10 @@ each as soon as it's there).
 
 | File | Stands in now | Used by | [DESCRIPTION] |
 |---|---|---|---|
-| `tusk_warrior.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_warrior` | a Tuskhold warrior, a soldier of the standing host: a big green-skinned orc in a hauberk of carved boar-bone plates laced over thick dark furs, everything oiled, mended and well kept, a round hide shield painted with a red spiral, a heavy bearded axe, ancestor beads braided into his hair. Disciplined, steady, not snarling |
-| `tusk_spear.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_spear` | a Tuskhold spearman: bone scale over a padded jerkin, a wolf-fur cape pinned with a bone clasp, a long boar-spear with a crossbar, neat braids with beads. Spear levelled, feet planted |
-| `tusk_hunter.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_hunter` | a Tuskhold hunter: a lean orc woman in a fur hood and soft leathers, a horn-and-sinew bow drawn, a quiver of fletched arrows, a boar-tusk knife at her belt, a red spiral painted on her cheek |
-| `tusk_guard.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_guard` | a Hold-Warden, a veteran orc woman of a walled hold: polished boar-bone plate over a cloak of black bear fur, a helm crested with boar tusks, a tall shield with a red spiral, a spear. Grey in her braids, calm eyes |
+| `tusk_warrior.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_warrior` | a Tuskhold warrior, a soldier of the standing host: a big green-skinned orc in a well-forged steel hauberk, with carved boar-bone plates and dark furs worn over it as ceremony, everything oiled, mended and well kept, a round steel-rimmed shield painted with a red spiral, a heavy bearded steel axe, ancestor beads braided into his hair. Disciplined, steady, not snarling |
+| `tusk_spear.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_spear` | a Tuskhold spearman: fine steel scale, a ceremonial wolf-fur cape pinned with a bone clasp, a long steel-headed boar-spear with a crossbar, neat braids with beads. Spear levelled, feet planted |
+| `tusk_hunter.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_hunter` | a Tuskhold hunter: a lean orc woman in a fur hood over a steel-ringed jerkin, a horn-and-steel bow drawn, a quiver of fletched arrows, a fine steel knife at her belt, a red spiral painted on her cheek |
+| `tusk_guard.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_guard` | a Hold-Warden, a veteran orc woman of a walled hold: polished steel plate with ceremonial boar-bone, a cloak of black bear fur, a steel helm crested with boar tusks, a tall shield with a red spiral, a spear. Grey in her braids, calm eyes |
 | `tusk_militia.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_militia` | a Tuskhold smallholder called out with the muster: a pig-farmer, short tusks, a tired weathered face, a linen smock under a quilted jerkin, muddy boots, a red family rag tied round one arm, a boar-spear taken down from over the hearth. Standing his ground, not charging |
 | `tusk_boar.png` | none (it stays out of fights until it exists) | `fighters.json` `tusk_boar` | a war-boar of the holds, side on, facing right: a huge bristling black-brown boar with long curved tusks, a leather harness studded with bone, a red spiral cloth over its back. Head down, about to charge. As tall as an orc's waist |
 
