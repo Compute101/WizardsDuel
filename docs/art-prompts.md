@@ -139,7 +139,9 @@ into words:
 **black hair and beards** (some grey), and **hoods**: ordinary deep dwarves wear a **pointed hood**, the men's in a
 **drab colour** (grey, yellow-brown, light, mid or dark brown; the old game kept black back for nobles), the women's
 in a **bright one** (red, blue, blue-green, green or white); nobles a **black hood edged in grey with a jewelled
-clasp**, the king the same with a **gold circlet and a stone** (the old game drew every hood as a white template and
+clasp**, its top **stiffened into a tricorn built into the hood** (three upturned points, like an 18th-century
+judge's tricorn grown out of the cowl; the user's favourite, from the old game's noble and royal hoods), the king
+the same with a **gold circlet and a stone** across the brow (the old game drew every hood as a white template and
 recoloured it, so white is rare: underground, white robes aren't practical); about
 half wear a **cloth mask over mouth and nose** below the hood. Dark iron gear cut with faintly glowing blue runes;
 shorter than a man (drawn at dwarf height, `spriteHeight` 0.72, like Durin). **Describe them in the prompt; don't
@@ -152,6 +154,7 @@ faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`).
 | `deep_warden.png` | `sprites/soldier.png` (dwarf height) | `fighters.json` `deep_warden` | a deep dwarf warden: pale lilac-white skin, pink eyes narrowed against the light, a black beard, a pointed drab-brown hood and a cloth mask over mouth and nose, dark iron mail scribed with glowing blue runes, a great round shield and a war-hammer |
 | `deep_bolter.png` | `sprites/archer.png` (dwarf height) | `fighters.json` `deep_bolter` | a deep dwarf crossbowman in a pointed grey hood and face-mask, pale lilac skin, kneeling to aim a heavy steel crossbow whose bolts are cut with runes, a shuttered lantern at his belt |
 | `deep_delver.png` | `sprites/halberdier.png` (dwarf height) | `fighters.json` `deep_delver` | a deep dwarf miner called up to fight: pale lilac skin, pink eyes, a grey beard, a pointed brown hood over a lantern-helm, leather apron over mail, a long-hafted war-mattock |
+| `deep_thane.png` (optional) | `sprites/soldier.png` (dwarf height) | the named Thane-Warden in `js/front_lines.js` | a deep dwarf noble, the Thane-Warden: pale lilac skin, pink eyes, a long black beard in iron rings, a **black hood edged in grey whose top is stiffened into a built-in tricorn**, a jewelled clasp at the throat, rune-scribed black iron armour, a hammer raised to give an order |
 | `prefect.png` | `sprites/folk/proctor.png` | `fighters.json` `prefect` | **Prefect Corvel Sallow** standing to fight: the thin pale man of the portrait prompt above (black high-collared coat, brass buttons, crossed-hammer gorget, round spectacles), holding a Stillwater **silence staff** of black wood wound in silver wire, a brass-plated vest under the coat |
 
 **Their pieces** (one sheet, `sprites/ruins/tileset41_source.png`): `spWarnStone` (a standing stone with TURN

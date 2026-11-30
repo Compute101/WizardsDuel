@@ -176,7 +176,7 @@ and **you escape through the mountains to the Concord**.
   deep dwarves from the rocks on both sides, Thane-Warden Ostra Gloomhelm), then **the quake** (`quake`, `QUAKE`:
   four pages, and on the third the map shakes for four seconds (`api.scene` with `shake`) with the Delve's cave-in
   and tremor sounds), and **the Prefect's Reckoning** on the ledge (the Prefect and four Prefecture guards).
-- **The deep dwarves' look** (the user: "the pale hooded ones" of the old Moriquende Mardi, its **Mole** faction): pale lilac-white skin, pink eyes, black or grey hair, pointed hoods (the men's drab grey or brown, the women's bright; the old game recoloured a white template, so white is rare), nobles black with a jewelled clasp, the king a gold circlet, often a cloth face-mask. The Thane-Warden wears a noble's black hood; Corra a bright blue-green one.
+- **The deep dwarves' look** (the user: "the pale hooded ones" of the old Moriquende Mardi, its **Mole** faction): pale lilac-white skin, pink eyes, black or grey hair, pointed hoods (the men's drab grey or brown, the women's bright; the old game recoloured a white template, so white is rare), nobles black with a jewelled clasp and the hood's top stiffened into a tricorn (the user's favourite), the king a gold circlet as well, often a cloth face-mask. The Thane-Warden wears a noble's black hood; Corra a bright blue-green one.
 - **Fighters:** `deep_warden` (Shield Wall, rune-mail 25% off magic), `deep_bolter` (At Range, rune bolts unravel 6),
   `deep_delver` (Long Reach, a war-mattock), all drawn dwarf-height; `prefect` (Long Reach, HP 56, a Stillwater
   silence staff, a warded vest 30%, 2 potions). Stand-in art (`js/placeholders.js`, docs/art-prompts.md 1f). The

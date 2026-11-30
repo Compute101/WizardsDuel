@@ -540,7 +540,7 @@
       brief:
         'We are through the worst of it, Captain. Beyond this gorge the track drops to the Concord, and the Prefect will plant the hammers on its first canal.\n\nYour squad has the rearguard of the vanguard. Keep the column moving.',
       aside:
-        'Dusk. The sun goes behind the peaks and the gorge goes blue. Then, all along the rocks above the track, small lanterns open, one after another, dozens of them, and under each one a pointed hood of grey or brown and a face as pale as a cave-fish, pink eyes narrowed against what’s left of the light. Among them, in a black hood with a jewelled clasp, one who gives the orders.'
+        'Dusk. The sun goes behind the peaks and the gorge goes blue. Then, all along the rocks above the track, small lanterns open, one after another, dozens of them, and under each one a pointed hood of grey or brown and a face as pale as a cave-fish, pink eyes narrowed against what’s left of the light. Among them, in a black hood stiffened into a tricorn, a jewel at the throat, one who gives the orders.'
     },
     {
       id: 'reckoning',
