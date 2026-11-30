@@ -29,7 +29,7 @@
     sprite: 'sprites/frontline/urzog.png',
     arena: 'ruins',
     col: '#8a9a3a',
-    hp: 60,
+    hp: 52,
     phys: { atk: 4 },
     forbidden: ['fire', 'lightning'],
     taunts: [
@@ -114,7 +114,7 @@
     ['Ysa Penny', 'archer']
   ];
   const SQUAD_MAX = 4,
-    DIE_CHANCE = 0.45, // a conscript who goes down in a skirmish: dead, or carried off badly wounded
+    DIE_CHANCE = 0.35, // a conscript who goes down in a skirmish: dead, or carried off badly wounded
     NIGHT_HEAL = 0.5; // a night in camp between skirmishes heals this much of everyone's HP
 
   // ── the five skirmishes. Tiles are the Tusk March's (tools/mapgen/tusk_march.js). `you` is where you
@@ -186,9 +186,9 @@
       ],
       foes: [
         ['urzog', 0, 45, 33],
-        ['tusk_guard', 1, 43, 32],
-        ['tusk_guard', 1, 47, 32],
-        ['tusk_militia', 1, 41, 31],
+        ['tusk_guard', 0, 43, 32],
+        ['tusk_guard', 0, 47, 32],
+        ['tusk_militia', 0, 41, 31],
         ['tusk_militia', 1, 49, 31]
       ],
       brief:
@@ -232,8 +232,8 @@
       ],
       foes: [
         ['urzog', 0, 51, 21],
-        ['tusk_guard', 2, 49, 20],
-        ['tusk_guard', 2, 49, 22],
+        ['tusk_guard', 1, 49, 20],
+        ['tusk_guard', 1, 49, 22],
         ['tusk_militia', 1, 50, 18],
         ['tusk_militia', 1, 50, 24]
       ],
@@ -441,7 +441,7 @@
     if (!s.ending) {
       const m = MISSIONS[s.step];
       h += `<button class="ex-btn fl-go" data-f="brief">📜 Orders: ${esc(m.name)}</button>`;
-      if (s.squad.length < SQUAD_MAX)
+      if (fit().length < SQUAD_MAX && s.squad.length < SQUAD_MAX + 2)
         h += `<button class="ex-btn" data-f="recruit" title="The Dominion has plenty more conscripts">🧑‍🌾 Take on a conscript</button>`;
     } else h += `<button class="ex-btn" data-f="again">↺ Begin the campaign again</button>`;
     h += `<button class="ex-btn" data-f="help">ⓘ How it works</button></div></div>`;
@@ -699,6 +699,12 @@
     march(MISSIONS[s.step]);
   };
   FL._mission = id => MISSIONS.find(m => m.id === id);
+  // a fresh campaign (tests)
+  FL._reset = () => {
+    const q = api.quest('front');
+    for (const k of Object.keys(q)) delete q[k];
+    S();
+  };
   FL.MISSIONS = MISSIONS;
   window.FrontLines = FL;
 })();

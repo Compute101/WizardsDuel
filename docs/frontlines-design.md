@@ -17,16 +17,16 @@ random graduate the first time) on **the Tusk March** (`maps/tusk_march.json`), 
 - **Your squad:** four named conscripts (`SQUAD_START`: Sergeant Odo Varrick, Dace Ironwright, Tamsin Fell, Pip
   Larkin), fighters from `fighters.json` (soldier, halberdier, archer). They keep their wounds between
   skirmishes; a night in camp after each heals half their HP (`NIGHT_HEAL`). One who goes down in a fight dies
-  (`DIE_CHANCE` 45%, listed with the fallen) or is carried off badly wounded and sits out the next skirmish.
+  (`DIE_CHANCE` 35%, listed with the fallen) or is carried off badly wounded and sits out the next skirmish.
   Survivors of a won skirmish gain experience: a level every two (Recruit → Veteran → Elite → Champion,
-  `SURVIVAL_LEVELS`). Short of four, take on a conscript (`RECRUITS`). Names stay clear of the hero creator's.
+  `SURVIVAL_LEVELS`). Short of four fit conscripts, take on another (`RECRUITS`; up to six with the wounded). Names stay clear of the hero creator's.
 - **The Tuskholders:** `tusk_militia` (farmers with boar-spears, Long Reach, HP 28, atk 4) and `tusk_guard`
   (hold-wardens, Shield Wall, HP 40, atk 6), stand-in art until theirs arrives (`js/placeholders.js`,
   docs/art-prompts.md 1d). Their captain is **Urzog Furrowkeeper, Spirit-Speaker of Hollin Hold** (the user's
   art: `sprites/frontline/urzog.png`, `portraits/urzog.png`), a wizard registered at runtime (`URZOG`, off the
   duel roster): Blessing of the Furrow (Regen 4 × 4, on him or a warden; the healer AI casts it on hurt allies),
-  Grudge of the Ancestors (a Dark DoT curse 3 × 4) and Tusk-Spirit (an Earth strike of 13); HP 60, banned from
-  Fire and Lightning. Their spells borrow Regen's and Plague's looks.
+  Grudge of the Ancestors (a Dark DoT curse 3 × 4) and Tusk-Spirit (an Earth strike of 13); banned from
+  Fire and Lightning; HP 52. Their spells borrow Regen's and Plague's looks.
 - **Five skirmishes** (`MISSIONS`, each a field battle where it happens on the map):
   1. **The Greywater Bridge:** take the bridge from four farmers and a warden.
   2. **The Barley Fields:** drive the farmers off; ordered to burn the harvest (or burn the rotten stooks and say
