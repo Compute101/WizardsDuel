@@ -709,17 +709,17 @@
     ...[
       [
         'deep_warden',
-        'a deep dwarf warden: pale lilac-white skin, pink eyes, a black beard, a cream-white hood and a cloth face-mask, rune-scribed mail, a great shield and a hammer',
+        'a deep dwarf warden: pale lilac-white skin, pink eyes, a black beard, a pointed drab-brown hood and a cloth face-mask, rune-scribed mail, a great shield and a hammer',
         'the soldier, drawn dwarf-height (sprites/soldier.png)'
       ],
       [
         'deep_bolter',
-        'a deep dwarf crossbowman in a cream-white hood and face-mask, pale lilac skin, rune-cut bolts',
+        'a deep dwarf crossbowman in a pointed grey hood and face-mask, pale lilac skin, rune-cut bolts',
         'the archer, drawn dwarf-height (sprites/archer.png)'
       ],
       [
         'deep_delver',
-        'a deep dwarf miner: pale lilac skin, pink eyes, grey beard, cream-white hood over a lantern-helm, a long war-mattock',
+        'a deep dwarf miner: pale lilac skin, pink eyes, grey beard, pointed brown hood over a lantern-helm, a long war-mattock',
         'the halberdier, drawn dwarf-height (sprites/halberdier.png)'
       ],
       [

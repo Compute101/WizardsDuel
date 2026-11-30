@@ -135,8 +135,11 @@ The deep dwarves of the Greatspine (`docs/world-design.md`, the Mainland): they 
 **loathe daylight** and set traps round their holds. **Their look is the old Moriquende Mardi's "Mole" dwarves**
 (the user's, `Compute101/moriquende-mardi`: `DwarfColors.java`'s mole colours, the `CloakMole*` portrait hoods):
 **pale skin with a lilac-pink tinge** (#e29be3 in the old palette) that has never seen the sun, **pink eyes**,
-**black hair and beards** (some grey), and **hoods**: ordinary deep dwarves wear a **cream-white hood**, nobles a
-**black hood edged in grey with a jewelled clasp**, the king the same with a **gold circlet and a stone**; about
+**black hair and beards** (some grey), and **hoods**: ordinary deep dwarves wear a **pointed hood**, the men's in a
+**drab colour** (grey, yellow-brown, light, mid or dark brown; the old game kept black back for nobles), the women's
+in a **bright one** (red, blue, blue-green, green or white); nobles a **black hood edged in grey with a jewelled
+clasp**, the king the same with a **gold circlet and a stone** (the old game drew every hood as a white template and
+recoloured it, so white is rare: underground, white robes aren't practical); about
 half wear a **cloth mask over mouth and nose** below the hood. Dark iron gear cut with faintly glowing blue runes;
 shorter than a man (drawn at dwarf height, `spriteHeight` 0.72, like Durin). Attach the old game's sprites and
 hood portraits as references. Same format as the people above; drop the files at `sprites/frontline/<file>`,
@@ -144,9 +147,9 @@ faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`).
 
 | File | Stands in now | Used by | [DESCRIPTION] |
 |---|---|---|---|
-| `deep_warden.png` | `sprites/soldier.png` (dwarf height) | `fighters.json` `deep_warden` | a deep dwarf warden: pale lilac-white skin, pink eyes narrowed against the light, a black beard, a cream-white hood and a cloth mask over mouth and nose, dark iron mail scribed with glowing blue runes, a great round shield and a war-hammer |
-| `deep_bolter.png` | `sprites/archer.png` (dwarf height) | `fighters.json` `deep_bolter` | a deep dwarf crossbowman in a cream-white hood and face-mask, pale lilac skin, kneeling to aim a heavy steel crossbow whose bolts are cut with runes, a shuttered lantern at his belt |
-| `deep_delver.png` | `sprites/halberdier.png` (dwarf height) | `fighters.json` `deep_delver` | a deep dwarf miner called up to fight: pale lilac skin, pink eyes, a grey beard, a cream-white hood over a lantern-helm, leather apron over mail, a long-hafted war-mattock |
+| `deep_warden.png` | `sprites/soldier.png` (dwarf height) | `fighters.json` `deep_warden` | a deep dwarf warden: pale lilac-white skin, pink eyes narrowed against the light, a black beard, a pointed drab-brown hood and a cloth mask over mouth and nose, dark iron mail scribed with glowing blue runes, a great round shield and a war-hammer |
+| `deep_bolter.png` | `sprites/archer.png` (dwarf height) | `fighters.json` `deep_bolter` | a deep dwarf crossbowman in a pointed grey hood and face-mask, pale lilac skin, kneeling to aim a heavy steel crossbow whose bolts are cut with runes, a shuttered lantern at his belt |
+| `deep_delver.png` | `sprites/halberdier.png` (dwarf height) | `fighters.json` `deep_delver` | a deep dwarf miner called up to fight: pale lilac skin, pink eyes, a grey beard, a pointed brown hood over a lantern-helm, leather apron over mail, a long-hafted war-mattock |
 | `prefect.png` | `sprites/folk/proctor.png` | `fighters.json` `prefect` | **Prefect Corvel Sallow** standing to fight: the thin pale man of the portrait prompt above (black high-collared coat, brass buttons, crossed-hammer gorget, round spectacles), holding a Stillwater **silence staff** of black wood wound in silver wire, a brass-plated vest under the coat |
 
 **Their pieces** (one sheet, `sprites/ruins/tileset41_source.png`): `spWarnStone` (a standing stone with TURN
