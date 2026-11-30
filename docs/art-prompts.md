@@ -132,8 +132,9 @@ silver-barred windows), `hmWardStone` (a standing stone carved with pale glowing
 ## 1f. The Front Lines, Act III: the Greatspine
 
 The deep dwarves of the Greatspine (`docs/world-design.md`, the Mainland): they live deep under the mountains,
-**loathe daylight** and set traps round their holds. **Their look is the old Moriquende Mardi's "Mole" dwarves**
-(the user's, `Compute101/moriquende-mardi`: `DwarfColors.java`'s mole colours, the `CloakMole*` portrait hoods):
+**loathe daylight** and set traps round their holds. **Their look comes from the old Moriquende Mardi's "Mole" dwarves**
+(the user's, `Compute101/moriquende-mardi`: `DwarfColors.java`'s mole colours, the `CloakMole*` portrait hoods), put
+into words:
 **pale skin with a lilac-pink tinge** (#e29be3 in the old palette) that has never seen the sun, **pink eyes**,
 **black hair and beards** (some grey), and **hoods**: ordinary deep dwarves wear a **pointed hood**, the men's in a
 **drab colour** (grey, yellow-brown, light, mid or dark brown; the old game kept black back for nobles), the women's
@@ -141,8 +142,9 @@ in a **bright one** (red, blue, blue-green, green or white); nobles a **black ho
 clasp**, the king the same with a **gold circlet and a stone** (the old game drew every hood as a white template and
 recoloured it, so white is rare: underground, white robes aren't practical); about
 half wear a **cloth mask over mouth and nose** below the hood. Dark iron gear cut with faintly glowing blue runes;
-shorter than a man (drawn at dwarf height, `spriteHeight` 0.72, like Durin). Attach the old game's sprites and
-hood portraits as references. Same format as the people above; drop the files at `sprites/frontline/<file>`,
+shorter than a man (drawn at dwarf height, `spriteHeight` 0.72, like Durin). **Describe them in the prompt; don't
+attach the old game's pixel art as a reference** (the user's call: it would pull the new art toward the old style).
+The usual style references for the people above still apply. Same format as the people above; drop the files at `sprites/frontline/<file>`,
 faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`).
 
 | File | Stands in now | Used by | [DESCRIPTION] |
