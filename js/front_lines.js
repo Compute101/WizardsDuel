@@ -540,7 +540,7 @@
       brief:
         'We are through the worst of it, Captain. Beyond this gorge the track drops to the Concord, and the Prefect will plant the hammers on its first canal.\n\nYour squad has the rearguard of the vanguard. Keep the column moving.',
       aside:
-        'Dusk. The sun goes behind the peaks and the gorge goes blue. Then, all along the rocks above the track, small lanterns open, one after another, dozens of them, and under each one a pale face that has never liked the daylight.'
+        'Dusk. The sun goes behind the peaks and the gorge goes blue. Then, all along the rocks above the track, small lanterns open, one after another, dozens of them, and under each one a cream-white hood and a face as pale as a cave-fish, pink eyes narrowed against what’s left of the light. Among them, in a black hood with a jewelled clasp, one who gives the orders.'
     },
     {
       id: 'reckoning',
@@ -661,7 +661,7 @@
     },
     ambush: {
       title: 'A captive',
-      text: 'Among the fallen at the gorge’s edge, a young deep dwarf, a trap-warden by the runes on her gloves, her leg broken. Corra, she says her name is, and nothing else. She won’t look at the sky.\n\nThe Prefect wants her hanged from the nearest spire, as a lesson to the mountain.',
+      text: 'Among the fallen at the gorge’s edge, a young deep dwarf, a trap-warden by the runes on her gloves, her leg broken: a cream-white hood, the cloth mask pulled down off a face so pale it’s almost lilac, pink eyes screwed shut against the sky. Corra, she says her name is, and nothing else.\n\nThe Prefect wants her hanged from the nearest spire, as a lesson to the mountain.',
       options: [
         { label: '⚒ Let the Prefect have his lesson', zeal: 1, note: 'corraHanged' },
         { label: '🩹 Splint her leg and let her crawl back into the dark', mercy: 1, note: 'corraFreed' }
@@ -704,7 +704,7 @@
     deepstair: {
       title: 'The Deep Stair',
       act: 3,
-      text: 'The Prefect is down on the ledge, his staff broken. As you stand over him there’s a scrape of stone behind you: a door in the rock face that wasn’t there before, and in it a young deep dwarf on a crutch. Corra. She doesn’t say anything; she just jerks her head at the dark.\n\nThe Deep Stair goes down inside the mountain for a day and a night, lit by blue lanterns, past halls the Dominion will never see. It comes out at dawn among vineyards above a straight canal, where a Concord magistrate in spectacles is waiting with a clipboard to ask your business, and nobody, for the first time in years, is wearing brass.',
+      text: 'The Prefect is down on the ledge, his staff broken. As you stand over him there’s a scrape of stone behind you: a door in the rock face that wasn’t there before, and in it a young deep dwarf on a crutch, her white hood up. Corra. She doesn’t say anything; she just jerks her head at the dark.\n\nThe Deep Stair goes down inside the mountain for a day and a night, lit by blue lanterns, past halls the Dominion will never see. It comes out at dawn among vineyards above a straight canal, where a Concord magistrate in spectacles is waiting with a clipboard to ask your business, and nobody, for the first time in years, is wearing brass.',
       rank: 4
     },
     concord: {

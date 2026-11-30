@@ -1139,7 +1139,7 @@
       "The mountain is ours.",
       "You were warned. The skulls on your maps were the warning."
     ],
-    "desc": "A deep dwarf of the Deepholds in rune-scribed mail, pale from a life underground, eyes narrowed against the daylight he loathes; a great shield and a hammer. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
+    "desc": "A deep dwarf of the Deepholds: pale lilac-white skin that has never seen the sun, pink eyes narrowed against the daylight, a black beard, a cream-white hood and a cloth mask over mouth and nose, rune-scribed mail, a great shield and a hammer. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
   },
   "deep_bolter": {
     "fighter": true,
@@ -1165,7 +1165,7 @@
       "Hold still, tall one.",
       "Rune-bolt."
     ],
-    "desc": "A deep dwarf with a heavy steel crossbow, its bolts cut with unmaking runes, firing from behind the rocks. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 6 from a magic ward."
+    "desc": "A deep dwarf in a cream-white hood and face-mask, pale as a cave-fish, with a heavy steel crossbow whose bolts are cut with unmaking runes, firing from behind the rocks. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 6 from a magic ward."
   },
   "deep_delver": {
     "fighter": true,
@@ -1188,7 +1188,7 @@
       "Down you go.",
       "Into the dark with you."
     ],
-    "desc": "A deep dwarf miner called up to fight, with a long-hafted war-mattock. Long Reach: the mattock holds you off, so a Grapple can't reach him."
+    "desc": "A deep dwarf miner called up to fight: pale skin, pink eyes, a grey beard, a cream-white hood over a lantern-helm, a long-hafted war-mattock. Long Reach: the mattock holds you off, so a Grapple can't reach him."
   },
   "prefect": {
     "fighter": true,
