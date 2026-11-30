@@ -62,6 +62,27 @@ VOICES = {
     ),
 }
 LEN = 1.7  # seconds a clip may last, tail included
+
+# Bolder takes on the same voices, for the user to judge by ear (--style): overrides of VOICES
+# (verb merged), plus `len` for a longer clip. 'clear' is VOICES as written.
+STYLES = {
+    'clear': {},
+    # the hall rings through the word, deeper and more layered
+    'mystic': {
+        'len': 2.2,
+        'wizard': dict(semis=-2.5, sub=0.7, whisper=0.35, verb=dict(len_s=2.4, mix=0.45, duck=0.5)),
+        'witch': dict(shimmer=0.25, chorus=0.5, whisper=0.35, verb=dict(len_s=2.4, mix=0.5, duck=0.5)),
+    },
+    # otherworldly: a reversed echo breathes in before the word, a cathedral after it
+    'arcane': {
+        'len': 2.6,
+        'wizard': dict(semis=-3.5, sub=0.9, whisper=0.45, swell=0.6, verb=dict(len_s=3.0, mix=0.6, duck=0.2)),
+        'witch': dict(
+            shimmer=0.35, chorus=0.7, whisper=0.45, swell=0.6, verb=dict(len_s=3.0, mix=0.65, duck=0.2)
+        ),
+    },
+}
+SWELL_S = 0.35  # how long the reversed echo rises before the word
 TARGET_DB = -16.0  # peak-ish loudness (RMS of the loudest 50 ms)
 
 
@@ -243,6 +264,14 @@ def render(name, i):
         mix = mix * (1 - V['chorus']) + chorus(mix) * V['chorus']
     if V['whisper']:
         mix += pad(whisper(dry)) * V['whisper']
+    if V.get('swell'):
+        # a reversed echo: the word's own reverb played backwards, rising into the word
+        lead = int(SWELL_S * SR)
+        rev = reverb(np.pad(mix[::-1], (0, lead)), 1.2, 1.0, 0.6, 0.0, duck=0.0) - np.pad(
+            mix[::-1], (0, lead)
+        )
+        rev = rev[::-1]
+        mix = np.pad(mix, (lead, 0))[:N] + rev[:N] * V['swell']
     mix = reverb(mix, **V['verb'])
     fade = int(0.25 * SR)
     mix[-fade:] *= np.linspace(1, 0, fade) ** 2
@@ -250,7 +279,7 @@ def render(name, i):
 
 
 def write(name, i, x):
-    d = os.path.join(OUT, name)
+    d = os.path.join(ARGS.out or OUT, name)
     os.makedirs(d, exist_ok=True)
     pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     wav = os.path.join(d, f'{i}.wav')
@@ -276,7 +305,15 @@ if __name__ == '__main__':
     ap.add_argument(
         '--takes', type=int, default=6, help='takes a word; the clearest is kept (needs faster-whisper)'
     )
+    ap.add_argument('--style', default='clear', choices=list(STYLES), help='a bolder take (STYLES)')
+    ap.add_argument('--out', help='write here instead of audio/glyphs (for trying a style)')
     ARGS = ap.parse_args()
+    st = STYLES[ARGS.style]
+    LEN = st.get('len', LEN)
+    for name in VOICES:
+        o = dict(st.get(name, {}))
+        VOICES[name]['verb'] = dict(VOICES[name]['verb'], **o.pop('verb', {}))
+        VOICES[name].update(o)
     for name in ARGS.voice:
         for i in range(len(WORDS)):
             write(name, i, render(name, i))
