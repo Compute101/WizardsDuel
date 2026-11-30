@@ -280,7 +280,7 @@
       ],
       foes: [
         ['urzog', 0, 45, 33],
-        ['tusk_guard', 1, 43, 32],
+        ['tusk_guard', 0, 43, 32],
         ['tusk_guard', 0, 47, 32],
         ['tusk_hunter', 1, 41, 31],
         ['tusk_militia', 1, 49, 31]
