@@ -209,8 +209,12 @@ function showScreen(id) {
 // It fades out on the result overlay, back at the menus and for a practical at a dummy (mgStandalone), and starts
 // from the top for each new fight. Played through Web Audio so the loop has no gap (an <audio> loop of an MP3
 // pauses at the join); an <audio> element is the fallback. GAME_OPTIONS.music (Options → Battle music) turns it off.
+// A field battle (js/field_battle.js) plays it too, on the map. While a casting minigame is up it fades down to
+// BATTLE_MUSIC_DUCK of itself and the element's own soundscape plays (js/cast_sounds.js, castSoundsStart in each
+// launcher; Options → Casting sounds), stopping when the minigame screen goes.
 const BATTLE_MUSIC_SRC = 'audio/battle_theme.mp3?v=1',
-  BATTLE_MUSIC_VOL = 0.5;
+  BATTLE_MUSIC_VOL = 0.5,
+  BATTLE_MUSIC_DUCK = 0.12;
 const battleMusic = {
   ctx: null,
   buf: null,
@@ -231,7 +235,44 @@ function battleMusicWanted() {
     const e = document.getElementById(id);
     return !!(e && e.classList.contains('active'));
   };
-  return (active('battle-screen') || active('puzzle-screen')) && !active('overlay');
+  const field = typeof FieldBattle !== 'undefined' && FieldBattle.active();
+  return (active('battle-screen') || active('puzzle-screen') || field) && !active('overlay');
+}
+function castScreenUp() {
+  const e = document.getElementById('puzzle-screen');
+  return !!(e && e.classList.contains('active'));
+}
+// the battle music's volume: down while a casting minigame is up
+function battleMusicLevel() {
+  return castScreenUp() ? BATTLE_MUSIC_VOL * BATTLE_MUSIC_DUCK : BATTLE_MUSIC_VOL;
+}
+function applyBattleMusicLevel() {
+  const m = battleMusic,
+    v = battleMusicLevel();
+  if (m.level === v) return;
+  m.level = v;
+  try {
+    if (m.src && m.ctx) m.gain.gain.setTargetAtTime(v, m.ctx.currentTime, 0.25);
+    if (m.el && !m.el.paused) m.el.volume = v;
+  } catch (e) {}
+}
+// the element's soundscape for a casting minigame (stops in syncBattleMusic once the minigame screen goes)
+const WARD_THEME_ELEM = {
+  flameshield: 'fire',
+  frostarmor: 'ice',
+  shield: 'lightning',
+  foresight: 'arcane',
+  stoneskin: 'earth',
+  warpaint: 'dark',
+  airward: 'air',
+  waterward: 'water'
+};
+function castSoundsStart(el) {
+  try {
+    if (GAME_OPTIONS.castSfx === false || typeof CastSounds === 'undefined') return;
+    CastSounds.start(el || 'arcane', MG_WATCH_MS / 1000);
+    applyBattleMusicLevel();
+  } catch (e) {}
 }
 function battleMusicStart() {
   const m = battleMusic;
@@ -269,7 +310,8 @@ function battleMusicStart() {
       const t = m.ctx.currentTime;
       m.gain.gain.cancelScheduledValues(t);
       m.gain.gain.setValueAtTime(0, t);
-      m.gain.gain.linearRampToValueAtTime(BATTLE_MUSIC_VOL, t + 1.2);
+      m.level = battleMusicLevel();
+      m.gain.gain.linearRampToValueAtTime(m.level, t + 1.2);
       s.start();
       m.src = s;
       return;
@@ -281,7 +323,7 @@ function battleMusicStart() {
     }
     if (!m.el.paused) return;
     m.el.currentTime = 0;
-    m.el.volume = BATTLE_MUSIC_VOL;
+    m.el.volume = m.level = battleMusicLevel();
     const p = m.el.play();
     if (p && p.catch)
       p.catch(() => {
@@ -314,7 +356,11 @@ function battleMusicStop() {
   } catch (e) {}
 }
 function syncBattleMusic() {
+  try {
+    if (!castScreenUp() && typeof CastSounds !== 'undefined' && CastSounds.playing()) CastSounds.stop();
+  } catch (e) {}
   const want = battleMusicWanted();
+  if (want && battleMusic.on) applyBattleMusicLevel();
   if (want === battleMusic.on) return;
   battleMusic.on = want;
   if (want) battleMusicStart();
@@ -434,7 +480,19 @@ function showBracket(animate) {
 
 // ── BATTLE CANVAS ──────────────────────────────────────────
 const bc = document.getElementById('bcanvas');
-const bx = bc.getContext('2d');
+let bx = bc.getContext('2d');
+// ── Field battles (js/field_battle.js): while one runs, the duel plays its rounds on the Explore map. ──
+// It sets fieldHooks (null otherwise), which answer instead of the duel's own: where each seat stands and
+// its floor (seatX / seatOf / wizFeetY / wizMidY), the end of a round and of the battle (beginPickPhase /
+// showMultiEnd), who is acting (executeElemental / runRoundTicks), a Greater strike's burst (strikeTargets)
+// and aiming the player's pick (chooseTarget); the battle screen's own loop and sizing stay off
+// (battleLoop / resizeBC). The duel draws on whatever bx is: useBattleCtx(ctx) points it at another
+// canvas, useBattleCtx() back at its own.
+let fieldHooks = null;
+const bxOwn = bx;
+function useBattleCtx(ctx) {
+  bx = ctx || bxOwn;
+}
 
 // The canvas fills the stage between HUD and action bar. The scene itself (bW × bH) is at most
 // BC_MAX_ASPECT × the width tall — wizards, projectiles and floats are placed as fractions of bH,
@@ -445,6 +503,7 @@ const BC_MIN_ASPECT = 0.52,
   BC_MAX_ASPECT = 0.85;
 let bOffY = 0;
 function resizeBC() {
+  if (fieldHooks) return; // a field battle: the duel's scene keeps the map's size
   const stage = bc.parentElement;
   // hidden (the app in the background, or the screen not shown): keep the old size, or the canvas
   // shrinks to nothing and stays black when the player comes back
@@ -1321,6 +1380,7 @@ function wizGrow() {
   return PLAYERS.length > 2 ? WIZ_GROW_MANY : WIZ_GROW;
 }
 function wizFeetY() {
+  if (fieldHooks) return fieldHooks.feetY();
   return bH * (PLAYERS.length > 2 ? 0.88 : 0.92);
 }
 // wizSize(at) / wizMidY(at): pass a seat ('p1'…) or an x position (the nearest seat) to get that
@@ -1331,6 +1391,7 @@ function wizSize(at) {
   return at == null ? base : base * seatSpriteHeight(seatOf(at));
 }
 function seatOf(at) {
+  if (fieldHooks) return fieldHooks.seatOf(at);
   if (typeof at !== 'number') return at;
   let best = null,
     bd = Infinity;
@@ -1345,6 +1406,7 @@ function seatOf(at) {
 }
 // Upper body: where strikes land and effects play on a wizard
 function wizMidY(at) {
+  if (fieldHooks) return fieldHooks.midY(at);
   return wizFeetY() - wizSize(at) * 0.8;
 }
 // Two sprite kinds: the old 4x5 spritesheets above (facing left), or a single
@@ -3555,7 +3617,7 @@ function startBattleLoop() {
 // Per-frame VFX steps are tuned for 60 fps; fk scales them by real elapsed time
 let fk = 1;
 function battleLoop(ts) {
-  if (!battleRunning) return;
+  if (!battleRunning || fieldHooks) return; // a field battle: the map draws the fight
   battleRAF = requestAnimationFrame(battleLoop);
   // the stage changed size while we weren't looking (app switched away and back): fit it again
   {
@@ -6531,6 +6593,7 @@ function slotX(slot) {
   return bW * (0.13 + (0.74 * order.indexOf(slot)) / (PLAYERS.length - 1));
 }
 function seatX(who) {
+  if (fieldHooks) return fieldHooks.seatX(who);
   const base = slotX((gs && gs.seatAt && gs.seatAt[who]) || who);
   const p = gs && gs.pan;
   if (p && p.from[who] != null) {
@@ -6657,6 +6720,7 @@ function passPhone() {
 }
 
 function beginPickPhase() {
+  if (fieldHooks) return fieldHooks.roundEnd();
   if (!battleRunning || gameEnded) return;
   gs.pending = {};
   promptNextPicker();
@@ -6955,6 +7019,7 @@ function gateExits(done) {
 }
 
 function runRoundTicks() {
+  if (fieldHooks) fieldHooks.acting(null);
   deferWinCheck = true;
   activeSeats().forEach(tickRound);
   activeSeats().forEach(w => {
@@ -8586,6 +8651,10 @@ function hitsAllFoes(who, action) {
 }
 // Who a strike lands on: its target, then (for a Greater strike) every other foe
 function strikeTargets(who, action) {
+  const r = duelStrikeTargets(who, action);
+  return fieldHooks ? fieldHooks.strikeTargets(who, action, r) : r;
+}
+function duelStrikeTargets(who, action) {
   const foes = foesOf(who);
   if (!hitsAllFoes(who, action) || !foes.includes(action.target)) return [action.target];
   return [action.target]
@@ -8601,6 +8670,7 @@ function fanOut(who, tgts, proj, col) {
 
 // After the ritual: with more than one foe, the picker taps who the spell is aimed at
 function chooseTarget(who, action) {
+  if (fieldHooks && fieldHooks.chooseTarget(who, action)) return; // a field battle: aimed on the map
   const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
   const done = t => {
     action.target = t;
@@ -8871,6 +8941,7 @@ function executeSeal(who) {
   anim(who, 'shield', 700);
 }
 function executeElemental(who, action, cb) {
+  if (fieldHooks) fieldHooks.acting(who, action);
   const st = gs[who],
     x = seatX(who);
   if (inGate(who)) {
@@ -10592,8 +10663,9 @@ const GAME_OPTIONS = {
   diff: 'normal',
   ai: 'normal',
   music: true,
-  glyphSound: 'voice'
-}; // music: battle music on/off; glyphSound: 'voice' / 'chime' / 'off' (GLYPH SOUNDS)
+  castSfx: true,
+  glyphSound: 'wizard'
+}; // music: battle music on/off; castSfx: the casting minigames' soundscapes; glyphSound: 'wizard' / 'witch' / 'chime' / 'off' (GLYPH SOUNDS)
 try {
   Object.assign(GAME_OPTIONS, JSON.parse(localStorage.getItem('wd-options') || '{}'));
 } catch (e) {}
@@ -11736,6 +11808,7 @@ function eliminateSeats() {
 }
 // Results of a 3–4 wizard duel: the winner(s), then everyone else by when they were knocked out
 function showMultiEnd(team) {
+  if (fieldHooks) return fieldHooks.battleEnd(team);
   if (gameEnded) return;
   gameEnded = true;
   gs.myTurn = false;
@@ -12283,9 +12356,11 @@ const MG_SYMS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗
 // Every glyph has its own sound, so the sequence can be heard as well as seen. Each sequence glyph
 // sounds once as it appears in the watch phase (mgHear, called where a minigame first draws it;
 // noise and Dispel's decoys stay silent), and a correct tap (or a tile turned in the tile match) plays its chime. GAME_OPTIONS.glyphSound
-// (Options → Glyph sounds): 'voice' says the glyph's Wrenford name (the primers' names, ExploreStudy
-// NAMES) through the browser's speech synthesis over a quiet chime that keeps the timing exact;
-// 'chime' plays the chime alone; 'off'. With no speech synthesis, voice falls back to the chime.
+// (Options → Glyph sounds): 'wizard' / 'witch' say the glyph's Wrenford name (the primers' names,
+// ExploreStudy NAMES) in a recorded magical voice (audio/glyphs/<voice>/<index>.mp3, made by
+// tools/sfx/glyph_voices.py) over a soft chime; 'chime' plays the chime alone; 'off'. Until a
+// voice's clips have loaded (mgVoiceLoad, at the first tap and when the option changes), the chime
+// plays alone. The old 'voice' setting means 'wizard'.
 // Chimes: one note of D minor pentatonic per glyph (MG_GLYPH_NOTE, semitones from D4, so any
 // sequence sounds like a tune) in one of four timbres (MG_GLYPH_TONE).
 const MG_GLYPH_WORDS = [
@@ -12318,13 +12393,15 @@ const MG_GLYPH_TONE = [
   'bell'
 ];
 const MG_SOUND_VOL = 0.32;
-const mgSound = { ctx: null, voice: null, voices: false };
+const MG_VOICE_VOL = 0.9;
+const MG_VOICES = ['wizard', 'witch'];
+const mgSound = { ctx: null, bus: null, bufs: {}, loading: {}, playing: [] };
 function mgSoundMode() {
   let m;
   try {
     m = GAME_OPTIONS.glyphSound;
   } catch (e) {} // not declared yet during load
-  return m === 'off' || m === 'chime' ? m : 'voice';
+  return m === 'off' || m === 'chime' || m === 'witch' ? m : 'wizard';
 }
 function mgAudio() {
   try {
@@ -12339,33 +12416,27 @@ function mgAudio() {
     return null;
   }
 }
-// Phones only allow sound after a tap: open the audio and speech on the first one.
+// Fetch and decode a voice's twelve clips (once).
+function mgVoiceLoad(voice) {
+  if (!MG_VOICES.includes(voice) || mgSound.loading[voice]) return;
+  const ac = mgAudio();
+  if (!ac || !window.fetch) return;
+  mgSound.loading[voice] = true;
+  const bufs = (mgSound.bufs[voice] = []);
+  MG_GLYPH_WORDS.forEach((_, i) =>
+    fetch('audio/glyphs/' + voice + '/' + i + '.mp3')
+      .then(r => r.arrayBuffer())
+      .then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no)))
+      .then(b => (bufs[i] = b))
+      .catch(() => {})
+  );
+}
+// Phones only allow sound after a tap: open the audio on the first one and load the voice.
 function mgSoundUnlock() {
   mgAudio();
-  try {
-    if (window.speechSynthesis && !mgSound.voices) {
-      mgSound.voices = true;
-      const u = new SpeechSynthesisUtterance(' ');
-      u.volume = 0;
-      speechSynthesis.speak(u);
-    }
-  } catch (e) {}
+  mgVoiceLoad(mgSoundMode());
 }
 ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, mgSoundUnlock, { passive: true }));
-// An English voice, a deeper one if the device has a choice of names it knows.
-function mgPickVoice() {
-  try {
-    const vs = speechSynthesis.getVoices();
-    if (!vs.length) return null;
-    const en = vs.filter(v => /^en/i.test(v.lang));
-    const pool = en.length ? en : vs;
-    const pref = pool.find(v => /daniel|arthur|george|male|uk|gb/i.test(v.name + ' ' + v.lang)) || pool[0];
-    mgSound.voice = pref;
-    return pref;
-  } catch (e) {
-    return null;
-  }
-}
 function mgChime(ai, vol) {
   const ac = mgAudio();
   if (!ac || ac.state !== 'running') return;
@@ -12432,17 +12503,27 @@ function mgChime(ai, vol) {
     a.stop(t + len);
   }
 }
-function mgSpeak(ai) {
+// Say a glyph's name in the chosen voice; false if its clip isn't loaded yet.
+function mgSpeak(ai, voice) {
+  const ac = mgAudio(),
+    b = (mgSound.bufs[voice] || [])[ai];
+  if (!ac || ac.state !== 'running' || !b) {
+    mgVoiceLoad(voice);
+    return false;
+  }
   try {
-    if (!window.speechSynthesis) return false;
-    const u = new SpeechSynthesisUtterance(MG_GLYPH_WORDS[ai]);
-    const vc = mgSound.voice || mgPickVoice();
-    if (vc) u.voice = vc;
-    u.lang = vc ? vc.lang : 'en-GB';
-    u.rate = 1.15;
-    u.pitch = 0.75;
-    u.volume = 1;
-    speechSynthesis.speak(u);
+    if (!mgSound.bus) {
+      mgSound.bus = ac.createGain();
+      mgSound.bus.connect(ac.destination);
+    }
+    mgSound.bus.gain.cancelScheduledValues(ac.currentTime);
+    mgSound.bus.gain.setValueAtTime(MG_VOICE_VOL, ac.currentTime);
+    const src = ac.createBufferSource();
+    src.buffer = b;
+    src.connect(mgSound.bus);
+    src.onended = () => (mgSound.playing = mgSound.playing.filter(x => x !== src));
+    src.start();
+    mgSound.playing.push(src);
     return true;
   } catch (e) {
     return false;
@@ -12454,16 +12535,25 @@ function mgHear(o, ai) {
   o._heard = true;
   const mode = mgSoundMode();
   if (mode === 'off') return;
-  if (mode === 'voice' && mgSpeak(ai)) mgChime(ai, 0.45);
+  if (typeof CastSounds !== 'undefined') CastSounds.dip(MG_VOICES.includes(mode) ? 1.1 : 0.8); // the soundscape steps back for it
+  if (MG_VOICES.includes(mode) && mgSpeak(ai, mode)) mgChime(ai, 0.3);
   else mgChime(ai);
 }
 // A correct tap in the input phase: its chime.
 function mgTapSound(ai) {
   if (mgSoundMode() !== 'off') mgChime(ai, 0.8);
 }
+// The minigame is over: fade out any name still sounding.
 function mgSoundStop() {
+  const ac = mgSound.ctx;
+  if (!ac || !mgSound.bus || !mgSound.playing.length) return;
   try {
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    const t = ac.currentTime;
+    mgSound.bus.gain.cancelScheduledValues(t);
+    mgSound.bus.gain.setValueAtTime(mgSound.bus.gain.value, t);
+    mgSound.bus.gain.linearRampToValueAtTime(0, t + 0.25);
+    mgSound.playing.forEach(src => src.stop(t + 0.3));
+    mgSound.playing = [];
   } catch (e) {}
 }
 const MG_FAIL_MS = 1300,
@@ -12791,6 +12881,7 @@ function mgEnd(ok, info, cb) {
 }
 
 function launchBuffTileMatch(spell, spellId, who, cb) {
+  castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
   const SPELL_THEMES = {
@@ -13190,6 +13281,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
 
 // ── PUZZLE: PATTERN ECHO (Fire) ────────────────────────────
 function launchPatternEcho(spell, cb) {
+  castSoundsStart('fire');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ember Rune Rising';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -13809,6 +13901,7 @@ function mgGlyphGame(spell, cb, opts) {
 // Noise glyphs streak sideways on the wind; thin wind lines curl across a pale sky.
 const GALE_TRAVEL_MS = MG_GLYPH_MS * 1.15; // left edge to right edge
 function launchGalePattern(spell, cb) {
+  castSoundsStart('air');
   mgGlyphGame(spell, cb, {
     title: 'Gale of Runes',
     watchText: 'Catch the white runes on the wind!',
@@ -13936,6 +14029,7 @@ function launchGalePattern(spell, cb) {
 const TIDE_RISE_MS = 500,
   TIDE_SINK_MS = 500;
 function launchTidePattern(spell, cb) {
+  castSoundsStart('water');
   mgGlyphGame(spell, cb, {
     title: 'Tide of Runes',
     watchText: 'Watch the white runes surface!',
@@ -14068,6 +14162,7 @@ function launchTidePattern(spell, cb) {
 // ── PUZZLE: ROCKFALL PATTERN (Physical) ────────────────────
 // Rune-carved boulders drop from the cave roof and slam into the floor, then rest there.
 function launchRockfallPattern(spell, cb) {
+  castSoundsStart('earth');
   let done = false;
   document.getElementById('pztitle').textContent = 'Stone Rune Fall';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -14571,6 +14666,7 @@ function launchRockfallPattern(spell, cb) {
 
 // ── PUZZLE: LIGHTNING PATTERN ─────────────────────────────
 function launchLightningPattern(spell, cb) {
+  castSoundsStart('lightning');
   let done = false;
   document.getElementById('pztitle').textContent = 'Thunderstrike Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15000,6 +15096,7 @@ function launchLightningPattern(spell, cb) {
 // ── PUZZLE: SHADOW CIRCLE PATTERN (Dark) ──────────────────
 // Runes rise out of the centre of a slowly turning purple moon circle, then orbit it.
 function launchShadowCirclePattern(spell, cb) {
+  castSoundsStart('dark');
   let done = false;
   document.getElementById('pztitle').textContent = 'Shadow Circle';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15484,6 +15581,7 @@ function launchShadowCirclePattern(spell, cb) {
 
 // ── PUZZLE: ICE PATTERN (Frost Crystal Glyph) ────────────────────────────
 function launchIcePattern(spell, cb) {
+  castSoundsStart('ice');
   let done = false;
   document.getElementById('pztitle').textContent = 'Frost Crystal Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15866,6 +15964,7 @@ function launchIcePattern(spell, cb) {
 
 // ── PUZZLE: ARCANE PATTERN (Ether Drift) ─────────────────────────────
 function launchArcanePattern(spell, cb) {
+  castSoundsStart('arcane');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ether Drift Sigil';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -16235,6 +16334,7 @@ function launchArcanePattern(spell, cb) {
 
 // ── PUZZLE: DISPEL PATTERN (Veil Unravelling) ─────────────────────────────
 function launchDispelPattern(spell, cb) {
+  castSoundsStart('dispel');
   let done = false;
   document.getElementById('pztitle').textContent = 'Veil Unravelling';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -18075,6 +18175,11 @@ window.addEventListener('DOMContentLoaded', () => {
       .querySelectorAll('[data-music]')
       .forEach(b => b.classList.toggle('on', (b.dataset.music === 'on') === (GAME_OPTIONS.music !== false)));
     optOv
+      .querySelectorAll('[data-castsfx]')
+      .forEach(b =>
+        b.classList.toggle('on', (b.dataset.castsfx === 'on') === (GAME_OPTIONS.castSfx !== false))
+      );
+    optOv
       .querySelectorAll('[data-glyphsound]')
       .forEach(b => b.classList.toggle('on', b.dataset.glyphsound === mgSoundMode()));
     document.getElementById('op-limit-group').style.display = GAME_OPTIONS.longDuels === 'draw' ? '' : 'none';
@@ -18098,10 +18203,17 @@ window.addEventListener('DOMContentLoaded', () => {
     if (b.dataset.long) GAME_OPTIONS.longDuels = b.dataset.long;
     else if (b.dataset.limit) GAME_OPTIONS.roundLimit = +b.dataset.limit;
     else if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
+    else if (b.dataset.castsfx) GAME_OPTIONS.castSfx = b.dataset.castsfx === 'on';
     else if (b.dataset.glyphsound) {
       GAME_OPTIONS.glyphSound = b.dataset.glyphsound;
-      if (GAME_OPTIONS.glyphSound === 'voice') mgSpeak(8);
-      else if (GAME_OPTIONS.glyphSound === 'chime') mgChime(8);
+      const m = GAME_OPTIONS.glyphSound;
+      if (MG_VOICES.includes(m)) {
+        // let them hear it: once loaded, the voice says "Star"
+        mgVoiceLoad(m);
+        const t0 = Date.now(),
+          try1 = () => mgSpeak(7, m) || (Date.now() - t0 < 4000 && setTimeout(try1, 150));
+        try1();
+      } else if (m === 'chime') mgChime(7);
     } else return;
     saveOptions();
     renderOptions();

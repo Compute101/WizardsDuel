@@ -1563,8 +1563,10 @@
     scene: s => setScene(s),
     dialog: (t, x) => showDialog(t, x),
     toast: m => toast(m),
+    ctx: () => ctx, // the duel draws its fighters and effects straight onto the map's canvas
     placeHero: p => {
       if (p) {
+        wiz.hidden = !!p.hide; // the battle draws the hero itself (the duel's drawWiz)
         heroAt = { x: p.x, y: p.y };
         wiz.x = p.x;
         wiz.y = p.y;
@@ -1634,7 +1636,16 @@
       units,
       cx: me.tx,
       cy: me.ty,
-      onEnd: res => fieldEnd(res, groups)
+      onEnd: res => fieldEnd(res, groups),
+      // if it can't be fought on the map, fight it on the battle screen as before
+      fallback: () => {
+        fieldMode = false;
+        try {
+          fight(a);
+        } finally {
+          fieldMode = true;
+        }
+      }
     });
   }
   function fieldStart(o) {
@@ -1644,14 +1655,38 @@
     target = null;
     heroAt = null;
     save();
-    if (!FieldB.start(o)) return;
+    let ok = false;
+    try {
+      ok = FieldB.start(o);
+    } catch (e) {
+      console.error('field battle failed to start', e);
+      FieldB.abort();
+    }
+    if (!ok) {
+      if (o.fallback) {
+        toast('The fight moves to the battle screen.');
+        o.fallback();
+      }
+      return;
+    }
     syncMusic();
   }
   function fieldEnd(res, groups) {
     const key = wizKeys[wizIdx];
+    wiz.hidden = false;
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
+    }
+    if (res.aborted) {
+      // it broke off (an error, or you left Explore): you keep your HP, the foes stay where they are
+      vit[key] = Math.max(1, Math.round(res.heroHp));
+      grace = ECHO.grace * 2;
+      if (res.aborted !== 'left') toast('The fight breaks off.');
+      renderHp();
+      syncMusic();
+      save();
+      return;
     }
     addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
     vit[key] = res.won
@@ -2258,6 +2293,7 @@
       el.hint.classList.add('fade');
     } else {
       wiz.seated = false;
+      wiz.hidden = false;
       wiz.standAt = null;
       sayFace = null;
       last = performance.now();
@@ -4824,6 +4860,13 @@
     el.cv.addEventListener('pointerdown', e => {
       if (scene) {
         el.cv.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        // two fingers in a scene that zooms (a field battle): a pinch, not a drag or a tap
+        if (touches.size === 2 && scene.zoomBy) {
+          pinch = { d: spread(), scene: true };
+          sceneDrag = null;
+          return;
+        }
         sceneDrag = { x: e.clientX, y: e.clientY, moved: 0 };
         return;
       }
@@ -4841,6 +4884,15 @@
       dragging = true;
     });
     el.cv.addEventListener('pointermove', e => {
+      if (scene && pinch && pinch.scene) {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2 && scene.zoomBy) {
+          const d = spread();
+          scene.zoomBy(d / pinch.d);
+          pinch.d = d;
+        }
+        return;
+      }
       if (scene && sceneDrag) {
         const dx = e.clientX - sceneDrag.x,
           dy = e.clientY - sceneDrag.y;
@@ -4865,11 +4917,18 @@
       'wheel',
       e => {
         e.preventDefault();
-        setZoom(zoomGoal * Math.exp(-e.deltaY * 0.0015));
+        if (scene && scene.zoomBy) scene.zoomBy(Math.exp(-e.deltaY * 0.0015));
+        else setZoom(zoomGoal * Math.exp(-e.deltaY * 0.0015));
       },
       { passive: false }
     );
     const up = e => {
+      if (scene && pinch && pinch.scene) {
+        touches.delete(e.pointerId);
+        if (touches.size < 2) pinch = null;
+        return;
+      }
+      if (scene) touches.delete(e.pointerId);
       if (scene && sceneDrag) {
         if (sceneDrag.moved <= 10 && scene.tap) {
           const b = el.cv.getBoundingClientRect();
@@ -5332,8 +5391,7 @@
     musicFade = 0;
   function mapMusic() {
     if (!MAP) return null;
-    if (FieldB && FieldB.active() && (typeof GAME_OPTIONS === 'undefined' || GAME_OPTIONS.music !== false))
-      return 'audio/battle_theme.mp3'; // a field battle: the battle theme, on the map
+    if (FieldB && FieldB.active()) return null; // a field battle: js/game.js plays the battle theme (it used to play here too, twice over)
     if (MAP.interior) {
       const o = roomSpec && roomSpec.outside,
         d = o && mapCache[o.map];
@@ -5907,6 +5965,7 @@
   }
   const SEAT_CROP = 0.6; // seated on a bench (a lecture): the upper body, the bench hides the rest
   function drawWizard(t) {
+    if (wiz.hidden) return;
     if (!wiz.seated) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
@@ -6637,6 +6696,7 @@
     }
   }
   function close() {
+    if (FieldB && FieldB.active()) FieldB.fail('left'); // never leave the duel pointed at the map
     closeChart();
     save();
     stopTheme();
