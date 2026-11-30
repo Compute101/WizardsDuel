@@ -5250,8 +5250,7 @@
     musicFade = 0;
   function mapMusic() {
     if (!MAP) return null;
-    if (FieldB && FieldB.active() && (typeof GAME_OPTIONS === 'undefined' || GAME_OPTIONS.music !== false))
-      return 'audio/battle_theme.mp3'; // a field battle: the battle theme, on the map
+    if (FieldB && FieldB.active()) return null; // a field battle: js/game.js plays the battle theme (it used to play here too, twice over)
     if (MAP.interior) {
       const o = roomSpec && roomSpec.outside,
         d = o && mapCache[o.map];

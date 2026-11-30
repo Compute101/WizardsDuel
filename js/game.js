@@ -209,8 +209,12 @@ function showScreen(id) {
 // It fades out on the result overlay, back at the menus and for a practical at a dummy (mgStandalone), and starts
 // from the top for each new fight. Played through Web Audio so the loop has no gap (an <audio> loop of an MP3
 // pauses at the join); an <audio> element is the fallback. GAME_OPTIONS.music (Options → Battle music) turns it off.
+// A field battle (js/field_battle.js) plays it too, on the map. While a casting minigame is up it fades down to
+// BATTLE_MUSIC_DUCK of itself and the element's own soundscape plays (js/cast_sounds.js, castSoundsStart in each
+// launcher; Options → Casting sounds), stopping when the minigame screen goes.
 const BATTLE_MUSIC_SRC = 'audio/battle_theme.mp3?v=1',
-  BATTLE_MUSIC_VOL = 0.5;
+  BATTLE_MUSIC_VOL = 0.5,
+  BATTLE_MUSIC_DUCK = 0.12;
 const battleMusic = {
   ctx: null,
   buf: null,
@@ -231,7 +235,44 @@ function battleMusicWanted() {
     const e = document.getElementById(id);
     return !!(e && e.classList.contains('active'));
   };
-  return (active('battle-screen') || active('puzzle-screen')) && !active('overlay');
+  const field = typeof FieldBattle !== 'undefined' && FieldBattle.active();
+  return (active('battle-screen') || active('puzzle-screen') || field) && !active('overlay');
+}
+function castScreenUp() {
+  const e = document.getElementById('puzzle-screen');
+  return !!(e && e.classList.contains('active'));
+}
+// the battle music's volume: down while a casting minigame is up
+function battleMusicLevel() {
+  return castScreenUp() ? BATTLE_MUSIC_VOL * BATTLE_MUSIC_DUCK : BATTLE_MUSIC_VOL;
+}
+function applyBattleMusicLevel() {
+  const m = battleMusic,
+    v = battleMusicLevel();
+  if (m.level === v) return;
+  m.level = v;
+  try {
+    if (m.src && m.ctx) m.gain.gain.setTargetAtTime(v, m.ctx.currentTime, 0.25);
+    if (m.el && !m.el.paused) m.el.volume = v;
+  } catch (e) {}
+}
+// the element's soundscape for a casting minigame (stops in syncBattleMusic once the minigame screen goes)
+const WARD_THEME_ELEM = {
+  flameshield: 'fire',
+  frostarmor: 'ice',
+  shield: 'lightning',
+  foresight: 'arcane',
+  stoneskin: 'earth',
+  warpaint: 'dark',
+  airward: 'air',
+  waterward: 'water'
+};
+function castSoundsStart(el) {
+  try {
+    if (GAME_OPTIONS.castSfx === false || typeof CastSounds === 'undefined') return;
+    CastSounds.start(el || 'arcane', MG_WATCH_MS / 1000);
+    applyBattleMusicLevel();
+  } catch (e) {}
 }
 function battleMusicStart() {
   const m = battleMusic;
@@ -269,7 +310,8 @@ function battleMusicStart() {
       const t = m.ctx.currentTime;
       m.gain.gain.cancelScheduledValues(t);
       m.gain.gain.setValueAtTime(0, t);
-      m.gain.gain.linearRampToValueAtTime(BATTLE_MUSIC_VOL, t + 1.2);
+      m.level = battleMusicLevel();
+      m.gain.gain.linearRampToValueAtTime(m.level, t + 1.2);
       s.start();
       m.src = s;
       return;
@@ -281,7 +323,7 @@ function battleMusicStart() {
     }
     if (!m.el.paused) return;
     m.el.currentTime = 0;
-    m.el.volume = BATTLE_MUSIC_VOL;
+    m.el.volume = m.level = battleMusicLevel();
     const p = m.el.play();
     if (p && p.catch)
       p.catch(() => {
@@ -314,7 +356,11 @@ function battleMusicStop() {
   } catch (e) {}
 }
 function syncBattleMusic() {
+  try {
+    if (!castScreenUp() && typeof CastSounds !== 'undefined' && CastSounds.playing()) CastSounds.stop();
+  } catch (e) {}
   const want = battleMusicWanted();
+  if (want && battleMusic.on) applyBattleMusicLevel();
   if (want === battleMusic.on) return;
   battleMusic.on = want;
   if (want) battleMusicStart();
@@ -10576,7 +10622,14 @@ function elemTickEffects(who) {
 // ── OPTIONS (⚙ on the title screen; kept in this browser) ──
 // longDuels: 'draw' ends a duel that reaches roundLimit as a draw; 'sudden' starts sudden death instead
 // diff / ai: ritual difficulty (diffName) and opponent AI (aiDifficulty)
-const GAME_OPTIONS = { longDuels: 'draw', roundLimit: 50, diff: 'normal', ai: 'normal', music: true }; // music: battle music on/off
+const GAME_OPTIONS = {
+  longDuels: 'draw',
+  roundLimit: 50,
+  diff: 'normal',
+  ai: 'normal',
+  music: true,
+  castSfx: true
+}; // music: battle music on/off; castSfx: the casting minigames' sounds
 try {
   Object.assign(GAME_OPTIONS, JSON.parse(localStorage.getItem('wd-options') || '{}'));
 } catch (e) {}
@@ -12501,6 +12554,7 @@ function mgEnd(ok, info, cb) {
 }
 
 function launchBuffTileMatch(spell, spellId, who, cb) {
+  castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
   const SPELL_THEMES = {
@@ -12899,6 +12953,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
 
 // ── PUZZLE: PATTERN ECHO (Fire) ────────────────────────────
 function launchPatternEcho(spell, cb) {
+  castSoundsStart('fire');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ember Rune Rising';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -13513,6 +13568,7 @@ function mgGlyphGame(spell, cb, opts) {
 // Noise glyphs streak sideways on the wind; thin wind lines curl across a pale sky.
 const GALE_TRAVEL_MS = MG_GLYPH_MS * 1.15; // left edge to right edge
 function launchGalePattern(spell, cb) {
+  castSoundsStart('air');
   mgGlyphGame(spell, cb, {
     title: 'Gale of Runes',
     watchText: 'Catch the white runes on the wind!',
@@ -13640,6 +13696,7 @@ function launchGalePattern(spell, cb) {
 const TIDE_RISE_MS = 500,
   TIDE_SINK_MS = 500;
 function launchTidePattern(spell, cb) {
+  castSoundsStart('water');
   mgGlyphGame(spell, cb, {
     title: 'Tide of Runes',
     watchText: 'Watch the white runes surface!',
@@ -13772,6 +13829,7 @@ function launchTidePattern(spell, cb) {
 // ── PUZZLE: ROCKFALL PATTERN (Physical) ────────────────────
 // Rune-carved boulders drop from the cave roof and slam into the floor, then rest there.
 function launchRockfallPattern(spell, cb) {
+  castSoundsStart('earth');
   let done = false;
   document.getElementById('pztitle').textContent = 'Stone Rune Fall';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -14273,6 +14331,7 @@ function launchRockfallPattern(spell, cb) {
 
 // ── PUZZLE: LIGHTNING PATTERN ─────────────────────────────
 function launchLightningPattern(spell, cb) {
+  castSoundsStart('lightning');
   let done = false;
   document.getElementById('pztitle').textContent = 'Thunderstrike Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -14700,6 +14759,7 @@ function launchLightningPattern(spell, cb) {
 // ── PUZZLE: SHADOW CIRCLE PATTERN (Dark) ──────────────────
 // Runes rise out of the centre of a slowly turning purple moon circle, then orbit it.
 function launchShadowCirclePattern(spell, cb) {
+  castSoundsStart('dark');
   let done = false;
   document.getElementById('pztitle').textContent = 'Shadow Circle';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15182,6 +15242,7 @@ function launchShadowCirclePattern(spell, cb) {
 
 // ── PUZZLE: ICE PATTERN (Frost Crystal Glyph) ────────────────────────────
 function launchIcePattern(spell, cb) {
+  castSoundsStart('ice');
   let done = false;
   document.getElementById('pztitle').textContent = 'Frost Crystal Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15562,6 +15623,7 @@ function launchIcePattern(spell, cb) {
 
 // ── PUZZLE: ARCANE PATTERN (Ether Drift) ─────────────────────────────
 function launchArcanePattern(spell, cb) {
+  castSoundsStart('arcane');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ether Drift Sigil';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15929,6 +15991,7 @@ function launchArcanePattern(spell, cb) {
 
 // ── PUZZLE: DISPEL PATTERN (Veil Unravelling) ─────────────────────────────
 function launchDispelPattern(spell, cb) {
+  castSoundsStart('dispel');
   let done = false;
   document.getElementById('pztitle').textContent = 'Veil Unravelling';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -17766,6 +17829,11 @@ window.addEventListener('DOMContentLoaded', () => {
     optOv
       .querySelectorAll('[data-music]')
       .forEach(b => b.classList.toggle('on', (b.dataset.music === 'on') === (GAME_OPTIONS.music !== false)));
+    optOv
+      .querySelectorAll('[data-castsfx]')
+      .forEach(b =>
+        b.classList.toggle('on', (b.dataset.castsfx === 'on') === (GAME_OPTIONS.castSfx !== false))
+      );
     document.getElementById('op-limit-group').style.display = GAME_OPTIONS.longDuels === 'draw' ? '' : 'none';
     document.getElementById('op-long-help').textContent =
       GAME_OPTIONS.longDuels === 'draw'
@@ -17787,6 +17855,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (b.dataset.long) GAME_OPTIONS.longDuels = b.dataset.long;
     else if (b.dataset.limit) GAME_OPTIONS.roundLimit = +b.dataset.limit;
     else if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
+    else if (b.dataset.castsfx) GAME_OPTIONS.castSfx = b.dataset.castsfx === 'on';
     else return;
     saveOptions();
     renderOptions();
