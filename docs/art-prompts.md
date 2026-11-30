@@ -170,10 +170,18 @@ right, the house style of the people above. A **wooden two-seat saddle frame** (
 fittings) is strapped on its back, and **two Albra dwarves** ride it (Anvilfells mail, beards in iron rings): one
 steers with reins at the front, the other sits behind with a crossbow or a hammer. The badger is broad, low and
 heavy-shouldered, with the striped face, long claws and small fierce eyes. Nine coats, one picture each or one
-picture recoloured: Whitesoot, Whitesmoke, Whitetinder (white-pale), Silversoot (silver-grey), Bluesmoke
-(blue-grey), Greytinder (grey with rust), Goldsoot, Goldsmoke, Goldtinder (gold-brown). Also one with no riders, for
-a mount at a stable. Files to come: `sprites/badgers/<coat>.png`; nothing uses them yet (where they first appear
-is still to decide: Stonedeep, the Delve, a dwarven cavalry foe, or a mount to buy).
+picture recoloured, from the old game's two genes (colour by pattern): **White**, **Silver / Blue / Grey**, **Gold**
+(yellow stripes) by **Soot** (heavy and strong), **Smoke** (lean and quick), **Tinder** (bright-eyed, brown belly):
+Whitesoot, Whitesmoke, Whitetinder, Silversoot, Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. Also one
+with no riders, for a pen, and a **cub**. Files to come: `sprites/badgers/<coat>.png`; nothing uses them yet. The
+plan (an established hold that breeds them, the Greatspine they came from) is `docs/badger-design.md`.
+
+**Wild Spine badgers:** the same beast untamed in the Greatspine's snow, scarred, shaggier, no saddle; a huge old
+boar badger for a boss.
+
+**The deep dwarves' giant mole:** a mole the size of a King Badger, near-blind with tiny eyes, a pink star-shaped
+nose, enormous spade-claws, velvety black fur, a harness of dark iron with blue rune-plates; a pale hooded deep
+dwarf (see 1f) riding on its shoulders with a lantern.
 
 ## 2. Places (tilesets and backdrops)
 
