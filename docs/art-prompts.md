@@ -206,6 +206,60 @@ dwarf (see 1f) riding on its shoulders with a lantern.
 Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
 sheet is still wanted: its piece list is in Part 2, 5b.
 
+**Anvilmoot, the great hold** (planned; the King Badgers' home, `docs/badger-design.md`). The greatest of the three
+Anvilfells holds of Albra's dwarves, the one the range is named for, where the holds meet: proud, prosperous, old,
+**not ruined**. Grey granite dressed in big square blocks, carved knotwork and anvil emblems, bronze and copper
+fittings gone green, red-and-gold banners, braziers and lanterns, snow on the high ledges, pines. Four sheets in the
+shared tileset prompt's style (attach `tileset_source.png` and `tileset4_source.png`; a cottage is about 220 × 265,
+a ground tile about 100 px), then a backdrop and the people. Nothing exists yet; the map would be
+`tools/mapgen/anvilmoot.js`.
+
+- **Sheet 42, the hold's face** (`sprites/ruins/tileset42_source.png`). [PIECES]: *the Great Gate: a huge pair of
+  carved stone doors in a cliff face, an anvil and crossed hammers over them, two giant stone dwarf kings either side
+  holding hammers, braziers burning, about four cottages wide; a length of cliff face (plain), a length of cliff face
+  with a carved window row (lit at night), a cliff corner; a stone stair cut into the rock going up, and a landing; a
+  terrace wall with a parapet; three dwarf houses built into the rock (a carved doorway and windows in the face,
+  a turf-roofed porch, a chimney cut through the rock above); the Moot-Hall's front (a pillared hall cut into the
+  mountain, a great round window, banners); a smithy with a forge glowing under a stone hood, an anvil, a quench
+  trough; an ore-cart rail track (straight, curve, end) with two carts; a stone well with a bronze winch; a market
+  stall with a striped awning; barrels of ale, a stack of ingots, crates of ore; a red-and-gold anvil banner on a
+  pole; a carved standing stone of the founders; a bronze lantern post; snowy boulders, pines and a dead pine for the
+  edges.*
+- **Sheet 43, the badger pens** (`tileset43_source.png`): the stables of the King Badgers, **sized for beasts as big
+  as a carthorse** (a stall door about 1.6 cottage-doors tall). [PIECES]: *a long stone stable range with three big
+  stall doors (arched, iron-banded, one open showing straw inside), its end and its back; a single big stall, door
+  open and door shut; a fenced paddock: stout timber rails with stone posts (straight, corner, gate open, gate
+  shut); a straw-floored pen tile and its edges; a muddy pen tile; a feeding trough (stone), a water trough (stone,
+  water in it), a hay rack; a muck heap with a fork stuck in it, a wheelbarrow of straw, a stack of straw bales;
+  **the worm farm**: long stone beds of dark earth with fat pink giant worms (as long as a man's arm) poking out, a
+  bed being dug, a bucket of worms, a covered worm shed; a saddle rack holding a two-seat badger saddle frame
+  (a small railed wooden seat for two, iron fittings); a harness peg wall with reins and collars; a badger-sized
+  bathing pool; the Badgermaster's lodge (a small stone house with a badger's head carved over the door); a notice
+  board of cub records; a bucket of potions (green and red bottles in a crate).*
+- **Sheet 44, inside the hold** (`tileset44_source.png`): rooms are built from the room sheets (10–13), so this is
+  the dwarf furniture they lack. [PIECES]: *a carved stone throne for the Moot; a long feasting table with benches;
+  a great hearth with an anvil carved over it; a row of dwarf beds in stone alcoves; a forge-hearth for a room; an
+  ale barrel on a stand with a tap; a rack of hammers and axes; a cabinet of ore specimens; a tapestry of badger
+  riders; a stone floor tile (dressed granite), a floor tile with a carved knotwork border, a red-and-gold rug; a
+  wall piece of dressed granite, the same with a carved niche and a lamp, the same with a tapestry.*
+- **Sheet 45, ground** (`tileset45_source.png`): *dressed granite paving and its edges and corners (a 3 × 3 set like
+  the cobble set on sheet 3), snowy rock ground and its edges onto grass, a rough mountain path.*
+
+**The Anvilmoot backdrop** (`backgrounds/anvilmoot.jpg`, 1672 × 941, the shared backdrop prompt, attach
+`backgrounds/ruins.jpg`): *the badger paddocks of a great dwarf hold at the foot of a mountain: a cliff face cut with
+carved windows and a huge carved gate behind, timber-and-stone paddock fences, straw and churned mud, stone troughs,
+braziers, snow on the high ledges, a cold clear morning; no figures.* Where badgers get loose and are calmed.
+
+**Anvilmoot's people** (the format of the people above; drop them at `sprites/folk/<id>.png`, faces
+`portraits/small/<id>.jpg`): *`am_badgermaster`: the Badgermaster, an old broad dwarf woman with a grey braided
+beard-plait and a leather apron over mail, a long goad in one hand and a bucket of worms in the other, scarred
+forearms, a proud kind face; `am_groom`: a young dwarf stable hand with a pitchfork and straw in his hair; `am_rider`:
+a badger rider in red-and-gold over mail, a crossbow on her back, a riding helm with a badger-stripe crest;
+`am_thane`: the Thane of Anvilmoot, a stately dwarf lord in a gold-trimmed red cloak, a crown of anvils, a great
+hammer of office.*
+
+The King Badgers themselves are in 1g above (three pattern sprites in greys, recoloured by the game, a cub).
+
 **The Tusk March** (`sprites/ruins/tileset39_source.png`; the generators `tools/mapgen/tusk_mire.js`, `tusk_scrub.js`
 and `tusk_march.js` place each piece once it's cut, registry ids `piece_tm_*`): the Tuskholders' own things. Until
 then their line is logs and stones, their farms are plots, pens and harvest, and the shrine stands in with the

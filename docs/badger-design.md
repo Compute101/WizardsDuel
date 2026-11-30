@@ -71,11 +71,17 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **The deep dwarves' giant moles** are all three: **ridden** (mole cavalry), **wild** in the deep places, and
   **set loose** on intruders when one is too fierce to tame.
 
+- **A calmed badger shows it with VFX** (an effect over it, not a pose to draw).
+- **A cub takes a real-world week to grow up.** Care for it **every day** for a good result, but no more than
+  about **10 real-world minutes a day**: feed it, water it, muck out, keep it with its mother, a potion if it's
+  sick. So it runs on the real clock (the save keeps the date of each day's care), not the game's day and night.
+- **Anvilmoot needs art first**: the briefs are in `docs/art-prompts.md` (2. Places, "Anvilmoot, the great hold":
+  sheets 42–45, a backdrop, the Badgermaster and her people).
+
 ## Still to decide
 
-- How a calmed badger shows it (lies down, eats from your hand?).
-- How long a cub takes to grow up, and what a grown one is for (sold to the riders, given as a mark of honour).
-- The Anvilmoot map itself (no art for a dwarf hold yet).
+- What a grown badger is for (sold to the riders, given as a mark of honour).
+- What a missed day of care does (a cub that's sicker, smaller, wilder?).
 
 ## Art
 
