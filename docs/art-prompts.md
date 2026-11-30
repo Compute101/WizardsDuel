@@ -78,20 +78,31 @@ walls carved with runes, rails and an ore cart, a rough tunnel mouth into raw ro
 ore in the walls, a floor wide enough for a fight in the foreground. Painted, moody, no people.* Then set
 `arena:'mine'` in `leadFight` in `js/mine.js` and in the five `mine_*` entries in `fighters.json`.
 
-## 1d. The Front Lines: the Tuskholders (and the Dominion's conscripts)
+## 1d. The Front Lines: the Tuskholders (and the Dominion)
 
 The Front Lines (`docs/frontlines-design.md`) pits your Dominion squad against the **Tuskholders**: settled
-orcs with farms, walled holds and their own faith (the ancestors and the spiral), defending their land.
-Their captain is the user's art (Urzog, `sprites/frontline/urzog.png`). His people stand in with the
-Moriquende's raider orcs, who look like what the Tuskholders are not. Same format as the people above, with
-Urzog's sprite attached as the style reference (`sprites/frontline/source/urzog.png`), black or green background;
-drop the files at `sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`,
-ids `tusk_militia`, `tusk_guard`; the game uses them as soon as they're there).
+orcs, pig and vegetable farmers on family holdings, with walled towns and their own faith (the ancestors and the
+spiral), and a standing host of real soldiers. **Their soldiers wear bone and furs, well made and well kept**
+(the user's brief): not ragged raiders. Their captain is the user's art (Urzog, `sprites/frontline/urzog.png`),
+whose more tribal look is the Spirit-Speakers' traditional dress. Everyone else stands in with the Moriquende's
+raider orcs, who look like what the Tuskholders are not. Same format as the people above, with Urzog's sprite
+attached as the style reference (`sprites/frontline/source/urzog.png`), black or green background; drop the files
+at `sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`; the game uses
+each as soon as it's there).
 
 | File | Stands in now | Used by | [DESCRIPTION] |
 |---|---|---|---|
-| `tusk_militia.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_militia` | a Tuskhold militiaman: a green-skinned orc farmer called out with the muster, short tusks, a tired weathered face, a linen smock under a quilted jerkin, a red family rag tied round one arm, a boar-spear taken down from over the hearth held two-handed, a sickle at his belt, worn boots. Standing his ground, not charging |
-| `tusk_guard.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_guard` | a Tuskguard, a sworn hold-warden of the Tuskholds: a big disciplined orc in bronze scale armour and a helm with a carved boar crest, a round wooden shield painted with a red spiral, a long spear, a cloak of dark wool pinned with a bone clasp, ancestor beads in his braids. Shield up, steady |
+| `tusk_warrior.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_warrior` | a Tuskhold warrior, a soldier of the standing host: a big green-skinned orc in a hauberk of carved boar-bone plates laced over thick dark furs, everything oiled, mended and well kept, a round hide shield painted with a red spiral, a heavy bearded axe, ancestor beads braided into his hair. Disciplined, steady, not snarling |
+| `tusk_spear.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_spear` | a Tuskhold spearman: bone scale over a padded jerkin, a wolf-fur cape pinned with a bone clasp, a long boar-spear with a crossbar, neat braids with beads. Spear levelled, feet planted |
+| `tusk_hunter.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_hunter` | a Tuskhold hunter: a lean orc woman in a fur hood and soft leathers, a horn-and-sinew bow drawn, a quiver of fletched arrows, a boar-tusk knife at her belt, a red spiral painted on her cheek |
+| `tusk_guard.png` | `sprites/forest/orc_bigun.png` | `fighters.json` `tusk_guard` | a Hold-Warden, a veteran orc woman of a walled hold: polished boar-bone plate over a cloak of black bear fur, a helm crested with boar tusks, a tall shield with a red spiral, a spear. Grey in her braids, calm eyes |
+| `tusk_militia.png` | `sprites/forest/orc.png` | `fighters.json` `tusk_militia` | a Tuskhold smallholder called out with the muster: a pig-farmer, short tusks, a tired weathered face, a linen smock under a quilted jerkin, muddy boots, a red family rag tied round one arm, a boar-spear taken down from over the hearth. Standing his ground, not charging |
+| `tusk_boar.png` | none (it stays out of fights until it exists) | `fighters.json` `tusk_boar` | a war-boar of the holds, side on, facing right: a huge bristling black-brown boar with long curved tusks, a leather harness studded with bone, a red spiral cloth over its back. Head down, about to charge. As tall as an orc's waist |
+
+**Prefect Corvel Sallow** (`portraits/small/prefect.jpg`, a 256 × 256 face; his lines show no face until it
+exists): *a Brazen Dominion political officer: a thin pale man in a high-collared black coat with brass buttons and a
+brass gorget engraved with crossed hammers, close-cropped grey hair, small round spectacles, a ledger under his arm,
+a faint polite smile. Cold, tidy, bureaucratic.*
 
 The Dominion's conscripts stand in with the soldier, archer and halberdier, which fit; Brazen Dominion versions
 (brass-trimmed armour, crossed-hammer tabards) would be nice later.
@@ -117,16 +128,21 @@ The Dominion's conscripts stand in with the soldier, archer and halberdier, whic
 Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
 sheet is still wanted: its piece list is in Part 2, 5b.
 
-**The Tusk March** (`sprites/ruins/tileset39_source.png`; `tools/mapgen/tusk_march.js` places each piece once it's cut,
-registry ids `piece_tm_*`): the Tuskholders' own buildings. Until then the farms are fields, fences and the harvest,
-and the shrine stands in with the wayside shrine. [PIECES]: *`tuskFarmhouse`: an orc farmhouse, low and
-thick-walled, rough stone below and timber above, a turf roof with grass on it, a carved wooden boar's head over a
-round-topped door, smoke from the chimney, a woodpile and a rain barrel; `tuskGranary`: a square granary of
-planks raised on mushroom-shaped staddle stones, a ladder to its door, sacks stacked beside it; `tuskSpiralShrine`:
-a waist-high cairn of fitted stones with a big flat stone on top cut with a deep spiral, little offerings on it
-(bread, a carved boar, beads, a lock of hair), small standing stones round it; `tuskPalisade`: a straight length of
-oak palisade, sharpened stakes as thick as a man bound with iron bands, a plank walkway behind, a red spiral banner
-on one stake; `tuskGate`: the gatehouse of Hollin Hold in the same palisade, two timber towers and a heavy gate.*
+**The Tusk March** (`sprites/ruins/tileset39_source.png`; the generators `tools/mapgen/tusk_mire.js`, `tusk_scrub.js`
+and `tusk_march.js` place each piece once it's cut, registry ids `piece_tm_*`): the Tuskholders' own things. Until
+then their line is logs and stones, their farms are plots, pens and harvest, and the shrine stands in with the
+wayside shrine. [PIECES]: *`tuskFarmhouse`: an orc farmhouse, low and thick-walled, rough stone below and timber
+above, a turf roof with grass on it, a carved wooden boar's head over a round-topped door, smoke from the chimney, a
+woodpile and a rain barrel; `tuskSty`: a small stone pigsty with a turf roof and a low doorway; `tuskPigs`: a fat
+pink-and-black sow lying in mud with six piglets; `tuskBoar`: a big bristly boar rooting in the grass; `tuskSpiralShrine`:
+a waist-high cairn of fitted stones with a big flat stone on top cut with a deep spiral, little offerings on it (bread,
+a carved boar, beads, a lock of hair), small standing stones round it; `tuskPalisade`: a straight length of oak
+palisade, sharpened stakes as thick as a man bound with iron bands, a plank walkway behind, a red spiral banner on one
+stake; `tuskGate`: the gatehouse of Hollin Hold in the same palisade, two timber towers and a heavy gate; `tuskStakes`:
+a short line of sharpened stakes in a bank of earth with a breastwork of stitched hides and boar bones behind it;
+`tuskTotem`: a tall painted post topped with a boar skull, hung with feathers and red cloth; `tuskTent`: a soldiers'
+tent of stitched hides on a frame of bone and poles, a red spiral painted on the flap; `tuskMarker`: a hunters'
+way-marker, a boar skull on a short post with a red spiral painted on it.*
 
 #### Wrenford's own art (sheets 37–38)
 

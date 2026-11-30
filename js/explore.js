@@ -1776,7 +1776,7 @@
     try {
       localStorage.setItem(FRONT_SLOT, saveKey);
     } catch (e) {}
-    if (!MAP || MAP.id !== 'tusk_march') await enterMap('tusk_march', 'camp');
+    if (!MAP || !MAP.id.startsWith('tusk_')) await enterMap('tusk_mire', 'camp'); // FrontLines moves on to the front's zone
     window.FrontLines.begin(
       Object.assign(Object.create(folkApi), {
         fieldHero: (tx, ty) => fieldHero(tx, ty),

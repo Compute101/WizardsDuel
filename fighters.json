@@ -904,7 +904,7 @@
   },
   "tusk_militia": {
     "name": "TUSKHOLD MILITIA",
-    "title": "Farmer of the Tuskholds",
+    "title": "Smallholder of the Tuskholds",
     "fighter": true,
     "trait": "reach",
     "explore": true,
@@ -918,15 +918,15 @@
     },
     "spells": [],
     "taunts": [
-      "Off our fields!",
-      "My father broke this ground.",
-      "Go home, little soldier."
+      "Off our holding!",
+      "My mother broke this ground.",
+      "Leave the pigs be!"
     ],
-    "desc": "A farmer called out with the hold's muster, with a boar-spear from over the hearth. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails."
+    "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails."
   },
   "tusk_guard": {
-    "name": "TUSKGUARD",
-    "title": "Hold-warden of the Tuskholds",
+    "name": "HOLD-WARDEN",
+    "title": "Sworn Warden of Hollin Hold",
     "fighter": true,
     "trait": "shieldwall",
     "explore": true,
@@ -941,9 +941,97 @@
     "spells": [],
     "taunts": [
       "The wall holds.",
-      "Not one more furrow.",
+      "Not one more holding.",
       "For the hold and the ancestors."
     ],
-    "desc": "A sworn warden of a walled hold, trained and patient. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
+    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in boar-bone plate over thick furs, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her."
+  },
+  "tusk_warrior": {
+    "name": "TUSKHOLD WARRIOR",
+    "title": "Soldier of the Tuskholds",
+    "fighter": true,
+    "trait": "shieldwall",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc_bigun.png",
+    "spriteHeight": 1.05,
+    "col": "#6b7a44",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "Back to your brass, conscript.",
+      "We were here before your Dominion.",
+      "Hold the line!"
+    ],
+    "desc": "A soldier of the Tuskholds' standing host: a bone-and-fur hauberk, oiled and mended, a round hide shield with a red spiral, a heavy axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
+  },
+  "tusk_spear": {
+    "name": "TUSK-SPEAR",
+    "title": "Spearman of the Tuskholds",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#7d8a4a",
+    "hp": 30,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "Come closer, if you like.",
+      "The spear remembers.",
+      "For the holdings."
+    ],
+    "desc": "A spearman in bone scale and a wolf-fur cape, with a long boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails."
+  },
+  "tusk_hunter": {
+    "name": "TUSKHOLD HUNTER",
+    "title": "Hunter of the Hollin Scrub",
+    "fighter": true,
+    "trait": "ranged",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#8a8a4a",
+    "hp": 20,
+    "phys": {
+      "atk": 4
+    },
+    "spells": [],
+    "taunts": [
+      "I hunt boar. You're slower.",
+      "From the thorns, conscript.",
+      "Loose!"
+    ],
+    "desc": "A hunter in a fur hood with a horn bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her."
+  },
+  "tusk_boar": {
+    "name": "WAR-BOAR",
+    "title": "A Hollin hold-boar",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 0.7,
+    "col": "#6a4a30",
+    "hp": 24,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "*snorts*",
+      "*grunts, and paws the mud*",
+      "*squeals*"
+    ],
+    "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not."
   }
 }

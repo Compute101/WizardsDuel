@@ -5531,6 +5531,15 @@ body.fb-on #puzzle-screen.active {
   gap: 6px;
   margin: 12px 0 6px;
 }
+#explore-screen .fl-zone {
+  flex-basis: 100%;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #9c8a64;
+  margin-top: 4px;
+}
 #explore-screen .fl-m {
   font-family: 'Cinzel', serif;
   font-size: 12px;

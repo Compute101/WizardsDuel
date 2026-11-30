@@ -580,38 +580,89 @@
       usedBy: 'tools/mapgen/wrenford.js'
     },
     // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
-    // the Tuskholders' own soldiers: settled farming orcs, not the Moriquende's raiders whose art stands in
-    {
-      id: 'tusk_militia',
-      kind: 'person',
-      what: 'Tuskhold militia: an orc farmer called out with the muster, a boar-spear, a smock and a quilted jerkin',
-      file: 'sprites/frontline/tusk_militia.png',
-      face: 'portraits/small/tusk_militia.jpg',
-      standIn: 'the Moriquende orc (sprites/forest/orc.png)',
-      usedBy: 'fighters.json tusk_militia, js/front_lines.js'
-    },
-    {
-      id: 'tusk_guard',
-      kind: 'person',
-      what: 'a Tuskguard: a hold-warden of the Tuskholds in scale and a boar-crested helm, round shield and spear',
-      file: 'sprites/frontline/tusk_guard.png',
-      face: 'portraits/small/tusk_guard.jpg',
-      standIn: 'the Moriquende orc brute (sprites/forest/orc_bigun.png)',
-      usedBy: 'fighters.json tusk_guard, js/front_lines.js'
-    },
+    // the Tuskholders: settled orcs, but with a standing host of real soldiers: bone and furs, well made and
+    // well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
+    // traditional garb of a Spirit-Speaker.
     ...[
-      ['tuskFarmhouse', 'a Tuskhold farmhouse: thick-walled, turf-roofed, a carved boar over the door', null],
-      ['tuskGranary', 'a Tuskhold granary raised on staddle stones', null],
-      ['tuskSpiralShrine', 'the spiral shrine: a cairn with a deep-cut spiral, offerings on it', 'shrine'],
-      ['tuskPalisade', "a length of Hollin Hold's oak palisade with a walkway behind", null]
-    ].map(([piece, what, standIn]) => ({
+      [
+        'tusk_warrior',
+        'a Tuskhold warrior: a soldier of the standing host in a hauberk of boar-bone plates over thick furs, oiled and mended, a round hide shield painted with a red spiral, a heavy bearded axe',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_spear',
+        'a Tuskhold spearman: bone scale over a padded jerkin, a wolf-fur cape, a long boar-spear with a crossbar, beads of the ancestors in his braids',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_hunter',
+        'a Tuskhold hunter: a lean orc woman in a fur hood and soft leathers, a horn-and-sinew bow, a quiver of fletched arrows, a boar-tusk knife',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_guard',
+        'a Hold-Warden: a veteran orc woman of a walled hold in polished boar-bone plate and a cloak of black bear fur, a boar-crested helm, a tall shield and a spear',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_militia',
+        'a Tuskhold smallholder called out with the muster: a pig-farmer in a smock and quilted jerkin, a red family rag round one arm, a boar-spear taken down from over the hearth',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_boar',
+        'a war-boar of the holds: a huge tusked boar, bristling black-brown, a leather harness with bone studs and a red spiral cloth on its back',
+        'none: it only joins a fight once its art exists'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    // their land's own pieces (sheet 39): each goes in once it's cut
+    ...[
+      [
+        'tuskFarmhouse',
+        'a Tuskhold farmhouse: thick-walled, turf-roofed, a carved boar over the door',
+        null,
+        'tusk_march'
+      ],
+      ['tuskSty', 'a stone pigsty with a turf roof', null, 'tusk_march'],
+      ['tuskPigs', 'a sow and her piglets in a muddy pen', null, 'tusk_march'],
+      ['tuskBoar', 'a big boar rooting in the grass', null, 'tusk_march'],
+      [
+        'tuskSpiralShrine',
+        'the spiral shrine: a cairn with a deep-cut spiral, offerings on it',
+        'shrine',
+        'tusk_march'
+      ],
+      ['tuskPalisade', "a length of Hollin Hold's oak palisade with a walkway behind", null, 'tusk_march'],
+      [
+        'tuskStakes',
+        'a line of sharpened stakes and a bone-and-hide breastwork',
+        'logs and stones',
+        'tusk_mire'
+      ],
+      ['tuskTotem', 'a boar-skull war-totem on a tall painted post', null, 'tusk_mire'],
+      ['tuskTent', "a Tuskhold soldiers' tent of stitched hides on a bone frame", null, 'tusk_mire'],
+      [
+        'tuskMarker',
+        "a hunters' way-marker: a boar skull on a post, a red spiral painted on it",
+        null,
+        'tusk_scrub'
+      ]
+    ].map(([piece, what, standIn, map]) => ({
       id: 'piece_tm_' + piece,
       kind: 'piece',
       piece,
       what,
       file: 'sprites/ruins/tileset39_source.png (cut as piece `' + piece + '`)',
       standIn: standIn || 'left out until it exists',
-      usedBy: 'tools/mapgen/tusk_march.js'
+      usedBy: 'tools/mapgen/' + map + '.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
