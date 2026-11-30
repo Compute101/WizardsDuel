@@ -1,5 +1,5 @@
 // Quick standard-game duel sim: every ordered pair of wizards, with optional tweaks, printing win rates
-// and how often the wizards pick each kind of move (Actions, Ironskin, …).
+// and how often the wizards pick each kind of move (Actions, Steelhide, …).
 //
 //   node tools/app_sim.js [gamesPerPair=10] ["PRE js run in the page first"]
 //   e.g. node tools/app_sim.js 20 "CHAR_DEFS.nerissa.hp=55"

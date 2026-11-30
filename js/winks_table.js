@@ -1400,7 +1400,7 @@
       <div class="t">${esc(TEXT[sp.id] || sp.text)}</div>${on || sk ? `<div class="mk" data-why="${w}:${i}" title="Why is this token here?">${tokens('y', sk || 1, 6)}</div>` : ''}</div>`;
       })
       .join('');
-    // Only effects no ability box accounts for (Ironskin, Tonic, …) still get a label.
+    // Only effects no ability box accounts for (Steelhide, Tonic, …) still get a label.
     const tokened = e =>
       [st(G.human), st(G.ai)].some(o =>
         o.c.spells.some(sp => marks(sp, e) && (e.by == null || st(e.by) === o))

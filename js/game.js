@@ -6680,7 +6680,8 @@ function needsTarget(who, action) {
 // Blood Pact or Purge.
 function canShareProtection(who, action) {
   if (action.cat !== 'protect' || action.self) return false;
-  if (action.act || action.skin) return false; // a Guard and a skin are your own
+  if (action.act) return false; // a Guard is your own
+  if (action.skin) return skinOf(who).share !== 'self'; // Stonehide is his own; Steelhide and Oakhide aren't
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return true;
   const el = sp.el;
@@ -7283,7 +7284,7 @@ function elemForbidden(who, elem, cat) {
 // ── What a made wizard knows (Explore's University Year, docs/world-design.md) ──
 // A seat's cfg.known = {elems, cats, rings, glyphs, skin}; no `known` (every roster wizard, every
 // fighter) knows everything. An element's sector needs its category, the element and its four glyphs
-// (a dispel needs Dispel's own four too); rings above `rings` can't be picked; Ironskin needs `skin`.
+// (a dispel needs Dispel's own four too); rings above `rings` can't be picked; Steelhide needs `skin`.
 // Glyphs are indices into MG_SYMS. Banned elements stay banned whatever you know.
 const GLYPH_SETS = {
   fire: [0, 1, 8, 4],
@@ -7379,7 +7380,7 @@ function elemById(id) {
 //   Attack vs Grapple: caught mid-grab: the attack hits for attackVsGrapple × atk and the grapple fails
 //   otherwise an Attack hits for atk, a Grapple for grappleOther × atk, and a Guard does nothing
 // A Guard also blocks any physical strike aimed at you that round (no counter for those).
-// Lasting physical protection is a spell: Ironskin (SKIN_DEFAULT; a character's `skin` overrides it).
+// Lasting physical protection is a spell: Steelhide (SKIN_DEFAULT; a character's `skin` overrides it).
 const ACTIONS = {
   damage: { id: 'attack', name: 'Attack', icon: '⚔️' },
   protect: { id: 'guard', name: 'Guard', icon: '🛡️' },
@@ -7387,9 +7388,13 @@ const ACTIONS = {
 };
 const ACT_RULES = { counterMult: 1, attackVsGrapple: 1.5, grappleOther: 0.5 };
 const PHYS_DEFAULT = { atk: 4 };
+// A skin's `share` says who it can go on: 'self' (Stonehide), 'one' (Steelhide: yourself or one ally, one
+// at a time, so casting it on someone new moves it) or 'many' (Oakhide: yourself and any allies, one each).
+// The caster pays SKIN_UPKEEP for every one of theirs still up. A wizard wears one skin at a time.
 const SKIN_DEFAULT = {
   id: 'ironskin',
-  name: 'Ironskin',
+  name: 'Steelhide',
+  share: 'one',
   icon: '🛡️',
   cost: 2,
   soak: 20,
@@ -7936,6 +7941,14 @@ function skinOf(who) {
 function skinOn(st) {
   return effectsOf(st, 'skin')[0] || null;
 }
+// Every skin `who` cast that's still up, on anyone: [{w, e}] (upkeep is paid per one)
+function skinsCastBy(who) {
+  const out = [];
+  PLAYERS.forEach(w => {
+    if (gs[w] && !gs[w].out) effectsOf(gs[w], 'skin').forEach(e => e.from === who && out.push({ w, e }));
+  });
+  return out;
+}
 // The Action a seat chose this round (null for spells), and whether it's guarding
 function roundAct(w) {
   const a = gs.roundActs && gs.roundActs[w];
@@ -7949,7 +7962,7 @@ function hasWard(st) {
   return st.shield > 0 && st.shieldHp > 0;
 }
 
-SPELL_VFX.bedrock = SPELL_VFX.stoneskin; // Bedrock keeps Stoneskin's look: rocks fly in and coat him
+SPELL_VFX.bedrock = SPELL_VFX.stoneskin; // Bedrock keeps Stonehide's look: rocks fly in and coat him
 // ── Signature spells: each character spell with an `el` block in characters.json ──
 // el.cat (damage/protect/dispel) sets the wheel it is listed under, its resolution stage, and
 // which locks/spellbinds affect it. el.kind: strike | ward | buff (enchantment on self) |
@@ -8335,7 +8348,7 @@ function openElemWheel(cat) {
       (catUnlearnt(who, 'protect') ? ' — not learnt yet' : sealTargetable(who) ? '' : ' — no ward to seal')
     : '';
   selfBtn.disabled = sealing && !canSeal(who);
-  // Ironskin (or this wizard's own skin spell): a magic buff that soaks blows
+  // Steelhide (or this wizard's own skin spell): a magic buff that soaks blows
   const skinBtn = document.getElementById('wheel-skin'),
     sk = skinOf(who),
     skOn = skinOn(st);
@@ -8351,7 +8364,15 @@ function openElemWheel(cat) {
     ' a round) — soaks ' +
     sk.soak +
     ' from blows' +
-    (skOn ? ' · now ' + skOn.hp : '');
+    (alliesOf(who).length && sk.share !== 'self'
+      ? sk.share === 'many'
+        ? ' · one each on you and allies'
+        : ' · on you or an ally, one at a time'
+      : '') +
+    skinsCastBy(who)
+      .map(s => ' · ' + (s.w === who ? 'on you' : 'on ' + seatCfg(s.w).name) + ' ' + s.e.hp)
+      .join('') +
+    (skOn && skOn.from !== who ? ' · now ' + skOn.hp : '');
   if (knownOf(who) && !knownOf(who).skin) skinBtn.textContent = sk.icon + ' ' + sk.name + ' — not learnt yet';
   skinBtn.disabled = cat === 'protect' && !canSkin(who);
   // Cleanse Self, one button per ring: 1 curse, 2 curses, all of them
@@ -8378,11 +8399,11 @@ function openElemWheel(cat) {
   }
   const ruleText = {
     damage:
-      "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Ironskin soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
+      "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Steelhide soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
     protect:
-      "Wards stop magic, never blows · Ironskin (the button below) soaks blows until it's used up or dispelled, for " +
+      "Wards stop magic, never blows · Steelhide (the button below) soaks blows until it's used up or dispelled, for " +
       SKIN_UPKEEP +
-      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
+      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · in team games Steelhide can go on an ally (one at a time: casting it again moves it), Oakhide on you and any allies (one each, upkeep for each), Stonehide only on yourself · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
       ELEM_WARD_WEAR +
       ' HP a round and last until worn out · wards resist every element but their opposite, which unravels them · an Air ward may deflect a spell; a Water ward ebbs and flows (regains ' +
       ELEM_WARD_TRAITS.tide +
@@ -8543,16 +8564,23 @@ function castSkin() {
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
-function executeSkin(who) {
-  const st = gs[who],
-    sk = skinOf(who),
+function executeSkin(who, action) {
+  const sk = skinOf(who),
+    to = sk.share === 'self' ? who : protectTarget(who, action || {}),
+    st = gs[to],
     on = skinOn(st),
-    x = seatX(who);
-  if (on)
-    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it
-  else
+    x = seatX(to);
+  // Steelhide is one at a time: casting it on someone new takes it off whoever had it
+  if (sk.share === 'one')
+    skinsCastBy(who)
+      .filter(s => s.w !== to)
+      .forEach(s => (gs[s.w].effects = gs[s.w].effects.filter(e => e !== s.e)));
+  if (on && on.id === sk.id && on.from === who)
+    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it (one of a kind on a wizard: no stacking)
+  else {
+    if (on) st.effects = st.effects.filter(e => e !== on); // one skin a wizard: the new one replaces it
     addEffect(
-      who,
+      to,
       {
         id: sk.id,
         type: 'skin',
@@ -8567,8 +8595,9 @@ function executeSkin(who) {
       },
       who
     );
+  }
   addFloat(x, bH * 0.3, sk.icon + ' ' + sk.name + ' ' + sk.soak, sk.col, 14);
-  vfxPhaseIn(x, wizMidY(who), [sk.col, sk.col, '#ffffff'], 14);
+  vfxPhaseIn(x, wizMidY(to), [sk.col, sk.col, '#ffffff'], 14);
 }
 function castAction(cat) {
   const who = gs.turnPlayer;
@@ -9094,7 +9123,7 @@ function executeElemental(who, action, cb) {
     return;
   }
   if (action.skin) {
-    executeSkin(who);
+    executeSkin(who, action);
     combatTimeout(cb, 900);
     return;
   }
@@ -9677,7 +9706,7 @@ function wardBoostTo(hp, power) {
   return Math.max(hp, Math.min(hp + power, Math.round(power * WARD_RULES.boostCap)));
 }
 // noBoost: a buff's light side-ward (Blink) never tops up or layers, only raises (or replaces) the outer one
-// sig: a signature ward's id (its twist: Flame Shield, Stoneskin, …), set on whichever layer it lands on
+// sig: a signature ward's id (its twist: Flame Shield, Stonehide, …), set on whichever layer it lands on
 function raiseWard(who, elem, power, retaliate, noBoost, sig) {
   const st = gs[who],
     el = elemById(elem),
@@ -9939,7 +9968,7 @@ function strikeKind(o) {
 } // every element is magic; physical blows say so (dmgKind)
 function wardKind(type) {
   return 'magic';
-} // every ward stops magic only; blows are soaked by a skin spell (Ironskin) or turned by a Guard
+} // every ward stops magic only; blows are soaked by a skin spell (Steelhide) or turned by a Guard
 // The outermost ward layer of this kind: -1 for the outer layer, an index into wardInner, or null
 function wardLayerOfKind(st, kind) {
   if (!hasWard(st)) return null;
@@ -9948,7 +9977,7 @@ function wardLayerOfKind(st, kind) {
     if (wardKind(st.wardInner[i].type) === kind) return i;
   return null;
 }
-// Ironskin (and Barkskin, Stoneskin): a buff that soaks physical damage until it's used up or dispelled
+// Steelhide (and Oakhide, Stonehide): a buff that soaks physical damage until it's used up or dispelled
 function soakSkin(tgt, dmg) {
   const ts = gs[tgt],
     sk = skinOn(ts);
@@ -10588,7 +10617,7 @@ function elemTickEffects(who) {
           const bonus = m.minion === 'skeleton' ? danse : 0;
           // A minion's strike is a strike: Vanish, Blink's dodge, Foresight, resistance and vulnerability all
           // meet it as they meet the owner's own (strikeResolve). Retaliation and element riders don't.
-          // It's a blow (physical): a Guard blocks it, Ironskin soaks it, a ward doesn't stop it.
+          // It's a blow (physical): a Guard blocks it, Steelhide soaks it, a ward doesn't stop it.
           if (MINION_STRIKES_ARE_STRIKES) {
             const mo = { power: m.dmg + bonus, elem: m.elem || 'earth', dmgKind: 'physical' };
             const r = strikeResolve(owner, who, mo, { mult: 1, bonus: 0 });
@@ -10667,17 +10696,22 @@ function incomeDrainOf(who) {
 // Skins need upkeep (SKIN_UPKEEP mana at every round end, after income) or they fade: against a wizard
 // who rarely throws blows it isn't worth it, so you stay with magic; against fighters or minions it pays.
 let SKIN_UPKEEP = 1;
+// The caster pays for every skin of theirs still up (an Oakhide on each of three allies is 3 a round);
+// their own first, and any they can't pay for fades.
 function skinUpkeep(who) {
-  const st = gs[who],
-    sk = effectsOf(st, 'skin')[0];
-  if (!sk || !SKIN_UPKEEP) return;
-  if (st.mana >= SKIN_UPKEEP) {
-    st.mana -= SKIN_UPKEEP;
-    return;
-  }
-  st.effects = st.effects.filter(e => e !== sk);
-  if (!simMode)
-    addFloat(seatX(who), bH * 0.24, '🛡 ' + (sk.name || 'Ironskin') + ' fades (no upkeep)', '#b8c4d4', 12);
+  const st = gs[who];
+  if (!SKIN_UPKEEP) return;
+  skinsCastBy(who)
+    .sort((a, b) => (a.w === who ? -1 : 0) - (b.w === who ? -1 : 0))
+    .forEach(({ w, e }) => {
+      if (st.mana >= SKIN_UPKEEP) {
+        st.mana -= SKIN_UPKEEP;
+        return;
+      }
+      gs[w].effects = gs[w].effects.filter(f => f !== e);
+      if (!simMode)
+        addFloat(seatX(w), bH * 0.24, '🛡 ' + (e.name || 'Steelhide') + ' fades (no upkeep)', '#b8c4d4', 12);
+    });
 }
 function elemIncome(who) {
   return Math.max(0, ELEM_INCOME - incomeDrainOf(who)) + suddenDeathMana();
@@ -10953,7 +10987,7 @@ function aiFortress(who, smart) {
   while (tier > 2 && !sectorOk(who, 'protect', elem, tier)) tier--;
   return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
 }
-// The free Actions (Attack / Guard / Grapple), and Ironskin: an Action (or skin) for this category, or
+// The free Actions (Attack / Guard / Grapple), and Steelhide: an Action (or skin) for this category, or
 // null to cast instead. Picks are simultaneous, so the AI reads the foe's last pick (lastPick, set in
 // payForAction): it Guards a habitual attacker, Grapples a habitual guard, and Attacks a ward with no skin.
 // Most wizards are poor fighters (atk 3–4), so these stay a sideline next to magic.
@@ -10967,8 +11001,30 @@ const AI_ACTIONS = {
   grappleRead: 0.5,
   skinThreat: 0.35,
   skinCast: 0.6,
-  skinWeight: 0.5
+  skinWeight: 0.5,
+  skinAlly: 0.35 // team games: how often it puts a shareable skin on an ally who needs one
 };
+// Team games: an ally to put my Steelhide or Oakhide on (unskinned, blows coming), or null. Oakhide goes on
+// anyone who lacks one; Steelhide only if mine isn't up anywhere and they're clearly worse off than me.
+function aiSkinAlly(who, smart) {
+  const me = gs[who],
+    sk = skinOf(who),
+    mine = skinsCastBy(who);
+  if (sk.share === 'self' || !canSkin(who) || _rng() >= AI_ACTIONS.skinAlly * (smart ? 1 : 0.5)) return null;
+  if (me.mana < sk.cost + (mine.length + 1) * SKIN_UPKEEP) return null; // keep the upkeep payable
+  if (sk.share === 'one' && mine.length) return null;
+  const threat = Math.max(0, ...foesOf(who).map(physThreat));
+  if (threat < AI_ACTIONS.skinThreat) return null;
+  const frac = w => gs[w].hp / gs[w].maxHp;
+  const mate = alliesOf(who)
+    .filter(a => !skinOn(gs[a]) && !inGate(a) && (sk.share === 'many' || frac(a) < frac(who) - 0.15))
+    .sort((a, b) => frac(a) - frac(b))[0];
+  return mate || null;
+}
+// My Steelhide is on an ally: casting it on myself would take it off them
+function skinLent(who) {
+  return skinOf(who).share === 'one' && skinsCastBy(who).some(s => s.w !== who);
+}
 // a brawler (`aiBrawler`: Gilden's forge mage): Attacks this often, more with forge-fists lit; skins up this often
 const AI_BRAWLER = { attack: 0.55, attackForged: 0.85, skin: 0.75, damageW: 0.6, protectW: 0.4 };
 function aiPhysAction(who, cat, tgt, smart) {
@@ -11012,8 +11068,21 @@ function aiPhysAction(who, cat, tgt, smart) {
       };
     // the wheel: his forge-fists buff, or a ward; with nothing there he can afford, a Guard as for anyone
     if (brawler && ELEMENTS.some(e => sectorOk(who, 'protect', e.id, 1))) return null;
+    const mate = alliesOf(who).length ? aiSkinAlly(who, smart) : null;
+    if (mate)
+      return {
+        type: 'el',
+        cat: 'protect',
+        skin: true,
+        ally: mate,
+        elem: 'earth',
+        tier: 1,
+        target: tgt,
+        ok: _rng() < (smart ? 0.9 : 0.78)
+      };
     if (
       canSkin(who) &&
+      !skinLent(who) &&
       (!on || on.hp < sk.soak * 0.3) &&
       physThreat(tgt) >= AI_ACTIONS.skinThreat &&
       _rng() < (smart ? AI_ACTIONS.skinCast : AI_ACTIONS.skinCast * 0.5)
@@ -11043,7 +11112,7 @@ function aiPhysAction(who, cat, tgt, smart) {
   }
   return null;
 }
-// Encounters (every foe a fighter): Ironskin when it's down or worn; a Guard when a swordsman (not an
+// Encounters (every foe a fighter): Steelhide when it's down or worn; a Guard when a swordsman (not an
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
 const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6 };
 function aiEncounterProtect(who, tgt, ok) {
@@ -11218,8 +11287,8 @@ function elemAIChooseCore(who) {
     // a stack with no ward against one kind of the foe's damage: cover it
     if (smart && roomForLayer && !hasWardOfKind(me, 'magic')) w.protect += 0.4;
   }
-  // A real physical threat and no skin yet: Ironskin is worth a Protection pick
-  if (smart && !skinOn(me) && canSkin(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
+  // A real physical threat and no skin yet: Steelhide is worth a Protection pick
+  if (smart && !skinOn(me) && canSkin(who) && !skinLent(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
     w.protect += AI_ACTIONS.skinWeight;
   else {
     if (foesOf(who).some(f => gs[f].mana >= elemCost(f, 'damage', 2))) w.protect += 0.35;
@@ -11269,7 +11338,7 @@ function elemAIChooseCore(who) {
     w.damage *= 0.8;
   }
   // An encounter: every foe is a fighter, all blows, so magic wards and seals are wasted. Protection means
-  // Ironskin (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
+  // Steelhide (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
   const allBlows = smart && foesOf(who).every(isFighter);
   if (allBlows) {
     const sk = skinOn(me),
@@ -17346,7 +17415,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'durin',
-      text: "Fancy a fight that isn't a wizard? 🗡 Encounter, in the Duel menu, is Survival: ten waves of soldiers and archers, each harder than the last, and you alone. They cast nothing: every round they Attack, Guard or Grapple, so your wards won't stop a single blow. Keep Ironskin up, Guard the swordsmen, and strike the archers first: they're fragile, but their arrows fly straight past a Guard. Between waves you catch your breath: some HP and mana back, and your curses gone. How far can you get?"
+      text: "Fancy a fight that isn't a wizard? 🗡 Encounter, in the Duel menu, is Survival: ten waves of soldiers and archers, each harder than the last, and you alone. They cast nothing: every round they Attack, Guard or Grapple, so your wards won't stop a single blow. Keep Steelhide up, Guard the swordsmen, and strike the archers first: they're fragile, but their arrows fly straight past a Guard. Between waves you catch your breath: some HP and mana back, and your curses gone. How far can you get?"
     }
   ],
   wheel: [
@@ -17380,7 +17449,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: "Magic and blows are different things. A ward, in any element, stops magic — and a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Ironskin — the button under the Protection wheel: it soaks blows until it's used up or dispelled. It costs 1 mana of upkeep every round end, so save it for fighters, claws and swords: against a wizard who casts, magic is the better buy. Or Guard, in the middle of the wheel, for one round: you block their blows and counter an Attack, though a Grapple gets through. A ward stays up until it runs out. It wears a little every round, and strikes, dispels and damage over time — burns, plague — wear it down too. Recasting a ward's element tops it up, up to half again what that cast gives. A ward in a new element goes on over the old one — two layers at most — and a blow that breaks the outer one carries on into the one beneath. Only a Greater dispel cuts through more than one layer. Two layers make a Bulwark: while one ward stands over another, every strike wears it only half as much — though a dispel still cuts it as usual. And 🔒 Seal Ward, on the Protection wheel, seals your outer ward: it stops wearing, and a dispel — even a Greater one — only breaks the seal. Your rival needs a second dispel for the ward itself."
+      text: "Magic and blows are different things. A ward, in any element, stops magic — and a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide — the button under the Protection wheel: it soaks blows until it's used up or dispelled. It costs 1 mana of upkeep every round end, so save it for fighters, claws and swords: against a wizard who casts, magic is the better buy. Or Guard, in the middle of the wheel, for one round: you block their blows and counter an Attack, though a Grapple gets through. A ward stays up until it runs out. It wears a little every round, and strikes, dispels and damage over time — burns, plague — wear it down too. Recasting a ward's element tops it up, up to half again what that cast gives. A ward in a new element goes on over the old one — two layers at most — and a blow that breaks the outer one carries on into the one beneath. Only a Greater dispel cuts through more than one layer. Two layers make a Bulwark: while one ward stands over another, every strike wears it only half as much — though a dispel still cuts it as usual. And 🔒 Seal Ward, on the Protection wheel, seals your outer ward: it stops wearing, and a dispel — even a Greater one — only breaks the seal. Your rival needs a second dispel for the ward itself."
     },
     {
       key: 'mary',
@@ -17661,7 +17730,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'durin',
-      text: "Bedrock, in my Earth sector, is a ward that never wears away — like the mountain, it only comes down if you break it. My Stoneskin is a dwarf's Ironskin, twice as sturdy against blows. Stonesoul, in the Arcane sector, cuts the blows I take — and I'll never touch Lightning, so warding in Lightning against me is safe."
+      text: "Bedrock, in my Earth sector, is a ward that never wears away — like the mountain, it only comes down if you break it. My Stonehide is a dwarf's Steelhide, twice as sturdy against blows. Stonesoul, in the Arcane sector, cuts the blows I take — and I'll never touch Lightning, so warding in Lightning against me is safe."
     },
     { key: 'durin', text: 'Rockfall is my Earth strike — a heavy one, with a long ritual.' },
     { key: 'durin', text: 'I am slow. I am deliberate. And when I am ready... the mountain falls.' }

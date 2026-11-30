@@ -325,7 +325,7 @@
         }
       ]
     },
-    // Ashcombe: an orc forge mage, a warrior wizard. He weathers your magic and blows (Ironskin, the usual
+    // Ashcombe: an orc forge mage, a warrior wizard. He weathers your magic and blows (Steelhide, the usual
     // wards) and beats you hand to hand: his Forge-Fists put fire in every Attack (aiBrawler, js/game.js).
     gd_magus_ashcombe: {
       name: 'GROZDAK EMBERFIST',
@@ -341,6 +341,7 @@
       skin: {
         id: 'forgedhide',
         name: 'Forged Hide',
+        share: 'self', // his own forged skin
         icon: '🛡️',
         cost: 2,
         soak: 25,

@@ -163,8 +163,9 @@
     ],
     "hp": 68,
     "skin": {
-      "id": "barkskin",
-      "name": "Barkskin",
+      "id": "oakhide",
+      "name": "Oakhide",
+      "share": "many",
       "icon": "🌳",
       "cost": 1,
       "soak": 15,
@@ -876,7 +877,8 @@
     },
     "skin": {
       "id": "stoneskin",
-      "name": "Stoneskin",
+      "name": "Stonehide",
+      "share": "self",
       "icon": "🪨",
       "cost": 3,
       "soak": 30,

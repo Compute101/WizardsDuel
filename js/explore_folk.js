@@ -1499,21 +1499,21 @@
           const Yr = year(api),
             did = Yr.prac.skin || 0;
           const skin = {
-            label: 'Ironskin at the dummy (' + did + ' of ' + PRAC_CASTS + ')',
+            label: 'Steelhide at the dummy (' + did + ' of ' + PRAC_CASTS + ')',
             fn: async () => {
               const ok = await api.practise({
                 cat: 'protect',
                 elem: 'earth',
                 theme: 'stoneskin',
                 tier: 1,
-                name: 'Ironskin'
+                name: 'Steelhide'
               });
               const n = (Yr.prac.skin || 0) + (ok ? 1 : 0);
               Yr.prac.skin = n;
               if (n >= PRAC_CASTS) {
                 api.learn({ skin: true });
                 api.save();
-                api.toast('You can cast Ironskin.');
+                api.toast('You can cast Steelhide.');
                 say(
                   0,
                   '"Good." ' +
@@ -1539,14 +1539,14 @@
           const skin_ = () => {
             const d = Yr.prac.skin || 0;
             return Object.assign({}, skin, {
-              label: 'Ironskin at the dummy (' + d + ' of ' + PRAC_CASTS + ')'
+              label: 'Steelhide at the dummy (' + d + ' of ' + PRAC_CASTS + ')'
             });
           };
           say(
             0,
             '"Hilary term. Walls." ' +
               M +
-              ' sets a straw dummy with a wooden sword in the circle. "Wards stop magic and nothing else. A man with a blade walks straight through your best ward. So: Ironskin. Your own skin, made hard as a breastplate. It soaks blows until it\'s worn through, and it costs you a little mana every round you keep it." A nod at the dummy. "Three good casts."',
+              ' sets a straw dummy with a wooden sword in the circle. "Wards stop magic and nothing else. A man with a blade walks straight through your best ward. So: Steelhide. Your own skin, made hard as a breastplate. It soaks blows until it\'s worn through, and it costs you a little mana every round you keep it." A nod at the dummy. "Three good casts."',
             [skin, duelMaster, sparHobbes, { label: 'Not now' }]
           );
           return;

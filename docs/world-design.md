@@ -358,7 +358,7 @@ record gets `magic`, saved with it:
 | `elems` | none | a lecture on that element **and** its 4 glyphs **and** a Laboratory practical |
 | `cats` | none | Damage (Michaelmas), Protection (Hilary), Dispel (Trinity); Seal Ward and Cleanse Self come with their category |
 | `rings` | 1 (inner) | middle ring: Collections (end of Michaelmas); outer ring: Finals |
-| `skin` | no | Hilary, with Protection: the Master of the Schools' practical on blows (wards stop magic; Ironskin stops fists and blades). Core, not optional |
+| `skin` | no | Hilary, with Protection: the Master of the Schools' practical on blows (wards stop magic; Steelhide stops fists and blades). Core, not optional |
 
 **In battle** (`js/game.js`): a seat's `cfg.known` (only the hero has one; the roster is unaffected).
 An unknown element's sector draws like a forbidden one but with a 📖 instead of ⛔, and its hover says
@@ -517,7 +517,7 @@ About 45–60 minutes a term, 2½–3 hours to graduation, with a fight (real or
   you may have heard (one by Michaelmas, two by Hilary, three by Trinity). Your own element's lecture is
   a bonus (a potion for answering well), since Matriculation already taught it.
 - **The terms' work** (what Professor Thorley wants before the exam, `termNeeds`): Michaelmas, an
-  elective and beat 2; Hilary, wards (On Wards, then Fizzwick's practical), Ironskin (the Master of the
+  elective and beat 2; Hilary, wards (On Wards, then Fizzwick's practical), Steelhide (the Master of the
   Schools' practical), a second elective and beat 4; Trinity, dispels (Dispel's primer, On Unmaking, then
   Fizzwick's practical), a third elective and the finale. Collections: 6 calls, 5 to pass; Finals: 10
   calls, 7 to pass, then a viva against the Master holding back nothing you've been taught. Collections I
@@ -544,7 +544,7 @@ About 45–60 minutes a term, 2½–3 hours to graduation, with a fight (real or
   kit for someone who sits Finals on day one.
 
 Decided: a graduate knows home + 3 electives (never the barred opposite; glyphs are never barred);
-anyone can skip the Year on day one by sitting Finals, missing its rewards but not the plot; Ironskin is
+anyone can skip the Year on day one by sitting Finals, missing its rewards but not the plot; Steelhide is
 a core Hilary lesson, the Boxing Club gives +1 Attack.
 
 ### When it happened
