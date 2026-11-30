@@ -257,6 +257,43 @@ the world a shape and a few quests.
   gathering in a Dominion port, or crossing the Narrows; Gilden, Captain Crake and the sailing minigame are the
   natural way in). One quest line, not a war campaign.
 
+### From Moriquende Mardi (the user's old game, November 2026)
+
+The user's old Java game *Moriquende Mardi* (`Compute101/moriquende-mardi`) had more peoples than the Moriquende
+year uses. Its browser spin-off **Moriquendi Sums** (spells cast by solving sums) was the inspiration for
+Wizards Duel. What carries over, in the user's words:
+- **The sums:** left for now (the user's son wouldn't like it). **Some of its spells could be borrowed**, e.g.
+  **Repel** (Repel Bubble: shoves foes away). The rest of its list, for ideas: Rock Levitate, Rock Smash,
+  Stonebody, Mana Draw, Mana Bomb, Magic Runes, Magic Shield, Wind, Blizzard, Vampire Drain, Hemorrhage, and fire,
+  stone and mana spirits.
+- **King Badgers** (to port, with new art; docs/art-prompts.md 1g): huge war-badgers, a wooden two-seat saddle
+  frame on the back, two dwarves riding each. Nine coats: Whitesoot, Whitesmoke, Whitetinder, Silversoot,
+  Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. **The badger riders are Albra's dwarves** (the old
+  game's Metal dwarves: the Anvilfells holds, Stonedeep, Anvilmoot).
+- **The dwarf peoples:** the **Mole** dwarves are the deep dwarves of the Greatspine (see the Mainland table); the
+  **Stonefriends** (grey-skinned, rust and brown cloaks) live in the Greatspine too; the old game's **Machinists**
+  (red hair, goggles and masks) are **the gnomes** in this game (Gimbaldry); the **Wyrdtechnicians** (the old
+  Technocracy: hoods with caps, spiked helms and crowns, green-and-bronze plate) **work for the Concord**. The
+  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; the user didn't remember them,
+  so they're unplaced.
+- **Names** (the user was proud of them; ported in `js/names.js`, `Names`): dwarf names are old-tongue words with
+  meanings, men's given names metals and alloys, women's gems, surnames stone and smithing words (Iarann Khanvil,
+  "iron anvil"); orc names are three words, first'middle'last, from two families: **Gudd** for the Urth and **Axx**
+  for the Xangar and the older tribes (Gudd'matt'xorr, Raxx'tukk'xenn); the last word marks men and women. The
+  Front Lines name their unnamed Tuskholders and deep dwarves from them (`foeName` in `js/front_lines.js`). Never
+  for roster wizards; names the hero creator uses are left out.
+- **The orc tribes:** **Urth, Xangar, Kold, Xanthus, Nekro (and Nekro vampires) and Daimon**. The Tuskholds are
+  where orcs come from and all the tribes are still there, but the **Urth**, the moderate tribe, are in the
+  ascendant: they're the Tuskholders the Front Lines fight. Orc land is big and could hold many regions, and orcs
+  live elsewhere too: the **Nekro** in the necromancer lands (the Gravemarches), and small orc countries or regions
+  (think Luxembourg or Switzerland). The user doesn't want to give any of them up.
+- **Fighting techniques** (Stunning Blow, Cleaving, Felling Blow, Severing Cut, Piercing Lunge, Whirlwind, Flurry,
+  Double Attack; weapon quality, armour materials): welcome for fighters, as long as **the wizards stay the point**
+  and they never overshadow magic.
+- **Life histories** (life stage, mood, childhood, traits): only for **generated henchmen and minions**, never the
+  roster wizards, who are written by hand.
+- **Music:** the old game used Komiku's tracks; the user prefers this game's own, written for it.
+
 ### The Southlands (over **the Middle Sea?**)
 
 Desert along the north coast, savannah in the middle, jungle in the south: **the Sythrae** (snakemen,

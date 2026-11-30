@@ -163,6 +163,18 @@ rock, half under dust, faint blue glow, flat on the ground), `spHoldDoor` (a hid
 straight seam and a small rune over it, about two wizards tall). The maps (`tools/mapgen/spine.js`) leave them
 out until they exist.
 
+## 1g. King Badgers (Albra's dwarves ride them)
+
+From the user's old game, to be redrawn: a **King Badger** is a war-badger as big as a carthorse, side on, facing
+right, the house style of the people above. A **wooden two-seat saddle frame** (a little railed howdah, iron
+fittings) is strapped on its back, and **two Albra dwarves** ride it (Anvilfells mail, beards in iron rings): one
+steers with reins at the front, the other sits behind with a crossbow or a hammer. The badger is broad, low and
+heavy-shouldered, with the striped face, long claws and small fierce eyes. Nine coats, one picture each or one
+picture recoloured: Whitesoot, Whitesmoke, Whitetinder (white-pale), Silversoot (silver-grey), Bluesmoke
+(blue-grey), Greytinder (grey with rust), Goldsoot, Goldsmoke, Goldtinder (gold-brown). Also one with no riders, for
+a mount at a stable. Files to come: `sprites/badgers/<coat>.png`; nothing uses them yet (where they first appear
+is still to decide: Stonedeep, the Delve, a dwarven cavalry foe, or a mount to buy).
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets

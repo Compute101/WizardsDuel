@@ -1100,7 +1100,7 @@
           team: 'B',
           tx,
           ty,
-          name: name || undefined,
+          name: name || foeName(key),
           tag: 'orc'
         });
     }
@@ -1121,6 +1121,26 @@
       traps: trapsFor(m),
       onEnd: res => afterFight(m, res)
     });
+  }
+  // A name for a foe the mission doesn't name, from the user's old Moriquende Mardi lists (js/names.js): the
+  // Tuskholders are Urth (the moderate tribe in the ascendant: Gudd'matt'xorr), the deep dwarves have their old
+  // metal-and-stone names (Iarann Khanvil). The fighter's kind stays in front, so you can still tell them apart.
+  const FOE_NAMES = {
+    tusk_warrior: ['Warrior', 'orc', 'm'],
+    tusk_spear: ['Spear', 'orc', 'm'],
+    tusk_hunter: ['Hunter', 'orc', 'f'],
+    tusk_guard: ['Hold-Warden', 'orc', 'f'],
+    tusk_militia: ['Smallholder', 'orc'],
+    deep_warden: ['Warden', 'dwarf'],
+    deep_bolter: ['Bolter', 'dwarf'],
+    deep_delver: ['Delver', 'dwarf']
+  };
+  function foeName(key) {
+    const N = window.Names,
+      f = FOE_NAMES[key];
+    if (!N || !f) return undefined;
+    const sex = f[2] || (Math.random() < 0.5 ? 'm' : 'f');
+    return f[0] + ' ' + (f[1] === 'orc' ? N.orc('urth', sex) : N.dwarf(sex).name);
   }
   // the rune-traps for a skirmish that has them: [n, x0, y0, x1, y1] scattered at random (fresh every try)
   function trapsFor(m) {
