@@ -281,7 +281,7 @@ a gnome (a dwarf figure drawn small stands in for the Sky Office clerk), and The
   house until their own art (third pass, `docs/art-prompts.md`). More broadly, nothing borrowed that doesn't suit a
   rich port (`UNFIT` in the generator): Hollowmere's ivy tavern, the rubble garden walls and the gallows-like
   milestone went too, and the Salt Purse is a slate merchant house whose door opens on a tavern room.
-- **Second pass** (sheets 32–34, `ruins32`–`ruins34`, the user's art for the prompts in `docs/art-prompts.md`,
+- **Second pass** (sheets 32–34, `ruins32`–`ruins34`, the user's art for the prompts in `docs/art-prompts-archive.md`,
   "Gilden, second pass"): the harbour (lighters in the three houses' colours instead of the Sunken Harbour's mossy
   boats, piles and bollards on the piers, treadwheel cranes at their roots, anchors, capstans, net racks,
   house-marked crates, fish crates and herring barrels on the quay; the Fish Market's fish and eel stalls; Fettle's
