@@ -170,10 +170,12 @@ right, the house style of the people above. A **wooden two-seat saddle frame** (
 fittings) is strapped on its back, and **two Albra dwarves** ride it (Anvilfells mail, beards in iron rings): one
 steers with reins at the front, the other sits behind with a crossbow or a hammer. The badger is broad, low and
 heavy-shouldered, with the striped face, long claws and small fierce eyes. Nine coats, one picture each or one
-picture recoloured, from the old game's two genes (colour by pattern): **White**, **Silver / Blue / Grey**, **Gold**
-(yellow stripes) by **Soot** (heavy and strong), **Smoke** (lean and quick), **Tinder** (bright-eyed, brown belly):
-Whitesoot, Whitesmoke, Whitetinder, Silversoot, Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. Also one
-with no riders, for a pen, and a **cub**. Files to come: `sprites/badgers/<coat>.png`; nothing uses them yet. The
+picture recoloured, from the old game's two genes (colour by pattern). **Draw only the three patterns** (the user's
+call: colours are swapped at runtime): **Soot** (heavy, deep-chested, strong), **Smoke** (lean, long-legged, quick),
+**Tinder** (bright-eyed, alert, a brown belly), each in **plain neutral greys** (a mid-grey back, a light stripe, a
+dark belly, mid hair) so the game can recolour White, Silver / Blue / Grey and Gold from them. Each pattern with the
+saddle frame and riders, and without (for the pens); one **cub**. Files to come: `sprites/badgers/<pattern>.png`
+(`soot`, `smoke`, `tinder`, `cub`); nothing uses them yet. The
 plan (an established hold that breeds them, the Greatspine they came from) is `docs/badger-design.md`.
 
 **Wild Spine badgers:** the same beast untamed in the Greatspine's snow, scarred, shaggier, no saddle; a huge old

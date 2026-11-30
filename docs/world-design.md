@@ -269,7 +269,7 @@ Wizards Duel. What carries over, in the user's words:
 - **King Badgers** (to port, with new art; docs/art-prompts.md 1g): huge war-badgers, a wooden two-seat saddle
   frame on the back, two dwarves riding each. Nine coats: Whitesoot, Whitesmoke, Whitetinder, Silversoot,
   Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. **The badger riders are Albra's dwarves** (the old
-  game's Metal dwarves), in an **established hold**, not the Delve; the badgers came from **the Greatspine**,
+  game's Metal dwarves), in an **established hold**, **Anvilmoot**, not the Delve; the badgers came from **the Greatspine**,
   brought over as young, with difficulty, and wild ones still live there, as the deep dwarves keep **giant
   moles**. A hold that breeds and rears them, badgers loose or gone wild to calm, a wild Spine King Badger as a
   boss: `docs/badger-design.md`.

@@ -5,7 +5,7 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 
 ## The user's picture (November 2026)
 
-- **Where they belong:** in an **established hold**, not a starting fortress (they're unusual; they don't fit the
+- **Where they belong:** in an **established hold** (Anvilmoot), not a starting fortress (they're unusual; they don't fit the
   Stoneheart Delve, which starts from nothing). Albra's dwarves (the old game's Metal dwarves) ride them.
 - **Where they come from:** **the Greatspine**, the Mainland's great range. Giant badgers live wild there too
   ("I don't want Albra dwarfs to have all the fun"). Albra's first King Badgers were **brought over from the Spine
@@ -31,29 +31,38 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   - Colours (`BadgerColors`): the stripe, belly, back and hair recoloured; gold coats have yellow stripes, Bluesmoke
     blue-grey hair, the tinders brown bellies.
 
-## A sketch to react to (not agreed)
+## Decided (the user, November 2026)
 
-- **The hold:** an established Albra hold in the Anvilfells with its **badger pens** (a fixed place on the world
-  map, or a part of Stonedeep or Anvilmoot): its Badgermaster, the pens, the riders' yard.
-- **Breeding:** pair a sire and a dam; a cub takes one gene from each parent for colour and one for pattern, with
-  a small chance of a fresh one from new Spine blood. So a **Goldtinder** (clever and magical) is bred, not found.
-  Rare Spine-bred young arrive now and then, at a price.
-- **Rearing:** a cub grows over a few weeks; you feed it, train it with its riders, and its temper grows with how
-  it's handled. Grown badgers go to the riders (gold and renown), or one can be yours as a mount.
-- **Trouble:** a badger gets loose, two fight, one goes wild. You calm it: a **soothing** way (the less violent
-  option: e.g. a calm-the-beast minigame, keeping a rhythm or a gentle spell) or, if that fails, wrestle it down
-  in a fight where nothing dies (like a spar). A truly wild **Spine King Badger** is the boss.
-- **The Greatspine:** wild King Badgers in the Spine (a rare, dangerous fight on the way through), and the deep
-  dwarves' **giant moles**, ridden or set on intruders. The Front Lines' Act III could show one.
+- **The hold: Anvilmoot**, the greatest of the three Anvilfells holds and the one the range is named for: the
+  place to show off something as unusual as King Badgers. (Stonedeep is the Delve's hold, Durin's, the oldest and
+  deepest; Coldforge the sea-facing one. `docs/mine-design.md`, "The three holds".)
+- **Art: a sprite per pattern, colours by recolour.** Three badger sprites, one for each pattern (**Soot**,
+  **Smoke**, **Tinder**), drawn in neutral greys; the coat's colour (**White**, **Silver / Blue / Grey**,
+  **Gold**) is a colour replacement at runtime, like the old game's `BadgerColors` (stripe, belly, back and hair
+  swapped) and the hero creator's recolours. So nine coats from three pictures (plus a cub and the saddle frame).
+- **Breeding and rearing happen on the map** (the walkable Explore map of Anvilmoot's pens): you go to the pens,
+  pair badgers, see to the cubs. No separate screen.
+- **Badger trouble is fought on the battlescape** (a field battle, `js/field_battle.js`), but you **don't fight
+  the badger**:
+  - Each badger has a **secret favourite element**, which you have to learn.
+  - You calm it by **casting spells**, not at it: its favourite soothes it.
+  - The **opposite** of its favourite sets it off (`opposedElem`): it's **engaged** and attacks you for a while.
+  - You shouldn't hit back. You protect yourself with a skin on yourself (**Steelhide**, or Durin's
+    **Stonehide**), so its blows don't hurt too much.
+  - So it's a puzzle of reading the badger, not a fight: try elements, watch how it takes each, avoid the one
+    that sets it off, keep your skin up.
 
-## Open questions
+## Still to decide
 
-- Which hold? (A new one, Stonedeep, or Anvilmoot.)
-- How the breeding and rearing plays: a screen of its own, or part of the Delve-style real-time games?
-- The calming minigame: what it is.
+- How a calmed badger shows it (it lies down, eats from your hand?), and what calming earns (the Badgermaster's
+  trust, a cub of your own, a badger to ride).
+- How breeding plays on the map: what you do at the pens, how long a cub takes to grow, what rearing asks of you.
+- Does a badger's favourite element come from its coat (gold ones like Arcane?) or is it its own, so each badger
+  has to be learned?
+- The wild Spine King Badger as a boss: the same calming, harder, or a true fight?
 - The giant mole: ridden by the deep dwarves, or a beast they set loose? Blind, digging up under you?
 
 ## Art
 
-Briefed in `docs/art-prompts.md` 1g (King Badgers, their riders, the nine coats; wild Spine badgers; the deep
+Briefed in `docs/art-prompts.md` 1g (King Badgers by pattern, the saddle frame, a cub; wild Spine badgers; the deep
 dwarves' giant moles). Redrawn, not the old pixel art.
