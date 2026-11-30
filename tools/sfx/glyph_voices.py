@@ -86,24 +86,79 @@ SWELL_S = 0.35  # how long the reversed echo rises before the word
 TARGET_DB = -16.0  # peak-ish loudness (RMS of the loudest 50 ms)
 
 
-def synth(voice, text, length_scale):
-    """Piper -> float mono at SR."""
+VOWELS = set('aeiouɑɒɔəɛɜɪʊʌæɐː')
+
+
+def synth(voice, text, length_scale, hold=0):
+    """Piper -> float mono at SR. `voice` is a model name, with '#n' for a speaker of a
+    many-speaker model (en_GB-semaine-medium#2 is Obadiah). `hold` repeats the stressed
+    syllable's vowel phonemes that many extra times, so the actor holds it ("Boooolt")."""
     from piper import PiperVoice
     from piper.config import SynthesisConfig
 
-    v = synth.cache.get(voice)
+    model, _, spk = voice.partition('#')
+    v = synth.cache.get(model)
     if v is None:
-        v = synth.cache[voice] = PiperVoice.load(os.path.join(ARGS.models, voice + '.onnx'))
-    cfg = SynthesisConfig(length_scale=length_scale, noise_scale=0.55, noise_w_scale=0.7)
-    buf = io.BytesIO()
-    with wave.open(buf, 'wb') as w:
-        v.synthesize_wav(text, w, syn_config=cfg)
-    buf.seek(0)
-    with wave.open(buf) as w:
-        sr = w.getframerate()
-        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        v = synth.cache[model] = PiperVoice.load(os.path.join(ARGS.models, model + '.onnx'))
+    cfg = SynthesisConfig(
+        length_scale=length_scale,
+        noise_scale=0.55,
+        noise_w_scale=0.7,
+        speaker_id=int(spk) if spk else None,
+    )
+    if hold:
+        out = []
+        for sent in v.phonemize(text):
+            ph, seen = [], False
+            for i, p in enumerate(sent):
+                ph.append(p)
+                if p == 'ˈ':
+                    seen = True
+                elif seen and p in VOWELS and p != 'ː':
+                    ph.extend([p] * hold)  # the start of the stressed vowel ("aaah-ee", not "ah-eeee")
+                    seen = False
+            out.append(ph)
+        sr = v.config.sample_rate
+        x = np.concatenate(
+            [v.phoneme_ids_to_audio(v.phonemes_to_ids(ph), syn_config=cfg) for ph in out]
+        ).astype(np.float32)
+        if np.abs(x).max() > 1.5:  # int16-scaled output
+            x = x / 32768
+    else:
+        buf = io.BytesIO()
+        with wave.open(buf, 'wb') as w:
+            v.synthesize_wav(text, w, syn_config=cfg)
+        buf.seek(0)
+        with wave.open(buf) as w:
+            sr = w.getframerate()
+            x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     x = signal.resample_poly(x, SR, sr)
+    x = x / (np.abs(x).max() + 1e-9) * 0.9  # the phoneme path can come out quiet
     return trim(x)
+
+
+def intone(x, rise=2.5, fall=-2.0, vib=0.35, rate=5.2, vib_at=0.18):
+    """A stage actor's delivery: the pitch climbs `rise` semitones toward the stressed middle of
+    the word and falls `fall` by its end, with a slow vibrato of `vib` semitones that starts
+    `vib_at` s in (a held vowel, not the consonant). Done by reading the take at a varying speed,
+    which moves the formants a little too; the word's length changes by a few per cent."""
+    loud = np.where(np.abs(x) > 0.02 * np.abs(x).max())[0]
+    if not len(loud):
+        return x
+    a, b = loud[0], loud[-1]
+    n = np.arange(len(x))
+    u = np.clip((n - a) / max(1, b - a), 0, 1)
+    contour = np.where(
+        u < 0.4,
+        rise * np.sin(u / 0.4 * np.pi / 2),
+        rise + (fall - rise) * (np.clip(u - 0.4, 0, None) / 0.6) ** 1.3,
+    )
+    t = (n - a) / SR
+    vibr = vib * np.sin(2 * np.pi * rate * np.maximum(t - vib_at, 0)) * np.clip((t - vib_at) / 0.15, 0, 1)
+    ratio = 2 ** ((contour + vibr) / 12)
+    pos = np.cumsum(ratio)
+    pos = pos[pos < len(x) - 1]
+    return np.interp(pos, n, x).astype(np.float32)
 
 
 synth.cache = {}
@@ -117,11 +172,11 @@ def trim(x, thr=0.01):
     return x[a:b]
 
 
-def shift(voice, text, slow, semis):
+def shift(voice, text, slow, semis, hold=0):
     """Speak `text` and shift it `semis` semitones while keeping the length: synthesise at a
     speed that the resample (which shifts the pitch) brings back to `slow`."""
     r = 2 ** (-semis / 12)  # >1 lowers the pitch and lengthens
-    x = synth(voice, text, slow / r)
+    x = synth(voice, text, slow / r, hold)
     if abs(r - 1) < 1e-3:
         return x
     up, down = int(round(r * 1000)), 1000
@@ -157,7 +212,7 @@ def best_take(V, word):
     """Record ARGS.takes takes of the word and keep the one a speech recogniser (faster-whisper,
     if installed) hears as the word most surely; Piper reads a word differently each time."""
     takes = [
-        shift(V['model'], V.get('say', {}).get(word, word + '.'), V['slow'], V['semis'])
+        shift(V['model'], V.get('say', {}).get(word, word + '.'), V['slow'], V['semis'], V.get('hold', 0))
         for _ in range(ARGS.takes)
     ]
     if ARGS.takes == 1:
@@ -248,6 +303,8 @@ def render(name, i):
     V = VOICES[name]
     word = WORDS[i]
     dry = best_take(V, word)
+    if V.get('intone'):
+        dry = intone(dry, **V['intone'])
     N = int(LEN * SR)
     pad = lambda y: np.pad(y, (0, max(0, N - len(y))))[:N]
     mix = pad(dry)
