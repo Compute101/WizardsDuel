@@ -78,10 +78,20 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **Anvilmoot needs art first**: the briefs are in `docs/art-prompts.md` (2. Places, "Anvilmoot, the great hold":
   sheets 42–45, a backdrop, the Badgermaster and her people).
 
+- **What a grown badger is for** (and the breed matters): the dwarves use them as **work animals** (hauling ore
+  carts, timber, loads), **ride them into battle** (the riders' two-seat saddle frame), or keep one as **a mount for
+  a rich or noble dwarf**. The breed suits each: the strong **Soots** for work, the quick **Smokes** for battle,
+  the clever **Tinders** for a noble's mount (a sketch from the genes' strength, speed and wits; to agree), and the
+  colour on top (bold Whites, tireless Silvers / Blues / Greys, magical Golds).
+- **Trust: care builds it, neglect costs it.** Miss a day and the cub can **fall sick and be neglected**, and it
+  hasn't learned to **trust** you, so it **won't do what you want**: lead it to another pen and it **refuses to
+  move**; it won't let dwarves ride it or carry their loads (or you, if riding is ever done). A badger's trust is
+  what makes it worth anything to the hold, so it's the measure of how well you reared it.
+
 ## Still to decide
 
-- What a grown badger is for (sold to the riders, given as a mark of honour).
-- What a missed day of care does (a cub that's sicker, smaller, wilder?).
+- How trust is won back once lost (patience, its favourite element, the Badgermaster's help?), and whether a
+  badger too neglected goes wild (the trouble you calm on the battlescape).
 
 ## Art
 
