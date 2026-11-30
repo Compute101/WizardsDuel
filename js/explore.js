@@ -1636,7 +1636,16 @@
       units,
       cx: me.tx,
       cy: me.ty,
-      onEnd: res => fieldEnd(res, groups)
+      onEnd: res => fieldEnd(res, groups),
+      // if it can't be fought on the map, fight it on the battle screen as before
+      fallback: () => {
+        fieldMode = false;
+        try {
+          fight(a);
+        } finally {
+          fieldMode = true;
+        }
+      }
     });
   }
   function fieldStart(o) {
@@ -1646,14 +1655,38 @@
     target = null;
     heroAt = null;
     save();
-    if (!FieldB.start(o)) return;
+    let ok = false;
+    try {
+      ok = FieldB.start(o);
+    } catch (e) {
+      console.error('field battle failed to start', e);
+      FieldB.abort();
+    }
+    if (!ok) {
+      if (o.fallback) {
+        toast('The fight moves to the battle screen.');
+        o.fallback();
+      }
+      return;
+    }
     syncMusic();
   }
   function fieldEnd(res, groups) {
     const key = wizKeys[wizIdx];
+    wiz.hidden = false;
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
+    }
+    if (res.aborted) {
+      // it broke off (an error, or you left Explore): you keep your HP, the foes stay where they are
+      vit[key] = Math.max(1, Math.round(res.heroHp));
+      grace = ECHO.grace * 2;
+      if (res.aborted !== 'left') toast('The fight breaks off.');
+      renderHp();
+      syncMusic();
+      save();
+      return;
     }
     addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
     vit[key] = res.won
@@ -6523,6 +6556,7 @@
     }
   }
   function close() {
+    if (FieldB && FieldB.active()) FieldB.fail('left'); // never leave the duel pointed at the map
     closeChart();
     save();
     stopTheme();

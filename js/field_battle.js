@@ -282,157 +282,118 @@
     bH *= k;
     bW *= k; // wide enough that the height decides wizSize; lunges use bW, so not much wider
   }
-  // the duel's canvas context forwards every call and property to Explore's
-  const CTX = CanvasRenderingContext2D.prototype,
-    CTX_KEYS = Object.getOwnPropertyNames(CTX).filter(k => k !== 'constructor');
+  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/game.js)
   function redirectBx() {
-    const to = () => api.ctx();
-    for (const k of CTX_KEYS) {
-      const d = Object.getOwnPropertyDescriptor(CTX, k);
-      if (typeof d.value === 'function')
-        Object.defineProperty(bx, k, {
-          configurable: true,
-          writable: true,
-          value: (...a) => to()[k](...a)
-        });
-      else if (d.get)
-        Object.defineProperty(bx, k, {
-          configurable: true,
-          get: () => to()[k],
-          set: d.set
-            ? v => {
-                to()[k] = v;
-              }
-            : undefined
-        });
-    }
+    useBattleCtx(api.ctx());
   }
   function restoreBx() {
-    for (const k of CTX_KEYS) delete bx[k];
+    useBattleCtx();
   }
   // ×½ and ×3: the duel's own clock (Date.now, setTimeout and the frame step) runs slower or faster
-  // while a round plays out (warp); planning, the minigames and Explore keep real time
+  // while a round plays out. The clock never jumps: between rounds it runs at ×1 from wherever it had got
+  // to (an effect still fading would otherwise see time leap and draw nonsense), and only when the battle
+  // closes is the real clock handed back (realClock). Planning and the minigames run at ×1 on it; Explore
+  // itself runs on performance.now.
   const realNow = Date.now.bind(Date),
     realTimeout = window.setTimeout.bind(window);
-  const clock = { s: 1, r0: 0, v0: 0 };
+  const clock = { s: 1, r0: 0, v0: 0, on: false };
   const vNow = () => clock.v0 + (realNow() - clock.r0) * clock.s;
   function warp(s) {
-    const v = clock.s === 1 && Date.now === realNow ? realNow() : vNow();
+    const v = clock.on ? vNow() : realNow();
     clock.v0 = v;
     clock.r0 = realNow();
     clock.s = s;
-    if (s === 1 && Math.abs(v - realNow()) < 1) {
-      Date.now = realNow;
-      window.setTimeout = realTimeout;
-      return;
-    }
+    if (clock.on) return;
+    clock.on = true;
     Date.now = vNow;
     window.setTimeout = (fn, ms, ...a) => realTimeout(fn, (ms || 0) / clock.s, ...a);
   }
-  function unwarp() {
+  // the round is over: back to ×1, carrying on from where the clock is
+  const unwarp = () => clock.on && warp(1);
+  function realClock() {
     Date.now = realNow;
     window.setTimeout = realTimeout;
+    clock.on = false;
     clock.s = 1;
   }
-  let orig = null,
-    lastSeat = null;
+  let lastSeat = null;
   const baseX = w => {
     const u = unitOf(w);
     return u ? u.x + PLAYERS.indexOf(w) * 0.03 : 0; // a hair apart, so an x always names its seat
   };
+  function seatOfAt(at) {
+    if (typeof at !== 'number') {
+      if (at) lastSeat = at;
+      return at;
+    }
+    let best = null,
+      bd = Infinity;
+    for (const w of PLAYERS) {
+      const d = Math.abs(baseX(w) - at);
+      if (d < bd) {
+        bd = d;
+        best = w;
+      }
+    }
+    // an x the duel worked out (a step toward the foe): whoever it was just talking about, if near
+    if (bd > 0.02 && lastSeat && Math.abs(baseX(lastSeat) - at) < api.T * 1.5) best = lastSeat;
+    lastSeat = best;
+    return best;
+  }
+  // the duel's fieldHooks (js/game.js): set for the battle, cleared when it closes
   function installWrappers() {
-    if (orig) return;
-    const names = [
-      'executeElemental',
-      'runRoundTicks',
-      'strikeTargets',
-      'chooseTarget',
-      'seatX',
-      'seatOf',
-      'wizFeetY',
-      'wizMidY',
-      'battleLoop',
-      'resizeBC',
-      'beginPickPhase',
-      'showMultiEnd'
-    ];
-    orig = {};
-    for (const n of names) orig[n] = window[n];
-    // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): in a field battle
-    // you aim it by tapping someone on the map instead of the duel's target list
-    window.chooseTarget = function (who, action) {
-      const h = B && B.plan && hero();
-      if (!h || who !== h.who) return orig.chooseTarget(who, action);
-      backFromWheel();
-      heroPick(action);
-    };
-    // who's acting now, for the camera (and the round-end ticks: the whole field)
-    window.executeElemental = function (who, action, cb) {
-      if (B) B.acting = { who, target: action && action.target };
-      return orig.executeElemental(who, action, cb);
-    };
-    window.runRoundTicks = function () {
-      if (B) B.acting = null;
-      return orig.runRoundTicks();
-    };
-    // a Greater strike bursts round its target instead of hitting every foe on the field
-    window.strikeTargets = function (who, action) {
-      const r = orig.strikeTargets(who, action);
-      if (!B || r.length < 2) return r;
-      const p = unitOf(r[0]);
-      if (!p) return r;
-      return r.filter((w, i) => {
-        const u = unitOf(w);
-        return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
-      });
-    };
-    // where each fighter stands: their place on the map
-    window.seatX = w => {
-      lastSeat = w;
-      return baseX(w);
-    };
-    window.seatOf = at => {
-      if (typeof at !== 'number') {
-        if (at) lastSeat = at;
-        return at;
+    fieldHooks = {
+      // where each fighter stands: their place on the map
+      seatX: w => {
+        lastSeat = w;
+        return baseX(w);
+      },
+      seatOf: seatOfAt,
+      // the duel has one floor; the map has one for each fighter: the one it last asked about
+      feetY: () => {
+        const u = unitOf(lastSeat) || hero();
+        return u ? u.y : 0;
+      },
+      midY: at => {
+        const w = at == null ? lastSeat : seatOfAt(at),
+          u = unitOf(w) || hero();
+        return (u ? u.y : 0) - wizSize(w) * 0.8;
+      },
+      // the round's end: back to planning on the map, or the battle's end
+      roundEnd: () => roundOver(),
+      battleEnd: team => {
+        gameEnded = true;
+        roundOver(team === undefined ? null : team, true);
+      },
+      // who's acting now, for the camera (null: the round-end ticks, the whole field)
+      acting: (who, action) => {
+        if (!B) return;
+        B.acting = who ? { who, target: action && action.target } : null;
+        B.alive = realNow();
+      },
+      // a Greater strike bursts round its target instead of hitting every foe on the field
+      strikeTargets: (who, action, r) => {
+        if (!B || r.length < 2) return r;
+        const p = unitOf(r[0]);
+        if (!p) return r;
+        return r.filter((w, i) => {
+          const u = unitOf(w);
+          return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
+        });
+      },
+      // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): you aim it by
+      // tapping someone on the map instead of the duel's target list
+      chooseTarget: (who, action) => {
+        const h = B && B.plan && hero();
+        if (!h || who !== h.who) return false;
+        backFromWheel();
+        heroPick(action);
+        return true;
       }
-      let best = null,
-        bd = Infinity;
-      for (const w of PLAYERS) {
-        const d = Math.abs(baseX(w) - at);
-        if (d < bd) {
-          bd = d;
-          best = w;
-        }
-      }
-      // an x the duel worked out (a step toward the foe): whoever it was just talking about, if near
-      if (bd > 0.02 && lastSeat && Math.abs(baseX(lastSeat) - at) < api.T * 1.5) best = lastSeat;
-      lastSeat = best;
-      return best;
-    };
-    // the duel has one floor; the map has a floor for each fighter: the one it last asked about
-    window.wizFeetY = () => {
-      const u = unitOf(lastSeat) || hero();
-      return u ? u.y : 0;
-    };
-    window.wizMidY = at => {
-      const w = at == null ? lastSeat : window.seatOf(at),
-        u = unitOf(w) || hero();
-      return (u ? u.y : 0) - wizSize(w) * 0.8;
-    };
-    window.battleLoop = () => {}; // the map draws the battle
-    window.resizeBC = () => {}; // and the duel's scene keeps the map's size
-    // the round's end: back to planning on the map, or the battle's end
-    window.beginPickPhase = () => roundOver();
-    window.showMultiEnd = team => {
-      gameEnded = true;
-      roundOver(team === undefined ? null : team, true);
     };
   }
   function removeWrappers() {
-    if (!orig) return;
-    for (const n in orig) window[n] = orig[n];
-    orig = null;
+    fieldHooks = null;
   }
 
   // ── the round: plan (you), then everyone else, then moves, then the engine ──
@@ -888,6 +849,7 @@
     later((B.whiffs || []).length ? 800 : 150, () => {
       B.phase = 'playing';
       B.acting = null;
+      B.alive = realNow();
       warp(B.speed);
       simMode = false;
       gs.myTurn = false;
@@ -911,7 +873,7 @@
   }
   // the duel ended its round (its beginPickPhase) or the battle (its showMultiEnd)
   function roundOver(team, ended) {
-    if (!B || B.phase === 'end') return;
+    if (!B || B.phase !== 'playing') return; // only once a round (a late call from a stalled round is ignored)
     unwarp();
     syncOut();
     B.round = gs.round;
@@ -960,23 +922,77 @@
     close();
     cb && cb(res);
   };
+  // put everything back as it was, whatever state the battle is in: each step on its own, so one that
+  // fails can't leave the duel's clock, canvas or hooks pointed at the map
   function close() {
-    unwarp();
-    removeWrappers();
-    restoreBx();
-    [bW, bH] = B.bWas;
-    battleRunning = false;
-    gameEnded = false;
-    multiMode = B.wasMulti;
-    exploreFight = B.fightWas;
-    document.body.classList.remove('fb-on');
-    if (typeof closeElemWheel === 'function') closeElemWheel();
-    setupSeats(null);
-    if (B.panel) B.panel.remove();
+    const steps = [
+      realClock,
+      removeWrappers,
+      restoreBx,
+      () => ([bW, bH] = B.bWas),
+      () => {
+        battleRunning = false;
+        gameEnded = false;
+        simMode = false;
+        multiMode = B.wasMulti;
+        exploreFight = B.fightWas;
+      },
+      () => document.body.classList.remove('fb-on'),
+      () => closeElemWheel(),
+      () => setupSeats(null),
+      () => B.panel && B.panel.remove()
+    ];
+    for (const f of steps)
+      try {
+        f();
+      } catch (e) {
+        console.error('field battle close', e);
+      }
     B = null;
     api.scene(null);
   }
   FB.abort = () => B && close();
+  // the fight can't go on (something broke, or you left Explore): it breaks off where it stands. Nobody
+  // wins; you keep the HP you have, and Explore is told (res.aborted)
+  FB.fail = function (why) {
+    if (!B) return;
+    console.warn('field battle broke off:', why);
+    const h = hero(),
+      res = {
+        won: false,
+        aborted: why || true,
+        heroHp: h ? Math.max(1, gs[h.who].hp) : 1,
+        units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
+        rounds: B.round - 1
+      };
+    const cb = B.o.onEnd;
+    close();
+    cb && cb(res);
+  };
+  // a round the duel never finishes (an error inside one of its timers): after STALL_MS with nothing
+  // happening, the round is ended for it; an error every frame breaks the fight off (guard, below)
+  const STALL_MS = 20000,
+    MAX_FRAME_ERRORS = 30;
+  function watchdog() {
+    if (B.phase !== 'playing' || realNow() - (B.alive || 0) < STALL_MS / Math.max(0.5, B.speed)) return;
+    console.warn('field battle: the round stalled; ending it');
+    gs.busy = false;
+    roundOver();
+  }
+  // the scene's callbacks run inside Explore's frame: an error in them must not stop Explore's loop
+  function guard(fn, fallback) {
+    return function () {
+      try {
+        return fn.apply(this, arguments);
+      } catch (e) {
+        if (!B) return fallback;
+        B.frameErrors = (B.frameErrors || 0) + 1;
+        if (B.frameErrors === 1) console.error('field battle', e);
+        if (B.frameErrors > MAX_FRAME_ERRORS) FB.fail('errors');
+        return fallback;
+      }
+    };
+  }
 
   // ── on-map effects ──
   function float(who, text, col, size) {
@@ -1026,7 +1042,11 @@
       }
       for (const u of B.units) if (u.deadT > 0 && u.deadT < 1) u.deadT = Math.min(1, u.deadT + dt * 1.2);
       PLAYERS.forEach(w => tickAnimFrame(w, dt * 1000 * clock.s)); // the duel's sprite frames (and their state)
-      if (B.phase === 'playing') syncOut();
+      if (B.phase === 'playing') {
+        syncOut();
+        watchdog();
+        if (!B) return;
+      }
       drainFloats();
       const fo = focusNow();
       if (!B.cam) B.cam = { x: fo.x, y: fo.y };
@@ -1090,6 +1110,9 @@
       if (B && B.phase !== 'plan' && B.phase !== 'end') nextSpeed();
     }
   };
+  // every callback Explore makes into the battle is guarded (guard): an error can't stop Explore's frame
+  for (const k of ['update', 'actors', 'over', 'cam', 'tap', 'shake', 'zoomBy', 'holdPan', 'skip'])
+    sceneObj[k] = guard(sceneObj[k], k === 'actors' ? [] : null);
   function focusNow() {
     const h = hero();
     if (B.phase === 'playing' && B.acting) {
@@ -1180,41 +1203,48 @@
     }
   }
   // the duel's effect ticks, every frame (battleLoop's list), stepped by its own frame clock
-  const TICKS = [
-    'tickProjs',
-    'tickBeams',
-    'tickManaBurnFire',
-    'tickShadowCircles',
-    'tickDarkRituals',
-    'tickWardUnravels',
-    'tickSiphons',
-    'tickFireballs',
-    'tickExplosions',
-    'tickIceCrystals',
-    'tickIceShards',
-    'tickBoulders',
-    'tickStorms',
-    'tickElemFx',
-    'tickCounterArcs',
-    'tickParts'
-  ];
+  // tick function → the gs list of effects it draws
+  const TICKS = {
+    tickProjs: 'projs',
+    tickBeams: 'beams',
+    tickManaBurnFire: 'manaBurnFires',
+    tickShadowCircles: 'shadowCircles',
+    tickDarkRituals: 'darkRituals',
+    tickWardUnravels: 'wardUnravels',
+    tickSiphons: 'siphons',
+    tickFireballs: 'fireballs',
+    tickExplosions: 'explosions',
+    tickIceCrystals: 'iceCrystals',
+    tickIceShards: 'iceShards',
+    tickBoulders: 'boulders',
+    tickStorms: 'storms',
+    tickElemFx: 'elemFx',
+    tickCounterArcs: 'counterArcs',
+    tickParts: 'parts'
+  };
+  // each kind of effect draws in its own canvas state; one that throws has its effects dropped, so it
+  // can't throw again every frame (a round it was holding up is ended by the watchdog)
   function drawEffects() {
     fk = (Math.min((B.dt || 0.016) * 1000, 50) / 16.67) * clock.s;
-    for (const n of TICKS) {
+    const c = api.ctx();
+    for (const n in TICKS) {
       const f = window[n];
       if (typeof f !== 'function') continue;
+      c.save();
       try {
         f();
       } catch (e) {
-        if (!B.tickErr) console.error(n, e);
-        B.tickErr = true;
+        console.error('field battle: ' + n + ' failed; its effects are dropped', e);
+        gs[TICKS[n]] = [];
       }
+      c.restore();
     }
   }
   // the duel's floats ("−12", "🛡 Blocked!", "☠ … is out!") over whoever they were about; the stage
   // banners across the middle of the screen
   function drainFloats() {
     if (!gs.floats || !gs.floats.length) return;
+    B.alive = realNow(); // the duel is still playing
     for (const f of gs.floats) {
       let best = null,
         bd = 0.5;

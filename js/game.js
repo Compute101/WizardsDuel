@@ -434,7 +434,19 @@ function showBracket(animate) {
 
 // ── BATTLE CANVAS ──────────────────────────────────────────
 const bc = document.getElementById('bcanvas');
-const bx = bc.getContext('2d');
+let bx = bc.getContext('2d');
+// ── Field battles (js/field_battle.js): while one runs, the duel plays its rounds on the Explore map. ──
+// It sets fieldHooks (null otherwise), which answer instead of the duel's own: where each seat stands and
+// its floor (seatX / seatOf / wizFeetY / wizMidY), the end of a round and of the battle (beginPickPhase /
+// showMultiEnd), who is acting (executeElemental / runRoundTicks), a Greater strike's burst (strikeTargets)
+// and aiming the player's pick (chooseTarget); the battle screen's own loop and sizing stay off
+// (battleLoop / resizeBC). The duel draws on whatever bx is: useBattleCtx(ctx) points it at another
+// canvas, useBattleCtx() back at its own.
+let fieldHooks = null;
+const bxOwn = bx;
+function useBattleCtx(ctx) {
+  bx = ctx || bxOwn;
+}
 
 // The canvas fills the stage between HUD and action bar. The scene itself (bW × bH) is at most
 // BC_MAX_ASPECT × the width tall — wizards, projectiles and floats are placed as fractions of bH,
@@ -445,6 +457,7 @@ const BC_MIN_ASPECT = 0.52,
   BC_MAX_ASPECT = 0.85;
 let bOffY = 0;
 function resizeBC() {
+  if (fieldHooks) return; // a field battle: the duel's scene keeps the map's size
   const stage = bc.parentElement;
   // hidden (the app in the background, or the screen not shown): keep the old size, or the canvas
   // shrinks to nothing and stays black when the player comes back
@@ -1321,6 +1334,7 @@ function wizGrow() {
   return PLAYERS.length > 2 ? WIZ_GROW_MANY : WIZ_GROW;
 }
 function wizFeetY() {
+  if (fieldHooks) return fieldHooks.feetY();
   return bH * (PLAYERS.length > 2 ? 0.88 : 0.92);
 }
 // wizSize(at) / wizMidY(at): pass a seat ('p1'…) or an x position (the nearest seat) to get that
@@ -1331,6 +1345,7 @@ function wizSize(at) {
   return at == null ? base : base * seatSpriteHeight(seatOf(at));
 }
 function seatOf(at) {
+  if (fieldHooks) return fieldHooks.seatOf(at);
   if (typeof at !== 'number') return at;
   let best = null,
     bd = Infinity;
@@ -1345,6 +1360,7 @@ function seatOf(at) {
 }
 // Upper body: where strikes land and effects play on a wizard
 function wizMidY(at) {
+  if (fieldHooks) return fieldHooks.midY(at);
   return wizFeetY() - wizSize(at) * 0.8;
 }
 // Two sprite kinds: the old 4x5 spritesheets above (facing left), or a single
@@ -3555,7 +3571,7 @@ function startBattleLoop() {
 // Per-frame VFX steps are tuned for 60 fps; fk scales them by real elapsed time
 let fk = 1;
 function battleLoop(ts) {
-  if (!battleRunning) return;
+  if (!battleRunning || fieldHooks) return; // a field battle: the map draws the fight
   battleRAF = requestAnimationFrame(battleLoop);
   // the stage changed size while we weren't looking (app switched away and back): fit it again
   {
@@ -6531,6 +6547,7 @@ function slotX(slot) {
   return bW * (0.13 + (0.74 * order.indexOf(slot)) / (PLAYERS.length - 1));
 }
 function seatX(who) {
+  if (fieldHooks) return fieldHooks.seatX(who);
   const base = slotX((gs && gs.seatAt && gs.seatAt[who]) || who);
   const p = gs && gs.pan;
   if (p && p.from[who] != null) {
@@ -6656,6 +6673,7 @@ function passPhone() {
 }
 
 function beginPickPhase() {
+  if (fieldHooks) return fieldHooks.roundEnd();
   if (!battleRunning || gameEnded) return;
   gs.pending = {};
   promptNextPicker();
@@ -6954,6 +6972,7 @@ function gateExits(done) {
 }
 
 function runRoundTicks() {
+  if (fieldHooks) fieldHooks.acting(null);
   deferWinCheck = true;
   activeSeats().forEach(tickRound);
   activeSeats().forEach(w => {
@@ -8551,6 +8570,10 @@ function hitsAllFoes(who, action) {
 }
 // Who a strike lands on: its target, then (for a Greater strike) every other foe
 function strikeTargets(who, action) {
+  const r = duelStrikeTargets(who, action);
+  return fieldHooks ? fieldHooks.strikeTargets(who, action, r) : r;
+}
+function duelStrikeTargets(who, action) {
   const foes = foesOf(who);
   if (!hitsAllFoes(who, action) || !foes.includes(action.target)) return [action.target];
   return [action.target]
@@ -8566,6 +8589,7 @@ function fanOut(who, tgts, proj, col) {
 
 // After the ritual: with more than one foe, the picker taps who the spell is aimed at
 function chooseTarget(who, action) {
+  if (fieldHooks && fieldHooks.chooseTarget(who, action)) return; // a field battle: aimed on the map
   const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
   const done = t => {
     action.target = t;
@@ -8836,6 +8860,7 @@ function executeSeal(who) {
   anim(who, 'shield', 700);
 }
 function executeElemental(who, action, cb) {
+  if (fieldHooks) fieldHooks.acting(who, action);
   const st = gs[who],
     x = seatX(who);
   if (inGate(who)) {
@@ -11613,6 +11638,7 @@ function eliminateSeats() {
 }
 // Results of a 3–4 wizard duel: the winner(s), then everyone else by when they were knocked out
 function showMultiEnd(team) {
+  if (fieldHooks) return fieldHooks.battleEnd(team);
   if (gameEnded) return;
   gameEnded = true;
   gs.myTurn = false;
