@@ -663,6 +663,47 @@
       file: 'sprites/ruins/tileset39_source.png (cut as piece `' + piece + '`)',
       standIn: standIn || 'left out until it exists',
       usedBy: 'tools/mapgen/' + map + '.js'
+    })),
+    // ── The Front Lines, Act II: Hallowmark's soldiers and the Stillwater Gaol (docs/art-prompts.md 1e) ──
+    ...[
+      [
+        'hm_warden',
+        'a Hallowmark warden in a grey surcoat with a snuffed-candle badge, holding a silence staff of black wood bound in silver wire',
+        'the halberdier (sprites/halberdier.png)'
+      ],
+      [
+        'hm_crossbow',
+        'a Hallowmark crossbowman with a quiver of rune-etched enchanted bolts',
+        'the archer (sprites/archer.png)'
+      ],
+      [
+        'hm_captain',
+        'a Hallowmark captain in warded plate: steel inlaid with silver runes, a grey tabard, two potion vials',
+        'the knight (sprites/knight.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['hmGaolWall', 'a length of grey curtain wall with silver runes', 'wallLow1 / wallLow2 / lowwall'],
+      ['hmGaolGate', 'the gatehouse of Stillwater, LET THE FLAME BE STILL over the arch', 'arch'],
+      ['hmCellBlock', 'a long low cell block with silver-barred windows', 'backSlate'],
+      ['hmWardStone', 'a standing stone carved with glowing runes', 'stone'],
+      ['hmWorkhouse', 'the Workhouse, a stone workshop with a forge chimney', 'house2_slate']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_hm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset40_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'tools/mapgen/hallow_gaol.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

@@ -31,7 +31,7 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
   Dominion), and at his elbow **Prefect Corvel Sallow** of the Brazen Creed ("One Brass, One Will. What we strike,
   we own."), who reads the Creed, wants names for his reports, burns enemy papers and takes conscripts away "for
   re-education". The conscripts come from towns the Dominion took (Varrow).
-- **Your squad:** four named conscripts (`SQUAD_START`: Sergeant Odo Varrick, Dace Ironwright, Tamsin Fell, Pip
+- **Your squad:** four named conscripts (`SQUAD_START`: Sergeant Odo Varrick, Dace Ironwright, Kit Fell, Pip
   Larkin), fighters from `fighters.json` (soldier, halberdier, archer). They keep their wounds between
   skirmishes; a night in camp after each heals half their HP (`NIGHT_HEAL`). One who goes down in a fight dies
   (`DIE_CHANCE` 35%, listed with the fallen) or is carried off badly wounded and sits out the next skirmish.
@@ -102,11 +102,60 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
 - `tryPlace` in `tools/mapgen/builder.js` takes `anyGround` so props can stand on bare mud (the Mire).
 - Tests: `FrontLines._state()`, `_go(i)` (fight skirmish i now), `_mission(id)`, `_reset()`.
 
+## Act II: the Hallowmark war (as built, November 2026)
+
+The user's idea: **beat the orcs and the Dominion gets carried away and attacks Hallowmark.** Hallowmark hates
+wizards and shuts every one it finds in **magically warded prisons** (like Spellhold in Baldur's Gate II), where
+they're **forced to make weapons effective against magic**: silence staffs, potions (Hallowmark doesn't mind magical
+artifacts, being objects it controls, unlike wizards: a bit hypocritical), magic-resistant armour and enchanted
+crossbow bolts. Its squads have **soldiers with silence staffs and potions**, and **captains in magical armour**.
+
+- **When:** after an Act I ending where the orcs are beaten (**Hammer of the March** or **The Spirit-Speaker Goes
+  Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Hallowmark war** (`startAct2`): Act I's ending is kept as
+  `act1`, the squad comes with you healed, and zeal, mercy and notes start again (`act: 2`; `list(s)` gives the
+  act's skirmishes, `MISSIONS2`). The Truce and the Turned Coat don't lead there: the Dominion never won.
+- **Hallowmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
+  `addStartingGear`, `silenceStaffHit` in `js/game.js`):
+  - **Silence staff** (`silence {pct, rounds}`): an Attack of his that lands Silences a wizard (Mordant's curse:
+    their spells fail `pct` of the time). 35% until the next round's end (`rounds` 2, as effects tick at round end):
+    at Mordant's 50%, a lone wizard beat a warden, a crossbowman and a captain only 45% of the time (against 91% for
+    a soldier, an archer and a knight); at 35%, about 56%. Fighters (your conscripts) aren't affected.
+  - **Potions** (`potions n`, `potionHeal` 35% of max HP): below `potionAt` (45%) HP he drinks one behind a Guard
+    instead of fighting (`fighterAIChoose` → `executeAction`'s Guard).
+  - **Enchanted bolts** (`unravel n`): a bolt that lands also unravels n from a magic ward (`elemWardDispel`; a seal
+    takes it). Silence and bolts work on any landed blow, melee or shot.
+  - **Warded plate** (`magicResist pct`): a `resist` effect, `magicOnly`, of kind `gear` so no dispel strips it.
+- **Fighters:** `hm_warden` (Long Reach, HP 30, atk 4, silence staff, 1 potion), `hm_crossbow` (At Range, HP 22,
+  atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, warded plate 40%, 2 potions). They
+  stand in with the halberdier, archer and knight (`js/placeholders.js`, docs/art-prompts.md 1e).
+- **Two maps:** **the Hale Marches** (`tools/mapgen/hallow_march.js`, 54 × 38): Sedgecombe, a tidy, pious border
+  village on the Hale Road (slate houses, the green and its well, the Chapel of the Still Flame, the witch-finders'
+  gallows and notice board), barley fields, woods, and the Dominion's camp in the east. **The Stillwater Gaol**
+  (`tools/mapgen/hallow_gaol.js`, 50 × 42): an island in a black mere, a causeway from the south shore to the gate,
+  the curtain wall, ward-stones glowing at night, the cell blocks, the chapel, the Workhouse where the prisoners make
+  the gear, the wardens' lodge, the yard. Hallowmark's own gaol pieces wait for art (`has`; low walls, an arch,
+  slate house backs and plain stones stand in).
+- **Five skirmishes** (`MISSIONS2`): **the Truce-Stone** (the border patrol), **Sedgecombe Green** (Captain
+  Isembard Thorne), **the Witch-Finders' Road** (night: Witch-Finder Roderick Vane's column with a prison cart),
+  **the Causeway** (night: Sergeant-Warden Margery Pike at the gate) and **the Yard** (Gaol-Master Obed Ketch).
+  Zeal 2+ makes the last three a level harder (`angry`); mercy 2+ makes the prisoners rise in the Workhouse and keep
+  two wardens busy in the Yard (`uprising`). The Prefect still calls at mercy 2.
+- **Choices:** break up the truce-stone or leave it; **Nettle**, a hedge-witch's daughter of eleven whose fever lit
+  the room, to the Prefect (the Dominion drafts every mage, as it drafted you) or hidden in a wagon east to Hollin
+  (the orcs take in strays); the prison cart's three wizards into Dominion irons or freed.
+- **Endings** (`finalChoice2`, the prisoners of Stillwater): **New Chains** (hand them to the Prefect: the Workhouse
+  makes silence staffs for the Dominion now), **The Open Gaol** (break the ward-stones and open the cells; you're
+  stripped of your rank) or, at mercy 3+, **The Wardbreaker** (lead them out yourself, west to the sea and Albra).
+- **Tests:** `FrontLines._act2()` (as if Act I ended in chains), then `_go(i)`.
+
+The wider politics this fits are in `docs/world-design.md`, "The Mainland's politics".
+
 ## Still to do
 
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion
   conscripts in brass and crossed hammers.
 - Reaching it from the story (a Dominion recruiter in Gilden? the Mainland isn't built yet).
+- Hallowmark's own art (above), and a Brazen Dominion conscript look.
 - More skirmish types: hold a point for N rounds, escort, rescue; objectives beyond "last side standing".
 - Orc morale: smallholders who break and run when their warden falls.
 - Squad control: per-unit orders, or moving them yourself.

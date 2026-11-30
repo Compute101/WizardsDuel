@@ -107,6 +107,28 @@ a faint polite smile. Cold, tidy, bureaucratic.*
 The Dominion's conscripts stand in with the soldier, archer and halberdier, which fit; Brazen Dominion versions
 (brass-trimmed armour, crossed-hammer tabards) would be nice later.
 
+## 1e. The Front Lines, Act II: Hallowmark
+
+Act II (`docs/frontlines-design.md`, "Act II: the Hallowmark war") sends your squad west against **Hallowmark**,
+which outlaws magic and shuts every wizard it catches in warded gaols, where they're made to craft weapons against
+magic. Its soldiers are sober, pious humans in **grey surcoats** with a **snuffed-candle** badge (the Still Flame),
+their gear **black wood and steel bound with silver wire and silver runes** (the prisoners' work). They stand in with
+the halberdier, archer and knight now. Same format as the people above; drop the files at
+`sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg` (registry: `js/placeholders.js`).
+
+| File | Stands in now | Used by | [DESCRIPTION] |
+|---|---|---|---|
+| `hm_warden.png` | `sprites/halberdier.png` | `fighters.json` `hm_warden` | a Hallowmark warden: a stern human soldier in a grey surcoat with a white snuffed-candle badge over mail, a plain steel cap, holding a **silence staff**: a tall iron-shod quarterstaff of black wood wound with silver wire, faint pale runes along it that seem to dim the air round them. A small glass potion vial at his belt |
+| `hm_crossbow.png` | `sprites/archer.png` | `fighters.json` `hm_crossbow` | a Hallowmark crossbowman: grey surcoat and padded jack, a heavy steel crossbow, a quiver of **enchanted bolts** whose heads are etched with pale glowing unweaving runes, a potion vial at his belt. Aiming, calm |
+| `hm_captain.png` | `sprites/knight.png` | `fighters.json` `hm_captain` | a Hallowmark captain in **warded plate**: full steel plate inlaid with lines of silver runes, a grey tabard with the snuffed candle, a kite shield, a longsword, two potion vials on a bandolier. A gentleman officer, upright and courteous, utterly sure he's right |
+
+**Their pieces** (one sheet, `sprites/ruins/tileset40_source.png`, the house rules for tilesets in section 2):
+`hmGaolWall` (a length of grey curtain wall with silver runes in some blocks, about 220 px wide), `hmGaolGate` (a
+gatehouse with a portcullis, LET THE FLAME BE STILL over the arch), `hmCellBlock` (a long low cell block with narrow
+silver-barred windows), `hmWardStone` (a standing stone carved with pale glowing runes, about as tall as a wizard),
+`hmWorkhouse` (a stone workshop with a forge chimney, racks of black staves outside). The Stillwater Gaol
+(`tools/mapgen/hallow_gaol.js`) uses low walls, an arch, slate house backs and plain stones until they exist.
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets

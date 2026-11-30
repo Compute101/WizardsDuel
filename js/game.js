@@ -187,6 +187,7 @@ function newState() {
     gs[st.who].team = st.team || st.who;
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
+    addStartingGear(st.who);
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -7532,6 +7533,54 @@ const FIGHTER_TRAITS = {
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
   brute: { name: 'Brute', icon: '💪' }
 };
+// Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
+// Hallowmark keeps in its warded gaols. A fighter can carry any of:
+//   silence {pct, rounds}: a silence staff; an Attack of his that lands also Silences (Mordant's curse: the
+//     struck wizard's spells fail pct of the time for that many rounds).
+//   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
+//   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
+//   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
+const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
+function gearOf(who) {
+  return (gs[who] && seatCfg(who).gear) || null;
+}
+// Starting gear: warded plate is a resist that dispels can't touch (kind 'gear'); potions are counted per seat
+function addStartingGear(who) {
+  const st = gs[who],
+    g = st.cfg && st.cfg.gear;
+  if (!g) return;
+  if (g.potions) st.potions = g.potions;
+  if (g.magicResist)
+    st.effects.push({
+      id: 'wardedplate',
+      type: 'resist',
+      kind: 'gear',
+      magicOnly: true,
+      pct: g.magicResist,
+      name: 'Warded Plate',
+      icon: '🛡️',
+      rounds: null,
+      from: who
+    });
+}
+// A landed blow from a silence staff: Mordant's Silence on whoever it struck
+function silenceStaffHit(who, hit) {
+  const g = gearOf(who);
+  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || isFighter(hit)) return;
+  addEffect(
+    hit,
+    {
+      id: 'staffsilence',
+      type: 'silence',
+      kind: 'curse',
+      pct: g.silence.pct,
+      rounds: g.silence.rounds,
+      name: 'Silence Staff',
+      icon: HALLOW_GEAR.silenceIcon
+    },
+    who
+  );
+}
 // Echoes (Explore: Corvanthe's citizens remade in one element, fighters.json `echo`): their blow is a
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
 // and their element's opposite tears them apart.
@@ -7856,6 +7905,9 @@ function fighterAIChoose(who) {
     last = (opp && opp.lastPick) || {};
   const act = c => ({ type: 'el', cat: c, act: ACTIONS[c].id, target: tgt, ok: true });
   if (tgt == null) return act('protect');
+  const me = gs[who];
+  if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
+    return Object.assign(act('protect'), { potion: true });
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -9263,6 +9315,15 @@ function executeAction(who, action, cb) {
     // A stance for this round only: no bubble, no layer
     addFloat(x, bH * 0.3, '🛡 Guards', '#d8dde8', 14);
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
+    const st = gs[who];
+    if (action.potion && st.potions > 0) {
+      // a Hallowmark potion, drunk behind his guard
+      st.potions--;
+      const g = gearOf(who) || {};
+      addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
+      elemHeal(who, Math.round(st.maxHp * (g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
+    }
     combatTimeout(cb, 600);
     return;
   }
@@ -9335,9 +9396,9 @@ function executeAction(who, action, cb) {
       seatX(tgt),
       wizMidY(tgt),
       'arrow',
-      '#d8c8a0',
-      () =>
-        elemStrike(who, [tgt], {
+      gearOf(who) && gearOf(who).unravel ? '#bfe6ff' : '#d8c8a0',
+      () => {
+        const res = elemStrike(who, [tgt], {
           elem: 'earth',
           tier: 2,
           power,
@@ -9348,7 +9409,17 @@ function executeAction(who, action, cb) {
           vfx: c => {
             spawnParts(c.tx, c.ty, '#d8c8a0', 8);
           }
-        }),
+        });
+        // Hallowmark's enchanted bolts: a bolt that lands also unravels a magic ward
+        const g = gearOf(who),
+          r = res && res[0],
+          hit = r && !r.miss ? r.tgt : null;
+        if (g && g.unravel && hit && !gs[hit].out && hasWardOfKind(gs[hit], 'magic')) {
+          addFloat(seatX(hit), bH * 0.34, '✴ Warded bolt', '#bfe6ff', 12);
+          elemWardDispel(hit, 'arcane', g.unravel, 1);
+        }
+        if (hit) silenceStaffHit(who, hit);
+      },
       { arc: 0.06 }
     );
     combatTimeout(cb, 1100);
@@ -9374,6 +9445,7 @@ function executeAction(who, action, cb) {
     });
     const r = res && res[0],
       hit = r && !r.miss ? r.tgt : null;
+    if (hit) silenceStaffHit(who, hit);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
       elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');

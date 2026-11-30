@@ -101,7 +101,7 @@
       line: 'Smith’s boy from Varrow. They took the whole street.'
     },
     {
-      name: 'Tamsin Fell',
+      name: 'Kit Fell',
       key: 'archer',
       line: 'I can hit a crow at a hundred paces. I’d rather not hit anything.'
     },
@@ -127,7 +127,10 @@
   const ZONES = {
     tusk_mire: { name: 'The Mire', spawn: 'camp' },
     tusk_scrub: { name: 'The Hollin Scrub', spawn: 'west' },
-    tusk_march: { name: 'The Hollin Holdings', spawn: 'west' }
+    tusk_march: { name: 'The Hollin Holdings', spawn: 'west' },
+    // Act II: the Hallowmark war (west of the Dominion)
+    hallow_march: { name: 'The Hale Marches', spawn: 'camp' },
+    hallow_gaol: { name: 'The Stillwater Gaol', spawn: 'shore' }
   };
 
   // ── the seven skirmishes, pushing east: the Mire (no-man's land, the Tuskhold line), the Hollin Scrub (forest
@@ -315,6 +318,141 @@
     }
   ];
 
+  // ── Act II: the Hallowmark war. Beat the orcs (the chains or spared endings) and the Dominion gets carried
+  // away: it breaks its truce with Hallowmark and marches west. Hallowmark outlaws magic and shuts every wizard
+  // it finds in warded gaols, where they're made to craft the weapons it fights magic with: silence staffs,
+  // enchanted bolts, warded plate and potions (fighters.json hm_*, their `gear`; HALLOW_GEAR in js/game.js). Five
+  // skirmishes through the Hale Marches (tools/mapgen/hallow_march.js) to the Stillwater Gaol
+  // (tools/mapgen/hallow_gaol.js), and at the end, the prisoners: what you do with them is the ending. ──
+  const MISSIONS2 = [
+    {
+      id: 'trucestone',
+      map: 'hallow_march',
+      name: 'The Truce-Stone',
+      you: [46, 20],
+      squad: [
+        [45, 19],
+        [45, 21],
+        [47, 18],
+        [47, 22]
+      ],
+      foes: [
+        ['hm_warden', 0, 36, 19],
+        ['hm_warden', 0, 36, 20],
+        ['hm_crossbow', 0, 33, 19],
+        ['hm_crossbow', 0, 33, 20]
+      ],
+      enter:
+        'The Tusk March is quiet behind you, and the Dominion is drunk on it. Six months ago it signed a truce with Hallowmark under the crossed hammers. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Hallowmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
+      brief:
+        'Captain. You are wondering why a nation of farmers who hate magic should worry a battle-mage. Here is why.\n\nHallowmark keeps every wizard it catches in its gaols, and makes them work: staffs that silence a mage when they strike, bolts that unpick a ward, plate that magic slides off, and potions, which Hallowmark is happy enough to drink. Wizards’ work, in the hands of people who would hang you.\n\nTheir wardens carry silence staffs. Do not let one touch you. The Prefect will read the Creed.\n\n“One Brass, One Will. Hallowmark broke faith with the Dominion the day it was born.”\n\nThe border patrol is at the truce-stone. Take it.',
+      aside:
+        'On the road ahead, a squad in grey surcoats round a carved stone: the truce-stone, with both nations’ seals on it, the wax still bright. Their wardens carry quarterstaves of black wood bound in silver. Even from here you can feel them: a faint dullness in your magic, like a hand over a candle.'
+    },
+    {
+      id: 'sedgecombe',
+      map: 'hallow_march',
+      name: 'Sedgecombe Green',
+      you: [38, 20],
+      squad: [
+        [37, 19],
+        [37, 21],
+        [39, 18],
+        [39, 22]
+      ],
+      foes: [
+        ['hm_captain', 0, 23, 16, 'Captain Isembard Thorne'],
+        ['hm_warden', 0, 25, 18],
+        ['hm_warden', 1, 21, 18],
+        ['hm_crossbow', 0, 24, 14],
+        ['hm_crossbow', 0, 22, 14]
+      ],
+      brief:
+        'Sedgecombe. A village on the Hale Road with a chapel and a green. Their captain has drawn up on the green: a gentleman of the Hale in warded plate. Your fire will slide off him, Captain; the wizards who made that armour made it well. Strike his wardens, and let your squad’s steel find the captain.\n\nThe Prefect wishes it known that the villagers are not to be harmed, as they will be Dominion subjects by spring. He is having a broadsheet printed to tell them so.',
+      aside:
+        'The village is shuttered. On the green the captain is talking to his wardens, then he turns and raises a hand to you, almost courteously. By the crossroads, the witch-finders’ gallows, newer than anything else in Sedgecombe.'
+    },
+    {
+      id: 'witchroad',
+      map: 'hallow_march',
+      name: 'The Witch-Finders’ Road',
+      night: true,
+      you: [8, 20],
+      squad: [
+        [9, 19],
+        [9, 21],
+        [10, 18],
+        [10, 22]
+      ],
+      foes: [
+        ['hm_captain', 1, 3, 20, 'Witch-Finder Roderick Vane'],
+        ['hm_warden', 1, 4, 18],
+        ['hm_warden', 1, 4, 22],
+        ['hm_crossbow', 0, 2, 17],
+        ['hm_crossbow', 1, 2, 23]
+      ],
+      angry: 1,
+      brief:
+        'A column has left Hale by night, heading east for Stillwater, the gaol on the mere. Witch-finders, Captain, with a prison cart. Three wizards in it, in silver shackles. The Dominion has a use for wizards. Stop the column.',
+      aside:
+        'Lanterns on the road, and a cart with a canvas hood. From inside it, someone humming, very quietly, the way you do to keep from screaming.'
+    },
+    {
+      id: 'causeway',
+      map: 'hallow_gaol',
+      name: 'The Causeway',
+      night: true,
+      you: [25, 39],
+      squad: [
+        [24, 38],
+        [26, 38],
+        [23, 39],
+        [27, 39]
+      ],
+      foes: [
+        ['hm_warden', 1, 25, 33],
+        ['hm_warden', 1, 26, 31],
+        ['hm_crossbow', 1, 22, 30],
+        ['hm_crossbow', 1, 29, 30],
+        ['hm_captain', 1, 25, 29, 'Sergeant-Warden Margery Pike']
+      ],
+      angry: 1,
+      enter:
+        'Stillwater. A black mere, a stone causeway, and on the island the gaol: a grey curtain wall with silver in it, ward-stones at the corners humming in the dark. As you come close your magic goes heavy and slow, like wading. Behind the Dominion’s lines, a wagon of empty shackles has come up from the rear. Nobody will say who they’re for.',
+      brief:
+        'Stillwater, Captain. Hallowmark’s great gaol. Behind those walls, two hundred wizards, making silence staffs by the gross. Take the gate. The Prefect is most anxious that the prisoners be kept safe. They are Dominion property now.',
+      aside:
+        'The causeway is narrow: three abreast. At the gate, crossbows. On the water, mist. Somewhere inside, a bell starts to ring.'
+    },
+    {
+      id: 'yard',
+      map: 'hallow_gaol',
+      name: 'The Yard',
+      you: [25, 25],
+      squad: [
+        [24, 24],
+        [26, 24],
+        [23, 25],
+        [27, 25]
+      ],
+      foes: [
+        ['hm_captain', 2, 25, 14, 'Gaol-Master Obed Ketch'],
+        ['hm_warden', 1, 22, 16],
+        ['hm_warden', 1, 28, 16],
+        ['hm_crossbow', 1, 18, 13],
+        ['hm_crossbow', 1, 32, 13],
+        ['hm_warden', 2, 25, 12]
+      ],
+      angry: 1,
+      // mercy shown in this act: the prisoners in the Workhouse turn their own staffs on the wardens
+      uprising: { mercy: 2, drop: 2 },
+      brief:
+        'You hold the gate. In the yard, the Gaol-Master and the last of his wardens. Finish it, Captain. Then the Dominion has two hundred wizards, and you will have a promotion.',
+      aside:
+        'The yard, worn into a ring by a hundred years of prisoners walking it. At every barred window, faces. The Gaol-Master stands in front of the chapel in plate that shines with runes, a ledger under his arm, as if he were going to take a register.'
+    }
+  ];
+
   // what happened after each skirmish, from the other side (and the choice it asks of you)
   const AFTER = {
     overthetop: {
@@ -327,7 +465,7 @@
     },
     redoubt: {
       title: 'Dawn on the redoubt',
-      text: 'They came, and they went back, carrying their wounded with them. In the mud by the earthworks Tamsin finds a letter on a fallen warrior, in the orcs’ angular hand. Dace can read a little orcish; his grandmother was from the border. “Dear Da,” it says. “The old sow had eleven. I named the smallest after you.”\n\nThe Prefect wants all enemy papers burned.',
+      text: 'They came, and they went back, carrying their wounded with them. In the mud by the earthworks Kit finds a letter on a fallen warrior, in the orcs’ angular hand. Dace can read a little orcish; his grandmother was from the border. “Dear Da,” it says. “The old sow had eleven. I named the smallest after you.”\n\nThe Prefect wants all enemy papers burned.',
       options: [
         { label: '🔥 Burn it', zeal: 1 },
         { label: '✉ Keep it, and say nothing', mercy: 1 }
@@ -357,6 +495,38 @@
         spared:
           'An empty barn makes a fine black smoke for the Prefect. The pigs are deep in the scrub by dusk, and the sow’s family will find her. The Prefect looks at the smoke, and then at you, for a long time.'
       }
+    },
+    trucestone: {
+      title: 'The truce-stone',
+      text: 'The patrol falls back on Sedgecombe, carrying their wounded and leaving a silence staff in the road. You pick it up: black wood, silver wire, and under the grip, scratched very small, initials and a date. Whoever made it signed it, the way a craftsman does.\n\nThe Prefect wants the truce-stone broken up and its pieces sent to Varrow for the broadsheets.',
+      options: [
+        { label: '⚒ Break it up, as ordered', zeal: 1 },
+        { label: '🪨 Leave it standing in the road', mercy: 1 }
+      ]
+    },
+    sedgecombe: {
+      title: 'The shuttered cottage',
+      text: 'Captain Thorne yields his sword on the green. Afterwards a woman comes out of a shuttered cottage with herbs under its eaves, and kneels in the road in front of you. Her daughter, Nettle, is eleven. Last week the girl’s fever lit the room. The witch-finders are due on Thursday.\n\nThe Prefect has heard. The Dominion drafts every mage it finds, he says, as it drafted you. She will make a fine battle-mage in ten years.',
+      options: [
+        { label: '📜 Give the girl to the Prefect', zeal: 1, note: 'nettleTaken' },
+        {
+          label: '🐖 Hide her in a wagon going back east, to Hollin: the orcs take in strays',
+          mercy: 1,
+          note: 'nettleHollin'
+        }
+      ]
+    },
+    witchroad: {
+      title: 'The prison cart',
+      text: 'The witch-finder lies in the road. In the cart, three wizards in silver shackles: an old man with burnt fingers, a woman who keeps her eyes shut, a boy younger than Pip was. The shackles hum. Your squad stands round, and nobody knows what to say.\n\nThe Prefect has the wagon of empty shackles brought up. “Dominion property. Change their irons for ours.”',
+      options: [
+        { label: '⛓ Change their irons, as ordered', zeal: 1, note: 'cartTaken' },
+        { label: '🔓 Strike off the shackles and point them at the woods', mercy: 1, note: 'cartFreed' }
+      ]
+    },
+    causeway: {
+      title: 'The gate of Stillwater',
+      text: 'The gate is yours. Sergeant-Warden Pike drinks the last of her potions and is still fighting when they drag her off the causeway. Over the arch, LET THE FLAME BE STILL. Under it, scratched small: “it isn’t”.\n\nIn the gatehouse, the gaol’s ledger: every prisoner, what they were taken for, and what they’ve made since. One name has made eleven hundred bolts.'
     },
     shrine: {
       title: 'The Spiral Shrine',
@@ -390,6 +560,25 @@
       title: 'The Spirit-Speaker Goes Home',
       text: 'Urzog is on his knees on the road, his staff broken. You tell your squad to let him go. Nobody moves to stop him.\n\nHollin Hold doesn’t open that spring, nor the next. The Prefect writes you up for “softness” and moves you to the supply wagons. Your squad, all that’s left of it, ask to come with you.',
       rank: 2
+    },
+    // Act II
+    newchains: {
+      title: 'New Chains',
+      act: 2,
+      text: 'The Prefect’s wagon of shackles is emptied into Stillwater’s cells. The ward-stones stay up; the Dominion has a use for them. By midsummer the Workhouse is turning out silence staffs again, stamped now with the crossed hammers, for the Dominion’s own witch-finders.\n\nYou are made a Battle-Mage of the Second Rank. On your first visit to the Workhouse an old man with burnt fingers looks up from his bench and doesn’t look away.',
+      rank: 1
+    },
+    opengaol: {
+      title: 'The Open Gaol',
+      act: 2,
+      text: 'You break the ward-stones yourself, one by one; your magic comes back into your hands like blood into a numb arm. The cells are opened before the Prefect’s guards can reach them. Two hundred wizards walk out across the causeway in the dawn, and the Dominion, which needs every soldier it has to hold the Hale, can’t catch more than a handful.\n\nThe Prefect has you stripped of your rank in front of the army. Your squad are split up and sent to the Tusk March. Months later, a letter finds you, with no name on it: “Eleven hundred bolts. Not one more.”',
+      rank: 3
+    },
+    wardbreaker: {
+      title: 'The Wardbreaker',
+      act: 2,
+      text: 'You don’t wait for the Prefect. You break the ward-stones, open the cells, and walk out at the head of two hundred wizards, with your squad round you and your brass in the mere. Hallowmark and the Dominion both hunt you all the way west to the coast, and the Narrows, and the boats.\n\nAlbra takes them in, more or less. Wrenford grumbles and finds them rooms. In Hollowmere, they say, there’s a smith who makes silence staffs for nobody at all, and hangs one over his forge to remind him. The Dominion prints your face on a broadsheet. Hallowmark prints it too. It’s the only thing they have ever agreed on.',
+      rank: 4
     },
     chains: {
       title: 'Hammer of the March',
@@ -445,7 +634,12 @@
   const TUSK = ['tusk_warrior', 'tusk_spear', 'tusk_hunter', 'tusk_guard', 'tusk_militia', 'tusk_boar'];
   // a fighter whose own art isn't in yet (the war-boars) stays out of the fight
   const hasArt = k => !!(window.Placeholders && Placeholders.real(k));
-  const zoneOf = s => MISSIONS[Math.min(s.step, MISSIONS.length - 1)].map;
+  // the act you're in: its skirmishes (Act I the Tusk March, Act II the Hallowmark war)
+  const list = s => (s.act === 2 ? MISSIONS2 : MISSIONS);
+  const zoneOf = s => list(s)[Math.min(s.step, list(s).length - 1)].map;
+  // Act II follows the Act I endings where the orcs were beaten
+  const ACT2_AFTER = ['chains', 'spared'];
+  const HALLOW = ['hm_warden', 'hm_crossbow', 'hm_captain'];
   // ── setting up: register Urzog, and borrow the right looks for his spells ──
   function prep() {
     api.registerChar('urzog', JSON.parse(JSON.stringify(URZOG)));
@@ -459,10 +653,12 @@
     }
     // the Tuskholders' own art, once it's delivered (js/placeholders.js)
     if (window.Placeholders && typeof FIGHTER_DEFS !== 'undefined')
-      Placeholders.probe(TUSK).then(() => {
-        for (const k of TUSK) {
+      Placeholders.probe(TUSK.concat(HALLOW)).then(() => {
+        for (const k of TUSK.concat(HALLOW)) {
           const real = Placeholders.real(k);
           if (real && FIGHTER_DEFS[k]) FIGHTER_DEFS[k].sprite = real;
+          const face = Placeholders.realFace(k);
+          if (face && FIGHTER_DEFS[k]) FIGHTER_DEFS[k].face = face;
         }
       });
   }
@@ -526,12 +722,18 @@
     let h = `<div class="fl-card"><div class="fl-head"><div><div class="fl-title">⚔ The Front Lines</div><div class="fl-sub">${esc(ZONES[zoneOf(s)].name)} · Captain ${esc(heroName)}, conscript battle-mage of the Brazen Dominion</div></div><button class="ex-btn fl-x" data-f="close" title="Walk the March">✕</button></div>`;
     // the campaign
     h += `<div class="fl-track">`;
-    MISSIONS.forEach((m, i) => {
+    if (s.act === 2) h += `<div class="fl-act">Act II · The Hallowmark war</div>`;
+    const L = list(s);
+    L.forEach((m, i) => {
       const st = s.ending ? 'done' : i < s.step ? 'done' : i === s.step ? 'next' : 'locked';
-      if (!i || MISSIONS[i - 1].map !== m.map) h += `<div class="fl-zone">${esc(ZONES[m.map].name)}</div>`;
+      if (!i || L[i - 1].map !== m.map) h += `<div class="fl-zone">${esc(ZONES[m.map].name)}</div>`;
       h += `<div class="fl-m fl-${st}"><span>${st === 'done' ? '✓' : st === 'next' ? '▶' : '·'}</span>${esc(m.name)}</div>`;
     });
     h += `</div>`;
+    if (s.act === 2 && s.act1) {
+      const E1 = ENDINGS[s.act1];
+      h += `<div class="fl-prev">Act I, the Tusk March: <b>${esc(E1.title)}</b></div>`;
+    }
     if (s.ending) {
       const E = ENDINGS[s.ending];
       h += `<div class="fl-ending"><div class="fl-etitle">${esc(E.title)}</div><p>${esc(E.text).replace(/\n\n/g, '</p><p>')}</p></div>`;
@@ -551,11 +753,15 @@
     // what to do
     h += `<div class="fl-acts">`;
     if (!s.ending) {
-      const m = MISSIONS[s.step];
+      const m = list(s)[s.step];
       h += `<button class="ex-btn fl-go" data-f="brief">📜 Orders: ${esc(m.name)}</button>`;
       if (fit().length < SQUAD_MAX && s.squad.length < SQUAD_MAX + 2)
         h += `<button class="ex-btn" data-f="recruit" title="The Dominion has plenty more conscripts">🧑‍🌾 Take on a conscript</button>`;
-    } else h += `<button class="ex-btn" data-f="again">↺ Begin the campaign again</button>`;
+    } else {
+      if (s.act !== 2 && ACT2_AFTER.includes(s.ending))
+        h += `<button class="ex-btn fl-go" data-f="act2" title="The Dominion turns on Hallowmark">📜 Act II: the Hallowmark war</button>`;
+      h += `<button class="ex-btn" data-f="again">↺ Begin the campaign again</button>`;
+    }
     h += `<button class="ex-btn" data-f="help">ⓘ How it works</button></div></div>`;
     ui.innerHTML = h;
     ui.addEventListener('click', onCamp);
@@ -577,6 +783,7 @@
       api.save();
       openCamp();
     } else if (f === 'brief') briefing();
+    else if (f === 'act2') startAct2();
     else if (f === 'again') {
       const q = api.quest('front');
       for (const k of Object.keys(q)) delete q[k];
@@ -590,7 +797,8 @@
         'You command a squad of Dominion conscripts in skirmishes on the Tusk March. Each skirmish is fought where it happens, on the map: move, pick off the wheel, aim; your squad follows the AI and your orders (⚔ Advance, 🛡 Hold, ↩ Fall back, 🎯 Focus on your target), given each round.\n\n' +
           'A conscript who goes down may die, or be carried off badly wounded and miss the next skirmish. Survivors grow into Veterans, Elites and Champions. A night in camp after each skirmish heals everyone a good deal. 🏳 Withdraw pulls your side out of a fight that’s going badly: you lose the skirmish, but nobody else falls.\n\n' +
           'The front pushes east: through the Mire, where the Tuskhold line is dug in, into the Hollin Scrub, where their soldiers fall back fighting, and on into the Hollin Holdings, their farms.\n\n' +
-          'Your orders come from Battle-Mage Malachar and Prefect Sallow of the Brazen Creed. You can carry them out to the letter, or show the Tuskholders a little mercy. They notice. So does the Prefecture.',
+          'Your orders come from Battle-Mage Malachar and Prefect Sallow of the Brazen Creed. You can carry them out to the letter, or show the Tuskholders a little mercy. They notice. So does the Prefecture.\n\n' +
+          'Beat the orcs and the Dominion turns west on Hallowmark (Act II). Hallowmark hates magic, and arms its soldiers with what its gaoled wizards are made to craft: a warden’s silence staff Silences you when it lands (your spells may fail), enchanted bolts unpick your ward, a captain’s warded plate takes 40% off magic strikes, and they all drink potions when they’re hurt. Let your squad’s steel deal with the captains.',
         [{ label: 'Back to camp', fn: () => openCamp() }]
       );
     }
@@ -603,7 +811,7 @@
   // ── a skirmish: briefing, (a choice), the fight, what came after ──
   function briefing() {
     const s = S(),
-      m = MISSIONS[s.step];
+      m = list(s)[s.step];
     closeCamp();
     const go = () => {
       if (m.aside)
@@ -702,7 +910,9 @@
       });
     });
     const angry = m.angry && s.zeal >= 2 ? 1 : 0;
-    for (const [key, lv, tx, ty, name, needsArt] of m.foes) {
+    // the prisoners rise (Act II's yard, with mercy shown): the last foes on the list are kept busy inside
+    const foes = m.uprising && s.mercy >= m.uprising.mercy ? m.foes.slice(0, -m.uprising.drop) : m.foes;
+    for (const [key, lv, tx, ty, name, needsArt] of foes) {
       if (needsArt && !hasArt(key)) continue;
       if (key === 'urzog')
         units.push({ key: 'urzog', wizard: true, team: 'B', tx, ty, name: 'Urzog Furrowkeeper', tag: 'orc' });
@@ -719,6 +929,10 @@
     }
     s.tries++;
     showTab(false); // no camp in the middle of a fight
+    if (foes !== m.foes)
+      api.toast(
+        'In the Workhouse the prisoners have heard what you did on the road. They turn their own staffs on the wardens.'
+      );
     api.fight({
       title: m.name,
       intro: 'Your squad forms up. 📣 Give them an order each round; tap anyone to see what they carry.',
@@ -769,7 +983,8 @@
         res.aborted === 'withdraw' ? 'You pull back' : 'Driven back',
         (res.aborted === 'withdraw'
           ? 'You sound the withdrawal and your squad falls back over the March to the camp.'
-          : 'The Tuskholders hold. Your squad drags you back to the camp.') +
+          : (s.act === 2 ? 'Hallowmark holds.' : 'The Tuskholders hold.') +
+            ' Your squad drags you back to the camp.') +
           lossNote +
           '\n\nMalachar says nothing at all, which is worse. You’ll go again when you’re ready.',
         [{ label: 'To the camp', fn: () => openCamp() }]
@@ -783,8 +998,9 @@
         s.step++;
         api.save();
         if (m.id === 'road') return finalChoice();
+        if (m.id === 'yard') return finalChoice2();
         if (prefectCalls()) return;
-        const nm = MISSIONS[s.step];
+        const nm = list(s)[s.step];
         // the front moves on to the next zone: you go with it
         if (nm && nm.map !== m.map) api.enterMap(nm.map, ZONES[nm.map].spawn).then(() => openCamp());
         else openCamp();
@@ -844,10 +1060,57 @@
       'portraits/small/urzog.jpg'
     );
   }
+  // Act II: the Dominion turns west. The squad marches with you; the orcs are behind you, one way or another.
+  function startAct2() {
+    const s = S();
+    s.act1 = s.ending;
+    Object.assign(s, { act: 2, ending: null, step: 0, mercy: 0, zeal: 0, notes: {} });
+    for (const c of s.squad) {
+      c.status = 'ok';
+      c.hp = null; // a summer's march: everyone healed
+    }
+    api.healFull();
+    api.save();
+    closeCamp();
+    const was =
+      s.act1 === 'chains'
+        ? 'Hollin Hold opened its gates to the Dominion. The Prefect read the Creed from its walls, and the broadsheets in Varrow called it the greatest victory in a hundred years.'
+        : 'Urzog went home, and Hollin Hold never opened, but the Tuskholds’ host is broken and the March is the Dominion’s now. The Prefect’s report calls it a victory; yours calls it something else, and nobody reads it.';
+    say(
+      'Westward',
+      was +
+        '\n\nThe Dominion is drunk on it. By midsummer the army that took the Tusk March is marching the other way, west, to the border of Hallowmark, where they hate magic and keep every wizard they catch behind wards. Supply wagons, Captain, or not, every mage is needed. Your squad is still yours. Your orders come from the same tent.',
+      [
+        {
+          label: 'March west',
+          fn: () => api.enterMap('hallow_march', ZONES.hallow_march.spawn).then(() => openCamp())
+        }
+      ],
+      CO.face
+    );
+  }
+  // the Gaol-Master beaten in the Yard: what you do with Stillwater's prisoners decides Act II's ending
+  function finalChoice2() {
+    const s = S();
+    const opts = [
+      { label: '⛓ Hand them to the Prefect, as ordered', fn: () => endCampaign('newchains') },
+      { label: '🔓 Break the ward-stones and open the cells', fn: () => endCampaign('opengaol') }
+    ];
+    if (s.mercy >= 3)
+      opts.push({
+        label: '🌊 Lead them out yourself, west to the sea and Albra',
+        fn: () => endCampaign('wardbreaker')
+      });
+    say(
+      'Stillwater',
+      'The Gaol-Master yields his keys and his ledger. In the Workhouse two hundred wizards have stopped work; the benches are covered in silver wire and black staves, and the alembics are still bubbling. They are watching you. You are a wizard in a brass collar, and they know exactly what that means.\n\nBehind you, the Prefect’s guards bring up the wagon of shackles.',
+      opts
+    );
+  }
   function endCampaign(id) {
     const s = S();
     s.ending = id;
-    s.step = MISSIONS.length;
+    s.step = list(s).length;
     api.save();
     const E = ENDINGS[id];
     say(E.title, E.text, [{ label: 'To the camp', fn: () => openCamp() }]);
@@ -858,9 +1121,15 @@
   FL._go = i => {
     const s = S();
     if (i != null) s.step = i;
-    march(MISSIONS[s.step]);
+    march(list(s)[s.step]);
   };
-  FL._mission = id => MISSIONS.find(m => m.id === id);
+  FL._mission = id => MISSIONS.concat(MISSIONS2).find(m => m.id === id);
+  // jump to Act II (tests): as if the orcs had been beaten in chains
+  FL._act2 = () => {
+    const s = S();
+    s.ending = 'chains';
+    startAct2();
+  };
   // a fresh campaign (tests)
   FL._reset = () => {
     const q = api.quest('front');
@@ -868,5 +1137,6 @@
     S();
   };
   FL.MISSIONS = MISSIONS;
+  FL.MISSIONS2 = MISSIONS2;
   window.FrontLines = FL;
 })();
