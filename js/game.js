@@ -8773,7 +8773,9 @@ function slotLook(who, slot, el, cat) {
     return {
       col: elemById(sp.el.elem).col,
       icon: sigIcon(sp),
-      label: '★' + sigName(sp).split(' ')[0],
+      art: sp.el.elem,
+      star: true,
+      label: sigName(sp).split(' ')[0],
       tip: t => ELEM_TIER_NAMES[t - 1] + sigName(sp) + ' · ' + sigCost(who, sp, t) + ' Mana'
     };
   }
@@ -8782,6 +8784,7 @@ function slotLook(who, slot, el, cat) {
     return {
       col: sk.col,
       icon: sk.icon,
+      art: 'hide',
       label: sk.name,
       flat: true,
       tip: () =>
@@ -8792,6 +8795,7 @@ function slotLook(who, slot, el, cat) {
     return {
       col: '#e8d8a0',
       icon: '✨',
+      art: 'cleanse',
       label: 'Cleanse',
       tip: t =>
         CLEANSE_NAMES[t - 1] +
@@ -8805,6 +8809,7 @@ function slotLook(who, slot, el, cat) {
     return {
       col: '#f0cc6a',
       icon: '🔒',
+      art: 'seal',
       label: 'Seal',
       flat: true,
       tip: () =>
@@ -8817,6 +8822,7 @@ function slotLook(who, slot, el, cat) {
   return {
     col: el.col,
     icon: el.icon,
+    art: el.id,
     label: el.name,
     tip: t => ELEM_TIER_NAMES[t - 1] + el.name + ' · ' + elemCost(who, cat, t) + ' Mana'
   };
@@ -8826,36 +8832,47 @@ const WHEEL_RINGS = [
   [82, 124],
   [124, 166]
 ];
+// The wheel is drawn as art (js/wheel_art.js): a stone disc, sectors shaded from the hub out in what fills
+// them, gold lines, a gold rim with the Arcana glyphs engraved round it, and line-art icons (no emoji)
+const WHEEL_ART_R = 166;
 function buildWheelSvg(who, cat) {
   const svg = document.getElementById('wheel-svg');
   const pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1);
   const step = (Math.PI * 2) / ELEMENTS.length;
-  let html = '';
+  let html = WheelArt.back(WHEEL_ART_R),
+    marks = '';
   ELEMENTS.forEach((el, i) => {
     const a0 = -Math.PI / 2 - step / 2 + i * step,
       a1 = a0 + step,
       am = (a0 + a1) / 2;
     const slot = slotAt(who, cat, el.id),
-      sp = slot && slot.sp,
       banned = (seatCfg(who).forbidden || []).includes(el.id),
       unlearnt = !banned && !slot && elemUnlearnt(who, el.id, cat),
       why = unlearnt ? unlearntWhy(who, cat, el.id) : '';
     // what fills the sector, drawn in its own colour (a Fire spell in the Dark slot is still fire)
-    const look = slotLook(who, slot, el, cat);
+    const look = slotLook(who, slot, el, cat),
+      fill = WheelArt.grad(look.col, WHEEL_ART_R);
     WHEEL_RINGS.forEach(([r0, r1], t) => {
       const off = !sectorOk(who, cat, el.id, t + 1);
       const d = `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z`;
       const tip = look.tip(t + 1) + (slot ? ' (in the ' + el.name + ' slot)' : '');
       html +=
         `<path class="wseg${off ? ' off' : ''}${slot ? ' sig' : ''}" d="${d}" data-elem="${el.id}" data-tier="${t + 1}" ` +
-        `style="fill:${off ? '#2a2a33' : look.col};fill-opacity:${off ? 0.5 : look.flat ? 0.5 : [0.22, 0.42, 0.68][t]}">` +
+        `style="fill:${banned ? '#1c1a26' : fill};fill-opacity:${banned ? 0.75 : off ? 0.16 : look.flat ? 0.7 : [0.45, 0.68, 0.92][t]}">` +
         `<title>${why || (!look.flat && ringUnlearnt(who, t + 1) ? 'Ring not learnt yet' : tip)}</title></path>`;
     });
-    const label = banned ? '⛔ ' + el.name : unlearnt ? '📖 ' + el.name : look.label;
-    html += `<text class="wicon${banned || unlearnt ? ' wicon-banned' : ''}" x="${(145 * Math.cos(am)).toFixed(1)}" y="${(145 * Math.sin(am)).toFixed(1)}">${look.icon}</text>`;
+    const label = look.label;
+    const ix = 145 * Math.cos(am),
+      iy = 145 * Math.sin(am);
+    marks += WheelArt.icon(banned ? 'banned' : unlearnt ? 'unlearnt' : look.art, ix, iy, 26, {
+      col: banned ? '#ff6677' : unlearnt ? '#9a94a8' : '#fff4d6',
+      star: !banned && !unlearnt && look.star,
+      dim: banned
+    });
     const fs = label.length > 9 ? 7 : label.length > 7 ? 8 : 9; // eight sectors are narrow: long names shrink to stay off the icons
-    html += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : slot ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
+    marks += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : slot ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
   });
+  html += WheelArt.lines(WHEEL_RINGS, ELEMENTS.length) + marks + WheelArt.rim(WHEEL_ART_R, ELEMENTS.length);
   // The centre is the category's free Action (Attack / Guard / Grapple)
   const act = ACTIONS[cat],
     ph = physOf(who),
@@ -8866,8 +8883,10 @@ function buildWheelSvg(who, cat) {
           ? 'this round: block blows, counter an Attack'
           : 'beats a Guard; ' + Math.max(1, Math.round(ph.atk * ACT_RULES.grappleOther)) + ' dmg otherwise';
   html +=
-    `<g class="whub"><title>${act.name} · free · ${stat}</title><circle class="wcentre" r="36"/>` +
-    `<text class="wcentre-ico" y="-4">${act.icon}</text><text class="whub-name" y="16">${act.name}</text></g>`;
+    `<g class="whub"><title>${act.name} · free · ${stat}</title>` +
+    WheelArt.hub(34) +
+    WheelArt.icon(act.id, 0, -7, 24, { col: '#f0cc6a' }) +
+    `<text class="whub-name" y="15">${act.name}</text></g>`;
   svg.innerHTML = html;
 }
 function onWheelTap(e) {
@@ -17371,8 +17390,10 @@ function sbWheelSvg(cfg, cat, items) {
     step = (Math.PI * 2) / ELEMENTS.length,
     pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1),
     sel = sb.sel && items.find(it => it.id === sb.sel),
-    aiming = sel && sel.cat === cat;
-  let html = '';
+    aiming = sel && sel.cat === cat,
+    ART = { skin: 'hide', cleanse: 'cleanse' };
+  let html = WheelArt.back(R1),
+    marks = '';
   ELEMENTS.forEach((el, i) => {
     const a0 = -Math.PI / 2 - step / 2 + i * step,
       a1 = a0 + step,
@@ -17380,7 +17401,7 @@ function sbWheelSvg(cfg, cat, items) {
       banned = (cfg.forbidden || []).includes(el.id),
       it = banned ? null : sbItemAt(items, cat, el.id),
       unl = !banned && !it && !!cfg.known && !(cfg.known.elems || []).includes(el.id),
-      col = banned ? '#2a2a33' : it ? it.col || elemById(it.elem).col : el.col,
+      col = it ? it.col || elemById(it.elem).col : el.col,
       cls =
         'sb-seg' +
         (banned ? ' off' : '') +
@@ -17395,16 +17416,38 @@ function sbWheelSvg(cfg, cat, items) {
         : 'Plain ' + el.name + ' ' + ELEM_CATS[cat].verb + (unl ? ' (not learnt yet)' : '');
     html +=
       `<path class="${cls}" d="${d}" data-cat="${cat}" data-elem="${el.id}" ` +
-      `style="fill:${col};fill-opacity:${banned ? 0.5 : it ? 0.75 : unl ? 0.12 : 0.28}"><title>${tip}</title></path>`;
-    const ix = (70 * Math.cos(am)).toFixed(1),
-      iy = (70 * Math.sin(am)).toFixed(1),
+      `style="fill:${banned ? '#1c1a26' : WheelArt.grad(col, R1)};fill-opacity:${banned ? 0.75 : it ? 0.95 : unl ? 0.2 : 0.42}"><title>${tip}</title></path>`;
+    const ix = 70 * Math.cos(am),
+      iy = 70 * Math.sin(am),
       nx = (45 * Math.cos(am)).toFixed(1),
       ny = (45 * Math.sin(am)).toFixed(1);
-    html += `<text class="sb-ico" x="${ix}" y="${iy}">${banned ? '⛔' : it ? it.icon : unl ? '📖' : el.icon}</text>`;
-    html += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${el.name.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${el.name}</text>`;
+    marks += WheelArt.icon(
+      banned ? 'banned' : it ? ART[it.id] || it.elem : unl ? 'unlearnt' : el.id,
+      ix,
+      iy,
+      17,
+      { col: banned ? '#ff6677' : unl ? '#9a94a8' : '#fff4d6', star: !!(it && it.sp), dim: banned }
+    );
+    const nm = it ? it.name.split(' ')[0] : el.name; // an ability shows its own name; hover says whose slot it took
+    marks += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${nm.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${nm}</text>`;
   });
-  html += `<circle r="${R0 - 2}" class="sb-hub"/><text class="sb-hub-ico" y="4">${ELEM_CATS[cat].icon}</text>`;
-  return `<svg class="sb-wheel" viewBox="-96 -96 192 192">${html}</svg>`;
+  html +=
+    WheelArt.lines([[R0, R1]], ELEMENTS.length) +
+    marks +
+    WheelArt.rim(R1, ELEMENTS.length, { band: 10 }) +
+    WheelArt.hub(R0 - 3) +
+    WheelArt.icon(cat, 0, 0, 22, { col: '#f0cc6a' });
+  return `<svg class="sb-wheel" viewBox="-106 -106 212 212">${html}</svg>`;
+}
+// a WheelArt icon inline in HTML (chips, headings), with the signature star if asked
+function sbIco(id, star) {
+  WheelArt.install();
+  return (
+    `<svg class="sb-inline" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>` +
+    (star
+      ? `<svg class="sb-inline sb-inline-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-star"/></svg>`
+      : '')
+  );
 }
 function renderSpellbook() {
   const cfg = sbCfg(),
@@ -17424,7 +17467,7 @@ function renderSpellbook() {
   document.getElementById('sb-wheels').innerHTML = SB_CATS.map(cat => {
     const list = items.filter(it => it.cat === cat);
     return (
-      `<div class="sb-cat"><div class="sb-cat-title">${ELEM_CATS[cat].icon} ${ELEM_CATS[cat].name}</div>` +
+      `<div class="sb-cat"><div class="sb-cat-title">${sbIco(cat)} ${ELEM_CATS[cat].name}</div>` +
       sbWheelSvg(cfg, cat, items) +
       `<div class="sb-chips">` +
       (list.length
@@ -17432,7 +17475,7 @@ function renderSpellbook() {
             .map(
               it =>
                 `<button class="sb-chip${it.id === sb.sel ? ' sel' : ''}" data-id="${it.id}" type="button">` +
-                `${it.icon} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
+                `${sbIco(it.id === 'skin' ? 'hide' : it.id === 'cleanse' ? 'cleanse' : it.elem, !!it.sp)} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
             )
             .join('')
         : '<span class="sb-none">No abilities on this wheel</span>') +
@@ -17444,7 +17487,7 @@ function renderSpellbook() {
     return e ? e.name : '?';
   };
   document.getElementById('sb-help').innerHTML = sel
-    ? `<b>${sel.icon} ${sel.name}</b>` +
+    ? `<b>${sbIco(sel.id === 'skin' ? 'hide' : sel.id === 'cleanse' ? 'cleanse' : sel.elem)} ${sel.name}</b>` +
       (sel.elem ? ` is a ${elemById(sel.elem).name} spell wherever it sits.` : '.') +
       ` It's in the ${lostName(sel)} slot, so you can't cast a plain ${lostName(sel)} ${ELEM_CATS[sel.cat].verb.toLowerCase()}.` +
       ` <b>Tap another sector of the ${ELEM_CATS[sel.cat].name} wheel</b> to move it there (an ability there swaps places).`
