@@ -88,10 +88,22 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   move**; it won't let dwarves ride it or carry their loads (or you, if riding is ever done). A badger's trust is
   what makes it worth anything to the hold, so it's the measure of how well you reared it.
 
+- **Winning trust back: patience first.** Trust lost is won back mainly by **time spent with the badger**: miss
+  a day and the next day's care takes longer (the 10-minute day stretches to make it up). Its **favourite
+  element** is a trick to speed that up: cast it near the badger and it settles.
+- **Every badger in the pen sees the spell.** Cast a badger's favourite where another badger in the pen has that
+  element's opposite as *its* favourite and you set that one off. So a pen of badgers with clashing favourites
+  needs splitting into **separate pens**, while every cub still needs its **mother**: you may have to **move her
+  between pens** (which needs her trust: a sow who won't be led is a problem of its own).
+- **A badly neglected badger goes wild:** it breaks out or turns on the hold, and you calm it on the battlescape
+  (the calming fight above).
+- **The Badgermaster only advises:** she tells you what she sees (a badger that seems off, a pen that's mixed
+  badly, a breed's usual favourite), but she never does the care or the calming for you.
+
 ## Still to decide
 
-- How trust is won back once lost (patience, its favourite element, the Badgermaster's help?), and whether a
-  badger too neglected goes wild (the trouble you calm on the battlescape).
+- Nothing open from the user's picture yet; numbers (trust per minute, how much a missed day costs, how wild
+  "badly neglected" is) wait for building.
 
 ## Art
 
