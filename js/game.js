@@ -13478,7 +13478,7 @@ function mgEnd(ok, info, cb) {
 const TILE_MATCH = {
   easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: 3, look: [5000, 0], swaps: 0 },
   normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: 2, look: [1000, 400], swaps: 0 },
-  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 2, look: [1000, 300], swaps: 1 }
+  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 2, look: [1000, 300], swaps: 0 } // swaps 1 was unplayable (the user's test)
 };
 // strikes: the match fails on that many mismatches (2 = one mistake allowed)
 const TILE_SWAP_MS = 900, // the swap's slide
@@ -18456,7 +18456,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. If it breaks after you have matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
+      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and a shorter look at them. If it breaks after you have matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
     },
     {
       key: 'sylvara',
