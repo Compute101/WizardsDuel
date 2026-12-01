@@ -13257,7 +13257,8 @@ function mgEnd(ok, info, cb) {
   snap.height = mc.height;
   snap.getContext('2d').drawImage(mc, 0, 0);
   // a hard-mode sequence broken after enough glyphs still goes off, at a lower ring
-  const partial = !ok && info.seq ? mgPartialTier(info.playerSeq.length) : 0;
+  const partial =
+    ok || mgStandalone ? 0 : info.seq ? mgPartialTier(info.playerSeq.length) : info.partialTier || 0;
   if (partial) info.partial = partial;
   const dur = ok ? MG_WIN_MS : MG_FAIL_MS;
   const expect = !ok && info.seq ? info.seq[info.playerSeq.length] : -1;
@@ -13296,6 +13297,13 @@ const TILE_MATCH = {
 // strikes: the match fails on that many mismatches (2 = one mistake allowed)
 const TILE_SWAP_MS = 900, // the swap's slide
   TILE_INPUT_PER_PAIR = 1.2; // seconds to match each pair (at least MG_INPUT_S)
+// Partial success: a match that breaks still goes off at the strongest lower ring whose whole set of
+// pairs was already matched (Normal outer ring: 4 pairs matched is the middle ring, 3 the inner)
+function mgTilePartial(TM, matched) {
+  if (mgStandalone) return 0;
+  for (let t = TM.tier - 1; t >= 1; t--) if (matched >= TM.ringPairs[t - 1]) return t;
+  return 0;
+}
 // Set the tile match's pacing (MG_WATCH_MS covers the look and the swap, for the casting sounds)
 function mgTilePace(spell) {
   mgPace(null);
@@ -13306,7 +13314,7 @@ function mgTilePace(spell) {
     look = T.look[0] + T.look[1] * (pairs * 2 + odd);
   MG_WATCH_MS = look + T.swaps * TILE_SWAP_MS;
   MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR));
-  return { pairs, odd, look, strikes: T.strikes, swaps: T.swaps };
+  return { pairs, odd, look, strikes: T.strikes, swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
 }
 function launchBuffTileMatch(spell, spellId, who, cb) {
   const TM = mgTilePace(spell);
@@ -13572,7 +13580,8 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     done = true;
     cleanup();
     const perf = strikes === 0;
-    mgEnd(ok, { cw, ch, reason, bannerY: CY }, r => cb(r, perf));
+    const partialTier = ok ? 0 : mgTilePartial(TM, tiles.filter(t => t.matched).length / 2);
+    mgEnd(ok, { cw, ch, reason, bannerY: CY, partialTier }, r => cb(r, perf));
   }
 
   function draw(ts) {
@@ -18020,7 +18029,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. Get the ritual wrong and the spell fizzles, costing you a little mana.'
+      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. If it breaks after you've matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
     },
     {
       key: 'sylvara',
