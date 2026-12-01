@@ -752,6 +752,88 @@
       file: 'sprites/ruins/tileset41_source.png (cut as piece `' + piece + '`)',
       standIn: 'left out until it exists',
       usedBy: 'tools/mapgen/spine.js'
+    })),
+    // ability icons on the spell wheel (docs/art-prompts.md, 1h): one picture per wizard, cut into an icon per spell
+    ...[
+      ['shield', 'Shield (Eldrin)', 'eldrin'],
+      ['counter', 'Counter (Eldrin)', 'eldrin'],
+      ['ward', 'Ward (Eldrin)', 'eldrin'],
+      ['empower', 'Empower (Malachar)', 'mal'],
+      ['bloodpact', 'Blood Pact (Malachar)', 'mal'],
+      ['drain', 'Drain (Malachar)', 'mal'],
+      ['heal', 'Regen (Sylvara)', 'sylvara'],
+      ['entangle', 'Entangle (Sylvara)', 'sylvara'],
+      ['vinewhip', 'Vine Whip (Sylvara)', 'sylvara'],
+      ['foresight', 'Foresight (Aurelia)', 'aurelia'],
+      ['timedrain', 'Time Drain (Aurelia)', 'aurelia'],
+      ['haste', 'Rewind (Aurelia)', 'aurelia'],
+      ['warpaint', 'War Paint (Gnash)', 'gnash'],
+      ['charge', 'Savage Charge (Gnash)', 'gnash'],
+      ['frenzy', 'Frenzy (Gnash)', 'gnash'],
+      ['fireball', 'Fireball (Cinder)', 'cinder'],
+      ['flameshield', 'Flame Shield (Cinder)', 'cinder'],
+      ['candle', 'Candle (Cinder)', 'cinder'],
+      ['icelance', 'Ice Lance (Skadi)', 'skadi'],
+      ['frostarmor', 'Frost Armor (Skadi)', 'skadi'],
+      ['blizzard', 'Blizzard (Skadi)', 'skadi'],
+      ['galvanize', 'Warp-Charge (Zakkit)', 'zakkit'],
+      ['chainlightning', 'Warp Lightning (Zakkit)', 'zakkit'],
+      ['conductivity', 'Warpstone Curse (Zakkit)', 'zakkit'],
+      ['divineheal', 'Heal (Mary)', 'mary'],
+      ['purge', 'Purge (Mary)', 'mary'],
+      ['radiant', 'Radiant (Mary)', 'mary'],
+      ['agony', 'Agony (Mordant)', 'mordant'],
+      ['silence', 'Silence (Mordant)', 'mordant'],
+      ['corruption', 'Corruption (Mordant)', 'mordant'],
+      ['vanish', 'Vanish (Ponder)', 'ponder'],
+      ['manasiphon', 'Mana Siphon (Ponder)', 'ponder'],
+      ['blink', 'Blink (Ponder)', 'ponder'],
+      ['bedrock', 'Bedrock (Durin)', 'durin'],
+      ['stonesoul', 'Stonesoul (Durin)', 'durin'],
+      ['rockfall', 'Rockfall (Durin)', 'durin'],
+      ['conjureblade', 'Conjure Blade (Weizan)', 'weizan'],
+      ['bladestorm', 'Bladestorm (Weizan)', 'weizan'],
+      ['ironpatience', 'Iron Patience (Weizan)', 'weizan'],
+      ['plague', 'Plague (Gretch)', 'gretch'],
+      ['maggotcloud', 'Maggot Cloud (Gretch)', 'gretch'],
+      ['bonetotem', 'Bone Totem (Gretch)', 'gretch'],
+      ['raisedead', 'Raise Dead (Valdris)', 'valdris'],
+      ['necroticdrain', 'Necrotic Drain (Valdris)', 'valdris'],
+      ['soultithe', 'Soul Tithe (Valdris)', 'valdris'],
+      ['simulacrum', 'Simulacrum (Mirel)', 'mirel'],
+      ['bewitch', 'Bewitch (Mirel)', 'mirel'],
+      ['feint', 'Feint (Mirel)', 'mirel'],
+      ['enthral', 'Enthral (Thessaly)', 'thessaly'],
+      ['arcaneweave', 'Arcane Weave (Thessaly)', 'thessaly'],
+      ['spellbind', 'Spellbind (Thessaly)', 'thessaly'],
+      ['dragonscales', 'Dragon Scales (Korvath)', 'korvath'],
+      ['wyrmfirebreath', 'Wyrmfire Breath (Korvath)', 'korvath'],
+      ['ancientwrath', 'Ancient Wrath (Korvath)', 'korvath'],
+      ['causticbomb', 'Caustic Bomb (Fizzwick)', 'fizzwick'],
+      ['volatiletonic', 'Volatile Tonic (Fizzwick)', 'fizzwick'],
+      ['unstableconcoction', 'Unstable Concoction (Fizzwick)', 'fizzwick'],
+      ['singularity', 'Singularity (Nyxara)', 'nyxara'],
+      ['gravitywell', 'Gravity Well (Nyxara)', 'nyxara'],
+      ['eventhorizon', 'Event Horizon (Nyxara)', 'nyxara'],
+      ['raisegraveguard', 'Raise Graveguard (Daveron)', 'daveron'],
+      ['dansemacabre', "Vanhal's Danse Macabre (Daveron)", 'daveron'],
+      ['curseyears', 'Curse of the Years (Daveron)', 'daveron'],
+      ['doombolt', 'Doom Bolt (Frederick)', 'frederick'],
+      ['infernalgate', 'Infernal Gate (Frederick)', 'frederick'],
+      ['bluefire', 'Blue Fire (Frederick)', 'frederick'],
+      ['fathom', 'Summon Fathom (Nerissa)', 'nerissa'],
+      ['bloodinwater', 'Blood in the Water (Nerissa)', 'nerissa'],
+      ['undertow', 'Undertow (Nerissa)', 'nerissa']
+    ].map(([id, what, wiz]) => ({
+      id: 'icon_' + id,
+      kind: 'icon',
+      what: 'ability icon: ' + what,
+      file: 'sprites/icons/abilities/' + id + '.png',
+      standIn:
+        "its element's line icon with a gold star (js/wheel_art.js); cut from sprites/icons/abilities/source/" +
+        wiz +
+        '.png by tools/cut_ability_icons.py',
+      usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
@@ -774,7 +856,7 @@
       Promise.all(
         (ids || LIST.map(e => e.id))
           .map(id => BY[id])
-          .filter(e => e && e.kind !== 'piece')
+          .filter(e => e && e.kind !== 'piece' && e.kind !== 'icon') // icons: index.json says which exist
           .flatMap(e => [exists(e.file), e.face ? exists(e.face) : null])
       ),
     // the real sprite / face once it's there (after probe), else null: use the stand-in

@@ -8774,6 +8774,7 @@ function slotLook(who, slot, el, cat) {
       col: elemById(sp.el.elem).col,
       icon: sigIcon(sp),
       art: sp.el.elem,
+      img: WheelArt.abilityImg(sp.id), // its own icon once it's painted, else its element's with a star
       star: true,
       label: sigName(sp).split(' ')[0],
       tip: t => ELEM_TIER_NAMES[t - 1] + sigName(sp) + ' · ' + sigCost(who, sp, t) + ' Mana'
@@ -8866,6 +8867,7 @@ function buildWheelSvg(who, cat) {
       iy = 145 * Math.sin(am);
     marks += WheelArt.icon(banned ? 'banned' : unlearnt ? 'unlearnt' : look.art, ix, iy, 26, {
       col: banned ? '#ff6677' : unlearnt ? '#9a94a8' : '#fff4d6',
+      img: !banned && !unlearnt && look.img,
       star: !banned && !unlearnt && look.star,
       dim: banned
     });
@@ -17306,9 +17308,14 @@ function updateActionBar(cfg) {
     const btn = document.getElementById('bel-' + cat);
     btn.style.borderColor = cfg.col;
     btn.style.color = cfg.col;
-    document.getElementById('bel-' + cat + '-cost').textContent = hasFreeSpell(who)
+    // the free Action's line icon (js/wheel_art.js), then the wheel's ring costs
+    document.getElementById('bel-' + cat + '-cost').innerHTML = hasFreeSpell(who)
       ? '✨ Free!'
-      : ACTIONS[cat].icon + ' free · ' + elemCost(who, cat, 1) + '–' + elemCost(who, cat, 3) + ' Mana';
+      : `<svg class="abtn-act" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${ACTIONS[cat].id}"/></svg> free · ` +
+        elemCost(who, cat, 1) +
+        '–' +
+        elemCost(who, cat, 3) +
+        ' Mana';
   });
 }
 
@@ -17426,7 +17433,12 @@ function sbWheelSvg(cfg, cat, items) {
       ix,
       iy,
       17,
-      { col: banned ? '#ff6677' : unl ? '#9a94a8' : '#fff4d6', star: !!(it && it.sp), dim: banned }
+      {
+        col: banned ? '#ff6677' : unl ? '#9a94a8' : '#fff4d6',
+        img: it && it.sp && WheelArt.abilityImg(it.id),
+        star: !!(it && it.sp),
+        dim: banned
+      }
     );
     const nm = it ? it.name.split(' ')[0] : el.name; // an ability shows its own name; hover says whose slot it took
     marks += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${nm.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${nm}</text>`;
@@ -17440,8 +17452,9 @@ function sbWheelSvg(cfg, cat, items) {
   return `<svg class="sb-wheel" viewBox="-106 -106 212 212">${html}</svg>`;
 }
 // a WheelArt icon inline in HTML (chips, headings), with the signature star if asked
-function sbIco(id, star) {
+function sbIco(id, star, img) {
   WheelArt.install();
+  if (img) return `<img class="sb-inline sb-inline-img" src="${img}" alt="">`;
   return (
     `<svg class="sb-inline" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>` +
     (star
@@ -17475,7 +17488,7 @@ function renderSpellbook() {
             .map(
               it =>
                 `<button class="sb-chip${it.id === sb.sel ? ' sel' : ''}" data-id="${it.id}" type="button">` +
-                `${sbIco(it.id === 'skin' ? 'hide' : it.id === 'cleanse' ? 'cleanse' : it.elem, !!it.sp)} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
+                `${sbIco(it.id === 'skin' ? 'hide' : it.id === 'cleanse' ? 'cleanse' : it.elem, !!it.sp, it.sp && WheelArt.abilityImg(it.id))} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
             )
             .join('')
         : '<span class="sb-none">No abilities on this wheel</span>') +

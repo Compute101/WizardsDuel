@@ -58,7 +58,16 @@ const WheelArt = (() => {
     banned: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
     unlearnt:
       '<path d="M3 5.5c3-1.3 6-1.3 9 .7 3-2 6-2 9-.7v13c-3-1.3-6-1.3-9 .7-3-2-6-2-9-.7z" fill="currentColor" fill-opacity=".15"/><path d="M12 6.2v13"/>',
-    star: '<path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" fill="currentColor"/>'
+    star: '<path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" fill="currentColor"/>',
+    // the battle screen's other buttons
+    meditate:
+      '<circle cx="12" cy="5.2" r="2.3" fill="currentColor" fill-opacity=".35"/>' +
+      '<path d="M12 7.8v6.4M12 9.8c-2 .9-3.6 2.4-4.8 4.4M12 9.8c2 .9 3.6 2.4 4.8 4.4"/>' +
+      '<path d="M4 18.2c2.7-1.9 5.4-1.9 8 0 2.6-1.9 5.3-1.9 8 0" fill="currentColor" fill-opacity=".2"/>' +
+      '<path d="M5.5 20.8h13" stroke-opacity=".55"/>',
+    phase:
+      '<path d="M12 12a1.6 1.6 0 1 1 1.6-1.6 3.4 3.4 0 1 1-5.1 2.9 5.2 5.2 0 1 1 8.6 3.6 7 7 0 0 1-10.7-.6"/>' +
+      '<path d="M3.5 7.5l1.6.4M19.8 4.5l-.9 1.4M20.5 18.5l-1.5-.5" stroke-opacity=".6"/>'
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
   let defsEl = null;
@@ -112,12 +121,32 @@ const WheelArt = (() => {
     }
     return 'url(#' + id + ')';
   }
-  // an icon centred on (x, y), `size` across; opts: {col, cls, star (a gold star badge), dim}
+  // Ability icons (tools/cut_ability_icons.py): sprites/icons/abilities/<spell id>.png for each id listed in
+  // its index.json; a spell without one keeps its element's line icon and a gold star
+  const ABILITY_DIR = 'sprites/icons/abilities/';
+  let abilities = new Set();
+  function loadAbilities() {
+    if (typeof fetch === 'undefined') return Promise.resolve();
+    return fetch(ABILITY_DIR + 'index.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : []))
+      .then(list => (abilities = new Set(Array.isArray(list) ? list : [])))
+      .catch(() => {});
+  }
+  function abilityImg(id) {
+    return id && abilities.has(id) ? ABILITY_DIR + id + '.png' : null;
+  }
+  // an icon centred on (x, y), `size` across; opts: {col, cls, star (a gold star badge), dim, img (a picture
+  // instead of a line icon: an ability's own art)}
   function icon(id, x, y, size, opts) {
     install();
     const o = opts || {},
       h = size / 2,
       col = o.col || '#fff4d6';
+    if (o.img)
+      return (
+        `<image href="${o.img}" class="wa-img" x="${(x - h * 1.15).toFixed(1)}" y="${(y - h * 1.15).toFixed(1)}" ` +
+        `width="${(size * 1.15).toFixed(1)}" height="${(size * 1.15).toFixed(1)}"${o.dim ? ' opacity=".35"' : ''} filter="url(#wa-shadow)" pointer-events="none"/>`
+      );
     let s =
       `<use href="#wi-${ICONS[id] ? id : 'arcane'}" class="${o.cls || 'wa-ico'}" x="${(x - h).toFixed(1)}" y="${(y - h).toFixed(1)}" ` +
       `width="${size}" height="${size}" style="color:${col}${o.dim ? ';opacity:.35' : ''}" filter="url(#wa-shadow)" pointer-events="none"/>`;
@@ -193,5 +222,6 @@ const WheelArt = (() => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
     else install();
   }
-  return { ICONS, icon, grad, back, rim, lines, hub, install };
+  if (typeof document !== 'undefined') loadAbilities();
+  return { ICONS, icon, grad, back, rim, lines, hub, install, loadAbilities, abilityImg };
 })();

@@ -1202,6 +1202,13 @@ button:focus:not(:focus-visible) {
   font-size: 24px;
   line-height: 1;
 }
+/* the category, Phase and Meditate buttons use WheelArt's line icons (js/wheel_art.js), in the button's colour */
+.abtn-svg {
+  width: 28px;
+  height: 28px;
+  color: currentColor;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
 .abtn-name {
   font-size: 9px;
   letter-spacing: 0.5px;
@@ -5889,4 +5896,15 @@ body.fb-on #puzzle-screen.active {
   margin-left: -0.35em;
   vertical-align: 0.35em;
   color: #f0cc6a !important;
+}
+.sb-inline-img {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.4em;
+}
+.abtn-act {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  color: currentColor;
 }
