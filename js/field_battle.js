@@ -1011,7 +1011,7 @@
       B.phase = 'playing';
       B.acting = null;
       B.alive = realNow();
-      warp(B.speed);
+      warp(pace());
       simMode = false;
       gs.myTurn = false;
       gs.busy = true;
@@ -1025,17 +1025,15 @@
   }
   function later(ms, fn) {
     const id = B;
-    realTimeout(
-      () => {
-        if (B && B === id) fn();
-      },
-      ms / (B ? B.speed : 1)
-    );
+    realTimeout(() => {
+      if (B && B === id) fn();
+    }, ms / pace());
   }
   // the duel ended its round (its beginPickPhase) or the battle (its showMultiEnd)
   function roundOver(team, ended) {
     if (!B || B.phase !== 'playing') return; // only once a round (a late call from a stalled round is ignored)
     unwarp();
+    B.skip = false;
     syncOut();
     B.round = gs.round;
     const teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
@@ -1174,7 +1172,7 @@
   const sceneObj = {
     update(dt) {
       if (!B) return;
-      const sp = dt * B.speed;
+      const sp = dt * pace();
       B.t += dt;
       const h = hero();
       // everyone walks their track a tile a step, in step with each other
@@ -1302,11 +1300,22 @@
     }
     return live.length ? { x: x / live.length, y: y / live.length - 30 } : { x: h.x, y: h.y };
   }
-  // playback speed: ×1 (the default), ×3 to hurry, ×½ to follow it closely
+  // playback speed: ×1 (the default), ×3 to hurry, ×½ to follow it closely. ⏭ Skip round plays the rest of
+  // this round at SKIP_SPEED (so it's done in a moment, nothing left out) and the next round is back at B.speed
+  const SKIP_SPEED = 15;
+  const pace = () => (B && B.skip ? SKIP_SPEED : B ? B.speed : 1);
   const SPEEDS = [1, 3, 0.5],
     SPEED_LABEL = { 1: '▶ ×1', 3: '⏩ ×3', 0.5: '🐢 ×½' };
   function nextSpeed() {
     B.speed = SPEEDS[(SPEEDS.indexOf(B.speed) + 1) % SPEEDS.length] || 1;
+    renderPanel();
+  }
+  // the phases between Lay down your pick and the next round's planning
+  const SKIPPABLE = ['reveal', 'move', 'resolving', 'resolve', 'playing'];
+  function skipRound() {
+    if (!B || !SKIPPABLE.includes(B.phase)) return;
+    B.skip = true;
+    if (B.phase === 'playing') warp(SKIP_SPEED);
     renderPanel();
   }
   function zoomBy(f) {
@@ -1856,7 +1865,7 @@
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
       head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', '⏭ Skip round', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
       body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
@@ -1936,6 +1945,10 @@
     }
     if (id === 'zin' || id === 'zout') {
       zoomBy(id === 'zin' ? 1.35 : 1 / 1.35);
+      return;
+    }
+    if (id === 'skip') {
+      skipRound();
       return;
     }
     if (id === 'speed') {
@@ -2021,6 +2034,7 @@
       }))
     };
   FB._speed = s => B && (B.speed = s);
+  FB._skip = skipRound;
   FB._log = () => (B && B.pickLog) || [];
   FB._auto = on => B && (B.auto = on !== false);
   FB._reach = () => B && B.plan && B.plan.reach && B.plan.reach.size; // tiles you can move to now
