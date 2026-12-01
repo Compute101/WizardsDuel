@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.59">
+<link rel="stylesheet" href="css/style.css?v=1.60">
 <link rel="stylesheet" href="css/winks.css?v=5">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
@@ -203,6 +203,7 @@
     <div class="wd-stats" id="wd-stats"></div>
     <div class="wd-flavour" id="wd-flavour"></div>
     <button class="btn" id="wd-choose">⚔ Choose This Wizard</button>
+    <button class="btn" id="wd-book">📖 Spell Book</button>
     <button class="btn wd-back-btn" id="wd-back">← Back</button>
   </div>
 
@@ -316,6 +317,7 @@
       <button class="btn btn-2p" id="btn-duel-2player">⚔ 2 Player (Same Device)</button>
       <button class="btn btn-2p" id="btn-duel-multi">👥 3–4 Wizards</button>
       <button class="btn btn-2p" id="btn-duel-encounter">🗡 Encounter</button>
+      <button class="btn btn-2p" id="btn-duel-book">📖 Spell Book</button>
       <button class="btn btn-training-back-btn" id="btn-duel-back" style="margin-top:12px;">← Back</button>
     </div>
   </div>
@@ -382,6 +384,24 @@
         </div>
       </div>
       <button class="btn" id="btn-options-done">Done</button>
+    </div>
+  </div>
+
+  <!-- SPELL BOOK: where each ability sits on its wheel (renderSpellbook in js/game.js) -->
+  <div id="spellbook-overlay">
+    <div class="sb-box">
+      <div class="sb-head">
+        <button class="btn sb-nav" id="sb-prev" type="button" aria-label="Previous wizard">◀</button>
+        <img class="sb-face" id="sb-face" src="" alt="">
+        <div class="sb-titles"><div class="mo-title">📖 Spell Book</div><div class="sb-name" id="sb-name"></div><div class="sb-owner" id="sb-owner"></div></div>
+        <button class="btn sb-nav" id="sb-next" type="button" aria-label="Next wizard">▶</button>
+      </div>
+      <div class="sb-help" id="sb-help"></div>
+      <div class="sb-wheels" id="sb-wheels"></div>
+      <div class="sb-foot">
+        <button class="btn" id="sb-reset" type="button">↺ Default</button>
+        <button class="btn" id="sb-done" type="button">✓ Done</button>
+      </div>
     </div>
   </div>
 
@@ -497,7 +517,7 @@
 <script src="js/profiles.js?v=13"></script>
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
-<script src="js/game.js?v=1.84"></script>
+<script src="js/game.js?v=1.85"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
@@ -522,7 +542,7 @@
 <script src="js/explore_hero.js?v=32"></script>
 <script src="js/explore_intro.js?v=5"></script>
 <script src="js/world_ink.js?v=5"></script>
-<script src="js/field_battle.js?v=10"></script>
+<script src="js/field_battle.js?v=11"></script>
 <script src="js/names.js?v=1"></script>
 <script src="js/front_lines.js?v=12"></script>
 <script src="js/explore.js?v=94"></script>
