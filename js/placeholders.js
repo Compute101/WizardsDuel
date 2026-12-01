@@ -578,7 +578,181 @@
       file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPunt`)',
       standIn: 'boat',
       usedBy: 'tools/mapgen/wrenford.js'
-    }
+    },
+    // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
+    // the Tuskholders: settled orcs, skilled smiths, with a standing host of real soldiers in good steel under
+    // ceremonial bone and fur, well made and well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
+    // traditional garb of a Spirit-Speaker.
+    ...[
+      [
+        'tusk_warrior',
+        'a Tuskhold warrior: a soldier of the standing host in a well-forged steel hauberk, with ceremonial boar-bone plates and furs over it, a round steel-rimmed shield painted with a red spiral, a heavy bearded steel axe',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_spear',
+        'a Tuskhold spearman: steel scale with a ceremonial wolf-fur cape and bone beads, a long steel-headed boar-spear with a crossbar',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_hunter',
+        'a Tuskhold hunter: a lean orc woman in a fur hood over a steel-ringed jerkin, a horn-and-steel bow, a quiver of fletched arrows, a fine steel knife',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_guard',
+        'a Hold-Warden: a veteran orc woman of a walled hold in polished steel plate with ceremonial boar-bone, a cloak of black bear fur, a boar-crested steel helm, a tall shield and a spear',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_militia',
+        'a Tuskhold smallholder called out with the muster: a pig-farmer in a smock and quilted jerkin, a red family rag round one arm, a boar-spear taken down from over the hearth',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_boar',
+        'a war-boar of the holds: a huge tusked boar, bristling black-brown, a leather harness with bone studs and a red spiral cloth on its back',
+        'none: it only joins a fight once its art exists'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    // their land's own pieces (sheet 39): each goes in once it's cut
+    ...[
+      [
+        'tuskFarmhouse',
+        'a Tuskhold farmhouse: thick-walled, turf-roofed, a carved boar over the door',
+        null,
+        'tusk_march'
+      ],
+      ['tuskSty', 'a stone pigsty with a turf roof', null, 'tusk_march'],
+      ['tuskPigs', 'a sow and her piglets in a muddy pen', null, 'tusk_march'],
+      ['tuskBoar', 'a big boar rooting in the grass', null, 'tusk_march'],
+      [
+        'tuskSpiralShrine',
+        'the spiral shrine: a cairn with a deep-cut spiral, offerings on it',
+        'shrine',
+        'tusk_march'
+      ],
+      ['tuskPalisade', "a length of Hollin Hold's oak palisade with a walkway behind", null, 'tusk_march'],
+      [
+        'tuskStakes',
+        'a line of sharpened stakes and a bone-and-hide breastwork',
+        'logs and stones',
+        'tusk_mire'
+      ],
+      ['tuskTotem', 'a boar-skull war-totem on a tall painted post', null, 'tusk_mire'],
+      ['tuskTent', "a Tuskhold soldiers' tent of stitched hides on a bone frame", null, 'tusk_mire'],
+      [
+        'tuskMarker',
+        "a hunters' way-marker: a boar skull on a post, a red spiral painted on it",
+        null,
+        'tusk_scrub'
+      ]
+    ].map(([piece, what, standIn, map]) => ({
+      id: 'piece_tm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset39_source.png (cut as piece `' + piece + '`)',
+      standIn: standIn || 'left out until it exists',
+      usedBy: 'tools/mapgen/' + map + '.js'
+    })),
+    // ── The Front Lines, Act II: Hallowmark's soldiers and the Stillwater Gaol (docs/art-prompts.md 1e) ──
+    ...[
+      [
+        'hm_warden',
+        'a Hallowmark warden in a grey surcoat with a snuffed-candle badge, holding a silence staff of black wood bound in silver wire',
+        'the halberdier (sprites/halberdier.png)'
+      ],
+      [
+        'hm_crossbow',
+        'a Hallowmark crossbowman with a quiver of rune-etched enchanted bolts',
+        'the archer (sprites/archer.png)'
+      ],
+      [
+        'hm_captain',
+        'a Hallowmark captain in warded plate: steel inlaid with silver runes, a grey tabard, two potion vials',
+        'the knight (sprites/knight.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['hmGaolWall', 'a length of grey curtain wall with silver runes', 'wallLow1 / wallLow2 / lowwall'],
+      ['hmGaolGate', 'the gatehouse of Stillwater, LET THE FLAME BE STILL over the arch', 'arch'],
+      ['hmCellBlock', 'a long low cell block with silver-barred windows', 'backSlate'],
+      ['hmWardStone', 'a standing stone carved with glowing runes', 'stone'],
+      ['hmWorkhouse', 'the Workhouse, a stone workshop with a forge chimney', 'house2_slate']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_hm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset40_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'tools/mapgen/hallow_gaol.js'
+    })),
+    // ── The Front Lines, Act III: the Greatspine (deep dwarves, the Prefect; docs/art-prompts.md 1f) ──
+    ...[
+      [
+        'deep_warden',
+        'a deep dwarf warden: pale lilac-white skin, pink eyes, a black beard, a pointed drab-brown hood and a cloth face-mask, rune-scribed mail, a great shield and a hammer',
+        'the soldier, drawn dwarf-height (sprites/soldier.png)'
+      ],
+      [
+        'deep_bolter',
+        'a deep dwarf crossbowman in a pointed grey hood and face-mask, pale lilac skin, rune-cut bolts',
+        'the archer, drawn dwarf-height (sprites/archer.png)'
+      ],
+      [
+        'deep_delver',
+        'a deep dwarf miner: pale lilac skin, pink eyes, grey beard, pointed brown hood over a lantern-helm, a long war-mattock',
+        'the halberdier, drawn dwarf-height (sprites/halberdier.png)'
+      ],
+      [
+        'prefect',
+        'Prefect Corvel Sallow: a thin pale man in a high-collared black coat with brass buttons and a crossed-hammer gorget, a silver-wound silence staff',
+        'the Senior Proctor (sprites/folk/proctor.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['spWarnStone', 'a standing stone cut with TURN BACK in four scripts', 'spine_pass'],
+      ['spTrapRune', 'a carved rune-trap plate half under the dust, glowing faintly', 'spine_pass'],
+      [
+        'spHoldDoor',
+        "a deep dwarves' hidden door: a straight seam in a rock face, a rune over it",
+        'spine_gorge'
+      ]
+    ].map(([piece, what, map]) => ({
+      id: 'piece_sp_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset41_source.png (cut as piece `' + piece + '`)',
+      standIn: 'left out until it exists',
+      usedBy: 'tools/mapgen/spine.js'
+    }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const found = {}; // url → true / false once probed

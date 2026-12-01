@@ -31,6 +31,13 @@ const GENERATORS = {
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
   gilden: require('./mapgen/gilden'),
+  tusk_mire: require('./mapgen/tusk_mire'),
+  tusk_scrub: require('./mapgen/tusk_scrub'),
+  tusk_march: require('./mapgen/tusk_march'),
+  hallow_march: require('./mapgen/hallow_march'),
+  hallow_gaol: require('./mapgen/hallow_gaol'),
+  spine_pass: rects => require('./mapgen/spine')(rects, 'spine_pass'),
+  spine_gorge: rects => require('./mapgen/spine')(rects, 'spine_gorge'),
   // the inner districts, between each sector's north barrier and the Wound
   ...Object.fromEntries(
     Object.entries(require('./mapgen/inner').INNER_IDS).map(([outer, id]) => [

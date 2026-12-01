@@ -658,13 +658,13 @@
       id: 'G9',
       lib: 'geo',
       title: 'A Recruiting Bill of the Brazen Dominion',
-      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Hallowmark burns us. The Dominion buys us by the barrel. And they have been at war with each other for forty years. Think on what that means for anyone gifted at the border."'
+      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Hallowmark burns us. The Dominion buys us by the barrel. They fought each other for forty years, and now keep a truce neither of them believes. Think on what that means for anyone gifted at the border."'
     },
     {
       id: 'G10',
       lib: 'geo',
       title: 'The Tuskholds: a Correction',
-      text: 'A letter to the editor of an atlas, in a careful, heavy hand. "Sir. Your map marks the land round the Salt Sea HERE BE ORCS. Here be farms. Here be herds, walls, markets, a moot at Grukmoot and a road to Dawnport on the Eastern Ocean. The orcs who trouble your Harrow are not us; we call them savages, as you would. We buy your spill when the Dominion\'s silver is late, and we pay on time. Kindly correct the next edition. Yours, a Factor of Redtusk."'
+      text: 'A letter to the editor of an atlas, in a careful, heavy hand. "Sir. Your map marks the land round the Salt Sea HERE BE ORCS. Here be farms. Here be pigs, walls, markets, mines and forges (our steel is better than the Dominion\'s, and the Dominion knows it), a moot at Grukmoot, a road to Dawnport on the Eastern Ocean, and an old friendship with the Ember Throne. The orcs who trouble your Harrow are not us; we call them savages, as you would. We buy your spill when the Dominion\'s silver is late, and we pay on time. The Dominion marches on us because we are orcs; it does not need another reason, and it does not have one. Kindly correct the next edition. Yours, a Factor of Redtusk."'
     },
     {
       id: 'G11',

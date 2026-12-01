@@ -187,6 +187,7 @@ function newState() {
     gs[st.who].team = st.team || st.who;
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
+    addStartingGear(st.who);
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -2752,6 +2753,8 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
       bx.globalAlpha = 1;
     });
   }
+  const fVine = auraFade(who, 'entangle', !!(state && state.entangled > 0));
+  if (fVine > 0) drawEntangleVines(x0, y, sz, fVine, t, 'back');
   if (state && state.invisible > 0) bx.globalAlpha = 0.35;
   else if (state && state.infernalGate > 0) bx.globalAlpha = 0.55 + 0.25 * Math.sin(t / 180);
   else if (state && state.blink > 0) bx.globalAlpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t / 350));
@@ -2838,6 +2841,7 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.fillRect(x + sz * 0.07, y - sz * 0.02 + dy, sz * 0.17, sz * 0.08);
   }
   bx.restore();
+  if (fVine > 0) drawEntangleVines(x0, y, sz, fVine, t, 'front');
   // Ward orbiters on the near side, in front of the sprite (x0: the fallback figure flips x)
   if (shielded > 0) {
     if (state && state.wardInner) {
@@ -2866,6 +2870,107 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
   if (state && state.skeletons && state.skeletons.length)
     drawSkeletons(x, y, sz, who, flip, state.skeletons, t);
   if (state && state.guards > 0) drawBodyguards(x, y, sz, who, flip, state.guards, t);
+}
+// Entangle (Sylvara): thorny vines burst from the ground and coil up the wizard's legs, so it's plain who's
+// held (in a field battle they can't move, see js/field_battle.js). Three stems wind round in a helix; the
+// parts behind the legs are drawn before the sprite ('back'), the rest in front ('front'), so they wrap.
+// `f` (auraFade) grows them up out of the ground and lets them sink back when the curse ends.
+function drawEntangleVines(x, y, sz, f, t, side) {
+  const H = sz * 0.62 * f,
+    R = sz * 0.24,
+    N = 30;
+  bx.save();
+  bx.lineCap = 'round';
+  if (side === 'back') {
+    // the churned earth and roots they came up through
+    bx.globalAlpha = 0.75 * f;
+    bx.fillStyle = '#2e2212';
+    bx.beginPath();
+    bx.ellipse(x, y, sz * 0.34, sz * 0.075, 0, 0, Math.PI * 2);
+    bx.fill();
+    bx.strokeStyle = '#3f6b25';
+    bx.lineWidth = Math.max(1.5, sz * 0.022);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.4,
+        r = sz * (0.3 + 0.06 * Math.sin(i * 2.3));
+      bx.beginPath();
+      bx.moveTo(x + Math.cos(a) * sz * 0.12, y + Math.sin(a) * sz * 0.03);
+      bx.quadraticCurveTo(
+        x + Math.cos(a + 0.4) * r * 0.8,
+        y + Math.sin(a + 0.4) * r * 0.2,
+        x + Math.cos(a) * r,
+        y + Math.sin(a) * r * 0.24
+      );
+      bx.stroke();
+    }
+  }
+  bx.globalAlpha = f;
+  const sway = Math.sin(t / 900) * 0.25;
+  for (let i = 0; i < 3; i++) {
+    const ph = (i / 3) * Math.PI * 2;
+    const at = s => {
+      const a = s * Math.PI * 3.2 + ph + sway * s,
+        r = R * (1 - s * 0.35) * (1 + 0.08 * Math.sin(t / 400 + i + s * 6));
+      return { x: x + Math.cos(a) * r, y: y - s * H + Math.sin(a) * r * 0.28, front: Math.sin(a) > 0, s };
+    };
+    // the stem, a segment at a time on the side it's on
+    for (let k = 0; k < N; k++) {
+      const p = at(k / N),
+        q = at((k + 1) / N);
+      if ((side === 'front') !== q.front) continue;
+      const w = sz * 0.065 * (1 - p.s * 0.55);
+      bx.strokeStyle = q.front ? '#3d8a2c' : '#1f4a17';
+      bx.lineWidth = Math.max(1.2, w);
+      bx.beginPath();
+      bx.moveTo(p.x, p.y);
+      bx.lineTo(q.x, q.y);
+      bx.stroke();
+      if (q.front) {
+        // a highlight down the stem
+        bx.strokeStyle = 'rgba(160,230,120,0.5)';
+        bx.lineWidth = Math.max(0.6, w * 0.3);
+        bx.beginPath();
+        bx.moveTo(p.x, p.y - w * 0.25);
+        bx.lineTo(q.x, q.y - w * 0.25);
+        bx.stroke();
+      }
+      // thorns and leaves along it
+      if (k % 5 === 2) {
+        const dir = q.x > p.x ? 1 : -1;
+        if (k % 10 === 2) {
+          bx.fillStyle = q.front ? '#6ccf4a' : '#2f6a22';
+          bx.beginPath();
+          bx.ellipse(
+            q.x + dir * sz * 0.04,
+            q.y - sz * 0.02,
+            sz * 0.05,
+            sz * 0.022,
+            dir * 0.6,
+            0,
+            Math.PI * 2
+          );
+          bx.fill();
+        } else {
+          bx.strokeStyle = q.front ? '#c8d890' : '#4a5a30';
+          bx.lineWidth = Math.max(0.8, sz * 0.012);
+          bx.beginPath();
+          bx.moveTo(q.x, q.y);
+          bx.lineTo(q.x - dir * sz * 0.03, q.y - sz * 0.035);
+          bx.stroke();
+        }
+      }
+    }
+    // a curled tip, in front once it's grown
+    if (side === 'front' && f > 0.6) {
+      const p = at(1);
+      bx.strokeStyle = '#4fa036';
+      bx.lineWidth = Math.max(1, sz * 0.018);
+      bx.beginPath();
+      bx.arc(p.x, p.y - sz * 0.03, sz * 0.03, Math.PI * 0.5 + i, Math.PI * 2 + i);
+      bx.stroke();
+    }
+  }
+  bx.restore();
 }
 // Bone Totem (Gretch's regen buff): sprites/bonetotem.png planted on the floor on the foe's side of
 // him, in front of his sprite and ward. It rises out of the ground as it phases in (fade = auraFade), sways a little
@@ -3536,6 +3641,7 @@ function refreshStatusBar() {
 // drawWiz draws status visuals from these field names (originally per-spell state); map each
 // enchantment, by the spell id that cast it, onto the visual that fits it
 const WIZ_VISUAL_BY_ID = {
+  entangle: 'entangled',
   timedrain: 'timeDrain',
   counter: 'counter',
   candle: 'candle',
@@ -6981,6 +7087,7 @@ function tickRound(who) {
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
   skinUpkeep(who);
+  spellUpkeep(who);
 }
 
 // At the end of his round in the Infernal Gate the camera swings round, he and a foe trade sides, and he
@@ -7022,6 +7129,7 @@ function runRoundTicks() {
   if (fieldHooks) fieldHooks.acting(null);
   deferWinCheck = true;
   activeSeats().forEach(tickRound);
+  dropFallenUpkeep();
   activeSeats().forEach(w => {
     const st = gs[w];
     st.lastRoundLoss = Math.max(0, (st.hpAtRoundStart ?? st.hp) - st.hp);
@@ -7425,6 +7533,69 @@ const FIGHTER_TRAITS = {
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
   brute: { name: 'Brute', icon: '💪' }
 };
+// Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
+// Hallowmark keeps in its warded gaols. A fighter can carry any of:
+//   silence {pct, rounds}: a silence staff; an Attack of his that lands also Silences (Mordant's curse: the
+//     struck wizard's spells fail pct of the time for that many rounds).
+//   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
+//   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
+//   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
+//   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
+const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
+function gearOf(who) {
+  return (gs[who] && seatCfg(who).gear) || null;
+}
+// Starting gear: warded plate is a resist that dispels can't touch (kind 'gear'); potions are counted per seat
+function addStartingGear(who) {
+  const st = gs[who],
+    g = st.cfg && st.cfg.gear;
+  if (!g) return;
+  if (g.potions) st.potions = g.potions;
+  if (g.magicResist)
+    st.effects.push({
+      id: 'wardedplate',
+      type: 'resist',
+      kind: 'gear',
+      magicOnly: true,
+      pct: g.magicResist,
+      name: 'Warded Plate',
+      icon: '🛡️',
+      rounds: null,
+      from: who
+    });
+}
+// A landed blow from a silence staff: Mordant's Silence on whoever it struck
+function silenceStaffHit(who, hit) {
+  const g = gearOf(who);
+  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || isFighter(hit)) return;
+  addEffect(
+    hit,
+    {
+      id: 'staffsilence',
+      type: 'silence',
+      kind: 'curse',
+      pct: g.silence.pct,
+      rounds: g.silence.rounds,
+      name: 'Silence Staff',
+      icon: HALLOW_GEAR.silenceIcon
+    },
+    who
+  );
+}
+// A runed blade (a Hallowmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
+// of `blade.elem`. Only a ward stops that part: a Guard turns the steel (`miss 'guard'`) but not the runes, and
+// a skin soaks only blows. A dodge, Vanish or Foresight means the swing never reached, so nothing cuts.
+function runedBladeHit(who, r) {
+  const g = gearOf(who),
+    b = g && g.blade;
+  if (!b || !r || (r.miss && r.miss !== 'guard')) return;
+  const tgt = r.tgt;
+  if (!tgt || !gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+  const col = b.col || '#cfe6ff';
+  spawnParts(seatX(tgt), wizMidY(tgt), col, 12);
+  addFloat(seatX(tgt), bH * 0.31, '✦ Runed blade', col, 12);
+  elemIncoming(tgt, b.dmg, b.elem || 'arcane', '✦', col, false, null, true, 0, 'magic');
+}
 // Echoes (Explore: Corvanthe's citizens remade in one element, fighters.json `echo`): their blow is a
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
 // and their element's opposite tears them apart.
@@ -7749,6 +7920,9 @@ function fighterAIChoose(who) {
     last = (opp && opp.lastPick) || {};
   const act = c => ({ type: 'el', cat: c, act: ACTIONS[c].id, target: tgt, ok: true });
   if (tgt == null) return act('protect');
+  const me = gs[who];
+  if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
+    return Object.assign(act('protect'), { potion: true });
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -8435,11 +8609,20 @@ function openElemWheel(cat) {
     dispel:
       'Breaks wards (double from the opposite element, across the wheel) · with no ward up, strips an enchantment · curses also weaken wards · 🤼 Grapple (the centre, free) is a blow that gets through a Guard; against anything else it does half an Attack, and an Attack aimed at you catches it'
   }[cat];
+  // Lasting spells (buffs, curses, summonings) cost upkeep: say so under every wheel that has them
+  const kept = sigSpells(who, cat).filter(keptSpell);
+  const upkeepRule = kept.length
+    ? ' · ✦ upkeep: a lasting spell (' +
+      kept.map(sigName).join(', ') +
+      ') stays in play only while its caster pays ' +
+      SPELL_UPKEEP +
+      ' mana a round for it, at each round end after income (wherever it is: on you, an ally or a foe; a band of minions from one spell is one upkeep). Short of mana, it fades; so does everything a fallen wizard kept up'
+    : '';
   // The rules, ring costs and signature spell text live behind the ⓘ button (wheel-help), keeping the wheel uncluttered
   document.getElementById('wheel-help-title').textContent = c.icon + ' ' + c.name;
   document.getElementById('wheel-rule').innerHTML =
     '<ul>' +
-    ruleText
+    (ruleText + upkeepRule)
       .split(' · ')
       .map(r => '<li>' + r[0].toUpperCase() + r.slice(1) + '</li>')
       .join('') +
@@ -8463,7 +8646,7 @@ function openElemWheel(cat) {
           return (
             `<div class="wsig-row${why ? ' off' : ''}"><span class="wsig-ico">${sigIcon(sp)}</span>` +
             `<span class="wsig-name">${sigName(sp)} <small>${e.icon} ${e.name}</small></span>` +
-            `<span class="wsig-cost">${costs} Mana</span>` +
+            `<span class="wsig-cost">${costs} Mana${keptSpell(sp) ? ' + ' + SPELL_UPKEEP + ' a round' : ''}</span>` +
             `<span class="wsig-desc">${why && why !== 'Not enough mana' ? why : sp.el.desc || ''} <small>(middle ring)</small></span></div>`
           );
         })
@@ -9147,6 +9330,15 @@ function executeAction(who, action, cb) {
     // A stance for this round only: no bubble, no layer
     addFloat(x, bH * 0.3, '🛡 Guards', '#d8dde8', 14);
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
+    const st = gs[who];
+    if (action.potion && st.potions > 0) {
+      // a Hallowmark potion, drunk behind his guard
+      st.potions--;
+      const g = gearOf(who) || {};
+      addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
+      elemHeal(who, Math.round(st.maxHp * (g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
+    }
     combatTimeout(cb, 600);
     return;
   }
@@ -9219,9 +9411,9 @@ function executeAction(who, action, cb) {
       seatX(tgt),
       wizMidY(tgt),
       'arrow',
-      '#d8c8a0',
-      () =>
-        elemStrike(who, [tgt], {
+      gearOf(who) && gearOf(who).unravel ? '#bfe6ff' : '#d8c8a0',
+      () => {
+        const res = elemStrike(who, [tgt], {
           elem: 'earth',
           tier: 2,
           power,
@@ -9232,7 +9424,17 @@ function executeAction(who, action, cb) {
           vfx: c => {
             spawnParts(c.tx, c.ty, '#d8c8a0', 8);
           }
-        }),
+        });
+        // Hallowmark's enchanted bolts: a bolt that lands also unravels a magic ward
+        const g = gearOf(who),
+          r = res && res[0],
+          hit = r && !r.miss ? r.tgt : null;
+        if (g && g.unravel && hit && !gs[hit].out && hasWardOfKind(gs[hit], 'magic')) {
+          addFloat(seatX(hit), bH * 0.34, '✴ Warded bolt', '#bfe6ff', 12);
+          elemWardDispel(hit, 'arcane', g.unravel, 1);
+        }
+        if (hit) silenceStaffHit(who, hit);
+      },
       { arc: 0.06 }
     );
     combatTimeout(cb, 1100);
@@ -9258,6 +9460,8 @@ function executeAction(who, action, cb) {
     });
     const r = res && res[0],
       hit = r && !r.miss ? r.tgt : null;
+    if (hit) silenceStaffHit(who, hit);
+    runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
       elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
@@ -9462,7 +9666,8 @@ function executeSignature(who, sp, action, cb) {
   }
   if (el.kind === 'buff') {
     const mine = el.effect.type === 'minion'; // minions always serve their owner
-    addEffect(mine ? who : ally, effect({ kind: el.effect.kind || 'buff' }), who);
+    // a lasting spell: its caster pays SPELL_UPKEEP for it at every round end (spellUpkeep)
+    addEffect(mine ? who : ally, effect({ kind: el.effect.kind || 'buff', upkeep: true }), who);
     // A buff that also raises a light ward (Blink) — never replaces a stronger ward already up
     if (el.ward && !(hasWard(as) && as.shieldHp >= el.ward)) {
       raiseWard(ally, el.elem, el.ward, 0, true, sp.id);
@@ -9500,7 +9705,7 @@ function executeSignature(who, sp, action, cb) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
         VFX.resisted(tx);
       } else {
-        const eff = effect({ kind: 'curse' });
+        const eff = effect({ kind: 'curse', upkeep: true }); // a lasting spell: its caster keeps it up (spellUpkeep)
         if (!eff.elem) eff.elem = el.elem; // a curse's ticks meet wards as its element
         if (eff.type === 'spellbind') {
           eff.cat = mostUsedCat(ts);
@@ -9516,7 +9721,8 @@ function executeSignature(who, sp, action, cb) {
               tgt,
               Object.assign({ name: sigName(sp), icon: sigIcon(sp), tier: el.tier, elem: el.elem }, x, {
                 id: sp.id + '-' + x.type,
-                kind: 'curse'
+                kind: 'curse',
+                tied: sp.id // goes when the curse it came with goes (its upkeep is the curse's)
               }),
               who
             );
@@ -10713,6 +10919,69 @@ function skinUpkeep(who) {
         addFloat(seatX(w), bH * 0.24, '🛡 ' + (e.name || 'Steelhide') + ' fades (no upkeep)', '#b8c4d4', 12);
     });
 }
+// Every lasting spell needs upkeep (the user's rule): a buff, a curse or a summoning stays in play only
+// while its caster pays SPELL_UPKEEP mana for it at every round end, after income, like a skin. Regen on an
+// ally, Entangle on a foe and Valdris's skeletons are all paid for by whoever cast them; a band of minions
+// from one spell is one upkeep. The caster's own come first; whatever they can't pay for fades. A caster who
+// falls can't keep anything up: it all fades with them (dropFallenUpkeep). Strike riders (scorch, drench,
+// a DoT from a strike), hired bodyguards, Infernal Mantle and skins (which have SKIN_UPKEEP) aren't spells
+// kept in play this way.
+let SPELL_UPKEEP = 1;
+// What `who` is keeping up: [{w, list}], one per spell (all of one summoning's minions together)
+function upkeepOf(who) {
+  const out = [];
+  PLAYERS.forEach(w => {
+    const st = gs[w];
+    if (!st || st.out) return;
+    (st.effects || []).forEach(e => {
+      if (!e.upkeep || e.from !== who) return;
+      const g = e.type === 'minion' && out.find(o => o.w === w && o.list[0].id === e.id);
+      if (g) g.list.push(e);
+      else out.push({ w, list: [e] });
+    });
+  });
+  return out;
+}
+function upkeepLoad(who) {
+  return SPELL_UPKEEP ? upkeepOf(who).length * SPELL_UPKEEP : 0;
+}
+function dropUpkept(w, list, why) {
+  const st = gs[w],
+    ids = list.map(e => e.id);
+  st.effects = st.effects.filter(
+    e => !list.includes(e) && !(e.tied && ids.includes(e.tied) && e.from === list[0].from)
+  );
+  syncMinionVisuals(st);
+  if (!simMode)
+    addFloat(
+      seatX(w),
+      bH * 0.24,
+      (list[0].icon || '✦') + ' ' + (list[0].name || 'Spell') + ' fades (' + why + ')',
+      '#b8c4d4',
+      12
+    );
+}
+function spellUpkeep(who) {
+  const st = gs[who];
+  if (!SPELL_UPKEEP) return;
+  upkeepOf(who)
+    .sort((a, b) => (a.w === who ? -1 : 0) - (b.w === who ? -1 : 0))
+    .forEach(({ w, list }) => {
+      if (st.mana >= SPELL_UPKEEP) {
+        st.mana -= SPELL_UPKEEP;
+        return;
+      }
+      dropUpkept(w, list, 'no upkeep');
+    });
+}
+// Spells kept up by a wizard who's down fade with them
+function dropFallenUpkeep() {
+  if (!SPELL_UPKEEP) return;
+  PLAYERS.forEach(c => {
+    if (!gs[c] || !gs[c].out) return;
+    upkeepOf(c).forEach(({ w, list }) => dropUpkept(w, list, 'its caster fell'));
+  });
+}
 function elemIncome(who) {
   return Math.max(0, ELEM_INCOME - incomeDrainOf(who)) + suddenDeathMana();
 }
@@ -10804,11 +11073,37 @@ function guardLow(who) {
   const sp = guardSpell(who);
   return !!sp && guardCount(gs[who]) <= Math.floor(sp.el.effect.max / 2);
 }
+// A lasting spell the AI couldn't keep up out of its income is a waste of mana (spellUpkeep). A minion
+// top-up adds no upkeep (one summoning is one upkeep).
+// Is this signature a lasting spell (it costs upkeep while it's in play)?
+function keptSpell(sp) {
+  const el = sp.el;
+  return !!(
+    SPELL_UPKEEP &&
+    (el.kind === 'buff' || el.kind === 'curse') &&
+    el.effect &&
+    el.effect.type !== 'gate'
+  );
+}
+function canKeepUp(who, sp) {
+  const el = sp.el;
+  if (
+    !SPELL_UPKEEP ||
+    !(el.kind === 'buff' || el.kind === 'curse') ||
+    !el.effect ||
+    el.effect.type === 'gate'
+  )
+    return true;
+  if (el.effect.type === 'minion' && effectsOf(gs[who], 'minion').some(e => e.id === sp.id && e.upkeep))
+    return true;
+  return upkeepLoad(who) + SPELL_UPKEEP <= elemIncome(who) - skinsCastBy(who).length * SKIN_UPKEEP;
+}
 function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
   const st = gs[who],
     ts = gs[tgt],
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
+  if (!canKeepUp(who, sp)) return false;
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
   if (el.kind === 'curse')
     return (
@@ -11114,7 +11409,25 @@ function aiPhysAction(who, cat, tgt, smart) {
 }
 // Encounters (every foe a fighter): Steelhide when it's down or worn; a Guard when a swordsman (not an
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
-const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6 };
+// bladeWard / bladeWardHp: against a runed blade, ward up (weight) while the magic ward is under that much HP
+const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6, bladeWard: 0.3, bladeWardHp: 12 };
+// Foes whose blows carry magic only a ward stops (a Hallowmark captain's runed blade)
+function bladeFoes(who) {
+  return foesOf(who).filter(f => !gs[f].out && gearOf(f) && gearOf(f).blade);
+}
+// Against a runed blade a magic ward is worth having, even in a fight that's all blows
+function aiBladeWard(who, ok) {
+  const blades = bladeFoes(who);
+  if (!blades.length || wardHpOfKind(gs[who], 'magic') >= AI_ENCOUNTER.bladeWardHp) return null;
+  const bad = blades.map(f => opposedElem(gearOf(f).blade.elem || 'arcane'));
+  const els = ELEMENTS.map(e => e.id).filter(
+    e => wardKind(e) === 'magic' && !bad.includes(e) && sectorOk(who, 'protect', e, 1)
+  );
+  if (!els.length) return null;
+  const elem = els.includes(gs[who].shieldType) ? gs[who].shieldType : els[Math.floor(_rng() * els.length)];
+  const tier = sectorOk(who, 'protect', elem, 2) ? 2 : 1;
+  return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
+}
 function aiEncounterProtect(who, tgt, ok) {
   const me = gs[who],
     sk = skinOn(me);
@@ -11128,7 +11441,7 @@ function aiEncounterProtect(who, tgt, ok) {
   );
   if (melee.length && _rng() < AI_ENCOUNTER.guardRead)
     return { type: 'el', cat: 'protect', act: 'guard', target: tgt, ok: true };
-  return null;
+  return aiBladeWard(who, ok);
 }
 // Bodies guard when their master is hurt or about to be hit hard, and in a gang; a totem only guards.
 // Team games: guard the ally the foes went for when they're worse off. AI_MINIONS tunes it.
@@ -11345,6 +11658,8 @@ function elemAIChooseCore(who) {
       skinWant = canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5);
     delete w.seal;
     w.protect = skinWant ? AI_ENCOUNTER.skin : AI_ENCOUNTER.protect;
+    if (bladeFoes(who).length && wardHpOfKind(me, 'magic') < AI_ENCOUNTER.bladeWardHp)
+      w.protect += AI_ENCOUNTER.bladeWard;
     if (guardSp && guardLow(who)) w.protect += 1.2;
     if (me.hp < me.maxHp * 0.35) w.protect += 0.3;
     w.dispel = myCurses ? 0.5 : hexes ? 0.25 * hexes : 0;
@@ -18522,7 +18837,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // Load character data — must complete before a character can be picked
-  fetch('characters.json')
+  fetch('characters.json', { cache: 'no-cache' }) // the numbers change (costs, HP): never a stale copy
     .then(r => r.json())
     .then(data => {
       CHAR_DEFS = data;

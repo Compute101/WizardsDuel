@@ -41,7 +41,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "counter",
@@ -59,7 +59,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "ice",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "warding",
@@ -102,7 +102,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "empower",
@@ -161,7 +161,7 @@
       "You tangled with nature itself. The vines always win.",
       "My roots run deeper than your courage. Try growing some."
     ],
-    "hp": 68,
+    "hp": 64,
     "skin": {
       "id": "oakhide",
       "name": "Oakhide",
@@ -188,7 +188,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "regen",
@@ -207,14 +207,15 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "lock",
             "cat": "damage",
-            "rounds": 2
+            "rounds": 2,
+            "root": true
           },
-          "desc": "55%: foe can't pick Damage next round",
+          "desc": "55%: foe can't pick Damage next round (on the map: rooted, can't move)",
           "chance": 0.55
         }
       },
@@ -268,7 +269,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "absorbNext",
@@ -285,7 +286,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -343,7 +344,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -377,7 +378,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "frenzy",
@@ -454,7 +455,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "candle",
@@ -510,7 +511,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "ice",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -529,7 +530,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "ice",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -575,7 +576,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "empower",
@@ -612,7 +613,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "lightning",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "vuln",
@@ -640,7 +641,7 @@
       "Your defeat was written before this duel began. I merely carried it out.",
       "Kneel before the radiance, or be consumed by it. There is no third option."
     ],
-    "hp": 62,
+    "hp": 58,
     "dmgMult": 1.0,
     "forbidden": [
       "dark",
@@ -709,7 +710,7 @@
       "The hexes were already written. Your fate merely confirmed them.",
       "Kneel before the dark, or be consumed by it. There is no third option."
     ],
-    "hp": 53,
+    "hp": 56,
     "dmgMult": 1.0,
     "forbidden": [
       "lightning"
@@ -723,7 +724,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "agony",
@@ -742,7 +743,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "silence",
@@ -760,7 +761,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -801,7 +802,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "absorbNext",
@@ -838,7 +839,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dodge",
@@ -915,7 +916,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -970,7 +971,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1008,7 +1009,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -1053,7 +1054,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -1071,7 +1072,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -1090,7 +1091,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 6,
+          "cost": 5,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1136,7 +1137,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1175,7 +1176,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "tithe",
@@ -1215,7 +1216,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1237,7 +1238,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "bewitch",
@@ -1296,7 +1297,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "enthral",
@@ -1314,7 +1315,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "weave",
@@ -1335,7 +1336,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "spellbind",
@@ -1376,7 +1377,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -1530,7 +1531,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -1609,7 +1610,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1635,7 +1636,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "requires": "skeletons",
           "effect": {
@@ -1655,7 +1656,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "agony",
@@ -1769,7 +1770,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "water",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1814,7 +1815,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "water",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "chance": 0.55,
           "effect": {

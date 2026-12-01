@@ -901,5 +901,327 @@
     ],
     "desc": "The great elemental asleep at the bottom of the Heartstone, whose waking stirs all the others. Its blow is an earth strike; Air tears at it. Worn to half inside an engraved ring, Durin can bind it.",
     "arena": "quarry"
+  },
+  "tusk_militia": {
+    "name": "TUSKHOLD MILITIA",
+    "title": "Smallholder of the Tuskholds",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#8a9a5a",
+    "hp": 28,
+    "phys": {
+      "atk": 4
+    },
+    "spells": [],
+    "taunts": [
+      "Off our holding!",
+      "My mother broke this ground.",
+      "Leave the pigs be!"
+    ],
+    "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails."
+  },
+  "tusk_guard": {
+    "name": "HOLD-WARDEN",
+    "title": "Sworn Warden of Hollin Hold",
+    "fighter": true,
+    "trait": "shieldwall",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc_bigun.png",
+    "spriteHeight": 1.05,
+    "col": "#5e7a34",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "The wall holds.",
+      "Not one more holding.",
+      "For the hold and the ancestors."
+    ],
+    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in fine Tuskhold steel plate with ceremonial boar-bone and a bear-fur cloak, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her."
+  },
+  "tusk_warrior": {
+    "name": "TUSKHOLD WARRIOR",
+    "title": "Soldier of the Tuskholds",
+    "fighter": true,
+    "trait": "shieldwall",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc_bigun.png",
+    "spriteHeight": 1.05,
+    "col": "#6b7a44",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "Back to your brass, conscript.",
+      "We were here before your Dominion.",
+      "Hold the line!"
+    ],
+    "desc": "A soldier of the Tuskholds' standing host: a hauberk of good Tuskhold steel under ceremonial boar-bone plates and furs, everything oiled and mended, a round shield with a red spiral, a heavy steel axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
+  },
+  "tusk_spear": {
+    "name": "TUSK-SPEAR",
+    "title": "Spearman of the Tuskholds",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#7d8a4a",
+    "hp": 30,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "Come closer, if you like.",
+      "The spear remembers.",
+      "For the holdings."
+    ],
+    "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails."
+  },
+  "tusk_hunter": {
+    "name": "TUSKHOLD HUNTER",
+    "title": "Hunter of the Hollin Scrub",
+    "fighter": true,
+    "trait": "ranged",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 1.0,
+    "col": "#8a8a4a",
+    "hp": 20,
+    "phys": {
+      "atk": 4
+    },
+    "spells": [],
+    "taunts": [
+      "I hunt boar. You're slower.",
+      "From the thorns, conscript.",
+      "Loose!"
+    ],
+    "desc": "A hunter in a fur hood over a steel-ringed jerkin, with a horn-and-steel bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her."
+  },
+  "tusk_boar": {
+    "name": "WAR-BOAR",
+    "title": "A Hollin hold-boar",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/forest/orc.png",
+    "spriteHeight": 0.7,
+    "col": "#6a4a30",
+    "hp": 24,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "*snorts*",
+      "*grunts, and paws the mud*",
+      "*squeals*"
+    ],
+    "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not."
+  },
+  "hm_warden": {
+    "name": "HALLOWMARK WARDEN",
+    "title": "Warden of the Hale",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/halberdier.png",
+    "face": "portraits/small/halberdier.jpg",
+    "col": "#c8c0a8",
+    "hp": 30,
+    "phys": {
+      "atk": 4
+    },
+    "spells": [],
+    "gear": {
+      "silence": {
+        "pct": 0.35,
+        "rounds": 2
+      },
+      "potions": 1
+    },
+    "taunts": [
+      "Be still, witch.",
+      "The Hale keeps no wizards. Only prisoners.",
+      "Hush now."
+    ],
+    "desc": "A warden of Hallowmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt."
+  },
+  "hm_crossbow": {
+    "name": "HALLOWMARK CROSSBOWMAN",
+    "title": "Bolt-Warden of the Hale",
+    "fighter": true,
+    "trait": "ranged",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/archer.png",
+    "face": "portraits/small/archer.jpg",
+    "col": "#a8b0c0",
+    "hp": 22,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "gear": {
+      "unravel": 8,
+      "potions": 1
+    },
+    "taunts": [
+      "Warded bolt, witch.",
+      "Hold still.",
+      "Your bubble won't save you."
+    ],
+    "desc": "A crossbowman of Hallowmark with a quiver of enchanted bolts, their heads etched with unweaving runes by wizards in the gaols. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 8 from a magic ward. Carries a healing potion."
+  },
+  "hm_captain": {
+    "name": "HALLOWMARK CAPTAIN",
+    "title": "Captain of the Hale",
+    "fighter": true,
+    "trait": "shieldwall",
+    "explore": true,
+    "front": true,
+    "sprite": "sprites/knight.png",
+    "face": "portraits/small/knight.jpg",
+    "col": "#d8d0b0",
+    "hp": 46,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "gear": {
+      "magicResist": 0.4,
+      "potions": 2,
+      "blade": {
+        "dmg": 2,
+        "elem": "arcane"
+      }
+    },
+    "taunts": [
+      "Your magic is a sickness.",
+      "Steel and silver, witch. Made by your own kind.",
+      "Hallowmark stands."
+    ],
+    "desc": "A captain of Hallowmark in warded plate: steel inlaid with silver runes by wizards in the gaols, so that magic slides off it. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Warded Plate: magic strikes at him do 40% less, and no dispel can strip it. Runed Blade: his sword's silver runes cut 2 Arcane magic with every swing that reaches you; a Guard turns the steel but not the runes, and only a ward stops them. Carries two healing potions."
+  },
+  "deep_warden": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP WARDEN",
+    "title": "Warden of the Deepholds",
+    "trait": "shieldwall",
+    "sprite": "sprites/soldier.png",
+    "face": "portraits/small/soldier.jpg",
+    "spriteHeight": 0.72,
+    "col": "#6a6f80",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "gear": {
+      "magicResist": 0.25
+    },
+    "taunts": [
+      "Turn back, surface-man.",
+      "The mountain is ours.",
+      "You were warned. The skulls on your maps were the warning."
+    ],
+    "desc": "A deep dwarf of the Deepholds: pale lilac-white skin that has never seen the sun, pink eyes narrowed against the daylight, a black beard, a pointed hood of drab brown and a cloth mask over mouth and nose, rune-scribed mail, a great shield and a hammer. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
+  },
+  "deep_bolter": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP BOLTER",
+    "title": "Crossbow of the Deepholds",
+    "trait": "ranged",
+    "sprite": "sprites/archer.png",
+    "face": "portraits/small/archer.jpg",
+    "spriteHeight": 0.72,
+    "col": "#5a6070",
+    "hp": 24,
+    "phys": {
+      "atk": 5
+    },
+    "gear": {
+      "unravel": 6
+    },
+    "taunts": [
+      "From the dark.",
+      "Hold still, tall one.",
+      "Rune-bolt."
+    ],
+    "desc": "A deep dwarf in a pointed grey hood and face-mask, pale as a cave-fish, with a heavy steel crossbow whose bolts are cut with unmaking runes, firing from behind the rocks. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 6 from a magic ward."
+  },
+  "deep_delver": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "DEEP DELVER",
+    "title": "Delver of the Deepholds",
+    "trait": "reach",
+    "sprite": "sprites/halberdier.png",
+    "face": "portraits/small/halberdier.jpg",
+    "spriteHeight": 0.72,
+    "col": "#706858",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "taunts": [
+      "Mind the long pick.",
+      "Down you go.",
+      "Into the dark with you."
+    ],
+    "desc": "A deep dwarf miner called up to fight: pale skin, pink eyes, a grey beard, a pointed brown hood over a lantern-helm, a long-hafted war-mattock. Long Reach: the mattock holds you off, so a Grapple can't reach him."
+  },
+  "prefect": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "PREFECT CORVEL SALLOW",
+    "title": "Prefect of the Brazen Creed",
+    "trait": "reach",
+    "sprite": "sprites/folk/proctor.png",
+    "face": "portraits/small/proctor.jpg",
+    "col": "#b08a3a",
+    "hp": 56,
+    "phys": {
+      "atk": 5
+    },
+    "gear": {
+      "silence": {
+        "pct": 0.35,
+        "rounds": 2
+      },
+      "magicResist": 0.3,
+      "potions": 2
+    },
+    "taunts": [
+      "One Brass, One Will.",
+      "This failure has a name, Captain. Yours.",
+      "I will write your report myself."
+    ],
+    "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions."
   }
 }

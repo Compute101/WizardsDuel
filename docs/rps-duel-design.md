@@ -1066,3 +1066,17 @@ The user's rules (standard game only; the tabletop is its own game now and keeps
 - **Balance:** duels can't change (no allies). In a 2 v 2 test (100 games each) Sylvara wore Oakhide on
   herself and her ally at once and cast about a third of hers on the ally; Eldrin and Mary passed
   Steelhide across about one cast in ten.
+
+## Upkeep for every lasting spell
+The user's rule, for the whole app (tabletop and Winks are separate games and left alone): every lasting spell — a signature buff, curse or summoning — needs its caster to pay 1 mana (`SPELL_UPKEEP`) at every round end, after income, or it fades. It's paid wherever the spell is (on the caster, an ally, a foe); one summoning's minions are one upkeep; a fallen caster's spells all fade. Wards are left out (they already wear every round), as are strike riders, Infernal Mantle, hired bodyguards and instants; skins keep their own upkeep. The AI won't start a lasting spell its income can't carry (`canKeepUp`).
+
+Sim, Normal AI, 160 games a matchup:
+
+| Rules | Range | Notes |
+|---|---|---|
+| Before | 44.5–58.7% | Nerissa top |
+| Upkeep only | 42.6–59.1% | Mordant, Valdris, Durin, Skadi low; Mary and Sylvara high |
+| Upkeep, lasting signatures 1 mana cheaper | 43.9–57.8% (80 games) | |
+| … and Mary HP 62 → 58, Sylvara 68 → 64, Mordant 53 → 56 (adopted) | 45.2–56.3% | |
+
+In field battles, Entangle also roots its target (no move that round), healers cast Regen on hurt allies, and tapping a caster shows blue dotted threads to every spell they keep up.

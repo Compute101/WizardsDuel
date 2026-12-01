@@ -218,17 +218,84 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 
 | Country | Who | The idea |
 |---|---|---|
-| **Hallowmark?** (just across the Narrows; capital Hale?) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal |
-| **The Brazen Dominion?** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike; hires and drafts wizards** into its armies; at war with Hallowmark. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026) |
-| **The Tuskholds?** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | farms, herds, walled towns; they call the Harrow's orcs savages |
+| **Hallowmark?** (just across the Narrows; capital Hale?) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal. An **uneasy truce with the Brazen Dominion** to its east: they despise each other, but each is busy with its own ends (see "The Mainland's politics") |
+| **The Brazen Dominion?** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike, ruled by its creed** (the Brazen Creed, "One Brass, One Will", a Prefect at every officer's elbow); **hires and drafts wizards** into its armies; keeps attacking **the Tuskholds**, because they aren't human, and above all because they're orcs (the Front Lines, docs/frontlines-design.md); an uneasy truce with Hallowmark; trades mostly within its own borders, and with Albra above all for quintessence. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026) |
+| **The Tuskholds?** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | walled towns and family smallholdings (pigs, boars and vegetables more than grain); **skilled craftsmen who mine and smith, and make good steel**: no technological laggards; their own faith (the ancestors and the spiral), and **magic is mystical**, passed on by word of mouth from Spirit-Speaker to apprentice, never taught in a university; their bone and fur is ceremonial, worn over the steel. **Good relations with Wyrmreach**: they don't fight the dragon nation and trade freely with it. They call the Harrow's orcs savages |
 | **Gimbaldry?** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch) |
-| **The Greatspine? and the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade |
+| **The Greatspine? and the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. They look like the old Moriquende Mardi's **Mole** dwarves: pale lilac-white skin, pink eyes, black or grey hair, pointed hoods, drab grey or brown for the men and bright for the women (nobles black hoods with a jewelled clasp, their tops stiffened into a tricorn, the king a gold circlet), often a cloth mask over mouth and nose. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing |
 | **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields and guard the roads |
 | **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **drow**: dark elves, purple skin, pale hair | a twilight forest over deep caverns |
 | **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages |
 | **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps) |
-| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic |
+| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds |
 | The southern coast | not decided | free ports, a trade league or pirates? |
+
+### The Mainland's politics (the user's, November 2026)
+
+Kept light on purpose: the user doesn't want to go deep into WW2-style politics, just enough realpolitik to give
+the world a shape and a few quests.
+- **The Brazen Dominion** attacks the Tuskholds whenever it can, because they aren't human and, above all, because
+  they're orcs. It despises **Hallowmark**, which despises it back, but the two keep an uneasy truce while each
+  pursues its own ends. It dislikes the **deep dwarves** too, but their trapped mountains to its south aren't worth
+  crossing. It trades mostly within its own borders, and with **Albra**, above all for quintessence.
+- **The Tuskholds** and **Wyrmreach** are on good terms: no fighting, free trade.
+- **Hallowmark's gaols:** Hallowmark shuts every wizard it finds in magically warded prisons (Stillwater, on a mere
+  east of Hale, is the great one; like Spellhold in Baldur's Gate II) and makes them craft weapons against magic:
+  silence staffs, enchanted crossbow bolts, warded plate and potions. It has no quarrel with magical *objects*, which
+  it controls, only with wizards, which it can't: a bit hypocritical. Its faith is the **Still Flame** (magic is a
+  fire that eats whoever holds it; the faithful keep their candles snuffed). If the Dominion wins ground from the Tuskholds (a victory, not
+  their defeat) it gets carried away and breaks its truce with Hallowmark over a slight (the Front Lines' Act II, `docs/frontlines-design.md`).
+- **The Greatspine sortie:** carried further by its hubris, the Dominion marches an army south through the deep
+  dwarves' Greatspine to seize a foothold in the **Concord**. The deep dwarves' traps and an earthquake-trap send
+  most of it into a ravine (the Front Lines' Act III). Later plans: press gangs in the Dominion that conscript you
+  into the campaign, the Tuskholds and Wyrmreach open to you if you went over to the orcs, and witch-finders and a
+  prison-escape minigame in Hallowmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
+- **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
+  nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
+- **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will
+  really resist. The player finds out and foils it somehow, for instance by **sinking their ships** (a fleet
+  gathering in a Dominion port, or crossing the Narrows; Gilden, Captain Crake and the sailing minigame are the
+  natural way in). One quest line, not a war campaign.
+
+### From Moriquende Mardi (the user's old game, November 2026)
+
+The user's old Java game *Moriquende Mardi* (`Compute101/moriquende-mardi`) had more peoples than the Moriquende
+year uses. Its browser spin-off **Moriquendi Sums** (spells cast by solving sums) was the inspiration for
+Wizards Duel. What carries over, in the user's words:
+- **The sums:** left for now (the user's son wouldn't like it). **Some of its spells could be borrowed**, e.g.
+  **Repel** (Repel Bubble: shoves foes away). The rest of its list, for ideas: Rock Levitate, Rock Smash,
+  Stonebody, Mana Draw, Mana Bomb, Magic Runes, Magic Shield, Wind, Blizzard, Vampire Drain, Hemorrhage, and fire,
+  stone and mana spirits.
+- **King Badgers** (to port, with new art; docs/art-prompts.md 1g): huge war-badgers, a wooden two-seat saddle
+  frame on the back, two dwarves riding each. Nine coats: Whitesoot, Whitesmoke, Whitetinder, Silversoot,
+  Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. **The badger riders are Albra's dwarves** (the old
+  game's Metal dwarves), in an **established hold**, **Anvilmoot**, not the Delve; the badgers came from **the Greatspine**,
+  brought over as young, with difficulty, and wild ones still live there, as the deep dwarves keep **giant
+  moles**. A hold that breeds and rears them, badgers loose or gone wild to calm, a wild Spine King Badger as a
+  boss: `docs/badger-design.md`.
+- **The dwarf peoples:** the **Mole** dwarves are the deep dwarves of the Greatspine (see the Mainland table); the
+  **Stonefriends** (grey-skinned, rust and brown cloaks) live in the Greatspine too; the old game's **Machinists**
+  (red hair, goggles and masks) are **the gnomes** in this game (Gimbaldry); the **Wyrdtechnicians** (the old
+  Technocracy: hoods with caps, spiked helms and crowns, green-and-bronze plate) **work for the Concord**. The
+  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; the user didn't remember them,
+  so they're unplaced.
+- **Names** (the user was proud of them; ported in `js/names.js`, `Names`): dwarf names are old-tongue words with
+  meanings, men's given names metals and alloys, women's gems, surnames stone and smithing words (Iarann Khanvil,
+  "iron anvil"); orc names are three words, first'middle'last, from two families: **Gudd** for the Urth and **Axx**
+  for the Xangar and the older tribes (Gudd'matt'xorr, Raxx'tukk'xenn); the last word marks men and women. The
+  Front Lines name their unnamed Tuskholders and deep dwarves from them (`foeName` in `js/front_lines.js`). Never
+  for roster wizards; names the hero creator uses are left out.
+- **The orc tribes:** **Urth, Xangar, Kold, Xanthus, Nekro (and Nekro vampires) and Daimon**. The Tuskholds are
+  where orcs come from and all the tribes are still there, but the **Urth**, the moderate tribe, are in the
+  ascendant: they're the Tuskholders the Front Lines fight. Orc land is big and could hold many regions, and orcs
+  live elsewhere too: the **Nekro** in the necromancer lands (the Gravemarches), and small orc countries or regions
+  (think Luxembourg or Switzerland). The user doesn't want to give any of them up.
+- **Fighting techniques** (Stunning Blow, Cleaving, Felling Blow, Severing Cut, Piercing Lunge, Whirlwind, Flurry,
+  Double Attack; weapon quality, armour materials): welcome for fighters, as long as **the wizards stay the point**
+  and they never overshadow magic.
+- **Life histories** (life stage, mood, childhood, traits): only for **generated henchmen and minions**, never the
+  roster wizards, who are written by hand.
+- **Music:** the old game used Komiku's tracks; the user prefers this game's own, written for it.
 
 ### The Southlands (over **the Middle Sea?**)
 

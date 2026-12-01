@@ -79,9 +79,67 @@
   // from a foe you start beside, but not past one.
   const nextToFoe = (u, x, y) =>
     B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
+  // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
+  const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
+  // ── Traps (the Front Lines' Act III: the deep dwarves' rune-traps in the Greatspine). A battle's `o.traps`
+  // ([{tx, ty, kind}], TRAPS) hurt anyone of `o.trapTeam` (your side, 'A') who steps on or through them. They're
+  // hidden until a wizard of that side comes within TRAP_SENSE tiles (senseTraps): then they glow, and your side
+  // steps round them (reach). Each springs once and never kills (it leaves at least 1 HP).
+  const TRAP_SENSE = 2.5;
+  const TRAPS = {
+    rockfall: { name: 'Rockfall', icon: '🪨', dmg: 9, kind: 'physical', col: '#c8b090' },
+    rune: { name: 'Rune-mine', icon: '✴', dmg: 8, kind: 'magic', col: '#ff7a4a', silence: 0.35 },
+    snare: { name: 'Snare', icon: '🪤', dmg: 4, kind: 'physical', col: '#b0a080', root: true }
+  };
+  const trapAt = (x, y) => B && B.traps && B.traps.find(t => !t.sprung && t.tx === x && t.ty === y);
+  function senseTraps() {
+    if (!B || !B.traps || !B.traps.length) return;
+    const eyes = B.units.filter(u => !u.out && u.team === B.trapTeam && !u.cfg.fighter);
+    for (const t of B.traps)
+      if (!t.seen && eyes.some(u => dist(u.tx, u.ty, t.tx, t.ty) <= TRAP_SENSE)) {
+        t.seen = true;
+        float(eyes[0].who, '👁 A rune-trap', '#ffb070');
+      }
+  }
+  function springTrap(u, t) {
+    const T0 = TRAPS[t.kind] || TRAPS.rockfall,
+      st = gs[u.who];
+    t.sprung = t.seen = true;
+    float(u.who, T0.icon + ' ' + T0.name + '!', T0.col);
+    dmgSource = null;
+    try {
+      elemIncoming(u.who, T0.dmg, 'earth', T0.icon, T0.col, false, null, false, 0, T0.kind);
+    } catch (e) {
+      st.hp -= T0.dmg;
+    }
+    st.hp = Math.max(1, st.hp);
+    if (T0.root)
+      st.effects.push({
+        id: 'snare',
+        type: 'snare',
+        kind: 'curse',
+        root: true,
+        rounds: 2,
+        name: 'Snared',
+        icon: '🪤'
+      });
+    if (T0.silence)
+      st.effects.push({
+        id: 'runesilence',
+        type: 'silence',
+        kind: 'curse',
+        pct: T0.silence,
+        rounds: 2,
+        name: 'Rune-hush',
+        icon: '🔇'
+      });
+    try {
+      spawnParts(u.x, u.y - 20, T0.col, 16);
+    } catch (e) {}
+  }
   function reach(u, taken) {
     const out = new Map(),
-      q = [[u.tx, u.ty, 0]];
+      q = rooted(u) ? [] : [[u.tx, u.ty, 0]];
     out.set(key(u.tx, u.ty), { x: u.tx, y: u.ty, d: 0, prev: null });
     while (q.length) {
       const [x, y, d] = q.shift();
@@ -97,6 +155,8 @@
           if (dx && dy && (!walkable(x + dx, y) || !walkable(x, y + dy))) continue;
           const o = unitAt(nx, ny);
           if (o && o !== u) continue;
+          const tr = u.team === B.trapTeam && trapAt(nx, ny);
+          if (tr && tr.seen) continue; // a trap you've seen: you step round it
           out.set(k, { x: nx, y: ny, d: d + 1, prev: key(x, y) });
           q.push([nx, ny, d + 1]);
         }
@@ -184,11 +244,14 @@
       speed: 1,
       zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
       quick: !!o.quick,
+      orders: o.orders === false ? null : 'advance', // the captain's order to your side (ORDERS)
       plan: null,
       wasMulti: multiMode,
       fightWas: exploreFight,
       screenWas: (document.querySelector('.screen.active') || {}).id,
-      done: false
+      done: false,
+      traps: [],
+      trapTeam: o.trapTeam || 'A'
     };
     B.bWas = [bW, bH];
     multiMode = true;
@@ -207,6 +270,9 @@
     gameEnded = false;
     simOutcome = null;
     installWrappers();
+    for (const t of o.traps || [])
+      if (walkable(t.tx, t.ty) && !B.traps.some(q => q.tx === t.tx && q.ty === t.ty))
+        B.traps.push({ tx: t.tx, ty: t.ty, kind: t.kind || 'rockfall', seen: false, sprung: false });
     // place everyone: on their tile if given, else the nearest free tile
     const used = new Set();
     list.forEach((u, i) => {
@@ -405,7 +471,10 @@
     B.phase = 'plan';
     B.focus = null;
     B.intents = null;
-    for (const u of B.units) u.planTile = null;
+    for (const u of B.units) {
+      u.planTile = null;
+      if (rooted(u)) float(u.who, '🌿 Rooted', '#7fd35a');
+    }
     const h = hero();
     if (!h || h.out || B.auto) {
       // you're down: your side fights on without you (B.auto: the AI plays you too, for tests)
@@ -415,6 +484,7 @@
       return;
     }
     B.plan = { step: 'move', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
+    if (rooted(h)) B.msg = "🌿 You're entangled: the vines hold your feet, so you can't move this round.";
     renderPanel();
   }
   function heroPick(a) {
@@ -503,11 +573,22 @@
   }
   function planAI(u, a, taken) {
     const r = reach(u, taken),
-      tiles = [...r.values()];
-    const foes = B.units.filter(f => !f.out && f.team !== u.team);
+      foes = B.units.filter(f => !f.out && f.team !== u.team),
+      ord = orderFor(u);
+    let tiles = [...r.values()];
+    const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
+    if (ord === 'hold')
+      tiles = tiles.filter(t => t.d === 0); // hold the ground: nobody moves
+    else if (ord === 'fallback') {
+      // fall back: only tiles further from the foe than where they stand (or as far)
+      const now = nearFoe({ x: u.tx, y: u.ty });
+      const back = tiles.filter(t => nearFoe(t) >= now + (t.d ? 0.5 : 0));
+      if (back.length) tiles = back;
+    }
     const meleeFoes = foes.filter(f => f.cfg.fighter && !isRangedFighter(f.cfg));
     const threat = t => meleeFoes.filter(f => cheb(t.x, t.y, f.tx, f.ty) <= 1).length;
-    const keepsAway = !(u.cfg.fighter && !isRangedFighter(u.cfg)); // casters and archers don't want company
+    // casters and archers don't want company; on Fall back nobody does
+    const keepsAway = ord === 'fallback' || !(u.cfg.fighter && !isRangedFighter(u.cfg));
     let pick = null;
     const best = (list, score) => {
       let b = null,
@@ -566,6 +647,27 @@
     taken.add(key(pick.x, pick.y));
   }
 
+  // ── the captain's orders (Front Lines and any fight where you have a side): what your side does this round ──
+  //   advance  the team AI as it is: close in, take the shot
+  //   hold     nobody on your side moves; they cast or swing from where they stand
+  //   fallback they only step away from the foe, and keep their distance
+  //   focus    everyone who can reach it goes for the foe your own pick is aimed at
+  const ORDERS = {
+    advance: ['⚔', 'Advance', 'Close in and take the shot (as they would anyway).'],
+    hold: ['🛡', 'Hold', 'Stay where you stand: cast or swing from here.'],
+    fallback: ['↩', 'Fall back', 'Step away from the foe and keep your distance.'],
+    focus: ['🎯', 'Focus', 'Everyone who can reach them goes for the foe you aim at.']
+  };
+  // the order that applies to this unit: your side, not you, while you're up and giving orders
+  function orderFor(u) {
+    const h = hero();
+    if (!B.orders || !h || h.out || u === h || u.team !== h.team) return null;
+    return B.orders;
+  }
+  const hasSquad = () => {
+    const h = hero();
+    return !!h && B.units.some(u => u !== h && !u.out && u.team === h.team);
+  };
   // ── the team AI (field battles only: the duel's own AI, for one-on-one, is left as it is) ──
   // The duel AI (elemAIChoose) knows how to beat the one wizard in front of it. In a team fight on the map
   // it also has to think about its side and the ground, so teamChoose starts from the duel AI's pick, then:
@@ -586,7 +688,10 @@
     near: 0.3, // per tile away
     bodyguard: 2.2, // a blade's foe standing at its own casters
     keep: 1, // the duel AI's own choice (it knows about wards, curses and buffs)
-    burst: 1.5 // per other foe a Greater strike would catch
+    healAlly: 0.7, // how often a healer mends a hurt ally (healPick) …
+    healBelow: 0.7, // … one below this share of their HP, and worse off than the healer
+    burst: 1.5, // per other foe a Greater strike would catch
+    focusOrder: 8 // the captain's 🎯 Focus: the foe the hero is aiming at
   };
   const aimAt = (u, w) => {
     const m = B.teamAim[u.team] || (B.teamAim[u.team] = {});
@@ -609,6 +714,45 @@
     }
     return a;
   }
+  // a healer (Sylvara's Regen, a heal spell) mends a hurt ally in reach who isn't already being healed:
+  // the duel AI only thinks of the caster's own HP, so on the map it kept its Regen to itself
+  function healPick(u, allies) {
+    const w = u.who;
+    const sps = sigSpells(w, 'protect').filter(
+      sp =>
+        (sp.el.kind === 'buff' && sp.el.effect && sp.el.effect.type === 'regen') ||
+        (sp.el.kind === 'instant' && sp.el.action && sp.el.action.type === 'heal')
+    );
+    if (!sps.length) return null;
+    const mine = gs[w].hp / gs[w].maxHp;
+    const hurt = allies
+      .filter(f => {
+        const fs = gs[f.who];
+        return (
+          fs.hp / fs.maxHp < TEAM_AI.healBelow &&
+          fs.hp / fs.maxHp < mine - 0.1 &&
+          !effectsOf(fs, 'regen').length
+        );
+      })
+      .sort((p, q) => gs[p.who].hp / gs[p.who].maxHp - gs[q.who].hp / gs[q.who].maxHp)[0];
+    if (!hurt || Math.random() > TEAM_AI.healAlly) return null;
+    for (const sp of sps) {
+      const tier = [2, 3, 1].find(t => !sigBlocked(w, sp, t));
+      if (!tier) continue;
+      if (!canKeepUp(w, sp)) continue; // it couldn't pay the upkeep (spellUpkeep)
+      return {
+        type: 'el',
+        cat: 'protect',
+        elem: sp.el.elem,
+        tier,
+        sig: sp.id,
+        ok: Math.random() < (aiDifficulty === 'easy' ? 0.78 : 0.9),
+        ally: hurt.who,
+        target: foesOf(w)[0] || w
+      };
+    }
+    return null;
+  }
   // an ally who needs a ward more than this wizard needs its own pick
   function supportPick(u, a) {
     const w = u.who,
@@ -617,6 +761,8 @@
     const allies = B.units.filter(
       f => !f.out && f !== u && f.team === u.team && dist(u.tx, u.ty, f.tx, f.ty) <= SPELL_R
     );
+    const heal = healPick(u, allies);
+    if (heal) return heal;
     let best = null,
       bs = 0;
     for (const f of allies) {
@@ -679,6 +825,11 @@
       if (!f.cfg.fighter) sc += TEAM_AI.caster;
       sc -= TEAM_AI.near * Math.min(...tiles.map(t => dist(t.x, t.y, f.tx, f.ty)));
       if (f.who === a.target) sc += TEAM_AI.keep;
+      // 🎯 Focus: the foe your own pick is aimed at
+      if (orderFor(u) === 'focus') {
+        const ha = gs.pending[hero().who];
+        if (ha && ha.target === f.who && needsTarget(hero().who, ha)) sc += TEAM_AI.focusOrder;
+      }
       if (a.cat === 'dispel') sc += ward / 20;
       else if (!a.act) sc -= ward / 30;
       if (melee && casters.some(c => cheb(c.tx, c.ty, f.tx, f.ty) <= 2)) sc += TEAM_AI.bodyguard;
@@ -777,6 +928,15 @@
     renderPanel();
   }
   function movesDone() {
+    // traps on the way: the first one each of your side steps on or through springs (o.traps)
+    if (B.traps && B.traps.length)
+      for (const u of B.units) {
+        if (u.out || u.team !== B.trapTeam) continue;
+        const way = (u.track || []).slice(1);
+        if (u.planTile) way.push(u.planTile);
+        const t = way.map(p => trapAt(p.x, p.y)).find(Boolean);
+        if (t) springTrap(u, t);
+      }
     for (const u of B.units) {
       if (u.out || !u.planTile) continue;
       u.tx = u.planTile.x;
@@ -787,6 +947,7 @@
       u.blocked = null;
     }
     faceFoes();
+    senseTraps();
     // a blade whose foe got away swings at whoever is in its face instead (engaged first)
     for (const u of B.units) {
       const a = !u.out && gs.pending[u.who];
@@ -1292,6 +1453,37 @@
     const P = B.plan,
       h = hero(),
       Tw = T();
+    senseTraps();
+    // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
+    for (const tr of B.traps || []) {
+      if (!tr.seen) continue;
+      const cx = tr.tx * Tw + Tw / 2,
+        cy = tr.ty * Tw + Tw / 2,
+        T0 = TRAPS[tr.kind] || TRAPS.rockfall;
+      c.save();
+      if (tr.sprung) {
+        c.fillStyle = 'rgba(30,20,15,0.45)';
+        c.beginPath();
+        c.ellipse(cx, cy, Tw * 0.36, Tw * 0.22, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const p = 0.55 + 0.45 * Math.sin(t / 260 + tr.tx);
+        c.strokeStyle = T0.col;
+        c.globalAlpha = 0.5 + 0.4 * p;
+        c.lineWidth = 2;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.arc(cx, cy, Tw * 0.32, spinAngle(t, 4000), spinAngle(t, 4000) + Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+        c.font = Math.round(Tw * 0.34) + 'px serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = T0.col;
+        c.fillText(T0.icon, cx, cy);
+      }
+      c.restore();
+    }
     // the tiles you can move to, and where you'll stand
     if (B.phase === 'plan' && P && P.step === 'move') {
       c.save();
@@ -1401,8 +1593,9 @@
         c.stroke();
         c.restore();
       }
-    // bars, wards and intents over every head
     const s = 1 / Math.max(0.6, view.zoom); // keep the labels a steady size on screen
+    drawSightLines(c, t, s);
+    // bars, wards and intents over every head
     for (const u of B.units) {
       if (u.out && u.deadT >= 1) continue;
       const x = u.x + (gs[u.who + 'xOff'] || 0),
@@ -1470,6 +1663,87 @@
       c.restore();
     }
   }
+  // Wizard sight: with someone selected (tap them), a blue dotted thread runs from each caster to every
+  // spell they're keeping in play (paying upkeep for: buffs, curses, minions, skins), both the ones the
+  // selected wizard cast and the ones on them, with the spells' icons halfway along. The dots flow from
+  // the caster to the spell.
+  const isKept = e => e.upkeep || e.type === 'skin';
+  function sightLinks(sel) {
+    const links = [];
+    for (const v of B.units) {
+      if (v.out) continue;
+      const byFrom = {};
+      for (const e of gs[v.who].effects || []) {
+        if (!isKept(e) || !e.from || e.from === v.who) continue;
+        if (e.from !== sel.who && v !== sel) continue;
+        const k = e.from;
+        const l = byFrom[k] || (byFrom[k] = { from: unitOf(e.from), to: v, icons: [] });
+        const ic = e.icon || '✦';
+        if (!l.icons.includes(ic)) l.icons.push(ic);
+      }
+      for (const l of Object.values(byFrom)) if (l.from && !l.from.out) links.push(l);
+    }
+    return links;
+  }
+  function drawSightLines(c, t, s) {
+    const sel = B.sel;
+    if (!sel || sel.out) return;
+    const own = (gs[sel.who].effects || []).filter(e => isKept(e) && (!e.from || e.from === sel.who));
+    const links = sightLinks(sel);
+    if (!links.length && !own.length) return;
+    c.save();
+    c.lineCap = 'round';
+    for (const l of links) {
+      const a = { x: l.from.x, y: l.from.y - l.from.h * 0.55 },
+        b = { x: l.to.x, y: l.to.y - l.to.h * 0.55 };
+      c.shadowColor = '#3d8cff';
+      c.shadowBlur = 10;
+      c.strokeStyle = 'rgba(20,40,90,0.55)'; // a dark under-line so it reads on bright grass
+      c.lineWidth = 6 * s;
+      c.setLineDash([0.1, 11 * s]);
+      c.lineDashOffset = -t / 35;
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      c.strokeStyle = '#7cc4ff';
+      c.lineWidth = 4 * s;
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      c.setLineDash([]);
+      c.shadowBlur = 0;
+      // the spells it carries, halfway along
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2,
+        txt = l.icons.join(' ');
+      c.font = `${Math.round(14 * s)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      const w = c.measureText(txt).width + 10 * s;
+      c.fillStyle = 'rgba(14,20,44,0.85)';
+      c.strokeStyle = 'rgba(110,180,255,0.9)';
+      c.lineWidth = 1.2 * s;
+      c.beginPath();
+      c.rect(mx - w / 2, my - 10 * s, w, 20 * s);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.fillText(txt, mx, my + 1 * s);
+    }
+    // the selected wizard: a blue dotted ring at their feet (and what they keep up on themselves)
+    c.shadowColor = '#3d8cff';
+    c.shadowBlur = 10;
+    c.strokeStyle = '#7cc4ff';
+    c.lineWidth = 3.5 * s;
+    c.setLineDash([0.1, 9 * s]);
+    c.lineDashOffset = -t / 60;
+    c.beginPath();
+    c.ellipse(sel.x, sel.y - 2, 34, 13, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
   function drawBars(c, u, x, top, s) {
     const st = gs[u.who],
       d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st), mana: st.mana },
@@ -1525,12 +1799,17 @@
         if (n) {
           P.dest = { x: tx, y: ty };
           P.step = 'act';
+          if (tapped && tapped.hero) B.sel = tapped; // staying put: your own threads show too
           renderPanel();
           return;
         }
       }
     }
-    if (tapped) info(tapped);
+    // tap someone to see the spells they keep up (wizard sight), tap them again or the ground to let go
+    if (tapped && tapped !== B.sel) {
+      B.sel = tapped;
+      info(tapped);
+    } else B.sel = null;
   }
   function info(u) {
     const st = gs[u.who],
@@ -1540,12 +1819,16 @@
         .join(', ');
     const bodies = bodiesOf(st).length;
     const team = u.team === hero().team ? 'with you' : 'against you';
+    const kept = u.cfg.fighter ? 0 : upkeepOf(u.who).length + skinsCastBy(u.who).length;
     say(
       `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
         (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
         (u.cfg.fighter ? '' : ` · ✦ ${st.mana} mana`) +
         (bodies ? ` · ${bodies} minion${bodies > 1 ? 's' : ''}` : '') +
         (eff ? ` · ${eff}` : '') +
+        (kept
+          ? ` · keeping up ${kept} spell${kept > 1 ? 's' : ''} (${kept} mana a round; blue threads)`
+          : '') +
         (u.cfg.desc && u.cfg.fighter ? '. ' + u.cfg.desc.split('. ')[0] + '.' : '')
     );
   }
@@ -1573,7 +1856,7 @@
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
       head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}</span></div>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
       body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
@@ -1587,7 +1870,7 @@
       }[B.phase];
       body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''} <span class="fb-dim">(tap ⏩ to hurry)</span></div>`;
     } else if (P.step === 'move') {
-      body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there. A dashed red edge: next to a foe, so your move ends there.</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
+      body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there. A dashed red edge: next to a foe, so your move ends there.${B.traps && B.traps.length ? ' Rune-traps hide in this ground: you sense one when you come within two tiles, and your side steps round those you\u2019ve seen.' : ''}</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
       B.msg = '';
     } else if (P.step === 'act') body = actButtons(h);
     else if (P.step === 'target' || P.step === 'ally') {
@@ -1605,6 +1888,8 @@
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
+    if (B.phase === 'plan' && P && (P.step === 'move' || P.step === 'act') && B.orders && hasSquad())
+      body += orderRow();
     B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
   }
   // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
@@ -1626,6 +1911,16 @@
     s += btn('back', '↩ Move', {}) + `</div>`;
     B.msg = '';
     return s;
+  }
+  // 📣 the captain's orders, under the move and the pick
+  function orderRow() {
+    let s = `<div class="fb-row fb-orders"><span class="fb-dim">📣 Your side:</span>`;
+    for (const [id, [ic, name, tip]] of Object.entries(ORDERS))
+      s += btn('order:' + id, ic + ' ' + name, {
+        cls: 'fb-small' + (B.orders === id ? ' fb-sel' : ''),
+        title: tip
+      });
+    return s + `</div>`;
   }
   function onPanelClick(e) {
     const b = e.target.closest('[data-b]');
@@ -1650,7 +1945,7 @@
     }
     if (id === 'help') {
       api.dialog(
-        '⚔ Battle in the Streets (trial)',
+        B.o.helpTitle || '⚔ Battle in the Streets (trial)',
         'Fights happen where they start, with everyone who is there.\n\n' +
           '• Each round: move up to ' +
           MOVE +
@@ -1668,12 +1963,24 @@
           AOE_R +
           ' tiles of them. Bunched-up foes are a gift.\n\n' +
           '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
-          '• Tap anyone to see their HP, ward and what is on them. ⏩ hurries the playback.'
+          '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
+          '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
     }
     if (id === 'leave') {
       FB.leave();
+      return;
+    }
+    if (id.startsWith('order:')) {
+      B.orders = id.slice(6);
+      float(hero().who, ORDERS[B.orders][0] + ' ' + ORDERS[B.orders][1] + '!', '#ffd866');
+      renderPanel();
+      return;
+    }
+    if (id === 'withdraw') {
+      if (B.o.onWithdraw) B.o.onWithdraw();
+      FB.fail('withdraw');
       return;
     }
     if (!P) return;
@@ -1709,12 +2016,17 @@
         tx: u.tx,
         ty: u.ty,
         hp: gs[u.who].hp,
-        out: u.out
+        out: u.out,
+        rooted: rooted(u)
       }))
     };
   FB._speed = s => B && (B.speed = s);
   FB._log = () => (B && B.pickLog) || [];
   FB._auto = on => B && (B.auto = on !== false);
+  FB._reach = () => B && B.plan && B.plan.reach && B.plan.reach.size; // tiles you can move to now
+  FB._select = k => B && (B.sel = B.units.find(u => u.key === k || u.who === k) || null); // wizard sight (tests)
+  FB._traps = () => (B ? (B.traps || []).map(t => ({ ...t })) : []);
+  FB._links = () => (B && B.sel ? sightLinks(B.sel).map(l => [l.from.key, l.to.key, l.icons.join('')]) : []);
   FB._los = (ax, ay, bx, by) => los(ax, ay, bx, by);
   // tap the first unit you could aim at now (tests)
   FB._tapValid = () => {
