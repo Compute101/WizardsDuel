@@ -5845,3 +5845,11 @@ body.fb-on #puzzle-screen.active {
 .sb-foot .btn {
   margin: 0;
 }
+
+/* opened from Explore for your own wizard: over the Explore screen, one wizard only */
+#spellbook-overlay.own {
+  z-index: 950;
+}
+#spellbook-overlay.own .sb-nav {
+  visibility: hidden;
+}

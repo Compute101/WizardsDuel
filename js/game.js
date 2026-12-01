@@ -8436,6 +8436,8 @@ function spellbookSet(owner, key, lo) {
 // The layout a seat plays with: a person's own (from their spell book), the AI's default
 function spellbookFor(who) {
   if (simMode) return null;
+  const own = seatCfg(who).book; // Explore's own wizard keeps its layout in its save (set by js/explore.js)
+  if (own !== undefined) return own;
   let human = false;
   try {
     human = isHumanSeat(who);
@@ -17295,7 +17297,9 @@ function updateActionBar(cfg) {
 // One wheel per category, a sector per element. Tap an ability (on the wheel or in the list), then a
 // sector of the same wheel to move it there; one already there swaps into its old place. Banned
 // sectors take nothing. Saved per profile and wizard (spellbookSet); the AI keeps the default.
-const sb = { key: null, lo: null, sel: null };
+// Explore opens it for your own wizard with `own` = {cfg, lo, owner, onSave(lo|null)}: that one wizard
+// only, kept in the Explore save instead of the profile.
+const sb = { key: null, lo: null, sel: null, own: null };
 const SB_CATS = ['damage', 'protect', 'dispel'];
 function sbOwner() {
   return spellbookOwner(hasProfiles() && Profiles.active() ? Profiles.active().id : null);
@@ -17310,21 +17314,31 @@ function sbItems(cfg) {
     return Object.assign(it, { name: 'Cleanse Self', icon: '✨', col: '#e8d8a0' });
   });
 }
-function openSpellbook(key) {
+function openSpellbook(key, own) {
   const keys = Object.keys(CHAR_DEFS);
-  sb.key = keys.includes(key) ? key : keys[0];
+  sb.own = own || null;
+  sb.key = own ? key : keys.includes(key) ? key : keys[0];
   sb.sel = null;
   sbLoad();
-  document.getElementById('spellbook-overlay').classList.add('show');
+  const ov = document.getElementById('spellbook-overlay');
+  ov.classList.toggle('own', !!own);
+  ov.classList.add('show');
   renderSpellbook();
 }
+function sbCfg() {
+  return sb.own ? sb.own.cfg : CHAR_DEFS[sb.key];
+}
 function sbLoad() {
-  sb.lo = resolveLoadout(CHAR_DEFS[sb.key], spellbookGet(sbOwner(), sb.key));
+  sb.lo = resolveLoadout(sbCfg(), sb.own ? sb.own.lo : spellbookGet(sbOwner(), sb.key));
 }
 function sbSave() {
-  const def = resolveLoadout(CHAR_DEFS[sb.key], null);
-  const same = Object.keys(def).every(k => def[k] === sb.lo[k]);
-  spellbookSet(sbOwner(), sb.key, same ? null : Object.assign({}, sb.lo));
+  const def = resolveLoadout(sbCfg(), null);
+  const same = Object.keys(def).every(k => def[k] === sb.lo[k]),
+    lo = same ? null : Object.assign({}, sb.lo);
+  if (sb.own) {
+    sb.own.lo = lo;
+    sb.own.onSave(lo);
+  } else spellbookSet(sbOwner(), sb.key, lo);
 }
 function sbStep(d) {
   const keys = Object.keys(CHAR_DEFS);
@@ -17337,7 +17351,7 @@ function sbItemAt(items, cat, elem) {
   return items.find(it => it.cat === cat && sb.lo[it.id] === elem) || null;
 }
 function sbTap(cat, elem) {
-  const cfg = CHAR_DEFS[sb.key],
+  const cfg = sbCfg(),
     items = sbItems(cfg),
     here = sbItemAt(items, cat, elem),
     sel = sb.sel && items.find(it => it.id === sb.sel);
@@ -17365,6 +17379,7 @@ function sbWheelSvg(cfg, cat, items) {
       am = (a0 + a1) / 2,
       banned = (cfg.forbidden || []).includes(el.id),
       it = banned ? null : sbItemAt(items, cat, el.id),
+      unl = !banned && !it && !!cfg.known && !(cfg.known.elems || []).includes(el.id),
       col = banned ? '#2a2a33' : it ? it.col || elemById(it.elem).col : el.col,
       cls =
         'sb-seg' +
@@ -17377,32 +17392,35 @@ function sbWheelSvg(cfg, cat, items) {
       ? el.name + ': banned'
       : it
         ? it.name + ' (in the ' + el.name + ' slot)'
-        : 'Plain ' + el.name + ' ' + ELEM_CATS[cat].verb;
+        : 'Plain ' + el.name + ' ' + ELEM_CATS[cat].verb + (unl ? ' (not learnt yet)' : '');
     html +=
       `<path class="${cls}" d="${d}" data-cat="${cat}" data-elem="${el.id}" ` +
-      `style="fill:${col};fill-opacity:${banned ? 0.5 : it ? 0.75 : 0.28}"><title>${tip}</title></path>`;
+      `style="fill:${col};fill-opacity:${banned ? 0.5 : it ? 0.75 : unl ? 0.12 : 0.28}"><title>${tip}</title></path>`;
     const ix = (70 * Math.cos(am)).toFixed(1),
       iy = (70 * Math.sin(am)).toFixed(1),
       nx = (45 * Math.cos(am)).toFixed(1),
       ny = (45 * Math.sin(am)).toFixed(1);
-    html += `<text class="sb-ico" x="${ix}" y="${iy}">${banned ? '⛔' : it ? it.icon : el.icon}</text>`;
+    html += `<text class="sb-ico" x="${ix}" y="${iy}">${banned ? '⛔' : it ? it.icon : unl ? '📖' : el.icon}</text>`;
     html += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${el.name.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${el.name}</text>`;
   });
   html += `<circle r="${R0 - 2}" class="sb-hub"/><text class="sb-hub-ico" y="4">${ELEM_CATS[cat].icon}</text>`;
   return `<svg class="sb-wheel" viewBox="-96 -96 192 192">${html}</svg>`;
 }
 function renderSpellbook() {
-  const cfg = CHAR_DEFS[sb.key],
+  const cfg = sbCfg(),
     items = sbItems(cfg),
     sel = sb.sel && items.find(it => it.id === sb.sel),
     prof = hasProfiles() && Profiles.active();
-  document.getElementById('sb-face').src = 'portraits/small/' + sb.key + '.jpg';
+  document.getElementById('sb-face').src =
+    sb.own && cfg.face ? cfg.face : 'portraits/small/' + sb.key + '.jpg';
   const nm = document.getElementById('sb-name');
   nm.textContent = cfg.name;
   nm.style.color = cfg.col || '#f0cc6a';
-  document.getElementById('sb-owner').textContent = prof
-    ? prof.name + "'s spell book"
-    : 'Guest spell book (make a profile to keep your own)';
+  document.getElementById('sb-owner').textContent = sb.own
+    ? sb.own.owner
+    : prof
+      ? prof.name + "'s spell book"
+      : 'Guest spell book (make a profile to keep your own)';
   document.getElementById('sb-wheels').innerHTML = SB_CATS.map(cat => {
     const list = items.filter(it => it.cat === cat);
     return (
@@ -17414,7 +17432,7 @@ function renderSpellbook() {
             .map(
               it =>
                 `<button class="sb-chip${it.id === sb.sel ? ' sel' : ''}" data-id="${it.id}" type="button">` +
-                `${it.icon} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}</small></button>`
+                `${it.icon} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
             )
             .join('')
         : '<span class="sb-none">No abilities on this wheel</span>') +
@@ -17432,11 +17450,22 @@ function renderSpellbook() {
       ` <b>Tap another sector of the ${ELEM_CATS[sel.cat].name} wheel</b> to move it there (an ability there swaps places).`
     : "Every ability takes a sector of its wheel, and that element's plain spell gives way to it. <b>Tap an ability</b>, then a sector of the same wheel to move it. Banned sectors (⛔) take nothing. Seal Ward has no sector: while your ward is unsealed, its own element's sector seals it.";
 }
+// a made wizard's hide or Cleanse it hasn't learnt yet (it still takes its sector, ready for when it does)
+function sbUnlearnt(cfg, it) {
+  const k = cfg.known;
+  if (!k) return false;
+  if (it.id === 'skin') return !k.skin;
+  if (it.id === 'cleanse') return !(k.cats || []).includes('dispel') || !knowsGlyphs(k, GLYPH_SETS.dispel);
+  return false;
+}
 function closeSpellbook() {
   document.getElementById('spellbook-overlay').classList.remove('show');
 }
 function sbReset() {
-  spellbookSet(sbOwner(), sb.key, null);
+  if (sb.own) {
+    sb.own.lo = null;
+    sb.own.onSave(null);
+  } else spellbookSet(sbOwner(), sb.key, null);
   sb.sel = null;
   sbLoad();
   renderSpellbook();
