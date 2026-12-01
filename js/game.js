@@ -8365,13 +8365,15 @@ function sigAtTier(sp, tier) {
 // (ability id / 'skin' / 'cleanse' → element); a player's own layout, set in the spell book outside
 // battle, is kept per profile and wizard (localStorage SPELLBOOK_KEY). The AI always uses the default.
 // Banned elements never take an ability.
-const LOADOUT_EXTRAS = { skin: 'protect', cleanse: 'dispel' };
+// Common abilities: every wizard has these as well as their own, each taking a sector of its wheel like any
+// ability (id → wheel). More can be added here; give each a sector look in slotLook and a cast in castElemental.
+const COMMON_ABILITIES = { skin: 'protect', cleanse: 'dispel' };
 const SPELLBOOK_KEY = 'wd-spellbook';
 function loadoutItems(cfg) {
   return (cfg.spells || [])
     .filter(s => s.el)
     .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
-    .concat(Object.entries(LOADOUT_EXTRAS).map(([id, cat]) => ({ id, cat })));
+    .concat(Object.entries(COMMON_ABILITIES).map(([id, cat]) => ({ id, cat })));
 }
 // Where each item sits: the player's layout, then the default, then the spell's own element, then a
 // spare sector (one the wizard hasn't learnt, else one opposite its own elements, else the last free)
@@ -8668,7 +8670,7 @@ function openElemWheel(cat) {
     damage:
       "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Steelhide soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
     protect:
-      "Wards stop magic, never blows · every spell, the hide and Cleanse take a sector of their wheel (set in the 📖 spell book, outside battle) · Steelhide (its sector on this wheel; one strength, whichever ring) soaks blows until it's used up or dispelled, for " +
+      "Wards stop magic, never blows · each ability takes a sector in place of that element's plain spell: a wizard's own, and common ones everyone has, like Steelhide and Cleanse (choose where in the 📖 spell book, outside a duel) · Steelhide (one strength, whichever ring) soaks blows until it's used up or dispelled, for " +
       SKIN_UPKEEP +
       " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · in team games Steelhide can go on an ally (one at a time: casting it again moves it), Oakhide on you and any allies (one each, upkeep for each), Stonehide only on yourself · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
       ELEM_WARD_WEAR +
@@ -18176,7 +18178,19 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: "Magic and blows are different things. A ward, in any element, stops magic — and a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide — it has its own sector on the Protection wheel: it soaks blows until it's used up or dispelled. It costs 1 mana of upkeep every round end, so save it for fighters, claws and swords: against a wizard who casts, magic is the better buy. Or Guard, in the middle of the wheel, for one round: you block their blows and counter an Attack, though a Grapple gets through. A ward stays up until it runs out. It wears a little every round, and strikes, dispels and damage over time — burns, plague — wear it down too. Recasting a sealed ward's element tops it up, up to half again what that cast gives. A ward in a new element goes on over the old one — two layers at most — and a blow that breaks the outer one carries on into the one beneath. Only a Greater dispel cuts through more than one layer. Two layers make a Bulwark: while one ward stands over another, every strike wears it only half as much — though a dispel still cuts it as usual. And while your outer ward is unsealed, casting its element again seals it instead — the sector shows 🔒 Seal: it stops wearing, and a dispel — even a Greater one — only breaks the seal. Your rival needs a second dispel for the ward itself."
+      text: "A ward, in any element, stops magic, not blows: a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide. It soaks them until it's used up, for 1 mana a round, so save it for fighters and claws."
+    },
+    {
+      key: 'weizan',
+      text: 'Or Guard, in the middle of the Protection wheel. For one round you block blows and counter an Attack, though a Grapple gets through.'
+    },
+    {
+      key: 'durin',
+      text: 'A ward lasts until it runs out. It wears a little every round, and strikes, dispels and burns wear it more. Cast a new element over it for a second layer: while two stand, strikes wear it half as much.'
+    },
+    {
+      key: 'eldrin',
+      text: "Cast your ward's element again and it seals instead: a sealed ward stops wearing, and a dispel only breaks the seal. Once it's sealed, the same cast tops it up."
     },
     {
       key: 'mary',
@@ -18184,7 +18198,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'sylvara',
-      text: "Each wizard's own spells take over some sectors of the wheel — they're outlined in gold, and listed under the wheel with their costs. That's where a wizard's personality shows."
+      text: "Every wizard has abilities of their own, and some everyone shares, like Steelhide and Cleanse. Each takes a sector of its wheel, outlined in gold, in place of that element's plain spell. Choose which in your 📖 spell book, outside a duel."
     }
   ],
   enchant: [
