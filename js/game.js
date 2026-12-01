@@ -18029,7 +18029,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. If it breaks after you've matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
+      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. If it breaks after you have matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
     },
     {
       key: 'sylvara',
