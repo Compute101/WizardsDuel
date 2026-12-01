@@ -7499,6 +7499,8 @@ const PHYS_DEFAULT = { atk: 4 };
 // A skin's `share` says who it can go on: 'self' (Stonehide), 'one' (Steelhide: yourself or one ally, one
 // at a time, so casting it on someone new moves it) or 'many' (Oakhide: yourself and any allies, one each).
 // The caster pays SKIN_UPKEEP for every one of theirs still up. A wizard wears one skin at a time.
+// How hard a skin's tile match is: the ring it plays as (3 = the outer ring's 4 pairs)
+const SKIN_MG_TIER = 3;
 const SKIN_DEFAULT = {
   id: 'ironskin',
   name: 'Steelhide',
@@ -8740,7 +8742,8 @@ function castSkin() {
   const who = gs.turnPlayer,
     sk = skinOf(who);
   if (!canSkin(who)) return;
-  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: 1 };
+  // A skin is cast with the outer ring's ritual (4 pairs), so it isn't a sure thing
+  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: SKIN_MG_TIER };
   gs.busy = true;
   const done = ok =>
     chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
