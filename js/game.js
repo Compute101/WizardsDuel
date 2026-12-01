@@ -7539,6 +7539,7 @@ const FIGHTER_TRAITS = {
 //     struck wizard's spells fail pct of the time for that many rounds).
 //   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
 //   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
+//   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
 //   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
 const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
 function gearOf(who) {
@@ -7580,6 +7581,20 @@ function silenceStaffHit(who, hit) {
     },
     who
   );
+}
+// A runed blade (a Hallowmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
+// of `blade.elem`. Only a ward stops that part: a Guard turns the steel (`miss 'guard'`) but not the runes, and
+// a skin soaks only blows. A dodge, Vanish or Foresight means the swing never reached, so nothing cuts.
+function runedBladeHit(who, r) {
+  const g = gearOf(who),
+    b = g && g.blade;
+  if (!b || !r || (r.miss && r.miss !== 'guard')) return;
+  const tgt = r.tgt;
+  if (!tgt || !gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+  const col = b.col || '#cfe6ff';
+  spawnParts(seatX(tgt), wizMidY(tgt), col, 12);
+  addFloat(seatX(tgt), bH * 0.31, '✦ Runed blade', col, 12);
+  elemIncoming(tgt, b.dmg, b.elem || 'arcane', '✦', col, false, null, true, 0, 'magic');
 }
 // Echoes (Explore: Corvanthe's citizens remade in one element, fighters.json `echo`): their blow is a
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
@@ -9446,6 +9461,7 @@ function executeAction(who, action, cb) {
     const r = res && res[0],
       hit = r && !r.miss ? r.tgt : null;
     if (hit) silenceStaffHit(who, hit);
+    runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
       elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
@@ -11393,7 +11409,25 @@ function aiPhysAction(who, cat, tgt, smart) {
 }
 // Encounters (every foe a fighter): Steelhide when it's down or worn; a Guard when a swordsman (not an
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
-const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6 };
+// bladeWard / bladeWardHp: against a runed blade, ward up (weight) while the magic ward is under that much HP
+const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6, bladeWard: 0.3, bladeWardHp: 12 };
+// Foes whose blows carry magic only a ward stops (a Hallowmark captain's runed blade)
+function bladeFoes(who) {
+  return foesOf(who).filter(f => !gs[f].out && gearOf(f) && gearOf(f).blade);
+}
+// Against a runed blade a magic ward is worth having, even in a fight that's all blows
+function aiBladeWard(who, ok) {
+  const blades = bladeFoes(who);
+  if (!blades.length || wardHpOfKind(gs[who], 'magic') >= AI_ENCOUNTER.bladeWardHp) return null;
+  const bad = blades.map(f => opposedElem(gearOf(f).blade.elem || 'arcane'));
+  const els = ELEMENTS.map(e => e.id).filter(
+    e => wardKind(e) === 'magic' && !bad.includes(e) && sectorOk(who, 'protect', e, 1)
+  );
+  if (!els.length) return null;
+  const elem = els.includes(gs[who].shieldType) ? gs[who].shieldType : els[Math.floor(_rng() * els.length)];
+  const tier = sectorOk(who, 'protect', elem, 2) ? 2 : 1;
+  return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
+}
 function aiEncounterProtect(who, tgt, ok) {
   const me = gs[who],
     sk = skinOn(me);
@@ -11407,7 +11441,7 @@ function aiEncounterProtect(who, tgt, ok) {
   );
   if (melee.length && _rng() < AI_ENCOUNTER.guardRead)
     return { type: 'el', cat: 'protect', act: 'guard', target: tgt, ok: true };
-  return null;
+  return aiBladeWard(who, ok);
 }
 // Bodies guard when their master is hurt or about to be hit hard, and in a gang; a totem only guards.
 // Team games: guard the ally the foes went for when they're worse off. AI_MINIONS tunes it.
@@ -11624,6 +11658,8 @@ function elemAIChooseCore(who) {
       skinWant = canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5);
     delete w.seal;
     w.protect = skinWant ? AI_ENCOUNTER.skin : AI_ENCOUNTER.protect;
+    if (bladeFoes(who).length && wardHpOfKind(me, 'magic') < AI_ENCOUNTER.bladeWardHp)
+      w.protect += AI_ENCOUNTER.bladeWard;
     if (guardSp && guardLow(who)) w.protect += 1.2;
     if (me.hp < me.maxHp * 0.35) w.protect += 0.3;
     w.dispel = myCurses ? 0.5 : hexes ? 0.25 * hexes : 0;

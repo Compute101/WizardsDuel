@@ -30,7 +30,7 @@ const LORE = {
   well: ['The Village Well', 'A notice nailed to the winch: no water to be drawn by the Tainted.'],
   field: [
     'Barley',
-    'Hallowmark grows grain, field on field of it, and sells it to the Dominion every autumn. This autumn the Dominion has come for it.'
+    'Hallowmark grows grain, field on field of it, and feeds itself and the Pale with it. Not a sack has ever gone east. This autumn the Dominion has come to take it.'
   ],
   hedgewitch: [
     'A Shuttered Cottage',

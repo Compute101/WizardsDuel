@@ -15,7 +15,7 @@ bone and fur over it. The Dominion attacks them because they aren't human, and a
 wider politics (Hallowmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
 politics". They're **vegetable and pig farmers** more than grain
 farmers, and keep **a lot of boars**: **small holdings tended by orc families**. The player should come to feel
-more for the orcs than for the Dominion, which is **a bit fascist**.
+more for the orcs than for the Dominion, which is **harsh and ruled by its creed** (the Brazen Creed; never call it fascist in the game or the docs: too modern a word, the user's rule).
 
 **The shape of the campaign** (also the user's): you start by pushing out from the border, which is barren and
 muddy and has the most soldiers; if that works you push into forest and scrubland, driving their soldiers back;
@@ -125,8 +125,14 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
   - **Enchanted bolts** (`unravel n`): a bolt that lands also unravels n from a magic ward (`elemWardDispel`; a seal
     takes it). Silence and bolts work on any landed blow, melee or shot.
   - **Warded plate** (`magicResist pct`): a `resist` effect, `magicOnly`, of kind `gear` so no dispel strips it.
+  - **Runed blade** (`blade {dmg, elem}`, the captain's: 2 Arcane; `runedBladeHit` in `js/game.js`): every swing
+    that reaches also cuts `dmg` magic that only a ward stops: a Guard turns the steel but not the runes, a skin
+    soaks only the blow, and a dodge, Vanish or Foresight means the swing never reached. The AI wards against it
+    in a fight of all blows (`aiBladeWard`, `AI_ENCOUNTER.bladeWard` / `bladeWardHp`). A lone wizard is meant to
+    struggle against Hallowmark's anti-magic squads (the user's): against a warden, a crossbowman and a captain
+    about 33% (without the blade about 55%).
 - **Fighters:** `hm_warden` (Long Reach, HP 30, atk 4, silence staff, 1 potion), `hm_crossbow` (At Range, HP 22,
-  atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, warded plate 40%, 2 potions). They
+  atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, runed blade 2 Arcane, warded plate 40%, 2 potions). They
   stand in with the halberdier, archer and knight (`js/placeholders.js`, docs/art-prompts.md 1e).
 - **Two maps:** **the Hale Marches** (`tools/mapgen/hallow_march.js`, 54 × 38): Sedgecombe, a tidy, pious border
   village on the Hale Road (slate houses, the green and its well, the Chapel of the Still Flame, the witch-finders'
