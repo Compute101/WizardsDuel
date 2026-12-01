@@ -12711,11 +12711,12 @@ function mgSpawnInterval(n, delay, tail) {
   const gaps = mgCur && mgCur.n === n ? (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS : 0;
   return n > 1 ? (MG_WATCH_MS - delay - tail - gaps) / (n - 1) : 0;
 }
-// Partial credit (hard mode, glyph games): a broken sequence still goes off at the strongest lower
-// ring whose whole length was entered (outer: 5-6 right is the middle ring, 4 the inner).
+// Partial credit (glyph games, every difficulty): a broken sequence still goes off at the strongest
+// lower ring whose whole length was entered (Hard outer: 5-6 right is the middle ring, 4 the inner;
+// Easy / Normal outer: 3 is the middle, 2 the inner).
 function mgPartialTier(got) {
-  if (!mgCur || diffName !== 'hard' || mgStandalone) return 0;
-  for (let t = mgCur.tier - 1; t >= 1; t--) if (got >= MG_HARD_LEN[t - 1]) return t;
+  if (!mgCur || mgStandalone) return 0;
+  for (let t = mgCur.tier - 1; t >= 1; t--) if (got >= mgSeqLen({ tier: t })) return t;
   return 0;
 }
 // The ring a cast actually went off at: the ring picked unless it was only partly woven
@@ -18025,7 +18026,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'ponder',
-      text: 'The ring you chose sets the length: two glyphs on the inner ring, three on the middle, four on the outer. Bigger magic, harder ritual.'
+      text: 'The ring you chose sets the length: two glyphs on the inner ring, three on the middle, four on the outer. Bigger magic, harder ritual. Slip after tapping enough glyphs for a smaller ring and the spell still goes off at that ring.'
     },
     {
       key: 'eldrin',
@@ -18051,7 +18052,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'ponder',
-      text: "Listen as well as look: say the glyphs' names in your head. A wrong tap breaks the ritual, but if you'd already tapped enough for a smaller ring, the spell still goes off at that ring. Good luck!"
+      text: "Listen as well as look: say the glyphs' names in your head. Good luck!"
     }
   ],
   eldrin: [
