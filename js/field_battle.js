@@ -779,7 +779,7 @@
     if (!best || bs < 1 || Math.random() > TEAM_AI.guardAlly) return null;
     // a plain ward in an element the foes can't unravel if there is one, at the best ring it can pay for
     const els = ELEMENTS.map(e => e.id).filter(
-      e => !sigAt(w, 'protect', e) && !elemForbidden(w, e, 'protect')
+      e => !slotAt(w, 'protect', e) && !elemForbidden(w, e, 'protect')
     );
     if (!els.length) return null;
     const safe = els.filter(e => foesCantCast(w, opposedElem(e)));

@@ -1505,7 +1505,7 @@
                 cat: 'protect',
                 elem: 'earth',
                 theme: 'stoneskin',
-                tier: 1,
+                tier: 3, // a skin's ritual is 4 pairs (SKIN_MG_TIER)
                 name: 'Steelhide'
               });
               const n = (Yr.prac.skin || 0) + (ok ? 1 : 0);

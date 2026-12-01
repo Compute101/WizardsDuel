@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.59">
+<link rel="stylesheet" href="css/style.css?v=1.63">
 <link rel="stylesheet" href="css/winks.css?v=5">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
@@ -203,6 +203,7 @@
     <div class="wd-stats" id="wd-stats"></div>
     <div class="wd-flavour" id="wd-flavour"></div>
     <button class="btn" id="wd-choose">⚔ Choose This Wizard</button>
+    <button class="btn" id="wd-book">📖 Spell Book</button>
     <button class="btn wd-back-btn" id="wd-back">← Back</button>
   </div>
 
@@ -261,11 +262,11 @@
     <div id="bstage"><canvas id="bcanvas"></canvas></div>
     <div id="actionbar">
       <div class="abar-row abar-row-elem" id="elem-buttons">
-        <button class="abtn abtn-ability abtn-elem" id="bel-damage" data-cat="damage"><span class="abtn-ico">⚔️</span><span class="abtn-name">Damage</span><span class="cost" id="bel-damage-cost"></span></button>
-        <button class="abtn abtn-ability abtn-elem" id="bel-protect" data-cat="protect"><span class="abtn-ico">🛡️</span><span class="abtn-name">Protection</span><span class="cost" id="bel-protect-cost"></span></button>
-        <button class="abtn abtn-ability abtn-elem" id="bel-dispel" data-cat="dispel"><span class="abtn-ico">✨</span><span class="abtn-name">Dispel</span><span class="cost" id="bel-dispel-cost"></span></button>
-        <button class="abtn abtn-ability" id="bel-phase" style="display:none"><span class="abtn-ico">🌀</span><span class="abtn-name">Phase</span><span class="cost" id="bel-phase-cost"></span></button>
-        <button class="abtn abtn-ability" id="bel-meditate"><span class="abtn-ico">🧘</span><span class="abtn-name">Meditate</span><span class="cost" id="bel-meditate-cost"></span></button>
+        <button class="abtn abtn-ability abtn-elem" id="bel-damage" data-cat="damage"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-damage"/></svg><span class="abtn-name">Damage</span><span class="cost" id="bel-damage-cost"></span></button>
+        <button class="abtn abtn-ability abtn-elem" id="bel-protect" data-cat="protect"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-protect"/></svg><span class="abtn-name">Protection</span><span class="cost" id="bel-protect-cost"></span></button>
+        <button class="abtn abtn-ability abtn-elem" id="bel-dispel" data-cat="dispel"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-dispel"/></svg><span class="abtn-name">Dispel</span><span class="cost" id="bel-dispel-cost"></span></button>
+        <button class="abtn abtn-ability" id="bel-phase" style="display:none"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-phase"/></svg><span class="abtn-name">Phase</span><span class="cost" id="bel-phase-cost"></span></button>
+        <button class="abtn abtn-ability" id="bel-meditate"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-meditate"/></svg><span class="abtn-name">Meditate</span><span class="cost" id="bel-meditate-cost"></span></button>
       </div>
       <div class="abar-row abar-row-stance"><button class="stance-chip" id="bel-stance" style="display:none" title="Free: set what your summoned minions do this round"></button></div>
     </div>
@@ -316,6 +317,7 @@
       <button class="btn btn-2p" id="btn-duel-2player">⚔ 2 Player (Same Device)</button>
       <button class="btn btn-2p" id="btn-duel-multi">👥 3–4 Wizards</button>
       <button class="btn btn-2p" id="btn-duel-encounter">🗡 Encounter</button>
+      <button class="btn btn-2p" id="btn-duel-book">📖 Spell Book</button>
       <button class="btn btn-training-back-btn" id="btn-duel-back" style="margin-top:12px;">← Back</button>
     </div>
   </div>
@@ -385,6 +387,24 @@
     </div>
   </div>
 
+  <!-- SPELL BOOK: where each ability sits on its wheel (renderSpellbook in js/game.js) -->
+  <div id="spellbook-overlay">
+    <div class="sb-box">
+      <div class="sb-head">
+        <button class="btn sb-nav" id="sb-prev" type="button" aria-label="Previous wizard">◀</button>
+        <img class="sb-face" id="sb-face" src="" alt="">
+        <div class="sb-titles"><div class="mo-title">📖 Spell Book</div><div class="sb-name" id="sb-name"></div><div class="sb-owner" id="sb-owner"></div></div>
+        <button class="btn sb-nav" id="sb-next" type="button" aria-label="Next wizard">▶</button>
+      </div>
+      <div class="sb-help" id="sb-help"></div>
+      <div class="sb-wheels" id="sb-wheels"></div>
+      <div class="sb-foot">
+        <button class="btn" id="sb-reset" type="button">↺ Default</button>
+        <button class="btn" id="sb-done" type="button">✓ Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PLAYER PROFILES (js/profiles.js) -->
   <div id="profile-overlay">
     <div class="mo-box pf-box" id="pf-body"></div>
@@ -436,7 +456,7 @@
         <button id="wheel-info" type="button" aria-label="Spell help" title="Spell help">i</button>
       </div>
       <div id="wheel-mana"></div>
-      <svg id="wheel-svg" viewBox="-170 -170 340 340"></svg>
+      <svg id="wheel-svg" viewBox="-188 -188 376 376"></svg>
       <button class="btn" id="wheel-self"></button>
       <button class="btn" id="wheel-skin"></button>
       <div id="wheel-cleanse"></div>
@@ -497,7 +517,8 @@
 <script src="js/profiles.js?v=13"></script>
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
-<script src="js/game.js?v=1.83"></script>
+<script src="js/wheel_art.js?v=2"></script>
+<script src="js/game.js?v=1.89"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
@@ -511,9 +532,9 @@
 <script src="js/explore_rooms.js?v=28"></script>
 <script src="js/explore_study.js?v=3"></script>
 <script src="js/explore_elfhome.js?v=6"></script>
-<script src="js/placeholders.js?v=14"></script>
+<script src="js/placeholders.js?v=15"></script>
 <script src="js/explore_gilden.js?v=10"></script>
-<script src="js/explore_folk.js?v=28"></script>
+<script src="js/explore_folk.js?v=29"></script>
 <script src="js/explore_year.js?v=14"></script>
 <script src="js/explore_lecture.js?v=13"></script>
 <script src="js/explore_pub.js?v=3"></script>
@@ -522,9 +543,9 @@
 <script src="js/explore_hero.js?v=32"></script>
 <script src="js/explore_intro.js?v=5"></script>
 <script src="js/world_ink.js?v=5"></script>
-<script src="js/field_battle.js?v=10"></script>
+<script src="js/field_battle.js?v=11"></script>
 <script src="js/names.js?v=1"></script>
 <script src="js/front_lines.js?v=12"></script>
-<script src="js/explore.js?v=94"></script>
+<script src="js/explore.js?v=95"></script>
 </body>
 </html>

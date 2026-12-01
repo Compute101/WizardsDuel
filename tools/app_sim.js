@@ -77,7 +77,7 @@ const server = http.createServer((req, res) => {
   const t = Object.values(out.picks).reduce((a, b) => a + b, 0);
   console.log(
     'picks: ' +
-      ['attack', 'guard', 'grapple', 'skin']
+      ['attack', 'guard', 'grapple', 'skin', 'seal', 'cleanse']
         .map(k => k + ' ' + (((out.picks[k] || 0) / t) * 100).toFixed(1) + '%')
         .join(' · ')
   );

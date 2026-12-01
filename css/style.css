@@ -1202,6 +1202,13 @@ button:focus:not(:focus-visible) {
   font-size: 24px;
   line-height: 1;
 }
+/* the category, Phase and Meditate buttons use WheelArt's line icons (js/wheel_art.js), in the button's colour */
+.abtn-svg {
+  width: 28px;
+  height: 28px;
+  color: currentColor;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
 .abtn-name {
   font-size: 9px;
   letter-spacing: 0.5px;
@@ -1904,7 +1911,8 @@ button:focus:not(:focus-visible) {
   transition: fill-opacity 0.1s;
 }
 #wheel-svg .wseg:not(.off):hover {
-  fill-opacity: 0.9 !important;
+  fill-opacity: 1 !important;
+  filter: brightness(1.35);
 }
 #wheel-svg .wseg.off {
   cursor: not-allowed;
@@ -1921,8 +1929,21 @@ button:focus:not(:focus-visible) {
   font-size: 9px;
   font-family: 'Cinzel', serif;
   font-weight: 700;
-  fill: #fff;
-  opacity: 0.85;
+  fill: #fff4d6;
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  letter-spacing: 0.3px;
+}
+#wheel-svg .whub-name {
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 2px;
+}
+.wa-glyphs {
+  font-family: 'Cinzel', serif;
+  pointer-events: none;
 }
 #wheel-svg .wcentre {
   fill: #140c26;
@@ -5669,4 +5690,221 @@ body.fb-on #puzzle-screen.active {
   #explore-screen .fl-title {
     font-size: 18px;
   }
+}
+
+/* ── Spell book (renderSpellbook in js/game.js) ── */
+#spellbook-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, #241048 0%, #0b0718 75%);
+  z-index: 320;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+#spellbook-overlay.show {
+  display: block;
+}
+.sb-box {
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: center;
+}
+.sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.sb-nav {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding: 8px 10px;
+  margin: 0;
+}
+.sb-face {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #c9a84c;
+  object-fit: cover;
+}
+.sb-titles .mo-title {
+  font-size: 17px;
+}
+.sb-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 15px;
+}
+.sb-owner {
+  font-size: 11px;
+  color: #9a8fb8;
+}
+.sb-help {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  background: rgba(14, 8, 30, 0.94);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d8d0ea;
+  margin: 10px auto 6px;
+  max-width: 620px;
+  min-height: 3.2em;
+}
+.sb-help b {
+  color: #f0cc6a;
+}
+.sb-wheels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.sb-cat {
+  flex: 1 1 280px;
+  max-width: 310px;
+}
+.sb-cat-title {
+  font-family: 'Cinzel Decorative', serif;
+  color: #f0cc6a;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.sb-wheel {
+  width: 100%;
+  max-width: 280px;
+  touch-action: manipulation;
+}
+.sb-seg {
+  stroke: #0b0718;
+  stroke-width: 1.2;
+  cursor: pointer;
+}
+.sb-seg.off {
+  cursor: default;
+}
+.sb-seg.item {
+  stroke: #f0cc6a;
+  stroke-width: 1.2;
+}
+.sb-seg:not(.off):hover {
+  filter: brightness(1.3);
+}
+.sb-seg.sel {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.sb-seg.target {
+  stroke: #7fe0ff;
+  stroke-dasharray: 3 2;
+  stroke-width: 1.6;
+}
+.sb-ico {
+  font-size: 15px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.sb-elname {
+  font-size: 7px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  fill: #fff4d6;
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 1.8px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.sb-elname.item {
+  fill: #f0cc6a;
+}
+.sb-hub {
+  fill: #140c28;
+  stroke: #c9a84c;
+}
+.sb-hub-ico {
+  font-size: 16px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.sb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.sb-chip {
+  background: #1c1236;
+  border: 1px solid #5a4a8a;
+  color: #eee;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.sb-chip small {
+  display: block;
+  color: #9a8fb8;
+  font-size: 10px;
+}
+.sb-chip.sel {
+  border-color: #fff;
+  box-shadow: 0 0 10px #c9a84c;
+}
+.sb-none {
+  font-size: 11px;
+  color: #777;
+}
+.sb-foot {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.sb-foot .btn {
+  margin: 0;
+}
+
+/* opened from Explore for your own wizard: over the Explore screen, one wizard only */
+#spellbook-overlay.own {
+  z-index: 950;
+}
+#spellbook-overlay.own .sb-nav {
+  visibility: hidden;
+}
+.sb-inline {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  color: #f0cc6a;
+}
+.sb-chip .sb-inline {
+  color: #fff4d6;
+}
+.sb-inline-star {
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: -0.35em;
+  vertical-align: 0.35em;
+  color: #f0cc6a !important;
+}
+.sb-inline-img {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.4em;
+}
+.abtn-act {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  color: currentColor;
 }

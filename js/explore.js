@@ -340,6 +340,7 @@
     lastPlace = '',
     hero = null,
     magic = null,
+    book = null, // your wizard's spell book: where its hide and Cleanse sit (null = the default)
     yearT = 0,
     creating = false,
     bagOpen = false,
@@ -3210,6 +3211,7 @@
       if (hero)
         h +=
           `<div class="ex-bag-row"><span class="ex-bag-name"><small>${esc(hero.name)}, ${esc(chars.hero.title)}</small></span><button class="ex-btn" data-act="look" type="button">Change look</button></div>` +
+          `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
           `<div class="ex-bag-note">${esc(magicLine())}</div>`;
       h += `<div class="ex-bag-note">Wounds carry from fight to fight. Rest at an inn or a gleaner camp, or drink a potion.</div>`;
       h += `<div class="ex-bag-sec">Allies · ${allies.length} / ${MAX_ALLIES}</div>`;
@@ -3319,6 +3321,10 @@
         renderHp();
         renderSpill();
         save();
+      } else if (a === 'book') {
+        closeBag();
+        openBook();
+        return;
       } else if (a === 'look') {
         closeBag();
         createHero(true);
@@ -3803,6 +3809,7 @@
           bands: bandState,
           hero,
           magic,
+          book,
           toppers,
           roomSpec: MAP.interior ? roomSpec : null,
           wiz: wizKeys[wizIdx]
@@ -3846,6 +3853,7 @@
     bandState = s.bands || {};
     lastPlace = s.place || '';
     toppers = s.toppers || [];
+    book = s.book || null;
     if (s.map && !s.map.startsWith('room:')) visited.add(s.map);
     for (const id of found) {
       const l = world && world.locations.find(x => x.id === id);
@@ -5145,6 +5153,7 @@
     if (!magic) magic = freshMagic();
     d.known = magic;
     d.forbidden = [oppOf(hero.elem)];
+    d.book = book; // read by the duel engine's spellbookFor
     if (d._atk0 == null) d._atk0 = (d.phys && d.phys.atk) || 4;
     d.phys = Object.assign({}, d.phys, { atk: d._atk0 + (magic.atk || 0) }); // the Boxing Club's champion hits harder
   }
@@ -5240,6 +5249,20 @@
   // ── your own wizard (js/explore_hero.js) ──
   // hero (saved) is the record from the creator; its character entry goes in as 'hero' here and in the
   // duel engine's CHAR_DEFS, first in wizKeys. While you have one, the roster switcher is hidden.
+  // the duel's spell book (js/game.js), for your own wizard only, kept in this save
+  function openBook() {
+    if (!hero || !chars.hero || typeof openSpellbook !== 'function') return;
+    openSpellbook('hero', {
+      cfg: chars.hero,
+      lo: book,
+      owner: hero.name + "'s spell book (kept with this game)",
+      onSave: lo => {
+        book = lo;
+        chars.hero.book = lo;
+        save();
+      }
+    });
+  }
   async function useHero() {
     if (!hero || !window.ExploreHero) return;
     const d = await window.ExploreHero.def(hero);
@@ -5524,6 +5547,7 @@
         toppers: edit ? toppers : []
       });
       if (h) {
+        if (!edit) book = null; // a new wizard starts with the default layout
         hero = h;
         await useHero();
         save();

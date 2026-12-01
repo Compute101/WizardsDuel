@@ -7474,8 +7474,17 @@ function unlearntWhy(who, cat, elem) {
   if (!(k.elems || []).includes(elem)) return 'Not learnt yet (a lecture and a practical)';
   return "Dispel's glyphs not learnt yet (the Library)";
 }
+// No foe can strike or dispel in this element: banned, or its sectors given to other spells (an
+// ability of that element counts wherever it sits)
 function foesCantCast(who, elem) {
-  return foesOf(who).every(w => elemForbidden(w, elem));
+  return foesOf(who).every(
+    w =>
+      elemForbidden(w, elem) ||
+      !(
+        ['damage', 'dispel'].some(c => !slotAt(w, c, elem)) ||
+        sigSpells(w).some(sp => sp.el.elem === elem && sp.el.cat !== 'protect')
+      )
+  );
 }
 function elemById(id) {
   return ELEMENTS.find(e => e.id === id) || ELEMENTS.find(e => e.id === 'arcane');
@@ -7499,6 +7508,8 @@ const PHYS_DEFAULT = { atk: 4 };
 // A skin's `share` says who it can go on: 'self' (Stonehide), 'one' (Steelhide: yourself or one ally, one
 // at a time, so casting it on someone new moves it) or 'many' (Oakhide: yourself and any allies, one each).
 // The caster pays SKIN_UPKEEP for every one of theirs still up. A wizard wears one skin at a time.
+// How hard a skin's tile match is: the ring it plays as (3 = the outer ring's 4 pairs)
+const SKIN_MG_TIER = 3;
 const SKIN_DEFAULT = {
   id: 'ironskin',
   name: 'Steelhide',
@@ -8347,16 +8358,158 @@ function sigAtTier(sp, tier) {
   }
   return el;
 }
+// ── Loadouts (the spell book): every ability takes a sector of its own wheel, in place of that
+// element's plain spell. A signature spell keeps its own element (its ward, opposite, minigame and
+// look); only where it sits changes. The hide (Steelhide or the wizard's own skin) takes a Protection
+// sector and Cleanse Self a Dispel one. A roster wizard's default is `loadout` in characters.json
+// (ability id / 'skin' / 'cleanse' → element); a player's own layout, set in the spell book outside
+// battle, is kept per profile and wizard (localStorage SPELLBOOK_KEY). The AI always uses the default.
+// Banned elements never take an ability.
+// Common abilities: every wizard has these as well as their own, each taking a sector of its wheel like any
+// ability (id → wheel). More can be added here; give each a sector look in slotLook and a cast in castElemental.
+const COMMON_ABILITIES = { skin: 'protect', cleanse: 'dispel' };
+const SPELLBOOK_KEY = 'wd-spellbook';
+function loadoutItems(cfg) {
+  return (cfg.spells || [])
+    .filter(s => s.el)
+    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
+    .concat(Object.entries(COMMON_ABILITIES).map(([id, cat]) => ({ id, cat })));
+}
+// Where each item sits: the player's layout, then the default, then the spell's own element, then a
+// spare sector (one the wizard hasn't learnt, else one opposite its own elements, else the last free)
+function resolveLoadout(cfg, over) {
+  const ban = cfg.forbidden || [],
+    items = loadoutItems(cfg),
+    out = {},
+    taken = {};
+  const free = (cat, e) => !!e && ELEMENTS.some(x => x.id === e) && !ban.includes(e) && !taken[cat + ':' + e];
+  const put = (it, e) => {
+    out[it.id] = e;
+    taken[it.cat + ':' + e] = true;
+  };
+  [over || {}, cfg.loadout || {}].forEach(src =>
+    items.forEach(it => {
+      if (!(it.id in out) && free(it.cat, src[it.id])) put(it, src[it.id]);
+    })
+  );
+  items.forEach(it => {
+    if (!(it.id in out) && it.home && free(it.cat, it.home)) put(it, it.home);
+  });
+  const homes = items.filter(it => it.home).map(it => it.home),
+    known = cfg.known;
+  const rank = e =>
+    (known && !(known.elems || []).includes(e) ? 0 : 2) +
+    (homes.some(h => ELEMENTS[(ELEMENTS.findIndex(x => x.id === h) + 4) % 8].id === e) ? 0 : 1);
+  items.forEach(it => {
+    if (it.id in out) return;
+    const spare = ELEMENTS.map(x => x.id)
+      .reverse()
+      .filter(e => free(it.cat, e) && !homes.includes(e))
+      .sort((a, b) => rank(a) - rank(b));
+    const e = spare[0] || ELEMENTS.map(x => x.id).find(e => free(it.cat, e));
+    if (e) put(it, e);
+  });
+  return out;
+}
+function spellbookAll() {
+  try {
+    return JSON.parse(localStorage.getItem(SPELLBOOK_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+// Whose spell book a layout is kept under: a profile id, or 'guest' with none
+function spellbookOwner(profileId) {
+  return profileId || 'guest';
+}
+function spellbookGet(owner, key) {
+  const all = spellbookAll();
+  return (all[owner] && all[owner][key]) || null;
+}
+function spellbookSet(owner, key, lo) {
+  const all = spellbookAll();
+  all[owner] = all[owner] || {};
+  if (lo) all[owner][key] = lo;
+  else delete all[owner][key];
+  try {
+    localStorage.setItem(SPELLBOOK_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+// The layout a seat plays with: a person's own (from their spell book), the AI's default
+function spellbookFor(who) {
+  if (simMode) return null;
+  const own = seatCfg(who).book; // Explore's own wizard keeps its layout in its save (set by js/explore.js)
+  if (own !== undefined) return own;
+  let human = false;
+  try {
+    human = isHumanSeat(who);
+  } catch (e) {}
+  if (!human) return null;
+  let id = null;
+  if (typeof Profiles !== 'undefined') {
+    id = Profiles.seats[who] || null;
+    if (!id && who === 'p1' && Profiles.active()) id = Profiles.active().id;
+  }
+  return spellbookGet(spellbookOwner(id), seatKey(who));
+}
+function loadoutOf(who) {
+  const st = gs && gs[who];
+  if (st && st._loadout) return st._loadout;
+  const lo = resolveLoadout(seatCfg(who), spellbookFor(who));
+  if (st) st._loadout = lo;
+  return lo;
+}
+function slotOf(who, id) {
+  return loadoutOf(who)[id] || null;
+}
 // The character's signature spell occupying this sector of the category's wheel, if any
 function sigAt(who, cat, elem) {
-  return sigSpells(who, cat).find(sp => sp.el.elem === elem) || null;
+  const lo = loadoutOf(who);
+  return sigSpells(who, cat).find(sp => lo[sp.id] === elem) || null;
+}
+// Seal Ward has no sector of its own: while your outer ward is unsealed, the sector that would cast
+// that ward again (its element's plain sector, else the signature that raised it) seals it instead
+function sealSlot(who) {
+  const st = gs[who];
+  if (!st || !sealTargetable(who) || st.wardSealed) return null;
+  const e = st.shieldType,
+    lo = loadoutOf(who);
+  const booted = !!sigAt(who, 'protect', e) || lo.skin === e;
+  if (!booted && !(seatCfg(who).forbidden || []).includes(e)) return e;
+  return st.wardSig && lo[st.wardSig] ? lo[st.wardSig] : null;
+}
+// What fills a sector other than its element's plain spell: {kind:'sig', sp} / 'skin' / 'cleanse' / 'seal'
+function slotAt(who, cat, elem) {
+  if (cat === 'protect' && sealSlot(who) === elem) return { kind: 'seal' };
+  const sp = sigAt(who, cat, elem);
+  if (sp) return { kind: 'sig', sp };
+  const lo = loadoutOf(who);
+  if (cat === 'protect' && lo.skin === elem) return { kind: 'skin' };
+  if (cat === 'dispel' && lo.cleanse === elem) return { kind: 'cleanse' };
+  return null;
+}
+// The element's own plain spell can be cast from this sector (nothing else sits there)
+function plainOk(who, cat, elem, tier) {
+  return !slotAt(who, cat, elem) && sectorOk(who, cat, elem, tier);
+}
+function canCleanse(who, tier) {
+  return (
+    !!slotOf(who, 'cleanse') &&
+    !catLocked(who, 'dispel') &&
+    !cleanseUnlearnt(who, tier) &&
+    elemCost(who, 'dispel', tier) <= gs[who].mana
+  );
 }
 function sigCost(who, sp, tier) {
   return hasFreeSpell(who) ? 0 : Math.max(0, sigAtTier(sp, tier).cost + spellbindExtra(who, sp.el.cat));
 }
 function sectorOk(who, cat, elem, tier) {
+  const slot = slotAt(who, cat, elem);
+  if (slot && slot.kind === 'seal') return canSeal(who);
+  if (slot && slot.kind === 'skin') return canSkin(who); // one strength: every ring casts the same hide
+  if (slot && slot.kind === 'cleanse') return canCleanse(who, tier);
   if (elemForbidden(who, elem, cat) || ringUnlearnt(who, tier)) return false;
-  const sp = sigAt(who, cat, elem);
+  const sp = slot && slot.sp;
   return sp ? !sigBlocked(who, sp, tier) : elemCost(who, cat, tier, elem) <= gs[who].mana;
 }
 // Why a signature spell can't be cast at this ring right now ('' = it can)
@@ -8381,9 +8534,7 @@ function sigBlocked(who, sp, tier) {
 function elemCanPick(who, cat) {
   if (catLocked(who, cat)) return false;
   if (ACTIONS[cat]) return true; // the free Action in the wheel's centre
-  if (cat === 'protect' && canSeal(who)) return true; // Seal Ward
-  if (cat === 'dispel' && !cleanseUnlearnt(who, 1) && elemCost(who, cat, 1) <= gs[who].mana) return true; // Cleanse Self
-  return ELEMENTS.some(e => sectorOk(who, cat, e.id, 1));
+  return ELEMENTS.some(e => sectorOk(who, cat, e.id, 1)); // Seal, the hide and Cleanse have sectors too
 }
 // Phase Shift (3–4 seats): a bet that you're about to be targeted. Everything aimed at you this round misses,
 // and you gain the mana each caster spent on it. Priced near the cost of a typical aimed spell, so one
@@ -8511,71 +8662,15 @@ function openElemWheel(cat) {
     st = gs[who];
   document.getElementById('wheel-title').textContent = c.icon + ' ' + c.name;
   document.getElementById('wheel-mana').textContent = 'Mana: ' + st.mana;
-  // The wheel's own-self button: Cleanse Self on Dispel, Seal Ward on Protection (with seals on)
-  const selfBtn = document.getElementById('wheel-self');
-  const sealing = cat === 'protect' && WARD_RULES.seals;
-  selfBtn.style.display = sealing ? '' : 'none';
-  selfBtn.textContent = sealing
-    ? '🔒 Seal Ward (' +
-      sealCost(who) +
-      ' Mana)' +
-      (catUnlearnt(who, 'protect') ? ' — not learnt yet' : sealTargetable(who) ? '' : ' — no ward to seal')
-    : '';
-  selfBtn.disabled = sealing && !canSeal(who);
-  // Steelhide (or this wizard's own skin spell): a magic buff that soaks blows
-  const skinBtn = document.getElementById('wheel-skin'),
-    sk = skinOf(who),
-    skOn = skinOn(st);
-  skinBtn.style.display = cat === 'protect' ? '' : 'none';
-  skinBtn.textContent =
-    sk.icon +
-    ' ' +
-    sk.name +
-    ' (' +
-    sk.cost +
-    ' Mana, ' +
-    SKIN_UPKEEP +
-    ' a round) — soaks ' +
-    sk.soak +
-    ' from blows' +
-    (alliesOf(who).length && sk.share !== 'self'
-      ? sk.share === 'many'
-        ? ' · one each on you and allies'
-        : ' · on you or an ally, one at a time'
-      : '') +
-    skinsCastBy(who)
-      .map(s => ' · ' + (s.w === who ? 'on you' : 'on ' + seatCfg(s.w).name) + ' ' + s.e.hp)
-      .join('') +
-    (skOn && skOn.from !== who ? ' · now ' + skOn.hp : '');
-  if (knownOf(who) && !knownOf(who).skin) skinBtn.textContent = sk.icon + ' ' + sk.name + ' — not learnt yet';
-  skinBtn.disabled = cat === 'protect' && !canSkin(who);
-  // Cleanse Self, one button per ring: 1 curse, 2 curses, all of them
-  const cl = document.getElementById('wheel-cleanse');
-  cl.style.display = cat === 'dispel' ? '' : 'none';
-  if (cat === 'dispel') {
-    const n = cursesOf(st).length;
-    cl.innerHTML =
-      '<div class="wheel-cleanse-label">✦ Cleanse Self' +
-      (n ? ' (' + n + ' curse' + (n > 1 ? 's' : '') + ')' : '') +
-      '</div>';
-    ['1 curse', '2 curses', 'All curses'].forEach((lbl, i) => {
-      const tier = i + 1,
-        cost = elemCost(who, 'dispel', tier),
-        b = document.createElement('button');
-      b.className = 'btn wheel-cleanse-btn';
-      b.dataset.tier = tier;
-      b.innerHTML = lbl + '<span>' + cost + ' Mana</span>';
-      b.disabled = cost > st.mana || catLocked(who, 'dispel') || cleanseUnlearnt(who, tier);
-      if (cleanseUnlearnt(who, tier)) b.title = CLEANSE_NAMES[i] + ' (not learnt yet)';
-      if (!b.title) b.title = CLEANSE_NAMES[i];
-      cl.appendChild(b);
-    });
-  }
+  // Seal Ward, the hide and Cleanse Self sit on the wheel now (their sectors: slotAt); the old buttons stay hidden
+  ['wheel-self', 'wheel-skin', 'wheel-cleanse'].forEach(
+    id => (document.getElementById(id).style.display = 'none')
+  );
   const ruleText = {
     damage:
       "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Steelhide soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
     protect:
-      "Wards stop magic, never blows · Steelhide (the button below) soaks blows until it's used up or dispelled, for " +
+      "Wards stop magic, never blows · each ability takes a sector in place of that element's plain spell: a wizard's own, and common ones everyone has, like Steelhide and Cleanse (choose where in the 📖 spell book, outside a duel) · Steelhide (one strength, whichever ring) soaks blows until it's used up or dispelled, for " +
       SKIN_UPKEEP +
       " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · in team games Steelhide can go on an ally (one at a time: casting it again moves it), Oakhide on you and any allies (one each, upkeep for each), Stonehide only on yourself · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
       ELEM_WARD_WEAR +
@@ -8583,7 +8678,10 @@ function openElemWheel(cat) {
       ELEM_WARD_TRAITS.tide +
       ' a round instead of wearing)' +
       (WARD_RULES.boost
-        ? " · recast your ward's element to top it up (to " + WARD_RULES.boostCap + '× that cast)'
+        ? " · recast your ward's element to top it up (to " +
+          WARD_RULES.boostCap +
+          '× that cast)' +
+          (WARD_RULES.seals ? ', once it is sealed' : '')
         : '') +
       (WARD_RULES.layers > 1
         ? ' · a new element goes on over it, up to ' +
@@ -8597,7 +8695,7 @@ function openElemWheel(cat) {
             : '')
         : '') +
       (WARD_RULES.seals
-        ? " · 🔒 a sealed ward doesn't wear, and a dispel only breaks the seal" +
+        ? " · 🔒 while your outer ward is unsealed, its element's sector seals it instead (Seal Ward): a sealed ward doesn't wear, and a dispel only breaks the seal" +
           (WARD_RULES.sealBlocks
             ? ', even a Greater one — it takes a second dispel for the ward'
             : WARD_RULES.sealSoak
@@ -8641,11 +8739,12 @@ function openElemWheel(cat) {
       sigs
         .map(sp => {
           const e = elemById(sp.el.elem),
+            at = slotOf(who, sp.id),
             why = sigBlocked(who, sp, 1);
           const costs = [1, 2, 3].map(t => sigCost(who, sp, t)).join(' / ');
           return (
             `<div class="wsig-row${why ? ' off' : ''}"><span class="wsig-ico">${sigIcon(sp)}</span>` +
-            `<span class="wsig-name">${sigName(sp)} <small>${e.icon} ${e.name}</small></span>` +
+            `<span class="wsig-name">${sigName(sp)} <small>${e.icon} ${e.name}${at && at !== sp.el.elem ? ', in the ' + elemById(at).name + ' slot' : ''}</small></span>` +
             `<span class="wsig-cost">${costs} Mana${keptSpell(sp) ? ' + ' + SPELL_UPKEEP + ' a round' : ''}</span>` +
             `<span class="wsig-desc">${why && why !== 'Not enough mana' ? why : sp.el.desc || ''} <small>(middle ring)</small></span></div>`
           );
@@ -8667,43 +8766,117 @@ function closeElemWheel() {
   wheelCat = null;
 }
 
+// How a sector draws: its colour, icon, label, whether every ring is the same (the hide and Seal have
+// one strength), and each ring's tooltip
+function slotLook(who, slot, el, cat) {
+  const kind = slot && slot.kind;
+  if (kind === 'sig') {
+    const sp = slot.sp;
+    return {
+      col: elemById(sp.el.elem).col,
+      icon: sigIcon(sp),
+      art: sp.el.elem,
+      img: WheelArt.abilityImg(sp.id), // its own icon once it's painted, else its element's with a star
+      star: true,
+      label: sigName(sp).split(' ')[0],
+      tip: t => ELEM_TIER_NAMES[t - 1] + sigName(sp) + ' · ' + sigCost(who, sp, t) + ' Mana'
+    };
+  }
+  if (kind === 'skin') {
+    const sk = skinOf(who);
+    return {
+      col: sk.col,
+      icon: sk.icon,
+      art: 'hide',
+      label: sk.name,
+      flat: true,
+      tip: () =>
+        sk.name + ' · ' + sk.cost + ' Mana, ' + SKIN_UPKEEP + ' a round · soaks ' + sk.soak + ' from blows'
+    };
+  }
+  if (kind === 'cleanse')
+    return {
+      col: '#e8d8a0',
+      icon: '✨',
+      art: 'cleanse',
+      label: 'Cleanse',
+      tip: t =>
+        CLEANSE_NAMES[t - 1] +
+        ' · ' +
+        ['1 curse', '2 curses', 'every curse'][t - 1] +
+        ' · ' +
+        elemCost(who, 'dispel', t) +
+        ' Mana'
+    };
+  if (kind === 'seal')
+    return {
+      col: '#f0cc6a',
+      icon: '🔒',
+      art: 'seal',
+      label: 'Seal',
+      flat: true,
+      tip: () =>
+        'Seal Ward · ' +
+        sealCost(who) +
+        ' Mana · your ' +
+        elemById(gs[who].shieldType).name +
+        ' ward stops wearing, and a dispel only breaks the seal'
+    };
+  return {
+    col: el.col,
+    icon: el.icon,
+    art: el.id,
+    label: el.name,
+    tip: t => ELEM_TIER_NAMES[t - 1] + el.name + ' · ' + elemCost(who, cat, t) + ' Mana'
+  };
+}
 const WHEEL_RINGS = [
   [38, 82],
   [82, 124],
   [124, 166]
 ];
+// The wheel is drawn as art (js/wheel_art.js): a stone disc, sectors shaded from the hub out in what fills
+// them, gold lines, a gold rim with the Arcana glyphs engraved round it, and line-art icons (no emoji)
+const WHEEL_ART_R = 166;
 function buildWheelSvg(who, cat) {
   const svg = document.getElementById('wheel-svg');
   const pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1);
   const step = (Math.PI * 2) / ELEMENTS.length;
-  let html = '';
+  let html = WheelArt.back(WHEEL_ART_R),
+    marks = '';
   ELEMENTS.forEach((el, i) => {
     const a0 = -Math.PI / 2 - step / 2 + i * step,
       a1 = a0 + step,
       am = (a0 + a1) / 2;
-    const sp = sigAt(who, cat, el.id),
+    const slot = slotAt(who, cat, el.id),
       banned = (seatCfg(who).forbidden || []).includes(el.id),
-      unlearnt = !banned && !sp && elemUnlearnt(who, el.id, cat),
+      unlearnt = !banned && !slot && elemUnlearnt(who, el.id, cat),
       why = unlearnt ? unlearntWhy(who, cat, el.id) : '';
+    // what fills the sector, drawn in its own colour (a Fire spell in the Dark slot is still fire)
+    const look = slotLook(who, slot, el, cat),
+      fill = WheelArt.grad(look.col, WHEEL_ART_R);
     WHEEL_RINGS.forEach(([r0, r1], t) => {
       const off = !sectorOk(who, cat, el.id, t + 1);
       const d = `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z`;
+      const tip = look.tip(t + 1) + (slot ? ' (in the ' + el.name + ' slot)' : '');
       html +=
-        `<path class="wseg${off ? ' off' : ''}${sp ? ' sig' : ''}" d="${d}" data-elem="${el.id}" data-tier="${t + 1}" ` +
-        `style="fill:${off ? '#2a2a33' : el.col};fill-opacity:${off ? 0.5 : [0.22, 0.42, 0.68][t]}">` +
-        `<title>${ELEM_TIER_NAMES[t]}${sp ? sigName(sp) : el.name} · ${why || (ringUnlearnt(who, t + 1) ? 'Ring not learnt yet' : (sp ? sigCost(who, sp, t + 1) : elemCost(who, cat, t + 1)) + ' Mana')}</title></path>`;
+        `<path class="wseg${off ? ' off' : ''}${slot ? ' sig' : ''}" d="${d}" data-elem="${el.id}" data-tier="${t + 1}" ` +
+        `style="fill:${banned ? '#1c1a26' : fill};fill-opacity:${banned ? 0.75 : off ? 0.16 : look.flat ? 0.7 : [0.45, 0.68, 0.92][t]}">` +
+        `<title>${why || (!look.flat && ringUnlearnt(who, t + 1) ? 'Ring not learnt yet' : tip)}</title></path>`;
     });
-    const label = banned
-      ? '⛔ ' + el.name
-      : unlearnt
-        ? '📖 ' + el.name
-        : sp
-          ? '★' + sigName(sp).split(' ')[0]
-          : el.name;
-    html += `<text class="wicon${banned || unlearnt ? ' wicon-banned' : ''}" x="${(145 * Math.cos(am)).toFixed(1)}" y="${(145 * Math.sin(am)).toFixed(1)}">${sp ? sigIcon(sp) : el.icon}</text>`;
+    const label = look.label;
+    const ix = 145 * Math.cos(am),
+      iy = 145 * Math.sin(am);
+    marks += WheelArt.icon(banned ? 'banned' : unlearnt ? 'unlearnt' : look.art, ix, iy, 26, {
+      col: banned ? '#ff6677' : unlearnt ? '#9a94a8' : '#fff4d6',
+      img: !banned && !unlearnt && look.img,
+      star: !banned && !unlearnt && look.star,
+      dim: banned
+    });
     const fs = label.length > 9 ? 7 : label.length > 7 ? 8 : 9; // eight sectors are narrow: long names shrink to stay off the icons
-    html += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : sp ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
+    marks += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : slot ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
   });
+  html += WheelArt.lines(WHEEL_RINGS, ELEMENTS.length) + marks + WheelArt.rim(WHEEL_ART_R, ELEMENTS.length);
   // The centre is the category's free Action (Attack / Guard / Grapple)
   const act = ACTIONS[cat],
     ph = physOf(who),
@@ -8714,8 +8887,10 @@ function buildWheelSvg(who, cat) {
           ? 'this round: block blows, counter an Attack'
           : 'beats a Guard; ' + Math.max(1, Math.round(ph.atk * ACT_RULES.grappleOther)) + ' dmg otherwise';
   html +=
-    `<g class="whub"><title>${act.name} · free · ${stat}</title><circle class="wcentre" r="36"/>` +
-    `<text class="wcentre-ico" y="-4">${act.icon}</text><text class="whub-name" y="16">${act.name}</text></g>`;
+    `<g class="whub"><title>${act.name} · free · ${stat}</title>` +
+    WheelArt.hub(34) +
+    WheelArt.icon(act.id, 0, -7, 24, { col: '#f0cc6a' }) +
+    `<text class="whub-name" y="15">${act.name}</text></g>`;
   svg.innerHTML = html;
 }
 function onWheelTap(e) {
@@ -8734,13 +8909,16 @@ function onWheelTap(e) {
 function canSkin(who) {
   const st = gs[who],
     k = knownOf(who);
-  return !(k && !k.skin) && !catLocked(who, 'protect') && st.mana >= skinOf(who).cost;
+  return (
+    !(k && !k.skin) && !!slotOf(who, 'skin') && !catLocked(who, 'protect') && st.mana >= skinOf(who).cost
+  );
 }
 function castSkin() {
   const who = gs.turnPlayer,
     sk = skinOf(who);
   if (!canSkin(who)) return;
-  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: 1 };
+  // A skin is cast with the outer ring's ritual (4 pairs), so it isn't a sure thing
+  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: SKIN_MG_TIER };
   gs.busy = true;
   const done = ok =>
     chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
@@ -8789,7 +8967,11 @@ function castAction(cat) {
 }
 function castElemental(cat, elemId, tier, self) {
   const who = gs.turnPlayer;
-  const sp = self ? null : sigAt(who, cat, elemId);
+  const slot = self ? null : slotAt(who, cat, elemId);
+  if (slot && slot.kind === 'skin') return castSkin();
+  if (slot && slot.kind === 'cleanse') return castElemental(cat, elemId, tier, true);
+  if (slot && slot.kind === 'seal') return castElemental('protect', elemId, 1, true);
+  const sp = slot && slot.sp;
   if (sp) {
     castSignature(sp.id, tier);
     return;
@@ -8798,9 +8980,12 @@ function castElemental(cat, elemId, tier, self) {
   if (
     seal
       ? !canSeal(who)
-      : elemCost(who, cat, tier) > gs[who].mana ||
-        catLocked(who, cat) ||
-        (self ? cleanseUnlearnt(who, tier) : elemForbidden(who, elemId, cat) || ringUnlearnt(who, tier))
+      : self
+        ? !canCleanse(who, tier)
+        : elemCost(who, cat, tier) > gs[who].mana ||
+          catLocked(who, cat) ||
+          elemForbidden(who, elemId, cat) ||
+          ringUnlearnt(who, tier)
   )
     return;
   const el = elemById(elemId);
@@ -9872,6 +10057,7 @@ function canSeal(who) {
   return (
     !catUnlearnt(who, 'protect') &&
     sealTargetable(who) &&
+    !!sealSlot(who) &&
     !catLocked(who, 'protect') &&
     !hasFreeSpell(who) &&
     gs[who].mana >= sealCost(who)
@@ -11170,8 +11356,8 @@ function aiComboPick(who, tgt) {
     if (!elemCanPick(who, 'dispel')) return null;
     let tier = Math.min(3, lasting.length);
     while (tier > 1 && elemCost(who, 'dispel', tier) > me.mana) tier--;
-    return elemCost(who, 'dispel', tier) <= me.mana
-      ? { type: 'el', cat: 'dispel', elem: 'arcane', tier, self: true, target: who, ok }
+    return canCleanse(who, tier)
+      ? { type: 'el', cat: 'dispel', elem: slotOf(who, 'cleanse'), tier, self: true, target: who, ok }
       : null;
   };
   if (effectsOf(me, 'absorbNext').some(e => e.keep)) {
@@ -11268,9 +11454,7 @@ function aiFortress(who, smart) {
   if (!me.wardSealed || wardLayers(me) >= WARD_RULES.layers || _rng() >= AI_FORTRESS.layer * rate)
     return null;
   const opp = gs[aiPickTarget(who)];
-  let els = ELEMENTS.map(e => e.id).filter(
-    e => e !== me.shieldType && !sigAt(who, 'protect', e) && sectorOk(who, 'protect', e, 2)
-  );
+  let els = ELEMENTS.map(e => e.id).filter(e => e !== me.shieldType && plainOk(who, 'protect', e, 2));
   if (!els.length) return null;
   const kindEls = els.filter(e => wardKind(e) === aiWantWardKind(who, aiPickTarget(who)));
   if (kindEls.length) els = kindEls;
@@ -11421,7 +11605,7 @@ function aiBladeWard(who, ok) {
   if (!blades.length || wardHpOfKind(gs[who], 'magic') >= AI_ENCOUNTER.bladeWardHp) return null;
   const bad = blades.map(f => opposedElem(gearOf(f).blade.elem || 'arcane'));
   const els = ELEMENTS.map(e => e.id).filter(
-    e => wardKind(e) === 'magic' && !bad.includes(e) && sectorOk(who, 'protect', e, 1)
+    e => wardKind(e) === 'magic' && !bad.includes(e) && plainOk(who, 'protect', e, 1)
   );
   if (!els.length) return null;
   const elem = els.includes(gs[who].shieldType) ? gs[who].shieldType : els[Math.floor(_rng() * els.length)];
@@ -11708,10 +11892,11 @@ function elemAIChooseCore(who) {
     }
   }
 
-  // Each sector of the wheel is a plain element or one of this character's signature spells
-  const sectors = ELEMENTS.map(e => ({ elem: e.id, sp: sigAt(who, cat, e.id) })).filter(x =>
-    sectorOk(who, cat, x.elem, 1)
-  );
+  // Each sector of the wheel is a plain element or one of this character's signature spells (the hide,
+  // Cleanse and Seal sectors are weighed above, through their own picks)
+  const sectors = ELEMENTS.map(e => ({ elem: e.id, slot: slotAt(who, cat, e.id) }))
+    .filter(x => (!x.slot || x.slot.kind === 'sig') && sectorOk(who, cat, x.elem, 1))
+    .map(x => ({ elem: x.elem, sp: x.slot ? x.slot.sp : null }));
   let plain = sectors.filter(x => !x.sp);
   let sigs = sectors.filter(x => x.sp && aiSigSensible(who, x.sp, tgt));
   if (allBlows && cat === 'protect') {
@@ -11725,12 +11910,12 @@ function elemAIChooseCore(who) {
     );
     if (!sigs.length) return { type: 'el', cat: 'protect', act: 'guard', target: tgt, ok: true };
   }
-  const cleanseOk = cat === 'dispel' && myCurses && elemCost(who, 'dispel', 1) <= me.mana;
+  const cleanseOk = cat === 'dispel' && myCurses && canCleanse(who, 1);
   // Cleanse at the ring that clears what's on us (1 / 2 / all), or the biggest we can afford
   const cleanse = () => {
     let tier = smart ? Math.min(3, cursesOf(me).length) : 1;
     while (tier > 1 && elemCost(who, 'dispel', tier) > me.mana) tier--;
-    return { type: 'el', cat, elem: 'arcane', tier, self: true, target: who, ok };
+    return { type: 'el', cat, elem: slotOf(who, 'cleanse'), tier, self: true, target: who, ok };
   };
   if (cleanseOk && ((smart && effectsOf(me, 'bewitch').length) || (!oppWard && !oppBuffs)) && _rng() < 0.7)
     return cleanse();
@@ -17125,10 +17310,239 @@ function updateActionBar(cfg) {
     const btn = document.getElementById('bel-' + cat);
     btn.style.borderColor = cfg.col;
     btn.style.color = cfg.col;
-    document.getElementById('bel-' + cat + '-cost').textContent = hasFreeSpell(who)
+    // the free Action's line icon (js/wheel_art.js), then the wheel's ring costs
+    document.getElementById('bel-' + cat + '-cost').innerHTML = hasFreeSpell(who)
       ? '✨ Free!'
-      : ACTIONS[cat].icon + ' free · ' + elemCost(who, cat, 1) + '–' + elemCost(who, cat, 3) + ' Mana';
+      : `<svg class="abtn-act" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${ACTIONS[cat].id}"/></svg> free · ` +
+        elemCost(who, cat, 1) +
+        '–' +
+        elemCost(who, cat, 3) +
+        ' Mana';
   });
+}
+
+// ── THE SPELL BOOK: where each ability sits on its wheel (outside battle) ──
+// One wheel per category, a sector per element. Tap an ability (on the wheel or in the list), then a
+// sector of the same wheel to move it there; one already there swaps into its old place. Banned
+// sectors take nothing. Saved per profile and wizard (spellbookSet); the AI keeps the default.
+// Explore opens it for your own wizard with `own` = {cfg, lo, owner, onSave(lo|null)}: that one wizard
+// only, kept in the Explore save instead of the profile.
+const sb = { key: null, lo: null, sel: null, own: null };
+const SB_CATS = ['damage', 'protect', 'dispel'];
+function sbOwner() {
+  return spellbookOwner(hasProfiles() && Profiles.active() ? Profiles.active().id : null);
+}
+function sbItems(cfg) {
+  return loadoutItems(cfg).map(it => {
+    if (it.sp) return Object.assign(it, { name: sigName(it.sp), icon: sigIcon(it.sp), elem: it.sp.el.elem });
+    if (it.id === 'skin') {
+      const sk = Object.assign({}, SKIN_DEFAULT, cfg.skin || {});
+      return Object.assign(it, { name: sk.name, icon: sk.icon, col: sk.col, skin: sk });
+    }
+    return Object.assign(it, { name: 'Cleanse Self', icon: '✨', col: '#e8d8a0' });
+  });
+}
+function openSpellbook(key, own) {
+  const keys = Object.keys(CHAR_DEFS);
+  sb.own = own || null;
+  sb.key = own ? key : keys.includes(key) ? key : keys[0];
+  sb.sel = null;
+  sbLoad();
+  const ov = document.getElementById('spellbook-overlay');
+  ov.classList.toggle('own', !!own);
+  ov.classList.add('show');
+  renderSpellbook();
+}
+function sbCfg() {
+  return sb.own ? sb.own.cfg : CHAR_DEFS[sb.key];
+}
+function sbLoad() {
+  sb.lo = resolveLoadout(sbCfg(), sb.own ? sb.own.lo : spellbookGet(sbOwner(), sb.key));
+}
+function sbSave() {
+  const def = resolveLoadout(sbCfg(), null);
+  const same = Object.keys(def).every(k => def[k] === sb.lo[k]),
+    lo = same ? null : Object.assign({}, sb.lo);
+  if (sb.own) {
+    sb.own.lo = lo;
+    sb.own.onSave(lo);
+  } else spellbookSet(sbOwner(), sb.key, lo);
+}
+function sbStep(d) {
+  const keys = Object.keys(CHAR_DEFS);
+  sb.key = keys[(keys.indexOf(sb.key) + d + keys.length) % keys.length];
+  sb.sel = null;
+  sbLoad();
+  renderSpellbook();
+}
+function sbItemAt(items, cat, elem) {
+  return items.find(it => it.cat === cat && sb.lo[it.id] === elem) || null;
+}
+function sbTap(cat, elem) {
+  const cfg = sbCfg(),
+    items = sbItems(cfg),
+    here = sbItemAt(items, cat, elem),
+    sel = sb.sel && items.find(it => it.id === sb.sel);
+  if ((cfg.forbidden || []).includes(elem)) return;
+  if (sel && sel.cat === cat && (!here || here.id !== sel.id)) {
+    const from = sb.lo[sel.id];
+    sb.lo[sel.id] = elem;
+    if (here) sb.lo[here.id] = from; // swap places
+    sb.sel = null;
+    sbSave();
+  } else sb.sel = here && (!sel || here.id !== sel.id) ? here.id : null;
+  renderSpellbook();
+}
+function sbWheelSvg(cfg, cat, items) {
+  const R0 = 26,
+    R1 = 92,
+    step = (Math.PI * 2) / ELEMENTS.length,
+    pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1),
+    sel = sb.sel && items.find(it => it.id === sb.sel),
+    aiming = sel && sel.cat === cat,
+    ART = { skin: 'hide', cleanse: 'cleanse' };
+  let html = WheelArt.back(R1),
+    marks = '';
+  ELEMENTS.forEach((el, i) => {
+    const a0 = -Math.PI / 2 - step / 2 + i * step,
+      a1 = a0 + step,
+      am = (a0 + a1) / 2,
+      banned = (cfg.forbidden || []).includes(el.id),
+      it = banned ? null : sbItemAt(items, cat, el.id),
+      unl = !banned && !it && !!cfg.known && !(cfg.known.elems || []).includes(el.id),
+      col = it ? it.col || elemById(it.elem).col : el.col,
+      cls =
+        'sb-seg' +
+        (banned ? ' off' : '') +
+        (it ? ' item' : '') +
+        (it && it.id === sb.sel ? ' sel' : '') +
+        (aiming && !banned && !(it && it.id === sb.sel) ? ' target' : '');
+    const d = `M${pt(R0, a0)} L${pt(R1, a0)} A${R1} ${R1} 0 0 1 ${pt(R1, a1)} L${pt(R0, a1)} A${R0} ${R0} 0 0 0 ${pt(R0, a0)} Z`;
+    const tip = banned
+      ? el.name + ': banned'
+      : it
+        ? it.name + ' (in the ' + el.name + ' slot)'
+        : 'Plain ' + el.name + ' ' + ELEM_CATS[cat].verb + (unl ? ' (not learnt yet)' : '');
+    html +=
+      `<path class="${cls}" d="${d}" data-cat="${cat}" data-elem="${el.id}" ` +
+      `style="fill:${banned ? '#1c1a26' : WheelArt.grad(col, R1)};fill-opacity:${banned ? 0.75 : it ? 0.95 : unl ? 0.2 : 0.42}"><title>${tip}</title></path>`;
+    const ix = 70 * Math.cos(am),
+      iy = 70 * Math.sin(am),
+      nx = (45 * Math.cos(am)).toFixed(1),
+      ny = (45 * Math.sin(am)).toFixed(1);
+    marks += WheelArt.icon(
+      banned ? 'banned' : it ? ART[it.id] || it.elem : unl ? 'unlearnt' : el.id,
+      ix,
+      iy,
+      17,
+      {
+        col: banned ? '#ff6677' : unl ? '#9a94a8' : '#fff4d6',
+        img: it && it.sp && WheelArt.abilityImg(it.id),
+        star: !!(it && it.sp),
+        dim: banned
+      }
+    );
+    const nm = it ? it.name.split(' ')[0] : el.name; // an ability shows its own name; hover says whose slot it took
+    marks += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${nm.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${nm}</text>`;
+  });
+  html +=
+    WheelArt.lines([[R0, R1]], ELEMENTS.length) +
+    marks +
+    WheelArt.rim(R1, ELEMENTS.length, { band: 10 }) +
+    WheelArt.hub(R0 - 3) +
+    WheelArt.icon(cat, 0, 0, 22, { col: '#f0cc6a' });
+  return `<svg class="sb-wheel" viewBox="-106 -106 212 212">${html}</svg>`;
+}
+// a WheelArt icon inline in HTML (chips, headings), with the signature star if asked
+function sbIco(id, star, img) {
+  WheelArt.install();
+  if (img) return `<img class="sb-inline sb-inline-img" src="${img}" alt="">`;
+  return (
+    `<svg class="sb-inline" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>` +
+    (star
+      ? `<svg class="sb-inline sb-inline-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-star"/></svg>`
+      : '')
+  );
+}
+function renderSpellbook() {
+  const cfg = sbCfg(),
+    items = sbItems(cfg),
+    sel = sb.sel && items.find(it => it.id === sb.sel),
+    prof = hasProfiles() && Profiles.active();
+  document.getElementById('sb-face').src =
+    sb.own && cfg.face ? cfg.face : 'portraits/small/' + sb.key + '.jpg';
+  const nm = document.getElementById('sb-name');
+  nm.textContent = cfg.name;
+  nm.style.color = cfg.col || '#f0cc6a';
+  document.getElementById('sb-owner').textContent = sb.own
+    ? sb.own.owner
+    : prof
+      ? prof.name + "'s spell book"
+      : 'Guest spell book (make a profile to keep your own)';
+  document.getElementById('sb-wheels').innerHTML = SB_CATS.map(cat => {
+    const list = items.filter(it => it.cat === cat);
+    return (
+      `<div class="sb-cat"><div class="sb-cat-title">${sbIco(cat)} ${ELEM_CATS[cat].name}</div>` +
+      sbWheelSvg(cfg, cat, items) +
+      `<div class="sb-chips">` +
+      (list.length
+        ? list
+            .map(
+              it =>
+                `<button class="sb-chip${it.id === sb.sel ? ' sel' : ''}" data-id="${it.id}" type="button">` +
+                `${sbIco(it.id === 'skin' ? 'hide' : it.id === 'cleanse' ? 'cleanse' : it.elem, !!it.sp, it.sp && WheelArt.abilityImg(it.id))} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
+            )
+            .join('')
+        : '<span class="sb-none">No abilities on this wheel</span>') +
+      `</div></div>`
+    );
+  }).join('');
+  const lostName = it => {
+    const e = elemById(sb.lo[it.id]);
+    return e ? e.name : '?';
+  };
+  document.getElementById('sb-help').innerHTML = sel
+    ? `<b>${sbIco(sel.id === 'skin' ? 'hide' : sel.id === 'cleanse' ? 'cleanse' : sel.elem)} ${sel.name}</b>` +
+      (sel.elem ? ` is a ${elemById(sel.elem).name} spell wherever it sits.` : '.') +
+      ` It's in the ${lostName(sel)} slot, so you can't cast a plain ${lostName(sel)} ${ELEM_CATS[sel.cat].verb.toLowerCase()}.` +
+      ` <b>Tap another sector of the ${ELEM_CATS[sel.cat].name} wheel</b> to move it there (an ability there swaps places).`
+    : "Every ability takes a sector of its wheel, and that element's plain spell gives way to it. <b>Tap an ability</b>, then a sector of the same wheel to move it. Banned sectors (⛔) take nothing. Seal Ward has no sector: while your ward is unsealed, its own element's sector seals it.";
+}
+// a made wizard's hide or Cleanse it hasn't learnt yet (it still takes its sector, ready for when it does)
+function sbUnlearnt(cfg, it) {
+  const k = cfg.known;
+  if (!k) return false;
+  if (it.id === 'skin') return !k.skin;
+  if (it.id === 'cleanse') return !(k.cats || []).includes('dispel') || !knowsGlyphs(k, GLYPH_SETS.dispel);
+  return false;
+}
+function closeSpellbook() {
+  document.getElementById('spellbook-overlay').classList.remove('show');
+}
+function sbReset() {
+  if (sb.own) {
+    sb.own.lo = null;
+    sb.own.onSave(null);
+  } else spellbookSet(sbOwner(), sb.key, null);
+  sb.sel = null;
+  sbLoad();
+  renderSpellbook();
+}
+function wireSpellbook() {
+  const ov = document.getElementById('spellbook-overlay');
+  ov.addEventListener('click', e => {
+    const seg = e.target.closest('.sb-seg');
+    if (seg) return sbTap(seg.dataset.cat, seg.dataset.elem);
+    const chip = e.target.closest('.sb-chip');
+    if (chip) {
+      sb.sel = sb.sel === chip.dataset.id ? null : chip.dataset.id;
+      return renderSpellbook();
+    }
+  });
+  document.getElementById('sb-prev').addEventListener('click', () => sbStep(-1));
+  document.getElementById('sb-next').addEventListener('click', () => sbStep(1));
+  document.getElementById('sb-reset').addEventListener('click', sbReset);
+  document.getElementById('sb-done').addEventListener('click', closeSpellbook);
 }
 
 // ── BUTTON WIRING ──────────────────────────────────────────
@@ -17764,7 +18178,19 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: "Magic and blows are different things. A ward, in any element, stops magic — and a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide — the button under the Protection wheel: it soaks blows until it's used up or dispelled. It costs 1 mana of upkeep every round end, so save it for fighters, claws and swords: against a wizard who casts, magic is the better buy. Or Guard, in the middle of the wheel, for one round: you block their blows and counter an Attack, though a Grapple gets through. A ward stays up until it runs out. It wears a little every round, and strikes, dispels and damage over time — burns, plague — wear it down too. Recasting a ward's element tops it up, up to half again what that cast gives. A ward in a new element goes on over the old one — two layers at most — and a blow that breaks the outer one carries on into the one beneath. Only a Greater dispel cuts through more than one layer. Two layers make a Bulwark: while one ward stands over another, every strike wears it only half as much — though a dispel still cuts it as usual. And 🔒 Seal Ward, on the Protection wheel, seals your outer ward: it stops wearing, and a dispel — even a Greater one — only breaks the seal. Your rival needs a second dispel for the ward itself."
+      text: "A ward, in any element, stops magic, not blows: a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide. It soaks them until it's used up, for 1 mana a round, so save it for fighters and claws."
+    },
+    {
+      key: 'weizan',
+      text: 'Or Guard, in the middle of the Protection wheel. For one round you block blows and counter an Attack, though a Grapple gets through.'
+    },
+    {
+      key: 'durin',
+      text: 'A ward lasts until it runs out. It wears a little every round, and strikes, dispels and burns wear it more. Cast a new element over it for a second layer: while two stand, strikes wear it half as much.'
+    },
+    {
+      key: 'eldrin',
+      text: "Cast your ward's element again and it seals instead: a sealed ward stops wearing, and a dispel only breaks the seal. Once it's sealed, the same cast tops it up."
     },
     {
       key: 'mary',
@@ -17772,7 +18198,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'sylvara',
-      text: "Each wizard's own spells take over some sectors of the wheel — they're outlined in gold, and listed under the wheel with their costs. That's where a wizard's personality shows."
+      text: "Every wizard has abilities of their own, and some everyone shares, like Steelhide and Cleanse. Each takes a sector of its wheel, outlined in gold, in place of that element's plain spell. Choose which in your 📖 spell book, outside a duel."
     }
   ],
   enchant: [
@@ -17790,7 +18216,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'mary',
-      text: "Cursed? Open the Dispel wheel and pick a Cleanse Self button: 1 curse, 2 curses or all of them, at that ring's Dispel cost. It always clears the worst first."
+      text: "Cursed? Open the Dispel wheel and tap ✨ Cleanse, in the sector your spell book gave it: the inner ring clears 1 curse, the middle 2, the outer all of them, at that ring's Dispel cost. It always clears the worst first."
     },
     {
       key: 'sylvara',
@@ -18764,6 +19190,11 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pick-frederick').addEventListener('click', () => showWizardDetail('frederick'));
   document.getElementById('pick-nerissa').addEventListener('click', () => showWizardDetail('nerissa'));
 
+  wireSpellbook();
+  document
+    .getElementById('wd-book')
+    .addEventListener('click', () => openSpellbook(document.getElementById('wd-choose').dataset.key));
+  document.getElementById('btn-duel-book').addEventListener('click', () => openSpellbook(p1Key));
   document.getElementById('wd-back').addEventListener('click', () => {
     document.getElementById('wizard-detail').classList.remove('active');
   });

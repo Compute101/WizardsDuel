@@ -1080,3 +1080,11 @@ Sim, Normal AI, 160 games a matchup:
 | … and Mary HP 62 → 58, Sylvara 68 → 64, Mordant 53 → 56 (adopted) | 45.2–56.3% | |
 
 In field battles, Entangle also roots its target (no move that round), healers cast Regen on hurt allies, and tapping a caster shows blue dotted threads to every spell they keep up.
+
+## Loadouts and the spell book
+
+The user's change: an ability no longer has to take its own element's sector. Each ability takes a sector of its wheel of the player's choosing, set in a spell book outside battle, and the element it displaces loses its plain spell on that wheel. So a Fire Shield needn't cost you the Fire ward. Every wizard also slots its hide (Protection) and Cleanse Self (Dispel), each displacing an element; the hide has one strength (4-pair ritual) whatever ring, Cleanse keeps its three rings. Banned elements can't hold an ability. Seal Ward has no sector: while the outer ward is unsealed, casting its element again seals it instead, and once sealed it tops up as before.
+
+Roster defaults (in `characters.json`, `loadout`) keep each wizard's favoured elements, usually its abilities' own, and boot what it cares least about; the AI always plays them. The AI's own element use (sim) was nearly flat, 2–4% of picks per element, so the defaults went by theme, with the user's picks for the unclear ones.
+
+Balance (80 games a matchup, Normal AI): old rules 43.8–56.8%; loadouts 43.8–60.6% (Nerissa, who now keeps her Water spells); Nerissa HP 55 → 52, Ponder 69 → 66, Gnash 55 → 57, Skadi 55 → 57, Durin 67 → 69: 44.0–57.1%.

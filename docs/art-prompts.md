@@ -472,6 +472,252 @@ the attached figures. Hard pixel edges, no glow halo around the figure. Plain fl
 anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1h. Ability icons (the spell wheel)
+
+**Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small
+gold star (`js/wheel_art.js`). **Goes to:** `sprites/icons/abilities/<spell id>.png`, cut from one picture per
+wizard saved as `sprites/icons/abilities/source/<wizard key>.png` by `python3 tools/cut_ability_icons.py`, which
+also writes the `index.json` the game reads; an icon shows on the next load. **Used by:** `slotLook` and
+`sbWheelSvg` in `js/game.js` (`WheelArt.abilityImg`).
+
+One picture per wizard: their three abilities as three emblems in a row, left to right in the order given (the
+cutter names them in that order; it keys out whatever flat colour the corners are, so the wizards with green
+abilities use magenta). They're drawn about 26 px across on a phone, so each emblem needs a bold, simple
+silhouette. **Attach as a style reference:** the first sheet you're happy with, for every sheet after it, so they
+match; for the first, a screenshot of the spell wheel (so it suits the gold-and-purple frame).
+
+**Eldrin, The Stalwart** → save as `sprites/icons/abilities/source/eldrin.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Eldrin, The Stalwart. Left to right:
+1. "Shield": a tall kite shield of shimmering violet arcane light with a glowing rune at its heart; colours violet and blue.
+2. "Counter": a small round buckler crackling with forked yellow-white lightning that leaps outward; colours bright yellow-white.
+3. "Ward": a frost-blue sigil ring with an eye at its centre, rimed with ice crystals, unbroken and calm; colours pale icy cyan.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Malachar, The Relentless** → save as `sprites/icons/abilities/source/mal.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Malachar, The Relentless. Left to right:
+1. "Empower": a clenched fist wreathed in rising orange flame, power gathering in it; colours fiery orange and red.
+2. "Blood Pact": a dagger over an open palm, drops of dark blood falling into a violet glow; colours deep purple and black.
+3. "Drain": a crimson-and-purple spiral of blood motes being drawn into a skeletal hand; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Sylvara, The Verdant** → save as `sprites/icons/abilities/source/sylvara.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Sylvara, The Verdant. Left to right:
+1. "Regen": a green sprouting seedling cradled in a leaf, soft healing glow; colours stone grey and earthy brown.
+2. "Entangle": thorny green vines knotted round each other into a tight snare; colours stone grey and earthy brown.
+3. "Vine Whip": a lashing thorned vine whip curling through the air; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Aurelia, The Radiant** → save as `sprites/icons/abilities/source/aurelia.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Aurelia, The Radiant. Left to right:
+1. "Foresight": a golden all-seeing eye inside a starburst, rays of yellow light; colours bright yellow-white.
+2. "Time Drain": a cracked hourglass with violet sand trickling out and fading; colours violet and blue.
+3. "Rewind": a clock dial with its hands spinning backwards, violet light and a curved arrow; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Gnash, The Feral** → save as `sprites/icons/abilities/source/gnash.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Gnash, The Feral. Left to right:
+1. "War Paint": a fierce tribal face-paint mark: three claw stripes in earthy ochre over a stone disc; colours stone grey and earthy brown.
+2. "Savage Charge": a charging boar-tusked silhouette with dust trailing behind, earthy brown; colours stone grey and earthy brown.
+3. "Frenzy": a snarling fanged maw framed by flickering red-orange flames; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Cinder, The Volatile** → save as `sprites/icons/abilities/source/cinder.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Cinder, The Volatile. Left to right:
+1. "Fireball": a blazing fireball with a white-hot core and trailing orange flames; colours fiery orange and red.
+2. "Flame Shield": a round shield made of swirling fire, flames licking off its rim; colours fiery orange and red.
+3. "Candle": a single melting black candle with a sinister orange flame; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Skadi, The Permafrost** → save as `sprites/icons/abilities/source/skadi.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Skadi, The Permafrost. Left to right:
+1. "Ice Lance": a long jagged spear of blue ice, frost trailing behind it; colours pale icy cyan.
+2. "Frost Armor": a pale-blue breastplate of ice crystals with frost rising off it; colours pale icy cyan.
+3. "Blizzard": a swirling snowstorm cloud spitting snowflakes and icy wind; colours pale icy cyan.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Zakkit, The Warpstorm** → save as `sprites/icons/abilities/source/zakkit.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Zakkit, The Warpstorm. Left to right:
+1. "Warp-Charge": a sparking metal coil charged with sickly green-and-yellow warp lightning; colours bright yellow-white.
+2. "Warp Lightning": a jagged green-tinged lightning bolt splitting into three forks; colours bright yellow-white.
+3. "Warpstone Curse": a glowing green warpstone shard cracked with crackling energy; colours bright yellow-white.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mary, The Devoted** → save as `sprites/icons/abilities/source/mary.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mary, The Devoted. Left to right:
+1. "Heal": a pair of open hands beneath a radiant golden-white cross of light; colours violet and blue.
+2. "Purge": a bright white flame burning away black wisps of curse; colours violet and blue.
+3. "Radiant": a holy sunburst with a golden spear of light striking down from it; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mordant, The Defiler** → save as `sprites/icons/abilities/source/mordant.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mordant, The Defiler. Left to right:
+1. "Agony": a screaming twisted face in black smoke with purple tears; colours deep purple and black.
+2. "Silence": a sealed lips mark with a violet rune-lock across them; colours violet and blue.
+3. "Corruption": a rotting leaf turning to black ooze, sickly brown-green; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Ponder, The Apprentice** → save as `sprites/icons/abilities/source/ponder.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Ponder, The Apprentice. Left to right:
+1. "Vanish": a wizard hat fading into violet smoke and glittering motes; colours violet and blue.
+2. "Mana Siphon": a funnel of blue mana motes being sucked into a small flask; colours violet and blue.
+3. "Blink": a figure-silhouette splitting into two with a crackling yellow flash between them; colours bright yellow-white.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Durin, The Stoneheart** → save as `sprites/icons/abilities/source/durin.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Durin, The Stoneheart. Left to right:
+1. "Bedrock": a massive square stone block carved with a dwarven rune, solid and grey; colours stone grey and earthy brown.
+2. "Stonesoul": a heart carved of stone glowing faint violet in its cracks; colours violet and blue.
+3. "Rockfall": a cluster of heavy boulders tumbling down with dust; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Weizan, The Bladecaller** → save as `sprites/icons/abilities/source/weizan.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Weizan, The Bladecaller. Left to right:
+1. "Conjure Blade": a single glowing steel sword hovering point down, surrounded by faint runes; colours stone grey and earthy brown.
+2. "Bladestorm": a whirling ring of flying steel swords; colours stone grey and earthy brown.
+3. "Iron Patience": a calm closed-eye face mask of iron, meditative and stern; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Gretch, The Festering** → save as `sprites/icons/abilities/source/gretch.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Gretch, The Festering. Left to right:
+1. "Plague": a bubbling green plague flask with a skull-shaped cork, toxic fumes; colours deep purple and black.
+2. "Maggot Cloud": a cloud of buzzing flies around a rotting mushroom, sickly green-brown; colours stone grey and earthy brown.
+3. "Bone Totem": a crude totem pole of stacked skulls and bones, glowing green eyes; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Valdris, The Undying** → save as `sprites/icons/abilities/source/valdris.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Valdris, The Undying. Left to right:
+1. "Raise Dead": a skeletal hand bursting up out of cracked earth, purple glow; colours deep purple and black.
+2. "Necrotic Drain": a purple spiral of souls being drawn into a dark open hand; colours deep purple and black.
+3. "Soul Tithe": a coin with a skull face on it, wisps of soul rising from it; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mirel, The Deceiver** → save as `sprites/icons/abilities/source/mirel.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mirel, The Deceiver. Left to right:
+1. "Simulacrum": two mirrored masks, one solid, one a violet ghostly copy; colours violet and blue.
+2. "Bewitch": a heart pierced by a violet ribbon of enchantment, swirling hypnotic; colours violet and blue.
+3. "Feint": a playing card turning into a violet dagger mid-air; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Thessaly, The Gilded** → save as `sprites/icons/abilities/source/thessaly.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Thessaly, The Gilded. Left to right:
+1. "Enthral": a hypnotic golden spiral eye with a puppet string hanging from it; colours violet and blue.
+2. "Arcane Weave": violet threads woven into a glowing knot over a spindle; colours violet and blue.
+3. "Spellbind": a book bound tight with dark chains and a padlock; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Korvath, The Wyrmlord** → save as `sprites/icons/abilities/source/korvath.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Korvath, The Wyrmlord. Left to right:
+1. "Dragon Scales": overlapping red dragon scales forming a shield, ember glow between them; colours fiery orange and red.
+2. "Wyrmfire Breath": a dragon head in profile breathing a jet of fire; colours fiery orange and red.
+3. "Ancient Wrath": a huge dragon claw slashing with three gouges, earthy brown and red; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Fizzwick, The Concoctor** → save as `sprites/icons/abilities/source/fizzwick.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Fizzwick, The Concoctor. Left to right:
+1. "Caustic Bomb": a round glass bomb with a lit fuse, bubbling green poison inside; colours deep purple and black.
+2. "Volatile Tonic": a corked potion bottle with swirling half-red half-blue liquid, sparking; colours stone grey and earthy brown.
+3. "Unstable Concoction": a cracked flask erupting with chaotic violet-and-gold magic; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Nyxara, The Hollow** → save as `sprites/icons/abilities/source/nyxara.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Nyxara, The Hollow. Left to right:
+1. "Singularity": a tiny black hole with a purple rift tearing open around it; colours deep purple and black.
+2. "Gravity Well": a downward spiral vortex pulling stones and light into darkness; colours deep purple and black.
+3. "Event Horizon": a black sphere ringed by a blazing violet accretion halo; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Daveron, The Gravelord** → save as `sprites/icons/abilities/source/daveron.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Daveron, The Gravelord. Left to right:
+1. "Raise Graveguard": an armoured skeleton knight helm with glowing purple eye slits; colours deep purple and black.
+2. "Vanhal's Danse Macabre": two dancing skeletons hand in hand within a violet ring; colours violet and blue.
+3. "Curse of the Years": a withered hand holding an ageing hourglass, sand turned to dust; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Frederick, The Black** → save as `sprites/icons/abilities/source/frederick.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Frederick, The Black. Left to right:
+1. "Doom Bolt": a purple-black fireball with a skull shape in the flames; colours deep purple and black.
+2. "Infernal Gate": a burning arched portal of fire with darkness inside; colours fiery orange and red.
+3. "Blue Fire": a fierce column of blue fire with white-hot core; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Nerissa, of the Deep** → save as `sprites/icons/abilities/source/nerissa.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Nerissa, of the Deep. Left to right:
+1. "Summon Fathom": a sleek grey shark circling, sea-blue glow and drifting bubbles; colours deep sea blue and teal.
+2. "Blood in the Water": a shark fin cutting through water with a red bloom of blood; colours deep sea blue and teal.
+3. "Undertow": a dark whirlpool dragging down a hand reaching from the water; colours deep sea blue and teal.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+---
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
