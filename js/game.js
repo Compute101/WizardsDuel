@@ -8812,7 +8812,7 @@ function castElemental(cat, elemId, tier, self) {
     tier,
     glyphs: cat === 'damage' ? ELEM_GLYPHS[elemId] : undefined
   };
-  const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier, self, ok });
+  const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier: mgTakeTier(tier), self, ok });
   gs.busy = true;
   if (kidCast()) commit(true);
   else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
@@ -8956,7 +8956,10 @@ function castSignature(id, tier) {
     const commit = ok =>
       chooseTarget(
         who,
-        Object.assign({ type: 'el', cat: el.cat, elem: elemId, tier, sig: id, ok }, call ? { call } : {})
+        Object.assign(
+          { type: 'el', cat: el.cat, elem: elemId, tier: mgTakeTier(tier), sig: id, ok },
+          call ? { call } : {}
+        )
       );
     if (kidCast()) commit(true);
     else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
@@ -12638,25 +12641,88 @@ function setDpadVisible(v) {
 // 8 tiles (4 glyph pairs) arranged in a ring. 3 strikes before failure.
 // ── MINIGAME PACING (shared) ───────────────────────────────
 // Every casting minigame: MG_WATCH_MS to study the glyphs, then MG_INPUT_S to enter them.
-const MG_WATCH_MS = 5000,
-  MG_INPUT_S = 5;
-// Glyph count follows cast strength: spell.tier 1 (inner ring) … 3 (outer ring) → 2…4 glyphs.
-// Casts without a tier use the middle ring.
-function mgSeqLen(spell) {
-  return Math.max(1, Math.min(3, spell.tier || 2)) + 1;
+// They're set per cast by mgPace (the first line of every glyph launcher): 5 s and 5 s for up to
+// four glyphs; a longer hard-mode sequence gets more of both (MG_STEP_MS a glyph, MG_CHUNK_GAP_MS
+// between chunks, a second to enter each glyph and one to spare).
+let MG_WATCH_MS = 5000,
+  MG_INPUT_S = 5,
+  MG_GLYPH_MS = 2500; // every sequence glyph stays on screen at least this long
+// Hard mode is a memory game like recalling a telephone number: inner / middle / outer ring ask for
+// 4 / 5 / 7 glyphs, shown in chunks (MG_CHUNKS: 3+2, 3+4) with a pause between, repeats allowed but
+// never the same glyph twice running. Easy and normal stay 2 / 3 / 4.
+const MG_HARD_LEN = [4, 5, 7],
+  MG_CHUNKS = { 5: [3, 2], 6: [3, 3], 7: [3, 4] },
+  MG_STEP_MS = 900,
+  MG_CHUNK_GAP_MS = 700;
+// The cast in progress: {tier, n, chunks} (null for the tile match), and the ring a partly woven
+// hard-mode cast landed at (mgLanded, read once by mgTakeTier).
+let mgCur = null,
+  mgLanded = null;
+function mgTierOf(spell) {
+  return Math.max(1, Math.min(3, spell.tier || 2));
 }
-// Easy: the spell's canonical word (spell.glyphs overrides it), trimmed to length. Normal/hard: random from the spell's glyphs.
+// Glyph count follows cast strength: spell.tier 1 (inner ring) … 3 (outer ring). Casts without a tier
+// use the middle ring.
+function mgSeqLen(spell) {
+  const t = mgTierOf(spell);
+  return diffName === 'hard' ? MG_HARD_LEN[t - 1] : t + 1;
+}
+function mgPace(spell) {
+  mgLanded = null;
+  const n = spell ? mgSeqLen(spell) : 0;
+  mgCur = spell ? { tier: mgTierOf(spell), n, chunks: (n > 4 && MG_CHUNKS[n]) || [n] } : null;
+  MG_GLYPH_MS = 2500;
+  if (n > 4) {
+    MG_WATCH_MS = 300 + (n - 1) * MG_STEP_MS + (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS + MG_GLYPH_MS;
+    MG_INPUT_S = n + 1;
+  } else {
+    MG_WATCH_MS = 5000;
+    MG_INPUT_S = 5;
+  }
+}
+// Which chunk sequence glyph i is in (0 with no chunks)
+function mgChunkOf(i, n) {
+  if (!mgCur || mgCur.n !== n) return 0;
+  let c = 0,
+    end = mgCur.chunks[0];
+  while (i >= end && c < mgCur.chunks.length - 1) end += mgCur.chunks[++c];
+  return c;
+}
+// The extra wait before glyph i: a pause after each finished chunk
+function mgGapBefore(i) {
+  return mgCur ? mgChunkOf(i, mgCur.n) * MG_CHUNK_GAP_MS : 0;
+}
+// Easy: the spell's canonical word (spell.glyphs overrides it), trimmed to length. Normal/hard: random
+// from the spell's glyphs; hard never repeats a glyph straight after itself.
 function mgSeq(spell, canon, spellIdx) {
   const n = mgSeqLen(spell);
-  return diffName === 'easy'
-    ? (spell.glyphs || canon).slice(0, n)
-    : Array.from({ length: n }, () => spellIdx[Math.floor(_rng() * spellIdx.length)]);
+  if (diffName === 'easy') return (spell.glyphs || canon).slice(0, n);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const pool =
+      diffName === 'hard' && i > 0 && spellIdx.length > 1 ? spellIdx.filter(g => g !== out[i - 1]) : spellIdx;
+    out.push(pool[Math.floor(_rng() * pool.length)]);
+  }
+  return out;
 }
-// Every sequence glyph stays on screen for at least MG_GLYPH_MS (half the watch window).
-const MG_GLYPH_MS = MG_WATCH_MS / 2;
-// Stagger n glyph spawns across the watch window, leaving `tail` ms to study the last one.
+// Stagger n glyph spawns across the watch window, leaving `tail` ms to study the last one. Add
+// mgGapBefore(i) to glyph i's spawn time for the chunk pauses.
 function mgSpawnInterval(n, delay, tail) {
-  return n > 1 ? (MG_WATCH_MS - delay - tail) / (n - 1) : 0;
+  const gaps = mgCur && mgCur.n === n ? (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS : 0;
+  return n > 1 ? (MG_WATCH_MS - delay - tail - gaps) / (n - 1) : 0;
+}
+// Partial credit (hard mode, glyph games): a broken sequence still goes off at the strongest lower
+// ring whose whole length was entered (outer: 5-6 right is the middle ring, 4 the inner).
+function mgPartialTier(got) {
+  if (!mgCur || diffName !== 'hard' || mgStandalone) return 0;
+  for (let t = mgCur.tier - 1; t >= 1; t--) if (got >= MG_HARD_LEN[t - 1]) return t;
+  return 0;
+}
+// The ring a cast actually went off at: the ring picked unless it was only partly woven
+function mgTakeTier(tier) {
+  const t = mgLanded;
+  mgLanded = null;
+  return t || tier;
 }
 
 // ── MINIGAME END MOMENT (shared) ───────────────────────────
@@ -12883,8 +12949,16 @@ const MG_REASONS = {
 };
 let mgSlotPop = { n: 0, t: 0 };
 
+// A long hard-mode sequence's slots sit in chunks like a phone number (MG_SLOT_CHUNK between them)
+const MG_SLOT_CHUNK = 10;
 function mgSlotX(cw, n, i) {
-  return cw / 2 - (n * MG_SLOT + (n - 1) * MG_SLOT_GAP) / 2 + i * (MG_SLOT + MG_SLOT_GAP);
+  const chunks = mgChunkOf(n - 1, n);
+  return (
+    cw / 2 -
+    (n * MG_SLOT + (n - 1) * MG_SLOT_GAP + chunks * MG_SLOT_CHUNK) / 2 +
+    i * (MG_SLOT + MG_SLOT_GAP) +
+    mgChunkOf(i, n) * MG_SLOT_CHUNK
+  );
 }
 function mgSlotY(tileTop) {
   return tileTop - MG_SLOT - 8;
@@ -13134,7 +13208,17 @@ function mgDrawFail(info, snap, e, expect) {
   mx.textBaseline = 'top';
   mx.fillText(MG_REASONS[info.reason] || 'The ritual breaks!', cw / 2, info.tPos ? 4 : info.ch - 18);
   mx.restore();
-  mgBanner(cw, mgBannerY(info, keys), 'FIZZLED', '#ff5533', 'The ritual breaks', e, 300);
+  if (info.partial)
+    mgBanner(
+      cw,
+      mgBannerY(info, keys),
+      'PARTLY WOVEN',
+      '#ffaa33',
+      'It goes off as a ' + ['Lesser', 'Normal'][info.partial - 1] + ' cast',
+      e,
+      300
+    );
+  else mgBanner(cw, mgBannerY(info, keys), 'FIZZLED', '#ff5533', 'The ritual breaks', e, 300);
 }
 
 function mgDrawWin(info, snap, e, dur) {
@@ -13172,6 +13256,9 @@ function mgEnd(ok, info, cb) {
   snap.width = mc.width;
   snap.height = mc.height;
   snap.getContext('2d').drawImage(mc, 0, 0);
+  // a hard-mode sequence broken after enough glyphs still goes off, at a lower ring
+  const partial = !ok && info.seq ? mgPartialTier(info.playerSeq.length) : 0;
+  if (partial) info.partial = partial;
   const dur = ok ? MG_WIN_MS : MG_FAIL_MS;
   const expect = !ok && info.seq ? info.seq[info.playerSeq.length] : -1;
   if (!ok) {
@@ -13185,7 +13272,9 @@ function mgEnd(ok, info, cb) {
     const e = performance.now() - t0;
     if (e >= dur) {
       mazeRAF = null;
-      puzzleFinish(ok, cb);
+      mgCur = null;
+      if (partial) mgLanded = partial;
+      puzzleFinish(ok || !!partial, cb);
       return;
     }
     if (ok) mgDrawWin(info, snap, e, dur);
@@ -13196,6 +13285,7 @@ function mgEnd(ok, info, cb) {
 }
 
 function launchBuffTileMatch(spell, spellId, who, cb) {
+  mgPace(null);
   castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
@@ -13279,7 +13369,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   ];
 
   // One pair per glyph; cast strength sets how many of the spell's 4 glyphs are used (2–4 pairs)
-  const glyphIdxs = BUFF_TILE_GLYPHS[spellId].slice(0, mgSeqLen(spell));
+  const glyphIdxs = BUFF_TILE_GLYPHS[spellId].slice(0, mgTierOf(spell) + 1);
   const deck = [...glyphIdxs, ...glyphIdxs].sort(() => _rng() - 0.5);
   const TILE_N = deck.length;
 
@@ -13596,6 +13686,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
 
 // ── PUZZLE: PATTERN ECHO (Fire) ────────────────────────────
 function launchPatternEcho(spell, cb) {
+  mgPace(spell);
   castSoundsStart('fire');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ember Rune Rising';
@@ -13692,7 +13783,7 @@ function launchPatternEcho(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: xSlots[i],
     y: ch - 20,
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -14016,7 +14107,7 @@ function mgGlyphGame(spell, cb, opts) {
     spawnAt: (() => {
       const d = 300,
         iv = mgSpawnInterval(seq.length, d, MG_GLYPH_MS);
-      return seq.map((_, i) => d + i * iv);
+      return seq.map((_, i) => d + i * iv + mgGapBefore(i));
     })(),
     heard: seq.map(() => ({}))
   };
@@ -14216,6 +14307,7 @@ function mgGlyphGame(spell, cb, opts) {
 // Noise glyphs streak sideways on the wind; thin wind lines curl across a pale sky.
 const GALE_TRAVEL_MS = MG_GLYPH_MS * 1.15; // left edge to right edge
 function launchGalePattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('air');
   mgGlyphGame(spell, cb, {
     title: 'Gale of Runes',
@@ -14344,6 +14436,7 @@ function launchGalePattern(spell, cb) {
 const TIDE_RISE_MS = 500,
   TIDE_SINK_MS = 500;
 function launchTidePattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('water');
   mgGlyphGame(spell, cb, {
     title: 'Tide of Runes',
@@ -14437,7 +14530,7 @@ function launchTidePattern(spell, cb) {
         const hold = MG_GLYPH_MS,
           life = TIDE_RISE_MS + hold + TIDE_SINK_MS;
         if (age > life) return;
-        const floatY = s.surf - 14;
+        const floatY = s.surf - 14 + (g.seq.length > 4 ? (i % 2) * 46 : 0); // a long sequence bobs at two depths
         let y, alpha;
         if (age < TIDE_RISE_MS) {
           const u = age / TIDE_RISE_MS;
@@ -14477,6 +14570,7 @@ function launchTidePattern(spell, cb) {
 // ── PUZZLE: ROCKFALL PATTERN (Physical) ────────────────────
 // Rune-carved boulders drop from the cave roof and slam into the floor, then rest there.
 function launchRockfallPattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('earth');
   let done = false;
   document.getElementById('pztitle').textContent = 'Stone Rune Fall';
@@ -14590,9 +14684,13 @@ function launchRockfallPattern(spell, cb) {
 
   // Sequence boulders — fall under gravity, slam into the floor, then rest there.
   // Landing spots are shuffled, so the order has to be read from the drops (and badges), not left to right.
+  // Five or more (hard mode) don't fit in one row: every other spot is a ledge higher up (row 1)
   const xSlots = Array.from({ length: SEQ_LEN }, (_, i) => {
     const frac = (i + 0.5) / SEQ_LEN;
-    return Math.max(30, Math.min(cw - 30, cw * frac + (_rng() - 0.5) * 16));
+    return {
+      x: Math.max(30, Math.min(cw - 30, cw * frac + (_rng() - 0.5) * (SEQ_LEN > 4 ? 6 : 16))),
+      row: SEQ_LEN > 4 ? i % 2 : 0
+    };
   });
   for (let i = xSlots.length - 1; i > 0; i--) {
     const j = Math.floor(_rng() * (i + 1));
@@ -14602,7 +14700,8 @@ function launchRockfallPattern(spell, cb) {
     SPAWN_INTERVAL = mgSpawnInterval(SEQ_LEN, SPAWN_DELAY, MG_GLYPH_MS);
   const ROCK_R = 26,
     START_Y = -ROCK_R - 4,
-    REST_Y = FLOOR_Y - ROCK_R + 4;
+    REST_Y = FLOOR_Y - ROCK_R + 4,
+    ROW_LIFT = 44; // the higher row of a long sequence
   const FALL_MS = 550,
     GRAV = (2 * (REST_Y - START_Y)) / (FALL_MS * FALL_MS); // px/ms²
   const BOUNCE_MS = 220,
@@ -14617,9 +14716,11 @@ function launchRockfallPattern(spell, cb) {
     ai,
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
-    x: xSlots[i],
+    x: xSlots[i].x,
+    rest: REST_Y - xSlots[i].row * ROW_LIFT,
+    fallMs: Math.sqrt((2 * (REST_Y - xSlots[i].row * ROW_LIFT - START_Y)) / GRAV),
     y: START_Y,
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i,
     landed: false,
     tilt: (_rng() - 0.5) * 0.25,
@@ -14806,7 +14907,7 @@ function launchRockfallPattern(spell, cb) {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
         mgHear(s, s.ai);
-        if (age < FALL_MS) {
+        if (age < s.fallMs) {
           s.y = START_Y + 0.5 * GRAV * age * age;
         } else {
           if (!s.landed) {
@@ -14815,20 +14916,24 @@ function launchRockfallPattern(spell, cb) {
             spawnDust(s.x, 16, true);
             addCrack(s.x);
           }
-          const b = age - FALL_MS;
-          s.y = REST_Y - (b < BOUNCE_MS ? Math.sin((Math.PI * b) / BOUNCE_MS) * 10 * (1 - b / BOUNCE_MS) : 0);
+          const b = age - s.fallMs;
+          s.y = s.rest - (b < BOUNCE_MS ? Math.sin((Math.PI * b) / BOUNCE_MS) * 10 * (1 - b / BOUNCE_MS) : 0);
           s.wob = Math.sin(elapsed / 55 + s.idx * 2.1) * 0.05; // rattles in the quake
         }
         // Shadow on the floor grows as the boulder nears it
-        const near = Math.max(0, Math.min(1, (s.y - START_Y) / (REST_Y - START_Y)));
+        const near = Math.max(0, Math.min(1, (s.y - START_Y) / (s.rest - START_Y)));
         mx.save();
         mx.globalAlpha = 0.15 + 0.35 * near;
         mx.fillStyle = '#000';
         mx.beginPath();
-        mx.ellipse(s.x, FLOOR_Y + 2, ROCK_R * (0.4 + 0.6 * near), 4, 0, 0, Math.PI * 2);
+        mx.ellipse(s.x, s.rest + ROCK_R - 2, ROCK_R * (0.4 + 0.6 * near), 4, 0, 0, Math.PI * 2);
         mx.fill();
         mx.restore();
         drawRock(s, 1);
+      });
+      // order badges over every boulder (a long sequence's higher row would hide the lower row's)
+      symStates.forEach(s => {
+        if (elapsed < s.spawnAt) return;
         mx.save();
         mx.shadowColor = '#ffcc00';
         mx.shadowBlur = 10;
@@ -14981,6 +15086,7 @@ function launchRockfallPattern(spell, cb) {
 
 // ── PUZZLE: LIGHTNING PATTERN ─────────────────────────────
 function launchLightningPattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('lightning');
   let done = false;
   document.getElementById('pztitle').textContent = 'Thunderstrike Glyph';
@@ -15090,7 +15196,7 @@ function launchLightningPattern(spell, cb) {
       x: gx,
       y: gy,
       boltPath: genBolt(topX, 0, gx, gy),
-      spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL,
+      spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
       idx: i
     };
   });
@@ -15411,6 +15517,7 @@ function launchLightningPattern(spell, cb) {
 // ── PUZZLE: SHADOW CIRCLE PATTERN (Dark) ──────────────────
 // Runes rise out of the centre of a slowly turning purple moon circle, then orbit it.
 function launchShadowCirclePattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('dark');
   let done = false;
   document.getElementById('pztitle').textContent = 'Shadow Circle';
@@ -15533,7 +15640,7 @@ function launchShadowCirclePattern(spell, cb) {
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
     base: slots[i],
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i,
     risen: false
   }));
@@ -15896,6 +16003,7 @@ function launchShadowCirclePattern(spell, cb) {
 
 // ── PUZZLE: ICE PATTERN (Frost Crystal Glyph) ────────────────────────────
 function launchIcePattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('ice');
   let done = false;
   document.getElementById('pztitle').textContent = 'Frost Crystal Glyph';
@@ -15998,7 +16106,7 @@ function launchIcePattern(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: xSlots[i],
     y: ySlots[i],
-    spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -16279,6 +16387,7 @@ function launchIcePattern(spell, cb) {
 
 // ── PUZZLE: ARCANE PATTERN (Ether Drift) ─────────────────────────────
 function launchArcanePattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('arcane');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ether Drift Sigil';
@@ -16380,7 +16489,7 @@ function launchArcanePattern(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: 10,
     y: ySlots[i],
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -16649,6 +16758,7 @@ function launchArcanePattern(spell, cb) {
 
 // ── PUZZLE: DISPEL PATTERN (Veil Unravelling) ─────────────────────────────
 function launchDispelPattern(spell, cb) {
+  mgPace(spell);
   castSoundsStart('dispel');
   let done = false;
   document.getElementById('pztitle').textContent = 'Veil Unravelling';
@@ -16723,9 +16833,9 @@ function launchDispelPattern(spell, cb) {
   const INNER_FONT = 40;
 
   // Layer fade timings (ms) — the noise rings now linger for the whole watch
-  const OUTER_FADE_START = 3800,
+  const OUTER_FADE_START = MG_WATCH_MS - 1200,
     OUTER_FADE_DUR = 1200;
-  const MID_FADE_START = 4200,
+  const MID_FADE_START = MG_WATCH_MS - 800,
     MID_FADE_DUR = 800;
   const watchDuration = MG_WATCH_MS;
   const startTime = Date.now();
@@ -16759,8 +16869,8 @@ function launchDispelPattern(spell, cb) {
     ai,
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
-    angle: (slotOrder[i] / INNER_SLOTS) * Math.PI * 2 - Math.PI / 2,
-    at: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    angle: (slotOrder[i % INNER_SLOTS] / INNER_SLOTS) * Math.PI * 2 - Math.PI / 2,
+    at: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
   // False threads: Dispel's own glyphs flare briefly in the middle ring, tinted violet
@@ -17852,7 +17962,11 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'ponder',
-      text: 'On Hard, all twelve glyphs are active and a single wrong tap breaks the ritual. You are relying entirely on memory and focus. Good luck!'
+      text: 'On Hard, all twelve glyphs are active and the rituals are longer: four glyphs on the inner ring, five on the middle, seven on the outer, like remembering a telephone number. They come in groups with a pause between, and you get more time to watch and to tap.'
+    },
+    {
+      key: 'ponder',
+      text: "Listen as well as look: say the glyphs' names in your head. A wrong tap breaks the ritual, but if you'd already tapped enough for a smaller ring, the spell still goes off at that ring. Good luck!"
     }
   ],
   eldrin: [
