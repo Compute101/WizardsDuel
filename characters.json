@@ -18,6 +18,13 @@
     "aiWard": "fortress",
     "dmgMult": 1.1,
     "sealAll": true,
+    "loadout": {
+      "shield": "dark",
+      "counter": "fire",
+      "ward": "water",
+      "skin": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "shield",
@@ -93,6 +100,13 @@
     "forbidden": [
       "arcane"
     ],
+    "loadout": {
+      "drain": "water",
+      "empower": "water",
+      "bloodpact": "air",
+      "skin": "ice",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "empower",
@@ -179,6 +193,13 @@
       "fire",
       "dark"
     ],
+    "loadout": {
+      "vinewhip": "air",
+      "heal": "air",
+      "skin": "lightning",
+      "entangle": "air",
+      "cleanse": "lightning"
+    },
     "spells": [
       {
         "id": "heal",
@@ -260,6 +281,13 @@
       "atk": 3
     },
     "dmgMult": 1.05,
+    "loadout": {
+      "foresight": "dark",
+      "haste": "earth",
+      "skin": "fire",
+      "timedrain": "dark",
+      "cleanse": "earth"
+    },
     "spells": [
       {
         "id": "foresight",
@@ -326,7 +354,7 @@
       "Gnash not done smashing. Where you going? COME BACK.",
       "Little mage runs away? Gnash will wait. Gnash ALWAYS waits."
     ],
-    "hp": 55,
+    "hp": 57,
     "phys": {
       "atk": 6
     },
@@ -335,6 +363,13 @@
       "arcane",
       "ice"
     ],
+    "loadout": {
+      "charge": "air",
+      "warpaint": "air",
+      "frenzy": "water",
+      "skin": "lightning",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "warpaint",
@@ -413,6 +448,13 @@
       "ice",
       "water"
     ],
+    "loadout": {
+      "fireball": "earth",
+      "flameshield": "earth",
+      "skin": "dark",
+      "candle": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "fireball",
@@ -481,12 +523,19 @@
       "You froze long before my blizzard reached you.",
       "The permafrost claims all things eventually. Even stubborn wizards."
     ],
-    "hp": 55,
+    "hp": 57,
     "aiWard": "fortress",
     "dmgMult": 1.0,
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "icelance": "fire",
+      "frostarmor": "fire",
+      "skin": "earth",
+      "blizzard": "fire",
+      "cleanse": "earth"
+    },
     "spells": [
       {
         "id": "icelance",
@@ -567,6 +616,13 @@
     "forbidden": [
       "earth"
     ],
+    "loadout": {
+      "chainlightning": "ice",
+      "galvanize": "ice",
+      "skin": "arcane",
+      "conductivity": "ice",
+      "cleanse": "arcane"
+    },
     "spells": [
       {
         "id": "galvanize",
@@ -647,6 +703,13 @@
       "dark",
       "lightning"
     ],
+    "loadout": {
+      "radiant": "earth",
+      "divineheal": "earth",
+      "skin": "ice",
+      "purge": "earth",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "divineheal",
@@ -715,6 +778,13 @@
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "skin": "air",
+      "agony": "fire",
+      "silence": "air",
+      "corruption": "water",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "agony",
@@ -784,7 +854,7 @@
       "You couldn't find me when I vanished. Try looking harder.",
       "Even an apprentice has tricks you haven't seen yet. Want another lesson?"
     ],
-    "hp": 69,
+    "hp": 66,
     "phys": {
       "atk": 3
     },
@@ -793,6 +863,13 @@
       "dark",
       "fire"
     ],
+    "loadout": {
+      "vanish": "water",
+      "blink": "earth",
+      "skin": "ice",
+      "manasiphon": "earth",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "vanish",
@@ -872,7 +949,7 @@
       "You threw everything you had at me. I barely felt it.",
       "The mountain endures all things. So too shall I."
     ],
-    "hp": 67,
+    "hp": 69,
     "phys": {
       "atk": 6
     },
@@ -892,6 +969,13 @@
       "lightning",
       "air"
     ],
+    "loadout": {
+      "rockfall": "water",
+      "bedrock": "water",
+      "stonesoul": "ice",
+      "skin": "dark",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "bedrock",
@@ -962,6 +1046,13 @@
     "forbidden": [
       "dark"
     ],
+    "loadout": {
+      "bladestorm": "air",
+      "conjureblade": "air",
+      "ironpatience": "fire",
+      "skin": "lightning",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "conjureblade",
@@ -1045,6 +1136,13 @@
       "arcane",
       "air"
     ],
+    "loadout": {
+      "bonetotem": "lightning",
+      "skin": "ice",
+      "plague": "lightning",
+      "maggotcloud": "water",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "plague",
@@ -1128,6 +1226,13 @@
     "forbidden": [
       "fire"
     ],
+    "loadout": {
+      "necroticdrain": "arcane",
+      "raisedead": "arcane",
+      "skin": "air",
+      "soultithe": "arcane",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "raisedead",
@@ -1207,6 +1312,13 @@
     "forbidden": [
       "earth"
     ],
+    "loadout": {
+      "feint": "dark",
+      "simulacrum": "dark",
+      "skin": "fire",
+      "bewitch": "dark",
+      "cleanse": "fire"
+    },
     "spells": [
       {
         "id": "simulacrum",
@@ -1288,6 +1400,13 @@
       "soak": 3,
       "dmg": 1
     },
+    "loadout": {
+      "arcaneweave": "fire",
+      "skin": "earth",
+      "enthral": "fire",
+      "spellbind": "earth",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "enthral",
@@ -1368,6 +1487,13 @@
     "forbidden": [
       "ice"
     ],
+    "loadout": {
+      "wyrmfirebreath": "water",
+      "ancientwrath": "air",
+      "dragonscales": "water",
+      "skin": "air",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "dragonscales",
@@ -1443,6 +1569,13 @@
       "atk": 3
     },
     "dmgMult": 1.0,
+    "loadout": {
+      "causticbomb": "air",
+      "unstableconcoction": "ice",
+      "volatiletonic": "air",
+      "skin": "ice",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "causticbomb",
@@ -1522,6 +1655,13 @@
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "gravitywell": "fire",
+      "eventhorizon": "water",
+      "skin": "fire",
+      "singularity": "fire",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "singularity",
@@ -1601,6 +1741,13 @@
       "fire",
       "air"
     ],
+    "loadout": {
+      "raisegraveguard": "lightning",
+      "dansemacabre": "water",
+      "skin": "ice",
+      "curseyears": "lightning",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "raisegraveguard",
@@ -1689,6 +1836,13 @@
     "forbidden": [
       "ice"
     ],
+    "loadout": {
+      "doombolt": "arcane",
+      "bluefire": "water",
+      "infernalgate": "water",
+      "skin": "arcane",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "doombolt",
@@ -1753,7 +1907,7 @@
       "You were never drowning. You were just learning to breathe water.",
       "Fathom wasn't hungry. He was being polite."
     ],
-    "hp": 55,
+    "hp": 52,
     "phys": {
       "atk": 3
     },
@@ -1761,6 +1915,13 @@
     "forbidden": [
       "fire"
     ],
+    "loadout": {
+      "bloodinwater": "earth",
+      "fathom": "earth",
+      "skin": "dark",
+      "undertow": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "fathom",
