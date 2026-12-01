@@ -13284,8 +13284,32 @@ function mgEnd(ok, info, cb) {
   mazeRAF = requestAnimationFrame(frame);
 }
 
-function launchBuffTileMatch(spell, spellId, who, cb) {
+// ── Tile match difficulty ──
+// Pairs by ring (inner / middle / outer), odd tiles with no partner (turning one is a mistake), mistakes
+// allowed, the face-up look (fixed ms, or base + per tile) and, on hard, two face-down tiles that visibly
+// swap places before you start. Easy is the old game; 2-3 pairs on a 5 s look was near certain.
+const TILE_MATCH = {
+  easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: 3, look: [5000, 0], swaps: 0 },
+  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: 2, look: [1000, 400], swaps: 0 },
+  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 2, look: [1000, 300], swaps: 1 }
+};
+// strikes: the match fails on that many mismatches (2 = one mistake allowed)
+const TILE_SWAP_MS = 900, // the swap's slide
+  TILE_INPUT_PER_PAIR = 1.2; // seconds to match each pair (at least MG_INPUT_S)
+// Set the tile match's pacing (MG_WATCH_MS covers the look and the swap, for the casting sounds)
+function mgTilePace(spell) {
   mgPace(null);
+  const T = TILE_MATCH[diffName] || TILE_MATCH.normal,
+    k = mgTierOf(spell) - 1,
+    pairs = T.pairs[k],
+    odd = T.odd[k],
+    look = T.look[0] + T.look[1] * (pairs * 2 + odd);
+  MG_WATCH_MS = look + T.swaps * TILE_SWAP_MS;
+  MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR));
+  return { pairs, odd, look, strikes: T.strikes, swaps: T.swaps };
+}
+function launchBuffTileMatch(spell, spellId, who, cb) {
+  const TM = mgTilePace(spell);
   castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
@@ -13368,17 +13392,24 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     { sym: 'Φ', glowCol: '#dd88ff' }
   ];
 
-  // One pair per glyph; cast strength sets how many of the spell's 4 glyphs are used (2–4 pairs)
-  const glyphIdxs = BUFF_TILE_GLYPHS[spellId].slice(0, mgTierOf(spell) + 1);
-  const deck = [...glyphIdxs, ...glyphIdxs].sort(() => _rng() - 0.5);
+  // One pair per glyph: the spell's own 4 first, then other glyphs; odd tiles are glyphs used nowhere else
+  const own = BUFF_TILE_GLYPHS[spellId],
+    others = MG_SYMS.map((_, i) => i)
+      .filter(i => !own.includes(i))
+      .sort(() => _rng() - 0.5);
+  const pool = [...own, ...others];
+  const glyphIdxs = pool.slice(0, TM.pairs),
+    oddIdxs = pool.slice(TM.pairs, TM.pairs + TM.odd);
+  const deck = [...glyphIdxs, ...glyphIdxs, ...oddIdxs].sort(() => _rng() - 0.5);
   const TILE_N = deck.length;
 
-  const TS = 54,
-    R = 90;
+  // up to 8 tiles: the old ring; more: a wider ring of smaller tiles
+  const R = TILE_N > 8 ? 104 : 90,
+    TS = TILE_N > 8 ? Math.min(54, Math.floor((2 * Math.PI * R) / TILE_N) - 8) : 54;
   const cw = 284,
-    ch = 334;
+    ch = TILE_N > 8 ? 360 : 334;
   const CX = cw / 2,
-    CY = ch * 0.53;
+    CY = ch * 0.56;
 
   mc.width = cw;
   mc.height = ch;
@@ -13392,6 +13423,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     return {
       gIdx,
       i,
+      odd: oddIdxs.includes(gIdx),
       angle,
       x: CX + Math.cos(angle) * R,
       y: CY + Math.sin(angle) * R,
@@ -13404,7 +13436,31 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   let revealed = [];
   let locked = false;
   let strikes = 0;
-  const MAX_STRIKES = diffName === 'hard' ? 2 : 3;
+  launchBuffTileMatch._tiles = tiles; // for tests
+  const MAX_STRIKES = TM.strikes;
+  // Hard: two face-down tiles of different glyphs slide across and trade places (swap = {a, b, t0})
+  let swap = null;
+  function startSwap() {
+    const ts = tiles.filter(t => !t.matched);
+    for (let n = 0; n < 40; n++) {
+      const a = ts[Math.floor(_rng() * ts.length)],
+        b = ts[Math.floor(_rng() * ts.length)];
+      if (a !== b && a.gIdx !== b.gIdx) {
+        swap = { a, b, ax: a.x, ay: a.y, bx: b.x, by: b.y, t0: performance.now() };
+        return;
+      }
+    }
+  }
+  function swapStep(now) {
+    if (!swap) return;
+    const u = Math.min(1, (now - swap.t0) / TILE_SWAP_MS),
+      e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2,
+      lift = Math.sin(u * Math.PI) * 18; // the two pass either side of each other
+    swap.a.x = swap.ax + (swap.bx - swap.ax) * e;
+    swap.a.y = swap.ay + (swap.by - swap.ay) * e - lift;
+    swap.b.x = swap.bx + (swap.ax - swap.bx) * e;
+    swap.b.y = swap.by + (swap.ay - swap.by) * e + lift;
+  }
 
   // Face-up study window, then MG_INPUT_S to match every pair
   const timerEl = document.getElementById('pztimer');
@@ -13415,10 +13471,21 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   tiles.forEach(t => (t.flipped = true));
   setTimeout(() => {
     if (done) return;
-    previewActive = false;
     tiles.forEach(t => {
       if (!t.matched) t.flipped = false;
     });
+    if (TM.swaps) {
+      startSwap();
+      setTimeout(beginInput, TILE_SWAP_MS + 80);
+    } else beginInput();
+  }, TM.look);
+  function beginInput() {
+    if (done) return;
+    if (swap) {
+      swapStep(swap.t0 + TILE_SWAP_MS);
+      swap = null;
+    }
+    previewActive = false;
     timerEl.textContent = timeLeft;
     if (mazeTid) clearInterval(mazeTid);
     mazeTid = setInterval(() => {
@@ -13428,7 +13495,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
       if (timeLeft <= 2) timerEl.classList.add('urgent');
       if (timeLeft <= 0) finish(false, 'timeout');
     }, 1000);
-  }, MG_WATCH_MS);
+  }
 
   const sparks = Array.from({ length: 20 }, () => ({
     x: _rng() * cw,
@@ -13468,7 +13535,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
           revealed.forEach(t => (t.matched = true));
           revealed = [];
           locked = false;
-          if (tiles.every(t => t.matched)) finish(true);
+          if (tiles.every(t => t.matched || t.odd)) finish(true);
         }, 250);
       } else {
         // Mismatch — mark for red flash, then flip back
@@ -13591,17 +13658,26 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     }
 
     // Pairs counter
+    swapStep(performance.now());
     const matchedPairs = tiles.filter(t => t.matched).length / 2;
     mx.fillStyle = accentCol;
     mx.font = 'bold 11px Cinzel,serif';
     mx.textAlign = 'center';
     mx.textBaseline = 'top';
-    mx.fillText('Pairs: ' + matchedPairs + ' / ' + TILE_N / 2, W / 2, 34);
+    mx.fillText(
+      'Pairs: ' +
+        matchedPairs +
+        ' / ' +
+        TM.pairs +
+        (TM.odd ? '  ·  ' + TM.odd + ' odd rune' + (TM.odd > 1 ? 's' : '') : ''),
+      W / 2,
+      34
+    );
 
     if (previewActive) {
       mx.fillStyle = 'rgba(255,255,255,0.55)';
       mx.font = '10px Cinzel,serif';
-      mx.fillText('Memorise the runes…', W / 2, 52);
+      mx.fillText(swap ? 'Watch them move…' : 'Memorise the runes…', W / 2, 52);
     }
 
     // Tiles
@@ -17944,7 +18020,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. Get the ritual wrong and the spell fizzles, costing you a little mana.'
+      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and on Hard two tiles swap places after they turn over. Get the ritual wrong and the spell fizzles, costing you a little mana.'
     },
     {
       key: 'sylvara',
