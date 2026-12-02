@@ -1906,8 +1906,11 @@
       `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}` +
       (rooted(h)
         ? ''
-        : `<span class="fb-dim">${moved ? 'Moving to the gold ring.' : 'Tap a blue tile to move, or stay.'}</span> `) +
-      `<b>Pick:</b></div><div class="fb-row">`;
+        : `<span class="fb-dim">${moved ? 'Moving to the gold ring.' : 'Tap a blue tile to move, or stay.'}</span> ` +
+          (moved
+            ? btn('stay', ico('stay') + 'Stay', { cls: 'fb-small', title: 'Stay where you stand' }) + ' '
+            : '')) +
+      `<b>Pick:</b></div><div class="fb-row fb-picks">`;
     for (const c of ['damage', 'protect', 'dispel']) {
       const C = ELEM_CATS[c];
       s += btn('cat:' + c, ico(c) + C.name, {
@@ -1916,10 +1919,10 @@
       });
     }
     s += btn('meditate', ico('meditate') + 'Meditate', {
+      cls: 'fb-cat',
       dis: !canMeditate(w),
       title: '+' + MEDITATE.gain + ' mana, not two rounds running'
     });
-    if (moved) s += btn('stay', ico('stay') + 'Stay', { title: 'Stay where you stand' });
     s += `</div>`;
     B.msg = '';
     return s;

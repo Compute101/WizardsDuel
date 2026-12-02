@@ -5497,8 +5497,28 @@ button:focus:not(:focus-visible) {
   flex: 1 1 90px;
   font-weight: 700;
 }
+/* the three wheels and Meditate: always one row of four */
+#fb-panel .fb-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#fb-panel .fb-picks .fb-cat {
+  min-width: 0;
+  white-space: nowrap;
+}
 /* phones: a slimmer panel so the field shows */
 @media (max-width: 600px) {
+  /* icon above the name, so four fit across a phone */
+  #fb-panel .fb-picks .fb-cat {
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+  #fb-panel .fb-picks .fb-ico {
+    width: 20px;
+    height: 20px;
+  }
   #fb-panel {
     font-size: 12px;
     bottom: 4px;
