@@ -13476,11 +13476,12 @@ function mgEnd(ok, info, cb) {
 // allowed, the face-up look (fixed ms, or base + per tile) and, on hard, two face-down tiles that visibly
 // swap places before you start. Easy is the old game; 2-3 pairs on a 5 s look was near certain.
 const TILE_MATCH = {
-  easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: 4, look: [5000, 0], swaps: 0 },
-  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: 4, look: [1500, 500], swaps: 0 },
-  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 3, look: [1500, 450], swaps: 0 } // swaps 1 was unplayable (the user's test)
+  easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: [4, 4, 4], look: [5000, 0], swaps: 0 },
+  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: [4, 4, 4], look: [1500, 500], swaps: 0 },
+  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: [3, 3, 4], look: [1500, 450], swaps: 0 } // swaps 1 was unplayable (the user's test)
 };
-// strikes: the match fails on that many mismatches (2 = one mistake allowed)
+// strikes (by ring): the match fails on that many mismatches (3 = two mistakes allowed); Hard outer has
+// one more for its second odd tile (the user's 36 tries at 3 fizzled 42%, mostly on mistakes after 0-2 pairs)
 const TILE_SWAP_MS = 900, // the swap's slide
   TILE_INPUT_PER_PAIR = 1.5; // seconds to match each pair (at least MG_INPUT_S)
 // Partial success: a match that breaks still goes off at the strongest lower ring whose whole set of
@@ -13500,7 +13501,7 @@ function mgTilePace(spell) {
     look = T.look[0] + T.look[1] * (pairs * 2 + odd);
   MG_WATCH_MS = look + T.swaps * TILE_SWAP_MS;
   MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR));
-  return { pairs, odd, look, strikes: T.strikes, swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
+  return { pairs, odd, look, strikes: T.strikes[k], swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
 }
 function launchBuffTileMatch(spell, spellId, who, cb) {
   const TM = mgTilePace(spell);
