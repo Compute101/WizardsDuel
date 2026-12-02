@@ -13483,7 +13483,8 @@ const TILE_MATCH = {
 // strikes (by ring): the match fails on that many mismatches (3 = two mistakes allowed); Hard outer has
 // one more for its second odd tile (the user's 36 tries at 3 fizzled 42%, mostly on mistakes after 0-2 pairs)
 const TILE_SWAP_MS = 900, // the swap's slide
-  TILE_INPUT_PER_PAIR = 1.5; // seconds to match each pair (at least MG_INPUT_S)
+  TILE_INPUT_PER_PAIR = 1.5, // seconds to match each pair (at least MG_INPUT_S)
+  TILE_INPUT_PER_ODD = 1; // and each odd tile (the user ran out of time on Hard outer's two)
 // Partial success: a match that breaks still goes off at the strongest lower ring whose whole set of
 // pairs was already matched (Normal outer ring: 4 pairs matched is the middle ring, 3 the inner)
 function mgTilePartial(TM, matched) {
@@ -13500,7 +13501,7 @@ function mgTilePace(spell) {
     odd = T.odd[k],
     look = T.look[0] + T.look[1] * (pairs * 2 + odd);
   MG_WATCH_MS = look + T.swaps * TILE_SWAP_MS;
-  MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR));
+  MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR + odd * TILE_INPUT_PER_ODD));
   return { pairs, odd, look, strikes: T.strikes[k], swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
 }
 function launchBuffTileMatch(spell, spellId, who, cb) {
