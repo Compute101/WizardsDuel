@@ -37,9 +37,8 @@ async function play(page, speeds, maxMs = 420000) {
       await page.evaluate(s => FieldBattle._speed(s), speeds[k++ % speeds.length]);
     }
     if (Date.now() - lastChange > 90000) return { result: 'STALL', round: st.round, phase: st.phase };
-    if (st.phase === 'plan' && st.step === 'move') {
+    if (st.phase === 'plan' && st.step === 'act') {
       // the round the AI took your seat over in is still waiting for you
-      await page.click('[data-b="stay"]').catch(() => {});
       await page.click('[data-b="meditate"]').catch(() => {});
     }
     if (st.phase === 'end') {
@@ -90,7 +89,6 @@ const waitPlan = page =>
     FieldBattle._auto();
     FieldBattle._speed(3);
   });
-  await page.click('[data-b="stay"]').catch(() => {});
   await page.click('[data-b="meditate"]').catch(() => {});
   const recovered = await page
     .waitForFunction(() => FieldBattle._state() && FieldBattle._state().round >= 2, null, { timeout: 60000 })

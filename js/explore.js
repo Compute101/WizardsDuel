@@ -1743,6 +1743,7 @@
   // ── The Front Lines (js/front_lines.js): Test → ⚔ The Front Lines opens Explore on its own save slot on the
   // Tusk March, and the campaign runs its skirmishes as field battles through frontFight ──
   const FRONT_SLOT = 'wd-front-slot';
+  const FRONT_MAPS = /^(tusk_|hallow_|spine_)/; // the campaign's zones (js/front_lines.js ZONES)
   let frontMode = false;
   function frontFight(o) {
     const key = wizKeys[wizIdx];
@@ -6773,7 +6774,9 @@
       } catch (e) {}
       startFieldTrial();
     }
-    if (opts.front) startFront();
+    // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
+    // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
+    if (opts.front || (quests.front && quests.front.v && MAP && FRONT_MAPS.test(MAP.id))) startFront();
   }
   function close() {
     if (FieldB && FieldB.active()) FieldB.fail('left'); // never leave the duel pointed at the map
