@@ -483,8 +483,8 @@
       setTimeout(() => B && commitAll(null), 500);
       return;
     }
-    B.plan = { step: 'move', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
-    if (rooted(h)) B.msg = "🌿 You're entangled: the vines hold your feet, so you can't move this round.";
+    B.plan = { step: 'act', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
+    if (rooted(h)) B.msg = "🌿 Entangled: you can't move this round.";
     renderPanel();
   }
   function heroPick(a) {
@@ -1494,7 +1494,7 @@
       c.restore();
     }
     // the tiles you can move to, and where you'll stand
-    if (B.phase === 'plan' && P && P.step === 'move') {
+    if (B.phase === 'plan' && P && P.step === 'act') {
       c.save();
       const pulse = 0.75 + 0.25 * Math.sin(t / 300);
       if (!P.shots) P.shots = shotTiles(h, P.reach);
@@ -1803,11 +1803,12 @@
         commitHero(P.action);
         return;
       }
-      if (P.step === 'move') {
+      // moving and picking are one step: tap a blue tile any time before you pick to stand there
+      // (tap someone else to look at them; tap your own tile to stay)
+      if (P.step === 'act' && (!tapped || tapped.hero)) {
         const n = P.reach.get(key(tx, ty));
         if (n) {
           P.dest = { x: tx, y: ty };
-          P.step = 'act';
           if (tapped && tapped.hero) B.sel = tapped; // staying put: your own threads show too
           renderPanel();
           return;
@@ -1865,7 +1866,7 @@
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
       head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick cast' : '✋ Weave glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', '⏭ Skip round', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick' : '✋ Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', '⏭ Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
       body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
@@ -1877,35 +1878,33 @@
         resolve: 'The round plays out…',
         resolving: 'The round plays out…'
       }[B.phase];
-      body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''} <span class="fb-dim">(tap ⏩ to hurry)</span></div>`;
-    } else if (P.step === 'move') {
-      body = `<div class="fb-msg">${esc(B.msg || '')}<br><b>Move:</b> tap a blue tile to step there (up to ${MOVE}), or stay. A red dot: a foe is in spell reach from there. A dashed red edge: next to a foe, so your move ends there.${B.traps && B.traps.length ? ' Rune-traps hide in this ground: you sense one when you come within two tiles, and your side steps round those you\u2019ve seen.' : ''}</div>${btn('stay', '⏺ Stay here', { cls: 'fb-go' })}`;
-      B.msg = '';
+      body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
     } else if (P.step === 'act') body = actButtons(h);
     else if (P.step === 'target' || P.step === 'ally') {
       const n = validTargets().length;
       body =
         `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'ally' ? 'Who gets it?' : 'Target:'}</b> ` +
-        (n
-          ? P.step === 'ally'
-            ? 'tap yourself or an ally (green rings).'
-            : 'tap a foe in reach (red rings).' +
-              (hitsAllFoes(h.who, P.action) ? ' A Greater strike bursts round them.' : '')
-          : 'nobody is in reach from there.') +
+        (n ? (P.step === 'ally' ? 'tap a green ring.' : 'tap a red ring.') : 'nobody in reach from there.') +
         `</div>` +
         (P.step === 'ally' ? btn('me', '🙋 Myself', { cls: 'fb-go' }) : '') +
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
-    if (B.phase === 'plan' && P && (P.step === 'move' || P.step === 'act') && B.orders && hasSquad())
-      body += orderRow();
+    if (B.phase === 'plan' && P && P.step === 'act' && B.orders && hasSquad()) body += orderRow();
     B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
   }
   // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
   // and the free Action in the centre)
   function actButtons(h) {
     const w = h.who;
-    let s = `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>Your pick</b> (from where you'll stand). The Action (Attack, Guard, Grapple) is in the middle of each wheel.</div><div class="fb-row">`;
+    const P = B.plan,
+      moved = P.dest.x !== h.tx || P.dest.y !== h.ty;
+    let s =
+      `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}` +
+      (rooted(h)
+        ? ''
+        : `<span class="fb-dim">${moved ? 'Moving to the gold ring.' : 'Tap a blue tile to move, or stay.'}</span> `) +
+      `<b>Pick:</b></div><div class="fb-row">`;
     for (const c of ['damage', 'protect', 'dispel']) {
       const C = ELEM_CATS[c];
       s += btn('cat:' + c, `${C.icon} ${C.name}`, {
@@ -1917,15 +1916,16 @@
       dis: !canMeditate(w),
       title: '+' + MEDITATE.gain + ' mana, not two rounds running'
     });
-    s += btn('back', '↩ Move', {}) + `</div>`;
+    if (moved) s += btn('stay', '⏺ Stay', { title: 'Stay where you stand' });
+    s += `</div>`;
     B.msg = '';
     return s;
   }
   // 📣 the captain's orders, under the move and the pick
   function orderRow() {
-    let s = `<div class="fb-row fb-orders"><span class="fb-dim">📣 Your side:</span>`;
+    let s = `<div class="fb-row fb-orders"><span class="fb-dim">📣</span>`;
     for (const [id, [ic, name, tip]] of Object.entries(ORDERS))
-      s += btn('order:' + id, ic + ' ' + name, {
+      s += btn('order:' + id, ic + (B.orders === id ? ' ' + name : ''), {
         cls: 'fb-small' + (B.orders === id ? ' fb-sel' : ''),
         title: tip
       });
@@ -1962,7 +1962,7 @@
         'Fights happen where they start, with everyone who is there.\n\n' +
           '• Each round: move up to ' +
           MOVE +
-          " tiles, then pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
+          " tiles (tap a blue tile; a red dot means a foe is in spell reach from there, a dashed red edge that your move ends next to a foe), and pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
           "• The picks are revealed together, everyone moves at once, then the picks play out in the duel's order: wards, then dispels, then strikes.\n\n" +
           "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
           '• Reach is checked after the moves: spells fly ' +
@@ -1999,9 +1999,8 @@
     if (!P) return;
     if (id === 'stay') {
       P.dest = { x: h.tx, y: h.ty };
-      P.step = 'act';
     } else if (id === 'back') {
-      P.step = P.step === 'target' || P.step === 'ally' ? 'act' : 'move';
+      P.step = 'act';
     } else if (id.startsWith('cat:')) {
       openWheel(id.slice(4));
       return;
