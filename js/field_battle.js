@@ -1305,7 +1305,7 @@
   const SKIP_SPEED = 15;
   const pace = () => (B && B.skip ? SKIP_SPEED : B ? B.speed : 1);
   const SPEEDS = [1, 3, 0.5],
-    SPEED_LABEL = { 1: '▶ ×1', 3: '⏩ ×3', 0.5: '🐢 ×½' };
+    SPEED_LABEL = { 1: ['play', '×1'], 3: ['fast', '×3'], 0.5: ['slow', '×½'] };
   function nextSpeed() {
     B.speed = SPEEDS[(SPEEDS.indexOf(B.speed) + 1) % SPEEDS.length] || 1;
     renderPanel();
@@ -1855,6 +1855,9 @@
   }
   const esc = s =>
     String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // WheelArt's drawn line icons (js/wheel_art.js) for the panel, not emoji
+  const ico = id =>
+    `<svg class="fb-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>`;
   function btn(id, label, opts = {}) {
     return `<button class="fb-b${opts.cls ? ' ' + opts.cls : ''}" data-b="${id}"${opts.dis ? ' disabled' : ''}${opts.title ? ` title="${esc(opts.title)}"` : ''}>${label}</button>`;
   }
@@ -1865,11 +1868,11 @@
       st = h && gs[h.who];
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
-      head += `<span class="fb-me">❤ ${Math.max(0, st.hp)}/${st.maxHp}${hasWard(st) ? ' · 🛡 ' + wardTotal(st) : ''} · ✦ ${st.mana} mana</span>`;
-    head += `<span class="fb-tools">${btn('quick', B.quick ? '⚡ Quick' : '✋ Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', '−', { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', '🔍+', { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', SPEED_LABEL[B.speed], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', '⏭ Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', 'ⓘ', { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', '🏳 Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
+      head += `<span class="fb-me"><span class="fb-hp">${ico('heart')}${Math.max(0, st.hp)}/${st.maxHp}</span>${hasWard(st) ? `<span class="fb-wd">${ico('ward')}${wardTotal(st)}</span>` : ''}<span class="fb-mn">${ico('mana')}${st.mana}</span></span>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? ico('quick') + 'Quick' : ico('weave') + 'Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', ico('zoomout'), { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', ico('zoomin'), { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', ico(SPEED_LABEL[B.speed][0]) + SPEED_LABEL[B.speed][1], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', ico('skip') + 'Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', ico('help'), { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', ico('flag') + 'Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
-      body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', '⟶ Back to the map', { cls: 'fb-go' })}`;
+      body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
     } else if (B.phase === 'intro') body = `<div class="fb-msg">${esc(B.msg || '')}</div>`;
     else if (B.phase !== 'plan' || !P) {
       const what = {
@@ -1886,7 +1889,7 @@
         `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'ally' ? 'Who gets it?' : 'Target:'}</b> ` +
         (n ? (P.step === 'ally' ? 'tap a green ring.' : 'tap a red ring.') : 'nobody in reach from there.') +
         `</div>` +
-        (P.step === 'ally' ? btn('me', '🙋 Myself', { cls: 'fb-go' }) : '') +
+        (P.step === 'ally' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
@@ -1907,25 +1910,25 @@
       `<b>Pick:</b></div><div class="fb-row">`;
     for (const c of ['damage', 'protect', 'dispel']) {
       const C = ELEM_CATS[c];
-      s += btn('cat:' + c, `${C.icon} ${C.name}`, {
+      s += btn('cat:' + c, ico(c) + C.name, {
         cls: 'fb-cat fb-' + c,
         dis: !elemCanPick(w, c) || catLocked(w, c)
       });
     }
-    s += btn('meditate', '🧘 Meditate', {
+    s += btn('meditate', ico('meditate') + 'Meditate', {
       dis: !canMeditate(w),
       title: '+' + MEDITATE.gain + ' mana, not two rounds running'
     });
-    if (moved) s += btn('stay', '⏺ Stay', { title: 'Stay where you stand' });
+    if (moved) s += btn('stay', ico('stay') + 'Stay', { title: 'Stay where you stand' });
     s += `</div>`;
     B.msg = '';
     return s;
   }
   // 📣 the captain's orders, under the move and the pick
   function orderRow() {
-    let s = `<div class="fb-row fb-orders"><span class="fb-dim">📣</span>`;
-    for (const [id, [ic, name, tip]] of Object.entries(ORDERS))
-      s += btn('order:' + id, ic + (B.orders === id ? ' ' + name : ''), {
+    let s = `<div class="fb-row fb-orders"><span class="fb-dim">${ico('orders')}</span>`;
+    for (const [id, [, name, tip]] of Object.entries(ORDERS))
+      s += btn('order:' + id, ico(id) + (B.orders === id ? name : ''), {
         cls: 'fb-small' + (B.orders === id ? ' fb-sel' : ''),
         title: tip
       });

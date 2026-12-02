@@ -5430,6 +5430,51 @@ button:focus:not(:focus-visible) {
   color: #7fb8ff;
   margin-left: 3px;
 }
+/* WheelArt's line icons in the panel (js/wheel_art.js), in the button's colour */
+#fb-panel .fb-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+#fb-panel .fb-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#fb-panel .fb-small .fb-ico {
+  width: 15px;
+  height: 15px;
+}
+#fb-panel .fb-me {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+#fb-panel .fb-me > span {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+#fb-panel .fb-hp .fb-ico {
+  color: #e05a5a;
+}
+#fb-panel .fb-wd .fb-ico {
+  color: #6fb0ff;
+}
+#fb-panel .fb-mn .fb-ico {
+  color: #b48cff;
+}
+#fb-panel .fb-damage .fb-ico {
+  color: #ff7a66;
+}
+#fb-panel .fb-protect .fb-ico {
+  color: #7fb8ff;
+}
+#fb-panel .fb-dispel .fb-ico {
+  color: #d88cff;
+}
 #fb-panel .fb-small {
   padding: 3px 7px;
   min-height: 0;

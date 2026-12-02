@@ -67,7 +67,34 @@ const WheelArt = (() => {
       '<path d="M5.5 20.8h13" stroke-opacity=".55"/>',
     phase:
       '<path d="M12 12a1.6 1.6 0 1 1 1.6-1.6 3.4 3.4 0 1 1-5.1 2.9 5.2 5.2 0 1 1 8.6 3.6 7 7 0 0 1-10.7-.6"/>' +
-      '<path d="M3.5 7.5l1.6.4M19.8 4.5l-.9 1.4M20.5 18.5l-1.5-.5" stroke-opacity=".6"/>'
+      '<path d="M3.5 7.5l1.6.4M19.8 4.5l-.9 1.4M20.5 18.5l-1.5-.5" stroke-opacity=".6"/>',
+    // field battles' panel (js/field_battle.js): the captain's orders and the panel's tools
+    advance:
+      '<path d="M4 18l8-6 8 6" stroke-opacity=".5"/><path d="M4 12.5l8-6 8 6"/><path d="M12 6.5V2.8" stroke-opacity=".6"/>',
+    hold: '<path d="M6 21V3.5"/><path d="M6 4h11l-2.6 3.8L17 11.6H6z" fill="currentColor" fill-opacity=".25"/><path d="M3 21h6"/>',
+    fallback: '<path d="M10 5.5 4 11.5l6 6"/><path d="M4.5 11.5H14a6 6 0 0 1 6 6v1"/>',
+    focus:
+      '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" fill-opacity=".3"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>',
+    stay: '<ellipse cx="12" cy="18.5" rx="7.5" ry="2.6" stroke-dasharray="2.2 2"/><path d="M12 3v11.5M8.5 11l3.5 3.5 3.5-3.5"/>',
+    quick: '<path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor" fill-opacity=".25"/>',
+    weave:
+      '<path d="M4 17c3-6 5-9 8-9s2 6 5 6 2.5-2.5 3-4"/><circle cx="4" cy="17" r="1.2" fill="currentColor"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor"/>',
+    zoomin: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.5 10.5h6M10.5 7.5v6"/>',
+    zoomout: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.5 10.5h6"/>',
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" fill-opacity=".25"/>',
+    fast: '<path d="M3.5 5.5v13l8-6.5zM12 5.5v13l8.5-6.5z" fill="currentColor" fill-opacity=".25"/>',
+    slow: '<path d="M4 17.5h13.5c1.5 0 2.5-1 2.5-2.3 0-1-.8-1.7-1.8-1.7"/><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0" fill="currentColor" fill-opacity=".25"/><path d="M18 13.5v-2.5a1.6 1.6 0 1 1 2.5 1.3"/>',
+    skip: '<path d="M4 5.5v13l9-6.5z" fill="currentColor" fill-opacity=".25"/><path d="M17.5 5v14"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M12 10.5v6.5"/><circle cx="12" cy="7.3" r="1" fill="currentColor"/>',
+    flag: '<path d="M6 21V3.5"/><path d="M6 4.5c3-1.8 5.5 1.8 8.5 0s3.5-.5 3.5-.5v8s-.5-1.3-3.5.5-5.5-1.8-8.5 0" fill="currentColor" fill-opacity=".35"/>',
+    heart:
+      '<path d="M12 20.5S3.5 15.2 3.5 9.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 2.2c0 6-8.5 11.3-8.5 11.3z" fill="currentColor" fill-opacity=".35"/>',
+    mana: '<path d="M12 2.5 18.5 12 12 21.5 5.5 12z" fill="currentColor" fill-opacity=".3"/><path d="M12 7.5 15 12l-3 4.5L9 12z"/>',
+    ward: '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".22"/>',
+    orders:
+      '<path d="M3.5 9.5v5l3 .5 11 4.5V4.5l-11 4.5z" fill="currentColor" fill-opacity=".2"/><path d="M7 15.2l1.3 4.8h2.5l-1-4.2M20 10v4"/>',
+    ally: '<circle cx="12" cy="7.5" r="3.5" fill="currentColor" fill-opacity=".3"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    leave: '<path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/>'
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
   let defsEl = null;
