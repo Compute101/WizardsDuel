@@ -223,7 +223,39 @@ const Profiles = (() => {
     const b = cleanBorn(y, m);
     if (b.error) return b;
     const p = blank(name, b.born);
+    const age = ageOfProfile(p);
+    p.diff = age != null && age < KID_DIFF_AGE ? 'easy' : 'normal'; // a starting point; the player can change it
     db.list[p.id] = p;
+    save();
+    return { profile: p };
+  }
+  // ── Casting difficulty (each player's own) ──
+  // A profile keeps the minigames' difficulty ('easy' / 'normal' / 'hard'). New profiles start from their
+  // age (Easy under KID_DIFF_AGE, else Normal). One made before this has none: under that age it's Easy,
+  // else whatever the device's Options said (fallback), so nobody's setting changes under them.
+  const KID_DIFF_AGE = 8;
+  const DIFFS = ['easy', 'normal', 'hard'];
+  function diffOfProfile(p, fallback) {
+    if (!p) return null;
+    if (DIFFS.includes(p.diff)) return p.diff;
+    const a = ageOfProfile(p);
+    return a != null && a < KID_DIFF_AGE ? 'easy' : fallback || 'normal';
+  }
+  // who: a seat ('p1', …) or nothing for the active profile. A seat set for this match decides (a guest
+  // seat gives null: the device setting); with no seats set, the active profile plays.
+  function diffOf(who, fallback) {
+    let p;
+    if (who == null) p = active();
+    else if (Object.keys(seats).length) p = seats[who] != null ? db.list[seats[who]] : null;
+    else p = who === 'p1' ? active() : null;
+    return diffOfProfile(p, fallback);
+  }
+  // The device's own setting (Options, for guests); game.js defines it after this file loads
+  const deviceDiff = () => (typeof GAME_OPTIONS !== 'undefined' && GAME_OPTIONS.diff) || 'normal';
+  function setDiff(id, d) {
+    const p = db.list[id];
+    if (!p || !DIFFS.includes(d)) return { error: 'No such difficulty.' };
+    p.diff = d;
     save();
     return { profile: p };
   }
@@ -676,6 +708,7 @@ const Profiles = (() => {
     return `<div class="mo-title">${esc(p.name)}</div>
       <div class="pf-rank">${r.ico} ${r.name}</div>
       <div class="pf-age">${p.born ? 'Age ' + ageOfProfile(p) + ' · sees ' + RATING_NAMES[tierOf(p.id)] + ' content' : `<button class="mo-opt on pf-bday-cta" data-born="${p.id}">🎂 Add birthday</button>`}</div>
+      <div class="pf-diff"><span>Casting difficulty</span>${DIFFS.map(d => `<button class="mo-opt${diffOfProfile(p, deviceDiff()) === d ? ' on' : ''}" data-pdiff="${d}" data-pid="${p.id}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div>
       <div class="pf-xpbar"><div style="width:${Math.round(r.pct * 100)}%"></div></div>
       <div class="pf-xptxt">${p.xp} XP${r.next ? ' · ' + (r.next.xp - p.xp) + ' to ' + r.next.name : ' · Highest rank'}</div>
       <div class="pf-tiles">${tile(p.games, 'Games')}${tile(pct({ g: p.games, w: p.wins }) + '%', 'Win rate')}${tile(`${p.wins}-${p.losses}-${p.draws}`, 'W-L-D')}
@@ -846,8 +879,18 @@ const Profiles = (() => {
       }
     });
     ov.addEventListener('click', e => {
-      const t = e.target.closest('[data-born],[data-stats],[data-use],[data-pick],[data-act],[data-del]');
+      const t = e.target.closest('[data-pdiff],[data-born],[data-stats],[data-use],[data-pick],[data-act],[data-del]');
       if (!t) return;
+      if (t.dataset.pdiff) {
+        e.stopPropagation();
+        setDiff(t.dataset.pid, t.dataset.pdiff);
+        const box = ov.querySelector('.pf-box'),
+          top = box ? box.scrollTop : 0;
+        render();
+        const nb = ov.querySelector('.pf-box');
+        if (nb) nb.scrollTop = top;
+        return;
+      }
       if (t.dataset.born) {
         e.stopPropagation();
         askBorn(t.dataset.born);
@@ -946,6 +989,8 @@ const Profiles = (() => {
     create,
     rename,
     setBorn,
+    diffOf,
+    setDiff,
     hasPin,
     needsPin,
     setPin,

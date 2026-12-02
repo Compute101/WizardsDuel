@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.66">
+<link rel="stylesheet" href="css/style.css?v=1.67">
 <link rel="stylesheet" href="css/winks.css?v=5">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
@@ -328,13 +328,13 @@
       <div class="mo-title">Options</div>
       <div class="mo-sub">★ Saved on this device ★</div>
       <div class="op-group">
-        <div class="op-name">Difficulty</div>
+        <div class="op-name" id="op-diff-name">Difficulty</div>
         <div class="diff-selector">
           <button class="diff-btn" data-diff="easy">Easy</button>
           <button class="diff-btn active" data-diff="normal">Normal</button>
           <button class="diff-btn" data-diff="hard">Hard</button>
         </div>
-        <div class="op-help">How hard the casting rituals are. Hard has longer glyph sequences (4 / 5 / 7 by ring).</div>
+        <div class="op-help">How hard the casting rituals are. Hard has longer glyph sequences (4 / 5 / 7 by ring). Each player's profile keeps its own; in 2 Player and 3–4 Wizards every player casts at theirs.</div>
       </div>
       <div class="op-group">
         <div class="op-name">Opponent AI</div>
@@ -514,11 +514,11 @@
 
 </div>
 
-<script src="js/profiles.js?v=13"></script>
+<script src="js/profiles.js?v=14"></script>
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
 <script src="js/wheel_art.js?v=3"></script>
-<script src="js/game.js?v=1.95"></script>
+<script src="js/game.js?v=1.96"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>

@@ -54,7 +54,7 @@ Suggested glyph sets for when these are implemented:
 
 ## Minigame difficulty system
 
-Each spell's minigame has three difficulty modes. Difficulty is set globally in `diffName` (`'easy'` / `'normal'` / `'hard'`).
+Each spell's minigame has three difficulty modes, read from `diffName` (`'easy'` / `'normal'` / `'hard'`). **Each player's profile keeps its own** (the user's request: a shared device has a child on Easy and an adult on Hard): `mgPace` sets `diffName = ritualDiff(castingSeat())` at the start of every minigame, so in 2 Player and 3–4 Wizards each seat casts at its profile's difficulty (`Profiles.seats`), and practicals, Explore fights and Practice use the active profile's; a guest seat, or no profile, uses the device's Options (`GAME_OPTIONS.diff`). `Profiles.diffOf(who, fallback)` / `setDiff(id, d)`: a new profile starts Easy under `KID_DIFF_AGE` (8), else Normal; one made before this has no `diff` and plays the device setting (Easy if under 8) until set. Options → Difficulty shows and sets the active player's (`showDiffChoice`, "Difficulty for <name>"); the profile's stats page has a Casting difficulty row (`data-pdiff`).
 
 **Pacing (all minigames):** 5 s to watch (`MG_WATCH_MS`), then 5 s to enter (`MG_INPUT_S`). Sequence length comes from cast strength: `spell.tier` 1 / 2 / 3 (inner / middle / outer strength ring) means 2 / 3 / 4 glyphs (Hard: 4 / 5 / 7, below). The tile match's pairs depend on difficulty too (below). With no tier, a cast uses the middle ring. The shared helpers `mgSeqLen` / `mgSeq` / `mgSpawnInterval` sit just above `launchBuffTileMatch`.
 

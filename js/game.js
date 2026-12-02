@@ -11066,6 +11066,16 @@ try {
 } catch (e) {}
 diffName = GAME_OPTIONS.diff;
 aiDifficulty = GAME_OPTIONS.ai;
+// The Options screen's Difficulty row shows and sets the active player's own (the device's for a guest)
+function showDiffChoice() {
+  const me = typeof Profiles !== 'undefined' && Profiles.active();
+  diffName = ritualDiff(null);
+  document
+    .querySelectorAll('.diff-btn')
+    .forEach(b => b.classList.toggle('active', b.dataset.diff === diffName));
+  const lab = document.getElementById('op-diff-name');
+  if (lab) lab.textContent = me ? 'Difficulty for ' + me.name : 'Difficulty (this device)';
+}
 function saveOptions() {
   try {
     localStorage.setItem('wd-options', JSON.stringify(GAME_OPTIONS));
@@ -12852,7 +12862,24 @@ function mgSeqLen(spell) {
   const t = mgTierOf(spell);
   return diffName === 'hard' ? MG_HARD_LEN[t - 1] : t + 1;
 }
+// Whose difficulty a cast plays at: each player's profile keeps their own (Profiles.diffOf); a guest
+// seat, or no profiles, uses the device's Options. A practical or an Explore fight is the active
+// profile's; in a match, the seat that's casting.
+function ritualDiff(who) {
+  try {
+    if (typeof Profiles !== 'undefined') {
+      const d = Profiles.diffOf(who, GAME_OPTIONS.diff);
+      if (d) return d;
+    }
+  } catch (e) {}
+  return GAME_OPTIONS.diff;
+}
+function castingSeat() {
+  if (mgStandalone || exploreFight || trainingMode) return null; // the active profile
+  return (gs && gs.turnPlayer) || 'p1';
+}
 function mgPace(spell) {
+  diffName = ritualDiff(castingSeat()); // every minigame starts here (the tile match through mgTilePace)
   mgLanded = null;
   const n = spell ? mgSeqLen(spell) : 0;
   mgCur = spell ? { tier: mgTierOf(spell), n, chunks: (n > 4 && MG_CHUNKS[n]) || [n] } : null;
@@ -19057,7 +19084,11 @@ window.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      diffName = GAME_OPTIONS.diff = btn.dataset.diff;
+      const d = btn.dataset.diff,
+        me = typeof Profiles !== 'undefined' && Profiles.active();
+      if (me) Profiles.setDiff(me.id, d); // the active player's own
+      else GAME_OPTIONS.diff = d; // a guest's: the device's
+      diffName = d;
       if (diffName === 'normal' || diffName === 'hard') {
         aiDifficulty = GAME_OPTIONS.ai = 'normal';
         document.querySelectorAll('.ai-btn').forEach(b => {
@@ -19082,9 +19113,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
   // Show the saved choices
-  document
-    .querySelectorAll('.diff-btn')
-    .forEach(b => b.classList.toggle('active', b.dataset.diff === diffName));
+  showDiffChoice();
   document
     .querySelectorAll('.ai-btn')
     .forEach(b => b.classList.toggle('active', b.dataset.ai === aiDifficulty));
@@ -19108,6 +19137,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   const optOv = document.getElementById('options-overlay');
   const renderOptions = () => {
+    showDiffChoice();
     optOv
       .querySelectorAll('[data-long]')
       .forEach(b => b.classList.toggle('on', b.dataset.long === GAME_OPTIONS.longDuels));
