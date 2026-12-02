@@ -12838,16 +12838,17 @@ function setDpadVisible(v) {
 // Every casting minigame: MG_WATCH_MS to study the glyphs, then MG_INPUT_S to enter them.
 // They're set per cast by mgPace (the first line of every glyph launcher): 5 s and 5 s for up to
 // four glyphs; a longer hard-mode sequence gets more of both (MG_STEP_MS a glyph, MG_CHUNK_GAP_MS
-// between chunks, a second to enter each glyph and one to spare).
+// between chunks, a second to enter each glyph and two to spare).
 let MG_WATCH_MS = 5000,
   MG_INPUT_S = 5,
   MG_GLYPH_MS = 2500; // every sequence glyph stays on screen at least this long
 // Hard mode is a memory game like recalling a telephone number: inner / middle / outer ring ask for
-// 4 / 5 / 7 glyphs, shown in chunks (MG_CHUNKS: 3+2, 3+4) with a pause between, repeats allowed but
-// never the same glyph twice running. Easy and normal stay 2 / 3 / 4.
-const MG_HARD_LEN = [4, 5, 7],
+// 3 / 4 / 5 glyphs (one more than normal; 4 / 5 / 7 was too hard: the user could only cast the inner
+// ring), five shown in chunks (MG_CHUNKS: 3+2) with a pause between, repeats allowed but never the
+// same glyph twice running, and the keyboard shows all twelve. Easy and normal stay 2 / 3 / 4.
+const MG_HARD_LEN = [3, 4, 5],
   MG_CHUNKS = { 5: [3, 2], 6: [3, 3], 7: [3, 4] },
-  MG_STEP_MS = 900,
+  MG_STEP_MS = 1100,
   MG_CHUNK_GAP_MS = 700;
 // The cast in progress: {tier, n, chunks} (null for the tile match), and the ring a partly woven
 // hard-mode cast landed at (mgLanded, read once by mgTakeTier).
@@ -12886,7 +12887,7 @@ function mgPace(spell) {
   MG_GLYPH_MS = 2500;
   if (n > 4) {
     MG_WATCH_MS = 300 + (n - 1) * MG_STEP_MS + (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS + MG_GLYPH_MS;
-    MG_INPUT_S = n + 1;
+    MG_INPUT_S = n + 2;
   } else {
     MG_WATCH_MS = 5000;
     MG_INPUT_S = 5;
