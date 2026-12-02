@@ -193,6 +193,7 @@ and **you escape through the mountains to the Concord**.
 - **Endings:** **The Deep Stair** (you spared Corra: she opens a hidden door and leads you down inside the mountain
   to the Concord) or **The Far Side** (four days down the ice the hard way). Either way you reach the Concord.
 - **Tests:** `FrontLines._act3()` (as if Act II ended in New Chains), `_go(i)`; `FieldBattle._traps()`.
+- **Closing on an act's ending:** winning an act's last skirmish moves `step` past the end before its ending is chosen, so a game closed on that choice (`finalChoice`, `finalChoice2`, `finalChoice3`) used to break the camp for good (`list(s)[s.step]` undefined). Now `decisionDue` spots it and the camp offers 📜 After <skirmish>: decide, which asks the choice again.
 
 ## Later: the Front Lines in the open world (the user's plan, not built)
 

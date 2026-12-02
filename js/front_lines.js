@@ -789,6 +789,8 @@
   // the act you're in: its skirmishes (Act I the Tusk March, Act II the Hallowmark war)
   const list = s => (s.act === 3 ? MISSIONS3 : s.act === 2 ? MISSIONS2 : MISSIONS);
   const zoneOf = s => list(s)[Math.min(s.step, list(s).length - 1)].map;
+  // every skirmish of the act won (step moves past the last one before its ending is chosen), no ending yet
+  const decisionDue = s => !s.ending && s.step >= list(s).length;
   // Act II follows the Act I endings where the Dominion won its ground (the Tuskholds aren't beaten, only pushed back)
   const ACT2_AFTER = ['chains', 'spared'];
   const HALLOW = [
@@ -919,7 +921,11 @@
     h += `<div class="fl-rep">How the squad speaks of you: <span title="Orders carried out to the letter">⚒ Hammer ${'▮'.repeat(s.zeal) || '–'}</span> · <span title="Mercies shown the Tuskholders">🌾 Furrow ${'▮'.repeat(s.mercy) || '–'}</span></div>`;
     // what to do
     h += `<div class="fl-acts">`;
-    if (!s.ending) {
+    if (decisionDue(s)) {
+      // the act's last skirmish was won but its ending never chosen (the game was closed on that choice)
+      const m = list(s)[list(s).length - 1];
+      h += `<button class="ex-btn fl-go" data-f="decide">📜 After ${esc(m.name)}: decide</button>`;
+    } else if (!s.ending) {
       const m = list(s)[s.step];
       h += `<button class="ex-btn fl-go" data-f="brief">📜 Orders: ${esc(m.name)}</button>`;
       if (fit().length < SQUAD_MAX && s.squad.length < SQUAD_MAX + 2)
@@ -952,7 +958,10 @@
       api.save();
       openCamp();
     } else if (f === 'brief') briefing();
-    else if (f === 'act3') startAct3();
+    else if (f === 'decide') {
+      closeCamp();
+      (s.act === 3 ? finalChoice3 : s.act === 2 ? finalChoice2 : finalChoice)();
+    } else if (f === 'act3') startAct3();
     else if (f === 'act2') startAct2();
     else if (f === 'again') {
       const q = api.quest('front');
