@@ -13477,12 +13477,12 @@ function mgEnd(ok, info, cb) {
 // swap places before you start. Easy is the old game; 2-3 pairs on a 5 s look was near certain.
 const TILE_MATCH = {
   easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: 3, look: [5000, 0], swaps: 0 },
-  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: 2, look: [1000, 400], swaps: 0 },
-  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 2, look: [1000, 300], swaps: 0 } // swaps 1 was unplayable (the user's test)
+  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: 2, look: [1500, 500], swaps: 0 },
+  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: 2, look: [1500, 450], swaps: 0 } // swaps 1 was unplayable (the user's test)
 };
 // strikes: the match fails on that many mismatches (2 = one mistake allowed)
 const TILE_SWAP_MS = 900, // the swap's slide
-  TILE_INPUT_PER_PAIR = 1.2; // seconds to match each pair (at least MG_INPUT_S)
+  TILE_INPUT_PER_PAIR = 1.5; // seconds to match each pair (at least MG_INPUT_S)
 // Partial success: a match that breaks still goes off at the strongest lower ring whose whole set of
 // pairs was already matched (Normal outer ring: 4 pairs matched is the middle ring, 3 the inner)
 function mgTilePartial(TM, matched) {
