@@ -7489,6 +7489,12 @@ function foesCantCast(who, elem) {
 function elemById(id) {
   return ELEMENTS.find(e => e.id === id) || ELEMENTS.find(e => e.id === 'arcane');
 }
+// Physical blows (Attacks, shots, minion bites, Charge-style signatures) carry elem 'earth' only as a stand-in
+// for the engine; they aren't the Earth element, so their numbers and colours are drawn as physical, not 🪨.
+const PHYSICAL_LOOK = { id: 'physical', name: 'Physical', icon: '⚔️', col: '#e8e8f0' };
+function hitLook(elem, kind) {
+  return kind === 'physical' && (!elem || elem === 'earth') ? PHYSICAL_LOOK : elemById(elem);
+}
 // ── ACTIONS: plain physical moves anyone can make, wizard or not (docs/rps-duel-design.md, "Plan of record:
 // Actions and Magic"). Free, no minigame, no element, and they last only the round they're made — melee,
 // not magic. They answer each other like rock-paper-scissors (ACT_RULES):
@@ -10718,13 +10724,13 @@ function strikeMiss(who, r, o) {
   } else {
     addFloat(tx, bH * 0.28, r.miss === 'vanish' ? '👻 Missed!' : '🔮 Absorbed!', '#ffcc44', 15);
     if (r.miss === 'vanish') VFX.vanished(tx);
-    else VFX.absorbed(tx, elemById(o.elem).col);
+    else VFX.absorbed(tx, hitLook(o.elem, strikeKind(o)).col);
   }
   anim(who, 'cast', 600);
 }
 // One hit of a strike's damage (the whole of it, or one orb's share of an arcane volley)
 function strikeChunk(who, r, o, dmg, wear) {
-  const el = elemById(o.elem);
+  const el = hitLook(o.elem, strikeKind(o));
   // Infernal Mantle: the whole hit goes around the ward; otherwise a blast strike's blast does
   return elemIncoming(
     r.tgt,
@@ -10833,7 +10839,7 @@ function strikeFinish(who, r, o, b, hit) {
   const tgt = r.tgt,
     ts = gs[tgt],
     tx = seatX(tgt),
-    el = elemById(o.elem);
+    el = hitLook(o.elem, strikeKind(o));
   const burn = (o.elem === 'lightning' ? ELEM_LIGHTNING_BURN[(o.tier || 2) - 1] : 0) + b.burn;
   const ctx = vfxCtx(who, tgt);
   ctx.dmg = r.dmg;
@@ -11007,7 +11013,7 @@ function elemTickEffects(who) {
         .filter(m => m.dmg && !(guarding && isBody(m)))
         .forEach(m => {
           // a totem doesn't strike; guarding bodies don't either
-          const el = elemById(m.elem || 'earth');
+          const el = hitLook(m.elem, 'physical');
           dmgSource = owner;
           const bonus = m.minion === 'skeleton' ? danse : 0;
           // A minion's strike is a strike: Vanish, Blink's dodge, Foresight, resistance and vulnerability all
