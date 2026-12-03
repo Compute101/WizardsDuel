@@ -14984,7 +14984,8 @@ function launchRockfallPattern(spell, cb) {
   }
 
   // Sequence boulders — fall under gravity, slam into the floor, then rest there.
-  // Landing spots are shuffled, so the order has to be read from the drops (and badges), not left to right.
+  // They land left to right in order, like the other elements' runes (shuffled spots were the hardest
+  // game to read without sound: the user asked for left to right).
   // Five or more (hard mode) don't fit in one row: every other spot is a ledge higher up (row 1)
   const xSlots = Array.from({ length: SEQ_LEN }, (_, i) => {
     const frac = (i + 0.5) / SEQ_LEN;
@@ -14993,10 +14994,6 @@ function launchRockfallPattern(spell, cb) {
       row: SEQ_LEN > 4 ? i % 2 : 0
     };
   });
-  for (let i = xSlots.length - 1; i > 0; i--) {
-    const j = Math.floor(_rng() * (i + 1));
-    [xSlots[i], xSlots[j]] = [xSlots[j], xSlots[i]];
-  }
   const SPAWN_DELAY = 300,
     SPAWN_INTERVAL = mgSpawnInterval(SEQ_LEN, SPAWN_DELAY, MG_GLYPH_MS);
   const ROCK_R = 26,

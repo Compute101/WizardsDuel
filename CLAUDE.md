@@ -37,7 +37,7 @@ Every spell's casting minigame uses glyphs from a shared 12-symbol alphabet. Thi
 | Ice | ice | `θ Φ ☽ ∞` | crystal / polar axis / frost moon / eternal |
 | Arcane | arcane | `Ω ∞ Ψ θ` | cosmos / eternity / spirit / hidden |
 | Dispel | dispel | `∞ ⊕ ∇ θ` | eternal cycle / unbinding / descent / dissolution |
-| Earth (was Physical) | earth | `Δ ∇ Ψ ⊕` | stone layers / fork / binding — Rockfall minigame (rune stones fall into shuffled spots on a quaking floor) |
+| Earth (was Physical) | earth | `Δ ∇ Ψ ⊕` | stone layers / fork / binding — Rockfall minigame (rune stones fall left to right onto a quaking floor; they used to land in shuffled spots, the hardest game to read with the sound off) |
 | Dark (Elemental rules) | dark | `☽ ⊗ ∇ Ω` | the Necromancy set — Shadow Circle minigame (runes rise from a purple moon circle and orbit it) |
 | Air | air | `Δ ϟ ✸ Φ` | rising / gust / burst / axis — Gale of Runes minigame (runes ride gusts across a pale sky and loop in an eddy) |
 | Water | water | `∇ ∞ Ω Φ` | descent / flow / depths / tide — Tide of Runes minigame (runes surface through ripples, bob and get washed sideways, then sink) |
