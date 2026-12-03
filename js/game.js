@@ -7489,11 +7489,12 @@ function foesCantCast(who, elem) {
 function elemById(id) {
   return ELEMENTS.find(e => e.id === id) || ELEMENTS.find(e => e.id === 'arcane');
 }
-// Physical blows (Attacks, shots, minion bites, Charge-style signatures) carry elem 'earth' only as a stand-in
-// for the engine; they aren't the Earth element, so their numbers and colours are drawn as physical, not 🪨.
+// Physical blows (Attacks, shots, minion bites, physical signatures) are drawn as physical, never as their
+// element (many carry elem 'earth' only as an engine stand-in; Caustic Bomb is Dark, Blood in the Water Water):
+// a ward doesn't stop them, so showing an element would tempt a player to ward against it.
 const PHYSICAL_LOOK = { id: 'physical', name: 'Physical', icon: '⚔️', col: '#e8e8f0' };
 function hitLook(elem, kind) {
-  return kind === 'physical' && (!elem || elem === 'earth') ? PHYSICAL_LOOK : elemById(elem);
+  return kind === 'physical' ? PHYSICAL_LOOK : elemById(elem);
 }
 // ── ACTIONS: plain physical moves anyone can make, wizard or not (docs/rps-duel-design.md, "Plan of record:
 // Actions and Magic"). Free, no minigame, no element, and they last only the round they're made — melee,
@@ -10968,14 +10969,14 @@ function elemTickEffects(who) {
       (!hasWard(st) && !guardingFor(who).length && !(e.dmgKind === 'physical' && skinOn(st)))
     ) {
       if (e.bypassWard && hasWard(st)) addFloat(x, bH * 0.3, e.icon + ' Seeps past the ward!', '#99dd55', 11);
-      elemFloatDmg(who, dmg, e.icon, '#cc88ff');
+      elemFloatDmg(who, dmg, e.icon, e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff');
     } else
       elemIncoming(
         who,
         dmg,
         e.elem || 'arcane',
         e.icon,
-        '#cc88ff',
+        e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff',
         true,
         null,
         false,
