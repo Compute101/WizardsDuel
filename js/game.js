@@ -7489,6 +7489,13 @@ function foesCantCast(who, elem) {
 function elemById(id) {
   return ELEMENTS.find(e => e.id === id) || ELEMENTS.find(e => e.id === 'arcane');
 }
+// Physical blows (Attacks, shots, minion bites, physical signatures) are drawn as physical, never as their
+// element (many carry elem 'earth' only as an engine stand-in; Caustic Bomb is Dark, Blood in the Water Water):
+// a ward doesn't stop them, so showing an element would tempt a player to ward against it.
+const PHYSICAL_LOOK = { id: 'physical', name: 'Physical', icon: '⚔️', col: '#e8e8f0' };
+function hitLook(elem, kind) {
+  return kind === 'physical' ? PHYSICAL_LOOK : elemById(elem);
+}
 // ── ACTIONS: plain physical moves anyone can make, wizard or not (docs/rps-duel-design.md, "Plan of record:
 // Actions and Magic"). Free, no minigame, no element, and they last only the round they're made — melee,
 // not magic. They answer each other like rock-paper-scissors (ACT_RULES):
@@ -10718,13 +10725,13 @@ function strikeMiss(who, r, o) {
   } else {
     addFloat(tx, bH * 0.28, r.miss === 'vanish' ? '👻 Missed!' : '🔮 Absorbed!', '#ffcc44', 15);
     if (r.miss === 'vanish') VFX.vanished(tx);
-    else VFX.absorbed(tx, elemById(o.elem).col);
+    else VFX.absorbed(tx, hitLook(o.elem, strikeKind(o)).col);
   }
   anim(who, 'cast', 600);
 }
 // One hit of a strike's damage (the whole of it, or one orb's share of an arcane volley)
 function strikeChunk(who, r, o, dmg, wear) {
-  const el = elemById(o.elem);
+  const el = hitLook(o.elem, strikeKind(o));
   // Infernal Mantle: the whole hit goes around the ward; otherwise a blast strike's blast does
   return elemIncoming(
     r.tgt,
@@ -10833,7 +10840,7 @@ function strikeFinish(who, r, o, b, hit) {
   const tgt = r.tgt,
     ts = gs[tgt],
     tx = seatX(tgt),
-    el = elemById(o.elem);
+    el = hitLook(o.elem, strikeKind(o));
   const burn = (o.elem === 'lightning' ? ELEM_LIGHTNING_BURN[(o.tier || 2) - 1] : 0) + b.burn;
   const ctx = vfxCtx(who, tgt);
   ctx.dmg = r.dmg;
@@ -10962,14 +10969,14 @@ function elemTickEffects(who) {
       (!hasWard(st) && !guardingFor(who).length && !(e.dmgKind === 'physical' && skinOn(st)))
     ) {
       if (e.bypassWard && hasWard(st)) addFloat(x, bH * 0.3, e.icon + ' Seeps past the ward!', '#99dd55', 11);
-      elemFloatDmg(who, dmg, e.icon, '#cc88ff');
+      elemFloatDmg(who, dmg, e.icon, e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff');
     } else
       elemIncoming(
         who,
         dmg,
         e.elem || 'arcane',
         e.icon,
-        '#cc88ff',
+        e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff',
         true,
         null,
         false,
@@ -11007,7 +11014,7 @@ function elemTickEffects(who) {
         .filter(m => m.dmg && !(guarding && isBody(m)))
         .forEach(m => {
           // a totem doesn't strike; guarding bodies don't either
-          const el = elemById(m.elem || 'earth');
+          const el = hitLook(m.elem, 'physical');
           dmgSource = owner;
           const bonus = m.minion === 'skeleton' ? danse : 0;
           // A minion's strike is a strike: Vanish, Blink's dodge, Foresight, resistance and vulnerability all
