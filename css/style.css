@@ -80,7 +80,8 @@ button:focus:not(:focus-visible) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(
+  background:
+    repeating-linear-gradient(
       0deg,
       transparent,
       transparent 39px,
@@ -1201,6 +1202,13 @@ button:focus:not(:focus-visible) {
   font-size: 24px;
   line-height: 1;
 }
+/* the category, Phase and Meditate buttons use WheelArt's line icons (js/wheel_art.js), in the button's colour */
+.abtn-svg {
+  width: 28px;
+  height: 28px;
+  color: currentColor;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
 .abtn-name {
   font-size: 9px;
   letter-spacing: 0.5px;
@@ -1903,7 +1911,8 @@ button:focus:not(:focus-visible) {
   transition: fill-opacity 0.1s;
 }
 #wheel-svg .wseg:not(.off):hover {
-  fill-opacity: 0.9 !important;
+  fill-opacity: 1 !important;
+  filter: brightness(1.35);
 }
 #wheel-svg .wseg.off {
   cursor: not-allowed;
@@ -1920,8 +1929,21 @@ button:focus:not(:focus-visible) {
   font-size: 9px;
   font-family: 'Cinzel', serif;
   font-weight: 700;
-  fill: #fff;
-  opacity: 0.85;
+  fill: #fff4d6;
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  letter-spacing: 0.3px;
+}
+#wheel-svg .whub-name {
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 2px;
+}
+.wa-glyphs {
+  font-family: 'Cinzel', serif;
+  pointer-events: none;
 }
 #wheel-svg .wcentre {
   fill: #140c26;
@@ -3252,6 +3274,26 @@ button:focus:not(:focus-visible) {
   font-size: 18px;
   padding: 2px 4px;
 }
+.pf-bday-btn {
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid #c9a84c;
+  border-radius: 10px;
+  color: #f0cc6a;
+  white-space: nowrap;
+}
+.pf-bday-cta {
+  margin: 4px auto 2px;
+}
+.pf-flash {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(80, 160, 90, 0.18);
+  border: 1px solid #5a5;
+  color: #bfeac4;
+  font-size: 13px;
+}
 .pf-new {
   display: flex;
   gap: 8px;
@@ -3272,6 +3314,57 @@ button:focus:not(:focus-visible) {
 .pf-new .mo-opt {
   flex: 0 0 auto;
   padding: 9px 14px;
+}
+.pf-new {
+  flex-wrap: wrap;
+}
+.pf-born {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: #cbb;
+}
+#pf-born-form .pf-born {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pf-born select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 6px;
+  font:
+    14px 'Cinzel',
+    serif;
+  color: #f0e6cc;
+  background: rgba(20, 10, 40, 0.9);
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  border-radius: 6px;
+}
+.pf-new input.pf-pin {
+  flex: 1 1 100%;
+}
+.pf-pin-form .mo-opt {
+  flex: 1 1 100%;
+}
+.pf-diff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: rgba(240, 204, 106, 0.8);
+}
+.pf-diff span {
+  margin-right: 4px;
+}
+.pf-age {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 4px;
 }
 .pf-err {
   font-size: 12px;
@@ -5275,4 +5368,655 @@ button:focus:not(:focus-visible) {
   line-height: 1.4;
   font-style: italic;
   max-width: 70ch;
+}
+
+/* ── FIELD BATTLES (trial, js/field_battle.js): the panel along the bottom of the map ── */
+#fb-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 20px));
+  max-height: 34%;
+  overflow-y: auto;
+  background: rgba(14, 10, 30, 0.88);
+  border: 1px solid #c9a84c;
+  border-radius: 8px;
+  padding: 5px 8px 6px;
+  box-shadow: 0 4px 20px #000;
+  color: #e8dcc0;
+  font-size: 13px;
+  touch-action: pan-y;
+}
+#fb-panel .fb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+#fb-panel .fb-round {
+  font-family: 'Cinzel', serif;
+  color: #f0cc6a;
+  font-weight: 700;
+}
+#fb-panel .fb-me {
+  color: #cfe8ff;
+}
+#fb-panel .fb-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+#fb-panel .fb-msg {
+  margin: 2px 0 6px;
+  line-height: 1.4;
+}
+#fb-panel .fb-dim {
+  color: #8a8070;
+}
+#fb-panel .fb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+#fb-panel .fb-b {
+  background: #2a2140;
+  color: #f0e6cc;
+  border: 1px solid #6a5a90;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 34px;
+}
+#fb-panel .fb-b:hover:not([disabled]) {
+  border-color: #f0cc6a;
+}
+#fb-panel .fb-b[disabled] {
+  opacity: 0.38;
+  cursor: default;
+}
+#fb-panel .fb-b i {
+  font-style: normal;
+  color: #7fb8ff;
+  margin-left: 3px;
+}
+/* WheelArt's line icons in the panel (js/wheel_art.js), in the button's colour */
+#fb-panel .fb-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+#fb-panel .fb-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#fb-panel .fb-small .fb-ico {
+  width: 15px;
+  height: 15px;
+}
+#fb-panel .fb-me {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+#fb-panel .fb-me > span {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+#fb-panel .fb-hp .fb-ico {
+  color: #e05a5a;
+}
+#fb-panel .fb-wd .fb-ico {
+  color: #6fb0ff;
+}
+#fb-panel .fb-mn .fb-ico {
+  color: #b48cff;
+}
+#fb-panel .fb-damage .fb-ico {
+  color: #ff7a66;
+}
+#fb-panel .fb-protect .fb-ico {
+  color: #7fb8ff;
+}
+#fb-panel .fb-dispel .fb-ico {
+  color: #d88cff;
+}
+#fb-panel .fb-small {
+  padding: 3px 7px;
+  min-height: 0;
+  font-size: 12px;
+}
+#fb-panel .fb-orders {
+  margin-top: 6px;
+  align-items: center;
+}
+#fb-panel .fb-sel {
+  background: #4a3a14;
+  border-color: #ffd866;
+  color: #ffe9a8;
+}
+#fb-panel .fb-go {
+  background: #4a3a14;
+  border-color: #c9a84c;
+}
+#fb-panel .fb-cat {
+  flex: 1 1 90px;
+  font-weight: 700;
+}
+/* the three wheels and Meditate: always one row of four */
+#fb-panel .fb-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#fb-panel .fb-picks .fb-cat {
+  min-width: 0;
+  white-space: nowrap;
+}
+/* phones: a slimmer panel so the field shows */
+@media (max-width: 600px) {
+  /* icon above the name, so four fit across a phone */
+  #fb-panel .fb-picks .fb-cat {
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+  #fb-panel .fb-picks .fb-ico {
+    width: 20px;
+    height: 20px;
+  }
+  #fb-panel {
+    font-size: 12px;
+    bottom: 4px;
+    width: calc(100% - 8px);
+    padding: 4px 6px 5px;
+  }
+  #fb-panel .fb-head {
+    margin-bottom: 3px;
+    gap: 6px;
+  }
+  #fb-panel .fb-msg {
+    margin: 0 0 3px;
+    line-height: 1.3;
+  }
+  #fb-panel .fb-b {
+    padding: 5px 7px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  #fb-panel .fb-small {
+    padding: 2px 6px;
+    min-height: 0;
+  }
+  #fb-panel .fb-row {
+    margin-top: 3px;
+    gap: 4px;
+  }
+}
+#fb-panel .fb-damage {
+  border-color: #c85040;
+}
+#fb-panel .fb-protect {
+  border-color: #4a90d0;
+}
+#fb-panel .fb-dispel {
+  border-color: #c060d0;
+}
+#fb-panel .fb-act {
+  flex: 1 1 90px;
+  background: #241c18;
+}
+#fb-panel .fb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 5px;
+}
+#fb-panel .fb-el {
+  border-left: 3px solid var(--el);
+  padding: 3px 4px 4px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+}
+#fb-panel .fb-el.fb-off {
+  opacity: 0.4;
+}
+#fb-panel .fb-eln {
+  width: 100%;
+  font-size: 12px;
+}
+#fb-panel .fb-ring {
+  padding: 4px 6px;
+  min-height: 0;
+  font-size: 11px;
+}
+/* a field battle: the duel's wheel and casting minigames show over the Explore map */
+/* the minimap is no use mid-fight and hides the field */
+body.fb-on #ex-mini {
+  display: none;
+}
+body.fb-on #wheel-overlay,
+body.fb-on #target-overlay {
+  z-index: 450;
+}
+body.fb-on #wheel-help {
+  z-index: 455;
+}
+body.fb-on #puzzle-screen.active {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+}
+
+/* ── The Front Lines: the camp between skirmishes (js/front_lines.js) ── */
+#explore-screen .fl-camp {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 4, 12, 0.55);
+  padding: 16px;
+  overflow-y: auto;
+}
+#explore-screen .fl-card {
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(#2a2016, #1a140e);
+  border: 1px solid #b08a3e;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px #000;
+  padding: 14px 16px 16px;
+  color: #eadcbc;
+  font-family: Georgia, serif;
+}
+#explore-screen .fl-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+#explore-screen .fl-title {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  color: #e0b85a;
+  font-size: 22px;
+}
+#explore-screen .fl-sub {
+  font-size: 13px;
+  color: #bca77c;
+  margin-top: 2px;
+}
+#explore-screen .fl-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+#explore-screen .fl-zone {
+  flex-basis: 100%;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #9c8a64;
+  margin-top: 4px;
+}
+#explore-screen .fl-act {
+  flex-basis: 100%;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: #d8c48c;
+}
+#explore-screen .fl-prev {
+  font-size: 12px;
+  color: #b8ab8c;
+  margin: 4px 0;
+}
+#explore-screen .fl-m {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(176, 138, 62, 0.4);
+  color: #8f8064;
+}
+#explore-screen .fl-m span {
+  margin-right: 5px;
+}
+#explore-screen .fl-m.fl-done {
+  color: #b9d48a;
+  border-color: rgba(150, 190, 100, 0.5);
+}
+#explore-screen .fl-m.fl-next {
+  color: #ffe9a8;
+  border-color: #e0b85a;
+  background: rgba(120, 90, 30, 0.35);
+}
+#explore-screen .fl-sec {
+  font-family: 'Cinzel', serif;
+  color: #e0b85a;
+  margin: 10px 0 6px;
+  font-size: 14px;
+}
+#explore-screen .fl-squad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+#explore-screen .fl-man {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(176, 138, 62, 0.35);
+  border-radius: 7px;
+  padding: 6px;
+}
+#explore-screen .fl-man img {
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+#explore-screen .fl-man.fl-wounded img {
+  filter: grayscale(0.7) sepia(0.4);
+}
+#explore-screen .fl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+#explore-screen .fl-info small {
+  color: #a8987a;
+  font-size: 11px;
+}
+#explore-screen .fl-bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+#explore-screen .fl-bar i {
+  display: block;
+  height: 100%;
+  background: #6ac06a;
+}
+#explore-screen .fl-wounded .fl-bar i {
+  background: #d06a40;
+}
+#explore-screen .fl-fallen,
+#explore-screen .fl-rep {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #bca77c;
+}
+#explore-screen .fl-ending {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #e0b85a;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+  line-height: 1.45;
+}
+#explore-screen .fl-etitle {
+  font-family: 'Cinzel', serif;
+  color: #ffe9a8;
+  font-size: 17px;
+}
+#explore-screen .fl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+#explore-screen .fl-go {
+  background: #4a3a14;
+  border-color: #e0b85a;
+  font-weight: 700;
+}
+#explore-screen .fl-tab {
+  position: absolute;
+  left: 12px;
+  top: 58px;
+  z-index: 6;
+}
+@media (max-width: 600px) {
+  #explore-screen .fl-camp {
+    padding: 8px;
+  }
+  #explore-screen .fl-title {
+    font-size: 18px;
+  }
+}
+
+/* ── Spell book (renderSpellbook in js/game.js) ── */
+#spellbook-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, #241048 0%, #0b0718 75%);
+  z-index: 320;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+#spellbook-overlay.show {
+  display: block;
+}
+.sb-box {
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: center;
+}
+.sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.sb-nav {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding: 8px 10px;
+  margin: 0;
+}
+.sb-face {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #c9a84c;
+  object-fit: cover;
+}
+.sb-titles .mo-title {
+  font-size: 17px;
+}
+.sb-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 15px;
+}
+.sb-owner {
+  font-size: 11px;
+  color: #9a8fb8;
+}
+.sb-help {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  background: rgba(14, 8, 30, 0.94);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d8d0ea;
+  margin: 10px auto 6px;
+  max-width: 620px;
+  min-height: 3.2em;
+}
+.sb-help b {
+  color: #f0cc6a;
+}
+.sb-wheels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.sb-cat {
+  flex: 1 1 280px;
+  max-width: 310px;
+}
+.sb-cat-title {
+  font-family: 'Cinzel Decorative', serif;
+  color: #f0cc6a;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.sb-wheel {
+  width: 100%;
+  max-width: 280px;
+  touch-action: manipulation;
+}
+.sb-seg {
+  stroke: #0b0718;
+  stroke-width: 1.2;
+  cursor: pointer;
+}
+.sb-seg.off {
+  cursor: default;
+}
+.sb-seg.item {
+  stroke: #f0cc6a;
+  stroke-width: 1.2;
+}
+.sb-seg:not(.off):hover {
+  filter: brightness(1.3);
+}
+.sb-seg.sel {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.sb-seg.target {
+  stroke: #7fe0ff;
+  stroke-dasharray: 3 2;
+  stroke-width: 1.6;
+}
+.sb-ico {
+  font-size: 15px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.sb-elname {
+  font-size: 7px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  fill: #fff4d6;
+  paint-order: stroke;
+  stroke: #0a0616;
+  stroke-width: 1.8px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.sb-elname.item {
+  fill: #f0cc6a;
+}
+.sb-hub {
+  fill: #140c28;
+  stroke: #c9a84c;
+}
+.sb-hub-ico {
+  font-size: 16px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.sb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.sb-chip {
+  background: #1c1236;
+  border: 1px solid #5a4a8a;
+  color: #eee;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.sb-chip small {
+  display: block;
+  color: #9a8fb8;
+  font-size: 10px;
+}
+.sb-chip.sel {
+  border-color: #fff;
+  box-shadow: 0 0 10px #c9a84c;
+}
+.sb-none {
+  font-size: 11px;
+  color: #777;
+}
+.sb-foot {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.sb-foot .btn {
+  margin: 0;
+}
+
+/* opened from Explore for your own wizard: over the Explore screen, one wizard only */
+#spellbook-overlay.own {
+  z-index: 950;
+}
+#spellbook-overlay.own .sb-nav {
+  visibility: hidden;
+}
+.sb-inline {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  color: #f0cc6a;
+}
+.sb-chip .sb-inline {
+  color: #fff4d6;
+}
+.sb-inline-star {
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: -0.35em;
+  vertical-align: 0.35em;
+  color: #f0cc6a !important;
+}
+.sb-inline-img {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.4em;
+}
+.abtn-act {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  color: currentColor;
 }

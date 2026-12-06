@@ -1,0 +1,111 @@
+# King Badgers (and the deep dwarves' moles)
+
+The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/moriquende-mardi`: `KingBadger.java`,
+`BadgerColors.java`, `Attributes.java`'s `badgerBonuses`), brought into this world. Planned, not built.
+
+## The user's picture (November 2026)
+
+- **Where they belong:** in an **established hold** (Anvilmoot), not a starting fortress (they're unusual; they don't fit the
+  Stoneheart Delve, which starts from nothing). Albra's dwarves (the old game's Metal dwarves) ride them.
+- **Where they come from:** **the Greatspine**, the Mainland's great range. Giant badgers live wild there too
+  ("I don't want Albra dwarfs to have all the fun"). Albra's first King Badgers were **brought over from the Spine
+  as young, with difficulty**.
+- **Not a fight with Albra's dwarves:** they're friends. The badgers could still be a **boss battle**, but not
+  against their riders.
+- **A hold that breeds and rears them:** a minigame for breeding and rearing the badgers. Sometimes they **get
+  loose, fight each other or go wild**, and you have to calm them: by fighting them down, or something less
+  violent.
+- **The deep dwarves' answer:** a **giant mole**. The deep dwarves are hostile to any outsiders, so if you ever go
+  to their holds, you fight them, moles and all.
+
+## What the old game had
+
+- **King Badgers** (`Species.KingBadger`): huge badgers with a wooden two-seat saddle frame (`KBChair1`), two dwarf
+  riders (`Mounter` front and back), a bite as their weapon (`BadgerBite`). Ridden by the Metal dwarves.
+- **Nine coats** from **two genes** (no breeding code; the coat is a pair the old game rolled at random):
+  - **Colour:** **White** (bravery ×1.5), **Silver / Blue / Grey** (endurance ×2: Silversoot, Bluesmoke,
+    Greytinder), **Gold** (spirit 50: magic).
+  - **Pattern:** **Soot** (strength ×2, wits ×½), **Smoke** (swiftness ×2, strength ×½), **Tinder** (wits ×2,
+    swiftness ×½).
+  - Whitesoot, Whitesmoke, Whitetinder, Silversoot, Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder.
+  - Colours (`BadgerColors`): the stripe, belly, back and hair recoloured; gold coats have yellow stripes, Bluesmoke
+    blue-grey hair, the tinders brown bellies.
+
+## Decided (the user, November 2026)
+
+- **The hold: Anvilmoot**, the greatest of the three Anvilfells holds and the one the range is named for: the
+  place to show off something as unusual as King Badgers. (Stonedeep is the Delve's hold, Durin's, the oldest and
+  deepest; Coldforge the sea-facing one. `docs/mine-design.md`, "The three holds".)
+- **Art: a sprite per pattern, colours by recolour.** Three badger sprites, one for each pattern (**Soot**,
+  **Smoke**, **Tinder**), drawn in neutral greys; the coat's colour (**White**, **Silver / Blue / Grey**,
+  **Gold**) is a colour replacement at runtime, like the old game's `BadgerColors` (stripe, belly, back and hair
+  swapped) and the hero creator's recolours. So nine coats from three pictures (plus a cub and the saddle frame).
+- **Breeding and rearing happen on the map** (the walkable Explore map of Anvilmoot's pens): you go to the pens,
+  pair badgers, see to the cubs. No separate screen.
+- **Badger trouble is fought on the battlescape** (a field battle, `js/field_battle.js`), but you **don't fight
+  the badger**:
+  - Each badger has a **secret favourite element**, which you have to learn.
+  - You calm it by **casting spells**, not at it: its favourite soothes it.
+  - The **opposite** of its favourite sets it off (`opposedElem`): it's **engaged** and attacks you for a while.
+  - You shouldn't hit back. You protect yourself with a skin on yourself (**Steelhide**, or Durin's
+    **Stonehide**), so its blows don't hurt too much.
+  - So it's a puzzle of reading the badger, not a fight: try elements, watch how it takes each, avoid the one
+    that sets it off, keep your skin up.
+
+- **Riding:** no player-ridden badger art (the user doesn't want to draw it); only if it can be done easily from the
+  sprites we have (e.g. the hero's sprite drawn seated on the riderless badger and its saddle frame, as the
+  lectures seat a wizard by cropping their figure, `SEAT_CROP`). Calming badgers **earns a good name with the
+  Anvilmoot dwarves** (a standing, like Gilden's houses).
+- **A badger's favourite element: nature and nurture.** Each breed (coat) has a favourite most of its badgers
+  share; some badgers don't, with their own instead. So the breed is a good first guess and a badger can still
+  surprise you.
+- **Breeding:** put a boar and a sow in the same pen, go away, come back later (in game days). The cub's coat
+  comes from its parents (one colour, one pattern).
+- **Rearing, a bit Tamagotchi:** keep cubs with their mother; if one gets sick, give it a potion; bring food and
+  water; muck out the stables. What a giant badger eats: **giant worms**, which Anvilmoot farms too (a worm
+  farm by the pens). Neglect shows: a hungry, dirty or sick cub is unhappy, and an unhappy badger is the one that
+  gets loose or goes wild.
+- **The wild Spine King Badger is a real fight** (a boss): these are wild badgers. The Greatspine is 8+ only:
+  a profile under 8 never goes there (Explore's `KID_MAPS` keeps little explorers to Wrenford, Hollowmere, the Road,
+  Gilden and Elfhome).
+- **The deep dwarves' giant moles** are all three: **ridden** (mole cavalry), **wild** in the deep places, and
+  **set loose** on intruders when one is too fierce to tame.
+
+- **A calmed badger shows it with VFX** (an effect over it, not a pose to draw).
+- **A cub takes a real-world week to grow up.** Care for it **every day** for a good result, but no more than
+  about **10 real-world minutes a day**: feed it, water it, muck out, keep it with its mother, a potion if it's
+  sick. So it runs on the real clock (the save keeps the date of each day's care), not the game's day and night.
+- **Anvilmoot needs art first**: the briefs are in `docs/art-prompts.md` (2. Places, "Anvilmoot, the great hold":
+  sheets 42–45, a backdrop, the Badgermaster and her people).
+
+- **What a grown badger is for** (and the breed matters): the dwarves use them as **work animals** (hauling ore
+  carts, timber, loads), **ride them into battle** (the riders' two-seat saddle frame), or keep one as **a mount for
+  a rich or noble dwarf**. The breed suits each: the strong **Soots** for work, the quick **Smokes** for battle,
+  the clever **Tinders** for a noble's mount (a sketch from the genes' strength, speed and wits; to agree), and the
+  colour on top (bold Whites, tireless Silvers / Blues / Greys, magical Golds).
+- **Trust: care builds it, neglect costs it.** Miss a day and the cub can **fall sick and be neglected**, and it
+  hasn't learned to **trust** you, so it **won't do what you want**: lead it to another pen and it **refuses to
+  move**; it won't let dwarves ride it or carry their loads (or you, if riding is ever done). A badger's trust is
+  what makes it worth anything to the hold, so it's the measure of how well you reared it.
+
+- **Winning trust back: patience first.** Trust lost is won back mainly by **time spent with the badger**: miss
+  a day and the next day's care takes longer (the 10-minute day stretches to make it up). Its **favourite
+  element** is a trick to speed that up: cast it near the badger and it settles.
+- **Every badger in the pen sees the spell.** Cast a badger's favourite where another badger in the pen has that
+  element's opposite as *its* favourite and you set that one off. So a pen of badgers with clashing favourites
+  needs splitting into **separate pens**, while every cub still needs its **mother**: you may have to **move her
+  between pens** (which needs her trust: a sow who won't be led is a problem of its own).
+- **A badly neglected badger goes wild:** it breaks out or turns on the hold, and you calm it on the battlescape
+  (the calming fight above).
+- **The Badgermaster only advises:** she tells you what she sees (a badger that seems off, a pen that's mixed
+  badly, a breed's usual favourite), but she never does the care or the calming for you.
+
+## Still to decide
+
+- Nothing open from the user's picture yet; numbers (trust per minute, how much a missed day costs, how wild
+  "badly neglected" is) wait for building.
+
+## Art
+
+Briefed in `docs/art-prompts.md` 1g (King Badgers by pattern, the saddle frame, a cub; wild Spine badgers; the deep
+dwarves' giant moles). Redrawn, not the old pixel art.

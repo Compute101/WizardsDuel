@@ -190,7 +190,707 @@
       file: 'sprites/ruins/tileset29_source.png (cut as piece `warehouse`)',
       standIn: 'ordinary houses along the quay',
       usedBy: 'tools/mapgen/gilden.js'
-    }
+    },
+    // Gilden, second pass (docs/art-prompts.md, "Gilden, second pass")
+    {
+      id: 'piece_gd_lighterRed',
+      kind: 'piece',
+      piece: 'lighterRed',
+      what: 'a lighter (rowing boat) in House Ashcombe red',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `lighterRed`)',
+      standIn: 'the mossy Sunken Harbour rowboat',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_lighterBlue',
+      kind: 'piece',
+      piece: 'lighterBlue',
+      what: 'a lighter in House Varenne blue',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `lighterBlue`)',
+      standIn: 'the mossy Sunken Harbour rowboat',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_lighterViolet',
+      kind: 'piece',
+      piece: 'lighterViolet',
+      what: 'a lighter in House Quarrender violet',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `lighterViolet`)',
+      standIn: 'the mossy Sunken Harbour rowboat',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_pierPiles',
+      kind: 'piece',
+      piece: 'pierPiles',
+      what: 'mooring piles at a pier end',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `pierPiles`)',
+      standIn: 'pilesRope (drowned piles)',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_bollard',
+      kind: 'piece',
+      piece: 'bollard',
+      what: 'an iron bollard',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `bollard`)',
+      standIn: 'postRing',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_dockCrane',
+      kind: 'piece',
+      piece: 'dockCrane',
+      what: 'a treadwheel dock crane',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `dockCrane`)',
+      standIn: 'the small sheet-2 crane',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_fishStall',
+      kind: 'piece',
+      piece: 'gdFishStall',
+      what: 'the Fish Market stall',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `gdFishStall`)',
+      standIn: 'torn burnt awnings from Cindergate',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_netRack',
+      kind: 'piece',
+      piece: 'netRack',
+      what: 'nets drying on a rack',
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `netRack`)',
+      standIn: 'mossy nets from the Drowned Quarter',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_slipHull',
+      kind: 'piece',
+      piece: 'slipHull',
+      what: "a hull on the slipway at Fettle's Yard",
+      file: 'sprites/ruins/tileset32_source.png (cut as piece `slipHull`)',
+      standIn: 'a boat and scaffolds',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_exchange',
+      kind: 'piece',
+      piece: 'exchange',
+      what: 'the Gilded Exchange',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `exchange`)',
+      standIn: 'the gothic temple',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_customsHouse',
+      kind: 'piece',
+      piece: 'customsHouse',
+      what: 'the Customs House',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `customsHouse`)',
+      standIn: 'the hall',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_guildhall',
+      kind: 'piece',
+      piece: 'guildhall',
+      what: 'the Guildhall',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `guildhall`)',
+      standIn: 'the hall',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_harbourLight',
+      kind: 'piece',
+      piece: 'harbourLight',
+      what: 'the Harbour Light (lighthouse)',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `harbourLight`)',
+      standIn: 'a ruined watchTower',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_skyOffice',
+      kind: 'piece',
+      piece: 'skyOffice',
+      what: 'the Sky Office',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `skyOffice`)',
+      standIn: 'a watchTower',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_oreGate',
+      kind: 'piece',
+      piece: 'oreGate',
+      what: 'the Ore Gate',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `oreGate`)',
+      standIn: 'a stone arch',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_seaGodStatue',
+      kind: 'piece',
+      piece: 'seaGodStatue',
+      what: 'the Old Man of the Narrows',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `seaGodStatue`)',
+      standIn: 'the mossy drowned seaGod',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_palaceShut',
+      kind: 'piece',
+      piece: 'palaceShut',
+      what: 'Vellacourt House, shut up',
+      file: 'sprites/ruins/tileset33_source.png (cut as piece `palaceShut`)',
+      standIn: 'house3_dusk',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_gdHouse1',
+      kind: 'piece',
+      piece: 'gdHouse1',
+      what: 'a Gilden merchant house (stepped gable)',
+      file: 'sprites/ruins/tileset34_source.png (cut as piece `gdHouse1`)',
+      standIn: "Hollowmere's cottages",
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd_countingHouse',
+      kind: 'piece',
+      piece: 'countingHouse',
+      what: 'a counting-house',
+      file: 'sprites/ruins/tileset34_source.png (cut as piece `countingHouse`)',
+      standIn: "Hollowmere's cottages",
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    // Gilden, third pass (docs/art-prompts.md, "Gilden, third pass")
+    {
+      id: 'piece_gd3_saltPurse',
+      kind: 'piece',
+      piece: 'saltPurse',
+      what: 'the Salt Purse tavern',
+      file: 'sprites/ruins/tileset35_source.png (cut as piece `saltPurse`)',
+      standIn: 'tavern (the Drowned Crow)',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_charterhouse',
+      kind: 'piece',
+      piece: 'charterhouse',
+      what: 'the Charterhouse',
+      file: 'sprites/ruins/tileset35_source.png (cut as piece `charterhouse`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_narrowsOffice',
+      kind: 'piece',
+      piece: 'narrowsOffice',
+      what: 'the Narrows Office',
+      file: 'sprites/ruins/tileset35_source.png (cut as piece `narrowsOffice`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_bannerAshcombe',
+      kind: 'piece',
+      piece: 'bannerAshcombe',
+      what: 'House Ashcombe banner',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `bannerAshcombe`)',
+      standIn: 'bannerAnvil',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_bannerVarenne',
+      kind: 'piece',
+      piece: 'bannerVarenne',
+      what: 'House Varenne banner',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `bannerVarenne`)',
+      standIn: 'bannerFrame',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_bannerQuarrender',
+      kind: 'piece',
+      piece: 'bannerQuarrender',
+      what: 'House Quarrender banner',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `bannerQuarrender`)',
+      standIn: 'bannerP',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_bannerVellacourt',
+      kind: 'piece',
+      piece: 'bannerVellacourt',
+      what: 'Vellacourt\u2019s bare banner pole',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `bannerVellacourt`)',
+      standIn: 'post',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_railing',
+      kind: 'piece',
+      piece: 'railing',
+      what: 'palace garden railing',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `railing`)',
+      standIn: 'lowwall',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_windKite',
+      kind: 'piece',
+      piece: 'windKite',
+      what: 'a gnome wind kite',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `windKite`)',
+      standIn: 'kite1-3',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_windGauge',
+      kind: 'piece',
+      piece: 'windGauge',
+      what: 'the Skyport wind gauge',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `windGauge`)',
+      standIn: 'rodTall',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_moleFigurehead',
+      kind: 'piece',
+      piece: 'moleFigurehead',
+      what: 'the figurehead on the mole',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `moleFigurehead`)',
+      standIn: 'figurehead',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_quintBox',
+      kind: 'piece',
+      piece: 'quintBox',
+      what: 'the quintessence strongbox',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `quintBox`)',
+      standIn: 'chestOld and swordRack',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_charterBoard',
+      kind: 'piece',
+      piece: 'charterBoard',
+      what: 'the Charter Board',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `charterBoard`)',
+      standIn: 'noticeBoard',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    {
+      id: 'piece_gd3_oreWagon',
+      kind: 'piece',
+      piece: 'oreWagon',
+      what: 'a copper ore wagon',
+      file: 'sprites/ruins/tileset36_source.png (cut as piece `oreWagon`)',
+      standIn: 'oreCart',
+      usedBy: 'tools/mapgen/gilden.js'
+    },
+    // Wrenford's own art (docs/art-prompts.md, "Wrenford's own art")
+    {
+      id: 'piece_wr_wrLibrary',
+      kind: 'piece',
+      piece: 'wrLibrary',
+      what: 'the Remnant Library',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrLibrary`)',
+      standIn: 'hall',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrChurch',
+      kind: 'piece',
+      piece: 'wrChurch',
+      what: 'the University Church',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrChurch`)',
+      standIn: 'temple',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrGateTower',
+      kind: 'piece',
+      piece: 'wrGateTower',
+      what: 'a college gate tower',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrGateTower`)',
+      standIn: 'bellTower',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrSchools',
+      kind: 'piece',
+      piece: 'wrSchools',
+      what: 'the Examination Schools',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrSchools`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrProctors',
+      kind: 'piece',
+      piece: 'wrProctors',
+      what: 'the Proctors\u2019 office',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrProctors`)',
+      standIn: 'townhouse',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrLab',
+      kind: 'piece',
+      piece: 'wrLab',
+      what: 'the Warded Laboratory',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrLab`)',
+      standIn: 'watchTower',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrHouse1',
+      kind: 'piece',
+      piece: 'wrHouse1',
+      what: 'a Wrenford town house',
+      file: 'sprites/ruins/tileset37_source.png (cut as piece `wrHouse1`)',
+      standIn: 'house1 (Hollowmere)',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrOrrery',
+      kind: 'piece',
+      piece: 'wrOrrery',
+      what: 'the Great Orrery',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrOrrery`)',
+      standIn: 'orrery',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrBust',
+      kind: 'piece',
+      piece: 'wrBust',
+      what: 'a Founder\u2019s bust',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrBust`)',
+      standIn: 'scholarStatue',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrMemorial',
+      kind: 'piece',
+      piece: 'wrMemorial',
+      what: 'the Orrin Memorial',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrMemorial`)',
+      standIn: 'scholarStatue',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrBench',
+      kind: 'piece',
+      piece: 'wrBench',
+      what: 'a quad bench',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrBench`)',
+      standIn: 'bench',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrUrn',
+      kind: 'piece',
+      piece: 'wrUrn',
+      what: 'a garden urn',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrUrn`)',
+      standIn: 'urn',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrWardPost',
+      kind: 'piece',
+      piece: 'wrWardPost',
+      what: 'a Laboratory ward-post',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrWardPost`)',
+      standIn: 'lightningRod',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrTestCircle',
+      kind: 'piece',
+      piece: 'wrTestCircle',
+      what: 'the Laboratory testing circle',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrTestCircle`)',
+      standIn: 'runeCircle',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrPuntStage',
+      kind: 'piece',
+      piece: 'wrPuntStage',
+      what: 'the punt stage',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPuntStage`)',
+      standIn: 'jetty',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_wr_wrPunt',
+      kind: 'piece',
+      piece: 'wrPunt',
+      what: 'a punt',
+      file: 'sprites/ruins/tileset38_source.png (cut as piece `wrPunt`)',
+      standIn: 'boat',
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
+    // the Tuskholders: settled orcs, skilled smiths, with a standing host of real soldiers in good steel under
+    // ceremonial bone and fur, well made and well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
+    // traditional garb of a Spirit-Speaker.
+    ...[
+      [
+        'tusk_warrior',
+        'a Tuskhold warrior: a soldier of the standing host in a well-forged steel hauberk, with ceremonial boar-bone plates and furs over it, a round steel-rimmed shield painted with a red spiral, a heavy bearded steel axe',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_spear',
+        'a Tuskhold spearman: steel scale with a ceremonial wolf-fur cape and bone beads, a long steel-headed boar-spear with a crossbar',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_hunter',
+        'a Tuskhold hunter: a lean orc woman in a fur hood over a steel-ringed jerkin, a horn-and-steel bow, a quiver of fletched arrows, a fine steel knife',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_guard',
+        'a Hold-Warden: a veteran orc woman of a walled hold in polished steel plate with ceremonial boar-bone, a cloak of black bear fur, a boar-crested steel helm, a tall shield and a spear',
+        'the Moriquende orc brute (sprites/forest/orc_bigun.png)'
+      ],
+      [
+        'tusk_militia',
+        'a Tuskhold smallholder called out with the muster: a pig-farmer in a smock and quilted jerkin, a red family rag round one arm, a boar-spear taken down from over the hearth',
+        'the Moriquende orc (sprites/forest/orc.png)'
+      ],
+      [
+        'tusk_boar',
+        'a war-boar of the holds: a huge tusked boar, bristling black-brown, a leather harness with bone studs and a red spiral cloth on its back',
+        'none: it only joins a fight once its art exists'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    // their land's own pieces (sheet 39): each goes in once it's cut
+    ...[
+      [
+        'tuskFarmhouse',
+        'a Tuskhold farmhouse: thick-walled, turf-roofed, a carved boar over the door',
+        null,
+        'tusk_march'
+      ],
+      ['tuskSty', 'a stone pigsty with a turf roof', null, 'tusk_march'],
+      ['tuskPigs', 'a sow and her piglets in a muddy pen', null, 'tusk_march'],
+      ['tuskBoar', 'a big boar rooting in the grass', null, 'tusk_march'],
+      [
+        'tuskSpiralShrine',
+        'the spiral shrine: a cairn with a deep-cut spiral, offerings on it',
+        'shrine',
+        'tusk_march'
+      ],
+      ['tuskPalisade', "a length of Hollin Hold's oak palisade with a walkway behind", null, 'tusk_march'],
+      [
+        'tuskStakes',
+        'a line of sharpened stakes and a bone-and-hide breastwork',
+        'logs and stones',
+        'tusk_mire'
+      ],
+      ['tuskTotem', 'a boar-skull war-totem on a tall painted post', null, 'tusk_mire'],
+      ['tuskTent', "a Tuskhold soldiers' tent of stitched hides on a bone frame", null, 'tusk_mire'],
+      [
+        'tuskMarker',
+        "a hunters' way-marker: a boar skull on a post, a red spiral painted on it",
+        null,
+        'tusk_scrub'
+      ]
+    ].map(([piece, what, standIn, map]) => ({
+      id: 'piece_tm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset39_source.png (cut as piece `' + piece + '`)',
+      standIn: standIn || 'left out until it exists',
+      usedBy: 'tools/mapgen/' + map + '.js'
+    })),
+    // ── The Front Lines, Act II: Hallowmark's soldiers and the Stillwater Gaol (docs/art-prompts.md 1e) ──
+    ...[
+      [
+        'hm_warden',
+        'a Hallowmark warden in a grey surcoat with a snuffed-candle badge, holding a silence staff of black wood bound in silver wire',
+        'the halberdier (sprites/halberdier.png)'
+      ],
+      [
+        'hm_crossbow',
+        'a Hallowmark crossbowman with a quiver of rune-etched enchanted bolts',
+        'the archer (sprites/archer.png)'
+      ],
+      [
+        'hm_captain',
+        'a Hallowmark captain in warded plate: steel inlaid with silver runes, a grey tabard, two potion vials',
+        'the knight (sprites/knight.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['hmGaolWall', 'a length of grey curtain wall with silver runes', 'wallLow1 / wallLow2 / lowwall'],
+      ['hmGaolGate', 'the gatehouse of Stillwater, LET THE FLAME BE STILL over the arch', 'arch'],
+      ['hmCellBlock', 'a long low cell block with silver-barred windows', 'backSlate'],
+      ['hmWardStone', 'a standing stone carved with glowing runes', 'stone'],
+      ['hmWorkhouse', 'the Workhouse, a stone workshop with a forge chimney', 'house2_slate']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_hm_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset40_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'tools/mapgen/hallow_gaol.js'
+    })),
+    // ── The Front Lines, Act III: the Greatspine (deep dwarves, the Prefect; docs/art-prompts.md 1f) ──
+    ...[
+      [
+        'deep_warden',
+        'a deep dwarf warden: pale lilac-white skin, pink eyes, a black beard, a pointed drab-brown hood and a cloth face-mask, rune-scribed mail, a great shield and a hammer',
+        'the soldier, drawn dwarf-height (sprites/soldier.png)'
+      ],
+      [
+        'deep_bolter',
+        'a deep dwarf crossbowman in a pointed grey hood and face-mask, pale lilac skin, rune-cut bolts',
+        'the archer, drawn dwarf-height (sprites/archer.png)'
+      ],
+      [
+        'deep_delver',
+        'a deep dwarf miner: pale lilac skin, pink eyes, grey beard, pointed brown hood over a lantern-helm, a long war-mattock',
+        'the halberdier, drawn dwarf-height (sprites/halberdier.png)'
+      ],
+      [
+        'prefect',
+        'Prefect Corvel Sallow: a thin pale man in a high-collared black coat with brass buttons and a crossed-hammer gorget, a silver-wound silence staff',
+        'the Senior Proctor (sprites/folk/proctor.png)'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/frontline/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'fighters.json ' + id + ', js/front_lines.js'
+    })),
+    ...[
+      ['spWarnStone', 'a standing stone cut with TURN BACK in four scripts', 'spine_pass'],
+      ['spTrapRune', 'a carved rune-trap plate half under the dust, glowing faintly', 'spine_pass'],
+      [
+        'spHoldDoor',
+        "a deep dwarves' hidden door: a straight seam in a rock face, a rune over it",
+        'spine_gorge'
+      ]
+    ].map(([piece, what, map]) => ({
+      id: 'piece_sp_' + piece,
+      kind: 'piece',
+      piece,
+      what,
+      file: 'sprites/ruins/tileset41_source.png (cut as piece `' + piece + '`)',
+      standIn: 'left out until it exists',
+      usedBy: 'tools/mapgen/spine.js'
+    })),
+    // ability icons on the spell wheel (docs/art-prompts.md, 1h): one picture per wizard, cut into an icon per spell
+    ...[
+      ['shield', 'Shield (Eldrin)', 'eldrin'],
+      ['counter', 'Counter (Eldrin)', 'eldrin'],
+      ['ward', 'Ward (Eldrin)', 'eldrin'],
+      ['empower', 'Empower (Malachar)', 'mal'],
+      ['bloodpact', 'Blood Pact (Malachar)', 'mal'],
+      ['drain', 'Drain (Malachar)', 'mal'],
+      ['heal', 'Regen (Sylvara)', 'sylvara'],
+      ['entangle', 'Entangle (Sylvara)', 'sylvara'],
+      ['vinewhip', 'Vine Whip (Sylvara)', 'sylvara'],
+      ['foresight', 'Foresight (Aurelia)', 'aurelia'],
+      ['timedrain', 'Time Drain (Aurelia)', 'aurelia'],
+      ['haste', 'Rewind (Aurelia)', 'aurelia'],
+      ['warpaint', 'War Paint (Gnash)', 'gnash'],
+      ['charge', 'Savage Charge (Gnash)', 'gnash'],
+      ['frenzy', 'Frenzy (Gnash)', 'gnash'],
+      ['fireball', 'Fireball (Cinder)', 'cinder'],
+      ['flameshield', 'Flame Shield (Cinder)', 'cinder'],
+      ['candle', 'Candle (Cinder)', 'cinder'],
+      ['icelance', 'Ice Lance (Skadi)', 'skadi'],
+      ['frostarmor', 'Frost Armor (Skadi)', 'skadi'],
+      ['blizzard', 'Blizzard (Skadi)', 'skadi'],
+      ['galvanize', 'Warp-Charge (Zakkit)', 'zakkit'],
+      ['chainlightning', 'Warp Lightning (Zakkit)', 'zakkit'],
+      ['conductivity', 'Warpstone Curse (Zakkit)', 'zakkit'],
+      ['divineheal', 'Heal (Mary)', 'mary'],
+      ['purge', 'Purge (Mary)', 'mary'],
+      ['radiant', 'Radiant (Mary)', 'mary'],
+      ['agony', 'Agony (Mordant)', 'mordant'],
+      ['silence', 'Silence (Mordant)', 'mordant'],
+      ['corruption', 'Corruption (Mordant)', 'mordant'],
+      ['vanish', 'Vanish (Ponder)', 'ponder'],
+      ['manasiphon', 'Mana Siphon (Ponder)', 'ponder'],
+      ['blink', 'Blink (Ponder)', 'ponder'],
+      ['bedrock', 'Bedrock (Durin)', 'durin'],
+      ['stonesoul', 'Stonesoul (Durin)', 'durin'],
+      ['rockfall', 'Rockfall (Durin)', 'durin'],
+      ['conjureblade', 'Conjure Blade (Weizan)', 'weizan'],
+      ['bladestorm', 'Bladestorm (Weizan)', 'weizan'],
+      ['ironpatience', 'Iron Patience (Weizan)', 'weizan'],
+      ['plague', 'Plague (Gretch)', 'gretch'],
+      ['maggotcloud', 'Maggot Cloud (Gretch)', 'gretch'],
+      ['bonetotem', 'Bone Totem (Gretch)', 'gretch'],
+      ['raisedead', 'Raise Dead (Valdris)', 'valdris'],
+      ['necroticdrain', 'Necrotic Drain (Valdris)', 'valdris'],
+      ['soultithe', 'Soul Tithe (Valdris)', 'valdris'],
+      ['simulacrum', 'Simulacrum (Mirel)', 'mirel'],
+      ['bewitch', 'Bewitch (Mirel)', 'mirel'],
+      ['feint', 'Feint (Mirel)', 'mirel'],
+      ['enthral', 'Enthral (Thessaly)', 'thessaly'],
+      ['arcaneweave', 'Arcane Weave (Thessaly)', 'thessaly'],
+      ['spellbind', 'Spellbind (Thessaly)', 'thessaly'],
+      ['dragonscales', 'Dragon Scales (Korvath)', 'korvath'],
+      ['wyrmfirebreath', 'Wyrmfire Breath (Korvath)', 'korvath'],
+      ['ancientwrath', 'Ancient Wrath (Korvath)', 'korvath'],
+      ['causticbomb', 'Caustic Bomb (Fizzwick)', 'fizzwick'],
+      ['volatiletonic', 'Volatile Tonic (Fizzwick)', 'fizzwick'],
+      ['unstableconcoction', 'Unstable Concoction (Fizzwick)', 'fizzwick'],
+      ['singularity', 'Singularity (Nyxara)', 'nyxara'],
+      ['gravitywell', 'Gravity Well (Nyxara)', 'nyxara'],
+      ['eventhorizon', 'Event Horizon (Nyxara)', 'nyxara'],
+      ['raisegraveguard', 'Raise Graveguard (Daveron)', 'daveron'],
+      ['dansemacabre', "Vanhal's Danse Macabre (Daveron)", 'daveron'],
+      ['curseyears', 'Curse of the Years (Daveron)', 'daveron'],
+      ['doombolt', 'Doom Bolt (Frederick)', 'frederick'],
+      ['infernalgate', 'Infernal Gate (Frederick)', 'frederick'],
+      ['bluefire', 'Blue Fire (Frederick)', 'frederick'],
+      ['fathom', 'Summon Fathom (Nerissa)', 'nerissa'],
+      ['bloodinwater', 'Blood in the Water (Nerissa)', 'nerissa'],
+      ['undertow', 'Undertow (Nerissa)', 'nerissa']
+    ].map(([id, what, wiz]) => ({
+      id: 'icon_' + id,
+      kind: 'icon',
+      what: 'ability icon: ' + what,
+      file: 'sprites/icons/abilities/' + id + '.png',
+      standIn:
+        "its element's line icon with a gold star (js/wheel_art.js); cut from sprites/icons/abilities/source/" +
+        wiz +
+        '.png by tools/cut_ability_icons.py',
+      usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
+    }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const found = {}; // url → true / false once probed
@@ -212,7 +912,7 @@
       Promise.all(
         (ids || LIST.map(e => e.id))
           .map(id => BY[id])
-          .filter(e => e && e.kind !== 'piece')
+          .filter(e => e && e.kind !== 'piece' && e.kind !== 'icon') // icons: index.json says which exist
           .flatMap(e => [exists(e.file), e.face ? exists(e.face) : null])
       ),
     // the real sprite / face once it's there (after probe), else null: use the stand-in

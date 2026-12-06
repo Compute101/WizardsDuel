@@ -741,6 +741,7 @@
     if (e.role === 'sylvara') return 'Sylvara goes where the trees need her.';
     if (e.wounded) return 'Wounded: resting at Elfhome.';
     if (e.moved) return 'Already moved this week.';
+    if (e.hold) return 'Holding here this week.';
     if (!passable(S, k)) return 'No way through.';
     const d = reachable(S, e.pos, ROLES[e.role].move)[k];
     if (d == null) return 'Too far for one week.';
@@ -760,6 +761,15 @@
     return '';
   }
   // tasks: hunt, attack, herd (to an adjacent hex), calm, talan, thorn
+  // Hold: the elf stays where it is this week and counts as having its orders (no move by mistake)
+  function hold(S, id, on) {
+    const e = S.elves.find(x => x.id === id);
+    if (!e) return 'No such elf.';
+    if (e.role === 'sylvara' || e.wounded) return 'Not yours to order.';
+    if (on && e.moved) return 'Already moved this week.';
+    e.hold = !!on;
+    return '';
+  }
   function tasksFor(S, e) {
     const k = e.pos,
       out = [];
@@ -1070,6 +1080,7 @@
     }
     for (const e of S.elves) {
       e.moved = false;
+      e.hold = false;
       if (e.task && e.task.t !== 'talan') e.task = null;
     }
     S.spellUsed = false;
@@ -2514,6 +2525,7 @@
     foeById,
     move,
     canMove,
+    hold,
     tasksFor,
     setTask,
     cast,

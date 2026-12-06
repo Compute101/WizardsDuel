@@ -1,0 +1,254 @@
+// ── Wheel art: the spell wheel's frame and its icon set, drawn as SVG (no emoji) ──
+// WheelArt.defs are put once into a hidden <svg> in the page, so any wheel (the battle wheel in js/game.js,
+// the spell book's three) can <use> its icons and fill with its gradients. Icons are line art on a 24-unit
+// grid in currentColor, so a <use> takes its colour from `color`. Signature abilities have no art of their
+// own yet: they show their element's icon with a gold star (WheelArt.icon(..., {star:true})).
+const WheelArt = (() => {
+  const GLYPHS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ']; // the Arcana alphabet (CLAUDE.md)
+  const ICONS = {
+    fire:
+      '<path d="M12 2.5c.9 3.4 5.3 5.6 5.3 11.4a5.3 5.3 0 0 1-10.6 0c0-2.7 1.4-4.2 2.1-6.1 1 1.1 1.4 2.4 1.4 3.7 1-2.5.5-6.1 1.8-9z" fill="currentColor" fill-opacity=".22"/>' +
+      '<path d="M12 19.2a2.4 2.4 0 0 1-2.4-2.4c0-1.7 1.5-2.6 2.4-4.4.9 1.8 2.4 2.7 2.4 4.4a2.4 2.4 0 0 1-2.4 2.4z" fill="currentColor" fill-opacity=".55"/>',
+    air: '<path d="M3 9h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 17h6.5"/><path d="M15.5 9.2h3"/>',
+    lightning:
+      '<path d="M13.5 2 5.5 13.5H11L9.5 22l9-12.5H13L15 2z" fill="currentColor" fill-opacity=".28"/>',
+    arcane:
+      '<path d="M12 3.5l1.7 6.8 6.8 1.7-6.8 1.7L12 20.5l-1.7-6.8L3.5 12l6.8-1.7z" fill="currentColor" fill-opacity=".28"/>' +
+      '<circle cx="12" cy="12" r="9" stroke-dasharray="1.6 2.6"/>',
+    water:
+      '<path d="M12 3c2.9 4.3 6 7.4 6 11.2a6 6 0 0 1-12 0C6 10.4 9.1 7.3 12 3z" fill="currentColor" fill-opacity=".2"/>' +
+      '<path d="M8.6 15.4c1.1.9 2.3.9 3.4 0s2.3-.9 3.4 0"/><path d="M9.6 11.4c.5-1 1.1-1.8 1.6-2.5"/>',
+    earth:
+      '<path d="M2.5 20 9 8.5l3.6 6 2.4-3.6L21.5 20z" fill="currentColor" fill-opacity=".25"/>' +
+      '<path d="M9 8.5 7.6 12l1.8-.9 1.4 1.3"/><path d="M15 10.9l-1 2.4 1.4-.6"/>',
+    ice:
+      '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/>' +
+      '<path d="M9.8 4.3 12 6.3l2.2-2M9.8 19.7 12 17.7l2.2 2M4.6 10.3l2.9-.6-.9-2.8M19.4 13.7l-2.9.6.9 2.8M4.6 13.7l2.9.6-.9 2.8M19.4 10.3l-2.9-.6.9-2.8"/>',
+    dark:
+      '<path d="M15.5 3.2a9 9 0 1 0 5.3 13.3A7.2 7.2 0 0 1 15.5 3.2z" fill="currentColor" fill-opacity=".28"/>' +
+      '<path d="M17.6 6.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor"/>',
+    // the categories
+    damage:
+      '<path d="M12 2l2.2 6.5L21 7l-4.6 5L21 17l-6.8-1.5L12 22l-2.2-6.5L3 17l4.6-5L3 7l6.8 1.5z" fill="currentColor" fill-opacity=".25"/>',
+    protect:
+      '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".22"/>' +
+      '<path d="M12 6.8v10.4"/>',
+    dispel:
+      '<path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3.5 3.5 0 1 1 15.5 10a5.5 5.5 0 1 1-6.9 7.4"/>' +
+      '<circle cx="5.2" cy="20" r=".9" fill="currentColor"/><circle cx="3.4" cy="16.4" r=".7" fill="currentColor"/><circle cx="20.3" cy="5" r=".8" fill="currentColor"/>',
+    // the free Actions (the wheels' centres)
+    attack:
+      '<path d="M20 4h-3.2L7.6 13.2l3.2 3.2L20 7.2z" fill="currentColor" fill-opacity=".25"/>' +
+      '<path d="M5.5 11.5l7 7M7.6 16.4 4 20"/><circle cx="3.6" cy="20.4" r="1.2"/>',
+    guard:
+      '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".22"/>' +
+      '<path d="M12 6.5v11M7.8 10.6h8.4"/>',
+    grapple:
+      '<path d="M7.5 7.5a4.8 4.8 0 1 1 6.8 6.8l-1.6 1.6"/><path d="M16.5 16.5a4.8 4.8 0 1 1-6.8-6.8l1.6-1.6"/>',
+    // what else can sit in a sector
+    seal:
+      '<rect x="5.5" y="10.5" width="13" height="10" rx="2" fill="currentColor" fill-opacity=".25"/>' +
+      '<path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7M12 14v3"/><circle cx="12" cy="13.6" r=".9" fill="currentColor"/>',
+    cleanse:
+      '<path d="M10 3l1.6 5.4L17 10l-5.4 1.6L10 17l-1.6-5.4L3 10l5.4-1.6z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8zM18.5 3.5l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5z" fill="currentColor"/>',
+    hide:
+      '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".15"/>' +
+      '<path d="M4.8 9.4c1.2 1.4 2.6 1.4 3.8 0 1.1 1.4 2.5 1.4 3.4 0 .9 1.4 2.3 1.4 3.4 0 1.2 1.4 2.6 1.4 3.8 0M5.8 13.4c1 1.3 2.4 1.3 3.4 0 .9 1.3 2.3 1.3 2.8 0 .5 1.3 1.9 1.3 2.8 0 1 1.3 2.4 1.3 3.4 0M8 17.3c.9 1.1 2 1.1 2.7 0 .5 1.1 1.6 1.1 2.6 0 .7 1.1 1.8 1.1 2.7 0"/>',
+    banned: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+    unlearnt:
+      '<path d="M3 5.5c3-1.3 6-1.3 9 .7 3-2 6-2 9-.7v13c-3-1.3-6-1.3-9 .7-3-2-6-2-9-.7z" fill="currentColor" fill-opacity=".15"/><path d="M12 6.2v13"/>',
+    star: '<path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" fill="currentColor"/>',
+    // the battle screen's other buttons
+    meditate:
+      '<circle cx="12" cy="5.2" r="2.3" fill="currentColor" fill-opacity=".35"/>' +
+      '<path d="M12 7.8v6.4M12 9.8c-2 .9-3.6 2.4-4.8 4.4M12 9.8c2 .9 3.6 2.4 4.8 4.4"/>' +
+      '<path d="M4 18.2c2.7-1.9 5.4-1.9 8 0 2.6-1.9 5.3-1.9 8 0" fill="currentColor" fill-opacity=".2"/>' +
+      '<path d="M5.5 20.8h13" stroke-opacity=".55"/>',
+    phase:
+      '<path d="M12 12a1.6 1.6 0 1 1 1.6-1.6 3.4 3.4 0 1 1-5.1 2.9 5.2 5.2 0 1 1 8.6 3.6 7 7 0 0 1-10.7-.6"/>' +
+      '<path d="M3.5 7.5l1.6.4M19.8 4.5l-.9 1.4M20.5 18.5l-1.5-.5" stroke-opacity=".6"/>',
+    // field battles' panel (js/field_battle.js): the captain's orders and the panel's tools
+    advance:
+      '<path d="M4 18l8-6 8 6" stroke-opacity=".5"/><path d="M4 12.5l8-6 8 6"/><path d="M12 6.5V2.8" stroke-opacity=".6"/>',
+    hold: '<path d="M6 21V3.5"/><path d="M6 4h11l-2.6 3.8L17 11.6H6z" fill="currentColor" fill-opacity=".25"/><path d="M3 21h6"/>',
+    fallback: '<path d="M10 5.5 4 11.5l6 6"/><path d="M4.5 11.5H14a6 6 0 0 1 6 6v1"/>',
+    focus:
+      '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" fill-opacity=".3"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>',
+    stay: '<ellipse cx="12" cy="18.5" rx="7.5" ry="2.6" stroke-dasharray="2.2 2"/><path d="M12 3v11.5M8.5 11l3.5 3.5 3.5-3.5"/>',
+    quick: '<path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor" fill-opacity=".25"/>',
+    weave:
+      '<path d="M4 17c3-6 5-9 8-9s2 6 5 6 2.5-2.5 3-4"/><circle cx="4" cy="17" r="1.2" fill="currentColor"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor"/>',
+    zoomin: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.5 10.5h6M10.5 7.5v6"/>',
+    zoomout: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.5 10.5h6"/>',
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" fill-opacity=".25"/>',
+    fast: '<path d="M3.5 5.5v13l8-6.5zM12 5.5v13l8.5-6.5z" fill="currentColor" fill-opacity=".25"/>',
+    slow: '<path d="M4 17.5h13.5c1.5 0 2.5-1 2.5-2.3 0-1-.8-1.7-1.8-1.7"/><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0" fill="currentColor" fill-opacity=".25"/><path d="M18 13.5v-2.5a1.6 1.6 0 1 1 2.5 1.3"/>',
+    skip: '<path d="M4 5.5v13l9-6.5z" fill="currentColor" fill-opacity=".25"/><path d="M17.5 5v14"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M12 10.5v6.5"/><circle cx="12" cy="7.3" r="1" fill="currentColor"/>',
+    flag: '<path d="M6 21V3.5"/><path d="M6 4.5c3-1.8 5.5 1.8 8.5 0s3.5-.5 3.5-.5v8s-.5-1.3-3.5.5-5.5-1.8-8.5 0" fill="currentColor" fill-opacity=".35"/>',
+    heart:
+      '<path d="M12 20.5S3.5 15.2 3.5 9.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 2.2c0 6-8.5 11.3-8.5 11.3z" fill="currentColor" fill-opacity=".35"/>',
+    mana: '<path d="M12 2.5 18.5 12 12 21.5 5.5 12z" fill="currentColor" fill-opacity=".3"/><path d="M12 7.5 15 12l-3 4.5L9 12z"/>',
+    ward: '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".22"/>',
+    orders:
+      '<path d="M3.5 9.5v5l3 .5 11 4.5V4.5l-11 4.5z" fill="currentColor" fill-opacity=".2"/><path d="M7 15.2l1.3 4.8h2.5l-1-4.2M20 10v4"/>',
+    ally: '<circle cx="12" cy="7.5" r="3.5" fill="currentColor" fill-opacity=".3"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    leave: '<path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/>'
+  };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let defsEl = null;
+  const grads = {};
+  function symbols() {
+    return Object.entries(ICONS)
+      .map(
+        ([id, body]) =>
+          `<symbol id="wi-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</symbol>`
+      )
+      .join('');
+  }
+  function install() {
+    if (defsEl || typeof document === 'undefined') return;
+    const host = document.createElementNS(SVGNS, 'svg');
+    host.setAttribute('width', '0');
+    host.setAttribute('height', '0');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.position = 'absolute';
+    host.style.overflow = 'hidden';
+    host.innerHTML =
+      '<defs>' +
+      symbols() +
+      // the frame's gold and the stone behind the sectors
+      '<linearGradient id="wa-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#e0b04c"/><stop offset=".65" stop-color="#8a5f1c"/><stop offset="1" stop-color="#f0cc6a"/></linearGradient>' +
+      '<radialGradient id="wa-stone" cx="0" cy="0" r="1"><stop offset="0" stop-color="#1d1236"/><stop offset=".7" stop-color="#110a22"/><stop offset="1" stop-color="#07040f"/></radialGradient>' +
+      '<radialGradient id="wa-hub" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#3a2766"/><stop offset="1" stop-color="#120a24"/></radialGradient>' +
+      '<filter id="wa-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<filter id="wa-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.8" stdDeviation="0.9" flood-color="#000" flood-opacity=".85"/></filter>' +
+      '</defs>';
+    document.body.appendChild(host);
+    defsEl = host.querySelector('defs');
+  }
+  // a sector's fill: dark at the hub, the colour at the rim (gradient across the whole wheel, radius r)
+  function grad(col, r) {
+    install();
+    const id = 'wa-g' + col.replace(/[^0-9a-z]/gi, '') + '-' + Math.round(r);
+    if (!grads[id] && defsEl) {
+      const g = document.createElementNS(SVGNS, 'radialGradient');
+      g.setAttribute('id', id);
+      g.setAttribute('gradientUnits', 'userSpaceOnUse');
+      g.setAttribute('cx', '0');
+      g.setAttribute('cy', '0');
+      g.setAttribute('r', String(r));
+      g.innerHTML =
+        `<stop offset=".2" stop-color="${col}" stop-opacity=".4"/>` +
+        `<stop offset=".6" stop-color="${col}" stop-opacity=".78"/>` +
+        `<stop offset="1" stop-color="${col}"/>`;
+      defsEl.appendChild(g);
+      grads[id] = true;
+    }
+    return 'url(#' + id + ')';
+  }
+  // Ability icons (tools/cut_ability_icons.py): sprites/icons/abilities/<spell id>.png for each id listed in
+  // its index.json; a spell without one keeps its element's line icon and a gold star
+  const ABILITY_DIR = 'sprites/icons/abilities/';
+  let abilities = new Set();
+  function loadAbilities() {
+    if (typeof fetch === 'undefined') return Promise.resolve();
+    return fetch(ABILITY_DIR + 'index.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : []))
+      .then(list => (abilities = new Set(Array.isArray(list) ? list : [])))
+      .catch(() => {});
+  }
+  function abilityImg(id) {
+    return id && abilities.has(id) ? ABILITY_DIR + id + '.png' : null;
+  }
+  // an icon centred on (x, y), `size` across; opts: {col, cls, star (a gold star badge), dim, img (a picture
+  // instead of a line icon: an ability's own art)}
+  function icon(id, x, y, size, opts) {
+    install();
+    const o = opts || {},
+      h = size / 2,
+      col = o.col || '#fff4d6';
+    if (o.img)
+      return (
+        `<image href="${o.img}" class="wa-img" x="${(x - h * 1.15).toFixed(1)}" y="${(y - h * 1.15).toFixed(1)}" ` +
+        `width="${(size * 1.15).toFixed(1)}" height="${(size * 1.15).toFixed(1)}"${o.dim ? ' opacity=".35"' : ''} filter="url(#wa-shadow)" pointer-events="none"/>`
+      );
+    let s =
+      `<use href="#wi-${ICONS[id] ? id : 'arcane'}" class="${o.cls || 'wa-ico'}" x="${(x - h).toFixed(1)}" y="${(y - h).toFixed(1)}" ` +
+      `width="${size}" height="${size}" style="color:${col}${o.dim ? ';opacity:.35' : ''}" filter="url(#wa-shadow)" pointer-events="none"/>`;
+    if (o.star) {
+      const b = size * 0.46;
+      s += `<use href="#wi-star" class="wa-star" x="${(x + h * 0.55 - b / 2).toFixed(1)}" y="${(y - h * 0.95 - b / 2).toFixed(1)}" width="${b.toFixed(1)}" height="${b.toFixed(1)}" style="color:#f0cc6a" filter="url(#wa-shadow)" pointer-events="none"/>`;
+    }
+    return s;
+  }
+  // the wheel's frame, drawn under the sectors: stone disc, then (over them, `rim`) the gold band with
+  // the Arcana glyphs engraved round it and a stud at each sector edge
+  function back(r) {
+    install();
+    return `<circle r="${r + 4}" fill="url(#wa-stone)"/>`;
+  }
+  function rim(r, n, opts) {
+    install();
+    const o = opts || {},
+      band = o.band || 16,
+      r0 = r + 2,
+      r1 = r0 + band,
+      rm = (r0 + r1) / 2;
+    let s =
+      `<g pointer-events="none"><circle r="${r1 + 1.5}" fill="none" stroke="#07040f" stroke-width="3"/>` +
+      `<circle r="${rm}" fill="none" stroke="url(#wa-gold)" stroke-width="${band}" opacity=".95"/>` +
+      `<circle r="${rm}" fill="none" stroke="#1a0f2e" stroke-width="${band - 4}"/>` +
+      `<circle r="${r0}" fill="none" stroke="#f0cc6a" stroke-width=".8"/><circle r="${r1}" fill="none" stroke="#f0cc6a" stroke-width=".8"/>`;
+    // the glyphs, engraved between the studs (three a sector, round the alphabet)
+    const fs = band * 0.72,
+      per = 3;
+    for (let k = 0; k < n * per; k++) {
+      const sec = Math.floor(k / per),
+        a = -Math.PI / 2 - Math.PI / n + (sec + (1 + (k % per)) / (per + 1)) * ((Math.PI * 2) / n),
+        x = rm * Math.cos(a),
+        y = rm * Math.sin(a);
+      s += `<text class="wa-glyphs" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" fill="#f6dc8e" text-anchor="middle" dominant-baseline="central" transform="rotate(${((a * 180) / Math.PI + 90).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${GLYPHS[k % GLYPHS.length]}</text>`;
+    }
+    const step = (Math.PI * 2) / n;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 - step / 2 + i * step,
+        x = rm * Math.cos(a),
+        y = rm * Math.sin(a),
+        d = band * 0.42;
+      s += `<path d="M${x.toFixed(1)} ${(y - d).toFixed(1)} L${(x + d).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y + d).toFixed(1)} L${(x - d).toFixed(1)} ${y.toFixed(1)}Z" transform="rotate(${((a * 180) / Math.PI + 90).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#wa-gold)" stroke="#3a2608" stroke-width=".6"/>`;
+    }
+    return s + '</g>';
+  }
+  // gold lines between the sectors and round the rings
+  function lines(rings, n) {
+    const r0 = rings[0][0],
+      r1 = rings[rings.length - 1][1],
+      step = (Math.PI * 2) / n;
+    let s = '<g pointer-events="none">';
+    rings.forEach(
+      ([a]) => (s += `<circle r="${a}" fill="none" stroke="#c9a84c" stroke-opacity=".45" stroke-width=".8"/>`)
+    );
+    s += `<circle r="${r1}" fill="none" stroke="#c9a84c" stroke-opacity=".6" stroke-width="1"/>`;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 - step / 2 + i * step;
+      s += `<line x1="${(r0 * Math.cos(a)).toFixed(1)}" y1="${(r0 * Math.sin(a)).toFixed(1)}" x2="${(r1 * Math.cos(a)).toFixed(1)}" y2="${(r1 * Math.sin(a)).toFixed(1)}" stroke="#c9a84c" stroke-opacity=".7" stroke-width="1.1"/>`;
+    }
+    return s + '</g>';
+  }
+  // the hub: a gold-rimmed boss
+  function hub(r) {
+    return (
+      `<circle r="${r + 3}" fill="none" stroke="url(#wa-gold)" stroke-width="4"/>` +
+      `<circle r="${r}" fill="url(#wa-hub)" stroke="#07040f" stroke-width="1.2" class="wa-hubdisc"/>` +
+      `<circle r="${r - 4}" fill="none" stroke="#c9a84c" stroke-opacity=".5" stroke-width=".7" stroke-dasharray="1.5 2"/>`
+    );
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
+    else install();
+  }
+  if (typeof document !== 'undefined') loadAbilities();
+  return { ICONS, icon, grad, back, rim, lines, hub, install, loadAbilities, abilityImg };
+})();

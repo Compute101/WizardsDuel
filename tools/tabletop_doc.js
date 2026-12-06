@@ -39,7 +39,7 @@ Object.values(chars).forEach(c => {
   const notes = [`Attack **${c.atk}**`];
   if (c.skin)
     notes.push(
-      `Skin: **${c.skin.name}** (${c.skin.cost} mana, soaks ${c.skin.soak} blows) instead of Ironskin`
+      `Skin: **${c.skin.name}** (${c.skin.cost} mana, soaks ${c.skin.soak} blows) instead of Steelhide`
     );
   if (c.deathless) notes.push(`Deathless: when knocked to 0 HP, pay ${c.deathless} mana to stay on 1 HP`);
   if (c.sealAll) notes.push('Normal rules: Seal Ward seals every one of your ward piles at once');

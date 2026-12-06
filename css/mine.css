@@ -191,20 +191,33 @@
 }
 .mn-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 6px 6px 0;
   border-bottom: 1px solid #4a3c28;
 }
 .mn-tab {
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   color: #c8b890;
   background: #221d22;
   border: 1px solid #4a3c28;
   border-bottom: 0;
   border-radius: 6px 6px 0 0;
-  padding: 5px 8px;
+  padding: 5px 6px;
   cursor: pointer;
+  white-space: nowrap;
+}
+.mn-tab .mn-badge {
+  display: inline-block;
+  min-width: 15px;
+  padding: 0 4px;
+  margin-left: 3px;
+  border-radius: 8px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 11px;
+  line-height: 15px;
 }
 .mn-tab.on {
   color: #2a1d0c;
@@ -398,11 +411,20 @@
 .mn-hint[hidden] {
   display: none;
 }
-/* a toast can be tapped away */
-.mn-toast.on {
-  pointer-events: auto;
-  cursor: pointer;
+/* the hint fades after a few seconds, and the hint and toasts get out of the way while you drag a mark */
+.mn-hint {
+  transition: opacity 0.4s;
 }
+.mn-hint.faded,
+.mn-map.drawing .mn-hint {
+  opacity: 0;
+}
+.mn-map.drawing .mn-toast {
+  opacity: 0;
+  pointer-events: none;
+}
+/* a toast can be tapped away: touches pass through it to the map (so you can still mark out floor under it),
+   and a tap inside it dismisses it (pDown in js/mine.js) */
 /* the Delve-book */
 .mn-bookent {
   display: flex;
@@ -482,9 +504,13 @@
   font-size: 12px;
 }
 .mn-swatch {
-  display: block;
-  width: 22px;
-  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
   border-radius: 4px;
   border: 1px solid rgba(0, 0, 0, 0.45);
 }
@@ -538,5 +564,63 @@
   border: 1px solid #6b5630;
   border-radius: 6px;
   padding: 2px 8px;
+  pointer-events: none;
+}
+/* an application on the Letters tab */
+.mn-app {
+  border: 1px solid rgba(226, 184, 76, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  background: rgba(255, 240, 200, 0.04);
+}
+.mn-app .mn-row {
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+/* the caravan's goods */
+.mn-trade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+.mn-dim {
+  opacity: 0.25;
+}
+/* a caravan at the gate: the Letters tab glows gold */
+.mn-tab.mn-caravan {
+  border-color: #e2b84c;
+  box-shadow: 0 0 6px rgba(226, 184, 76, 0.6);
+}
+
+/* Durin's alert: a flood or a magma breach, under the toasts */
+.mn-alert {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  transform: translateX(-50%);
+  width: min(520px, 92%);
+  background: rgba(24, 14, 10, 0.94);
+  border: 2px solid #e0a040;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  z-index: 6;
+  box-shadow: 0 0 18px rgba(255, 140, 40, 0.35);
+}
+.mn-alert .mn-row {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mn-alert .mn-btn {
+  font-size: 15px;
+  padding: 8px 12px;
+}
+.mn-map.drawing .mn-alert {
+  opacity: 0.25;
   pointer-events: none;
 }

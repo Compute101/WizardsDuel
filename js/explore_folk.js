@@ -323,15 +323,15 @@
       kind: 'local',
       title: 'A Factor of House Ashcombe',
       name: 'Master Orme',
-      sprite: 'sprites/folk/peasant_man_3.png',
-      face: 'peasant_man'
+      sprite: 'sprites/folk/hm_factor.png',
+      face: 'hm_factor'
     },
     hm_carter: {
       kind: 'local',
       title: 'An Ore Carter',
       name: 'Dunnock',
-      sprite: 'sprites/folk/peasant_man_2.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/hm_carter.png',
+      face: 'hm_carter',
       lines: [
         'A carter with a face full of copper dust sits on the tail of his cart. "Down from Varg\'s Delve, three days, on to Gilden, two more. Ore one way, salt and silver back. Hollowmere\'s the halfway house." He spits. "Halfway to everywhere, and nobody\'s home on the far bank."',
         '"See the east bank? My gran was born over there. Nobody\'s slept on that side since the white day. You can hear them walking, nights. The Echoes."',
@@ -342,8 +342,8 @@
       kind: 'local',
       title: 'A Pie-Seller',
       name: 'Bessie Hesketh',
-      sprite: 'sprites/folk/peasant_woman_2.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/hm_pies.png',
+      face: 'hm_pies',
       lines: [
         'A broad woman with a tray of pies on a strap round her neck. "Mutton or eel? Hot! Gleaners going in eat like they won\'t eat again." A look. "Some of them won\'t. Mutton, then."',
         '"Hollowmere was a dead town, after. Then the gleaners came, and the factors after the gleaners, and the carts after the factors. Now look at it. Can\'t move for money, this side of the water."',
@@ -351,26 +351,15 @@
       ]
     },
     // traders from the north at Hollowmere's market: dwarves of the Anvilfells holds, Varg from Ulfvik
+    // (Hollowmere's folk and the ostler are the user's art, cut by tools/cut_townsfolk.py)
     // (scale: drawn at that share of a person's height; dwarves stand as short as Durin, Varg a head taller)
     hm_smith: {
       kind: 'local',
       title: 'An Anvilmoot Smith',
       name: 'Torvi Anvilson',
       scale: 0.72,
-      look: {
-        name: 'Torvi',
-        sex: 'm',
-        age: 'middle',
-        fig: 'dwarf_mid_man_2',
-        robe: 'Russet',
-        trim: 'Copper',
-        hair: 'Black',
-        skin: 'Tan',
-        eyes: 'Brown',
-        elem: 'earth',
-        staff: 'Blackthorn',
-        topper: ''
-      },
+      sprite: 'sprites/folk/hm_smith.png',
+      face: 'hm_smith',
       lines: [
         'A dwarf stands over a table of knives, hinges, lamp-brackets and crowbars, every one of them better made than it needs to be. "Anvilmoot work. Price is on the tag." He doesn\'t look up. "Tag doesn\'t move."',
         '"Gleaners buy crowbars. Then they come back and buy more crowbars." A grunt that might be a laugh. "The city eats iron."',
@@ -381,21 +370,9 @@
       kind: 'local',
       title: 'A Coldforge Factor',
       name: 'Grimma',
-      scale: 0.72,
-      look: {
-        name: 'Grimma',
-        sex: 'f',
-        age: 'old',
-        fig: 'dwarf_old_woman_1',
-        robe: 'Midnight',
-        trim: 'Silver',
-        hair: 'White',
-        skin: 'Fair',
-        eyes: 'Grey',
-        elem: 'ice',
-        staff: 'Ash',
-        topper: ''
-      },
+      scale: 0.7, // sitting on her strongbox
+      sprite: 'sprites/folk/hm_tin.png',
+      face: 'hm_tin',
       lines: [
         'An old dwarf woman sits on a strongbox, counting ingots of tin into rows with a stick, and keeping the stick between the rows and you. "Coldforge tin. Bound for Gilden, by the Ore Road, by the end of the week. Not for sale here. I am only resting."',
         '"Anvilmoot sends smiths down to sell. Coldforge sends me, to count." She taps an ingot. "Smiths can\'t count."',
@@ -433,21 +410,21 @@
       kind: 'local',
       title: 'The Ostler',
       name: 'Abel Coppin',
-      sprite: 'sprites/folk/peasant_man_4.png',
-      face: 'peasant_man'
+      sprite: 'sprites/folk/ostler.png',
+      face: 'ostler'
     },
     // townsfolk who stand about by day and point the way (guide): the place you need next comes first;
     // asking leaves a gold trail to it (api.showWay). Not out at night (night: absent once it's dark).
+    // Art from the user, cut by tools/cut_townsfolk.py (sprites/folk/guide_<name>.png, faces portraits/small/guide_<name>.jpg).
     guide_tull: {
       kind: 'local',
       guide: true,
       night: true,
       title: 'A Carter',
       name: 'Tull',
-      sprite: 'sprites/folk/peasant_man_1.png',
-      face: 'peasant_man',
-      hello:
-        'A carter leans on his wheel, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
+      sprite: 'sprites/folk/guide_tull.png',
+      face: 'guide_tull',
+      hello: 'A carter idles his whip, chewing a straw. "Lost, are you? Everyone is, first week. Where to?"'
     },
     guide_dilly: {
       kind: 'local',
@@ -455,8 +432,8 @@
       night: true,
       title: 'A Flower-Seller',
       name: 'Dilly Marsh',
-      sprite: 'sprites/folk/peasant_woman_1.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_dilly.png',
+      face: 'guide_dilly',
       hello:
         'A girl with a basket of violets bobs at you. "Flowers for your tutor? No? Directions, then. They\'re free."'
     },
@@ -466,10 +443,11 @@
       night: true,
       title: 'A Washerwoman',
       name: 'Nan Pottle',
-      sprite: 'sprites/folk/peasant_woman_2.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_nan.png',
+      face: 'guide_nan',
+      scale: 1.2, // her laundry basket sits on her head
       hello:
-        "A washerwoman sets down her basket at the crossroads. \"I've done the colleges' linen thirty years. I know every gate in this town. Where d'you want?\""
+        "A washerwoman steadies the laundry basket on her head. \"I've done the colleges' linen thirty years. I know every gate in this town. Where d'you want?\""
     },
     guide_hob: {
       kind: 'local',
@@ -477,8 +455,8 @@
       night: true,
       title: "A Lamplighter's Boy",
       name: 'Hob Ferris',
-      sprite: 'sprites/folk/peasant_man_2.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_hob.png',
+      face: 'guide_hob',
       hello:
         'A lad with a ladder over his shoulder grins. "Not lit till dusk, so I\'ve time. Where are you after?"'
     },
@@ -488,8 +466,8 @@
       night: true,
       title: "A Baker's Wife",
       name: 'Goody Sparrow',
-      sprite: 'sprites/folk/peasant_woman_3.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_sparrow.png',
+      face: 'guide_sparrow',
       hello:
         'A woman with flour to the elbows stops you. "You\'ve that look, love. Found nothing and asked nobody. Go on, ask."'
     },
@@ -499,8 +477,8 @@
       night: true,
       title: 'A Road-Sweeper',
       name: 'Wat Hollis',
-      sprite: 'sprites/folk/peasant_man_3.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_wat.png',
+      face: 'guide_wat',
       hello:
         'A sweeper leans on his broom outside the Library. "Sweep this street every morning. Know where it goes, too. Where\'s it you want?"'
     },
@@ -510,8 +488,8 @@
       night: true,
       title: 'A Goose-Girl',
       name: 'Moll Kettle',
-      sprite: 'sprites/folk/peasant_woman_4.png',
-      face: 'peasant_woman',
+      sprite: 'sprites/folk/guide_kettle.png',
+      face: 'guide_kettle',
       hello:
         'A goose-girl in from the west road shoos her birds aside. "Mind the geese. They bite scholars special. Where you going?"'
     },
@@ -521,8 +499,8 @@
       night: true,
       title: 'A Cowherd',
       name: 'Ned Pike',
-      sprite: 'sprites/folk/peasant_man_4.png',
-      face: 'peasant_man',
+      sprite: 'sprites/folk/guide_ned.png',
+      face: 'guide_ned',
       hello:
         'A cowherd in off the Meadow touches his cap. "Cows know their way home. Students never do. Where to?"'
     }
@@ -547,6 +525,13 @@
         }
       });
     if (F.shop) ch.push({ label: 'Look at her staff heads', fn: () => topperShop(n, api, F.shop) });
+    if (n.role === 'hm_smith') {
+      const mq = api.quest('mine');
+      ch.unshift({
+        label: (mq.asked ? '' : '★ ') + 'Ask about the holds',
+        fn: () => durinLetter(n, api)
+      });
+    }
     if (n.role === 'agathe') {
       const fq = api.quest('forest');
       ch.unshift({
@@ -666,6 +651,52 @@
     scarred: 'The Wood Scarred',
     fallen: 'Elfhome Falls'
   };
+  // Torvi carries Durin's letter (docs/mine-design.md, "Where it sits in the world"): after Finals it puts
+  // Stonedeep on the world map, up the mountain road from Copperhythe; the Delve opens from there.
+  function durinLetter(n, api) {
+    const mq = api.quest('mine'),
+      say = (x, ch) => api.dialog(title(n, api), x, ch || []);
+    if (!api.fullMagic()) {
+      say(
+        '"The holds?" Torvi sets down a hinge. "Three of them up in the Anvilfells. Anvilmoot, Coldforge, Stonedeep. Closed to your kind." He looks you over. "There\'s a dwarf at Stonedeep asking after wizards, mind. Not students. Come back with your Finals behind you."'
+      );
+      return;
+    }
+    if (!mq.asked) {
+      say(
+        'Torvi wipes his hands and takes a letter from inside his apron, sealed with a hammer pressed into grey wax. "From Durin of Stonedeep. The Stoneheart, they call him." He holds onto it a moment. "Since the Unweaving the stone\'s been waking. Elementals, under the holds. Stonedeep\'s old workings were the first they took. The Thane wants a new delve dug in the Greyhorn, and Durin has his leave to dig it. He wants a planner with a straight eye, and someone who can throw the one element the stone can\'t shrug off."',
+        [
+          {
+            label: "I'll go",
+            fn: () => {
+              mq.asked = true;
+              api.reveal('copperhythe');
+              api.reveal('stonedeep');
+              api.save();
+              say(
+                '"Good." He hands it over. "North up the Ore Road to Copperhythe, then the mountain path. Show the letter at the gatehouse. Don\'t touch anything you didn\'t dig." He picks up the hinge again. "And Durin\'s banned from Air. You\'re not. That\'s why he wrote."'
+              );
+              api.toast('Stonedeep is on your map, up the mountain path from Copperhythe.');
+            }
+          },
+          {
+            label: 'Not yet',
+            fn: () => say("\"The stone's waited a long while. It'll wait a bit longer. Durin won't.\"")
+          }
+        ]
+      );
+      return;
+    }
+    if (mq.best) {
+      say(
+        '"Heard from Stonedeep." Torvi doesn\'t look up, but he\'s smiling. "They\'re calling the Delve ' +
+          mq.best +
+          '. Not bad for a wizard." (Stonedeep is still on your map.)'
+      );
+      return;
+    }
+    say('"Durin\'s waiting on you at Stonedeep. North to Copperhythe, then up the mountain path."');
+  }
   function westWood(n, api) {
     const fq = api.quest('forest'),
       say = (x, ch) => api.dialog(title(n, api), x, ch || []);
@@ -1468,21 +1499,21 @@
           const Yr = year(api),
             did = Yr.prac.skin || 0;
           const skin = {
-            label: 'Ironskin at the dummy (' + did + ' of ' + PRAC_CASTS + ')',
+            label: 'Steelhide at the dummy (' + did + ' of ' + PRAC_CASTS + ')',
             fn: async () => {
               const ok = await api.practise({
                 cat: 'protect',
                 elem: 'earth',
                 theme: 'stoneskin',
-                tier: 1,
-                name: 'Ironskin'
+                tier: 3, // a skin's ritual is 4 pairs (SKIN_MG_TIER)
+                name: 'Steelhide'
               });
               const n = (Yr.prac.skin || 0) + (ok ? 1 : 0);
               Yr.prac.skin = n;
               if (n >= PRAC_CASTS) {
                 api.learn({ skin: true });
                 api.save();
-                api.toast('You can cast Ironskin.');
+                api.toast('You can cast Steelhide.');
                 say(
                   0,
                   '"Good." ' +
@@ -1508,14 +1539,14 @@
           const skin_ = () => {
             const d = Yr.prac.skin || 0;
             return Object.assign({}, skin, {
-              label: 'Ironskin at the dummy (' + d + ' of ' + PRAC_CASTS + ')'
+              label: 'Steelhide at the dummy (' + d + ' of ' + PRAC_CASTS + ')'
             });
           };
           say(
             0,
             '"Hilary term. Walls." ' +
               M +
-              ' sets a straw dummy with a wooden sword in the circle. "Wards stop magic and nothing else. A man with a blade walks straight through your best ward. So: Ironskin. Your own skin, made hard as a breastplate. It soaks blows until it\'s worn through, and it costs you a little mana every round you keep it." A nod at the dummy. "Three good casts."',
+              ' sets a straw dummy with a wooden sword in the circle. "Wards stop magic and nothing else. A man with a blade walks straight through your best ward. So: Steelhide. Your own skin, made hard as a breastplate. It soaks blows until it\'s worn through, and it costs you a little mana every round you keep it." A nod at the dummy. "Three good casts."',
             [skin, duelMaster, sparHobbes, { label: 'Not now' }]
           );
           return;

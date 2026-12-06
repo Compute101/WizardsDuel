@@ -1,0 +1,277 @@
+{
+ "id": "hallow_gaol",
+ "name": "The Stillwater Gaol",
+ "cols": 50,
+ "rows": 42,
+ "seed": 5150,
+ "flow": "E",
+ "fx": null,
+ "haze": null,
+ "palette": null,
+ "windowGlow": null,
+ "storm": 0,
+ "ground": [
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGPPPPPPPPPPPPPPPPPPPGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWRRRWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWRRRWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWRRRWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWRRRWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWRRRWWWWWWWWWWWWWWWWWWWWWWW",
+  "GGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+ ],
+ "objects": [
+  ["arch",1632,1792,{"lore":"gate"}],
+  ["wallLow1",688.1,1788,{"lore":"wall"}],
+  ["wallLow2",760.3,1788,{"lore":"wall"}],
+  ["wallLow1",832.6,1788,{"lore":"wall"}],
+  ["lowwall",902.8,1788,{"lore":"wall"}],
+  ["wallLow1",972.9,1788,{"lore":"wall"}],
+  ["wallLow2",1045.2,1788,{"lore":"wall"}],
+  ["wallLow1",1117.5,1788,{"lore":"wall"}],
+  ["lowwall",1187.6,1788,{"lore":"wall"}],
+  ["wallLow1",1257.7,1788,{"lore":"wall"}],
+  ["wallLow2",1330,1788,{"lore":"wall"}],
+  ["wallLow1",1402.3,1788,{"lore":"wall"}],
+  ["lowwall",1472.4,1788,{"lore":"wall"}],
+  ["wallLow1",1488,1788,{"lore":"wall"}],
+  ["wallLow1",1776.1,1788,{"lore":"wall"}],
+  ["wallLow2",1848.3,1788,{"lore":"wall"}],
+  ["wallLow1",1920.6,1788,{"lore":"wall"}],
+  ["lowwall",1990.7,1788,{"lore":"wall"}],
+  ["wallLow1",2060.9,1788,{"lore":"wall"}],
+  ["wallLow2",2133.2,1788,{"lore":"wall"}],
+  ["wallLow1",2205.5,1788,{"lore":"wall"}],
+  ["lowwall",2275.6,1788,{"lore":"wall"}],
+  ["wallLow1",2345.7,1788,{"lore":"wall"}],
+  ["wallLow2",2418,1788,{"lore":"wall"}],
+  ["wallLow1",2490.3,1788,{"lore":"wall"}],
+  ["lowwall",2560.4,1788,{"lore":"wall"}],
+  ["wallLow1",2576,1788,{"lore":"wall"}],
+  ["stone",672,434,{"lore":"wardstone"}],
+  ["stone",2592,434,{"lore":"wardstone"}],
+  ["stone",672,1650,{"lore":"wardstone"}],
+  ["stone",2592,1650,{"lore":"wardstone"}],
+  ["stone",672,1010,{"lore":"wardstone"}],
+  ["stone",2592,1010,{"lore":"wardstone"}],
+  ["stone",1440,1906,{"lore":"wardstone"}],
+  ["stone",1888,1906,{"lore":"wardstone"}],
+  ["backSlate",771.9,650,{"lore":"cells"}],
+  ["backSlate",917.7,650,{"lore":"cells"}],
+  ["backSlate",1063.5,650,{"lore":"cells"}],
+  ["backSlate",1209.2,650,{"lore":"cells"}],
+  ["backSlate",1355,650,{"lore":"cells"}],
+  ["backSlate",1792.4,650,{"lore":"cells"}],
+  ["backSlate",1938.1,650,{"lore":"cells"}],
+  ["backSlate",2083.9,650,{"lore":"cells"}],
+  ["backSlate",2229.7,650,{"lore":"cells"}],
+  ["backSlate",2375.5,650,{"lore":"cells"}],
+  ["backSlate",2521.3,650,{"lore":"cells"}],
+  ["chapel",1632,724,{"lore":"chapel"}],
+  ["house2_slate",832,1216,{"lore":"workhouse"}],
+  ["signSmith",980,1172,{"lore":"workhouse"}],
+  ["crateBooks",906,1354,{"lore":"workhouse"}],
+  ["cartPotions",768,1448,{"lore":"workhouse"}],
+  ["house4_slate",2368,1216,{"lore":"lodge"}],
+  ["barrelsTrio",2304,1364,{"lore":"lodge"}],
+  ["gallows",1984,960,{"lore":"gallows"}],
+  ["well",1280,980,{"lore":"yard"}],
+  ["benchPlain",1856,1384,{"lore":"yard"}],
+  ["lanternPost",1088,1448,{"lore":"yard"}],
+  ["lanternPost",2112,1448,{"lore":"yard"}],
+  ["lanternPost",1472,1984,{"lore":"causeway"}],
+  ["lanternPost",1792,1984,{"lore":"causeway"}],
+  ["bannerHammers",1024,2516,{"lore":"shore"}],
+  ["bannerHammers",2176,2516,{"lore":"shore"}],
+  ["wagonCovered",2560,2560,{"lore":"shore"}],
+  ["crate4",768,2560,{"lore":"shore"}],
+  ["bush",3064,2435.8],
+  ["bush",2572.4,961],
+  ["bush",668.6,283.6],
+  ["bush",711.8,913.1],
+  ["rocks1",783,562.8],
+  ["bush",2374.6,522.1],
+  ["bush",2641.4,525.5],
+  ["bush",728.3,2024.2],
+  ["tree",2201.8,1825.8],
+  ["tree",2531.6,365.5],
+  ["deadtree",2608.6,1559.8],
+  ["bush",742.2,284.6],
+  ["bush",622.4,1580.3],
+  ["tree",886.3,1001.6],
+  ["tree",2594.5,2027.5],
+  ["bush",796,349.6],
+  ["deadtree",776.4,864.3],
+  ["tree",540.7,2480.7],
+  ["tree",2922.4,2411.5],
+  ["bush",2518.1,801.9],
+  ["bush",427.9,2475.9],
+  ["deadtree",2643.7,1299.9],
+  ["tree",2349.7,1735.9]
+ ],
+ "lore": {
+  "causeway": [
+   "The Causeway",
+   "The only way to Stillwater: a stone causeway across the mere, with a chain across it at night."
+  ],
+  "mere": [
+   "Stillwater Mere",
+   "Black, flat, very cold. They say a wizard can’t swim it: the wards run under the water too."
+  ],
+  "wall": [
+   "The Curtain Wall",
+   "Grey stone, and in every tenth block a silver rune. Prisoners cut them. Hallowmark doesn’t trust a mason with a wizard’s work."
+  ],
+  "gate": [
+   "The Gate of Stillwater",
+   "Over the arch: LET THE FLAME BE STILL. Under it, scratched small by somebody being marched in: \"it isn’t\"."
+  ],
+  "wardstone": [
+   "A Ward-Stone",
+   "It hums when you get near it, and your magic goes quiet and heavy, like a limb gone to sleep. A wizard made this, to keep wizards in."
+  ],
+  "cells": [
+   "The Cell Block",
+   "Narrow windows, every bar wrapped in silver. Names scratched on the sills, and tallies. Some of the tallies are very long."
+  ],
+  "workhouse": [
+   "The Workhouse",
+   "Where the prisoners work: benches, anvils, an alembic, a rack of staves of black wood waiting for their silver. A chalk board: STAFFS 40, BOLTS 600, PLATE 6, DRAUGHTS 200. QUOTA BY THE NEW MOON."
+  ],
+  "lodge": [
+   "The Wardens’ Lodge",
+   "Warm, with a good fire. A ledger of every prisoner, and what they made."
+  ],
+  "chapel": [
+   "The Gaol Chapel",
+   "The prisoners are brought here each evening to pray that their gift be taken from them. Somebody has carved a tiny flame, burning, under the pew."
+  ],
+  "yard": [
+   "The Yard",
+   "An hour a day in it, walking in a ring. The flagstones are worn into a groove."
+  ],
+  "gallows": [
+   "The Gaol Gallows",
+   "For those whose gift could not be stilled, says the plaque."
+  ],
+  "shore": [
+   "The Shore",
+   "The Dominion forms up here, out of crossbow range. Behind its lines, a wagon full of empty shackles."
+  ]
+ },
+ "spawns": {
+  "shore": [
+   1632,
+   2496
+  ],
+  "gate": [
+   1632,
+   1920
+  ],
+  "yard": [
+   1632,
+   1280
+  ]
+ },
+ "exits": [],
+ "blocks": [
+  {
+   "x": 576,
+   "y": 1762,
+   "w": 970,
+   "h": 40
+  },
+  {
+   "x": 1718,
+   "y": 1762,
+   "w": 896,
+   "h": 40
+  }
+ ],
+ "glows": [
+  {
+   "x": 672,
+   "y": 394,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 2592,
+   "y": 394,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 672,
+   "y": 1610,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 2592,
+   "y": 1610,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 672,
+   "y": 970,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 2592,
+   "y": 970,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 1440,
+   "y": 1866,
+   "r": 150,
+   "c": "150,200,255"
+  },
+  {
+   "x": 1888,
+   "y": 1866,
+   "r": 150,
+   "c": "150,200,255"
+  }
+ ],
+ "echoes": [],
+ "walk": []
+}

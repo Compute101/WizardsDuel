@@ -98,6 +98,24 @@
    "blurb": "The last inn on the West Road before the elf-wood, a day out of Wrenford. A lantern burns in its window all night, for travellers and, the landlady says, for whatever else is out there."
   },
   {
+   "id": "copperhythe",
+   "name": "Copperhythe",
+   "kind": "inn",
+   "x": 850,
+   "y": 300,
+   "blurb": "A copper town at the foot of the Anvilfells, all slag heaps and ore carts. Humans and Varg dig the hills below the holds; the Smelter's Arms keeps beds for the carters, and for anyone bound up the mountain path."
+  },
+  {
+   "id": "stonedeep",
+   "name": "Stonedeep",
+   "kind": "hold",
+   "x": 770,
+   "y": 168,
+   "labelDy": -24,
+   "mine": true,
+   "blurb": "The oldest and deepest of the three holds, Durin's home. Outsiders see only the gatehouse. Behind it, in the Greyhorn, the Thane has given Durin leave to cut a new mine: the Stoneheart Delve."
+  },
+  {
    "id": "chepstead",
    "name": "Chepstead",
    "kind": "inn",
@@ -151,6 +169,14 @@
   [
    "lantern",
    "moriquende"
+  ],
+  [
+   "hollowmere",
+   "copperhythe"
+  ],
+  [
+   "copperhythe",
+   "stonedeep"
   ],
   [
    "hollowmere",

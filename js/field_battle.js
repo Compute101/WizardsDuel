@@ -1,0 +1,2059 @@
+// ── FIELD BATTLES (trial): the duel fought on the town map itself ─────────────────────────────────────
+// Chrono Trigger / Fallout style: when a fight breaks out in Explore, nobody leaves for the battle screen.
+// Everyone who's there takes part where they stand, on the map's own tiles, and it's still the duel's
+// rules: every round each side picks in secret (a Strike, Ward or Dispel off the wheel, an Action, Meditate),
+// the picks are revealed together and resolve in the duel's stages. What's new is the ground:
+//   • Move: before the round's picks play out, everyone moves up to MOVE tiles (all at once).
+//   • Reach: a spell flies SPELL_R tiles and needs a clear line (houses, walls and big props block it);
+//     an archer's bow reaches BOW_R, an Echo's blast ECHO_R; an Attack or Grapple needs you next to them.
+//     Reach is checked after everyone has moved, so a foe can step out of it (the pick is lost).
+//   • A Greater strike bursts round its target: it catches every foe within AOE_R tiles of them, not the
+//     whole field (in the duel it hits every foe).
+//   • More than two sides: three-way fights (you, Echoes, a gleaner crew) work, everyone a foe of everyone else.
+// The rules engine is js/game.js's own, and so is everything you see: each round is played live by the
+// duel engine (resolveSimRound, with its own timing), and the duel's drawing is pointed at the map. Its
+// canvas context (bx) forwards to Explore's while a field battle runs (redirectBx), the duel's geometry
+// (seatX, wizFeetY, wizMidY, seatOf) answers with each fighter's place on the map, and its scene size
+// (bW / bH) is set so the duel's wizard is as tall as a person on the map. So every spell's look, the
+// wards and their orbiters, minions, skins and auras are the duel's own (drawWiz and the VFX ticks).
+// Explore (js/explore.js) gives it the map, the hero and the minigames (api below).
+(function () {
+  'use strict';
+  const MOVE = 3, // tiles a round
+    SPELL_R = 7,
+    BOW_R = 7,
+    ECHO_R = 5,
+    AOE_R = 1.6,
+    MAX_ROUNDS = 40;
+  const TEAM_COL = { A: '#5fb0ff', B: '#ff6a5a', C: '#ffb347', D: '#c38bff' };
+  const ELEM_COL = {
+    fire: '#ff6622',
+    air: '#c8f4ec',
+    lightning: '#ffee44',
+    arcane: '#cc88ff',
+    water: '#3a8cff',
+    earth: '#d0a060',
+    ice: '#88ddff',
+    dark: '#9944cc',
+    dispel: '#ff88dd',
+    phys: '#e8e0d0'
+  };
+  let api = null, // set by Explore: FieldBattle.attach(api)
+    B = null; // the battle in progress
+  const FB = {};
+  FB.attach = a => {
+    api = a;
+  };
+  FB.active = () => !!B;
+  FB.MOVE = MOVE;
+
+  // ── grid ──
+  const T = () => api.T;
+  const key = (x, y) => x + ',' + y;
+  const feet = (tx, ty) => ({ x: tx * T() + T() / 2, y: ty * T() + T() * 0.72 });
+  const chest = u => ({ x: u.x, y: u.y - u.h * 0.55 });
+  function walkable(tx, ty) {
+    const m = api.map();
+    if (tx < 0 || ty < 0 || tx >= m.cols || ty >= m.rows) return false;
+    const p = feet(tx, ty);
+    return !api.blocked(p.x, p.y);
+  }
+  // a straight line between two tiles that no wall, house or big prop stands across (water doesn't block it)
+  function los(ax, ay, bx, by) {
+    const a = feet(ax, ay),
+      b = feet(bx, by),
+      n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 14);
+    for (let i = 2; i < n - 1; i++) {
+      const k = i / n;
+      if (api.solid(a.x + (b.x - a.x) * k, a.y - 18 + (b.y - a.y) * k)) return false;
+    }
+    return true;
+  }
+  const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+  const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+  const unitAt = (tx, ty) => B.units.find(u => !u.out && u.tx === tx && u.ty === ty);
+  const unitOf = who => B.units.find(u => u.who === who);
+  // every tile a unit can reach this round: 8-way steps, no cutting a corner past a wall, not through
+  // anyone (allies included) and not onto a tile someone else has already claimed.
+  // Zone of control (the user's call): stepping next to a foe ends your move there. You may step away
+  // from a foe you start beside, but not past one.
+  const nextToFoe = (u, x, y) =>
+    B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
+  // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
+  const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
+  // ── Traps (the Front Lines' Act III: the deep dwarves' rune-traps in the Greatspine). A battle's `o.traps`
+  // ([{tx, ty, kind}], TRAPS) hurt anyone of `o.trapTeam` (your side, 'A') who steps on or through them. They're
+  // hidden until a wizard of that side comes within TRAP_SENSE tiles (senseTraps): then they glow, and your side
+  // steps round them (reach). Each springs once and never kills (it leaves at least 1 HP).
+  const TRAP_SENSE = 2.5;
+  const TRAPS = {
+    rockfall: { name: 'Rockfall', icon: '🪨', dmg: 9, kind: 'physical', col: '#c8b090' },
+    rune: { name: 'Rune-mine', icon: '✴', dmg: 8, kind: 'magic', col: '#ff7a4a', silence: 0.35 },
+    snare: { name: 'Snare', icon: '🪤', dmg: 4, kind: 'physical', col: '#b0a080', root: true }
+  };
+  const trapAt = (x, y) => B && B.traps && B.traps.find(t => !t.sprung && t.tx === x && t.ty === y);
+  function senseTraps() {
+    if (!B || !B.traps || !B.traps.length) return;
+    const eyes = B.units.filter(u => !u.out && u.team === B.trapTeam && !u.cfg.fighter);
+    for (const t of B.traps)
+      if (!t.seen && eyes.some(u => dist(u.tx, u.ty, t.tx, t.ty) <= TRAP_SENSE)) {
+        t.seen = true;
+        float(eyes[0].who, '👁 A rune-trap', '#ffb070');
+      }
+  }
+  function springTrap(u, t) {
+    const T0 = TRAPS[t.kind] || TRAPS.rockfall,
+      st = gs[u.who];
+    t.sprung = t.seen = true;
+    float(u.who, T0.icon + ' ' + T0.name + '!', T0.col);
+    dmgSource = null;
+    try {
+      elemIncoming(u.who, T0.dmg, 'earth', T0.icon, T0.col, false, null, false, 0, T0.kind);
+    } catch (e) {
+      st.hp -= T0.dmg;
+    }
+    st.hp = Math.max(1, st.hp);
+    if (T0.root)
+      st.effects.push({
+        id: 'snare',
+        type: 'snare',
+        kind: 'curse',
+        root: true,
+        rounds: 2,
+        name: 'Snared',
+        icon: '🪤'
+      });
+    if (T0.silence)
+      st.effects.push({
+        id: 'runesilence',
+        type: 'silence',
+        kind: 'curse',
+        pct: T0.silence,
+        rounds: 2,
+        name: 'Rune-hush',
+        icon: '🔇'
+      });
+    try {
+      spawnParts(u.x, u.y - 20, T0.col, 16);
+    } catch (e) {}
+  }
+  function reach(u, taken) {
+    const out = new Map(),
+      q = rooted(u) ? [] : [[u.tx, u.ty, 0]];
+    out.set(key(u.tx, u.ty), { x: u.tx, y: u.ty, d: 0, prev: null });
+    while (q.length) {
+      const [x, y, d] = q.shift();
+      if (d >= MOVE) continue;
+      if (d > 0 && nextToFoe(u, x, y)) continue; // a foe's zone of control: the move ends here
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx,
+            ny = y + dy,
+            k = key(nx, ny);
+          if (out.has(k) || !walkable(nx, ny)) continue;
+          if (dx && dy && (!walkable(x + dx, y) || !walkable(x, y + dy))) continue;
+          const o = unitAt(nx, ny);
+          if (o && o !== u) continue;
+          const tr = u.team === B.trapTeam && trapAt(nx, ny);
+          if (tr && tr.seen) continue; // a trap you've seen: you step round it
+          out.set(k, { x: nx, y: ny, d: d + 1, prev: key(x, y) });
+          q.push([nx, ny, d + 1]);
+        }
+    }
+    if (taken) for (const k of taken) if (k !== key(u.tx, u.ty)) out.delete(k);
+    return out;
+  }
+  function pathTo(r, tx, ty) {
+    const p = [];
+    let n = r.get(key(tx, ty));
+    while (n && n.prev) {
+      p.unshift({ x: n.x, y: n.y });
+      n = r.get(n.prev);
+    }
+    return p;
+  }
+  // nearest free walkable tile to (tx, ty), spiralling out
+  function freeTileNear(tx, ty, used) {
+    for (let r = 0; r < 12; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = tx + dx,
+            y = ty + dy;
+          if (walkable(x, y) && !used.has(key(x, y))) return { x, y };
+        }
+    return null;
+  }
+
+  // ── what a pick needs: how far it reaches ──
+  const isRangedFighter = cfg => cfg.trait === 'ranged' || cfg.trait === 'echo';
+  function reachOf(u, a) {
+    if (a.act) {
+      if (a.act === 'guard') return 0;
+      if (u.cfg.trait === 'ranged') return BOW_R;
+      if (u.cfg.trait === 'echo' && a.act === 'attack') return ECHO_R;
+      return 1; // fists, swords and grapples: next to them
+    }
+    return SPELL_R;
+  }
+  function canHit(u, a, tgt, fromX, fromY) {
+    const R = reachOf(u, a),
+      x = fromX == null ? u.tx : fromX,
+      y = fromY == null ? u.ty : fromY;
+    if (R <= 1) return cheb(x, y, tgt.tx, tgt.ty) <= 1;
+    return dist(x, y, tgt.tx, tgt.ty) <= R + 0.01 && los(x, y, tgt.tx, tgt.ty);
+  }
+
+  // the tiles you could reach from which a spell would find a foe (a red dot on them)
+  function shotTiles(u, r) {
+    const out = new Set(),
+      foes = B.units.filter(f => !f.out && f.team !== u.team);
+    for (const n of r.values())
+      if (foes.some(f => dist(n.x, n.y, f.tx, f.ty) <= SPELL_R && los(n.x, n.y, f.tx, f.ty)))
+        out.add(key(n.x, n.y));
+    return out;
+  }
+  // ── starting a battle ──
+  // o = {units:[{key, team, level, name, wizard, hero, hp, known, tx, ty}], title, onEnd(result)}
+  // The hero's unit is `hero:true` (its seat is p1). Fighters take `level` (SURVIVAL_LEVELS).
+  FB.start = function (o) {
+    if (B) return false;
+    const list = o.units.slice().sort((a, b) => (b.hero ? 1 : 0) - (a.hero ? 1 : 0));
+    const seats = list.map(u => {
+      if (u.hero || u.wizard) {
+        const cfg = Object.assign({}, defOf(u.key));
+        if (u.name) cfg.name = u.name.toUpperCase();
+        if (u.known) cfg.known = u.known;
+        return { key: u.key, team: u.team, hp: u.hp, cfg };
+      }
+      const cfg = fighterCfg(u.key, u.level || 0);
+      if (u.name) cfg.name = u.name.toUpperCase();
+      return { key: u.key, team: u.team, hp: u.hp, cfg };
+    });
+    B = {
+      o,
+      units: [],
+      round: 1,
+      phase: 'intro',
+      t: 0,
+      fx: [],
+      parts: [],
+      floats: [],
+      queue: [],
+      speed: 1,
+      zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
+      quick: !!o.quick,
+      orders: o.orders === false ? null : 'advance', // the captain's order to your side (ORDERS)
+      plan: null,
+      wasMulti: multiMode,
+      fightWas: exploreFight,
+      screenWas: (document.querySelector('.screen.active') || {}).id,
+      done: false,
+      traps: [],
+      trapTeam: o.trapTeam || 'A'
+    };
+    B.bWas = [bW, bH];
+    multiMode = true;
+    exploreFight = { easy: B.quick, field: true }; // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast)
+    document.body.classList.add('fb-on'); // the wheel and the minigames show over the map
+    setupSeats(seats);
+    newState();
+    // no Fortress turtling in a team fight: the team AI decides when to ward (teamChoose)
+    PLAYERS.forEach(w => {
+      if (gs[w].cfg && gs[w].cfg.aiWard) gs[w].cfg = Object.assign({}, gs[w].cfg, { aiWard: null });
+    });
+    fitDuelScale();
+    loadSprites(); // the duel's sprite cache (drawWiz draws from it)
+    redirectBx();
+    battleRunning = true;
+    gameEnded = false;
+    simOutcome = null;
+    installWrappers();
+    for (const t of o.traps || [])
+      if (walkable(t.tx, t.ty) && !B.traps.some(q => q.tx === t.tx && q.ty === t.ty))
+        B.traps.push({ tx: t.tx, ty: t.ty, kind: t.kind || 'rockfall', seen: false, sprung: false });
+    // place everyone: on their tile if given, else the nearest free tile
+    const used = new Set();
+    list.forEach((u, i) => {
+      const who = PLAYERS[i],
+        st = gs[who];
+      let p = u.tx != null ? freeTileNear(u.tx, u.ty, used) : null;
+      if (!p) p = freeTileNear(o.cx || 10, o.cy || 10, used);
+      used.add(key(p.x, p.y));
+      const f = feet(p.x, p.y),
+        cfg = st.cfg;
+      const unit = {
+        who,
+        key: u.key,
+        team: u.team,
+        hero: !!u.hero,
+        cfg,
+        name: cap(cfg.name),
+        tx: p.x,
+        ty: p.y,
+        x: f.x,
+        y: f.y,
+        face: 1,
+        get h() {
+          return wizSize(who);
+        },
+        img: api.img(u.hero ? api.heroSprite() : cfg.sprite),
+        path: [],
+        walk: 0,
+        flash: 0,
+        lunge: null,
+        deadT: 0,
+        tag: u.tag
+      };
+      B.units.push(unit);
+    });
+    faceFoes();
+    B.cx = o.cx;
+    B.cy = o.cy;
+    buildPanel();
+    api.scene(sceneObj);
+    banner(o.title || 'Battle!', 1800);
+    say(o.intro || 'Everyone here takes part. Move, then pick your spell: the picks play out together.');
+    setTimeout(() => {
+      if (B && B.phase === 'intro') startPlan();
+    }, 1500);
+    return true;
+  };
+  const cap = s => String(s || '').replace(/\w\S*/g, w => w.charAt(0) + w.slice(1).toLowerCase());
+  function faceFoes() {
+    for (const u of B.units) {
+      if (u.out) continue;
+      let best = null,
+        bd = 1e9;
+      for (const f of B.units)
+        if (!f.out && f.team !== u.team) {
+          const d = dist(u.tx, u.ty, f.tx, f.ty);
+          if (d < bd) {
+            bd = d;
+            best = f;
+          }
+        }
+      if (best && best.tx !== u.tx) u.face = best.tx > u.tx ? 1 : -1;
+    }
+  }
+
+  // ── the duel, pointed at the map while a field battle runs ──
+  // Scene size: the duel's base wizard (wizSize()) comes out as tall as a person on the map
+  const PERSON_H = 1.08; // × api.WIZ_H
+  function fitDuelScale() {
+    bH = 1000;
+    bW = 1600;
+    const k = (api.WIZ_H * PERSON_H) / wizSize();
+    bH *= k;
+    bW *= k; // wide enough that the height decides wizSize; lunges use bW, so not much wider
+  }
+  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/game.js)
+  function redirectBx() {
+    useBattleCtx(api.ctx());
+  }
+  function restoreBx() {
+    useBattleCtx();
+  }
+  // ×½ and ×3: the duel's own clock (Date.now, setTimeout and the frame step) runs slower or faster
+  // while a round plays out. The clock never jumps: between rounds it runs at ×1 from wherever it had got
+  // to (an effect still fading would otherwise see time leap and draw nonsense), and only when the battle
+  // closes is the real clock handed back (realClock). Planning and the minigames run at ×1 on it; Explore
+  // itself runs on performance.now.
+  const realNow = Date.now.bind(Date),
+    realTimeout = window.setTimeout.bind(window);
+  const clock = { s: 1, r0: 0, v0: 0, on: false };
+  const vNow = () => clock.v0 + (realNow() - clock.r0) * clock.s;
+  function warp(s) {
+    const v = clock.on ? vNow() : realNow();
+    clock.v0 = v;
+    clock.r0 = realNow();
+    clock.s = s;
+    if (clock.on) return;
+    clock.on = true;
+    Date.now = vNow;
+    window.setTimeout = (fn, ms, ...a) => realTimeout(fn, (ms || 0) / clock.s, ...a);
+  }
+  // the round is over: back to ×1, carrying on from where the clock is
+  const unwarp = () => clock.on && warp(1);
+  function realClock() {
+    Date.now = realNow;
+    window.setTimeout = realTimeout;
+    clock.on = false;
+    clock.s = 1;
+  }
+  let lastSeat = null;
+  const baseX = w => {
+    const u = unitOf(w);
+    return u ? u.x + PLAYERS.indexOf(w) * 0.03 : 0; // a hair apart, so an x always names its seat
+  };
+  function seatOfAt(at) {
+    if (typeof at !== 'number') {
+      if (at) lastSeat = at;
+      return at;
+    }
+    let best = null,
+      bd = Infinity;
+    for (const w of PLAYERS) {
+      const d = Math.abs(baseX(w) - at);
+      if (d < bd) {
+        bd = d;
+        best = w;
+      }
+    }
+    // an x the duel worked out (a step toward the foe): whoever it was just talking about, if near
+    if (bd > 0.02 && lastSeat && Math.abs(baseX(lastSeat) - at) < api.T * 1.5) best = lastSeat;
+    lastSeat = best;
+    return best;
+  }
+  // the duel's fieldHooks (js/game.js): set for the battle, cleared when it closes
+  function installWrappers() {
+    fieldHooks = {
+      // where each fighter stands: their place on the map
+      seatX: w => {
+        lastSeat = w;
+        return baseX(w);
+      },
+      seatOf: seatOfAt,
+      // the duel has one floor; the map has one for each fighter: the one it last asked about
+      feetY: () => {
+        const u = unitOf(lastSeat) || hero();
+        return u ? u.y : 0;
+      },
+      midY: at => {
+        const w = at == null ? lastSeat : seatOfAt(at),
+          u = unitOf(w) || hero();
+        return (u ? u.y : 0) - wizSize(w) * 0.8;
+      },
+      // the round's end: back to planning on the map, or the battle's end
+      roundEnd: () => roundOver(),
+      battleEnd: team => {
+        gameEnded = true;
+        roundOver(team === undefined ? null : team, true);
+      },
+      // who's acting now, for the camera (null: the round-end ticks, the whole field)
+      acting: (who, action) => {
+        if (!B) return;
+        B.acting = who ? { who, target: action && action.target } : null;
+        B.alive = realNow();
+      },
+      // a Greater strike bursts round its target instead of hitting every foe on the field
+      strikeTargets: (who, action, r) => {
+        if (!B || r.length < 2) return r;
+        const p = unitOf(r[0]);
+        if (!p) return r;
+        return r.filter((w, i) => {
+          const u = unitOf(w);
+          return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
+        });
+      },
+      // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): you aim it by
+      // tapping someone on the map instead of the duel's target list
+      chooseTarget: (who, action) => {
+        const h = B && B.plan && hero();
+        if (!h || who !== h.who) return false;
+        backFromWheel();
+        heroPick(action);
+        return true;
+      }
+    };
+  }
+  function removeWrappers() {
+    fieldHooks = null;
+  }
+
+  // ── the round: plan (you), then everyone else, then moves, then the engine ──
+  function hero() {
+    return B.units.find(u => u.hero);
+  }
+  function startPlan() {
+    if (!B) return;
+    B.phase = 'plan';
+    B.focus = null;
+    B.intents = null;
+    for (const u of B.units) {
+      u.planTile = null;
+      if (rooted(u)) float(u.who, '🌿 Rooted', '#7fd35a');
+    }
+    const h = hero();
+    if (!h || h.out || B.auto) {
+      // you're down: your side fights on without you (B.auto: the AI plays you too, for tests)
+      B.plan = null;
+      renderPanel();
+      setTimeout(() => B && commitAll(null), 500);
+      return;
+    }
+    B.plan = { step: 'act', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
+    if (rooted(h)) B.msg = "🌿 Entangled: you can't move this round.";
+    renderPanel();
+  }
+  function heroPick(a) {
+    const P = B.plan,
+      h = hero();
+    P.action = a;
+    if (a.ok === false) {
+      commitHero(a); // it fizzled in the weaving: no need to aim it
+      return;
+    }
+    if (needsTarget(h.who, a)) {
+      P.step = 'target';
+      renderPanel();
+      return;
+    }
+    if (canShareProtection(h.who, a) && alliesOf(h.who).length) {
+      P.step = 'ally';
+      renderPanel();
+      return;
+    }
+    commitHero(a);
+  }
+  function validTargets() {
+    const P = B.plan,
+      h = hero(),
+      a = P.action;
+    if (P.step === 'ally')
+      return B.units.filter(
+        u => !u.out && u.team === h.team && (u === h || dist(P.dest.x, P.dest.y, u.tx, u.ty) <= SPELL_R)
+      );
+    return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
+  }
+  // back from the wheel and the minigame: the duel would show its battle screen now (puzzleFinish); the
+  // map is the battle, so put back whatever screen was under Explore and stop the duel's draw loop
+  function backFromWheel() {
+    cancelAnimationFrame(battleRAF);
+    if (B.screenWas && document.getElementById(B.screenWas)) showScreen(B.screenWas);
+    gs.busy = false;
+  }
+  function openWheel(cat) {
+    const h = hero();
+    gs.turnPlayer = h.who;
+    gs.myTurn = true;
+    gs.busy = false;
+    openElemWheel(cat);
+  }
+  function commitHero(a) {
+    const h = hero(),
+      P = B.plan;
+    if (!a.target) a.target = foesOf(h.who)[0];
+    gs.pending[h.who] = a;
+    gs.myTurn = false;
+    h.planTile = { x: P.dest.x, y: P.dest.y };
+    P.step = 'wait';
+    renderPanel();
+    commitAll(h);
+  }
+  // the AI's picks: the duel AI chooses what to cast and at whom; this decides where to stand for it
+  function commitAll(h) {
+    const taken = new Set();
+    B.teamAim = {}; // who each side is aiming at this round, so teammates pile on (teamChoose)
+    if (h && h.planTile) {
+      taken.add(key(h.planTile.x, h.planTile.y));
+      const ha = gs.pending[h.who];
+      if (ha && ha.target && needsTarget(h.who, ha)) aimAt(h, ha.target);
+    }
+    const ai = B.units.filter(u => !u.out && !(h && u === h));
+    // melee first, so they claim the tiles next to their targets before the casters pick a spot
+    ai.sort(
+      (a, b) =>
+        (isRangedFighter(a.cfg) || !a.cfg.fighter ? 1 : 0) -
+        (isRangedFighter(b.cfg) || !b.cfg.fighter ? 1 : 0)
+    );
+    for (const u of ai) {
+      let a;
+      try {
+        a = teamChoose(u, taken);
+      } catch (e) {
+        console.error(e);
+        a = { type: 'el', cat: 'pass', ok: true };
+      }
+      planAI(u, a, taken);
+      gs.pending[u.who] = a;
+    }
+    reveal();
+  }
+  function planAI(u, a, taken) {
+    const r = reach(u, taken),
+      foes = B.units.filter(f => !f.out && f.team !== u.team),
+      ord = orderFor(u);
+    let tiles = [...r.values()];
+    const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
+    if (ord === 'hold')
+      tiles = tiles.filter(t => t.d === 0); // hold the ground: nobody moves
+    else if (ord === 'fallback') {
+      // fall back: only tiles further from the foe than where they stand (or as far)
+      const now = nearFoe({ x: u.tx, y: u.ty });
+      const back = tiles.filter(t => nearFoe(t) >= now + (t.d ? 0.5 : 0));
+      if (back.length) tiles = back;
+    }
+    const meleeFoes = foes.filter(f => f.cfg.fighter && !isRangedFighter(f.cfg));
+    const threat = t => meleeFoes.filter(f => cheb(t.x, t.y, f.tx, f.ty) <= 1).length;
+    // casters and archers don't want company; on Fall back nobody does
+    const keepsAway = ord === 'fallback' || !(u.cfg.fighter && !isRangedFighter(u.cfg));
+    let pick = null;
+    const best = (list, score) => {
+      let b = null,
+        bs = 1e9;
+      for (const t of list) {
+        const s = score(t);
+        if (s < bs) {
+          bs = s;
+          b = t;
+        }
+      }
+      return b;
+    };
+    if (needsTarget(u.who, a)) {
+      let tgt = unitOf(a.target);
+      const okFor = f => tiles.filter(t => canHit(u, a, f, t.x, t.y));
+      let ok = tgt && !tgt.out ? okFor(tgt) : [];
+      if (!ok.length) {
+        // can't reach that one this round: the nearest foe it can reach instead
+        const alt = foes
+          .slice()
+          .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))
+          .find(f => okFor(f).length);
+        if (alt) {
+          tgt = alt;
+          a.target = alt.who;
+          a.minion = undefined;
+          ok = okFor(alt);
+        }
+      }
+      if (ok.length) pick = best(ok, t => t.d * 0.4 + (keepsAway ? threat(t) * 3 : 0) - (keepsAway ? 0 : 0));
+      else {
+        // nobody in reach: close in (a fighter raises its guard as it comes; a caster gathers mana)
+        const near = tgt || foes[0];
+        if (near) pick = best(tiles, t => dist(t.x, t.y, near.tx, near.ty) + (keepsAway ? threat(t) * 3 : 0));
+        // a blade keeps its blow: if it runs into a foe on the way (zone of control), the blow lands there
+        if (a.act) a.target = (near || {}).who || a.target;
+        else if (canMeditate(u.who)) Object.assign(a, { cat: 'meditate', act: undefined, ok: true });
+        else Object.assign(a, { cat: 'pass', ok: true });
+      }
+    } else {
+      // a ward, a Guard, Meditate: casters step back from blades; fighters step up
+      const near = foes
+        .slice()
+        .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
+      if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
+      else if (near) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, near.tx, near.ty) - 1) + t.d * 0.1);
+      if (a.ally && a.ally !== u.who) {
+        const al = unitOf(a.ally);
+        if (!al || dist((pick || u).x, (pick || u).y, al.tx, al.ty) > SPELL_R) a.ally = u.who;
+      }
+    }
+    pick = pick || { x: u.tx, y: u.ty };
+    u.planTile = { x: pick.x, y: pick.y };
+    u.planPath = pathTo(r, pick.x, pick.y);
+    taken.add(key(pick.x, pick.y));
+  }
+
+  // ── the captain's orders (Front Lines and any fight where you have a side): what your side does this round ──
+  //   advance  the team AI as it is: close in, take the shot
+  //   hold     nobody on your side moves; they cast or swing from where they stand
+  //   fallback they only step away from the foe, and keep their distance
+  //   focus    everyone who can reach it goes for the foe your own pick is aimed at
+  const ORDERS = {
+    advance: ['⚔', 'Advance', 'Close in and take the shot (as they would anyway).'],
+    hold: ['🛡', 'Hold', 'Stay where you stand: cast or swing from here.'],
+    fallback: ['↩', 'Fall back', 'Step away from the foe and keep your distance.'],
+    focus: ['🎯', 'Focus', 'Everyone who can reach them goes for the foe you aim at.']
+  };
+  // the order that applies to this unit: your side, not you, while you're up and giving orders
+  function orderFor(u) {
+    const h = hero();
+    if (!B.orders || !h || h.out || u === h || u.team !== h.team) return null;
+    return B.orders;
+  }
+  const hasSquad = () => {
+    const h = hero();
+    return !!h && B.units.some(u => u !== h && !u.out && u.team === h.team);
+  };
+  // ── the team AI (field battles only: the duel's own AI, for one-on-one, is left as it is) ──
+  // The duel AI (elemAIChoose) knows how to beat the one wizard in front of it. In a team fight on the map
+  // it also has to think about its side and the ground, so teamChoose starts from the duel AI's pick, then:
+  //   • protects: a wizard wards an ally who is being ganged or is low, not only itself (and no Fortress
+  //     turtling: that personality is switched off in field battles, see FB.start);
+  //   • focuses: aims at a foe its side is already hitting, one it can finish, one it can actually reach
+  //     this round (a clear line from a tile it can get to), a dangerous caster before a soldier; a blade
+  //     goes for the nearest foe, above all one that's on its own side's casters;
+  //   • a Greater strike goes where it catches the most foes (the burst, AOE_R).
+  const TEAM_AI = {
+    guardAlly: 0.65, // how often a wizard wards an endangered ally when one needs it
+    allyLow: 0.45, // an ally below this share of their HP is endangered
+    allyGanged: 2, // … or one that this many foes aimed at last round
+    focus: 1.6, // per teammate already aiming at a foe this round
+    lastFocus: 0.8, // per teammate who aimed at it last round
+    finish: 4, // a foe this pick could knock out
+    caster: 1.2, // a wizard (not a fighter)
+    near: 0.3, // per tile away
+    bodyguard: 2.2, // a blade's foe standing at its own casters
+    keep: 1, // the duel AI's own choice (it knows about wards, curses and buffs)
+    healAlly: 0.7, // how often a healer mends a hurt ally (healPick) …
+    healBelow: 0.7, // … one below this share of their HP, and worse off than the healer
+    burst: 1.5, // per other foe a Greater strike would catch
+    focusOrder: 8 // the captain's 🎯 Focus: the foe the hero is aiming at
+  };
+  const aimAt = (u, w) => {
+    const m = B.teamAim[u.team] || (B.teamAim[u.team] = {});
+    m[w] = (m[w] || 0) + 1;
+  };
+  function teamChoose(u, taken) {
+    const r = reach(u, taken);
+    let a = elemAIChoose(u.who);
+    if (!u.cfg.fighter) {
+      const sup = supportPick(u, a);
+      if (sup) a = sup;
+    }
+    if (needsTarget(u.who, a)) {
+      const t = teamTarget(u, a, r);
+      if (t && t.who !== a.target) {
+        a.target = t.who;
+        a.minion = undefined;
+      }
+      aimAt(u, a.target);
+    }
+    return a;
+  }
+  // a healer (Sylvara's Regen, a heal spell) mends a hurt ally in reach who isn't already being healed:
+  // the duel AI only thinks of the caster's own HP, so on the map it kept its Regen to itself
+  function healPick(u, allies) {
+    const w = u.who;
+    const sps = sigSpells(w, 'protect').filter(
+      sp =>
+        (sp.el.kind === 'buff' && sp.el.effect && sp.el.effect.type === 'regen') ||
+        (sp.el.kind === 'instant' && sp.el.action && sp.el.action.type === 'heal')
+    );
+    if (!sps.length) return null;
+    const mine = gs[w].hp / gs[w].maxHp;
+    const hurt = allies
+      .filter(f => {
+        const fs = gs[f.who];
+        return (
+          fs.hp / fs.maxHp < TEAM_AI.healBelow &&
+          fs.hp / fs.maxHp < mine - 0.1 &&
+          !effectsOf(fs, 'regen').length
+        );
+      })
+      .sort((p, q) => gs[p.who].hp / gs[p.who].maxHp - gs[q.who].hp / gs[q.who].maxHp)[0];
+    if (!hurt || Math.random() > TEAM_AI.healAlly) return null;
+    for (const sp of sps) {
+      const tier = [2, 3, 1].find(t => !sigBlocked(w, sp, t));
+      if (!tier) continue;
+      if (!canKeepUp(w, sp)) continue; // it couldn't pay the upkeep (spellUpkeep)
+      return {
+        type: 'el',
+        cat: 'protect',
+        elem: sp.el.elem,
+        tier,
+        sig: sp.id,
+        ok: Math.random() < (aiDifficulty === 'easy' ? 0.78 : 0.9),
+        ally: hurt.who,
+        target: foesOf(w)[0] || w
+      };
+    }
+    return null;
+  }
+  // an ally who needs a ward more than this wizard needs its own pick
+  function supportPick(u, a) {
+    const w = u.who,
+      st = gs[w];
+    if (catLocked(w, 'protect') || (a.cat === 'protect' && a.ally && a.ally !== w)) return null;
+    const allies = B.units.filter(
+      f => !f.out && f !== u && f.team === u.team && dist(u.tx, u.ty, f.tx, f.ty) <= SPELL_R
+    );
+    const heal = healPick(u, allies);
+    if (heal) return heal;
+    let best = null,
+      bs = 0;
+    for (const f of allies) {
+      const fs = gs[f.who];
+      if (wardTotal(fs) >= 15) continue;
+      const low = fs.hp / fs.maxHp < TEAM_AI.allyLow,
+        ganged = ((gs.focus && gs.focus[f.who]) || []).length >= TEAM_AI.allyGanged;
+      const sc = (low ? 1.2 : 0) + (ganged ? 1 : 0) + (f.hero ? 0.2 : 0);
+      if (sc > bs) {
+        bs = sc;
+        best = f;
+      }
+    }
+    if (!best || bs < 1 || Math.random() > TEAM_AI.guardAlly) return null;
+    // a plain ward in an element the foes can't unravel if there is one, at the best ring it can pay for
+    const els = ELEMENTS.map(e => e.id).filter(
+      e => !slotAt(w, 'protect', e) && !elemForbidden(w, e, 'protect')
+    );
+    if (!els.length) return null;
+    const safe = els.filter(e => foesCantCast(w, opposedElem(e)));
+    const elem = (safe.length ? safe : els)[Math.floor(Math.random() * (safe.length || els.length))];
+    const tier = [2, 3, 1].find(t => !ringUnlearnt(w, t) && elemCost(w, 'protect', t, elem) <= st.mana);
+    if (!tier) return null;
+    return {
+      type: 'el',
+      cat: 'protect',
+      elem,
+      tier,
+      ok: Math.random() < (aiDifficulty === 'easy' ? 0.78 : 0.9),
+      ally: best.who,
+      target: foesOf(w)[0] || w
+    };
+  }
+  // who to aim at, from the foes this pick can reach this round
+  function teamTarget(u, a, r) {
+    const w = u.who,
+      tiles = [...r.values()],
+      melee = reachOf(u, a) <= 1;
+    const foes = B.units.filter(f => !f.out && f.team !== u.team);
+    const cands = foes.filter(f => tiles.some(t => canHit(u, a, f, t.x, t.y)));
+    if (!cands.length) return null;
+    const mine = (B.teamAim && B.teamAim[u.team]) || {};
+    const casters = B.units.filter(f => !f.out && f.team === u.team && !f.cfg.fighter);
+    const est = a.act
+      ? physOf(w).atk
+      : a.cat === 'damage'
+        ? ELEM_CATS.damage.power[(a.tier || 2) - 1] || 15
+        : 0;
+    let best = null,
+      bs = -1e9;
+    for (const f of cands) {
+      const fs = gs[f.who],
+        ward = wardTotal(fs);
+      let sc = (1 - fs.hp / fs.maxHp) * 2;
+      sc += (mine[f.who] || 0) * TEAM_AI.focus;
+      sc +=
+        ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length *
+        TEAM_AI.lastFocus;
+      if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
+      if (!f.cfg.fighter) sc += TEAM_AI.caster;
+      sc -= TEAM_AI.near * Math.min(...tiles.map(t => dist(t.x, t.y, f.tx, f.ty)));
+      if (f.who === a.target) sc += TEAM_AI.keep;
+      // 🎯 Focus: the foe your own pick is aimed at
+      if (orderFor(u) === 'focus') {
+        const ha = gs.pending[hero().who];
+        if (ha && ha.target === f.who && needsTarget(hero().who, ha)) sc += TEAM_AI.focusOrder;
+      }
+      if (a.cat === 'dispel') sc += ward / 20;
+      else if (!a.act) sc -= ward / 30;
+      if (melee && casters.some(c => cheb(c.tx, c.ty, f.tx, f.ty) <= 2)) sc += TEAM_AI.bodyguard;
+      if (hitsAllFoes(w, a))
+        sc += foes.filter(o => o !== f && dist(o.tx, o.ty, f.tx, f.ty) <= AOE_R).length * TEAM_AI.burst;
+      if (sc > bs) {
+        bs = sc;
+        best = f;
+      }
+    }
+    return best;
+  }
+
+  // ── reveal, move, resolve ──
+  function reveal() {
+    B.phase = 'reveal';
+    B.focus = { wide: true };
+    B.intents = {};
+    for (const u of B.units) {
+      if (u.out) continue;
+      const a = gs.pending[u.who];
+      if (!a) continue;
+      const d = describeElemAction(a, u.who);
+      B.intents[u.who] = {
+        icon: d.icon,
+        name: d.name,
+        target: needsTarget(u.who, a) ? a.target : a.ally || null
+      };
+    }
+    renderPanel();
+    later(1300, startMoves);
+  }
+  // Everyone moves at once, a tile a step. Nobody walks through anyone: a step onto a tile that's still
+  // taken (or that two want) is blocked, and that fighter stops. Stepping next to a foe stops you and
+  // them both (engaged), so two blades meeting in the street stop face to face and their blows land.
+  function startMoves() {
+    if (!B) return;
+    B.phase = 'move';
+    const h = hero(),
+      live = B.units.filter(u => !u.out);
+    const pos = new Map(live.map(u => [u, { x: u.tx, y: u.ty }]));
+    const path = new Map();
+    for (const u of live) {
+      if (!u.planTile) continue;
+      const p =
+        u === h && B.plan && B.plan.reach
+          ? pathTo(B.plan.reach, u.planTile.x, u.planTile.y)
+          : u.planPath || [];
+      if (p.length) path.set(u, p.slice());
+      u.planPath = null;
+      u.track = [{ x: u.tx, y: u.ty }];
+      u.engaged = null;
+    }
+    const at = (x, y) => [...pos.entries()].find(([, p]) => p.x === x && p.y === y);
+    for (let step = 0; step < MOVE; step++) {
+      let movers = [...path.keys()].filter(u => path.get(u).length > step);
+      const claimed = new Set();
+      let progress = true;
+      const moved = [];
+      while (progress) {
+        progress = false;
+        for (const u of movers.slice()) {
+          const t = path.get(u)[step],
+            k = key(t.x, t.y);
+          if (claimed.has(k) || at(t.x, t.y)) continue;
+          claimed.add(k);
+          pos.set(u, { x: t.x, y: t.y });
+          moved.push(u);
+          movers = movers.filter(m => m !== u);
+          progress = true;
+        }
+      }
+      // whoever couldn't step is blocked where they stand
+      for (const u of movers) {
+        const t = path.get(u)[step],
+          o = at(t.x, t.y);
+        path.set(u, path.get(u).slice(0, step));
+        u.blocked = o ? o[0] : true;
+      }
+      // zone of control: stepping next to a foe ends both moves
+      for (const u of moved) {
+        const p = pos.get(u);
+        for (const f of live) {
+          if (f.team === u.team || f === u) continue;
+          const q = pos.get(f);
+          if (cheb(p.x, p.y, q.x, q.y) > 1) continue;
+          u.engaged = u.engaged || f;
+          f.engaged = f.engaged || u;
+          for (const m of [u, f]) if (path.has(m)) path.set(m, path.get(m).slice(0, step + 1));
+        }
+      }
+      for (const u of live) if (u.track) u.track.push({ ...pos.get(u) });
+    }
+    for (const u of live) if (u.track) u.planTile = pos.get(u);
+    B.moveT = 0;
+    renderPanel();
+  }
+  function movesDone() {
+    // traps on the way: the first one each of your side steps on or through springs (o.traps)
+    if (B.traps && B.traps.length)
+      for (const u of B.units) {
+        if (u.out || u.team !== B.trapTeam) continue;
+        const way = (u.track || []).slice(1);
+        if (u.planTile) way.push(u.planTile);
+        const t = way.map(p => trapAt(p.x, p.y)).find(Boolean);
+        if (t) springTrap(u, t);
+      }
+    for (const u of B.units) {
+      if (u.out || !u.planTile) continue;
+      u.tx = u.planTile.x;
+      u.ty = u.planTile.y;
+      u.track = null;
+      if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
+      else if (u.blocked) float(u.who, '⛔ Blocked', '#c8c0b0');
+      u.blocked = null;
+    }
+    faceFoes();
+    senseTraps();
+    // a blade whose foe got away swings at whoever is in its face instead (engaged first)
+    for (const u of B.units) {
+      const a = !u.out && gs.pending[u.who];
+      if (!a || !a.act || a.act === 'guard' || reachOf(u, a) > 1) continue;
+      const t = unitOf(a.target);
+      if (t && !t.out && cheb(u.tx, u.ty, t.tx, t.ty) <= 1) continue;
+      const near = B.units.filter(f => !f.out && f.team !== u.team && cheb(u.tx, u.ty, f.tx, f.ty) <= 1);
+      const pick = near.includes(u.engaged) ? u.engaged : near[0];
+      if (pick) {
+        a.target = pick.who;
+        a.minion = undefined;
+      }
+    }
+    // reach is checked now everyone has moved: whoever is out of reach loses that pick
+    B.whiffs = [];
+    for (const u of B.units) {
+      if (u.out) continue;
+      const a = gs.pending[u.who];
+      if (!a) continue;
+      if (needsTarget(u.who, a)) {
+        const t = unitOf(a.target);
+        if (t && !t.out && !canHit(u, a, t)) {
+          B.whiffs.push({
+            who: u.who,
+            t: a.act ? '💨 Out of reach' : '🚫 No clear shot',
+            lost: describeElemAction(a, u.who).name
+          });
+          gs.pending[u.who] = { type: 'el', cat: 'pass', ok: true };
+        }
+      } else if (a.ally && a.ally !== u.who) {
+        const al = unitOf(a.ally);
+        if (!al || al.out || dist(u.tx, u.ty, al.tx, al.ty) > SPELL_R) a.ally = u.who;
+      }
+    }
+    resolve();
+  }
+  function resolve() {
+    B.phase = 'resolve';
+    B.intents = null;
+    B.events = [];
+    // what everyone picked this round, after reach was checked (FB._log, for tests)
+    (B.pickLog || (B.pickLog = [])).push(
+      B.units
+        .filter(u => !u.out && gs.pending[u.who])
+        .map(u => {
+          const a = gs.pending[u.who],
+            w = (B.whiffs || []).find(x => x.who === u.who);
+          return {
+            r: B.round,
+            key: u.key,
+            mana: gs[u.who].mana,
+            pick: w ? w.t + ' (' + w.lost + ')' : describeElemAction(a, u.who).name,
+            at: a.target && needsTarget(u.who, a) ? (unitOf(a.target) || {}).key : null
+          };
+        })
+    );
+    // the lost picks show first, then the duel plays the round live (its own timing and effects)
+    for (const w of B.whiffs || []) float(w.who, w.t, '#c8c0b0');
+    renderPanel();
+    later((B.whiffs || []).length ? 800 : 150, () => {
+      B.phase = 'playing';
+      B.acting = null;
+      B.alive = realNow();
+      warp(pace());
+      simMode = false;
+      gs.myTurn = false;
+      gs.busy = true;
+      try {
+        resolveSimRound();
+      } catch (e) {
+        console.error(e);
+        roundOver();
+      }
+    });
+  }
+  function later(ms, fn) {
+    const id = B;
+    realTimeout(() => {
+      if (B && B === id) fn();
+    }, ms / pace());
+  }
+  // the duel ended its round (its beginPickPhase) or the battle (its showMultiEnd)
+  function roundOver(team, ended) {
+    if (!B || B.phase !== 'playing') return; // only once a round (a late call from a stalled round is ignored)
+    unwarp();
+    B.skip = false;
+    syncOut();
+    B.round = gs.round;
+    const teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
+    if (ended || gameEnded || teams.length <= 1 || B.round > MAX_ROUNDS) {
+      gameEnded = true;
+      finish(teams.length === 1 ? teams[0] : (team ?? null));
+      return;
+    }
+    later(400, startPlan);
+  }
+  // who's down, as the duel sees it (a heal can bring someone back up before its KO check)
+  function syncOut() {
+    for (const u of B.units) {
+      const st = gs[u.who];
+      if (st.out && !u.out) {
+        u.out = true;
+        u.deadT = 0.001;
+      }
+      if (!st.out && u.out && st.hp > 0) {
+        u.out = false;
+        u.deadT = 0;
+      }
+    }
+  }
+  function finish(team) {
+    B.phase = 'end';
+    B.focus = { wide: true };
+    const h = hero(),
+      won = team === (h ? h.team : 'A');
+    banner(won ? 'Victory!' : team ? 'Defeat' : 'The fight breaks off', 3000);
+    renderPanel(won);
+  }
+  FB.leave = function () {
+    if (!B) return;
+    const h = hero(),
+      teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
+    const won = teams.length === 1 && h && teams[0] === h.team;
+    const res = {
+      won,
+      heroHp: h ? Math.max(won ? 1 : 0, gs[h.who].hp) : 0,
+      units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
+      rounds: B.round - 1
+    };
+    const cb = B.o.onEnd;
+    close();
+    cb && cb(res);
+  };
+  // put everything back as it was, whatever state the battle is in: each step on its own, so one that
+  // fails can't leave the duel's clock, canvas or hooks pointed at the map
+  function close() {
+    const steps = [
+      realClock,
+      removeWrappers,
+      restoreBx,
+      () => ([bW, bH] = B.bWas),
+      () => {
+        battleRunning = false;
+        gameEnded = false;
+        simMode = false;
+        multiMode = B.wasMulti;
+        exploreFight = B.fightWas;
+      },
+      () => document.body.classList.remove('fb-on'),
+      () => closeElemWheel(),
+      () => setupSeats(null),
+      () => B.panel && B.panel.remove()
+    ];
+    for (const f of steps)
+      try {
+        f();
+      } catch (e) {
+        console.error('field battle close', e);
+      }
+    B = null;
+    api.scene(null);
+  }
+  FB.abort = () => B && close();
+  // the fight can't go on (something broke, or you left Explore): it breaks off where it stands. Nobody
+  // wins; you keep the HP you have, and Explore is told (res.aborted)
+  FB.fail = function (why) {
+    if (!B) return;
+    console.warn('field battle broke off:', why);
+    const h = hero(),
+      res = {
+        won: false,
+        aborted: why || true,
+        heroHp: h ? Math.max(1, gs[h.who].hp) : 1,
+        units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
+        rounds: B.round - 1
+      };
+    const cb = B.o.onEnd;
+    close();
+    cb && cb(res);
+  };
+  // a round the duel never finishes (an error inside one of its timers): after STALL_MS with nothing
+  // happening, the round is ended for it; an error every frame breaks the fight off (guard, below)
+  const STALL_MS = 20000,
+    MAX_FRAME_ERRORS = 30;
+  function watchdog() {
+    if (B.phase !== 'playing' || realNow() - (B.alive || 0) < STALL_MS / Math.max(0.5, B.speed)) return;
+    console.warn('field battle: the round stalled; ending it');
+    gs.busy = false;
+    roundOver();
+  }
+  // the scene's callbacks run inside Explore's frame: an error in them must not stop Explore's loop
+  function guard(fn, fallback) {
+    return function () {
+      try {
+        return fn.apply(this, arguments);
+      } catch (e) {
+        if (!B) return fallback;
+        B.frameErrors = (B.frameErrors || 0) + 1;
+        if (B.frameErrors === 1) console.error('field battle', e);
+        if (B.frameErrors > MAX_FRAME_ERRORS) FB.fail('errors');
+        return fallback;
+      }
+    };
+  }
+
+  // ── on-map effects ──
+  function float(who, text, col, size) {
+    const u = unitOf(who);
+    if (!u) return;
+    const n = B.floats.filter(f => f.u === u && f.life > 0.6).length;
+    B.floats.push({ u, text, col: col || '#fff', size: size || 14, life: 1, dy: n * 16 });
+  }
+  function banner(text, ms) {
+    B.banner = { text, t: 0, dur: (ms || 1500) / 1000 };
+  }
+  function say(t) {
+    B.msg = t;
+    if (B.panel) renderPanel();
+  }
+
+  // ── the scene Explore runs (setScene): update, the actors in its y-sort, the overlay, the camera, taps ──
+  const sceneObj = {
+    update(dt) {
+      if (!B) return;
+      const sp = dt * pace();
+      B.t += dt;
+      const h = hero();
+      // everyone walks their track a tile a step, in step with each other
+      if (B.phase === 'move') {
+        B.moveT += sp * MOVE_RATE;
+        const k = Math.floor(B.moveT);
+        let going = false;
+        for (const u of B.units) {
+          if (!u.track) continue;
+          const n = u.track.length - 1;
+          if (k < n) going = true;
+          const a = u.track[Math.min(k, n)],
+            b = u.track[Math.min(k + 1, n)],
+            f = B.moveT - k;
+          const pa = feet(a.x, a.y),
+            pb = feet(b.x, b.y);
+          u.moving = k < n && (a.x !== b.x || a.y !== b.y);
+          u.x = pa.x + (pb.x - pa.x) * (u.moving ? f : 0);
+          u.y = pa.y + (pb.y - pa.y) * (u.moving ? f : 0);
+          if (u.moving) u.walk += sp * 12;
+        }
+        if (!going) {
+          B.phase = 'resolving';
+          movesDone();
+        }
+      }
+      for (const u of B.units) if (u.deadT > 0 && u.deadT < 1) u.deadT = Math.min(1, u.deadT + dt * 1.2);
+      PLAYERS.forEach(w => tickAnimFrame(w, dt * 1000 * clock.s)); // the duel's sprite frames (and their state)
+      if (B.phase === 'playing') {
+        syncOut();
+        watchdog();
+        if (!B) return;
+      }
+      drainFloats();
+      const fo = focusNow();
+      if (!B.cam) B.cam = { x: fo.x, y: fo.y };
+      const kc = Math.min(1, dt * 3);
+      B.cam.x += (fo.x - B.cam.x) * kc;
+      B.cam.y += (fo.y - B.cam.y) * kc;
+      // the hero stands where their unit stands; the battle draws them (drawWiz), Explore doesn't
+      if (h) api.placeHero({ x: h.x, y: h.y, face: h.face, moving: h.moving, hide: true });
+      for (const f of B.floats) f.life -= dt * 0.5;
+      B.floats = B.floats.filter(f => f.life > 0);
+      if (B.banner) {
+        B.banner.t += dt;
+        if (B.banner.t > B.banner.dur) B.banner = null;
+      }
+      B.dt = dt;
+    },
+    actors() {
+      if (!B) return [];
+      const out = [];
+      for (const u of B.units) {
+        out.push({ y: u.y - 0.5, draw: (c, t) => drawRing(c, u, t) });
+        out.push({ y: u.y, draw: (c, t) => drawFighter(c, u, t) });
+      }
+      return out;
+    },
+    over(c, t, view) {
+      if (!B) return;
+      drawEffects();
+      drawOver(c, t, view);
+    },
+    shake() {
+      const q = B && quakeOffset();
+      return q ? Math.hypot(q.x, q.y) * 0.6 : 0;
+    },
+    // the camera follows the action (B.focus, eased in update): you while you plan, the whole field as the
+    // picks are revealed and everyone moves, each caster and their target as the round plays out
+    cam(vw, vh, baseZoom) {
+      if (!B || !B.cam) return null;
+      const ph = B.panel ? B.panel.offsetHeight || 0 : 0,
+        Tw = T();
+      const span = B.focus && B.focus.wide ? 13 : 9; // tiles across
+      let z = Math.min(vw / (span * Tw), (vh - ph) / (span * 0.62 * Tw));
+      z = Math.max(baseZoom * 0.72, Math.min(baseZoom * 1.05, z));
+      // your zoom: as far in as the duel screen draws a wizard (about 40% of the screen's height)
+      const maxZ = Math.max(z, (0.4 * (vh - ph)) / api.WIZ_H);
+      B.zoomMax = maxZ / z;
+      z = Math.max(baseZoom * 0.5, Math.min(maxZ, z * B.zoomMul));
+      return { x: B.cam.x, y: B.cam.y + ph / 2 / z, zoom: z };
+    },
+    zoomBy(f) {
+      zoomBy(f);
+    },
+    holdPan() {
+      return !!(B && B.phase === 'plan'); // look around while you plan; it eases back once the round plays
+    },
+    tap(wx, wy) {
+      if (!B || wx == null) return;
+      onTap(wx, wy);
+    },
+    skip() {
+      if (B && B.phase !== 'plan' && B.phase !== 'end') nextSpeed();
+    }
+  };
+  // every callback Explore makes into the battle is guarded (guard): an error can't stop Explore's frame
+  for (const k of ['update', 'actors', 'over', 'cam', 'tap', 'shake', 'zoomBy', 'holdPan', 'skip'])
+    sceneObj[k] = guard(sceneObj[k], k === 'actors' ? [] : null);
+  function focusNow() {
+    const h = hero();
+    if (B.phase === 'playing' && B.acting) {
+      const a = unitOf(B.acting.who);
+      if (a) {
+        const t = unitOf(B.acting.target);
+        const b = t && t !== a && dist(a.tx, a.ty, t.tx, t.ty) < 9 ? t : a;
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 30 };
+      }
+    }
+    if (B.focus && B.focus.u) {
+      const a = B.focus.u,
+        b = B.focus.v || a;
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 30 };
+    }
+    if (B.phase === 'plan' && h && !h.out && B.plan) {
+      const f = feet(B.plan.dest.x, B.plan.dest.y);
+      return { x: (h.x + f.x) / 2, y: (h.y + f.y) / 2 - 30 };
+    }
+    const live = B.units.filter(u => !u.out);
+    let x = 0,
+      y = 0;
+    for (const u of live) {
+      x += u.x;
+      y += u.y;
+    }
+    return live.length ? { x: x / live.length, y: y / live.length - 30 } : { x: h.x, y: h.y };
+  }
+  // playback speed: ×1 (the default), ×3 to hurry, ×½ to follow it closely. ⏭ Skip round plays the rest of
+  // this round at SKIP_SPEED (so it's done in a moment, nothing left out) and the next round is back at B.speed
+  const SKIP_SPEED = 15;
+  const pace = () => (B && B.skip ? SKIP_SPEED : B ? B.speed : 1);
+  const SPEEDS = [1, 3, 0.5],
+    SPEED_LABEL = { 1: ['play', '×1'], 3: ['fast', '×3'], 0.5: ['slow', '×½'] };
+  function nextSpeed() {
+    B.speed = SPEEDS[(SPEEDS.indexOf(B.speed) + 1) % SPEEDS.length] || 1;
+    renderPanel();
+  }
+  // the phases between Lay down your pick and the next round's planning
+  const SKIPPABLE = ['reveal', 'move', 'resolving', 'resolve', 'playing'];
+  function skipRound() {
+    if (!B || !SKIPPABLE.includes(B.phase)) return;
+    B.skip = true;
+    if (B.phase === 'playing') warp(SKIP_SPEED);
+    renderPanel();
+  }
+  function zoomBy(f) {
+    if (!B) return;
+    B.zoomMul = Math.max(0.6, Math.min(B.zoomMax || 4, B.zoomMul * f));
+  }
+  function lungeOff(u) {
+    if (!u.lunge) return { x: 0, y: 0 };
+    const k = Math.sin(Math.min(1, u.lunge.t) * Math.PI) * 0.45;
+    return { x: (u.lunge.tx - u.x) * k, y: (u.lunge.ty - u.y) * k };
+  }
+  function drawRing(c, u, t) {
+    if (u.out && u.deadT >= 1) return;
+    const col = TEAM_COL[u.team] || '#fff',
+      o = lungeOff(u);
+    c.save();
+    c.globalAlpha = u.out ? 0.3 * (1 - u.deadT) : 0.85;
+    c.strokeStyle = col;
+    c.lineWidth = u.hero ? 3 : 2;
+    c.beginPath();
+    c.ellipse(u.x + o.x, u.y - 2 + o.y, 20, 7.5, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.globalAlpha *= 0.25;
+    c.fillStyle = col;
+    c.fill();
+    c.restore();
+  }
+  const MOVE_RATE = 3.2; // tiles a second
+  // a fighter drawn by the duel (drawWiz: sprite, ward and orbiters, minions, skin, auras, staff glow),
+  // falling over when down; the plain sprite if anything goes wrong
+  function drawFighter(c, u, t) {
+    if (u.out) return drawUnit(c, u, t);
+    const w = u.who,
+      st = gs[w];
+    try {
+      const hasFx = id => st.effects.some(e => e.id === id);
+      const bob = u.moving ? Math.abs(Math.sin(u.walk)) * 3 : 0;
+      drawWiz(
+        u.x + (gs[w + 'xOff'] || 0),
+        u.y - bob,
+        wizSize(w),
+        u.cfg.col,
+        seatFacesRight(w),
+        gs[w + 'anim'],
+        hasWard(st),
+        hasFx('ward'),
+        w,
+        hasFx('foresight'),
+        wizVisuals(st)
+      );
+    } catch (e) {
+      if (!u.drawErr) console.error(e);
+      u.drawErr = true;
+      drawUnit(c, u, t);
+    }
+  }
+  // the duel's effect ticks, every frame (battleLoop's list), stepped by its own frame clock
+  // tick function → the gs list of effects it draws
+  const TICKS = {
+    tickProjs: 'projs',
+    tickBeams: 'beams',
+    tickManaBurnFire: 'manaBurnFires',
+    tickShadowCircles: 'shadowCircles',
+    tickDarkRituals: 'darkRituals',
+    tickWardUnravels: 'wardUnravels',
+    tickSiphons: 'siphons',
+    tickFireballs: 'fireballs',
+    tickExplosions: 'explosions',
+    tickIceCrystals: 'iceCrystals',
+    tickIceShards: 'iceShards',
+    tickBoulders: 'boulders',
+    tickStorms: 'storms',
+    tickElemFx: 'elemFx',
+    tickCounterArcs: 'counterArcs',
+    tickParts: 'parts'
+  };
+  // each kind of effect draws in its own canvas state; one that throws has its effects dropped, so it
+  // can't throw again every frame (a round it was holding up is ended by the watchdog)
+  function drawEffects() {
+    fk = (Math.min((B.dt || 0.016) * 1000, 50) / 16.67) * clock.s;
+    const c = api.ctx();
+    for (const n in TICKS) {
+      const f = window[n];
+      if (typeof f !== 'function') continue;
+      c.save();
+      try {
+        f();
+      } catch (e) {
+        console.error('field battle: ' + n + ' failed; its effects are dropped', e);
+        gs[TICKS[n]] = [];
+      }
+      c.restore();
+    }
+  }
+  // the duel's floats ("−12", "🛡 Blocked!", "☠ … is out!") over whoever they were about; the stage
+  // banners across the middle of the screen
+  function drainFloats() {
+    if (!gs.floats || !gs.floats.length) return;
+    B.alive = realNow(); // the duel is still playing
+    for (const f of gs.floats) {
+      let best = null,
+        bd = 0.5;
+      for (const w of PLAYERS) {
+        const d = Math.abs(baseX(w) - f.x);
+        if (d < bd) {
+          bd = d;
+          best = w;
+        }
+      }
+      if (best) float(best, f.t, f.col, Math.min(16, f.sz || 14));
+      else if (/[A-Z]{3}/.test(f.t)) banner(f.t, 1200);
+    }
+    gs.floats.length = 0;
+  }
+  function drawUnit(c, u, t) {
+    const img = u.img;
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const sheet = img.naturalWidth === 192 && img.naturalHeight === 320,
+      sw = sheet ? 48 : img.naturalWidth,
+      sh = sheet ? 64 : img.naturalHeight;
+    const h = u.h,
+      w = ((h * sw) / sh) * (u.cfg.spriteWidth || 1),
+      o = lungeOff(u);
+    const bob = u.moving ? Math.abs(Math.sin(u.walk)) * 3 : Math.sin(t / 520 + u.tx) * 0.8;
+    c.save();
+    c.translate(u.x + o.x, u.y + o.y - (u.out ? 0 : bob));
+    if (u.out) {
+      c.globalAlpha = 1 - u.deadT * 0.55;
+      c.rotate((u.face > 0 ? -1 : 1) * u.deadT * 1.35);
+      c.filter = 'grayscale(0.7) brightness(0.75)';
+    } else if (u.cfg.echo) c.globalAlpha = 0.88 + 0.12 * Math.sin(t / 180 + u.ty);
+    const flip = sheet ? u.face > 0 : u.face < 0;
+    if (flip) c.scale(-1, 1);
+    if (sheet) c.imageSmoothingEnabled = false;
+    c.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
+    if (u.flash > 0 && !u.out) {
+      c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = u.flash * 0.6;
+      c.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
+    }
+    c.restore();
+  }
+  function drawOver(c, t, view) {
+    const P = B.plan,
+      h = hero(),
+      Tw = T();
+    senseTraps();
+    // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
+    for (const tr of B.traps || []) {
+      if (!tr.seen) continue;
+      const cx = tr.tx * Tw + Tw / 2,
+        cy = tr.ty * Tw + Tw / 2,
+        T0 = TRAPS[tr.kind] || TRAPS.rockfall;
+      c.save();
+      if (tr.sprung) {
+        c.fillStyle = 'rgba(30,20,15,0.45)';
+        c.beginPath();
+        c.ellipse(cx, cy, Tw * 0.36, Tw * 0.22, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const p = 0.55 + 0.45 * Math.sin(t / 260 + tr.tx);
+        c.strokeStyle = T0.col;
+        c.globalAlpha = 0.5 + 0.4 * p;
+        c.lineWidth = 2;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.arc(cx, cy, Tw * 0.32, spinAngle(t, 4000), spinAngle(t, 4000) + Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+        c.font = Math.round(Tw * 0.34) + 'px serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = T0.col;
+        c.fillText(T0.icon, cx, cy);
+      }
+      c.restore();
+    }
+    // the tiles you can move to, and where you'll stand
+    if (B.phase === 'plan' && P && P.step === 'act') {
+      c.save();
+      const pulse = 0.75 + 0.25 * Math.sin(t / 300);
+      if (!P.shots) P.shots = shotTiles(h, P.reach);
+      for (const n of P.reach.values()) {
+        c.fillStyle = `rgba(95,176,255,${0.26 * pulse})`;
+        c.fillRect(n.x * Tw + 3, n.y * Tw + 3, Tw - 6, Tw - 6);
+        c.strokeStyle = `rgba(160,210,255,${0.55 * pulse})`;
+        c.lineWidth = 1.5;
+        c.strokeRect(n.x * Tw + 3, n.y * Tw + 3, Tw - 6, Tw - 6);
+      }
+      // tiles next to a foe: stepping there ends your move (zone of control): a crossed-swords corner
+      for (const n of P.reach.values())
+        if ((n.x !== h.tx || n.y !== h.ty) && nextToFoe(h, n.x, n.y)) {
+          c.strokeStyle = `rgba(255,120,90,${0.8 * pulse})`;
+          c.lineWidth = 2;
+          c.setLineDash([5, 4]);
+          c.strokeRect(n.x * Tw + 5, n.y * Tw + 5, Tw - 10, Tw - 10);
+          c.setLineDash([]);
+        }
+      for (const n of P.reach.values())
+        if (P.shots.has(key(n.x, n.y))) {
+          c.fillStyle = '#ff6e5a';
+          c.strokeStyle = 'rgba(20,10,10,0.8)';
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(n.x * Tw + Tw - 13, n.y * Tw + 13, 6, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+      c.restore();
+    }
+    if (B.phase === 'plan' && P && P.dest && h && !h.out) {
+      const f = feet(P.dest.x, P.dest.y);
+      c.save();
+      c.strokeStyle = '#ffd866';
+      c.lineWidth = 2.5;
+      c.setLineDash([6, 4]);
+      c.beginPath();
+      c.ellipse(f.x, f.y - 2, 22, 9, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+      if (P.dest.x !== h.tx || P.dest.y !== h.ty) {
+        const path = pathTo(P.reach, P.dest.x, P.dest.y);
+        c.strokeStyle = 'rgba(255,216,102,0.7)';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(h.x, h.y - 4);
+        path.forEach(p => {
+          const q = feet(p.x, p.y);
+          c.lineTo(q.x, q.y - 4);
+        });
+        c.stroke();
+      }
+      // the reach of what you're about to cast, from where you'll stand
+      if (P.step === 'target' || P.step === 'ally') {
+        const R = P.step === 'ally' ? SPELL_R : reachOf(h, P.action);
+        c.strokeStyle = 'rgba(255,216,102,0.35)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(f.x, f.y, (R + 0.5) * Tw, (R + 0.5) * Tw * 0.9, 0, 0, Math.PI * 2);
+        c.stroke();
+        const ok = validTargets(),
+          pulse = 0.6 + 0.4 * Math.sin(t / 160);
+        for (const u of ok) {
+          c.strokeStyle = P.step === 'ally' ? `rgba(120,255,160,${pulse})` : `rgba(255,90,80,${pulse})`;
+          c.lineWidth = 3;
+          c.beginPath();
+          c.ellipse(u.x, u.y - 2, 26, 10, 0, 0, Math.PI * 2);
+          c.stroke();
+          if (P.action && hitsAllFoes(h.who, P.action) && P.step === 'target') {
+            c.strokeStyle = `rgba(255,140,60,${pulse * 0.5})`;
+            c.beginPath();
+            c.ellipse(u.x, u.y, AOE_R * Tw, AOE_R * Tw * 0.8, 0, 0, Math.PI * 2);
+            c.stroke();
+          }
+        }
+        // foes you can see but not reach, crossed
+        for (const u of B.units)
+          if (!u.out && u.team !== h.team && !ok.includes(u) && P.step === 'target') {
+            c.strokeStyle = 'rgba(200,200,200,0.4)';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(u.x - 8, u.y - u.h - 22);
+            c.lineTo(u.x + 8, u.y - u.h - 8);
+            c.moveTo(u.x + 8, u.y - u.h - 22);
+            c.lineTo(u.x - 8, u.y - u.h - 8);
+            c.stroke();
+          }
+      }
+      c.restore();
+    }
+    // where everyone else is going (after the reveal)
+    if (B.phase === 'reveal')
+      for (const u of B.units) {
+        if (u.out || !u.planTile || (u.planTile.x === u.tx && u.planTile.y === u.ty)) continue;
+        const f = feet(u.planTile.x, u.planTile.y);
+        c.save();
+        c.strokeStyle = TEAM_COL[u.team];
+        c.globalAlpha = 0.6;
+        c.lineWidth = 2;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.moveTo(u.x, u.y - 3);
+        c.lineTo(f.x, f.y - 3);
+        c.stroke();
+        c.restore();
+      }
+    const s = 1 / Math.max(0.6, view.zoom); // keep the labels a steady size on screen
+    drawSightLines(c, t, s);
+    // bars, wards and intents over every head
+    for (const u of B.units) {
+      if (u.out && u.deadT >= 1) continue;
+      const x = u.x + (gs[u.who + 'xOff'] || 0),
+        top = u.y - u.h - 8;
+      drawBars(c, u, x, top, s);
+      if (B.intents && B.intents[u.who]) {
+        const it = B.intents[u.who];
+        c.save();
+        c.font = `${Math.round(18 * s)}px sans-serif`;
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(14,10,30,0.82)';
+        const w = c.measureText(it.icon).width + 10 * s;
+        c.fillRect(x - w / 2, top - 44 * s, w, 24 * s);
+        c.fillStyle = '#fff';
+        c.fillText(it.icon, x, top - 26 * s);
+        c.restore();
+        if (it.target && it.target !== u.who) {
+          const tg = unitOf(it.target);
+          if (tg && !tg.out) {
+            c.save();
+            c.strokeStyle = TEAM_COL[u.team];
+            c.globalAlpha = 0.45;
+            c.lineWidth = 1.5;
+            c.setLineDash([2, 5]);
+            c.beginPath();
+            c.moveTo(x, u.y - u.h * 0.6);
+            c.lineTo(tg.x, tg.y - tg.h * 0.6);
+            c.stroke();
+            c.restore();
+          }
+        }
+      }
+    }
+    // floats
+    for (const f of B.floats) {
+      const u = f.u,
+        k = 1 - f.life;
+      c.save();
+      c.globalAlpha = Math.min(1, f.life * 2.2);
+      c.font = `bold ${Math.round(f.size * s)}px Cinzel, serif`;
+      c.textAlign = 'center';
+      c.lineWidth = 3.5 * s;
+      c.strokeStyle = 'rgba(10,6,20,0.9)';
+      c.fillStyle = f.col;
+      const y = u.y - u.h - 34 * s - f.dy * s - k * 46 * s;
+      c.strokeText(f.text, u.x, y);
+      c.fillText(f.text, u.x, y);
+      c.restore();
+    }
+    // the banner
+    if (B.banner) {
+      const b = B.banner,
+        k = b.t / b.dur,
+        a = Math.min(1, b.t * 4, (1 - k) * 4);
+      c.save();
+      c.globalAlpha = Math.max(0, a);
+      c.font = `bold ${Math.round(30 * s)}px Cinzel, serif`;
+      c.textAlign = 'center';
+      c.lineWidth = 6 * s;
+      c.strokeStyle = 'rgba(10,6,20,0.9)';
+      c.fillStyle = '#f0cc6a';
+      const y = view.y + view.h * 0.2;
+      c.strokeText(b.text, view.x + view.w / 2, y);
+      c.fillText(b.text, view.x + view.w / 2, y);
+      c.restore();
+    }
+  }
+  // Wizard sight: with someone selected (tap them), a blue dotted thread runs from each caster to every
+  // spell they're keeping in play (paying upkeep for: buffs, curses, minions, skins), both the ones the
+  // selected wizard cast and the ones on them, with the spells' icons halfway along. The dots flow from
+  // the caster to the spell.
+  const isKept = e => e.upkeep || e.type === 'skin';
+  function sightLinks(sel) {
+    const links = [];
+    for (const v of B.units) {
+      if (v.out) continue;
+      const byFrom = {};
+      for (const e of gs[v.who].effects || []) {
+        if (!isKept(e) || !e.from || e.from === v.who) continue;
+        if (e.from !== sel.who && v !== sel) continue;
+        const k = e.from;
+        const l = byFrom[k] || (byFrom[k] = { from: unitOf(e.from), to: v, icons: [] });
+        const ic = e.icon || '✦';
+        if (!l.icons.includes(ic)) l.icons.push(ic);
+      }
+      for (const l of Object.values(byFrom)) if (l.from && !l.from.out) links.push(l);
+    }
+    return links;
+  }
+  function drawSightLines(c, t, s) {
+    const sel = B.sel;
+    if (!sel || sel.out) return;
+    const own = (gs[sel.who].effects || []).filter(e => isKept(e) && (!e.from || e.from === sel.who));
+    const links = sightLinks(sel);
+    if (!links.length && !own.length) return;
+    c.save();
+    c.lineCap = 'round';
+    for (const l of links) {
+      const a = { x: l.from.x, y: l.from.y - l.from.h * 0.55 },
+        b = { x: l.to.x, y: l.to.y - l.to.h * 0.55 };
+      c.shadowColor = '#3d8cff';
+      c.shadowBlur = 10;
+      c.strokeStyle = 'rgba(20,40,90,0.55)'; // a dark under-line so it reads on bright grass
+      c.lineWidth = 6 * s;
+      c.setLineDash([0.1, 11 * s]);
+      c.lineDashOffset = -t / 35;
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      c.strokeStyle = '#7cc4ff';
+      c.lineWidth = 4 * s;
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+      c.setLineDash([]);
+      c.shadowBlur = 0;
+      // the spells it carries, halfway along
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2,
+        txt = l.icons.join(' ');
+      c.font = `${Math.round(14 * s)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      const w = c.measureText(txt).width + 10 * s;
+      c.fillStyle = 'rgba(14,20,44,0.85)';
+      c.strokeStyle = 'rgba(110,180,255,0.9)';
+      c.lineWidth = 1.2 * s;
+      c.beginPath();
+      c.rect(mx - w / 2, my - 10 * s, w, 20 * s);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.fillText(txt, mx, my + 1 * s);
+    }
+    // the selected wizard: a blue dotted ring at their feet (and what they keep up on themselves)
+    c.shadowColor = '#3d8cff';
+    c.shadowBlur = 10;
+    c.strokeStyle = '#7cc4ff';
+    c.lineWidth = 3.5 * s;
+    c.setLineDash([0.1, 9 * s]);
+    c.lineDashOffset = -t / 60;
+    c.beginPath();
+    c.ellipse(sel.x, sel.y - 2, 34, 13, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+  function drawBars(c, u, x, top, s) {
+    const st = gs[u.who],
+      d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st), mana: st.mana },
+      w = 44 * s,
+      hh = 5 * s;
+    c.save();
+    c.fillStyle = 'rgba(10,6,20,0.8)';
+    c.fillRect(x - w / 2 - 1, top - hh - 1, w + 2, hh + 2);
+    const k = Math.max(0, Math.min(1, d.hp / d.max));
+    c.fillStyle = k > 0.5 ? '#5ad16a' : k > 0.25 ? '#e8c040' : '#e85040';
+    c.fillRect(x - w / 2, top - hh, w * k, hh);
+    c.fillStyle = TEAM_COL[u.team];
+    c.fillRect(x - w / 2 - 1, top - hh - 1, 3 * s, hh + 2);
+    if (d.ward > 0) {
+      c.fillStyle = 'rgba(120,190,255,0.95)';
+      const kw = Math.min(1, d.ward / d.max);
+      c.fillRect(x - w / 2, top - hh - 4 * s, w * kw, 3 * s);
+    }
+    c.font = `bold ${Math.round(10 * s)}px sans-serif`;
+    c.textAlign = 'center';
+    c.fillStyle = '#fff';
+    c.strokeStyle = 'rgba(10,6,20,0.85)';
+    c.lineWidth = 2.5 * s;
+    const lab = d.hp + (d.ward > 0 ? '  🛡' + d.ward : '') + (u.cfg.fighter ? '' : '  ✦' + d.mana);
+    c.strokeText(lab, x, top - hh - 6 * s);
+    c.fillText(lab, x, top - hh - 6 * s);
+    c.restore();
+  }
+  // ── taps on the map ──
+  function onTap(wx, wy) {
+    const tx = Math.floor(wx / T()),
+      ty = Math.floor((wy - T() * 0.2) / T());
+    // who's there? (sprites stand above their tile: a tap on one picks them)
+    let tapped = null;
+    for (const u of B.units) {
+      if (u.out) continue;
+      if (Math.abs(wx - u.x) < 22 && wy < u.y + 8 && wy > u.y - u.h) tapped = u;
+    }
+    const P = B.plan;
+    if (B.phase === 'plan' && P) {
+      if ((P.step === 'target' || P.step === 'ally') && tapped) {
+        if (!validTargets().includes(tapped)) {
+          say(P.step === 'ally' ? 'Too far to reach them.' : "You can't reach them from there.");
+          return;
+        }
+        if (P.step === 'ally') P.action.ally = tapped.who;
+        else P.action.target = tapped.who;
+        commitHero(P.action);
+        return;
+      }
+      // moving and picking are one step: tap a blue tile any time before you pick to stand there
+      // (tap someone else to look at them; tap your own tile to stay)
+      if (P.step === 'act' && (!tapped || tapped.hero)) {
+        const n = P.reach.get(key(tx, ty));
+        if (n) {
+          P.dest = { x: tx, y: ty };
+          if (tapped && tapped.hero) B.sel = tapped; // staying put: your own threads show too
+          renderPanel();
+          return;
+        }
+      }
+    }
+    // tap someone to see the spells they keep up (wizard sight), tap them again or the ground to let go
+    if (tapped && tapped !== B.sel) {
+      B.sel = tapped;
+      info(tapped);
+    } else B.sel = null;
+  }
+  function info(u) {
+    const st = gs[u.who],
+      eff = (st.effects || [])
+        .filter(e => e.kind !== 'minion')
+        .map(e => (e.icon || '') + ' ' + (e.name || e.id))
+        .join(', ');
+    const bodies = bodiesOf(st).length;
+    const team = u.team === hero().team ? 'with you' : 'against you';
+    const kept = u.cfg.fighter ? 0 : upkeepOf(u.who).length + skinsCastBy(u.who).length;
+    say(
+      `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
+        (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
+        (u.cfg.fighter ? '' : ` · ✦ ${st.mana} mana`) +
+        (bodies ? ` · ${bodies} minion${bodies > 1 ? 's' : ''}` : '') +
+        (eff ? ` · ${eff}` : '') +
+        (kept
+          ? ` · keeping up ${kept} spell${kept > 1 ? 's' : ''} (${kept} mana a round; blue threads)`
+          : '') +
+        (u.cfg.desc && u.cfg.fighter ? '. ' + u.cfg.desc.split('. ')[0] + '.' : '')
+    );
+  }
+
+  // ── the panel along the bottom: what to do now ──
+  function buildPanel() {
+    const p = document.createElement('div');
+    p.id = 'fb-panel';
+    p.addEventListener('pointerdown', e => e.stopPropagation());
+    p.addEventListener('click', onPanelClick);
+    const root = api.root();
+    root.insertBefore(p, root.querySelector('.ex-say')); // under the dialog box, so help and talk show over it
+    B.panel = p;
+  }
+  const esc = s =>
+    String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // WheelArt's drawn line icons (js/wheel_art.js) for the panel, not emoji
+  const ico = id =>
+    `<svg class="fb-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>`;
+  function btn(id, label, opts = {}) {
+    return `<button class="fb-b${opts.cls ? ' ' + opts.cls : ''}" data-b="${id}"${opts.dis ? ' disabled' : ''}${opts.title ? ` title="${esc(opts.title)}"` : ''}>${label}</button>`;
+  }
+  function renderPanel(won) {
+    if (!B || !B.panel) return;
+    const P = B.plan,
+      h = hero(),
+      st = h && gs[h.who];
+    let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
+    if (st)
+      head += `<span class="fb-me"><span class="fb-hp">${ico('heart')}${Math.max(0, st.hp)}/${st.maxHp}</span>${hasWard(st) ? `<span class="fb-wd">${ico('ward')}${wardTotal(st)}</span>` : ''}<span class="fb-mn">${ico('mana')}${st.mana}</span></span>`;
+    head += `<span class="fb-tools">${btn('quick', B.quick ? ico('quick') + 'Quick' : ico('weave') + 'Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', ico('zoomout'), { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', ico('zoomin'), { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', ico(SPEED_LABEL[B.speed][0]) + SPEED_LABEL[B.speed][1], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', ico('skip') + 'Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', ico('help'), { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', ico('flag') + 'Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
+    let body = '';
+    if (B.phase === 'end') {
+      body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
+    } else if (B.phase === 'intro') body = `<div class="fb-msg">${esc(B.msg || '')}</div>`;
+    else if (B.phase !== 'plan' || !P) {
+      const what = {
+        reveal: 'Picks revealed…',
+        move: 'Everyone moves…',
+        resolve: 'The round plays out…',
+        resolving: 'The round plays out…'
+      }[B.phase];
+      body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
+    } else if (P.step === 'act') body = actButtons(h);
+    else if (P.step === 'target' || P.step === 'ally') {
+      const n = validTargets().length;
+      body =
+        `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'ally' ? 'Who gets it?' : 'Target:'}</b> ` +
+        (n ? (P.step === 'ally' ? 'tap a green ring.' : 'tap a red ring.') : 'nobody in reach from there.') +
+        `</div>` +
+        (P.step === 'ally' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
+        btn('back', '↩ Back');
+      B.msg = '';
+    } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
+    if (B.phase === 'plan' && P && P.step === 'act' && B.orders && hasSquad()) body += orderRow();
+    B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
+  }
+  // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
+  // and the free Action in the centre)
+  function actButtons(h) {
+    const w = h.who;
+    const P = B.plan,
+      moved = P.dest.x !== h.tx || P.dest.y !== h.ty;
+    let s =
+      `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}` +
+      (rooted(h)
+        ? ''
+        : `<span class="fb-dim">${moved ? 'Moving to the gold ring.' : 'Tap a blue tile to move, or stay.'}</span> ` +
+          (moved
+            ? btn('stay', ico('stay') + 'Stay', { cls: 'fb-small', title: 'Stay where you stand' }) + ' '
+            : '')) +
+      `<b>Pick:</b></div><div class="fb-row fb-picks">`;
+    for (const c of ['damage', 'protect', 'dispel']) {
+      const C = ELEM_CATS[c];
+      s += btn('cat:' + c, ico(c) + C.name, {
+        cls: 'fb-cat fb-' + c,
+        dis: !elemCanPick(w, c) || catLocked(w, c)
+      });
+    }
+    s += btn('meditate', ico('meditate') + 'Meditate', {
+      cls: 'fb-cat',
+      dis: !canMeditate(w),
+      title: '+' + MEDITATE.gain + ' mana, not two rounds running'
+    });
+    s += `</div>`;
+    B.msg = '';
+    return s;
+  }
+  // 📣 the captain's orders, under the move and the pick
+  function orderRow() {
+    let s = `<div class="fb-row fb-orders"><span class="fb-dim">${ico('orders')}</span>`;
+    for (const [id, [, name, tip]] of Object.entries(ORDERS))
+      s += btn('order:' + id, ico(id) + (B.orders === id ? name : ''), {
+        cls: 'fb-small' + (B.orders === id ? ' fb-sel' : ''),
+        title: tip
+      });
+    return s + `</div>`;
+  }
+  function onPanelClick(e) {
+    const b = e.target.closest('[data-b]');
+    if (!b || b.disabled || !B) return;
+    const id = b.dataset.b,
+      P = B.plan,
+      h = hero();
+    if (id === 'quick') {
+      B.quick = !B.quick;
+      exploreFight = { easy: B.quick, field: true };
+      renderPanel();
+      return;
+    }
+    if (id === 'zin' || id === 'zout') {
+      zoomBy(id === 'zin' ? 1.35 : 1 / 1.35);
+      return;
+    }
+    if (id === 'skip') {
+      skipRound();
+      return;
+    }
+    if (id === 'speed') {
+      nextSpeed();
+      renderPanel();
+      return;
+    }
+    if (id === 'help') {
+      api.dialog(
+        B.o.helpTitle || '⚔ Battle in the Streets (trial)',
+        'Fights happen where they start, with everyone who is there.\n\n' +
+          '• Each round: move up to ' +
+          MOVE +
+          " tiles (tap a blue tile; a red dot means a foe is in spell reach from there, a dashed red edge that your move ends next to a foe), and pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
+          "• The picks are revealed together, everyone moves at once, then the picks play out in the duel's order: wards, then dispels, then strikes.\n\n" +
+          "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
+          '• Reach is checked after the moves: spells fly ' +
+          SPELL_R +
+          ' tiles and need a clear line (houses and walls block it). Attack and Grapple need you next to them; bows reach ' +
+          BOW_R +
+          ", an Echo's blast " +
+          ECHO_R +
+          '. A foe can step out of your reach and you lose the pick.\n\n' +
+          '• A Greater strike bursts round its target, catching foes within ' +
+          AOE_R +
+          ' tiles of them. Bunched-up foes are a gift.\n\n' +
+          '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
+          '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
+          '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
+      );
+      return;
+    }
+    if (id === 'leave') {
+      FB.leave();
+      return;
+    }
+    if (id.startsWith('order:')) {
+      B.orders = id.slice(6);
+      float(hero().who, ORDERS[B.orders][0] + ' ' + ORDERS[B.orders][1] + '!', '#ffd866');
+      renderPanel();
+      return;
+    }
+    if (id === 'withdraw') {
+      if (B.o.onWithdraw) B.o.onWithdraw();
+      FB.fail('withdraw');
+      return;
+    }
+    if (!P) return;
+    if (id === 'stay') {
+      P.dest = { x: h.tx, y: h.ty };
+    } else if (id === 'back') {
+      P.step = 'act';
+    } else if (id.startsWith('cat:')) {
+      openWheel(id.slice(4));
+      return;
+    } else if (id === 'meditate') {
+      heroPick({ type: 'el', cat: 'meditate', ok: true });
+      return;
+    } else if (id === 'me') {
+      P.action.ally = h.who;
+      commitHero(P.action);
+      return;
+    }
+    renderPanel();
+  }
+
+  // ── tests ──
+  FB._state = () =>
+    B && {
+      phase: B.phase,
+      round: B.round,
+      step: B.plan && B.plan.step,
+      units: B.units.map(u => ({
+        who: u.who,
+        key: u.key,
+        team: u.team,
+        tx: u.tx,
+        ty: u.ty,
+        hp: gs[u.who].hp,
+        out: u.out,
+        rooted: rooted(u)
+      }))
+    };
+  FB._speed = s => B && (B.speed = s);
+  FB._skip = skipRound;
+  FB._log = () => (B && B.pickLog) || [];
+  FB._auto = on => B && (B.auto = on !== false);
+  FB._reach = () => B && B.plan && B.plan.reach && B.plan.reach.size; // tiles you can move to now
+  FB._select = k => B && (B.sel = B.units.find(u => u.key === k || u.who === k) || null); // wizard sight (tests)
+  FB._traps = () => (B ? (B.traps || []).map(t => ({ ...t })) : []);
+  FB._links = () => (B && B.sel ? sightLinks(B.sel).map(l => [l.from.key, l.to.key, l.icons.join('')]) : []);
+  FB._los = (ax, ay, bx, by) => los(ax, ay, bx, by);
+  // tap the first unit you could aim at now (tests)
+  FB._tapValid = () => {
+    if (!B || !B.plan || !/target|ally/.test(B.plan.step)) return false;
+    const u = validTargets()[0];
+    if (!u) return false;
+    onTap(u.x, u.y - u.h / 2);
+    return true;
+  };
+  window.FieldBattle = FB;
+})();

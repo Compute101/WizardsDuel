@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Townsfolk drawn by the user, one figure a picture on flat green (sprites/folk/source/<id>.png):
+Wrenford's way-pointers (`FOLK.guide_*`), the ostler, Hollowmere's market folk (`hm_*`), and the
+University Year's people (Wil and Nell Ashby, Dr Ashgrove, the hooded figure, the Boxing
+Club's four boxers, the townie, the college porter, Mrs Pegg, Squop and the Senior Proctor). Keyed out like
+the hero figures (tools/cut_hero_figures.py's key_out / drop_specks), cropped, 768 px tall, facing right,
+feet on the bottom edge, into sprites/folk/<id>.png; plus each one's face for the dialog box
+(portraits/small/<id>.jpg, 256 x 256, from FACES).
+
+    python3 tools/cut_townsfolk.py [id ...]           # writes the sprites and faces (all, or those named)
+    python3 tools/cut_townsfolk.py --preview out.png  # side by side, with their face boxes
+"""
+
+import os, sys
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(__file__))
+from cut_hero_figures import key_out, drop_specks
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+SRC = os.path.join(ROOT, 'sprites/folk/source')
+OUT = os.path.join(ROOT, 'sprites/folk')
+FACE_OUT = os.path.join(ROOT, 'portraits/small')
+HEIGHT = 768
+
+# face square (x, y, size) in the 768-tall cut-out, set by hand (check with --preview)
+FACES = {
+    'guide_tull': (165, 15, 150),
+    'guide_dilly': (102, 18, 140),
+    'guide_nan': (98, 138, 128),
+    'guide_hob': (140, 20, 140),
+    'guide_sparrow': (140, 16, 140),
+    'guide_wat': (110, 16, 140),
+    'guide_kettle': (114, 18, 140),
+    'guide_ned': (110, 14, 140),
+    'ostler': (92, 0, 130),
+    'hm_factor': (124, 0, 130),
+    'hm_carter': (164, 0, 130),
+    'hm_pies': (100, 4, 130),
+    'hm_smith': (190, 10, 150),
+    'hm_tin': (225, 28, 150),
+    'wil': (115, 6, 130),
+    'nell': (108, 8, 130),
+    'ashgrove': (97, 0, 130),
+    'hooded': (320, 60, 190),
+    'boxer_horace': (257, 0, 140),
+    'boxer_meg': (170, 0, 130),
+    'boxer_tolley': (132, 0, 130),
+    'boxer_jem': (100, 0, 130),
+    'townie': (192, 5, 130),
+    'college_porter': (209, 120, 140),
+    'landlady': (156, 0, 140),
+    'squop': (172, 34, 140),
+    'proctor': (141, 6, 140),
+}
+
+
+def cut(name):
+    im = drop_specks(key_out(Image.open(os.path.join(SRC, name + '.png'))))
+    im = im.crop(im.getbbox())
+    im = im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS)
+    im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+    return im
+
+
+def face(im, box):
+    x, y, s = box
+    bg = Image.new('RGBA', im.size, (34, 30, 26, 255))
+    bg.alpha_composite(im)
+    return bg.crop((x, y, x + s, y + s)).convert('RGB').resize((256, 256), Image.LANCZOS)
+
+
+def main():
+    outs = []
+    only = [a for a in sys.argv[1:] if not a.startswith('-') and a in FACES]
+    for name, box in FACES.items():
+        if only and name not in only:
+            continue
+        im = cut(name)
+        im.save(os.path.join(OUT, name + '.png'), optimize=True)
+        face(im, box).save(os.path.join(FACE_OUT, name + '.jpg'), quality=88)
+        outs.append((im, box))
+        print(name, im.size)
+    if '--preview' in sys.argv:
+        out = sys.argv[sys.argv.index('--preview') + 1]
+        W = sum(o.width for o, _ in outs)
+        sheet = Image.new('RGBA', (W, HEIGHT), (60, 70, 60, 255))
+        d = ImageDraw.Draw(sheet)
+        x = 0
+        for o, (fx, fy, fs) in outs:
+            sheet.alpha_composite(o, (x, 0))
+            d.rectangle((x + fx, fy, x + fx + fs, fy + fs), outline=(255, 0, 0, 255), width=3)
+            x += o.width
+        sheet.convert('RGB').resize((W // 2, HEIGHT // 2)).save(out)
+
+
+if __name__ == '__main__':
+    main()

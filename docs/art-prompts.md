@@ -1,77 +1,723 @@
 # Art prompts and placeholders
 
-Two parts: **Placeholders** (art the game is using a stand-in for right now) and **More art** (ideas and house rules for new art).
-Only what's still wanted is here: when art arrives and is in the game, move its entry (and its prompt, if worth keeping) to
-`docs/art-prompts-archive.md`.
+Every prompt below is **complete and ready to paste**: on GitHub each grey block has a **copy button** in its
+top-right corner. Above each block: what to attach as style references (that matters more than any wording)
+and where to save the result. When art arrives, drop the file where it says and tell Claude; then its entry moves
+to `docs/art-prompts-archive.md` (done art and the prompts that made it).
+
+Two parts: **Placeholders** (art the game is using a stand-in for right now) and **More art** (ideas for new art).
 
 # Part 1: Placeholders
 
-Every piece of art the game is using a stand-in for, what stands in now, and a ready-to-paste
-prompt for ChatGPT (or any image tool) to make the real thing. When a new placeholder goes into the
-game, add it here. When the real art arrives, drop the file where the table says, tell Claude, and
-strike the row (the code points at the stand-in in one place, named in the "Used by" column).
+**The placeholder registry** (`js/placeholders.js`, used by Gilden, the Ossuary Crusade and others): each entry names the exact file the real art goes to. Drop
+the file there and the game uses it on the next load, with no code to change; a map piece is used once its sheet
+is cut and the map rebuilt (`node tools/build_maps.js`). `node tools/placeholders.js todo` lists what's still
+standing in; `?placeholders` on the game's URL tags stand-in people on the map in pink. Also wanted for Gilden's
+hired mages' battle sprites: `sprites/gilden/gd_hire_<ashcombe|varenne|quarrender>.png` (facing right, like the
+roster's stills).
 
-**The placeholder registry** (`js/placeholders.js`, used by Gilden and the Ossuary Crusade so far): each entry names the exact file the
-real art goes to. Drop the file there and the game uses it on the next load, with no code to change; a map
-piece is used once its sheet is cut and the map rebuilt (`node tools/build_maps.js`). `node tools/placeholders.js
-todo` lists what's still standing in; `?placeholders` on the game's URL tags stand-in people on the map in pink.
-Also wanted for Gilden's hired mages' battle sprites: `sprites/gilden/gd_hire_<ashcombe|varenne|quarrender>.png`
-(facing right, like the roster's stills).
-
-Prompts that have worked: attach the reference images named, generate **one figure at a time**, and
-ask for a **flat pure green (#00FF00) background**, which the cutting tools key out. Keep green off
-the figures themselves. Each section below opens with its **shared prompt**: section 1 for people,
-section 2 for tilesets and battle backdrops.
+Generate **one figure at a time**. People come on a **flat pure green (#00FF00) background**, which the cutting
+tools key out (keep green off the figures); fighters and creatures on **black**.
 
 ---
 
 ## 1. People (sprites)
 
-**Format:** full body, three-quarter view facing right, feet flat on the bottom edge, about 768 px
-tall, pixel art in the house style. Painted in their **final colours** (nothing is recoloured, unlike
-the hero base figures). Save as `sprites/folk/source/<file>`; a cutter (green keyed out, cropped,
-768 px tall into `sprites/folk/<file>`, like `tools/cut_hero_figures.py`) is written when the first
-files arrive.
+**Format:** full body, three-quarter view facing right, feet flat on the bottom edge, about 768 px tall, pixel
+art in the house style, painted in their final colours. Save as `sprites/folk/source/<file>`; Claude cuts them.
+Every person once listed here has arrived (prompts in the archive). A new person uses this prompt, with the
+description where the brackets are:
 
-**Shared prompt** (attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-as style references; replace `[DESCRIPTION]`):
+**The people prompt** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references
 
-> Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-> the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image. This
-> is [DESCRIPTION]. A human, ordinary proportions. Hard pixel edges, no glow halo around the figure.
-> Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the
-> ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is [DESCRIPTION]. A human, ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
 
-| File | Who | Stands in now | Used by | [DESCRIPTION] |
-|---|---|---|---|---|
-| `guide_<name>.png` (eight) | Wrenford's way-pointers: Tull the carter, Dilly Marsh the flower-seller, Nan Pottle the washerwoman, Hob Ferris the lamplighter's boy, Goody Sparrow the baker's wife, Wat Hollis the road-sweeper, Moll Kettle the goose-girl, Ned Pike the cowherd | the strollers' peasants (`sprites/folk/peasant_man_1..4` / `peasant_woman_1..4`), faces `portraits/small/peasant_man.jpg` / `peasant_woman.jpg` | `FOLK.guide_*` in `js/explore_folk.js` (`sprite`, `face`) | one at a time, e.g. a stout old carter in a smock and a straw hat, a straw in his mouth, one hand on a cart-whip; a girl with a basket of violets; a washerwoman with a laundry basket on her hip; a lad with a short ladder over his shoulder; a floury baker's wife in an apron; a road-sweeper with a broom; a goose-girl with a crook; a cowherd with a staff and cap |
-| `ostler.png` (and a face crop) | Abel Coppin, the ostler by Wrenford's East Road, who sells you Bramble the mare | the strollers' `sprites/folk/peasant_man_4.png`, face `portraits/small/peasant_man.jpg` | `FOLK.ostler` in `js/explore_folk.js` (`sprite`, `face`) | a wiry ostler in a leather apron and rolled shirtsleeves, straw in his hair, a coil of halter rope over one shoulder and a bridle in his hand; full figure in the same painted style as the townsfolk, standing, facing the viewer |
-| `hm_factor.png`, `hm_carter.png`, `hm_pies.png` (and face crops) | Hollowmere's boom-town folk: Master Orme, factor of House Ashcombe of Gilden; Dunnock the ore carter; Bessie Hesketh the pie-seller | the strollers' `sprites/folk/peasant_man_3.png` / `peasant_man_2.png` / `peasant_woman_2.png`, faces `portraits/small/peasant_man.jpg` / `peasant_woman.jpg` | `FOLK.hm_*` in `js/explore_folk.js` (`sprite`, `face`) | one at a time, same painted style as the townsfolk, full figure facing the viewer: a sharp merchant's factor in a good but mud-spattered coat, ledger under his arm, a strongbox at his feet; a burly carter dusted with copper ore, a whip over his shoulder; a broad cheerful pie-seller with a tray of pies on a strap round her neck |
-| `hm_smith.png`, `hm_tin.png` | the Anvilfells' dwarves at the market: Torvi Anvilson, an Anvilmoot smith; Grimma, a Coldforge factor | painted from the dwarf hero figures (`look`, so they carry wizards' staves) | `FOLK.hm_smith` / `hm_tin` | stocky dwarves as tall as Durin, no staves: a smith in a leather apron with a hammer and tongs; an old dwarf woman with a ledger and a counting-stick, sitting on a strongbox |
-| `bedel.png` | Mr Hobday, the Bedel of the Schools (keeps the lecture list) | `sprites/hero/old_man_3.png` as painted | `PEOPLE.lecturer` in `js/explore_year.js` | an elderly university bedel (usher), a long black gown with silver lace, a black velvet cap, holding a tall silver-topped mace of office and a rolled lecture list, white side-whiskers, dignified and fussy |
-| `wil.png` | Wil Ashby, tutorial partner (if you play a woman) | a look painted from the hero creator (`young_man_2`, russet robe) | `ensureChars` in `js/explore_year.js` | a wiry young man about 19, tousled brown hair, freckles, a student's short black commoner's gown thrown over a patched gleaner's leather jerkin and boots, a satchel, a knife at his belt, a cocky grin, fists half-raised |
-| `nell.png` | Nell Ashby, tutorial partner (if you play a man) | a look painted from the hero creator (`young_woman_2`, russet robe) | as above | a wiry young woman about 19, cropped brown hair, freckles, a student's short black commoner's gown thrown over a patched gleaner's leather jerkin and boots, a satchel, a knife at her belt, a cocky grin, fists half-raised |
-| `ashgrove.png` | Dr Edwin Ashgrove, Sub-Warden of All Absent (the villain) | a look painted from the hero creator (`old_man_1`, ash-grey robe) | as above | a kindly grey-haired man in his sixties, neat beard, a full black doctor's gown with a dove-grey hood, a black mourning band on one sleeve, holding a teacup and saucer, gentle smile, tired eyes |
-| `hooded.png` | the hooded figure in Founders' Quad | `sprites/hero/mid_man_2.png` | `PEOPLE.hooded` | a figure in a dark academic gown with the hood pulled up, face in shadow, kneeling with a stick of chalk in one hand, a small sack glittering with crystals beside them |
-| `boxer_tolley.png` | Two-Step Tolley | `sprites/soldier.png` | `fighters.json` (`boxer_tolley`, its `sprite` and `face`) | a light, quick bare-knuckle boxer in shirtsleeves and braces, on his toes, fists up, short and wiry, flat cap tucked in his belt |
-| `boxer_meg.png` | Mirror Meg | `sprites/soldier.png` | `fighters.json` (`boxer_meg`) | a lean woman bare-knuckle boxer, hair tied back, shirtsleeves and braces, fists up, watchful narrowed eyes |
-| `boxer_horace.png` | Horace "the Clinch" Webb | `sprites/soldier.png` | `fighters.json` (`boxer_horace`) | a huge bald bare-knuckle grappler in a vest and braces, arms spread wide ready to grab, broken nose, cheerful |
-| `boxer_jem.png` | Gentleman Jem, Champion and Captain of the Fancy | `sprites/soldier.png` | `fighters.json` (`boxer_jem`) and `PEOPLE.fancy` (he stands at the ring) | a tall elegant bare-knuckle boxer, waxed moustache, shirtsleeves rolled, a silk waistcoat, fists up in a classic old-fashioned stance |
-| `townie.png` | a townie (Town v Gown brawls) | `sprites/soldier.png` (the brawl, and the townies you fight, are soldier / archer recruits renamed) | `PEOPLE.brawl`; the brawl's foes in `talk` | a burly young carter in a leather apron and rolled sleeves, flat cap, fists up, spoiling for a fight |
-| `college_porter.png` | a college porter at a failing gate ward | `sprites/halberdier.png` | `PEOPLE.gateward` | a stout college porter in a bowler hat and a dark coat with brass buttons, both hands pressed against a glowing stone gatepost, looking alarmed |
-| `landlady.png` | Mrs Dorcas Pegg, landlady of the Wren's Nest | `sprites/hero/mid_woman_1.png` | `PEOPLE.landlady` | a broad rosy-cheeked woman, apron over a brown dress, sleeves rolled, a tankard in each hand (no gown) |
-| `squop.png` | Old Bartholomew "Squop" Finch, winks player | `sprites/hero/old_man_1.png` | `PEOPLE.squop` | a little old man in a shabby tweed coat and flat cap, a small cup and a handful of coloured tiddlywinks counters (no gown) |
-| `proctor.png` | Mr Ravel, the Senior Proctor (not in the game yet) | none | planned | a severe thin man, black gown with velvet bands, white bands at the throat, a tall black hat, a short black staff of office |
-| `sprites/gilden/<id>.png` + `portraits/small/<id>.jpg` (placeholders `gd_charter`, `gd_ashcombe`, `gd_varenne`, `gd_quarrender`, `gd_harbour`, `gd_fishwife`, `gd_crake`) | Gilden's people (`docs/gilden-design.md`): Ezra Pollock, Master of the Charterhouse; Dame Constance Ashcombe; Gaspard Varenne; Perpetua Quarrender; Captain Morwen Hask, the Harbourmaster; Mag Thrush, a fishwife; Captain Nan Crake of the Kittiwake (Run the Narrows) | painted from the hero figures (`look` in `PEOPLE`, so they carry wizards' staves) | `PEOPLE.gd_*` in `js/explore_gilden.js` (`sprite`, `face`) | one at a time, the townsfolk's painted style, full figure facing the viewer, no staves: a grey old clerk with a huge ledger chained to his wrist; a small upright old lady in red silk and copper-dusted gloves, a flame-and-hammer brooch; a sleek merchant prince in midnight blue with a silver anchor at his throat; a sharp woman banker in violet with an abacus; a weathered woman harbourmaster in a sea-coat with a spyglass and a slate; a broad fishwife in an apron, gutting knife in hand, a basket of herring; a lean, weathered woman sea-captain in a tarred blue coat and boots, a sailmaker's palm on one hand and a coil of rope over her shoulder, no house badge |
-| `sprites/gilden/gd_sky.png` + `portraits/small/gd_sky.jpg` (placeholder `gd_sky`) | Tibbet Quillaby, the gnome at Gilden's Sky Office | a dwarf hero figure (`dwarf_young_man_1`) painted violet and drawn at 0.6 (`scale` on the map NPC) | `PEOPLE.gd_sky` in `js/explore_gilden.js`; the NPC in `tools/mapgen/gilden.js` | a gnome of Gimbaldry, about half a man's height, big nose, brass goggles pushed up on his forehead, a pencil behind each ear, a neat violet clerk's coat with brass buttons, holding a ticket punch and a bundle of airship tickets |
-| `sprites/gd_magus_<house>.png` + `portraits/small/gd_magus_<house>.jpg` (placeholders `gd_magus_quarrender`, `gd_magus_varenne`, `gd_magus_ashcombe`) | Gilden's house wizards (battle sprites, facing right, feet on the bottom edge, like the roster's stills) | the gnome: a dwarf hero figure painted teal and drawn small; the sea-witch: the forest's Varg; the forge mage: the forest's big orc | `MAGI` in `js/explore_gilden.js` | one at a time, the roster's painted style, full figure facing right: a small gnome air mage of Gimbaldry, about half a man's height, big nose, brass flight goggles, a teal flight-coat with brass buttons, wind swirling round a short brass-capped staff, tiny propeller charms; a grey-furred Varg (wolf-headed) sea-witch and pirate, a salt-stained sea-coat hung with fish-bones and silver toll-coins, a wet rope at her belt, a driftwood staff dripping seawater; a huge green-grey orc forge mage, a warrior wizard, scorched leather apron over mail, massive arms, fists glowing orange-hot like iron from the forge, a short heavy hammer-staff on his back |
-| `sprites/gilden/gd_guard1.png` / `gd_guard2.png` + faces (placeholders `gd_guard1`, `gd_guard2`) | Thessaly's two hired bodyguards in Gilden (a Varg and a woman) | the halberdier (`sprites/halberdier.png`) | `PEOPLE.gd_guard1` / `gd_guard2` in `js/explore_gilden.js` (`fighter`) | sellswords in gold sashes: a big grey Varg (wolfman) in a breastplate with a halberd grounded; a hard-faced woman in a battered breastplate, a halberd over her shoulder |
+The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits.
 
-The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits; Clemency's Echo in the finale
-uses the weak Water Echo (`sprites/echoes/water_weak.png`), which also fits, though a girl-shaped one
-in a student's gown would be better (ask with the Echo brief in `docs/world-design.md`).
+---
 
-The fat Bulldogs, the seated students, the lecturers and the examiner are done (prompts in the archive).
+## 1c. The Stoneheart Delve's battle figures
+
+**Delivered (December 2026):** all six figures and the backdrop are the user's art and in the game
+(`sprites/mine/`, `backgrounds/mine.jpg`). The prompts below are kept for reference.
+
+The duels you lead in Durin's mine (`docs/mine-design.md`) use stand-ins: the Echoes' Earth and Fire art for the
+elementals, the soldier shrunk for the warrior. **Attach** `sprites/echoes/earth_strong.png` and
+`sprites/echoes/fire_strong.png`. **Save as** `sprites/fighters/source/<file>`; the game sets sizes in `fighters.json`.
+
+**`mine_wight.png`** · stands in: `sprites/echoes/earth_weak.png`
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a shard-wight, a small earth
+elemental: a hunched figure of split grey granite slabs held together by nothing, jagged shards for
+fingers, two cold blue lights for eyes in a crack of a face, loose grit trickling from its joints.
+Lurching forward, claws out. Hard pixel edges. Plain flat black background, nothing else in the
+picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768 pixels
+tall.
+```
+
+**`mine_stonewake.png`** · stands in: `sprites/echoes/earth_strong.png`
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a stonewake, a great earth
+elemental, twice a dwarf's height: a hulking body of dark basalt boulders, moss and old tool marks
+on its shoulders, a seam of glowing pale-blue ore running down its chest like a vein, a slab of a
+head with deep-set glowing eyes, huge fists of rock. Stepping forward, one fist raised. Hard pixel
+edges. Plain flat black background, nothing else in the picture, no text, no glow or shadow touching
+the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**`mine_crystal.png`** · stands in: `sprites/echoes/earth_strong.png`
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a crystal wight of the
+Glimmerdark: a tall, thin figure grown out of violet and white quartz, clusters of crystal points
+along its back and arms, light caught and glinting inside it, a face of faceted stone with a cold
+white glow. Arms spread, crystal claws. Hard pixel edges. Plain flat black background, nothing else
+in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**`mine_ember.png`** · stands in: `sprites/echoes/fire_strong.png`
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is an ember-wake of the
+Emberdeep: a bulky elemental of black cooling lava, its cracks glowing orange and yellow, smoke
+curling off its shoulders, molten drips at its fingers, eyes like coals. Hunched, heavy, a fist
+glowing hot. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no
+glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**`mine_heart.png`** · stands in: `sprites/echoes/earth_strong.png` at 1.6 height
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is the Mountain's Heart, the
+great elemental at the root of a mountain: a huge hunched figure of living rock veined with glowing
+violet heartsilver, a slow pulse of light in its chest like a heartbeat, crystals and old roots
+grown into its shoulders, eyes like deep amethyst lamps. Rising up, massive and ancient. Hard pixel
+edges. Plain flat black background, nothing else in the picture, no text, no glow or shadow touching
+the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**`mine_warrior.png`** · stands in: `sprites/soldier.png` at 0.72 height
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a dwarf warrior of the
+Anvilfells: short, very broad, a braided red-brown beard tucked into his belt, a round iron helm
+with a nose guard, a bronze scale hauberk over a padded jerkin, heavy boots; a big bronze war-hammer
+held in both hands and a round shield with an anvil emblem on his back. Planted square, ready to
+swing. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no glow
+or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Backdrop `backgrounds/mine.jpg`** · attach `backgrounds/ruins.jpg`; then set `arena:'mine'` in `leadFight` in `js/mine.js` and in the five `mine_*` fighters
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
+underground working of a dwarven mine by lantern light: a wide hewn gallery with square stone
+pillars and smoothed walls carved with runes, rails and an ore cart, a rough tunnel mouth into raw
+rock at one side, glints of ore in the walls, a floor wide enough for a fight in the foreground
+```
+
+## 1d. The Front Lines: the Tuskholders (and the Dominion)
+
+The Tuskholders (`docs/frontlines-design.md`) are settled orcs, pig and vegetable farmers, skilled smiths, with a
+standing host of real soldiers in **good steel with bone and fur over it as ceremony, well made and well kept**
+(the user's brief), not ragged raiders. They stand in with the Moriquende's raider orcs now. **Attach**
+`sprites/frontline/source/urzog.png` (their captain, the user's art) and `sprites/folk/source/old_eldrin.png`.
+**Save as** `sprites/frontline/<file>`, faces at `portraits/small/<id>.jpg`; the game uses each as soon as it's there.
+
+**`tusk_warrior.png`** · stands in: `sprites/forest/orc_bigun.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Tuskhold warrior, a soldier of the standing host: a big green-skinned orc in a well-forged
+steel hauberk, with carved boar-bone plates and dark furs worn over it as ceremony, everything
+oiled, mended and well kept, a round steel-rimmed shield painted with a red spiral, a heavy bearded
+steel axe, ancestor beads braided into his hair. Disciplined, steady, not snarling. An orc of the
+Tuskholds. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`tusk_spear.png`** · stands in: `sprites/forest/orc.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Tuskhold spearman, a green-skinned orc: fine steel scale, a ceremonial wolf-fur cape
+pinned with a bone clasp, a long steel-headed boar-spear with a crossbar, neat braids with beads.
+Spear levelled, feet planted. An orc of the Tuskholds. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`tusk_hunter.png`** · stands in: `sprites/forest/orc.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Tuskhold hunter: a lean green-skinned orc woman in a fur hood over a steel-ringed jerkin,
+a horn-and-steel bow drawn, a quiver of fletched arrows, a fine steel knife at her belt, a red
+spiral painted on her cheek. An orc of the Tuskholds. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`tusk_guard.png`** · stands in: `sprites/forest/orc_bigun.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Hold-Warden, a veteran green-skinned orc woman of a walled hold: polished steel plate with
+ceremonial boar-bone, a cloak of black bear fur, a steel helm crested with boar tusks, a tall shield
+with a red spiral, a spear. Grey in her braids, calm eyes. An orc of the Tuskholds. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`tusk_militia.png`** · stands in: `sprites/forest/orc.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Tuskhold smallholder called out with the muster: a green-skinned orc pig-farmer, short
+tusks, a tired weathered face, a linen smock under a quilted jerkin, muddy boots, a red family rag
+tied round one arm, a boar-spear taken down from over the hearth. Standing his ground, not charging.
+An orc of the Tuskholds. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`tusk_boar.png`** · no stand-in: it stays out of fights until it exists
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a war-boar of the holds, side on, facing right: a huge bristling black-brown boar with long
+curved tusks, a leather harness studded with bone, a red spiral cloth over its back. Head down,
+about to charge. As tall as an orc's waist. An animal, not a person. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text,
+no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Prefect Corvel Sallow's face** · save as `portraits/small/prefect.jpg` (256 × 256); attach `sprites/folk/source/old_eldrin.png`
+
+```text
+A pixel-art character portrait, head and shoulders, three-quarter view facing right, in exactly the
+same style as the attached figure, square 256 × 256, plain dark background. A Brazen Dominion
+political officer: a thin pale man in a high-collared black coat with brass buttons and a brass
+gorget engraved with crossed hammers, close-cropped grey hair, small round spectacles, a faint
+polite smile. Cold, tidy, bureaucratic.
+```
+
+The Dominion's conscripts stand in with the soldier, archer and halberdier, which fit; Brazen Dominion versions
+(brass-trimmed armour, crossed-hammer tabards) would be nice later.
+
+## 1e. The Front Lines, Act II: Hallowmark
+
+Hallowmark outlaws magic and shuts wizards in warded gaols, where they craft weapons against magic. Its soldiers
+are sober, pious humans in grey surcoats with a white snuffed-candle badge, their gear black wood and steel bound
+with silver wire and runes. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`. **Save as** `sprites/frontline/<file>`, faces
+at `portraits/small/<id>.jpg`.
+
+**`hm_warden.png`** · stands in: `sprites/halberdier.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Hallowmark warden: a stern human soldier in a grey surcoat with a white snuffed-candle
+badge over mail, a plain steel cap, holding a silence staff: a tall iron-shod quarterstaff of black
+wood wound with silver wire, faint pale runes along it that seem to dim the air round them. A small
+glass potion vial at his belt. A human, ordinary proportions. Hard pixel edges, no glow halo around
+the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no
+shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels
+tall.
+```
+
+**`hm_crossbow.png`** · stands in: `sprites/archer.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Hallowmark crossbowman: grey surcoat with a white snuffed-candle badge and a padded jack,
+a heavy steel crossbow, a quiver of enchanted bolts whose heads are etched with pale glowing
+unweaving runes, a potion vial at his belt. Aiming, calm. A human, ordinary proportions. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`hm_captain.png`** · stands in: `sprites/knight.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Hallowmark captain in warded plate: full steel plate inlaid with lines of silver runes, a
+grey tabard with a white snuffed candle, a kite shield, a longsword, two potion vials on a
+bandolier. A gentleman officer, upright and courteous, utterly sure he's right. A human, ordinary
+proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**The Stillwater Gaol's pieces, sheet 40** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset40_source.png`; `tools/mapgen/hallow_gaol.js` uses low walls and an arch until they exist
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A grim, well-kept prison on an
+island in a mere: grey stone, silver runes, no ruin. Loose separate pieces on a flat #101217
+background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows
+touching other pieces. The pieces: a length of grey curtain wall with silver runes set in some of
+its blocks, about 220 px wide (hmGaolWall); a gatehouse with a portcullis and the words LET THE
+FLAME BE STILL over the arch (hmGaolGate); a long low cell block with narrow silver-barred windows
+(hmCellBlock); a standing stone carved with pale glowing runes, about as tall as a person
+(hmWardStone); a stone workshop with a forge chimney and racks of black staves outside
+(hmWorkhouse).
+```
+
+## 1f. The Front Lines, Act III: the Greatspine
+
+The **deep dwarves** loathe daylight and set traps round their holds. Their look comes from the user's old game's
+"Mole" dwarves, **in words only: don't attach the old pixel art** (it would pull the new art toward the old style).
+Every prompt below carries the look. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`. **Save as** `sprites/frontline/<file>`,
+faces at `portraits/small/<id>.jpg`.
+
+**`deep_warden.png`** · stands in: `sprites/soldier.png` drawn dwarf-height
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is A deep dwarf: shorter and broader than a man, pale skin with a lilac-pink tinge that has
+never seen the sun, pink eyes, black hair and beard. A warden: eyes narrowed against the light, a
+pointed hood of drab brown, a cloth mask over mouth and nose, dark iron mail scribed with faintly
+glowing blue runes, a great round shield and a war-hammer. A dwarf, short and broad. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`deep_bolter.png`** · stands in: `sprites/archer.png` drawn dwarf-height
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is A deep dwarf: shorter and broader than a man, pale skin with a lilac-pink tinge that has
+never seen the sun, pink eyes, black hair and beard. A crossbowman in a pointed grey hood and cloth
+face-mask, kneeling to aim a heavy steel crossbow whose bolts are cut with glowing blue runes, a
+shuttered lantern at his belt. A dwarf, short and broad. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`deep_delver.png`** · stands in: `sprites/halberdier.png` drawn dwarf-height
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is A deep dwarf: shorter and broader than a man, pale skin with a lilac-pink tinge that has
+never seen the sun, pink eyes, black hair and beard. A miner called up to fight, his beard grey: a
+pointed brown hood over a lantern-helm, a leather apron over mail, a long-hafted war-mattock. A
+dwarf, short and broad. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`deep_thane.png (optional)`** · stands in: `sprites/soldier.png`; the named Thane-Warden in `js/front_lines.js`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is A deep dwarf: shorter and broader than a man, pale skin with a lilac-pink tinge that has
+never seen the sun, pink eyes, black hair and beard. A noble, the Thane-Warden: a long black beard
+in iron rings, a black hood edged in grey whose top is stiffened into a tricorn built into the hood
+(three upturned points, like an 18th-century judge's tricorn grown out of the cowl), a jewelled
+clasp at the throat, rune-scribed black iron armour, a hammer raised to give an order. A dwarf,
+short and broad. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`prefect.png`** · stands in: `sprites/folk/proctor.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is Prefect Corvel Sallow of the Brazen Dominion, standing to fight: a thin pale man in a high-
+collared black coat with brass buttons and a brass gorget engraved with crossed hammers, close-
+cropped grey hair, small round spectacles, a brass-plated vest under the coat, holding a silence
+staff of black wood wound in silver wire. A human, ordinary proportions. Hard pixel edges, no glow
+halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no
+text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**The Greatspine's pieces, sheet 41** · attach `sprites/ruins/tileset_source.png` and `tileset18_source.png`; save as `sprites/ruins/tileset41_source.png`; `tools/mapgen/spine.js` leaves them out until they exist
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). High snowy mountains, grey
+rock, the deep dwarves' carving: dark and plain, faint blue runes. Loose separate pieces on a flat
+#101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
+shadows touching other pieces. The pieces: a standing stone with TURN BACK cut into it in four
+different scripts, about one and a half times a person's height (spWarnStone); a round carved trap-
+plate set into rock, half under dust, a faint blue glow in its grooves, flat on the ground
+(spTrapRune); a hidden door in a cliff face, just a straight seam in the rock and a small carved
+rune over it, about twice a person's height (spHoldDoor).
+```
+
+## 1g. King Badgers (and the deep dwarves' moles)
+
+From the user's old game, redrawn (`docs/badger-design.md`). **Draw only the three patterns, in plain neutral
+greys**: the game swaps the coat colours (White, Silver / Blue / Grey, Gold) at runtime. No player-ridden art.
+**Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` for the style. **Save as** `sprites/badgers/<file>`; nothing uses them yet.
+
+**`soot.png`** · the Soot pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Soot: heavy, deep-chested and strong, thick neck, massive
+forelegs. No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`smoke.png`** · the Smoke pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Smoke: leaner and longer-legged, built for speed, alert ears. No
+saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no glow
+halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no
+text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**`tinder.png`** · the Tinder pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Tinder: bright-eyed and watchful, a clever face, a paler belly.
+No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`cub.png`** · a cub
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger cub, side on, facing right: a round fluffy young badger about a third of a
+grown one's size, big paws, the striped face, curious. Coloured only in plain neutral greys so its
+colours can be swapped later. An animal, drawn to the scale of the attached figures. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`wild.png`** · the wild Spine badger (a boss)
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a wild King Badger of the Greatspine mountains, side on, facing right: a huge old boar
+badger bigger than a carthorse, scarred and shaggy, snow caught in its fur, a torn ear, long
+yellowed claws, snarling. No saddle. Natural colours: grey back, black and white striped face. An
+animal, drawn to the scale of the attached figures. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`mole.png`** · the deep dwarves' giant mole
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a giant mole the size of a carthorse, side on, facing right: near-blind with tiny eyes, a
+pink star-shaped nose, enormous spade-like front claws, velvety black fur, a harness of dark iron
+with blue glowing rune-plates, and a deep dwarf riding on its shoulders (short, pale lilac skin,
+pink eyes, black beard, a pointed brown hood, a lantern held up). An animal, drawn to the scale of
+the attached figures. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+## 1h. Ability icons (the spell wheel)
+
+**Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small
+gold star (`js/wheel_art.js`). **Goes to:** `sprites/icons/abilities/<spell id>.png`, cut from one picture per
+wizard saved as `sprites/icons/abilities/source/<wizard key>.png` by `python3 tools/cut_ability_icons.py`, which
+also writes the `index.json` the game reads; an icon shows on the next load. **Used by:** `slotLook` and
+`sbWheelSvg` in `js/game.js` (`WheelArt.abilityImg`).
+
+One picture per wizard: their three abilities as three emblems in a row, left to right in the order given (the
+cutter names them in that order; it keys out whatever flat colour the corners are, so the wizards with green
+abilities use magenta). They're drawn about 26 px across on a phone, so each emblem needs a bold, simple
+silhouette. **Attach as a style reference:** the first sheet you're happy with, for every sheet after it, so they
+match; for the first, a screenshot of the spell wheel (so it suits the gold-and-purple frame).
+
+**Eldrin, The Stalwart** → save as `sprites/icons/abilities/source/eldrin.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Eldrin, The Stalwart. Left to right:
+1. "Shield": a tall kite shield of shimmering violet arcane light with a glowing rune at its heart; colours violet and blue.
+2. "Counter": a small round buckler crackling with forked yellow-white lightning that leaps outward; colours bright yellow-white.
+3. "Ward": a frost-blue sigil ring with an eye at its centre, rimed with ice crystals, unbroken and calm; colours pale icy cyan.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Malachar, The Relentless** → save as `sprites/icons/abilities/source/mal.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Malachar, The Relentless. Left to right:
+1. "Empower": a clenched fist wreathed in rising orange flame, power gathering in it; colours fiery orange and red.
+2. "Blood Pact": a dagger over an open palm, drops of dark blood falling into a violet glow; colours deep purple and black.
+3. "Drain": a crimson-and-purple spiral of blood motes being drawn into a skeletal hand; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Sylvara, The Verdant** → save as `sprites/icons/abilities/source/sylvara.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Sylvara, The Verdant. Left to right:
+1. "Regen": a green sprouting seedling cradled in a leaf, soft healing glow; colours stone grey and earthy brown.
+2. "Entangle": thorny green vines knotted round each other into a tight snare; colours stone grey and earthy brown.
+3. "Vine Whip": a lashing thorned vine whip curling through the air; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Aurelia, The Radiant** → save as `sprites/icons/abilities/source/aurelia.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Aurelia, The Radiant. Left to right:
+1. "Foresight": a golden all-seeing eye inside a starburst, rays of yellow light; colours bright yellow-white.
+2. "Time Drain": a cracked hourglass with violet sand trickling out and fading; colours violet and blue.
+3. "Rewind": a clock dial with its hands spinning backwards, violet light and a curved arrow; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Gnash, The Feral** → save as `sprites/icons/abilities/source/gnash.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Gnash, The Feral. Left to right:
+1. "War Paint": a fierce tribal face-paint mark: three claw stripes in earthy ochre over a stone disc; colours stone grey and earthy brown.
+2. "Savage Charge": a charging boar-tusked silhouette with dust trailing behind, earthy brown; colours stone grey and earthy brown.
+3. "Frenzy": a snarling fanged maw framed by flickering red-orange flames; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Cinder, The Volatile** → save as `sprites/icons/abilities/source/cinder.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Cinder, The Volatile. Left to right:
+1. "Fireball": a blazing fireball with a white-hot core and trailing orange flames; colours fiery orange and red.
+2. "Flame Shield": a round shield made of swirling fire, flames licking off its rim; colours fiery orange and red.
+3. "Candle": a single melting black candle with a sinister orange flame; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Skadi, The Permafrost** → save as `sprites/icons/abilities/source/skadi.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Skadi, The Permafrost. Left to right:
+1. "Ice Lance": a long jagged spear of blue ice, frost trailing behind it; colours pale icy cyan.
+2. "Frost Armor": a pale-blue breastplate of ice crystals with frost rising off it; colours pale icy cyan.
+3. "Blizzard": a swirling snowstorm cloud spitting snowflakes and icy wind; colours pale icy cyan.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Zakkit, The Warpstorm** → save as `sprites/icons/abilities/source/zakkit.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Zakkit, The Warpstorm. Left to right:
+1. "Warp-Charge": a sparking metal coil charged with sickly green-and-yellow warp lightning; colours bright yellow-white.
+2. "Warp Lightning": a jagged green-tinged lightning bolt splitting into three forks; colours bright yellow-white.
+3. "Warpstone Curse": a glowing green warpstone shard cracked with crackling energy; colours bright yellow-white.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mary, The Devoted** → save as `sprites/icons/abilities/source/mary.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mary, The Devoted. Left to right:
+1. "Heal": a pair of open hands beneath a radiant golden-white cross of light; colours violet and blue.
+2. "Purge": a bright white flame burning away black wisps of curse; colours violet and blue.
+3. "Radiant": a holy sunburst with a golden spear of light striking down from it; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mordant, The Defiler** → save as `sprites/icons/abilities/source/mordant.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mordant, The Defiler. Left to right:
+1. "Agony": a screaming twisted face in black smoke with purple tears; colours deep purple and black.
+2. "Silence": a sealed lips mark with a violet rune-lock across them; colours violet and blue.
+3. "Corruption": a rotting leaf turning to black ooze, sickly brown-green; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Ponder, The Apprentice** → save as `sprites/icons/abilities/source/ponder.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Ponder, The Apprentice. Left to right:
+1. "Vanish": a wizard hat fading into violet smoke and glittering motes; colours violet and blue.
+2. "Mana Siphon": a funnel of blue mana motes being sucked into a small flask; colours violet and blue.
+3. "Blink": a figure-silhouette splitting into two with a crackling yellow flash between them; colours bright yellow-white.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Durin, The Stoneheart** → save as `sprites/icons/abilities/source/durin.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Durin, The Stoneheart. Left to right:
+1. "Bedrock": a massive square stone block carved with a dwarven rune, solid and grey; colours stone grey and earthy brown.
+2. "Stonesoul": a heart carved of stone glowing faint violet in its cracks; colours violet and blue.
+3. "Rockfall": a cluster of heavy boulders tumbling down with dust; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Weizan, The Bladecaller** → save as `sprites/icons/abilities/source/weizan.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Weizan, The Bladecaller. Left to right:
+1. "Conjure Blade": a single glowing steel sword hovering point down, surrounded by faint runes; colours stone grey and earthy brown.
+2. "Bladestorm": a whirling ring of flying steel swords; colours stone grey and earthy brown.
+3. "Iron Patience": a calm closed-eye face mask of iron, meditative and stern; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Gretch, The Festering** → save as `sprites/icons/abilities/source/gretch.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Gretch, The Festering. Left to right:
+1. "Plague": a bubbling green plague flask with a skull-shaped cork, toxic fumes; colours deep purple and black.
+2. "Maggot Cloud": a cloud of buzzing flies around a rotting mushroom, sickly green-brown; colours stone grey and earthy brown.
+3. "Bone Totem": a crude totem pole of stacked skulls and bones, glowing green eyes; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Valdris, The Undying** → save as `sprites/icons/abilities/source/valdris.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Valdris, The Undying. Left to right:
+1. "Raise Dead": a skeletal hand bursting up out of cracked earth, purple glow; colours deep purple and black.
+2. "Necrotic Drain": a purple spiral of souls being drawn into a dark open hand; colours deep purple and black.
+3. "Soul Tithe": a coin with a skull face on it, wisps of soul rising from it; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Mirel, The Deceiver** → save as `sprites/icons/abilities/source/mirel.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Mirel, The Deceiver. Left to right:
+1. "Simulacrum": two mirrored masks, one solid, one a violet ghostly copy; colours violet and blue.
+2. "Bewitch": a heart pierced by a violet ribbon of enchantment, swirling hypnotic; colours violet and blue.
+3. "Feint": a playing card turning into a violet dagger mid-air; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Thessaly, The Gilded** → save as `sprites/icons/abilities/source/thessaly.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Thessaly, The Gilded. Left to right:
+1. "Enthral": a hypnotic golden spiral eye with a puppet string hanging from it; colours violet and blue.
+2. "Arcane Weave": violet threads woven into a glowing knot over a spindle; colours violet and blue.
+3. "Spellbind": a book bound tight with dark chains and a padlock; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Korvath, The Wyrmlord** → save as `sprites/icons/abilities/source/korvath.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Korvath, The Wyrmlord. Left to right:
+1. "Dragon Scales": overlapping red dragon scales forming a shield, ember glow between them; colours fiery orange and red.
+2. "Wyrmfire Breath": a dragon head in profile breathing a jet of fire; colours fiery orange and red.
+3. "Ancient Wrath": a huge dragon claw slashing with three gouges, earthy brown and red; colours stone grey and earthy brown.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Fizzwick, The Concoctor** → save as `sprites/icons/abilities/source/fizzwick.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Fizzwick, The Concoctor. Left to right:
+1. "Caustic Bomb": a round glass bomb with a lit fuse, bubbling green poison inside; colours deep purple and black.
+2. "Volatile Tonic": a corked potion bottle with swirling half-red half-blue liquid, sparking; colours stone grey and earthy brown.
+3. "Unstable Concoction": a cracked flask erupting with chaotic violet-and-gold magic; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Nyxara, The Hollow** → save as `sprites/icons/abilities/source/nyxara.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Nyxara, The Hollow. Left to right:
+1. "Singularity": a tiny black hole with a purple rift tearing open around it; colours deep purple and black.
+2. "Gravity Well": a downward spiral vortex pulling stones and light into darkness; colours deep purple and black.
+3. "Event Horizon": a black sphere ringed by a blazing violet accretion halo; colours violet and blue.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Daveron, The Gravelord** → save as `sprites/icons/abilities/source/daveron.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Daveron, The Gravelord. Left to right:
+1. "Raise Graveguard": an armoured skeleton knight helm with glowing purple eye slits; colours deep purple and black.
+2. "Vanhal's Danse Macabre": two dancing skeletons hand in hand within a violet ring; colours violet and blue.
+3. "Curse of the Years": a withered hand holding an ageing hourglass, sand turned to dust; colours deep purple and black.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Frederick, The Black** → save as `sprites/icons/abilities/source/frederick.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Frederick, The Black. Left to right:
+1. "Doom Bolt": a purple-black fireball with a skull shape in the flames; colours deep purple and black.
+2. "Infernal Gate": a burning arched portal of fire with darkness inside; colours fiery orange and red.
+3. "Blue Fire": a fierce column of blue fire with white-hot core; colours fiery orange and red.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
+
+**Nerissa, of the Deep** → save as `sprites/icons/abilities/source/nerissa.png`
+
+```text
+Three fantasy game ability icons in a single row, for the wizard Nerissa, of the Deep. Left to right:
+1. "Summon Fathom": a sleek grey shark circling, sea-blue glow and drifting bubbles; colours deep sea blue and teal.
+2. "Blood in the Water": a shark fin cutting through water with a red bloom of blood; colours deep sea blue and teal.
+3. "Undertow": a dark whirlpool dragging down a hand reaching from the water; colours deep sea blue and teal.
+Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
+```
 
 ---
 
@@ -79,42 +725,346 @@ The fat Bulldogs, the seated students, the lecturers and the examiner are done (
 
 ### Tilesets
 
-**Format:** loose pieces on one sheet, cut by `tools/cut_ruins_tileset.py`. Save as
-`sprites/ruins/tileset<N>_source.png` (the next free number), then ask Claude to cut it and place the pieces.
+**Format:** loose pieces on one sheet, saved as `sprites/ruins/tileset<N>_source.png`; Claude cuts it and places
+the pieces. Attach two of the earlier sheets as style references (named on each). For a new sheet, this prompt with
+the pieces listed where the brackets are:
 
-**Shared tileset prompt** (attach two of the earlier sheets as style references, e.g.
-`sprites/ruins/tileset_source.png` and `tileset4_source.png`; replace `[PIECES]`):
+**The tileset prompt** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`
 
-> Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-> sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Loose separate pieces on a flat
-> #101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
-> shadows touching other pieces. The pieces: [PIECES]
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Loose separate pieces on a
+flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text,
+no shadows touching other pieces. The pieces: [PIECES]
+```
 
-| Sheet / pieces | What | Stands in now | Used by | [PIECES] |
-|---|---|---|---|---|
-| market stalls (a sheet of their own) | the stalls of Hollowmere's market | carts, crates, sacks and barrels from sheet 14 stand in (`tools/mapgen/hollowmere.js`, the boom-town block) | add the pieces to the cutter, then place them in the plaza | four or five market stalls seen from above at a slight angle, no snow: striped canvas awnings on wooden frames, one with bolts of cloth, one with lamps and rope, one with pies and loaves, one with tools and crowbars, one with charms and bottles |
-| `sprites/ruins/tileset29_source.png`, pieces `airship`, `palace`, `warehouse` (placeholders `piece_airship`, `piece_palace`, `piece_warehouse`) | Gilden's Skyport and Hill | the Mooring Mast stands empty (`spireTower`); the palaces are a townhouse, the hall and a damaged house; warehouses are ordinary houses | `tools/mapgen/gilden.js` | a gnome airship moored nose-first at a lattice mast (a gas-bag with brass ribs, a wooden gondola, propellers); a grand merchant palace with a gilt dome and a balcony; a tall dockside warehouse with a hoist beam and loading doors; a merchant ship's stern at a quay |
+#### Anvilmoot, the great hold (planned; the King Badgers' home)
 
-Every earlier sheet has arrived (the Undercroft, the lecture theatre, Elfhome; prompts in the archive). Wrenford's own
-sheet is still wanted: its piece list is in Part 2, 5b.
+The greatest of the three Anvilfells holds of Albra's dwarves (`docs/badger-design.md`): proud, prosperous, old,
+not ruined. Nothing exists yet; the map would be `tools/mapgen/anvilmoot.js`. **Attach**
+`sprites/ruins/tileset_source.png` and `tileset4_source.png` to each sheet.
+
+**Sheet 42, the hold's face** · save as `sprites/ruins/tileset42_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: the Great Gate: a huge pair of carved stone doors in a cliff face, an anvil and
+crossed hammers over them, two giant stone dwarf kings either side holding hammers, braziers
+burning, about four cottages wide; a length of cliff face (plain); a length of cliff face with a row
+of carved windows; a cliff corner; a stone stair cut into the rock going up, and a landing; a
+terrace wall with a parapet; three dwarf houses built into the rock (a carved doorway and windows in
+the face, a turf-roofed porch, a chimney cut through the rock above); the Moot-Hall's front (a
+pillared hall cut into the mountain, a great round window, banners); a smithy with a forge glowing
+under a stone hood, an anvil, a quench trough; an ore-cart rail track (straight, curve, end) with
+two carts; a stone well with a bronze winch; a market stall with a striped awning; barrels of ale; a
+stack of ingots; crates of ore; a red-and-gold anvil banner on a pole; a carved standing stone of
+the founders; a bronze lantern post; snowy boulders; pines; a dead pine.
+```
+
+**Sheet 43, the badger pens** · save as `sprites/ruins/tileset43_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: stables for war-badgers as big as carthorses, so every stall door is about one
+and a half times a cottage door's height: a long stone stable range with three big arched iron-
+banded stall doors (one open showing straw inside), its end and its back; a single big stall, door
+open and door shut; stout timber paddock rails with stone posts (straight, corner, gate open, gate
+shut); a straw-floored pen tile and its edges; a muddy pen tile; a stone feeding trough; a stone
+water trough with water in it; a hay rack; a muck heap with a fork stuck in it; a wheelbarrow of
+straw; a stack of straw bales; a worm farm: long stone beds of dark earth with fat pink giant worms
+as long as a man's arm poking out, a bed being dug, a bucket of worms, a covered worm shed; a saddle
+rack holding a two-seat badger saddle frame (a small railed wooden seat for two riders, iron
+fittings); a harness peg wall with reins and collars; a badger-sized bathing pool; the
+Badgermaster's lodge (a small stone house with a badger's head carved over the door); a notice board
+of records; a crate of green and red potion bottles.
+```
+
+**Sheet 44, inside the hold** · save as `sprites/ruins/tileset44_source.png`; the dwarf furniture the room sheets lack
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: a carved stone throne; a long feasting table with benches; a great hearth with
+an anvil carved over it; a row of dwarf beds in stone alcoves; a forge-hearth for a room; an ale
+barrel on a stand with a tap; a rack of hammers and axes; a cabinet of ore specimens; a tapestry of
+dwarves riding giant badgers; a stone floor tile of dressed granite; a floor tile with a carved
+knotwork border; a red-and-gold rug; a wall piece of dressed granite; the same with a carved niche
+and a lamp; the same with a tapestry.
+```
+
+**Sheet 45, ground** · save as `sprites/ruins/tileset45_source.png`; attach `tileset3_source.png` as well (its edge sets)
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: dressed granite paving as a 3 × 3 set of a centre tile and its edges and corners
+onto grass (like the cobble set on the attached ground sheet); snowy rock ground and its edges onto
+grass; a rough mountain path.
+```
+
+**The Anvilmoot backdrop** · save as `backgrounds/anvilmoot.jpg`; attach `backgrounds/ruins.jpg`; where badgers get loose and are calmed
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
+badger paddocks of a great dwarf hold at the foot of a mountain: a cliff face cut with carved
+windows and a huge carved gate behind, timber-and-stone paddock fences, straw and churned mud, stone
+troughs, braziers, snow on the high ledges, a cold clear morning
+```
+
+**`am_badgermaster.png`** · save as `sprites/folk/source/am_badgermaster.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the Badgermaster: an old broad dwarf woman with a grey braided beard-plait, a leather apron
+over mail, a long goad in one hand and a bucket of fat pink worms in the other, scarred forearms, a
+proud kind face. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text,
+no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**`am_groom.png`** · save as `sprites/folk/source/am_groom.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young dwarf stable hand with a pitchfork, straw in his hair, sleeves rolled up. A dwarf of
+Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo around the figure. Plain
+flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`am_rider.png`** · save as `sprites/folk/source/am_rider.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a dwarf badger rider in red-and-gold over mail, a crossbow on her back, a riding helm with a
+black-and-white badger-stripe crest. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`am_thane.png`** · save as `sprites/folk/source/am_thane.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the Thane of Anvilmoot: a stately dwarf lord in a gold-trimmed red cloak, a crown of little
+anvils, a great hammer of office. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**The Tusk March, sheet 39** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset39_source.png`; the Tusk generators place each piece once it's cut
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). The farms and soldiers' works
+of settled orcs: well made and well kept, turf, oak, stone, red spirals. Loose separate pieces on a
+flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text,
+no shadows touching other pieces. The pieces: an orc farmhouse, low and thick-walled, rough stone
+below and timber above, a turf roof with grass on it, a carved wooden boar's head over a round-
+topped door, smoke from the chimney, a woodpile and a rain barrel (tuskFarmhouse); a small stone
+pigsty with a turf roof and a low doorway (tuskSty); a fat pink-and-black sow lying in mud with six
+piglets (tuskPigs); a big bristly boar rooting in the grass (tuskBoar); a waist-high cairn of fitted
+stones with a big flat stone on top cut with a deep spiral, little offerings on it (bread, a carved
+boar, beads, a lock of hair), small standing stones round it (tuskSpiralShrine); a straight length
+of oak palisade, sharpened stakes as thick as a man bound with iron bands, a plank walkway behind, a
+red spiral banner on one stake (tuskPalisade); the gatehouse of the hold in the same palisade, two
+timber towers and a heavy gate (tuskGate); a short line of sharpened stakes in a bank of earth with
+a breastwork of stitched hides and boar bones behind it (tuskStakes); a tall painted post topped
+with a boar skull, hung with feathers and red cloth (tuskTotem); a soldiers' tent of stitched hides
+on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hunters' way-marker, a
+boar skull on a short post with a red spiral painted on it (tuskMarker).
+```
+
+#### Wrenford's own art (sheets 37–38)
+
+Wrenford is a prosperous university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's
+ruined-city pieces. They stay until these arrive. What each stands in for:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
+| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
+| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
+| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
+| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
+| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
+| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
+| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
+| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
+| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
+| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
+| Hollowmere's cottages | the town's houses: honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+
+**Sheet 37, buildings** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset37_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
+English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
+clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
+glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
+labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the
+Remnant Library, a domed round library like a rotunda with a columned porch and a lantern on the
+dome, about as wide as a palace; the University Church, a gothic church front with a tall traceried
+window of clear and amber glass and a slender spire; a college gate tower, square, three storeys, an
+arched gateway through the bottom with oak doors, a clock face and battlements; the Examination
+Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
+office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded
+Laboratory, a small round stone tower with a copper roof, big leaded windows and brass vents,
+standing alone; three town houses in honey stone with slate roofs and painted doors, from the front;
+the same three from behind; the same three from the side.
+```
+
+**Sheet 38, props** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset38_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
+English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
+clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
+glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
+labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the Great
+Orrery, a large polished brass orrery of planets on arms on a carved stone plinth, taller than a
+man, the size of a small cottage; a stone bust of a scholar on a plinth; the Orrin Memorial, a tall
+stone figure of a robed magister with a staff on a stepped base and a bronze plaque; a wooden bench
+with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on top; a
+testing circle of chalk glyphs on flagstones, flat on the ground; a wooden landing stage with
+mooring posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's
+stall; a handcart of books.
+```
+
+When they arrive: Claude cuts them (`RECTS37` / `RECTS38`), sets their sizes beside a wizard in a map render, and
+swaps them in `tools/mapgen/wrenford.js` (registry ids `piece_wr_*`).
+
+#### Gilden, third pass (sheets 35–36)
+
+What Gilden still borrows or lacks, and what stands in now:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| a slate merchant house (`gdHouse3`) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
+| a counting-house (`countingHouse`) | the Charterhouse in the Caravanserai | `charterhouse` |
+| a blue merchant house (`gdHouse5`) | the Narrows Office, House Varenne's shipping office | `narrowsOffice` |
+| nothing | the three houses' banners at their palace gates, and Vellacourt's bare pole | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender`, `bannerVellacourt` |
+| nothing | the palaces' garden railings | `railing`, `railGate` |
+| nothing | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
+| nothing | something kept up on the mole by the Harbour Light | `moleFigurehead` |
+| a house-marked crate (`crateScale`) | the quintessence strongbox going south under guard | `quintBox` |
+| nothing | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
+| the plain cart (`cart`) | copper ore come down the Ore Road | `oreWagon` |
+| nothing | a well for Exchange Square | `gdWell` |
+
+**Sheet 35, buildings** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset35_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
+port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
+the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
+gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: the Salt Purse, a low two-storey dockside tavern, wider than a merchant house,
+tarred timber over a stone ground floor, small leaded windows, a hanging sign of a leather purse
+spilling salt, a coil of rope and a bench by the door; the Charterhouse, a solid three-storey stone
+hall with a wide arched cart gate, iron-studded doors, a balcony where the Master reads out the
+charters, a carved caravan wagon over the gate and three small shields under it; the Narrows Office,
+a narrow two-storey shipping office painted deep blue with a silver anchor sign and a bow window
+full of ship models.
+```
+
+**Sheet 36, props** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset36_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
+port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
+the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
+gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: three silk banners on tall gilt-topped poles, about twice a door's height, one
+red with a gold flame over a hammer, one deep blue with a silver anchor, one violet with a gold
+winged scale; a fourth pole, bare, with a scrap of torn gold cloth and a coin mark half scraped off;
+a stretch of black wrought-iron railing with gilt spear-head finials on a low stone plinth, about
+chest high to a person, between two stone gate piers topped with urns, and a matching double gate;
+two gnome wind kites in brass and coloured silk flying from tether posts with winches, the kite high
+above the post; a brass wind gauge on a pole with spinning cups and a little propeller; a ship's
+figurehead (a crowned sea-queen) restored, painted and gilded, on a clean stone plinth with a brass
+plaque; an iron-bound strongbox sealed with three red wax seals on a handcart, about knee high, a
+glowing violet light through its keyhole, a halberd stand beside it; the Charter Board, a big notice
+board under its own small slate roof, covered in charters with red and blue seals, about a man's
+height; a slate on an easel listing sailings in chalk; a city well-head in pale stone with a gilt
+wrought-iron crown, a pulley and a brass cup on a chain, a little brass coin-box on its rim, the rim
+about waist high to a person; a heavy wagon of green-streaked copper ore with iron-tyred wheels,
+about a man's height.
+```
+
+When they arrive: Claude sets each piece's size beside a wizard in a map render and swaps them in
+`tools/mapgen/gilden.js` (registry ids `piece_gd3_*`).
 
 ### Battle backdrops
 
-**Format:** a painting, 1672×941 or 1920×1080 JPEG, saved as `backgrounds/<name>.jpg`.
+**Format:** a painting, 1672 × 941 JPEG, saved as `backgrounds/<name>.jpg`. Attach `backgrounds/ruins.jpg`. A new
+one uses this prompt with the setting where the brackets are:
 
-**Shared backdrop prompt** (attach `backgrounds/ruins.jpg` as the style reference; replace `[SETTING]`):
+**The backdrop prompt** · attach `backgrounds/ruins.jpg`
 
-> Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached image.
-> Wide 16:9. A flat, open floor across the bottom third where two duelling wizards will stand at the left
-> and right. No people, no creatures, no text. Moody, slightly dim, the most detail in the middle
-> distance, a calm clear area in the centre for spell effects. Setting: [SETTING]
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: [SETTING]
+```
 
-| File | What | Stands in now | Used by | [SETTING] |
-|---|---|---|---|---|
-| `backgrounds/deck.jpg` (1672×941; placeholder `arena_deck`) | the boarding fights in Run the Narrows (`js/sailing.js`) | the Drowned Quarter's painting | `fight()` in `js/sailing.js` | the deck of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with grappling hooks biting into it, a black-sailed Varg raider with a wolf's-head prow grinding alongside, spray; open planking in the foreground for the fighters to stand on |
-| `backgrounds/gilden.jpg` (1672×941; placeholder `arena_gilden`) | Gilden's battle backdrop (the bravos in town) | Hollowmere's painting (`ARENA_MAPS.gilden` in `js/explore.js`) | `ARENA_MAPS.gilden` | a rich harbour city's quay at dusk: marble warehouses and counting-houses, cranes, a forest of masts, a gilt dome on the hill behind and a gnome airship moored at a lattice mast; cobbles in the foreground for the fighters to stand on |
+**`backgrounds/deck.jpg`** · stands in: the Drowned Quarter's painting; the boarding fights in Run the Narrows (`js/sailing.js`)
 
-Also wanted: `wound` (Part 2, 5a) and the duel wizards' own grounds (Part 2, section 1, item 6).
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the deck
+of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with
+grappling hooks biting into it, a black-sailed raider ship with a wolf's-head prow grinding
+alongside, spray; open planking in the foreground for the fighters to stand on
+```
+
+**`backgrounds/wound.jpg`** · for the Wound itself, once its map is built (then add it to `ARENA_MAPS`)
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the edge
+of the Wound: a glowing purple-white rift, floating rubble and inside-out houses, crystal spill in
+all eight element colours, a huge barred gate far behind
+```
+
+Also: `backgrounds/mine.jpg` (1c) and `backgrounds/anvilmoot.jpg` (Anvilmoot, above).
 
 ---
 
@@ -210,124 +1160,694 @@ art page (an Artifact).
 
 ## 4. Other placeholders
 
-- **The winks table** (`js/explore_pub.js`): drawn with CSS (a green felt bar, a dashed cup, a red
-  wink). Fine as it is; a pixel-art felt table, cup and counters would be a nice touch.
-- **Wenna and the Lamplighter** (Cindergate, Gloamside) use Echo sprites as stand-ins: see "Echo art
-  brief" in `docs/world-design.md`.
-- **The Moriquende:** all its art is in (hex tiles, map figures, battle fighters, backdrop, Elfhome; see the archive).
-- **The four invented dons** (Dr Penhallow, Mr Quill, Canon Marrow, Widow Coyle) are recolours of two
-  base figures (`tools/make_folk_sprites.py`); their own art would replace them, with the shared people
-  prompt above.
+- **The winks table** (`js/explore_pub.js`): drawn with CSS. Fine as it is; a prompt for a pixel-art table is in
+  Part 2, 5f.
+- **Wenna and the Lamplighter** (Cindergate, Gloamside) use Echo sprites: prompts in Part 2, section 1.
+- **The four invented dons** (Dr Penhallow, Mr Quill, Canon Marrow, Widow Coyle) are recolours of two base figures
+  (`tools/make_folk_sprites.py`); their own art would use the people prompt in section 1.
 
 ---
 
 # Part 2: More art (prompts for image generation)
 
-Written to match the pipelines already in the repo, so the cutting tools work on the results with little or no code change. Attach 1–2 of the existing sheets or sprites as style references every time, which matters more than any wording.
-
-### Status (what's in the game)
-
-What's done is in `docs/art-prompts-archive.md`. **Still to do:**
-- Wenna and the Lamplighter, who still use Echo faces (`NPC_FACE` in `js/explore.js`), plus Old Marda and the wounded gleaners (section 1, items 1–4).
-- Duel arena backdrops per wizard: only `library`, `ruins` and `forest` are used by the duel characters (section 1, item 6). Explore's places are done but for `wound` (5a).
-- Fantasy races other than elves and dwarves as hero figures, and more creatures as fighters (section 4).
-- The hats sheet and the creator's parchment panel (section 3).
-- **Familiars:** owl, cat, toad and raven. The brief and prompts are in `docs/world-design.md`, "Familiars"; they aren't built yet.
-
-### House rules (paste into every prompt)
-
-- **Tilesets** (`tools/cut_ruins_tileset.py`; the full shared prompt is in Part 1, section 2): "Top-down 3/4 view pixel-art game assets, same scale as the attached sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no text, no shadows touching other pieces."
-- **Hero base figures** (`tools/cut_hero_figures.py`, drop them in `sprites/hero/source/<slot>_<n>.png`): "Full-body pixel-art fantasy wizard, standing, facing right, 3/4 view, feet at the bottom, on a flat pure green (#00FF00) background. **Purple robe and hat, gold trim, silver-grey hair, blue magic glow** in one hand, a wooden staff in the other. Same style and proportions as the attached figure." The recolouring needs those exact colours: purple becomes the robe colour, blue the element, silver the hair and gold the trim.
-- **Fighters / creatures** (`tools/cut_fighters.py`): "Full-body pixel-art, facing right, feet at the bottom edge, on a flat black background, no glow touching the edge, about 768 px tall."
-
----
+Nothing here is in the game yet. What's done is in `docs/art-prompts-archive.md`. **Still to do:** Wenna, the
+Lamplighter, Old Marda and the wounded gleaners; duel backdrops per wizard; more fantasy races and creatures; the
+hats sheet and the creator's parchment panel; familiars (owl, cat, toad, raven: the brief and prompts are in
+`docs/world-design.md`, "Familiars").
 
 ### 1. Cheap, high-value first (one image each)
 
-1. **Wenna the baker** (she currently uses an Echo sprite as a stand-in): fighter rules + "a stout middle-aged woman baker in a soot-stained apron, flour on her arms, holding a long bread peel, warm ember-lit, living in a burnt fire-district."
-2. **The Lamplighter** (also a stand-in): fighter rules + "a thin old lamplighter in a dark hooded coat, carrying a long brass lamp-pole with a pale violet flame, a lantern at the belt."
-3. **Old Marda** (Gleaners' Rest landlady): fighter rules + "a tough grey-haired tavern keeper, sleeves rolled, a ladle in one hand, a scar across the cheek."
-4. **Wounded gleaner**: fighter rules + "a scavenger in patched leathers and a satchel of glowing crystals, bandaged arm, kneeling and leaning on a crowbar."
-5. **Rival gleaner captain** (warband leader): fighter rules + "a mercenary captain in a dyed tabard, sword on the shoulder, a pouch of glowing quintessence crystals at the belt."
-6. **Arena backdrops** (`backgrounds/<name>.jpg`, one per wizard is the plan): "Painterly dark-fantasy battle backdrop, wide 16:9, a flat floor across the bottom third, no figures, moody lighting." Then add the setting: *a dwarven forge hall* (Durin), *a frozen fjord shrine* (Skadi), *a sunken sea temple with kelp* (Nerissa), *a necromancer's crypt with green candles* (Valdris / Daveron), *a cluttered gnome alchemy lab* (Fizzwick), *a noble's marble ballroom* (Thessaly).
+**Attach** a fighter sprite or two (e.g. `sprites/soldier.png`). **Save as** `sprites/fighters/source/<name>.png`.
 
-### 2. Corvanthe: more unique tileset art
+**Wenna the baker (stands in with an Echo)**
 
-Done (sheets 6–9 and 14–23; prompts in the archive). Still wanted: the Wound's centre map isn't built, though its sheet (15) is cut.
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a stout middle-aged woman
+baker in a soot-stained apron, flour on her arms, holding a long bread peel, warm ember-lit, living
+in a burnt fire-district. Hard pixel edges. Plain flat black background, nothing else in the
+picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768 pixels
+tall.
+```
+
+**The Lamplighter (stands in with an Echo)**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a thin old lamplighter in a
+dark hooded coat, carrying a long brass lamp-pole with a pale violet flame, a lantern at the belt.
+Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no glow or
+shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Old Marda, the Gleaners' Rest landlady**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a tough grey-haired tavern
+keeper, sleeves rolled, a ladle in one hand, a scar across the cheek. Hard pixel edges. Plain flat
+black background, nothing else in the picture, no text, no glow or shadow touching the edges.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**A wounded gleaner**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a scavenger in patched
+leathers and a satchel of glowing crystals, bandaged arm, kneeling and leaning on a crowbar. Hard
+pixel edges. Plain flat black background, nothing else in the picture, no text, no glow or shadow
+touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**A rival gleaner captain**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a mercenary captain in a dyed
+tabard, sword on the shoulder, a pouch of glowing quintessence crystals at the belt. Hard pixel
+edges. Plain flat black background, nothing else in the picture, no text, no glow or shadow touching
+the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Duel backdrops, one per wizard** (attach `backgrounds/ruins.jpg`; save as `backgrounds/<name>.jpg`, then set that
+wizard's `arena` in `characters.json`):
+
+**`forge.jpg` (Durin)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a dwarven
+forge hall: great anvils, a river of molten metal in a stone channel, chains and hoists, carved
+pillars
+```
+
+**`fjord.jpg` (Skadi)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a frozen
+fjord shrine: an ice-bound wooden shrine on a rocky shore, frozen sea, northern lights
+```
+
+**`seatemple.jpg` (Nerissa)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a sunken
+sea temple: drowned columns, kelp, shafts of green light from above, shells and coral
+```
+
+**`crypt.jpg` (Valdris, Daveron)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a
+necromancer's crypt: stone tombs, bones in niches, green candles, an iron chandelier
+```
+
+**`gnomelab.jpg` (Fizzwick)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a
+cluttered gnome alchemy lab: bubbling flasks, brass contraptions, shelves of jars, a little furnace
+```
+
+**`ballroom.jpg` (Thessaly)**
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a noble's
+marble ballroom: chandeliers, tall windows, a polished floor, gilt mirrors
+```
 
 ### 3. Character creation
 
-The base figures and staves are done (33 figures, 20 staff toppers; prompts in the archive). Still wanted:
-- "A sheet of 12 pixel-art wizard hats and hoods, front-facing, on a flat green background."
-- "A parchment UI panel with an ornate gold-and-leather border, a blank centre, 9-slice friendly" (for the creator's background).
+**A sheet of wizard hats** · attach a hero figure (`sprites/hero/young_man_1.png`)
 
+```text
+A sheet of 12 pixel-art wizard hats and hoods, front-facing, in the same style as the attached
+figure, on a flat pure green (#00FF00) background, spaced apart, no text.
+```
+
+**The creator's parchment panel**
+
+```text
+A parchment UI panel with an ornate gold-and-leather border and a blank centre, suitable for 9-slice
+scaling, pixel-art fantasy style, no text.
+```
 
 ### 4. Fantasy races (hero bases and NPCs)
 
-Make each one with the hero rules (purple / gold / silver / blue), one male and one female, young, middle-aged and old. Ask for **human-range skin tones** (pale to dark brown), because the recolouring tells skin from the rest by its warm hue. Green or grey skin (orcs, goblins, golems) won't recolour until the code learns a per-race skin range, so treat those as NPCs or fighters for now.
+**Hero figures** must keep the hero colours (purple robe, gold trim, silver hair, blue magic) so they recolour, and
+human-range skin. One male and one female, young, middle-aged and old. **Attach** `sprites/hero/young_man_1.png`
+(or the matching slot). **Save as** `sprites/hero/source/<slot>_<n>.png`.
 
-- **Gnomes, in Fizzwick's style** (attach `sprites/fizzwick.png`): "…a tiny gnome tinker-wizard, big nose, wild hair, goggles on the hat, potion bottles on a bandolier, a staff with a brass gadget on top."
-- **Halflings**: "…a small barefoot halfling hedge-mage with curly hair, a pipe, a walking-stick staff and a pack."
-- **Tieflings / fae-touched** (keep the skin human-range): "…small curled horns, a long tail, gold eyes."
+**Gnome (attach `sprites/fizzwick.png` too)**
 
-**NPC and fighter races** (fighter rules, black background):
-- **Orcs**: "a hulking green-skinned orc warrior with a cleaver and spiked pauldrons" / "an orc shaman with bone fetishes and a smoking skull staff" / "an orc archer with a crude longbow."
-- **Goblins**: "a skinny goblin scavenger with a sack of stolen crystals and a rusty knife" / "a goblin firebomber holding a lit bomb" / "a goblin boss riding a giant rat."
-- **Golems** (if "golly" meant golem): "a hulking stone golem, rune-carved, glowing cracks in the element colour" (make 8: fire, air, lightning, arcane, water, earth, ice, dark) / "a small clockwork brass golem servant."
-- **Ratmen** (like Zakkit): "a hunched ratman thief with a hooked dagger" / "a ratman plague-priest with a censer."
-- **Corvanthe creatures**: "a spill-mutated stray dog with glowing crystal growths", "a giant crow pecking at crystals", "a lurking sewer eel-thing rising from a grate", "a wandering animated suit of armour (an Echo of a dead guard)", "a will-o'-wisp in each element colour", "a spill-drunk troll sleeping under a bridge", "a ghostly drowned harbourmaster (Drowned Quarter)", "a forge-imp made of embers (Cindergate)".
-- **Townsfolk for Wrenford** (fighter rules, a calm pose): "a university porter in a bowler hat", "a student in a gown with an armful of books", "a market trader", "a punt-poler", "a college cook", "a street urchin", "a city watchman with a lantern".
+```text
+Full-body pixel-art fantasy wizard, standing, facing right, 3/4 view, feet at the bottom, on a flat
+pure green (#00FF00) background. Purple robe and hat, gold trim, silver-grey hair, blue magic glow
+in one hand, a wooden staff in the other. Same style and proportions as the attached figure. Human-
+range skin tone. This is a tiny gnome tinker-wizard, big nose, wild hair, goggles on the hat, potion
+bottles on a bandolier, a staff with a brass gadget on top
+```
 
+**Halfling**
+
+```text
+Full-body pixel-art fantasy wizard, standing, facing right, 3/4 view, feet at the bottom, on a flat
+pure green (#00FF00) background. Purple robe and hat, gold trim, silver-grey hair, blue magic glow
+in one hand, a wooden staff in the other. Same style and proportions as the attached figure. Human-
+range skin tone. This is a small barefoot halfling hedge-mage with curly hair, a pipe, a walking-
+stick staff and a pack
+```
+
+**Fae-touched**
+
+```text
+Full-body pixel-art fantasy wizard, standing, facing right, 3/4 view, feet at the bottom, on a flat
+pure green (#00FF00) background. Purple robe and hat, gold trim, silver-grey hair, blue magic glow
+in one hand, a wooden staff in the other. Same style and proportions as the attached figure. Human-
+range skin tone. This is a wizard with small curled horns, a long tail and gold eyes
+```
+
+**NPC and fighter races** (black background; attach a fighter sprite; save as `sprites/fighters/source/<name>.png`):
+
+**Orc warrior**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a hulking green-skinned orc
+warrior with a cleaver and spiked pauldrons. Hard pixel edges. Plain flat black background, nothing
+else in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Orc shaman**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is an orc shaman with bone
+fetishes and a smoking skull staff. Hard pixel edges. Plain flat black background, nothing else in
+the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Orc archer**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is an orc archer with a crude
+longbow. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no
+glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Goblin scavenger**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a skinny goblin scavenger
+with a sack of stolen crystals and a rusty knife. Hard pixel edges. Plain flat black background,
+nothing else in the picture, no text, no glow or shadow touching the edges. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**Goblin firebomber**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a goblin firebomber holding a
+lit bomb. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no
+glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Goblin boss**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a goblin boss riding a giant
+rat. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no glow or
+shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Stone golem (make eight, one per element colour)**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a hulking stone golem, rune-
+carved, glowing cracks in [ELEMENT COLOUR]. Hard pixel edges. Plain flat black background, nothing
+else in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Clockwork golem**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a small clockwork brass golem
+servant. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no
+glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Ratman thief**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a hunched ratman thief with a
+hooked dagger. Hard pixel edges. Plain flat black background, nothing else in the picture, no text,
+no glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Ratman plague-priest**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a ratman plague-priest with a
+censer. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no glow
+or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Spill-mutated dog**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a spill-mutated stray dog
+with glowing crystal growths. Hard pixel edges. Plain flat black background, nothing else in the
+picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768 pixels
+tall.
+```
+
+**Sewer eel-thing**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a lurking sewer eel-thing
+rising from a grate. Hard pixel edges. Plain flat black background, nothing else in the picture, no
+text, no glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Haunted armour**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a wandering animated suit of
+armour, the echo of a dead city guard. Hard pixel edges. Plain flat black background, nothing else
+in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Will-o'-wisp (one per element colour)**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a will-o'-wisp in [ELEMENT
+COLOUR]. Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no
+glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Spill-drunk troll**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a spill-drunk troll sleeping
+under a bridge. Hard pixel edges. Plain flat black background, nothing else in the picture, no text,
+no glow or shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
+
+**Drowned harbourmaster**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a ghostly drowned
+harbourmaster, dripping, a lantern of cold light. Hard pixel edges. Plain flat black background,
+nothing else in the picture, no text, no glow or shadow touching the edges. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**Forge-imp**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a forge-imp made of embers.
+Hard pixel edges. Plain flat black background, nothing else in the picture, no text, no glow or
+shadow touching the edges. Portrait image, the figure about 768 pixels tall.
+```
 
 ### 5. More prompts (round 2)
 
-Nothing in this section is in the game yet. Use the house rules above, plus the extra notes on each item.
+#### 5a. Arena backdrops for Explore fights
 
-#### 5a. Arena backdrops for Explore fights (`backgrounds/<name>.jpg`)
-
-Every place's backdrop is done but one (the done ones and their settings are in the archive). Still to make: `wound` (for the Wound itself, once it's built). When one arrives, add it to `ARENA_MAPS`. Attach `backgrounds/ruins.jpg` as the style reference and use this base prompt:
-
-> Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached image. Wide 16:9, 1920×1080. A flat, open floor across the bottom third where two duelling wizards will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most detail in the middle distance, a calm clear area in the centre for spell effects. Setting: [SETTING]
-
-| Name | [SETTING] |
-|---|---|
-| `wound` | the edge of the Wound: a glowing purple-white rift, floating rubble and inside-out houses, crystal spill in all eight element colours, a huge barred gate (the Last Gate) far behind |
-
-#### 5b. Wrenford's own tileset (one sheet, tileset house rules)
-
-Wrenford is built from Hollowmere's houses at the moment. A sheet of its own would make it look like a university town. Attach `tileset4_source.png` and `tileset16_source.png` as references.
-
-> …pieces for a prosperous Oxford-style university town, honey-coloured limestone, slate and lead roofs, nothing ruined: a college gate tower with an arched gateway and a clock (front view), a stretch of college wall with a small door, a cloister walk segment, a domed round library (like a rotunda), a gothic chapel front with a tall window, a quad lawn tile with a 3×3 stone-kerb edge set, a stone bust on a plinth, a sundial, a wrought-iron lamp post, a bench, a bookseller's stall, a covered-market arcade front, glasshouse frames for a physic garden, raised herb beds, a punt moored at a wooden landing stage, a boathouse, a notice board covered in lecture lists, a pile of books on a handcart.
+Every place's backdrop is done but `wound`: its prompt is in Part 1, "Battle backdrops".
 
 #### 5c. The introduction scroll's drawings (replacing the SVG line art)
 
-`js/explore_intro.js` draws its five illustrations as SVG code (`INK`) "until drawn art arrives". These would replace them. Make them one at a time, landscape 3:2, and save as `sprites/intro/<name>.png`.
+`js/explore_intro.js` draws them in code (`INK`) until these arrive. Landscape 3:2; **save as** `sprites/intro/<name>.png`.
 
-> A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft vignette into the parchment at the edges. No text, no border. Subject: [SUBJECT]
+**`wound.png`**
 
-- `wound`: a great walled city seen from a hill, a jagged rift glowing through its centre, houses lifting into the air above it
-- `scales`: a merchant's balance with a small glowing crystal far outweighing a heap of gold coins
-- `finder`: a hooded scholar with a lantern at a cottage door at night, a child peering out
-- `wrenford`: a university town's gate tower and a stone bridge over a river, a small wren on the parapet in the foreground
-- `council`: seven robed mages around a round table, the one standing at the head with an open book, light bursting from its pages
+```text
+A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old
+natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft
+vignette into the parchment at the edges. No text, no border. Landscape 3:2. Subject: a great walled
+city seen from a hill, a jagged rift glowing through its centre, houses lifting into the air above
+it
+```
 
-#### 5e. Greater Elementals (bosses, fighter rules, black background)
+**`scales.png`**
 
-The Echoes are the citizens. Each inner district could have a boss at its heart. Make all eight in one style and attach two Echo sprites (`sprites/echoes/fire_strong.png`, `water_strong.png`) as references. They should be about one and a half times the height of the strong Echoes.
+```text
+A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old
+natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft
+vignette into the parchment at the edges. No text, no border. Landscape 3:2. Subject: a merchant's
+balance with a small glowing crystal far outweighing a heap of gold coins
+```
 
-> …a towering Greater Elemental, the [ELEMENT] heart of a ruined district, shaped from [MATERIAL], with the faint outline of the citizen it once was, a glowing core in the chest.
+**`finder.png`**
 
-Fire: molten slag and forge chains · Air: a whirlwind of roof tiles and torn sails · Lightning: copper rods and a storm cloud for a head · Arcane: floating book pages and orbiting rune rings · Water: harbour water with a sunken ship's figurehead for a face · Earth: cut quarry blocks and mine rails · Ice: icicles and a frozen market awning as a cloak · Dark: grave soil and tattered shrouds with violet eyes.
+```text
+A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old
+natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft
+vignette into the parchment at the edges. No text, no border. Landscape 3:2. Subject: a hooded
+scholar with a lantern at a cottage door at night, a child peering out
+```
+
+**`wrenford.png`**
+
+```text
+A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old
+natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft
+vignette into the parchment at the edges. No text, no border. Landscape 3:2. Subject: a university
+town's gate tower and a stone bridge over a river, a small wren on the parapet in the foreground
+```
+
+**`council.png`**
+
+```text
+A sepia ink illustration on aged parchment, in the style of a 17th-century woodcut or an old
+natural-history engraving: fine hatched lines, a little ink wash, no colour except brown ink, a soft
+vignette into the parchment at the edges. No text, no border. Landscape 3:2. Subject: seven robed
+mages around a round table, the one standing at the head with an open book, light bursting from its
+pages
+```
+
+#### 5e. Greater Elementals (bosses)
+
+A boss at the heart of each inner district, about one and a half times the strong Echoes' height. **Attach**
+`sprites/echoes/fire_strong.png` and `water_strong.png`. **Save as** `sprites/fighters/source/greater_<element>.png`.
+
+**Fire**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the fire heart of a ruined district, shaped from molten slag and forge chains, with the faint
+outline of the citizen it once was and a glowing core in the chest. In the same style as the
+attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing else in
+the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Air**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the air heart of a ruined district, shaped from a whirlwind of roof tiles and torn sails, with the
+faint outline of the citizen it once was and a glowing core in the chest. In the same style as the
+attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing else in
+the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Lightning**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the lightning heart of a ruined district, shaped from copper rods, with a storm cloud for a head,
+with the faint outline of the citizen it once was and a glowing core in the chest. In the same style
+as the attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing
+else in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Arcane**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the arcane heart of a ruined district, shaped from floating book pages and orbiting rune rings, with
+the faint outline of the citizen it once was and a glowing core in the chest. In the same style as
+the attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing else
+in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Water**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the water heart of a ruined district, shaped from harbour water, with a sunken ship's figurehead for
+a face, with the faint outline of the citizen it once was and a glowing core in the chest. In the
+same style as the attached Echoes, half again as tall. Hard pixel edges. Plain flat black
+background, nothing else in the picture, no text, no glow or shadow touching the edges. Portrait
+image, the figure about 768 pixels tall.
+```
+
+**Earth**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the earth heart of a ruined district, shaped from cut quarry blocks and mine rails, with the faint
+outline of the citizen it once was and a glowing core in the chest. In the same style as the
+attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing else in
+the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about 768
+pixels tall.
+```
+
+**Ice**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the ice heart of a ruined district, shaped from icicles, with a frozen market awning as a cloak,
+with the faint outline of the citizen it once was and a glowing core in the chest. In the same style
+as the attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing
+else in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Dark**
+
+```text
+Pixel-art full-body figure in exactly the same style and level of detail as the attached images:
+three-quarter view facing right, feet flat on the bottom edge. This is a towering Greater Elemental,
+the dark heart of a ruined district, shaped from grave soil and tattered shrouds, with violet eyes,
+with the faint outline of the citizen it once was and a glowing core in the chest. In the same style
+as the attached Echoes, half again as tall. Hard pixel edges. Plain flat black background, nothing
+else in the picture, no text, no glow or shadow touching the edges. Portrait image, the figure about
+768 pixels tall.
+```
 
 #### 5f. Smaller items
 
-- **Clemency's Echo** (the finale, which uses the weak Water Echo now): fighter rules plus the weak Water Echo as a reference: "a young woman student in a short academic gown, made of translucent water, hair drifting as if underwater, sorrowful, reaching out."
-- **Rank badges** for the profile page (one sheet, green background, 8 round pixel-art medallions in a row, from plain to grand): Novice (candle), Apprentice (scroll), Initiate (crystal ball), Adept (four-point star), Magus (crescent moon), Sorcerer (flame), Archmage (lightning bolt), Grand Archmage (crown over a staff). They would replace the emoji in `RANKS` in `js/profiles.js`.
-- **Tabletop card frame and card back**: "a blank fantasy trading-card frame, portrait 5:7, ornate gold-and-leather border, a parchment text box in the lower half, an empty art window in the upper half, a small round gem socket top-left for the mana cost; and a matching card back with the 12-glyph Arcana circle in gold on deep purple." Use them in the Tabletop tutorial and for printing cards.
-- **A winks table** (`js/explore_pub.js`, drawn in CSS now): "top-down pixel art of a green baize pub table on a dark wooden floor, a small brass cup in the middle, a scatter of red, blue, green and yellow tiddlywinks, a tankard ring stain on the edge."
-- **Element icons** (one sheet, black background, 8 round pixel-art icons with a thin gold rim: flame, swirl of wind, lightning bolt, violet star rune, wave, rock, snowflake, crescent moon with a skull). They could replace the emoji on the wheel and in the satchel.
-- **Spell minigame backdrops** (one each, 9:16 portrait, very dark so the glyphs show up): a forge's fire pit (Inferno), a storm sky (Lightning), a frozen lake from above (Ice), a starfield nebula (Arcane), a cracked quaking stone floor (Rockfall), a purple moon circle (Shadow), a pale windy sky (Gale), a dark rippling pool (Tide), an unravelling violet veil (Dispel). The code draws these now, so they're optional polish.
+**Rank badges** · would replace the emoji in `RANKS` in `js/profiles.js`
+
+```text
+A row of 8 round pixel-art medallions on a flat pure green (#00FF00) background, spaced apart, from
+plain to grand: a candle (Novice), a scroll (Apprentice), a crystal ball (Initiate), a four-point
+star (Adept), a crescent moon (Magus), a flame (Sorcerer), a lightning bolt (Archmage), a crown over
+a staff (Grand Archmage). No text.
+```
+
+**Tabletop card frame and card back**
+
+```text
+A blank fantasy trading-card frame, portrait 5:7, ornate gold-and-leather border, a parchment text
+box in the lower half, an empty art window in the upper half, a small round gem socket top-left for
+the mana cost; and beside it a matching card back with a circle of 12 mystic glyphs in gold on deep
+purple. No text.
+```
+
+**A winks table** · for `js/explore_pub.js`
+
+```text
+Top-down pixel art of a green baize pub table on a dark wooden floor, a small brass cup in the
+middle, a scatter of red, blue, green and yellow tiddlywinks, a tankard ring stain on the edge.
+```
+
+**Element icons** · could replace the emoji on the wheel and in the satchel
+
+```text
+A row of 8 round pixel-art icons with a thin gold rim on a flat black background, spaced apart: a
+flame, a swirl of wind, a lightning bolt, a violet star rune, a wave, a rock, a snowflake, a
+crescent moon with a skull. No text.
+```
+
+**Spell minigame backdrops** (optional polish; the code draws them now), one each, 9:16 portrait:
+
+**Inferno**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a forge's fire pit.
+```
+
+**Lightning**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a storm sky.
+```
+
+**Ice**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a frozen lake seen from above.
+```
+
+**Arcane**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a starfield nebula.
+```
+
+**Rockfall**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a cracked, quaking stone floor.
+```
+
+**Shadow**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a purple moon circle.
+```
+
+**Gale**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a pale windy sky.
+```
+
+**Tide**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: a dark rippling pool.
+```
+
+**Dispel**
+
+```text
+A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
+bright glyphs drawn over it stand out, no text, no figures: an unravelling violet veil.
+```
+
+#### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
+
+The Delve's map is square tiles seen **straight from above**, shown as small as 20 px, so the art wants bold shapes
+and clear colours. **Attach** a screenshot of the Delve (for layout) and one Explore sheet (for the pixel style).
+Claude cuts them into one Delve atlas.
+
+**Delve sheet 1, stone and floor**
+
+```text
+Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
+of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
+px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
+text, no perspective, no shadows touching other pieces. The pieces: raw rock in five tints (grey,
+rusty, blue-black, red-brown, pale gold-flecked), each with two variants; the same five smoothed (a
+polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal
+black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold,
+heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a
+cave-in; a built masonry wall in dressed blocks; a round pillar, rough and smoothed; a wooden door
+with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with
+dark water; a damp patch; a crack across a floor tile; shallow and deep water over a stone floor;
+molten magma, bright orange with a dark crust, two variants; obsidian rock, glassy black with violet
+glints; a faint blue and a faint red shimmer in dark rock; a smoothed wall carved with one large
+glyph in gold-lit relief in four versions (Δ, Ψ, Ω, ✸); a ring-stone, a dark smoothed block with a
+thin glowing violet seam round its edge.
+```
+
+**Delve sheet 2, furniture**
+
+```text
+Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
+of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
+px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
+text, no perspective, no shadows touching other pieces. The pieces: one tile each, seen from above:
+a dwarf's bed with a blue blanket; a stone table with four stools; a mason's bench with chisels; a
+brewing still with copper coils; a kitchen hearth with a pot; an anvil; a forge; a keg on a stand;
+an infirmary cot; a weapon rack; a memorial plaque with a candle; stockpile crates; a mushroom bed,
+sprouting and ripe; a barley bed, sprouting and ripe; a rune anvil (a small dark anvil with a
+glowing blue rune on its face, silver wire coiled beside it); a runesmith's tool rack; a carved
+rune-stone lying on the floor (a grey slab with a gold rune); a silver rune (the same, inlaid with
+bright silver); a carpenter's bench (a trestle with a plank and a saw); a wooden door seen from
+above (paler planks); a timber prop (a post with a head-beam); a drain grate in the floor;
+timbercaps (thick woody brown stalks with flat dark caps), sprouting and ripe; a bucket; a stack of
+planks; a pile of capwood.
+```
+
+**Delve sheet 3, figures on the map** · today they're drawn in code (`drawDwarf`, `drawFoe`)
+
+```text
+Tiny top-down-ish pixel-art figures for a dwarf colony game, seen from above and a little in front,
+about 40 × 48 px each, a big head and beard so they read at 20 px, each facing down, loose on a flat
+#101217 background with gaps, no text. Dwarves, one per trade, each with the tool that tells it
+apart: a miner with a pick and a lantern on his helmet; a mason with a chisel and mallet; a farmer
+with a hoe and a sack; a brewer with a foaming tankard; a smith with a hammer and leather apron; a
+tavern keeper with a tray of mugs; a soldier in a round helm with a war-hammer and round shield; a
+bonesetter with a bag and bandages; a runesmith in a blue hood with a glowing rune; an engraver with
+a fine chisel. Then Durin: a white beard to his belt, a staff topped with a stone, a grey travelling
+cloak. Then five elementals about the same size: a shard-wight (a hunched figure of grey granite
+shards with two blue eye-lights); a stonewake (a hulking boulder body, larger, 64 × 64); a crystal
+wight (violet quartz); an ember-wake (black lava with orange cracks); the Mountain's Heart (96 × 96,
+rock veined with violet heartsilver, a glowing heart in its chest).
+```
+
+#### 5h. Stonedeep's gatehouse (planned walkable map)
+
+Stonedeep (Durin's hold) is only a world-map stop now. A walkable gatehouse map would be built like the other
+maps (`tools/mapgen/stonedeep.js`) with the guest-hall and the Delve's door as fixed rooms.
+
+**Stonedeep's sheet** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). An old, deep dwarf hold in
+snowy mountains, worked stone, warm lantern light. Loose separate pieces on a flat #101217
+background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows
+touching other pieces. The pieces: a great dwarf gate cut into a mountainside (carved stone doors
+with an anvil emblem, two huge bearded statues either side, braziers); a stone guest-hall with a
+turf roof and a lantern; a covered smithy with a glowing forge; an ore-cart rail line with two
+carts; a stack of timber props; barrels of ale; a stone well with a winch; a caravan wagon with an
+ox; snowy boulders and pine trees for the edges; a rough stone road tile; a flagstone courtyard tile
+with its edge pieces; a banner post with a red-and-gold anvil banner; a notice board of letters.
+```
 
 ---
 
-When you're back with usage: drop new tilesets in `sprites/ruins/` as `tileset<N>_source.png`, hero figures in `sprites/hero/source/`, and fighters / NPCs in `sprites/fighters/source/`, then ask Claude to cut them and wire them in.
+When art arrives: tilesets go in `sprites/ruins/` as `tileset<N>_source.png`, hero figures in `sprites/hero/source/`,
+fighters and people in `sprites/fighters/source/` or `sprites/folk/source/`. Then ask Claude to cut them and wire them in.

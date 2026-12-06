@@ -187,6 +187,7 @@ function newState() {
     gs[st.who].team = st.team || st.who;
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
+    addStartingGear(st.who);
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -209,8 +210,12 @@ function showScreen(id) {
 // It fades out on the result overlay, back at the menus and for a practical at a dummy (mgStandalone), and starts
 // from the top for each new fight. Played through Web Audio so the loop has no gap (an <audio> loop of an MP3
 // pauses at the join); an <audio> element is the fallback. GAME_OPTIONS.music (Options → Battle music) turns it off.
+// A field battle (js/field_battle.js) plays it too, on the map. While a casting minigame is up it fades down to
+// BATTLE_MUSIC_DUCK of itself and the element's own soundscape plays (js/cast_sounds.js, castSoundsStart in each
+// launcher; Options → Casting sounds), stopping when the minigame screen goes.
 const BATTLE_MUSIC_SRC = 'audio/battle_theme.mp3?v=1',
-  BATTLE_MUSIC_VOL = 0.5;
+  BATTLE_MUSIC_VOL = 0.5,
+  BATTLE_MUSIC_DUCK = 0.12;
 const battleMusic = {
   ctx: null,
   buf: null,
@@ -231,7 +236,44 @@ function battleMusicWanted() {
     const e = document.getElementById(id);
     return !!(e && e.classList.contains('active'));
   };
-  return (active('battle-screen') || active('puzzle-screen')) && !active('overlay');
+  const field = typeof FieldBattle !== 'undefined' && FieldBattle.active();
+  return (active('battle-screen') || active('puzzle-screen') || field) && !active('overlay');
+}
+function castScreenUp() {
+  const e = document.getElementById('puzzle-screen');
+  return !!(e && e.classList.contains('active'));
+}
+// the battle music's volume: down while a casting minigame is up
+function battleMusicLevel() {
+  return castScreenUp() ? BATTLE_MUSIC_VOL * BATTLE_MUSIC_DUCK : BATTLE_MUSIC_VOL;
+}
+function applyBattleMusicLevel() {
+  const m = battleMusic,
+    v = battleMusicLevel();
+  if (m.level === v) return;
+  m.level = v;
+  try {
+    if (m.src && m.ctx) m.gain.gain.setTargetAtTime(v, m.ctx.currentTime, 0.25);
+    if (m.el && !m.el.paused) m.el.volume = v;
+  } catch (e) {}
+}
+// the element's soundscape for a casting minigame (stops in syncBattleMusic once the minigame screen goes)
+const WARD_THEME_ELEM = {
+  flameshield: 'fire',
+  frostarmor: 'ice',
+  shield: 'lightning',
+  foresight: 'arcane',
+  stoneskin: 'earth',
+  warpaint: 'dark',
+  airward: 'air',
+  waterward: 'water'
+};
+function castSoundsStart(el) {
+  try {
+    if (GAME_OPTIONS.castSfx === false || typeof CastSounds === 'undefined') return;
+    CastSounds.start(el || 'arcane', MG_WATCH_MS / 1000);
+    applyBattleMusicLevel();
+  } catch (e) {}
 }
 function battleMusicStart() {
   const m = battleMusic;
@@ -269,7 +311,8 @@ function battleMusicStart() {
       const t = m.ctx.currentTime;
       m.gain.gain.cancelScheduledValues(t);
       m.gain.gain.setValueAtTime(0, t);
-      m.gain.gain.linearRampToValueAtTime(BATTLE_MUSIC_VOL, t + 1.2);
+      m.level = battleMusicLevel();
+      m.gain.gain.linearRampToValueAtTime(m.level, t + 1.2);
       s.start();
       m.src = s;
       return;
@@ -281,7 +324,7 @@ function battleMusicStart() {
     }
     if (!m.el.paused) return;
     m.el.currentTime = 0;
-    m.el.volume = BATTLE_MUSIC_VOL;
+    m.el.volume = m.level = battleMusicLevel();
     const p = m.el.play();
     if (p && p.catch)
       p.catch(() => {
@@ -314,7 +357,11 @@ function battleMusicStop() {
   } catch (e) {}
 }
 function syncBattleMusic() {
+  try {
+    if (!castScreenUp() && typeof CastSounds !== 'undefined' && CastSounds.playing()) CastSounds.stop();
+  } catch (e) {}
   const want = battleMusicWanted();
+  if (want && battleMusic.on) applyBattleMusicLevel();
   if (want === battleMusic.on) return;
   battleMusic.on = want;
   if (want) battleMusicStart();
@@ -434,7 +481,19 @@ function showBracket(animate) {
 
 // ── BATTLE CANVAS ──────────────────────────────────────────
 const bc = document.getElementById('bcanvas');
-const bx = bc.getContext('2d');
+let bx = bc.getContext('2d');
+// ── Field battles (js/field_battle.js): while one runs, the duel plays its rounds on the Explore map. ──
+// It sets fieldHooks (null otherwise), which answer instead of the duel's own: where each seat stands and
+// its floor (seatX / seatOf / wizFeetY / wizMidY), the end of a round and of the battle (beginPickPhase /
+// showMultiEnd), who is acting (executeElemental / runRoundTicks), a Greater strike's burst (strikeTargets)
+// and aiming the player's pick (chooseTarget); the battle screen's own loop and sizing stay off
+// (battleLoop / resizeBC). The duel draws on whatever bx is: useBattleCtx(ctx) points it at another
+// canvas, useBattleCtx() back at its own.
+let fieldHooks = null;
+const bxOwn = bx;
+function useBattleCtx(ctx) {
+  bx = ctx || bxOwn;
+}
 
 // The canvas fills the stage between HUD and action bar. The scene itself (bW × bH) is at most
 // BC_MAX_ASPECT × the width tall — wizards, projectiles and floats are placed as fractions of bH,
@@ -445,6 +504,7 @@ const BC_MIN_ASPECT = 0.52,
   BC_MAX_ASPECT = 0.85;
 let bOffY = 0;
 function resizeBC() {
+  if (fieldHooks) return; // a field battle: the duel's scene keeps the map's size
   const stage = bc.parentElement;
   // hidden (the app in the background, or the screen not shown): keep the old size, or the canvas
   // shrinks to nothing and stays black when the player comes back
@@ -1321,6 +1381,7 @@ function wizGrow() {
   return PLAYERS.length > 2 ? WIZ_GROW_MANY : WIZ_GROW;
 }
 function wizFeetY() {
+  if (fieldHooks) return fieldHooks.feetY();
   return bH * (PLAYERS.length > 2 ? 0.88 : 0.92);
 }
 // wizSize(at) / wizMidY(at): pass a seat ('p1'…) or an x position (the nearest seat) to get that
@@ -1331,6 +1392,7 @@ function wizSize(at) {
   return at == null ? base : base * seatSpriteHeight(seatOf(at));
 }
 function seatOf(at) {
+  if (fieldHooks) return fieldHooks.seatOf(at);
   if (typeof at !== 'number') return at;
   let best = null,
     bd = Infinity;
@@ -1345,6 +1407,7 @@ function seatOf(at) {
 }
 // Upper body: where strikes land and effects play on a wizard
 function wizMidY(at) {
+  if (fieldHooks) return fieldHooks.midY(at);
   return wizFeetY() - wizSize(at) * 0.8;
 }
 // Two sprite kinds: the old 4x5 spritesheets above (facing left), or a single
@@ -2690,6 +2753,8 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
       bx.globalAlpha = 1;
     });
   }
+  const fVine = auraFade(who, 'entangle', !!(state && state.entangled > 0));
+  if (fVine > 0) drawEntangleVines(x0, y, sz, fVine, t, 'back');
   if (state && state.invisible > 0) bx.globalAlpha = 0.35;
   else if (state && state.infernalGate > 0) bx.globalAlpha = 0.55 + 0.25 * Math.sin(t / 180);
   else if (state && state.blink > 0) bx.globalAlpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t / 350));
@@ -2776,6 +2841,7 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.fillRect(x + sz * 0.07, y - sz * 0.02 + dy, sz * 0.17, sz * 0.08);
   }
   bx.restore();
+  if (fVine > 0) drawEntangleVines(x0, y, sz, fVine, t, 'front');
   // Ward orbiters on the near side, in front of the sprite (x0: the fallback figure flips x)
   if (shielded > 0) {
     if (state && state.wardInner) {
@@ -2804,6 +2870,107 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
   if (state && state.skeletons && state.skeletons.length)
     drawSkeletons(x, y, sz, who, flip, state.skeletons, t);
   if (state && state.guards > 0) drawBodyguards(x, y, sz, who, flip, state.guards, t);
+}
+// Entangle (Sylvara): thorny vines burst from the ground and coil up the wizard's legs, so it's plain who's
+// held (in a field battle they can't move, see js/field_battle.js). Three stems wind round in a helix; the
+// parts behind the legs are drawn before the sprite ('back'), the rest in front ('front'), so they wrap.
+// `f` (auraFade) grows them up out of the ground and lets them sink back when the curse ends.
+function drawEntangleVines(x, y, sz, f, t, side) {
+  const H = sz * 0.62 * f,
+    R = sz * 0.24,
+    N = 30;
+  bx.save();
+  bx.lineCap = 'round';
+  if (side === 'back') {
+    // the churned earth and roots they came up through
+    bx.globalAlpha = 0.75 * f;
+    bx.fillStyle = '#2e2212';
+    bx.beginPath();
+    bx.ellipse(x, y, sz * 0.34, sz * 0.075, 0, 0, Math.PI * 2);
+    bx.fill();
+    bx.strokeStyle = '#3f6b25';
+    bx.lineWidth = Math.max(1.5, sz * 0.022);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.4,
+        r = sz * (0.3 + 0.06 * Math.sin(i * 2.3));
+      bx.beginPath();
+      bx.moveTo(x + Math.cos(a) * sz * 0.12, y + Math.sin(a) * sz * 0.03);
+      bx.quadraticCurveTo(
+        x + Math.cos(a + 0.4) * r * 0.8,
+        y + Math.sin(a + 0.4) * r * 0.2,
+        x + Math.cos(a) * r,
+        y + Math.sin(a) * r * 0.24
+      );
+      bx.stroke();
+    }
+  }
+  bx.globalAlpha = f;
+  const sway = Math.sin(t / 900) * 0.25;
+  for (let i = 0; i < 3; i++) {
+    const ph = (i / 3) * Math.PI * 2;
+    const at = s => {
+      const a = s * Math.PI * 3.2 + ph + sway * s,
+        r = R * (1 - s * 0.35) * (1 + 0.08 * Math.sin(t / 400 + i + s * 6));
+      return { x: x + Math.cos(a) * r, y: y - s * H + Math.sin(a) * r * 0.28, front: Math.sin(a) > 0, s };
+    };
+    // the stem, a segment at a time on the side it's on
+    for (let k = 0; k < N; k++) {
+      const p = at(k / N),
+        q = at((k + 1) / N);
+      if ((side === 'front') !== q.front) continue;
+      const w = sz * 0.065 * (1 - p.s * 0.55);
+      bx.strokeStyle = q.front ? '#3d8a2c' : '#1f4a17';
+      bx.lineWidth = Math.max(1.2, w);
+      bx.beginPath();
+      bx.moveTo(p.x, p.y);
+      bx.lineTo(q.x, q.y);
+      bx.stroke();
+      if (q.front) {
+        // a highlight down the stem
+        bx.strokeStyle = 'rgba(160,230,120,0.5)';
+        bx.lineWidth = Math.max(0.6, w * 0.3);
+        bx.beginPath();
+        bx.moveTo(p.x, p.y - w * 0.25);
+        bx.lineTo(q.x, q.y - w * 0.25);
+        bx.stroke();
+      }
+      // thorns and leaves along it
+      if (k % 5 === 2) {
+        const dir = q.x > p.x ? 1 : -1;
+        if (k % 10 === 2) {
+          bx.fillStyle = q.front ? '#6ccf4a' : '#2f6a22';
+          bx.beginPath();
+          bx.ellipse(
+            q.x + dir * sz * 0.04,
+            q.y - sz * 0.02,
+            sz * 0.05,
+            sz * 0.022,
+            dir * 0.6,
+            0,
+            Math.PI * 2
+          );
+          bx.fill();
+        } else {
+          bx.strokeStyle = q.front ? '#c8d890' : '#4a5a30';
+          bx.lineWidth = Math.max(0.8, sz * 0.012);
+          bx.beginPath();
+          bx.moveTo(q.x, q.y);
+          bx.lineTo(q.x - dir * sz * 0.03, q.y - sz * 0.035);
+          bx.stroke();
+        }
+      }
+    }
+    // a curled tip, in front once it's grown
+    if (side === 'front' && f > 0.6) {
+      const p = at(1);
+      bx.strokeStyle = '#4fa036';
+      bx.lineWidth = Math.max(1, sz * 0.018);
+      bx.beginPath();
+      bx.arc(p.x, p.y - sz * 0.03, sz * 0.03, Math.PI * 0.5 + i, Math.PI * 2 + i);
+      bx.stroke();
+    }
+  }
+  bx.restore();
 }
 // Bone Totem (Gretch's regen buff): sprites/bonetotem.png planted on the floor on the foe's side of
 // him, in front of his sprite and ward. It rises out of the ground as it phases in (fade = auraFade), sways a little
@@ -3474,6 +3641,7 @@ function refreshStatusBar() {
 // drawWiz draws status visuals from these field names (originally per-spell state); map each
 // enchantment, by the spell id that cast it, onto the visual that fits it
 const WIZ_VISUAL_BY_ID = {
+  entangle: 'entangled',
   timedrain: 'timeDrain',
   counter: 'counter',
   candle: 'candle',
@@ -3555,7 +3723,7 @@ function startBattleLoop() {
 // Per-frame VFX steps are tuned for 60 fps; fk scales them by real elapsed time
 let fk = 1;
 function battleLoop(ts) {
-  if (!battleRunning) return;
+  if (!battleRunning || fieldHooks) return; // a field battle: the map draws the fight
   battleRAF = requestAnimationFrame(battleLoop);
   // the stage changed size while we weren't looking (app switched away and back): fit it again
   {
@@ -6531,6 +6699,7 @@ function slotX(slot) {
   return bW * (0.13 + (0.74 * order.indexOf(slot)) / (PLAYERS.length - 1));
 }
 function seatX(who) {
+  if (fieldHooks) return fieldHooks.seatX(who);
   const base = slotX((gs && gs.seatAt && gs.seatAt[who]) || who);
   const p = gs && gs.pan;
   if (p && p.from[who] != null) {
@@ -6617,7 +6786,8 @@ function needsTarget(who, action) {
 // Blood Pact or Purge.
 function canShareProtection(who, action) {
   if (action.cat !== 'protect' || action.self) return false;
-  if (action.act || action.skin) return false; // a Guard and a skin are your own
+  if (action.act) return false; // a Guard is your own
+  if (action.skin) return skinOf(who).share !== 'self'; // Stonehide is his own; Steelhide and Oakhide aren't
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return true;
   const el = sp.el;
@@ -6656,6 +6826,7 @@ function passPhone() {
 }
 
 function beginPickPhase() {
+  if (fieldHooks) return fieldHooks.roundEnd();
   if (!battleRunning || gameEnded) return;
   gs.pending = {};
   promptNextPicker();
@@ -6916,6 +7087,7 @@ function tickRound(who) {
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
   skinUpkeep(who);
+  spellUpkeep(who);
 }
 
 // At the end of his round in the Infernal Gate the camera swings round, he and a foe trade sides, and he
@@ -6954,8 +7126,10 @@ function gateExits(done) {
 }
 
 function runRoundTicks() {
+  if (fieldHooks) fieldHooks.acting(null);
   deferWinCheck = true;
   activeSeats().forEach(tickRound);
+  dropFallenUpkeep();
   activeSeats().forEach(w => {
     const st = gs[w];
     st.lastRoundLoss = Math.max(0, (st.hpAtRoundStart ?? st.hp) - st.hp);
@@ -7218,7 +7392,7 @@ function elemForbidden(who, elem, cat) {
 // ── What a made wizard knows (Explore's University Year, docs/world-design.md) ──
 // A seat's cfg.known = {elems, cats, rings, glyphs, skin}; no `known` (every roster wizard, every
 // fighter) knows everything. An element's sector needs its category, the element and its four glyphs
-// (a dispel needs Dispel's own four too); rings above `rings` can't be picked; Ironskin needs `skin`.
+// (a dispel needs Dispel's own four too); rings above `rings` can't be picked; Steelhide needs `skin`.
 // Glyphs are indices into MG_SYMS. Banned elements stay banned whatever you know.
 const GLYPH_SETS = {
   fire: [0, 1, 8, 4],
@@ -7300,11 +7474,27 @@ function unlearntWhy(who, cat, elem) {
   if (!(k.elems || []).includes(elem)) return 'Not learnt yet (a lecture and a practical)';
   return "Dispel's glyphs not learnt yet (the Library)";
 }
+// No foe can strike or dispel in this element: banned, or its sectors given to other spells (an
+// ability of that element counts wherever it sits)
 function foesCantCast(who, elem) {
-  return foesOf(who).every(w => elemForbidden(w, elem));
+  return foesOf(who).every(
+    w =>
+      elemForbidden(w, elem) ||
+      !(
+        ['damage', 'dispel'].some(c => !slotAt(w, c, elem)) ||
+        sigSpells(w).some(sp => sp.el.elem === elem && sp.el.cat !== 'protect')
+      )
+  );
 }
 function elemById(id) {
   return ELEMENTS.find(e => e.id === id) || ELEMENTS.find(e => e.id === 'arcane');
+}
+// Physical blows (Attacks, shots, minion bites, physical signatures) are drawn as physical, never as their
+// element (many carry elem 'earth' only as an engine stand-in; Caustic Bomb is Dark, Blood in the Water Water):
+// a ward doesn't stop them, so showing an element would tempt a player to ward against it.
+const PHYSICAL_LOOK = { id: 'physical', name: 'Physical', icon: '⚔️', col: '#e8e8f0' };
+function hitLook(elem, kind) {
+  return kind === 'physical' ? PHYSICAL_LOOK : elemById(elem);
 }
 // ── ACTIONS: plain physical moves anyone can make, wizard or not (docs/rps-duel-design.md, "Plan of record:
 // Actions and Magic"). Free, no minigame, no element, and they last only the round they're made — melee,
@@ -7314,7 +7504,7 @@ function elemById(id) {
 //   Attack vs Grapple: caught mid-grab: the attack hits for attackVsGrapple × atk and the grapple fails
 //   otherwise an Attack hits for atk, a Grapple for grappleOther × atk, and a Guard does nothing
 // A Guard also blocks any physical strike aimed at you that round (no counter for those).
-// Lasting physical protection is a spell: Ironskin (SKIN_DEFAULT; a character's `skin` overrides it).
+// Lasting physical protection is a spell: Steelhide (SKIN_DEFAULT; a character's `skin` overrides it).
 const ACTIONS = {
   damage: { id: 'attack', name: 'Attack', icon: '⚔️' },
   protect: { id: 'guard', name: 'Guard', icon: '🛡️' },
@@ -7322,9 +7512,15 @@ const ACTIONS = {
 };
 const ACT_RULES = { counterMult: 1, attackVsGrapple: 1.5, grappleOther: 0.5 };
 const PHYS_DEFAULT = { atk: 4 };
+// A skin's `share` says who it can go on: 'self' (Stonehide), 'one' (Steelhide: yourself or one ally, one
+// at a time, so casting it on someone new moves it) or 'many' (Oakhide: yourself and any allies, one each).
+// The caster pays SKIN_UPKEEP for every one of theirs still up. A wizard wears one skin at a time.
+// How hard a skin's tile match is: the ring it plays as (3 = the outer ring's 4 pairs)
+const SKIN_MG_TIER = 3;
 const SKIN_DEFAULT = {
   id: 'ironskin',
-  name: 'Ironskin',
+  name: 'Steelhide',
+  share: 'one',
   icon: '🛡️',
   cost: 2,
   soak: 20,
@@ -7355,6 +7551,69 @@ const FIGHTER_TRAITS = {
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
   brute: { name: 'Brute', icon: '💪' }
 };
+// Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
+// Hallowmark keeps in its warded gaols. A fighter can carry any of:
+//   silence {pct, rounds}: a silence staff; an Attack of his that lands also Silences (Mordant's curse: the
+//     struck wizard's spells fail pct of the time for that many rounds).
+//   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
+//   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
+//   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
+//   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
+const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
+function gearOf(who) {
+  return (gs[who] && seatCfg(who).gear) || null;
+}
+// Starting gear: warded plate is a resist that dispels can't touch (kind 'gear'); potions are counted per seat
+function addStartingGear(who) {
+  const st = gs[who],
+    g = st.cfg && st.cfg.gear;
+  if (!g) return;
+  if (g.potions) st.potions = g.potions;
+  if (g.magicResist)
+    st.effects.push({
+      id: 'wardedplate',
+      type: 'resist',
+      kind: 'gear',
+      magicOnly: true,
+      pct: g.magicResist,
+      name: 'Warded Plate',
+      icon: '🛡️',
+      rounds: null,
+      from: who
+    });
+}
+// A landed blow from a silence staff: Mordant's Silence on whoever it struck
+function silenceStaffHit(who, hit) {
+  const g = gearOf(who);
+  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || isFighter(hit)) return;
+  addEffect(
+    hit,
+    {
+      id: 'staffsilence',
+      type: 'silence',
+      kind: 'curse',
+      pct: g.silence.pct,
+      rounds: g.silence.rounds,
+      name: 'Silence Staff',
+      icon: HALLOW_GEAR.silenceIcon
+    },
+    who
+  );
+}
+// A runed blade (a Hallowmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
+// of `blade.elem`. Only a ward stops that part: a Guard turns the steel (`miss 'guard'`) but not the runes, and
+// a skin soaks only blows. A dodge, Vanish or Foresight means the swing never reached, so nothing cuts.
+function runedBladeHit(who, r) {
+  const g = gearOf(who),
+    b = g && g.blade;
+  if (!b || !r || (r.miss && r.miss !== 'guard')) return;
+  const tgt = r.tgt;
+  if (!tgt || !gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+  const col = b.col || '#cfe6ff';
+  spawnParts(seatX(tgt), wizMidY(tgt), col, 12);
+  addFloat(seatX(tgt), bH * 0.31, '✦ Runed blade', col, 12);
+  elemIncoming(tgt, b.dmg, b.elem || 'arcane', '✦', col, false, null, true, 0, 'magic');
+}
 // Echoes (Explore: Corvanthe's citizens remade in one element, fighters.json `echo`): their blow is a
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
 // and their element's opposite tears them apart.
@@ -7492,26 +7751,45 @@ function startEncounter(wizKey) {
 let exploreFight = null;
 // allies: [{key, level, hp, name}] fighters on your side (rescued gleaners), seated while there's room
 // (4 seats in all); a foe with wizard:true is a roster wizard leading a rival party. text: {win, lose}.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists }) {
+// bind (the Stoneheart Delve): {by, runes:{rune, silverrune}, silver:[foe keys needing a silver rune],
+// never:[keys he can't bind now], cost:{key: runes}}:
+// while the `by` wizard (Durin) stands on your side, an Echo foe worn to half its HP or less is bound
+// instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
+// easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
+// foes at half strength and the easy AI for this fight only.
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind }) {
   survival = null;
   encounterPending = false;
+  if (easy)
+    foes = foes.map(f =>
+      f.wizard
+        ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
+        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
+    );
   const seats = exploreSeats({ wizKey, foes, hp, allies, fists }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
     foes,
+    easy: !!easy,
+    aiWas: aiDifficulty,
     low: Infinity,
     allies: allyList.length,
     text: text || {},
-    arena: arena || null
+    arena: arena || null,
+    bind: bind ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] }) : null
   };
   arenaFor(p2Key); // start loading the backdrop now (Explore preloads it on entering the map)
   multiMode = true;
   trainingMode = false;
   twoPlayerMode = false;
   if (window.Profiles && Profiles.setSeats) Profiles.setSeats({});
+  if (easy) aiDifficulty = 'easy';
   startMultiBattle(seats);
 }
+const EASY_FOE_HP = 0.5;
+// a little explorer's cast: no minigame, it always goes off
+const kidCast = () => !!(exploreFight && exploreFight.easy);
 // The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
 // you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
@@ -7522,6 +7800,8 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true }) {
     const cfg = fighterCfg(f.key, f.level || 0);
     if (f.name) cfg.name = f.name.toUpperCase();
     if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+    if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
+    if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
     // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
     // Bulldog gets the fat halberdier's own sprite and face; any other kind is stretched a little (1.3x at most)
     if (/^bulldog /i.test(f.name || '') && Math.random() < 0.5) {
@@ -7658,6 +7938,9 @@ function fighterAIChoose(who) {
     last = (opp && opp.lastPick) || {};
   const act = c => ({ type: 'el', cat: c, act: ACTIONS[c].id, target: tgt, ok: true });
   if (tgt == null) return act('protect');
+  const me = gs[who];
+  if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
+    return Object.assign(act('protect'), { potion: true });
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -7850,6 +8133,14 @@ function skinOf(who) {
 function skinOn(st) {
   return effectsOf(st, 'skin')[0] || null;
 }
+// Every skin `who` cast that's still up, on anyone: [{w, e}] (upkeep is paid per one)
+function skinsCastBy(who) {
+  const out = [];
+  PLAYERS.forEach(w => {
+    if (gs[w] && !gs[w].out) effectsOf(gs[w], 'skin').forEach(e => e.from === who && out.push({ w, e }));
+  });
+  return out;
+}
 // The Action a seat chose this round (null for spells), and whether it's guarding
 function roundAct(w) {
   const a = gs.roundActs && gs.roundActs[w];
@@ -7863,7 +8154,7 @@ function hasWard(st) {
   return st.shield > 0 && st.shieldHp > 0;
 }
 
-SPELL_VFX.bedrock = SPELL_VFX.stoneskin; // Bedrock keeps Stoneskin's look: rocks fly in and coat him
+SPELL_VFX.bedrock = SPELL_VFX.stoneskin; // Bedrock keeps Stonehide's look: rocks fly in and coat him
 // ── Signature spells: each character spell with an `el` block in characters.json ──
 // el.cat (damage/protect/dispel) sets the wheel it is listed under, its resolution stage, and
 // which locks/spellbinds affect it. el.kind: strike | ward | buff (enchantment on self) |
@@ -8074,16 +8365,158 @@ function sigAtTier(sp, tier) {
   }
   return el;
 }
+// ── Loadouts (the spell book): every ability takes a sector of its own wheel, in place of that
+// element's plain spell. A signature spell keeps its own element (its ward, opposite, minigame and
+// look); only where it sits changes. The hide (Steelhide or the wizard's own skin) takes a Protection
+// sector and Cleanse Self a Dispel one. A roster wizard's default is `loadout` in characters.json
+// (ability id / 'skin' / 'cleanse' → element); a player's own layout, set in the spell book outside
+// battle, is kept per profile and wizard (localStorage SPELLBOOK_KEY). The AI always uses the default.
+// Banned elements never take an ability.
+// Common abilities: every wizard has these as well as their own, each taking a sector of its wheel like any
+// ability (id → wheel). More can be added here; give each a sector look in slotLook and a cast in castElemental.
+const COMMON_ABILITIES = { skin: 'protect', cleanse: 'dispel' };
+const SPELLBOOK_KEY = 'wd-spellbook';
+function loadoutItems(cfg) {
+  return (cfg.spells || [])
+    .filter(s => s.el)
+    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
+    .concat(Object.entries(COMMON_ABILITIES).map(([id, cat]) => ({ id, cat })));
+}
+// Where each item sits: the player's layout, then the default, then the spell's own element, then a
+// spare sector (one the wizard hasn't learnt, else one opposite its own elements, else the last free)
+function resolveLoadout(cfg, over) {
+  const ban = cfg.forbidden || [],
+    items = loadoutItems(cfg),
+    out = {},
+    taken = {};
+  const free = (cat, e) => !!e && ELEMENTS.some(x => x.id === e) && !ban.includes(e) && !taken[cat + ':' + e];
+  const put = (it, e) => {
+    out[it.id] = e;
+    taken[it.cat + ':' + e] = true;
+  };
+  [over || {}, cfg.loadout || {}].forEach(src =>
+    items.forEach(it => {
+      if (!(it.id in out) && free(it.cat, src[it.id])) put(it, src[it.id]);
+    })
+  );
+  items.forEach(it => {
+    if (!(it.id in out) && it.home && free(it.cat, it.home)) put(it, it.home);
+  });
+  const homes = items.filter(it => it.home).map(it => it.home),
+    known = cfg.known;
+  const rank = e =>
+    (known && !(known.elems || []).includes(e) ? 0 : 2) +
+    (homes.some(h => ELEMENTS[(ELEMENTS.findIndex(x => x.id === h) + 4) % 8].id === e) ? 0 : 1);
+  items.forEach(it => {
+    if (it.id in out) return;
+    const spare = ELEMENTS.map(x => x.id)
+      .reverse()
+      .filter(e => free(it.cat, e) && !homes.includes(e))
+      .sort((a, b) => rank(a) - rank(b));
+    const e = spare[0] || ELEMENTS.map(x => x.id).find(e => free(it.cat, e));
+    if (e) put(it, e);
+  });
+  return out;
+}
+function spellbookAll() {
+  try {
+    return JSON.parse(localStorage.getItem(SPELLBOOK_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+// Whose spell book a layout is kept under: a profile id, or 'guest' with none
+function spellbookOwner(profileId) {
+  return profileId || 'guest';
+}
+function spellbookGet(owner, key) {
+  const all = spellbookAll();
+  return (all[owner] && all[owner][key]) || null;
+}
+function spellbookSet(owner, key, lo) {
+  const all = spellbookAll();
+  all[owner] = all[owner] || {};
+  if (lo) all[owner][key] = lo;
+  else delete all[owner][key];
+  try {
+    localStorage.setItem(SPELLBOOK_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+// The layout a seat plays with: a person's own (from their spell book), the AI's default
+function spellbookFor(who) {
+  if (simMode) return null;
+  const own = seatCfg(who).book; // Explore's own wizard keeps its layout in its save (set by js/explore.js)
+  if (own !== undefined) return own;
+  let human = false;
+  try {
+    human = isHumanSeat(who);
+  } catch (e) {}
+  if (!human) return null;
+  let id = null;
+  if (typeof Profiles !== 'undefined') {
+    id = Profiles.seats[who] || null;
+    if (!id && who === 'p1' && Profiles.active()) id = Profiles.active().id;
+  }
+  return spellbookGet(spellbookOwner(id), seatKey(who));
+}
+function loadoutOf(who) {
+  const st = gs && gs[who];
+  if (st && st._loadout) return st._loadout;
+  const lo = resolveLoadout(seatCfg(who), spellbookFor(who));
+  if (st) st._loadout = lo;
+  return lo;
+}
+function slotOf(who, id) {
+  return loadoutOf(who)[id] || null;
+}
 // The character's signature spell occupying this sector of the category's wheel, if any
 function sigAt(who, cat, elem) {
-  return sigSpells(who, cat).find(sp => sp.el.elem === elem) || null;
+  const lo = loadoutOf(who);
+  return sigSpells(who, cat).find(sp => lo[sp.id] === elem) || null;
+}
+// Seal Ward has no sector of its own: while your outer ward is unsealed, the sector that would cast
+// that ward again (its element's plain sector, else the signature that raised it) seals it instead
+function sealSlot(who) {
+  const st = gs[who];
+  if (!st || !sealTargetable(who) || st.wardSealed) return null;
+  const e = st.shieldType,
+    lo = loadoutOf(who);
+  const booted = !!sigAt(who, 'protect', e) || lo.skin === e;
+  if (!booted && !(seatCfg(who).forbidden || []).includes(e)) return e;
+  return st.wardSig && lo[st.wardSig] ? lo[st.wardSig] : null;
+}
+// What fills a sector other than its element's plain spell: {kind:'sig', sp} / 'skin' / 'cleanse' / 'seal'
+function slotAt(who, cat, elem) {
+  if (cat === 'protect' && sealSlot(who) === elem) return { kind: 'seal' };
+  const sp = sigAt(who, cat, elem);
+  if (sp) return { kind: 'sig', sp };
+  const lo = loadoutOf(who);
+  if (cat === 'protect' && lo.skin === elem) return { kind: 'skin' };
+  if (cat === 'dispel' && lo.cleanse === elem) return { kind: 'cleanse' };
+  return null;
+}
+// The element's own plain spell can be cast from this sector (nothing else sits there)
+function plainOk(who, cat, elem, tier) {
+  return !slotAt(who, cat, elem) && sectorOk(who, cat, elem, tier);
+}
+function canCleanse(who, tier) {
+  return (
+    !!slotOf(who, 'cleanse') &&
+    !catLocked(who, 'dispel') &&
+    !cleanseUnlearnt(who, tier) &&
+    elemCost(who, 'dispel', tier) <= gs[who].mana
+  );
 }
 function sigCost(who, sp, tier) {
   return hasFreeSpell(who) ? 0 : Math.max(0, sigAtTier(sp, tier).cost + spellbindExtra(who, sp.el.cat));
 }
 function sectorOk(who, cat, elem, tier) {
+  const slot = slotAt(who, cat, elem);
+  if (slot && slot.kind === 'seal') return canSeal(who);
+  if (slot && slot.kind === 'skin') return canSkin(who); // one strength: every ring casts the same hide
+  if (slot && slot.kind === 'cleanse') return canCleanse(who, tier);
   if (elemForbidden(who, elem, cat) || ringUnlearnt(who, tier)) return false;
-  const sp = sigAt(who, cat, elem);
+  const sp = slot && slot.sp;
   return sp ? !sigBlocked(who, sp, tier) : elemCost(who, cat, tier, elem) <= gs[who].mana;
 }
 // Why a signature spell can't be cast at this ring right now ('' = it can)
@@ -8108,9 +8541,7 @@ function sigBlocked(who, sp, tier) {
 function elemCanPick(who, cat) {
   if (catLocked(who, cat)) return false;
   if (ACTIONS[cat]) return true; // the free Action in the wheel's centre
-  if (cat === 'protect' && canSeal(who)) return true; // Seal Ward
-  if (cat === 'dispel' && !cleanseUnlearnt(who, 1) && elemCost(who, cat, 1) <= gs[who].mana) return true; // Cleanse Self
-  return ELEMENTS.some(e => sectorOk(who, cat, e.id, 1));
+  return ELEMENTS.some(e => sectorOk(who, cat, e.id, 1)); // Seal, the hide and Cleanse have sectors too
 }
 // Phase Shift (3–4 seats): a bet that you're about to be targeted. Everything aimed at you this round misses,
 // and you gain the mana each caster spent on it. Priced near the cost of a typical aimed spell, so one
@@ -8238,71 +8669,26 @@ function openElemWheel(cat) {
     st = gs[who];
   document.getElementById('wheel-title').textContent = c.icon + ' ' + c.name;
   document.getElementById('wheel-mana').textContent = 'Mana: ' + st.mana;
-  // The wheel's own-self button: Cleanse Self on Dispel, Seal Ward on Protection (with seals on)
-  const selfBtn = document.getElementById('wheel-self');
-  const sealing = cat === 'protect' && WARD_RULES.seals;
-  selfBtn.style.display = sealing ? '' : 'none';
-  selfBtn.textContent = sealing
-    ? '🔒 Seal Ward (' +
-      sealCost(who) +
-      ' Mana)' +
-      (catUnlearnt(who, 'protect') ? ' — not learnt yet' : sealTargetable(who) ? '' : ' — no ward to seal')
-    : '';
-  selfBtn.disabled = sealing && !canSeal(who);
-  // Ironskin (or this wizard's own skin spell): a magic buff that soaks blows
-  const skinBtn = document.getElementById('wheel-skin'),
-    sk = skinOf(who),
-    skOn = skinOn(st);
-  skinBtn.style.display = cat === 'protect' ? '' : 'none';
-  skinBtn.textContent =
-    sk.icon +
-    ' ' +
-    sk.name +
-    ' (' +
-    sk.cost +
-    ' Mana, ' +
-    SKIN_UPKEEP +
-    ' a round) — soaks ' +
-    sk.soak +
-    ' from blows' +
-    (skOn ? ' · now ' + skOn.hp : '');
-  if (knownOf(who) && !knownOf(who).skin) skinBtn.textContent = sk.icon + ' ' + sk.name + ' — not learnt yet';
-  skinBtn.disabled = cat === 'protect' && !canSkin(who);
-  // Cleanse Self, one button per ring: 1 curse, 2 curses, all of them
-  const cl = document.getElementById('wheel-cleanse');
-  cl.style.display = cat === 'dispel' ? '' : 'none';
-  if (cat === 'dispel') {
-    const n = cursesOf(st).length;
-    cl.innerHTML =
-      '<div class="wheel-cleanse-label">✦ Cleanse Self' +
-      (n ? ' (' + n + ' curse' + (n > 1 ? 's' : '') + ')' : '') +
-      '</div>';
-    ['1 curse', '2 curses', 'All curses'].forEach((lbl, i) => {
-      const tier = i + 1,
-        cost = elemCost(who, 'dispel', tier),
-        b = document.createElement('button');
-      b.className = 'btn wheel-cleanse-btn';
-      b.dataset.tier = tier;
-      b.innerHTML = lbl + '<span>' + cost + ' Mana</span>';
-      b.disabled = cost > st.mana || catLocked(who, 'dispel') || cleanseUnlearnt(who, tier);
-      if (cleanseUnlearnt(who, tier)) b.title = CLEANSE_NAMES[i] + ' (not learnt yet)';
-      if (!b.title) b.title = CLEANSE_NAMES[i];
-      cl.appendChild(b);
-    });
-  }
+  // Seal Ward, the hide and Cleanse Self sit on the wheel now (their sectors: slotAt); the old buttons stay hidden
+  ['wheel-self', 'wheel-skin', 'wheel-cleanse'].forEach(
+    id => (document.getElementById(id).style.display = 'none')
+  );
   const ruleText = {
     damage:
-      "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Ironskin soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
+      "Every spell is magic, Earth included: a ward stops it · ⚔️ Attack (the centre) is a free blow: wards don't stop it, Steelhide soaks it, and a foe who Guards that round blocks it and counters · it hits harder into a Grapple · some signature strikes are physical too (charges, blades, claws, vines, bombs) · a ward's opposite element (across the wheel) unravels it · Lightning burns mana · Air gusts over minions · Water drenches (next Lightning harder, next Fire doused) · strong hits that land: Ice frostbites, Dark dreads, Fire scorches, Arcane unweaves buffs",
     protect:
-      "Wards stop magic, never blows · Ironskin (the button below) soaks blows until it's used up or dispelled, for " +
+      "Wards stop magic, never blows · each ability takes a sector in place of that element's plain spell: a wizard's own, and common ones everyone has, like Steelhide and Cleanse (choose where in the 📖 spell book, outside a duel) · Steelhide (one strength, whichever ring) soaks blows until it's used up or dispelled, for " +
       SKIN_UPKEEP +
-      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
+      " mana upkeep each round end (no mana and it fades: against a wizard who casts, it's rarely worth it) · in team games Steelhide can go on an ally (one at a time: casting it again moves it), Oakhide on you and any allies (one each, upkeep for each), Stonehide only on yourself · 🛡 Guard (the centre, free) lasts this round only: it blocks blows aimed at you and counters an Attack, but a Grapple gets through · summoned minions guard you (braced: they lose half of each hit) or attack — set it free with the chip under the buttons · wards lose " +
       ELEM_WARD_WEAR +
       ' HP a round and last until worn out · wards resist every element but their opposite, which unravels them · an Air ward may deflect a spell; a Water ward ebbs and flows (regains ' +
       ELEM_WARD_TRAITS.tide +
       ' a round instead of wearing)' +
       (WARD_RULES.boost
-        ? " · recast your ward's element to top it up (to " + WARD_RULES.boostCap + '× that cast)'
+        ? " · recast your ward's element to top it up (to " +
+          WARD_RULES.boostCap +
+          '× that cast)' +
+          (WARD_RULES.seals ? ', once it is sealed' : '')
         : '') +
       (WARD_RULES.layers > 1
         ? ' · a new element goes on over it, up to ' +
@@ -8316,7 +8702,7 @@ function openElemWheel(cat) {
             : '')
         : '') +
       (WARD_RULES.seals
-        ? " · 🔒 a sealed ward doesn't wear, and a dispel only breaks the seal" +
+        ? " · 🔒 while your outer ward is unsealed, its element's sector seals it instead (Seal Ward): a sealed ward doesn't wear, and a dispel only breaks the seal" +
           (WARD_RULES.sealBlocks
             ? ', even a Greater one — it takes a second dispel for the ward'
             : WARD_RULES.sealSoak
@@ -8328,11 +8714,20 @@ function openElemWheel(cat) {
     dispel:
       'Breaks wards (double from the opposite element, across the wheel) · with no ward up, strips an enchantment · curses also weaken wards · 🤼 Grapple (the centre, free) is a blow that gets through a Guard; against anything else it does half an Attack, and an Attack aimed at you catches it'
   }[cat];
+  // Lasting spells (buffs, curses, summonings) cost upkeep: say so under every wheel that has them
+  const kept = sigSpells(who, cat).filter(keptSpell);
+  const upkeepRule = kept.length
+    ? ' · ✦ upkeep: a lasting spell (' +
+      kept.map(sigName).join(', ') +
+      ') stays in play only while its caster pays ' +
+      SPELL_UPKEEP +
+      ' mana a round for it, at each round end after income (wherever it is: on you, an ally or a foe; a band of minions from one spell is one upkeep). Short of mana, it fades; so does everything a fallen wizard kept up'
+    : '';
   // The rules, ring costs and signature spell text live behind the ⓘ button (wheel-help), keeping the wheel uncluttered
   document.getElementById('wheel-help-title').textContent = c.icon + ' ' + c.name;
   document.getElementById('wheel-rule').innerHTML =
     '<ul>' +
-    ruleText
+    (ruleText + upkeepRule)
       .split(' · ')
       .map(r => '<li>' + r[0].toUpperCase() + r.slice(1) + '</li>')
       .join('') +
@@ -8351,12 +8746,13 @@ function openElemWheel(cat) {
       sigs
         .map(sp => {
           const e = elemById(sp.el.elem),
+            at = slotOf(who, sp.id),
             why = sigBlocked(who, sp, 1);
           const costs = [1, 2, 3].map(t => sigCost(who, sp, t)).join(' / ');
           return (
             `<div class="wsig-row${why ? ' off' : ''}"><span class="wsig-ico">${sigIcon(sp)}</span>` +
-            `<span class="wsig-name">${sigName(sp)} <small>${e.icon} ${e.name}</small></span>` +
-            `<span class="wsig-cost">${costs} Mana</span>` +
+            `<span class="wsig-name">${sigName(sp)} <small>${e.icon} ${e.name}${at && at !== sp.el.elem ? ', in the ' + elemById(at).name + ' slot' : ''}</small></span>` +
+            `<span class="wsig-cost">${costs} Mana${keptSpell(sp) ? ' + ' + SPELL_UPKEEP + ' a round' : ''}</span>` +
             `<span class="wsig-desc">${why && why !== 'Not enough mana' ? why : sp.el.desc || ''} <small>(middle ring)</small></span></div>`
           );
         })
@@ -8377,43 +8773,117 @@ function closeElemWheel() {
   wheelCat = null;
 }
 
+// How a sector draws: its colour, icon, label, whether every ring is the same (the hide and Seal have
+// one strength), and each ring's tooltip
+function slotLook(who, slot, el, cat) {
+  const kind = slot && slot.kind;
+  if (kind === 'sig') {
+    const sp = slot.sp;
+    return {
+      col: elemById(sp.el.elem).col,
+      icon: sigIcon(sp),
+      art: sp.el.elem,
+      img: WheelArt.abilityImg(sp.id), // its own icon once it's painted, else its element's with a star
+      star: true,
+      label: sigName(sp).split(' ')[0],
+      tip: t => ELEM_TIER_NAMES[t - 1] + sigName(sp) + ' · ' + sigCost(who, sp, t) + ' Mana'
+    };
+  }
+  if (kind === 'skin') {
+    const sk = skinOf(who);
+    return {
+      col: sk.col,
+      icon: sk.icon,
+      art: 'hide',
+      label: sk.name,
+      flat: true,
+      tip: () =>
+        sk.name + ' · ' + sk.cost + ' Mana, ' + SKIN_UPKEEP + ' a round · soaks ' + sk.soak + ' from blows'
+    };
+  }
+  if (kind === 'cleanse')
+    return {
+      col: '#e8d8a0',
+      icon: '✨',
+      art: 'cleanse',
+      label: 'Cleanse',
+      tip: t =>
+        CLEANSE_NAMES[t - 1] +
+        ' · ' +
+        ['1 curse', '2 curses', 'every curse'][t - 1] +
+        ' · ' +
+        elemCost(who, 'dispel', t) +
+        ' Mana'
+    };
+  if (kind === 'seal')
+    return {
+      col: '#f0cc6a',
+      icon: '🔒',
+      art: 'seal',
+      label: 'Seal',
+      flat: true,
+      tip: () =>
+        'Seal Ward · ' +
+        sealCost(who) +
+        ' Mana · your ' +
+        elemById(gs[who].shieldType).name +
+        ' ward stops wearing, and a dispel only breaks the seal'
+    };
+  return {
+    col: el.col,
+    icon: el.icon,
+    art: el.id,
+    label: el.name,
+    tip: t => ELEM_TIER_NAMES[t - 1] + el.name + ' · ' + elemCost(who, cat, t) + ' Mana'
+  };
+}
 const WHEEL_RINGS = [
   [38, 82],
   [82, 124],
   [124, 166]
 ];
+// The wheel is drawn as art (js/wheel_art.js): a stone disc, sectors shaded from the hub out in what fills
+// them, gold lines, a gold rim with the Arcana glyphs engraved round it, and line-art icons (no emoji)
+const WHEEL_ART_R = 166;
 function buildWheelSvg(who, cat) {
   const svg = document.getElementById('wheel-svg');
   const pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1);
   const step = (Math.PI * 2) / ELEMENTS.length;
-  let html = '';
+  let html = WheelArt.back(WHEEL_ART_R),
+    marks = '';
   ELEMENTS.forEach((el, i) => {
     const a0 = -Math.PI / 2 - step / 2 + i * step,
       a1 = a0 + step,
       am = (a0 + a1) / 2;
-    const sp = sigAt(who, cat, el.id),
+    const slot = slotAt(who, cat, el.id),
       banned = (seatCfg(who).forbidden || []).includes(el.id),
-      unlearnt = !banned && !sp && elemUnlearnt(who, el.id, cat),
+      unlearnt = !banned && !slot && elemUnlearnt(who, el.id, cat),
       why = unlearnt ? unlearntWhy(who, cat, el.id) : '';
+    // what fills the sector, drawn in its own colour (a Fire spell in the Dark slot is still fire)
+    const look = slotLook(who, slot, el, cat),
+      fill = WheelArt.grad(look.col, WHEEL_ART_R);
     WHEEL_RINGS.forEach(([r0, r1], t) => {
       const off = !sectorOk(who, cat, el.id, t + 1);
       const d = `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z`;
+      const tip = look.tip(t + 1) + (slot ? ' (in the ' + el.name + ' slot)' : '');
       html +=
-        `<path class="wseg${off ? ' off' : ''}${sp ? ' sig' : ''}" d="${d}" data-elem="${el.id}" data-tier="${t + 1}" ` +
-        `style="fill:${off ? '#2a2a33' : el.col};fill-opacity:${off ? 0.5 : [0.22, 0.42, 0.68][t]}">` +
-        `<title>${ELEM_TIER_NAMES[t]}${sp ? sigName(sp) : el.name} · ${why || (ringUnlearnt(who, t + 1) ? 'Ring not learnt yet' : (sp ? sigCost(who, sp, t + 1) : elemCost(who, cat, t + 1)) + ' Mana')}</title></path>`;
+        `<path class="wseg${off ? ' off' : ''}${slot ? ' sig' : ''}" d="${d}" data-elem="${el.id}" data-tier="${t + 1}" ` +
+        `style="fill:${banned ? '#1c1a26' : fill};fill-opacity:${banned ? 0.75 : off ? 0.16 : look.flat ? 0.7 : [0.45, 0.68, 0.92][t]}">` +
+        `<title>${why || (!look.flat && ringUnlearnt(who, t + 1) ? 'Ring not learnt yet' : tip)}</title></path>`;
     });
-    const label = banned
-      ? '⛔ ' + el.name
-      : unlearnt
-        ? '📖 ' + el.name
-        : sp
-          ? '★' + sigName(sp).split(' ')[0]
-          : el.name;
-    html += `<text class="wicon${banned || unlearnt ? ' wicon-banned' : ''}" x="${(145 * Math.cos(am)).toFixed(1)}" y="${(145 * Math.sin(am)).toFixed(1)}">${sp ? sigIcon(sp) : el.icon}</text>`;
+    const label = look.label;
+    const ix = 145 * Math.cos(am),
+      iy = 145 * Math.sin(am);
+    marks += WheelArt.icon(banned ? 'banned' : unlearnt ? 'unlearnt' : look.art, ix, iy, 26, {
+      col: banned ? '#ff6677' : unlearnt ? '#9a94a8' : '#fff4d6',
+      img: !banned && !unlearnt && look.img,
+      star: !banned && !unlearnt && look.star,
+      dim: banned
+    });
     const fs = label.length > 9 ? 7 : label.length > 7 ? 8 : 9; // eight sectors are narrow: long names shrink to stay off the icons
-    html += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : sp ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
+    marks += `<text class="wname${banned ? ' wname-banned' : unlearnt ? ' wname-unlearnt' : slot ? ' wname-sig' : ''}" style="font-size:${fs}px" x="${(103 * Math.cos(am)).toFixed(1)}" y="${(103 * Math.sin(am)).toFixed(1)}">${label}</text>`;
   });
+  html += WheelArt.lines(WHEEL_RINGS, ELEMENTS.length) + marks + WheelArt.rim(WHEEL_ART_R, ELEMENTS.length);
   // The centre is the category's free Action (Attack / Guard / Grapple)
   const act = ACTIONS[cat],
     ph = physOf(who),
@@ -8424,8 +8894,10 @@ function buildWheelSvg(who, cat) {
           ? 'this round: block blows, counter an Attack'
           : 'beats a Guard; ' + Math.max(1, Math.round(ph.atk * ACT_RULES.grappleOther)) + ' dmg otherwise';
   html +=
-    `<g class="whub"><title>${act.name} · free · ${stat}</title><circle class="wcentre" r="36"/>` +
-    `<text class="wcentre-ico" y="-4">${act.icon}</text><text class="whub-name" y="16">${act.name}</text></g>`;
+    `<g class="whub"><title>${act.name} · free · ${stat}</title>` +
+    WheelArt.hub(34) +
+    WheelArt.icon(act.id, 0, -7, 24, { col: '#f0cc6a' }) +
+    `<text class="whub-name" y="15">${act.name}</text></g>`;
   svg.innerHTML = html;
 }
 function onWheelTap(e) {
@@ -8444,28 +8916,39 @@ function onWheelTap(e) {
 function canSkin(who) {
   const st = gs[who],
     k = knownOf(who);
-  return !(k && !k.skin) && !catLocked(who, 'protect') && st.mana >= skinOf(who).cost;
+  return (
+    !(k && !k.skin) && !!slotOf(who, 'skin') && !catLocked(who, 'protect') && st.mana >= skinOf(who).cost
+  );
 }
 function castSkin() {
   const who = gs.turnPlayer,
     sk = skinOf(who);
   if (!canSkin(who)) return;
-  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: 1 };
+  // A skin is cast with the outer ring's ritual (4 pairs), so it isn't a sure thing
+  const spell = { name: sk.name, icon: sk.icon, element: 'earth', col: sk.col, tier: SKIN_MG_TIER };
   gs.busy = true;
-  launchBuffTileMatch(spell, 'stoneskin', who, ok =>
-    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok })
-  );
+  const done = ok =>
+    chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
+  if (kidCast()) done(true);
+  else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
-function executeSkin(who) {
-  const st = gs[who],
-    sk = skinOf(who),
+function executeSkin(who, action) {
+  const sk = skinOf(who),
+    to = sk.share === 'self' ? who : protectTarget(who, action || {}),
+    st = gs[to],
     on = skinOn(st),
-    x = seatX(who);
-  if (on)
-    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it
-  else
+    x = seatX(to);
+  // Steelhide is one at a time: casting it on someone new takes it off whoever had it
+  if (sk.share === 'one')
+    skinsCastBy(who)
+      .filter(s => s.w !== to)
+      .forEach(s => (gs[s.w].effects = gs[s.w].effects.filter(e => e !== s.e)));
+  if (on && on.id === sk.id && on.from === who)
+    on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it (one of a kind on a wizard: no stacking)
+  else {
+    if (on) st.effects = st.effects.filter(e => e !== on); // one skin a wizard: the new one replaces it
     addEffect(
-      who,
+      to,
       {
         id: sk.id,
         type: 'skin',
@@ -8480,8 +8963,9 @@ function executeSkin(who) {
       },
       who
     );
+  }
   addFloat(x, bH * 0.3, sk.icon + ' ' + sk.name + ' ' + sk.soak, sk.col, 14);
-  vfxPhaseIn(x, wizMidY(who), [sk.col, sk.col, '#ffffff'], 14);
+  vfxPhaseIn(x, wizMidY(to), [sk.col, sk.col, '#ffffff'], 14);
 }
 function castAction(cat) {
   const who = gs.turnPlayer;
@@ -8490,7 +8974,11 @@ function castAction(cat) {
 }
 function castElemental(cat, elemId, tier, self) {
   const who = gs.turnPlayer;
-  const sp = self ? null : sigAt(who, cat, elemId);
+  const slot = self ? null : slotAt(who, cat, elemId);
+  if (slot && slot.kind === 'skin') return castSkin();
+  if (slot && slot.kind === 'cleanse') return castElemental(cat, elemId, tier, true);
+  if (slot && slot.kind === 'seal') return castElemental('protect', elemId, 1, true);
+  const sp = slot && slot.sp;
   if (sp) {
     castSignature(sp.id, tier);
     return;
@@ -8499,9 +8987,12 @@ function castElemental(cat, elemId, tier, self) {
   if (
     seal
       ? !canSeal(who)
-      : elemCost(who, cat, tier) > gs[who].mana ||
-        catLocked(who, cat) ||
-        (self ? cleanseUnlearnt(who, tier) : elemForbidden(who, elemId, cat) || ringUnlearnt(who, tier))
+      : self
+        ? !canCleanse(who, tier)
+        : elemCost(who, cat, tier) > gs[who].mana ||
+          catLocked(who, cat) ||
+          elemForbidden(who, elemId, cat) ||
+          ringUnlearnt(who, tier)
   )
     return;
   const el = elemById(elemId);
@@ -8513,9 +9004,10 @@ function castElemental(cat, elemId, tier, self) {
     tier,
     glyphs: cat === 'damage' ? ELEM_GLYPHS[elemId] : undefined
   };
-  const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier, self, ok });
+  const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier: mgTakeTier(tier), self, ok });
   gs.busy = true;
-  if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
+  if (kidCast()) commit(true);
+  else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
   else ELEM_MINIGAME[elemId](spell, commit);
 }
@@ -8534,6 +9026,10 @@ function hitsAllFoes(who, action) {
 }
 // Who a strike lands on: its target, then (for a Greater strike) every other foe
 function strikeTargets(who, action) {
+  const r = duelStrikeTargets(who, action);
+  return fieldHooks ? fieldHooks.strikeTargets(who, action, r) : r;
+}
+function duelStrikeTargets(who, action) {
   const foes = foesOf(who);
   if (!hitsAllFoes(who, action) || !foes.includes(action.target)) return [action.target];
   return [action.target]
@@ -8549,6 +9045,7 @@ function fanOut(who, tgts, proj, col) {
 
 // After the ritual: with more than one foe, the picker taps who the spell is aimed at
 function chooseTarget(who, action) {
+  if (fieldHooks && fieldHooks.chooseTarget(who, action)) return; // a field battle: aimed on the map
   const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
   const done = t => {
     action.target = t;
@@ -8651,9 +9148,13 @@ function castSignature(id, tier) {
     const commit = ok =>
       chooseTarget(
         who,
-        Object.assign({ type: 'el', cat: el.cat, elem: elemId, tier, sig: id, ok }, call ? { call } : {})
+        Object.assign(
+          { type: 'el', cat: el.cat, elem: elemId, tier: mgTakeTier(tier), sig: id, ok },
+          call ? { call } : {}
+        )
       );
-    if (el.cat === 'dispel') launchDispelPattern(spell, commit);
+    if (kidCast()) commit(true);
+    else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
     else launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   };
@@ -8818,6 +9319,7 @@ function executeSeal(who) {
   anim(who, 'shield', 700);
 }
 function executeElemental(who, action, cb) {
+  if (fieldHooks) fieldHooks.acting(who, action);
   const st = gs[who],
     x = seatX(who);
   if (inGate(who)) {
@@ -8999,7 +9501,7 @@ function executeElemental(who, action, cb) {
     return;
   }
   if (action.skin) {
-    executeSkin(who);
+    executeSkin(who, action);
     combatTimeout(cb, 900);
     return;
   }
@@ -9023,6 +9525,15 @@ function executeAction(who, action, cb) {
     // A stance for this round only: no bubble, no layer
     addFloat(x, bH * 0.3, '🛡 Guards', '#d8dde8', 14);
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
+    const st = gs[who];
+    if (action.potion && st.potions > 0) {
+      // a Hallowmark potion, drunk behind his guard
+      st.potions--;
+      const g = gearOf(who) || {};
+      addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
+      elemHeal(who, Math.round(st.maxHp * (g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
+    }
     combatTimeout(cb, 600);
     return;
   }
@@ -9095,9 +9606,9 @@ function executeAction(who, action, cb) {
       seatX(tgt),
       wizMidY(tgt),
       'arrow',
-      '#d8c8a0',
-      () =>
-        elemStrike(who, [tgt], {
+      gearOf(who) && gearOf(who).unravel ? '#bfe6ff' : '#d8c8a0',
+      () => {
+        const res = elemStrike(who, [tgt], {
           elem: 'earth',
           tier: 2,
           power,
@@ -9108,19 +9619,28 @@ function executeAction(who, action, cb) {
           vfx: c => {
             spawnParts(c.tx, c.ty, '#d8c8a0', 8);
           }
-        }),
+        });
+        // Hallowmark's enchanted bolts: a bolt that lands also unravels a magic ward
+        const g = gearOf(who),
+          r = res && res[0],
+          hit = r && !r.miss ? r.tgt : null;
+        if (g && g.unravel && hit && !gs[hit].out && hasWardOfKind(gs[hit], 'magic')) {
+          addFloat(seatX(hit), bH * 0.34, '✴ Warded bolt', '#bfe6ff', 12);
+          elemWardDispel(hit, 'arcane', g.unravel, 1);
+        }
+        if (hit) silenceStaffHit(who, hit);
+      },
       { arc: 0.06 }
     );
     combatTimeout(cb, 1100);
     return;
   }
-  // Forge-fists (`forgefist` buff, a forge mage's): every Attack also lands `fire` magic fire damage, after the blow
-  // (so a Guard that blocks the blow blocks the fire too, and a ward stops the fire but not the blow)
+  // Forge-fists (`forgefist` buff, a forge mage's): every Attack that lands also burns for `fire` magic fire
+  // damage, after the blow, on whoever the blow landed on (so a Guard, a dodge or Foresight that stops the blow
+  // stops the fire too, and a ward stops the fire but not the blow)
   const forge = effectsOf(gs[who], 'forgefist')[0];
   lunge(who, 0.24, () => {
-    const hpBefore = gs[tgt].hp,
-      guarded = isGuarding(tgt);
-    elemStrike(who, [tgt], {
+    const res = elemStrike(who, [tgt], {
       elem: 'earth',
       tier: 2,
       power,
@@ -9133,9 +9653,13 @@ function executeAction(who, action, cb) {
         spawnParts(c.tx, c.ty, '#c8a070', 6);
       }
     });
-    if (forge && !guarded && !isVanished(tgt) && !gs[tgt].out && hpBefore > 0) {
-      spawnParts(seatX(tgt), wizMidY(tgt), '#ff8a3a', 14);
-      elemIncoming(tgt, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
+    const r = res && res[0],
+      hit = r && !r.miss ? r.tgt : null;
+    if (hit) silenceStaffHit(who, hit);
+    runedBladeHit(who, r);
+    if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
+      spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
+      elemIncoming(hit, forge.fire, 'fire', '🔥', '#ff8a3a', false, null, true, 0, 'magic');
     }
   });
   combatTimeout(cb, 1000);
@@ -9337,7 +9861,8 @@ function executeSignature(who, sp, action, cb) {
   }
   if (el.kind === 'buff') {
     const mine = el.effect.type === 'minion'; // minions always serve their owner
-    addEffect(mine ? who : ally, effect({ kind: el.effect.kind || 'buff' }), who);
+    // a lasting spell: its caster pays SPELL_UPKEEP for it at every round end (spellUpkeep)
+    addEffect(mine ? who : ally, effect({ kind: el.effect.kind || 'buff', upkeep: true }), who);
     // A buff that also raises a light ward (Blink) — never replaces a stronger ward already up
     if (el.ward && !(hasWard(as) && as.shieldHp >= el.ward)) {
       raiseWard(ally, el.elem, el.ward, 0, true, sp.id);
@@ -9375,7 +9900,7 @@ function executeSignature(who, sp, action, cb) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
         VFX.resisted(tx);
       } else {
-        const eff = effect({ kind: 'curse' });
+        const eff = effect({ kind: 'curse', upkeep: true }); // a lasting spell: its caster keeps it up (spellUpkeep)
         if (!eff.elem) eff.elem = el.elem; // a curse's ticks meet wards as its element
         if (eff.type === 'spellbind') {
           eff.cat = mostUsedCat(ts);
@@ -9391,7 +9916,8 @@ function executeSignature(who, sp, action, cb) {
               tgt,
               Object.assign({ name: sigName(sp), icon: sigIcon(sp), tier: el.tier, elem: el.elem }, x, {
                 id: sp.id + '-' + x.type,
-                kind: 'curse'
+                kind: 'curse',
+                tied: sp.id // goes when the curse it came with goes (its upkeep is the curse's)
               }),
               who
             );
@@ -9541,6 +10067,7 @@ function canSeal(who) {
   return (
     !catUnlearnt(who, 'protect') &&
     sealTargetable(who) &&
+    !!sealSlot(who) &&
     !catLocked(who, 'protect') &&
     !hasFreeSpell(who) &&
     gs[who].mana >= sealCost(who)
@@ -9581,7 +10108,7 @@ function wardBoostTo(hp, power) {
   return Math.max(hp, Math.min(hp + power, Math.round(power * WARD_RULES.boostCap)));
 }
 // noBoost: a buff's light side-ward (Blink) never tops up or layers, only raises (or replaces) the outer one
-// sig: a signature ward's id (its twist: Flame Shield, Stoneskin, …), set on whichever layer it lands on
+// sig: a signature ward's id (its twist: Flame Shield, Stonehide, …), set on whichever layer it lands on
 function raiseWard(who, elem, power, retaliate, noBoost, sig) {
   const st = gs[who],
     el = elemById(elem),
@@ -9843,7 +10370,7 @@ function strikeKind(o) {
 } // every element is magic; physical blows say so (dmgKind)
 function wardKind(type) {
   return 'magic';
-} // every ward stops magic only; blows are soaked by a skin spell (Ironskin) or turned by a Guard
+} // every ward stops magic only; blows are soaked by a skin spell (Steelhide) or turned by a Guard
 // The outermost ward layer of this kind: -1 for the outer layer, an index into wardInner, or null
 function wardLayerOfKind(st, kind) {
   if (!hasWard(st)) return null;
@@ -9852,7 +10379,7 @@ function wardLayerOfKind(st, kind) {
     if (wardKind(st.wardInner[i].type) === kind) return i;
   return null;
 }
-// Ironskin (and Barkskin, Stoneskin): a buff that soaks physical damage until it's used up or dispelled
+// Steelhide (and Oakhide, Stonehide): a buff that soaks physical damage until it's used up or dispelled
 function soakSkin(tgt, dmg) {
   const ts = gs[tgt],
     sk = skinOn(ts);
@@ -10007,8 +10534,9 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
 // Bewitch, the caster's boosts (Empower, Frenzy, Weave) and recoil apply once for the whole cast.
 function elemStrike(who, tgts, o) {
   const p = strikePrep(who, tgts, o);
-  p.tgts.forEach(t => strikeOne(who, t, o, p.b));
+  const res = p.tgts.map(t => strikeOne(who, t, o, p.b)); // how each landed: {tgt, miss} or {tgt, dmg}
   if (o.recoil) elemFloatDmg(who, o.recoil, '💥', '#ff6644');
+  return res;
 }
 // An arcane strike: resolved up front (dodge, Vanish, resistances — once for the whole strike),
 // then each target's damage arrives as a volley of ARCANE_ORB_DMG-point hits, one per orb.
@@ -10095,8 +10623,12 @@ function strikePrep(who, tgts, o) {
 }
 function strikeOne(who, tgt, o, b) {
   const r = strikeResolve(who, tgt, o, b);
-  if (r.miss) return strikeMiss(who, r, o);
+  if (r.miss) {
+    strikeMiss(who, r, o);
+    return r;
+  }
   strikeFinish(who, r, o, b, strikeChunk(who, r, o, r.dmg));
+  return r;
 }
 // How much a strike deals this target, or how it misses. Rolls and spends, but draws nothing.
 function strikeResolve(who, tgt, o, b) {
@@ -10193,13 +10725,13 @@ function strikeMiss(who, r, o) {
   } else {
     addFloat(tx, bH * 0.28, r.miss === 'vanish' ? '👻 Missed!' : '🔮 Absorbed!', '#ffcc44', 15);
     if (r.miss === 'vanish') VFX.vanished(tx);
-    else VFX.absorbed(tx, elemById(o.elem).col);
+    else VFX.absorbed(tx, hitLook(o.elem, strikeKind(o)).col);
   }
   anim(who, 'cast', 600);
 }
 // One hit of a strike's damage (the whole of it, or one orb's share of an arcane volley)
 function strikeChunk(who, r, o, dmg, wear) {
-  const el = elemById(o.elem);
+  const el = hitLook(o.elem, strikeKind(o));
   // Infernal Mantle: the whole hit goes around the ward; otherwise a blast strike's blast does
   return elemIncoming(
     r.tgt,
@@ -10308,7 +10840,7 @@ function strikeFinish(who, r, o, b, hit) {
   const tgt = r.tgt,
     ts = gs[tgt],
     tx = seatX(tgt),
-    el = elemById(o.elem);
+    el = hitLook(o.elem, strikeKind(o));
   const burn = (o.elem === 'lightning' ? ELEM_LIGHTNING_BURN[(o.tier || 2) - 1] : 0) + b.burn;
   const ctx = vfxCtx(who, tgt);
   ctx.dmg = r.dmg;
@@ -10437,14 +10969,14 @@ function elemTickEffects(who) {
       (!hasWard(st) && !guardingFor(who).length && !(e.dmgKind === 'physical' && skinOn(st)))
     ) {
       if (e.bypassWard && hasWard(st)) addFloat(x, bH * 0.3, e.icon + ' Seeps past the ward!', '#99dd55', 11);
-      elemFloatDmg(who, dmg, e.icon, '#cc88ff');
+      elemFloatDmg(who, dmg, e.icon, e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff');
     } else
       elemIncoming(
         who,
         dmg,
         e.elem || 'arcane',
         e.icon,
-        '#cc88ff',
+        e.dmgKind === 'physical' ? PHYSICAL_LOOK.col : '#cc88ff',
         true,
         null,
         false,
@@ -10482,12 +11014,12 @@ function elemTickEffects(who) {
         .filter(m => m.dmg && !(guarding && isBody(m)))
         .forEach(m => {
           // a totem doesn't strike; guarding bodies don't either
-          const el = elemById(m.elem || 'earth');
+          const el = hitLook(m.elem, 'physical');
           dmgSource = owner;
           const bonus = m.minion === 'skeleton' ? danse : 0;
           // A minion's strike is a strike: Vanish, Blink's dodge, Foresight, resistance and vulnerability all
           // meet it as they meet the owner's own (strikeResolve). Retaliation and element riders don't.
-          // It's a blow (physical): a Guard blocks it, Ironskin soaks it, a ward doesn't stop it.
+          // It's a blow (physical): a Guard blocks it, Steelhide soaks it, a ward doesn't stop it.
           if (MINION_STRIKES_ARE_STRIKES) {
             const mo = { power: m.dmg + bonus, elem: m.elem || 'earth', dmgKind: 'physical' };
             const r = strikeResolve(owner, who, mo, { mult: 1, bonus: 0 });
@@ -10527,12 +11059,30 @@ function elemTickEffects(who) {
 // ── OPTIONS (⚙ on the title screen; kept in this browser) ──
 // longDuels: 'draw' ends a duel that reaches roundLimit as a draw; 'sudden' starts sudden death instead
 // diff / ai: ritual difficulty (diffName) and opponent AI (aiDifficulty)
-const GAME_OPTIONS = { longDuels: 'draw', roundLimit: 50, diff: 'normal', ai: 'normal', music: true }; // music: battle music on/off
+const GAME_OPTIONS = {
+  longDuels: 'draw',
+  roundLimit: 50,
+  diff: 'normal',
+  ai: 'normal',
+  music: true,
+  castSfx: true,
+  glyphSound: 'wizard'
+}; // music: battle music on/off; castSfx: the casting minigames' soundscapes; glyphSound: 'wizard' / 'witch' / 'chime' / 'off' (GLYPH SOUNDS)
 try {
   Object.assign(GAME_OPTIONS, JSON.parse(localStorage.getItem('wd-options') || '{}'));
 } catch (e) {}
 diffName = GAME_OPTIONS.diff;
 aiDifficulty = GAME_OPTIONS.ai;
+// The Options screen's Difficulty row shows and sets the active player's own (the device's for a guest)
+function showDiffChoice() {
+  const me = typeof Profiles !== 'undefined' && Profiles.active();
+  diffName = ritualDiff(null);
+  document
+    .querySelectorAll('.diff-btn')
+    .forEach(b => b.classList.toggle('active', b.dataset.diff === diffName));
+  const lab = document.getElementById('op-diff-name');
+  if (lab) lab.textContent = me ? 'Difficulty for ' + me.name : 'Difficulty (this device)';
+}
 function saveOptions() {
   try {
     localStorage.setItem('wd-options', JSON.stringify(GAME_OPTIONS));
@@ -10558,17 +11108,85 @@ function incomeDrainOf(who) {
 // Skins need upkeep (SKIN_UPKEEP mana at every round end, after income) or they fade: against a wizard
 // who rarely throws blows it isn't worth it, so you stay with magic; against fighters or minions it pays.
 let SKIN_UPKEEP = 1;
+// The caster pays for every skin of theirs still up (an Oakhide on each of three allies is 3 a round);
+// their own first, and any they can't pay for fades.
 function skinUpkeep(who) {
-  const st = gs[who],
-    sk = effectsOf(st, 'skin')[0];
-  if (!sk || !SKIN_UPKEEP) return;
-  if (st.mana >= SKIN_UPKEEP) {
-    st.mana -= SKIN_UPKEEP;
-    return;
-  }
-  st.effects = st.effects.filter(e => e !== sk);
+  const st = gs[who];
+  if (!SKIN_UPKEEP) return;
+  skinsCastBy(who)
+    .sort((a, b) => (a.w === who ? -1 : 0) - (b.w === who ? -1 : 0))
+    .forEach(({ w, e }) => {
+      if (st.mana >= SKIN_UPKEEP) {
+        st.mana -= SKIN_UPKEEP;
+        return;
+      }
+      gs[w].effects = gs[w].effects.filter(f => f !== e);
+      if (!simMode)
+        addFloat(seatX(w), bH * 0.24, '🛡 ' + (e.name || 'Steelhide') + ' fades (no upkeep)', '#b8c4d4', 12);
+    });
+}
+// Every lasting spell needs upkeep (the user's rule): a buff, a curse or a summoning stays in play only
+// while its caster pays SPELL_UPKEEP mana for it at every round end, after income, like a skin. Regen on an
+// ally, Entangle on a foe and Valdris's skeletons are all paid for by whoever cast them; a band of minions
+// from one spell is one upkeep. The caster's own come first; whatever they can't pay for fades. A caster who
+// falls can't keep anything up: it all fades with them (dropFallenUpkeep). Strike riders (scorch, drench,
+// a DoT from a strike), hired bodyguards, Infernal Mantle and skins (which have SKIN_UPKEEP) aren't spells
+// kept in play this way.
+let SPELL_UPKEEP = 1;
+// What `who` is keeping up: [{w, list}], one per spell (all of one summoning's minions together)
+function upkeepOf(who) {
+  const out = [];
+  PLAYERS.forEach(w => {
+    const st = gs[w];
+    if (!st || st.out) return;
+    (st.effects || []).forEach(e => {
+      if (!e.upkeep || e.from !== who) return;
+      const g = e.type === 'minion' && out.find(o => o.w === w && o.list[0].id === e.id);
+      if (g) g.list.push(e);
+      else out.push({ w, list: [e] });
+    });
+  });
+  return out;
+}
+function upkeepLoad(who) {
+  return SPELL_UPKEEP ? upkeepOf(who).length * SPELL_UPKEEP : 0;
+}
+function dropUpkept(w, list, why) {
+  const st = gs[w],
+    ids = list.map(e => e.id);
+  st.effects = st.effects.filter(
+    e => !list.includes(e) && !(e.tied && ids.includes(e.tied) && e.from === list[0].from)
+  );
+  syncMinionVisuals(st);
   if (!simMode)
-    addFloat(seatX(who), bH * 0.24, '🛡 ' + (sk.name || 'Ironskin') + ' fades (no upkeep)', '#b8c4d4', 12);
+    addFloat(
+      seatX(w),
+      bH * 0.24,
+      (list[0].icon || '✦') + ' ' + (list[0].name || 'Spell') + ' fades (' + why + ')',
+      '#b8c4d4',
+      12
+    );
+}
+function spellUpkeep(who) {
+  const st = gs[who];
+  if (!SPELL_UPKEEP) return;
+  upkeepOf(who)
+    .sort((a, b) => (a.w === who ? -1 : 0) - (b.w === who ? -1 : 0))
+    .forEach(({ w, list }) => {
+      if (st.mana >= SPELL_UPKEEP) {
+        st.mana -= SPELL_UPKEEP;
+        return;
+      }
+      dropUpkept(w, list, 'no upkeep');
+    });
+}
+// Spells kept up by a wizard who's down fade with them
+function dropFallenUpkeep() {
+  if (!SPELL_UPKEEP) return;
+  PLAYERS.forEach(c => {
+    if (!gs[c] || !gs[c].out) return;
+    upkeepOf(c).forEach(({ w, list }) => dropUpkept(w, list, 'its caster fell'));
+  });
 }
 function elemIncome(who) {
   return Math.max(0, ELEM_INCOME - incomeDrainOf(who)) + suddenDeathMana();
@@ -10661,11 +11279,37 @@ function guardLow(who) {
   const sp = guardSpell(who);
   return !!sp && guardCount(gs[who]) <= Math.floor(sp.el.effect.max / 2);
 }
+// A lasting spell the AI couldn't keep up out of its income is a waste of mana (spellUpkeep). A minion
+// top-up adds no upkeep (one summoning is one upkeep).
+// Is this signature a lasting spell (it costs upkeep while it's in play)?
+function keptSpell(sp) {
+  const el = sp.el;
+  return !!(
+    SPELL_UPKEEP &&
+    (el.kind === 'buff' || el.kind === 'curse') &&
+    el.effect &&
+    el.effect.type !== 'gate'
+  );
+}
+function canKeepUp(who, sp) {
+  const el = sp.el;
+  if (
+    !SPELL_UPKEEP ||
+    !(el.kind === 'buff' || el.kind === 'curse') ||
+    !el.effect ||
+    el.effect.type === 'gate'
+  )
+    return true;
+  if (el.effect.type === 'minion' && effectsOf(gs[who], 'minion').some(e => e.id === sp.id && e.upkeep))
+    return true;
+  return upkeepLoad(who) + SPELL_UPKEEP <= elemIncome(who) - skinsCastBy(who).length * SKIN_UPKEEP;
+}
 function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
   const st = gs[who],
     ts = gs[tgt],
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
+  if (!canKeepUp(who, sp)) return false;
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
   if (el.kind === 'curse')
     return (
@@ -10732,8 +11376,8 @@ function aiComboPick(who, tgt) {
     if (!elemCanPick(who, 'dispel')) return null;
     let tier = Math.min(3, lasting.length);
     while (tier > 1 && elemCost(who, 'dispel', tier) > me.mana) tier--;
-    return elemCost(who, 'dispel', tier) <= me.mana
-      ? { type: 'el', cat: 'dispel', elem: 'arcane', tier, self: true, target: who, ok }
+    return canCleanse(who, tier)
+      ? { type: 'el', cat: 'dispel', elem: slotOf(who, 'cleanse'), tier, self: true, target: who, ok }
       : null;
   };
   if (effectsOf(me, 'absorbNext').some(e => e.keep)) {
@@ -10830,9 +11474,7 @@ function aiFortress(who, smart) {
   if (!me.wardSealed || wardLayers(me) >= WARD_RULES.layers || _rng() >= AI_FORTRESS.layer * rate)
     return null;
   const opp = gs[aiPickTarget(who)];
-  let els = ELEMENTS.map(e => e.id).filter(
-    e => e !== me.shieldType && !sigAt(who, 'protect', e) && sectorOk(who, 'protect', e, 2)
-  );
+  let els = ELEMENTS.map(e => e.id).filter(e => e !== me.shieldType && plainOk(who, 'protect', e, 2));
   if (!els.length) return null;
   const kindEls = els.filter(e => wardKind(e) === aiWantWardKind(who, aiPickTarget(who)));
   if (kindEls.length) els = kindEls;
@@ -10844,7 +11486,7 @@ function aiFortress(who, smart) {
   while (tier > 2 && !sectorOk(who, 'protect', elem, tier)) tier--;
   return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
 }
-// The free Actions (Attack / Guard / Grapple), and Ironskin: an Action (or skin) for this category, or
+// The free Actions (Attack / Guard / Grapple), and Steelhide: an Action (or skin) for this category, or
 // null to cast instead. Picks are simultaneous, so the AI reads the foe's last pick (lastPick, set in
 // payForAction): it Guards a habitual attacker, Grapples a habitual guard, and Attacks a ward with no skin.
 // Most wizards are poor fighters (atk 3–4), so these stay a sideline next to magic.
@@ -10858,8 +11500,30 @@ const AI_ACTIONS = {
   grappleRead: 0.5,
   skinThreat: 0.35,
   skinCast: 0.6,
-  skinWeight: 0.5
+  skinWeight: 0.5,
+  skinAlly: 0.35 // team games: how often it puts a shareable skin on an ally who needs one
 };
+// Team games: an ally to put my Steelhide or Oakhide on (unskinned, blows coming), or null. Oakhide goes on
+// anyone who lacks one; Steelhide only if mine isn't up anywhere and they're clearly worse off than me.
+function aiSkinAlly(who, smart) {
+  const me = gs[who],
+    sk = skinOf(who),
+    mine = skinsCastBy(who);
+  if (sk.share === 'self' || !canSkin(who) || _rng() >= AI_ACTIONS.skinAlly * (smart ? 1 : 0.5)) return null;
+  if (me.mana < sk.cost + (mine.length + 1) * SKIN_UPKEEP) return null; // keep the upkeep payable
+  if (sk.share === 'one' && mine.length) return null;
+  const threat = Math.max(0, ...foesOf(who).map(physThreat));
+  if (threat < AI_ACTIONS.skinThreat) return null;
+  const frac = w => gs[w].hp / gs[w].maxHp;
+  const mate = alliesOf(who)
+    .filter(a => !skinOn(gs[a]) && !inGate(a) && (sk.share === 'many' || frac(a) < frac(who) - 0.15))
+    .sort((a, b) => frac(a) - frac(b))[0];
+  return mate || null;
+}
+// My Steelhide is on an ally: casting it on myself would take it off them
+function skinLent(who) {
+  return skinOf(who).share === 'one' && skinsCastBy(who).some(s => s.w !== who);
+}
 // a brawler (`aiBrawler`: Gilden's forge mage): Attacks this often, more with forge-fists lit; skins up this often
 const AI_BRAWLER = { attack: 0.55, attackForged: 0.85, skin: 0.75, damageW: 0.6, protectW: 0.4 };
 function aiPhysAction(who, cat, tgt, smart) {
@@ -10901,9 +11565,23 @@ function aiPhysAction(who, cat, tgt, smart) {
         target: tgt,
         ok: _rng() < 0.9
       };
-    if (brawler) return null; // the wheel: his forge-fists buff, or a ward
+    // the wheel: his forge-fists buff, or a ward; with nothing there he can afford, a Guard as for anyone
+    if (brawler && ELEMENTS.some(e => sectorOk(who, 'protect', e.id, 1))) return null;
+    const mate = alliesOf(who).length ? aiSkinAlly(who, smart) : null;
+    if (mate)
+      return {
+        type: 'el',
+        cat: 'protect',
+        skin: true,
+        ally: mate,
+        elem: 'earth',
+        tier: 1,
+        target: tgt,
+        ok: _rng() < (smart ? 0.9 : 0.78)
+      };
     if (
       canSkin(who) &&
+      !skinLent(who) &&
       (!on || on.hp < sk.soak * 0.3) &&
       physThreat(tgt) >= AI_ACTIONS.skinThreat &&
       _rng() < (smart ? AI_ACTIONS.skinCast : AI_ACTIONS.skinCast * 0.5)
@@ -10933,9 +11611,27 @@ function aiPhysAction(who, cat, tgt, smart) {
   }
   return null;
 }
-// Encounters (every foe a fighter): Ironskin when it's down or worn; a Guard when a swordsman (not an
+// Encounters (every foe a fighter): Steelhide when it's down or worn; a Guard when a swordsman (not an
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
-const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6 };
+// bladeWard / bladeWardHp: against a runed blade, ward up (weight) while the magic ward is under that much HP
+const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6, bladeWard: 0.3, bladeWardHp: 12 };
+// Foes whose blows carry magic only a ward stops (a Hallowmark captain's runed blade)
+function bladeFoes(who) {
+  return foesOf(who).filter(f => !gs[f].out && gearOf(f) && gearOf(f).blade);
+}
+// Against a runed blade a magic ward is worth having, even in a fight that's all blows
+function aiBladeWard(who, ok) {
+  const blades = bladeFoes(who);
+  if (!blades.length || wardHpOfKind(gs[who], 'magic') >= AI_ENCOUNTER.bladeWardHp) return null;
+  const bad = blades.map(f => opposedElem(gearOf(f).blade.elem || 'arcane'));
+  const els = ELEMENTS.map(e => e.id).filter(
+    e => wardKind(e) === 'magic' && !bad.includes(e) && plainOk(who, 'protect', e, 1)
+  );
+  if (!els.length) return null;
+  const elem = els.includes(gs[who].shieldType) ? gs[who].shieldType : els[Math.floor(_rng() * els.length)];
+  const tier = sectorOk(who, 'protect', elem, 2) ? 2 : 1;
+  return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
+}
 function aiEncounterProtect(who, tgt, ok) {
   const me = gs[who],
     sk = skinOn(me);
@@ -10949,7 +11645,7 @@ function aiEncounterProtect(who, tgt, ok) {
   );
   if (melee.length && _rng() < AI_ENCOUNTER.guardRead)
     return { type: 'el', cat: 'protect', act: 'guard', target: tgt, ok: true };
-  return null;
+  return aiBladeWard(who, ok);
 }
 // Bodies guard when their master is hurt or about to be hit hard, and in a gang; a totem only guards.
 // Team games: guard the ally the foes went for when they're worse off. AI_MINIONS tunes it.
@@ -11108,8 +11804,8 @@ function elemAIChooseCore(who) {
     // a stack with no ward against one kind of the foe's damage: cover it
     if (smart && roomForLayer && !hasWardOfKind(me, 'magic')) w.protect += 0.4;
   }
-  // A real physical threat and no skin yet: Ironskin is worth a Protection pick
-  if (smart && !skinOn(me) && canSkin(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
+  // A real physical threat and no skin yet: Steelhide is worth a Protection pick
+  if (smart && !skinOn(me) && canSkin(who) && !skinLent(who) && physThreat(tgt) >= AI_ACTIONS.skinThreat)
     w.protect += AI_ACTIONS.skinWeight;
   else {
     if (foesOf(who).some(f => gs[f].mana >= elemCost(f, 'damage', 2))) w.protect += 0.35;
@@ -11159,13 +11855,15 @@ function elemAIChooseCore(who) {
     w.damage *= 0.8;
   }
   // An encounter: every foe is a fighter, all blows, so magic wards and seals are wasted. Protection means
-  // Ironskin (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
+  // Steelhide (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
   const allBlows = smart && foesOf(who).every(isFighter);
   if (allBlows) {
     const sk = skinOn(me),
       skinWant = canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5);
     delete w.seal;
     w.protect = skinWant ? AI_ENCOUNTER.skin : AI_ENCOUNTER.protect;
+    if (bladeFoes(who).length && wardHpOfKind(me, 'magic') < AI_ENCOUNTER.bladeWardHp)
+      w.protect += AI_ENCOUNTER.bladeWard;
     if (guardSp && guardLow(who)) w.protect += 1.2;
     if (me.hp < me.maxHp * 0.35) w.protect += 0.3;
     w.dispel = myCurses ? 0.5 : hexes ? 0.25 * hexes : 0;
@@ -11214,10 +11912,11 @@ function elemAIChooseCore(who) {
     }
   }
 
-  // Each sector of the wheel is a plain element or one of this character's signature spells
-  const sectors = ELEMENTS.map(e => ({ elem: e.id, sp: sigAt(who, cat, e.id) })).filter(x =>
-    sectorOk(who, cat, x.elem, 1)
-  );
+  // Each sector of the wheel is a plain element or one of this character's signature spells (the hide,
+  // Cleanse and Seal sectors are weighed above, through their own picks)
+  const sectors = ELEMENTS.map(e => ({ elem: e.id, slot: slotAt(who, cat, e.id) }))
+    .filter(x => (!x.slot || x.slot.kind === 'sig') && sectorOk(who, cat, x.elem, 1))
+    .map(x => ({ elem: x.elem, sp: x.slot ? x.slot.sp : null }));
   let plain = sectors.filter(x => !x.sp);
   let sigs = sectors.filter(x => x.sp && aiSigSensible(who, x.sp, tgt));
   if (allBlows && cat === 'protect') {
@@ -11231,12 +11930,12 @@ function elemAIChooseCore(who) {
     );
     if (!sigs.length) return { type: 'el', cat: 'protect', act: 'guard', target: tgt, ok: true };
   }
-  const cleanseOk = cat === 'dispel' && myCurses && elemCost(who, 'dispel', 1) <= me.mana;
+  const cleanseOk = cat === 'dispel' && myCurses && canCleanse(who, 1);
   // Cleanse at the ring that clears what's on us (1 / 2 / all), or the biggest we can afford
   const cleanse = () => {
     let tier = smart ? Math.min(3, cursesOf(me).length) : 1;
     while (tier > 1 && elemCost(who, 'dispel', tier) > me.mana) tier--;
-    return { type: 'el', cat, elem: 'arcane', tier, self: true, target: who, ok };
+    return { type: 'el', cat, elem: slotOf(who, 'cleanse'), tier, self: true, target: who, ok };
   };
   if (cleanseOk && ((smart && effectsOf(me, 'bewitch').length) || (!oppWard && !oppBuffs)) && _rng() < 0.7)
     return cleanse();
@@ -11514,8 +12213,48 @@ function timeUp() {
 // 3–4 seats: whoever lands a knock-out claims a bounty, so allies race each other for the kill
 const ELEM_KO_BOUNTY = { hp: 12, mana: 5 };
 // 3–4 seats: knock out every seat at 0 HP; the duel ends when one team (or nobody) is left
+// Durin's binding in a Delve fight: once a round, an Echo foe at half its HP or less, while he stands
+function exploreBind() {
+  const B = exploreFight && exploreFight.bind;
+  if (!B || gs.bindRound === gs.round) return;
+  const me = seatTeam('p1');
+  const by = PLAYERS.find(
+    w => gs[w] && !gs[w].out && gs[w].hp > 0 && seatTeam(w) === me && seatKey(w) === B.by
+  );
+  if (!by) return;
+  const foes = PLAYERS.filter(w => gs[w] && seatTeam(w) !== me);
+  for (let i = 0; i < foes.length; i++) {
+    const w = foes[i],
+      st = gs[w];
+    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
+    // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
+    if ((B.never || []).includes(seatKey(w))) continue;
+    const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',
+      cost = (B.cost && B.cost[seatKey(w)]) || 1;
+    if (!(B.runes[rune] >= cost)) continue;
+    B.runes[rune] -= cost;
+    B.used[rune] = (B.used[rune] || 0) + cost;
+    B.bound.push(i);
+    gs.bindRound = gs.round;
+    st.hp = 0;
+    st.bound = true;
+    addFloat(seatX(w), bH * 0.22, '✨ Bound by ' + seatCfg(by).name + '!', '#ffe28a', 15);
+    if (!simMode)
+      vfxRing(seatX(w), wizFeetY(), ['#ffe28a', '#fff2b0', '#e2b84c'], 26, {
+        r: 0.1,
+        ry: 0.03,
+        spd: 0.5,
+        lift: -0.4,
+        out: false,
+        noGrav: true,
+        dec: 0.012
+      });
+    return;
+  }
+}
 function eliminateSeats() {
   dmgSource = null;
+  exploreBind();
   const down = activeSeats().filter(w => gs[w].hp <= 0);
   down.forEach((w, i) => {
     const st = gs[w];
@@ -11539,6 +12278,7 @@ function eliminateSeats() {
       ks = k && gs[k];
     if (!ks || ks.out || ks.hp <= 0 || (!ELEM_KO_BOUNTY.hp && !ELEM_KO_BOUNTY.mana)) return;
     if (seatCfg(w).fighter || seatCfg(k).fighter) return; // encounters: no bounty either way
+    if (gs[w].bound) return;
     const hp0 = ks.hp,
       mana0 = ks.mana;
     ks.hp = Math.min(ks.maxHp, ks.hp + ELEM_KO_BOUNTY.hp);
@@ -11588,6 +12328,7 @@ function eliminateSeats() {
 }
 // Results of a 3–4 wizard duel: the winner(s), then everyone else by when they were knocked out
 function showMultiEnd(team) {
+  if (fieldHooks) return fieldHooks.battleEnd(team);
   if (gameEnded) return;
   gameEnded = true;
   gs.myTurn = false;
@@ -11607,7 +12348,11 @@ function showMultiEnd(team) {
       foeLeft: foeSeats.reduce((t, w) => t + (gs[w].out ? 0 : Math.max(0, gs[w].hp)), 0) / foeMax,
       hpEnd: Math.max(0, gs.p1.hp),
       maxHp: gs.p1.maxHp,
-      rounds: gs.round
+      rounds: gs.round,
+      // each foe seat's HP left (as a share of its max), and the ones Durin bound (by foe index)
+      foeHp: foeSeats.map(w => (gs[w].out ? 0 : Math.max(0, gs[w].hp) / gs[w].maxHp)),
+      bound: exploreFight.bind ? exploreFight.bind.bound.slice() : [],
+      runesUsed: exploreFight.bind ? Object.assign({}, exploreFight.bind.used) : {}
     };
     setTimeout(() => {
       battleRunning = false;
@@ -12098,25 +12843,107 @@ function setDpadVisible(v) {
 // 8 tiles (4 glyph pairs) arranged in a ring. 3 strikes before failure.
 // ── MINIGAME PACING (shared) ───────────────────────────────
 // Every casting minigame: MG_WATCH_MS to study the glyphs, then MG_INPUT_S to enter them.
-const MG_WATCH_MS = 5000,
-  MG_INPUT_S = 5;
-// Glyph count follows cast strength: spell.tier 1 (inner ring) … 3 (outer ring) → 2…4 glyphs.
-// Casts without a tier use the middle ring.
-function mgSeqLen(spell) {
-  return Math.max(1, Math.min(3, spell.tier || 2)) + 1;
+// They're set per cast by mgPace (the first line of every glyph launcher): 5 s and 5 s for up to
+// four glyphs; a longer hard-mode sequence gets more of both (MG_STEP_MS a glyph, MG_CHUNK_GAP_MS
+// between chunks, a second to enter each glyph and two to spare).
+let MG_WATCH_MS = 5000,
+  MG_INPUT_S = 5,
+  MG_GLYPH_MS = 2500; // every sequence glyph stays on screen at least this long
+// Hard mode is a memory game like recalling a telephone number: inner / middle / outer ring ask for
+// 3 / 4 / 5 glyphs (one more than normal; 4 / 5 / 7 was too hard: the user could only cast the inner
+// ring), five shown in chunks (MG_CHUNKS: 3+2) with a pause between, repeats allowed but never the
+// same glyph twice running, and the keyboard shows all twelve. Easy and normal stay 2 / 3 / 4.
+const MG_HARD_LEN = [3, 4, 5],
+  MG_CHUNKS = { 5: [3, 2], 6: [3, 3], 7: [3, 4] },
+  MG_STEP_MS = 1100,
+  MG_CHUNK_GAP_MS = 700;
+// The cast in progress: {tier, n, chunks} (null for the tile match), and the ring a partly woven
+// hard-mode cast landed at (mgLanded, read once by mgTakeTier).
+let mgCur = null,
+  mgLanded = null;
+function mgTierOf(spell) {
+  return Math.max(1, Math.min(3, spell.tier || 2));
 }
-// Easy: the spell's canonical word (spell.glyphs overrides it), trimmed to length. Normal/hard: random from the spell's glyphs.
+// Glyph count follows cast strength: spell.tier 1 (inner ring) … 3 (outer ring). Casts without a tier
+// use the middle ring.
+function mgSeqLen(spell) {
+  const t = mgTierOf(spell);
+  return diffName === 'hard' ? MG_HARD_LEN[t - 1] : t + 1;
+}
+// Whose difficulty a cast plays at: each player's profile keeps their own (Profiles.diffOf); a guest
+// seat, or no profiles, uses the device's Options. A practical or an Explore fight is the active
+// profile's; in a match, the seat that's casting.
+function ritualDiff(who) {
+  try {
+    if (typeof Profiles !== 'undefined') {
+      const d = Profiles.diffOf(who, GAME_OPTIONS.diff);
+      if (d) return d;
+    }
+  } catch (e) {}
+  return GAME_OPTIONS.diff;
+}
+function castingSeat() {
+  if (mgStandalone || exploreFight || trainingMode) return null; // the active profile
+  return (gs && gs.turnPlayer) || 'p1';
+}
+function mgPace(spell) {
+  diffName = ritualDiff(castingSeat()); // every minigame starts here (the tile match through mgTilePace)
+  mgLanded = null;
+  const n = spell ? mgSeqLen(spell) : 0;
+  mgCur = spell ? { tier: mgTierOf(spell), n, chunks: (n > 4 && MG_CHUNKS[n]) || [n] } : null;
+  MG_GLYPH_MS = 2500;
+  if (n > 4) {
+    MG_WATCH_MS = 300 + (n - 1) * MG_STEP_MS + (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS + MG_GLYPH_MS;
+    MG_INPUT_S = n + 2;
+  } else {
+    MG_WATCH_MS = 5000;
+    MG_INPUT_S = 5;
+  }
+}
+// Which chunk sequence glyph i is in (0 with no chunks)
+function mgChunkOf(i, n) {
+  if (!mgCur || mgCur.n !== n) return 0;
+  let c = 0,
+    end = mgCur.chunks[0];
+  while (i >= end && c < mgCur.chunks.length - 1) end += mgCur.chunks[++c];
+  return c;
+}
+// The extra wait before glyph i: a pause after each finished chunk
+function mgGapBefore(i) {
+  return mgCur ? mgChunkOf(i, mgCur.n) * MG_CHUNK_GAP_MS : 0;
+}
+// Easy: the spell's canonical word (spell.glyphs overrides it), trimmed to length. Normal/hard: random
+// from the spell's glyphs; hard never repeats a glyph straight after itself.
 function mgSeq(spell, canon, spellIdx) {
   const n = mgSeqLen(spell);
-  return diffName === 'easy'
-    ? (spell.glyphs || canon).slice(0, n)
-    : Array.from({ length: n }, () => spellIdx[Math.floor(_rng() * spellIdx.length)]);
+  if (diffName === 'easy') return (spell.glyphs || canon).slice(0, n);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const pool =
+      diffName === 'hard' && i > 0 && spellIdx.length > 1 ? spellIdx.filter(g => g !== out[i - 1]) : spellIdx;
+    out.push(pool[Math.floor(_rng() * pool.length)]);
+  }
+  return out;
 }
-// Every sequence glyph stays on screen for at least MG_GLYPH_MS (half the watch window).
-const MG_GLYPH_MS = MG_WATCH_MS / 2;
-// Stagger n glyph spawns across the watch window, leaving `tail` ms to study the last one.
+// Stagger n glyph spawns across the watch window, leaving `tail` ms to study the last one. Add
+// mgGapBefore(i) to glyph i's spawn time for the chunk pauses.
 function mgSpawnInterval(n, delay, tail) {
-  return n > 1 ? (MG_WATCH_MS - delay - tail) / (n - 1) : 0;
+  const gaps = mgCur && mgCur.n === n ? (mgCur.chunks.length - 1) * MG_CHUNK_GAP_MS : 0;
+  return n > 1 ? (MG_WATCH_MS - delay - tail - gaps) / (n - 1) : 0;
+}
+// Partial credit (glyph games, every difficulty): a broken sequence still goes off at the strongest
+// lower ring whose whole length was entered (Hard outer: 5-6 right is the middle ring, 4 the inner;
+// Easy / Normal outer: 3 is the middle, 2 the inner).
+function mgPartialTier(got) {
+  if (!mgCur || mgStandalone) return 0;
+  for (let t = mgCur.tier - 1; t >= 1; t--) if (got >= mgSeqLen({ tier: t })) return t;
+  return 0;
+}
+// The ring a cast actually went off at: the ring picked unless it was only partly woven
+function mgTakeTier(tier) {
+  const t = mgLanded;
+  mgLanded = null;
+  return t || tier;
 }
 
 // ── MINIGAME END MOMENT (shared) ───────────────────────────
@@ -12126,6 +12953,211 @@ function mgSpawnInterval(n, delay, tail) {
 // wanted pulses gold, the slot row reveals the rest of the sequence, and a FIZZLED banner
 // says why. Success: a short gold flash and SPELL WOVEN.
 const MG_SYMS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
+
+// ── GLYPH SOUNDS (shared) ──────────────────────────────────
+// Every glyph has its own sound, so the sequence can be heard as well as seen. Each sequence glyph
+// sounds once as it appears in the watch phase (mgHear, called where a minigame first draws it;
+// noise and Dispel's decoys stay silent), and a correct tap (or a tile turned in the tile match) plays its chime. GAME_OPTIONS.glyphSound
+// (Options → Glyph sounds): 'wizard' / 'witch' say the glyph's Wrenford name (the primers' names,
+// ExploreStudy NAMES) in a recorded magical voice (audio/glyphs/<voice>/<index>.mp3, made by
+// tools/sfx/glyph_voices.py) over a soft chime; 'chime' plays the chime alone; 'off'. Until a
+// voice's clips have loaded (mgVoiceLoad, at the first tap and when the option changes), the chime
+// plays alone. The old 'voice' setting means 'wizard'.
+// Chimes: one note of D minor pentatonic per glyph (MG_GLYPH_NOTE, semitones from D4, so any
+// sequence sounds like a tune) in one of four timbres (MG_GLYPH_TONE).
+const MG_GLYPH_WORDS = [
+  'Bolt',
+  'Peak',
+  'Well',
+  'Fork',
+  'Arch',
+  'Knot',
+  'Moon',
+  'Star',
+  'Wheel',
+  'Seal',
+  'Eye',
+  'Spindle'
+];
+const MG_GLYPH_NOTE = [24, 7, -5, 12, 0, 3, 15, 19, 10, -2, 17, 5];
+const MG_GLYPH_TONE = [
+  'zap',
+  'pluck',
+  'glass',
+  'pluck',
+  'bell',
+  'glass',
+  'glass',
+  'bell',
+  'bell',
+  'pluck',
+  'glass',
+  'bell'
+];
+const MG_SOUND_VOL = 0.32;
+const MG_VOICE_VOL = 0.9;
+const MG_VOICES = ['wizard', 'witch'];
+const mgSound = { ctx: null, bus: null, bufs: {}, loading: {}, playing: [] };
+function mgSoundMode() {
+  let m;
+  try {
+    m = GAME_OPTIONS.glyphSound;
+  } catch (e) {} // not declared yet during load
+  return m === 'off' || m === 'chime' || m === 'witch' ? m : 'wizard';
+}
+function mgAudio() {
+  try {
+    if (!mgSound.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      mgSound.ctx = new AC();
+    }
+    if (mgSound.ctx.state === 'suspended') mgSound.ctx.resume().catch(() => {});
+    return mgSound.ctx;
+  } catch (e) {
+    return null;
+  }
+}
+// Fetch and decode a voice's twelve clips (once).
+function mgVoiceLoad(voice) {
+  if (!MG_VOICES.includes(voice) || mgSound.loading[voice]) return;
+  const ac = mgAudio();
+  if (!ac || !window.fetch) return;
+  mgSound.loading[voice] = true;
+  const bufs = (mgSound.bufs[voice] = []);
+  MG_GLYPH_WORDS.forEach((_, i) =>
+    fetch('audio/glyphs/' + voice + '/' + i + '.mp3')
+      .then(r => r.arrayBuffer())
+      .then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no)))
+      .then(b => (bufs[i] = b))
+      .catch(() => {})
+  );
+}
+// Phones only allow sound after a tap: open the audio on the first one and load the voice.
+function mgSoundUnlock() {
+  mgAudio();
+  mgVoiceLoad(mgSoundMode());
+}
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, mgSoundUnlock, { passive: true }));
+function mgChime(ai, vol) {
+  const ac = mgAudio();
+  if (!ac || ac.state !== 'running') return;
+  const f = 293.66 * Math.pow(2, MG_GLYPH_NOTE[ai] / 12),
+    t = ac.currentTime + 0.01,
+    v = (vol == null ? 1 : vol) * MG_SOUND_VOL,
+    tone = MG_GLYPH_TONE[ai];
+  const out = ac.createGain();
+  out.connect(ac.destination);
+  const osc = (type, freq) => {
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    return o;
+  };
+  const env = (g, peak, len, atk) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + (atk || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  };
+  let len = 0.9;
+  if (tone === 'bell') {
+    // FM bell: a sine carrier rung by an inharmonic modulator
+    const c = osc('sine', f),
+      m = osc('sine', f * 3.5),
+      mg = ac.createGain();
+    mg.gain.setValueAtTime(f * 2.2, t);
+    mg.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.7);
+    m.connect(mg).connect(c.frequency);
+    c.connect(out);
+    env(out, v, (len = 1.1));
+    [c, m].forEach(o => (o.start(t), o.stop(t + len)));
+  } else if (tone === 'glass') {
+    // glass: the note with a high, quickly fading partial
+    const a = osc('sine', f),
+      b = osc('sine', f * 2.76),
+      bg = ac.createGain();
+    env(bg, 0.5, 0.35);
+    a.connect(out);
+    b.connect(bg).connect(out);
+    env(out, v * 0.9, (len = 0.95), 0.02);
+    [a, b].forEach(o => (o.start(t), o.stop(t + len)));
+  } else if (tone === 'pluck') {
+    const a = osc('triangle', f),
+      lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(f * 8, t);
+    lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.4);
+    a.connect(lp).connect(out);
+    env(out, v * 1.1, (len = 0.55), 0.004);
+    a.start(t);
+    a.stop(t + len);
+  } else {
+    // zap: a crackling saw that drops onto the note
+    const a = osc('sawtooth', f * 2),
+      lp = ac.createBiquadFilter();
+    a.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(f * 6, t);
+    lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.45);
+    a.connect(lp).connect(out);
+    env(out, v * 0.55, (len = 0.5), 0.003);
+    a.start(t);
+    a.stop(t + len);
+  }
+}
+// Say a glyph's name in the chosen voice; false if its clip isn't loaded yet.
+function mgSpeak(ai, voice) {
+  const ac = mgAudio(),
+    b = (mgSound.bufs[voice] || [])[ai];
+  if (!ac || ac.state !== 'running' || !b) {
+    mgVoiceLoad(voice);
+    return false;
+  }
+  try {
+    if (!mgSound.bus) {
+      mgSound.bus = ac.createGain();
+      mgSound.bus.connect(ac.destination);
+    }
+    mgSound.bus.gain.cancelScheduledValues(ac.currentTime);
+    mgSound.bus.gain.setValueAtTime(MG_VOICE_VOL, ac.currentTime);
+    const src = ac.createBufferSource();
+    src.buffer = b;
+    src.connect(mgSound.bus);
+    src.onended = () => (mgSound.playing = mgSound.playing.filter(x => x !== src));
+    src.start();
+    mgSound.playing.push(src);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+// A glyph of the sequence appearing: its sound, once per glyph (o is the glyph's state object).
+function mgHear(o, ai) {
+  if (!o || o._heard) return;
+  o._heard = true;
+  const mode = mgSoundMode();
+  if (mode === 'off') return;
+  if (typeof CastSounds !== 'undefined') CastSounds.dip(MG_VOICES.includes(mode) ? 1.1 : 0.8); // the soundscape steps back for it
+  if (MG_VOICES.includes(mode) && mgSpeak(ai, mode)) mgChime(ai, 0.3);
+  else mgChime(ai);
+}
+// A correct tap in the input phase: its chime.
+function mgTapSound(ai) {
+  if (mgSoundMode() !== 'off') mgChime(ai, 0.8);
+}
+// The minigame is over: fade out any name still sounding.
+function mgSoundStop() {
+  const ac = mgSound.ctx;
+  if (!ac || !mgSound.bus || !mgSound.playing.length) return;
+  try {
+    const t = ac.currentTime;
+    mgSound.bus.gain.cancelScheduledValues(t);
+    mgSound.bus.gain.setValueAtTime(mgSound.bus.gain.value, t);
+    mgSound.bus.gain.linearRampToValueAtTime(0, t + 0.25);
+    mgSound.playing.forEach(src => src.stop(t + 0.3));
+    mgSound.playing = [];
+  } catch (e) {}
+}
 const MG_FAIL_MS = 1300,
   MG_WIN_MS = 750;
 const MG_SLOT = 26,
@@ -12138,8 +13170,16 @@ const MG_REASONS = {
 };
 let mgSlotPop = { n: 0, t: 0 };
 
+// A long hard-mode sequence's slots sit in chunks like a phone number (MG_SLOT_CHUNK between them)
+const MG_SLOT_CHUNK = 10;
 function mgSlotX(cw, n, i) {
-  return cw / 2 - (n * MG_SLOT + (n - 1) * MG_SLOT_GAP) / 2 + i * (MG_SLOT + MG_SLOT_GAP);
+  const chunks = mgChunkOf(n - 1, n);
+  return (
+    cw / 2 -
+    (n * MG_SLOT + (n - 1) * MG_SLOT_GAP + chunks * MG_SLOT_CHUNK) / 2 +
+    i * (MG_SLOT + MG_SLOT_GAP) +
+    mgChunkOf(i, n) * MG_SLOT_CHUNK
+  );
 }
 function mgSlotY(tileTop) {
   return tileTop - MG_SLOT - 8;
@@ -12389,7 +13429,17 @@ function mgDrawFail(info, snap, e, expect) {
   mx.textBaseline = 'top';
   mx.fillText(MG_REASONS[info.reason] || 'The ritual breaks!', cw / 2, info.tPos ? 4 : info.ch - 18);
   mx.restore();
-  mgBanner(cw, mgBannerY(info, keys), 'FIZZLED', '#ff5533', 'The ritual breaks', e, 300);
+  if (info.partial)
+    mgBanner(
+      cw,
+      mgBannerY(info, keys),
+      'PARTLY WOVEN',
+      '#ffaa33',
+      'It goes off as a ' + ['Lesser', 'Normal'][info.partial - 1] + ' cast',
+      e,
+      300
+    );
+  else mgBanner(cw, mgBannerY(info, keys), 'FIZZLED', '#ff5533', 'The ritual breaks', e, 300);
 }
 
 function mgDrawWin(info, snap, e, dur) {
@@ -12422,10 +13472,15 @@ function mgDrawWin(info, snap, e, dur) {
 // or bannerY for layouts without a keyboard}. Runs on mazeRAF so the training-mode exit
 // button still cancels it.
 function mgEnd(ok, info, cb) {
+  mgSoundStop();
   const snap = document.createElement('canvas');
   snap.width = mc.width;
   snap.height = mc.height;
   snap.getContext('2d').drawImage(mc, 0, 0);
+  // a hard-mode sequence broken after enough glyphs still goes off, at a lower ring
+  const partial =
+    ok || mgStandalone ? 0 : info.seq ? mgPartialTier(info.playerSeq.length) : info.partialTier || 0;
+  if (partial) info.partial = partial;
   const dur = ok ? MG_WIN_MS : MG_FAIL_MS;
   const expect = !ok && info.seq ? info.seq[info.playerSeq.length] : -1;
   if (!ok) {
@@ -12439,7 +13494,9 @@ function mgEnd(ok, info, cb) {
     const e = performance.now() - t0;
     if (e >= dur) {
       mazeRAF = null;
-      puzzleFinish(ok, cb);
+      mgCur = null;
+      if (partial) mgLanded = partial;
+      puzzleFinish(ok || !!partial, cb);
       return;
     }
     if (ok) mgDrawWin(info, snap, e, dur);
@@ -12449,7 +13506,42 @@ function mgEnd(ok, info, cb) {
   mazeRAF = requestAnimationFrame(frame);
 }
 
+// ── Tile match difficulty ──
+// Pairs by ring (inner / middle / outer), odd tiles with no partner (turning one is a mistake), mistakes
+// allowed, the face-up look (fixed ms, or base + per tile) and, on hard, two face-down tiles that visibly
+// swap places before you start. Easy is the old game; 2-3 pairs on a 5 s look was near certain.
+const TILE_MATCH = {
+  easy: { pairs: [2, 3, 4], odd: [0, 0, 0], strikes: [4, 4, 4], look: [5000, 0], swaps: 0 },
+  normal: { pairs: [3, 4, 5], odd: [1, 1, 1], strikes: [4, 4, 4], look: [1500, 500], swaps: 0 },
+  hard: { pairs: [4, 5, 5], odd: [1, 1, 2], strikes: [3, 3, 4], look: [1500, 450], swaps: 0 } // swaps 1 was unplayable (the user's test)
+};
+// strikes (by ring): the match fails on that many mismatches (3 = two mistakes allowed); Hard outer has
+// one more for its second odd tile (the user's 36 tries at 3 fizzled 42%, mostly on mistakes after 0-2 pairs)
+const TILE_SWAP_MS = 900, // the swap's slide
+  TILE_INPUT_PER_PAIR = 1.5, // seconds to match each pair (at least MG_INPUT_S)
+  TILE_INPUT_PER_ODD = 1; // and each odd tile (the user ran out of time on Hard outer's two)
+// Partial success: a match that breaks still goes off at the strongest lower ring whose whole set of
+// pairs was already matched (Normal outer ring: 4 pairs matched is the middle ring, 3 the inner)
+function mgTilePartial(TM, matched) {
+  if (mgStandalone) return 0;
+  for (let t = TM.tier - 1; t >= 1; t--) if (matched >= TM.ringPairs[t - 1]) return t;
+  return 0;
+}
+// Set the tile match's pacing (MG_WATCH_MS covers the look and the swap, for the casting sounds)
+function mgTilePace(spell) {
+  mgPace(null);
+  const T = TILE_MATCH[diffName] || TILE_MATCH.normal,
+    k = mgTierOf(spell) - 1,
+    pairs = T.pairs[k],
+    odd = T.odd[k],
+    look = T.look[0] + T.look[1] * (pairs * 2 + odd);
+  MG_WATCH_MS = look + T.swaps * TILE_SWAP_MS;
+  MG_INPUT_S = Math.max(5, Math.ceil(2 + pairs * TILE_INPUT_PER_PAIR + odd * TILE_INPUT_PER_ODD));
+  return { pairs, odd, look, strikes: T.strikes[k], swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
+}
 function launchBuffTileMatch(spell, spellId, who, cb) {
+  const TM = mgTilePace(spell);
+  castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
   const SPELL_THEMES = {
@@ -12531,17 +13623,24 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     { sym: 'Φ', glowCol: '#dd88ff' }
   ];
 
-  // One pair per glyph; cast strength sets how many of the spell's 4 glyphs are used (2–4 pairs)
-  const glyphIdxs = BUFF_TILE_GLYPHS[spellId].slice(0, mgSeqLen(spell));
-  const deck = [...glyphIdxs, ...glyphIdxs].sort(() => _rng() - 0.5);
+  // One pair per glyph: the spell's own 4 first, then other glyphs; odd tiles are glyphs used nowhere else
+  const own = BUFF_TILE_GLYPHS[spellId],
+    others = MG_SYMS.map((_, i) => i)
+      .filter(i => !own.includes(i))
+      .sort(() => _rng() - 0.5);
+  const pool = [...own, ...others];
+  const glyphIdxs = pool.slice(0, TM.pairs),
+    oddIdxs = pool.slice(TM.pairs, TM.pairs + TM.odd);
+  const deck = [...glyphIdxs, ...glyphIdxs, ...oddIdxs].sort(() => _rng() - 0.5);
   const TILE_N = deck.length;
 
-  const TS = 54,
-    R = 90;
+  // up to 8 tiles: the old ring; more: a wider ring of smaller tiles
+  const R = TILE_N > 8 ? 104 : 90,
+    TS = TILE_N > 8 ? Math.min(54, Math.floor((2 * Math.PI * R) / TILE_N) - 8) : 54;
   const cw = 284,
-    ch = 334;
+    ch = TILE_N > 8 ? 360 : 334;
   const CX = cw / 2,
-    CY = ch * 0.53;
+    CY = ch * 0.56;
 
   mc.width = cw;
   mc.height = ch;
@@ -12555,6 +13654,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     return {
       gIdx,
       i,
+      odd: oddIdxs.includes(gIdx),
       angle,
       x: CX + Math.cos(angle) * R,
       y: CY + Math.sin(angle) * R,
@@ -12567,7 +13667,31 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   let revealed = [];
   let locked = false;
   let strikes = 0;
-  const MAX_STRIKES = diffName === 'hard' ? 2 : 3;
+  launchBuffTileMatch._tiles = tiles; // for tests
+  const MAX_STRIKES = TM.strikes;
+  // Hard: two face-down tiles of different glyphs slide across and trade places (swap = {a, b, t0})
+  let swap = null;
+  function startSwap() {
+    const ts = tiles.filter(t => !t.matched);
+    for (let n = 0; n < 40; n++) {
+      const a = ts[Math.floor(_rng() * ts.length)],
+        b = ts[Math.floor(_rng() * ts.length)];
+      if (a !== b && a.gIdx !== b.gIdx) {
+        swap = { a, b, ax: a.x, ay: a.y, bx: b.x, by: b.y, t0: performance.now() };
+        return;
+      }
+    }
+  }
+  function swapStep(now) {
+    if (!swap) return;
+    const u = Math.min(1, (now - swap.t0) / TILE_SWAP_MS),
+      e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2,
+      lift = Math.sin(u * Math.PI) * 18; // the two pass either side of each other
+    swap.a.x = swap.ax + (swap.bx - swap.ax) * e;
+    swap.a.y = swap.ay + (swap.by - swap.ay) * e - lift;
+    swap.b.x = swap.bx + (swap.ax - swap.bx) * e;
+    swap.b.y = swap.by + (swap.ay - swap.by) * e + lift;
+  }
 
   // Face-up study window, then MG_INPUT_S to match every pair
   const timerEl = document.getElementById('pztimer');
@@ -12578,10 +13702,21 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   tiles.forEach(t => (t.flipped = true));
   setTimeout(() => {
     if (done) return;
-    previewActive = false;
     tiles.forEach(t => {
       if (!t.matched) t.flipped = false;
     });
+    if (TM.swaps) {
+      startSwap();
+      setTimeout(beginInput, TILE_SWAP_MS + 80);
+    } else beginInput();
+  }, TM.look);
+  function beginInput() {
+    if (done) return;
+    if (swap) {
+      swapStep(swap.t0 + TILE_SWAP_MS);
+      swap = null;
+    }
+    previewActive = false;
     timerEl.textContent = timeLeft;
     if (mazeTid) clearInterval(mazeTid);
     mazeTid = setInterval(() => {
@@ -12591,7 +13726,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
       if (timeLeft <= 2) timerEl.classList.add('urgent');
       if (timeLeft <= 0) finish(false, 'timeout');
     }, 1000);
-  }, MG_WATCH_MS);
+  }
 
   const sparks = Array.from({ length: 20 }, () => ({
     x: _rng() * cw,
@@ -12621,6 +13756,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     const tile = tileAt(px, py);
     if (!tile || tile.flipped || tile.matched) return;
     tile.flipped = true;
+    mgTapSound(tile.gIdx);
     revealed.push(tile);
     if (revealed.length === 2) {
       locked = true;
@@ -12630,7 +13766,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
           revealed.forEach(t => (t.matched = true));
           revealed = [];
           locked = false;
-          if (tiles.every(t => t.matched)) finish(true);
+          if (tiles.every(t => t.matched || t.odd)) finish(true);
         }, 250);
       } else {
         // Mismatch — mark for red flash, then flip back
@@ -12667,7 +13803,8 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     done = true;
     cleanup();
     const perf = strikes === 0;
-    mgEnd(ok, { cw, ch, reason, bannerY: CY }, r => cb(r, perf));
+    const partialTier = ok ? 0 : mgTilePartial(TM, tiles.filter(t => t.matched).length / 2);
+    mgEnd(ok, { cw, ch, reason, bannerY: CY, partialTier }, r => cb(r, perf));
   }
 
   function draw(ts) {
@@ -12753,17 +13890,26 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
     }
 
     // Pairs counter
+    swapStep(performance.now());
     const matchedPairs = tiles.filter(t => t.matched).length / 2;
     mx.fillStyle = accentCol;
     mx.font = 'bold 11px Cinzel,serif';
     mx.textAlign = 'center';
     mx.textBaseline = 'top';
-    mx.fillText('Pairs: ' + matchedPairs + ' / ' + TILE_N / 2, W / 2, 34);
+    mx.fillText(
+      'Pairs: ' +
+        matchedPairs +
+        ' / ' +
+        TM.pairs +
+        (TM.odd ? '  ·  ' + TM.odd + ' odd rune' + (TM.odd > 1 ? 's' : '') : ''),
+      W / 2,
+      34
+    );
 
     if (previewActive) {
       mx.fillStyle = 'rgba(255,255,255,0.55)';
       mx.font = '10px Cinzel,serif';
-      mx.fillText('Memorise the runes…', W / 2, 52);
+      mx.fillText(swap ? 'Watch them move…' : 'Memorise the runes…', W / 2, 52);
     }
 
     // Tiles
@@ -12848,6 +13994,8 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
 
 // ── PUZZLE: PATTERN ECHO (Fire) ────────────────────────────
 function launchPatternEcho(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('fire');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ember Rune Rising';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -12943,7 +14091,7 @@ function launchPatternEcho(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: xSlots[i],
     y: ch - 20,
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -12979,6 +14127,7 @@ function launchPatternEcho(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -13053,6 +14202,7 @@ function launchPatternEcho(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         s.y = ch - 20 - age * RISE_SPD;
         let alpha = Math.min(1, age / FADE_IN);
         if (s.y < 55) alpha = Math.min(alpha, Math.max(0, s.y / 55));
@@ -13265,8 +14415,9 @@ function mgGlyphGame(spell, cb, opts) {
     spawnAt: (() => {
       const d = 300,
         iv = mgSpawnInterval(seq.length, d, MG_GLYPH_MS);
-      return seq.map((_, i) => d + i * iv);
-    })()
+      return seq.map((_, i) => d + i * iv + mgGapBefore(i));
+    })(),
+    heard: seq.map(() => ({}))
   };
   const state = opts.init ? opts.init(game) : {};
 
@@ -13300,6 +14451,7 @@ function mgGlyphGame(spell, cb, opts) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -13363,6 +14515,7 @@ function mgGlyphGame(spell, cb, opts) {
     }
     if (phase === 'watch') {
       opts.drawWatch(game, state, t, elapsed);
+      game.seq.forEach((ai, i) => elapsed >= game.spawnAt[i] && mgHear(game.heard[i], ai));
       mx.globalAlpha = 1;
       mx.shadowBlur = 0;
       mx.fillStyle = opts.badge;
@@ -13462,6 +14615,8 @@ function mgGlyphGame(spell, cb, opts) {
 // Noise glyphs streak sideways on the wind; thin wind lines curl across a pale sky.
 const GALE_TRAVEL_MS = MG_GLYPH_MS * 1.15; // left edge to right edge
 function launchGalePattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('air');
   mgGlyphGame(spell, cb, {
     title: 'Gale of Runes',
     watchText: 'Catch the white runes on the wind!',
@@ -13589,6 +14744,8 @@ function launchGalePattern(spell, cb) {
 const TIDE_RISE_MS = 500,
   TIDE_SINK_MS = 500;
 function launchTidePattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('water');
   mgGlyphGame(spell, cb, {
     title: 'Tide of Runes',
     watchText: 'Watch the white runes surface!',
@@ -13681,7 +14838,7 @@ function launchTidePattern(spell, cb) {
         const hold = MG_GLYPH_MS,
           life = TIDE_RISE_MS + hold + TIDE_SINK_MS;
         if (age > life) return;
-        const floatY = s.surf - 14;
+        const floatY = s.surf - 14 + (g.seq.length > 4 ? (i % 2) * 46 : 0); // a long sequence bobs at two depths
         let y, alpha;
         if (age < TIDE_RISE_MS) {
           const u = age / TIDE_RISE_MS;
@@ -13721,6 +14878,8 @@ function launchTidePattern(spell, cb) {
 // ── PUZZLE: ROCKFALL PATTERN (Physical) ────────────────────
 // Rune-carved boulders drop from the cave roof and slam into the floor, then rest there.
 function launchRockfallPattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('earth');
   let done = false;
   document.getElementById('pztitle').textContent = 'Stone Rune Fall';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -13832,20 +14991,22 @@ function launchRockfallPattern(spell, cb) {
   }
 
   // Sequence boulders — fall under gravity, slam into the floor, then rest there.
-  // Landing spots are shuffled, so the order has to be read from the drops (and badges), not left to right.
+  // They land left to right in order, like the other elements' runes (shuffled spots were the hardest
+  // game to read without sound: the user asked for left to right).
+  // Five or more (hard mode) don't fit in one row: every other spot is a ledge higher up (row 1)
   const xSlots = Array.from({ length: SEQ_LEN }, (_, i) => {
     const frac = (i + 0.5) / SEQ_LEN;
-    return Math.max(30, Math.min(cw - 30, cw * frac + (_rng() - 0.5) * 16));
+    return {
+      x: Math.max(30, Math.min(cw - 30, cw * frac + (_rng() - 0.5) * (SEQ_LEN > 4 ? 6 : 16))),
+      row: SEQ_LEN > 4 ? i % 2 : 0
+    };
   });
-  for (let i = xSlots.length - 1; i > 0; i--) {
-    const j = Math.floor(_rng() * (i + 1));
-    [xSlots[i], xSlots[j]] = [xSlots[j], xSlots[i]];
-  }
   const SPAWN_DELAY = 300,
     SPAWN_INTERVAL = mgSpawnInterval(SEQ_LEN, SPAWN_DELAY, MG_GLYPH_MS);
   const ROCK_R = 26,
     START_Y = -ROCK_R - 4,
-    REST_Y = FLOOR_Y - ROCK_R + 4;
+    REST_Y = FLOOR_Y - ROCK_R + 4,
+    ROW_LIFT = 44; // the higher row of a long sequence
   const FALL_MS = 550,
     GRAV = (2 * (REST_Y - START_Y)) / (FALL_MS * FALL_MS); // px/ms²
   const BOUNCE_MS = 220,
@@ -13860,9 +15021,11 @@ function launchRockfallPattern(spell, cb) {
     ai,
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
-    x: xSlots[i],
+    x: xSlots[i].x,
+    rest: REST_Y - xSlots[i].row * ROW_LIFT,
+    fallMs: Math.sqrt((2 * (REST_Y - xSlots[i].row * ROW_LIFT - START_Y)) / GRAV),
     y: START_Y,
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i,
     landed: false,
     tilt: (_rng() - 0.5) * 0.25,
@@ -13905,6 +15068,7 @@ function launchRockfallPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -14047,7 +15211,8 @@ function launchRockfallPattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
-        if (age < FALL_MS) {
+        mgHear(s, s.ai);
+        if (age < s.fallMs) {
           s.y = START_Y + 0.5 * GRAV * age * age;
         } else {
           if (!s.landed) {
@@ -14056,20 +15221,24 @@ function launchRockfallPattern(spell, cb) {
             spawnDust(s.x, 16, true);
             addCrack(s.x);
           }
-          const b = age - FALL_MS;
-          s.y = REST_Y - (b < BOUNCE_MS ? Math.sin((Math.PI * b) / BOUNCE_MS) * 10 * (1 - b / BOUNCE_MS) : 0);
+          const b = age - s.fallMs;
+          s.y = s.rest - (b < BOUNCE_MS ? Math.sin((Math.PI * b) / BOUNCE_MS) * 10 * (1 - b / BOUNCE_MS) : 0);
           s.wob = Math.sin(elapsed / 55 + s.idx * 2.1) * 0.05; // rattles in the quake
         }
         // Shadow on the floor grows as the boulder nears it
-        const near = Math.max(0, Math.min(1, (s.y - START_Y) / (REST_Y - START_Y)));
+        const near = Math.max(0, Math.min(1, (s.y - START_Y) / (s.rest - START_Y)));
         mx.save();
         mx.globalAlpha = 0.15 + 0.35 * near;
         mx.fillStyle = '#000';
         mx.beginPath();
-        mx.ellipse(s.x, FLOOR_Y + 2, ROCK_R * (0.4 + 0.6 * near), 4, 0, 0, Math.PI * 2);
+        mx.ellipse(s.x, s.rest + ROCK_R - 2, ROCK_R * (0.4 + 0.6 * near), 4, 0, 0, Math.PI * 2);
         mx.fill();
         mx.restore();
         drawRock(s, 1);
+      });
+      // order badges over every boulder (a long sequence's higher row would hide the lower row's)
+      symStates.forEach(s => {
+        if (elapsed < s.spawnAt) return;
         mx.save();
         mx.shadowColor = '#ffcc00';
         mx.shadowBlur = 10;
@@ -14222,6 +15391,8 @@ function launchRockfallPattern(spell, cb) {
 
 // ── PUZZLE: LIGHTNING PATTERN ─────────────────────────────
 function launchLightningPattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('lightning');
   let done = false;
   document.getElementById('pztitle').textContent = 'Thunderstrike Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -14330,7 +15501,7 @@ function launchLightningPattern(spell, cb) {
       x: gx,
       y: gy,
       boltPath: genBolt(topX, 0, gx, gy),
-      spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL,
+      spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
       idx: i
     };
   });
@@ -14380,6 +15551,7 @@ function launchLightningPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -14457,6 +15629,7 @@ function launchLightningPattern(spell, cb) {
       symStates.forEach(s => {
         const age = t - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
 
         // Lightning bolt — visible for BOLT_DUR with a flicker pattern
         if (age < BOLT_DUR) {
@@ -14649,6 +15822,8 @@ function launchLightningPattern(spell, cb) {
 // ── PUZZLE: SHADOW CIRCLE PATTERN (Dark) ──────────────────
 // Runes rise out of the centre of a slowly turning purple moon circle, then orbit it.
 function launchShadowCirclePattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('dark');
   let done = false;
   document.getElementById('pztitle').textContent = 'Shadow Circle';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -14770,7 +15945,7 @@ function launchShadowCirclePattern(spell, cb) {
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
     base: slots[i],
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i,
     risen: false
   }));
@@ -14807,6 +15982,7 @@ function launchShadowCirclePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -14978,6 +16154,7 @@ function launchShadowCirclePattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         if (!s.risen) {
           s.risen = true;
           pulseAt = elapsed;
@@ -15131,6 +16308,8 @@ function launchShadowCirclePattern(spell, cb) {
 
 // ── PUZZLE: ICE PATTERN (Frost Crystal Glyph) ────────────────────────────
 function launchIcePattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('ice');
   let done = false;
   document.getElementById('pztitle').textContent = 'Frost Crystal Glyph';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15232,7 +16411,7 @@ function launchIcePattern(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: xSlots[i],
     y: ySlots[i],
-    spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: startTime + SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -15268,6 +16447,7 @@ function launchIcePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -15337,6 +16517,7 @@ function launchIcePattern(spell, cb) {
       symStates.forEach(s => {
         const age = t - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         let alpha, scale;
         if (age < FADE_IN) {
           const p = age / FADE_IN;
@@ -15511,6 +16692,8 @@ function launchIcePattern(spell, cb) {
 
 // ── PUZZLE: ARCANE PATTERN (Ether Drift) ─────────────────────────────
 function launchArcanePattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('arcane');
   let done = false;
   document.getElementById('pztitle').textContent = 'Ether Drift Sigil';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15611,7 +16794,7 @@ function launchArcanePattern(spell, cb) {
     glowCol: ALPHABET[ai].glowCol,
     x: 10,
     y: ySlots[i],
-    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    spawnAt: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
 
@@ -15647,6 +16830,7 @@ function launchArcanePattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -15721,6 +16905,7 @@ function launchArcanePattern(spell, cb) {
       symStates.forEach(s => {
         const age = elapsed - s.spawnAt;
         if (age < 0) return;
+        mgHear(s, s.ai);
         s.x = 10 + age * DRIFT_SPEED;
         if (s.x > cw + 30) return; // drifted off-screen — don't wrap
 
@@ -15878,6 +17063,8 @@ function launchArcanePattern(spell, cb) {
 
 // ── PUZZLE: DISPEL PATTERN (Veil Unravelling) ─────────────────────────────
 function launchDispelPattern(spell, cb) {
+  mgPace(spell);
+  castSoundsStart('dispel');
   let done = false;
   document.getElementById('pztitle').textContent = 'Veil Unravelling';
   document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
@@ -15951,9 +17138,9 @@ function launchDispelPattern(spell, cb) {
   const INNER_FONT = 40;
 
   // Layer fade timings (ms) — the noise rings now linger for the whole watch
-  const OUTER_FADE_START = 3800,
+  const OUTER_FADE_START = MG_WATCH_MS - 1200,
     OUTER_FADE_DUR = 1200;
-  const MID_FADE_START = 4200,
+  const MID_FADE_START = MG_WATCH_MS - 800,
     MID_FADE_DUR = 800;
   const watchDuration = MG_WATCH_MS;
   const startTime = Date.now();
@@ -15987,8 +17174,8 @@ function launchDispelPattern(spell, cb) {
     ai,
     sym: ALPHABET[ai].sym,
     glowCol: ALPHABET[ai].glowCol,
-    angle: (slotOrder[i] / INNER_SLOTS) * Math.PI * 2 - Math.PI / 2,
-    at: SPAWN_DELAY + i * SPAWN_INTERVAL,
+    angle: (slotOrder[i % INNER_SLOTS] / INNER_SLOTS) * Math.PI * 2 - Math.PI / 2,
+    at: SPAWN_DELAY + i * SPAWN_INTERVAL + mgGapBefore(i),
     idx: i
   }));
   // False threads: Dispel's own glyphs flare briefly in the middle ring, tinted violet
@@ -16047,6 +17234,7 @@ function launchDispelPattern(spell, cb) {
           return;
         }
         playerSeq.push(ai);
+        mgTapSound(ai);
         if (playerSeq.length === seq.length) finish(true);
         return;
       }
@@ -16180,6 +17368,7 @@ function launchDispelPattern(spell, cb) {
       innerGlyphs.forEach(s => {
         const al = veilAlpha(elapsed, s.at, G_IN, G_HOLD, G_OUT);
         if (al <= 0.01) return;
+        mgHear(s, s.ai);
         const a = s.angle + rot;
         const gx = cx + R_INNER * Math.cos(a);
         const gy = cy + R_INNER * Math.sin(a);
@@ -16351,10 +17540,239 @@ function updateActionBar(cfg) {
     const btn = document.getElementById('bel-' + cat);
     btn.style.borderColor = cfg.col;
     btn.style.color = cfg.col;
-    document.getElementById('bel-' + cat + '-cost').textContent = hasFreeSpell(who)
+    // the free Action's line icon (js/wheel_art.js), then the wheel's ring costs
+    document.getElementById('bel-' + cat + '-cost').innerHTML = hasFreeSpell(who)
       ? '✨ Free!'
-      : ACTIONS[cat].icon + ' free · ' + elemCost(who, cat, 1) + '–' + elemCost(who, cat, 3) + ' Mana';
+      : `<svg class="abtn-act" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${ACTIONS[cat].id}"/></svg> free · ` +
+        elemCost(who, cat, 1) +
+        '–' +
+        elemCost(who, cat, 3) +
+        ' Mana';
   });
+}
+
+// ── THE SPELL BOOK: where each ability sits on its wheel (outside battle) ──
+// One wheel per category, a sector per element. Tap an ability (on the wheel or in the list), then a
+// sector of the same wheel to move it there; one already there swaps into its old place. Banned
+// sectors take nothing. Saved per profile and wizard (spellbookSet); the AI keeps the default.
+// Explore opens it for your own wizard with `own` = {cfg, lo, owner, onSave(lo|null)}: that one wizard
+// only, kept in the Explore save instead of the profile.
+const sb = { key: null, lo: null, sel: null, own: null };
+const SB_CATS = ['damage', 'protect', 'dispel'];
+function sbOwner() {
+  return spellbookOwner(hasProfiles() && Profiles.active() ? Profiles.active().id : null);
+}
+function sbItems(cfg) {
+  return loadoutItems(cfg).map(it => {
+    if (it.sp) return Object.assign(it, { name: sigName(it.sp), icon: sigIcon(it.sp), elem: it.sp.el.elem });
+    if (it.id === 'skin') {
+      const sk = Object.assign({}, SKIN_DEFAULT, cfg.skin || {});
+      return Object.assign(it, { name: sk.name, icon: sk.icon, col: sk.col, skin: sk });
+    }
+    return Object.assign(it, { name: 'Cleanse Self', icon: '✨', col: '#e8d8a0' });
+  });
+}
+function openSpellbook(key, own) {
+  const keys = Object.keys(CHAR_DEFS);
+  sb.own = own || null;
+  sb.key = own ? key : keys.includes(key) ? key : keys[0];
+  sb.sel = null;
+  sbLoad();
+  const ov = document.getElementById('spellbook-overlay');
+  ov.classList.toggle('own', !!own);
+  ov.classList.add('show');
+  renderSpellbook();
+}
+function sbCfg() {
+  return sb.own ? sb.own.cfg : CHAR_DEFS[sb.key];
+}
+function sbLoad() {
+  sb.lo = resolveLoadout(sbCfg(), sb.own ? sb.own.lo : spellbookGet(sbOwner(), sb.key));
+}
+function sbSave() {
+  const def = resolveLoadout(sbCfg(), null);
+  const same = Object.keys(def).every(k => def[k] === sb.lo[k]),
+    lo = same ? null : Object.assign({}, sb.lo);
+  if (sb.own) {
+    sb.own.lo = lo;
+    sb.own.onSave(lo);
+  } else spellbookSet(sbOwner(), sb.key, lo);
+}
+function sbStep(d) {
+  const keys = Object.keys(CHAR_DEFS);
+  sb.key = keys[(keys.indexOf(sb.key) + d + keys.length) % keys.length];
+  sb.sel = null;
+  sbLoad();
+  renderSpellbook();
+}
+function sbItemAt(items, cat, elem) {
+  return items.find(it => it.cat === cat && sb.lo[it.id] === elem) || null;
+}
+function sbTap(cat, elem) {
+  const cfg = sbCfg(),
+    items = sbItems(cfg),
+    here = sbItemAt(items, cat, elem),
+    sel = sb.sel && items.find(it => it.id === sb.sel);
+  if ((cfg.forbidden || []).includes(elem)) return;
+  if (sel && sel.cat === cat && (!here || here.id !== sel.id)) {
+    const from = sb.lo[sel.id];
+    sb.lo[sel.id] = elem;
+    if (here) sb.lo[here.id] = from; // swap places
+    sb.sel = null;
+    sbSave();
+  } else sb.sel = here && (!sel || here.id !== sel.id) ? here.id : null;
+  renderSpellbook();
+}
+function sbWheelSvg(cfg, cat, items) {
+  const R0 = 26,
+    R1 = 92,
+    step = (Math.PI * 2) / ELEMENTS.length,
+    pt = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1),
+    sel = sb.sel && items.find(it => it.id === sb.sel),
+    aiming = sel && sel.cat === cat,
+    ART = { skin: 'hide', cleanse: 'cleanse' };
+  let html = WheelArt.back(R1),
+    marks = '';
+  ELEMENTS.forEach((el, i) => {
+    const a0 = -Math.PI / 2 - step / 2 + i * step,
+      a1 = a0 + step,
+      am = (a0 + a1) / 2,
+      banned = (cfg.forbidden || []).includes(el.id),
+      it = banned ? null : sbItemAt(items, cat, el.id),
+      unl = !banned && !it && !!cfg.known && !(cfg.known.elems || []).includes(el.id),
+      col = it ? it.col || elemById(it.elem).col : el.col,
+      cls =
+        'sb-seg' +
+        (banned ? ' off' : '') +
+        (it ? ' item' : '') +
+        (it && it.id === sb.sel ? ' sel' : '') +
+        (aiming && !banned && !(it && it.id === sb.sel) ? ' target' : '');
+    const d = `M${pt(R0, a0)} L${pt(R1, a0)} A${R1} ${R1} 0 0 1 ${pt(R1, a1)} L${pt(R0, a1)} A${R0} ${R0} 0 0 0 ${pt(R0, a0)} Z`;
+    const tip = banned
+      ? el.name + ': banned'
+      : it
+        ? it.name + ' (in the ' + el.name + ' slot)'
+        : 'Plain ' + el.name + ' ' + ELEM_CATS[cat].verb + (unl ? ' (not learnt yet)' : '');
+    html +=
+      `<path class="${cls}" d="${d}" data-cat="${cat}" data-elem="${el.id}" ` +
+      `style="fill:${banned ? '#1c1a26' : WheelArt.grad(col, R1)};fill-opacity:${banned ? 0.75 : it ? 0.95 : unl ? 0.2 : 0.42}"><title>${tip}</title></path>`;
+    const ix = 70 * Math.cos(am),
+      iy = 70 * Math.sin(am),
+      nx = (45 * Math.cos(am)).toFixed(1),
+      ny = (45 * Math.sin(am)).toFixed(1);
+    marks += WheelArt.icon(
+      banned ? 'banned' : it ? ART[it.id] || it.elem : unl ? 'unlearnt' : el.id,
+      ix,
+      iy,
+      17,
+      {
+        col: banned ? '#ff6677' : unl ? '#9a94a8' : '#fff4d6',
+        img: it && it.sp && WheelArt.abilityImg(it.id),
+        star: !!(it && it.sp),
+        dim: banned
+      }
+    );
+    const nm = it ? it.name.split(' ')[0] : el.name; // an ability shows its own name; hover says whose slot it took
+    marks += `<text class="sb-elname${it ? ' item' : ''}" style="font-size:${nm.length > 7 ? 5.5 : 7}px" x="${nx}" y="${ny}">${nm}</text>`;
+  });
+  html +=
+    WheelArt.lines([[R0, R1]], ELEMENTS.length) +
+    marks +
+    WheelArt.rim(R1, ELEMENTS.length, { band: 10 }) +
+    WheelArt.hub(R0 - 3) +
+    WheelArt.icon(cat, 0, 0, 22, { col: '#f0cc6a' });
+  return `<svg class="sb-wheel" viewBox="-106 -106 212 212">${html}</svg>`;
+}
+// a WheelArt icon inline in HTML (chips, headings), with the signature star if asked
+function sbIco(id, star, img) {
+  WheelArt.install();
+  if (img) return `<img class="sb-inline sb-inline-img" src="${img}" alt="">`;
+  return (
+    `<svg class="sb-inline" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>` +
+    (star
+      ? `<svg class="sb-inline sb-inline-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-star"/></svg>`
+      : '')
+  );
+}
+function renderSpellbook() {
+  const cfg = sbCfg(),
+    items = sbItems(cfg),
+    sel = sb.sel && items.find(it => it.id === sb.sel),
+    prof = hasProfiles() && Profiles.active();
+  document.getElementById('sb-face').src =
+    sb.own && cfg.face ? cfg.face : 'portraits/small/' + sb.key + '.jpg';
+  const nm = document.getElementById('sb-name');
+  nm.textContent = cfg.name;
+  nm.style.color = cfg.col || '#f0cc6a';
+  document.getElementById('sb-owner').textContent = sb.own
+    ? sb.own.owner
+    : prof
+      ? prof.name + "'s spell book"
+      : 'Guest spell book (make a profile to keep your own)';
+  document.getElementById('sb-wheels').innerHTML = SB_CATS.map(cat => {
+    const list = items.filter(it => it.cat === cat);
+    return (
+      `<div class="sb-cat"><div class="sb-cat-title">${sbIco(cat)} ${ELEM_CATS[cat].name}</div>` +
+      sbWheelSvg(cfg, cat, items) +
+      `<div class="sb-chips">` +
+      (list.length
+        ? list
+            .map(
+              it =>
+                `<button class="sb-chip${it.id === sb.sel ? ' sel' : ''}" data-id="${it.id}" type="button">` +
+                `${sbIco(it.id === 'skin' ? 'hide' : it.id === 'cleanse' ? 'cleanse' : it.elem, !!it.sp, it.sp && WheelArt.abilityImg(it.id))} ${it.name}<small>${elemById(sb.lo[it.id]) ? 'in ' + elemById(sb.lo[it.id]).name : 'no slot'}${sbUnlearnt(cfg, it) ? ' · not learnt yet' : ''}</small></button>`
+            )
+            .join('')
+        : '<span class="sb-none">No abilities on this wheel</span>') +
+      `</div></div>`
+    );
+  }).join('');
+  const lostName = it => {
+    const e = elemById(sb.lo[it.id]);
+    return e ? e.name : '?';
+  };
+  document.getElementById('sb-help').innerHTML = sel
+    ? `<b>${sbIco(sel.id === 'skin' ? 'hide' : sel.id === 'cleanse' ? 'cleanse' : sel.elem)} ${sel.name}</b>` +
+      (sel.elem ? ` is a ${elemById(sel.elem).name} spell wherever it sits.` : '.') +
+      ` It's in the ${lostName(sel)} slot, so you can't cast a plain ${lostName(sel)} ${ELEM_CATS[sel.cat].verb.toLowerCase()}.` +
+      ` <b>Tap another sector of the ${ELEM_CATS[sel.cat].name} wheel</b> to move it there (an ability there swaps places).`
+    : "Every ability takes a sector of its wheel, and that element's plain spell gives way to it. <b>Tap an ability</b>, then a sector of the same wheel to move it. Banned sectors (⛔) take nothing. Seal Ward has no sector: while your ward is unsealed, its own element's sector seals it.";
+}
+// a made wizard's hide or Cleanse it hasn't learnt yet (it still takes its sector, ready for when it does)
+function sbUnlearnt(cfg, it) {
+  const k = cfg.known;
+  if (!k) return false;
+  if (it.id === 'skin') return !k.skin;
+  if (it.id === 'cleanse') return !(k.cats || []).includes('dispel') || !knowsGlyphs(k, GLYPH_SETS.dispel);
+  return false;
+}
+function closeSpellbook() {
+  document.getElementById('spellbook-overlay').classList.remove('show');
+}
+function sbReset() {
+  if (sb.own) {
+    sb.own.lo = null;
+    sb.own.onSave(null);
+  } else spellbookSet(sbOwner(), sb.key, null);
+  sb.sel = null;
+  sbLoad();
+  renderSpellbook();
+}
+function wireSpellbook() {
+  const ov = document.getElementById('spellbook-overlay');
+  ov.addEventListener('click', e => {
+    const seg = e.target.closest('.sb-seg');
+    if (seg) return sbTap(seg.dataset.cat, seg.dataset.elem);
+    const chip = e.target.closest('.sb-chip');
+    if (chip) {
+      sb.sel = sb.sel === chip.dataset.id ? null : chip.dataset.id;
+      return renderSpellbook();
+    }
+  });
+  document.getElementById('sb-prev').addEventListener('click', () => sbStep(-1));
+  document.getElementById('sb-next').addEventListener('click', () => sbStep(1));
+  document.getElementById('sb-reset').addEventListener('click', sbReset);
+  document.getElementById('sb-done').addEventListener('click', closeSpellbook);
 }
 
 // ── BUTTON WIRING ──────────────────────────────────────────
@@ -16956,7 +18374,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'durin',
-      text: "Fancy a fight that isn't a wizard? 🗡 Encounter, in the Duel menu, is Survival: ten waves of soldiers and archers, each harder than the last, and you alone. They cast nothing: every round they Attack, Guard or Grapple, so your wards won't stop a single blow. Keep Ironskin up, Guard the swordsmen, and strike the archers first: they're fragile, but their arrows fly straight past a Guard. Between waves you catch your breath: some HP and mana back, and your curses gone. How far can you get?"
+      text: "Fancy a fight that isn't a wizard? 🗡 Encounter, in the Duel menu, is Survival: ten waves of soldiers and archers, each harder than the last, and you alone. They cast nothing: every round they Attack, Guard or Grapple, so your wards won't stop a single blow. Keep Steelhide up, Guard the swordsmen, and strike the archers first: they're fragile, but their arrows fly straight past a Guard. Between waves you catch your breath: some HP and mana back, and your curses gone. How far can you get?"
     }
   ],
   wheel: [
@@ -16990,7 +18408,19 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'eldrin',
-      text: "Magic and blows are different things. A ward, in any element, stops magic — and a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Ironskin — the button under the Protection wheel: it soaks blows until it's used up or dispelled. It costs 1 mana of upkeep every round end, so save it for fighters, claws and swords: against a wizard who casts, magic is the better buy. Or Guard, in the middle of the wheel, for one round: you block their blows and counter an Attack, though a Grapple gets through. A ward stays up until it runs out. It wears a little every round, and strikes, dispels and damage over time — burns, plague — wear it down too. Recasting a ward's element tops it up, up to half again what that cast gives. A ward in a new element goes on over the old one — two layers at most — and a blow that breaks the outer one carries on into the one beneath. Only a Greater dispel cuts through more than one layer. Two layers make a Bulwark: while one ward stands over another, every strike wears it only half as much — though a dispel still cuts it as usual. And 🔒 Seal Ward, on the Protection wheel, seals your outer ward: it stops wearing, and a dispel — even a Greater one — only breaks the seal. Your rival needs a second dispel for the ward itself."
+      text: "A ward, in any element, stops magic, not blows: a fist, a blade or a skeleton's sword walks straight through it. Against blows, cast Steelhide. It soaks them until it's used up, for 1 mana a round, so save it for fighters and claws."
+    },
+    {
+      key: 'weizan',
+      text: 'Or Guard, in the middle of the Protection wheel. For one round you block blows and counter an Attack, though a Grapple gets through.'
+    },
+    {
+      key: 'durin',
+      text: 'A ward lasts until it runs out. It wears a little every round, and strikes, dispels and burns wear it more. Cast a new element over it for a second layer: while two stand, strikes wear it half as much.'
+    },
+    {
+      key: 'eldrin',
+      text: "Cast your ward's element again and it seals instead: a sealed ward stops wearing, and a dispel only breaks the seal. Once it's sealed, the same cast tops it up."
     },
     {
       key: 'mary',
@@ -16998,7 +18428,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'sylvara',
-      text: "Each wizard's own spells take over some sectors of the wheel — they're outlined in gold, and listed under the wheel with their costs. That's where a wizard's personality shows."
+      text: "Every wizard has abilities of their own, and some everyone shares, like Steelhide and Cleanse. Each takes a sector of its wheel, outlined in gold, in place of that element's plain spell. Choose which in your 📖 spell book, outside a duel."
     }
   ],
   enchant: [
@@ -17016,7 +18446,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'mary',
-      text: "Cursed? Open the Dispel wheel and pick a Cleanse Self button: 1 curse, 2 curses or all of them, at that ring's Dispel cost. It always clears the worst first."
+      text: "Cursed? Open the Dispel wheel and tap ✨ Cleanse, in the sector your spell book gave it: the inner ring clears 1 curse, the middle 2, the outer all of them, at that ring's Dispel cost. It always clears the worst first."
     },
     {
       key: 'sylvara',
@@ -17056,11 +18486,11 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'ponder',
-      text: 'The ring you chose sets the length: two glyphs on the inner ring, three on the middle, four on the outer. Bigger magic, harder ritual.'
+      text: 'The ring you chose sets the length: two glyphs on the inner ring, three on the middle, four on the outer. Bigger magic, harder ritual. Slip after tapping enough glyphs for a smaller ring and the spell still goes off at that ring.'
     },
     {
       key: 'eldrin',
-      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. Get the ritual wrong and the spell fizzles, costing you a little mana.'
+      text: 'Wards use a different ritual: match the pairs of tiles after studying them face-up. On Normal and Hard there are more pairs and an odd rune with no partner (turning it is a mistake), and a shorter look at them. If it breaks after you have matched enough pairs for a smaller ring, the ward still goes up at that ring. Get the ritual wrong and the spell fizzles, costing you a little mana.'
     },
     {
       key: 'sylvara',
@@ -17078,7 +18508,11 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'ponder',
-      text: 'On Hard, all twelve glyphs are active and a single wrong tap breaks the ritual. You are relying entirely on memory and focus. Good luck!'
+      text: 'On Hard, all twelve glyphs are active and the rituals are longer: four glyphs on the inner ring, five on the middle, seven on the outer, like remembering a telephone number. They come in groups with a pause between, and you get more time to watch and to tap.'
+    },
+    {
+      key: 'ponder',
+      text: "Listen as well as look: say the glyphs' names in your head. Good luck!"
     }
   ],
   eldrin: [
@@ -17271,7 +18705,7 @@ const TUTORIAL_CONVOS = {
     },
     {
       key: 'durin',
-      text: "Bedrock, in my Earth sector, is a ward that never wears away — like the mountain, it only comes down if you break it. My Stoneskin is a dwarf's Ironskin, twice as sturdy against blows. Stonesoul, in the Arcane sector, cuts the blows I take — and I'll never touch Lightning, so warding in Lightning against me is safe."
+      text: "Bedrock, in my Earth sector, is a ward that never wears away — like the mountain, it only comes down if you break it. My Stonehide is a dwarf's Steelhide, twice as sturdy against blows. Stonesoul, in the Arcane sector, cuts the blows I take — and I'll never touch Lightning, so warding in Lightning against me is safe."
     },
     { key: 'durin', text: 'Rockfall is my Earth strike — a heavy one, with a long ritual.' },
     { key: 'durin', text: 'I am slow. I am deliberate. And when I am ready... the mountain falls.' }
@@ -17655,7 +19089,11 @@ window.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      diffName = GAME_OPTIONS.diff = btn.dataset.diff;
+      const d = btn.dataset.diff,
+        me = typeof Profiles !== 'undefined' && Profiles.active();
+      if (me) Profiles.setDiff(me.id, d); // the active player's own
+      else GAME_OPTIONS.diff = d; // a guest's: the device's
+      diffName = d;
       if (diffName === 'normal' || diffName === 'hard') {
         aiDifficulty = GAME_OPTIONS.ai = 'normal';
         document.querySelectorAll('.ai-btn').forEach(b => {
@@ -17680,9 +19118,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
   // Show the saved choices
-  document
-    .querySelectorAll('.diff-btn')
-    .forEach(b => b.classList.toggle('active', b.dataset.diff === diffName));
+  showDiffChoice();
   document
     .querySelectorAll('.ai-btn')
     .forEach(b => b.classList.toggle('active', b.dataset.ai === aiDifficulty));
@@ -17706,6 +19142,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   const optOv = document.getElementById('options-overlay');
   const renderOptions = () => {
+    showDiffChoice();
     optOv
       .querySelectorAll('[data-long]')
       .forEach(b => b.classList.toggle('on', b.dataset.long === GAME_OPTIONS.longDuels));
@@ -17715,6 +19152,14 @@ window.addEventListener('DOMContentLoaded', () => {
     optOv
       .querySelectorAll('[data-music]')
       .forEach(b => b.classList.toggle('on', (b.dataset.music === 'on') === (GAME_OPTIONS.music !== false)));
+    optOv
+      .querySelectorAll('[data-castsfx]')
+      .forEach(b =>
+        b.classList.toggle('on', (b.dataset.castsfx === 'on') === (GAME_OPTIONS.castSfx !== false))
+      );
+    optOv
+      .querySelectorAll('[data-glyphsound]')
+      .forEach(b => b.classList.toggle('on', b.dataset.glyphsound === mgSoundMode()));
     document.getElementById('op-limit-group').style.display = GAME_OPTIONS.longDuels === 'draw' ? '' : 'none';
     document.getElementById('op-long-help').textContent =
       GAME_OPTIONS.longDuels === 'draw'
@@ -17736,7 +19181,18 @@ window.addEventListener('DOMContentLoaded', () => {
     if (b.dataset.long) GAME_OPTIONS.longDuels = b.dataset.long;
     else if (b.dataset.limit) GAME_OPTIONS.roundLimit = +b.dataset.limit;
     else if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
-    else return;
+    else if (b.dataset.castsfx) GAME_OPTIONS.castSfx = b.dataset.castsfx === 'on';
+    else if (b.dataset.glyphsound) {
+      GAME_OPTIONS.glyphSound = b.dataset.glyphsound;
+      const m = GAME_OPTIONS.glyphSound;
+      if (MG_VOICES.includes(m)) {
+        // let them hear it: once loaded, the voice says "Star"
+        mgVoiceLoad(m);
+        const t0 = Date.now(),
+          try1 = () => mgSpeak(7, m) || (Date.now() - t0 < 4000 && setTimeout(try1, 150));
+        try1();
+      } else if (m === 'chime') mgChime(7);
+    } else return;
     saveOptions();
     renderOptions();
   });
@@ -17971,6 +19427,11 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pick-frederick').addEventListener('click', () => showWizardDetail('frederick'));
   document.getElementById('pick-nerissa').addEventListener('click', () => showWizardDetail('nerissa'));
 
+  wireSpellbook();
+  document
+    .getElementById('wd-book')
+    .addEventListener('click', () => openSpellbook(document.getElementById('wd-choose').dataset.key));
+  document.getElementById('btn-duel-book').addEventListener('click', () => openSpellbook(p1Key));
   document.getElementById('wd-back').addEventListener('click', () => {
     document.getElementById('wizard-detail').classList.remove('active');
   });
@@ -17993,6 +19454,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (exploreFight) {
       const f = exploreFight;
       exploreFight = null;
+      if (f.easy) aiDifficulty = f.aiWas;
       battleRunning = false;
       gameEnded = false;
       endMultiMode();
@@ -18043,7 +19505,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // Load character data — must complete before a character can be picked
-  fetch('characters.json')
+  fetch('characters.json', { cache: 'no-cache' }) // the numbers change (costs, HP): never a stale copy
     .then(r => r.json())
     .then(data => {
       CHAR_DEFS = data;

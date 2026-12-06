@@ -166,11 +166,9 @@ layer's stars.
 
 ### Water and magma
 
-- Breaking into the stream (layer 2) or a water pocket floods nearby tiles. A tile dug *beside* water
-  leaks slowly instead, and the stone-sense shimmer warns you. Channelled properly (dig a channel
-  with a flood-gate), water is what makes farms possible.
-- Magma (layer 4) is a free forge fire next to it, heat that tires dwarves, and lava that runs if you
-  breach it.
+Built (see "As built (timber, floods and magma, the relief party)"). The rule, from the user: dwarves can die,
+but **no disaster may ruin a Delve beyond recovery, and the way to recover must be easy to work out** (a 9-year-old
+should manage it). So water and magma give warning, never kill, stop at a limit, and Durin always says what to do.
 
 ### Earth elementals
 
@@ -312,7 +310,7 @@ Targets get written here once the first numbers are in.
 5. **Grudges, renown, caravans, the Assay.**
 6. **The story:** Torvi's letter, the hold on the world map (gatehouse map), Durin, the Heart, the
    endings; one HP pool and gold with Explore (`quests.mine`).
-7. Art, sound. (Music is done: see "Music" under As built.)
+7. Art, sound. (Music is done: see "Music" under As built; sound effects too, "As built (step 7)"; the art is briefed in `docs/art-prompts.md` 1c, 5g and 5h, waiting on the user's sheets.)
 
 Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_sim.js`; a gatehouse map
 `tools/mapgen/hammerhall.js` later.
@@ -320,6 +318,7 @@ Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_
 ## Art needed (later, briefs to `docs/art-prompts.md`)
 
 Until then the map is drawn in canvas (as the forest was at first).
+Prompts for the two tile sheets (stone and floor, furniture): `docs/art-prompts.md`, 5g. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
 - **Tiles (top-down, the Explore tilesets' scale):** raw stone in five colours, ore veins (copper,
   tin, coal, iron, silver, gems, galestone, gold, heartsilver), dug floor, smoothed and engraved
   walls, pillars, water, magma, soil, mushroom farm, doors, the stair.
@@ -512,6 +511,18 @@ device in `localStorage` `wd-mine-save`; not joined to Explore yet.
     and there's a new room, the **Taproom** (`ROOMS.taproom`: kegs, `open`, so no door wanted, `good` 6), which
     is never as good: a pint there strikes out a grudge 20% of the time (`TAPROOM_SETTLE`) against the
     tavern's 40%, and the crew go to a tavern's keg before a taproom's.
+    *"The tavern needs a dwarf to serve, I guess, but the taproom doesn't."* A new trade, the **Tavern keeper**
+    (`TRADES.keeper`, 🍻): when the first tavern is furnished, one comes up from Stonedeep (`hireKeeper`; an
+    older save with a furnished tavern gets one, `migrate` v5). The keeper's work is to stand behind the bar
+    (`serve`: a floor tile of the tavern beside a keg, `SERVE_S` 30 s a stint), else haul. A tavern pours only
+    while its keeper is there (`served`), so it shuts while they eat or sleep and the crew drink at a taproom or
+    a table instead; a taproom's kegs serve themselves.
+    *"Are taverns all that good? I'd hope they improve mood and wellbeing, but the taproom just meets their
+    needs."* They weren't, much (40% against 20% to strike a grudge). Now a **taproom only slakes thirst**
+    (no grudges struck out), and a pint at an open **tavern** leaves the dwarf **merry** for a day (`d.merry`,
+    `MERRY`): 15% faster at everything, and the next everyday grudge is shrugged off (and the merriment with
+    it; grief and cave-ins still go in the Ledger, `DEEP_GRUDGES`), as well as the 40% chance to strike one
+    out. 🍻 shows in the crew list and the dwarf's panel.
     The sim's Great Hall was only 40 tiles (10 × 4), the minimum, so it never earned a second star; there was
     room for 10 × 6 (rows 1–6), so it's 60 tiles now and reaches 2★ on seeds 7 and 9 in 10 days.
 
@@ -574,4 +585,322 @@ device in `localStorage` `wd-mine-save`; not joined to Explore yet.
   at 9 s a meltwater bucket the well made no difference, so it's 30 s. Older saves get damp patches in stone
   not yet dug, and the 6 buckets (`migrate`, v4). The Ironroots' stream (a free well along its bank, floods
   if broken into badly) is still to come.
-- **Next (step 3):** the elementals.
+
+## As built (step 3: earth elementals on the map, warriors, gear)
+
+The user asked to skip dead dwarves' replacements for now (they come with step 5's migrants) and move on.
+
+- **Kinds** (`FOES`): shard-wight (HP 30, hits 3), stonewake (80, 9), crystal wight (55, 7) and ember-wake
+  (70, 10). Each layer has its own sleepers (`CHAMBER_FOES`) and wanderers (`WANDER_FOES`): only shard-wights
+  on the Topstone.
+- **They swim through raw rock and walk the floor** (`foePass`: floor without a door, or rock that isn't
+  smoothed, built or a pillar), slower in rock (`FOE_ROCK`). Worked stone and doors stop them, so a worked,
+  doored living quarter is safe, and nobody panics at an elemental that can't reach anyone (`danger` only
+  counts one that has found a path).
+- **Hollows** (`S.chambers`, `placeChambers`, `CHAMBERS` 2 / 2 / 3 / 3 / 3 a layer): hidden 3 × 3-ish pockets
+  of floor (`t.vd`, unseen) with one or two sleepers, away from the gate and the deep spot. Digging within 3
+  tiles sends a **tremor** (purple rings on the map and a log line, `TREMOR`); breaking in wakes them
+  (`chamberNews`). The Mason's Eye ignores floor nobody has seen.
+- **Wanderers** (`wanderer`, `WANDER`): from day 2.5, about one every two days (sooner the deeper the
+  Delve), rising in raw rock 3–7 tiles from the workings on a layer you've reached (orange rings). One that
+  finds no way in for half a day sinks back.
+- **Fights on the map** (`fights`, every 1.5 s): an elemental beside dwarves strikes one (a warrior first);
+  the warriors beside it hit back (`hitOf`: fists 1, a miner's pick 2, a warrior 4 unarmed, a bronze war-hammer 8,
+  iron 12; ×1.3 / ×1.6 for blooded / veteran warriors, `fx` 30 / 90). Dwarves have 30 HP (`DWARF_HP`); a
+  warrior's training and fighting toughen them (`maxHp`: up to `WARRIOR_HP` 50 at the veteran's `fx` 90,
+  kept if stood down). *"Make the soldiers tougher rather than all dwarves... they can raise their HP to 50
+  through training."* (40 for everyone was tried first.) They mend
+  slowly away from a fight, fully in an infirmary cot; a blow also leaves them hurt. A dwarf killed is gone
+  (the dead), and when the elemental that killed them falls, their mourners are avenged (the grudge struck
+  out). A fallen elemental leaves 2 rough stone.
+- **Only soldiers fight; the Thane's soldiers come first.** *"Make civilians run away, only soldiers fight"*
+  and *"when you get up and running but before you encounter enemies, you are given two soldiers, whose job
+  it is to train and guard, like a scripted event."* Only drafted dwarves strike back in `fights`. A civilian
+  runs from an elemental within `FLEE_R` 7, up to `FLEE_RUN` 24 steps: to floor it can't reach (behind
+  worked stone or a door, from `foeDist`) if any, else away from it and towards a fit warrior. A new trade,
+  **Soldier** (`TRADES.soldier`, 🛡): `soldiersArrive` brings two from Stonedeep at `SOLDIERS.at` (day 1.5),
+  or at once if a hollow sends a tremor or wakes first, so always before the first wanderer (day 2.5), with
+  bronze war-hammers, blooded (`fx` 30, so 37 HP), and Durin asks for a barracks and two more beds. Their
+  only work is `train` and `guard` (stand two or three tiles from one of the crew, the deepest first, for
+  `GUARD_S` 20 s, following them if they move off); they can't be stood down. A save past day 1.5 gets them
+  (`migrate` v7). Sim (10 days, 8 seeds): with the soldiers, 0–4 dead (civilians, mostly to a stonewake),
+  depth 1–3; with none (`NOARMS=1`) a single shard-wight kills 5–7 of the crew and nobody leaves layer 1.
+  `DRAFT=1` drafts two miners as well.
+- **Soldiers wait until the hold can feed them.** *"If they arrive before the farm, well and brewery are
+  established they'll be a drain; they should only arrive after you have those up."* `soldiersReady` ticks
+  off a farm sown (a planted soil tile in a farm), a well sunk and a brewery's still furnished (each
+  remembered once done, `S.ready`); the soldiers come when all three are, or at `SOLDIERS.late` (day 7) if
+  you never manage it, or at once if something wakes in a hollow (an emergency; a tremor alone no longer
+  calls them). Wanderers rise only `WANDER.first` (a day) after the soldiers come (`S.soldiersT`), so the
+  soldiers always come first. The Quota tab lists the three until they arrive; Durin says so at the start.
+  `migrate` v8. In the sim's scripted plan a hollow wakes on days 1.2–2.8 and brings them early, since it digs
+  without minding tremors; the plan only has all three by day 8 on one seed of six.
+- **Warriors:** tap a dwarf and ⚔ Draft them (`draft`). A warrior keeps their trade but first arms
+  themselves from the stock (`arm`), goes after any elemental within 15 tiles on their layer (`hunt`,
+  `WAR_R`), falls back below 40% health (`FIGHT.retreat`), and trains at the barracks' racks when idle
+  (`train`, +4 fighting experience). Everyone else runs from an elemental within 5 tiles (`flee`).
+- **Gear** (`GEAR`, forged at the anvil while a warrior lacks it, `gearWanted`): bronze war-hammer (2 bronze),
+  iron war-hammer (2 iron, a coal), iron mail (3 iron, a coal: takes 40% less).
+- **Tuning** (10 days, the sim drafting two miners on day 1, `NOARMS=1` for none): with warriors, one death
+  in six seeds and seed 7 reaches layer 3; without, seed 7 stays on layer 1 and seed 1 loses two. First try
+  (dwarves 30 HP, wights hitting 4, civilians hitting as hard as warriors, wanderers every 1.4 days) killed
+  warriors faster than civilians and stalled the digging.
+- **On screen:** elementals as craggy lumps of stone with glowing eyes (shut while asleep), half sunk when in
+  the rock, a strength bar once hurt; tap one for its panel. Tremor rings. A dwarf's panel has a health bar,
+  their warrior line and the Draft / Stand down button; the crew list marks warriors ⚔ and low health ❤.
+  Stock shows hammers and mail once there are some.
+- **Step 4** (binding, leading fights) is built: see the next section.
+
+## As built (step 4: Durin's binding, leading a fight yourself)
+
+- **Rune-stones:** the mason cuts them at the workshop bench (`RECIPES.rune`: a dressed block, 6 s) once
+  the soldiers have come, keeping `RUNES.keep` (2) in stock; from the Glimmerdark down he inlays **silver
+  runes** too (`silverrune`: a block and a silver, keeps 1), which the crystal wight and ember-wake need
+  (`BIND.silver`). Runes come first on his list (at first they came after building and cutting blocks,
+  which never ran out, so the sim made none). Stock icons Ψ and ✸ (Arcana glyphs, no emoji risk).
+- **Durin** now has health (`DURIN.hp` 60, mends like the crew) and fights: elementals hunt him like a
+  dwarf, and when he isn't chanting he answers with his runes (`DURIN.hit` 6). Struck down, he's carried
+  up to Stonedeep and back in half a day (`DURIN.rest`, `D.down`), every dwarf takes a grudge for it, and no
+  bindings happen meanwhile.
+- **Binding** (`bind`, `bindWhy`, `durinStep`): select Durin and tap an awake elemental, or its 🪨 Have
+  Durin bind it button. He goes towards it but keeps `BIND.standOff` (3.5 tiles) off until it's worn below
+  half (`BIND.at`, a gold notch on its strength bar), then closes in, sets the rune and chants:
+  `BIND.s` seconds by kind (wight 6, crystal 10, stonewake 12, ember 14), ×0.6 where no raw rock touches it
+  (`boxedIn`); in a raw tunnel it may slip into the stone (`BIND.slip` 4% a second), breaking the chant.
+  While Durin's set on it and it's worn down, **the warriors hold it rather than strike** (`spared`): the
+  first test had two soldiers kill a wight in two blows, long before Durin got there. While he chants it
+  can't move (`heldBy`), and it strikes at him unless a warrior stands over it; 10 or more on him
+  (`BIND.breakAt`) tears it free, **enraged** for a quarter day (×1.5, red eyes). Killed by accident, the
+  chance is gone. The rune is spent when the chant starts. A glyph ring fills round Durin as he chants;
+  Call off the binding on his panel.
+- **Stone-servants** (`boundNow`, `servantsStep`, `SERVANT`): a bound elemental glows gold and serves for
+  two days, swimming through the rock to the nearest marked tile (beside dug floor first) and digging it
+  out every 3 s (2 s dug 24 tiles in two minutes: too much), then sinks back at peace. Every dwarf strikes
+  out a grudge for pride, and its victims' kin count it as justice. `S.bound` counts them.
+- **Leading a fight yourself** (`askLead`, `leadSetup`, `resolvePending`; `leadPrompt` / `leadFight` in
+  `js/mine.js`): when a hollow wakes, or an elemental walks into a room that wants doors (living space, not
+  a workshop; once per elemental, `f.breached`), the Delve stops (`S.pending`; `tick` does nothing) and
+  asks: ⚔ Lead it yourself, Let it play out, or Don't ask again (`S.handFights`). Only on screen
+  (`S.canLead`), so the sim never pauses. The duel goes through `startExploreBattle` like the forest's:
+  your wizard (picked in the prompt from the roster, remembered in `localStorage` `wd-mine-wiz`; its HP
+  carries in `S.wiz` and mends over a day, `LEAD.mend`), Durin as an ally wizard seat (left out if you play
+  him, and he binds from your seat), a warrior if there's a seat, against the two strongest elementals
+  (`LEAD.foes`; the rest stay on the map). New fighters (`fighters.json`, `explore:true`, `trait:'echo'`
+  so Air tears them apart): `mine_wight` 26 / 4, `mine_stonewake` 58 / 8, `mine_crystal` 46 / 7,
+  `mine_ember` 54 / 9 (a Fire echo), and `mine_warrior` 40 / 6 (Shield Wall, a dwarf's height). Their HP in
+  the duel is their share left on the map. **Durin binds in the duel too** (`bind` option of
+  `startExploreBattle`, `exploreBind` in `js/game.js` at the top of `eliminateSeats`): while he stands on
+  your side, an Echo foe at half its HP or less is bound, one a round, a rune each (silver for
+  `mine_crystal` / `mine_ember`), "✨ Bound by Durin!"; the result's `info.bound`, `foeHp` and
+  `runesUsed` come back, and `resolvePending` binds those on the map, sets the rest's strength, spends the
+  runes and gives Durin and the warrior the wounds they took. A win settles a grudge for everyone; a loss
+  leaves your wizard at a quarter and the elementals loose. **Art (the user's):** the four elementals, the
+  Mountain's Heart and the dwarf warrior (`sprites/fighters/source/mine_*.png`, cut by
+  `python3 tools/cut_fighters.py` into `sprites/mine/<key>.png`, faces `portraits/small/<key>.jpg` from its
+  `FACES`; their falling grit, crystal flecks and molten drips are kept, `SPECK_FOR`), and the backdrop
+  `backgrounds/mine.jpg` (lantern-lit gallery, pillars, winch and ore cart; `arena:'mine'` in `leadFight`
+  and the six fighters).
+- **Sim** (10 days; Durin binds whatever's awake and within reach, `NOBIND=1` for none): binding on 6 of
+  8 seeds (up to 3 a run); seed 7 lost no one with binding and two without, seed 4 one bound and the same
+  result. Seeds 1 and 2 never make a rune: the scripted plan starves there (no food or ale, one block).
+- **Next (step 5):** migrants and replacements for the dead, renown, caravans, the Assay.
+
+## As built (step 5, part 1: applications and renown)
+
+*"Let's do newcomers."* Then: *"I seemed to be able to do everything with just 6 dwarfs on level 1. What do you
+need the newcomers for?"* Four options were put to the user; they chose **trades only newcomers bring** and
+**you choose who comes**, with a rule: *"dwarfs should have to apply to live there, they shouldn't be able to
+just turn up unexpectedly."* (A first version had parties simply arrive every two days; it was replaced.)
+- **Renown** (`renown`, live, so it falls as well as rises): the best layer's Mason's Eye × 0.12, 3 a
+  named pattern, 1 a room star past the first (16 at most), 6 a layer opened, 3 an elemental bound, 1 an
+  elemental slain (12 at most), 1 for every six walls engraved (14 at most), −4 for each of the crew lost
+  (`RENOWN_W`). Each of `RENOWN_TIERS` (12, 28, 48, 72) it passes draws one more applicant a letter.
+- **Letters from Stonedeep** (`letterStep`, `LETTERS`): every two days from day 3. A letter brings kin of
+  the dead (a day after they fell, two a letter at most, the dead's surname and a line about them,
+  `KIN_LINES` / `KIN` by sex; `S.owed` from `killDwarf`), then one applicant a renown tier (the trade the
+  Delve most needs first, `neededTrade`, then a spread from `ORDINARY`), then one **specialist** whose
+  trade is open (`SPECIAL`, `specialWhy`). Each has a name, a trade and a line (`PITCH`). The Letters tab
+  (a red badge with the count) has ✓ Take them on and Turn away for each (`acceptApp` / `declineApp`).
+  Unanswered applicants find work elsewhere when the next letter comes (kin ask again). Taken on, they walk
+  up in a quarter day (`S.coming`, `LETTERS.road`), waiting at Stonedeep while an elemental is near the gate
+  or one that has killed is loose (`roadUnsafe`), and bring 4 food and 3 ale. At most 20 dwarves.
+- **Trades that only come by application** (`SPECIAL`): **soldiers** (renown 12, up to 4 in all, armed
+  but green); a **bonesetter** (renown 12 and an infirmary; `tend`: keeps to the infirmary, where the hurt
+  mend twice as fast, `tended`); a **runesmith** (renown 20 and the Glimmerdark open; works a new
+  **Runesmith's hall**, `ROOMS.runehall` with a rune anvil: silver runes moved to him from the mason, and
+  the **Air-runed war-hammer**, `RECIPES.airhammer`: 2 iron, a galestone and a silver, `GEAR.airhammer`
+  hit 18, rank 3); **engravers** (renown 28, up to 2; `engrave`: carve smoothed walls bordering a room,
+  `t.en`, `ENGRAVE_S` 25 s, drawn as a gold-lit Arcana glyph panel; `S.engraved` feeds renown). The Letters
+  tab lists each specialist and what it still needs.
+- `migrate` v10: no one's on the road, the next letter in half a day, the dead so far owed.
+- **Sim** (12 days, 8 seeds; the sim takes on every specialist and kin and others while the crew is under
+  16, `NOAPPS=1` none): crews of 16–19 on seven seeds (7–9 arrivals: 4 soldiers, a bonesetter, a runesmith
+  on the two seeds that reach the Glimmerdark, engravers where renown passed 28), renown 23–63. Seed 5's
+  early stonewakes still kill 13 (no player leading fights). Without applications seed 7 ends with 8
+  dwarves and two dead, against 17 and none.
+
+## As built (step 5, part 2: caravans and the Thane's Assay)
+
+*"Continue."* The design doc's caravans came from "Varg's Delve"; the Varg are the Moriquende's wolfmen
+now, so the traders come from **Anvilmoot**.
+- **Caravans** (`caravanStep`, `CARAVAN`): a trader's cart every three days from day 4, at the gate for half a
+  day (`S.caravan`; it waits while the road in isn't safe, `roadUnsafe`). On the Letters tab (the tab glows
+  gold while one's here): sell one of anything in the stock at its worth (`VALUE`: ores 1–2, bronze 3,
+  silver and galestone 4, gems and gold 6, heartsilver 10, a pick 5, hammers 7–18, mail 10, food and ale
+  1), buy from `SELLS` (food, ale, coal, copper, tin, iron, picks, bronze hammers) at twice their worth, on
+  a running account with Stonedeep (`S.credit`, kept between caravans; `trade`, `tradeList`). Bought goods
+  go straight into the stock and don't count toward a quota.
+- **The Thane's Assay** (`assay`, `ASSAY`): when a layer's stair is finished, 1–3 stars each for **ore**
+  (the least of the quota's kinds carried, 1× / 1.5× / 2×), **the Mason's Eye** (under 45 / 45 / 70),
+  **the crew** (none lost and under 1 grudge each: 3; at most one lost and under 2: 2) and **the stone** (no
+  cave-ins and no elementals left loose: 3; one cave-in: 2), counted since the last Assay (`S.mark`). Each
+  star is a point of renown; 6+ stars bring two rune-stones, 9+ an iron war-hammer and a cask of ale, 12 iron
+  mail, a silver rune and a feast; Durin gives his verdict in four grades. It opens as a scroll over the map
+  (`showAssay`) and the Quota tab keeps every one (`assaysHtml`). `migrate` v11: layers already opened go
+  unassayed.
+- **Sim** (12 days; it sells gems, gold, silver and copper / tin past 12, and buys food and ale when short):
+  8–12 stars a layer (seed 3: 12 on the Topstone), 21–42 worth traded. Seed 4 now loses 10 to stonewakes
+  (the sim never leads fights or drafts more), which costs it most of its renown.
+- **Next:** the story (step 6): Torvi's letter, the hold on the world map, the Heart, one HP pool with Explore.
+
+## As built (step 6: the Mountain's Heart, the endings, and the way in from Explore)
+
+*"Let's do it."*
+- **The Mountain's Heart** (`FOES.heart`, `HEART`, `placeHeart`): the Heartstone gets a deep spot too
+  (`placeDeep` for every layer; other hollows keep clear of it and its ring), and it's the Heart's 3 × 3
+  hollow, with the Heart asleep in the middle (`S.heart`, a chamber with `heart:true`; `f.home`: it never
+  strays more than `HEART.roam` (4) from home and goes back when no one's near). 260 strength, hits 10, slow.
+  Durin's prospecting says where it sleeps ("slow, like a drum under the floor"). Name "Mountain's Heart"
+  with `proper:true`, so messages say "the Mountain's Heart" (`theName`, `aName`), never "a".
+- **Its ring** (`heartRing`: the 16 tiles two from its middle; `heartState`: worked, engraved, doors, raw,
+  open) is the puzzle: dig a passage round it (digging into the ring wakes it, a tremor warns you) and work
+  it from outside. The Quota tab's Heart panel counts it, and the ring is drawn on the map in gold (dashed
+  until engraved or a door, `drawRingMark`). Engravers carve ring walls as well as room walls.
+- **Three ends** (`endDelve`):
+  - **Seal it away** (`sealHeart`): all 16 worked stone (smoothed or built), no door. It sleeps on; no
+    heartsilver.
+  - **Bind it**: all ring walls engraved, at most `HEART.doors` (2) doors in it for the warriors (doors stop
+    elementals, so it can't come out; the warriors go after it anyway, `danger` lets a homed foe count with
+    no path); 🫀 Rouse the Heart (`rouseHeart`, a confirm first), wear it below half, and Durin binds it
+    with `HEART.runes` (2) silver runes over 24 s (×0.6 inside worked stone). Durin waits outside its reach
+    till then (`HEART.roam` + 1.5). Bound, every elemental in the mountain goes to sleep. The best end.
+  - **Slay it**: it leaves `HEART.silver` (3) heartsilver.
+  A first test had the Heart hit 14 and the chant take 30 s: two veteran soldiers in mail fell back hurt in
+  seconds and it beat Durin down mid-chant. At 10 and 24 s three veterans held it and he bound it.
+- **The endings** (`ENDINGS`): the last layer is assayed when the Heart's done, and the Delve is named by
+  every Assay's stars plus the Heart (`HEART.bonus`: bound 12, slain 6, sealed 0): **a Hole in the Hill**,
+  **a Fair Working** (24), **a Hold of Renown** (42), **a Wonder of the Anvilfells** (58). A scroll says so
+  (`showEnding`) with Durin's word; the Delve stays open to dig on. `S.ending`. In a duel the Heart is
+  `mine_heart` (150 / 11, the Earth Echo art at 1.6 for now); Durin can bind it there only inside an
+  engraved ring (`startExploreBattle`'s `bind.never` / `bind.cost`).
+- **The way in from Explore:** after Finals, **Torvi Anvilson** in Hollowmere's market has ★ Ask about the
+  holds (`durinLetter` in `js/explore_folk.js`, `quests.mine.asked`): Durin's letter puts **Copperhythe**
+  (an inn stop, a copper town) and **Stonedeep** (`kind:'hold'`, drawn as a door in the mountain's flank)
+  on the world map, up the Ore Road from Hollowmere. Stonedeep has no walkable map yet (no gatehouse art):
+  arriving keeps the world map open like an inn, with ⛏ Go down into the Delve and 🛏 Sleep in the
+  guest-hall. The Delve opens with your own wizard (`openMine` in `js/explore.js` → `Mine.open({explore})`,
+  `ctx` in `js/mine.js`): its save is `quests.mine.S`, its duels are fought by your wizard from your Explore
+  HP and write wounds back (one HP pool; no roster picker), and closing it leaves you at Stonedeep on the map.
+  An ending pays once, only when it beats your best (`MINE_PRIZE`: 10 / 30 / 60 / 100 gold, 0–8 earth
+  spill), and a Hold of Renown or better brings **Durin** into your companions (`mineEnd`). Torvi then
+  knows what the Thane named it.
+- Also fixed: the world map's fog drew a canvas that didn't exist yet on its first frame when the fog's key
+  was empty (`drawFog` in `js/world_ink.js`).
+- `migrate` v12: an older save gets the Heart if the Heartstone's deep spot is still untouched.
+
+## As built (step 7: sound effects; art briefed)
+
+- **21 sound effects**, synthesised from scratch with numpy like the forest's (`python3 tools/sfx/delve_sfx.py [name] [--wav]`, reusing `tools/sfx/forest_sfx.py`'s building blocks, each sound its own fixed random stream) into `audio/sfx/delve/*.mp3` (876 KB in all). Every room is stone, so the reverbs are short and dark (`cave`). Work: `pick`, `dig` (a face gives way and stones tumble), `chisel`, `anvil` (with the quench), `build` (a block set in place). The mountain: `creak` (the roof complains), `cavein`, `tremor`, `roar` (an elemental breaks out), `clash` (a war-hammer on stone hide). The crew: `toll` (a death, one low bell twice), `letter` (a messenger knocking three times at the gate door, three identical evenly spaced knocks, as the user asked, then the seal snaps and the paper unfolds; it was a gate bell, which the user said sounded like a modern electric doorbell), `arrive` (a two-note dwarf horn), `caravan` (iron tyres, harness bells, a horn), `coins`. Durin: `chant` (a sung drone on D in fifths, runes ringing), `bound` (a stone gong and every rune at once), `heart` (three staff blows, then a slow huge heartbeat). Milestones: `pattern` (a rising chime), `stair` (a horn call down the shaft, answered from below), `assay` (horns in the forge rhythm 3+3+2, then a held D major chord).
+- **How they play:** the engine queues them (`sound(S, name, tile)` → `S.snd`, capped at 24) where things happen: `dig`, `build` (walls, pillars, doors, wells), a roof span starting to crack (15% of new cracks, so a long gallery doesn't groan at every tile), `caveIn`, tremors (hollows and wanderers), a hollow waking or an elemental breaking into the quarters, a warrior's blow, Durin's chant beginning and a binding (`boundNow`), a death (`killDwarf`), each letter, arrivals and the Thane's soldiers, a caravan, a stair finished, a pattern named, the Heart roused. `drainSfx` in `js/mine.js` plays each frame's queue: a sound at a tile only if it's on the layer you're looking at, news (a tile of null) wherever you are. `MINE_SFX` gives each a volume and a least gap between two (picks 260 ms, a cave-in 1.5 s, a creak 6 s); picks, digs and clashes vary their pitch a little. Picks, the mason's chisel and the forge are ambience (`ambience`): from what the crew on this layer are doing (their `act`), more hands more often, held back at ×3 speed. The screen plays `coins` on a trade, `assay` with the Assay's scroll (after the stair's horn) and the ending. 🔊 in the top bar turns them off (`wd-mine-sfx`); `S.snd` is cleared on opening and after a led fight, so nothing stale plays.
+- **Music in a led fight:** the Delve's music stops for the battle (which has its own) and comes back after.
+- Checked by spectrogram and loudness, not by ear (as the forest's were): listen before trusting a change.
+- **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).
+
+## As built (timber, floods and magma, the relief party)
+
+The user's rule for disasters: dwarves can die, but nothing may ruin a Delve beyond recovery, and the way back must
+be easy to work out (they asked how a 9-year-old would build a sump or a floodgate). So: a door is the floodgate, a
+drain is the sump, Durin says what to do and a button does it for you.
+
+- **Timbercaps** (`TIMBER`): a woody mushroom the farmer grows in a **Timbercap grove** (`ROOMS.grove`) on damp
+  floor, not soil, so it never competes with food (the user worried it would; soil was 9–21 tiles on the Topstone,
+  5–17 on the Ironroots, none deeper, and damp is about 21–30 tiles a layer in four patches). Slower than deepcaps
+  (×1.6) but as quick within 3 tiles of a well (`nearWell`, `t.wn`), so wells and groves go together; a well can
+  still be sunk on a grove tile. A harvest is 2 capwood (`CROP_ITEM`, `growTile`). A flood leaves floor damp, so a
+  disaster turns into timber ground.
+- **The carpenter's shop** (`ROOMS.carpentry`, its `sawbench` knocked together from capwood): **anyone** with a
+  spare moment saws capwood into planks (`RECIPES.saw`, `planksWanted`) and makes buckets (`RECIPES.bucket`): the
+  timber work is `CARPENTRY` (`buildwood`, `constructwood`, `saw`, `bucket`) at the end of every trade's list, so
+  it takes load off the mason. Planks make **wooden doors** (`BUILDS.wooddoor`, `t.wd`), **props** and **wooden
+  furniture**: tap a room, 🪵 Furnish in wood (`woodRoom`, `r.wood`, `t.fw`; `matOf` gives plank): quick, but a
+  room with wooden furniture tops out at 2 stars (`roomStars`). An ember-wake burns a wooden door at once and other
+  elementals smash through one in `TIMBER.bash` (15 s) (`foePass` lets them path through, `f.bash`); stone doors
+  hold. The smith burns capwood into charcoal (coal) when there's none (`RECIPES.charcoal`), and every new pick takes
+  a capwood haft (`RECIPES.forge`). The wagon brings 6 capwood and 2 planks; the caravan sells both. "Wood is fast,
+  stone is strong."
+- **Props** (`BUILDS.prop`, `PROP`): a plank wedged under a cracking roof holds it like a pillar for 3 days
+  (`t.pr` is when it gives; `roofDist` counts it as support), doesn't block the way and isn't worked stone; it
+  groans half a day before (`t.prw`, one warning a check) and gives way (one message for all that go together).
+  Miners, farmers, brewers, the smith and the keeper put props up before their other timber work (`prop` in their
+  lists). Durin's tip when a roof first cracks (`S.crackTipT`, not more than every half day).
+- **Pockets** (`POCKETS`, `placePockets`, `S.pockets`, `t.pk`): water on the Ironroots and Glimmerdark (2 each),
+  magma on the Emberdeep (2) and Heartstone (1), 3 × 3-ish, in untouched rock clear of the deep spot, the Heart's
+  ring and the hollows. Dug within `POCKET.warn` (2) Durin hears it and it shimmers on the map (`pocketNews`,
+  `p.near`; blue or red ripples in the dark, `drawPocket`); dug beside, it breaks in (`breach`) with a sound
+  (`flood` / `magma`), a log line and **Durin's alert** (`S.alert`).
+- **Water** (`FLOOD`): the pocket pours `vol` 45 over 40 s; water (`t.wa`, a depth) flows between floor tiles
+  (`waterStep`, every half second, only while there's water: `S.wet` lists the wet tiles), stopped by walls and
+  any door, and no shallower than `still` (0.45) spreads further, so a flood stops at a limit (about 35 tiles in a
+  test). Drains (`BUILDS.drain`, `t.dn`, a block, the mason) and the gate take it away; every idle dwarf bails
+  (`bail` job, `FLOOD.bail`, two at once per bucket in the stock, double with a bucket) and it slowly dries
+  (`dry`); what dries leaves the floor damp. Wading is slow (`wade` ×0.55) and a flood drowns the crops it covers.
+  Nobody drowns.
+- **Magma** (`LAVA`): the pocket stays molten for good (`t.lv = -1`); it spreads one tile every `creep` (12 s) up
+  to `reach` (10), onto floor (never through walls or stone doors, `lavaFront`), burning wooden doors, props,
+  wooden furniture, crops and items that aren't stone or ore (`lavaOnto`); nobody is caught: a dwarf on a tile it
+  reaches is moved aside and scorched (hurt). Spilt magma sets into **obsidian** rock after `cool` (a day; ore
+  `ob`, worth 3 to the caravan). A forge within `forgeR` (4) of molten rock needs no coal (`hotForge`, `takesOf`).
+  Dwarves can't walk on it (`distMap`, `walk`).
+- **Durin's alert** (`durinAdvice`, `chokeRing`, `durinSays`; the banner `#mn-alert`, `renderAlert` in
+  `js/mine.js`): what to do in his words, the spots glowing gold on the map, **⛏ Do what Durin says** (marks a
+  drain where water breaks in and **doors**, never walls, so nobody is shut in, across the narrowest ring of floor
+  up to `CHOKE.far` (4) tiles ahead of the edge, at most `CHOKE.max` (5) tiles wide: further off when it's as
+  narrow, so there's time to build; refreshed as magma spreads) and **👁 Show me**. It clears when the water's
+  gone or the magma can't spread (`alertStep`); set right without asking, it's `SELF_FIX` (2) renown
+  (`S.selfFix`).
+- **The relief party** (`RELIEF`, `relief` in `letterStep`): when the crew (soldiers aside, counting those on the
+  road) is below 4, or food or ale has run out, the next letter brings 20 food, 15 ale and up to 3 dwarves of the
+  trades most needed, free (not more often than every 3 days, `S.reliefs`). So nothing can leave a Delve stuck.
+- Also: a third loam pocket on the Topstone (so no map starts as short of soil), a second farmer asks to join once
+  the crew is 12 (`neededTrade`), and the Runesmith's hall got its icon. `migrate` v13 adds pockets to rock nobody
+  has seen, and 6 capwood and 4 planks. The sim (`tools/mine_sim.js`) makes a carpenter's shop and groves, props
+  cracking roofs and does what Durin says; it prints props, floods and reliefs. Tests: a water breach in a corridor
+  spread to about 35 tiles and drained with Durin's drain, leaving 36 damp tiles; a magma breach crept 10 tiles,
+  Durin's door was 4 tiles ahead of the edge, the spill set to obsidian and the pocket stayed molten; five props held
+  a 9 × 11 hall's 15 cracked tiles for 3 days, warned once, then gave way together.
+
+## As built (the test sim fixed; wells first; Durin's rally)
+
+`tools/mine_sim.js` never sank a well, on any seed. Four causes, three of them the sim's and one the game's:
+- **The sim picked unreachable damp floor:** a sleeping hollow's floor is damp sometimes, and the sim took the
+  first damp floor tile anywhere, so it believed it had a well spot and never dug out a real damp patch. Now only
+  seen, reachable floor (`distMap` from the gate, not `vd`). It also digs an L-shaped passage to the nearest damp
+  patch early on day 1, as a player who has seen the blue shimmer would, follows loam until there's a farm, and
+  only makes groves once there's a well.
+- **The mason built furniture before the well:** his list had furniture (`build`) before anything marked
+  (`construct`), and of what's marked he took the nearest, so the well, far off by the damp patch, waited behind
+  every bed, table and door. That's the game's, not the sim's: now `urgent` comes first in his list, a well or a
+  drain (`BUILD_FIRST`) before any furniture, as the brewery waits on one and a flood on the other.
+- **The deep spot under the plan:** on some maps the Topstone's deep spot falls inside the planned workshop, the
+  stair gets cut there and the workshop can never be laid out, so there are no blocks at all. The sim now digs any
+  planned room the stair took fresh off the gallery further east (`elsewhere`).
+- **Downed tools for good (a soft-lock in the game):** with no workshop, no blocks, so no beds; the crew slept on
+  the floor, piled up grudges and downed tools, miners included, so nothing was ever dug again. Against the rule
+  that no Delve may be lost beyond recovery. Now **Durin's rally** (`RALLY`, `rallyCheck`): when half the crew
+  (soldiers aside) have downed tools, once a day he talks them round: everyone strikes out their two oldest
+  grudges and works through the rest for half a day (`d.rallied`), and he names the crew's commonest grudge so you
+  know what to fix. The sim prints `rallies`.
+
+Last run (10 days, seeds 1–12): every seed sinks its well and is ready for the soldiers (farm, well, brewery) on
+day 3–7 (it was never, on all but one); rallies 0–2 a run. Seeds 10 and 12 still lose miners to stonewakes: the
+sim never leads a fight.

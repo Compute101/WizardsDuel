@@ -125,7 +125,7 @@
       kit: [
         {
           key: 'durin',
-          text: `You'll need tiddlywinks in three colours: red for health, blue for mana and white for your ward, plus a few of a fourth colour for Ironskin. 25 red winks do for both of you, since nobody has more than ${N.maxHp} health; about 25 blue and 25 white, shared, is enough for most games. Plus a pot, a squidger each and a six-sided die.`
+          text: `You'll need tiddlywinks in three colours: red for health, blue for mana and white for your ward, plus a few of a fourth colour for Steelhide. 25 red winks do for both of you, since nobody has more than ${N.maxHp} health; about 25 blue and 25 white, shared, is enough for most games. Plus a pot, a squidger each and a six-sided die.`
         },
         {
           key: 'durin',
@@ -143,7 +143,7 @@
       round: [
         {
           key: 'eldrin',
-          text: 'Each round, pick in secret: Damage, Protection or Dispel, with an element and a level (Lesser, Normal or Greater). Or one of your signature spells, a Cleanse to clear your curses, Meditate, Ironskin, or a free Action: Attack, Guard or Grapple.'
+          text: 'Each round, pick in secret: Damage, Protection or Dispel, with an element and a level (Lesser, Normal or Greater). Or one of your signature spells, a Cleanse to clear your curses, Meditate, Steelhide, or a free Action: Attack, Guard or Grapple.'
         },
         {
           key: 'skadi',
@@ -215,7 +215,7 @@
         },
         {
           key: 'durin',
-          text: `A ward stops magic and never a blow. A Guard stops blows and never magic. For lasting protection against blows, cast ${sk.name}: ${sk.cost} mana and a Lesser flick, and it soaks ${sk.soak} blows. It's a buff, so a Dispel can strip it. It needs upkeep, though: ${sk.upkeep} mana at every round end, or it fades. Against a wizard who casts, don't bother. Against claws and swords, it's worth every wink. Mine is Stoneskin, and it soaks a lot more.`
+          text: `A ward stops magic and never a blow. A Guard stops blows and never magic. For lasting protection against blows, cast ${sk.name}: ${sk.cost} mana and a Lesser flick, and it soaks ${sk.soak} blows. It's a buff, so a Dispel can strip it. It needs upkeep, though: ${sk.upkeep} mana at every round end, or it fades. Against a wizard who casts, don't bother. Against claws and swords, it's worth every wink. Mine is Stonehide, and it soaks a lot more.`
         }
       ],
       wards: [

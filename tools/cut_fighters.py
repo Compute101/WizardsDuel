@@ -34,10 +34,29 @@ CUTS = {  # source -> output still
     'orc_bigun.png': 'forest/orc_bigun.png',
     'orc_warboss.png': 'forest/orc_warboss.png',
     'elf_talon.png': 'forest/elf_talon.png',
+    # the Stoneheart Delve's elementals and warrior (docs/art-prompts.md 1c)
+    'mine_wight.png': 'mine/mine_wight.png',
+    'mine_stonewake.png': 'mine/mine_stonewake.png',
+    'mine_crystal.png': 'mine/mine_crystal.png',
+    'mine_ember.png': 'mine/mine_ember.png',
+    'mine_heart.png': 'mine/mine_heart.png',
+    'mine_warrior.png': 'mine/mine_warrior.png',
 }
 DARK = 22  # max channel at or below this is black (background or outline)
 DARK_FOR = {'knight.png': 4}  # the knight's cloak shadow is near-black (10-15) on a pure black background
 SPECK = 600  # coloured bits smaller than this are the halo, not the figure
+# no halo on these: their small bits are falling grit, crystal flecks and molten drips, part of the look
+SPECK_FOR = {
+    k: 12
+    for k in (
+        'mine_wight.png',
+        'mine_stonewake.png',
+        'mine_crystal.png',
+        'mine_ember.png',
+        'mine_heart.png',
+        'mine_warrior.png',
+    )
+}
 CLOSE = 9  # closing size: black lines up to about this wide stay in the figure
 NO_HOLES = {'knight.png'}  # nothing to see through: his cloak is behind every gap, so they stay black
 HOLE = 25  # an enclosed black patch that survives a min-filter this wide is daylight
@@ -56,11 +75,18 @@ FACES = {  # HUD face (portraits/small/<key>.jpg): x, y, size in the 768-tall st
     'orc_bigun': (364, 58, 119),
     'orc_warboss': (377, 116, 119),
     'elf_talon': (264, 83, 101),
+    # the Stoneheart Delve (sprites/mine/<key>.png)
+    'mine_wight': (446, 145, 122),
+    'mine_stonewake': (383, 24, 114),
+    'mine_crystal': (407, 29, 107),
+    'mine_ember': (455, 111, 126),
+    'mine_heart': (453, 31, 138),
+    'mine_warrior': (272, 30, 165),
 }
 PAD = 6
 
 
-def drop_specks(m, w, h):
+def drop_specks(m, w, h, speck=SPECK):
     mp, seen = m.load(), bytearray(w * h)
     for y0 in range(h):
         for x0 in range(w):
@@ -75,7 +101,7 @@ def drop_specks(m, w, h):
                     if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and mp[nx, ny]:
                         seen[ny * w + nx] = 1
                         q.append((nx, ny))
-            if len(comp) < SPECK:
+            if len(comp) < speck:
                 for p in comp:
                     mp[p] = 0
 
@@ -89,7 +115,7 @@ def cut(src, dst):
         mx.point(lambda v, d=DARK_FOR.get(src, DARK): 255 if v > d else 0),
         a.point(lambda v: 255 if v >= 40 else 0),
     )
-    drop_specks(fg, w, h)
+    drop_specks(fg, w, h, SPECK_FOR.get(src, SPECK))
     fg = fg.filter(ImageFilter.MaxFilter(CLOSE)).filter(ImageFilter.MinFilter(CLOSE))
     bg = ImageChops.invert(fg)  # 255 = black, not yet decided
     seeds = bg.filter(ImageFilter.MinFilter(HOLE)).load()

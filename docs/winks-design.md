@@ -124,7 +124,7 @@ In a duel, tokens are the counters (you can see a pile at a glance, and paying m
 - **HP: red.** 25 covers two wizards while HP stays at 12 or less each (the current tabletop HPs are 8–12).
 - **Mana: blue.** Cap **12 each** in a duel so 25 covers both.
 - **Ward: green.** Each pile sits on the element card it was cast with, so its element shows. The 25 are shared; cap 12 per wizard across all piles.
-- **Yellow:** Ironskin, and each minion's HP (one small stack per body; a skeleton is 1 token).
+- **Yellow:** Steelhide, and each minion's HP (one small stack per body; a skeleton is 1 token).
 - **Buffs and curses:** a yellow token on that ability's box on the caster's sheet means it's in play (a buff on the caster, a curse on the foe). A coin on the box for "until used" effects, a die for anything that counts down (Vanish).
 - **Chance:** a d6 where the old rules had a percentage; a coin for 50/50.
 
@@ -143,7 +143,7 @@ In a duel, tokens are the counters (you can see a pile at a glance, and paying m
 
 ## What carries over, what goes
 
-- **Carries over:** costs and strengths, eight elements and opposites (+2), Actions and blows, Ironskin, minions as bodies and stances, wards lasting until worn down, buffs until dispelled, curses until cleansed, the wizards and their cards (with a difficulty instead of a level).
+- **Carries over:** costs and strengths, eight elements and opposites (+2), Actions and blows, Steelhide, minions as bodies and stances, wards lasting until worn down, buffs until dispelled, curses until cleansed, the wizards and their cards (with a difficulty instead of a level).
 - **Goes:** wink counters, choosing a level, "flick 10 minus the cost", retries, missed winks left on the table, and squops (a squop can't become mana when winks aren't mana).
 - **One rule set to start: Normal.** This is a rewrite, so the other modes (Beginner, Survival, the app's tutorial) are redone later, once Normal plays well.
 

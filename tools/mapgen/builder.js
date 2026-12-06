@@ -61,8 +61,8 @@ class MapBuilder {
     if (!o.decal) for (const b of P.footBoxes(this.rects, o)) this.boxes.push(b);
     return o;
   }
-  // place only if it clears everything already down and stays on grass
-  tryPlace(kind, x, y, margin = 6) {
+  // place only if it clears everything already down and stays on grass (anyGround: any walkable ground, e.g. mud)
+  tryPlace(kind, x, y, margin = 6, anyGround = false) {
     const o = { kind, x, y };
     for (const b of P.footBoxes(this.rects, o)) {
       if (b.x < 4 || b.y < 4 || b.x + b.w > this.W - 4 || b.y + b.h > this.H - 4) return false;
@@ -74,7 +74,7 @@ class MapBuilder {
         [b.x + b.w, b.y + b.h]
       ]) {
         const t = this.tileAt(px, py);
-        if (t && !GRASSY.includes(t)) return false;
+        if (t && !GRASSY.includes(t) && !(anyGround && !'WOX'.includes(t))) return false;
       }
     }
     for (const b of this.blocks) if (P.overlap({ x: x - 2, y: y - 2, w: 4, h: 4 }, b)) return false;

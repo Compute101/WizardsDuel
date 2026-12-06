@@ -572,7 +572,7 @@
       ['crowd', 'gasp'],
       [
         'say',
-        'A ward stops magic. It does not stop a fist, a blade or a bite. For those you want Ironskin, and the Master of the Schools.'
+        'A ward stops magic. It does not stop a fist, a blade or a bite. For those you want Steelhide, and the Master of the Schools.'
       ],
       ['say', 'Mr Rook. A spark, if you would. At me.'],
       ['ask', '...At you, Professor?'],

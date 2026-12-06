@@ -18,6 +18,13 @@
     "aiWard": "fortress",
     "dmgMult": 1.1,
     "sealAll": true,
+    "loadout": {
+      "shield": "dark",
+      "counter": "fire",
+      "ward": "water",
+      "skin": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "shield",
@@ -41,7 +48,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "counter",
@@ -59,7 +66,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "ice",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "warding",
@@ -93,6 +100,13 @@
     "forbidden": [
       "arcane"
     ],
+    "loadout": {
+      "drain": "water",
+      "empower": "water",
+      "bloodpact": "air",
+      "skin": "ice",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "empower",
@@ -102,7 +116,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "empower",
@@ -161,10 +175,11 @@
       "You tangled with nature itself. The vines always win.",
       "My roots run deeper than your courage. Try growing some."
     ],
-    "hp": 68,
+    "hp": 64,
     "skin": {
-      "id": "barkskin",
-      "name": "Barkskin",
+      "id": "oakhide",
+      "name": "Oakhide",
+      "share": "many",
       "icon": "🌳",
       "cost": 1,
       "soak": 15,
@@ -178,6 +193,13 @@
       "fire",
       "dark"
     ],
+    "loadout": {
+      "vinewhip": "air",
+      "heal": "air",
+      "skin": "lightning",
+      "entangle": "air",
+      "cleanse": "lightning"
+    },
     "spells": [
       {
         "id": "heal",
@@ -187,7 +209,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "regen",
@@ -206,14 +228,15 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "lock",
             "cat": "damage",
-            "rounds": 2
+            "rounds": 2,
+            "root": true
           },
-          "desc": "55%: foe can't pick Damage next round",
+          "desc": "55%: foe can't pick Damage next round (on the map: rooted, can't move)",
           "chance": 0.55
         }
       },
@@ -258,6 +281,13 @@
       "atk": 3
     },
     "dmgMult": 1.05,
+    "loadout": {
+      "foresight": "dark",
+      "haste": "earth",
+      "skin": "fire",
+      "timedrain": "dark",
+      "cleanse": "earth"
+    },
     "spells": [
       {
         "id": "foresight",
@@ -267,7 +297,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "absorbNext",
@@ -284,7 +314,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -324,7 +354,7 @@
       "Gnash not done smashing. Where you going? COME BACK.",
       "Little mage runs away? Gnash will wait. Gnash ALWAYS waits."
     ],
-    "hp": 55,
+    "hp": 57,
     "phys": {
       "atk": 6
     },
@@ -333,6 +363,13 @@
       "arcane",
       "ice"
     ],
+    "loadout": {
+      "charge": "air",
+      "warpaint": "air",
+      "frenzy": "water",
+      "skin": "lightning",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "warpaint",
@@ -342,7 +379,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -376,7 +413,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "frenzy",
@@ -411,6 +448,13 @@
       "ice",
       "water"
     ],
+    "loadout": {
+      "fireball": "earth",
+      "flameshield": "earth",
+      "skin": "dark",
+      "candle": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "fireball",
@@ -453,7 +497,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "fire",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "candle",
@@ -479,12 +523,19 @@
       "You froze long before my blizzard reached you.",
       "The permafrost claims all things eventually. Even stubborn wizards."
     ],
-    "hp": 55,
+    "hp": 57,
     "aiWard": "fortress",
     "dmgMult": 1.0,
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "icelance": "fire",
+      "frostarmor": "fire",
+      "skin": "earth",
+      "blizzard": "fire",
+      "cleanse": "earth"
+    },
     "spells": [
       {
         "id": "icelance",
@@ -509,7 +560,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "ice",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -528,7 +579,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "ice",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -565,6 +616,13 @@
     "forbidden": [
       "earth"
     ],
+    "loadout": {
+      "chainlightning": "ice",
+      "galvanize": "ice",
+      "skin": "arcane",
+      "conductivity": "ice",
+      "cleanse": "arcane"
+    },
     "spells": [
       {
         "id": "galvanize",
@@ -574,7 +632,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "empower",
@@ -611,7 +669,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "lightning",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "vuln",
@@ -639,12 +697,19 @@
       "Your defeat was written before this duel began. I merely carried it out.",
       "Kneel before the radiance, or be consumed by it. There is no third option."
     ],
-    "hp": 62,
+    "hp": 58,
     "dmgMult": 1.0,
     "forbidden": [
       "dark",
       "lightning"
     ],
+    "loadout": {
+      "radiant": "earth",
+      "divineheal": "earth",
+      "skin": "ice",
+      "purge": "earth",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "divineheal",
@@ -708,11 +773,18 @@
       "The hexes were already written. Your fate merely confirmed them.",
       "Kneel before the dark, or be consumed by it. There is no third option."
     ],
-    "hp": 53,
+    "hp": 56,
     "dmgMult": 1.0,
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "skin": "air",
+      "agony": "fire",
+      "silence": "air",
+      "corruption": "water",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "agony",
@@ -722,7 +794,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "agony",
@@ -741,7 +813,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "silence",
@@ -759,7 +831,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -782,7 +854,7 @@
       "You couldn't find me when I vanished. Try looking harder.",
       "Even an apprentice has tricks you haven't seen yet. Want another lesson?"
     ],
-    "hp": 69,
+    "hp": 66,
     "phys": {
       "atk": 3
     },
@@ -791,6 +863,13 @@
       "dark",
       "fire"
     ],
+    "loadout": {
+      "vanish": "water",
+      "blink": "earth",
+      "skin": "ice",
+      "manasiphon": "earth",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "vanish",
@@ -800,7 +879,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "absorbNext",
@@ -837,7 +916,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "lightning",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dodge",
@@ -870,13 +949,14 @@
       "You threw everything you had at me. I barely felt it.",
       "The mountain endures all things. So too shall I."
     ],
-    "hp": 67,
+    "hp": 69,
     "phys": {
       "atk": 6
     },
     "skin": {
       "id": "stoneskin",
-      "name": "Stoneskin",
+      "name": "Stonehide",
+      "share": "self",
       "icon": "🪨",
       "cost": 3,
       "soak": 30,
@@ -889,6 +969,13 @@
       "lightning",
       "air"
     ],
+    "loadout": {
+      "rockfall": "water",
+      "bedrock": "water",
+      "stonesoul": "ice",
+      "skin": "dark",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "bedrock",
@@ -913,7 +1000,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -959,6 +1046,13 @@
     "forbidden": [
       "dark"
     ],
+    "loadout": {
+      "bladestorm": "air",
+      "conjureblade": "air",
+      "ironpatience": "fire",
+      "skin": "lightning",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "conjureblade",
@@ -968,7 +1062,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "earth",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1006,7 +1100,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -1042,6 +1136,13 @@
       "arcane",
       "air"
     ],
+    "loadout": {
+      "bonetotem": "lightning",
+      "skin": "ice",
+      "plague": "lightning",
+      "maggotcloud": "water",
+      "cleanse": "ice"
+    },
     "spells": [
       {
         "id": "plague",
@@ -1051,7 +1152,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -1069,7 +1170,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "earth",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "incomeDrain",
@@ -1088,7 +1189,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 6,
+          "cost": 5,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1125,6 +1226,13 @@
     "forbidden": [
       "fire"
     ],
+    "loadout": {
+      "necroticdrain": "arcane",
+      "raisedead": "arcane",
+      "skin": "air",
+      "soultithe": "arcane",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "raisedead",
@@ -1134,7 +1242,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1173,7 +1281,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "tithe",
@@ -1204,6 +1312,13 @@
     "forbidden": [
       "earth"
     ],
+    "loadout": {
+      "feint": "dark",
+      "simulacrum": "dark",
+      "skin": "fire",
+      "bewitch": "dark",
+      "cleanse": "fire"
+    },
     "spells": [
       {
         "id": "simulacrum",
@@ -1213,7 +1328,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1235,7 +1350,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "bewitch",
@@ -1285,6 +1400,13 @@
       "soak": 3,
       "dmg": 1
     },
+    "loadout": {
+      "arcaneweave": "fire",
+      "skin": "earth",
+      "enthral": "fire",
+      "spellbind": "earth",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "enthral",
@@ -1294,7 +1416,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "arcane",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "effect": {
             "type": "enthral",
@@ -1312,7 +1434,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "weave",
@@ -1333,7 +1455,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "effect": {
             "type": "spellbind",
@@ -1365,6 +1487,13 @@
     "forbidden": [
       "ice"
     ],
+    "loadout": {
+      "wyrmfirebreath": "water",
+      "ancientwrath": "air",
+      "dragonscales": "water",
+      "skin": "air",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "dragonscales",
@@ -1374,7 +1503,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "fire",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "resist",
@@ -1440,6 +1569,13 @@
       "atk": 3
     },
     "dmgMult": 1.0,
+    "loadout": {
+      "causticbomb": "air",
+      "unstableconcoction": "ice",
+      "volatiletonic": "air",
+      "skin": "ice",
+      "cleanse": "air"
+    },
     "spells": [
       {
         "id": "causticbomb",
@@ -1519,6 +1655,13 @@
     "forbidden": [
       "lightning"
     ],
+    "loadout": {
+      "gravitywell": "fire",
+      "eventhorizon": "water",
+      "skin": "fire",
+      "singularity": "fire",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "singularity",
@@ -1528,7 +1671,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "dot",
@@ -1598,6 +1741,13 @@
       "fire",
       "air"
     ],
+    "loadout": {
+      "raisegraveguard": "lightning",
+      "dansemacabre": "water",
+      "skin": "ice",
+      "curseyears": "lightning",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "raisegraveguard",
@@ -1607,7 +1757,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "dark",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1633,7 +1783,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "arcane",
-          "cost": 3,
+          "cost": 2,
           "tier": 2,
           "requires": "skeletons",
           "effect": {
@@ -1653,7 +1803,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "dark",
-          "cost": 4,
+          "cost": 3,
           "tier": 2,
           "effect": {
             "type": "agony",
@@ -1686,6 +1836,13 @@
     "forbidden": [
       "ice"
     ],
+    "loadout": {
+      "doombolt": "arcane",
+      "bluefire": "water",
+      "infernalgate": "water",
+      "skin": "arcane",
+      "cleanse": "water"
+    },
     "spells": [
       {
         "id": "doombolt",
@@ -1750,7 +1907,7 @@
       "You were never drowning. You were just learning to breathe water.",
       "Fathom wasn't hungry. He was being polite."
     ],
-    "hp": 55,
+    "hp": 52,
     "phys": {
       "atk": 3
     },
@@ -1758,6 +1915,13 @@
     "forbidden": [
       "fire"
     ],
+    "loadout": {
+      "bloodinwater": "earth",
+      "fathom": "earth",
+      "skin": "dark",
+      "undertow": "earth",
+      "cleanse": "dark"
+    },
     "spells": [
       {
         "id": "fathom",
@@ -1767,7 +1931,7 @@
           "cat": "protect",
           "kind": "buff",
           "elem": "water",
-          "cost": 5,
+          "cost": 4,
           "tier": 2,
           "effect": {
             "type": "minion",
@@ -1812,7 +1976,7 @@
           "cat": "dispel",
           "kind": "curse",
           "elem": "water",
-          "cost": 2,
+          "cost": 1,
           "tier": 2,
           "chance": 0.55,
           "effect": {

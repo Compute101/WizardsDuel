@@ -325,7 +325,7 @@
         }
       ]
     },
-    // Ashcombe: an orc forge mage, a warrior wizard. He weathers your magic and blows (Ironskin, the usual
+    // Ashcombe: an orc forge mage, a warrior wizard. He weathers your magic and blows (Steelhide, the usual
     // wards) and beats you hand to hand: his Forge-Fists put fire in every Attack (aiBrawler, js/game.js).
     gd_magus_ashcombe: {
       name: 'GROZDAK EMBERFIST',
@@ -341,6 +341,7 @@
       skin: {
         id: 'forgedhide',
         name: 'Forged Hide',
+        share: 'self', // his own forged skin
         icon: '🛡️',
         cost: 2,
         soak: 25,
@@ -530,14 +531,17 @@
   function knows(role) {
     return !!PEOPLE[role];
   }
+  // 'GROZDAK EMBERFIST' → 'Grozdak Emberfist'
+  const properName = s =>
+    String(s)
+      .toLowerCase()
+      .replace(/\b\w/g, m => m.toUpperCase());
   function title(n, api) {
     const P = PEOPLE[n.role];
     if (!P) return null;
     if (P.roster || P.magus) {
       const c = api && api.chars[P.roster || P.magus];
-      const nm = c
-        ? c.name.toLowerCase().replace(/\b\w/g, m => m.toUpperCase())
-        : P.roster || MAGI[P.magus].look.name;
+      const nm = c ? properName(c.name) : P.roster || properName(MAGI[P.magus].name);
       return P.title + ' (' + nm + ')';
     }
     return P.title + ' (' + P.name + ')';
@@ -813,6 +817,14 @@
     const s = g(api),
       list = offers(api).filter(o => !o.taken);
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
+    // a run already under way (its dialog closed, say): back on the road with it, not a second charter over it
+    if (s.run)
+      return say(
+        '"Your ' +
+          HOUSES[s.run.house].short +
+          ' wagons are still in the yard, wizard. They won\'t drive themselves."',
+        [{ label: '🐎 On the road', fn: () => runLeg(api) }, { label: 'Not yet' }]
+      );
     const intro =
       'A grey man with a ledger the size of a door, chained to his wrist. "Pollock. The Charterhouse. Every house that sends a wagon up the Ore Road hires its escort through me, and pays me to remember who rode for whom." He licks a thumb and turns a page. "' +
       (s.done
@@ -986,10 +998,17 @@
     if (r.leg >= R.legs.length) return finishCharter(api, true);
     const [where, mins] = R.legs[r.leg];
     const o = { house: r.house, danger: r.danger, magusRode: r.magusRode };
-    const hit = Math.random() < ambushOdds(api, o);
-    api.passTime(Math.round(mins / 2));
+    // the leg's ambush roll and its first half on the road happen once: if its dialog is closed and the run
+    // picked up again (onMap, the Charterhouse), the same leg carries on, no new roll and no hours twice over
+    if (r.hit == null) {
+      r.hit = Math.random() < ambushOdds(api, o);
+      api.passTime(Math.round(mins / 2));
+      api.save();
+    }
+    const hit = r.hit;
     const arrive = () => {
       api.passTime(Math.round(mins / 2));
+      r.hit = null;
       r.leg++;
       if (r.leg >= R.legs.length) return finishCharter(api, true);
       const stop = R.stops[r.leg - 1];
@@ -1030,7 +1049,7 @@
           : '') +
         (A.allies.some(a => a.wizard)
           ? ' ' +
-            cap(api.chars[A.allies[0].key].name.toLowerCase()) +
+            properName(api.chars[A.allies[0].key].name) +
             ', riding with the caravan, steps down beside you.'
           : ''),
       [
@@ -1047,6 +1066,7 @@
               },
               onWin: () => {
                 const loot = 3 + Math.floor(Math.random() * 6) * r.danger;
+                r.hit = false; // fought off: the rest of this leg is quiet, even if the run is picked up again
                 api.addGold(loot);
                 if (A.angry) g(api).sponsors[A.angry] = true;
                 api.save();
@@ -1299,24 +1319,27 @@
       api.toast('Gilden. The charter board is in the Caravanserai, just inside the Ore Gate.');
     }
     if (s.run) {
-      setTimeout(
-        () =>
-          api.dialog(
-            'Your Caravan',
-            'The ' + HOUSES[s.run.house].short + ' wagons are waiting for you in the Caravanserai.',
-            [{ label: '🐎 On the road', fn: () => runLeg(api) }]
-          ),
-        900
-      );
+      setTimeout(() => {
+        const run = g(api).run;
+        if (api.mapId() !== 'gilden' || !run) return; // moved on (a door, the road) or the run is over
+        api.dialog(
+          'Your Caravan',
+          'The ' + HOUSES[run.house].short + ' wagons are waiting for you in the Caravanserai.',
+          [{ label: '🐎 On the road', fn: () => runLeg(api) }]
+        );
+      }, 900);
       return;
     }
     const enemy = HKEYS.filter(h => stand(api, h) <= -6).sort((a, b) => stand(api, a) - stand(api, b))[0];
     if (!enemy || s.run) return;
-    const now = Date.now();
-    if (s.bravoAt && now - s.bravoAt < CHARTER.bravoMs) return;
-    s.bravoAt = now;
+    if (s.bravoAt && Date.now() - s.bravoAt < CHARTER.bravoMs) return;
     const H = HOUSES[enemy];
     setTimeout(() => {
+      // still in Gilden's streets (not through a door or off on the road), and nobody's jumped you meanwhile
+      const q = g(api);
+      if (api.mapId() !== 'gilden' || q.run) return;
+      if (q.bravoAt && Date.now() - q.bravoAt < CHARTER.bravoMs) return;
+      q.bravoAt = Date.now();
       api.dialog(
         'Bravos of ' + H.name,
         'Three men in ' +

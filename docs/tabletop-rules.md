@@ -31,7 +31,7 @@ Both Beginner and Normal use the same flick, tuned for new flickers: **7 pots in
 - A six-sided die (d6).
 - A way to pick secretly: a dial, or face-down cards for Damage / Protection / Dispel / Meditate plus a note of the element and level.
 - A token or the spell card to mark each buff and curse while it's in play (no round counting needed).
-- A few spare winks of a fourth colour for **Ironskin** (see **Actions and blows**).
+- A few spare winks of a fourth colour for **Steelhide** (see **Actions and blows**).
 - For **Encounters**, a counter pile of HP winks for each fighter.
 
 ## Setup
@@ -48,7 +48,7 @@ Both Beginner and Normal use the same flick, tuned for new flickers: **7 pots in
    - **Cleanse:** a Dispel at yourself that removes your curses (see **Buffs and curses**).
    - **Meditate:** skip your spell and gain 3 mana. You can't Meditate two rounds running.
    - An **Action**: **Attack**, **Guard** or **Grapple**. Free, no flick (see **Actions and blows**).
-   - **Ironskin** (or your wizard's own skin card): a Protection spell, Lesser flick.
+   - **Steelhide** (or your wizard's own skin card): a Protection spell, Lesser flick.
 2. **Reveal** both picks.
 3. **Pay.** Mana Siphon is a quick spell: it's paid and steals before anyone else pays. Then check curses that react to your pick (Enthral, then Silence). Then pay the spell's cost in mana winks. If you can't afford your spell, it's lost (you pay nothing).
 4. **Flick** for your spell, using the mana winks you just paid (see **The flick**).
@@ -81,8 +81,8 @@ Every wizard can fight with their hands as well as with magic. Most are poor at 
 - **Magic and blows are different.** Every spell is **magic**, Earth included (a conjured rock is still a spell). **Blows** are Attacks, minions' bites and the cards that say "a blow".
   - **A ward stops magic, never blows.** A blow walks straight past it.
   - **A Guard stops blows, never magic.**
-  - **Ironskin** stops blows for longer: a Protection spell (**2 mana**, Lesser flick) that soaks **3** blows, then it's gone. Put 3 winks of your fourth colour on your card and take one off for each point it soaks. It's a buff, so a Dispel can strip it. Casting it again refills it.
-  - **Upkeep:** at every round end, after income, pay **1 mana** to keep your skin, or it fades. Against a wizard who rarely throws a blow it isn't worth it: stay with magic. Against fighters, bites and blades, it pays for itself. Some wizards have their own skin instead (Sylvara's Barkskin, Durin's Stoneskin; see **Wizards**).
+  - **Steelhide** stops blows for longer: a Protection spell (**2 mana**, Lesser flick) that soaks **3** blows, then it's gone. Put 3 winks of your fourth colour on your card and take one off for each point it soaks. It's a buff, so a Dispel can strip it. Casting it again refills it.
+  - **Upkeep:** at every round end, after income, pay **1 mana** to keep your skin, or it fades. Against a wizard who rarely throws a blow it isn't worth it: stay with magic. Against fighters, bites and blades, it pays for itself. Some wizards have their own skin instead (Sylvara's Oakhide, Durin's Stonehide; see **Wizards**).
 
 ## The flick
 
@@ -134,7 +134,7 @@ There are no round counters. **Buffs last until a Dispel removes them**, and **c
 ## Round end
 
 1. **Ticks:** curses on each wizard (burns, poison, plague, Agony and similar), then their regeneration, then their minions strike the foe.
-   - **A minion's strike is a blow:** the foe's ward doesn't stop it, their Ironskin soaks it, and a Guard picked this round blocks it.
+   - **A minion's strike is a blow:** the foe's ward doesn't stop it, their Steelhide soaks it, and a Guard picked this round blocks it.
    - **A minion's strike is a strike.** Whatever makes a strike miss or hit softer meets it too: Vanish, Foresight (used up), Blink's dodge roll, Stonesoul-type resistance and Warpstone-type extra damage. Retaliation (Counter, a ward's "strikers take") doesn't answer a minion.
 2. **Sudden death:** from **round 15**, both wizards lose 1 HP at every round end, +1 more every 3 rounds after that (2 HP from round 18). Most games are over well before then: it's there to break stalemates.
 3. **Wards wear:** every ward loses 1 wink (in Normal rules, not a sealed one). A ward with no winks left is gone.
@@ -289,7 +289,7 @@ How many waves can your wizard last? Ten waves of soldiers and archers come at y
 | **Drain** | Damage | Dark | Normal | 4 | Dark strike of 5. Heal half the HP damage it deals (round down). |
 
 ### SYLVARA — The Verdant
-**HP 11** · Attack **1** · Skin: **Barkskin** (1 mana, soaks 3 blows) instead of Ironskin · Can't cast: Fire, Dark
+**HP 11** · Attack **1** · Skin: **Oakhide** (1 mana, soaks 3 blows) instead of Steelhide · Can't cast: Fire, Dark
 
 | Spell | Type | Element | Level | Cost | Effect |
 |---|---|---|---|---|---|
@@ -370,7 +370,7 @@ How many waves can your wizard last? Ten waves of soldiers and archers come at y
 | **Blink** | Protection | Lightning | Normal | 3 | Until dispelled: roll a die for each strike at you (minions' too), on 4+ it misses. Plus a Lightning ward of 3. |
 
 ### DURIN — The Stoneheart
-**HP 12** · Attack **2** · Skin: **Stoneskin** (3 mana, soaks 6 blows) instead of Ironskin · Can't cast: Lightning, Air
+**HP 12** · Attack **2** · Skin: **Stonehide** (3 mana, soaks 6 blows) instead of Steelhide · Can't cast: Lightning, Air
 
 | Spell | Type | Element | Level | Cost | Effect |
 |---|---|---|---|---|---|
