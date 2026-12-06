@@ -20,8 +20,8 @@ details are our own**: no borrowed unit names, terms or looks.
   didn't ask the Gravemarches, and sent the lance in by teleport. Any necromancer who gets in the way
   is put down too. So there are two foes down there: the Unquiet and the necromancers' dead (see "The
   Gravemarches' answer").
-- **Trial a first-person view through a knight's visor** early; fall back to top-down only if it plays
-  badly (see "The visor view").
+- **Top-down only.** A first-person visor view was planned as a trial, then dropped by the user: it
+  doesn't fit this game. Everything is played on the top-down map (see "The view").
 - **The Order of the Shooting Star**, and Mary is one of its knights.
 - **The armour is huge and bulky**, a walking fortress of plate; the wizards wear it too (see "The
   armour on the sprites").
@@ -169,7 +169,7 @@ Two ways, and the first is worth trying first:
   hero figure and roster portrait) and set it on a whole armoured body. Simpler to draw, but the head
   sits on someone else's neck and may not match the lighting.
 - Top-down on the map, only the plate shows (a helmet or a head seen from above); the wizard's face is
-  on the squad bar and in the visor panels.
+  on the squad bar.
 - Art: the armour front-on (a battle-sprite still like the others, facing right, feet on the bottom
   edge, with the helm open and the head area left empty or flat green so the window can be cut), a
   Censer-bearer variant, and top-down knights.
@@ -271,33 +271,28 @@ and a "last stand" endless mode scored by minutes survived.
 - **VFX:** arcane orbs (`spawnArcaneVolley` looks), Dark rituals on the ghosts' deaths
   (`spawnDarkRitual`'s embers), ward unravel when a Wailer's Wail is dispelled.
 
-## The visor view (to trial)
+## The view (top-down)
 
-The old game's look: you see the corridor through the selected knight's eyes, with the other four
-in small panels and the map one tap away.
-- **How:** a grid raycaster on the canvas (the map is already a grid of one-tile corridors, the ideal
-  case): walls, floor and ceiling textured, doors and seals drawn on the walls, ghosts and the dead
-  as billboarded sprites (front-on, which suits the game's existing sprite style: battle sprites are
-  already front-on stills). The staff's light cone becomes literal: the view is dark beyond its reach.
-  Arcane bolts fly down the corridor as the existing orbs.
-- **Layout:** big view of the selected knight; four small views of the others (cheap, low-resolution
-  casts) along the bottom; the map and the Reliquary's cold spots as a corner inset. Orders are still
-  given on the map (pause, tap, drag); the visor is for watching and firing.
-- **On a phone:** one view at a time, swipe between knights, the map a tap away. Five live raycasts at
-  once may be too much for older phones; the small panels can update a few times a second.
-- **The test:** build it in step 1 alongside the top-down map, on mission 1's map. Play it; if it's
-  confusing (losing track of where everyone is) or too slow, the game goes top-down and the visor stays
-  as an optional "watch" inset at most.
-- **Art it needs if it stays:** wall, floor and ceiling textures (ossuary niches, plain stone, doors),
-  and front-on sprites of the Unquiet and the dead in a few angles. Placeholder: flat-shaded walls and
-  the Echo sprites (`sprites/echoes/dark_*.png`) for ghosts.
+The whole game is played on one top-down map of the level; there's no first-person view.
+- **The map:** the catacomb drawn from above, dark except where the knights' staff light falls (each
+  knight's cone drawn as a soft wedge of blue-white light down the corridor), lit braziers and Holy
+  Fire. Ghosts show only in the light; elsewhere the Reliquary's cold spots pulse.
+- **The camera** follows the selected knight and can be dragged or pinched out to the whole level;
+  tapping a knight on the squad bar jumps to him. Facing is shown by the knight's sprite and his cone.
+- **The squad bar** along the bottom (or the side, on a wide screen): each knight's armoured portrait
+  (the plate-over-sprite figure from "The armour on the sprites", cropped to head and shoulders), HP,
+  his order, whether his staff has guttered, and a flash when something touches him. This is where the
+  wizards' faces show; on the map they're helmets and plate seen from above.
+- **Close-ups without leaving the map:** a knight's death, a grave-lord rising or Mary's handover can
+  play as a short framed moment over the map (the front-on armoured figure, a line of text), not a
+  change of view.
 
 ## Build order
 
 1. **Engine and one map** (`js/catacomb_engine.js`, pure, runs in Node; every number at the top;
    `js/catacomb.js` screen, `css/catacomb.css`; 🧪 Test → ⚰ Ossuary Crusade). Knights, facing, light
    cones, Move / Turn / Vigil / Fire, shades, the Reliquary's cold spots, the Stillness, the landing and
-   the anchor. Mission 1 and 2. Canvas drawing, top-down **and the visor trial** (decide which stays).
+   the anchor. Mission 1 and 2. Canvas drawing, top-down.
 2. **Doors, seals, Seep, the Censer, Wailers, revenants**; missions 3–6.
 3. **The Gravemarches' answer:** bound dead, necromancers, binding, the Alarm; the necromancer missions.
 4. **The staff guttering and rekindle strip.**
@@ -316,8 +311,7 @@ in small panels and the map one tap away.
 - Knights top-down in five facings (or one we rotate), in white-and-blue reliquary plate with a staff;
   the Censer-bearer; Mary in plate with the reliquary on her back; your wizard's plate (one suit,
   recoloured by your robe and trim colours, so you can tell yourself apart).
-- The bound dead and necromancers top-down (the dead can borrow the skeleton sprites front-on for the
-  visor).
+- The bound dead and necromancers top-down.
 - The Unquiet top-down: shade, wailer, revenant, grave-lord; translucent, pale green-white or violet.
 - Battle sprites (front-on, for a later fought-out duel or portraits): a Star-Knight, a revenant.
 - A portrait per knight for the squad bar (a few base faces, helmets on).
