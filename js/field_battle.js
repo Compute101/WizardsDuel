@@ -292,7 +292,15 @@
     };
     B.bWas = [bW, bH];
     multiMode = true;
-    exploreFight = { easy: B.quick, field: true }; // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast)
+    // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast); `bind`: Durin binds Echoes worn below half
+    // (the Stoneheart Delve; exploreBind in js/game.js, as on the battle screen)
+    exploreFight = {
+      easy: B.quick,
+      field: true,
+      bind: o.bind
+        ? Object.assign({}, o.bind, { runes: Object.assign({}, o.bind.runes), used: {}, bound: [] })
+        : null
+    };
     if (B.easy) aiDifficulty = 'easy'; // a little explorer's fight: the easy AI, for this fight only
     document.body.classList.add('fb-on'); // the wheel and the minigames show over the map
     setupSeats(seats);
@@ -1130,6 +1138,22 @@
       units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
       rounds: B.round - 1
     };
+    // the battle screen's end info (startExploreBattle's onEnd), for a fight moved here from it (fightAway in
+    // js/explore.js): what's left of the other side, each foe's HP share, the Echoes Durin bound (by foe index)
+    if (h) {
+      const foes = B.units.filter(u => u.team !== h.team),
+        max = foes.reduce((t, u) => t + gs[u.who].maxHp, 0) || 1,
+        bind = exploreFight && exploreFight.bind;
+      res.info = {
+        foeLeft: foes.reduce((t, u) => t + (u.out ? 0 : Math.max(0, gs[u.who].hp)), 0) / max,
+        hpEnd: res.heroHp,
+        maxHp: gs[h.who].maxHp,
+        rounds: res.rounds,
+        foeHp: foes.map(u => (u.out ? 0 : Math.max(0, gs[u.who].hp) / gs[u.who].maxHp)),
+        bound: bind ? bind.bound.slice() : [],
+        runesUsed: bind ? Object.assign({}, bind.used) : {}
+      };
+    }
     const cb = B.o.onEnd;
     close();
     cb && cb(res);

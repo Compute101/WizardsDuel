@@ -1679,12 +1679,17 @@
     cancelAnimationFrame(raf);
     raf = 0;
     Music.stop(); // the battle has its own
-    window.startExploreBattle({
+    // fought on a battle map, a dark cavern of raw rock (Explore's fightAway); the battle screen only if that
+    // can't start
+    const fight = {
       wizKey: wk,
       foes,
       allies: seatAllies,
       hp: Math.max(1, me),
       arena: 'quarry',
+      map: 'bt_cavern',
+      title: 'In the Delve',
+      guest: !ctx,
       bind: {
         by: 'durin',
         runes: { rune: S.stock.rune || 0, silverrune: S.stock.silverrune || 0 },
@@ -1739,7 +1744,12 @@
           } catch (e) {}
         renderSide(true);
       }
-    });
+    };
+    if (window.Explore && Explore.fightAway)
+      Explore.fightAway(fight).then(ok => {
+        if (!ok) window.startExploreBattle(fight);
+      });
+    else window.startExploreBattle(fight);
   }
   // ── modal and help ──
   function modal(html, after) {

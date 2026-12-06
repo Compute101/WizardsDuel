@@ -288,3 +288,41 @@ everything, instead of a second host for `FieldBattle`.
 - **Tests:** `tools/qa/field.js` enters a Cindergate room with Echoes and one with a rival crew, checks the door is
   barred, fights on the map (`Explore._touchAny()`), and checks the door opens after. Last run: PASS, no errors.
 
+
+**Phase 4 (December 2026): fights with no map under them.**
+- **Battle maps** (`tools/mapgen/battle.js`, built into `maps/bt_*.json`): 32 × 22 tiles, spawns `a` (your side)
+  and `b` (the foes), nobody lives there (`noStroll`, no exits). `bt_road` (the Ore Road in open country) and
+  `bt_woodroad` (a wooded bend, more cover) for Gilden's charter ambushes, one at random; `bt_glade` (a clearing
+  in the Moriquende: ferns, stumps, logs and a standing stone for cover) and `bt_palisade` (Elfhome's fence across
+  the map with two gaps, your side behind it, for a fight on the Elfhome hex); `bt_cavern` (raw rock with
+  pillars standing in the open, ore carts, crystal seams that glow) for the Delve; `bt_deck` (two plank decks
+  grappled on open water, cargo for cover) for the Narrows. A map's new `dark` field (0–1, `toJSON`) is the least
+  darkness it ever has; the cavern's is 0.7, so it's dim even at noon, lit by its crystals.
+- **Explore's away fight** (`fightAway(spec)` in `js/explore.js`, public as `Explore.fightAway`; not the
+  separate `Explore.open({battle})` first planned: one function serves every caller): `spec` is
+  `startExploreBattle`'s, so the callers barely change, plus `map` (an id or a list), `title`, `companions` and
+  `guest`. It remembers where you are, enters the battle map, places you, the caller's allies (tag `with:i`,
+  carrying wounds) and, for Explore's own story fights, your companions round `a`, the foes round `b`
+  (`freeTile`), runs the field battle and turns its result into `onEnd(won, low, allyHp, info)` (`FB.leave` now
+  adds `info`: foeLeft, foeHp, hpEnd, maxHp, rounds, bound, runesUsed). Then you're back on the map you left, at
+  the same spot, with Explore shown or hidden as it was (`awayBack`). While away, `save()` keeps the real place,
+  `enterMap` doesn't count the battle map as visited or run the story hooks, and Explore's Back, wizard
+  switcher, satchel, world map and clock buttons are hidden (`ex-away`). It returns false if the fight can't
+  start, and the caller falls back to the battle screen.
+- **Guest fights:** with no Explore game behind them (the Test menu's Delve and Narrows, and the forest's
+  setup-screen wizard), `guest` loads Explore's data if need be, plays the roster wizard and saves nothing; after,
+  Explore forgets the map, so its next open loads its own game from the save.
+- **Callers:** Explore's `battle()` sends a story fight with an `arena` it has a battle map for to `awayStory`
+  (Gilden's three charter ambushes: `arena:'road'`); the Moriquende's `leadFight` (glade, or the palisade at
+  home), the Delve's `leadFight` (the cavern) and the Narrows' boarding (the deck) go through
+  `Explore.fightAway`. Each still names its `arena` backdrop for the fallback.
+- **Durin binds on the map:** `FB.start` takes `bind` into `exploreFight` as `startExploreBattle` does, so
+  `exploreBind` binds Echoes worn below half from the field battle too.
+- **The deck is stand-in art:** Hollowmere's plank docks on water. Sheet 46 (two ships' decks from above) is in
+  `docs/art-prompts.md` ("Ships' decks") and registered as `piece_deck`.
+- **Not done:** the Delve's fight on its own layer (a second host for `FieldBattle`), and the forest band coming
+  in from the side it arrived from.
+- **Tests:** `node tools/qa/away.js` plays a guest boarding before any game is loaded (nothing saved, Explore
+  hidden after), a charter-style ambush from Wrenford (onWin called, back in Wrenford at the same spot) and a
+  Delve-style fight from behind another screen with Durin as an ally (he bound an Echo for one rune; Explore
+  stays hidden, back on the map you left). Last run: PASS, no errors.

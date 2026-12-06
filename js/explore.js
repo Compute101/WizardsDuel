@@ -1768,6 +1768,7 @@
   function fieldBack(res) {
     const key = wizKeys[wizIdx];
     wiz.hidden = false;
+    exitArmed = false; // a fight that ends with you in an exit doesn't take it: step out first
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
@@ -1913,6 +1914,7 @@
       Object.assign({}, o, {
         onEnd: res => {
           wiz.hidden = false;
+          exitArmed = false;
           if (wiz.x < 0 && heroAt) {
             wiz.x = heroAt.x;
             wiz.y = heroAt.y;
@@ -2805,6 +2807,7 @@
   function battle(o) {
     if (busy || (FieldB && FieldB.active())) return;
     if (o.screen !== 'duel' && !o.arena && FieldB && !FieldB.active()) return storyField(o);
+    if (o.screen !== 'duel' && o.arena && BATTLE_MAPS[o.arena] && FieldB) return awayStory(o);
     screenBattle(o);
   }
   // a story fight on the map: you (and your companions, unless it's fists only: they keep out of a brawl) and
@@ -2921,6 +2924,222 @@
           requestAnimationFrame(frame);
         }
       });
+    });
+  }
+  // ═══ FIGHTS WITH NO MAP UNDER THEM (field rollout phase 4) ═══════════
+  // Gilden's charter ambushes on the road, a fight you lead in the Moriquende or the Stoneheart Delve, a
+  // boarding in the Narrows: fought on a small battle map (tools/mapgen/battle.js, maps/bt_*.json) and you're
+  // put back where you were after. `spec` is startExploreBattle's ({wizKey, foes, allies, hp, fists, easy,
+  // text, bind, onEnd(won, low, allyHp, info)}) and: map (a battle map id, or a list to pick from), title,
+  // intro, companions (your own allies fight too: Explore's story fights), guest. It works with Explore open,
+  // or stepped aside for the forest, the Delve or the Narrows (busy, the screen hidden); `guest` (the Test
+  // menu's Delve and Narrows, with no Explore game behind them) loads what it needs and saves nothing.
+  // Returns false if it can't start (the caller falls back to the battle screen).
+  const BATTLE_MAPS = { road: ['bt_road', 'bt_woodroad'], forest: ['bt_glade'], deck: ['bt_deck'] };
+  let away = null;
+  // the nearest walkable tile to (tx, ty) nobody's been given yet
+  function freeTile(tx, ty, taken) {
+    const ok = (x, y) =>
+      x > 0 &&
+      y > 0 &&
+      x < COLS - 1 &&
+      y < ROWS - 1 &&
+      !taken.has(x + ',' + y) &&
+      !blocked((x + 0.5) * T, (y + 0.5) * T);
+    for (let r = 0; r < 8; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++)
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && ok(tx + dx, ty + dy)) {
+            taken.add(tx + dx + ',' + (ty + dy));
+            return { tx: tx + dx, ty: ty + dy };
+          }
+    return { tx, ty };
+  }
+  async function fightAway(spec) {
+    if (!FieldB || FieldB.active() || away) return false;
+    const guest = !!spec.guest || !MAP || !saveKey;
+    const map = Array.isArray(spec.map) ? spec.map[Math.floor(Math.random() * spec.map.length)] : spec.map;
+    if (!el.root) buildDom();
+    const wasActive = el.root.classList.contains('active');
+    away = {
+      guest,
+      wasActive,
+      wasRunning: running,
+      wasBusy: busy,
+      prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null
+    };
+    if (guest) saveKey = null; // nothing is kept: the next Explore opens its own game afresh
+    el.root.classList.add('ex-away'); // no leaving, satchel or world map from a battle map (css)
+    hideSay();
+    keys.clear();
+    target = null;
+    el.root.classList.add('active');
+    running = true;
+    busy = false;
+    resize();
+    try {
+      if (!built) {
+        showLoading(map, '', [DATA_EST, CORE_EST, MAP_EST, 2 * ATLAS_EST]);
+        await load();
+        LoadBar.next();
+      }
+      await enterMap(map, 'a', !wasActive);
+      if (!MAP || MAP.id !== map) throw new Error('no battle map');
+      if (!el.loading.hidden) await hideLoading();
+      if (guest) {
+        const i = wizKeys.indexOf(spec.wizKey);
+        if (i < 0) throw new Error('no such wizard ' + spec.wizKey);
+        setWizard(i);
+      }
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      awayBack();
+      return false;
+    }
+    if (!away.wasRunning) {
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    const key = wizKeys[wizIdx];
+    if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
+    const taken = new Set(),
+      a = tileOf(MAP.spawns.a[0], MAP.spawns.a[1]),
+      b = tileOf(MAP.spawns.b[0], MAP.spawns.b[1]);
+    const me = freeTile(a.tx, a.ty, taken),
+      hero = fieldHero(me.tx, me.ty);
+    if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.fists) hero.fists = true;
+    const units = [hero];
+    if (spec.companions && !spec.fists)
+      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+    (spec.allies || []).forEach((al, i) =>
+      units.push(
+        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+      )
+    );
+    (spec.foes || []).forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
+    );
+    const n = (spec.foes || []).length;
+    let started = false;
+    try {
+      started = FieldB.start({
+        title: spec.title || MAP.name,
+        intro:
+          spec.intro ||
+          (spec.fists
+            ? 'Fists only. Move, then pick: the picks play out together.'
+            : n > 1
+              ? n + ' foes. Move, then pick: the picks play out together.'
+              : 'Move, then pick your spell: the picks play out together.'),
+        text: spec.text,
+        units,
+        cx: Math.round((a.tx + b.tx) / 2),
+        cy: Math.round((a.ty + b.ty) / 2),
+        fists: spec.fists,
+        easy: spec.easy,
+        bind: spec.bind,
+        onEnd: res => awayEnd(spec, res)
+      });
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      FieldB.abort();
+    }
+    if (!started) {
+      awayBack();
+      return false;
+    }
+    syncMusic();
+    return true;
+  }
+  // the fight's over: back where you were, then the caller hears it as startExploreBattle's onEnd
+  async function awayEnd(spec, res) {
+    wiz.hidden = false;
+    const allyHp = (spec.allies || []).map((_, i) => {
+      const u = res.units.find(x => x.tag === 'with:' + i);
+      return u && !u.out ? Math.max(0, u.hp) : 0;
+    });
+    if (spec.companions) settleAllies(res);
+    const info = res.info || {
+      foeLeft: res.won ? 0 : 1,
+      hpEnd: res.heroHp,
+      rounds: res.rounds,
+      foeHp: [],
+      bound: [],
+      runesUsed: {}
+    };
+    const won = !!res.won && !res.aborted,
+      low = res.aborted ? (spec.hp != null ? spec.hp : res.heroHp) : res.heroHp;
+    await awayBack();
+    spec.onEnd && spec.onEnd(won, low, allyHp, info);
+  }
+  // put Explore back as it was before the fight: the map you were on (or none, for a guest), its screen
+  // shown or hidden, its loop running or not
+  async function awayBack() {
+    const A = away;
+    if (!A) return;
+    wiz.hidden = false;
+    if (A.guest) {
+      MAP = null; // the next open loads its own game
+      saveKey = A.keep.saveKey;
+      saveOwner = A.keep.saveOwner;
+      vit = A.keep.vit;
+      clock = A.keep.clock;
+      awake = A.keep.awake;
+      wizIdx = A.keep.wizIdx;
+    } else if (A.prev) {
+      busy = false;
+      try {
+        await enterMap(A.prev.map, [A.prev.x, A.prev.y], !A.wasActive);
+        if (!el.loading.hidden) await hideLoading();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    away = null;
+    el.root.classList.remove('ex-away');
+    navGrid = null;
+    busy = A.wasBusy;
+    if (!A.wasActive) {
+      running = false;
+      el.root.classList.remove('active');
+    } else {
+      grace = ECHO.grace;
+      resize();
+    }
+    renderHp();
+    renderSpill();
+    syncMusic();
+    if (!A.guest) save();
+  }
+  // a story fight with an arena (Gilden's charter ambushes): on its battle map, with your companions
+  function awayStory(o) {
+    if (busy) return;
+    const key = wizKeys[wizIdx];
+    if (tired() && !o.fists) toast('Too tired to cast: you fight with your fists.');
+    save();
+    fightAway({
+      map: BATTLE_MAPS[o.arena],
+      wizKey: key,
+      foes: o.foes,
+      allies: o.allies || [],
+      hp: hpOf(key),
+      fists: o.fists || tired(),
+      text: o.text,
+      title: o.title,
+      companions: true,
+      onEnd: (won, low) => {
+        addTime(20);
+        vit[key] = won ? Math.max(1, Math.round(low)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+        if (won) o.onWin && o.onWin();
+        else o.onLose && o.onLose();
+        renderHp();
+        renderSpill();
+        save();
+      }
+    }).then(ok => {
+      if (!ok) screenBattle(o);
     });
   }
   // an incident's Echo (the Year): roams near its spot and charges like any; onWin when it's beaten
@@ -3971,8 +4190,9 @@
       exitArmed = false; // arriving in an exit doesn't send you straight back
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
-      if (!id.startsWith('room:')) visited.add(id);
-      if (!isKid()) {
+      const btl = id.startsWith('bt_'); // a battle map (fightAway) is nowhere: not visited, no story hooks
+      if (!id.startsWith('room:') && !btl) visited.add(id);
+      if (!isKid() && !btl) {
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
@@ -4008,7 +4228,7 @@
   }
   function save() {
     if (!MAP || !saveKey || !hero) return; // nothing is kept until the wizard has been made
-    if (!MAP.interior && MAP.name) lastPlace = MAP.name; // a room is listed under the town it's in
+    if (!MAP.interior && MAP.name && !away) lastPlace = MAP.name; // a room is listed under the town it's in
     try {
       localStorage.setItem(
         saveKey,
@@ -4016,10 +4236,11 @@
           v: 2,
           t: Date.now(),
           place: lastPlace,
-          map: MAP.id,
+          // away on a battle map (fightAway), keep where you really are
+          map: away && away.prev ? away.prev.map : MAP.id,
           // seated in a scene (a lecture), keep where you stood before sitting, not the bench
-          x: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
-          y: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
+          x: Math.round(away && away.prev ? away.prev.x : wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
+          y: Math.round(away && away.prev ? away.prev.y : wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
           found: [...found],
           inked: inked ? [...inked] : undefined,
           visited: [...visited],
@@ -4043,7 +4264,7 @@
           magic,
           book,
           toppers,
-          roomSpec: MAP.interior ? roomSpec : null,
+          roomSpec: (away && away.prev ? away.prev.interior : MAP.interior) ? roomSpec : null,
           wiz: wizKeys[wizIdx]
         })
       );
@@ -6456,7 +6677,7 @@
       ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
       ctx.fillRect(cam.x, cam.y, cw, ch);
     }
-    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : darkness();
+    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
     if (embers.length) drawEmbers(t, cw, ch);
@@ -7181,6 +7402,9 @@
     close,
     refreshTitle,
     titleMusic: () => titleMusic(),
+    // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
+    fightAway: spec => fightAway(spec),
+    _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,
     _folk: () => folkApi,

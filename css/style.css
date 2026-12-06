@@ -5634,6 +5634,16 @@ body.fb-on #puzzle-screen.active {
   z-index: 460;
 }
 
+/* away on a battle map (fightAway in js/explore.js): nothing to leave by, look at or travel from */
+#explore-screen.ex-away #ex-back,
+#explore-screen.ex-away .ex-arrow,
+#explore-screen.ex-away #ex-bagbtn,
+#explore-screen.ex-away #ex-mapbtn,
+#explore-screen.ex-away #ex-night,
+#explore-screen.ex-away #ex-spill {
+  display: none;
+}
+
 /* ── The Front Lines: the camp between skirmishes (js/front_lines.js) ── */
 #explore-screen .fl-camp {
   position: absolute;

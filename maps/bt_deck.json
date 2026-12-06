@@ -1,0 +1,100 @@
+{
+ "id": "bt_deck",
+ "name": "At Sea",
+ "cols": 32,
+ "rows": 22,
+ "seed": 7106,
+ "flow": "E",
+ "fx": null,
+ "haze": null,
+ "palette": null,
+ "windowGlow": null,
+ "storm": 0,
+ "ground": [
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
+  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
+  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+ ],
+ "objects": [
+  ["crate4",562.7,927.5,{"lore":"cargo"}],
+  ["crate2",676.4,592.3,{"lore":"cargo"}],
+  ["crate1",231.9,671.9,{"lore":"cargo"}],
+  ["barrel",407.3,559.7,{"lore":"cargo"}],
+  ["barrel",432.2,684.3,{"lore":"cargo"}],
+  ["nets",758.6,915.7,{"lore":"cargo"}],
+  ["barrel",264.6,818.9,{"lore":"cargo"}],
+  ["tarBarrels",825,578.9,{"lore":"cargo"}],
+  ["crate1",761.3,720.5,{"lore":"cargo"}],
+  ["nets",1457.8,666.1,{"lore":"cargo"}],
+  ["crate2",1482.7,827.5,{"lore":"cargo"}],
+  ["crate2",1478.6,728.6,{"lore":"cargo"}],
+  ["barrel",1568.9,755,{"lore":"cargo"}],
+  ["crate2",1672.5,622.2,{"lore":"cargo"}],
+  ["sacks",1702.7,863.8,{"lore":"cargo"}]
+ ],
+ "lore": {
+  "road": [
+   "The Ore Road",
+   "Rutted by ore-carts, the verges trampled. A good place for an ambush, and someone knew it."
+  ],
+  "wood": [
+   "A Wooded Bend",
+   "The trees come right down to the road here. You can’t see more than a cart’s length ahead."
+  ],
+  "glade": [
+   "A Clearing",
+   "Ferns, toadstools and old stumps. The birds have gone quiet."
+  ],
+  "fence": [
+   "The Palisade",
+   "Elfhome’s fence: stakes of living wood, bound with rope. It has held before."
+  ],
+  "rock": [
+   "Raw Rock",
+   "Unworked stone. Things move through it as you move through water."
+  ],
+  "crystal": [
+   "A Crystal Seam",
+   "Earth-quintessence grown through the rock, glowing faintly."
+  ],
+  "cargo": [
+   "Cargo",
+   "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."
+  ]
+ },
+ "spawns": {
+  "a": [
+   512,
+   736
+  ],
+  "b": [
+   1600,
+   736
+  ]
+ },
+ "exits": [],
+ "blocks": [],
+ "glows": [],
+ "echoes": [],
+ "walk": [],
+ "noStroll": 1
+}
