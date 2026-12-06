@@ -1684,7 +1684,7 @@
       foes,
       allies: seatAllies,
       hp: Math.max(1, me),
-      arena: 'quarry',
+      arena: 'mine',
       bind: {
         by: 'durin',
         runes: { rune: S.stock.rune || 0, silverrune: S.stock.silverrune || 0 },
