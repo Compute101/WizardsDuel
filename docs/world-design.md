@@ -266,7 +266,7 @@ Wizards Duel. What carries over, in the user's words:
   **Repel** (Repel Bubble: shoves foes away). The rest of its list, for ideas: Rock Levitate, Rock Smash,
   Stonebody, Mana Draw, Mana Bomb, Magic Runes, Magic Shield, Wind, Blizzard, Vampire Drain, Hemorrhage, and fire,
   stone and mana spirits.
-- **King Badgers** (to port, with new art; docs/art-prompts.md 1g): huge war-badgers, a wooden two-seat saddle
+- **King Badgers** (to port; their art has arrived, `sprites/badgers/`, docs/badger-design.md "Art"): huge war-badgers, a wooden two-seat saddle
   frame on the back, two dwarves riding each. Nine coats: Whitesoot, Whitesmoke, Whitetinder, Silversoot,
   Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. **The badger riders are Albra's dwarves** (the old
   game's Metal dwarves), in an **established hold**, **Anvilmoot**, not the Delve; the badgers came from **the Greatspine**,

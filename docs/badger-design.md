@@ -107,5 +107,17 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 
 ## Art
 
-Briefed in `docs/art-prompts.md` 1g (King Badgers by pattern, the saddle frame, a cub; wild Spine badgers; the deep
-dwarves' giant moles). Redrawn, not the old pixel art.
+**Arrived (December 2026), from the user; nothing uses it yet:**
+- **The badgers and the mole:** `sprites/badgers/source/<id>.png` (soot, smoke, tinder, cub, wild, mole, on flat
+  green) cut by `python3 tools/cut_badgers.py` (`--preview out.png`) into `sprites/badgers/<id>.png`, facing right,
+  feet on the bottom edge. All six were drawn on one 1536 x 1024 canvas, so they're kept at one common scale
+  (`SCALE` 0.75) rather than one height: `sprites/badgers/badgers.json` gives each one's `w`, `h` and `rel` (height
+  against a grown Soot: Smoke 0.92, Tinder 0.98, cub 0.73, wild 1.08, mole with rider 1.12). The cub came out
+  nearer three quarters of a grown badger's height than the brief's third; draw it smaller in the game if a
+  third is wanted. The three patterns are greys with the natural black-and-white face, so the coat recolour
+  (stripe, belly, back, hair) works on greys and keeps the face mask. The mole has its deep-dwarf rider drawn on.
+- **Anvilmoot's badger folk:** the Badgermaster (goad and a bucket of giant worms), a groom (pitchfork) and a
+  badger rider (crossbow, badger-crest helm) in `sprites/folk/source/am_<badgermaster|groom|rider>.png`, cut by
+  `python3 tools/cut_townsfolk.py` into `sprites/folk/am_*.png` with faces `portraits/small/am_*.jpg`.
+- **Still wanted:** the saddle frame, the Thane of Anvilmoot, Anvilmoot's sheets 42–45 and its backdrop
+  (`docs/art-prompts.md`, "Anvilmoot, the great hold"). The delivered prompts are in `docs/art-prompts-archive.md`.

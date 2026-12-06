@@ -103,6 +103,134 @@ The elves you talk to in Elfhome need no art: they're painted from the elf hero 
 
 ---
 
+## King Badgers, the giant mole and Anvilmoot's badger folk, done
+
+From the user's old game, redrawn (`docs/badger-design.md`). **Draw only the three patterns, in plain neutral
+greys**: the game swaps the coat colours (White, Silver / Blue / Grey, Gold) at runtime. No player-ridden art.
+**Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` for the style. **Arrived** (December 2026): saved as `sprites/badgers/source/<file>` and cut by `python3 tools/cut_badgers.py` into `sprites/badgers/` (one common scale, sizes in `badgers.json`); the Badgermaster, the groom and the rider by `python3 tools/cut_townsfolk.py` into `sprites/folk/am_*.png` with faces. Nothing uses them yet.
+
+**`soot.png`** · the Soot pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Soot: heavy, deep-chested and strong, thick neck, massive
+forelegs. No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`smoke.png`** · the Smoke pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Smoke: leaner and longer-legged, built for speed, alert ears. No
+saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no glow
+halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no
+text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**`tinder.png`** · the Tinder pattern
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
+heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
+greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
+can be swapped later. This one is a Tinder: bright-eyed and watchful, a clever face, a paler belly.
+No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`cub.png`** · a cub
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a King Badger cub, side on, facing right: a round fluffy young badger about a third of a
+grown one's size, big paws, the striped face, curious. Coloured only in plain neutral greys so its
+colours can be swapped later. An animal, drawn to the scale of the attached figures. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+**`wild.png`** · the wild Spine badger (a boss)
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a wild King Badger of the Greatspine mountains, side on, facing right: a huge old boar
+badger bigger than a carthorse, scarred and shaggy, snow caught in its fur, a torn ear, long
+yellowed claws, snarling. No saddle. Natural colours: grey back, black and white striped face. An
+animal, drawn to the scale of the attached figures. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`mole.png`** · the deep dwarves' giant mole
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a giant mole the size of a carthorse, side on, facing right: near-blind with tiny eyes, a
+pink star-shaped nose, enormous spade-like front claws, velvety black fur, a harness of dark iron
+with blue glowing rune-plates, and a deep dwarf riding on its shoulders (short, pale lilac skin,
+pink eyes, black beard, a pointed brown hood, a lantern held up). An animal, drawn to the scale of
+the attached figures. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`am_badgermaster.png`** · save as `sprites/folk/source/am_badgermaster.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the Badgermaster: an old broad dwarf woman with a grey braided beard-plait, a leather apron
+over mail, a long goad in one hand and a bucket of fat pink worms in the other, scarred forearms, a
+proud kind face. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text,
+no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
+pixels tall.
+```
+
+**`am_groom.png`** · save as `sprites/folk/source/am_groom.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young dwarf stable hand with a pitchfork, straw in his hair, sleeves rolled up. A dwarf of
+Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo around the figure. Plain
+flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`am_rider.png`** · save as `sprites/folk/source/am_rider.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a dwarf badger rider in red-and-gold over mail, a crossbow on her back, a riding helm with a
+black-and-white badger-stripe crest. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
+
+
 ## Places (tilesets), done
 
 **Format:** loose pieces on a flat #101217 background, no labels or dividers, 16 px gaps, the same
