@@ -31,18 +31,21 @@
     arcane: 'it unweaves their enchantments',
     dark: 'dread'
   };
+  // money in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const REWARD = {
-    partner: 5,
-    box: 10,
-    coll: { gold: 30, potions: 2 },
-    first: 20,
-    finals: { gold: 50, potions: 3 },
+    partner: 30, // half a crown, the term's wager
+    box: Money.s(10),
+    coll: { purse: Money.s(30), potions: 2 },
+    first: Money.s(20),
+    finals: { purse: Money.c(2) + Money.s(10), potions: 3 },
     lectPotion: 1,
-    brawl: 10,
-    gate: 15,
-    echo: 8,
-    plotGold: 40
+    brawl: Money.s(2), // a grateful student's coins
+    gate: Money.s(15),
+    echo: Money.s(8),
+    plot: Money.c(2),
+    fine: 80 // the Proctors' fine: half a mark (6s 8d)
   };
+  const WINKS_STAKE = { beginner: 3, normal: 6 }; // pennies a game with Squop
 
   // ── who's who (stand-in art until theirs arrives: docs/art-prompts.md) ──
   const PEOPLE = {
@@ -589,7 +592,7 @@
                   }
                   y.exams[kind] = true;
                   y.term = t + 1;
-                  api.addGold(REWARD.coll.gold + (tries === 1 ? REWARD.first : 0));
+                  api.addMoney(REWARD.coll.purse + (tries === 1 ? REWARD.first : 0));
                   api.addPotions(REWARD.coll.potions);
                   if (t === 1) api.learn({ rings: 2 });
                   api.save();
@@ -607,8 +610,8 @@
                   );
                   api.toast(
                     'Collections passed! +' +
-                      (REWARD.coll.gold + (tries === 1 ? REWARD.first : 0)) +
-                      ' gold, +' +
+                      Money.say(REWARD.coll.purse + (tries === 1 ? REWARD.first : 0)) +
+                      ', +' +
                       REWARD.coll.potions +
                       ' potions' +
                       (t === 1 ? ' · middle ring unlocked' : '') +
@@ -670,8 +673,8 @@
             '\n\n' +
             tips[r] +
             '\n\n(Purse: ' +
-            REWARD.box +
-            " gold a win. Beat the Champion and you'll hit harder for good.)",
+            Money.say(REWARD.box) +
+            " a win. Beat the Champion and you'll hit harder for good.)",
           [{ label: 'Box ' + nm, fn: () => box(api, rungs[r], true) }, { label: 'Not now' }]
         );
         return true;
@@ -695,7 +698,7 @@
                     winTitle: 'Over the Wall',
                     win: 'You leave two Bulldogs sitting in the flower bed and are over the wall before the whistles start again. In your hand, without quite knowing how, is something the figure dropped: an old iron key, stamped UNDERCROFT.',
                     loseTitle: 'Caught',
-                    lose: 'The Bulldogs march you to the Proctors, who fine you five gold and believe nothing. In the morning the Head Porter hands you something "found in the Quad, by your feet": an old iron key, stamped UNDERCROFT.'
+                    lose: 'The Bulldogs march you to the Proctors, who fine you half a mark and believe nothing. In the morning the Head Porter hands you something "found in the Quad, by your feet": an old iron key, stamped UNDERCROFT.'
                   },
                   onWin: () => {
                     y.plot.b2 = true;
@@ -705,10 +708,14 @@
                   },
                   onLose: () => {
                     y.plot.b2 = true;
-                    api.addGold(-5);
+                    api.addMoney(-REWARD.fine);
                     api.dropNpc('hooded');
                     api.save();
-                    api.toast('Fined 5 gold. Clue: an iron key stamped UNDERCROFT');
+                    api.toast(
+                      'Fined half a mark (' +
+                        Money.say(REWARD.fine) +
+                        '). Clue: an iron key stamped UNDERCROFT'
+                    );
                   }
                 })
             },
@@ -745,9 +752,9 @@
                     lose: 'You come round in the gutter with the student fanning you with a lecture note.'
                   },
                   onWin: () => {
-                    api.addGold(REWARD.brawl);
+                    api.addMoney(REWARD.brawl);
                     endIncident(api);
-                    api.toast('+' + REWARD.brawl + ' gold');
+                    api.toast('+' + Money.say(REWARD.brawl));
                   },
                   onLose: () => {
                     endIncident(api);
@@ -779,9 +786,9 @@
               fn: async () => {
                 const ok = await api.practise({ cat: 'protect', elem: api.homeElem() || 'arcane', tier: 2 });
                 if (ok) {
-                  api.addGold(REWARD.gate);
+                  api.addMoney(REWARD.gate);
                   endIncident(api);
-                  api.toast('The ward holds. +' + REWARD.gate + ' gold from a grateful college');
+                  api.toast('The ward holds. +' + Money.say(REWARD.gate) + ' from a grateful college');
                 } else
                   say(null, 'Your ward sputters. The porter is still pushing. "Again! Please!"', [
                     { label: 'Again', fn: () => talk(n, api) }
@@ -816,20 +823,20 @@
       case 'squop': {
         const w = y.winks,
           normal = w.wins >= 2,
-          stake = normal ? 10 : 5,
+          stake = normal ? WINKS_STAKE.normal : WINKS_STAKE.beginner,
           rules = normal ? 'normal' : 'beginner';
         say(
           null,
           'A little old man in a flat cap sits at a felt-covered table, a cup in the middle and coloured counters round its edge. "Winks! The Wizard\'s Duel, as played by those of us with no magic and a steady thumb. You pick a wizard\'s card, I pick mine, and we flick for our spells." He rattles the cup. "' +
             (normal
-              ? "You've beaten me twice. Proper rules now, ten gold a game."
-              : "Beginner's rules for a beginner. Five gold a game.") +
+              ? "You've beaten me twice. Proper rules now, sixpence a game."
+              : "Beginner's rules for a beginner. Thruppence a game.") +
             '"' +
             (w.wins || w.losses ? "\n\n(You're " + w.wins + '–' + w.losses + ' against Squop.)' : ''),
           [
             {
-              label: 'Play for ' + stake + ' gold',
-              disabled: api.gold() < stake,
+              label: 'Play for ' + Money.say(stake),
+              disabled: api.purse() < stake,
               fn: () => {
                 if (!window.ExplorePub) {
                   api.toast('The winks table is being re-felted. Come back later.');
@@ -839,12 +846,12 @@
                   if (!r) return;
                   if (r.won) {
                     w.wins++;
-                    api.addGold(stake);
-                    api.toast('You beat Squop! +' + stake + ' gold');
+                    api.addMoney(stake);
+                    api.toast('You beat Squop! +' + Money.say(stake));
                   } else {
                     w.losses++;
-                    api.addGold(-stake);
-                    api.toast('Squop wins. -' + stake + ' gold');
+                    api.addMoney(-stake);
+                    api.toast('Squop wins. -' + Money.say(stake));
                   }
                   api.save();
                 });
@@ -960,13 +967,15 @@
       onWin: () => {
         if (!ladder) return;
         y.box++;
-        api.addGold(REWARD.box);
+        api.addMoney(REWARD.box);
         if (key === 'boxer_jem') {
           api.learn({ atk: 1 });
           api.toast(
-            'Champion of the Wrenford Fancy! +' + REWARD.box + ' gold · your Attack hits 1 harder for good'
+            'Champion of the Wrenford Fancy! +' +
+              Money.say(REWARD.box) +
+              ' · your Attack hits 1 harder for good'
           );
-        } else api.toast('Won the bout! +' + REWARD.box + ' gold');
+        } else api.toast('Won the bout! +' + Money.say(REWARD.box));
         api.save();
       }
     });
@@ -1014,8 +1023,8 @@
           onWin: () => {
             if (!y.spars[t] && t >= 1 && t <= 3) {
               y.spars[t] = true;
-              api.addGold(REWARD.partner);
-              api.toast("Won the term's spar with " + P + '! +' + REWARD.partner + ' gold (the wager)');
+              api.addMoney(REWARD.partner);
+              api.toast("Won the term's spar with " + P + '! +' + Money.say(REWARD.partner) + ' (the wager)');
               api.save();
             }
           }
@@ -1032,7 +1041,7 @@
           up(pe) +
           ". You're " +
           up(home || 'arcane') +
-          ', yeah? So I can\'t ever do yours and you can\'t ever do mine. That\'s going to make sparring interesting."\n\n"My family glean the Corvanthe Road. My sister Clemency was a first-year at the Collegium, on the day." The grin goes. "She\'s down in the Drowned Quarter now. I\'ve seen her. She doesn\'t know me." A shrug that doesn\'t work. "Anyway. Spar with me each term? Five gold says I win."',
+          ', yeah? So I can\'t ever do yours and you can\'t ever do mine. That\'s going to make sparring interesting."\n\n"My family glean the Corvanthe Road. My sister Clemency was a first-year at the Collegium, on the day." The grin goes. "She\'s down in the Drowned Quarter now. I\'ve seen her. She doesn\'t know me." A shrug that doesn\'t work. "Anyway. Spar with me each term? Half a crown says I win."',
         [{ label: "You're on" }]
       );
       return true;
@@ -1067,7 +1076,7 @@
         me +
         '. Library, lectures, Laboratory, and the Fancy in the evenings. I\'ve been hit by Mirror Meg four times. She just does what you did!"';
     const ch = [];
-    if (sparDue) ch.push(spar('Spar for the term (' + REWARD.partner + ' gold wager)'));
+    if (sparDue) ch.push(spar('Spar for the term (half a crown on it)'));
     else if (t >= 1 && !y.plot.b6) ch.push(spar('A friendly spar'));
     else if (y.plot.b6) ch.push(spar('A friendly spar'));
     if (y.plot.b1 && !y.plot.b2)
@@ -1092,7 +1101,7 @@
         (y.plot.b1 && !y.plot.b2
           ? '\n\n"Want to keep watch tonight? Whoever let it loose has to come back for the rest."'
           : '') +
-        (sparDue ? '\n\n"Spar? This term\'s bout. Five gold on it."' : ''),
+        (sparDue ? '\n\n"Spar? This term\'s bout. Half a crown on it."' : ''),
       ch
     );
     return true;
@@ -1135,14 +1144,14 @@
         },
         onWin: () => {
           y.plot.b6 = true;
-          api.addGold(REWARD.plotGold);
+          api.addMoney(REWARD.plot);
           api.addPotions(2);
           if (turned) {
             api.addAlly({ key: 'partner', wizard: true, name: P + ' Ashby' });
             api.toast(
-              'The Word is stopped. ' + P + ' Ashby joins you. +' + REWARD.plotGold + ' gold, +2 potions'
+              'The Word is stopped. ' + P + ' Ashby joins you. +' + Money.say(REWARD.plot) + ', +2 potions'
             );
-          } else api.toast('The Word is stopped. +' + REWARD.plotGold + ' gold, +2 potions');
+          } else api.toast('The Word is stopped. +' + Money.say(REWARD.plot) + ', +2 potions');
           api.dropNpc('ashgrove');
           api.dropNpc('partnerLost');
           api.save();
@@ -1265,9 +1274,9 @@
         y: inc.y,
         r: 70,
         onWin: () => {
-          api.addGold(REWARD.echo);
+          api.addMoney(REWARD.echo);
           endIncident(api);
-          api.toast('The Echo breaks. +' + REWARD.echo + " gold from the Proctors' reward box");
+          api.toast('The Echo breaks. +' + Money.say(REWARD.echo) + " from the Proctors' reward box");
         }
       });
     else
@@ -1336,7 +1345,7 @@
             ['archer', 0],
             ['soldier', 0]
           ],
-          gold: REWARD.plotGold
+          purse: Money.s(12) // the smugglers' packs
         }
       });
     if (y.plot.b6go)
@@ -1517,13 +1526,13 @@
                 y.exams.finals = true;
                 y.term = 4;
                 api.learn({ rings: 3, grad: true });
-                api.addGold(REWARD.finals.gold + (tries === 1 ? REWARD.first : 0));
+                api.addMoney(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0));
                 api.addPotions(REWARD.finals.potions);
                 api.save();
                 api.toast(
                   'Graduated! The outer ring is yours. +' +
-                    (REWARD.finals.gold + (tries === 1 ? REWARD.first : 0)) +
-                    ' gold, +' +
+                    Money.say(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0)) +
+                    ', +' +
                     REWARD.finals.potions +
                     ' potions'
                 );

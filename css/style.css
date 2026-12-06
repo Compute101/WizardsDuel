@@ -6110,3 +6110,52 @@ body.fb-on #puzzle-screen.active {
 #explore-screen.on-road #ex-world-close {
   visibility: hidden;
 }
+
+/* ── Money (js/money.js): gold crowns, silver shillings, copper pennies ── */
+.mny-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mny {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.mny i,
+#explore-screen .ex-spill .mny i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transform: none;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+.mny-gold i {
+  background: radial-gradient(circle at 35% 35%, #fff0a8, #d9a632 55%, #8a5f14);
+}
+.mny-silver i {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #c4c9d2 55%, #6d7380);
+}
+.mny-copper i {
+  background: radial-gradient(circle at 35% 35%, #ffc9a0, #b8683a 55%, #6a3418);
+}
+#explore-screen .ex-bag-money .mny i {
+  width: 16px;
+  height: 16px;
+}
+#explore-screen .ex-bag-money .mny {
+  font-weight: bold;
+  gap: 5px;
+}
+#explore-screen .ex-bag-money .mny-row {
+  gap: 12px;
+}
+#explore-screen .ex-bag-money {
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+#explore-screen .ex-bag-money small {
+  color: #b8ab8a;
+}
