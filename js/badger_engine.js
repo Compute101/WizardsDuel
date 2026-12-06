@@ -80,7 +80,12 @@
     [-Infinity, 'frowned', 'Frowned on', 'The grooms shake their heads at you.'],
     [0, 'stranger', 'A stranger', ''],
     [3, 'known', 'Known at the pens', 'The grooms muck out your stalls every day.'],
-    [6, 'welcome', 'Welcome in the hold', 'The Thane receives you, with a gift.'],
+    [
+      6,
+      'welcome',
+      'Welcome in the hold',
+      'The Great Gate opens to you: the Thane receives you in his hall, with a gift.'
+    ],
     [10, 'friend', 'Badger-friend', 'Rubi lends you a war badger to walk beside you.'],
     [15, 'hold', 'Friend of the Hold', 'The Thane asks you to ride on the Spine expedition.']
   ];

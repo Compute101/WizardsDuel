@@ -191,6 +191,17 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   (`dayScore`, `careToday`); +5 good name and 80 gold held by the Badgermaster. Lost: Rubi drags you off the
   mountain, and you can ride again when rested. Ride again any time after (`S.spine` counts the cubs brought home).
 
+## As built (the Hall of the Thane, December 2026)
+
+The hold's insides, from the user's sheet 44 (throne, hearth, feast table, alcove beds, forge, ale tap, weapon rack, ore cabinet, tapestry, rug, floors and walls). One room only: the Thane's hall just inside the Great Gate. The halls below stay shut to outsiders.
+
+- **When:** the gate opens the first time your good name reaches Welcome (6) while you're at Anvilmoot (`openGate` in `js/explore_badgers.js` sets `S.hall`; a toast says so; older saves already at Welcome open it on arrival). It stays open after: friends of the hold stay friends. The gate's lore changes to say it stands open a crack.
+- **The door:** `findDoors` in `js/explore.js` pushes a door onto `amGreatGate` while `hallOpen`, label "Enter the Great Gate", room id `room:anvilmoot#hall`, fixed type `thaneHall`.
+- **The room** (`hall()` in `js/explore_rooms.js`, 17 × 10): the carved back wall (`amWall`, `amWallNiche`, `amWallBanner`, a banner behind the throne) with the hall forge and ingots, the great hearth, the weapon rack, the Founders' Throne, the First Riders tapestry and the guest alcoves; four feast tables either side of a red runner (`amRug`) over knotwork panels; the ore cabinet, the ale tap and barrels, two lanterns by the dais. Floors are drawn over 2 × 2 tiles (`BIG_FLOORS` in `js/explore.js`: ground `h` granite flags, `j` / `k` the two halves of a knotwork panel), as one sheet tile at one map tile made the stones tiny. Footprints and lights in `js/explore_pieces.js`.
+- **The Thane** moves in: outside he's `away` once the gate is open, inside he stands by the throne (`hall:true` on the room's NPC). His gift is given there, from the throne, and the Spine offer as before.
+- **Uses:** the guest alcoves are a free bed to full (the hold's grooms feed your horse, so no stabling fee); the Thane's table mends 25% of your HP and the ale tap 10%, each once a real day and not when you're hale (`HALL`, `hallInspect`). Everything else is lore (`HALL_LORE`).
+- Checked: the room can be walked from the door (1 cell unreached of 1,076), the Thane is there, the gift pays, the table and beds work, a save inside reloads inside, and the way out puts you before the gate.
+
 ## Still to decide
 
 - Nothing open from the user's picture yet; numbers (trust per minute, how much a missed day costs, how wild

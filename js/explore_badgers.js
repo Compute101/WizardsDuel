@@ -591,6 +591,14 @@
 
   // ── things on the map: buckets, the stalls' slates, the herd book ──
   function inspect(o, api) {
+    if (o.lore && /^hall:/.test(o.lore)) return hallInspect(o, api);
+    if (o.lore === 'gate' && api.mapId() === MAP_ID && hallOpen(api)) {
+      api.dialog(
+        'The Great Gate',
+        "Two stone dwarves taller than a house lean on their hammers either side of the bronze-bound door, and for you it stands open a crack: enough for a guest, not enough for a cart. The warden on the step nods you through. Beyond, the Thane's hall, and past it the halls that go down a mile, which are still not for you."
+      );
+      return true;
+    }
     if (api.mapId() !== MAP_ID || !o.lore) return false;
     const q = Q(api);
     if (!q.charge) return false;
@@ -640,6 +648,90 @@
     return false;
   }
 
+  // ── the Hall of the Thane (js/explore_rooms.js, type thaneHall): through the Great Gate once the hold calls you
+  // Welcome. The guest alcoves are a free bed (and the hold's stable feeds your horse), the Thane's table and the
+  // ale tap mend you a little once a day; everything else there is only to look at. ──
+  const HALL = { feast: 0.25, ale: 0.1, mins: 40 };
+  const today = () => Math.floor(Date.now() / 86400000);
+  const hallOpen = api => !!(Q(api).S && Q(api).S.hall);
+  // the Thane stands before his gate until it opens to you, then receives you in his hall
+  function away(n, api) {
+    if (n.role !== 'am_thane') return false;
+    return n.hall ? !hallOpen(api) : hallOpen(api);
+  }
+  function openGate(api) {
+    const q = Q(api);
+    if (!q.S || q.S.hall || !q.charge || E().tierAt(q.S) < E().TIER.welcome) return false;
+    q.S.hall = true;
+    api.save();
+    api.refreshDoors();
+    return true;
+  }
+  function hallInspect(o, api) {
+    const q = Q(api),
+      L = api.lore(o.lore) || ['', ''];
+    if (o.lore === 'hall:beds') {
+      const hp = api.hp(),
+        max = api.maxHp(),
+        full = hp >= max;
+      api.dialog(
+        L[0],
+        L[1] +
+          (api.horse()
+            ? "\n\nThe hold's grooms have stabled your horse with the badgers. She looks alarmed, but fed."
+            : ''),
+        [
+          {
+            label: '🛏 Sleep' + (full ? ' (8 hours)' : ' (' + hp + ' → ' + max + ' HP)'),
+            disabled: full && !api.sleepy(),
+            fn: () => {
+              api.feedHorse();
+              const t = api.sleep(1);
+              api.toast(
+                'You sleep under the mountain. Somewhere below, all night, a hammer keeps time. You wake at ' +
+                  t +
+                  '.'
+              );
+            }
+          },
+          { label: 'Leave' }
+        ]
+      );
+      return true;
+    }
+    if (o.lore === 'hall:feast' || o.lore === 'hall:ale') {
+      const feast = o.lore === 'hall:feast',
+        key = feast ? 'fed' : 'drank',
+        done = q[key] === today(),
+        hale = api.hp() >= api.maxHp(),
+        n = Math.max(1, Math.round(api.maxHp() * (feast ? HALL.feast : HALL.ale)));
+      api.dialog(L[0], L[1], [
+        {
+          label: done
+            ? feast
+              ? '🍖 You have eaten today'
+              : '🍺 You have had your horn today'
+            : (feast ? '🍖 Sit and eat' : '🍺 Draw a horn') + (hale ? ' (you are hale)' : ' (+' + n + ' HP)'),
+          disabled: done || hale,
+          fn: () => {
+            q[key] = today();
+            api.heal(n);
+            api.passTime(feast ? HALL.mins : 10);
+            api.save();
+            api.toast(
+              feast
+                ? 'A dwarf you have never met passes you the bread without being asked, and another the cheese. Nobody talks while they eat. It is very good.'
+                : 'Stone, smoke, and something like a bell a long way off. A dwarf at the table watches you drink it, and nods.'
+            );
+          }
+        },
+        { label: 'Leave' }
+      ]);
+      return true;
+    }
+    return false;
+  }
+
   // ── the clock ──
   let acc = { gm: 0, t: 0, saveT: 0 };
   function tick(api, dt) {
@@ -662,6 +754,8 @@
     }
     if ((acc.t += dt) < 2) return;
     acc.t = 0;
+    if (api.mapId() === MAP_ID && !api.interior() && openGate(api))
+      api.toast('The Great Gate swings open. The Thane will receive you in his hall.');
     const before = S.badgers.length,
       gone = S.badgers.filter(b => b.gone).length;
     const news = E().step(S, acc.gm, Date.now());
@@ -684,6 +778,7 @@
   function onMap(api) {
     if (api.mapId() !== MAP_ID) return;
     state(api);
+    openGate(api); // a save from before the hall, already Welcome
     sync(api);
   }
   function journal(api) {
@@ -727,9 +822,7 @@
       (S.standing > 0 ? '+' : '') +
       (S.standing || 0) +
       ').' +
-      (nx
-        ? ' At ' + nx.at + ', ' + nx.name + ': ' + nx.opens.charAt(0).toLowerCase() + nx.opens.slice(1)
-        : '')
+      (nx ? ' At ' + nx.at + ', ' + nx.name + '. ' + nx.opens : '')
     );
   }
   // a lent war badger that's no longer with you (fallen, or sent home) starts Rubi's wait for the next
@@ -763,7 +856,7 @@
       api.addPotions(gift.potions);
       api.save();
       pre =
-        'The Thane hears you out before the gate, which is more than he gives most dwarves. "The Badgermaster says your cubs come out steady. Anvilmoot does not forget that." A steward puts a purse of ' +
+        'The Thane receives you from the Founders\' Throne, which is more than he gives most dwarves. "The Badgermaster says your cubs come out steady. Anvilmoot does not forget that." A steward puts a purse of ' +
         gift.gold +
         ' gold and ' +
         gift.potions +
@@ -919,6 +1012,8 @@
     talk,
     inspect,
     absent,
+    away,
+    hallOpen,
     placeholder,
     prep,
     onMap,

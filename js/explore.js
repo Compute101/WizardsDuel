@@ -432,6 +432,12 @@
             return r() < 0.12 ? 'floorSewerWet' : 'floorSewer';
           case 'q':
             return 'sewerChannel';
+          // the Hall of the Thane (sheet 44): granite flags, knotwork panels down the aisle
+          case 'h':
+            return 'amFloorQ' + ((x & 1) + 2 * (y & 1));
+          case 'j': // a knotwork panel's left half, then its right
+          case 'k':
+            return 'amFloorKnotQ' + ((c === 'k' ? 1 : 0) + 2 * (y & 1));
           // Elfhome (sheet 28): mossy forest floor, flowered grass, the mossy flagstone path
           case 'L':
             return 'elfFloor';
@@ -2007,7 +2013,8 @@
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
     wenna: "Knock at Wenna's Bakehouse",
-    lamplighter: "Knock at the Lamplighter's House"
+    lamplighter: "Knock at the Lamplighter's House",
+    thaneHall: 'Enter the Great Gate'
   };
   const CITY_MAPS = [
     'cindergate',
@@ -2093,6 +2100,27 @@
           }
         });
       }
+    // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
+    const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
+    if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
+      doors.push({
+        x: gate.x,
+        y: gate.y + 14,
+        obj: gate,
+        label: FIXED_LABEL.thaneHall,
+        spec: {
+          id: 'room:anvilmoot#hall',
+          base: 'hall',
+          outside: { map: MAP.id, x: gate.x, y: gate.y + 46 },
+          el: 'earth',
+          depth: 0,
+          city: false,
+          ruined: false,
+          fixed: 'thaneHall',
+          wizards: [],
+          safe: true
+        }
+      });
     for (const o of fronts) {
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
@@ -6654,8 +6682,12 @@
     y: 'floorTerra1',
     b: 'floorBroken1',
     u: 'floorSewer',
-    q: 'sewerChannel'
+    q: 'sewerChannel',
+    h: 'amFloor',
+    j: 'amFloorKnot',
+    k: 'amFloorKnot'
   };
+  const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {
     const need = new Set(CORE_ATLASES.map(n => ATLAS_NAMES.indexOf(n)));
     for (const o of data.objects || []) {
@@ -6700,6 +6732,13 @@
     sheets.forEach((rj, i) => {
       for (const k in rj) rects[k] = [...rj[k], i];
     });
+    // floors drawn over 2 × 2 tiles, a quarter each (the Hall of the Thane's flags and knotwork panels)
+    for (const k of BIG_FLOORS)
+      if (rects[k]) {
+        const [x, y, w, h, i] = rects[k];
+        for (let q = 0; q < 4; q++)
+          rects[k + 'Q' + q] = [x + ((q & 1) * w) / 2, y + ((q >> 1) * h) / 2, w / 2, h / 2, i];
+      }
     await Promise.all(CORE_ATLASES.map(n => loadAtlas(ATLAS_NAMES.indexOf(n))));
     chars = cj;
     world = wj;

@@ -396,6 +396,17 @@
     amCliff: [{ w: 1, h: 0.4 }],
     amHouse: [{ w: 0.9, h: 0.3 }],
     amMootHall: [{ w: 0.92, h: 0.3 }],
+    // the Hall of the Thane (sheet 44, js/explore_rooms.js)
+    amThrone: [{ w: 0.9, h: 0.3 }],
+    amHearth: [{ w: 0.95, h: 0.2 }],
+    amAlcoveBeds: [{ w: 1, h: 0.35 }],
+    amForge: [{ w: 0.95, h: 0.3 }],
+    amWeaponRack: [{ w: 0.9, h: 12 }],
+    amOreCabinet: [{ w: 0.9, h: 14 }],
+    amTapestry: [{ w: 0.9, h: 6 }],
+    amFeastTable: [{ w: 0.95, h: 0.5 }],
+    amAleTap: [{ w: 0.85, h: 0.4 }],
+    amWall: [{ w: 1, h: 10 }],
     amSmithy: [{ w: 0.9, h: 0.3 }],
     amLodge: [{ w: 0.9, h: 0.3 }],
     amStable: [{ w: 0.98, h: 0.3 }],
@@ -850,6 +861,18 @@
       [0.73, 0.5, 'lamp']
     ],
     amLanternPost: [[0.83, 0.62, 'lamp']],
+    amHearth: [[0.5, 0.75, 'lamp']],
+    amForge: [[0.46, 0.62, 'lamp']],
+    amWallNiche: [[0.5, 0.55, 'lamp']],
+    amAlcoveBeds: [
+      [0.18, 0.3, 'lamp'],
+      [0.5, 0.3, 'lamp'],
+      [0.82, 0.3, 'lamp']
+    ],
+    amFeastTable: [
+      [0.24, 0.12, 'lamp'],
+      [0.75, 0.12, 'lamp']
+    ],
     amTurntable: [[0.32, 0.07, 'lamp']],
     // Gilden (fractions of the piece's size)
     palace: [
