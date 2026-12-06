@@ -44,6 +44,9 @@ The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits.
 
 ## 1c. The Stoneheart Delve's battle figures
 
+**Delivered (December 2026):** all six figures and the backdrop are the user's art and in the game
+(`sprites/mine/`, `backgrounds/mine.jpg`). The prompts below are kept for reference.
+
 The duels you lead in Durin's mine (`docs/mine-design.md`) use stand-ins: the Echoes' Earth and Fire art for the
 elementals, the soldier shrunk for the warrior. **Attach** `sprites/echoes/earth_strong.png` and
 `sprites/echoes/fire_strong.png`. **Save as** `sprites/fighters/source/<file>`; the game sets sizes in `fighters.json`.
