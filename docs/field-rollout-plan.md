@@ -1,8 +1,31 @@
 # Rolling out the battlescape (field battles everywhere but 1v1 duels)
 
 The user's aim: the Front Lines' battlescape (`js/field_battle.js`: fights on the map, move then pick, reach and
-line of sight, team AI, orders) becomes how every fight in the game is played. The old battle screen stays only
-for **1v1 duels** (the Duel menu's Arcade, 2 Player, Training, Practice and the Tutorial).
+line of sight, team AI, orders) becomes how fights in the game are played. **The user's rule:**
+
+- **Battlescape:** every fight with more than one opponent, and every fight that breaks out on the map (Echoes,
+  warbands, crews, ambushes), however many foes.
+- **Duel screen:** 1v1 duels (the Duel menu's Arcade, 2 Player, Training, Practice and the Tutorial) and
+  **certain story fights**, chosen one by one (the list below).
+- **No switching:** each fight's screen is fixed by the fight itself. There is no option, no toggle, nothing the
+  player can change.
+
+## Which story fights stay on the duel screen
+
+A story fight on the duel screen carries `screen:'duel'` where it's called; anything without it goes to the
+battlescape. The proposed list (all one opponent, set pieces in the University; the user to confirm):
+
+| Fight | Where in the code |
+|---|---|
+| Bulldog Hobbes (Matriculation, fists) | `js/explore_folk.js`, Weizan's spar |
+| The Master of the Schools (holding back) | `js/explore_folk.js` |
+| The Bottled Echo (the Laboratory's test) | `js/explore_folk.js`, Fizzwick |
+| The viva (the Master after Finals) | `js/explore_year.js`, `runExam` |
+| Spars with Wil / Nell | `js/explore_year.js`, the partner's spar |
+| The Boxing Club's bouts | `js/explore_year.js`, `box` |
+
+On the battlescape (more than one opponent): the Bulldogs at night (Pike and Crane), the Town v Gown brawl, the
+finale beneath the Orrery (Ashgrove with Clemency's Echo or the partner), Gilden's bravos and charter ambushes.
 
 This is a plan, not built yet. Tick phases off and move what's done into an "As built" section, as the other
 design docs do.
@@ -16,16 +39,16 @@ design docs do.
 | Echoes you walk into | `fight(a)` in `js/explore.js` | battle screen (field only in Test → Battle in the Streets, `fieldMode`) | **map**, phase 1 |
 | Warband crews (toll "Fight", hostile attacks) | `meetBand` / `bandFight` → `fight` | battle screen (field excludes `a.e.band`) | **map**, phase 1 |
 | Kid mode's "evil boxers" | `fight` | battle screen, `easy` | **map**, phase 1 (Quick cast always on) |
-| Story fights: the Year's plot beats and incidents, Gilden's bravos | `battle()` (`api.battle`) | battle screen | **map**, phase 2 |
+| Story fights with more than one foe: the Bulldogs, Town v Gown, the finale, Gilden's bravos | `battle()` (`api.battle`) | battle screen | **map**, phase 2 |
 | Echoes and rival crews in rooms, the Undercroft, Beneath the Orrery | `fight` / `battle` indoors | battle screen | **map**, phase 3 |
-| Spars: Hobbes, the Master, the viva, the partner, the Boxing Club, the Lab's bottled Echo | `spar()` | battle screen | **map**, phase 4 (see question 1) |
-| Gilden charter ambushes on the road | `api.battle({arena:'road'})`, no map under it | battle screen | a road map, phase 5 |
-| The Moriquende: leading a fight | `leadFight` in `js/forest.js` | battle screen | a forest clearing, phase 5 |
-| The Stoneheart Delve: leading a fight | `leadFight` in `js/mine.js` | battle screen | a cavern, phase 5 (the Delve's own grid later) |
-| Running the Narrows: a boarding | `js/sailing.js` | battle screen | a ship's deck, phase 5 (needs art) |
+| Spars: Hobbes, the Master, the viva, the partner, the Boxing Club, the Lab's bottled Echo | `spar()` | battle screen | **stays** (`screen:'duel'`) |
+| Gilden charter ambushes on the road | `api.battle({arena:'road'})`, no map under it | battle screen | a road map, phase 4 |
+| The Moriquende: leading a fight | `leadFight` in `js/forest.js` | battle screen | a forest clearing, phase 4 |
+| The Stoneheart Delve: leading a fight | `leadFight` in `js/mine.js` | battle screen | a cavern, phase 4 (the Delve's own grid later) |
+| Running the Narrows: a boarding | `js/sailing.js` | battle screen | a ship's deck, phase 4 (needs art) |
 | The Front Lines | `frontFight` | **already the map** | unchanged |
-| Duel menu: 🗡 Survival | `startEncounter` in `js/game.js` | battle screen | **map**, phase 6 |
-| Duel menu: 3–4 Wizards (free-for-all, 2 v 2) | multi setup in `js/game.js` | battle screen | **map**, phase 6 |
+| Duel menu: 🗡 Survival | `startEncounter` in `js/game.js` | battle screen | **map**, phase 5 |
+| Duel menu: 3–4 Wizards (free-for-all, 2 v 2) | multi setup in `js/game.js` | battle screen | **map**, phase 5 |
 | Duel menu: Arcade, 2 Player, Training, Practice, Tutorial | `js/game.js` | battle screen | **stays** |
 
 ---
@@ -47,11 +70,11 @@ fights that use it move over:
   needs to show them.
 - **Wounds rule:** after a won battle-screen fight you keep the **lowest** HP you fell to (`exploreFight.low`);
   a field fight keeps the HP you **end** on. One rule for both (question 3).
-- **Spars** put your HP back afterwards and cost nothing on a loss: a `spar` flag on the field battle's result.
 - **Survival waves** (`waveCleared`, the breather, `nextWave`) and profile recording (`recordMulti`).
 - **More than one human** (2 v 2 and 3–4 Wizards hot-seat): the field plans for one hero only.
 
-Keep `fallback` everywhere: if a field battle can't start, the fight goes to the battle screen as now.
+`fallback` (a field battle that fails to start goes to the battle screen) is crash recovery only, never something
+the player chooses; it logs an error so the fault gets fixed.
 
 ---
 
@@ -66,9 +89,10 @@ Keep `fallback` everywhere: if a field battle can't start, the fight goes to the
    a clear line, never across a wall, never in water.
 3. **Bystanders:** strollers scatter to the nearest door when a fight starts in town; townsfolk standing about
    keep their tiles (`walkable` must treat them as taken) and step back in when it's over.
-4. **The gaps above:** `seatCfgOf`, `known`, `fists`, `easy`, `text`, the wounds rule, `spar`.
-5. **Options → Battles: On the map / Battle screen** (`GAME_OPTIONS.fieldBattles`), default **On the map** once
-   phase 1 passes QA. It replaces the session-only `fieldMode`; Test → Battle in the Streets stays as the set piece.
+4. **The gaps above:** `seatCfgOf`, `known`, `fists`, `easy`, `text`, the wounds rule.
+5. **The screen is the fight's, not the player's:** `engage` reads `screen:'duel'` and sends those fights to
+   `startExploreBattle`; everything else goes to the battlescape. The session-only `fieldMode` goes (Test → Battle
+   in the Streets stays as the set piece). No option in Options.
 
 ## Phase 1: Echoes and warbands outdoors
 
@@ -83,8 +107,8 @@ Keep `fallback` everywhere: if a field battle can't start, the fight goes to the
 
 ## Phase 2: story fights in town
 
-- `battle()` goes through `engage`: the Year's incidents (the loose Echo, the brawl), plot beats 1–6, Gilden's
-  bravos. Each needs a spot: the incident's Echo is already on the map; the Bulldogs come from where they stand;
+- `battle()` goes through `engage`: the Year's incidents (the loose Echo, the brawl), the plot beats with more
+  than one foe, Gilden's bravos. Each needs a spot: the incident's Echo is already on the map; the Bulldogs come from where they stand;
   bravos step out of the nearest alley (`placeFoes`).
 - Wrenford is `safe`: nothing else joins.
 - The finale's choice (talking Wil / Nell down) stays before the fight; they then stand beside you.
@@ -98,13 +122,7 @@ Keep `fallback` everywhere: if a field battle can't start, the fight goes to the
 - `roomLocked` still bars the door while foes are left.
 - QA: `tools/qa/sweep.js`'s rooms plus a field fight in a sample of each room type (`tools/qa/field.js`).
 
-## Phase 4: spars and the Boxing Club
-
-- Spars become field fights with the `spar` result (HP back, nothing lost). The Schools' duelling court and the
-  Boxing Club's ring are places on Wrenford's map, so the fight is there.
-- The boxers' `pattern` AI has to keep working (`patternPick`); a ring is small, so moving barely matters.
-
-## Phase 5: fights with no map under them
+## Phase 4: fights with no map under them
 
 These need a battlescape map, and Explore needs a **battle-only session**: `Explore.open({battle:{map, units,
 …}})` loads a map, runs one field battle on it with no save written, and hands the result back. One renderer for
@@ -119,7 +137,7 @@ everything, instead of a second host for `FieldBattle`.
 - **The Narrows:** a ship's deck. Needs art (a deck from above, two decks for a boarding); add it to
   `docs/art-prompts.md` and `js/placeholders.js`, and keep the battle screen until it arrives.
 
-## Phase 6: the Duel menu's team modes
+## Phase 5: the Duel menu's team modes
 
 - **Arena maps:** a few small battlescape maps for the paintings (`library`, `ruins`, the Hollowmere plaza,
   the duelling court), picked as `arena` is now (the opponent's ground).
@@ -130,10 +148,9 @@ everything, instead of a second host for `FieldBattle`.
   team AI; free-for-all is one team per seat. Profiles record as before (`recordMulti`).
 - Rivals' taunts, AI styles and `ffaPickTarget` carry over (`teamTarget` should read them).
 
-## Phase 7: tidy up
+## Phase 6: tidy up
 
-- The battle screen is then only for 1v1 duels and as the fallback. `startExploreBattle` stays as that fallback.
-- Retire `fieldMode`'s Test-only gating; keep Test → Battle in the Streets as a demo.
+- The battle screen is then only for 1v1 duels and the `screen:'duel'` story fights (and crash recovery).
 - CLAUDE.md: Field battles stops being "a trial"; each moved mode's notes say it's fought on the map.
 
 ---
@@ -151,13 +168,9 @@ everything, instead of a second host for `FieldBattle`.
 
 ## Questions for the user
 
-1. **Spars and the Boxing Club** are 1v1 but in the world. On the map (recommended: they happen in places you can
-   walk to) or the battle screen with the Duel menu's 1v1s?
-2. **Survival and 3–4 Wizards** in the Duel menu: on the battlescape too (recommended, since they aren't 1v1), or
-   keep the battle screen for everything in the Duel menu?
-3. **Wounds:** keep the lowest HP you fell to in a won fight (the battle screen's rule) or the HP you end on (the
+1. **The duel-screen story fights:** is the list above right? Anything to add (a lone story Echo, the finale) or
+   take off?
+2. **Wounds:** keep the lowest HP you fell to in a won fight (the battle screen's rule) or the HP you end on (the
    field's)? Recommended: the HP you end on: it's simpler, and healing in a fight is worth something.
-4. **Off-map fights** (Gilden's road, the forest, the Delve, the Narrows): build battlescape maps for them now
-   (phase 5), or leave them on the battle screen until later?
-5. **The battle screen toggle:** keep Options → Battles for players who prefer it, or remove it once the rollout
-   is done?
+3. **Off-map fights** (Gilden's road, the forest, the Delve, the Narrows): build battlescape maps for them now
+   (phase 4), or leave them on the duel screen until then?
