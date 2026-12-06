@@ -162,7 +162,11 @@ everything, instead of a second host for `FieldBattle`.
   `docs/art-prompts.md` and `js/placeholders.js`. Build the map with stand-in deck tiles meanwhile, so the
   boarding is on the battlescape from the start.
 
-## Phase 5: the Duel menu's team modes (decided: battlescape)
+## Phase 5: the Duel menu's team modes (dropped)
+
+Dropped (the user, December 2026): Survival and 3–4 Wizards are Duel-menu side modes, not part of the main game, so
+they stay on the battle screen. The notes below are kept in case that changes.
+
 
 - **Arena maps:** a few small battlescape maps for the paintings (`library`, `ruins`, the Hollowmere plaza,
   the duelling court), picked as `arena` is now (the opponent's ground).
@@ -175,7 +179,8 @@ everything, instead of a second host for `FieldBattle`.
 
 ## Phase 6: tidy up
 
-- The battle screen is then only for 1v1 duels and the `screen:'duel'` story fights (and crash recovery).
+- The battle screen is then only for 1v1 duels, the `screen:'duel'` story fights, the Duel menu's side modes
+  (Survival, 3–4 Wizards) and crash recovery.
 - CLAUDE.md: Field battles stops being "a trial"; each moved mode's notes say it's fought on the map.
 
 ---
@@ -194,7 +199,8 @@ everything, instead of a second host for `FieldBattle`.
 ## Decisions (the user, December 2026)
 
 1. Spars and boxing matches are duels: duel screen.
-2. Survival and 3–4 Wizards: battlescape.
+2. Survival and 3–4 Wizards: battlescape at first; then dropped, as they're Duel-menu side modes, not the main
+   game. They stay on the battle screen.
 3. Healing in a fight is temporary, shaded a different colour on the HP bar, and gone when the fight ends.
 4. Fights with no map under them get battlescape maps.
 5. No option: each fight's screen is fixed.
