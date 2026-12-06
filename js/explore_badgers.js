@@ -273,8 +273,9 @@
           mark(c.watered) +
           '  mucked out ' +
           mark(c.mucked) +
-          '  with ' +
-          (mum ? mum.name : 'its mother') +
+          (b.spine
+            ? '  with you (its mother is on the Spine)'
+            : '  with ' + (mum ? mum.name : 'its mother')) +
           ' ' +
           mark(c.withMum) +
           '  your time ' +
@@ -459,7 +460,9 @@
     api.dialog(
       title(n, api),
       b.cub
-        ? 'Where to? A cub wants its mother.'
+        ? b.spine
+          ? 'Where to? It has no mother here: it follows you.'
+          : 'Where to? A cub wants its mother.'
         : 'Where to? ' +
             (E().cubsOf(S, b).length ? 'Her cubs come with her. ' : '') +
             'A boar and a sow sharing a stall for a day make a litter.',
@@ -710,20 +713,200 @@
       );
     else if (!S.reared.length) out.push("King Badgers: pair a boar with a sow in Anvilmoot's cub stalls.");
     if (S.reared.length)
-      out.push(
-        'Reared at Anvilmoot: ' +
-          S.reared.map(r => r.name + ' (' + r.grade + ')').join(', ') +
-          ". Anvilmoot's good name: " +
-          (S.standing > 0 ? '+' : '') +
-          S.standing +
-          '.'
-      );
+      out.push('Reared at Anvilmoot: ' + S.reared.map(r => r.name + ' (' + r.grade + ')').join(', ') + '.');
+    if (q.charge) out.push(nameLine(S));
     return out.join(' ');
   }
-  // the Badgermaster talks through here (her FOLK entry keeps her sprite, face and title)
-  const talks = role => role === 'am_badgermaster';
+  // ── Anvilmoot's good name (docs/badger-design.md, "As built (step 3)"): the Thane, Rubi and the groom ──
+  function nameLine(S) {
+    const nx = E().nextTier(S);
+    return (
+      "Anvilmoot's good name: " +
+      E().tierName(S) +
+      ' (' +
+      (S.standing > 0 ? '+' : '') +
+      (S.standing || 0) +
+      ').' +
+      (nx
+        ? ' At ' + nx.at + ', ' + nx.name + ': ' + nx.opens.charAt(0).toLowerCase() + nx.opens.slice(1)
+        : '')
+    );
+  }
+  // a lent war badger that's no longer with you (fallen, or sent home) starts Rubi's wait for the next
+  function lentCheck(api) {
+    const S = state(api);
+    if (S.lentOut && !api.allies().some(a => a.key === 'hold_badger')) {
+      S.lentOut = false;
+      E().lentFell(S, Date.now());
+    }
+  }
+  function thaneTalk(n, api) {
+    const S = state(api),
+      T = 'The Thane (Or Khanvil)',
+      E_ = E(),
+      tier = E_.tierAt(S);
+    if (!Q(api).charge) return false; // not rearing badgers yet: his own lines
+    if (tier < E_.TIER.welcome) {
+      const lines = [
+        '"A wizard. At my gate. Say what you came for, and say it short."',
+        tier < 0
+          ? '"I hear the grooms had to net a cub of yours. A badger remembers. So does Anvilmoot."'
+          : '"The hold is shut to outsiders. Rear a badger or two that the Badgermaster is proud of, and we\'ll see."'
+      ];
+      return api.dialog(T, lines.join('\n\n') + '\n\n' + nameLine(S));
+    }
+    const ch = [];
+    const gift = E_.thaneGift(S);
+    let pre = '';
+    if (gift) {
+      api.addGold(gift.gold);
+      api.addPotions(gift.potions);
+      api.save();
+      pre =
+        'The Thane hears you out before the gate, which is more than he gives most dwarves. "The Badgermaster says your cubs come out steady. Anvilmoot does not forget that." A steward puts a purse of ' +
+        gift.gold +
+        ' gold and ' +
+        gift.potions +
+        ' potions in your hands.\n\n';
+    }
+    let say = '"Badger-wizard." He nods, which from him is a speech.';
+    if (tier >= E_.TIER.hold) {
+      say = S.spine
+        ? '"The Spine cub thrives, they tell me. You brought it out of the snow on your own two feet. My grandfather\'s grandfather did the same, and we still sing about him. Badly."'
+        : '"You have done more for our badgers than half my hold. So I will ask you what I ask few outsiders."\n\n"Our King Badgers came from the Greatspine, over the sea, carried down as cubs by the first riders. The line wants new blood. Rubi rides for the Spine at first light: a den the riders have watched for three years, a wild sow with a litter. She will not give a cub up kindly. Ride with Rubi."';
+      ch.push({
+        label: S.spine ? '🏔 Ride for the Spine again' : '🏔 Ride for the Spine',
+        fn: () => spineAsk(n, api)
+      });
+    }
+    ch.push({ label: 'Bye' });
+    api.dialog(T, pre + say + '\n\n' + nameLine(S), ch);
+  }
+  function spineAsk(n, api) {
+    const S = state(api),
+      T = 'The Spine expedition',
+      why = E().spineWhy(S, api.kid() ? 0 : null);
+    if (why) return api.dialog(T, why);
+    if (api.tired()) return api.dialog(T, '"Not like that. Sleep first: the Spine eats tired wizards."');
+    api.dialog(
+      T,
+      "Two weeks on the road and the sea, and four days up into the Greatspine on Rubi's badger and a borrowed one, through snow to the knee. The den is under an overhang of black rock above a frozen tarn. Rubi lays a hand on your arm.\n\n\"She's in. The cubs too: listen.\" A thin chittering under the rock. \"She'll come out for us. Hide like a wall, so blades and claws are near wasted on her: magic's the thing. Every badger has its element. Hers she'll shrug off; the opposite gets under her hide, if we can find it. When she rears up and bellows, mind yourself.\"",
+      [
+        { label: '⚔ Face her', fn: () => spineFight(n, api) },
+        { label: 'Not yet', fn: () => api.dialog(T, '"Then we go home and come back. The den will keep."') }
+      ]
+    );
+  }
+  function spineFight(n, api) {
+    const S = state(api),
+      els = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'],
+      fav = els[Math.floor(Math.random() * 8)];
+    const real = window.Placeholders && Placeholders.real && Placeholders.real('arena_spine');
+    api.battle({
+      foes: [{ key: 'spine_king', name: 'The Spine Sow', fav }],
+      allies: [
+        {
+          key: 'archer',
+          name: 'Rubi Zmuid',
+          sprite: 'sprites/folk/am_rider.png',
+          face: 'portraits/small/am_rider.jpg',
+          spriteHeight: 0.72
+        },
+        { key: 'hold_badger', name: 'Hearthguard' }
+      ],
+      arena: real ? 'spine' : 'frost',
+      text: {
+        winTitle: 'The Spine Sow Yields',
+        win: 'She backs into the den, bleeding and furious, and lets you take one cub. Rubi wraps it in her cloak.',
+        loseTitle: 'Driven Off',
+        lose: 'Rubi drags you down the scree with the sow roaring behind. "She\'ll keep. We\'ll be back."'
+      },
+      onWin: () => {
+        const c = E().spineWon(S);
+        sync(api);
+        api.save();
+        api.dialog(
+          'Home from the Spine',
+          'The cub rides home inside Rubi\'s cloak, biting everything. At Anvilmoot the Thane comes out to the pens himself to look at it.\n\n"' +
+            cap(c.name) +
+            ",\" says Rubi. \"Its mother's on the Spine, so it's yours. It has no mother here: your time is all it has. And it's wild-born: don't guess its favourite from the book.\"\n\nThe Badgermaster holds " +
+            E().SPINE.gold +
+            ' gold for you from the Thane.\n\n' +
+            nameLine(S)
+        );
+      },
+      onLose: () => api.toast("Driven off the Spine. The den will keep: ask the Thane when you're rested.")
+    });
+  }
+  function riderTalk(n, api) {
+    if (!Q(api).charge) return false;
+    lentCheck(api);
+    const S = state(api),
+      T = 'Rubi Zmuid, badger rider',
+      tier = E().tierAt(S);
+    if (tier < E().TIER.friend)
+      return api.dialog(
+        T,
+        '"A Badger-friend can borrow one of ours. You\'re not that yet." She jerks her chin at the cub stalls. "Rear steady ones."\n\n' +
+          nameLine(S)
+      );
+    const ch = [];
+    const with_ = api.allies().some(a => a.key === 'hold_badger');
+    if (!with_)
+      ch.push({
+        label: '🦡 Borrow a war badger',
+        fn: () => {
+          if (api.allies().length >= 2)
+            return api.dialog(T, '"You\'ve company enough. Send someone home and I\'ll find you one."');
+          const r = E().lend(S, Date.now());
+          if (r.why) return api.dialog(T, '"' + r.why + '"');
+          S.lentOut = true;
+          api.addAlly({ key: 'hold_badger', name: r.name });
+          api.save();
+          api.dialog(
+            T,
+            '"' +
+              r.name +
+              ". A Smoke: quick, loyal, bites. It'll walk with you and fight beside you, and it'll go for anything that goes for you. Bring it back alive.\""
+          );
+        }
+      });
+    ch.push({ label: 'Bye' });
+    api.dialog(
+      T,
+      (with_
+        ? '"How\'s my badger? Feeding it? It eats worms, not wizards. Mostly."'
+        : '"Badger-friend." She grins. "The riders heard. You can have one of ours to walk with, if you\'ll look after it."') +
+        '\n\n' +
+        nameLine(S),
+      ch
+    );
+  }
+  function groomTalk(n, api) {
+    const S = state(api),
+      T = 'Kopar, a badger groom';
+    if (!Q(api).charge) return false;
+    api.dialog(
+      T,
+      (E().tierAt(S) >= E().TIER.known
+        ? '"I do your stalls now, every morning. The Badgermaster said. You do the cubs, I do the muck." He looks at the heap. "Fair\'s fair."'
+        : E().tierAt(S) < 0
+          ? '"We had to net one of yours. Took four of us." He shows you a fresh bite.'
+          : '"Rear a few steady ones and I\'ll muck out your stalls for you. Badgermaster\'s rule: we help them as help the badgers."') +
+        '\n\n' +
+        nameLine(S)
+    );
+    return true;
+  }
+
+  // the Badgermaster, the Thane, Rubi and Kopar talk through here (their FOLK entries keep sprite, face and title)
+  const TALKERS = ['am_badgermaster', 'am_thane', 'am_rider', 'am_groom'];
+  const talks = role => TALKERS.includes(role);
   function talk(n, api) {
     if (n.role === 'am_badgermaster') return masterTalk(n, api);
+    if (n.role === 'am_thane') return thaneTalk(n, api);
+    if (n.role === 'am_rider') return riderTalk(n, api);
+    if (n.role === 'am_groom') return groomTalk(n, api);
     return badgerTalk(n, api);
   }
 

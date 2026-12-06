@@ -2546,6 +2546,7 @@
       return t;
     },
     tired: () => tired(),
+    kid: () => isKid(),
     sleepy: () => sleepy(),
     horse: () => horse,
     feedHorse: () => {

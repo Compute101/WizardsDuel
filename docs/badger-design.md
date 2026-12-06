@@ -161,7 +161,35 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **Results:** calmed, it goes back to its stall (`calmWild`: trust at least 30, half its debt forgiven, +2 good
   name, `S.calmed`); lost, you're mauled (a quarter HP, as any lost Explore fight) and it's still loose: try again
   before the day is judged.
-- **Next:** what Anvilmoot's good name opens, then the wild Spine King Badger (a boss fight, 8+).
+
+## As built (step 3: Anvilmoot's good name and the Spine expedition, December 2026)
+
+- **The good name is a standing** (`S.standing`, like Gilden's houses), in tiers (`NAME_TIERS` in
+  `js/badger_engine.js`; `tierAt`, `tierName`, `nextTier`); each opens something and stays open while you hold it.
+  Every Anvilmoot badger-folk's talk ends with where you stand and what the next tier opens (`nameLine`), and the
+  satchel's journal shows it.
+  - **Frowned on** (below 0): the grooms shake their heads (netting a wild cub costs a point).
+  - **Known at the pens** (3): Kopar the groom mucks out your stalls every day (`judgeDay` and `careToday` count
+    it done), one chore fewer.
+  - **Welcome in the hold** (6): the Thane receives you, once with a gift (`thaneGift`, `GIFT`: 30 gold, 2 potions).
+  - **Badger-friend** (10): Rubi the rider lends you a war badger (`hold_badger` in `fighters.json`: a Smoke, HP 46,
+    atk 5, Brute, so its grapple goes through a guard; face `portraits/small/hold_badger.jpg` cropped from the
+    Smoke sprite) that joins your allies and fights beside you (`lend`). One at a time; if it falls (or you send it
+    home) she lends another after `LEND_WAIT` (2) real days (`lentCheck` / `lentFell`).
+  - **Friend of the Hold** (15): the Thane asks you to ride with Rubi to the Greatspine for new blood (`spineAsk`).
+- **The Spine expedition** (8+: `spineWhy`; a little explorer is told the Spine is no place for little ones; not
+  when too tired to cast): told in a page, then a real fight (`spineFight`, `api.battle`): you, Rubi (archer numbers
+  in her own art) and her badger Hearthguard against **the Spine Sow** (`spine_king`: the wild sprite, HP 230,
+  atk 11, trait `spine`, `SPINE_KING` in `js/game.js`): a thick hide takes a third off every blow; she has a
+  favourite element rolled per fight (fighters' `fav`) that she shrugs off (×0.5), its opposite gets under her
+  hide (×1.5); she goes for a wizard 60% of the time; below half HP she rears up and bellows once and her blows
+  land 3 harder. Tuned with an AI-played graduate (HP 48, the plain wheel; 15 fights per element): about 83% won,
+  about 19 rounds, half your HP left; a roster wizard about 70% (she hits the wizard more than the allies).
+  Backdrop: `backgrounds/spine.jpg` (placeholder `arena_spine`, Frostmarket stands in).
+- **Won:** a **Spine-born cub** comes home to your charge (`spineWon`: random coat, a wild-born favourite, put in
+  the emptiest stall, `spine:true`): it has no mother at Anvilmoot, so your time with it stands in for hers
+  (`dayScore`, `careToday`); +5 good name and 80 gold held by the Badgermaster. Lost: Rubi drags you off the
+  mountain, and you can ride again when rested. Ride again any time after (`S.spine` counts the cubs brought home).
 
 ## Still to decide
 

@@ -823,6 +823,18 @@ grappling hooks biting into it, a black-sailed raider ship with a wolf's-head pr
 alongside, spray; open planking in the foreground for the fighters to stand on
 ```
 
+**`backgrounds/spine.jpg`** · stands in: Frostmarket's painting; the Spine expedition's fight against the Spine Sow (`spineFight` in `js/explore_badgers.js`, placeholder `arena_spine`)
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a high
+snowfield in a vast mountain range at dusk: a den under an overhang of black rock, raked claw marks
+and old bones in the snow by its mouth, a frozen tarn below, jagged peaks and drifting snow behind,
+the trampled snow of the foreground churned by something very large
+```
+
 **`backgrounds/wound.jpg`** · for the Wound itself, once its map is built (then add it to `ARENA_MAPS`)
 
 ```text

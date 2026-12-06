@@ -1056,8 +1056,13 @@
         api.save();
       }
     }
-    if (window.ExploreBadgers && window.ExploreBadgers.talks(n.role))
-      return window.ExploreBadgers.talk(n, api); // the Badgermaster
+    // Anvilmoot's badger folk (false: not in the badger game yet, so their own lines)
+    if (
+      window.ExploreBadgers &&
+      window.ExploreBadgers.talks(n.role) &&
+      window.ExploreBadgers.talk(n, api) !== false
+    )
+      return;
     if (F_ && F_.lines) {
       townTalk(n, api);
       return;

@@ -74,6 +74,19 @@
   const CALM = { trust: 30, standing: 2 };
   const STANDING = { steady: 3, willing: 1, wary: -1 }; // Anvilmoot's good name for a reared badger
   const PAY = { steady: 40, willing: 20, wary: 5 }; // gold from the Badgermaster
+  // ── what Anvilmoot's good name opens (docs/badger-design.md, "As built (step 3)") ──
+  // A standing, like Gilden's houses: each tier opens something, and stays open while you hold it.
+  const NAME_TIERS = [
+    [-Infinity, 'frowned', 'Frowned on', 'The grooms shake their heads at you.'],
+    [0, 'stranger', 'A stranger', ''],
+    [3, 'known', 'Known at the pens', 'The grooms muck out your stalls every day.'],
+    [6, 'welcome', 'Welcome in the hold', 'The Thane receives you, with a gift.'],
+    [10, 'friend', 'Badger-friend', 'Rubi lends you a war badger to walk beside you.'],
+    [15, 'hold', 'Friend of the Hold', 'The Thane asks you to ride on the Spine expedition.']
+  ];
+  const GIFT = { gold: 30, potions: 2 }; // the Thane's welcome, once
+  const LEND_WAIT = 2; // real days before Rubi lends another war badger after one falls
+  const SPINE = { gold: 80, standing: 5, age: 8 }; // the Spine expedition: the Thane's purse, good name, and 8+ only
 
   // names for badgers (animal names, none shared with people or the hero creator's lists)
   const NAMES = {
@@ -258,9 +271,10 @@
   // how well a cub was cared for on a day, 0..1: fed, watered, mucked out, with its mother, and your time
   function dayScore(S, c, log) {
     const mum = byId(S, c.mother);
-    const withMum = mum && !mum.gone && mum.stall === c.stall ? 1 : 0;
     const want = sitWant(c);
     const sit = Math.min(1, (log.sit || 0) / want);
+    // a Spine-born cub has no mother here: your time stands in for hers
+    const withMum = c.spine ? sit : mum && !mum.gone && mum.stall === c.stall ? 1 : 0;
     return ((log.fed ? 1 : 0) + (log.watered ? 1 : 0) + (log.mucked ? 1 : 0) + withMum + sit) / 5;
   }
   const sitWant = c => Math.min(SIT_MAX_S, SIT_S + c.debt);
@@ -274,6 +288,7 @@
         continue;
       }
       const log = c.log.day === key ? c.log : { day: key };
+      if (tierAt(S) >= TIER.known) log.mucked = true; // Known at the pens: the grooms muck out your stalls
       const sc = dayScore(S, c, log);
       let dt = Math.round(TRUST.none + (TRUST.perfect - TRUST.none) * sc);
       if (c.sick) dt += TRUST.sick;
@@ -350,6 +365,73 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ── care (each returns a line to show) ──
+  // ── Anvilmoot's good name ──
+  const TIER = Object.fromEntries(NAME_TIERS.map((t, i) => [t[1], i]));
+  function tierAt(S) {
+    let i = 0;
+    NAME_TIERS.forEach((t, k) => {
+      if ((S.standing || 0) >= t[0]) i = k;
+    });
+    return i;
+  }
+  const tierName = S => NAME_TIERS[tierAt(S)][2];
+  // the next tier up and what it opens, or null at the top
+  function nextTier(S) {
+    const t = NAME_TIERS[tierAt(S) + 1];
+    return t ? { at: t[0], name: t[2], opens: t[3], need: t[0] - (S.standing || 0) } : null;
+  }
+  // the Thane's welcome gift: once, when you're first Welcome
+  function thaneGift(S) {
+    if (tierAt(S) < TIER.welcome || S.gift) return null;
+    S.gift = true;
+    return Object.assign({}, GIFT);
+  }
+  // Rubi's war badger: one at a time, another LEND_WAIT days after one falls
+  function lendWhy(S, now) {
+    if (tierAt(S) < TIER.friend) return 'Rubi lends her badgers to a Badger-friend.';
+    if (S.lentFell && daysBetween(S.lentFell, dayKey(now)) < LEND_WAIT)
+      return 'Rubi is still grieving the last one. Come back in a day or two.';
+    return null;
+  }
+  function lend(S, now) {
+    const why = lendWhy(S, now);
+    if (why) return { why };
+    S.lent = (S.lent || 0) + 1;
+    S.lentFell = null;
+    return {
+      name: pick(S, ['Ashbrush', 'Cinderflank', 'Old Smoky', 'Greymantle', 'Duskpaw', 'Hearthguard'])
+    };
+  }
+  const lentFell = (S, now) => (S.lentFell = dayKey(now));
+  // the Spine expedition: Friend of the Hold, 8+. Won, a Spine-born cub comes home to your charge (no mother
+  // here: your time stands in for hers), with the Thane's purse and more good name.
+  function spineWhy(S, age) {
+    if (age != null && age < SPINE.age) return 'The Greatspine is no place for little ones.';
+    if (tierAt(S) < TIER.hold) return 'The Thane asks only a Friend of the Hold.';
+    return null;
+  }
+  function spineWon(S) {
+    const st = S.badgers.filter(b => !b.gone && !b.wild),
+      stall = [0, 1, 2, 3].sort(
+        (a, b) => st.filter(x => x.stall === a).length - st.filter(x => x.stall === b).length
+      )[0];
+    const c = newBadger(S, {
+      sex: rng(S) < 0.5 ? 'sow' : 'boar',
+      colour: pick(S, COLOURS),
+      pattern: pick(S, PATTERNS),
+      cub: true,
+      spine: true,
+      stall,
+      born: S.day,
+      grown: 0,
+      trust: TRUST.cubStart
+    });
+    S.spine = (S.spine || 0) + 1;
+    S.standing += SPINE.standing;
+    S.owed = (S.owed || 0) + SPINE.gold;
+    return c;
+  }
+
   function todayLog(S, c) {
     if (c.log.day !== S.day) c.log = { day: S.day };
     return c.log;
@@ -480,8 +562,8 @@
     return {
       fed: !!L.fed,
       watered: !!L.watered,
-      mucked: !!L.mucked,
-      withMum: !!(mum && !mum.gone && mum.stall === c.stall),
+      mucked: !!L.mucked || tierAt(S) >= TIER.known, // Known at the pens: the grooms see to it
+      withMum: c.spine ? (L.sit || 0) >= sitWant(c) : !!(mum && !mum.gone && mum.stall === c.stall),
       sit: Math.min(L.sit || 0, sitWant(c)),
       sitWant: sitWant(c)
     };
@@ -538,6 +620,19 @@
     calmWild,
     wildOnes,
     CALM,
+    NAME_TIERS,
+    TIER,
+    tierAt,
+    tierName,
+    nextTier,
+    thaneGift,
+    lendWhy,
+    lend,
+    lentFell,
+    spineWhy,
+    spineWon,
+    SPINE,
+    GIFT,
     favKnown,
     leadWhy,
     lead,

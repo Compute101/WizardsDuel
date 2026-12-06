@@ -99,6 +99,15 @@
       usedBy: 'fight() in js/sailing.js'
     },
     {
+      id: 'arena_spine',
+      kind: 'arena',
+      name: 'spine',
+      what: "the Greatspine's high snowfields by a King Badger's den, for the Spine expedition (1672×941 JPEG)",
+      file: 'backgrounds/spine.jpg',
+      standIn: "Frostmarket's painting",
+      usedBy: 'spineFight() in js/explore_badgers.js'
+    },
+    {
       id: 'arena_gilden',
       kind: 'arena',
       map: 'gilden',

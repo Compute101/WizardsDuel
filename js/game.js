@@ -7550,7 +7550,8 @@ const FIGHTER_TRAITS = {
   echo: { name: 'Echo', icon: '✦' },
   pack: { name: 'Pack Hunter', icon: '🐺', mult: 1.5 },
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
-  brute: { name: 'Brute', icon: '💪' }
+  brute: { name: 'Brute', icon: '💪' },
+  spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
 // Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
 // Hallowmark keeps in its warded gaols. A fighter can carry any of:
@@ -7751,6 +7752,62 @@ function badgerPick(who, tgt, act) {
   const p = riled ? C.riledAttack : C.attack + C.furyAttack * (st.hp / st.maxHp);
   return act(_rng() < p ? 'damage' : 'protect');
 }
+// ── THE SPINE KING (Explore, Anvilmoot's Spine expedition: js/explore_badgers.js; docs/badger-design.md) ──
+// A wild King Badger of the Greatspine, a real fight (a boss), not a calming. Its thick hide takes a third
+// off every blow; it has a favourite element like any badger (fighters' `fav`, rolled per fight): that one
+// it shrugs off (half), its opposite gets under its hide (×1.5). Below half its HP it rears up and bellows
+// once (a round spent roaring, behind a Guard), and from then on its blows land harder.
+const SPINE_KING = {
+  hide: 0.67, // blows at it
+  fav: 0.5, // its favourite element
+  opposite: 1.5, // its favourite's opposite
+  furyAtk: 3, // more on every blow once it has bellowed
+  bellowAt: 0.5, // share of its HP when it bellows
+  attack: 0.7, // its picks: Attack, Grapple (a bear hug, through a Guard), else Guard
+  grapple: 0.18,
+  furyAttack: 0.82, // Attack, once bellowed
+  wizard: 0.6 // the share of her blows aimed at a wizard
+};
+function spineTakes(tgt, o) {
+  const fav = seatCfg(tgt).fav,
+    x = seatX(tgt),
+    say = (t, c) => !simMode && addFloat(x, bH * 0.36, t, c, 12);
+  if (strikeKind(o) === 'physical') {
+    say('🦡 Thick hide', '#c8b8a0');
+    return SPINE_KING.hide;
+  }
+  if (fav && o.elem === fav) {
+    say((BADGER_ICON[fav] || '✦') + ' It shrugs that off', '#c8c0b0');
+    return SPINE_KING.fav;
+  }
+  if (fav && o.elem === opposedElem(fav)) {
+    say((BADGER_ICON[o.elem] || '✦') + ' That gets under its hide!', '#ffd75a');
+    return SPINE_KING.opposite;
+  }
+  return 1;
+}
+function spinePick(who, tgt, act) {
+  const st = gs[who],
+    K = SPINE_KING;
+  if (!st.bellowed && st.hp < st.maxHp * K.bellowAt) {
+    st.bellowed = true;
+    if (!simMode) {
+      addFloat(seatX(who), bH * 0.24, '👑 It rears up and BELLOWS', '#ffcc66', 16);
+      addFloat(seatX(who), bH * 0.3, 'Its blows land harder now', '#ffaa88', 12);
+      spawnParts(seatX(who), wizMidY(who), '#ffb060', 24);
+      anim(who, 'cast', 700);
+    }
+    return act('protect');
+  }
+  // she goes for the wizard (the magic is what hurts) more often than not, else whoever the usual AI picks
+  const wiz = PLAYERS.find(w => seatTeam(w) !== seatTeam(who) && !gs[w].out && gs[w].hp > 0 && !isFighter(w));
+  const t = wiz && _rng() < K.wizard ? wiz : tgt,
+    r = _rng(),
+    a = st.bellowed ? K.furyAttack : K.attack,
+    pick = act(r < a ? 'damage' : r < a + K.grapple ? 'dispel' : 'protect');
+  pick.target = t;
+  return pick;
+}
 // ── SURVIVAL (Encounters): a fixed ladder of waves ─────────────────────────────────
 // Your wizard alone against wave after wave of fighters. A wizard swats the early waves; each one adds
 // fighters or levels them up (SURVIVAL_LEVELS: HP × hp, Attack + atk), and the last is brutal. Between waves
@@ -7932,6 +7989,7 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true }) {
     const cfg = fighterCfg(f.key, f.level || 0);
     if (f.name) cfg.name = f.name.toUpperCase();
     if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+    if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
     if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
     if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
     // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
@@ -8074,6 +8132,7 @@ function fighterAIChoose(who) {
   if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
     return Object.assign(act('protect'), { potion: true });
   if (isCalmFoe(who)) return badgerPick(who, tgt, act);
+  if (traitOf(who) === 'spine') return spinePick(who, tgt, act);
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -9721,6 +9780,7 @@ function executeAction(who, action, cb) {
     power = Math.round(power * FIGHTER_TRAITS.pack.mult);
     addFloat(seatX(tgt), bH * 0.42, '🐺 The pack smells blood', '#d8c8b8', 12);
   }
+  if (tr === 'spine' && gs[who].bellowed) power += SPINE_KING.furyAtk;
   if (tr === 'swarm')
     power +=
       FIGHTER_TRAITS.swarm.per *
@@ -10820,6 +10880,7 @@ function strikeResolve(who, tgt, o, b) {
     dmg *= ECHO_RULES.opposite;
     if (!simMode) addFloat(seatX(tgt), bH * 0.36, '✦ Unravels!', '#ffd75a', 13);
   }
+  if (tgt !== who && traitOf(tgt) === 'spine') dmg *= spineTakes(tgt, o);
   effectsOf(ts, 'vuln').forEach(e => {
     dmg *= 1 + e.pct;
   });
