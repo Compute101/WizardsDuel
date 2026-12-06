@@ -113,6 +113,7 @@ const waitPlan = page =>
   await waitPlan(page).catch(() => {});
   if (await page.evaluate(() => FieldBattle.active())) await play(page, [3]);
   await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
   await page.waitForTimeout(3000);
   const echoHp = await heal(page);
   if (await page.evaluate(() => Explore._touchEcho())) {
@@ -235,6 +236,7 @@ const waitPlan = page =>
   // rooms (rollout phase 3): a room's Echoes and a rival crew are fought on the room's own floor;
   // the way out is barred while they stand and opens once they're beaten
   await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
   await page.waitForTimeout(3000);
   const room = async ev => {
     const ok = await page.evaluate(ev => {
@@ -245,6 +247,9 @@ const waitPlan = page =>
       return true;
     }, ev);
     if (!ok) return { result: 'no door' };
+    await page
+      .waitForFunction(() => /^room:/.test(Explore._mapId()), null, { timeout: 30000 })
+      .catch(() => {});
     await page.waitForTimeout(3000);
     await heal(page);
     const start = await page.evaluate(() => {
@@ -279,6 +284,7 @@ const waitPlan = page =>
   report.checks.roomEchoes = await room({ type: 'echoes', el: 'fire', foes: [['echo_fire_weak', 0]] });
   console.log('room echoes:', JSON.stringify(report.checks.roomEchoes));
   await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
   await page.waitForTimeout(3000);
   report.checks.roomParty = await room({
     type: 'party',
@@ -286,7 +292,7 @@ const waitPlan = page =>
       ['soldier', 0],
       ['archer', 0]
     ],
-    gold: 5
+    purse: 60
   });
   console.log('room party:', JSON.stringify(report.checks.roomParty));
   // the battle-screen errors the page logged (the deliberate one is expected)

@@ -5,7 +5,8 @@
 // the entry describes. So swapping in real art is: drop the file at its path, reload. Nothing else to edit.
 //   node tools/placeholders.js          what's still a stand-in, and where each real file goes
 //   ?placeholders on the URL (or localStorage wd-show-ph = 1) tags stand-ins on the map in pink
-// kinds: 'person' (a map figure; also its battle sprite when it fights), 'arena' (a battle backdrop,
+// kinds: 'person' (a map figure; also its battle sprite when it fights), 'sprite' (any other drawn figure),
+// 'sheet' (a tile sheet still to cut), 'painting' (a loading or menu painting), 'arena' (a battle backdrop,
 // backgrounds/<name>.jpg), 'piece' (a map piece from a tileset sheet: the generator checks for the piece
 // name in the atlases, `piece`, at build time; re-run tools/build_maps.js after cutting the sheet).
 // Prompts for each are in docs/art-prompts.md (the row names the placeholder's id).
@@ -107,6 +108,61 @@
       file: 'backgrounds/gilden.jpg',
       standIn: "Hollowmere's painting (ARENA_MAPS.gilden in js/explore.js)",
       usedBy: 'arenaHere() in js/explore.js'
+    },
+    // ── The Ossuary Crusade? (docs/catacomb-design.md; js/catacomb.js draws a canvas stand-in for each) ──
+    // top-down figures: seen from straight above, facing UP (north), transparent background, about 256 px
+    ...[
+      ['cc_knight_top', 'knight_top', 'a Star-Knight from above (the two Star-Knights)', 'ART.star'],
+      ['cc_mary_top', 'mary_top', 'Mary the Devoted from above, the Reliquary on her back', 'ART.preceptor'],
+      ['cc_censer_top', 'censer_top', 'the Censer-bearer from above, censer on its chain', 'ART.censer'],
+      ['cc_confessor_top', 'confessor_top', 'your knight from above (the Confessor)', 'ART.confessor'],
+      ['cc_shade_top', 'shade_top', 'a shade (the Unquiet) from above', 'ART.shade']
+    ].map(([id, file, what, key]) => ({
+      id,
+      kind: 'sprite',
+      what,
+      file: 'sprites/catacomb/' + file + '.png',
+      standIn: 'drawn on the canvas (drawKnight / drawGhost in js/catacomb.js)',
+      usedBy: key + ' in js/catacomb.js'
+    })),
+    // the Order's knights: an armoured figure (front-on, facing right, feet on the bottom edge) and a face
+    ...[
+      ['cc_cuthwin', 'Brother Cuthwin, Star-Knight', 'portraits/small/knight.jpg'],
+      ['cc_ysmay', 'Sister Ysmay, Star-Knight', 'portraits/small/soldier.jpg'],
+      ['cc_halloran', 'Brother Halloran, Censer-bearer', 'portraits/small/halberdier.jpg']
+    ].map(([id, what, face]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/catacomb/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'the face ' + face + ' in a steel helm frame',
+      usedBy: 'LANCE in js/catacomb_engine.js (face), faceSrc() in js/catacomb.js'
+    })),
+    {
+      id: 'cc_plate',
+      kind: 'sprite',
+      what: "the Order's reliquary plate, front-on, with an empty head window, drawn over a wizard's sprite",
+      file: 'sprites/catacomb/plate.png',
+      standIn: 'a steel helm frame round the face (.cc-helm in css/catacomb.css)',
+      usedBy:
+        'the squad bar and close-ups in js/catacomb.js (fitting the head window is written when it arrives)'
+    },
+    {
+      id: 'cc_tiles',
+      kind: 'sheet',
+      what: "the catacomb's top-down tiles (floor, ossuary wall, rock, shaft, shrine, …)",
+      file: 'sprites/catacomb/tiles_source.png',
+      standIn: 'drawn on the canvas (buildMapCanvas in js/catacomb.js)',
+      usedBy: 'buildMapCanvas() in js/catacomb.js (a cutter is written when the sheet arrives)'
+    },
+    {
+      id: 'cc_loading',
+      kind: 'painting',
+      what: 'a lance of Star-Knights in a bone corridor, staff light ahead (600×800 JPEG, like the loading paintings)',
+      file: 'backgrounds/loading_catacomb.jpg',
+      standIn: 'a dark blue radial gradient',
+      usedBy: 'showSetup() in js/catacomb.js (behind the setup panel)'
     },
     {
       id: 'piece_deck',
@@ -843,6 +899,29 @@
         wiz +
         '.png by tools/cut_ability_icons.py',
       usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
+    })),
+    // the wayside inns' people (js/explore_road.js, INNS): the peasants stand in for them
+    ...[
+      ['inn_eynham_keeper', 'Abner Pruett, landlord of the Swan at Eynham'],
+      ['inn_eynham_winks', 'Hettie Lusk, a bargewoman who plays winks at the Swan'],
+      ['inn_eynham_dice', 'Coll Tindey, a young drover who plays Bones at the Swan'],
+      ['inn_lantern_keeper', 'Widow Ivett, landlady of the Last Lantern'],
+      ['inn_lantern_winks', 'Old Gammer Tuck, a winks player at the Last Lantern'],
+      ['inn_lantern_dice', 'Dun Sooter, a charcoal-burner who plays Bones at the Last Lantern'],
+      ['inn_copperhythe_keeper', "Brannagh Kell, landlady of the Smelter's Arms at Copperhythe"],
+      ['inn_copperhythe_winks', "Ulla Greysdottir, a Varg miner who plays winks at the Smelter's Arms"],
+      ['inn_copperhythe_dice', "Fergus Rudd, an ore carter who plays Bones at the Smelter's Arms"],
+      ['inn_chepstead_keeper', 'Josiah Marl, landlord of the Wheatsheaf at Chepstead'],
+      ['inn_chepstead_winks', 'Prue Daggett, a Gilden clerk who plays winks at the Wheatsheaf'],
+      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a peasant (sprites/folk/peasant_<man|woman>_<n>.png)',
+      usedBy: 'INNS in js/explore_road.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

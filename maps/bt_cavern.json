@@ -399,6 +399,10 @@
    "The Palisade",
    "Elfhome’s fence: stakes of living wood, bound with rope. It has held before."
   ],
+  "pass": [
+   "A Mountain Pass",
+   "The road squeezes between fallen rock. Every boulder could hide someone."
+  ],
   "rock": [
    "Raw Rock",
    "Unworked stone. Things move through it as you move through water."

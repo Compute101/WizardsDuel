@@ -1,7 +1,8 @@
 // Battle maps: small battlescape maps for fights with no Explore map under them (rollout phase 4,
 // docs/field-rollout-plan.md). js/explore.js fights on one (fightAway) and puts you back where you were.
 //   bt_road     — the Ore Road in open country (Gilden's charter ambushes)
-//   bt_woodroad — the road through a wooded bend (the same, half the time)
+//   bt_woodroad — the road through a wooded bend (the same, half the time; the wild's roads)
+//   bt_pass     — a mountain road among boulders and rock spires (the roads through the mountains)
 //   bt_glade    — a clearing in the Moriquende (leading a fight in the forest year)
 //   bt_palisade — Elfhome's fence line, your side behind it (a fight at home)
 //   bt_cavern   — a dark cavern of raw rock (the Stoneheart Delve)
@@ -24,6 +25,7 @@ const LORE = {
   ],
   glade: ['A Clearing', 'Ferns, toadstools and old stumps. The birds have gone quiet.'],
   fence: ['The Palisade', 'Elfhome’s fence: stakes of living wood, bound with rope. It has held before.'],
+  pass: ['A Mountain Pass', 'The road squeezes between fallen rock. Every boulder could hide someone.'],
   rock: ['Raw Rock', 'Unworked stone. Things move through it as you move through water.'],
   crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.'],
   cargo: ['Cargo', 'Lashed down, mostly. The Kittiwake’s hold was full when you sailed.']
@@ -35,6 +37,7 @@ module.exports = function battleMap(rects, which) {
     name: {
       bt_road: 'The Ore Road',
       bt_woodroad: 'A Wooded Bend',
+      bt_pass: 'A Mountain Pass',
       bt_glade: 'A Clearing in the Moriquende',
       bt_palisade: 'The Palisade',
       bt_cavern: 'A Cavern',
@@ -44,6 +47,7 @@ module.exports = function battleMap(rects, which) {
     seed: {
       bt_road: 7101,
       bt_woodroad: 7102,
+      bt_pass: 7107,
       bt_glade: 7103,
       bt_palisade: 7104,
       bt_cavern: 7105,
@@ -76,8 +80,13 @@ module.exports = function battleMap(rects, which) {
   };
   m.spawns = { a: [7 * T, (midY + 0.5) * T], b: [24 * T, (midY + 0.5) * T] };
 
-  if (which === 'bt_road' || which === 'bt_woodroad') {
-    const wood = which === 'bt_woodroad';
+  if (which === 'bt_road' || which === 'bt_woodroad' || which === 'bt_pass') {
+    const wood = which === 'bt_woodroad',
+      pass = which === 'bt_pass';
+    const crag = () =>
+      ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'][
+        Math.floor(m.r() * 7)
+      ];
     m.wornPatches(40);
     // the road, west to east, bending (more in the wood)
     const ys = [];
@@ -100,9 +109,15 @@ module.exports = function battleMap(rects, which) {
     m.place(has('cartLoaded') ? 'cartLoaded' : 'cart', 15 * T, (ys[15] - 1.6) * T, { lore: 'road' });
     if (has('sacks')) m.tryPlace('sacks', 17 * T, (ys[17] - 1.4) * T, 4);
     const keep = [keepOpen(3, midY - (wood ? 7 : 6), cols - 4, midY + (wood ? 7 : 6))];
-    m.edgeWoods(wood ? 900 : 260, T * (wood ? 5 : 2.6), () => (m.r() < 0.92 ? 'tree' : 'deadtree'));
+    m.edgeWoods(
+      wood ? 900 : pass ? 700 : 260,
+      T * (wood ? 5 : pass ? 4.5 : 2.6),
+      pass ? crag : () => (m.r() < 0.92 ? 'tree' : 'deadtree')
+    );
     scatterAround(keep, wood ? 260 : 120, [
-      ['tree', wood ? 8 : 2],
+      ['tree', wood ? 8 : pass ? 0.4 : 2],
+      ['rocks2', pass ? 4 : 0],
+      ['boulder2', pass ? 3 : 0],
       ['bush', 4],
       ['flowerbush', 1],
       ['stump', 2],
@@ -110,17 +125,17 @@ module.exports = function battleMap(rects, which) {
       ['boulder3', 1]
     ]);
     // cover by the road, a little
-    for (let i = 0; i < (wood ? 7 : 4); i++) {
+    for (let i = 0; i < (wood ? 7 : pass ? 9 : 4); i++) {
       const x = 5 + Math.floor(m.r() * (cols - 10)),
         side = m.r() < 0.5 ? -1 : 1;
       m.tryPlace(
-        ['bush', 'tree', 'boulder3', 'stump'][Math.floor(m.r() * 4)],
+        pass ? crag() : ['bush', 'tree', 'boulder3', 'stump'][Math.floor(m.r() * 4)],
         (x + 0.5) * T,
         (ys[x] + side * (3 + m.r() * 2)) * T,
         30
       );
     }
-    m.objs.forEach(o => !o.lore && (o.lore = wood ? 'wood' : 'road'));
+    m.objs.forEach(o => !o.lore && (o.lore = wood ? 'wood' : pass ? 'pass' : 'road'));
   } else if (which === 'bt_glade' || which === 'bt_palisade') {
     m.fill(0, 0, cols - 1, rows - 1, 'L');
     for (let i = 0; i < 70; i++) {
@@ -249,4 +264,4 @@ module.exports = function battleMap(rects, which) {
   m.exits = [];
   return m;
 };
-module.exports.IDS = ['bt_road', 'bt_woodroad', 'bt_glade', 'bt_palisade', 'bt_cavern', 'bt_deck'];
+module.exports.IDS = ['bt_road', 'bt_woodroad', 'bt_pass', 'bt_glade', 'bt_palisade', 'bt_cavern', 'bt_deck'];

@@ -694,8 +694,12 @@ The user asked to skip dead dwarves' replacements for now (they come with step 5
   `mine_crystal` / `mine_ember`), "✨ Bound by Durin!"; the result's `info.bound`, `foeHp` and
   `runesUsed` come back, and `resolvePending` binds those on the map, sets the rest's strength, spends the
   runes and gives Durin and the warrior the wounds they took. A win settles a grudge for everyone; a loss
-  leaves your wizard at a quarter and the elementals loose. Backdrop: the Quarry Ward's painting for now
-  (`docs/art-prompts.md` 1c has the stand-ins and a mine backdrop prompt).
+  leaves your wizard at a quarter and the elementals loose. **Art (the user's):** the four elementals, the
+  Mountain's Heart and the dwarf warrior (`sprites/fighters/source/mine_*.png`, cut by
+  `python3 tools/cut_fighters.py` into `sprites/mine/<key>.png`, faces `portraits/small/<key>.jpg` from its
+  `FACES`; their falling grit, crystal flecks and molten drips are kept, `SPECK_FOR`), and the backdrop
+  `backgrounds/mine.jpg` (lantern-lit gallery, pillars, winch and ore cart; `arena:'mine'` in `leadFight`
+  and the six fighters).
 - **Sim** (10 days; Durin binds whatever's awake and within reach, `NOBIND=1` for none): binding on 6 of
   8 seeds (up to 3 a run); seed 7 lost no one with binding and two without, seed 4 one bound and the same
   result. Seeds 1 and 2 never make a rune: the scripted plan starves there (no food or ale, one block).

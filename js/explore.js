@@ -82,7 +82,17 @@
   // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
-  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
+  const KID_MAPS = new Set([
+    'wrenford',
+    'hollowmere',
+    'corvanthe_road',
+    'gilden',
+    'elfhome',
+    'inn_eynham',
+    'inn_lantern',
+    'inn_copperhythe',
+    'inn_chepstead'
+  ]);
   const KID_PLACES = [
     'wrenford',
     'hollowmere',
@@ -95,7 +105,7 @@
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
-  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
+  const KID_BOXER_PAY = 3; // a few copper pennies for knocking one down
   const KID_HELLO = [
     'Hello there, little wizard!',
     'What a fine staff you have!',
@@ -308,8 +318,8 @@
     vh = 0;
   let PAL = '',
     fighters = {};
-  // ── what you carry (saved): gold, potions, allies who follow you, rescues to report, rooms you changed, books read
-  let gold = 0,
+  // ── what you carry (saved): money (in pennies, js/money.js), potions, allies who follow you, rescues to report, rooms you changed, books read
+  let purse = 0,
     potions = 0,
     allies = [],
     rescues = [],
@@ -321,7 +331,7 @@
     nearDoor = null,
     quests = {};
   const POTION_HEAL = 0.3,
-    POTION_PRICE = { shop: 8, safehouse: 10 },
+    POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 2;
   let found = new Set(),
     inked = null,
@@ -637,8 +647,8 @@
   // A crew walks the map's streets (ROAD ground kinds, on a tile grid), now and then making for the nearest
   // Echo group to hunt it. Meeting one plays out on the map (CLASH): the odds come from both sides' weight
   // (ExploreBands.clashOdds); a winning crew takes the spill and may lose a member, a losing one is broken.
-  // Toll crews stop you and ask for gold or spill; hostile ones charge. bandState[id] (saved): beaten (time),
-  // lost (fallen members), gold, spill, tollUntil, met.
+  // Toll crews stop you and ask for coin or spill; hostile ones charge. bandState[id] (saved): beaten (time),
+  // lost (fallen members), purse (pennies), spill, tollUntil, met.
   const ROAD_KINDS = 'RMcPfDFY';
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let roadSet = null,
@@ -650,7 +660,7 @@
       const met = st && st.met;
       st = bandState[b.id] = {
         lost: [],
-        gold: B.gold[b.level] + Math.floor(Math.random() * 8),
+        purse: Money.s(B.purse[b.level]) + Math.floor(Math.random() * Money.s(8)),
         spill: {},
         met: !!met
       };
@@ -903,21 +913,21 @@
       bandFight(c);
       return;
     }
-    const toll = B.toll[b.level],
+    const toll = Money.s(B.toll[b.level]),
       spillHave = Object.values(spill).reduce((x, y) => x + y, 0),
-      inSpill = Math.max(1, Math.ceil(toll / 5));
+      inSpill = Math.max(1, Math.ceil(toll / Money.s(5)));
     parley = c;
     talkFocus = { x: c.x, y: c.y };
     sayFace = b.wizard ? faceSrc(b.wizard) : 'portraits/small/' + b.members[0] + '.jpg';
-    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + toll + ' gold.', [
+    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + Money.say(toll) + '.', [
       {
-        label: 'Pay ' + toll + ' gold',
-        disabled: gold < toll,
+        label: 'Pay ' + Money.say(toll),
+        disabled: purse < toll,
         fn: () => {
           parley = null;
           st.robbed = false;
-          gold -= toll;
-          st.gold += toll;
+          purse -= toll;
+          st.purse += toll;
           st.tollUntil = Date.now() + B.tollMs;
           toast('They step aside. "Pleasure doing business."');
         }
@@ -975,14 +985,14 @@
       st = bandRec(b),
       B = window.ExploreBands.BAND_RULES;
     if (won) {
-      gold += st.gold;
+      purse += st.purse;
       const got = [];
       for (const k in st.spill)
         if (st.spill[k] > 0) {
           spill[k] = (spill[k] || 0) + st.spill[k];
           got.push(st.spill[k] + ' ' + SPILL[k][0]);
         }
-      toast('+' + st.gold + ' gold' + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
+      toast('+' + Money.say(st.purse) + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
       st.beaten = Date.now();
       crews = crews.filter(x => x !== a.e.crew);
       if (b.bandit)
@@ -995,16 +1005,16 @@
           900
         );
     } else {
-      const g = Math.floor(gold * B.robGold);
-      gold -= g;
-      st.gold += g;
+      const g = Math.floor(purse * B.robPurse);
+      purse -= g;
+      st.purse += g;
       for (const k in spill) {
         const n = Math.floor(spill[k] * B.robSpill);
         spill[k] -= n;
         st.spill[k] = (st.spill[k] || 0) + n;
       }
       setTimeout(
-        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + g + ' gold gone.' : '.')),
+        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + Money.say(g) + ' gone.' : '.')),
         2600
       );
       st.tollUntil = Date.now() + B.tollMs;
@@ -1841,11 +1851,11 @@
       if (g.e.party) {
         // a rival crew in a room: beaten for good, its packs yours
         roomState().done = true;
-        gotGold += (MAP.ev || {}).gold || 0;
+        gotGold += (MAP.ev || {}).purse || 0;
         return;
       }
       cleared[MAP.id + ':' + g.e.id] = Date.now();
-      if (g.e.kid) gotGold += KID_BOXER_GOLD;
+      if (g.e.kid) gotGold += KID_BOXER_PAY;
       else if (g.e.el) {
         const got = g.e.foes.reduce(
           (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
@@ -1855,7 +1865,7 @@
         gotSpill += got;
       }
     });
-    gold += gotGold;
+    purse += gotGold; // in pennies (js/money.js)
     // a crew wiped out is broken, its purse and haul yours (afterBandFight); one that's left standing when
     // you fall goes through your pockets (the one you fought first)
     const broken = inCrews.filter((c, ci) => fell('c:' + ci));
@@ -1868,7 +1878,7 @@
       toast(
         (isKid() ? '⚔️ Knocked down!' : MAP.interior ? '⚔ The room is yours.' : '⚔ The street is yours.') +
           (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
-          (gotGold ? ' +' + gotGold + ' gold' : '')
+          (gotGold ? ' +' + Money.say(gotGold) : '')
       );
     } else {
       const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
@@ -2017,14 +2027,14 @@
     } else if (won && a.e.party) {
       roomState().done = true;
       actors = actors.filter(x => x !== a);
-      gold += (MAP.ev || {}).gold || 0;
-      toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
+      purse += (MAP.ev || {}).purse || 0;
+      toast('+' + Money.say((MAP.ev || {}).purse || 0) + ' from their packs');
       grace = ECHO.grace;
     } else if (won && a.e.kid) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
-      gold += KID_BOXER_GOLD;
-      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
+      purse += KID_BOXER_PAY;
+      toast('⚔️ Knocked down! +' + Money.say(KID_BOXER_PAY));
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
@@ -2098,10 +2108,7 @@
     const parts = keys.map(
       k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
     );
-    if (gold)
-      parts.unshift(
-        `<span title="gold"><i style="background:#f0c040;border-radius:50%;transform:none"></i>${gold}</span>`
-      );
+    if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
     if (potions) parts.push(`<span title="potions">🧪${potions}</span>`);
     if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
     el.spill.hidden = !parts.length;
@@ -2166,6 +2173,10 @@
     'frostmarket',
     'gloamside'
   ];
+  const wayInnName = () => {
+    const I = window.ExploreRoad && ExploreRoad.INNS[MAP.wayside];
+    return I ? I.inn : 'the Inn';
+  };
   function findDoors() {
     doors = [];
     if (MAP.interior) return;
@@ -2177,6 +2188,7 @@
     const tav = fronts.find(o => o.lore === 'tavern');
     if (MAP.id === 'hollowmere' && tav) fixed[tav.id] = 'inn';
     if (MAP.id === 'cindergate' && tav) fixed[tav.id] = 'safehouse';
+    if (MAP.wayside && tav) fixed[tav.id] = 'wayInn'; // a wayside inn's taproom (js/explore_road.js)
     if (MAP.id === 'cindergate') {
       const w = nearestTo(28 * T, 38 * T, o => /^house/.test(o.kind) && o !== tav);
       if (w) fixed[w.id] = 'wenna';
@@ -2261,7 +2273,15 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
-      const label = f ? FIXED_LABEL[f] : o.lore === 'saltpurse' ? 'Enter the Salt Purse' : 'Enter';
+      const innName = f === 'wayInn' ? wayInnName() : null;
+      if (innName) spec.label = innName;
+      const label = innName
+        ? 'Enter ' + innName
+        : f
+          ? FIXED_LABEL[f]
+          : o.lore === 'saltpurse'
+            ? 'Enter the Salt Purse'
+            : 'Enter';
       doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label });
     }
   }
@@ -2463,10 +2483,10 @@
     allies.forEach(a => (a.hp = null));
   }
   const buyPotion = price => ({
-    label: 'Buy a potion (' + price + ' gold)',
-    disabled: gold < price,
+    label: 'Buy a potion (' + Money.say(price) + ')',
+    disabled: purse < price,
     fn: () => {
-      gold -= price;
+      purse -= price;
       potions++;
       toast('A potion, wrapped in a rag.');
     }
@@ -2526,9 +2546,10 @@
     quest: id => quests[id] || (quests[id] = {}),
     booksRead: () => booksRead,
     lore: k => (MAP.lore || {})[k],
-    gold: () => gold,
-    addGold: n => {
-      gold = Math.max(0, gold + n);
+    // money, in pennies (js/money.js)
+    purse: () => purse,
+    addMoney: n => {
+      purse = Math.max(0, purse + n);
     },
     addPotions: n => {
       potions += n;
@@ -2555,7 +2576,7 @@
     sellSpill: price => {
       const n = Object.values(spill).reduce((a, v) => a + v, 0);
       spill = {};
-      gold += n * price;
+      purse += n * price;
       return n * price;
     },
     removeObj: o => removeObj(o),
@@ -2935,7 +2956,14 @@
   // or stepped aside for the forest, the Delve or the Narrows (busy, the screen hidden); `guest` (the Test
   // menu's Delve and Narrows, with no Explore game behind them) loads what it needs and saves nothing.
   // Returns false if it can't start (the caller falls back to the battle screen).
-  const BATTLE_MAPS = { road: ['bt_road', 'bt_woodroad'], forest: ['bt_glade'], deck: ['bt_deck'] };
+  // by the arena a story fight names: Gilden's charters and the roads between towns (js/explore_road.js: the
+  // vale's roads, the wild's wooded ones, the mountains' passes), the Narrows' deck
+  const BATTLE_MAPS = {
+    road: ['bt_road', 'bt_woodroad'],
+    forest: ['bt_woodroad', 'bt_glade'],
+    quarry: ['bt_pass'],
+    deck: ['bt_deck']
+  };
   let away = null;
   // the nearest walkable tile to (tx, ty) nobody's been given yet
   function freeTile(tx, ty, taken) {
@@ -2967,8 +2995,13 @@
       wasRunning: running,
       wasBusy: busy,
       prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
-      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
     };
+    if (worldOpen) {
+      worldOpen = false;
+      el.world.hidden = true;
+    }
     if (guest) saveKey = null; // nothing is kept: the next Explore opens its own game afresh
     el.root.classList.add('ex-away'); // no leaving, satchel or world map from a battle map (css)
     hideSay();
@@ -3099,6 +3132,10 @@
     }
     away = null;
     el.root.classList.remove('ex-away');
+    if (A.world) {
+      worldOpen = true;
+      el.world.hidden = false;
+    }
     navGrid = null;
     busy = A.wasBusy;
     if (!A.wasActive) {
@@ -3301,11 +3338,11 @@
         {
           label: ev.chest ? 'Open it' : 'Take it',
           fn: () => {
-            gold += ev.gold;
+            purse += ev.purse;
             if (ev.potion) potions++;
             st.taken = true;
             removeObj(o);
-            toast('+' + ev.gold + ' gold' + (ev.potion ? ' and a potion' : ''));
+            toast('+' + Money.say(ev.purse) + (ev.potion ? ' and a potion' : ''));
           }
         }
       ]);
@@ -3355,6 +3392,7 @@
           }
         ];
       if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
+      if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
       if (MAP.type === 'safehouse') {
         ch.push(buyPotion(POTION_PRICE.safehouse));
         rescues.forEach((rs, i) =>
@@ -3362,10 +3400,14 @@
             label: 'Tell Marda about ' + rs.name,
             fn: () => {
               rescues.splice(i, 1);
-              gold += 15;
+              purse += Money.s(15);
               potions++;
               (rooms[rs.room] || (rooms[rs.room] = {})).done = true;
-              toast('Marda sends two of hers for ' + rs.name + '. She presses 15 gold and a potion on you.');
+              toast(
+                'Marda sends two of hers for ' +
+                  rs.name +
+                  '. She presses fifteen shillings and a potion on you.'
+              );
             }
           })
         );
@@ -3635,12 +3677,12 @@
     const key = wizKeys[wizIdx];
     let h = '';
     if (bagTab === 'pack') {
-      h += `<div class="ex-bag-row"><span class="ex-bag-coin"></span><b>${gold}</b> gold</div>`;
+      h += `<div class="ex-bag-row ex-bag-money">${Money.html(purse)}<small>${Money.say(purse)}</small></div>`;
       h +=
         `<div class="ex-bag-row"><span class="ex-bag-ico">🧪</span><b>${potions}</b> potion${potions === 1 ? '' : 's'}<span class="ex-bag-sp"></span>` +
         `<button class="ex-btn" data-act="drink" type="button"${potions < 1 || hpOf(key) >= maxHp(key) ? ' disabled' : ''}>Drink (+${Math.round(POTION_HEAL * 100)}% HP)</button></div>`;
       if (horse)
-        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + STABLE_FEE + ' gold a night at inns'}</small></div>`;
+        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}</small></div>`;
       h +=
         `<div class="ex-bag-sec">Quintessence</div><div class="ex-bag-grid">` +
         RING_ELS.map(e => {
@@ -4070,7 +4112,7 @@
     'Walk into the gold chevrons, or press the action button near them, to take a road out.',
     'Destroyed Echoes leave spill, the quintessence of their element. Widow Coyle buys it in Wrenford.',
     'An Echo shrugs off its own element and is torn apart by its opposite.',
-    "Toll crews will let you pass for gold. Hostile crews won't ask.",
+    "Toll crews will let you pass for a few shillings. Hostile crews won't ask.",
     'Close in with 🔍, Z, the mouse wheel or a pinch to see people up close.',
     'Echoes sometimes stray across from the sector next door. Look at the colour before you charge in.',
     'Everything is magic, Earth included. Only blows, from fists, blades and arrows, get past a ward.',
@@ -4163,6 +4205,7 @@
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
+      if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       setupMap(data);
       prefetchAround(data);
       {
@@ -4249,10 +4292,12 @@
           clock: Math.round(clock),
           awake: Math.round(awake),
           road: roadAt,
+          trip: trip || undefined,
           horse,
           lightMode,
           vit,
-          gold,
+          purse,
+          money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           potions,
           allies,
           rescues,
@@ -4277,6 +4322,19 @@
       return null;
     }
   }
+  // A save's money in pennies. Saves from before the three coins (js/money.js) counted 'gold'; each of those
+  // is a shilling now, so a hard-won purse keeps its worth against the new prices.
+  const savedPurse = s => (s.money ? s.purse || 0 : Money.fromOldGold(s.gold));
+  // the rest of an old save's money: the crews' purses, a road event waiting to play, the room you stood in
+  function oldGoldToPennies(s) {
+    for (const id in s.bands || {}) {
+      const b = s.bands[id];
+      if (b && b.purse == null) b.purse = Money.fromOldGold(b.gold);
+    }
+    [s.trip && s.trip.ev, s.trip && s.trip.pend, s.roomSpec && s.roomSpec.ev].forEach(ev => {
+      if (ev && ev.gold != null && ev.purse == null) ev.purse = Money.fromOldGold(ev.gold);
+    });
+  }
   // everything a save holds, from a save (or a fresh start with none)
   function applySave(s) {
     s = s || {};
@@ -4292,8 +4350,13 @@
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
+    trip = s.trip || null; // a journey that was on the road (picked up by resumeTrip once the map is up)
+    roadPos = null;
+    worldBusy = false;
+    if (el && el.root) el.root.classList.remove('on-road');
     horse = s.horse || null; // older saves: up since 07:00
-    gold = s.gold || 0;
+    purse = savedPurse(s);
+    if (!s.money) oldGoldToPennies(s);
     potions = s.potions || 0;
     allies = s.allies || [];
     rescues = s.rescues || [];
@@ -4346,17 +4409,17 @@
   const WORLD_SPEED = 25,
     HORSE_SPEED = 2; // a horse (bought from the ostler in Wrenford) halves the hours
   // Stabling: every night you sleep at an inn (a town's, a wayside one, Marda's safe house) your horse costs
-  // STABLE_FEE gold. Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
+  // STABLE_FEE (pennies: hay, oats and a stall). Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
   // or has grazed at a camp (free). The Healing House's elves see to her for nothing.
-  const STABLE_FEE = 3;
-  const stableTag = () => (horse ? ' · stabling ' + STABLE_FEE + ' gold' : '');
+  const STABLE_FEE = 6;
+  const stableTag = () => (horse ? ' · stabling ' + Money.short(STABLE_FEE) : '');
   function stabling() {
     if (!horse) return '';
-    if (gold >= STABLE_FEE) {
-      gold -= STABLE_FEE;
+    if (purse >= STABLE_FEE) {
+      purse -= STABLE_FEE;
       horse.hungry = false;
       renderSpill();
-      return ' ' + horse.name + ' is stabled, fed and watered: ' + STABLE_FEE + ' gold.';
+      return ' ' + horse.name + ' is stabled, fed and watered: ' + Money.say(STABLE_FEE) + '.';
     }
     horse.hungry = true;
     return (
@@ -4371,10 +4434,14 @@
     horse.hungry = false;
     return ' ' + horse.name + ' grazes by the camp' + (was ? ' and is fit to ride again.' : '.');
   }
+  // on the road (see ON THE ROAD below): the journey under way, saved, and where your mark is on the map
+  let trip = null, // {path: [location ids], leg, f (how far along this leg), at (where its event is), pend, ev}
+    roadPos = null;
   let roadAt = null,
     horse = null;
   const locById = id => world.locations.find(l => l.id === id);
   function hereLoc() {
+    if (trip) return null; // on the road: between places
     return roadAt ? locById(roadAt) : MAP && locationOfMap(MAP.id);
   }
   const hoursFmt = h => {
@@ -4415,9 +4482,10 @@
       const A = locById(path[i - 1]),
         B = locById(path[i]);
       units += Math.hypot(B.x - A.x, B.y - A.y);
-      if (!inn && B.kind === 'inn' && i < path.length - 1) inn = { stop: B, hours: units / speed };
+      if (!inn && B.kind === 'inn' && i < path.length - 1)
+        inn = { stop: B, hours: units / speed, path: path.slice(0, i + 1) };
     }
-    return { stop: to, hours: units / speed, inn };
+    return { stop: to, hours: units / speed, inn, path };
   }
   const arriveText = h => {
     const t = (clock + h * 60) % 1440,
@@ -4456,7 +4524,11 @@
     const here = hereLoc(),
       [WW, WH] = worldDims();
     worldSel = here || null;
-    worldView = here ? { cx: here.x, cy: here.y } : { cx: WW / 2, cy: WH / 2 };
+    worldView = roadPos
+      ? { cx: roadPos.x, cy: roadPos.y }
+      : here
+        ? { cx: here.x, cy: here.y }
+        : { cx: WW / 2, cy: WH / 2 };
     el.world.hidden = false;
     worldPan(0, 0);
     el.worldTitle.textContent = world.name;
@@ -4464,6 +4536,10 @@
     requestAnimationFrame(drawWorldLoop);
   }
   function closeWorld() {
+    if (trip) {
+      toast("You're on the road: there's no turning off it here.");
+      return;
+    }
     if (roadAt) {
       toast("You're on the road: travel on, or back the way you came.");
       return;
@@ -4473,6 +4549,28 @@
     exitArmed = false;
   }
   function showWorldPanel() {
+    if (trip && trip.path) {
+      // on the road: where from, where to, nothing to press
+      const P = trip.path,
+        A = locById(P[Math.min(trip.leg, P.length - 1)]),
+        B = locById(P[Math.min(trip.leg + 1, P.length - 1)]),
+        dest = locById(P[P.length - 1]),
+        R = A && B && Road() ? Road().roadOf(A.id, B.id) : null;
+      el.wpName.textContent = R ? R.name.charAt(0).toUpperCase() + R.name.slice(1) : 'On the road';
+      el.wpText.textContent =
+        'On the road from ' +
+        (A ? A.name : '?') +
+        ' to ' +
+        (B ? B.name : '?') +
+        (dest && dest !== B ? ', bound for ' + dest.name : '') +
+        '. ' +
+        clockLabel() +
+        '.';
+      el.wpGo.textContent = horse ? '🐎 Riding…' : '🥾 Walking…';
+      el.wpGo.disabled = true;
+      el.wpInn.hidden = true;
+      return;
+    }
     const l = worldSel,
       here = hereLoc();
     el.wpName.textContent = l ? l.name : world.name;
@@ -4489,7 +4587,7 @@
       can = !!window.Mine && !!hero && !!mq.asked;
       if (!mq.asked) text += " The gate wardens turn you away: you've no business here.";
       else if (mq.best) text += ' The Thane has named the Delve ' + mq.best + '.';
-    } else if (isHere && l.kind === 'inn') {
+    } else if (isHere && l.kind === 'inn' && !l.map) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       label = sleepy() || !full ? '🛏 Sleep here' + stableTag() : 'Not tired yet';
       can = sleepy() || !full;
@@ -4564,37 +4662,200 @@
     let j = journey(here, l);
     if (!j) return;
     if (toInn === true && j.inn) j = j.inn;
-    worldBusy = true;
-    fade(true).then(() => {
-      addTime(j.hours * 60);
-      found.add(j.stop.id);
-      worldBusy = false;
-      if (j.stop.kind === 'inn' || j.stop.kind === 'hold') {
-        roadAt = j.stop.id;
-        worldSel = j.stop;
-        worldView = { cx: j.stop.x, cy: j.stop.y };
-        worldPan(0, 0);
-        save();
-        fade(false);
-        toast(
-          'After ' +
-            hoursFmt(j.hours) +
-            ' on the road you reach ' +
-            j.stop.name +
-            ". It's " +
-            clockLabel() +
-            '.'
-        );
-        showWorldPanel();
-      } else {
-        roadAt = null;
-        closeWorld();
-        fade(false);
-        enterMap(j.stop.map, j.stop.spawn);
-      }
-    });
+    startTrip(j.path);
   }
   let worldBusy = false;
+
+  // ═══ ON THE ROAD ═══
+  // A journey is played on the world map leg by leg (`trip`, saved, so a reload picks it up where it
+  // stopped): your mark walks the road, the clock runs on, and each leg rolls once whether anything
+  // happens on it (js/explore_road.js: highwaymen, wild Varg, goblins, a stray Echo, a stone-wight, or a
+  // pedlar, a shrine, a stranger…). If it does, you stop partway along and it plays out there (fights
+  // through battle(), with the road's backdrop); then the journey goes on. A lost fight: robbers take a
+  // third of your money and half your spill, and you're carried to the nearer end of the road.
+  const Road = () => window.ExploreRoad || null;
+  const TRIP_MS_PER_HOUR = 230, // how long the mark takes to walk an hour of road
+    TRIP_MS_MAX = 2600;
+  function legHours(A, B) {
+    return Math.hypot(B.x - A.x, B.y - A.y) / (WORLD_SPEED * (horse && !horse.hungry ? HORSE_SPEED : 1));
+  }
+  function legCtx(A, B, hrs) {
+    const R = Road() ? Road().roadOf(A.id, B.id) : { region: 'vale' };
+    return {
+      a: A.id,
+      b: B.id,
+      hours: hrs,
+      night: darkness() > 0.5,
+      kid: isKid(),
+      horse: !!(horse && !horse.hungry),
+      horseName: horse ? horse.name : null,
+      arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
+    };
+  }
+  function startTrip(path) {
+    if (!path || path.length < 2) return;
+    trip = { path: path.slice(), leg: 0, f: 0, at: null, pend: null, ev: null };
+    worldBusy = true;
+    el.root.classList.add('on-road');
+    save();
+    tripStep();
+  }
+  // carry on: walk the rest of this leg (or up to its event), then the next
+  function tripStep() {
+    if (!trip) return;
+    const P = trip.path;
+    if (trip.leg >= P.length - 1) return tripArrive(locById(P[P.length - 1]), locById(P[P.length - 2]));
+    const A = locById(P[trip.leg]),
+      B = locById(P[trip.leg + 1]);
+    if (!A || !B) return tripEnd();
+    const hrs = legHours(A, B);
+    if (trip.ev) return tripEvent();
+    if (trip.at == null) {
+      const ev = Road() ? Road().roll(legCtx(A, B, hrs), folkApi) : null;
+      trip.at = ev ? 0.3 + Math.random() * 0.4 : 1;
+      trip.pend = ev;
+      save();
+    }
+    const f0 = trip.f,
+      f1 = Math.max(f0, trip.at);
+    tripWalk(A, B, f0, f1, hrs).then(() => {
+      if (!trip) return;
+      addTime(hrs * (f1 - f0) * 60);
+      trip.f = f1;
+      if (trip.pend) {
+        trip.ev = trip.pend;
+        trip.pend = null;
+        save();
+        return tripEvent();
+      }
+      trip.leg++;
+      trip.f = 0;
+      trip.at = null;
+      save();
+      tripStep();
+    });
+  }
+  // the mark walks the road from f0 to f1 of the way from A to B (the map follows it)
+  function tripWalk(A, B, f0, f1, hrs) {
+    const ms = Math.min(TRIP_MS_MAX, Math.max(200, hrs * (f1 - f0) * TRIP_MS_PER_HOUR));
+    return new Promise(res => {
+      const t0 = performance.now();
+      const step = () => {
+        if (!trip) return res();
+        const k = Math.min(1, (performance.now() - t0) / ms),
+          f = f0 + (f1 - f0) * k;
+        roadPos = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
+        worldView = { cx: roadPos.x, cy: roadPos.y };
+        worldPan(0, 0);
+        if (k < 1) requestAnimationFrame(step);
+        else res();
+      };
+      step();
+    });
+  }
+  // something on the road: js/explore_road.js plays it; then on, or (a lost fight) to the nearer end
+  function tripEvent() {
+    const P = trip.path,
+      A = locById(P[trip.leg]),
+      B = locById(P[trip.leg + 1]),
+      hrs = legHours(A, B);
+    roadPos = { x: A.x + (B.x - A.x) * trip.f, y: A.y + (B.y - A.y) * trip.f };
+    worldView = { cx: roadPos.x, cy: roadPos.y };
+    worldPan(0, 0);
+    showWorldPanel();
+    const ctx = legCtx(A, B, hrs);
+    const once = fn => {
+      let used = false;
+      return x => {
+        if (used) return;
+        used = true;
+        fn(x);
+      };
+    };
+    Road().present(folkApi, ctx, trip.ev, {
+      done: once(extra => {
+        if (!trip) return;
+        if (extra) addTime(extra * 60);
+        trip.ev = null;
+        trip.at = 1;
+        save();
+        renderHp();
+        tripStep();
+      }),
+      lost: once(o => {
+        if (!trip) return;
+        let msg = 'You come round by the roadside, hurt.';
+        if (o && o.rob) {
+          const g = Math.ceil(purse / 3),
+            sp = Math.floor(Object.values(spill).reduce((a, n) => a + n, 0) / 2);
+          purse -= g;
+          if (sp) folkApi.takeSpill(sp);
+          msg =
+            'You come round in the ditch. They took ' +
+            Money.say(g) +
+            (sp ? ' and ' + sp + ' spill' : '') +
+            ' and left you the boots.';
+        }
+        const back = trip.f < 0.5,
+          to = back ? A : B;
+        addTime(2 * 60);
+        tripArrive(
+          to,
+          back ? B : A,
+          msg +
+            ' A carter going ' +
+            (back ? 'back' : 'on') +
+            ' to ' +
+            to.name +
+            ' takes you in the back of the cart.'
+        );
+      })
+    });
+  }
+  function tripEnd() {
+    trip = null;
+    roadPos = null;
+    worldBusy = false;
+    el.root.classList.remove('on-road');
+  }
+  // the end of the road: a place with a map, or an inn or hold on the world map itself
+  function tripArrive(stop, from, msg) {
+    tripEnd();
+    found.add(stop.id);
+    if (!stop.map) {
+      roadAt = stop.id;
+      worldSel = stop;
+      worldView = { cx: stop.x, cy: stop.y };
+      worldPan(0, 0);
+      save();
+      toast(msg || 'You reach ' + stop.name + ". It's " + clockLabel() + '.');
+      showWorldPanel();
+      return;
+    }
+    // an inn on the road: you come in at the side you came from
+    const spawn = stop.kind === 'inn' ? (from && from.x < stop.x ? 'west' : 'east') : stop.spawn;
+    worldBusy = true;
+    fade(true).then(() => {
+      worldBusy = false;
+      roadAt = null;
+      closeWorld();
+      fade(false);
+      enterMap(stop.map, spawn).then(() => {
+        toast(msg || 'You reach ' + stop.name + ". It's " + clockLabel() + '.');
+      });
+    });
+  }
+  // a save made on the road: back onto the world map where you were, and on with the journey
+  function resumeTrip() {
+    if (!trip || !trip.path || !locById(trip.path[0])) {
+      trip = null;
+      return;
+    }
+    openWorld('travel');
+    worldBusy = true;
+    el.root.classList.add('on-road');
+    tripStep();
+  }
 
   // ═══ THE STONEHEART DELVE ═══════════════════════════════════════════
   // Torvi's letter (js/explore_folk.js, after Finals) puts Stonedeep on the world map; there the Delve
@@ -4602,10 +4863,10 @@
   // quests.mine.S, and closing it leaves you at Stonedeep on the map. Each name the Thane gives the Delve pays
   // once, only when it beats your best (MINE_PRIZE); a Hold of Renown or better brings Durin into your company.
   const MINE_PRIZE = {
-    'a Hole in the Hill': { gold: 10, spill: 0 },
-    'a Fair Working': { gold: 30, spill: 2 },
-    'a Hold of Renown': { gold: 60, spill: 4 },
-    'a Wonder of the Anvilfells': { gold: 100, spill: 8 }
+    'a Hole in the Hill': { purse: Money.s(10), spill: 0 },
+    'a Fair Working': { purse: Money.s(30), spill: 2 },
+    'a Hold of Renown': { purse: Money.c(3), spill: 4 },
+    'a Wonder of the Anvilfells': { purse: Money.c(5), spill: 8 }
   };
   const MINE_RANK = Object.keys(MINE_PRIZE);
   function openMine() {
@@ -4661,12 +4922,12 @@
       out = [];
     if (now > was) {
       const P = MINE_PRIZE[E.name],
-        O = was >= 0 ? MINE_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? MINE_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold from the Thane');
+        purse += g;
+        out.push(Money.say(g) + ' from the Thane');
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -4691,10 +4952,10 @@
   // heals it. Each ending pays once, only when it beats your best (FOREST_PRIZE); the best of all brings
   // Sylvara into your companions.
   const FOREST_PRIZE = {
-    song: { gold: 60, spill: 6 },
-    endures: { gold: 30, spill: 3 },
-    scarred: { gold: 10, spill: 0 },
-    fallen: { gold: 0, spill: 0 }
+    song: { purse: Money.c(3), spill: 6 },
+    endures: { purse: Money.s(30), spill: 3 },
+    scarred: { purse: Money.s(10), spill: 0 },
+    fallen: { purse: 0, spill: 0 }
   };
   const FOREST_RANK = ['fallen', 'scarred', 'endures', 'song'];
   function openForest(o) {
@@ -4803,12 +5064,12 @@
       out = [];
     if (now > was) {
       const P = FOREST_PRIZE[sc.ending],
-        O = was >= 0 ? FOREST_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? FOREST_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold');
+        purse += g;
+        out.push(Money.say(g));
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -5202,7 +5463,7 @@
         g.arc(l.x, l.y, l.kind === 'city' ? 48 : 22, 0, Math.PI * 2);
         g.stroke();
       }
-      if (here === l) {
+      if (here === l && !roadPos) {
         const pr = 16 + 4 * Math.sin(t / 250);
         g.strokeStyle = 'rgba(201,140,40,0.95)';
         g.lineWidth = 3;
@@ -5210,6 +5471,19 @@
         g.arc(l.x, l.y, pr, 0, Math.PI * 2);
         g.stroke();
       }
+    }
+    // on the road: your mark, a pulsing ring with a dot, where you've got to
+    if (roadPos) {
+      const pr = 11 + 3 * Math.sin(t / 220);
+      g.fillStyle = 'rgba(201,140,40,0.95)';
+      g.beginPath();
+      g.arc(roadPos.x, roadPos.y, 5, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(120,60,20,0.9)';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.arc(roadPos.x, roadPos.y, pr, 0, Math.PI * 2);
+      g.stroke();
     }
   }
 
@@ -5868,6 +6142,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
+    const cc = document.getElementById('cc-screen'); // the Ossuary Crusade is quiet for now (js/catacomb.js)
     if (
       t &&
       t.classList.contains('active') &&
@@ -5875,7 +6150,8 @@
       !(wk && wk.classList.contains('active')) &&
       !(fr && fr.classList.contains('active')) &&
       !(mn && mn.classList.contains('active')) &&
-      !(sl && sl.classList.contains('active'))
+      !(sl && sl.classList.contains('active')) &&
+      !(cc && cc.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
@@ -7214,7 +7490,8 @@
     }
     last = performance.now();
     requestAnimationFrame(frame);
-    if (roadAt && locById(roadAt)) openWorld('travel');
+    if (trip) resumeTrip();
+    else if (roadAt && locById(roadAt)) openWorld('travel');
     else roadAt = null;
     el.hint.classList.remove('fade');
     setTimeout(() => {
@@ -7342,7 +7619,7 @@
               `<div class="ld-slot"><button type="button" class="pf-row ld-row" data-key="${key}">` +
               `<span class="ld-face" style="--ec:${el.col || '#c9a84c'}"><img alt="" data-face="${key}"></span>` +
               `<span class="pf-row-txt"><b>${escHtml((h && h.name) || 'Unnamed wizard')}</b><small>${escHtml(title)}</small><small>${escHtml(where)}</small></span>` +
-              `<span class="ld-gold">${s.gold || 0} gold</span></button>` +
+              `<span class="ld-gold">${Money.short(savedPurse(s))}</span></button>` +
               `<button type="button" class="ld-del${conf ? ' on' : ''}" data-key="${key}" title="Delete this save">${conf ? 'Delete?' : '🗑'}</button></div>`
             );
           })
@@ -7445,9 +7722,10 @@
       if (h !== undefined) horse = h;
       return horse;
     },
-    _gold: n => {
-      if (n != null) gold = n;
-      return gold;
+    // money in pennies
+    _purse: n => {
+      if (n != null) purse = n;
+      return purse;
     },
     _fightActor: id => {
       const a = actors.find(x => x.e.incident === id || x.e.id === id);
@@ -7471,7 +7749,7 @@
     _enterDoor: d => enterDoor(d),
     _chart: id => openChart(id),
     _climb: d => climb(d),
-    _state: () => ({ gold, potions, allies, rescues, spill, booksRead, vit }),
+    _state: () => ({ purse, potions, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
     _strollers: () => strollers,

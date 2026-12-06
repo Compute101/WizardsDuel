@@ -332,3 +332,10 @@ they stay on the battle screen. The notes below are kept in case that changes.
   hidden after), a charter-style ambush from Wrenford (onWin called, back in Wrenford at the same spot) and a
   Delve-style fight from behind another screen with Durin as an ally (he bound an Echo for one rune; Explore
   stays hidden, back on the map you left). Last run: PASS, no errors.
+
+**After merging main (December 2026): the roads between towns.** Main added fights on the road (`js/explore_road.js`:
+highwaymen, Varg, goblins, a stray Echo, a stone-wight), started from the world map with an arena by the road's
+region. They go to battle maps like Gilden's ambushes (`BATTLE_MAPS`: `road` → `bt_road` / `bt_woodroad`, `forest`
+→ `bt_woodroad` / `bt_glade`, `quarry` → a new `bt_pass`, a mountain road among boulders and rock spires). The world
+map is hidden for the fight and open again after, so the journey carries on. The field-battle end now pays in
+main's pennies (`purse`, `Money.say`). `tools/qa/away.js` plays a mountain-road fight from the world map too.

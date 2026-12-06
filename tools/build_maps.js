@@ -42,6 +42,13 @@ const GENERATORS = {
   ...Object.fromEntries(
     require('./mapgen/battle').IDS.map(id => [id, rects => require('./mapgen/battle')(rects, id)])
   ),
+  // the wayside inns between the towns: one layout, small changes per inn
+  ...Object.fromEntries(
+    Object.keys(require('./mapgen/wayside').INNS).map(k => [
+      'inn_' + k,
+      rects => require('./mapgen/wayside')(rects, k)
+    ])
+  ),
   // the inner districts, between each sector's north barrier and the Wound
   ...Object.fromEntries(
     Object.entries(require('./mapgen/inner').INNER_IDS).map(([outer, id]) => [

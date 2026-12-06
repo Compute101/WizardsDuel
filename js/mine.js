@@ -1686,7 +1686,7 @@
       foes,
       allies: seatAllies,
       hp: Math.max(1, me),
-      arena: 'quarry',
+      arena: 'mine',
       map: 'bt_cavern',
       title: 'In the Delve',
       guest: !ctx,

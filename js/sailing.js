@@ -52,7 +52,9 @@
     strike: { name: 'Strike the Rigging', icon: '✦', cd: 16, range: 700 },
     mist: { name: 'Sea-Mist', icon: '🌫', cd: 40, r: 420, life: 22 }
   };
+  // in shillings (js/money.js); cleanHull is the hull % for the sound-hull bonus
   const PAY = { base: 25, first: 15, clean: 10, unboarded: 10, cleanHull: 75 };
+  const shillings = n => n * 12; // pennies, the game's money
   const SHIP_H = { merchant: 210, varg: 200 }; // drawn height, world px
 
   // headings: 0 east, then clockwise on screen (y down): SE, S, SW, W, NW, N, NE
@@ -1033,15 +1035,16 @@
       lines = [];
     if (how === 'won') {
       pay = PAY.base + (S.runs ? 0 : PAY.first);
-      lines.push(`The lugger's fee: ${pay} gold.`);
+      lines.push(`The lugger's fee: ${pay} shillings.`);
       if (me.hull >= PAY.cleanHull) {
         pay += PAY.clean;
-        lines.push(`A sound hull: +${PAY.clean}.`);
+        lines.push(`A sound hull: +${PAY.clean} shillings.`);
       }
       if (!S.boarded) {
         pay += PAY.unboarded;
-        lines.push(`Never boarded: +${PAY.unboarded}.`);
+        lines.push(`Never boarded: +${PAY.unboarded} shillings.`);
       }
+      pay = shillings(pay);
     }
     const res = { how, pay, hull: Math.round(me.hull), boarded: S.boarded, time: Math.round(S.t) };
     const T = {

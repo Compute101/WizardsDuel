@@ -108,6 +108,37 @@ const awayNow = page => page.evaluate(() => Explore._away());
   );
   console.log('story:', JSON.stringify(report.story));
 
+  // 2b. a fight on the road between towns (js/explore_road.js): it comes from the world map, which is hidden
+  //     while the fight's on a mountain pass and open again after
+  await page.keyboard.press('m');
+  await page.waitForTimeout(1000);
+  const worldBefore = await page.evaluate(() => !document.getElementById('ex-world').hidden);
+  await page.evaluate(() => {
+    window.__qaWin = 0;
+    Explore._folk().battle({
+      arena: 'quarry',
+      foes: [{ key: 'soldier', level: 0, name: 'Highwayman' }],
+      onWin: () => (window.__qaWin = 1),
+      onLose: () => (window.__qaWin = -1)
+    });
+  });
+  await page.waitForFunction(() => FieldBattle.active(), null, { timeout: 60000 });
+  const r0 = Object.assign(await awayNow(page), {
+    worldHidden: await page.evaluate(() => document.getElementById('ex-world').hidden)
+  });
+  const rr = await play(page);
+  report.road = Object.assign(
+    { worldBefore, during: r0, result: rr },
+    await page.evaluate(() => ({
+      outcome: window.__qaWin,
+      map: Explore._mapId(),
+      worldAfter: !document.getElementById('ex-world').hidden
+    }))
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  console.log('road:', JSON.stringify(report.road));
+
   // 3. from behind another screen (as the forest or the Delve call it): Explore hidden before and after;
   //    Durin binds Echoes worn below half (the Delve's bind)
   await page.evaluate(() => Explore.close());
@@ -164,6 +195,13 @@ const awayNow = page => page.evaluate(() => Explore._away());
     S.samePlace &&
     S.shown &&
     !S.away &&
+    report.road.worldBefore &&
+    report.road.during.map === 'bt_pass' &&
+    report.road.during.worldHidden &&
+    report.road.result === 'ended' &&
+    report.road.outcome !== 0 &&
+    report.road.map === 'wrenford' &&
+    report.road.worldAfter &&
     C.started &&
     C.map === 'bt_cavern' &&
     C.result === 'ended' &&

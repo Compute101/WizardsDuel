@@ -129,7 +129,7 @@
           ['the Ore Road home from Chepstead', 10 * 60]
         ],
         stops: ['Chepstead'],
-        pay: 22
+        pay: Money.s(22) // pennies (js/money.js)
       },
       hollowmere: {
         name: 'the Hollowmere run',
@@ -140,10 +140,10 @@
           ['the Ore Road home to Gilden', 10 * 60]
         ],
         stops: ['Chepstead', 'Hollowmere', 'Chepstead'],
-        pay: 44
+        pay: Money.s(44)
       }
     },
-    perDanger: 9, // gold a point of danger
+    perDanger: Money.s(9), // a point of danger
     trustedBonus: 1.25, // pay at Trusted and above
     ambush: 0.22, // base chance a leg is ambushed
     ambushPerDanger: 0.1,
@@ -156,7 +156,7 @@
     failLoss: 2, // with your employer, if the cargo is lost
     bravoMs: 12 * 60 * 1000, // real time between an Enemy house's attacks in town (like the warbands' timers)
     offerMs: 15 * 60 * 1000, // the board is reposted this often, and after every run
-    giftGold: 20 // a gift mends one point, up to neutral
+    gift: Money.c(1) // a gift mends one point, up to neutral
   };
   const CARGO = {
     ashcombe: [
@@ -175,6 +175,12 @@
     s.done = s.done || 0;
     s.lost = s.lost || 0;
     s.sponsors = s.sponsors || {}; // which houses you've caught paying bandits
+    if (!s.money) {
+      // pay was counted in 'gold' before the three coins (js/money.js); each of those is a shilling now
+      s.money = 1;
+      if (s.offers) s.offers.forEach(o => (o.pay = Money.fromOldGold(o.pay)));
+      if (s.run) s.run.pay = Money.fromOldGold(s.run.pay);
+    }
     return s;
   }
   const stand = (api, h) => g(api).st[h] || 0;
@@ -699,7 +705,7 @@
     const H = HOUSES[h],
       v = stand(api, h),
       t = tierOf(v),
-      gold = api.gold();
+      purse = api.purse();
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
     const intro = {
       ashcombe:
@@ -719,10 +725,10 @@
     const ch = [];
     if (v < 0)
       ch.push({
-        label: '🎁 A gift, to mend things (' + CHARTER.giftGold + ' gold)',
-        disabled: gold < CHARTER.giftGold,
+        label: '🎁 A gift, to mend things (' + Money.say(CHARTER.gift) + ')',
+        disabled: purse < CHARTER.gift,
         fn: () => {
-          api.addGold(-CHARTER.giftGold);
+          api.addMoney(-CHARTER.gift);
           shift(api, h, 1);
           api.save();
           api.toast(H.name + ' accepts your gift. (' + standLine(api, h) + ')');
@@ -797,7 +803,7 @@
         trusted = stand(api, h) >= 3;
       const cargo = CARGO[h][Math.floor(R() * CARGO[h].length)];
       let pay = CHARTER.routes[route].pay + danger * CHARTER.perDanger;
-      if (/quintessence|coin|credit/.test(cargo)) pay += 6;
+      if (/quintessence|coin|credit/.test(cargo)) pay += Money.s(6);
       if (trusted) pay = Math.round(pay * CHARTER.trustedBonus);
       s.offers.push({ id: h + now, house: h, route, danger, cargo, pay, taken: false });
     }
@@ -842,8 +848,7 @@
         ': ' +
         CHARTER.routes[o.route].name +
         ', ' +
-        o.pay +
-        ' gold' +
+        Money.short(o.pay) +
         ' ' +
         '⚔'.repeat(o.danger),
       fn: () => offerDetail(n, api, o)
@@ -887,8 +892,8 @@
         ' days on the road, ' +
         (R.stops.length > 1 ? 'nights at ' + R.stops.join(', ') : 'a night at ' + R.stops[0]) +
         '. ' +
-        o.pay +
-        ' gold when the wagons are home." He taps the margin. "' +
+        Money.say(o.pay) +
+        ' when the wagons are home." He taps the margin. "' +
         (odds >= 60
           ? "I'd say it'll be hit. More than once, maybe."
           : odds >= 40
@@ -1065,16 +1070,16 @@
                 lose: 'The wagons are gone, and the cargo with them.'
               },
               onWin: () => {
-                const loot = 3 + Math.floor(Math.random() * 6) * r.danger;
+                const loot =
+                  Money.s(3 + Math.floor(Math.random() * 6) * r.danger) + Math.floor(Math.random() * 12);
                 r.hit = false; // fought off: the rest of this leg is quiet, even if the run is picked up again
-                api.addGold(loot);
+                api.addMoney(loot);
                 if (A.angry) g(api).sponsors[A.angry] = true;
                 api.save();
                 api.dialog(
                   'After the Fight',
                   "You go through the bandits' pockets: " +
-                    loot +
-                    ' gold' +
+                    Money.say(loot) +
                     (A.angry
                       ? ', and a purse of new coin stamped with ' +
                         HOUSES[A.angry].mark +
@@ -1112,7 +1117,7 @@
     const H = HOUSES[r.house];
     const third = HKEYS.find(k => k !== r.house && k !== H.rival);
     if (ok) {
-      api.addGold(r.pay);
+      api.addMoney(r.pay);
       s.done++;
       shift(api, r.house, CHARTER.gain);
       shift(api, H.rival, -CHARTER.rivalLoss);
@@ -1131,8 +1136,8 @@
       ok ? 'Home Through the Ore Gate' : 'The Cargo Is Lost',
       ok
         ? 'The wagons roll in under the Ore Gate at dusk. Pollock counts the crates, signs your page and pays you: ' +
-            r.pay +
-            ' gold.\n\n' +
+            Money.say(r.pay) +
+            '.\n\n' +
             HKEYS.map(h => standLine(api, h)).join('\n')
         : 'You come round in a ditch, the wagons gone. A carter finds you and brings you home to Gilden in the back of a turnip cart. ' +
             H.name +
@@ -1143,15 +1148,17 @@
   }
 
   // ── passage: by sea, and by air ──
+  // fares in pennies (js/money.js)
   const SAILINGS = [
-    ['Halemouth, Hallowmark', 2, 40, 'magic is banned: they search the baggage'],
-    ['Brassmouth, the Brazen Dominion', 5, 70, 'they draft wizards there, mind'],
-    ['the Reaver Isles', 4, 90, 'the Varg sea-toll covers Varenne ships only']
+    ['Halemouth, Hallowmark', 2, Money.c(2), 'magic is banned: they search the baggage'],
+    ['Brassmouth, the Brazen Dominion', 5, Money.c(3) + Money.s(10), 'they draft wizards there, mind'],
+    ['the Reaver Isles', 4, Money.c(4) + Money.s(10), 'the Varg sea-toll covers Varenne ships only']
   ];
   const FLIGHTS = [
-    ['Varrow, over the Greatspine', 2, 250],
-    ['Gimbal, Gimbaldry', 4, 400]
+    ['Varrow, over the Greatspine', 2, Money.c(12) + Money.s(10)],
+    ['Gimbal, Gimbaldry', 4, Money.c(20)]
   ];
+  const fare = (price, off) => Math.round((price * off) / Money.S) * Money.S; // to the shilling
   function harbourTalk(n, api) {
     const v = stand(api, 'varenne'),
       off = v >= 3 ? 0.8 : v <= -3 ? 1.5 : 1;
@@ -1160,7 +1167,7 @@
       'A weathered woman with a spyglass and a slate of tides. "Hask, Harbourmaster. The quay is the city\'s, whatever the houses think; the ships are mostly Varenne\'s, and they set the prices." She runs a finger down the slate. "Passage south, on the next tide that suits:"\n\n' +
         SAILINGS.map(
           ([to, days, price, note]) =>
-            '• ' + to + ': ' + days + ' days, ' + Math.round(price * off) + ' gold (' + note + ')'
+            '• ' + to + ': ' + days + ' days, ' + Money.say(fare(price, off)) + ' (' + note + ')'
         ).join('\n') +
         (off !== 1
           ? '\n\n' +
@@ -1170,7 +1177,7 @@
           : '') +
         "\n\n(The Mainland isn't built yet: nothing sails for now.)",
       SAILINGS.map(([to, , price]) => ({
-        label: '⛵ ' + to + ' (' + Math.round(price * off) + ' gold)',
+        label: '⛵ ' + to + ' (' + Money.short(fare(price, off)) + ')',
         disabled: true
       })).concat([{ label: 'Not today' }])
     );
@@ -1182,15 +1189,15 @@
       title(n, api),
       'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Hallowmark, and the price is the price." He spins a little brass globe. "Next ship due in from Varrow on the east wind."\n\n' +
         FLIGHTS.map(
-          ([to, days, price]) => '• ' + to + ': ' + days + ' days aloft, ' + Math.round(price * off) + ' gold'
+          ([to, days, price]) => '• ' + to + ': ' + days + ' days aloft, ' + Money.say(fare(price, off))
         ).join('\n') +
         '\n\n"You have ' +
-        api.gold() +
-        ' gold. ' +
-        (api.gold() >= FLIGHTS[0][2] * off ? "That's a ticket!" : 'Keep saving.') +
+        Money.say(api.purse()) +
+        '. ' +
+        (api.purse() >= fare(FLIGHTS[0][2], off) ? "That's a ticket!" : 'Keep saving.') +
         '"\n\n(The Mainland isn\'t built yet: no ship flies for now.)',
       FLIGHTS.map(([to, , price]) => ({
-        label: '🎈 ' + to + ' (' + Math.round(price * off) + ' gold)',
+        label: '🎈 ' + to + ' (' + Money.short(fare(price, off)) + ')',
         disabled: true
       })).concat([{ label: 'Not today' }])
     );
@@ -1235,7 +1242,7 @@
           q.runs++;
           if (res.how === 'won') {
             q.won++;
-            api.addGold(res.pay);
+            api.addMoney(res.pay);
             const v = shift(api, 'varenne', -1);
             api.save();
             return (
@@ -1363,13 +1370,13 @@
                   lose: 'They leave you in the gutter with a bruise in ' + H.colour + '.'
                 },
                 onWin: () => {
-                  api.addGold(8);
-                  api.toast("+8 gold from the bravos' purses. " + H.short + ' will not like this.');
+                  api.addMoney(Money.s(8));
+                  api.toast("+8 shillings from the bravos' purses. " + H.short + ' will not like this.');
                 },
                 onLose: () => {
-                  const t = Math.min(api.gold(), 15);
-                  api.addGold(-t);
-                  api.toast(H.short + "'s bravos took " + t + ' gold from you.');
+                  const t = Math.min(api.purse(), Money.s(15));
+                  api.addMoney(-t);
+                  api.toast(H.short + "'s bravos took " + Money.say(t) + ' from you.');
                 }
               })
           }
