@@ -327,6 +327,17 @@ windows and a huge carved gate behind, timber-and-stone paddock fences, straw an
 troughs, braziers, snow on the high ledges, a cold clear morning
 ```
 
+**`am_thane.png`** · save as `sprites/folk/source/am_thane.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the Thane of Anvilmoot: a stately dwarf lord in a gold-trimmed red cloak, a crown of little
+anvils, a great hammer of office. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
+figure about 768 pixels tall.
+```
 
 ## Places (tilesets), done
 

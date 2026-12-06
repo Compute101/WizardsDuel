@@ -116,8 +116,9 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   nearer three quarters of a grown badger's height than the brief's third; draw it smaller in the game if a
   third is wanted. The three patterns are greys with the natural black-and-white face, so the coat recolour
   (stripe, belly, back, hair) works on greys and keeps the face mask. The mole has its deep-dwarf rider drawn on.
-- **Anvilmoot's badger folk:** the Badgermaster (goad and a bucket of giant worms), a groom (pitchfork) and a
-  badger rider (crossbow, badger-crest helm) in `sprites/folk/source/am_<badgermaster|groom|rider>.png`, cut by
+- **Anvilmoot's people:** the Badgermaster (goad and a bucket of giant worms), a groom (pitchfork), a badger
+  rider (crossbow, badger-crest helm) and the Thane (anvil crown, hammer of office) in
+  `sprites/folk/source/am_<badgermaster|groom|rider|thane>.png`, cut by
   `python3 tools/cut_townsfolk.py` into `sprites/folk/am_*.png` with faces `portraits/small/am_*.jpg`.
 - **Anvilmoot** (sheets 42–47 and the backdrop, `backgrounds/anvilmoot.jpg`): cut by `python3 tools/cut_ruins_tileset.py
   --sheet <n>` into `sprites/ruins/ruins42..47` and listed in Explore's `ATLAS_NAMES`, but no map places them yet
@@ -135,5 +136,4 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   first sheets' scale (a dwarf house about a cottage); check `KIND_SCALE` against a wizard once a map uses them,
   and the room pieces (sheet 44) against the room sheets' `FS`. The cutter keeps the dark insides of the open
   stall and the sheds (`NO_HOLES`) and fades the feast table's candle halos (`SOFT_GLOW`).
-- **Still wanted:** the Thane of Anvilmoot (`docs/art-prompts.md`, "Anvilmoot, the great hold"). The delivered
-  prompts are in `docs/art-prompts-archive.md`.
+- **Nothing more wanted** for Anvilmoot; the delivered prompts are in `docs/art-prompts-archive.md`.
