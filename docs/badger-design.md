@@ -77,7 +77,7 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   sick. So it runs on the real clock (the save keeps the date of each day's care), not the game's day and night.
 - **Anvilmoot's map is built** (December 2026, `tools/mapgen/anvilmoot.js`): the pens are in its west (stable,
   paddock, cub stalls with straw and mud pens, the lodge, the worm farm), with the Badgermaster, the groom and a
-  rider standing there. Next: the badger game itself on that map.
+  rider standing there. The rearing is built (see As built); calming on the battlescape is next.
 
 - **What a grown badger is for** (and the breed matters): the dwarves use them as **work animals** (hauling ore
   carts, timber, loads), **ride them into battle** (the riders' two-seat saddle frame), or keep one as **a mount for
@@ -100,6 +100,48 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   (the calming fight above).
 - **The Badgermaster only advises:** she tells you what she sees (a badger that seems off, a pen that's mixed
   badly, a breed's usual favourite), but she never does the care or the calming for you.
+
+## As built (step 1: rearing on the map, December 2026)
+
+- **Rules** in `js/badger_engine.js` (`BadgerEngine`, pure, runs in Node; every number at the top), **the map side** in
+  `js/explore_badgers.js` (`ExploreBadgers`, hooked into `js/explore_folk.js` like Elfhome's and Gilden's people,
+  plus `tick` every frame from `update` in `js/explore.js`); state in the Explore save's `quests.badgers`
+  (`S` the engine's, `met`, `charge`, `lc` the last clock seen).
+- **Coats:** two genes, colour (`white` / `grey` / `gold`) and pattern (`soot` / `smoke` / `tinder`); a grey coat is
+  named for its pattern (Silversoot, Bluesmoke, Greytinder), so nine coats. A cub takes its colour from one parent
+  and its pattern from the other. Drawn by recolouring the pattern sprite at load (`paint`: the face mask and claws
+  kept; greys go silver, blue or stay grey; whites cream; golds golden), with a face crop for the dialog box.
+- **Favourites:** each breed's usual (`FAV_BY_COAT`: Whitesoot Earth, Whitesmoke Air, Whitetinder Ice, Silversoot
+  Lightning, Bluesmoke Water, Greytinder Dark, Goldsoot Fire, Goldsmoke Air, Goldtinder Arcane), 75% of badgers
+  (`NATURE`); the rest have their own. ✨ Cast a spell here (any element you know; not when too tired) shows every
+  badger in that stall: its favourite settles it (+6 trust once a day, halves a cub's time owed), the opposite sets
+  it off (−6), anything else it ignores; the card and the herd book (`records` by the lodge) keep what you've
+  learnt (`seen`, `favKnown`).
+- **The charge:** the Badgermaster (`am_badgermaster`, talk routed by `ExploreBadgers.talks`) puts four badgers in
+  your charge in the cub stalls (sow, boar, sow, boar; coats from the save's seed). She only advises (`advice`,
+  most pressing first: a sick cub, a stall whose badgers' favourites are opposite, a cub away from its mother, no
+  worms, how to start, a breed's usual favourite), pays what reared badgers earned, and has a loft to sleep in.
+- **Pairing:** lead a boar into a sow's stall (or her into his): a grown badger won't be led under `LEAD_TRUST` 45;
+  they start at 33, and gain a point for every 45 s you stand near (6 a day) and 6 for their favourite. A boar
+  and sow sharing a stall for `BREED_GAME_H` (20) hours of game time (sleep counts; `S.gm` sums the Explore clock)
+  have a litter of 1–2 cubs. A sow leads her cubs with her.
+- **Rearing, on the real clock** (`dayKey`: the device's local date; days passed are judged on the next `step`,
+  `judgeDay`): a cub needs, each day, worms (🪣 from the worm beds, shed or bucket: a bucket feeds four), water
+  (the pool or a trough), mucking out (the whole stall), its mother in its stall, and your time: `SIT_S` 120 s
+  standing within 2.8 tiles of it, plus up to 120 s more a day it was short (`debt`, at most 420 s). The day's score
+  (five parts) moves trust from −8 to +10; a poor day may make it sick (−4 a day, doesn't grow, a potion cures);
+  three neglected days running and it goes wild (for now the grooms net it, trust 0, −1 good name). After 7 days'
+  growing it's grown: graded Steady (80+), Willing (50+) or Wary by trust, handed to the stable (`S.reared`), paying
+  40 / 20 / 5 gold and +3 / +1 / −1 to Anvilmoot's good name (`S.standing`).
+- **On the map:** badgers stand in the pens in front of their stalls (`SLOTS`: grown ones at the back, cubs in front),
+  as people (`moveNpc` in `folkApi` keeps them in step), cubs growing from a third of a grown badger's height; two of
+  the hold's working badgers stand in the paddock. Little explorers see them and get a snuffle. The satchel's
+  journal lists the cubs and what's been reared.
+- **Sim:** `node tools/badger_sim.js [runs]`: perfect care grows every cub Steady; good care mostly Steady;
+  busy (70% of tasks, half the time) Willing; one missed day often sick, half still Steady; a weekend away Willing;
+  careless care Wary and now and then wild; no care wild every three days.
+- **Next:** calming a badger that goes wild on the battlescape (a field battle with a badger fighter: spells of its
+  favourite soothe it, the opposite enrages it, a skin to take its blows), then what Anvilmoot's good name opens.
 
 ## Still to decide
 

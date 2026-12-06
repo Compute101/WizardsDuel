@@ -882,7 +882,7 @@
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
-    const xs = [window.ExploreElfhome, window.ExploreGilden].filter(Boolean);
+    const xs = [window.ExploreElfhome, window.ExploreGilden, window.ExploreBadgers].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
       of: r => xs.find(x => x.knows(r)),
@@ -1026,6 +1026,8 @@
       );
     const gj = window.ExploreGilden ? window.ExploreGilden.journal(api) : '';
     if (gj) out.push(gj);
+    const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
+    if (bj) out.push(bj);
     return out.join('\n');
   }
 
@@ -1054,6 +1056,8 @@
         api.save();
       }
     }
+    if (window.ExploreBadgers && window.ExploreBadgers.talks(n.role))
+      return window.ExploreBadgers.talk(n, api); // the Badgermaster
     if (F_ && F_.lines) {
       townTalk(n, api);
       return;

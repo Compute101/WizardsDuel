@@ -2455,6 +2455,15 @@
         if (n.role === role) n.gone = true;
       });
     },
+    // move someone already on the map (Anvilmoot's badgers change stalls and grow)
+    moveNpc: (role, x, y, scale) => {
+      const n = npcs.find(q => q.role === role && !q.gone);
+      if (!n) return;
+      n.x = x;
+      n.y = y;
+      if (scale != null) n.scale = scale;
+    },
+    potions: () => potions,
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -2957,6 +2966,14 @@
           : 'Someone';
   }
   function talkTo(n) {
+    if (isKid() && /^bdg_/.test(n.role)) {
+      showDialog(
+        npcTitle(n),
+        'The big badger snuffles your hand, sneezes, and goes back to looking for worms.',
+        [{ label: '👋 Bye, badger!' }]
+      );
+      return;
+    }
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: '👋 Bye!' }
@@ -3729,6 +3746,7 @@
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
+      if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       setupMap(data);
       prefetchAround(data);
       {
@@ -3762,6 +3780,7 @@
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
       }
+      if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
     } catch (err) {
@@ -5839,6 +5858,7 @@
       if (moved > 0.1) hideSay();
     }
     if (grace > 0) grace -= dt;
+    if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
