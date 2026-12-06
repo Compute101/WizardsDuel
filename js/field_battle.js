@@ -186,6 +186,31 @@
     return null;
   }
 
+  // where a story's foes step out (Explore's placeFoes): a tile min..max tiles from (cx, cy) that can be walked
+  // to from there (never across a wall or water) and seen from it; null if there's none
+  FB.spotNear = function (cx, cy, min = 3, max = 5) {
+    const seen = new Set([key(cx, cy)]),
+      q = [[cx, cy, 0]],
+      ok = [];
+    while (q.length) {
+      const [x, y, d] = q.shift();
+      const c = cheb(x, y, cx, cy);
+      if (c >= min && c <= max && los(cx, cy, x, y)) ok.push({ tx: x, ty: y });
+      if (d >= max + 3) continue;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx,
+            ny = y + dy,
+            k = key(nx, ny);
+          if ((!dx && !dy) || seen.has(k) || !walkable(nx, ny)) continue;
+          if (dx && dy && (!walkable(x + dx, y) || !walkable(x, y + dy))) continue; // no cutting a corner
+          seen.add(k);
+          q.push([nx, ny, d + 1]);
+        }
+    }
+    return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+  };
+
   // ── what a pick needs: how far it reaches ──
   const isRangedFighter = cfg => cfg.trait === 'ranged' || cfg.trait === 'echo';
   function reachOf(u, a) {

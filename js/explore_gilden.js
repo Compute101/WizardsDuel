@@ -1352,6 +1352,7 @@
             label: '⚔ Fight',
             fn: () =>
               api.battle({
+                title: 'Bravos of ' + H.name + '!',
                 foes: [
                   ...(api.chars[hireKey(enemy)] ? [{ key: hireKey(enemy), wizard: true }] : []),
                   { key: 'soldier', level: 1, name: H.short + ' Bravo' },

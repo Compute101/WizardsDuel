@@ -156,14 +156,99 @@ const waitPlan = page =>
     console.log('kid boxers:', JSON.stringify(r));
   } else report.checks.kid = { result: 'no boxers' };
   await page.evaluate(() => (Profiles.ageOf = window._ageWas));
+  // story fights (rollout phase 2): the Town v Gown brawl in Wrenford steps out from the townie, on the map;
+  // Gilden's bravos step out 3–5 tiles off; a set piece (screen:'duel') stays on the battle screen
+  await page.evaluate(() => Explore.enterMap('wrenford'));
+  await page.waitForTimeout(3000);
+  await heal(page);
+  const story = async (map, o) => {
+    const start = await page.evaluate(
+      ([map, o]) => {
+        const api = Explore._folk(),
+          w = api.wizPos0();
+        window._story = null;
+        if (o.from) api.addNpc({ role: o.from, x: w.x + 3 * 64, y: w.y });
+        api.battle(
+          Object.assign(o, {
+            onWin: () => (window._story = 'won'),
+            onLose: () => (window._story = 'lost')
+          })
+        );
+        const s = FieldBattle._state();
+        if (!s) return { onMap: false };
+        const me = s.units.find(u => u.team === 'A');
+        return {
+          onMap: true,
+          foes: s.units
+            .filter(u => u.team === 'B')
+            .map(u => Math.max(Math.abs(u.tx - me.tx), Math.abs(u.ty - me.ty))),
+          npcHidden: o.from ? !Explore._npcs().some(n => n.role === o.from && !n.inFight && !n.gone) : null
+        };
+      },
+      [map, o]
+    );
+    if (!start.onMap) return start;
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    Object.assign(r, start, { story: await page.evaluate(() => window._story) });
+    return r;
+  };
+  const brawlFoes = [
+    { key: 'soldier', level: 0, name: 'A Townie' },
+    { key: 'archer', level: 0, name: 'His Mate' }
+  ];
+  report.checks.brawl = await story('wrenford', {
+    title: 'Town v Gown!',
+    from: 'brawl',
+    fists: true,
+    foes: brawlFoes
+  });
+  console.log('story brawl:', JSON.stringify(report.checks.brawl));
+  await page.evaluate(() => Explore.enterMap('gilden'));
+  await page.waitForTimeout(3000);
+  await heal(page);
+  report.checks.bravos = await story('gilden', {
+    title: 'Bravos!',
+    foes: [
+      { key: 'soldier', level: 1, name: 'Bravo' },
+      { key: 'soldier', level: 1, name: 'Bravo' }
+    ]
+  });
+  console.log('story bravos:', JSON.stringify(report.checks.bravos));
+  // a set piece: the battle screen (startExploreBattle stubbed to end at once)
+  report.checks.setPiece = await page.evaluate(() => {
+    const was = window.startExploreBattle;
+    let used = false;
+    window.startExploreBattle = o => {
+      used = true;
+      setTimeout(() => o.onEnd(true, 10), 50);
+    };
+    Explore._folk().battle({ screen: 'duel', foes: [{ key: 'soldier', level: 0 }], onWin: () => {} });
+    return new Promise(r =>
+      setTimeout(() => {
+        window.startExploreBattle = was;
+        r({ screen: used, onMap: FieldBattle.active() });
+      }, 1500)
+    );
+  });
+  console.log('set piece:', JSON.stringify(report.checks.setPiece));
   // the battle-screen errors the page logged (the deliberate one is expected)
-  report.errors = errs.filter(e => !/QA: a broken round/.test(e.m));
+  // (and Gilden's 404s: Placeholders.probe asking for art not yet delivered)
+  report.errors = errs.filter(e => !/QA: a broken round|status of 404/.test(e.m));
   console.log('errors', report.errors.length, JSON.stringify(report.errors.slice(0, 5)));
   const pass =
     report.battles.every(r => r.result === 'ended' && allOk(r.restored)) &&
     report.checks.stallRecovered &&
     allOk(report.checks.leaveMidFight) &&
-    ['echo', 'crew', 'kid'].every(k => report.checks[k] && report.checks[k].result === 'ended') &&
+    ['echo', 'crew', 'kid', 'brawl', 'bravos'].every(
+      k => report.checks[k] && report.checks[k].result === 'ended'
+    ) &&
+    ['brawl', 'bravos'].every(
+      k => report.checks[k].story && report.checks[k].foes.every(d => d >= 2 && d <= 9)
+    ) &&
+    report.checks.brawl.npcHidden &&
+    report.checks.setPiece.screen &&
+    !report.checks.setPiece.onMap &&
     !report.errors.length;
   console.log(pass ? 'PASS' : 'FAIL');
   fs.writeFileSync(path.join(OUT, 'field.json'), JSON.stringify(report, null, 1));

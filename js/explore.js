@@ -1616,21 +1616,7 @@
           Math.hypot(c.x - a.x, c.y - a.y) < FIELD_JOIN * T)
     );
     const me = tileOf(wiz.x, wiz.y),
-      units = [fieldHero(me.tx, me.ty)];
-    allies.forEach((al, i) =>
-      units.push({
-        key: al.key,
-        level: al.level,
-        name: al.name,
-        hp: al.hp,
-        wizard: al.wizard,
-        known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
-        team: 'A',
-        tx: me.tx - 1,
-        ty: me.ty + (i ? 1 : -1),
-        tag: 'ally:' + i
-      })
-    );
+      units = [fieldHero(me.tx, me.ty), ...allyUnits(me)];
     // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
     const offYou = (x, y, face) => {
       let { tx, ty } = tileOf(x, y);
@@ -1762,32 +1748,26 @@
     syncMusic();
   }
   // after a fight on the map: wounds (yours and your allies'), who's cleared, the spoils, a crew's revenge
-  function fieldEnd(res, groups, inCrews = [], touched = null) {
+  // the start of every field fight's end: the hero back on the map; true if it broke off (an error, or you
+  // left Explore), when you keep your HP and the foes stay where they are
+  function fieldBack(res) {
     const key = wizKeys[wizIdx];
     wiz.hidden = false;
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
     }
-    groups.forEach(g => (g.inFight = false));
-    inCrews.forEach(c => (c.inFight = false));
-    if (res.aborted) {
-      // it broke off (an error, or you left Explore): you keep your HP, the foes stay where they are
-      vit[key] = Math.max(1, Math.round(res.heroHp));
-      grace = ECHO.grace * 2;
-      if (res.aborted !== 'left') toast('The fight breaks off.');
-      renderHp();
-      syncMusic();
-      save();
-      return;
-    }
-    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
-    vit[key] = isKid()
-      ? maxHp(key) // a little explorer keeps no wounds
-      : res.won
-        ? Math.max(1, Math.round(res.heroHp))
-        : Math.max(1, Math.round(maxHp(key) * 0.25));
-    // allies keep their wounds; the fallen are gone
+    if (!res.aborted) return false;
+    vit[key] = Math.max(1, Math.round(res.heroHp));
+    grace = ECHO.grace * 2;
+    if (res.aborted !== 'left') toast('The fight breaks off.');
+    renderHp();
+    syncMusic();
+    save();
+    return true;
+  }
+  // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
+  function settleAllies(res) {
     const fighting = allies.slice();
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
@@ -1798,6 +1778,34 @@
         toast(al.name + ' fell. You leave them where they lie.');
       } else al.hp = u.hp;
     });
+  }
+  // your allies beside you on the map (west of you, then either side)
+  function allyUnits(me) {
+    return allies.map((al, i) => ({
+      key: al.key,
+      level: al.level,
+      name: al.name,
+      hp: al.hp,
+      wizard: al.wizard,
+      known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      team: 'A',
+      tx: me.tx - 1,
+      ty: me.ty + (i ? 1 : -1),
+      tag: 'ally:' + i
+    }));
+  }
+  function fieldEnd(res, groups, inCrews = [], touched = null) {
+    const key = wizKeys[wizIdx];
+    groups.forEach(g => (g.inFight = false));
+    inCrews.forEach(c => (c.inFight = false));
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
+    vit[key] = isKid()
+      ? maxHp(key) // a little explorer keeps no wounds
+      : res.won
+        ? Math.max(1, Math.round(res.heroHp))
+        : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
     const fell = tag => {
       const mine = res.units.filter(u => u.tag === tag);
       return mine.length && mine.every(u => u.out);
@@ -2769,10 +2777,82 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  // screen: 'duel' marks a story set piece fought on the battle screen (the user's rule: 1v1 duels and chosen
-  // story fights; Ashgrove's finale). Every other story fight moves to the battlescape in the rollout's
-  // phase 2 (docs/field-rollout-plan.md); until then they're all on the battle screen.
-  function battle({ foes, allies: al, text, onWin, onLose, fists, arena, screen }) {
+  // Where it's fought (docs/field-rollout-plan.md, phase 2): on the map (the battlescape), unless it's a set
+  // piece on the battle screen (screen:'duel', the user's rule: 1v1 duels and chosen story fights, Ashgrove's
+  // finale), indoors (rooms are phase 3) or has no map under it (`arena`: a charter ambush on the road, phase 4)
+  function battle(o) {
+    if (busy || (FieldB && FieldB.active())) return;
+    if (o.screen !== 'duel' && !o.arena && FieldB && !MAP.interior && !FieldB.active()) return storyField(o);
+    screenBattle(o);
+  }
+  // a story fight on the map: you (and your companions, unless it's fists only: they keep out of a brawl) and
+  // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
+  // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
+  // (placeFoes). Wrenford is safe: nobody else joins
+  function placeFoes(me, from) {
+    const src =
+      from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
+    if (src) return { src, at: tileOf(src.x, src.y) };
+    const at = FieldB.spotNear(me.tx, me.ty, 3, 5) ||
+      FieldB.spotNear(me.tx, me.ty, 2, 8) || { tx: me.tx + 4, ty: me.ty };
+    return { src: null, at };
+  }
+  function storyField(o) {
+    const { foes, allies: al = [], text, fists, title } = o;
+    const me = tileOf(wiz.x, wiz.y),
+      hero = fieldHero(me.tx, me.ty);
+    if (fists) hero.fists = true;
+    const units = [hero, ...(fists ? [] : allyUnits(me))];
+    al.forEach((a, i) =>
+      units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
+    );
+    const { src, at } = placeFoes(me, o.from);
+    foes.forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tx: at.tx + (i % 2), ty: at.ty + (i > 1 ? 1 : 0) }))
+    );
+    if (src) src.inFight = true;
+    const n = foes.length;
+    clearStreet();
+    fieldStart({
+      title: title || (n > 1 ? n + ' foes!' : 'A fight!'),
+      intro: fists
+        ? 'Fists only. Move, then pick: the picks play out together.'
+        : n > 1
+          ? n + ' foes. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.',
+      text,
+      units,
+      cx: me.tx,
+      cy: me.ty,
+      fists: fists || tired(),
+      onEnd: res => storyEnd(res, o, src),
+      fallback: () => {
+        if (src) src.inFight = false;
+        screenBattle(o);
+      }
+    });
+  }
+  // a story fight on the map is over: wounds as on the battle screen (a loss leaves you at a quarter where you
+  // stand), your companions' wounds, then the story's own onWin / onLose
+  function storyEnd(res, o, src) {
+    const key = wizKeys[wizIdx];
+    if (src) src.inFight = false;
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2));
+    vit[key] = res.won ? Math.max(1, Math.round(res.heroHp)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
+    grace = ECHO.grace;
+    navGrid = null;
+    renderHp();
+    syncMusic();
+    if (res.won) o.onWin && o.onWin();
+    else o.onLose && o.onLose();
+    renderHp();
+    renderSpill();
+    save();
+  }
+  // the battle screen: set pieces, and story fights with no map under them
+  function screenBattle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -3196,7 +3276,7 @@
   }
   // someone standing about: not gone, and not the wizard you're playing (ExploreFolk.absent)
   function present(n) {
-    return !n.gone && !(Folk && Folk.absent(n, folkApi));
+    return !n.gone && !n.inFight && !(Folk && Folk.absent(n, folkApi)); // inFight: drawn by a field battle
   }
   // fat Bulldogs (by request): about half of Wrenford's Bulldogs, picked once per Bulldog, are the fat one
   const FAT_BULLDOG = { sprite: 'sprites/halberdier_fat.png', face: 'portraits/small/halberdier_fat.jpg' };

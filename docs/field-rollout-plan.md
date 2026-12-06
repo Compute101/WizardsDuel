@@ -249,5 +249,23 @@ everything, instead of a second host for `FieldBattle`.
   to 8), against the 2 the battle screen faced, and a graduate at the gate lost to five in three rounds; the
   groups stand 6–8 tiles apart, so 6 lets only groups that have wandered together join.
 
-Still to do from phase 0: `engage` (one way in for story fights) and `placeFoes` go in with phase 2, the first
-to need them.
+**Phase 2 (December 2026): story fights in town.**
+- **One way in:** `battle()` (`api.battle`) decides the screen: the map (`storyField`) unless the fight is a set
+  piece (`screen:'duel'`, Ashgrove's finale), indoors (rooms, phase 3) or has no map under it (`arena`: Gilden's
+  charter ambushes on the road, phase 4); those go to `screenBattle`, the old path. A field fight that can't
+  start falls back to it too. Spars are still `spar()`, always the battle screen. (The plan's `engage` is this.)
+- **On the map now:** the Bulldogs at night (Pike and Crane, fists), the Town v Gown brawl (fists) and Gilden's
+  bravos. Callers can pass `title` (the banner) and `from` (a role).
+- **Where foes step out** (`placeFoes`): from `from`, the role of someone standing within 12 tiles (the brawl's
+  townie, who is then `inFight`: `present()` hides him and he doesn't block, the battle draws the two townies),
+  else `FieldBattle.spotNear(cx, cy, 3, 5)`: a random tile 3–5 tiles off (Chebyshev) that a walk from you reaches
+  (no wall or water between, no cutting corners) and that you can see (`los`); 2–8 if none.
+- **Who's there:** you; your companions unless it's fists only (they keep out of a brawl, Statute the Fourth);
+  the story's allies beside you. Nothing else joins (Wrenford is safe; Gilden's crews don't roam).
+- **Settling** (`storyEnd`, sharing `fieldBack` / `settleAllies` / `allyUnits` with `fieldEnd`): wounds as on
+  the battle screen (a loss leaves you at a quarter where you stand), companions' wounds, then the story's
+  `onWin` / `onLose`.
+- **Tests:** `tools/qa/field.js` plays the brawl in Wrenford (stepping out from the townie, who's hidden
+  meanwhile) and Gilden's bravos (they start 4 tiles off), and checks a `screen:'duel'` set piece still goes
+  to the battle screen. The duel engine is the same on both screens, so the balance of a two-foe fight is as
+  phase 1 found it.

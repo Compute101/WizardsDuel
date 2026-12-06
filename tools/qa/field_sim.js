@@ -17,8 +17,13 @@ const CASES = {
   echo_strong: [L('echo_fire_strong', 2)],
   echo_trio: [L('echo_fire_weak', 2), L('echo_fire_weak', 2), L('echo_dark_strong', 2)],
   crew: [L('soldier', 1), L('archer', 1), L('halberdier', 1)],
-  crew_wizard: [{ key: 'zakkit', wizard: true }, L('soldier', 2), L('archer', 2)]
+  crew_wizard: [{ key: 'zakkit', wizard: true }, L('soldier', 2), L('archer', 2)],
+  // story fights (phase 2): Town v Gown and the Bulldogs at night, fists only; Gilden's bravos
+  brawl: [L('soldier'), L('archer')],
+  bulldogs: [L('halberdier'), L('halberdier')],
+  bravos: [L('soldier', 1), L('soldier', 1)]
 };
+const FISTS = ['brawl', 'bulldogs'];
 const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
 
 (async () => {
@@ -32,16 +37,17 @@ const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
   await page.waitForTimeout(3000);
   const out = {};
   for (const name of PICK) {
-    const foes = CASES[name];
+    const foes = CASES[name],
+      fists = FISTS.includes(name);
     // the battle screen: exploreSeats as startExploreBattle builds them, played AI against AI
     const screen = await page.evaluate(
-      ({ foes, n }) => {
+      ({ foes, n, fists }) => {
         CHAR_DEFS.hero = Explore._chars ? Explore._chars().hero : CHAR_DEFS.hero;
         let won = 0,
           hp = 0;
         const max = defOf('hero').hp;
         for (let i = 0; i < n; i++) {
-          const seats = exploreSeats({ wizKey: 'hero', foes, human: false, carry: false });
+          const seats = exploreSeats({ wizKey: 'hero', foes, fists, human: false, carry: false });
           const r = simMatchN(seats, 'normal');
           // a fight of two seats runs as a plain duel and names the winning seat (p1), a bigger one the team
           const seat = /^p\d+$/.test(r.winner) ? seats[+r.winner.slice(1) - 1] : null;
@@ -53,7 +59,7 @@ const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
         simMode = false;
         return { won: won / n, hpLeft: won ? hp / won / max : 0 };
       },
-      { foes, n: NS }
+      { foes, n: NS, fists }
     );
     // the battlescape: the same foes five tiles off you on Cindergate's street
     let fw = 0,
@@ -62,7 +68,7 @@ const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
       done = 0;
     for (let i = 0; i < NF; i++) {
       const started = await page.evaluate(
-        foes =>
+        ({ foes, fists }) =>
           new Promise(resolve => {
             window._simRes = undefined;
             const me = Explore._wizTile();
@@ -74,6 +80,7 @@ const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
             );
             const ok = FieldBattle.start({
               title: 'sim',
+              fists,
               units,
               cx: me.tx,
               cy: me.ty,
@@ -84,9 +91,16 @@ const PICK = process.argv[4] ? process.argv[4].split(',') : Object.keys(CASES);
             FieldBattle._speed(10);
             resolve(true);
           }),
-        foes
+        { foes, fists }
       );
-      if (!started) continue;
+      if (!started) {
+        console.log(
+          name,
+          'did not start',
+          await page.evaluate(() => [FieldBattle.active(), JSON.stringify(Explore._wizTile())])
+        );
+        continue;
+      }
       // play it out; the end panel's Back to the Map hands back the result
       const t0 = Date.now();
       while (Date.now() - t0 < 300000) {
