@@ -173,6 +173,17 @@ Borders wander and neighbours share them.
   Velumbra to Barrowcourt and Mournmouth; Barrowcourt north through Gimbal to the Westmarch; Wyrmreach
   north over **Ashpass**; and the Southlands' caravan road from Straitwatch, oasis to oasis, to Sunmouth.
 
+**The roads (built, December 2026).** The user's rule: you get between towns on foot or on horseback and brave
+the road, never by teleporting. A journey plays out leg by leg on the world map; each leg may bring trouble
+(highwaymen, wild Varg, goblins, a stone-wight on the Anvil Path, stray Echoes near Corvanthe) or something
+quieter (a pedlar, a shrine, news, weather, a find, a stranger). The strangers are one-time meetings meant as
+quest hooks, not fleshed out yet: a Finder walking a newly found child to Wrenford, a dwarf courier from
+Anvilmoot with the Thane's seal, Sigga the Varg furrier in a ditch, a gleaner fleeing because the Wound sang, a
+runaway Gilden apprentice with Varenne's real ledger, an old elf walking east out of the Moriquende for the
+first time in three hundred years. The wayside inns are walkable hamlets, one layout reused with small changes,
+each with a taproom where you can sleep, play winks and play Bones (dice). Details: `js/explore_road.js` and
+CLAUDE.md, "The roads and the wayside inns".
+
 ### Albra and its seas
 
 **Albra's towns** (added November 2026): **Gilden?**, Albra's richest city, a trading port on the

@@ -66,7 +66,7 @@
           // 1. pick a card
           const offer = shuffle(keys).slice(0, 4);
           box.innerHTML =
-            `<div class="st-card"><div class="st-title">Winks at the Wren's Nest</div>` +
+            `<div class="st-card"><div class="st-title">Winks at ${esc(o.place || "the Wren's Nest")}</div>` +
             `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one. ${o.stake} gold on it." (${up(TT.rulesName)} rules)</div>` +
             `<div class="pub-cards">` +
             offer
