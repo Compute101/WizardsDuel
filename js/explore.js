@@ -468,7 +468,12 @@
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
         bridges.push(o);
       } // a bridge, or flat ground art (a crack, glazed cobbles)
-      else for (const b of P.footBoxes(rects, o)) boxes.push(b);
+      else
+        for (const b of P.footBoxes(rects, o)) {
+          // small things in a room (books, crockery, a chest) are in the way but don't stop a spell (solid)
+          if (data.interior && window.ExploreRooms && ExploreRooms.ITEM_SCALE[kind]) b.low = true;
+          boxes.push(b);
+        }
       objs.push(o);
     });
     fireflies = [];
@@ -1480,11 +1485,11 @@
     // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
     return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
-  // walk into an Echo, a crew or a little explorer's boxer: outdoors it's fought where it stands, on the
-  // battlescape (fieldFight; the rollout's phase 1, docs/field-rollout-plan.md); a room's crew or Echoes still
-  // go to the battle screen until phase 3, and come back here (afterFight)
+  // walk into an Echo, a crew or a little explorer's boxer: it's fought where it stands, on the battlescape,
+  // outdoors or in a room (fieldFight; the rollout's phases 1 and 3, docs/field-rollout-plan.md); the battle
+  // screen below is the fallback when a field fight can't start, and comes back here (afterFight)
   function fight(a) {
-    if (FieldB && !MAP.interior && !a.e.party && !a.onScreen) return fieldFight(a);
+    if (FieldB && !a.onScreen) return fieldFight(a);
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -1546,7 +1551,7 @@
   // something that stops a line of sight: a house, a wall, a big prop (water and the map's edge don't)
   function solid(x, y) {
     const b = { x: x - 3, y: y - 3, w: 6, h: 6 };
-    for (const c of boxes) if (overlap(b, c)) return true;
+    for (const c of boxes) if (!c.low && overlap(b, c)) return true;
     for (const c of MAP.blocks || []) if (overlap(b, c)) return true;
     return false;
   }
@@ -1597,7 +1602,9 @@
   // and a little explorer's boxers together
   function fieldJoins(x, a) {
     if (x === a) return true;
-    if (x.e.party || x.e.incident || a.e.incident) return false;
+    if (x.e.incident || a.e.incident) return false;
+    if (MAP.interior) return true; // a room is one fight: everyone in it
+    if (x.e.party) return false;
     if (!!x.e.kid !== !!a.e.kid) return false;
     return Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T;
   }
@@ -1656,13 +1663,16 @@
     });
     const n = units.filter(u => u.team !== 'A').length,
       b = touched && touched.b;
+    const party = groups.some(g => g.e.party);
     const title = b
       ? cap(b.name) + (sides.size > 1 ? ', and company!' : '!')
-      : a.e.kid
-        ? 'Evil boxers!'
-        : groups.length > 1
-          ? groups.length + ' Echo groups close in!'
-          : 'Echoes!';
+      : party
+        ? 'A rival crew!'
+        : a.e.kid
+          ? 'Evil boxers!'
+          : groups.length > 1
+            ? groups.length + ' Echo groups close in!'
+            : 'Echoes!';
     const intro = isKid()
       ? 'Walk, then tap a spell!'
       : sides.size > 1
@@ -1675,7 +1685,12 @@
           winTitle: cap(b.name) + ' Broken',
           win: b.beaten + ' They scatter, leaving their purse and their haul.'
         }
-      : null;
+      : party
+        ? {
+            winTitle: 'The Crew Breaks',
+            win: 'They scatter into the dark streets, leaving their takings behind.'
+          }
+        : null;
     // those in the fight are drawn by the battle, not as they walked
     groups.forEach(g => (g.inFight = true));
     inCrews.forEach(c => (c.inFight = true));
@@ -1822,6 +1837,12 @@
         wins.push(g);
         return;
       }
+      if (g.e.party) {
+        // a rival crew in a room: beaten for good, its packs yours
+        roomState().done = true;
+        gotGold += (MAP.ev || {}).gold || 0;
+        return;
+      }
       cleared[MAP.id + ':' + g.e.id] = Date.now();
       if (g.e.kid) gotGold += KID_BOXER_GOLD;
       else if (g.e.el) {
@@ -1844,7 +1865,7 @@
     }
     if (res.won) {
       toast(
-        (isKid() ? '⚔️ Knocked down!' : '⚔ The street is yours.') +
+        (isKid() ? '⚔️ Knocked down!' : MAP.interior ? '⚔ The room is yours.' : '⚔ The street is yours.') +
           (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
           (gotGold ? ' +' + gotGold + ' gold' : '')
       );
@@ -1852,6 +1873,7 @@
       const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
       wiz.x = p[0];
       wiz.y = p[1];
+      if (MAP.interior) setTimeout(() => takeExit({ to: 'out' }), 50); // thrown out into the street
       groups.forEach(g => {
         g.x = g.tx = g.e.x;
         g.y = g.ty = g.e.y;
@@ -1873,7 +1895,7 @@
     if (Year && !isKid())
       Year.afterFight(folkApi, {
         won: res.won,
-        party: false,
+        party: groups.some(g => g.e.party),
         incident: inc ? inc.e.incident : null,
         map: MAP.id,
         type: MAP.type
@@ -2779,10 +2801,10 @@
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
   // Where it's fought (docs/field-rollout-plan.md, phase 2): on the map (the battlescape), unless it's a set
   // piece on the battle screen (screen:'duel', the user's rule: 1v1 duels and chosen story fights, Ashgrove's
-  // finale), indoors (rooms are phase 3) or has no map under it (`arena`: a charter ambush on the road, phase 4)
+  // finale) or has no map under it (`arena`: a charter ambush on the road, phase 4)
   function battle(o) {
     if (busy || (FieldB && FieldB.active())) return;
-    if (o.screen !== 'duel' && !o.arena && FieldB && !MAP.interior && !FieldB.active()) return storyField(o);
+    if (o.screen !== 'duel' && !o.arena && FieldB && !FieldB.active()) return storyField(o);
     screenBattle(o);
   }
   // a story fight on the map: you (and your companions, unless it's fists only: they keep out of a brawl) and
@@ -7251,6 +7273,14 @@
       if (!a) return false;
       wiz.x = a.x - 60;
       wiz.y = a.y;
+      busy = false;
+      fight(a);
+      return true;
+    },
+    // tests: a room's foes (its Echoes or rival crew) set on you where you stand
+    _touchAny: () => {
+      const a = actors[0];
+      if (!a) return false;
       busy = false;
       fight(a);
       return true;

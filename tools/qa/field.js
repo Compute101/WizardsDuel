@@ -232,6 +232,63 @@ const waitPlan = page =>
     );
   });
   console.log('set piece:', JSON.stringify(report.checks.setPiece));
+  // rooms (rollout phase 3): a room's Echoes and a rival crew are fought on the room's own floor;
+  // the way out is barred while they stand and opens once they're beaten
+  await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForTimeout(3000);
+  const room = async ev => {
+    const ok = await page.evaluate(ev => {
+      const d = Explore._doors().find(d => d.spec && !d.spec.fixed && !d.spec.safe);
+      if (!d) return false;
+      d.spec = Object.assign({}, d.spec, { id: d.spec.id + '#qa' + Math.random(), ev });
+      Explore._enterDoor(d);
+      return true;
+    }, ev);
+    if (!ok) return { result: 'no door' };
+    await page.waitForTimeout(3000);
+    await heal(page);
+    const start = await page.evaluate(() => {
+      const ex = Explore._exit();
+      return {
+        inRoom: /^room:/.test(Explore._mapId()),
+        foes: Explore._actors().length,
+        barred: ex ? Explore._blocked(ex.x + ex.w / 2, ex.y + ex.h / 2) : null,
+        touched: Explore._touchAny(),
+        onMap: FieldBattle.active()
+      };
+    });
+    if (!start.onMap) return Object.assign({ result: 'not on map' }, start);
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    await page.waitForTimeout(500);
+    Object.assign(
+      r,
+      start,
+      await page.evaluate(() => {
+        const ex = Explore._exit();
+        return {
+          after: Explore._mapId(),
+          left: Explore._actors().length,
+          openAfter:
+            /^room:/.test(Explore._mapId()) && ex ? !Explore._blocked(ex.x + ex.w / 2, ex.y + ex.h / 2) : null
+        };
+      })
+    );
+    return r;
+  };
+  report.checks.roomEchoes = await room({ type: 'echoes', el: 'fire', foes: [['echo_fire_weak', 0]] });
+  console.log('room echoes:', JSON.stringify(report.checks.roomEchoes));
+  await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForTimeout(3000);
+  report.checks.roomParty = await room({
+    type: 'party',
+    foes: [
+      ['soldier', 0],
+      ['archer', 0]
+    ],
+    gold: 5
+  });
+  console.log('room party:', JSON.stringify(report.checks.roomParty));
   // the battle-screen errors the page logged (the deliberate one is expected)
   // (and Gilden's 404s: Placeholders.probe asking for art not yet delivered)
   report.errors = errs.filter(e => !/QA: a broken round|status of 404/.test(e.m));
@@ -240,13 +297,14 @@ const waitPlan = page =>
     report.battles.every(r => r.result === 'ended' && allOk(r.restored)) &&
     report.checks.stallRecovered &&
     allOk(report.checks.leaveMidFight) &&
-    ['echo', 'crew', 'kid', 'brawl', 'bravos'].every(
+    ['echo', 'crew', 'kid', 'brawl', 'bravos', 'roomEchoes', 'roomParty'].every(
       k => report.checks[k] && report.checks[k].result === 'ended'
     ) &&
     ['brawl', 'bravos'].every(
       k => report.checks[k].story && report.checks[k].foes.every(d => d >= 2 && d <= 9)
     ) &&
     report.checks.brawl.npcHidden &&
+    ['roomEchoes', 'roomParty'].every(k => report.checks[k].inRoom && report.checks[k].barred) &&
     report.checks.setPiece.screen &&
     !report.checks.setPiece.onMap &&
     !report.errors.length;

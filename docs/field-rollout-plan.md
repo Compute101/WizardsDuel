@@ -269,3 +269,22 @@ everything, instead of a second host for `FieldBattle`.
   meanwhile) and Gilden's bravos (they start 4 tiles off), and checks a `screen:'duel'` set piece still goes
   to the battle screen. The duel engine is the same on both screens, so the balance of a two-foe fight is as
   phase 1 found it.
+
+**Phase 3 (December 2026): rooms.**
+- **Every room fight is on the room's own floor:** `fight` sends Echoes and rival crews in rooms to the
+  battlescape too (`fieldFight`), and `battle()` no longer sends indoor story fights to the battle screen (the
+  Undercroft's smugglers; Beneath the Orrery's finale stays a set piece through `screen:'duel'`).
+- **A room is one fight:** everyone in it joins (`fieldJoins`), whatever the distance; a story's loose Echo
+  still fights alone.
+- **A rival crew broken** marks the room `done` and pays its `gold` (`fieldEnd`); its banner reads "A rival
+  crew!" and the end "The Crew Breaks". A loss throws you out of the room (`takeExit({to:'out'})`), as before.
+- **Small things don't block a shot:** a room's letters, books, crockery, coins and the like (`ITEM_SCALE`) mark
+  their boxes `low`, which `solid()` (line of sight) skips; walking still goes round them. Furniture and
+  partitions block a line as walls do, so doorways matter.
+- **`roomLocked`** still bars the way out while foes stand and opens it once they're beaten.
+- **Seen:** a ruined Cindergate chapel fits the screen with the panel below; in a small room everyone is in reach
+  of everyone, as planned (a brawl). About a fifth of the crew's picks in the QA run were lost to reach or a
+  blocked shot (pews and partitions), which is what furniture is for.
+- **Tests:** `tools/qa/field.js` enters a Cindergate room with Echoes and one with a rival crew, checks the door is
+  barred, fights on the map (`Explore._touchAny()`), and checks the door opens after. Last run: PASS, no errors.
+
