@@ -57,6 +57,13 @@ async function play(page, speeds, maxMs = 420000) {
   }
   return { result: 'TIMEOUT' };
 }
+// the hero back to full HP before a check, so one fight's wounds don't decide the next
+const heal = page =>
+  page.evaluate(() => {
+    const v = Explore._state().vit;
+    for (const k in v) delete v[k]; // no wounds: every wizard at full
+    return Explore._hpNow();
+  });
 const waitPlan = page =>
   page.waitForFunction(() => FieldBattle._state() && FieldBattle._state().phase === 'plan', null, {
     timeout: 90000
@@ -107,12 +114,48 @@ const waitPlan = page =>
   if (await page.evaluate(() => FieldBattle.active())) await play(page, [3]);
   await page.evaluate(() => Explore.enterMap('cindergate'));
   await page.waitForTimeout(3000);
+  const echoHp = await heal(page);
   if (await page.evaluate(() => Explore._touchEcho())) {
     const r = await play(page, [3]);
+    r.hp = echoHp;
     r.restored = await restored(page);
     report.checks.echo = r;
     console.log('echo fight:', JSON.stringify(r));
   }
+  // a crew on the Corvanthe Road charges: its members fight where they walked, its purse is yours if it breaks
+  await page.evaluate(() => Explore.enterMap('corvanthe_road'));
+  await page.waitForTimeout(3000);
+  const crewHp = await heal(page);
+  if (await page.evaluate(() => Explore._touchCrew())) {
+    const r = await play(page, [3]);
+    r.hp = crewHp;
+    r.restored = await restored(page);
+    r.crewsLeft = await page.evaluate(() => Explore._crews().length);
+    report.checks.crew = r;
+    console.log('crew fight:', JSON.stringify(r));
+  } else report.checks.crew = { result: 'no crew' };
+  // a little explorer's evil boxers in Hollowmere: easy, quick cast, and the strollers hurry indoors
+  await page.evaluate(() => {
+    window._ageWas = Profiles.ageOf;
+    Profiles.ageOf = () => 5;
+  });
+  await page.evaluate(() => Explore.enterMap('hollowmere', 'west'));
+  await page.waitForTimeout(3000);
+  const kidHp = await heal(page);
+  const before = await page.evaluate(() => Explore._strollers().filter(s => !s.home).length);
+  if (await page.evaluate(() => Explore._touchEcho())) {
+    await page.waitForTimeout(4000);
+    const after = await page.evaluate(() => Explore._strollers().filter(s => !s.home).length);
+    const quick = await page.evaluate(() => !!(exploreFight && exploreFight.easy));
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    r.strollers = { before, after };
+    r.hp = kidHp;
+    r.quick = quick;
+    report.checks.kid = r;
+    console.log('kid boxers:', JSON.stringify(r));
+  } else report.checks.kid = { result: 'no boxers' };
+  await page.evaluate(() => (Profiles.ageOf = window._ageWas));
   // the battle-screen errors the page logged (the deliberate one is expected)
   report.errors = errs.filter(e => !/QA: a broken round/.test(e.m));
   console.log('errors', report.errors.length, JSON.stringify(report.errors.slice(0, 5)));
@@ -120,6 +163,7 @@ const waitPlan = page =>
     report.battles.every(r => r.result === 'ended' && allOk(r.restored)) &&
     report.checks.stallRecovered &&
     allOk(report.checks.leaveMidFight) &&
+    ['echo', 'crew', 'kid'].every(k => report.checks[k] && report.checks[k].result === 'ended') &&
     !report.errors.length;
   console.log(pass ? 'PASS' : 'FAIL');
   fs.writeFileSync(path.join(OUT, 'field.json'), JSON.stringify(report, null, 1));

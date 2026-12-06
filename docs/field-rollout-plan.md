@@ -120,7 +120,7 @@ it's gone.
 
 ## Phase 1: Echoes and warbands outdoors
 
-- Echoes fight where they stand, as in the trial. **Who joins** (`FIELD_JOIN` 8 tiles): every Echo group, and
+- Echoes fight where they stand, as in the trial. **Who joins** (`FIELD_JOIN` 6 tiles): every Echo group, and
   hostile crews as a side of their own (three-way fights already work); toll crews keep out unless it's their toll
   you refused.
 - A warband fight: its members walk the map already, so they start where they are; a hired wizard leads them.
@@ -222,5 +222,25 @@ everything, instead of a second host for `FieldBattle`.
   with it." `exploreFight.low`, `allyHp`, `info.hpEnd` and the field's `res` all report the lows.
 - **`screen:'duel'`** on `battle()` (the finale passes it); `spar()` passes `spar:true` to the battle screen.
 
-Still to do from phase 0: `engage` (one way in), `placeFoes`, bystanders, dropping `fieldMode`. They go in with
-phases 1 and 2, which are the first to need them.
+**Phase 1 (December 2026): Echoes, crews and boxers outdoors.**
+- **No switch:** the session-only `fieldMode` is gone. `fight(a)` sends every fight that breaks out outdoors on
+  an Explore map to `fieldFight`: an Echo you touch, a crew (a toll crew's Fight, walking off from a toll, a
+  hostile crew's charge), a story's loose Echo (the Year's incidents and beat 1: a single Echo, but it's on the
+  map, so it's fought there) and a little explorer's evil boxers. Rooms still go to the battle screen
+  (`afterFight`) until phase 3; a field fight that can't start falls back to it (`a.onScreen`).
+- **Who joins** (`fieldJoins`, `FIELD_JOIN` 6 tiles from what you touched): Echo groups as one side; hostile
+  crews (not clashing, not leaving you be after a toll) each as a side of their own; a toll crew only when
+  it's yours; a story's Echo only on its own; boxers only with boxers. The side you touched is team B.
+- **Where they start:** Echo groups where they stood, a crew where it walked (leader in front, the rest on his
+  `trail`), both pushed 3 tiles off you. `inFight` stops Explore drawing them as walkers meanwhile.
+- **Bystanders:** `clearStreet` sends every stroller running to the nearest door (they keep walking during the
+  fight; none come out until it's over); townsfolk standing about keep their tiles (`fieldApi.blocked`).
+- **Settling** (`fieldEnd`): wounds (a little explorer keeps none), allies, cleared groups and spill, boxers'
+  coins, a story Echo's `onWin`, a wiped-out crew broken and robbed (`afterBandFight(…, true)`), and on a loss
+  the first crew still standing robs you; `Year.afterFight` hears of it.
+- **Tests:** `tools/qa/field.js` adds a crew on the Corvanthe Road and a little explorer's boxers in Hollowmere
+  (strollers indoors, Quick cast on); hooks `Explore._touchCrew()`, `_strollers()`, `_wizTile()`.
+  `tools/qa/field_sim.js` plays the same fights on both screens (balance below).
+
+Still to do from phase 0: `engage` (one way in for story fights) and `placeFoes` go in with phase 2, the first
+to need them.
