@@ -240,7 +240,14 @@ everything, instead of a second host for `FieldBattle`.
   the first crew still standing robs you; `Year.afterFight` hears of it.
 - **Tests:** `tools/qa/field.js` adds a crew on the Corvanthe Road and a little explorer's boxers in Hollowmere
   (strollers indoors, Quick cast on); hooks `Explore._touchCrew()`, `_strollers()`, `_wizTile()`.
-  `tools/qa/field_sim.js` plays the same fights on both screens (balance below).
+  `tools/qa/field_sim.js` plays the same fights on both screens.
+- **Balance** (a random graduate alone at full HP, the Normal AI playing it; battle screen 80–200 fights, map
+  6–20): one weak Echo 100% / 100%; a level-1 pair 50% / 45% (20 on the map); a strong level-2 Echo 3% / 0%;
+  a level-2 trio and a crew led by a hired Zakkit 0% / 0%; soldier, archer and halberdier at level 1 92% / 80%
+  (20 on the map, 17 rounds against 11: the crew's reach). Within the noise, so no numbers changed. What did
+  change is who joins: at `FIELD_JOIN` 8 a Cindergate fight averaged 3.4 Echoes (up to 7; the Crucible 4.1, up
+  to 8), against the 2 the battle screen faced, and a graduate at the gate lost to five in three rounds; the
+  groups stand 6–8 tiles apart, so 6 lets only groups that have wandered together join.
 
 Still to do from phase 0: `engage` (one way in for story fights) and `placeFoes` go in with phase 2, the first
 to need them.
