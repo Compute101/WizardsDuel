@@ -4,7 +4,7 @@
 'use strict';
 const P = require('../../js/explore_pieces.js');
 const { T } = P;
-const GRASSY = ['G', 'd', 'a', 'e', 'S', 'L', 'J']; // ground scatter may stand on: grass, worn grass, ash, ash dirt, snow, Elfhome's floor and grass
+const GRASSY = ['G', 'd', 'a', 'e', 'S', 'L', 'J', 'n']; // ground scatter may stand on: grass, worn grass, ash, ash dirt, snow, Elfhome's floor and grass, Anvilmoot's snowy scree
 
 class MapBuilder {
   constructor(rects, { id, name, cols, rows, seed }) {

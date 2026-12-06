@@ -280,7 +280,67 @@
     gdSide2: 0.48,
     gdSide3: 0.48,
     gdSide4: 0.48,
-    gdSide5: 0.48
+    gdSide5: 0.48,
+    // Anvilmoot (sheets 42, 43, 46, 47; tools/mapgen/anvilmoot.js). Its buildings are drawn up from the first sheets'
+    // scale so a dwarf door still takes a wizard (about 1.2 wizards tall); small things come down to size.
+    amGreatGate: 0.85,
+    amCliff: 0.85,
+    amCliffWindows: 0.85,
+    amCliffCorner: 0.85,
+    amHouse1: 0.85,
+    amHouse2: 0.85,
+    amHouse3: 0.85,
+    amMootHall: 0.85,
+    amSmithy: 0.85,
+    amLodge: 0.85,
+    amStable: 0.85,
+    amStableEnd: 0.85,
+    amStableBack: 0.85,
+    amStallShut: 0.85,
+    amStallOpen: 0.85,
+    amWormShed: 0.75,
+    amStall: 0.75, // the market stall: counter at chest height
+    amAleBarrels: 0.4,
+    amOreCrates: 0.4,
+    amIngots: 0.4,
+    amCartCoal: 0.45,
+    amCartGold: 0.45,
+    amLanternPost: 0.55,
+    amFounders: 0.7,
+    amPine1: 0.9,
+    amPine2: 0.9,
+    amDeadPine: 0.9,
+    amFeedTrough: 0.6,
+    amWaterTrough: 0.6,
+    amHayRack: 0.5,
+    amMuckHeap: 0.5,
+    amBarrow: 0.45,
+    amBales: 0.5,
+    amWormBucket: 0.35,
+    amSaddleRack: 0.5,
+    amHarness: 0.55,
+    amBadgerPool: 0.7,
+    amRecords: 0.55,
+    amPotions: 0.4,
+    amWormBed1: 0.55,
+    amWormBed2: 0.55,
+    amWormBedDug: 0.55,
+    amPenStraw: 0.53, // one tile
+    amPenMud: 0.53,
+    // the ore line (sheet 46): a cart's wheels on the rails
+    amTrackV: 0.48,
+    amTrackH: 0.48,
+    amTrackDiag: 0.48,
+    amTrackDiag2: 0.48,
+    amTrackDiagB: 0.48,
+    amTrackCurveSE: 0.48,
+    amTrackCurveWNE: 0.48,
+    amTrackCurveWS: 0.48,
+    amTurntable: 0.58,
+    amSwitch: 0.58,
+    amCartShed: 0.55,
+    amBuffer: 0.5,
+    amBufferAngle: 0.5
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -331,6 +391,30 @@
     slipHull: [{ w: 0.9, h: 0.35 }],
     timberStack: [{ w: 0.9, h: 0.4 }],
     tarBarrels: [{ w: 0.85, h: 0.35 }],
+    // Anvilmoot (tools/mapgen/anvilmoot.js)
+    amGreatGate: [{ w: 0.95, h: 0.3 }],
+    amCliff: [{ w: 1, h: 0.4 }],
+    amHouse: [{ w: 0.9, h: 0.3 }],
+    amMootHall: [{ w: 0.92, h: 0.3 }],
+    amSmithy: [{ w: 0.9, h: 0.3 }],
+    amLodge: [{ w: 0.9, h: 0.3 }],
+    amStable: [{ w: 0.98, h: 0.3 }],
+    amStall: [{ w: 0.86, h: 0.3 }],
+    amWormShed: [{ w: 0.9, h: 0.3 }],
+    amWormBed: [{ w: 0.95, h: 0.45 }],
+    amCartShed: [
+      { ox: 0.08, w: 0.14, h: 0.3 },
+      { ox: 0.92, w: 0.14, h: 0.3 }
+    ], // its corner posts: the tracks run in under it
+    amPaddock: [{ w: 1, h: 14 }],
+    amBadgerPool: [{ w: 0.9, h: 0.5 }],
+    amTerrace: [{ w: 1, h: 18 }],
+    amFounders: [{ w: 0.7, h: 18 }],
+    amWell: [{ w: 0.8, h: 0.3 }],
+    amPine: [{ w: 0.22, h: 12 }],
+    amDeadPine: [{ w: 0.2, h: 12 }],
+    amLanternPost: [{ ox: 0.25, w: 0.25, h: 10 }],
+    amBannerPole: [{ w: 0.3, h: 10 }],
     // Elfhome (sheets 27 and 28, tools/mapgen/elfhome.js)
     efHeartTree: [{ w: 0.42, h: 40 }],
     efTalan: [{ w: 0.28, h: 16 }],
@@ -708,6 +792,65 @@
       [0.4, 0.69]
     ],
     efLantern: [[0.74, 0.47, 'lamp']],
+    // Anvilmoot (fractions of the piece's size): windows, braziers, lanterns, the forge
+    amGreatGate: [
+      [0.3, 0.76, 'lamp'],
+      [0.7, 0.76, 'lamp']
+    ],
+    amCliffWindows: [
+      [0.27, 0.62],
+      [0.5, 0.62],
+      [0.73, 0.62]
+    ],
+    amHouse1: [
+      [0.18, 0.66],
+      [0.82, 0.66]
+    ],
+    amHouse2: [
+      [0.25, 0.62, 'lamp'],
+      [0.75, 0.62, 'lamp']
+    ],
+    amHouse3: [
+      [0.2, 0.68],
+      [0.8, 0.68]
+    ],
+    amMootHall: [
+      [0.5, 0.36],
+      [0.2, 0.86, 'lamp'],
+      [0.8, 0.86, 'lamp']
+    ],
+    amSmithy: [[0.47, 0.72, 'lamp']],
+    amLodge: [
+      [0.24, 0.62],
+      [0.76, 0.62],
+      [0.33, 0.6, 'lamp'],
+      [0.67, 0.6, 'lamp']
+    ],
+    amStable: [
+      [0.13, 0.56, 'lamp'],
+      [0.37, 0.56, 'lamp'],
+      [0.62, 0.56, 'lamp'],
+      [0.87, 0.56, 'lamp']
+    ],
+    amStallShut: [
+      [0.08, 0.45, 'lamp'],
+      [0.92, 0.45, 'lamp']
+    ],
+    amStallOpen: [
+      [0.08, 0.45, 'lamp'],
+      [0.92, 0.45, 'lamp']
+    ],
+    amWormShed: [
+      [0.2, 0.62],
+      [0.73, 0.62]
+    ],
+    amCartShed: [
+      [0.28, 0.5, 'lamp'],
+      [0.5, 0.5, 'lamp'],
+      [0.73, 0.5, 'lamp']
+    ],
+    amLanternPost: [[0.83, 0.62, 'lamp']],
+    amTurntable: [[0.32, 0.07, 'lamp']],
     // Gilden (fractions of the piece's size)
     palace: [
       [0.5, 0.54],

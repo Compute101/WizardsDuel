@@ -75,8 +75,9 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **A cub takes a real-world week to grow up.** Care for it **every day** for a good result, but no more than
   about **10 real-world minutes a day**: feed it, water it, muck out, keep it with its mother, a potion if it's
   sick. So it runs on the real clock (the save keeps the date of each day's care), not the game's day and night.
-- **Anvilmoot needs art first**: the briefs are in `docs/art-prompts.md` (2. Places, "Anvilmoot, the great hold":
-  sheets 42–45, a backdrop, the Badgermaster and her people).
+- **Anvilmoot's map is built** (December 2026, `tools/mapgen/anvilmoot.js`): the pens are in its west (stable,
+  paddock, cub stalls with straw and mud pens, the lodge, the worm farm), with the Badgermaster, the groom and a
+  rider standing there. Next: the badger game itself on that map.
 
 - **What a grown badger is for** (and the breed matters): the dwarves use them as **work animals** (hauling ore
   carts, timber, loads), **ride them into battle** (the riders' two-seat saddle frame), or keep one as **a mount for
@@ -121,8 +122,8 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   `sprites/folk/source/am_<badgermaster|groom|rider|thane>.png`, cut by
   `python3 tools/cut_townsfolk.py` into `sprites/folk/am_*.png` with faces `portraits/small/am_*.jpg`.
 - **Anvilmoot** (sheets 42–47 and the backdrop, `backgrounds/anvilmoot.jpg`): cut by `python3 tools/cut_ruins_tileset.py
-  --sheet <n>` into `sprites/ruins/ruins42..47` and listed in Explore's `ATLAS_NAMES`, but no map places them yet
-  (`tools/mapgen/anvilmoot.js` is to write). Pieces are `am*`: the hold's face (`amGreatGate`, `amCliff`,
+  --sheet <n>` into `sprites/ruins/ruins42..47` and listed in Explore's `ATLAS_NAMES`; `tools/mapgen/anvilmoot.js` places them (all but sheet 44's insides,
+  the stable back and end, the stair, landing, rail pieces and the diagonal track). Pieces are `am*`: the hold's face (`amGreatGate`, `amCliff`,
   `amCliffWindows`, `amCliffCorner`, `amStair`, `amLanding`, `amTerrace`, `amHouse1..3`, `amMootHall`, `amSmithy`,
   rails and carts, well, stall, barrels, ingots, ore crates, banner pole, the founders' stone, lantern post,
   boulders, pines), the pens (`amStable` / `amStableEnd` / `amStableBack`, `amStallShut` / `amStallOpen`,
@@ -133,7 +134,7 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   `amFloor` / `amFloorKnot`), ground edge sets onto grass (`tr_granite_*`, `tr_snowrock_*`, `tr_mpath_*`: need
   `EDGE_SET` entries and ground letters when the map is built), track (`amTrackV` / `H`, three diagonals, three
   curves) and the yard (`amTurntable`, `amSwitch`, `amCartShed`, `amBuffer`, `amBufferAngle`). Drawn at about the
-  first sheets' scale (a dwarf house about a cottage); check `KIND_SCALE` against a wizard once a map uses them,
-  and the room pieces (sheet 44) against the room sheets' `FS`. The cutter keeps the dark insides of the open
+  first sheets' scale (a dwarf house about a cottage); `KIND_SCALE` set against a wizard on the map (buildings 0.85),
+  and check the room pieces (sheet 44) against the room sheets' `FS`. The cutter keeps the dark insides of the open
   stall and the sheds (`NO_HOLES`) and fades the feast table's candle halos (`SOFT_GLOW`).
 - **Nothing more wanted** for Anvilmoot; the delivered prompts are in `docs/art-prompts-archive.md`.

@@ -184,6 +184,8 @@ settled Varg, some of whom sail with the pirates), on a road from Corvanthe. Thr
 the Anvilfells, each with a mountain path up from a mining town: **Stonedeep?** (above Copperhythe),
 **Anvilmoot?** (the greatest, which named the range; above Varg's Delve) and **Coldforge?** (over the Grey
 Sea, above Tinwell). Outsiders get as far as their gatehouses.
+**Anvilmoot is built** (December 2026) as a walkable map of what stands outside its Great Gate, with the King
+Badger pens; its road runs up from Copperhythe until Varg's Delve is on the map (CLAUDE.md, "Anvilmoot").
 
 **Gilden is built** (step 1, November 2026): the city with its docks, the three great houses and Thessaly's
 fallen one, standing with each, caravan charters on the Ore Road with house-paid ambushes, and the passage

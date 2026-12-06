@@ -405,6 +405,63 @@
         '"Ulfvik is four days up the coast road, past Wolfmouth. Come with gifts, if you come. And not with a sword out. We remember."'
       ]
     },
+    // Anvilmoot's folk, outside the Great Gate and at the King Badger pens (the user's art, cut by
+    // tools/cut_townsfolk.py; names are old-tongue words from js/names.js: Ambare amber, Kopar copper, Rubi ruby,
+    // Or gold, Khanvil anvil). The badger game itself is still to build (docs/badger-design.md).
+    am_thane: {
+      kind: 'local',
+      title: 'The Thane of Anvilmoot',
+      name: 'Or Khanvil',
+      scale: 0.75,
+      sprite: 'sprites/folk/am_thane.png',
+      face: 'am_thane',
+      lines: [
+        'An old dwarf in a crown worked like an anvil stands before the Great Gate, hammer of office on his shoulder, hearing a quarrel about a cart. He settles it in four words and turns to you. "A wizard. At my gate. Say what you came for, and say it short."',
+        '"The hold is shut to outsiders, as it has been since the first stone was cut. That is not unfriendliness." He considers. "It is partly unfriendliness."',
+        '"Since the white day the stone has been restless. Stonedeep has it worst: elementals in the old workings. My cousin there has given young Durin leave to dig a new delve. If you are the wizard he wrote for, go up the path to Stonedeep and make yourself useful."',
+        '"Look at the badgers, if you like. Every hold has ponies. Only Anvilmoot has King Badgers." The beard moves; it may be a smile. "Do not touch them."'
+      ]
+    },
+    am_badgermaster: {
+      kind: 'local',
+      title: 'The Badgermaster',
+      name: 'Ambare Ghrain',
+      scale: 0.72,
+      sprite: 'sprites/folk/am_badgermaster.png',
+      face: 'am_badgermaster',
+      lines: [
+        'A grey-haired dwarf woman with a goad in one hand and a bucket of something moving in the other. "Worms. Don\'t look so sorry for them. A King Badger eats forty of these a day, and a cub eats more." She jerks her head at the paddock. "Mind the gate."',
+        '"Soot, Smoke and Tinder. Strong, swift and clever, and each line has its own colours. White, silver, blue, grey, gold. Nine coats in the book, back nine generations." She taps the lodge door. "The book is not for reading."',
+        '"Every badger has a favourite element. Fire, ice, water, whatever. Cast it near them and they settle like a cat by a hearth. Cast the opposite and you had better have a skin on." She looks you over. "You\'d last about a minute."',
+        '"Cubs take a week to grow, and they need you every day of it. Feed, water, muck out, keep them with their mother. Miss a day and they remember." A grunt. "Come back when I\'ve need of a wizard. I will have."'
+      ]
+    },
+    am_groom: {
+      kind: 'local',
+      title: 'A Badger Groom',
+      name: 'Kopar',
+      scale: 0.72,
+      sprite: 'sprites/folk/am_groom.png',
+      face: 'am_groom',
+      lines: [
+        'A young dwarf with a copper beard and straw in it leans on his fork. "Mucking out. Every day. They\'re very clean animals, King Badgers." He looks at the heap. "It\'s just there\'s a lot of them."',
+        '"The Smoke sow bit me last week. Not hard. That\'s how you know she likes you." He shows you a scar like a crescent moon. "That\'s the one that didn\'t like me."',
+        '"Wild ones, up in the Spine, they\'re twice the size. Nobody grooms those."'
+      ]
+    },
+    am_rider: {
+      kind: 'local',
+      title: 'A Badger Rider',
+      name: 'Rubi Zmuid',
+      scale: 0.74,
+      sprite: 'sprites/folk/am_rider.png',
+      face: 'am_rider',
+      lines: [
+        'A dwarf in mail with a badger-crested helm and red braids checks the straps on a saddle frame as wide as a door. "Badger riders of Anvilmoot. We ride the Smoke line: swift. You can\'t outrun one, and you can\'t hide from its nose."',
+        '"A crossbow, because you can\'t swing an axe from up there without taking your own badger\'s ear off. Ask me how I know."',
+        '"Ponies are for Coldforge." She sniffs. "They\'ve got the sea. We\'ve got these."'
+      ]
+    },
     // the ostler by the East Road: sells you a horse (api.buyHorse), which halves your time on the world map's roads
     ostler: {
       kind: 'local',
@@ -672,6 +729,7 @@
               mq.asked = true;
               api.reveal('copperhythe');
               api.reveal('stonedeep');
+              api.reveal('anvilmoot');
               api.save();
               say(
                 '"Good." He hands it over. "North up the Ore Road to Copperhythe, then the mountain path. Show the letter at the gatehouse. Don\'t touch anything you didn\'t dig." He picks up the hinge again. "And Durin\'s banned from Air. You\'re not. That\'s why he wrote."'

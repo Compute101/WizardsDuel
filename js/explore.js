@@ -82,7 +82,7 @@
   // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
-  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
+  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome', 'anvilmoot']);
   const KID_PLACES = [
     'wrenford',
     'hollowmere',
@@ -91,7 +91,9 @@
     'moriquende',
     'eynham',
     'lantern',
-    'chepstead'
+    'chepstead',
+    'copperhythe',
+    'anvilmoot'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
@@ -437,6 +439,13 @@
             return 'elfGrass';
           case 'Y':
             return 'tr_elfpath_11';
+          // Anvilmoot (sheet 45): granite paving, snowy scree, the mountain path
+          case 'g':
+            return 'tr_granite_11';
+          case 'n':
+            return 'tr_snowrock_11';
+          case 'm':
+            return 'tr_mpath_11';
           case 'v':
             return null;
           default:
@@ -634,7 +643,7 @@
   // (ExploreBands.clashOdds); a winning crew takes the spill and may lose a member, a losing one is broken.
   // Toll crews stop you and ask for gold or spill; hostile ones charge. bandState[id] (saved): beaten (time),
   // lost (fallen members), gold, spill, tollUntil, met.
-  const ROAD_KINDS = 'RMcPfDFY';
+  const ROAD_KINDS = 'RMcPfDFYgm';
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let roadSet = null,
     roadList = [];
@@ -1456,6 +1465,7 @@
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
     elfhome: 'forest',
+    anvilmoot: 'anvilmoot', // the user's painting of the Great Gate and the badger pens
     spirewatch: 'spirewatch',
     conductory: 'spirewatch',
     collegium: 'collegium',
@@ -3383,7 +3393,10 @@
     S: { set: 'snow', out: c => c !== 'S' },
     F: { set: 'flood', out: c => c !== 'F' && c !== 'W' },
     X: { set: 'wound', out: c => c !== 'X' },
-    Y: { set: 'elfpath', out: c => c !== 'Y' }
+    Y: { set: 'elfpath', out: c => c !== 'Y' },
+    g: { set: 'granite', out: c => 'GdJLn'.includes(c) },
+    n: { set: 'snowrock', out: c => c !== 'n' },
+    m: { set: 'mpath', out: c => 'GdJLn'.includes(c) }
   };
   function edgeTile(E, x, y, r) {
     const k = groundKind,
@@ -3490,6 +3503,9 @@
       c: '#6a6560',
       f: '#857b70',
       S: '#dfe6f0',
+      g: '#9a9088',
+      n: '#c8ccd0',
+      m: '#7a6248',
       F: '#2f6a78',
       X: '#7a2ab0',
       L: '#4a4a26',
@@ -4031,7 +4047,7 @@
       inn = null;
     if (!l) {
       label = 'Travel';
-    } else if (isHere && l.kind === 'hold') {
+    } else if (isHere && l.kind === 'hold' && !l.map) {
       const mq = quests.mine || {};
       label = '⛏ Go down into the Delve';
       can = !!window.Mine && !!hero && !!mq.asked;
@@ -4078,7 +4094,7 @@
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
     // a hold has a guest-hall too
-    if (isHere && l.kind === 'hold' && (quests.mine || {}).asked) {
+    if (isHere && l.kind === 'hold' && !l.map && (quests.mine || {}).asked) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       el.wpInn.hidden = false;
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
@@ -4090,7 +4106,7 @@
     if (!l || worldBusy) return;
     const here = hereLoc();
     if (here && l.id === here.id) {
-      if (l.kind === 'hold') {
+      if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
           const st = stabling(),
             t = sleep(1);
@@ -4117,7 +4133,7 @@
       addTime(j.hours * 60);
       found.add(j.stop.id);
       worldBusy = false;
-      if (j.stop.kind === 'inn' || j.stop.kind === 'hold') {
+      if (j.stop.kind === 'inn' || (j.stop.kind === 'hold' && !j.stop.map)) {
         roadAt = j.stop.id;
         worldSel = j.stop;
         worldView = { cx: j.stop.x, cy: j.stop.y };
@@ -6605,6 +6621,9 @@
     L: 'elfFloor',
     J: 'elfGrass',
     Y: 'tr_elfpath_11',
+    g: 'tr_granite_11',
+    n: 'tr_snowrock_11',
+    m: 'tr_mpath_11',
     S: 'tr_snow_11',
     F: 'tr_flood_11',
     X: 'tr_wound_21',
