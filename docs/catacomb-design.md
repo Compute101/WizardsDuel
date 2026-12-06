@@ -1,7 +1,7 @@
 # The Ossuary Crusade? — design
 
-Nothing is built yet; this is the plan. Names with a "?" are placeholders. The user's answers go under
-"Decided" as they come in.
+Build step 1 is built (see "As built" at the end), with stand-in art drawn on the canvas; the rest is the
+plan. Names with a "?" are placeholders. The user's answers go under "Decided" as they come in.
 
 A squad-tactics minigame in the catacombs of the Gravemarches: five knights of the Lumen Hierarchy in
 warded plate, carrying staves that fire arcane bolts, push down narrow tunnels of bone while ghosts
@@ -142,8 +142,10 @@ and the Censer-bearer are the Order's own, named, and stay dead.
 
 **The staff:** each shot is a burst of arcane orbs (the existing `arcaneOrb` look). Range is the light
 cone. A shot kills a shade on a good roll, a revenant only with several.
-- **Bearing down:** firing again at the same tile, without moving or turning, gets more accurate each
-  time (the squad's reason to hold still and the ghosts' reason to rush).
+- **Bearing down:** each shot fired without moving or turning is more accurate than the last (the
+  squad's reason to hold still and the ghosts' reason to rush). As built it counts shots since the knight
+  last moved or turned, not shots at one tile: shades move a tile every third of a second, so "the same
+  tile" never came up.
 - **The staff gutters?:** sustained fire can overload the staff's charge. A guttered staff won't fire
   until it's **rekindled**: a two-glyph tap from Arcane's set (`Ω ∞ Ψ θ`) in the Arcana alphabet, with
   time still running (the Inferno minigame's keyboard, cut down to a quick in-battle strip). Miss and
@@ -335,3 +337,59 @@ The whole game is played on one top-down map of the level; there's no first-pers
    user's.
 3. **Where in Explore:** a Hierarchy questline once the Mainland exists, or reached earlier (Mary
    finds you in Gilden?).
+
+## As built (December 2026)
+
+Build step 1, playable from 🧪 Test → ⚰ Ossuary Crusade (`Catacomb.open()`), with placeholders for all
+its art (the user's call: "make it with placeholders for the time being").
+- **Engine** `js/catacomb_engine.js` (`CatacombEngine`, pure, runs in Node, every number in `N` at the
+  top): a tile grid from strings (`#` rock, `B` ossuary, `.` floor, `S` grave shaft, `L` landing, `A`
+  anchor, `X` shrine); five knights (`LANCE`: you as Confessor, Mary as Preceptor, Brother Cuthwin and
+  Sister Ysmay as Star-Knights, Brother Halloran the Censer-bearer); four facings, a 90° turn
+  `TURN` 0.6 s, a tile `WALK` 1 s, turn before stepping; orders through `order(S, id, {type})`: `move`
+  (with an optional `face` on arrival), `face`, `faceAt`, `vigil`, `stop`, `holyfire`, `radiant`,
+  `rally`. Light cones (`coneOf`: `LIGHT` 8 tiles, ±`CONE` 42°, walls stop them; the censer only glows
+  round him) feed `S.lit`. Knights fire on their own at the nearest ghost ahead in their light
+  (`fight`): reaction `REACT` 0.45 s (`VIGIL_REACT` 0.12 on Vigil), `HIT` 0.5 a shot, +`BEAR` 0.07 a
+  shot without moving or turning (bearing down, up to 0.8), − range, − walking, − Vigil; no shooting
+  through a brother (`clearOfKnights`) or at the glow beside him (`ahead`). Plate takes 2 touches (Mary 3);
+  a ghost at a knight rolls every `MELEE_GAP` 0.9 s by where it is (`MELEE`: front 35% touch / 45% laid,
+  side 60 / 15, back 80 / 5; Mary +14 points of Guard). Knights path round each other and squeeze past a
+  brother standing still.
+- **The Unquiet:** shades only so far. They rise up the shafts as **cold spots** (`spawn`, a group of
+  1–3 or a false chill) that creep toward the lance unseen and turn real when light (or a knight) touches
+  them (`reveal`); a shade out of the light `FADE` 4 s fades back to a cold spot. They hunt along a
+  shared path field (`buildField`, Dijkstra from the knights) that costs lit tiles and Holy Fire extra,
+  so they go round the light when they can, and **seep** through ossuary walls at `SEEP_STEP` 2 s a tile.
+  The **Reliquary** shows cold spots within `RELIQUARY` 12 tiles of Mary (`coldSpots`), none if she's down.
+- **The Stillness:** `STILL_MAX` 100, drains `STILL_DRAIN` 7 a second while stopped (`pauseTick`),
+  refills 1.25 a second while time runs; run dry and you can't stop until it's back to 33 (`canPause`).
+- **Specials:** Holy Fire (`holyFire`: 6 charges, a tile within 4 that he can see plus its neighbours,
+  burns 6 s, lays a ghost in it with 80% a second, reveals cold spots, lights the dark); Mary's Radiant
+  (once: lights everything within 6 for 5 s) and Rally (once: the Stillness full).
+- **Missions 1 and 2** (`MISSIONS`, hand-built maps): **The Bone Gate** (reach the shrine; the
+  Translation opens `TRANSLATE` 15 s later and takes home only the knights on the gold floor) and
+  **Consecrate the Crossing** (a knight in the crossing for 3 minutes, spawns quickening toward the end,
+  then 5 s to get in). The landing sometimes sets a knight down a few tiles off, facing anywhere. You
+  falling fails the mission; a knight left off the anchor is lost. Score: time, knights lost, ghosts laid,
+  Stillness left.
+- **Screen** `js/catacomb.js` + `css/catacomb.css`: setup (your wizard from the roster but Mary and
+  Daveron, the mission, best scores; `localStorage` `wd-catacomb`), Mary's briefing, then the map on a
+  canvas: the map drawn once per mission (`buildMapCanvas`), darkness where no staff shines, the cones as
+  soft light, cold spots pulsing, ghosts only where lit or touching a knight, knights as plate from above
+  (trim: yours in your wizard's colour, Mary gold with the Reliquary on her back, the Censer bronze with
+  his censer swinging), bolts like falling stars, violet embers where a ghost is laid, the Translation's
+  glyph ring. Tap a knight (or 1–5) to select, tap floor to walk, tap a ghost to face it, the arrow pad
+  or arrow keys to face, 👁 Vigil (V), ✋ Halt, 🔥 Holy Fire (H, then tap), ✸ Radiant, 🙏 Rally; ⏸ or
+  Space for the Stillness; drag to pan, pinch or wheel to zoom; the camera follows the selected knight.
+  The squad bar shows each knight's face in a steel helm frame (the stand-in for the armoured portrait),
+  HP and what he's doing; a knight falling is a framed close-up over the map. No music yet (the title
+  theme fades out, `titleMusic`).
+- **Sim** `node tools/catacomb_sim.js [games] [careless,careful]`: last run (100 games) The Bone Gate
+  careless 70%, careful 92% (a tutorial); Consecrate the Crossing careless 0%, careful 73% with 0.3
+  knights lost a win (target 60–70%).
+- **Art:** every piece is a stand-in, registered in `js/placeholders.js` (ids `cc_*`) and prompted in
+  `docs/art-prompts.md`, section 3 (also an Artifact page with copy buttons, "Ossuary Crusade art").
+  Figures come on flat green or black into `sprites/catacomb/source/`; the cutter that makes
+  `sprites/catacomb/<name>.png` is written when the first arrive.
+

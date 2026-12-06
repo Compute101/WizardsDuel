@@ -4780,6 +4780,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
+    const cc = document.getElementById('cc-screen'); // the Ossuary Crusade is quiet for now (js/catacomb.js)
     if (
       t &&
       t.classList.contains('active') &&
@@ -4787,7 +4788,8 @@
       !(wk && wk.classList.contains('active')) &&
       !(fr && fr.classList.contains('active')) &&
       !(mn && mn.classList.contains('active')) &&
-      !(sl && sl.classList.contains('active'))
+      !(sl && sl.classList.contains('active')) &&
+      !(cc && cc.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
