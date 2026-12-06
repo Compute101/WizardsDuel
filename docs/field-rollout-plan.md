@@ -6,14 +6,15 @@ line of sight, team AI, orders) becomes how fights in the game are played. **The
 - **Battlescape:** every fight with more than one opponent, and every fight that breaks out on the map (Echoes,
   warbands, crews, ambushes), however many foes.
 - **Duel screen:** 1v1 duels (the Duel menu's Arcade, 2 Player, Training, Practice and the Tutorial) and
-  **certain story fights**, chosen one by one (the list below).
+  **certain story fights**, chosen one by one (the list below). Spars and boxing matches are a form of duel, so they're all
+  on the duel screen.
 - **No switching:** each fight's screen is fixed by the fight itself. There is no option, no toggle, nothing the
   player can change.
 
 ## Which story fights stay on the duel screen
 
 A story fight on the duel screen carries `screen:'duel'` where it's called; anything without it goes to the
-battlescape. The proposed list (all one opponent, set pieces in the University; the user to confirm):
+battlescape. The list (agreed: spars and boxing matches are duels):
 
 | Fight | Where in the code |
 |---|---|
@@ -69,7 +70,8 @@ fights that use it move over:
 - **`text`** (win / lose titles and lines) and `onWin` / `onLose`: the field's end panel (`renderPanel(won)`)
   needs to show them.
 - **Wounds rule:** after a won battle-screen fight you keep the **lowest** HP you fell to (`exploreFight.low`);
-  a field fight keeps the HP you **end** on. One rule for both (question 3).
+  a field fight keeps the HP you **end** on. Decided: healing in a fight is **temporary** on both screens (see
+  Temporary healing below).
 - **Survival waves** (`waveCleared`, the breather, `nextWave`) and profile recording (`recordMulti`).
 - **More than one human** (2 v 2 and 3–4 Wizards hot-seat): the field plans for one hero only.
 
@@ -77,6 +79,25 @@ fights that use it move over:
 the player chooses; it logs an error so the fault gets fixed.
 
 ---
+
+## Temporary healing (decided)
+
+The user's rule: healing in a fight that carries wounds is temporary. It keeps you standing for the fight, then
+it's gone.
+
+- Every seat whose wounds carry (the hero, allies, wizard companions, the Front Lines' conscripts) tracks its
+  **low**: the lowest HP it has fallen to this fight (`exploreFight.low` does it for the hero today, in
+  `battleLoop`; move it into the engine per seat, `st.lowHp`, updated wherever HP drops).
+- HP above the low is **temporary HP**. The HP bar draws the part between the low and the current HP in a
+  different shade (a pale gold or green over the red, with a fine hatch so it reads without colour too), on the
+  duel screen's HUD and the battlescape's bars (`drawBars` in `js/field_battle.js`). Its tooltip / ⓘ says it fades
+  after the fight.
+- When the fight ends, everyone who carries wounds goes back to their low (fading the shaded part off the bar on
+  the end panel, so the player sees it go). A loss keeps today's rule (a quarter of max HP at the gate).
+- Damage takes temporary HP first, so the low only falls once the shaded part is gone.
+- Where wounds don't carry (Duel menu modes, Survival's waves, spars), nothing is shaded: healing is real there.
+- Balance: this is the battle screen's rule already, so Echo and crew numbers stay as tuned; heal-heavy allies
+  (Sylvara's Regen) are worth less between fights, which is the point.
 
 ## Phase 0: groundwork
 
@@ -92,7 +113,8 @@ the player chooses; it logs an error so the fault gets fixed.
 4. **The gaps above:** `seatCfgOf`, `known`, `fists`, `easy`, `text`, the wounds rule.
 5. **The screen is the fight's, not the player's:** `engage` reads `screen:'duel'` and sends those fights to
    `startExploreBattle`; everything else goes to the battlescape. The session-only `fieldMode` goes (Test → Battle
-   in the Streets stays as the set piece). No option in Options.
+   in the Streets stays as the set piece). **No option** (the user's rule): nothing in Options, nothing the player
+   can switch.
 
 ## Phase 1: Echoes and warbands outdoors
 
@@ -124,7 +146,7 @@ the player chooses; it logs an error so the fault gets fixed.
 
 ## Phase 4: fights with no map under them
 
-These need a battlescape map, and Explore needs a **battle-only session**: `Explore.open({battle:{map, units,
+Decided: these get battlescape maps. They need the maps, and Explore needs a **battle-only session**: `Explore.open({battle:{map, units,
 …}})` loads a map, runs one field battle on it with no save written, and hands the result back. One renderer for
 everything, instead of a second host for `FieldBattle`.
 
@@ -135,9 +157,10 @@ everything, instead of a second host for `FieldBattle`.
 - **The Delve:** a cavern map first (rock blocks lines). Later, and better, the fight on the Delve's own layer:
   that needs `FieldBattle` to take a second host (`js/mine.js`), so it's last.
 - **The Narrows:** a ship's deck. Needs art (a deck from above, two decks for a boarding); add it to
-  `docs/art-prompts.md` and `js/placeholders.js`, and keep the battle screen until it arrives.
+  `docs/art-prompts.md` and `js/placeholders.js`. Build the map with stand-in deck tiles meanwhile, so the
+  boarding is on the battlescape from the start.
 
-## Phase 5: the Duel menu's team modes
+## Phase 5: the Duel menu's team modes (decided: battlescape)
 
 - **Arena maps:** a few small battlescape maps for the paintings (`library`, `ruins`, the Hollowmere plaza,
   the duelling court), picked as `arena` is now (the opponent's ground).
@@ -166,11 +189,10 @@ everything, instead of a second host for `FieldBattle`.
 
 ---
 
-## Questions for the user
+## Decisions (the user, December 2026)
 
-1. **The duel-screen story fights:** is the list above right? Anything to add (a lone story Echo, the finale) or
-   take off?
-2. **Wounds:** keep the lowest HP you fell to in a won fight (the battle screen's rule) or the HP you end on (the
-   field's)? Recommended: the HP you end on: it's simpler, and healing in a fight is worth something.
-3. **Off-map fights** (Gilden's road, the forest, the Delve, the Narrows): build battlescape maps for them now
-   (phase 4), or leave them on the duel screen until then?
+1. Spars and boxing matches are duels: duel screen.
+2. Survival and 3–4 Wizards: battlescape.
+3. Healing in a fight is temporary, shaded a different colour on the HP bar, and gone when the fight ends.
+4. Fights with no map under them get battlescape maps.
+5. No option: each fight's screen is fixed.
