@@ -105,7 +105,7 @@
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
-  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
+  const KID_BOXER_PAY = 3; // a few copper pennies for knocking one down
   const KID_HELLO = [
     'Hello there, little wizard!',
     'What a fine staff you have!',
@@ -318,8 +318,8 @@
     vh = 0;
   let PAL = '',
     fighters = {};
-  // ── what you carry (saved): gold, potions, allies who follow you, rescues to report, rooms you changed, books read
-  let gold = 0,
+  // ── what you carry (saved): money (in pennies, js/money.js), potions, allies who follow you, rescues to report, rooms you changed, books read
+  let purse = 0,
     potions = 0,
     allies = [],
     rescues = [],
@@ -331,7 +331,7 @@
     nearDoor = null,
     quests = {};
   const POTION_HEAL = 0.3,
-    POTION_PRICE = { shop: 8, safehouse: 10, wayInn: 10 },
+    POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 2;
   let found = new Set(),
     inked = null,
@@ -642,8 +642,8 @@
   // A crew walks the map's streets (ROAD ground kinds, on a tile grid), now and then making for the nearest
   // Echo group to hunt it. Meeting one plays out on the map (CLASH): the odds come from both sides' weight
   // (ExploreBands.clashOdds); a winning crew takes the spill and may lose a member, a losing one is broken.
-  // Toll crews stop you and ask for gold or spill; hostile ones charge. bandState[id] (saved): beaten (time),
-  // lost (fallen members), gold, spill, tollUntil, met.
+  // Toll crews stop you and ask for coin or spill; hostile ones charge. bandState[id] (saved): beaten (time),
+  // lost (fallen members), purse (pennies), spill, tollUntil, met.
   const ROAD_KINDS = 'RMcPfDFY';
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let roadSet = null,
@@ -655,7 +655,7 @@
       const met = st && st.met;
       st = bandState[b.id] = {
         lost: [],
-        gold: B.gold[b.level] + Math.floor(Math.random() * 8),
+        purse: Money.s(B.purse[b.level]) + Math.floor(Math.random() * Money.s(8)),
         spill: {},
         met: !!met
       };
@@ -908,21 +908,21 @@
       bandFight(c);
       return;
     }
-    const toll = B.toll[b.level],
+    const toll = Money.s(B.toll[b.level]),
       spillHave = Object.values(spill).reduce((x, y) => x + y, 0),
-      inSpill = Math.max(1, Math.ceil(toll / 5));
+      inSpill = Math.max(1, Math.ceil(toll / Money.s(5)));
     parley = c;
     talkFocus = { x: c.x, y: c.y };
     sayFace = b.wizard ? faceSrc(b.wizard) : 'portraits/small/' + b.members[0] + '.jpg';
-    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + toll + ' gold.', [
+    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + Money.say(toll) + '.', [
       {
-        label: 'Pay ' + toll + ' gold',
-        disabled: gold < toll,
+        label: 'Pay ' + Money.say(toll),
+        disabled: purse < toll,
         fn: () => {
           parley = null;
           st.robbed = false;
-          gold -= toll;
-          st.gold += toll;
+          purse -= toll;
+          st.purse += toll;
           st.tollUntil = Date.now() + B.tollMs;
           toast('They step aside. "Pleasure doing business."');
         }
@@ -980,14 +980,14 @@
       st = bandRec(b),
       B = window.ExploreBands.BAND_RULES;
     if (won) {
-      gold += st.gold;
+      purse += st.purse;
       const got = [];
       for (const k in st.spill)
         if (st.spill[k] > 0) {
           spill[k] = (spill[k] || 0) + st.spill[k];
           got.push(st.spill[k] + ' ' + SPILL[k][0]);
         }
-      toast('+' + st.gold + ' gold' + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
+      toast('+' + Money.say(st.purse) + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
       st.beaten = Date.now();
       crews = crews.filter(x => x !== a.e.crew);
       if (b.bandit)
@@ -1000,16 +1000,16 @@
           900
         );
     } else {
-      const g = Math.floor(gold * B.robGold);
-      gold -= g;
-      st.gold += g;
+      const g = Math.floor(purse * B.robPurse);
+      purse -= g;
+      st.purse += g;
       for (const k in spill) {
         const n = Math.floor(spill[k] * B.robSpill);
         spill[k] -= n;
         st.spill[k] = (st.spill[k] || 0) + n;
       }
       setTimeout(
-        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + g + ' gold gone.' : '.')),
+        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + Money.say(g) + ' gone.' : '.')),
         2600
       );
       st.tollUntil = Date.now() + B.tollMs;
@@ -1870,14 +1870,14 @@
     } else if (won && a.e.party) {
       roomState().done = true;
       actors = actors.filter(x => x !== a);
-      gold += (MAP.ev || {}).gold || 0;
-      toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
+      purse += (MAP.ev || {}).purse || 0;
+      toast('+' + Money.say((MAP.ev || {}).purse || 0) + ' from their packs');
       grace = ECHO.grace;
     } else if (won && a.e.kid) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
-      gold += KID_BOXER_GOLD;
-      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
+      purse += KID_BOXER_PAY;
+      toast('⚔️ Knocked down! +' + Money.say(KID_BOXER_PAY));
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
@@ -1951,10 +1951,7 @@
     const parts = keys.map(
       k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
     );
-    if (gold)
-      parts.unshift(
-        `<span title="gold"><i style="background:#f0c040;border-radius:50%;transform:none"></i>${gold}</span>`
-      );
+    if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
     if (potions) parts.push(`<span title="potions">🧪${potions}</span>`);
     if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
     el.spill.hidden = !parts.length;
@@ -2329,10 +2326,10 @@
     allies.forEach(a => (a.hp = null));
   }
   const buyPotion = price => ({
-    label: 'Buy a potion (' + price + ' gold)',
-    disabled: gold < price,
+    label: 'Buy a potion (' + Money.say(price) + ')',
+    disabled: purse < price,
     fn: () => {
-      gold -= price;
+      purse -= price;
       potions++;
       toast('A potion, wrapped in a rag.');
     }
@@ -2392,9 +2389,10 @@
     quest: id => quests[id] || (quests[id] = {}),
     booksRead: () => booksRead,
     lore: k => (MAP.lore || {})[k],
-    gold: () => gold,
-    addGold: n => {
-      gold = Math.max(0, gold + n);
+    // money, in pennies (js/money.js)
+    purse: () => purse,
+    addMoney: n => {
+      purse = Math.max(0, purse + n);
     },
     addPotions: n => {
       potions += n;
@@ -2421,7 +2419,7 @@
     sellSpill: price => {
       const n = Object.values(spill).reduce((a, v) => a + v, 0);
       spill = {};
-      gold += n * price;
+      purse += n * price;
       return n * price;
     },
     removeObj: o => removeObj(o),
@@ -2874,11 +2872,11 @@
         {
           label: ev.chest ? 'Open it' : 'Take it',
           fn: () => {
-            gold += ev.gold;
+            purse += ev.purse;
             if (ev.potion) potions++;
             st.taken = true;
             removeObj(o);
-            toast('+' + ev.gold + ' gold' + (ev.potion ? ' and a potion' : ''));
+            toast('+' + Money.say(ev.purse) + (ev.potion ? ' and a potion' : ''));
           }
         }
       ]);
@@ -2936,10 +2934,14 @@
             label: 'Tell Marda about ' + rs.name,
             fn: () => {
               rescues.splice(i, 1);
-              gold += 15;
+              purse += Money.s(15);
               potions++;
               (rooms[rs.room] || (rooms[rs.room] = {})).done = true;
-              toast('Marda sends two of hers for ' + rs.name + '. She presses 15 gold and a potion on you.');
+              toast(
+                'Marda sends two of hers for ' +
+                  rs.name +
+                  '. She presses fifteen shillings and a potion on you.'
+              );
             }
           })
         );
@@ -3209,12 +3211,12 @@
     const key = wizKeys[wizIdx];
     let h = '';
     if (bagTab === 'pack') {
-      h += `<div class="ex-bag-row"><span class="ex-bag-coin"></span><b>${gold}</b> gold</div>`;
+      h += `<div class="ex-bag-row ex-bag-money">${Money.html(purse)}<small>${Money.say(purse)}</small></div>`;
       h +=
         `<div class="ex-bag-row"><span class="ex-bag-ico">🧪</span><b>${potions}</b> potion${potions === 1 ? '' : 's'}<span class="ex-bag-sp"></span>` +
         `<button class="ex-btn" data-act="drink" type="button"${potions < 1 || hpOf(key) >= maxHp(key) ? ' disabled' : ''}>Drink (+${Math.round(POTION_HEAL * 100)}% HP)</button></div>`;
       if (horse)
-        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + STABLE_FEE + ' gold a night at inns'}</small></div>`;
+        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}</small></div>`;
       h +=
         `<div class="ex-bag-sec">Quintessence</div><div class="ex-bag-grid">` +
         RING_ELS.map(e => {
@@ -3644,7 +3646,7 @@
     'Walk into the gold chevrons, or press the action button near them, to take a road out.',
     'Destroyed Echoes leave spill, the quintessence of their element. Widow Coyle buys it in Wrenford.',
     'An Echo shrugs off its own element and is torn apart by its opposite.',
-    "Toll crews will let you pass for gold. Hostile crews won't ask.",
+    "Toll crews will let you pass for a few shillings. Hostile crews won't ask.",
     'Close in with 🔍, Z, the mouse wheel or a pinch to see people up close.',
     'Echoes sometimes stray across from the sector next door. Look at the colour before you charge in.',
     'Everything is magic, Earth included. Only blows, from fists, blades and arrows, get past a ward.',
@@ -3826,7 +3828,8 @@
           horse,
           lightMode,
           vit,
-          gold,
+          purse,
+          money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           potions,
           allies,
           rescues,
@@ -3851,6 +3854,19 @@
       return null;
     }
   }
+  // A save's money in pennies. Saves from before the three coins (js/money.js) counted 'gold'; each of those
+  // is a shilling now, so a hard-won purse keeps its worth against the new prices.
+  const savedPurse = s => (s.money ? s.purse || 0 : Money.fromOldGold(s.gold));
+  // the rest of an old save's money: the crews' purses, a road event waiting to play, the room you stood in
+  function oldGoldToPennies(s) {
+    for (const id in s.bands || {}) {
+      const b = s.bands[id];
+      if (b && b.purse == null) b.purse = Money.fromOldGold(b.gold);
+    }
+    [s.trip && s.trip.ev, s.trip && s.trip.pend, s.roomSpec && s.roomSpec.ev].forEach(ev => {
+      if (ev && ev.gold != null && ev.purse == null) ev.purse = Money.fromOldGold(ev.gold);
+    });
+  }
   // everything a save holds, from a save (or a fresh start with none)
   function applySave(s) {
     s = s || {};
@@ -3871,7 +3887,8 @@
     worldBusy = false;
     if (el && el.root) el.root.classList.remove('on-road');
     horse = s.horse || null; // older saves: up since 07:00
-    gold = s.gold || 0;
+    purse = savedPurse(s);
+    if (!s.money) oldGoldToPennies(s);
     potions = s.potions || 0;
     allies = s.allies || [];
     rescues = s.rescues || [];
@@ -3924,17 +3941,17 @@
   const WORLD_SPEED = 25,
     HORSE_SPEED = 2; // a horse (bought from the ostler in Wrenford) halves the hours
   // Stabling: every night you sleep at an inn (a town's, a wayside one, Marda's safe house) your horse costs
-  // STABLE_FEE gold. Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
+  // STABLE_FEE (pennies: hay, oats and a stall). Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
   // or has grazed at a camp (free). The Healing House's elves see to her for nothing.
-  const STABLE_FEE = 3;
-  const stableTag = () => (horse ? ' · stabling ' + STABLE_FEE + ' gold' : '');
+  const STABLE_FEE = 6;
+  const stableTag = () => (horse ? ' · stabling ' + Money.short(STABLE_FEE) : '');
   function stabling() {
     if (!horse) return '';
-    if (gold >= STABLE_FEE) {
-      gold -= STABLE_FEE;
+    if (purse >= STABLE_FEE) {
+      purse -= STABLE_FEE;
       horse.hungry = false;
       renderSpill();
-      return ' ' + horse.name + ' is stabled, fed and watered: ' + STABLE_FEE + ' gold.';
+      return ' ' + horse.name + ' is stabled, fed and watered: ' + Money.say(STABLE_FEE) + '.';
     }
     horse.hungry = true;
     return (
@@ -4187,7 +4204,7 @@
   // happens on it (js/explore_road.js: highwaymen, wild Varg, goblins, a stray Echo, a stone-wight, or a
   // pedlar, a shrine, a stranger…). If it does, you stop partway along and it plays out there (fights
   // through battle(), with the road's backdrop); then the journey goes on. A lost fight: robbers take a
-  // third of your gold and half your spill, and you're carried to the nearer end of the road.
+  // third of your money and half your spill, and you're carried to the nearer end of the road.
   const Road = () => window.ExploreRoad || null;
   const TRIP_MS_PER_HOUR = 230, // how long the mark takes to walk an hour of road
     TRIP_MS_MAX = 2600;
@@ -4301,14 +4318,13 @@
         if (!trip) return;
         let msg = 'You come round by the roadside, hurt.';
         if (o && o.rob) {
-          const g = Math.ceil(gold / 3),
+          const g = Math.ceil(purse / 3),
             sp = Math.floor(Object.values(spill).reduce((a, n) => a + n, 0) / 2);
-          gold -= g;
+          purse -= g;
           if (sp) folkApi.takeSpill(sp);
           msg =
             'You come round in the ditch. They took ' +
-            g +
-            ' gold' +
+            Money.say(g) +
             (sp ? ' and ' + sp + ' spill' : '') +
             ' and left you the boots.';
         }
@@ -4379,10 +4395,10 @@
   // quests.mine.S, and closing it leaves you at Stonedeep on the map. Each name the Thane gives the Delve pays
   // once, only when it beats your best (MINE_PRIZE); a Hold of Renown or better brings Durin into your company.
   const MINE_PRIZE = {
-    'a Hole in the Hill': { gold: 10, spill: 0 },
-    'a Fair Working': { gold: 30, spill: 2 },
-    'a Hold of Renown': { gold: 60, spill: 4 },
-    'a Wonder of the Anvilfells': { gold: 100, spill: 8 }
+    'a Hole in the Hill': { purse: Money.s(10), spill: 0 },
+    'a Fair Working': { purse: Money.s(30), spill: 2 },
+    'a Hold of Renown': { purse: Money.c(3), spill: 4 },
+    'a Wonder of the Anvilfells': { purse: Money.c(5), spill: 8 }
   };
   const MINE_RANK = Object.keys(MINE_PRIZE);
   function openMine() {
@@ -4438,12 +4454,12 @@
       out = [];
     if (now > was) {
       const P = MINE_PRIZE[E.name],
-        O = was >= 0 ? MINE_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? MINE_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold from the Thane');
+        purse += g;
+        out.push(Money.say(g) + ' from the Thane');
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -4468,10 +4484,10 @@
   // heals it. Each ending pays once, only when it beats your best (FOREST_PRIZE); the best of all brings
   // Sylvara into your companions.
   const FOREST_PRIZE = {
-    song: { gold: 60, spill: 6 },
-    endures: { gold: 30, spill: 3 },
-    scarred: { gold: 10, spill: 0 },
-    fallen: { gold: 0, spill: 0 }
+    song: { purse: Money.c(3), spill: 6 },
+    endures: { purse: Money.s(30), spill: 3 },
+    scarred: { purse: Money.s(10), spill: 0 },
+    fallen: { purse: 0, spill: 0 }
   };
   const FOREST_RANK = ['fallen', 'scarred', 'endures', 'song'];
   function openForest(o) {
@@ -4580,12 +4596,12 @@
       out = [];
     if (now > was) {
       const P = FOREST_PRIZE[sc.ending],
-        O = was >= 0 ? FOREST_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? FOREST_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold');
+        purse += g;
+        out.push(Money.say(g));
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -7135,7 +7151,7 @@
               `<div class="ld-slot"><button type="button" class="pf-row ld-row" data-key="${key}">` +
               `<span class="ld-face" style="--ec:${el.col || '#c9a84c'}"><img alt="" data-face="${key}"></span>` +
               `<span class="pf-row-txt"><b>${escHtml((h && h.name) || 'Unnamed wizard')}</b><small>${escHtml(title)}</small><small>${escHtml(where)}</small></span>` +
-              `<span class="ld-gold">${s.gold || 0} gold</span></button>` +
+              `<span class="ld-gold">${Money.short(savedPurse(s))}</span></button>` +
               `<button type="button" class="ld-del${conf ? ' on' : ''}" data-key="${key}" title="Delete this save">${conf ? 'Delete?' : '🗑'}</button></div>`
             );
           })
@@ -7235,9 +7251,10 @@
       if (h !== undefined) horse = h;
       return horse;
     },
-    _gold: n => {
-      if (n != null) gold = n;
-      return gold;
+    // money in pennies
+    _purse: n => {
+      if (n != null) purse = n;
+      return purse;
     },
     _fightActor: id => {
       const a = actors.find(x => x.e.incident === id || x.e.id === id);
@@ -7261,7 +7278,7 @@
     _enterDoor: d => enterDoor(d),
     _chart: id => openChart(id),
     _climb: d => climb(d),
-    _state: () => ({ gold, potions, allies, rescues, spill, booksRead, vit }),
+    _state: () => ({ purse, potions, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
     _strollers: () => strollers,

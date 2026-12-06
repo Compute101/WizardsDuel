@@ -666,7 +666,7 @@ const Profiles = (() => {
     const books = window.ExploreRooms ? window.ExploreRooms.BOOKS.length : 20;
     const spill = Object.values(s.spill || {}).reduce((a, b) => a + b, 0);
     return (
-      `<div class="pf-section">Corvanthe</div><div class="pf-tiles">${tile(s.gold || 0, 'Gold')}${tile(spill, 'Quintessence')}${tile((s.visited || []).length, 'Places')}` +
+      `<div class="pf-section">Corvanthe</div><div class="pf-tiles">${tile(Money.short(s.money ? s.purse || 0 : Money.fromOldGold(s.gold)), 'Money')}${tile(spill, 'Quintessence')}${tile((s.visited || []).length, 'Places')}` +
       `${tile((s.booksRead || []).length + ' / ' + books, 'Lore')}${tile((s.allies || []).length, 'Allies')}${tile(Object.keys(s.cleared || {}).length, 'Echo groups broken')}</div>`
     );
   }
@@ -879,7 +879,9 @@ const Profiles = (() => {
       }
     });
     ov.addEventListener('click', e => {
-      const t = e.target.closest('[data-pdiff],[data-born],[data-stats],[data-use],[data-pick],[data-act],[data-del]');
+      const t = e.target.closest(
+        '[data-pdiff],[data-born],[data-stats],[data-use],[data-pick],[data-act],[data-del]'
+      );
       if (!t) return;
       if (t.dataset.pdiff) {
         e.stopPropagation();

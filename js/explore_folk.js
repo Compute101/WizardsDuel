@@ -3,7 +3,7 @@
 //  what they say, and the quests they give. Wrenford's dons and the
 //  Matriculation quest live here. js/explore.js asks this module for an
 //  NPC's title and sprite, and hands talk() an `api` to act through
-//  (dialogs, gold, potions, spill, healing, practice duels, quest state).
+//  (dialogs, money, potions, spill, healing, practice duels, quest state).
 //  Three kinds of people (FOLK[role].kind), so the town has continuity:
 //   - 'local': Wrenford's own people (the dons, the Porter, the Bulldogs),
 //     who stay here for good (the invented dons use recolours of Eldrin's old art, sprites/folk/).
@@ -37,13 +37,14 @@
         'Pass a bout at the Schools (the Master of the Schools, the duelling court off Penbrook Street)'
       ]
     ],
-    reward: { gold: 30, potions: 2 },
+    reward: { purse: Money.s(30), potions: 2 },
     booksNeeded: 3
   };
   const LAB_BREW = 2;
   const SHARD_SPILL = 6; // spill Fizzwick fuses into the quintessence shard topper                  // spill (any kind) the Laboratory takes to distil a potion
-  const SPILL_PRICE = 4; // what the licensed dealer pays a piece
-  const MARKET_POTION = 8;
+  // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
+  const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
+  const MARKET_POTION = Money.s(8);
   // where each element's Echoes come from (the bottled one in the Laboratory says so)
   const SECTOR_OF = {
     fire: 'Cindergate',
@@ -224,7 +225,7 @@
       title: 'The Herbwife',
       name: 'Mother Agathe',
       heal: 15,
-      healCost: 3,
+      healCost: Money.s(1), // a stoppered bottle of something green
       look: {
         name: 'Agathe',
         sex: 'f',
@@ -515,10 +516,10 @@
     const ch = [];
     if (F.heal)
       ch.push({
-        label: 'Buy a herbal tonic (+' + F.heal + ' HP, ' + F.healCost + ' gold)',
-        disabled: api.gold() < F.healCost || api.hp() >= api.maxHp(),
+        label: 'Buy a herbal tonic (+' + F.heal + ' HP, ' + Money.say(F.healCost) + ')',
+        disabled: api.purse() < F.healCost || api.hp() >= api.maxHp(),
         fn: () => {
-          api.addGold(-F.healCost);
+          api.addMoney(-F.healCost);
           api.heal(F.heal);
           api.save();
           api.toast('Bitter, then warm. +' + F.heal + ' HP');
@@ -760,19 +761,19 @@
     glyphs: {
       pitch: '"Each one cast here in Lantern, from a sketch of my own."',
       items: [
-        ['omega', 25],
-        ['psi', 25],
-        ['cross', 25],
-        ['star', 25]
+        ['omega', Money.s(25)],
+        ['psi', Money.s(25)],
+        ['cross', Money.s(25)],
+        ['star', Money.s(25)]
       ]
     },
     curios: {
       pitch: '"Curiosities, out of the Collegium, all with papers. Mostly with papers."',
       items: [
-        ['wren', 30],
-        ['hourglass', 40],
-        ['hand', 40],
-        ['key', 50]
+        ['wren', Money.s(30)],
+        ['hourglass', Money.c(2)],
+        ['hand', Money.c(2)],
+        ['key', Money.s(50)]
       ]
     }
   };
@@ -780,15 +781,15 @@
     const S = SHOPS[id];
     api.dialog(
       title(n, api),
-      S.pitch + '\n\nYou have ' + api.gold() + ' gold.',
+      S.pitch + '\n\nYou have ' + Money.say(api.purse()) + '.',
       S.items
         .map(([t, price]) => {
           const have = api.hasTopper(t);
           return {
-            label: api.topperName(t) + (have ? ' (yours)' : ' (' + price + ' gold)'),
-            disabled: have || api.gold() < price,
+            label: api.topperName(t) + (have ? ' (yours)' : ' (' + Money.say(price) + ')'),
+            disabled: have || api.purse() < price,
             fn: () => {
-              api.addGold(-price);
+              api.addMoney(-price);
               api.save();
               api.earnTopper(t, 'Wrapped in brown paper and string');
             }
@@ -899,7 +900,7 @@
     y.lect = y.lect || {};
     return y;
   }
-  const PRIMER_PRIZE = 5; // the Keeper's book prize, the first time each primer is passed
+  const PRIMER_PRIZE = Money.s(5); // the Keeper's book prize, the first time each primer is passed
   const PRAC_CASTS = 3; // successful casts at the dummy to pass a practical
   const PRAC_SPILL = 2; // Fizzwick's leftovers, the first time
   // a line for the inventory: where you are with it
@@ -972,10 +973,10 @@
   }
 
   // ── what they say ──
-  const HM_SPILL_PRICE = 5,
-    HM_POTION = 9; // Hollowmere's factor pays better than Widow Coyle and charges more
-  const HORSE_PRICE = 40,
-    STABLE_FEE_SAY = 3; // STABLE_FEE in js/explore.js
+  const HM_SPILL_PRICE = Money.s(5),
+    HM_POTION = Money.s(9); // Hollowmere's factor pays better than Widow Coyle and charges more
+  const HORSE_PRICE = Money.c(2),
+    STABLE_FEE_SAY = 6; // pennies: STABLE_FEE in js/explore.js
   function talk(n, api) {
     const s = q(api),
       me = api.wizName(),
@@ -1095,23 +1096,23 @@
         say(
           0,
           'A sharp man in a good coat that has seen too much mud, with a ledger, a strongbox and two hired guards leaning on the wall behind him. "Orme, factor to House Ashcombe of Gilden. Quintessence, any element, any quantity, ' +
-            P +
-            ' gold a piece. Better than the University\'s licensed lot pay, and no questions about where it came from." He taps the strongbox. "It goes to Gilden by the Ore Road and from there to people who pay in silver. Where it goes after that is none of yours, nor mine."',
+            Money.say(P) +
+            ' a piece. Better than the University\'s licensed lot pay, and no questions about where it came from." He taps the strongbox. "It goes to Gilden by the Ore Road and from there to people who pay in silver. Where it goes after that is none of yours, nor mine."',
           [
             {
-              label: 'Sell your spill (' + n0 + ' × ' + P + ' = ' + n0 * P + ' gold)',
+              label: 'Sell your spill (' + n0 + ' × ' + Money.short(P) + ' = ' + Money.say(n0 * P) + ')',
               disabled: n0 < 1,
               fn: () => {
                 const g = api.sellSpill(P);
                 api.save();
-                api.toast('+' + g + ' gold. Orme writes it in the ledger without looking up.');
+                api.toast('+' + Money.say(g) + '. Orme writes it in the ledger without looking up.');
               }
             },
             {
-              label: 'Buy a potion (' + HM_POTION + ' gold)',
-              disabled: api.gold() < HM_POTION,
+              label: 'Buy a potion (' + Money.say(HM_POTION) + ')',
+              disabled: api.purse() < HM_POTION,
               fn: () => {
-                api.addGold(-HM_POTION);
+                api.addMoney(-HM_POTION);
                 api.addPotions(1);
                 api.save();
                 api.toast('A potion, Gilden-made, the seal a gold coin stamped in wax.');
@@ -1137,22 +1138,22 @@
           say(
             0,
             'A wiry man in a leather apron, with straw in his hair and a mare\'s nose resting on his shoulder. "Going far? You\'ll want legs better than your own. Bramble here: sound in wind and limb, steady on a road, and she doesn\'t mind a spell going off, which is more than I can say for most." He names his price. "' +
-              price +
-              ' gold, saddle and all. Halves your time on the road, near enough. Mind, every inn will want ' +
-              STABLE_FEE_SAY +
-              ' gold a night to stable her, and a hungry horse is no quicker than your own feet."',
+              Money.say(price) +
+              ', saddle and all. Halves your time on the road, near enough. Mind, every inn will want ' +
+              Money.say(STABLE_FEE_SAY) +
+              ' a night to stable her, and a hungry horse is no quicker than your own feet."',
             [
               {
-                label: 'Buy Bramble (' + price + ' gold)',
-                disabled: api.gold() < price,
+                label: 'Buy Bramble (' + Money.say(price) + ')',
+                disabled: api.purse() < price,
                 fn: () => {
-                  api.addGold(-price);
+                  api.addMoney(-price);
                   api.buyHorse({ name: 'Bramble' });
                   api.save();
                   api.toast('Bramble is yours. Your journeys on the roads take about half the time.');
                 }
               },
-              { label: api.gold() < price ? 'Not enough gold' : 'Not today' }
+              { label: api.purse() < price ? 'Not enough money' : 'Not today' }
             ]
           );
         return;
@@ -1283,13 +1284,13 @@
                 label: 'Take your gown',
                 fn: () => {
                   s.stage = 2;
-                  api.addGold(MATRIC.reward.gold);
+                  api.addMoney(MATRIC.reward.purse);
                   api.addPotions(MATRIC.reward.potions);
                   api.save();
                   api.toast(
                     'Matriculated! +' +
-                      MATRIC.reward.gold +
-                      ' gold and ' +
+                      Money.say(MATRIC.reward.purse) +
+                      ' and ' +
                       MATRIC.reward.potions +
                       ' potions.'
                   );
@@ -1582,14 +1583,14 @@
             fresh = !Y.primers[id];
           api.learn({ glyphs: set });
           Y.primers[id] = true;
-          if (fresh) api.addGold(PRIMER_PRIZE);
+          if (fresh) api.addMoney(PRIMER_PRIZE);
           api.save();
           api.toast(
             'Learnt the glyphs of ' +
               primerName(id) +
               ': ' +
               set.map(i => api.glyphs[i]).join(' ') +
-              (fresh ? ' · +' + PRIMER_PRIZE + ' gold book prize' : '')
+              (fresh ? ' · book prize, ' + Money.say(PRIMER_PRIZE) : '')
           );
         }
         const studyBtn = id => ({ label: 'Study the primer of ' + primerName(id), fn: () => sitPrimer(id) });
@@ -2001,23 +2002,30 @@
           0,
           D +
             ' keeps a stall hung with oilcloth and a licence in a gilt frame, and a ledger chained to the counter. "Quintessence bought, by licence of the University, at a fair price, ' +
-            SPILL_PRICE +
-            ' gold a piece, which is to say mine." A smile like a ledger. "And potions, for those who\'d rather not brew."',
+            Money.say(SPILL_PRICE) +
+            ' a piece, which is to say mine." A smile like a ledger. "And potions, for those who\'d rather not brew."',
           [
             {
-              label: 'Sell your spill (' + n + ' × ' + SPILL_PRICE + ' = ' + n * SPILL_PRICE + ' gold)',
+              label:
+                'Sell your spill (' +
+                n +
+                ' × ' +
+                Money.short(SPILL_PRICE) +
+                ' = ' +
+                Money.say(n * SPILL_PRICE) +
+                ')',
               disabled: n < 1,
               fn: () => {
                 const g = api.sellSpill(SPILL_PRICE);
                 api.save();
-                api.toast('+' + g + ' gold. The spill vanishes into a lead-lined box.');
+                api.toast('+' + Money.say(g) + '. The spill vanishes into a lead-lined box.');
               }
             },
             {
-              label: 'Buy a potion (' + MARKET_POTION + ' gold)',
-              disabled: api.gold() < MARKET_POTION,
+              label: 'Buy a potion (' + Money.say(MARKET_POTION) + ')',
+              disabled: api.purse() < MARKET_POTION,
               fn: () => {
-                api.addGold(-MARKET_POTION);
+                api.addMoney(-MARKET_POTION);
                 api.addPotions(1);
                 api.save();
                 api.toast('A potion, sealed with the University crest.');
@@ -2089,9 +2097,9 @@
                   s.satchelDone = true;
                   s.satchel = false;
                   api.addPotions(1);
-                  api.addGold(10);
+                  api.addMoney(Money.s(10));
                   api.save();
-                  api.toast('+1 potion, +10 gold');
+                  api.toast('+1 potion, +10 shillings');
                 }
               }
             ]

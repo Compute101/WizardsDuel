@@ -860,7 +860,7 @@
     if (type === 'treasure')
       return {
         type,
-        gold: Math.round((4 + r() * 10) * (1 + d * 2.5)),
+        purse: Math.round((4 + r() * 10) * (1 + d * 2.5) * Money.S), // pennies: a few shillings and some coppers
         potion: r() < 0.25 + d * 0.3,
         chest: r() < 0.6
       };
@@ -922,7 +922,7 @@
           ? spec.wizards[Math.floor(r() * spec.wizards.length)]
           : null;
       if (wizard && foes.length > 2) foes.pop();
-      return { type, foes, wizard, gold: Math.round(8 + d * 30 + r() * 8) };
+      return { type, foes, wizard, purse: Math.round((8 + d * 30 + r() * 8) * Money.S) };
     }
     if (type === 'wounded') {
       const n = NAMES[Math.floor(r() * NAMES.length)];
@@ -1397,7 +1397,7 @@
     const echoes = [];
     if (ev.type === 'treasure') {
       const p = spot(80, 60, 10) || centre;
-      put(ev.chest ? 'chest' : ev.gold > 20 ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
+      put(ev.chest ? 'chest' : ev.purse > Money.c(1) ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
       lore.ev = [ev.chest ? 'A Chest' : 'Coins', "Somebody's savings, left behind when they ran."];
     } else if (ev.type === 'spill') {
       const p = spot(50, 60, 10) || centre;
