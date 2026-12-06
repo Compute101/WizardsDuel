@@ -231,6 +231,103 @@ figure about 768 pixels tall.
 ```
 
 
+## Anvilmoot, done
+
+**Arrived** (December 2026), with two sheets nobody asked for: ore-cart track (sheet 46: straights, diagonals,
+curves) and the turntable, a points switch, buffers and the cart shed (sheet 47). Cut by
+`python3 tools/cut_ruins_tileset.py --sheet <42..47>` into `sprites/ruins/ruins42..47` (pieces `am*`, edge sets
+`tr_granite_*`, `tr_snowrock_*`, `tr_mpath_*`); the backdrop is `backgrounds/anvilmoot.jpg`. Attach
+`sprites/ruins/tileset_source.png` and `tileset4_source.png` to each sheet.
+
+**Sheet 42, the hold's face** · save as `sprites/ruins/tileset42_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: the Great Gate: a huge pair of carved stone doors in a cliff face, an anvil and
+crossed hammers over them, two giant stone dwarf kings either side holding hammers, braziers
+burning, about four cottages wide; a length of cliff face (plain); a length of cliff face with a row
+of carved windows; a cliff corner; a stone stair cut into the rock going up, and a landing; a
+terrace wall with a parapet; three dwarf houses built into the rock (a carved doorway and windows in
+the face, a turf-roofed porch, a chimney cut through the rock above); the Moot-Hall's front (a
+pillared hall cut into the mountain, a great round window, banners); a smithy with a forge glowing
+under a stone hood, an anvil, a quench trough; an ore-cart rail track (straight, curve, end) with
+two carts; a stone well with a bronze winch; a market stall with a striped awning; barrels of ale; a
+stack of ingots; crates of ore; a red-and-gold anvil banner on a pole; a carved standing stone of
+the founders; a bronze lantern post; snowy boulders; pines; a dead pine.
+```
+
+**Sheet 43, the badger pens** · save as `sprites/ruins/tileset43_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: stables for war-badgers as big as carthorses, so every stall door is about one
+and a half times a cottage door's height: a long stone stable range with three big arched iron-
+banded stall doors (one open showing straw inside), its end and its back; a single big stall, door
+open and door shut; stout timber paddock rails with stone posts (straight, corner, gate open, gate
+shut); a straw-floored pen tile and its edges; a muddy pen tile; a stone feeding trough; a stone
+water trough with water in it; a hay rack; a muck heap with a fork stuck in it; a wheelbarrow of
+straw; a stack of straw bales; a worm farm: long stone beds of dark earth with fat pink giant worms
+as long as a man's arm poking out, a bed being dug, a bucket of worms, a covered worm shed; a saddle
+rack holding a two-seat badger saddle frame (a small railed wooden seat for two riders, iron
+fittings); a harness peg wall with reins and collars; a badger-sized bathing pool; the
+Badgermaster's lodge (a small stone house with a badger's head carved over the door); a notice board
+of records; a crate of green and red potion bottles.
+```
+
+**Sheet 44, inside the hold** · save as `sprites/ruins/tileset44_source.png`; the dwarf furniture the room sheets lack
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: a carved stone throne; a long feasting table with benches; a great hearth with
+an anvil carved over it; a row of dwarf beds in stone alcoves; a forge-hearth for a room; an ale
+barrel on a stand with a tap; a rack of hammers and axes; a cabinet of ore specimens; a tapestry of
+dwarves riding giant badgers; a stone floor tile of dressed granite; a floor tile with a carved
+knotwork border; a red-and-gold rug; a wall piece of dressed granite; the same with a carved niche
+and a lamp; the same with a tapestry.
+```
+
+**Sheet 45, ground** · save as `sprites/ruins/tileset45_source.png`; attach `tileset3_source.png` as well (its edge sets)
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
+mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
+knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
+and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
+px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: dressed granite paving as a 3 × 3 set of a centre tile and its edges and corners
+onto grass (like the cobble set on the attached ground sheet); snowy rock ground and its edges onto
+grass; a rough mountain path.
+```
+
+**The Anvilmoot backdrop** · save as `backgrounds/anvilmoot.jpg`; attach `backgrounds/ruins.jpg`; where badgers get loose and are calmed
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
+badger paddocks of a great dwarf hold at the foot of a mountain: a cliff face cut with carved
+windows and a huge carved gate behind, timber-and-stone paddock fences, straw and churned mud, stone
+troughs, braziers, snow on the high ledges, a cold clear morning
+```
+
+
 ## Places (tilesets), done
 
 **Format:** loose pieces on a flat #101217 background, no labels or dividers, 16 px gaps, the same

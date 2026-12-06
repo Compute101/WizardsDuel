@@ -119,5 +119,21 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **Anvilmoot's badger folk:** the Badgermaster (goad and a bucket of giant worms), a groom (pitchfork) and a
   badger rider (crossbow, badger-crest helm) in `sprites/folk/source/am_<badgermaster|groom|rider>.png`, cut by
   `python3 tools/cut_townsfolk.py` into `sprites/folk/am_*.png` with faces `portraits/small/am_*.jpg`.
-- **Still wanted:** the saddle frame, the Thane of Anvilmoot, Anvilmoot's sheets 42–45 and its backdrop
-  (`docs/art-prompts.md`, "Anvilmoot, the great hold"). The delivered prompts are in `docs/art-prompts-archive.md`.
+- **Anvilmoot** (sheets 42–47 and the backdrop, `backgrounds/anvilmoot.jpg`): cut by `python3 tools/cut_ruins_tileset.py
+  --sheet <n>` into `sprites/ruins/ruins42..47` and listed in Explore's `ATLAS_NAMES`, but no map places them yet
+  (`tools/mapgen/anvilmoot.js` is to write). Pieces are `am*`: the hold's face (`amGreatGate`, `amCliff`,
+  `amCliffWindows`, `amCliffCorner`, `amStair`, `amLanding`, `amTerrace`, `amHouse1..3`, `amMootHall`, `amSmithy`,
+  rails and carts, well, stall, barrels, ingots, ore crates, banner pole, the founders' stone, lantern post,
+  boulders, pines), the pens (`amStable` / `amStableEnd` / `amStableBack`, `amStallShut` / `amStallOpen`,
+  `amPaddock*` rails and gates, pen floors `amPen*`, troughs, hay rack, muck heap, barrow, bales, worm beds and
+  shed, `amWormBucket`, `amSaddleRack` (the saddle frame), `amHarness`, `amBadgerPool`, `amLodge`, `amRecords`,
+  `amPotions`), inside the hold (`amThrone`, `amFeastTable`, `amHearth`, `amAlcoveBeds`, `amForge`, `amAleTap`,
+  `amWeaponRack`, `amOreCabinet`, `amTapestry`, `amRug`, walls `amWall` / `amWallNiche` / `amWallBanner`, floors
+  `amFloor` / `amFloorKnot`), ground edge sets onto grass (`tr_granite_*`, `tr_snowrock_*`, `tr_mpath_*`: need
+  `EDGE_SET` entries and ground letters when the map is built), track (`amTrackV` / `H`, three diagonals, three
+  curves) and the yard (`amTurntable`, `amSwitch`, `amCartShed`, `amBuffer`, `amBufferAngle`). Drawn at about the
+  first sheets' scale (a dwarf house about a cottage); check `KIND_SCALE` against a wizard once a map uses them,
+  and the room pieces (sheet 44) against the room sheets' `FS`. The cutter keeps the dark insides of the open
+  stall and the sheds (`NO_HOLES`) and fades the feast table's candle halos (`SOFT_GLOW`).
+- **Still wanted:** the Thane of Anvilmoot (`docs/art-prompts.md`, "Anvilmoot, the great hold"). The delivered
+  prompts are in `docs/art-prompts-archive.md`.
