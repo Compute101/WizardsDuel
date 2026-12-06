@@ -1123,6 +1123,7 @@
           : [{ key: 'partner', wizard: true, known: partnerKnown(api) }]
       );
       api.battle({
+        screen: 'duel', // a set piece: fought on the battle screen (the user's call), not the battlescape
         foes,
         allies: turned
           ? [{ key: 'partner', wizard: true, known: partnerKnown(api), name: P + ' Ashby' }]

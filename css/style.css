@@ -2364,6 +2364,22 @@ button:focus:not(:focus-visible) {
 }
 .mh-hp .mh-fill {
   background: linear-gradient(90deg, #22aa44, #66ee66);
+  transition: width 0.5s;
+}
+/* temporary healing (Explore fights): HP above the lowest you fell to, gone when the fight ends */
+.mh-hp {
+  position: relative;
+}
+.mh-temp {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: repeating-linear-gradient(135deg, #f6e48e 0 3px, #b59a3c 3px 5px);
+  transition:
+    width 0.5s,
+    left 0.5s;
 }
 .mh-mana .mh-fill {
   background: linear-gradient(90deg, #3355cc, #66aaff);
@@ -6019,4 +6035,10 @@ body.fb-on #puzzle-screen.active {
   height: 1.25em;
   vertical-align: -0.25em;
   color: currentColor;
+}
+/* temporary healing on the battlescape panel: HP above the lowest you fell to, gone when the fight ends */
+#fb-panel .fb-tmp {
+  font-style: normal;
+  color: #f6e48e;
+  text-decoration: underline dotted;
 }

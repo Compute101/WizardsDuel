@@ -1602,6 +1602,7 @@
         name: al.name,
         hp: al.hp,
         wizard: al.wizard,
+        known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
         team: 'A',
         tx: me.tx - 1,
         ty: me.ty + (i ? 1 : -1),
@@ -1637,6 +1638,7 @@
       units,
       cx: me.tx,
       cy: me.ty,
+      easy: isKid(),
       onEnd: res => fieldEnd(res, groups),
       // if it can't be fought on the map, fight it on the battle screen as before
       fallback: () => {
@@ -2572,6 +2574,7 @@
         hp: maxHp(key),
         allies: al || [],
         text,
+        spar: true, // spars and boxing are duels: the battle screen, and you come back as you went in
         fists: fists || tired(),
         arena: arenaHere(),
         onEnd: won => {
@@ -2643,7 +2646,10 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  function battle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
+  // screen: 'duel' marks a story set piece fought on the battle screen (the user's rule: 1v1 duels and chosen
+  // story fights; Ashgrove's finale). Every other story fight moves to the battlescape in the rollout's
+  // phase 2 (docs/field-rollout-plan.md); until then they're all on the battle screen.
+  function battle({ foes, allies: al, text, onWin, onLose, fists, arena, screen }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');

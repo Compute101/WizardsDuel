@@ -24,9 +24,11 @@ battlescape. The list (agreed: spars and boxing matches are duels):
 | The viva (the Master after Finals) | `js/explore_year.js`, `runExam` |
 | Spars with Wil / Nell | `js/explore_year.js`, the partner's spar |
 | The Boxing Club's bouts | `js/explore_year.js`, `box` |
+| The finale beneath the Orrery (Ashgrove, with Clemency's Echo or the partner) | `js/explore_year.js`, `screen:'duel'` |
 
-On the battlescape (more than one opponent): the Bulldogs at night (Pike and Crane), the Town v Gown brawl, the
-finale beneath the Orrery (Ashgrove with Clemency's Echo or the partner), Gilden's bravos and charter ambushes.
+Every spar goes through `spar()`, which is always the duel screen. The finale has two foes but is a set piece
+(the user's call). On the battlescape: the Bulldogs at night (Pike and Crane), the Town v Gown brawl, Gilden's
+bravos and charter ambushes.
 
 This is a plan, not built yet. Tick phases off and move what's done into an "As built" section, as the other
 design docs do.
@@ -196,3 +198,29 @@ everything, instead of a second host for `FieldBattle`.
 3. Healing in a fight is temporary, shaded a different colour on the HP bar, and gone when the fight ends.
 4. Fights with no map under them get battlescape maps.
 5. No option: each fight's screen is fixed.
+6. The finale beneath the Orrery (Ashgrove) is a duel-screen set piece.
+
+---
+
+## As built
+
+**Phase 0, first part (December 2026):**
+- **One seat builder:** `exploreFighterCfg` / `exploreWizardCfg` / `fistsCfg` in `js/game.js` (pulled out of
+  `exploreSeats`); `FieldBattle.start` builds every seat with them, so borrowed clothes, fat Bulldogs, `hpMul`,
+  `spriteHeight` and a wizard's `known` look and count the same on both screens.
+- **Field battle options** (`FieldBattle.start(o)`): `o.fists` / a unit's `fists` (Actions only), `o.easy` (a
+  little explorer: foes at `EASY_FOE_HP`, the easy AI for that fight, Quick cast locked on), `o.text`
+  (`winTitle` / `win` / `loseTitle` / `lose` on the end panel), `o.spar` (nothing carries). Wizard allies get
+  their `known` (`Year.allyKnown`) in `fieldFight`.
+- **Temporary healing** (both screens): a seat `carry`s its wounds when it's the hero or an ally whose HP the
+  caller keeps (`exploreSeats`' `carry`, a field unit that's the hero, has `carry`, or a tag `ally:` / `sq:`);
+  not in a spar or a little explorer's fight. `trackLows` keeps each carrying seat's `lowHp` (every frame:
+  `battleLoop`, the field scene's `update`); `tempHp(w)` is the HP above it, drawn hatched pale gold (`.mh-temp`
+  in the battle screen's HUD, `drawBars` on the battlescape, the number as `30+8`); at the end `settleLows` puts
+  everyone back to their low (on the battle screen 0.7 s after the last blow, before the result; on the
+  battlescape the same, with a "The healing fades" float), and the result says "The healing of the fight fades
+  with it." `exploreFight.low`, `allyHp`, `info.hpEnd` and the field's `res` all report the lows.
+- **`screen:'duel'`** on `battle()` (the finale passes it); `spar()` passes `spar:true` to the battle screen.
+
+Still to do from phase 0: `engage` (one way in), `placeFoes`, bystanders, dropping `fieldMode`. They go in with
+phases 1 and 2, which are the first to need them.

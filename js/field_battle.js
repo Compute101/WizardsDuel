@@ -220,16 +220,26 @@
   FB.start = function (o) {
     if (B) return false;
     const list = o.units.slice().sort((a, b) => (b.hero ? 1 : 0) - (a.hero ? 1 : 0));
+    // o.easy (a little explorer): foes at half strength, the easy AI, and every cast a tap (as on the battle screen)
+    const easyHp = o.easy && typeof EASY_FOE_HP !== 'undefined' ? EASY_FOE_HP : 1;
+    // a seat's character is built as the battle screen builds it (exploreFighterCfg / exploreWizardCfg in
+    // js/game.js), so a fighter in someone else's clothes, a fat Bulldog or a wizard holding back look the same.
+    // carry: whose wounds outlast the fight (the hero and those with a `tag` the caller settles), so their
+    // healing in it is temporary (trackLows / tempHp)
     const seats = list.map(u => {
-      if (u.hero || u.wizard) {
-        const cfg = Object.assign({}, defOf(u.key));
-        if (u.name) cfg.name = u.name.toUpperCase();
-        if (u.known) cfg.known = u.known;
-        return { key: u.key, team: u.team, hp: u.hp, cfg };
-      }
-      const cfg = fighterCfg(u.key, u.level || 0);
-      if (u.name) cfg.name = u.name.toUpperCase();
-      return { key: u.key, team: u.team, hp: u.hp, cfg };
+      const foe = u.team !== (o.heroTeam || 'A'),
+        carry = !o.spar && !o.easy && (u.hero || u.carry || /^(ally|sq):/.test(u.tag || ''));
+      let cfg;
+      if (u.hero) cfg = Object.assign({}, u.fists || o.fists ? fistsCfg(u.key) : defOf(u.key));
+      else if (u.wizard) cfg = exploreWizardCfg(u) || Object.assign({}, defOf(u.key));
+      else
+        cfg = exploreFighterCfg(
+          Object.assign({}, u, foe && easyHp !== 1 ? { level: 0, hpMul: (u.hpMul || 1) * easyHp } : {})
+        );
+      if (u.hero && u.name) cfg.name = u.name.toUpperCase();
+      if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
+      if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
+      return { key: u.key, team: u.team, hp: u.hp, cfg, carry };
     });
     B = {
       o,
@@ -243,7 +253,9 @@
       queue: [],
       speed: 1,
       zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
-      quick: !!o.quick,
+      quick: !!(o.quick || o.easy),
+      easy: !!o.easy,
+      aiWas: aiDifficulty,
       orders: o.orders === false ? null : 'advance', // the captain's order to your side (ORDERS)
       plan: null,
       wasMulti: multiMode,
@@ -256,6 +268,7 @@
     B.bWas = [bW, bH];
     multiMode = true;
     exploreFight = { easy: B.quick, field: true }; // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast)
+    if (B.easy) aiDifficulty = 'easy'; // a little explorer's fight: the easy AI, for this fight only
     document.body.classList.add('fb-on'); // the wheel and the minigames show over the map
     setupSeats(seats);
     newState();
@@ -1064,6 +1077,14 @@
     const h = hero(),
       won = team === (h ? h.team : 'A');
     banner(won ? 'Victory!' : team ? 'Defeat' : 'The fight breaks off', 3000);
+    // the temporary healing fades off the bars as the fight ends
+    trackLows();
+    B.faded = B.units.some(u => tempHp(u.who) > 0);
+    if (B.faded)
+      later(700, () => {
+        settleLows();
+        float(h ? h.who : PLAYERS[0], 'The healing fades', '#f6e48e');
+      });
     renderPanel(won);
   }
   FB.leave = function () {
@@ -1071,6 +1092,7 @@
     const h = hero(),
       teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
     const won = teams.length === 1 && h && teams[0] === h.team;
+    settleLows(); // whoever carries wounds leaves with the lowest HP they fell to
     const res = {
       won,
       heroHp: h ? Math.max(won ? 1 : 0, gs[h.who].hp) : 0,
@@ -1095,6 +1117,7 @@
         simMode = false;
         multiMode = B.wasMulti;
         exploreFight = B.fightWas;
+        if (B.easy) aiDifficulty = B.aiWas;
       },
       () => document.body.classList.remove('fb-on'),
       () => closeElemWheel(),
@@ -1116,6 +1139,9 @@
   FB.fail = function (why) {
     if (!B) return;
     console.warn('field battle broke off:', why);
+    try {
+      settleLows();
+    } catch (e) {}
     const h = hero(),
       res = {
         won: false,
@@ -1172,6 +1198,7 @@
   const sceneObj = {
     update(dt) {
       if (!B) return;
+      guard(trackLows)(); // temporary healing: the lowest each carrying seat has fallen to
       const sp = dt * pace();
       B.t += dt;
       const h = hero();
@@ -1761,9 +1788,31 @@
     c.save();
     c.fillStyle = 'rgba(10,6,20,0.8)';
     c.fillRect(x - w / 2 - 1, top - hh - 1, w + 2, hh + 2);
-    const k = Math.max(0, Math.min(1, d.hp / d.max));
-    c.fillStyle = k > 0.5 ? '#5ad16a' : k > 0.25 ? '#e8c040' : '#e85040';
-    c.fillRect(x - w / 2, top - hh, w * k, hh);
+    // temporary healing: the real HP in its colour, what's above the lowest it fell to hatched pale gold
+    const tmp = Math.min(d.hp, tempHp(u.who)),
+      k = Math.max(0, Math.min(1, d.hp / d.max)),
+      kr = Math.max(0, Math.min(1, (d.hp - tmp) / d.max));
+    c.fillStyle = kr > 0.5 ? '#5ad16a' : kr > 0.25 ? '#e8c040' : '#e85040';
+    c.fillRect(x - w / 2, top - hh, w * kr, hh);
+    if (tmp > 0) {
+      const x0 = x - w / 2 + w * kr,
+        tw = w * (k - kr);
+      c.fillStyle = '#f6e48e';
+      c.fillRect(x0, top - hh, tw, hh);
+      c.save();
+      c.beginPath();
+      c.rect(x0, top - hh, tw, hh);
+      c.clip();
+      c.strokeStyle = '#b59a3c';
+      c.lineWidth = 1.2 * s;
+      for (let q = -hh; q < tw; q += 3.5 * s) {
+        c.beginPath();
+        c.moveTo(x0 + q, top);
+        c.lineTo(x0 + q + hh, top - hh);
+        c.stroke();
+      }
+      c.restore();
+    }
     c.fillStyle = TEAM_COL[u.team];
     c.fillRect(x - w / 2 - 1, top - hh - 1, 3 * s, hh + 2);
     if (d.ward > 0) {
@@ -1776,7 +1825,10 @@
     c.fillStyle = '#fff';
     c.strokeStyle = 'rgba(10,6,20,0.85)';
     c.lineWidth = 2.5 * s;
-    const lab = d.hp + (d.ward > 0 ? '  🛡' + d.ward : '') + (u.cfg.fighter ? '' : '  ✦' + d.mana);
+    const lab =
+      (tmp > 0 ? d.hp - tmp + '+' + tmp : d.hp) +
+      (d.ward > 0 ? '  🛡' + d.ward : '') +
+      (u.cfg.fighter ? '' : '  ✦' + d.mana);
     c.strokeText(lab, x, top - hh - 6 * s);
     c.fillText(lab, x, top - hh - 6 * s);
     c.restore();
@@ -1868,11 +1920,17 @@
       st = h && gs[h.who];
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
     if (st)
-      head += `<span class="fb-me"><span class="fb-hp">${ico('heart')}${Math.max(0, st.hp)}/${st.maxHp}</span>${hasWard(st) ? `<span class="fb-wd">${ico('ward')}${wardTotal(st)}</span>` : ''}<span class="fb-mn">${ico('mana')}${st.mana}</span></span>`;
+      head += `<span class="fb-me"><span class="fb-hp">${ico('heart')}${tempHp(h.who) ? Math.max(0, st.hp - tempHp(h.who)) + '<i class="fb-tmp" title="Temporary healing: it fades when the fight is over">+' + tempHp(h.who) + '</i>' : Math.max(0, st.hp)}/${st.maxHp}</span>${hasWard(st) ? `<span class="fb-wd">${ico('ward')}${wardTotal(st)}</span>` : ''}<span class="fb-mn">${ico('mana')}${st.mana}</span></span>`;
     head += `<span class="fb-tools">${btn('quick', B.quick ? ico('quick') + 'Quick' : ico('weave') + 'Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', ico('zoomout'), { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', ico('zoomin'), { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', ico(SPEED_LABEL[B.speed][0]) + SPEED_LABEL[B.speed][1], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', ico('skip') + 'Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', ico('help'), { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', ico('flag') + 'Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
     let body = '';
     if (B.phase === 'end') {
-      body = `<div class="fb-msg">${won ? 'The street is yours.' : h && h.out ? 'You fall in the street.' : 'It ends.'}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
+      // the caller's words (o.text: winTitle / win / loseTitle / lose, as on the battle screen)
+      const T = B.o.text || {},
+        line = won
+          ? (T.winTitle ? '<b>' + esc(T.winTitle) + '</b> ' : '') + esc(T.win || 'The street is yours.')
+          : (T.loseTitle ? '<b>' + esc(T.loseTitle) + '</b> ' : '') +
+            esc(T.lose || (h && h.out ? 'You fall in the street.' : 'It ends.'));
+      body = `<div class="fb-msg">${line}${B.faded && won ? ' The healing of the fight fades with it.' : ''}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
     } else if (B.phase === 'intro') body = `<div class="fb-msg">${esc(B.msg || '')}</div>`;
     else if (B.phase !== 'plan' || !P) {
       const what = {
@@ -1944,8 +2002,9 @@
       P = B.plan,
       h = hero();
     if (id === 'quick') {
+      if (B.easy) return; // a little explorer always casts with a tap
       B.quick = !B.quick;
-      exploreFight = { easy: B.quick, field: true };
+      if (exploreFight) exploreFight.easy = B.quick;
       renderPanel();
       return;
     }
