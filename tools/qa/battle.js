@@ -1,5 +1,7 @@
 // QA: real Explore fights with the hero's seat handed to the AI. node tools/qa/battle.js [scenario,...] [run tag]
 // Watches each for errors, a stall (no change for 90 s) and the end screen's Back to the Map.
+// QA_FIELD=1 plays each scenario as a field battle instead, on a battle map (Explore.fightAway: bt_glade for the
+// forest's, else bt_road), at ×10 with FieldBattle._auto, and checks you're back on the map you left after.
 const { launch, boot, ROOT, OUT } = require('./serve');
 const fs = require('fs');
 const L = (k, level) => ({ key: k, level: level || 0 });
@@ -67,6 +69,65 @@ const SCEN = {
     ]
   }
 };
+// one scenario as a field battle on a battle map; the AI plays your seat too
+async function fieldRun(page, sc, t0) {
+  const from = await page.evaluate(() => Explore._mapId());
+  const started = await page.evaluate(sc => {
+    window.__end = null;
+    window.__ok = undefined;
+    Explore.fightAway({
+      map: sc.arena === 'forest' ? 'bt_glade' : 'bt_road',
+      wizKey: 'hero',
+      foes: sc.foes,
+      allies: sc.allies,
+      hp: sc.hp,
+      fists: sc.fists,
+      onEnd: (won, low, allyHp, info) => (window.__end = { won, low, allyHp, rounds: info.rounds })
+    }).then(ok => (window.__ok = ok));
+    return true;
+  }, sc);
+  await page.waitForFunction(() => window.__ok !== undefined, null, { timeout: 90000 });
+  if (!(await page.evaluate(() => window.__ok))) return { started: false };
+  let lastRound = -1,
+    lastChange = Date.now();
+  const res = { started };
+  while (true) {
+    await page.waitForTimeout(500);
+    const st = await page.evaluate(() => {
+      const s = FieldBattle._state();
+      if (s && s.phase !== 'intro') {
+        FieldBattle._auto();
+        FieldBattle._speed(10);
+      }
+      return s && { round: s.round, phase: s.phase, step: s.step };
+    });
+    if (!st) break;
+    if (st.round !== lastRound) {
+      lastRound = st.round;
+      lastChange = Date.now();
+    }
+    if (st.phase === 'plan' && st.step === 'act') await page.click('[data-b="meditate"]').catch(() => {});
+    if (st.phase === 'end') {
+      await page.click('[data-b="leave"]').catch(() => {});
+      await page.waitForTimeout(2500);
+      break;
+    }
+    if (Date.now() - lastChange > STALL) {
+      res.stall = true;
+      await page.screenshot({ path: `${OUT}/shots/battle_field_stall.png` });
+      break;
+    }
+    if (Date.now() - t0 > MAXMS) {
+      res.timeout = true;
+      break;
+    }
+  }
+  res.rounds = lastRound;
+  res.onEnd = await page.evaluate(() => window.__end);
+  res.back = (await page.evaluate(() => Explore._mapId())) === from;
+  res.ms = Date.now() - t0;
+  return res;
+}
 const NAMES = process.argv[2] ? process.argv[2].split(',') : Object.keys(SCEN);
 const STALL = 90000,
   MAXMS = 9 * 60000;
@@ -98,6 +159,16 @@ const STALL = 90000,
     }
     errs.splice(0);
     const t0 = Date.now();
+    if (process.env.QA_FIELD) {
+      out[name] = await fieldRun(page, sc, t0);
+      out[name].errs = errs.splice(0);
+      console.error(name, JSON.stringify(Object.assign({}, out[name], { errs: out[name].errs.length })));
+      fs.writeFileSync(
+        `${OUT}/battle_field_${process.argv[3] || 'x'}.json`,
+        JSON.stringify({ out }, null, 1)
+      );
+      continue;
+    }
     const started = await page.evaluate(sc => {
       try {
         window.__end = null;
