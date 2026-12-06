@@ -170,7 +170,8 @@ class MapBuilder {
        depth:  [lo, hi] how near the Wound the map's south and north edges are, for rooms' encounters (default [0, 1])
        music:  a theme that loops while you're on the map or in its rooms ('audio/wrenford_theme.mp3')
        greet:  what the townsfolk strolling a safe town's streets say as you pass (else a few generic lines)
-       stroll: {maxX, n}: townsfolk stroll this map though it isn't safe, on streets west of maxX (Hollowmere's west bank) } */
+       stroll: {maxX, n}: townsfolk stroll this map though it isn't safe, on streets west of maxX (Hollowmere's west bank)
+       wayside: a wayside inn's location id (tools/mapgen/wayside.js): its tavern's door is the taproom } */
   toJSON() {
     const round = v => Math.round(v * 10) / 10;
     return {
@@ -204,6 +205,7 @@ class MapBuilder {
         ? { npcs: this.npcs.map(n => Object.assign({}, n, { x: round(n.x), y: round(n.y) })) }
         : {}),
       ...(this.safe ? { safe: 1 } : {}),
+      ...(this.wayside ? { wayside: this.wayside } : {}),
       ...(this.noStroll ? { noStroll: 1 } : {}),
       ...(this.stroll ? { stroll: this.stroll } : {}),
       ...(this.arena ? { arena: this.arena } : {}),

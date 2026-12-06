@@ -82,7 +82,17 @@
   // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
-  const KID_MAPS = new Set(['wrenford', 'hollowmere', 'corvanthe_road', 'gilden', 'elfhome']);
+  const KID_MAPS = new Set([
+    'wrenford',
+    'hollowmere',
+    'corvanthe_road',
+    'gilden',
+    'elfhome',
+    'inn_eynham',
+    'inn_lantern',
+    'inn_copperhythe',
+    'inn_chepstead'
+  ]);
   const KID_PLACES = [
     'wrenford',
     'hollowmere',
@@ -321,7 +331,7 @@
     nearDoor = null,
     quests = {};
   const POTION_HEAL = 0.3,
-    POTION_PRICE = { shop: 8, safehouse: 10 },
+    POTION_PRICE = { shop: 8, safehouse: 10, wayInn: 10 },
     MAX_ALLIES = 2;
   let found = new Set(),
     inked = null,
@@ -2009,6 +2019,10 @@
     'frostmarket',
     'gloamside'
   ];
+  const wayInnName = () => {
+    const I = window.ExploreRoad && ExploreRoad.INNS[MAP.wayside];
+    return I ? I.inn : 'the Inn';
+  };
   function findDoors() {
     doors = [];
     if (MAP.interior) return;
@@ -2020,6 +2034,7 @@
     const tav = fronts.find(o => o.lore === 'tavern');
     if (MAP.id === 'hollowmere' && tav) fixed[tav.id] = 'inn';
     if (MAP.id === 'cindergate' && tav) fixed[tav.id] = 'safehouse';
+    if (MAP.wayside && tav) fixed[tav.id] = 'wayInn'; // a wayside inn's taproom (js/explore_road.js)
     if (MAP.id === 'cindergate') {
       const w = nearestTo(28 * T, 38 * T, o => /^house/.test(o.kind) && o !== tav);
       if (w) fixed[w.id] = 'wenna';
@@ -2104,7 +2119,15 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
-      const label = f ? FIXED_LABEL[f] : o.lore === 'saltpurse' ? 'Enter the Salt Purse' : 'Enter';
+      const innName = f === 'wayInn' ? wayInnName() : null;
+      if (innName) spec.label = innName;
+      const label = innName
+        ? 'Enter ' + innName
+        : f
+          ? FIXED_LABEL[f]
+          : o.lore === 'saltpurse'
+            ? 'Enter the Salt Purse'
+            : 'Enter';
       doors.push({ x: o.x, y: o.y + 14, spec, obj: o, label });
     }
   }
@@ -2905,6 +2928,7 @@
           }
         ];
       if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
+      if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
       if (MAP.type === 'safehouse') {
         ch.push(buyPotion(POTION_PRICE.safehouse));
         rescues.forEach((rs, i) =>
@@ -3713,6 +3737,7 @@
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
+      if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       setupMap(data);
       prefetchAround(data);
       {
@@ -3797,6 +3822,7 @@
           clock: Math.round(clock),
           awake: Math.round(awake),
           road: roadAt,
+          trip: trip || undefined,
           horse,
           lightMode,
           vit,
@@ -3840,6 +3866,10 @@
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
+    trip = s.trip || null; // a journey that was on the road (picked up by resumeTrip once the map is up)
+    roadPos = null;
+    worldBusy = false;
+    if (el && el.root) el.root.classList.remove('on-road');
     horse = s.horse || null; // older saves: up since 07:00
     gold = s.gold || 0;
     potions = s.potions || 0;
@@ -3919,10 +3949,14 @@
     horse.hungry = false;
     return ' ' + horse.name + ' grazes by the camp' + (was ? ' and is fit to ride again.' : '.');
   }
+  // on the road (see ON THE ROAD below): the journey under way, saved, and where your mark is on the map
+  let trip = null, // {path: [location ids], leg, f (how far along this leg), at (where its event is), pend, ev}
+    roadPos = null;
   let roadAt = null,
     horse = null;
   const locById = id => world.locations.find(l => l.id === id);
   function hereLoc() {
+    if (trip) return null; // on the road: between places
     return roadAt ? locById(roadAt) : MAP && locationOfMap(MAP.id);
   }
   const hoursFmt = h => {
@@ -3963,9 +3997,10 @@
       const A = locById(path[i - 1]),
         B = locById(path[i]);
       units += Math.hypot(B.x - A.x, B.y - A.y);
-      if (!inn && B.kind === 'inn' && i < path.length - 1) inn = { stop: B, hours: units / speed };
+      if (!inn && B.kind === 'inn' && i < path.length - 1)
+        inn = { stop: B, hours: units / speed, path: path.slice(0, i + 1) };
     }
-    return { stop: to, hours: units / speed, inn };
+    return { stop: to, hours: units / speed, inn, path };
   }
   const arriveText = h => {
     const t = (clock + h * 60) % 1440,
@@ -4004,7 +4039,11 @@
     const here = hereLoc(),
       [WW, WH] = worldDims();
     worldSel = here || null;
-    worldView = here ? { cx: here.x, cy: here.y } : { cx: WW / 2, cy: WH / 2 };
+    worldView = roadPos
+      ? { cx: roadPos.x, cy: roadPos.y }
+      : here
+        ? { cx: here.x, cy: here.y }
+        : { cx: WW / 2, cy: WH / 2 };
     el.world.hidden = false;
     worldPan(0, 0);
     el.worldTitle.textContent = world.name;
@@ -4012,6 +4051,10 @@
     requestAnimationFrame(drawWorldLoop);
   }
   function closeWorld() {
+    if (trip) {
+      toast("You're on the road: there's no turning off it here.");
+      return;
+    }
     if (roadAt) {
       toast("You're on the road: travel on, or back the way you came.");
       return;
@@ -4021,6 +4064,28 @@
     exitArmed = false;
   }
   function showWorldPanel() {
+    if (trip && trip.path) {
+      // on the road: where from, where to, nothing to press
+      const P = trip.path,
+        A = locById(P[Math.min(trip.leg, P.length - 1)]),
+        B = locById(P[Math.min(trip.leg + 1, P.length - 1)]),
+        dest = locById(P[P.length - 1]),
+        R = A && B && Road() ? Road().roadOf(A.id, B.id) : null;
+      el.wpName.textContent = R ? R.name.charAt(0).toUpperCase() + R.name.slice(1) : 'On the road';
+      el.wpText.textContent =
+        'On the road from ' +
+        (A ? A.name : '?') +
+        ' to ' +
+        (B ? B.name : '?') +
+        (dest && dest !== B ? ', bound for ' + dest.name : '') +
+        '. ' +
+        clockLabel() +
+        '.';
+      el.wpGo.textContent = horse ? '🐎 Riding…' : '🥾 Walking…';
+      el.wpGo.disabled = true;
+      el.wpInn.hidden = true;
+      return;
+    }
     const l = worldSel,
       here = hereLoc();
     el.wpName.textContent = l ? l.name : world.name;
@@ -4037,7 +4102,7 @@
       can = !!window.Mine && !!hero && !!mq.asked;
       if (!mq.asked) text += " The gate wardens turn you away: you've no business here.";
       else if (mq.best) text += ' The Thane has named the Delve ' + mq.best + '.';
-    } else if (isHere && l.kind === 'inn') {
+    } else if (isHere && l.kind === 'inn' && !l.map) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       label = sleepy() || !full ? '🛏 Sleep here' + stableTag() : 'Not tired yet';
       can = sleepy() || !full;
@@ -4112,37 +4177,201 @@
     let j = journey(here, l);
     if (!j) return;
     if (toInn === true && j.inn) j = j.inn;
-    worldBusy = true;
-    fade(true).then(() => {
-      addTime(j.hours * 60);
-      found.add(j.stop.id);
-      worldBusy = false;
-      if (j.stop.kind === 'inn' || j.stop.kind === 'hold') {
-        roadAt = j.stop.id;
-        worldSel = j.stop;
-        worldView = { cx: j.stop.x, cy: j.stop.y };
-        worldPan(0, 0);
-        save();
-        fade(false);
-        toast(
-          'After ' +
-            hoursFmt(j.hours) +
-            ' on the road you reach ' +
-            j.stop.name +
-            ". It's " +
-            clockLabel() +
-            '.'
-        );
-        showWorldPanel();
-      } else {
-        roadAt = null;
-        closeWorld();
-        fade(false);
-        enterMap(j.stop.map, j.stop.spawn);
-      }
-    });
+    startTrip(j.path);
   }
   let worldBusy = false;
+
+  // ═══ ON THE ROAD ═══
+  // A journey is played on the world map leg by leg (`trip`, saved, so a reload picks it up where it
+  // stopped): your mark walks the road, the clock runs on, and each leg rolls once whether anything
+  // happens on it (js/explore_road.js: highwaymen, wild Varg, goblins, a stray Echo, a stone-wight, or a
+  // pedlar, a shrine, a stranger…). If it does, you stop partway along and it plays out there (fights
+  // through battle(), with the road's backdrop); then the journey goes on. A lost fight: robbers take a
+  // third of your gold and half your spill, and you're carried to the nearer end of the road.
+  const Road = () => window.ExploreRoad || null;
+  const TRIP_MS_PER_HOUR = 230, // how long the mark takes to walk an hour of road
+    TRIP_MS_MAX = 2600;
+  function legHours(A, B) {
+    return Math.hypot(B.x - A.x, B.y - A.y) / (WORLD_SPEED * (horse && !horse.hungry ? HORSE_SPEED : 1));
+  }
+  function legCtx(A, B, hrs) {
+    const R = Road() ? Road().roadOf(A.id, B.id) : { region: 'vale' };
+    return {
+      a: A.id,
+      b: B.id,
+      hours: hrs,
+      night: darkness() > 0.5,
+      kid: isKid(),
+      horse: !!(horse && !horse.hungry),
+      horseName: horse ? horse.name : null,
+      arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
+    };
+  }
+  function startTrip(path) {
+    if (!path || path.length < 2) return;
+    trip = { path: path.slice(), leg: 0, f: 0, at: null, pend: null, ev: null };
+    worldBusy = true;
+    el.root.classList.add('on-road');
+    save();
+    tripStep();
+  }
+  // carry on: walk the rest of this leg (or up to its event), then the next
+  function tripStep() {
+    if (!trip) return;
+    const P = trip.path;
+    if (trip.leg >= P.length - 1) return tripArrive(locById(P[P.length - 1]), locById(P[P.length - 2]));
+    const A = locById(P[trip.leg]),
+      B = locById(P[trip.leg + 1]);
+    if (!A || !B) return tripEnd();
+    const hrs = legHours(A, B);
+    if (trip.ev) return tripEvent();
+    if (trip.at == null) {
+      const ev = Road() ? Road().roll(legCtx(A, B, hrs), folkApi) : null;
+      trip.at = ev ? 0.3 + Math.random() * 0.4 : 1;
+      trip.pend = ev;
+      save();
+    }
+    const f0 = trip.f,
+      f1 = Math.max(f0, trip.at);
+    tripWalk(A, B, f0, f1, hrs).then(() => {
+      if (!trip) return;
+      addTime(hrs * (f1 - f0) * 60);
+      trip.f = f1;
+      if (trip.pend) {
+        trip.ev = trip.pend;
+        trip.pend = null;
+        save();
+        return tripEvent();
+      }
+      trip.leg++;
+      trip.f = 0;
+      trip.at = null;
+      save();
+      tripStep();
+    });
+  }
+  // the mark walks the road from f0 to f1 of the way from A to B (the map follows it)
+  function tripWalk(A, B, f0, f1, hrs) {
+    const ms = Math.min(TRIP_MS_MAX, Math.max(200, hrs * (f1 - f0) * TRIP_MS_PER_HOUR));
+    return new Promise(res => {
+      const t0 = performance.now();
+      const step = () => {
+        if (!trip) return res();
+        const k = Math.min(1, (performance.now() - t0) / ms),
+          f = f0 + (f1 - f0) * k;
+        roadPos = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
+        worldView = { cx: roadPos.x, cy: roadPos.y };
+        worldPan(0, 0);
+        if (k < 1) requestAnimationFrame(step);
+        else res();
+      };
+      step();
+    });
+  }
+  // something on the road: js/explore_road.js plays it; then on, or (a lost fight) to the nearer end
+  function tripEvent() {
+    const P = trip.path,
+      A = locById(P[trip.leg]),
+      B = locById(P[trip.leg + 1]),
+      hrs = legHours(A, B);
+    roadPos = { x: A.x + (B.x - A.x) * trip.f, y: A.y + (B.y - A.y) * trip.f };
+    worldView = { cx: roadPos.x, cy: roadPos.y };
+    worldPan(0, 0);
+    showWorldPanel();
+    const ctx = legCtx(A, B, hrs);
+    const once = fn => {
+      let used = false;
+      return x => {
+        if (used) return;
+        used = true;
+        fn(x);
+      };
+    };
+    Road().present(folkApi, ctx, trip.ev, {
+      done: once(extra => {
+        if (!trip) return;
+        if (extra) addTime(extra * 60);
+        trip.ev = null;
+        trip.at = 1;
+        save();
+        renderHp();
+        tripStep();
+      }),
+      lost: once(o => {
+        if (!trip) return;
+        let msg = 'You come round by the roadside, hurt.';
+        if (o && o.rob) {
+          const g = Math.ceil(gold / 3),
+            sp = Math.floor(Object.values(spill).reduce((a, n) => a + n, 0) / 2);
+          gold -= g;
+          if (sp) folkApi.takeSpill(sp);
+          msg =
+            'You come round in the ditch. They took ' +
+            g +
+            ' gold' +
+            (sp ? ' and ' + sp + ' spill' : '') +
+            ' and left you the boots.';
+        }
+        const back = trip.f < 0.5,
+          to = back ? A : B;
+        addTime(2 * 60);
+        tripArrive(
+          to,
+          back ? B : A,
+          msg +
+            ' A carter going ' +
+            (back ? 'back' : 'on') +
+            ' to ' +
+            to.name +
+            ' takes you in the back of the cart.'
+        );
+      })
+    });
+  }
+  function tripEnd() {
+    trip = null;
+    roadPos = null;
+    worldBusy = false;
+    el.root.classList.remove('on-road');
+  }
+  // the end of the road: a place with a map, or an inn or hold on the world map itself
+  function tripArrive(stop, from, msg) {
+    tripEnd();
+    found.add(stop.id);
+    if (!stop.map) {
+      roadAt = stop.id;
+      worldSel = stop;
+      worldView = { cx: stop.x, cy: stop.y };
+      worldPan(0, 0);
+      save();
+      toast(msg || 'You reach ' + stop.name + ". It's " + clockLabel() + '.');
+      showWorldPanel();
+      return;
+    }
+    // an inn on the road: you come in at the side you came from
+    const spawn = stop.kind === 'inn' ? (from && from.x < stop.x ? 'west' : 'east') : stop.spawn;
+    worldBusy = true;
+    fade(true).then(() => {
+      worldBusy = false;
+      roadAt = null;
+      closeWorld();
+      fade(false);
+      enterMap(stop.map, spawn).then(() => {
+        toast(msg || 'You reach ' + stop.name + ". It's " + clockLabel() + '.');
+      });
+    });
+  }
+  // a save made on the road: back onto the world map where you were, and on with the journey
+  function resumeTrip() {
+    if (!trip || !trip.path || !locById(trip.path[0])) {
+      trip = null;
+      return;
+    }
+    openWorld('travel');
+    worldBusy = true;
+    el.root.classList.add('on-road');
+    tripStep();
+  }
 
   // ═══ THE STONEHEART DELVE ═══════════════════════════════════════════
   // Torvi's letter (js/explore_folk.js, after Finals) puts Stonedeep on the world map; there the Delve
@@ -4750,7 +4979,7 @@
         g.arc(l.x, l.y, l.kind === 'city' ? 48 : 22, 0, Math.PI * 2);
         g.stroke();
       }
-      if (here === l) {
+      if (here === l && !roadPos) {
         const pr = 16 + 4 * Math.sin(t / 250);
         g.strokeStyle = 'rgba(201,140,40,0.95)';
         g.lineWidth = 3;
@@ -4758,6 +4987,19 @@
         g.arc(l.x, l.y, pr, 0, Math.PI * 2);
         g.stroke();
       }
+    }
+    // on the road: your mark, a pulsing ring with a dot, where you've got to
+    if (roadPos) {
+      const pr = 11 + 3 * Math.sin(t / 220);
+      g.fillStyle = 'rgba(201,140,40,0.95)';
+      g.beginPath();
+      g.arc(roadPos.x, roadPos.y, 5, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(120,60,20,0.9)';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.arc(roadPos.x, roadPos.y, pr, 0, Math.PI * 2);
+      g.stroke();
     }
   }
 
@@ -6764,7 +7006,8 @@
     }
     last = performance.now();
     requestAnimationFrame(frame);
-    if (roadAt && locById(roadAt)) openWorld('travel');
+    if (trip) resumeTrip();
+    else if (roadAt && locById(roadAt)) openWorld('travel');
     else roadAt = null;
     el.hint.classList.remove('fade');
     setTimeout(() => {

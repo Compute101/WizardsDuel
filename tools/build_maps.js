@@ -38,6 +38,13 @@ const GENERATORS = {
   hallow_gaol: require('./mapgen/hallow_gaol'),
   spine_pass: rects => require('./mapgen/spine')(rects, 'spine_pass'),
   spine_gorge: rects => require('./mapgen/spine')(rects, 'spine_gorge'),
+  // the wayside inns between the towns: one layout, small changes per inn
+  ...Object.fromEntries(
+    Object.keys(require('./mapgen/wayside').INNS).map(k => [
+      'inn_' + k,
+      rects => require('./mapgen/wayside')(rects, k)
+    ])
+  ),
   // the inner districts, between each sector's north barrier and the Wound
   ...Object.fromEntries(
     Object.entries(require('./mapgen/inner').INNER_IDS).map(([outer, id]) => [

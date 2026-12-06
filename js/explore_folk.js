@@ -824,7 +824,7 @@
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
-    const xs = [window.ExploreElfhome, window.ExploreGilden].filter(Boolean);
+    const xs = [window.ExploreElfhome, window.ExploreGilden, window.ExploreRoad].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
       of: r => xs.find(x => x.knows(r)),
