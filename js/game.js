@@ -3933,6 +3933,7 @@ function checkDeathless(who, x, y) {
 let dmgSource = null;
 function dealDmgToPlayer(who, dmg, x, y) {
   if (dmg <= 0) return;
+  if (isCalmFoe(who)) return; // a badger to calm takes no harm (badgerHears riles it for trying)
   // Damage in a round is simultaneous, so a knock-out is credited to whoever hurt them most this round
   if (dmgSource && dmgSource !== who) {
     const d = gs.roundDmg || (gs.roundDmg = {}),
@@ -7624,6 +7625,132 @@ function isFighter(who) {
 function traitOf(who) {
   return gs[who] ? seatCfg(who).trait || null : null;
 }
+// ── CALMING A KING BADGER (Explore, Anvilmoot's pens: js/explore_badgers.js; docs/badger-design.md) ──
+// You don't fight a wild badger: its HP bar is its fury, and the fight is won when that's gone. Any spell
+// of its secret favourite element (`exploreFight.calm.fav`), whatever the category (a ward on yourself
+// counts), soothes it by ring; any other element a little (it watches the magic); the favourite's opposite
+// riles it (fury back up, and it goes for you for a few rounds). Striking, Attacking or Grappling it never
+// hurts it, only riles it. Its blows are blows: a Guard turns them and a skin (Steelhide) soaks them. Left
+// alone, a round with nothing to soothe it works its fury up a little (`simmer`).
+const BADGER_CALM = {
+  soothe: [10, 15, 22], // its favourite, by ring
+  other: 3, // any other element
+  meditate: 2, // a quiet hum
+  rile: 8, // its favourite's opposite
+  hitRile: 6, // a strike, Attack or Grapple at it
+  rileRounds: 2, // rounds it goes for you once riled
+  simmer: 2, // a round with nothing to soothe it
+  attack: 0.15, // the chance it goes for you, calm…
+  furyAttack: 0.5, // …plus this much at full fury
+  riledAttack: 0.9
+};
+const calmFight = () => !!(exploreFight && exploreFight.calm);
+const isCalmFoe = w => !!(calmFight() && gs[w] && seatCfg(w).trait === 'badger');
+const calmFoe = () => PLAYERS.find(w => isCalmFoe(w) && !gs[w].out && gs[w].hp > 0);
+const BADGER_ICON = {
+  fire: '🔥',
+  air: '🌪',
+  lightning: '⚡',
+  arcane: '✨',
+  water: '💧',
+  earth: '🪨',
+  ice: '❄',
+  dark: '🌑'
+};
+function actionElem(who, action) {
+  if (action.act || action.skin || isSeal(action) || action.cat === 'meditate' || action.cat === 'pass')
+    return null;
+  if (action.sig) {
+    const sp = sigById(who, action.sig);
+    return (sp && sp.el && sp.el.elem) || null;
+  }
+  return action.elem || null;
+}
+function badgerSoothe(b, n, text) {
+  const st = gs[b],
+    x = seatX(b);
+  st.calmRound = gs.round;
+  if (n <= 0) return;
+  st.hp = Math.max(0, st.hp - n);
+  addFloat(x, bH * 0.3, text + ' (fury −' + n + ')', '#9be8a8', 13);
+  if (!simMode) {
+    vfxDrift(x, wizMidY(b), ['#cfeec0', '#fff2b0', '#9be8a8'], 10 + n, {
+      w: 0.12,
+      lift: -0.5,
+      sz: 2.4,
+      dec: 0.012
+    });
+    if (st.hp <= 0)
+      vfxRing(x, wizFeetY(), ['#9be8a8', '#fff2b0', '#cfeec0'], 30, {
+        r: 0.12,
+        ry: 0.03,
+        spd: 0.35,
+        lift: -0.5,
+        out: false,
+        noGrav: true,
+        dec: 0.008
+      });
+  }
+  if (st.hp <= 0) {
+    st.calmed = true;
+    st.riled = 0;
+  }
+}
+function badgerRile(b, n, text) {
+  const st = gs[b],
+    x = seatX(b);
+  st.hp = Math.min(st.maxHp, st.hp + n);
+  st.riled = BADGER_CALM.rileRounds;
+  st.calmRound = gs.round; // riled is no simmer
+  addFloat(x, bH * 0.3, '💢 ' + text + ' (fury +' + n + ')', '#ff8866', 13);
+  if (!simMode) {
+    spawnParts(x, wizMidY(b), '#ff6644', 14);
+    anim(b, 'cast', 500);
+  }
+}
+// called from executeElemental for every pick of yours (team A) once it's cast; true when it's dealt with
+function badgerHears(who, action, cb) {
+  const b = calmFoe();
+  if (!b) return false;
+  const C = BADGER_CALM,
+    fav = exploreFight.calm.fav;
+  if (
+    action.target === b &&
+    (action.cat === 'damage' || action.act === 'attack' || action.act === 'grapple')
+  ) {
+    badgerRile(b, C.hitRile, 'You hit it, and it only gets angrier');
+    combatTimeout(cb, 900);
+    return true;
+  }
+  const el = actionElem(who, action);
+  if (!el) return false;
+  const seen = exploreFight.calm.seen || (exploreFight.calm.seen = {}); // what you learn of its favourite
+  seen[el] = el === fav ? 'calm' : el === opposedElem(fav) ? 'riled' : 'nothing';
+  if (el === fav)
+    badgerSoothe(
+      b,
+      C.soothe[(action.tier || 2) - 1] || C.soothe[1],
+      (BADGER_ICON[el] || '✦') + ' It loves that'
+    );
+  else if (el === opposedElem(fav)) badgerRile(b, C.rile, (BADGER_ICON[el] || '') + ' It bristles at that');
+  else badgerSoothe(b, C.other, (BADGER_ICON[el] || '') + ' It watches the magic');
+  return false;
+}
+// the badger's pick: it goes for you while riled, else as its fury runs high, else circles and growls (Guard)
+function badgerPick(who, tgt, act) {
+  const st = gs[who],
+    C = BADGER_CALM;
+  if (st.calmRound == null) st.calmRound = gs.round;
+  if (gs.round > 1 && st.calmRound < gs.round - 1 && !st.riled) {
+    st.hp = Math.min(st.maxHp, st.hp + C.simmer);
+    if (!simMode)
+      addFloat(seatX(who), bH * 0.3, '💢 Working itself up (fury +' + C.simmer + ')', '#ffaa88', 11);
+  }
+  const riled = st.riled > 0;
+  if (riled) st.riled--;
+  const p = riled ? C.riledAttack : C.attack + C.furyAttack * (st.hp / st.maxHp);
+  return act(_rng() < p ? 'damage' : 'protect');
+}
 // ── SURVIVAL (Encounters): a fixed ladder of waves ─────────────────────────────────
 // Your wizard alone against wave after wave of fighters. A wizard swats the early waves; each one adds
 // fighters or levels them up (SURVIVAL_LEVELS: HP × hp, Attack + atk), and the last is brutal. Between waves
@@ -7757,7 +7884,9 @@ let exploreFight = null;
 // instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
 // easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
 // foes at half strength and the easy AI for this fight only.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind }) {
+// calm (Anvilmoot's King Badgers, js/explore_badgers.js): {fav} — the foe is a badger to calm, not fight
+// (BADGER_CALM): its HP is its fury, and it's won when that's gone.
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind, calm }) {
   survival = null;
   encounterPending = false;
   if (easy)
@@ -7777,7 +7906,10 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
     allies: allyList.length,
     text: text || {},
     arena: arena || null,
-    bind: bind ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] }) : null
+    bind: bind
+      ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] })
+      : null,
+    calm: calm || null
   };
   arenaFor(p2Key); // start loading the backdrop now (Explore preloads it on entering the map)
   multiMode = true;
@@ -7941,6 +8073,7 @@ function fighterAIChoose(who) {
   const me = gs[who];
   if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
     return Object.assign(act('protect'), { potion: true });
+  if (isCalmFoe(who)) return badgerPick(who, tgt, act);
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -9380,6 +9513,8 @@ function executeElemental(who, action, cb) {
       '#7fb2ff',
       13
     );
+    if (calmFight() && seatTeam(who) === 'A' && calmFoe() && !gs[calmFoe()].riled)
+      badgerSoothe(calmFoe(), BADGER_CALM.meditate, '🎶 You hum to it');
     // Candle: resting by the flame sets you alight, as warding does
     const candle = effectsOf(st, 'candle')[0];
     if (candle) {
@@ -9481,6 +9616,7 @@ function executeElemental(who, action, cb) {
     if (hpCost) elemFloatDmg(who, hpCost, '🩸', '#ff4444');
   }
 
+  if (calmFight() && seatTeam(who) === 'A' && badgerHears(who, action, cb)) return;
   if (action.minion != null) {
     const m = effectsOf(gs[action.target], 'minion').find(e => e.uid === action.minion);
     if (m) {
@@ -12266,9 +12402,11 @@ function eliminateSeats() {
     st.shieldHp = 0;
     st.shieldType = null;
     syncMinionVisuals(st);
-    gs[w + 'anim'] = 'death';
+    gs[w + 'anim'] = st.calmed ? 'idle' : 'death';
     (gs.outOrder || (gs.outOrder = [])).push({ who: w, round: gs.round });
-    addFloat(seatX(w), bH * (0.2 + 0.06 * i), '☠ ' + seatCfg(w).name + ' is out!', '#ff6677', 15);
+    if (st.calmed)
+      addFloat(seatX(w), bH * (0.2 + 0.06 * i), '🌿 ' + seatCfg(w).name + ' settles down', '#9be8a8', 16);
+    else addFloat(seatX(w), bH * (0.2 + 0.06 * i), '☠ ' + seatCfg(w).name + ' is out!', '#ff6677', 15);
   });
   down.forEach(w => {
     const by = (gs.roundDmg || {})[w] || {},
@@ -19091,7 +19229,8 @@ window.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('active');
       const d = btn.dataset.diff,
         me = typeof Profiles !== 'undefined' && Profiles.active();
-      if (me) Profiles.setDiff(me.id, d); // the active player's own
+      if (me)
+        Profiles.setDiff(me.id, d); // the active player's own
       else GAME_OPTIONS.diff = d; // a guest's: the device's
       diffName = d;
       if (diffName === 'normal' || diffName === 'hard') {

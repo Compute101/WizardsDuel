@@ -166,7 +166,10 @@
   }
 
   // ── where each badger stands ──
+  // a wild cub runs loose in the paddock (the gap between the hold's two badgers)
+  const WILD_AT = { x: 9.6 * T, y: 28.4 * T };
   function slotOf(S, b) {
+    if (b.wild) return { x: WILD_AT.x, y: WILD_AT.y, left: false };
     const all = E().inStall(S, b.stall),
       here = all.filter(x => !x.cub).concat(all.filter(x => x.cub));
     const k = Math.max(0, here.indexOf(b)) % SLOTS.length;
@@ -329,6 +332,7 @@
           favLine(b)
       );
     }
+    if (b.wild) return wildTalk(n, api, b);
     const again = m => badgerTalk(n, api, m);
     const ch = [];
     if (b.cub) {
@@ -350,6 +354,60 @@
     ch.push({ label: b.cub ? '🐾 Carry to…' : '🐾 Lead to…', fn: () => leadMenu(n, api, b) });
     ch.push({ label: 'Leave' });
     api.dialog(title(n, api), (msg ? msg + '\n\n' : '') + card(api, b) + '\n' + carrying(S), ch);
+  }
+  // ── a wild cub: calm it on the battlescape (js/game.js, BADGER_CALM) ──
+  function wildTalk(n, api, b) {
+    const S = state(api);
+    api.dialog(
+      title(n, api) + ' (loose!)',
+      cap(b.name) +
+        ' has broken out and is tearing up the paddock, hackles up, snapping at anyone who comes near. ' +
+        'Calm it before the day is out, or the grooms will net it, and it will trust nobody.\n\n' +
+        "Don't hit it: that only makes it angrier. Its favourite element soothes it, any other a little, and its " +
+        "favourite's opposite sets it off. A skin will take its blows.\n\n" +
+        favLine(b),
+      [{ label: '🌿 Calm it', fn: () => calmFight(n, api, b) }, { label: 'Leave it' }]
+    );
+  }
+  async function calmFight(n, api, b) {
+    const S = state(api);
+    if (api.tired())
+      return api.dialog(
+        title(n, api),
+        "You're too tired to cast, and fists won't calm a badger. Sleep first (the grooms will net it at dawn)."
+      );
+    const pic = await paint(b.colour, b.pattern, b.cub, false);
+    const calm = { fav: b.fav, seen: {} };
+    const learnt = () => Object.assign(b.seen, calm.seen);
+    api.battle({
+      foes: [
+        {
+          key: b.cub ? 'badger_cub' : 'king_badger',
+          name: b.name,
+          sprite: pic.sprite,
+          face: pic.face,
+          spriteHeight: b.cub ? 0.32 + (0.12 * Math.min(b.grown || 0, E().GROW_DAYS)) / E().GROW_DAYS : 0.6
+        }
+      ],
+      calm,
+      arena: 'anvilmoot',
+      text: {
+        winTitle: 'Calmed',
+        win: cap(b.name) + ' sinks down in the straw, sighing, and lets you scratch its stripe.',
+        loseTitle: 'Mauled',
+        lose: cap(b.name) + ' bowls you over and bolts back round the paddock. The grooms help you up.'
+      },
+      onWin: () => {
+        learnt();
+        const line = E().calmWild(S, b);
+        sync(api);
+        api.toast(line);
+      },
+      onLose: () => {
+        learnt();
+        api.toast(cap(b.name) + ' is still loose. Try again before the day is out.');
+      }
+    });
   }
   function castMenu(n, api, b) {
     const S = state(api);

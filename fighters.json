@@ -1223,5 +1223,47 @@
       "I will write your report myself."
     ],
     "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions."
+  },
+  "badger_cub": {
+    "name": "KING BADGER CUB",
+    "title": "A wild King Badger cub",
+    "fighter": true,
+    "trait": "badger",
+    "explore": true,
+    "sprite": "sprites/badgers/cub.png",
+    "spriteHeight": 0.42,
+    "col": "#b8a080",
+    "hp": 36,
+    "phys": {
+      "atk": 3
+    },
+    "spells": [],
+    "taunts": [
+      "*growls*",
+      "*huffs and stamps*",
+      "*chitters through its teeth*"
+    ],
+    "desc": "A King Badger cub gone wild from neglect. Calm it, don't fight it: its favourite element soothes it, the opposite sets it off. Its bar is its fury."
+  },
+  "king_badger": {
+    "name": "KING BADGER",
+    "title": "A wild King Badger",
+    "fighter": true,
+    "trait": "badger",
+    "explore": true,
+    "sprite": "sprites/badgers/soot.png",
+    "spriteHeight": 0.6,
+    "col": "#a89070",
+    "hp": 50,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "*roars*",
+      "*rakes the ground*",
+      "*snaps*"
+    ],
+    "desc": "A grown King Badger with its hackles up. Calm it, don't fight it: its favourite element soothes it, the opposite sets it off. Its bar is its fury."
   }
 }

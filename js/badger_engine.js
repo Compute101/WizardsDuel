@@ -70,6 +70,8 @@
     [50, 'willing', 'Willing'],
     [0, 'wary', 'Wary']
   ];
+  // calming a wild cub on the battlescape: the trust it comes back with, and Anvilmoot's good name for it
+  const CALM = { trust: 30, standing: 2 };
   const STANDING = { steady: 3, willing: 1, wary: -1 }; // Anvilmoot's good name for a reared badger
   const PAY = { steady: 40, willing: 20, wary: 5 }; // gold from the Badgermaster
 
@@ -182,7 +184,8 @@
     return S;
   }
 
-  const inStall = (S, i) => S.badgers.filter(b => b.stall === i && !b.gone);
+  const inStall = (S, i) => S.badgers.filter(b => b.stall === i && !b.gone && !b.wild);
+  const wildOnes = S => S.badgers.filter(b => b.wild && !b.gone);
   const byId = (S, id) => S.badgers.find(b => b.id === id);
   const cubsOf = (S, b) => S.badgers.filter(c => c.cub && c.mother === b.id && !c.gone);
   const mine = S => S.badgers.filter(b => !b.gone);
@@ -265,6 +268,11 @@
   function judgeDay(S, key, news) {
     for (const c of S.badgers.filter(b => b.cub && !b.gone)) {
       if (c.born > key) continue;
+      if (c.wild) {
+        netWild(S, c, news);
+        c.log = { day: nextKey(key) };
+        continue;
+      }
       const log = c.log.day === key ? c.log : { day: key };
       const sc = dayScore(S, c, log);
       let dt = Math.round(TRUST.none + (TRUST.perfect - TRUST.none) * sc);
@@ -285,18 +293,39 @@
       else if (c.grown >= GROW_DAYS) growUp(S, c, news);
     }
   }
-  // a badly neglected cub breaks out. Calming it on the battlescape is the next step to build; for now the
-  // hold's grooms run it down, and it comes back trusting nobody.
+  // a badly neglected cub breaks out into the paddock. Calm it on the battlescape (calmWild, from Explore's
+  // fight) before the day is out; still loose when the day is judged, the hold's grooms net it, and it comes
+  // back trusting nobody.
   function goWild(S, c, news) {
     c.neglect = 0;
+    c.wild = true;
+    news.push(
+      c.name +
+        ' broke the stall door in the night and is loose in the paddock, hackles up. Calm it before the day is out, or the grooms will net it.'
+    );
+  }
+  function netWild(S, c, news) {
+    c.wild = false;
     c.trust = 0;
     c.debt = SIT_MAX_S - SIT_S;
     S.wildCaught++;
     S.standing -= 1;
     news.push(
-      c.name +
-        ' went wild in the night: broke the stall door and ran for the paddock. The grooms got a net over it by dawn, and it trusts nobody now. "Next time," says the Badgermaster, "you can catch it yourself."'
+      'The grooms got a net over ' +
+        c.name +
+        ' in the paddock. It trusts nobody now. "Next time," says the Badgermaster, "you calm it yourself."'
     );
+  }
+  // you calmed it (a won calming fight): back to its stall, trusting you a little, and the hold takes note
+  function calmWild(S, c) {
+    if (!c || !c.wild) return '';
+    c.wild = false;
+    c.neglect = 0;
+    c.trust = clamp(Math.max(c.trust, CALM.trust), 0, 100);
+    c.debt = Math.floor(c.debt / 2);
+    S.standing += CALM.standing;
+    S.calmed = (S.calmed || 0) + 1;
+    return c.name + ' lets you lead it back to its stall, quiet as a lamb. Word gets round the pens.';
   }
   function growUp(S, c, news) {
     const g = gradeOf(c);
@@ -506,6 +535,9 @@
     fill,
     sit,
     cast,
+    calmWild,
+    wildOnes,
+    CALM,
     favKnown,
     leadWhy,
     lead,

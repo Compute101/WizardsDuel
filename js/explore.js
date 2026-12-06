@@ -2662,7 +2662,7 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  function battle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
+  function battle({ foes, allies: al, text, onWin, onLose, fists, arena, calm }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -2686,6 +2686,7 @@
         text,
         fists: fists || tired(),
         arena: arena || arenaHere(),
+        calm,
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;

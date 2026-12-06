@@ -46,7 +46,7 @@ for (const [name, c] of Object.entries(CARERS)) {
         }
       }
       for (const n of B.step(S, 0, (now += DAY))) {
-        if (/went wild/.test(n)) wild.n++;
+        if (/is loose in the paddock/.test(n)) wild.n++;
         if (/shivering/.test(n)) sick.n++;
       }
     }

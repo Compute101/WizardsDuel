@@ -130,7 +130,8 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   (the pool or a trough), mucking out (the whole stall), its mother in its stall, and your time: `SIT_S` 120 s
   standing within 2.8 tiles of it, plus up to 120 s more a day it was short (`debt`, at most 420 s). The day's score
   (five parts) moves trust from −8 to +10; a poor day may make it sick (−4 a day, doesn't grow, a potion cures);
-  three neglected days running and it goes wild (for now the grooms net it, trust 0, −1 good name). After 7 days'
+  three neglected days running and it goes wild: it breaks out into the paddock (`c.wild`), to be calmed before the
+  day is out (step 2, below); still loose when the day is judged, the grooms net it (`netWild`: trust 0, −1 good name). After 7 days'
   growing it's grown: graded Steady (80+), Willing (50+) or Wary by trust, handed to the stable (`S.reared`), paying
   40 / 20 / 5 gold and +3 / +1 / −1 to Anvilmoot's good name (`S.standing`).
 - **On the map:** badgers stand in the pens in front of their stalls (`SLOTS`: grown ones at the back, cubs in front),
@@ -140,8 +141,27 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **Sim:** `node tools/badger_sim.js [runs]`: perfect care grows every cub Steady; good care mostly Steady;
   busy (70% of tasks, half the time) Willing; one missed day often sick, half still Steady; a weekend away Willing;
   careless care Wary and now and then wild; no care wild every three days.
-- **Next:** calming a badger that goes wild on the battlescape (a field battle with a badger fighter: spells of its
-  favourite soothe it, the opposite enrages it, a skin to take its blows), then what Anvilmoot's good name opens.
+
+## As built (step 2: calming a wild badger, December 2026)
+
+- **On the battle screen, not a field battle** (field battles are still a trial): a wild cub stands loose in the
+  paddock (`WILD_AT` in `js/explore_badgers.js`); talking to it offers 🌿 Calm it, which starts
+  `startExploreBattle` with `calm: {fav, seen}` and the badger as a fighter (`badger_cub` / `king_badger` in
+  `fighters.json`, `trait:'badger'`, its coat painted at runtime and passed as `sprite` / `face`, cubs sized by
+  growth), on the Anvilmoot backdrop. Too tired to cast, and you can't try (fists won't calm a badger).
+- **The rules** (`BADGER_CALM` in `js/game.js`, "CALMING A KING BADGER"): its HP bar is its **fury**, and the fight
+  is won when it's gone (`st.calmed`: "settles down", no death pose, a ring of calm light). Any spell of its
+  favourite element, whatever the category (a ward on yourself counts), soothes it 10 / 15 / 22 by ring; any other
+  element 3 (it watches the magic); Meditate hums 2. Its favourite's **opposite** riles it: fury +8 and it goes for
+  you for two rounds. A strike, Attack or Grapple at it never hurts it (`dealDmgToPlayer` ignores it), only riles it
+  (+6). A round with nothing to soothe it works its fury up 2. Its AI (`badgerPick`) goes for you 90% of the time
+  while riled, else 15% + up to 50% by fury, else circles growling (a Guard). Its blows are blows: a Guard turns
+  them and Steelhide soaks them. What you cast in the fight teaches you its favourite (`calm.seen`, merged into the
+  badger's `seen`, so the card shows it).
+- **Results:** calmed, it goes back to its stall (`calmWild`: trust at least 30, half its debt forgiven, +2 good
+  name, `S.calmed`); lost, you're mauled (a quarter HP, as any lost Explore fight) and it's still loose: try again
+  before the day is judged.
+- **Next:** what Anvilmoot's good name opens, then the wild Spine King Badger (a boss fight, 8+).
 
 ## Still to decide
 
