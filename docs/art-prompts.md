@@ -807,76 +807,51 @@ on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hun
 boar skull on a short post with a red spiral painted on it (tuskMarker).
 ```
 
-#### Wrenford's own art (sheets 37–38)
+#### Wrenford's own art, still wanted (sheet 39)
 
-Wrenford is a prosperous university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's
-ruined-city pieces. They stay until these arrive. What each stands in for:
+Sheets 37 and 38 arrived (December 2026) and are in: the Remnant Library, the University Church, the college
+gate towers, the Examination Schools, the Proctors' office, the Warded Laboratory, the town's houses from the
+front, back and side, the Great Orrery, the busts, the Orrin Memorial, benches, urns, ward-posts, the testing
+circles, the punt stage and punts, the sundial, lamp posts, a bookseller's stall and a handcart of books
+(`wr*` pieces, `tools/mapgen/wrenford.js`; prompts in the archive). What Wrenford still borrows:
 
 | Stand-in now (piece, from) | Meant to be | Real piece |
 |---|---|---|
-| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
-| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
-| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
-| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
-| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
-| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
-| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
-| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
-| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
-| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
-| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
-| Hollowmere's cottages | the town's houses: honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+| `chapel` (sheet 4, purple glass and banners) | the college chapels (Founders', Orrin, All Absent, Lantern) | `wrChapel` |
+| `tower` (sheet 4, purple banners) | Carrefax Tower, the Lantern, Founders' corner tower | `wrTower` |
+| `tavern` (Hollowmere's Drowned Crow, ivy) | the Wren's Nest and the Bird and Bell | `wrInn`, `wrPub` |
+| `stoneArch` (weathered) | the quad gateways of All Absent, Orrin and Lantern | `wrArch` |
+| `bannerP` (purple) | the University's banners at the Schools and the West Gate | `wrBanner` |
 
-**Sheet 37, buildings** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset37_source.png`
+**Sheet 39, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset39_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
-English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
-clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
-glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
-labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the
-Remnant Library, a domed round library like a rotunda with a columned porch and a lantern on the
-dome, about as wide as a palace; the University Church, a gothic church front with a tall traceried
-window of clear and amber glass and a slender spire; a college gate tower, square, three storeys, an
-arched gateway through the bottom with oak doors, a clock face and battlements; the Examination
-Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
-office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded
-Laboratory, a small round stone tower with a copper roof, big leaded windows and brass vents,
-standing alone; three town houses in honey stone with slate roofs and painted doors, from the front;
-the same three from behind; the same three from the side.
+sheets. A prosperous, well-kept English university town in honey-coloured limestone with grey slate
+and lead roofs, like Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss,
+no purple anywhere, no glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps
+between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The
+pieces: a college chapel, smaller than the attached church, a plain gothic front with one tall
+window of clear and amber glass, a bellcote and a small arched door; a slim square stone tower, four
+storeys, a clock, battlements and a small brass orrery on its roof; a second tower like it with a
+great lantern burning at the top instead; a coaching inn, two storeys and wide, honey stone and slate,
+an arched carriage way at one side, a painted sign of a wren on a nest on an iron bracket; a small
+tavern with bow windows and a painted sign of a bird and a bell; a freestanding stone archway in a
+low wall, carved, with an iron gate standing open; a tall banner on a pole in dark blue with a gold
+open book.
 ```
 
-**Sheet 38, props** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset38_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
-English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
-clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
-glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
-labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the Great
-Orrery, a large polished brass orrery of planets on arms on a carved stone plinth, taller than a
-man, the size of a small cottage; a stone bust of a scholar on a plinth; the Orrin Memorial, a tall
-stone figure of a robed magister with a staff on a stepped base and a bronze plaque; a wooden bench
-with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on top; a
-testing circle of chalk glyphs on flagstones, flat on the ground; a wooden landing stage with
-mooring posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's
-stall; a handcart of books.
-```
-
-When they arrive: Claude cuts them (`RECTS37` / `RECTS38`), sets their sizes beside a wizard in a map render, and
-swaps them in `tools/mapgen/wrenford.js` (registry ids `piece_wr_*`).
+When it arrives: Claude cuts it (`RECTS39`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
+the stand-ins in `tools/mapgen/wrenford.js`.
 
 #### Gilden, third pass (sheets 35–36)
+
+Sheet 35 (the Salt Purse, the Charterhouse, the Narrows Office) arrived and is in (prompt in the archive).
 
 What Gilden still borrows or lacks, and what stands in now:
 
 | Stand-in now (piece, from) | Meant to be | Real piece |
 |---|---|---|
-| a slate merchant house (`gdHouse3`) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
-| a counting-house (`countingHouse`) | the Charterhouse in the Caravanserai | `charterhouse` |
-| a blue merchant house (`gdHouse5`) | the Narrows Office, House Varenne's shipping office | `narrowsOffice` |
 | nothing | the three houses' banners at their palace gates, and Vellacourt's bare pole | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender`, `bannerVellacourt` |
 | nothing | the palaces' garden railings | `railing`, `railGate` |
 | nothing | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
@@ -885,23 +860,6 @@ What Gilden still borrows or lacks, and what stands in now:
 | nothing | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
 | the plain cart (`cart`) | copper ore come down the Ore Road | `oreWagon` |
 | nothing | a well for Exchange Square | `gdWell` |
-
-**Sheet 35, buildings** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset35_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
-port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
-the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
-gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: the Salt Purse, a low two-storey dockside tavern, wider than a merchant house,
-tarred timber over a stone ground floor, small leaded windows, a hanging sign of a leather purse
-spilling salt, a coil of rope and a bench by the door; the Charterhouse, a solid three-storey stone
-hall with a wide arched cart gate, iron-studded doors, a balcony where the Master reads out the
-charters, a carved caravan wagon over the gate and three small shields under it; the Narrows Office,
-a narrow two-storey shipping office painted deep blue with a silver anchor sign and a bow window
-full of ship models.
-```
 
 **Sheet 36, props** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset36_source.png`
 
@@ -969,18 +927,6 @@ Painterly dark-fantasy battle backdrop in the same style, palette and lighting a
 image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
 will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
 detail in the middle distance, a calm clear area in the centre for spell effects. Setting: [SETTING]
-```
-
-**`backgrounds/deck.jpg`** · stands in: the Drowned Quarter's painting; the boarding fights in Run the Narrows (`js/sailing.js`)
-
-```text
-Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
-image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
-will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
-detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the deck
-of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with
-grappling hooks biting into it, a black-sailed raider ship with a wolf's-head prow grinding
-alongside, spray; open planking in the foreground for the fighters to stand on
 ```
 
 **`backgrounds/spine.jpg`** · stands in: Frostmarket's painting; the Spine expedition's fight against the Spine Sow (`spineFight` in `js/explore_badgers.js`, placeholder `arena_spine`)

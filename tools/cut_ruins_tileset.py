@@ -1011,6 +1011,61 @@ for _i in range(5):
     RECTS34['gdBack%d' % (_i + 1)] = (_G34[1][_i], 409, 216, 268)
     RECTS34['gdSide%d' % (_i + 1)] = (_G34[2][_i], 681, 204, 319)
 
+# ── sheets 35, 37 and 38, from the user. 35: Gilden's third pass, its buildings (the Salt Purse, the Charterhouse,
+#    the Narrows Office; docs/art-prompts.md, "Gilden, third pass"). 37 and 38: Wrenford's own art (honey limestone,
+#    slate roofs, nothing ruined; "Wrenford's own art"), 37 the buildings (the Remnant Library, the University
+#    Church, a college gate tower, the Examination Schools, the Proctors' office, the Warded Laboratory, three town
+#    houses from the front, the back and the side), 38 the props (the Great Orrery, a bust, the Orrin Memorial, a
+#    bench, an urn, a ward-post, the chalk testing circle, the punt stage, a punt at its post, a sundial, a lamp
+#    post, a bookseller's stall, a handcart of books). Boxes found by connected components, named by hand. Sizes in
+#    KIND_SCALE (js/explore_pieces.js) ──
+RECTS35 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'saltPurse': (10, 281, 533, 546),
+        'charterhouse': (553, 93, 604, 735),
+        'narrowsOffice': (1190, 247, 339, 578),
+    }.items()
+}
+RECTS37 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'wrLibrary': (14, 1, 449, 397),
+        'wrChurch': (469, 1, 333, 381),
+        'wrGateTower': (804, 32, 280, 350),
+        'wrSchools': (1089, 58, 433, 335),
+        'wrProctors': (14, 407, 172, 275),
+        'wrLab': (204, 420, 204, 264),
+        'wrHouse1': (428, 406, 180, 278),
+        'wrHouse2': (616, 424, 158, 260),
+        'wrHouse3': (784, 425, 155, 258),
+        'wrBack1': (968, 423, 181, 259),
+        'wrBack2': (1160, 424, 163, 258),
+        'wrBack3': (1334, 432, 181, 250),
+        'wrSide1': (352, 711, 224, 275),
+        'wrSide2': (616, 716, 173, 271),
+        'wrSide3': (824, 724, 193, 262),
+    }.items()
+}
+RECTS38 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'wrOrrery': (24, 4, 408, 391),
+        'wrBust': (482, 114, 133, 272),
+        'wrMemorial': (645, 3, 226, 384),
+        'wrBench': (897, 207, 272, 176),
+        'wrUrn': (1175, 111, 187, 267),
+        'wrWardPost': (1400, 129, 96, 249),
+        'wrTestCircle': (7, 420, 459, 222),
+        'wrPuntStage': (492, 409, 520, 226),
+        'wrPunt': (1074, 435, 446, 192),
+        'wrLampPost': (425, 598, 93, 391),
+        'wrSundial': (90, 680, 251, 309),
+        'wrBookStall': (556, 648, 549, 352),
+        'wrBookCart': (1170, 737, 346, 245),
+    }.items()
+}
+
 # ── sheets 42–47, from the user: Anvilmoot, the great dwarf hold of the Anvilfells and the King Badgers'
 #    home (docs/badger-design.md; art-prompts archive, "Anvilmoot"). 42 the hold's face (the Great Gate,
 #    cliff faces, stair, terrace, houses in the rock, the Moot-Hall, a smithy, rails and carts, town props),
@@ -1361,6 +1416,36 @@ SHEETS = {
         ground=set(),
         out='ruins34',
         key='34',
+        clean=True,
+        holes=40,
+    ),
+    '35': dict(
+        src='tileset35_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS35,
+        ground=set(),
+        out='ruins35',
+        key='35',
+        clean=True,
+        holes=40,
+    ),
+    '37': dict(
+        src='tileset37_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS37,
+        ground=set(),
+        out='ruins37',
+        key='37',
+        clean=True,
+        holes=40,
+    ),
+    '38': dict(
+        src='tileset38_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS38,
+        ground=set(),
+        out='ruins38',
+        key='38',
         clean=True,
         holes=40,
     ),

@@ -641,3 +641,88 @@ Superseded by "Wrenford's own art (sheets 37–38)" in Part 1, which covers thes
 
 > …pieces for a prosperous Oxford-style university town, honey-coloured limestone, slate and lead roofs, nothing ruined: a college gate tower with an arched gateway and a clock (front view), a stretch of college wall with a small door, a cloister walk segment, a domed round library (like a rotunda), a gothic chapel front with a tall window, a quad lawn tile with a 3×3 stone-kerb edge set, a stone bust on a plinth, a sundial, a wrought-iron lamp post, a bench, a bookseller's stall, a covered-market arcade front, glasshouse frames for a physic garden, raised herb beds, a punt moored at a wooden landing stage, a boathouse, a notice board covered in lecture lists, a pile of books on a handcart.
 
+
+
+## Done in December 2026: Wrenford's sheets 37–38 and Gilden's sheet 35
+
+These arrived and are cut (`RECTS35`, `RECTS37`, `RECTS38` in `tools/cut_ruins_tileset.py`). Kept for the record.
+
+### Wrenford's own art (sheets 37–38)
+
+Wrenford is a prosperous university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's
+ruined-city pieces. They stay until these arrive. What each stands in for:
+
+| Stand-in now (piece, from) | Meant to be | Real piece |
+|---|---|---|
+| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
+| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
+| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
+| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
+| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
+| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
+| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
+| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
+| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
+| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
+| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
+| Hollowmere's cottages | the town's houses: honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+
+**Sheet 37, buildings** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset37_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
+English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
+clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
+glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
+labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the
+Remnant Library, a domed round library like a rotunda with a columned porch and a lantern on the
+dome, about as wide as a palace; the University Church, a gothic church front with a tall traceried
+window of clear and amber glass and a slender spire; a college gate tower, square, three storeys, an
+arched gateway through the bottom with oak doors, a clock face and battlements; the Examination
+Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
+office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded
+Laboratory, a small round stone tower with a copper roof, big leaded windows and brass vents,
+standing alone; three town houses in honey stone with slate roofs and painted doors, from the front;
+the same three from behind; the same three from the side.
+```
+
+**Sheet 38, props** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset38_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
+English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
+clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
+glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
+labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the Great
+Orrery, a large polished brass orrery of planets on arms on a carved stone plinth, taller than a
+man, the size of a small cottage; a stone bust of a scholar on a plinth; the Orrin Memorial, a tall
+stone figure of a robed magister with a staff on a stepped base and a bronze plaque; a wooden bench
+with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on top; a
+testing circle of chalk glyphs on flagstones, flat on the ground; a wooden landing stage with
+mooring posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's
+stall; a handcart of books.
+```
+
+When they arrive: Claude cuts them (`RECTS37` / `RECTS38`), sets their sizes beside a wizard in a map render, and
+swaps them in `tools/mapgen/wrenford.js` (registry ids `piece_wr_*`).
+
+
+**Sheet 35, buildings** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset35_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
+port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
+the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
+gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: the Salt Purse, a low two-storey dockside tavern, wider than a merchant house,
+tarred timber over a stone ground floor, small leaded windows, a hanging sign of a leather purse
+spilling salt, a coil of rope and a bench by the door; the Charterhouse, a solid three-storey stone
+hall with a wide arched cart gate, iron-studded doors, a balcony where the Master reads out the
+charters, a carved caravan wagon over the gate and three small shields under it; the Narrows Office,
+a narrow two-storey shipping office painted deep blue with a silver anchor sign and a bow window
+full of ship models.
+```
+

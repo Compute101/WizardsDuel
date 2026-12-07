@@ -2199,7 +2199,7 @@
     doors = [];
     if (MAP.interior) return;
     const bases = MAP.safe ? DOOR_BASES.concat('watchTower') : DOOR_BASES; // a safe town's towers have doors too
-    const fronts = objs.filter(o => !o.decal && bases.includes(P.baseKind(o.kind)));
+    const fronts = objs.filter(o => !o.decal && bases.includes(P.doorBase(o.kind)));
     const fixed = {};
     const nearestTo = (x, y, test) =>
       fronts.filter(test).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -2212,7 +2212,7 @@
       if (w) fixed[w.id] = 'wenna';
     }
     if (MAP.id === 'collegium') {
-      const h = fronts.find(o => P.baseKind(o.kind) === 'hall');
+      const h = fronts.find(o => P.doorBase(o.kind) === 'hall');
       if (h) fixed[h.id] = 'library';
     }
     if (MAP.id === 'wrenford')
@@ -2293,7 +2293,7 @@
       });
     for (const o of fronts) {
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
-      const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
+      const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
       // how near the Wound: by height on the map, within the map's own range (an inner district's is 0.55–1)
       const dr = MAP.depth || [0, 1],
@@ -4069,12 +4069,12 @@
       if (o.decal) {
         m.fillStyle = o.kind.endsWith('Broken') ? '#5a4a3a' : '#b7a58a';
         for (const b of o.fb) m.fillRect(b.x * k, b.y * k, b.w * k, Math.max(2, b.h * k));
-      } else if (/^(house|back|side|tavern|chapel|tower)/.test(o.kind)) {
+      } else if (/^(house|back|side|tavern|chapel|tower|wr(House|Back|Side))/.test(o.kind)) {
         m.fillStyle =
           { slate: '#7d8ea6', moss: '#5f8a4a', dusk: '#7a55a0', char: '#5e5650', burnt: '#4a4038' }[
             o.kind.split('_')[1]
           ] ||
-          (/Slate/.test(o.kind)
+          (/Slate|^wr/.test(o.kind)
             ? '#7d8ea6'
             : /Purple|tower/.test(o.kind)
               ? '#7a55a0'
@@ -7384,7 +7384,10 @@
     'ruins44',
     'ruins45',
     'ruins46',
-    'ruins47'
+    'ruins47',
+    'ruins35',
+    'ruins37',
+    'ruins38'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};

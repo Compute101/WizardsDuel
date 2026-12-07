@@ -980,13 +980,12 @@
     $('sl-screen').classList.remove('active');
     Music.stop();
     if (ctx && ctx.beforeBattle) ctx.beforeBattle();
-    const deck = window.Placeholders && Placeholders.real && Placeholders.real('arena_deck');
     // fought on the decks, grappled side by side (Explore's fightAway); the battle screen only if that can't start
     const fight = {
       wizKey: wk,
       foes: crew,
       hp: ctx ? Math.max(1, ctx.hp()) : CHAR_DEFS[wk].hp,
-      arena: deck ? 'deck' : 'drowned',
+      arena: 'deck',
       map: 'bt_deck',
       title: 'Boarded!',
       guest: !ctx,
