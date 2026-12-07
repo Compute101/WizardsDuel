@@ -2364,6 +2364,22 @@ button:focus:not(:focus-visible) {
 }
 .mh-hp .mh-fill {
   background: linear-gradient(90deg, #22aa44, #66ee66);
+  transition: width 0.5s;
+}
+/* temporary healing (Explore fights): HP above the lowest you fell to, gone when the fight ends */
+.mh-hp {
+  position: relative;
+}
+.mh-temp {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: repeating-linear-gradient(135deg, #f6e48e 0 3px, #b59a3c 3px 5px);
+  transition:
+    width 0.5s,
+    left 0.5s;
 }
 .mh-mana .mh-fill {
   background: linear-gradient(90deg, #3355cc, #66aaff);
@@ -5618,6 +5634,16 @@ body.fb-on #puzzle-screen.active {
   z-index: 460;
 }
 
+/* away on a battle map (fightAway in js/explore.js): nothing to leave by, look at or travel from */
+#explore-screen.ex-away #ex-back,
+#explore-screen.ex-away .ex-arrow,
+#explore-screen.ex-away #ex-bagbtn,
+#explore-screen.ex-away #ex-mapbtn,
+#explore-screen.ex-away #ex-night,
+#explore-screen.ex-away #ex-spill {
+  display: none;
+}
+
 /* ── The Front Lines: the camp between skirmishes (js/front_lines.js) ── */
 #explore-screen .fl-camp {
   position: absolute;
@@ -6019,6 +6045,12 @@ body.fb-on #puzzle-screen.active {
   height: 1.25em;
   vertical-align: -0.25em;
   color: currentColor;
+}
+/* temporary healing on the battlescape panel: HP above the lowest you fell to, gone when the fight ends */
+#fb-panel .fb-tmp {
+  font-style: normal;
+  color: #f6e48e;
+  text-decoration: underline dotted;
 }
 
 /* ── on the road (js/explore.js, ON THE ROAD): what happens shows over the world map ── */

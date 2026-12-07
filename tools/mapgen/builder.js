@@ -165,6 +165,7 @@ class MapBuilder {
        npcs:   [{role, x, y}]   people standing about; what they say is js/explore_folk.js
        safe:   1 = a safe town: rooms hold no fights or loot (Wrenford)
        noStroll: 1 = no strolling peasants in a safe town (Elfhome)
+       dark:   0–1, how dark it always is at least (a cavern underground)
        arena:  the battle backdrop for fights here ('library'; default the ruined streets)
        city:   1 = a Corvanthe district not in CITY_MAPS (the inner districts): its rooms hold the city's encounters
        depth:  [lo, hi] how near the Wound the map's south and north edges are, for rooms' encounters (default [0, 1])
@@ -207,6 +208,7 @@ class MapBuilder {
       ...(this.safe ? { safe: 1 } : {}),
       ...(this.wayside ? { wayside: this.wayside } : {}),
       ...(this.noStroll ? { noStroll: 1 } : {}),
+      ...(this.dark ? { dark: this.dark } : {}),
       ...(this.stroll ? { stroll: this.stroll } : {}),
       ...(this.arena ? { arena: this.arena } : {}),
       ...(this.music ? { music: this.music } : {}),

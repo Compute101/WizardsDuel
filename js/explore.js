@@ -478,7 +478,12 @@
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
         bridges.push(o);
       } // a bridge, or flat ground art (a crack, glazed cobbles)
-      else for (const b of P.footBoxes(rects, o)) boxes.push(b);
+      else
+        for (const b of P.footBoxes(rects, o)) {
+          // small things in a room (books, crockery, a chest) are in the way but don't stop a spell (solid)
+          if (data.interior && window.ExploreRooms && ExploreRooms.ITEM_SCALE[kind]) b.low = true;
+          boxes.push(b);
+        }
       objs.push(o);
     });
     fireflies = [];
@@ -1159,7 +1164,7 @@
           s.path.push({ x: d.x, y: d.y });
           s.wait = 0;
         } else s.home = { x: s.x, y: s.y };
-      } else if (out.length < want) strollers.push(newStroller(true));
+      } else if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
     }
     const now = performance.now();
     for (const s of strollers) {
@@ -1490,9 +1495,11 @@
     // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
     return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
-  // walk into an Echo: the battle plays on the duel screen, then we come back here
+  // walk into an Echo, a crew or a little explorer's boxer: it's fought where it stands, on the battlescape,
+  // outdoors or in a room (fieldFight; the rollout's phases 1 and 3, docs/field-rollout-plan.md); the battle
+  // screen below is the fallback when a field fight can't start, and comes back here (afterFight)
   function fight(a) {
-    if (fieldMode && FieldB && !a.e.party && !a.e.band) return fieldFight(a);
+    if (FieldB && !a.onScreen) return fieldFight(a);
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -1544,17 +1551,17 @@
     });
   }
   // ── Field battles (trial, js/field_battle.js): the fight plays out here on the map, with everyone nearby ──
-  // Test → ⚔ Battle in the Streets opens Explore in field mode (fieldMode, this session only): a set piece on
-  // Hollowmere's east bank (startFieldTrial), and every Echo you touch after that fights where it stands, with
-  // every other Echo group within FIELD_JOIN of it joining in (fieldFight).
+  // Every fight that breaks out on the map is fought there (fieldFight), with everyone near it joining in.
+  // Test → ⚔ Battle in the Streets opens a set piece on Hollowmere's east bank (startFieldTrial).
   const FieldB = window.FieldBattle;
-  let fieldMode = false;
-  const FIELD_JOIN = 8; // tiles
+  // tiles: groups on the city maps stand 6–8 tiles apart, so only those that have wandered together join
+  // (at 8, a Cindergate fight averaged 3.4 Echoes, up to 7, against the 2 the battle screen was tuned for)
+  const FIELD_JOIN = 6;
   const FIELD_SLOT = 'wd-field-slot'; // the trial reuses one save slot instead of making a new one each time
   // something that stops a line of sight: a house, a wall, a big prop (water and the map's edge don't)
   function solid(x, y) {
     const b = { x: x - 3, y: y - 3, w: 6, h: 6 };
-    for (const c of boxes) if (overlap(b, c)) return true;
+    for (const c of boxes) if (!c.low && overlap(b, c)) return true;
     for (const c of MAP.blocks || []) if (overlap(b, c)) return true;
     return false;
   }
@@ -1565,7 +1572,9 @@
     },
     WIZ_H,
     map: () => ({ cols: COLS, rows: ROWS, id: MAP.id }),
-    blocked: (x, y) => blocked(x, y),
+    // townsfolk standing about keep their tiles: nobody fights through them
+    blocked: (x, y) =>
+      blocked(x, y) || npcs.some(n => present(n) && Math.abs(n.x - x) < T / 2 && Math.abs(n.y - y) < T / 2),
     solid: (x, y) => solid(x, y),
     img: src => imgOf(src),
     heroSprite: () => chars[wizKeys[wizIdx]].sprite,
@@ -1597,67 +1606,148 @@
     return u;
   }
   const tileOf = (x, y) => ({ tx: Math.floor(x / T), ty: Math.floor(y / T) });
-  // an Echo touched in field mode: it and every group near it fight here, your allies with you
+  // a fight that breaks out on the map: whoever was touched, and everyone near it who'd join in, fight here with
+  // your allies beside you. Who joins (FIELD_JOIN tiles): every Echo group (one side), and every hostile crew
+  // as a side of its own; a toll crew only when it's the one you're fighting, a story's Echo only on its own,
+  // and a little explorer's boxers together
+  function fieldJoins(x, a) {
+    if (x === a) return true;
+    if (x.e.incident || a.e.incident) return false;
+    if (MAP.interior) return true; // a room is one fight: everyone in it
+    if (x.e.party) return false;
+    if (!!x.e.kid !== !!a.e.kid) return false;
+    return Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T;
+  }
   function fieldFight(a) {
     if (busy || FieldB.active()) return;
-    const groups = actors.filter(
-      x => x === a || (!x.e.party && !x.e.band && Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T)
+    const touched = a.e.crew || null;
+    const groups = actors.filter(x => fieldJoins(x, a));
+    const inCrews = crews.filter(
+      c =>
+        c === touched ||
+        (!a.e.incident &&
+          !a.e.kid &&
+          c.b.mood === 'hostile' &&
+          !c.clash &&
+          !(bandRec(c.b).tollUntil > Date.now()) &&
+          Math.hypot(c.x - a.x, c.y - a.y) < FIELD_JOIN * T)
     );
     const me = tileOf(wiz.x, wiz.y),
-      units = [fieldHero(me.tx, me.ty)];
-    allies.forEach((al, i) =>
-      units.push({
-        key: al.key,
-        level: al.level,
-        name: al.name,
-        hp: al.hp,
-        wizard: al.wizard,
-        team: 'A',
-        tx: me.tx - 1,
-        ty: me.ty + (i ? 1 : -1),
-        tag: 'ally:' + i
-      })
-    );
-    groups.forEach((g, gi) => {
-      // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
-      let { tx, ty } = tileOf(g.x, g.y);
+      units = [fieldHero(me.tx, me.ty), ...allyUnits(me)];
+    // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
+    const offYou = (x, y, face) => {
+      let { tx, ty } = tileOf(x, y);
       const d = Math.max(Math.abs(tx - me.tx), Math.abs(ty - me.ty));
-      if (d < 3) {
-        tx += Math.sign(tx - me.tx || g.face || 1) * (3 - d);
-      }
-      if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team: 'B', tx, ty, tag: 'g:' + gi });
+      if (d < 3) tx += Math.sign(tx - me.tx || face || 1) * (3 - d);
+      return { tx, ty };
+    };
+    // the side you touched is B; the Echoes (and boxers) are one side, every crew one of its own
+    const letters = 'BCDEFG'.split(''),
+      sides = new Set(),
+      echoTeam = groups.length ? (touched ? letters.splice(1, 1)[0] : letters.shift()) : null,
+      crewTeams = new Map();
+    if (touched) crewTeams.set(touched, letters.shift());
+    inCrews.forEach(c => crewTeams.has(c) || crewTeams.set(c, letters.shift() || 'G'));
+    groups.forEach((g, gi) => {
+      const team = echoTeam;
+      sides.add(team);
+      const { tx, ty } = offYou(g.x, g.y, g.face);
+      if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team, tx, ty, tag: 'g:' + gi });
       g.e.foes.forEach(([k, lv], i) =>
-        units.push({
-          key: k,
-          level: lv,
-          team: 'B',
-          tx: tx + (i % 2),
-          ty: ty + (i > 1 ? 1 : 0),
-          tag: 'g:' + gi
-        })
+        units.push({ key: k, level: lv, team, tx: tx + (i % 2), ty: ty + (i > 1 ? 1 : 0), tag: 'g:' + gi })
       );
     });
-    const n = groups.reduce((s, g) => s + g.e.foes.length, 0);
+    inCrews.forEach((c, ci) => {
+      const st = bandRec(c.b),
+        team = crewTeams.get(c);
+      sides.add(team);
+      // the leader in front, the rest on his trail, as they walked
+      const list = (c.b.wizard && chars[c.b.wizard] ? [{ key: c.b.wizard, wizard: true }] : []).concat(
+        crewFoes(c.b, st).map(([key, level]) => ({ key, level }))
+      );
+      list.forEach((u, i) => {
+        const p = i === 0 ? c : c.trail[Math.min(c.trail.length - 1, i * 14)] || c;
+        const t = offYou(p.x, p.y, c.face);
+        units.push(Object.assign(u, { team, tx: t.tx, ty: t.ty, tag: 'c:' + ci }));
+      });
+    });
+    const n = units.filter(u => u.team !== 'A').length,
+      b = touched && touched.b;
+    const party = groups.some(g => g.e.party);
+    const title = b
+      ? cap(b.name) + (sides.size > 1 ? ', and company!' : '!')
+      : party
+        ? 'A rival crew!'
+        : a.e.kid
+          ? 'Evil boxers!'
+          : groups.length > 1
+            ? groups.length + ' Echo groups close in!'
+            : 'Echoes!';
+    const intro = isKid()
+      ? 'Walk, then tap a spell!'
+      : sides.size > 1
+        ? 'Everyone here is a foe, and they are foes of each other. Move, then pick: the picks play out together.'
+        : n > 1
+          ? n + ' foes, and they all come for you. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.';
+    const text = b
+      ? {
+          winTitle: cap(b.name) + ' Broken',
+          win: b.beaten + ' They scatter, leaving their purse and their haul.'
+        }
+      : party
+        ? {
+            winTitle: 'The Crew Breaks',
+            win: 'They scatter into the dark streets, leaving their takings behind.'
+          }
+        : null;
+    // those in the fight are drawn by the battle, not as they walked
+    groups.forEach(g => (g.inFight = true));
+    inCrews.forEach(c => (c.inFight = true));
+    clearStreet();
     fieldStart({
-      title: groups.length > 1 ? groups.length + ' Echo groups close in!' : 'Echoes!',
-      intro:
-        n > 1
-          ? n + ' Echoes, and they all come for you. Move, then pick: the picks play out together.'
-          : 'Move, then pick your spell: the picks play out together.',
+      title,
+      intro,
+      text,
       units,
       cx: me.tx,
       cy: me.ty,
-      onEnd: res => fieldEnd(res, groups),
+      easy: isKid(),
+      onEnd: res => fieldEnd(res, groups, inCrews, touched),
       // if it can't be fought on the map, fight it on the battle screen as before
       fallback: () => {
-        fieldMode = false;
+        groups.forEach(g => (g.inFight = false));
+        inCrews.forEach(c => (c.inFight = false));
+        a.onScreen = true;
         try {
           fight(a);
         } finally {
-          fieldMode = true;
+          a.onScreen = false;
         }
       }
     });
+  }
+  // a fight in town: the strollers hurry to the nearest door (others come out again later, as at dawn)
+  function clearStreet() {
+    const ds = strollDoors();
+    for (const s of strollers) {
+      if (s.home) continue;
+      if (!ds.length) {
+        s.gone = true;
+        continue;
+      }
+      const d = ds
+        .slice()
+        .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y))[0];
+      const from = roadIdx(s.x, s.y),
+        to = nearestRoad(d.x, d.y);
+      s.home = d;
+      s.path = (roadSet.has(from) && to != null && roadPath(from, to)) || [];
+      s.path.push({ x: d.x, y: d.y });
+      s.speed = Math.max(s.speed, 90); // they run
+      s.wait = 0;
+      s.greet = null;
+    }
   }
   function fieldStart(o) {
     if (tired()) toast('Too tired to cast: you fight with your fists.');
@@ -1682,30 +1772,28 @@
     }
     syncMusic();
   }
-  function fieldEnd(res, groups) {
+  // after a fight on the map: wounds (yours and your allies'), who's cleared, the spoils, a crew's revenge
+  // the start of every field fight's end: the hero back on the map; true if it broke off (an error, or you
+  // left Explore), when you keep your HP and the foes stay where they are
+  function fieldBack(res) {
     const key = wizKeys[wizIdx];
     wiz.hidden = false;
+    exitArmed = false; // a fight that ends with you in an exit doesn't take it: step out first
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
     }
-    if (res.aborted) {
-      // it broke off (an error, or you left Explore): you keep your HP, the foes stay where they are
-      vit[key] = Math.max(1, Math.round(res.heroHp));
-      grace = ECHO.grace * 2;
-      if (res.aborted !== 'left') toast('The fight breaks off.');
-      renderHp();
-      syncMusic();
-      save();
-      return;
-    }
-    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
-    vit[key] = res.won
-      ? Math.max(1, Math.round(res.heroHp))
-      : isKid()
-        ? maxHp(key)
-        : Math.max(1, Math.round(maxHp(key) * 0.25));
-    // allies keep their wounds; the fallen are gone
+    if (!res.aborted) return false;
+    vit[key] = Math.max(1, Math.round(res.heroHp));
+    grace = ECHO.grace * 2;
+    if (res.aborted !== 'left') toast('The fight breaks off.');
+    renderHp();
+    syncMusic();
+    save();
+    return true;
+  }
+  // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
+  function settleAllies(res) {
     const fighting = allies.slice();
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
@@ -1716,14 +1804,59 @@
         toast(al.name + ' fell. You leave them where they lie.');
       } else al.hp = u.hp;
     });
-    // every Echo group whose members all fell is gone for a while and leaves its spill
-    let gotSpill = 0;
+  }
+  // your allies beside you on the map (west of you, then either side)
+  function allyUnits(me) {
+    return allies.map((al, i) => ({
+      key: al.key,
+      level: al.level,
+      name: al.name,
+      hp: al.hp,
+      wizard: al.wizard,
+      known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      team: 'A',
+      tx: me.tx - 1,
+      ty: me.ty + (i ? 1 : -1),
+      tag: 'ally:' + i
+    }));
+  }
+  function fieldEnd(res, groups, inCrews = [], touched = null) {
+    const key = wizKeys[wizIdx];
+    groups.forEach(g => (g.inFight = false));
+    inCrews.forEach(c => (c.inFight = false));
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
+    vit[key] = isKid()
+      ? maxHp(key) // a little explorer keeps no wounds
+      : res.won
+        ? Math.max(1, Math.round(res.heroHp))
+        : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
+    const fell = tag => {
+      const mine = res.units.filter(u => u.tag === tag);
+      return mine.length && mine.every(u => u.out);
+    };
+    // every Echo group whose members all fell is gone for a while and leaves its spill (a boxer, a few coins;
+    // a story's Echo, whatever its story says)
+    let gotSpill = 0,
+      gotGold = 0;
+    const wins = [];
     groups.forEach((g, gi) => {
-      const mine = res.units.filter(u => u.tag === 'g:' + gi);
-      if (!mine.length || !mine.every(u => u.out)) return;
-      cleared[MAP.id + ':' + g.e.id] = Date.now();
+      if (!fell('g:' + gi)) return;
       actors = actors.filter(x => x !== g);
-      if (g.e.el) {
+      if (g.e.incident) {
+        wins.push(g);
+        return;
+      }
+      if (g.e.party) {
+        // a rival crew in a room: beaten for good, its packs yours
+        roomState().done = true;
+        gotGold += (MAP.ev || {}).purse || 0;
+        return;
+      }
+      cleared[MAP.id + ':' + g.e.id] = Date.now();
+      if (g.e.kid) gotGold += KID_BOXER_PAY;
+      else if (g.e.el) {
         const got = g.e.foes.reduce(
           (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
           0
@@ -1732,22 +1865,52 @@
         gotSpill += got;
       }
     });
+    purse += gotGold; // in pennies (js/money.js)
+    // a crew wiped out is broken, its purse and haul yours (afterBandFight); one that's left standing when
+    // you fall goes through your pockets (the one you fought first)
+    const broken = inCrews.filter((c, ci) => fell('c:' + ci));
+    broken.forEach(c => afterBandFight({ e: { band: c.b, crew: c } }, true));
+    if (!res.won) {
+      const robber = [touched].concat(inCrews).find(c => c && !broken.includes(c));
+      if (robber) afterBandFight({ e: { band: robber.b, crew: robber } }, false);
+    }
     if (res.won) {
-      toast('⚔ The street is yours.' + (gotSpill ? ' +' + gotSpill + ' spill.' : ''));
+      toast(
+        (isKid() ? '⚔️ Knocked down!' : MAP.interior ? '⚔ The room is yours.' : '⚔ The street is yours.') +
+          (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
+          (gotGold ? ' +' + Money.say(gotGold) : '')
+      );
     } else {
       const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
       wiz.x = p[0];
       wiz.y = p[1];
+      if (MAP.interior) setTimeout(() => takeExit({ to: 'out' }), 50); // thrown out into the street
       groups.forEach(g => {
         g.x = g.tx = g.e.x;
         g.y = g.ty = g.e.y;
       });
-      toast('You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.');
+      toast(
+        isKid()
+          ? 'Phew! You hop back up, good as new. Try again!'
+          : 'You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.'
+      );
     }
     grace = ECHO.grace * (res.won ? 1 : 2);
     renderHp();
     renderSpill();
     syncMusic();
+    navGrid = null;
+    // a story's Echo beaten: its own reward and what comes next; the Year hears of every fight
+    wins.forEach(g => g.e.onWin && g.e.onWin());
+    const inc = groups.find(g => g.e.incident);
+    if (Year && !isKid())
+      Year.afterFight(folkApi, {
+        won: res.won,
+        party: groups.some(g => g.e.party),
+        incident: inc ? inc.e.incident : null,
+        map: MAP.id,
+        type: MAP.type
+      });
     save();
   }
   // ── The Front Lines (js/front_lines.js): Test → ⚔ The Front Lines opens Explore on its own save slot on the
@@ -1761,6 +1924,7 @@
       Object.assign({}, o, {
         onEnd: res => {
           wiz.hidden = false;
+          exitArmed = false;
           if (wiz.x < 0 && heroAt) {
             wiz.x = heroAt.x;
             wiz.y = heroAt.y;
@@ -1826,13 +1990,6 @@
       cy: 15,
       onEnd: res => {
         fieldEnd(res, []);
-        setTimeout(
-          () =>
-            toast(
-              'Field battles stay on this session: Echoes on the Corvanthe Road and in Corvanthe fight right where you meet them.'
-            ),
-          400
-        );
       }
     });
   }
@@ -2593,6 +2750,7 @@
         hp: maxHp(key),
         allies: al || [],
         text,
+        spar: true, // spars and boxing are duels: the battle screen, and you come back as you went in
         fists: fists || tired(),
         arena: arenaHere(),
         onEnd: won => {
@@ -2664,7 +2822,83 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  function battle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
+  // Where it's fought (docs/field-rollout-plan.md, phase 2): on the map (the battlescape), unless it's a set
+  // piece on the battle screen (screen:'duel', the user's rule: 1v1 duels and chosen story fights, Ashgrove's
+  // finale) or has no map under it (`arena`: a charter ambush on the road, phase 4)
+  function battle(o) {
+    if (busy || (FieldB && FieldB.active())) return;
+    if (o.screen !== 'duel' && !o.arena && FieldB && !FieldB.active()) return storyField(o);
+    if (o.screen !== 'duel' && o.arena && BATTLE_MAPS[o.arena] && FieldB) return awayStory(o);
+    screenBattle(o);
+  }
+  // a story fight on the map: you (and your companions, unless it's fists only: they keep out of a brawl) and
+  // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
+  // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
+  // (placeFoes). Wrenford is safe: nobody else joins
+  function placeFoes(me, from) {
+    const src =
+      from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
+    if (src) return { src, at: tileOf(src.x, src.y) };
+    const at = FieldB.spotNear(me.tx, me.ty, 3, 5) ||
+      FieldB.spotNear(me.tx, me.ty, 2, 8) || { tx: me.tx + 4, ty: me.ty };
+    return { src: null, at };
+  }
+  function storyField(o) {
+    const { foes, allies: al = [], text, fists, title } = o;
+    const me = tileOf(wiz.x, wiz.y),
+      hero = fieldHero(me.tx, me.ty);
+    if (fists) hero.fists = true;
+    const units = [hero, ...(fists ? [] : allyUnits(me))];
+    al.forEach((a, i) =>
+      units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
+    );
+    const { src, at } = placeFoes(me, o.from);
+    foes.forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tx: at.tx + (i % 2), ty: at.ty + (i > 1 ? 1 : 0) }))
+    );
+    if (src) src.inFight = true;
+    const n = foes.length;
+    clearStreet();
+    fieldStart({
+      title: title || (n > 1 ? n + ' foes!' : 'A fight!'),
+      intro: fists
+        ? 'Fists only. Move, then pick: the picks play out together.'
+        : n > 1
+          ? n + ' foes. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.',
+      text,
+      units,
+      cx: me.tx,
+      cy: me.ty,
+      fists: fists || tired(),
+      onEnd: res => storyEnd(res, o, src),
+      fallback: () => {
+        if (src) src.inFight = false;
+        screenBattle(o);
+      }
+    });
+  }
+  // a story fight on the map is over: wounds as on the battle screen (a loss leaves you at a quarter where you
+  // stand), your companions' wounds, then the story's own onWin / onLose
+  function storyEnd(res, o, src) {
+    const key = wizKeys[wizIdx];
+    if (src) src.inFight = false;
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2));
+    vit[key] = res.won ? Math.max(1, Math.round(res.heroHp)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
+    grace = ECHO.grace;
+    navGrid = null;
+    renderHp();
+    syncMusic();
+    if (res.won) o.onWin && o.onWin();
+    else o.onLose && o.onLose();
+    renderHp();
+    renderSpill();
+    save();
+  }
+  // the battle screen: set pieces, and story fights with no map under them
+  function screenBattle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -2711,6 +2945,238 @@
           requestAnimationFrame(frame);
         }
       });
+    });
+  }
+  // ═══ FIGHTS WITH NO MAP UNDER THEM (field rollout phase 4) ═══════════
+  // Gilden's charter ambushes on the road, a fight you lead in the Moriquende or the Stoneheart Delve, a
+  // boarding in the Narrows: fought on a small battle map (tools/mapgen/battle.js, maps/bt_*.json) and you're
+  // put back where you were after. `spec` is startExploreBattle's ({wizKey, foes, allies, hp, fists, easy,
+  // text, bind, onEnd(won, low, allyHp, info)}) and: map (a battle map id, or a list to pick from), title,
+  // intro, companions (your own allies fight too: Explore's story fights), guest. It works with Explore open,
+  // or stepped aside for the forest, the Delve or the Narrows (busy, the screen hidden); `guest` (the Test
+  // menu's Delve and Narrows, with no Explore game behind them) loads what it needs and saves nothing.
+  // Returns false if it can't start (the caller falls back to the battle screen).
+  // by the arena a story fight names: Gilden's charters and the roads between towns (js/explore_road.js: the
+  // vale's roads, the wild's wooded ones, the mountains' passes), the Narrows' deck
+  const BATTLE_MAPS = {
+    road: ['bt_road', 'bt_woodroad'],
+    forest: ['bt_woodroad', 'bt_glade'],
+    quarry: ['bt_pass'],
+    deck: ['bt_deck']
+  };
+  let away = null;
+  // the nearest walkable tile to (tx, ty) nobody's been given yet
+  function freeTile(tx, ty, taken) {
+    const ok = (x, y) =>
+      x > 0 &&
+      y > 0 &&
+      x < COLS - 1 &&
+      y < ROWS - 1 &&
+      !taken.has(x + ',' + y) &&
+      !blocked((x + 0.5) * T, (y + 0.5) * T);
+    for (let r = 0; r < 8; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++)
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && ok(tx + dx, ty + dy)) {
+            taken.add(tx + dx + ',' + (ty + dy));
+            return { tx: tx + dx, ty: ty + dy };
+          }
+    return { tx, ty };
+  }
+  async function fightAway(spec) {
+    if (!FieldB || FieldB.active() || away) return false;
+    const guest = !!spec.guest || !MAP || !saveKey;
+    const map = Array.isArray(spec.map) ? spec.map[Math.floor(Math.random() * spec.map.length)] : spec.map;
+    if (!el.root) buildDom();
+    const wasActive = el.root.classList.contains('active');
+    away = {
+      guest,
+      wasActive,
+      wasRunning: running,
+      wasBusy: busy,
+      prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
+    };
+    if (worldOpen) {
+      worldOpen = false;
+      el.world.hidden = true;
+    }
+    if (guest) saveKey = null; // nothing is kept: the next Explore opens its own game afresh
+    el.root.classList.add('ex-away'); // no leaving, satchel or world map from a battle map (css)
+    hideSay();
+    keys.clear();
+    target = null;
+    el.root.classList.add('active');
+    running = true;
+    busy = false;
+    resize();
+    try {
+      if (!built) {
+        showLoading(map, '', [DATA_EST, CORE_EST, MAP_EST, 2 * ATLAS_EST]);
+        await load();
+        LoadBar.next();
+      }
+      await enterMap(map, 'a', !wasActive);
+      if (!MAP || MAP.id !== map) throw new Error('no battle map');
+      if (!el.loading.hidden) await hideLoading();
+      if (guest) {
+        const i = wizKeys.indexOf(spec.wizKey);
+        if (i < 0) throw new Error('no such wizard ' + spec.wizKey);
+        setWizard(i);
+      }
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      awayBack();
+      return false;
+    }
+    if (!away.wasRunning) {
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    const key = wizKeys[wizIdx];
+    if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
+    const taken = new Set(),
+      a = tileOf(MAP.spawns.a[0], MAP.spawns.a[1]),
+      b = tileOf(MAP.spawns.b[0], MAP.spawns.b[1]);
+    const me = freeTile(a.tx, a.ty, taken),
+      hero = fieldHero(me.tx, me.ty);
+    if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.fists) hero.fists = true;
+    const units = [hero];
+    if (spec.companions && !spec.fists)
+      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+    (spec.allies || []).forEach((al, i) =>
+      units.push(
+        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+      )
+    );
+    (spec.foes || []).forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
+    );
+    const n = (spec.foes || []).length;
+    let started = false;
+    try {
+      started = FieldB.start({
+        title: spec.title || MAP.name,
+        intro:
+          spec.intro ||
+          (spec.fists
+            ? 'Fists only. Move, then pick: the picks play out together.'
+            : n > 1
+              ? n + ' foes. Move, then pick: the picks play out together.'
+              : 'Move, then pick your spell: the picks play out together.'),
+        text: spec.text,
+        units,
+        cx: Math.round((a.tx + b.tx) / 2),
+        cy: Math.round((a.ty + b.ty) / 2),
+        fists: spec.fists,
+        easy: spec.easy,
+        bind: spec.bind,
+        onEnd: res => awayEnd(spec, res)
+      });
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      FieldB.abort();
+    }
+    if (!started) {
+      awayBack();
+      return false;
+    }
+    syncMusic();
+    return true;
+  }
+  // the fight's over: back where you were, then the caller hears it as startExploreBattle's onEnd
+  async function awayEnd(spec, res) {
+    wiz.hidden = false;
+    const allyHp = (spec.allies || []).map((_, i) => {
+      const u = res.units.find(x => x.tag === 'with:' + i);
+      return u && !u.out ? Math.max(0, u.hp) : 0;
+    });
+    if (spec.companions) settleAllies(res);
+    const info = res.info || {
+      foeLeft: res.won ? 0 : 1,
+      hpEnd: res.heroHp,
+      rounds: res.rounds,
+      foeHp: [],
+      bound: [],
+      runesUsed: {}
+    };
+    const won = !!res.won && !res.aborted,
+      low = res.aborted ? (spec.hp != null ? spec.hp : res.heroHp) : res.heroHp;
+    await awayBack();
+    spec.onEnd && spec.onEnd(won, low, allyHp, info);
+  }
+  // put Explore back as it was before the fight: the map you were on (or none, for a guest), its screen
+  // shown or hidden, its loop running or not
+  async function awayBack() {
+    const A = away;
+    if (!A) return;
+    wiz.hidden = false;
+    if (A.guest) {
+      MAP = null; // the next open loads its own game
+      saveKey = A.keep.saveKey;
+      saveOwner = A.keep.saveOwner;
+      vit = A.keep.vit;
+      clock = A.keep.clock;
+      awake = A.keep.awake;
+      wizIdx = A.keep.wizIdx;
+    } else if (A.prev) {
+      busy = false;
+      try {
+        await enterMap(A.prev.map, [A.prev.x, A.prev.y], !A.wasActive);
+        if (!el.loading.hidden) await hideLoading();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    away = null;
+    el.root.classList.remove('ex-away');
+    if (A.world) {
+      worldOpen = true;
+      el.world.hidden = false;
+    }
+    navGrid = null;
+    busy = A.wasBusy;
+    if (!A.wasActive) {
+      running = false;
+      el.root.classList.remove('active');
+    } else {
+      grace = ECHO.grace;
+      resize();
+    }
+    renderHp();
+    renderSpill();
+    syncMusic();
+    if (!A.guest) save();
+  }
+  // a story fight with an arena (Gilden's charter ambushes): on its battle map, with your companions
+  function awayStory(o) {
+    if (busy) return;
+    const key = wizKeys[wizIdx];
+    if (tired() && !o.fists) toast('Too tired to cast: you fight with your fists.');
+    save();
+    fightAway({
+      map: BATTLE_MAPS[o.arena],
+      wizKey: key,
+      foes: o.foes,
+      allies: o.allies || [],
+      hp: hpOf(key),
+      fists: o.fists || tired(),
+      text: o.text,
+      title: o.title,
+      companions: true,
+      onEnd: (won, low) => {
+        addTime(20);
+        vit[key] = won ? Math.max(1, Math.round(low)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+        if (won) o.onWin && o.onWin();
+        else o.onLose && o.onLose();
+        renderHp();
+        renderSpill();
+        save();
+      }
+    }).then(ok => {
+      if (!ok) screenBattle(o);
     });
   }
   // an incident's Echo (the Year): roams near its spot and charges like any; onWin when it's beaten
@@ -3093,7 +3559,7 @@
   }
   // someone standing about: not gone, and not the wizard you're playing (ExploreFolk.absent)
   function present(n) {
-    return !n.gone && !(Folk && Folk.absent(n, folkApi));
+    return !n.gone && !n.inFight && !(Folk && Folk.absent(n, folkApi)); // inFight: drawn by a field battle
   }
   // fat Bulldogs (by request): about half of Wrenford's Bulldogs, picked once per Bulldog, are the fat one
   const FAT_BULLDOG = { sprite: 'sprites/halberdier_fat.png', face: 'portraits/small/halberdier_fat.jpg' };
@@ -3767,8 +4233,9 @@
       exitArmed = false; // arriving in an exit doesn't send you straight back
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
-      if (!id.startsWith('room:')) visited.add(id);
-      if (!isKid()) {
+      const btl = id.startsWith('bt_'); // a battle map (fightAway) is nowhere: not visited, no story hooks
+      if (!id.startsWith('room:') && !btl) visited.add(id);
+      if (!isKid() && !btl) {
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
@@ -3804,7 +4271,7 @@
   }
   function save() {
     if (!MAP || !saveKey || !hero) return; // nothing is kept until the wizard has been made
-    if (!MAP.interior && MAP.name) lastPlace = MAP.name; // a room is listed under the town it's in
+    if (!MAP.interior && MAP.name && !away) lastPlace = MAP.name; // a room is listed under the town it's in
     try {
       localStorage.setItem(
         saveKey,
@@ -3812,10 +4279,11 @@
           v: 2,
           t: Date.now(),
           place: lastPlace,
-          map: MAP.id,
+          // away on a battle map (fightAway), keep where you really are
+          map: away && away.prev ? away.prev.map : MAP.id,
           // seated in a scene (a lecture), keep where you stood before sitting, not the bench
-          x: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
-          y: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
+          x: Math.round(away && away.prev ? away.prev.x : wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
+          y: Math.round(away && away.prev ? away.prev.y : wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
           found: [...found],
           inked: inked ? [...inked] : undefined,
           visited: [...visited],
@@ -3841,7 +4309,7 @@
           magic,
           book,
           toppers,
-          roomSpec: MAP.interior ? roomSpec : null,
+          roomSpec: (away && away.prev ? away.prev.interior : MAP.interior) ? roomSpec : null,
           wiz: wizKeys[wizIdx]
         })
       );
@@ -6036,6 +6504,7 @@
       el.act.hidden = true;
       el.look.hidden = true;
       scene.update(dt);
+      if (FieldB && FieldB.active()) updateStrollers(dt); // bystanders hurry indoors
       return;
     }
     if (busy || worldOpen || bagOpen || creating) {
@@ -6420,10 +6889,10 @@
     }
     list.push({ wiz: true, y: wiz.y });
     for (const a of actors)
-      if (a.x > cam.x - 80 && a.x < cam.x + cw + 80 && a.y > cam.y && a.y < cam.y + ch + 120)
+      if (!a.inFight && a.x > cam.x - 80 && a.x < cam.x + cw + 80 && a.y > cam.y && a.y < cam.y + ch + 120)
         list.push({ actor: a, y: a.y });
     for (const c of crews)
-      if (c.x > cam.x - 120 && c.x < cam.x + cw + 120 && c.y > cam.y && c.y < cam.y + ch + 160)
+      if (!c.inFight && c.x > cam.x - 120 && c.x < cam.x + cw + 120 && c.y > cam.y && c.y < cam.y + ch + 160)
         list.push({ crew: c, y: c.y });
     for (const n of npcs) if (present(n)) list.push({ npc: n, y: n.y });
     for (const s of strollers)
@@ -6484,7 +6953,7 @@
       ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
       ctx.fillRect(cam.x, cam.y, cw, ch);
     }
-    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : darkness();
+    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
     if (embers.length) drawEmbers(t, cw, ch);
@@ -6926,7 +7395,6 @@
   // open({slot:key}) loads that slot (Load Game); open() (Test → Explore) the profile's latest, or a new one.
   async function open(opts) {
     opts = opts || {};
-    fieldMode = !!opts.field;
     if (opts.front) {
       // the Front Lines keep their own save slot too (a random graduate the first time)
       let k = null;
@@ -7211,6 +7679,9 @@
     close,
     refreshTitle,
     titleMusic: () => titleMusic(),
+    // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
+    fightAway: spec => fightAway(spec),
+    _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,
     _folk: () => folkApi,
@@ -7284,6 +7755,8 @@
     _strollers: () => strollers,
     _present: n => present(n),
     _mapId: () => MAP.id,
+    _wizTile: () => tileOf(wiz.x, wiz.y),
+    _chars: () => chars,
     _exit: () => MAP.exits[0],
     _actors: () => actors.map(a => ({ x: Math.round(a.x), y: Math.round(a.y) })),
     _wiz: () => ({ x: Math.round(wiz.x), y: Math.round(wiz.y) }),
@@ -7303,12 +7776,31 @@
       wiz.x = a.x - 60;
       wiz.y = a.y;
       busy = false;
-      fieldMode = true;
       fight(a);
       return true;
     },
+    // tests: a room's foes (its Echoes or rival crew) set on you where you stand
+    _touchAny: () => {
+      const a = actors[0];
+      if (!a) return false;
+      busy = false;
+      fight(a);
+      return true;
+    },
+    // tests: the nearest crew charges you (no toll asked), fought on the map
+    _touchCrew: () => {
+      const c = crews
+        .filter(x => !x.clash)
+        .sort((p, q) => Math.hypot(p.x - wiz.x, p.y - wiz.y) - Math.hypot(q.x - wiz.x, q.y - wiz.y))[0];
+      if (!c) return false;
+      wiz.x = c.x - 90;
+      wiz.y = c.y;
+      busy = false;
+      bandFight(c);
+      return true;
+    },
+    _strollers: () => strollers.map(s => ({ x: s.x, y: s.y, home: !!s.home, gone: !!s.gone })),
     _hpNow: () => hpOf(wizKeys[wizIdx]),
-    _fieldMode: on => (fieldMode = on !== false),
     _crews: () => crews,
     _hero: () => hero,
     _bands: () => bandState,

@@ -981,11 +981,15 @@
     Music.stop();
     if (ctx && ctx.beforeBattle) ctx.beforeBattle();
     const deck = window.Placeholders && Placeholders.real && Placeholders.real('arena_deck');
-    startExploreBattle({
+    // fought on the decks, grappled side by side (Explore's fightAway); the battle screen only if that can't start
+    const fight = {
       wizKey: wk,
       foes: crew,
       hp: ctx ? Math.max(1, ctx.hp()) : CHAR_DEFS[wk].hp,
       arena: deck ? 'deck' : 'drowned',
+      map: 'bt_deck',
+      title: 'Boarded!',
+      guest: !ctx,
       fists: ctx && ctx.tired ? ctx.tired() : false,
       text: {
         winTitle: 'Boarders Repelled',
@@ -1000,7 +1004,12 @@
         if (window.Explore && Explore.titleMusic) Explore.titleMusic();
         afterFight(r, won, info);
       }
-    });
+    };
+    if (window.Explore && Explore.fightAway)
+      Explore.fightAway(fight).then(ok => {
+        if (!ok) startExploreBattle(fight);
+      });
+    else startExploreBattle(fight);
   }
   function afterFight(r, won, info) {
     if (ctx && info) ctx.setHp(Math.max(1, info.hpEnd));

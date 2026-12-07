@@ -689,6 +689,7 @@
               label: 'Put up your fists',
               fn: () =>
                 api.battle({
+                  title: 'Bulldogs!',
                   fists: true,
                   foes: [
                     { key: 'halberdier', level: 0, name: 'Bulldog Pike' },
@@ -740,6 +741,8 @@
               label: 'Step in',
               fn: () =>
                 api.battle({
+                  title: 'Town v Gown!',
+                  from: 'brawl', // they were standing right there
                   fists: true,
                   foes: [
                     { key: 'soldier', level: 0, name: 'A Townie', sprite: TOWNIE, face: TOWNIE_FACE },
@@ -1132,6 +1135,7 @@
           : [{ key: 'partner', wizard: true, known: partnerKnown(api) }]
       );
       api.battle({
+        screen: 'duel', // a set piece: fought on the battle screen (the user's call), not the battlescape
         foes,
         allies: turned
           ? [{ key: 'partner', wizard: true, known: partnerKnown(api), name: P + ' Ashby' }]

@@ -97,7 +97,7 @@
       what: "a ship's deck at sea, for boarding fights in Run the Narrows (1672×941 JPEG)",
       file: 'backgrounds/deck.jpg',
       standIn: "the Drowned Quarter's painting",
-      usedBy: 'fight() in js/sailing.js'
+      usedBy: "fight() in js/sailing.js, when the deck's battle map can't start"
     },
     {
       id: 'arena_gilden',
@@ -163,6 +163,15 @@
       file: 'backgrounds/loading_catacomb.jpg',
       standIn: 'a dark blue radial gradient',
       usedBy: 'showSetup() in js/catacomb.js (behind the setup panel)'
+    },
+    {
+      id: 'piece_deck',
+      kind: 'piece',
+      piece: 'deckMerchant',
+      what: "two ships' decks from above, grappled side by side, for the Narrows' boardings (battle map bt_deck)",
+      file: 'sprites/ruins/tileset46_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
+      standIn: "Hollowmere's plank docks on open water, with the docks' cargo",
+      usedBy: 'tools/mapgen/battle.js (bt_deck), fight() in js/sailing.js'
     },
     {
       id: 'piece_airship',
