@@ -330,8 +330,8 @@
         she falls): a shade or three, or nothing at all. They rise up the grave shafts. Light shows what they are.</li>
         <li>A ghost touching a knight from the front is a fair fight; from the side or behind it usually wins.
         Plate takes ${E.N.KNIGHT_HP} touches (Mary ${E.N.PRECEPTOR_HP}).</li>
-        <li>They seep slowly through <b>ossuary walls</b> (the bone niches), never through rock. They avoid the light
-        when they can go round.</li>
+        <li>They keep to the passages and avoid the light when they can go round. (In some catacombs they seep
+        slowly through <b>ossuary walls</b>, the bone niches; the briefing will warn you.)</li>
       </ul>
       <h3>Specials</h3>
       <ul>
