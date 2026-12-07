@@ -38,7 +38,8 @@
     STILL_DRAIN: 7, // a second while stopped (about 14 s of thinking from full)
     STILL_FILL: 1.25, // a second while time runs
     STILL_MIN: 33, // run dry and you can't stop again until it's back to this
-    RELIQUARY: 12, // tiles round the Preceptor in which the Reliquary feels cold spots
+    RELIQUARY: 99, // tiles round the Preceptor in which the Reliquary feels cold spots (99: the whole map, like a
+    // scanner showing every blip; a later mission can jam it)
     FADE: 4, // s out of the light before a seen ghost fades back to a cold spot
     LIT_COST: 5, // how much a ghost dislikes a lit tile (path cost)
     FIRE_COST: 25, // and a burning one
@@ -79,8 +80,8 @@
       brief:
         "We're through. Lumen didn't ask Barrowcourt's leave, so nobody's coming to help us. The old shrine of the " +
         'Hierarchy lies at the end of this corridor: get a knight onto it and I can call the Translation home. ' +
-        'Keep your staves on the corridor and hold still when they come: a knight who bears down hits. The bone ' +
-        "walls are ossuary. They'll come through those, slowly.",
+        'Keep your staves on the corridor and hold still when they come: a knight who bears down hits. They ' +
+        "come up the shafts and down the side passages, so keep a staff on each passage as we pass it.",
       goal: 'Reach the shrine, then hold the anchor until the Translation opens.',
       kind: 'reach',
       spawn: { first: 6, gap: [11, 16], gapAfter: [5, 8], n: [1, 2], nAfter: [1, 3], falseChill: 0.18 },
@@ -91,7 +92,7 @@
         '#######.##B.....B##.########.#######',
         '#######.##B.....B##.########.#######',
         '#######.##BBB.BBB##..........#AAAAA#',
-        '##LLL##.#####.#####.BBBBBBBBB#AAAAA#',
+        '##LLL##.#####.#####.##########AAAAA#',
         '##LLL.........................AAXAA#',
         '##LLL#######.############.####AAAAA#',
         '############.#########B.....B#AAAAA#',

@@ -326,8 +326,8 @@
       </ul>
       <h3>The Unquiet</h3>
       <ul>
-        <li>Pale pulses are <b>cold spots</b> the Preceptor's Reliquary feels within ${E.N.RELIQUARY} tiles of her:
-        a shade or three, or nothing at all. Light shows what they are.</li>
+        <li>Pale pulses are <b>cold spots</b> the Preceptor's Reliquary feels anywhere in the catacomb (none if
+        she falls): a shade or three, or nothing at all. They rise up the grave shafts. Light shows what they are.</li>
         <li>A ghost touching a knight from the front is a fair fight; from the side or behind it usually wins.
         Plate takes ${E.N.KNIGHT_HP} touches (Mary ${E.N.PRECEPTOR_HP}).</li>
         <li>They seep slowly through <b>ossuary walls</b> (the bone niches), never through rock. They avoid the light
@@ -1025,8 +1025,8 @@
   function drawColdSpots(c, ts, now) {
     const spots = E.coldSpots(S);
     const m = S.knights.find(k => k.role === 'preceptor' && k.alive && !k.home);
-    if (m && ui.sel === m.id) {
-      // the Reliquary's reach
+    if (m && ui.sel === m.id && E.N.RELIQUARY < 40) {
+      // the Reliquary's reach (only drawn when it doesn't cover the whole map)
       const [mx, my] = E.posOf(m);
       const [sx, sy] = toScreen(mx + 0.5, my + 0.5);
       c.strokeStyle = 'rgba(220,230,255,.15)';
