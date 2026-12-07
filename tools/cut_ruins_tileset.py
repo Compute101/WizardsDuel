@@ -1011,6 +1011,195 @@ for _i in range(5):
     RECTS34['gdBack%d' % (_i + 1)] = (_G34[1][_i], 409, 216, 268)
     RECTS34['gdSide%d' % (_i + 1)] = (_G34[2][_i], 681, 204, 319)
 
+# ── sheets 35, 37 and 38, from the user. 35: Gilden's third pass, its buildings (the Salt Purse, the Charterhouse,
+#    the Narrows Office; docs/art-prompts.md, "Gilden, third pass"). 37 and 38: Wrenford's own art (honey limestone,
+#    slate roofs, nothing ruined; "Wrenford's own art"), 37 the buildings (the Remnant Library, the University
+#    Church, a college gate tower, the Examination Schools, the Proctors' office, the Warded Laboratory, three town
+#    houses from the front, the back and the side), 38 the props (the Great Orrery, a bust, the Orrin Memorial, a
+#    bench, an urn, a ward-post, the chalk testing circle, the punt stage, a punt at its post, a sundial, a lamp
+#    post, a bookseller's stall, a handcart of books). Boxes found by connected components, named by hand. Sizes in
+#    KIND_SCALE (js/explore_pieces.js) ──
+RECTS35 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'saltPurse': (10, 281, 533, 546),
+        'charterhouse': (553, 93, 604, 735),
+        'narrowsOffice': (1190, 247, 339, 578),
+    }.items()
+}
+RECTS37 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'wrLibrary': (14, 1, 449, 397),
+        'wrChurch': (469, 1, 333, 381),
+        'wrGateTower': (804, 32, 280, 350),
+        'wrSchools': (1089, 58, 433, 335),
+        'wrProctors': (14, 407, 172, 275),
+        'wrLab': (204, 420, 204, 264),
+        'wrHouse1': (428, 406, 180, 278),
+        'wrHouse2': (616, 424, 158, 260),
+        'wrHouse3': (784, 425, 155, 258),
+        'wrBack1': (968, 423, 181, 259),
+        'wrBack2': (1160, 424, 163, 258),
+        'wrBack3': (1334, 432, 181, 250),
+        'wrSide1': (352, 711, 224, 275),
+        'wrSide2': (616, 716, 173, 271),
+        'wrSide3': (824, 724, 193, 262),
+    }.items()
+}
+RECTS38 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'wrOrrery': (24, 4, 408, 391),
+        'wrBust': (482, 114, 133, 272),
+        'wrMemorial': (645, 3, 226, 384),
+        'wrBench': (897, 207, 272, 176),
+        'wrUrn': (1175, 111, 187, 267),
+        'wrWardPost': (1400, 129, 96, 249),
+        'wrTestCircle': (7, 420, 459, 222),
+        'wrPuntStage': (492, 409, 520, 226),
+        'wrPunt': (1074, 435, 446, 192),
+        'wrLampPost': (425, 598, 93, 391),
+        'wrSundial': (90, 680, 251, 309),
+        'wrBookStall': (556, 648, 549, 352),
+        'wrBookCart': (1170, 737, 346, 245),
+    }.items()
+}
+
+# ── sheets 42–47, from the user: Anvilmoot, the great dwarf hold of the Anvilfells and the King Badgers'
+#    home (docs/badger-design.md; art-prompts archive, "Anvilmoot"). 42 the hold's face (the Great Gate,
+#    cliff faces, stair, terrace, houses in the rock, the Moot-Hall, a smithy, rails and carts, town props),
+#    43 the badger pens (stables, stalls, paddock rails and gates, pen floors, troughs, the worm farm, the
+#    saddle rack, the Badgermaster's lodge), 44 inside the hold (throne, feast table, hearth, alcove beds,
+#    forge, ale tap, weapon rack, ore cabinet, the badger tapestry, floors, rug, walls), 45 ground edge sets
+#    onto grass (granite paving, snowy rock, a mountain path), 46 ore-cart track (straights, diagonals,
+#    curves) and 47 the turntable, a points switch, buffers and the cart shed. Boxes found by connected
+#    components on the sheet, then named by hand. Nothing places them yet (tools/mapgen/anvilmoot.js). ──
+RECTS42 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'amGreatGate': (10, 6, 654, 379),
+        'amCliff': (685, 23, 314, 180),
+        'amCliffWindows': (1020, 22, 327, 181),
+        'amCliffCorner': (1375, 28, 151, 220),
+        'amStair': (678, 212, 226, 173),
+        'amLanding': (925, 251, 192, 122),
+        'amTerrace': (1139, 260, 384, 122),
+        'amHouse1': (9, 404, 254, 275),
+        'amHouse2': (273, 406, 251, 273),
+        'amHouse3': (533, 417, 255, 262),
+        'amMootHall': (801, 390, 367, 297),
+        'amSmithy': (1178, 411, 348, 270),
+        'amRail': (20, 714, 225, 66),
+        'amRailCurve': (265, 691, 129, 103),
+        'amRailEnd': (426, 715, 136, 67),
+        'amCartCoal': (587, 690, 113, 104),
+        'amCartGold': (729, 692, 112, 102),
+        'amWell': (13, 812, 143, 175),
+        'amStall': (162, 812, 228, 165),
+        'amAleBarrels': (399, 846, 148, 130),
+        'amIngots': (550, 880, 90, 96),
+        'amOreCrates': (646, 848, 111, 128),
+        'amBannerPole': (760, 805, 95, 184),
+        'amFounders': (862, 786, 123, 204),
+        'amLanternPost': (1000, 779, 91, 208),
+        'amBoulder1': (1108, 791, 104, 64),
+        'amBoulder2': (1079, 888, 133, 84),
+        'amPine1': (1226, 776, 96, 198),
+        'amPine2': (1327, 746, 115, 228),
+        'amDeadPine': (1445, 788, 80, 186),
+    }.items()
+}
+RECTS43 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'amStable': (8, 10, 765, 237),
+        'amStableEnd': (802, 10, 241, 238),
+        'amStableBack': (1066, 35, 455, 212),
+        'amStallShut': (33, 257, 206, 178),
+        'amStallOpen': (257, 256, 207, 179),
+        'amPaddock': (486, 310, 233, 100),
+        'amPaddockCorner': (748, 291, 158, 134),
+        'amPaddockGateL': (944, 307, 111, 103),
+        'amPaddockGateR': (1107, 308, 111, 102),
+        'amPaddockGate': (1259, 306, 255, 100),
+        'amPenStraw': (18, 448, 123, 119),
+        'amPenMud': (155, 448, 120, 119),
+        'amPenStrawCorner': (294, 449, 113, 118),
+        'amPenMudCorner': (432, 449, 112, 117),
+        'amPenStrawEdge': (566, 449, 122, 117),
+        'amFeedTrough': (711, 469, 133, 76),
+        'amWaterTrough': (864, 469, 133, 73),
+        'amHayRack': (1019, 452, 109, 85),
+        'amMuckHeap': (1144, 444, 117, 104),
+        'amBarrow': (1282, 467, 117, 88),
+        'amBales': (1403, 451, 119, 103),
+        'amWormBed1': (18, 600, 272, 124),
+        'amWormBedDug': (305, 583, 268, 141),
+        'amWormBed2': (583, 598, 272, 125),
+        'amWormShed': (867, 553, 360, 172),
+        'amWormBucket': (1283, 617, 92, 98),
+        'amSaddleRack': (19, 763, 223, 212),
+        'amHarness': (266, 780, 237, 193),
+        'amBadgerPool': (513, 792, 269, 182),
+        'amLodge': (799, 732, 310, 239),
+        'amRecords': (1124, 778, 195, 195),
+        'amPotions': (1341, 809, 177, 151),
+    }.items()
+}
+RECTS44 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'amThrone': (19, 26, 251, 307),
+        'amFeastTable': (279, 92, 356, 222),
+        'amHearth': (657, 18, 390, 315),
+        'amAlcoveBeds': (1075, 72, 447, 256),
+        'amForge': (17, 362, 264, 306),
+        'amAleTap': (298, 414, 199, 243),
+        'amWeaponRack': (519, 389, 245, 266),
+        'amOreCabinet': (792, 362, 252, 307),
+        'amTapestry': (1067, 366, 450, 310),
+        'amRug': (520, 712, 187, 249),
+        'amWall': (740, 716, 235, 241),
+        'amWallNiche': (1005, 716, 232, 241),
+        'amWallBanner': (1270, 716, 250, 240),
+    }.items()
+}
+RECTS44.update({'amFloor': (22, 722, 214, 229), 'amFloorKnot': (268, 722, 222, 229)})
+RECTS45 = {}
+for _set, _xs in [('granite', [22, 187, 349]), ('snowrock', [529, 692, 855]), ('mpath', [1039, 1202, 1365])]:
+    for _r, (_y, _h) in enumerate([(255, 154), (420, 159), (590, 151)]):
+        for _c, _x in enumerate(_xs):
+            RECTS45['tr_%s_%d%d' % (_set, _r, _c)] = (_x + 1, _y + 1, 149, _h - 2)
+RECTS46 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'amTrackV': (68, 72, 143, 382),
+        'amTrackH': (317, 199, 391, 149),
+        'amTrackDiag': (784, 86, 347, 341),
+        'amTrackDiag2': (387, 570, 346, 274),
+        'amTrackDiagB': (785, 570, 315, 280),
+        'amTrackCurveSE': (1155, 98, 342, 344),
+        'amTrackCurveWNE': (37, 570, 350, 266),
+        'amTrackCurveWS': (1151, 579, 321, 313),
+    }.items()
+}
+RECTS47 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'amTurntable': (64, 32, 593, 475),
+        'amSwitch': (757, 30, 733, 396),
+        'amCartShed': (685, 432, 811, 546),
+        'amBuffer': (54, 704, 257, 262),
+        'amBufferAngle': (344, 690, 286, 237),
+    }.items()
+}
+
+# pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed'}
+# a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
+# background fade to transparent by how dark they are, so the halo isn't a dark disc
+SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
 ERASE = {'armillary': [(150, 0, 372, 325)]}
 
@@ -1229,6 +1418,95 @@ SHEETS = {
         key='34',
         clean=True,
         holes=40,
+    ),
+    '35': dict(
+        src='tileset35_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS35,
+        ground=set(),
+        out='ruins35',
+        key='35',
+        clean=True,
+        holes=40,
+    ),
+    '37': dict(
+        src='tileset37_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS37,
+        ground=set(),
+        out='ruins37',
+        key='37',
+        clean=True,
+        holes=40,
+    ),
+    '38': dict(
+        src='tileset38_source.png',
+        bg=(13, 15, 21),
+        rects=RECTS38,
+        ground=set(),
+        out='ruins38',
+        key='38',
+        clean=True,
+        holes=40,
+    ),
+    '42': dict(
+        src='tileset42_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS42,
+        ground=set(),
+        out='ruins42',
+        key='42',
+        clean=True,
+        holes=40,
+    ),
+    '43': dict(
+        src='tileset43_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS43,
+        ground=set(),
+        out='ruins43',
+        key='43',
+        clean=True,
+        holes=40,
+    ),
+    '44': dict(
+        src='tileset44_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS44,
+        ground={'amFloor', 'amFloorKnot'},
+        out='ruins44',
+        key='44',
+        clean=True,
+        holes=40,
+    ),
+    '46': dict(
+        src='tileset46_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS46,
+        ground=set(),
+        out='ruins46',
+        key='46',
+        clean=True,
+        holes=40,
+    ),
+    '47': dict(
+        src='tileset47_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS47,
+        ground=set(),
+        out='ruins47',
+        key='47',
+        clean=True,
+        holes=40,
+    ),
+    '45': dict(
+        src='tileset45_source.png',
+        bg=(14, 15, 20),
+        rects=RECTS45,
+        ground=set(RECTS45),
+        out='ruins45',
+        key='45',
+        square=TR,
     ),
     '3': dict(
         src='tileset3_source.png',
@@ -1486,9 +1764,20 @@ def main():
 
 def cut(sh, write=True):
     sheet = transparent_sheet(os.path.join(DIR, sh['src']), sh['bg'], sh.get('holes', 0))
+    whole = None
     crops = {}
     for k, (x, y, w, h) in sh['rects'].items():
-        c = sheet.crop((x, y, x + w, y + h))
+        if k in NO_HOLES and sh.get('holes'):
+            whole = whole or transparent_sheet(os.path.join(DIR, sh['src']), sh['bg'])
+            c = whole.crop((x, y, x + w, y + h))
+        else:
+            c = sheet.crop((x, y, x + w, y + h))
+        for gx0, gy0, gx1, gy1 in SOFT_GLOW.get(k, []):
+            a = np.array(c).astype(int)
+            sub = a[max(0, gy0 - y) : max(0, gy1 - y), max(0, gx0 - x) : max(0, gx1 - x)]
+            lit = sub[..., :3].max(2)
+            sub[..., 3] = np.minimum(sub[..., 3], np.clip((lit - 25) * 255 // 90, 0, 255))
+            c = Image.fromarray(a.astype(np.uint8), 'RGBA')
         for ex0, ey0, ex1, ey1 in ERASE.get(k, []):
             a = np.array(c)
             a[max(0, ey0 - y) : max(0, ey1 - y), max(0, ex0 - x) : max(0, ex1 - x), 3] = 0

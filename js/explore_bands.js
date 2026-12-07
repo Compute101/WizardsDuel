@@ -19,9 +19,9 @@
     tollMs: 10 * 60 * 1000, // a broken crew regroups; a paid toll lasts
     hunt: 0.6, // chance a crew heads for the nearest Echo group when it picks a new way
     clashMs: 2600, // how long a fight with Echoes lasts on the map
-    gold: [14, 24, 38, 56],
-    toll: [6, 10, 15, 22], // by level
-    robGold: 0.5,
+    purse: [14, 24, 38, 56], // shillings a crew carries, by level (js/money.js)
+    toll: [6, 10, 15, 22], // shillings, by level
+    robPurse: 0.5,
     robSpill: 0.5 // what they take when they beat you
   };
   // level: SURVIVAL_LEVELS index (0 recruit … 3 champion). bandit: the hostile crews' leader, a bandit mage

@@ -173,6 +173,17 @@ Borders wander and neighbours share them.
   Velumbra to Barrowcourt and Mournmouth; Barrowcourt north through Gimbal to the Westmarch; Wyrmreach
   north over **Ashpass**; and the Southlands' caravan road from Straitwatch, oasis to oasis, to Sunmouth.
 
+**The roads (built, December 2026).** The user's rule: you get between towns on foot or on horseback and brave
+the road, never by teleporting. A journey plays out leg by leg on the world map; each leg may bring trouble
+(highwaymen, wild Varg, goblins, a stone-wight on the Anvil Path, stray Echoes near Corvanthe) or something
+quieter (a pedlar, a shrine, news, weather, a find, a stranger). The strangers are one-time meetings meant as
+quest hooks, not fleshed out yet: a Finder walking a newly found child to Wrenford, a dwarf courier from
+Anvilmoot with the Thane's seal, Sigga the Varg furrier in a ditch, a gleaner fleeing because the Wound sang, a
+runaway Gilden apprentice with Varenne's real ledger, an old elf walking east out of the Moriquende for the
+first time in three hundred years. The wayside inns are walkable hamlets, one layout reused with small changes,
+each with a taproom where you can sleep, play winks and play Bones (dice). Details: `js/explore_road.js` and
+CLAUDE.md, "The roads and the wayside inns".
+
 ### Albra and its seas
 
 **Albra's towns** (added November 2026): **Gilden?**, Albra's richest city, a trading port on the
@@ -184,6 +195,8 @@ settled Varg, some of whom sail with the pirates), on a road from Corvanthe. Thr
 the Anvilfells, each with a mountain path up from a mining town: **Stonedeep?** (above Copperhythe),
 **Anvilmoot?** (the greatest, which named the range; above Varg's Delve) and **Coldforge?** (over the Grey
 Sea, above Tinwell). Outsiders get as far as their gatehouses.
+**Anvilmoot is built** (December 2026) as a walkable map of what stands outside its Great Gate, with the King
+Badger pens; its road runs up from Copperhythe until Varg's Delve is on the map (CLAUDE.md, "Anvilmoot").
 
 **Gilden is built** (step 1, November 2026): the city with its docks, the three great houses and Thessaly's
 fallen one, standing with each, caravan charters on the Ore Road with house-paid ambushes, and the passage
@@ -266,7 +279,7 @@ Wizards Duel. What carries over, in the user's words:
   **Repel** (Repel Bubble: shoves foes away). The rest of its list, for ideas: Rock Levitate, Rock Smash,
   Stonebody, Mana Draw, Mana Bomb, Magic Runes, Magic Shield, Wind, Blizzard, Vampire Drain, Hemorrhage, and fire,
   stone and mana spirits.
-- **King Badgers** (to port, with new art; docs/art-prompts.md 1g): huge war-badgers, a wooden two-seat saddle
+- **King Badgers** (to port; their art has arrived, `sprites/badgers/`, docs/badger-design.md "Art"): huge war-badgers, a wooden two-seat saddle
   frame on the back, two dwarves riding each. Nine coats: Whitesoot, Whitesmoke, Whitetinder, Silversoot,
   Bluesmoke, Greytinder, Goldsoot, Goldsmoke, Goldtinder. **The badger riders are Albra's dwarves** (the old
   game's Metal dwarves), in an **established hold**, **Anvilmoot**, not the Delve; the badgers came from **the Greatspine**,

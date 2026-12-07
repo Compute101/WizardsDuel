@@ -1,0 +1,38 @@
+{
+ "soot": {
+  "w": 1103,
+  "h": 669,
+  "what": "King Badger, Soot pattern (strong: work)",
+  "rel": 1.0
+ },
+ "smoke": {
+  "w": 1119,
+  "h": 616,
+  "what": "King Badger, Smoke pattern (swift: battle)",
+  "rel": 0.921
+ },
+ "tinder": {
+  "w": 1124,
+  "h": 656,
+  "what": "King Badger, Tinder pattern (clever: a noble mount)",
+  "rel": 0.981
+ },
+ "cub": {
+  "w": 700,
+  "h": 488,
+  "what": "King Badger cub",
+  "rel": 0.729
+ },
+ "wild": {
+  "w": 1126,
+  "h": 724,
+  "what": "wild Spine King Badger (a boss)",
+  "rel": 1.082
+ },
+ "mole": {
+  "w": 1075,
+  "h": 752,
+  "what": "the deep dwarves' giant mole, with a rider",
+  "rel": 1.124
+ }
+}

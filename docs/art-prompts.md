@@ -384,97 +384,6 @@ plate set into rock, half under dust, a faint blue glow in its grooves, flat on 
 rune over it, about twice a person's height (spHoldDoor).
 ```
 
-## 1g. King Badgers (and the deep dwarves' moles)
-
-From the user's old game, redrawn (`docs/badger-design.md`). **Draw only the three patterns, in plain neutral
-greys**: the game swaps the coat colours (White, Silver / Blue / Grey, Gold) at runtime. No player-ridden art.
-**Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` for the style. **Save as** `sprites/badgers/<file>`; nothing uses them yet.
-
-**`soot.png`** · the Soot pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Soot: heavy, deep-chested and strong, thick neck, massive
-forelegs. No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`smoke.png`** · the Smoke pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Smoke: leaner and longer-legged, built for speed, alert ears. No
-saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no glow
-halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no
-text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
-pixels tall.
-```
-
-**`tinder.png`** · the Tinder pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Tinder: bright-eyed and watchful, a clever face, a paler belly.
-No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no
-glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
-picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`cub.png`** · a cub
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger cub, side on, facing right: a round fluffy young badger about a third of a
-grown one's size, big paws, the striped face, curious. Coloured only in plain neutral greys so its
-colours can be swapped later. An animal, drawn to the scale of the attached figures. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`wild.png`** · the wild Spine badger (a boss)
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a wild King Badger of the Greatspine mountains, side on, facing right: a huge old boar
-badger bigger than a carthorse, scarred and shaggy, snow caught in its fur, a torn ear, long
-yellowed claws, snarling. No saddle. Natural colours: grey back, black and white striped face. An
-animal, drawn to the scale of the attached figures. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`mole.png`** · the deep dwarves' giant mole
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a giant mole the size of a carthorse, side on, facing right: near-blind with tiny eyes, a
-pink star-shaped nose, enormous spade-like front claws, velvety black fur, a harness of dark iron
-with blue glowing rune-plates, and a deep dwarf riding on its shoulders (short, pale lilac skin,
-pink eyes, black beard, a pointed brown hood, a lantern held up). An animal, drawn to the scale of
-the attached figures. Hard pixel edges, no glow halo around the figure. Plain flat pure green
-(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
 ## 1h. Ability icons (the spell wheel)
 
 **Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small
@@ -721,6 +630,137 @@ Each icon is a single bold emblem with a strong, simple silhouette that still re
 
 ---
 
+## 1i. The wayside inns' people
+
+Each wayside inn (Eynham's Swan, the Last Lantern, the Smelter's Arms at Copperhythe, the Wheatsheaf at Chepstead;
+`js/explore_road.js`, `INNS`) has a keeper, a winks player and a dice player in its taproom. **Standing in now:**
+the peasants (`sprites/folk/peasant_<man|woman>_<n>.png`), so the four inns look alike. **Real art goes to:**
+`sprites/folk/source/inn_<inn>_<role>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py` into
+`sprites/folk/inn_<inn>_<role>.png` and the face `portraits/small/inn_<inn>_<role>.jpg`, the files
+`js/placeholders.js` names; the game uses them as soon as they're there).
+
+**Abner Pruett, landlord of the Swan at Eynham** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_eynham_keeper.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a big, slow, kindly innkeeper in his fifties: rolled shirtsleeves, a leather apron over a brown waistcoat, a cloth over one shoulder, a pewter tankard in one hand, thinning sandy hair, a broad red face. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Hettie Lusk, a bargewoman who plays winks at the Swan** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_eynham_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a sturdy river bargewoman in her forties: a man's blue coat with the sleeves pushed up over thick forearms, a knotted headscarf, a rope coiled over one shoulder, and a small clay pot of coloured winks held in one hand. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Coll Tindey, a young drover who plays Bones at the Swan** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_eynham_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a scruffy young drover with three days' beard: a smock and gaiters, a wide straw hat pushed back, a hazel stick under one arm, two little bone dice in his open palm. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Widow Ivett, landlady of the Last Lantern** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_lantern_keeper.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, sharp-eyed widow in her sixties: a black dress and grey shawl, a white cap, holding up a small brass lantern on a hook in one hand and a wick-trimmer in the other. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Old Gammer Tuck, a winks player at the Last Lantern** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_lantern_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a very old, tiny, bent countrywoman with very bright eyes: a patched green shawl, a walking stick, a little leather cup of winks held carefully in one steady hand. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Dun Sooter, a charcoal-burner who plays Bones at the Last Lantern** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_lantern_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a charcoal-burner black with soot to the elbows: a battered leather jerkin and cap, a sack over one shoulder, rattling a horn dice cup in one hand. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Brannagh Kell, landlady of the Smelter's Arms at Copperhythe** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_copperhythe_keeper.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a broad, red-faced, loud landlady in her forties with copper-red hair in a knot: a soot-smudged apron over a rust-coloured dress, a big ladle in one hand, the other on her hip. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Ulla Greysdottir, a Varg miner who plays winks at the Smelter's Arms** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_copperhythe_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Varg (a wolf-headed person, upright, with grey fur and a greying muzzle) miner: a leather miner's apron and helmet with a candle stub, broad shoulders, a tiny wink balanced on one big clawed thumb. A Varg: a wolf-headed person, upright, the same height as a tall human. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Fergus Rudd, an ore carter who plays Bones at the Smelter's Arms** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_copperhythe_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a tough ore carter with a crooked, broken nose and a proud grin: a coat streaked with copper ore dust, a whip coiled at his belt, two bone dice held up between finger and thumb. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Josiah Marl, landlord of the Wheatsheaf at Chepstead** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_chepstead_keeper.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a neat, quick, watchful innkeeper in his forties: a well-kept green waistcoat, a white shirt, a ledger under one arm and a quill behind his ear, a ring of keys at his belt. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Prue Daggett, a Gilden clerk who plays winks at the Wheatsheaf** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_chepstead_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a prim young clerk from the merchant city of Gilden: a dark blue coat with brass buttons, spectacles, a satchel of papers over one shoulder, a small ledger in one hand and a wink in the other. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Lucky Saul, a dice player at the Wheatsheaf who has never lost** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_chepstead_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a smiling gambler in a good coat gone shiny at the cuffs: a red silk neckerchief, a feather in a battered tricorn hat, one hand spread open and empty as if to show he isn't cheating, a pair of dice peeking out of his sleeve. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+---
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -741,144 +781,8 @@ no shadows touching other pieces. The pieces: [PIECES]
 #### Anvilmoot, the great hold (planned; the King Badgers' home)
 
 The greatest of the three Anvilfells holds of Albra's dwarves (`docs/badger-design.md`): proud, prosperous, old,
-not ruined. Nothing exists yet; the map would be `tools/mapgen/anvilmoot.js`. **Attach**
-`sprites/ruins/tileset_source.png` and `tileset4_source.png` to each sheet.
-
-**Sheet 42, the hold's face** · save as `sprites/ruins/tileset42_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: the Great Gate: a huge pair of carved stone doors in a cliff face, an anvil and
-crossed hammers over them, two giant stone dwarf kings either side holding hammers, braziers
-burning, about four cottages wide; a length of cliff face (plain); a length of cliff face with a row
-of carved windows; a cliff corner; a stone stair cut into the rock going up, and a landing; a
-terrace wall with a parapet; three dwarf houses built into the rock (a carved doorway and windows in
-the face, a turf-roofed porch, a chimney cut through the rock above); the Moot-Hall's front (a
-pillared hall cut into the mountain, a great round window, banners); a smithy with a forge glowing
-under a stone hood, an anvil, a quench trough; an ore-cart rail track (straight, curve, end) with
-two carts; a stone well with a bronze winch; a market stall with a striped awning; barrels of ale; a
-stack of ingots; crates of ore; a red-and-gold anvil banner on a pole; a carved standing stone of
-the founders; a bronze lantern post; snowy boulders; pines; a dead pine.
-```
-
-**Sheet 43, the badger pens** · save as `sprites/ruins/tileset43_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: stables for war-badgers as big as carthorses, so every stall door is about one
-and a half times a cottage door's height: a long stone stable range with three big arched iron-
-banded stall doors (one open showing straw inside), its end and its back; a single big stall, door
-open and door shut; stout timber paddock rails with stone posts (straight, corner, gate open, gate
-shut); a straw-floored pen tile and its edges; a muddy pen tile; a stone feeding trough; a stone
-water trough with water in it; a hay rack; a muck heap with a fork stuck in it; a wheelbarrow of
-straw; a stack of straw bales; a worm farm: long stone beds of dark earth with fat pink giant worms
-as long as a man's arm poking out, a bed being dug, a bucket of worms, a covered worm shed; a saddle
-rack holding a two-seat badger saddle frame (a small railed wooden seat for two riders, iron
-fittings); a harness peg wall with reins and collars; a badger-sized bathing pool; the
-Badgermaster's lodge (a small stone house with a badger's head carved over the door); a notice board
-of records; a crate of green and red potion bottles.
-```
-
-**Sheet 44, inside the hold** · save as `sprites/ruins/tileset44_source.png`; the dwarf furniture the room sheets lack
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: a carved stone throne; a long feasting table with benches; a great hearth with
-an anvil carved over it; a row of dwarf beds in stone alcoves; a forge-hearth for a room; an ale
-barrel on a stand with a tap; a rack of hammers and axes; a cabinet of ore specimens; a tapestry of
-dwarves riding giant badgers; a stone floor tile of dressed granite; a floor tile with a carved
-knotwork border; a red-and-gold rug; a wall piece of dressed granite; the same with a carved niche
-and a lamp; the same with a tapestry.
-```
-
-**Sheet 45, ground** · save as `sprites/ruins/tileset45_source.png`; attach `tileset3_source.png` as well (its edge sets)
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: dressed granite paving as a 3 × 3 set of a centre tile and its edges and corners
-onto grass (like the cobble set on the attached ground sheet); snowy rock ground and its edges onto
-grass; a rough mountain path.
-```
-
-**The Anvilmoot backdrop** · save as `backgrounds/anvilmoot.jpg`; attach `backgrounds/ruins.jpg`; where badgers get loose and are calmed
-
-```text
-Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
-image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
-will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
-detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
-badger paddocks of a great dwarf hold at the foot of a mountain: a cliff face cut with carved
-windows and a huge carved gate behind, timber-and-stone paddock fences, straw and churned mud, stone
-troughs, braziers, snow on the high ledges, a cold clear morning
-```
-
-**`am_badgermaster.png`** · save as `sprites/folk/source/am_badgermaster.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the Badgermaster: an old broad dwarf woman with a grey braided beard-plait, a leather apron
-over mail, a long goad in one hand and a bucket of fat pink worms in the other, scarred forearms, a
-proud kind face. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo
-around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text,
-no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
-pixels tall.
-```
-
-**`am_groom.png`** · save as `sprites/folk/source/am_groom.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a young dwarf stable hand with a pitchfork, straw in his hair, sleeves rolled up. A dwarf of
-Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo around the figure. Plain
-flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
-No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`am_rider.png`** · save as `sprites/folk/source/am_rider.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a dwarf badger rider in red-and-gold over mail, a crossbow on her back, a riding helm with a
-black-and-white badger-stripe crest. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`am_thane.png`** · save as `sprites/folk/source/am_thane.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the Thane of Anvilmoot: a stately dwarf lord in a gold-trimmed red cloak, a crown of little
-anvils, a great hammer of office. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
+not ruined. Its sheets 42–45 (and two extra sheets of ore-cart track, 46–47), its backdrop and the Badgermaster's
+people have arrived (`docs/art-prompts-archive.md`, "Anvilmoot"); the Thane too. The map would be `tools/mapgen/anvilmoot.js`.
 
 **The Tusk March, sheet 39** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset39_source.png`; the Tusk generators place each piece once it's cut
 
@@ -903,76 +807,51 @@ on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hun
 boar skull on a short post with a red spiral painted on it (tuskMarker).
 ```
 
-#### Wrenford's own art (sheets 37–38)
+#### Wrenford's own art, still wanted (sheet 39)
 
-Wrenford is a prosperous university town (Oxford in honey limestone), but most of its landmarks are Corvanthe's
-ruined-city pieces. They stay until these arrive. What each stands in for:
+Sheets 37 and 38 arrived (December 2026) and are in: the Remnant Library, the University Church, the college
+gate towers, the Examination Schools, the Proctors' office, the Warded Laboratory, the town's houses from the
+front, back and side, the Great Orrery, the busts, the Orrin Memorial, benches, urns, ward-posts, the testing
+circles, the punt stage and punts, the sundial, lamp posts, a bookseller's stall and a handcart of books
+(`wr*` pieces, `tools/mapgen/wrenford.js`; prompts in the archive). What Wrenford still borrows:
 
 | Stand-in now (piece, from) | Meant to be | Real piece |
 |---|---|---|
-| `hall` (the Collegium's, purple banners) | the Remnant Library on Wide Street | `wrLibrary` |
-| `temple` (Gloamside's, purple glass) | the University Church on Radwell Square | `wrChurch` |
-| `bellTower` (mossy, purple banners) | the college gate towers (Founders', Orrin) | `wrGateTower` |
-| `townhouse` (Spirewatch's, ivy) | the Examination Schools, and the Proctors' office | `wrSchools`, `wrProctors` |
-| `watchTower` (burnt, smoking) | the Warded Laboratory in the Parks | `wrLab` |
-| `lightningRod` (Spirewatch's, crackling) | the Laboratory's ward-posts | `wrWardPost` |
-| `runeCircle` (glowing purple, floating stones) | the Laboratory's chalked testing circle | `wrTestCircle` |
-| `orrery` (cracked, in rubble) | the Great Orrery on Radwell Square, kept wound and polished | `wrOrrery` |
-| `scholarStatue` (mossy) | the Founders' busts and the Orrin Memorial | `wrBust`, `wrMemorial` |
-| `bench`, `urn` (weathered, mossy) | benches and urns in the quads and gardens | `wrBench`, `wrUrn` |
-| `jetty`, `boat` (the Drowned Quarter's, rotting) | the punt stage on the Wren | `wrPuntStage`, `wrPunt` |
-| Hollowmere's cottages | the town's houses: honey stone, slate roofs | `wrHouse*`, `wrBack*`, `wrSide*` |
+| `chapel` (sheet 4, purple glass and banners) | the college chapels (Founders', Orrin, All Absent, Lantern) | `wrChapel` |
+| `tower` (sheet 4, purple banners) | Carrefax Tower, the Lantern, Founders' corner tower | `wrTower` |
+| `tavern` (Hollowmere's Drowned Crow, ivy) | the Wren's Nest and the Bird and Bell | `wrInn`, `wrPub` |
+| `stoneArch` (weathered) | the quad gateways of All Absent, Orrin and Lantern | `wrArch` |
+| `bannerP` (purple) | the University's banners at the Schools and the West Gate | `wrBanner` |
 
-**Sheet 37, buildings** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset37_source.png`
+**Sheet 39, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset39_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
-English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
-clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
-glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
-labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the
-Remnant Library, a domed round library like a rotunda with a columned porch and a lantern on the
-dome, about as wide as a palace; the University Church, a gothic church front with a tall traceried
-window of clear and amber glass and a slender spire; a college gate tower, square, three storeys, an
-arched gateway through the bottom with oak doors, a clock face and battlements; the Examination
-Schools, a grand two-storey hall with tall arched windows and steps up to the door; the Proctors'
-office, a narrow stone house with a lamp over the door and a notice of fines beside it; the Warded
-Laboratory, a small round stone tower with a copper roof, big leaded windows and brass vents,
-standing alone; three town houses in honey stone with slate roofs and painted doors, from the front;
-the same three from behind; the same three from the side.
+sheets. A prosperous, well-kept English university town in honey-coloured limestone with grey slate
+and lead roofs, like Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss,
+no purple anywhere, no glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps
+between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The
+pieces: a college chapel, smaller than the attached church, a plain gothic front with one tall
+window of clear and amber glass, a bellcote and a small arched door; a slim square stone tower, four
+storeys, a clock, battlements and a small brass orrery on its roof; a second tower like it with a
+great lantern burning at the top instead; a coaching inn, two storeys and wide, honey stone and slate,
+an arched carriage way at one side, a painted sign of a wren on a nest on an iron bracket; a small
+tavern with bow windows and a painted sign of a bird and a bell; a freestanding stone archway in a
+low wall, carved, with an iron gate standing open; a tall banner on a pole in dark blue with a gold
+open book.
 ```
 
-**Sheet 38, props** · attach `sprites/ruins/tileset_source.png` and `tileset34_source.png`; save as `sprites/ruins/tileset38_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A prosperous, well-kept
-English university town in honey-coloured limestone with grey slate and lead roofs, like Oxford:
-clean stone, crisp carving, a little wisteria at most, no ruin, no moss, no purple banners, no
-glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no
-labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces: the Great
-Orrery, a large polished brass orrery of planets on arms on a carved stone plinth, taller than a
-man, the size of a small cottage; a stone bust of a scholar on a plinth; the Orrin Memorial, a tall
-stone figure of a robed magister with a staff on a stepped base and a bronze plaque; a wooden bench
-with iron ends; a stone urn of flowers; a brass ward-post, waist high, with a crystal on top; a
-testing circle of chalk glyphs on flagstones, flat on the ground; a wooden landing stage with
-mooring posts; a punt with a long pole, moored; a sundial; a wrought-iron lamp post; a bookseller's
-stall; a handcart of books.
-```
-
-When they arrive: Claude cuts them (`RECTS37` / `RECTS38`), sets their sizes beside a wizard in a map render, and
-swaps them in `tools/mapgen/wrenford.js` (registry ids `piece_wr_*`).
+When it arrives: Claude cuts it (`RECTS39`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
+the stand-ins in `tools/mapgen/wrenford.js`.
 
 #### Gilden, third pass (sheets 35–36)
+
+Sheet 35 (the Salt Purse, the Charterhouse, the Narrows Office) arrived and is in (prompt in the archive).
 
 What Gilden still borrows or lacks, and what stands in now:
 
 | Stand-in now (piece, from) | Meant to be | Real piece |
 |---|---|---|
-| a slate merchant house (`gdHouse3`) | the Salt Purse, the dockers' tavern on the Ropewalk | `saltPurse` |
-| a counting-house (`countingHouse`) | the Charterhouse in the Caravanserai | `charterhouse` |
-| a blue merchant house (`gdHouse5`) | the Narrows Office, House Varenne's shipping office | `narrowsOffice` |
 | nothing | the three houses' banners at their palace gates, and Vellacourt's bare pole | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender`, `bannerVellacourt` |
 | nothing | the palaces' garden railings | `railing`, `railGate` |
 | nothing | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
@@ -981,23 +860,6 @@ What Gilden still borrows or lacks, and what stands in now:
 | nothing | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
 | the plain cart (`cart`) | copper ore come down the Ore Road | `oreWagon` |
 | nothing | a well for Exchange Square | `gdWell` |
-
-**Sheet 35, buildings** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset35_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
-port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
-the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
-gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: the Salt Purse, a low two-storey dockside tavern, wider than a merchant house,
-tarred timber over a stone ground floor, small leaded windows, a hanging sign of a leather purse
-spilling salt, a coil of rope and a bench by the door; the Charterhouse, a solid three-storey stone
-hall with a wide arched cart gate, iron-studded doors, a balcony where the Master reads out the
-charters, a carved caravan wagon over the gate and three small shields under it; the Narrows Office,
-a narrow two-storey shipping office painted deep blue with a silver anchor sign and a bow window
-full of ship models.
-```
 
 **Sheet 36, props** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset36_source.png`
 
@@ -1027,6 +889,32 @@ about a man's height.
 When they arrive: Claude sets each piece's size beside a wizard in a map render and swaps them in
 `tools/mapgen/gilden.js` (registry ids `piece_gd3_*`).
 
+#### Ships' decks (the Narrows' boardings)
+
+A boarding in Run the Narrows is fought on a battle map, `bt_deck` (`tools/mapgen/battle.js`): the Kittiwake and a
+Varg raider grappled side by side. **Stands in now:** Hollowmere's plank docks (`K` ground) on open water, with
+crates, barrels and nets from the docks. Registry id `piece_deck` in `js/placeholders.js`; when it arrives Claude
+cuts it, sizes it beside a wizard and swaps the decks in. **Attach** `sprites/ruins/tileset2_source.png` and
+`tileset29_source.png` (the galleon).
+
+**Sheet 46, two ships' decks from above** · save as `sprites/ruins/tileset46_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Two sailing ships seen from
+almost straight above, so their decks can be walked on and fought over, each about 14 tiles long and
+7 tiles wide (about 1400 × 700 px), bow pointing right. Loose separate pieces on a flat #101217
+background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows
+touching other pieces. The pieces: a trim merchant ship's whole deck in blue paint and gold leaf,
+pale scrubbed planking, a low rail all round, a hatch with a grating, the round foot of the mainmast
+and of the foremast, a ship's wheel on a raised quarterdeck at the stern with two short stairs, coils
+of rope, a ship's bell; a Varg raider's whole deck, longer and narrower, dark tarred planking, black
+rail, a carved wolf's-head prow, rowers' benches along both sides with oars shipped, a round shield
+hung on the rail every few feet, one mast; three grappling lines with iron hooks; a gangplank,
+about two tiles long; a broken section of rail; a fallen spar with torn sail cloth; a coil of
+smoking rope; a spilled barrel of fish; a sea-chest; a lantern hung on a short post.
+```
+
 ### Battle backdrops
 
 **Format:** a painting, 1672 × 941 JPEG, saved as `backgrounds/<name>.jpg`. Attach `backgrounds/ruins.jpg`. A new
@@ -1041,16 +929,16 @@ will stand at the left and right. No people, no creatures, no text. Moody, sligh
 detail in the middle distance, a calm clear area in the centre for spell effects. Setting: [SETTING]
 ```
 
-**`backgrounds/deck.jpg`** · stands in: the Drowned Quarter's painting; the boarding fights in Run the Narrows (`js/sailing.js`)
+**`backgrounds/spine.jpg`** · stands in: Frostmarket's painting; the Spine expedition's fight against the Spine Sow (`spineFight` in `js/explore_badgers.js`, placeholder `arena_spine`)
 
 ```text
 Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
 image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
 will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
-detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the deck
-of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with
-grappling hooks biting into it, a black-sailed raider ship with a wolf's-head prow grinding
-alongside, spray; open planking in the foreground for the fighters to stand on
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a high
+snowfield in a vast mountain range at dusk: a den under an overhang of black rock, raked claw marks
+and old bones in the snow by its mouth, a frozen tarn below, jagged peaks and drifting snow behind,
+the trampled snow of the foreground churned by something very large
 ```
 
 **`backgrounds/wound.jpg`** · for the Wound itself, once its map is built (then add it to `ARENA_MAPS`)

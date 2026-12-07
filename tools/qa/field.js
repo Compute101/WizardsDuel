@@ -57,6 +57,13 @@ async function play(page, speeds, maxMs = 420000) {
   }
   return { result: 'TIMEOUT' };
 }
+// the hero back to full HP before a check, so one fight's wounds don't decide the next
+const heal = page =>
+  page.evaluate(() => {
+    const v = Explore._state().vit;
+    for (const k in v) delete v[k]; // no wounds: every wizard at full
+    return Explore._hpNow();
+  });
 const waitPlan = page =>
   page.waitForFunction(() => FieldBattle._state() && FieldBattle._state().phase === 'plan', null, {
     timeout: 90000
@@ -106,20 +113,206 @@ const waitPlan = page =>
   await waitPlan(page).catch(() => {});
   if (await page.evaluate(() => FieldBattle.active())) await play(page, [3]);
   await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
   await page.waitForTimeout(3000);
+  const echoHp = await heal(page);
   if (await page.evaluate(() => Explore._touchEcho())) {
     const r = await play(page, [3]);
+    r.hp = echoHp;
     r.restored = await restored(page);
     report.checks.echo = r;
     console.log('echo fight:', JSON.stringify(r));
   }
+  // a crew on the Corvanthe Road charges: its members fight where they walked, its purse is yours if it breaks
+  await page.evaluate(() => Explore.enterMap('corvanthe_road'));
+  await page.waitForTimeout(3000);
+  const crewHp = await heal(page);
+  if (await page.evaluate(() => Explore._touchCrew())) {
+    const r = await play(page, [3]);
+    r.hp = crewHp;
+    r.restored = await restored(page);
+    r.crewsLeft = await page.evaluate(() => Explore._crews().length);
+    report.checks.crew = r;
+    console.log('crew fight:', JSON.stringify(r));
+  } else report.checks.crew = { result: 'no crew' };
+  // a little explorer's evil boxers in Hollowmere: easy, quick cast, and the strollers hurry indoors
+  await page.evaluate(() => {
+    window._ageWas = Profiles.ageOf;
+    Profiles.ageOf = () => 5;
+  });
+  await page.evaluate(() => Explore.enterMap('hollowmere', 'west'));
+  await page.waitForTimeout(3000);
+  const kidHp = await heal(page);
+  const before = await page.evaluate(() => Explore._strollers().filter(s => !s.home).length);
+  if (await page.evaluate(() => Explore._touchEcho())) {
+    await page.waitForTimeout(4000);
+    const after = await page.evaluate(() => Explore._strollers().filter(s => !s.home).length);
+    const quick = await page.evaluate(() => !!(exploreFight && exploreFight.easy));
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    r.strollers = { before, after };
+    r.hp = kidHp;
+    r.quick = quick;
+    report.checks.kid = r;
+    console.log('kid boxers:', JSON.stringify(r));
+  } else report.checks.kid = { result: 'no boxers' };
+  await page.evaluate(() => (Profiles.ageOf = window._ageWas));
+  // story fights (rollout phase 2): the Town v Gown brawl in Wrenford steps out from the townie, on the map;
+  // Gilden's bravos step out 3–5 tiles off; a set piece (screen:'duel') stays on the battle screen
+  await page.evaluate(() => Explore.enterMap('wrenford'));
+  await page.waitForTimeout(3000);
+  await heal(page);
+  const story = async (map, o) => {
+    const start = await page.evaluate(
+      ([map, o]) => {
+        const api = Explore._folk(),
+          w = api.wizPos0();
+        window._story = null;
+        if (o.from) api.addNpc({ role: o.from, x: w.x + 3 * 64, y: w.y });
+        api.battle(
+          Object.assign(o, {
+            onWin: () => (window._story = 'won'),
+            onLose: () => (window._story = 'lost')
+          })
+        );
+        const s = FieldBattle._state();
+        if (!s) return { onMap: false };
+        const me = s.units.find(u => u.team === 'A');
+        return {
+          onMap: true,
+          foes: s.units
+            .filter(u => u.team === 'B')
+            .map(u => Math.max(Math.abs(u.tx - me.tx), Math.abs(u.ty - me.ty))),
+          npcHidden: o.from ? !Explore._npcs().some(n => n.role === o.from && !n.inFight && !n.gone) : null
+        };
+      },
+      [map, o]
+    );
+    if (!start.onMap) return start;
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    Object.assign(r, start, { story: await page.evaluate(() => window._story) });
+    return r;
+  };
+  const brawlFoes = [
+    { key: 'soldier', level: 0, name: 'A Townie' },
+    { key: 'archer', level: 0, name: 'His Mate' }
+  ];
+  report.checks.brawl = await story('wrenford', {
+    title: 'Town v Gown!',
+    from: 'brawl',
+    fists: true,
+    foes: brawlFoes
+  });
+  console.log('story brawl:', JSON.stringify(report.checks.brawl));
+  await page.evaluate(() => Explore.enterMap('gilden'));
+  await page.waitForTimeout(3000);
+  await heal(page);
+  report.checks.bravos = await story('gilden', {
+    title: 'Bravos!',
+    foes: [
+      { key: 'soldier', level: 1, name: 'Bravo' },
+      { key: 'soldier', level: 1, name: 'Bravo' }
+    ]
+  });
+  console.log('story bravos:', JSON.stringify(report.checks.bravos));
+  // a set piece: the battle screen (startExploreBattle stubbed to end at once)
+  report.checks.setPiece = await page.evaluate(() => {
+    const was = window.startExploreBattle;
+    let used = false;
+    window.startExploreBattle = o => {
+      used = true;
+      setTimeout(() => o.onEnd(true, 10), 50);
+    };
+    Explore._folk().battle({ screen: 'duel', foes: [{ key: 'soldier', level: 0 }], onWin: () => {} });
+    return new Promise(r =>
+      setTimeout(() => {
+        window.startExploreBattle = was;
+        r({ screen: used, onMap: FieldBattle.active() });
+      }, 1500)
+    );
+  });
+  console.log('set piece:', JSON.stringify(report.checks.setPiece));
+  // rooms (rollout phase 3): a room's Echoes and a rival crew are fought on the room's own floor;
+  // the way out is barred while they stand and opens once they're beaten
+  await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
+  await page.waitForTimeout(3000);
+  const room = async ev => {
+    const ok = await page.evaluate(ev => {
+      const d = Explore._doors().find(d => d.spec && !d.spec.fixed && !d.spec.safe);
+      if (!d) return false;
+      d.spec = Object.assign({}, d.spec, { id: d.spec.id + '#qa' + Math.random(), ev });
+      Explore._enterDoor(d);
+      return true;
+    }, ev);
+    if (!ok) return { result: 'no door' };
+    await page
+      .waitForFunction(() => /^room:/.test(Explore._mapId()), null, { timeout: 30000 })
+      .catch(() => {});
+    await page.waitForTimeout(3000);
+    await heal(page);
+    const start = await page.evaluate(() => {
+      const ex = Explore._exit();
+      return {
+        inRoom: /^room:/.test(Explore._mapId()),
+        foes: Explore._actors().length,
+        barred: ex ? Explore._blocked(ex.x + ex.w / 2, ex.y + ex.h / 2) : null,
+        touched: Explore._touchAny(),
+        onMap: FieldBattle.active()
+      };
+    });
+    if (!start.onMap) return Object.assign({ result: 'not on map' }, start);
+    const r = await play(page, [3]);
+    r.restored = await restored(page);
+    await page.waitForTimeout(500);
+    Object.assign(
+      r,
+      start,
+      await page.evaluate(() => {
+        const ex = Explore._exit();
+        return {
+          after: Explore._mapId(),
+          left: Explore._actors().length,
+          openAfter:
+            /^room:/.test(Explore._mapId()) && ex ? !Explore._blocked(ex.x + ex.w / 2, ex.y + ex.h / 2) : null
+        };
+      })
+    );
+    return r;
+  };
+  report.checks.roomEchoes = await room({ type: 'echoes', el: 'fire', foes: [['echo_fire_weak', 0]] });
+  console.log('room echoes:', JSON.stringify(report.checks.roomEchoes));
+  await page.evaluate(() => Explore.enterMap('cindergate'));
+  await page.waitForFunction(() => Explore._mapId() === 'cindergate', null, { timeout: 90000 });
+  await page.waitForTimeout(3000);
+  report.checks.roomParty = await room({
+    type: 'party',
+    foes: [
+      ['soldier', 0],
+      ['archer', 0]
+    ],
+    purse: 60
+  });
+  console.log('room party:', JSON.stringify(report.checks.roomParty));
   // the battle-screen errors the page logged (the deliberate one is expected)
-  report.errors = errs.filter(e => !/QA: a broken round/.test(e.m));
+  // (and Gilden's 404s: Placeholders.probe asking for art not yet delivered)
+  report.errors = errs.filter(e => !/QA: a broken round|status of 404/.test(e.m));
   console.log('errors', report.errors.length, JSON.stringify(report.errors.slice(0, 5)));
   const pass =
     report.battles.every(r => r.result === 'ended' && allOk(r.restored)) &&
     report.checks.stallRecovered &&
     allOk(report.checks.leaveMidFight) &&
+    ['echo', 'crew', 'kid', 'brawl', 'bravos', 'roomEchoes', 'roomParty'].every(
+      k => report.checks[k] && report.checks[k].result === 'ended'
+    ) &&
+    ['brawl', 'bravos'].every(
+      k => report.checks[k].story && report.checks[k].foes.every(d => d >= 2 && d <= 9)
+    ) &&
+    report.checks.brawl.npcHidden &&
+    ['roomEchoes', 'roomParty'].every(k => report.checks[k].inRoom && report.checks[k].barred) &&
+    report.checks.setPiece.screen &&
+    !report.checks.setPiece.onMap &&
     !report.errors.length;
   console.log(pass ? 'PASS' : 'FAIL');
   fs.writeFileSync(path.join(OUT, 'field.json'), JSON.stringify(report, null, 1));

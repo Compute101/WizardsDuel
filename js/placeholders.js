@@ -97,7 +97,16 @@
       what: "a ship's deck at sea, for boarding fights in Run the Narrows (1672×941 JPEG)",
       file: 'backgrounds/deck.jpg',
       standIn: "the Drowned Quarter's painting",
-      usedBy: 'fight() in js/sailing.js'
+      usedBy: "fight() in js/sailing.js, when the deck's battle map can't start"
+    },
+    {
+      id: 'arena_spine',
+      kind: 'arena',
+      name: 'spine',
+      what: "the Greatspine's high snowfields by a King Badger's den, for the Spine expedition (1672×941 JPEG)",
+      file: 'backgrounds/spine.jpg',
+      standIn: "Frostmarket's painting",
+      usedBy: 'spineFight() in js/explore_badgers.js'
     },
     {
       id: 'arena_gilden',
@@ -163,6 +172,15 @@
       file: 'backgrounds/loading_catacomb.jpg',
       standIn: 'a dark blue radial gradient',
       usedBy: 'showSetup() in js/catacomb.js (behind the setup panel)'
+    },
+    {
+      id: 'piece_deck',
+      kind: 'piece',
+      piece: 'deckMerchant',
+      what: "two ships' decks from above, grappled side by side, for the Narrows' boardings (battle map bt_deck)",
+      file: 'sprites/ruins/tileset46_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
+      standIn: "Hollowmere's plank docks on open water, with the docks' cargo",
+      usedBy: 'tools/mapgen/battle.js (bt_deck), fight() in js/sailing.js'
     },
     {
       id: 'piece_airship',
@@ -890,6 +908,29 @@
         wiz +
         '.png by tools/cut_ability_icons.py',
       usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
+    })),
+    // the wayside inns' people (js/explore_road.js, INNS): the peasants stand in for them
+    ...[
+      ['inn_eynham_keeper', 'Abner Pruett, landlord of the Swan at Eynham'],
+      ['inn_eynham_winks', 'Hettie Lusk, a bargewoman who plays winks at the Swan'],
+      ['inn_eynham_dice', 'Coll Tindey, a young drover who plays Bones at the Swan'],
+      ['inn_lantern_keeper', 'Widow Ivett, landlady of the Last Lantern'],
+      ['inn_lantern_winks', 'Old Gammer Tuck, a winks player at the Last Lantern'],
+      ['inn_lantern_dice', 'Dun Sooter, a charcoal-burner who plays Bones at the Last Lantern'],
+      ['inn_copperhythe_keeper', "Brannagh Kell, landlady of the Smelter's Arms at Copperhythe"],
+      ['inn_copperhythe_winks', "Ulla Greysdottir, a Varg miner who plays winks at the Smelter's Arms"],
+      ['inn_copperhythe_dice', "Fergus Rudd, an ore carter who plays Bones at the Smelter's Arms"],
+      ['inn_chepstead_keeper', 'Josiah Marl, landlord of the Wheatsheaf at Chepstead'],
+      ['inn_chepstead_winks', 'Prue Daggett, a Gilden clerk who plays winks at the Wheatsheaf'],
+      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a peasant (sprites/folk/peasant_<man|woman>_<n>.png)',
+      usedBy: 'INNS in js/explore_road.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

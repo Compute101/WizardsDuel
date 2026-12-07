@@ -280,7 +280,102 @@
     gdSide2: 0.48,
     gdSide3: 0.48,
     gdSide4: 0.48,
-    gdSide5: 0.48
+    gdSide5: 0.48,
+    // Anvilmoot (sheets 42, 43, 46, 47; tools/mapgen/anvilmoot.js). Its buildings are drawn up from the first sheets'
+    // scale so a dwarf door still takes a wizard (about 1.2 wizards tall); small things come down to size.
+    amGreatGate: 0.85,
+    amCliff: 0.85,
+    amCliffWindows: 0.85,
+    amCliffCorner: 0.85,
+    amHouse1: 0.85,
+    amHouse2: 0.85,
+    amHouse3: 0.85,
+    amMootHall: 0.85,
+    amSmithy: 0.85,
+    amLodge: 0.85,
+    amStable: 0.85,
+    amStableEnd: 0.85,
+    amStableBack: 0.85,
+    amStallShut: 0.85,
+    amStallOpen: 0.85,
+    amWormShed: 0.75,
+    amStall: 0.75, // the market stall: counter at chest height
+    amAleBarrels: 0.4,
+    amOreCrates: 0.4,
+    amIngots: 0.4,
+    amCartCoal: 0.45,
+    amCartGold: 0.45,
+    amLanternPost: 0.55,
+    amFounders: 0.7,
+    amPine1: 0.9,
+    amPine2: 0.9,
+    amDeadPine: 0.9,
+    amFeedTrough: 0.6,
+    amWaterTrough: 0.6,
+    amHayRack: 0.5,
+    amMuckHeap: 0.5,
+    amBarrow: 0.45,
+    amBales: 0.5,
+    amWormBucket: 0.35,
+    amSaddleRack: 0.5,
+    amHarness: 0.55,
+    amBadgerPool: 0.7,
+    amRecords: 0.55,
+    amPotions: 0.4,
+    amWormBed1: 0.55,
+    amWormBed2: 0.55,
+    amWormBedDug: 0.55,
+    amPenStraw: 0.53, // one tile
+    amPenMud: 0.53,
+    // the ore line (sheet 46): a cart's wheels on the rails
+    amTrackV: 0.48,
+    amTrackH: 0.48,
+    amTrackDiag: 0.48,
+    amTrackDiag2: 0.48,
+    amTrackDiagB: 0.48,
+    amTrackCurveSE: 0.48,
+    amTrackCurveWNE: 0.48,
+    amTrackCurveWS: 0.48,
+    amTurntable: 0.58,
+    amSwitch: 0.58,
+    amCartShed: 0.55,
+    amBuffer: 0.5,
+    amBufferAngle: 0.5,
+    // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
+    // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
+    wrLibrary: 0.8,
+    wrChurch: 0.85,
+    wrGateTower: 0.85,
+    wrSchools: 0.8,
+    wrProctors: 0.9,
+    wrLab: 0.9,
+    wrHouse1: 0.9,
+    wrHouse2: 0.9,
+    wrHouse3: 0.9,
+    wrBack1: 0.9,
+    wrBack2: 0.9,
+    wrBack3: 0.9,
+    // gable ends drawn smaller, like Gilden's, or they stack into towers along the lanes
+    wrSide1: 0.6,
+    wrSide2: 0.6,
+    wrSide3: 0.6,
+    wrOrrery: 0.55,
+    wrBust: 0.27,
+    wrMemorial: 0.4,
+    wrBench: 0.32,
+    wrUrn: 0.24,
+    wrWardPost: 0.2,
+    wrTestCircle: 0.4,
+    wrPuntStage: 0.4,
+    wrPunt: 0.3,
+    wrLampPost: 0.26,
+    wrSundial: 0.2,
+    wrBookStall: 0.28,
+    wrBookCart: 0.22,
+    // Gilden's third pass (sheet 35)
+    saltPurse: 0.38,
+    charterhouse: 0.48,
+    narrowsOffice: 0.4
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -331,6 +426,69 @@
     slipHull: [{ w: 0.9, h: 0.35 }],
     timberStack: [{ w: 0.9, h: 0.4 }],
     tarBarrels: [{ w: 0.85, h: 0.35 }],
+    // Gilden's third pass (sheet 35)
+    saltPurse: [{ w: 0.92, h: 0.3 }],
+    charterhouse: [{ w: 0.92, h: 0.28 }],
+    narrowsOffice: [{ w: 0.9, h: 0.3 }],
+    // Wrenford (sheets 37–38)
+    wrLibrary: [{ w: 0.92, h: 0.3 }],
+    wrChurch: [{ w: 0.92, h: 0.28 }],
+    wrGateTower: [
+      { ox: 0.15, w: 0.3, h: 0.25 },
+      { ox: 0.85, w: 0.3, h: 0.25 }
+    ], // you walk through its gateway
+    wrSchools: [{ w: 0.92, h: 0.3 }],
+    wrProctors: [{ w: 0.9, h: 0.3 }],
+    wrLab: [{ w: 0.85, h: 0.3 }],
+    wrHouse: [{ w: 0.9, h: 0.3 }],
+    wrBack: [{ w: 0.9, h: 66 }], // a fixed depth: a fraction of these tall backs reached into the street behind
+    wrSide: [{ w: 0.85, h: 0.4 }],
+    wrOrrery: [{ w: 0.85, h: 0.3 }],
+    wrBust: [{ w: 0.6, h: 0.15 }],
+    wrMemorial: [{ w: 0.75, h: 0.2 }],
+    wrBench: [{ w: 0.85, h: 0.25 }],
+    wrUrn: [{ w: 0.6, h: 0.18 }],
+    wrWardPost: [{ w: 0.5, h: 8 }],
+    wrPunt: [{ w: 0.8, h: 0.3 }],
+    wrLampPost: [{ w: 0.4, h: 8 }],
+    wrSundial: [{ w: 0.8, h: 0.3 }],
+    wrBookStall: [{ w: 0.9, h: 0.3 }],
+    wrBookCart: [{ w: 0.85, h: 0.3 }],
+    // Anvilmoot (tools/mapgen/anvilmoot.js)
+    amGreatGate: [{ w: 0.95, h: 0.3 }],
+    amCliff: [{ w: 1, h: 0.4 }],
+    amHouse: [{ w: 0.9, h: 0.3 }],
+    amMootHall: [{ w: 0.92, h: 0.3 }],
+    // the Hall of the Thane (sheet 44, js/explore_rooms.js)
+    amThrone: [{ w: 0.9, h: 0.3 }],
+    amHearth: [{ w: 0.95, h: 0.2 }],
+    amAlcoveBeds: [{ w: 1, h: 0.35 }],
+    amForge: [{ w: 0.95, h: 0.3 }],
+    amWeaponRack: [{ w: 0.9, h: 12 }],
+    amOreCabinet: [{ w: 0.9, h: 14 }],
+    amTapestry: [{ w: 0.9, h: 6 }],
+    amFeastTable: [{ w: 0.95, h: 0.5 }],
+    amAleTap: [{ w: 0.85, h: 0.4 }],
+    amWall: [{ w: 1, h: 10 }],
+    amSmithy: [{ w: 0.9, h: 0.3 }],
+    amLodge: [{ w: 0.9, h: 0.3 }],
+    amStable: [{ w: 0.98, h: 0.3 }],
+    amStall: [{ w: 0.86, h: 0.3 }],
+    amWormShed: [{ w: 0.9, h: 0.3 }],
+    amWormBed: [{ w: 0.95, h: 0.45 }],
+    amCartShed: [
+      { ox: 0.08, w: 0.14, h: 0.3 },
+      { ox: 0.92, w: 0.14, h: 0.3 }
+    ], // its corner posts: the tracks run in under it
+    amPaddock: [{ w: 1, h: 14 }],
+    amBadgerPool: [{ w: 0.9, h: 0.5 }],
+    amTerrace: [{ w: 1, h: 18 }],
+    amFounders: [{ w: 0.7, h: 18 }],
+    amWell: [{ w: 0.8, h: 0.3 }],
+    amPine: [{ w: 0.22, h: 12 }],
+    amDeadPine: [{ w: 0.2, h: 12 }],
+    amLanternPost: [{ ox: 0.25, w: 0.25, h: 10 }],
+    amBannerPole: [{ w: 0.3, h: 10 }],
     // Elfhome (sheets 27 and 28, tools/mapgen/elfhome.js)
     efHeartTree: [{ w: 0.42, h: 40 }],
     efTalan: [{ w: 0.28, h: 16 }],
@@ -708,6 +866,77 @@
       [0.4, 0.69]
     ],
     efLantern: [[0.74, 0.47, 'lamp']],
+    // Anvilmoot (fractions of the piece's size): windows, braziers, lanterns, the forge
+    amGreatGate: [
+      [0.3, 0.76, 'lamp'],
+      [0.7, 0.76, 'lamp']
+    ],
+    amCliffWindows: [
+      [0.27, 0.62],
+      [0.5, 0.62],
+      [0.73, 0.62]
+    ],
+    amHouse1: [
+      [0.18, 0.66],
+      [0.82, 0.66]
+    ],
+    amHouse2: [
+      [0.25, 0.62, 'lamp'],
+      [0.75, 0.62, 'lamp']
+    ],
+    amHouse3: [
+      [0.2, 0.68],
+      [0.8, 0.68]
+    ],
+    amMootHall: [
+      [0.5, 0.36],
+      [0.2, 0.86, 'lamp'],
+      [0.8, 0.86, 'lamp']
+    ],
+    amSmithy: [[0.47, 0.72, 'lamp']],
+    amLodge: [
+      [0.24, 0.62],
+      [0.76, 0.62],
+      [0.33, 0.6, 'lamp'],
+      [0.67, 0.6, 'lamp']
+    ],
+    amStable: [
+      [0.13, 0.56, 'lamp'],
+      [0.37, 0.56, 'lamp'],
+      [0.62, 0.56, 'lamp'],
+      [0.87, 0.56, 'lamp']
+    ],
+    amStallShut: [
+      [0.08, 0.45, 'lamp'],
+      [0.92, 0.45, 'lamp']
+    ],
+    amStallOpen: [
+      [0.08, 0.45, 'lamp'],
+      [0.92, 0.45, 'lamp']
+    ],
+    amWormShed: [
+      [0.2, 0.62],
+      [0.73, 0.62]
+    ],
+    amCartShed: [
+      [0.28, 0.5, 'lamp'],
+      [0.5, 0.5, 'lamp'],
+      [0.73, 0.5, 'lamp']
+    ],
+    amLanternPost: [[0.83, 0.62, 'lamp']],
+    amHearth: [[0.5, 0.75, 'lamp']],
+    amForge: [[0.46, 0.62, 'lamp']],
+    amWallNiche: [[0.5, 0.55, 'lamp']],
+    amAlcoveBeds: [
+      [0.18, 0.3, 'lamp'],
+      [0.5, 0.3, 'lamp'],
+      [0.82, 0.3, 'lamp']
+    ],
+    amFeastTable: [
+      [0.24, 0.12, 'lamp'],
+      [0.75, 0.12, 'lamp']
+    ],
+    amTurntable: [[0.32, 0.07, 'lamp']],
     // Gilden (fractions of the piece's size)
     palace: [
       [0.5, 0.54],
@@ -735,6 +964,86 @@
       [0.37, 0.47],
       [0.33, 0.14, 'lamp'],
       [0.53, 0.18, 'lamp']
+    ],
+    // Wrenford (sheets 37–38) and Gilden's third pass (35), as fractions of the piece's size
+    wrLibrary: [
+      [0.24, 0.6],
+      [0.73, 0.6],
+      [0.5, 0.83],
+      [0.5, 0.09, 'lamp']
+    ],
+    wrChurch: [
+      [0.44, 0.45],
+      [0.44, 0.56],
+      [0.13, 0.71],
+      [0.83, 0.71],
+      [0.43, 0.86]
+    ],
+    wrGateTower: [
+      [0.38, 0.46],
+      [0.55, 0.46]
+    ],
+    wrSchools: [
+      [0.1, 0.5],
+      [0.24, 0.5],
+      [0.4, 0.5],
+      [0.56, 0.5],
+      [0.71, 0.5],
+      [0.86, 0.5],
+      [0.1, 0.74],
+      [0.24, 0.74],
+      [0.71, 0.74],
+      [0.86, 0.74]
+    ],
+    wrProctors: [
+      [0.17, 0.6, 'lamp'],
+      [0.48, 0.48]
+    ],
+    wrLab: [
+      [0.56, 0.54],
+      [0.56, 0.07, 'lamp']
+    ],
+    wrHouse1: [
+      [0.28, 0.53],
+      [0.28, 0.75],
+      [0.73, 0.52],
+      [0.45, 0.27]
+    ],
+    wrHouse2: [
+      [0.72, 0.46],
+      [0.72, 0.74],
+      [0.25, 0.46]
+    ],
+    wrHouse3: [
+      [0.27, 0.52],
+      [0.68, 0.52],
+      [0.68, 0.74],
+      [0.27, 0.31]
+    ],
+    wrLampPost: [[0.5, 0.12, 'lamp']],
+    saltPurse: [
+      [0.39, 0.69, 'lamp'],
+      [0.64, 0.69, 'lamp'],
+      [0.25, 0.44],
+      [0.54, 0.44],
+      [0.23, 0.8],
+      [0.75, 0.8]
+    ],
+    charterhouse: [
+      [0.27, 0.74, 'lamp'],
+      [0.74, 0.74, 'lamp'],
+      [0.12, 0.33],
+      [0.87, 0.33],
+      [0.18, 0.62],
+      [0.82, 0.62],
+      [0.51, 0.39]
+    ],
+    narrowsOffice: [
+      [0.24, 0.38],
+      [0.54, 0.38],
+      [0.27, 0.8],
+      [0.78, 0.68],
+      [0.53, 0.24]
     ],
     gdHouse1: [
       [0.25, 0.47],
@@ -1053,6 +1362,22 @@
   };
   // recoloured pieces ('house1_slate') share their base piece's lights and footprint
   const baseKind = k => k.split('_')[0];
+  // which kind of building a door opens into, for pieces drawn on later sheets that stand in for an older kind
+  // (js/explore.js findDoors, js/explore_rooms.js typeFor): Wrenford's own buildings, Gilden's third pass
+  const DOOR_AS = {
+    wrLibrary: 'hall',
+    wrChurch: 'temple',
+    wrSchools: 'townhouse',
+    wrProctors: 'townhouse',
+    wrLab: 'watchTower',
+    wrHouse1: 'house1',
+    wrHouse2: 'house1',
+    wrHouse3: 'house1',
+    saltPurse: 'tavern',
+    charterhouse: 'countingHouse',
+    narrowsOffice: 'gdHouse5'
+  };
+  const doorBase = k => DOOR_AS[baseKind(k)] || baseKind(k);
   function lightsOf(kind) {
     return LIGHTS[kind] || LIGHTS[baseKind(kind)] || null;
   }
@@ -1133,6 +1458,7 @@
     LIGHTS,
     lightsOf,
     baseKind,
+    doorBase,
     BRIDGE,
     sizeOf,
     footBoxes,
