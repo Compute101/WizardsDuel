@@ -211,8 +211,8 @@ too, which sails as Nerissa):
   about 95 s with the hull untouched; with the raiders in and no dodging or magic it's boarded in about 4
   runs in 10. From Gilden: talk to Crake, sail, paid 60 on a clean first run, Varenne −1.
 
-**Stand-in art:** Crake is painted from a hero figure (`gd_crake`); boarding fights use the Drowned
-Quarter's painting until a ship's-deck backdrop (`arena_deck`, `backgrounds/deck.jpg`). The Varg bow and
+**Stand-in art:** Crake is painted from a hero figure (`gd_crake`); a boarding that falls back to the
+battle screen is fought on the user's ship's-deck painting (`backgrounds/deck.jpg`, `arena_deck`). The Varg bow and
 stern views show one mast where the side view has three; the user will judge whether that needs redoing.
 
 **Later sailing games (the user's ideas):**
