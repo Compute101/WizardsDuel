@@ -340,7 +340,42 @@
     amSwitch: 0.58,
     amCartShed: 0.55,
     amBuffer: 0.5,
-    amBufferAngle: 0.5
+    amBufferAngle: 0.5,
+    // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
+    // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
+    wrLibrary: 0.8,
+    wrChurch: 0.85,
+    wrGateTower: 0.85,
+    wrSchools: 0.8,
+    wrProctors: 0.9,
+    wrLab: 0.9,
+    wrHouse1: 0.9,
+    wrHouse2: 0.9,
+    wrHouse3: 0.9,
+    wrBack1: 0.9,
+    wrBack2: 0.9,
+    wrBack3: 0.9,
+    // gable ends drawn smaller, like Gilden's, or they stack into towers along the lanes
+    wrSide1: 0.6,
+    wrSide2: 0.6,
+    wrSide3: 0.6,
+    wrOrrery: 0.55,
+    wrBust: 0.27,
+    wrMemorial: 0.4,
+    wrBench: 0.32,
+    wrUrn: 0.24,
+    wrWardPost: 0.2,
+    wrTestCircle: 0.4,
+    wrPuntStage: 0.4,
+    wrPunt: 0.3,
+    wrLampPost: 0.26,
+    wrSundial: 0.2,
+    wrBookStall: 0.28,
+    wrBookCart: 0.22,
+    // Gilden's third pass (sheet 35)
+    saltPurse: 0.38,
+    charterhouse: 0.48,
+    narrowsOffice: 0.4
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -391,6 +426,34 @@
     slipHull: [{ w: 0.9, h: 0.35 }],
     timberStack: [{ w: 0.9, h: 0.4 }],
     tarBarrels: [{ w: 0.85, h: 0.35 }],
+    // Gilden's third pass (sheet 35)
+    saltPurse: [{ w: 0.92, h: 0.3 }],
+    charterhouse: [{ w: 0.92, h: 0.28 }],
+    narrowsOffice: [{ w: 0.9, h: 0.3 }],
+    // Wrenford (sheets 37–38)
+    wrLibrary: [{ w: 0.92, h: 0.3 }],
+    wrChurch: [{ w: 0.92, h: 0.28 }],
+    wrGateTower: [
+      { ox: 0.15, w: 0.3, h: 0.25 },
+      { ox: 0.85, w: 0.3, h: 0.25 }
+    ], // you walk through its gateway
+    wrSchools: [{ w: 0.92, h: 0.3 }],
+    wrProctors: [{ w: 0.9, h: 0.3 }],
+    wrLab: [{ w: 0.85, h: 0.3 }],
+    wrHouse: [{ w: 0.9, h: 0.3 }],
+    wrBack: [{ w: 0.9, h: 66 }], // a fixed depth: a fraction of these tall backs reached into the street behind
+    wrSide: [{ w: 0.85, h: 0.4 }],
+    wrOrrery: [{ w: 0.85, h: 0.3 }],
+    wrBust: [{ w: 0.6, h: 0.15 }],
+    wrMemorial: [{ w: 0.75, h: 0.2 }],
+    wrBench: [{ w: 0.85, h: 0.25 }],
+    wrUrn: [{ w: 0.6, h: 0.18 }],
+    wrWardPost: [{ w: 0.5, h: 8 }],
+    wrPunt: [{ w: 0.8, h: 0.3 }],
+    wrLampPost: [{ w: 0.4, h: 8 }],
+    wrSundial: [{ w: 0.8, h: 0.3 }],
+    wrBookStall: [{ w: 0.9, h: 0.3 }],
+    wrBookCart: [{ w: 0.85, h: 0.3 }],
     // Anvilmoot (tools/mapgen/anvilmoot.js)
     amGreatGate: [{ w: 0.95, h: 0.3 }],
     amCliff: [{ w: 1, h: 0.4 }],
@@ -902,6 +965,86 @@
       [0.33, 0.14, 'lamp'],
       [0.53, 0.18, 'lamp']
     ],
+    // Wrenford (sheets 37–38) and Gilden's third pass (35), as fractions of the piece's size
+    wrLibrary: [
+      [0.24, 0.6],
+      [0.73, 0.6],
+      [0.5, 0.83],
+      [0.5, 0.09, 'lamp']
+    ],
+    wrChurch: [
+      [0.44, 0.45],
+      [0.44, 0.56],
+      [0.13, 0.71],
+      [0.83, 0.71],
+      [0.43, 0.86]
+    ],
+    wrGateTower: [
+      [0.38, 0.46],
+      [0.55, 0.46]
+    ],
+    wrSchools: [
+      [0.1, 0.5],
+      [0.24, 0.5],
+      [0.4, 0.5],
+      [0.56, 0.5],
+      [0.71, 0.5],
+      [0.86, 0.5],
+      [0.1, 0.74],
+      [0.24, 0.74],
+      [0.71, 0.74],
+      [0.86, 0.74]
+    ],
+    wrProctors: [
+      [0.17, 0.6, 'lamp'],
+      [0.48, 0.48]
+    ],
+    wrLab: [
+      [0.56, 0.54],
+      [0.56, 0.07, 'lamp']
+    ],
+    wrHouse1: [
+      [0.28, 0.53],
+      [0.28, 0.75],
+      [0.73, 0.52],
+      [0.45, 0.27]
+    ],
+    wrHouse2: [
+      [0.72, 0.46],
+      [0.72, 0.74],
+      [0.25, 0.46]
+    ],
+    wrHouse3: [
+      [0.27, 0.52],
+      [0.68, 0.52],
+      [0.68, 0.74],
+      [0.27, 0.31]
+    ],
+    wrLampPost: [[0.5, 0.12, 'lamp']],
+    saltPurse: [
+      [0.39, 0.69, 'lamp'],
+      [0.64, 0.69, 'lamp'],
+      [0.25, 0.44],
+      [0.54, 0.44],
+      [0.23, 0.8],
+      [0.75, 0.8]
+    ],
+    charterhouse: [
+      [0.27, 0.74, 'lamp'],
+      [0.74, 0.74, 'lamp'],
+      [0.12, 0.33],
+      [0.87, 0.33],
+      [0.18, 0.62],
+      [0.82, 0.62],
+      [0.51, 0.39]
+    ],
+    narrowsOffice: [
+      [0.24, 0.38],
+      [0.54, 0.38],
+      [0.27, 0.8],
+      [0.78, 0.68],
+      [0.53, 0.24]
+    ],
     gdHouse1: [
       [0.25, 0.47],
       [0.5, 0.47],
@@ -1219,6 +1362,22 @@
   };
   // recoloured pieces ('house1_slate') share their base piece's lights and footprint
   const baseKind = k => k.split('_')[0];
+  // which kind of building a door opens into, for pieces drawn on later sheets that stand in for an older kind
+  // (js/explore.js findDoors, js/explore_rooms.js typeFor): Wrenford's own buildings, Gilden's third pass
+  const DOOR_AS = {
+    wrLibrary: 'hall',
+    wrChurch: 'temple',
+    wrSchools: 'townhouse',
+    wrProctors: 'townhouse',
+    wrLab: 'watchTower',
+    wrHouse1: 'house1',
+    wrHouse2: 'house1',
+    wrHouse3: 'house1',
+    saltPurse: 'tavern',
+    charterhouse: 'countingHouse',
+    narrowsOffice: 'gdHouse5'
+  };
+  const doorBase = k => DOOR_AS[baseKind(k)] || baseKind(k);
   function lightsOf(kind) {
     return LIGHTS[kind] || LIGHTS[baseKind(kind)] || null;
   }
@@ -1299,6 +1458,7 @@
     LIGHTS,
     lightsOf,
     baseKind,
+    doorBase,
     BRIDGE,
     sizeOf,
     footBoxes,
