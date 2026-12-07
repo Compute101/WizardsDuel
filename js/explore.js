@@ -88,6 +88,7 @@
     'corvanthe_road',
     'gilden',
     'elfhome',
+    'anvilmoot',
     'inn_eynham',
     'inn_lantern',
     'inn_copperhythe',
@@ -101,7 +102,9 @@
     'moriquende',
     'eynham',
     'lantern',
-    'chepstead'
+    'chepstead',
+    'copperhythe',
+    'anvilmoot'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
@@ -440,6 +443,12 @@
             return r() < 0.12 ? 'floorSewerWet' : 'floorSewer';
           case 'q':
             return 'sewerChannel';
+          // the Hall of the Thane (sheet 44): granite flags, knotwork panels down the aisle
+          case 'h':
+            return 'amFloorQ' + ((x & 1) + 2 * (y & 1));
+          case 'j': // a knotwork panel's left half, then its right
+          case 'k':
+            return 'amFloorKnotQ' + ((c === 'k' ? 1 : 0) + 2 * (y & 1));
           // Elfhome (sheet 28): mossy forest floor, flowered grass, the mossy flagstone path
           case 'L':
             return 'elfFloor';
@@ -447,6 +456,13 @@
             return 'elfGrass';
           case 'Y':
             return 'tr_elfpath_11';
+          // Anvilmoot (sheet 45): granite paving, snowy scree, the mountain path
+          case 'g':
+            return 'tr_granite_11';
+          case 'n':
+            return 'tr_snowrock_11';
+          case 'm':
+            return 'tr_mpath_11';
           case 'v':
             return null;
           default:
@@ -649,7 +665,7 @@
   // (ExploreBands.clashOdds); a winning crew takes the spill and may lose a member, a losing one is broken.
   // Toll crews stop you and ask for coin or spill; hostile ones charge. bandState[id] (saved): beaten (time),
   // lost (fallen members), purse (pennies), spill, tollUntil, met.
-  const ROAD_KINDS = 'RMcPfDFY';
+  const ROAD_KINDS = 'RMcPfDFYgm';
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let roadSet = null,
     roadList = [];
@@ -1471,6 +1487,7 @@
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
     elfhome: 'forest',
+    anvilmoot: 'anvilmoot', // the user's painting of the Great Gate and the badger pens
     spirewatch: 'spirewatch',
     conductory: 'spirewatch',
     collegium: 'collegium',
@@ -2161,7 +2178,8 @@
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
     wenna: "Knock at Wenna's Bakehouse",
-    lamplighter: "Knock at the Lamplighter's House"
+    lamplighter: "Knock at the Lamplighter's House",
+    thaneHall: 'Enter the Great Gate'
   };
   const CITY_MAPS = [
     'cindergate',
@@ -2252,6 +2270,27 @@
           }
         });
       }
+    // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
+    const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
+    if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
+      doors.push({
+        x: gate.x,
+        y: gate.y + 14,
+        obj: gate,
+        label: FIXED_LABEL.thaneHall,
+        spec: {
+          id: 'room:anvilmoot#hall',
+          base: 'hall',
+          outside: { map: MAP.id, x: gate.x, y: gate.y + 46 },
+          el: 'earth',
+          depth: 0,
+          city: false,
+          ruined: false,
+          fixed: 'thaneHall',
+          wizards: [],
+          safe: true
+        }
+      });
     for (const o of fronts) {
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
@@ -2623,6 +2662,15 @@
         if (n.role === role) n.gone = true;
       });
     },
+    // move someone already on the map (Anvilmoot's badgers change stalls and grow)
+    moveNpc: (role, x, y, scale) => {
+      const n = npcs.find(q => q.role === role && !q.gone);
+      if (!n) return;
+      n.x = x;
+      n.y = y;
+      if (scale != null) n.scale = scale;
+    },
+    potions: () => potions,
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -2705,6 +2753,7 @@
       return t;
     },
     tired: () => tired(),
+    kid: () => isKid(),
     sleepy: () => sleepy(),
     horse: () => horse,
     feedHorse: () => {
@@ -2827,6 +2876,7 @@
   // finale) or has no map under it (`arena`: a charter ambush on the road, phase 4)
   function battle(o) {
     if (busy || (FieldB && FieldB.active())) return;
+    if (o.calm) return screenBattle(o); // calming a badger is on the battle screen (BADGER_CALM)
     if (o.screen !== 'duel' && !o.arena && FieldB && !FieldB.active()) return storyField(o);
     if (o.screen !== 'duel' && o.arena && BATTLE_MAPS[o.arena] && FieldB) return awayStory(o);
     screenBattle(o);
@@ -2898,7 +2948,7 @@
     save();
   }
   // the battle screen: set pieces, and story fights with no map under them
-  function screenBattle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
+  function screenBattle({ foes, allies: al, text, onWin, onLose, fists, arena, calm }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -2922,6 +2972,7 @@
         text,
         fists: fists || tired(),
         arena: arena || arenaHere(),
+        calm,
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;
@@ -3439,6 +3490,14 @@
           : 'Someone';
   }
   function talkTo(n) {
+    if (isKid() && /^bdg_/.test(n.role)) {
+      showDialog(
+        npcTitle(n),
+        'The big badger snuffles your hand, sneezes, and goes back to looking for worms.',
+        [{ label: '👋 Bye, badger!' }]
+      );
+      return;
+    }
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: '👋 Bye!' }
@@ -3875,7 +3934,10 @@
     S: { set: 'snow', out: c => c !== 'S' },
     F: { set: 'flood', out: c => c !== 'F' && c !== 'W' },
     X: { set: 'wound', out: c => c !== 'X' },
-    Y: { set: 'elfpath', out: c => c !== 'Y' }
+    Y: { set: 'elfpath', out: c => c !== 'Y' },
+    g: { set: 'granite', out: c => 'GdJLn'.includes(c) },
+    n: { set: 'snowrock', out: c => c !== 'n' },
+    m: { set: 'mpath', out: c => 'GdJLn'.includes(c) }
   };
   function edgeTile(E, x, y, r) {
     const k = groundKind,
@@ -3982,6 +4044,9 @@
       c: '#6a6560',
       f: '#857b70',
       S: '#dfe6f0',
+      g: '#9a9088',
+      n: '#c8ccd0',
+      m: '#7a6248',
       F: '#2f6a78',
       X: '#7a2ab0',
       L: '#4a4a26',
@@ -4205,6 +4270,7 @@
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
+      if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       setupMap(data);
       prefetchAround(data);
@@ -4240,6 +4306,7 @@
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
       }
+      if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
     } catch (err) {
@@ -4581,7 +4648,7 @@
       inn = null;
     if (!l) {
       label = 'Travel';
-    } else if (isHere && l.kind === 'hold') {
+    } else if (isHere && l.kind === 'hold' && !l.map) {
       const mq = quests.mine || {};
       label = '⛏ Go down into the Delve';
       can = !!window.Mine && !!hero && !!mq.asked;
@@ -4628,7 +4695,7 @@
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
     // a hold has a guest-hall too
-    if (isHere && l.kind === 'hold' && (quests.mine || {}).asked) {
+    if (isHere && l.kind === 'hold' && !l.map && (quests.mine || {}).asked) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       el.wpInn.hidden = false;
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
@@ -4640,7 +4707,7 @@
     if (!l || worldBusy) return;
     const here = hereLoc();
     if (here && l.id === here.id) {
-      if (l.kind === 'hold') {
+      if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
           const st = stabling(),
             t = sleep(1);
@@ -6552,6 +6619,7 @@
       if (moved > 0.1) hideSay();
     }
     if (grace > 0) grace -= dt;
+    if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
@@ -7310,7 +7378,13 @@
     'ruins31',
     'ruins32',
     'ruins33',
-    'ruins34'
+    'ruins34',
+    'ruins42',
+    'ruins43',
+    'ruins44',
+    'ruins45',
+    'ruins46',
+    'ruins47'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -7328,6 +7402,9 @@
     L: 'elfFloor',
     J: 'elfGrass',
     Y: 'tr_elfpath_11',
+    g: 'tr_granite_11',
+    n: 'tr_snowrock_11',
+    m: 'tr_mpath_11',
     S: 'tr_snow_11',
     F: 'tr_flood_11',
     X: 'tr_wound_21',
@@ -7336,8 +7413,12 @@
     y: 'floorTerra1',
     b: 'floorBroken1',
     u: 'floorSewer',
-    q: 'sewerChannel'
+    q: 'sewerChannel',
+    h: 'amFloor',
+    j: 'amFloorKnot',
+    k: 'amFloorKnot'
   };
+  const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {
     const need = new Set(CORE_ATLASES.map(n => ATLAS_NAMES.indexOf(n)));
     for (const o of data.objects || []) {
@@ -7382,6 +7463,13 @@
     sheets.forEach((rj, i) => {
       for (const k in rj) rects[k] = [...rj[k], i];
     });
+    // floors drawn over 2 × 2 tiles, a quarter each (the Hall of the Thane's flags and knotwork panels)
+    for (const k of BIG_FLOORS)
+      if (rects[k]) {
+        const [x, y, w, h, i] = rects[k];
+        for (let q = 0; q < 4; q++)
+          rects[k + 'Q' + q] = [x + ((q & 1) * w) / 2, y + ((q >> 1) * h) / 2, w / 2, h / 2, i];
+      }
     await Promise.all(CORE_ATLASES.map(n => loadAtlas(ATLAS_NAMES.indexOf(n))));
     chars = cj;
     world = wj;

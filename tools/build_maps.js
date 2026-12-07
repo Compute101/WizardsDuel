@@ -30,6 +30,7 @@ const GENERATORS = {
   gloamside: rects => require('./mapgen/sector')(rects, 'gloamside'),
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
+  anvilmoot: require('./mapgen/anvilmoot'),
   gilden: require('./mapgen/gilden'),
   tusk_mire: require('./mapgen/tusk_mire'),
   tusk_scrub: require('./mapgen/tusk_scrub'),

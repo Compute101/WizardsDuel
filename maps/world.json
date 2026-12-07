@@ -119,6 +119,21 @@
    "blurb": "The oldest and deepest of the three holds, Durin's home. Outsiders see only the gatehouse. Behind it, in the Greyhorn, the Thane has given Durin leave to cut a new mine: the Stoneheart Delve."
   },
   {
+   "id": "anvilmoot",
+   "name": "Anvilmoot",
+   "kind": "hold",
+   "x": 985,
+   "y": 178,
+   "map": "anvilmoot",
+   "spawn": "road",
+   "labelDy": -24,
+   "seenFrom": [
+    "copperhythe",
+    "stonedeep"
+   ],
+   "blurb": "The greatest of the three Anvilfells holds, and the one the range is named for. The Great Gate is shut to outsiders, but Gate Square before it is open to all: a market, the Moot-Hall, the ore line, and the only King Badgers in the world."
+  },
+  {
    "id": "chepstead",
    "map": "inn_chepstead",
    "name": "Chepstead",
@@ -181,6 +196,10 @@
   [
    "copperhythe",
    "stonedeep"
+  ],
+  [
+   "copperhythe",
+   "anvilmoot"
   ],
   [
    "hollowmere",

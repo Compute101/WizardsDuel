@@ -384,97 +384,6 @@ plate set into rock, half under dust, a faint blue glow in its grooves, flat on 
 rune over it, about twice a person's height (spHoldDoor).
 ```
 
-## 1g. King Badgers (and the deep dwarves' moles)
-
-From the user's old game, redrawn (`docs/badger-design.md`). **Draw only the three patterns, in plain neutral
-greys**: the game swaps the coat colours (White, Silver / Blue / Grey, Gold) at runtime. No player-ridden art.
-**Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` for the style. **Save as** `sprites/badgers/<file>`; nothing uses them yet.
-
-**`soot.png`** · the Soot pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Soot: heavy, deep-chested and strong, thick neck, massive
-forelegs. No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`smoke.png`** · the Smoke pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Smoke: leaner and longer-legged, built for speed, alert ears. No
-saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no glow
-halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no
-text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
-pixels tall.
-```
-
-**`tinder.png`** · the Tinder pattern
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger, a war-badger as big as a carthorse, side on, facing right: broad and low and
-heavy-shouldered, the striped face, long claws, small fierce eyes. Coloured only in plain neutral
-greys (a mid-grey back, a light grey face stripe, a dark grey belly, mid-grey hair) so its colours
-can be swapped later. This one is a Tinder: bright-eyed and watchful, a clever face, a paler belly.
-No saddle, no riders. An animal, drawn to the scale of the attached figures. Hard pixel edges, no
-glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
-picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`cub.png`** · a cub
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a King Badger cub, side on, facing right: a round fluffy young badger about a third of a
-grown one's size, big paws, the striped face, curious. Coloured only in plain neutral greys so its
-colours can be swapped later. An animal, drawn to the scale of the attached figures. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`wild.png`** · the wild Spine badger (a boss)
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a wild King Badger of the Greatspine mountains, side on, facing right: a huge old boar
-badger bigger than a carthorse, scarred and shaggy, snow caught in its fur, a torn ear, long
-yellowed claws, snarling. No saddle. Natural colours: grey back, black and white striped face. An
-animal, drawn to the scale of the attached figures. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`mole.png`** · the deep dwarves' giant mole
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a giant mole the size of a carthorse, side on, facing right: near-blind with tiny eyes, a
-pink star-shaped nose, enormous spade-like front claws, velvety black fur, a harness of dark iron
-with blue glowing rune-plates, and a deep dwarf riding on its shoulders (short, pale lilac skin,
-pink eyes, black beard, a pointed brown hood, a lantern held up). An animal, drawn to the scale of
-the attached figures. Hard pixel edges, no glow halo around the figure. Plain flat pure green
-(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
 ## 1h. Ability icons (the spell wheel)
 
 **Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small
@@ -872,144 +781,8 @@ no shadows touching other pieces. The pieces: [PIECES]
 #### Anvilmoot, the great hold (planned; the King Badgers' home)
 
 The greatest of the three Anvilfells holds of Albra's dwarves (`docs/badger-design.md`): proud, prosperous, old,
-not ruined. Nothing exists yet; the map would be `tools/mapgen/anvilmoot.js`. **Attach**
-`sprites/ruins/tileset_source.png` and `tileset4_source.png` to each sheet.
-
-**Sheet 42, the hold's face** · save as `sprites/ruins/tileset42_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: the Great Gate: a huge pair of carved stone doors in a cliff face, an anvil and
-crossed hammers over them, two giant stone dwarf kings either side holding hammers, braziers
-burning, about four cottages wide; a length of cliff face (plain); a length of cliff face with a row
-of carved windows; a cliff corner; a stone stair cut into the rock going up, and a landing; a
-terrace wall with a parapet; three dwarf houses built into the rock (a carved doorway and windows in
-the face, a turf-roofed porch, a chimney cut through the rock above); the Moot-Hall's front (a
-pillared hall cut into the mountain, a great round window, banners); a smithy with a forge glowing
-under a stone hood, an anvil, a quench trough; an ore-cart rail track (straight, curve, end) with
-two carts; a stone well with a bronze winch; a market stall with a striped awning; barrels of ale; a
-stack of ingots; crates of ore; a red-and-gold anvil banner on a pole; a carved standing stone of
-the founders; a bronze lantern post; snowy boulders; pines; a dead pine.
-```
-
-**Sheet 43, the badger pens** · save as `sprites/ruins/tileset43_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: stables for war-badgers as big as carthorses, so every stall door is about one
-and a half times a cottage door's height: a long stone stable range with three big arched iron-
-banded stall doors (one open showing straw inside), its end and its back; a single big stall, door
-open and door shut; stout timber paddock rails with stone posts (straight, corner, gate open, gate
-shut); a straw-floored pen tile and its edges; a muddy pen tile; a stone feeding trough; a stone
-water trough with water in it; a hay rack; a muck heap with a fork stuck in it; a wheelbarrow of
-straw; a stack of straw bales; a worm farm: long stone beds of dark earth with fat pink giant worms
-as long as a man's arm poking out, a bed being dug, a bucket of worms, a covered worm shed; a saddle
-rack holding a two-seat badger saddle frame (a small railed wooden seat for two riders, iron
-fittings); a harness peg wall with reins and collars; a badger-sized bathing pool; the
-Badgermaster's lodge (a small stone house with a badger's head carved over the door); a notice board
-of records; a crate of green and red potion bottles.
-```
-
-**Sheet 44, inside the hold** · save as `sprites/ruins/tileset44_source.png`; the dwarf furniture the room sheets lack
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: a carved stone throne; a long feasting table with benches; a great hearth with
-an anvil carved over it; a row of dwarf beds in stone alcoves; a forge-hearth for a room; an ale
-barrel on a stand with a tap; a rack of hammers and axes; a cabinet of ore specimens; a tapestry of
-dwarves riding giant badgers; a stone floor tile of dressed granite; a floor tile with a carved
-knotwork border; a red-and-gold rug; a wall piece of dressed granite; the same with a carved niche
-and a lamp; the same with a tapestry.
-```
-
-**Sheet 45, ground** · save as `sprites/ruins/tileset45_source.png`; attach `tileset3_source.png` as well (its edge sets)
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A great dwarf hold in the
-mountains, proud, prosperous and old, not ruined: grey granite dressed in big square blocks, carved
-knotwork and anvil emblems, bronze and copper fittings gone green, red-and-gold banners, braziers
-and lanterns, snow on the high ledges, pines. Loose separate pieces on a flat #101217 background, 16
-px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: dressed granite paving as a 3 × 3 set of a centre tile and its edges and corners
-onto grass (like the cobble set on the attached ground sheet); snowy rock ground and its edges onto
-grass; a rough mountain path.
-```
-
-**The Anvilmoot backdrop** · save as `backgrounds/anvilmoot.jpg`; attach `backgrounds/ruins.jpg`; where badgers get loose and are calmed
-
-```text
-Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
-image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
-will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
-detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
-badger paddocks of a great dwarf hold at the foot of a mountain: a cliff face cut with carved
-windows and a huge carved gate behind, timber-and-stone paddock fences, straw and churned mud, stone
-troughs, braziers, snow on the high ledges, a cold clear morning
-```
-
-**`am_badgermaster.png`** · save as `sprites/folk/source/am_badgermaster.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the Badgermaster: an old broad dwarf woman with a grey braided beard-plait, a leather apron
-over mail, a long goad in one hand and a bucket of fat pink worms in the other, scarred forearms, a
-proud kind face. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo
-around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text,
-no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
-pixels tall.
-```
-
-**`am_groom.png`** · save as `sprites/folk/source/am_groom.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a young dwarf stable hand with a pitchfork, straw in his hair, sleeves rolled up. A dwarf of
-Albra's Anvilfells, short and very broad. Hard pixel edges, no glow halo around the figure. Plain
-flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
-No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`am_rider.png`** · save as `sprites/folk/source/am_rider.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a dwarf badger rider in red-and-gold over mail, a crossbow on her back, a riding helm with a
-black-and-white badger-stripe crest. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
-
-**`am_thane.png`** · save as `sprites/folk/source/am_thane.png`; attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the Thane of Anvilmoot: a stately dwarf lord in a gold-trimmed red cloak, a crown of little
-anvils, a great hammer of office. A dwarf of Albra's Anvilfells, short and very broad. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the
-figure about 768 pixels tall.
-```
+not ruined. Its sheets 42–45 (and two extra sheets of ore-cart track, 46–47), its backdrop and the Badgermaster's
+people have arrived (`docs/art-prompts-archive.md`, "Anvilmoot"); the Thane too. The map would be `tools/mapgen/anvilmoot.js`.
 
 **The Tusk March, sheet 39** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset39_source.png`; the Tusk generators place each piece once it's cut
 
@@ -1208,6 +981,18 @@ detail in the middle distance, a calm clear area in the centre for spell effects
 of a blue-and-gold merchant ship at sea in grey daylight: mainmast and rigging, a rail with
 grappling hooks biting into it, a black-sailed raider ship with a wolf's-head prow grinding
 alongside, spray; open planking in the foreground for the fighters to stand on
+```
+
+**`backgrounds/spine.jpg`** · stands in: Frostmarket's painting; the Spine expedition's fight against the Spine Sow (`spineFight` in `js/explore_badgers.js`, placeholder `arena_spine`)
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: a high
+snowfield in a vast mountain range at dusk: a den under an overhang of black rock, raked claw marks
+and old bones in the snow by its mouth, a frozen tarn below, jagged peaks and drifting snow behind,
+the trampled snow of the foreground churned by something very large
 ```
 
 **`backgrounds/wound.jpg`** · for the Wound itself, once its map is built (then add it to `ARENA_MAPS`)

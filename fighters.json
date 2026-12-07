@@ -1223,5 +1223,92 @@
       "I will write your report myself."
     ],
     "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions."
+  },
+  "badger_cub": {
+    "name": "KING BADGER CUB",
+    "title": "A wild King Badger cub",
+    "fighter": true,
+    "trait": "badger",
+    "explore": true,
+    "sprite": "sprites/badgers/cub.png",
+    "spriteHeight": 0.42,
+    "col": "#b8a080",
+    "hp": 36,
+    "phys": {
+      "atk": 3
+    },
+    "spells": [],
+    "taunts": [
+      "*growls*",
+      "*huffs and stamps*",
+      "*chitters through its teeth*"
+    ],
+    "desc": "A King Badger cub gone wild from neglect. Calm it, don't fight it: its favourite element soothes it, the opposite sets it off. Its bar is its fury."
+  },
+  "king_badger": {
+    "name": "KING BADGER",
+    "title": "A wild King Badger",
+    "fighter": true,
+    "trait": "badger",
+    "explore": true,
+    "sprite": "sprites/badgers/soot.png",
+    "spriteHeight": 0.6,
+    "col": "#a89070",
+    "hp": 50,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "*roars*",
+      "*rakes the ground*",
+      "*snaps*"
+    ],
+    "desc": "A grown King Badger with its hackles up. Calm it, don't fight it: its favourite element soothes it, the opposite sets it off. Its bar is its fury."
+  },
+  "spine_king": {
+    "name": "SPINE KING BADGER",
+    "title": "A wild King Badger of the Greatspine",
+    "fighter": true,
+    "trait": "spine",
+    "explore": true,
+    "sprite": "sprites/badgers/wild.png",
+    "face": "portraits/small/spine_king.jpg",
+    "spriteHeight": 0.65,
+    "col": "#c8c0b8",
+    "hp": 230,
+    "phys": {
+      "atk": 11
+    },
+    "spells": [],
+    "taunts": [
+      "*ROARS*",
+      "*rakes the snow*",
+      "*snaps its jaws*",
+      "*stands its ground over the den*"
+    ],
+    "desc": "A wild King Badger of the Greatspine, guarding her den. Thick hide (a third off every blow); her favourite element she shrugs off, its opposite gets under her hide. Below half she rears up and bellows, and her blows land harder."
+  },
+  "hold_badger": {
+    "name": "WAR BADGER",
+    "title": "A war badger of Anvilmoot",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "sprite": "sprites/badgers/smoke.png",
+    "face": "portraits/small/hold_badger.jpg",
+    "spriteHeight": 0.56,
+    "col": "#a8a8b0",
+    "hp": 46,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "*huffs*",
+      "*rakes the ground*",
+      "*growls low*"
+    ],
+    "desc": "A Smoke from Anvilmoot's stable, lent by the riders: quick, loyal and hard to shift. Its grapple goes through a guard."
   }
 }
