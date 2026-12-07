@@ -165,12 +165,14 @@ class MapBuilder {
        npcs:   [{role, x, y}]   people standing about; what they say is js/explore_folk.js
        safe:   1 = a safe town: rooms hold no fights or loot (Wrenford)
        noStroll: 1 = no strolling peasants in a safe town (Elfhome)
+       dark:   0–1, how dark it always is at least (a cavern underground)
        arena:  the battle backdrop for fights here ('library'; default the ruined streets)
        city:   1 = a Corvanthe district not in CITY_MAPS (the inner districts): its rooms hold the city's encounters
        depth:  [lo, hi] how near the Wound the map's south and north edges are, for rooms' encounters (default [0, 1])
        music:  a theme that loops while you're on the map or in its rooms ('audio/wrenford_theme.mp3')
        greet:  what the townsfolk strolling a safe town's streets say as you pass (else a few generic lines)
-       stroll: {maxX, n}: townsfolk stroll this map though it isn't safe, on streets west of maxX (Hollowmere's west bank) } */
+       stroll: {maxX, n}: townsfolk stroll this map though it isn't safe, on streets west of maxX (Hollowmere's west bank)
+       wayside: a wayside inn's location id (tools/mapgen/wayside.js): its tavern's door is the taproom } */
   toJSON() {
     const round = v => Math.round(v * 10) / 10;
     return {
@@ -204,7 +206,9 @@ class MapBuilder {
         ? { npcs: this.npcs.map(n => Object.assign({}, n, { x: round(n.x), y: round(n.y) })) }
         : {}),
       ...(this.safe ? { safe: 1 } : {}),
+      ...(this.wayside ? { wayside: this.wayside } : {}),
       ...(this.noStroll ? { noStroll: 1 } : {}),
+      ...(this.dark ? { dark: this.dark } : {}),
       ...(this.stroll ? { stroll: this.stroll } : {}),
       ...(this.arena ? { arena: this.arena } : {}),
       ...(this.music ? { music: this.music } : {}),

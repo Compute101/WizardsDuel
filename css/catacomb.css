@@ -1,0 +1,502 @@
+/* ── The Ossuary Crusade? (js/catacomb.js) ───────────────────────── */
+.cc {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+  flex-direction: column;
+  background: #08080b;
+  color: #e6e2f0;
+  font-family: Georgia, 'Times New Roman', serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cc.active {
+  display: flex;
+}
+.cc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  background: linear-gradient(#12121a, #1c1b26);
+  border-bottom: 1px solid #4a5a8a;
+}
+.cc-title {
+  font-size: 16px;
+  color: #cfe0ff;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.cc-title span {
+  font-size: 13px;
+  color: #a9b4d0;
+  margin-left: 6px;
+}
+.cc-goal {
+  flex: 1;
+  min-width: 160px;
+  font-size: 13px;
+  color: #d8d2c0;
+}
+.cc-still {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a9c4ff;
+  white-space: nowrap;
+}
+.cc-still-bar {
+  width: 110px;
+  height: 10px;
+  border-radius: 5px;
+  background: #1a1d2c;
+  border: 1px solid #4a5a8a;
+  overflow: hidden;
+}
+.cc-still-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6f8ff0, #cfe0ff);
+  transition: width 0.1s linear;
+}
+.cc-still-bar.dry i {
+  background: linear-gradient(90deg, #6a4050, #a06070);
+}
+.cc-btn {
+  font: inherit;
+  font-size: 14px;
+  color: #10131f;
+  background: linear-gradient(#e3ecff, #9fb3e6);
+  border: 1px solid #3a4a7a;
+  border-radius: 7px;
+  padding: 5px 10px;
+  cursor: pointer;
+  min-height: 34px;
+}
+.cc-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cc-btn.on {
+  background: linear-gradient(#fff3b0, #e2b84c);
+  border-color: #7a5a1a;
+}
+.cc-btn.big {
+  font-size: 16px;
+  padding: 8px 18px;
+}
+.cc-top-btns {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.cc-pause {
+  min-width: 46px;
+}
+.cc-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.cc-main canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cc-paused-tag {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: rgba(30, 40, 80, 0.85);
+  border: 1px solid #8fa8ff;
+  color: #dfe8ff;
+  font-size: 13px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  display: none;
+}
+.cc.paused .cc-paused-tag {
+  display: block;
+}
+.cc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  max-width: min(92%, 560px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(10, 10, 16, 0.88);
+  border: 1px solid #3a4060;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cc-toast.show {
+  opacity: 1;
+}
+.cc-toast.bad {
+  border-color: #a04050;
+  color: #ffc8d0;
+}
+.cc-toast.good {
+  border-color: #c9a050;
+  color: #ffeab0;
+}
+.cc-toast.warn {
+  border-color: #8a90d0;
+  color: #dfe4ff;
+}
+/* orders for the selected knight */
+.cc-orders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: #121219;
+  border-top: 1px solid #2a2d40;
+  min-height: 44px;
+}
+.cc-orders .who {
+  font-size: 13px;
+  color: #cfe0ff;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.cc-orders .cc-hint {
+  font-size: 12px;
+  color: #9aa0b8;
+  flex-basis: 100%;
+}
+.cc-face-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  grid-template-rows: repeat(2, 22px);
+  gap: 2px;
+}
+.cc-face-pad button {
+  font-size: 13px;
+  padding: 0;
+  min-height: 0;
+}
+.cc-face-pad .n {
+  grid-column: 2;
+  grid-row: 1;
+}
+.cc-face-pad .w {
+  grid-column: 1;
+  grid-row: 2;
+}
+.cc-face-pad .s {
+  grid-column: 2;
+  grid-row: 2;
+}
+.cc-face-pad .e {
+  grid-column: 3;
+  grid-row: 2;
+}
+/* the squad bar */
+.cc-squad {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(#16161f, #0c0c12);
+  border-top: 1px solid #4a5a8a;
+  overflow-x: auto;
+}
+.cc-card {
+  flex: 1 1 0;
+  min-width: 62px;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #1a1b26;
+  border: 1px solid #333850;
+  cursor: pointer;
+  position: relative;
+}
+.cc-card.sel {
+  border-color: #fff3b0;
+  box-shadow: 0 0 0 1px #fff3b0 inset;
+}
+.cc-card.dead {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.cc-card.home {
+  opacity: 0.65;
+}
+.cc-card.hurt {
+  animation: cc-hurt 0.5s;
+}
+@keyframes cc-hurt {
+  0%,
+  100% {
+    background: #1a1b26;
+  }
+  30% {
+    background: #7a1a2a;
+  }
+}
+/* the armoured portrait: the stand-in is the wizard's face in a steel helm frame (js/placeholders.js
+   cc_plate is the real overlay) */
+.cc-helm {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50% 50% 40% 40%;
+  padding: 3px;
+  background: linear-gradient(135deg, #f0f4ff, #8c98b8 45%, #c9d3ec 60%, #6c7590);
+  box-shadow:
+    0 0 0 1px #2a3048,
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.cc-helm img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 40% 40%;
+  object-fit: cover;
+  display: block;
+}
+.cc-helm .star {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #ffe9a0;
+  text-shadow: 0 0 3px #000;
+}
+.cc-card .nm {
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.1;
+  color: #dde;
+}
+.cc-card .st {
+  font-size: 10px;
+  color: #9aa0b8;
+  text-align: center;
+  min-height: 11px;
+}
+.cc-pips {
+  display: flex;
+  gap: 2px;
+}
+.cc-pips i {
+  width: 9px;
+  height: 5px;
+  border-radius: 2px;
+  background: #6fd08a;
+}
+.cc-pips i.gone {
+  background: #3a2a30;
+}
+/* panels over the map: setup, briefing, the end, a close-up moment, help */
+.cc-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 4, 8, 0.78);
+  overflow-y: auto;
+}
+.cc-panel[hidden] {
+  display: none;
+}
+.cc-sheet {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(#1b1c28, #12121a);
+  border: 1px solid #5a6aa0;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+}
+.cc-sheet h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: #cfe0ff;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+.cc-sheet h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #e2c878;
+  font-weight: normal;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.cc-sheet p {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #dcd8e6;
+}
+.cc-sheet .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cc-setup-bg {
+  background-size: cover;
+  background-position: center;
+}
+.cc-wiz {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.cc-wiz button {
+  padding: 2px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: #20212e;
+  cursor: pointer;
+  color: #dde;
+  font: inherit;
+  font-size: 10px;
+}
+.cc-wiz button.on {
+  border-color: #fff3b0;
+}
+.cc-wiz img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+.cc-missions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cc-missions button {
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #3a4060;
+  background: #1c1d2a;
+  color: #dde;
+  cursor: pointer;
+}
+.cc-missions button.on {
+  border-color: #fff3b0;
+  background: #2a2a20;
+}
+.cc-missions button small {
+  display: block;
+  color: #9aa0b8;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.cc-brief {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.cc-brief .cc-helm {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+}
+.cc-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.cc-stats b {
+  color: #fff3b0;
+  font-weight: normal;
+}
+.cc-moment {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(10, 10, 18, 0.92);
+  border: 1px solid #a04050;
+  max-width: min(90%, 420px);
+  pointer-events: none;
+  animation: cc-moment 2.8s forwards;
+}
+.cc-moment.good {
+  border-color: #c9a050;
+}
+.cc-moment p {
+  margin: 0;
+  font-size: 14px;
+}
+@keyframes cc-moment {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.cc-help ul {
+  margin: 4px 0 4px 18px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+@media (max-width: 560px) {
+  .cc-title span {
+    display: none;
+  }
+  .cc-still-bar {
+    width: 70px;
+  }
+  .cc-goal {
+    flex-basis: 100%;
+    order: 5;
+    font-size: 12px;
+  }
+  .cc-card .nm {
+    font-size: 10px;
+  }
+  .cc-helm {
+    width: 38px;
+    height: 38px;
+  }
+}

@@ -762,8 +762,8 @@
     "echo": "earth",
     "echoTier": "weak",
     "explore": true,
-    "sprite": "sprites/echoes/earth_weak.png",
-    "face": "portraits/small/echo_earth_weak.jpg",
+    "sprite": "sprites/mine/mine_wight.png",
+    "face": "portraits/small/mine_wight.jpg",
     "spriteHeight": 0.95,
     "col": "#a8acb4",
     "hp": 26,
@@ -777,7 +777,7 @@
       "(its eyes burn in the dark)"
     ],
     "desc": "An earth elemental of the Stoneheart Delve. Its blow is an earth strike (a ward stops it); earth barely scratches it and Air, its opposite, tears it apart. Worn to half, Durin can bind it.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "mine_stonewake": {
     "name": "STONEWAKE",
@@ -787,8 +787,8 @@
     "echo": "earth",
     "echoTier": "strong",
     "explore": true,
-    "sprite": "sprites/echoes/earth_strong.png",
-    "face": "portraits/small/echo_earth_strong.jpg",
+    "sprite": "sprites/mine/mine_stonewake.png",
+    "face": "portraits/small/mine_stonewake.jpg",
     "spriteHeight": 1.3,
     "col": "#8a7a68",
     "hp": 58,
@@ -802,7 +802,7 @@
       "(its eyes burn in the dark)"
     ],
     "desc": "An earth elemental of the Stoneheart Delve. Its blow is an earth strike (a ward stops it); earth barely scratches it and Air, its opposite, tears it apart. Worn to half, Durin can bind it.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "mine_crystal": {
     "name": "CRYSTAL WIGHT",
@@ -812,8 +812,8 @@
     "echo": "earth",
     "echoTier": "strong",
     "explore": true,
-    "sprite": "sprites/echoes/earth_strong.png",
-    "face": "portraits/small/echo_earth_strong.jpg",
+    "sprite": "sprites/mine/mine_crystal.png",
+    "face": "portraits/small/mine_crystal.jpg",
     "spriteHeight": 1.15,
     "col": "#c8a0ff",
     "hp": 46,
@@ -827,7 +827,7 @@
       "(its eyes burn in the dark)"
     ],
     "desc": "An earth elemental of the Stoneheart Delve. Its blow is an earth strike (a ward stops it); earth barely scratches it and Air, its opposite, tears it apart. Worn to half, Durin can bind it.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "mine_ember": {
     "name": "EMBER-WAKE",
@@ -837,8 +837,8 @@
     "echo": "fire",
     "echoTier": "strong",
     "explore": true,
-    "sprite": "sprites/echoes/fire_strong.png",
-    "face": "portraits/small/echo_fire_strong.jpg",
+    "sprite": "sprites/mine/mine_ember.png",
+    "face": "portraits/small/mine_ember.jpg",
     "spriteHeight": 1.25,
     "col": "#ff8a40",
     "hp": 54,
@@ -852,7 +852,7 @@
       "(its eyes burn in the dark)"
     ],
     "desc": "A fire-stray of the Emberdeep: its blow is a fire strike (a ward stops it); fire barely scratches it and Water tears it apart. Worn to half, Durin can bind it.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "mine_warrior": {
     "name": "DWARF WARRIOR",
@@ -860,8 +860,8 @@
     "fighter": true,
     "trait": "shieldwall",
     "explore": true,
-    "sprite": "sprites/soldier.png",
-    "face": "portraits/small/soldier.jpg",
+    "sprite": "sprites/mine/mine_warrior.png",
+    "face": "portraits/small/mine_warrior.jpg",
     "spriteHeight": 0.72,
     "col": "#b04040",
     "hp": 40,
@@ -875,7 +875,7 @@
       "Hold it there, lads!"
     ],
     "desc": "A soldier of the Delve with a war-hammer. Shield Wall: while guarding, his shield also halves a spell aimed at him.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "mine_heart": {
     "name": "THE MOUNTAIN'S HEART",
@@ -885,8 +885,8 @@
     "echo": "earth",
     "echoTier": "strong",
     "explore": true,
-    "sprite": "sprites/echoes/earth_strong.png",
-    "face": "portraits/small/echo_earth_strong.jpg",
+    "sprite": "sprites/mine/mine_heart.png",
+    "face": "portraits/small/mine_heart.jpg",
     "spriteHeight": 1.6,
     "col": "#b890e8",
     "hp": 150,
@@ -900,7 +900,7 @@
       "(its eyes burn in the dark)"
     ],
     "desc": "The great elemental asleep at the bottom of the Heartstone, whose waking stirs all the others. Its blow is an earth strike; Air tears at it. Worn to half inside an engraved ring, Durin can bind it.",
-    "arena": "quarry"
+    "arena": "mine"
   },
   "tusk_militia": {
     "name": "TUSKHOLD MILITIA",

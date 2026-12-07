@@ -73,7 +73,7 @@
   // calming a wild cub on the battlescape: the trust it comes back with, and Anvilmoot's good name for it
   const CALM = { trust: 30, standing: 2 };
   const STANDING = { steady: 3, willing: 1, wary: -1 }; // Anvilmoot's good name for a reared badger
-  const PAY = { steady: 40, willing: 20, wary: 5 }; // gold from the Badgermaster
+  const PAY = { steady: 40, willing: 20, wary: 5 }; // shillings from the Badgermaster (js/money.js)
   // ── what Anvilmoot's good name opens (docs/badger-design.md, "As built (step 3)") ──
   // A standing, like Gilden's houses: each tier opens something, and stays open while you hold it.
   const NAME_TIERS = [
@@ -89,9 +89,9 @@
     [10, 'friend', 'Badger-friend', 'Rubi lends you a war badger to walk beside you.'],
     [15, 'hold', 'Friend of the Hold', 'The Thane asks you to ride on the Spine expedition.']
   ];
-  const GIFT = { gold: 30, potions: 2 }; // the Thane's welcome, once
+  const GIFT = { gold: 30, potions: 2 }; // the Thane's welcome, once (gold: shillings)
   const LEND_WAIT = 2; // real days before Rubi lends another war badger after one falls
-  const SPINE = { gold: 80, standing: 5, age: 8 }; // the Spine expedition: the Thane's purse, good name, and 8+ only
+  const SPINE = { gold: 80, standing: 5, age: 8 }; // the Spine expedition: the Thane's purse (shillings), good name, and 8+ only
 
   // names for badgers (animal names, none shared with people or the hero creator's lists)
   const NAMES = {

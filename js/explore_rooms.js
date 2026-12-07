@@ -192,6 +192,17 @@
       big: true,
       npcs: ['landlady', 'squop']
     },
+    // a wayside inn's taproom (js/explore_road.js: the keeper, a winks player and a dice player; its name is
+    // the inn's, given as the door's spec.label)
+    wayInn: {
+      name: 'The Taproom',
+      floor: 'w',
+      wall: 'plaster',
+      back: [['hearthPot'], ['cupboard'], ['wineRack']],
+      floor_: [['diningTable'], ['roundTable'], ['roundTable']],
+      big: true,
+      npcs: ['way_keeper', 'way_winks', 'way_dice']
+    },
     remnant: {
       name: 'The Remnant Library',
       floor: 'y',
@@ -325,6 +336,10 @@
     wrenInn: {
       back: ['wineRack', 'pantry', 'cupboard'],
       floor: ['roundTable', 'roundTable', 'crockery', 'rockingChair']
+    },
+    wayInn: {
+      back: ['wineRack', 'pantry', 'cupboard'],
+      floor: ['roundTable', 'crockery', 'rockingChair', 'roundTable']
     },
     lab: { back: ['bookcase', 'herbs'], floor: ['bookPile', 'crockery', 'readingDesk'] },
     lamplighter: { back: ['wardrobe'], floor: ['rug', 'crockery'] }
@@ -906,7 +921,7 @@
     if (type === 'treasure')
       return {
         type,
-        gold: Math.round((4 + r() * 10) * (1 + d * 2.5)),
+        purse: Math.round((4 + r() * 10) * (1 + d * 2.5) * Money.S), // pennies: a few shillings and some coppers
         potion: r() < 0.25 + d * 0.3,
         chest: r() < 0.6
       };
@@ -968,7 +983,7 @@
           ? spec.wizards[Math.floor(r() * spec.wizards.length)]
           : null;
       if (wizard && foes.length > 2) foes.pop();
-      return { type, foes, wizard, gold: Math.round(8 + d * 30 + r() * 8) };
+      return { type, foes, wizard, purse: Math.round((8 + d * 30 + r() * 8) * Money.S) };
     }
     if (type === 'wounded') {
       const n = NAMES[Math.floor(r() * NAMES.length)];
@@ -1492,7 +1507,7 @@
     const echoes = [];
     if (ev.type === 'treasure') {
       const p = spot(80, 60, 10) || centre;
-      put(ev.chest ? 'chest' : ev.gold > 20 ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
+      put(ev.chest ? 'chest' : ev.purse > Money.c(1) ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
       lore.ev = [ev.chest ? 'A Chest' : 'Coins', "Somebody's savings, left behind when they ran."];
     } else if (ev.type === 'spill') {
       const p = spot(50, 60, 10) || centre;
@@ -1513,14 +1528,16 @@
       const p = spot(70, 80, 24) || centre;
       npcs.push({ role: type, x: p[0], y: p[1] });
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
-    } else if (type === 'safehouse' || type === 'inn' || type === 'wrenInn') {
+    } else if (type === 'safehouse' || type === 'inn' || type === 'wrenInn' || type === 'wayInn') {
       lore.rest = [
         type === 'safehouse' ? "The Keeper's Hearth" : 'The Fire',
-        type === 'wrenInn'
-          ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight gold."'
-          : type === 'inn'
-            ? 'A good fire and a bed upstairs. The landlady asks no questions.'
-            : 'Old Marda keeps the Rest for any gleaner who keeps the peace inside it. "No blades drawn under my roof, and no spill sold either. Sit. Eat."'
+        type === 'wayInn'
+          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten gold, and no questions about where you got hurt.'
+          : type === 'wrenInn'
+            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight gold."'
+            : type === 'inn'
+              ? 'A good fire and a bed upstairs. The landlady asks no questions.'
+              : 'Old Marda keeps the Rest for any gleaner who keeps the peace inside it. "No blades drawn under my roof, and no spill sold either. Sit. Eat."'
       ];
       const k = objects.find(o => o[0] === 'safeHearth' || o[0] === 'hearthPot');
       if (k) k[3].lore = 'rest';

@@ -565,11 +565,11 @@
     const owed = S.owed || 0;
     let pre = '';
     if (owed) {
-      api.addGold(E().payOut(S));
+      api.addMoney(Money.s(E().payOut(S)));
       pre =
         '"For the badgers you\'ve reared." She counts ' +
-        owed +
-        ' gold into your hand. "Don\'t spend it on worms."\n\n';
+        Money.say(Money.s(owed)) +
+        ' into your hand. "Don\'t spend it on worms."\n\n';
     }
     api.dialog(T0, pre + advice(api), [
       {
@@ -852,13 +852,13 @@
     const gift = E_.thaneGift(S);
     let pre = '';
     if (gift) {
-      api.addGold(gift.gold);
+      api.addMoney(Money.s(gift.gold));
       api.addPotions(gift.potions);
       api.save();
       pre =
         'The Thane receives you from the Founders\' Throne, which is more than he gives most dwarves. "The Badgermaster says your cubs come out steady. Anvilmoot does not forget that." A steward puts a purse of ' +
-        gift.gold +
-        ' gold and ' +
+        Money.say(Money.s(gift.gold)) +
+        ', and ' +
         gift.potions +
         ' potions in your hands.\n\n';
     }
@@ -923,8 +923,8 @@
           'The cub rides home inside Rubi\'s cloak, biting everything. At Anvilmoot the Thane comes out to the pens himself to look at it.\n\n"' +
             cap(c.name) +
             ",\" says Rubi. \"Its mother's on the Spine, so it's yours. It has no mother here: your time is all it has. And it's wild-born: don't guess its favourite from the book.\"\n\nThe Badgermaster holds " +
-            E().SPINE.gold +
-            ' gold for you from the Thane.\n\n' +
+            Money.say(Money.s(E().SPINE.gold)) +
+            ' for you from the Thane.\n\n' +
             nameLine(S)
         );
       },

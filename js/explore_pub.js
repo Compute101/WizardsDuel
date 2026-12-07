@@ -1,5 +1,5 @@
 // Winks at the Wren's Nest (the University Year, docs/world-design.md): the tabletop Wizard's Duel
-// (js/tabletop.js) against Old Squop for a few gold. You pick a wizard's card, pick a spell each round,
+// (js/tabletop.js) against Old Squop for a few pennies. You pick a wizard's card, pick a spell each round,
 // and flick for it: a marker sweeps across the table and you tap when it's over the cup. The number of
 // flicks is the rule set's (Beginner and Normal: 10 minus the spell's cost); the first pot casts.
 // ExplorePub.play(api, {rules, stake, foeName}) → Promise<{won} | null (left before it started)>
@@ -66,8 +66,8 @@
           // 1. pick a card
           const offer = shuffle(keys).slice(0, 4);
           box.innerHTML =
-            `<div class="st-card"><div class="st-title">Winks at the Wren's Nest</div>` +
-            `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one. ${o.stake} gold on it." (${up(TT.rulesName)} rules)</div>` +
+            `<div class="st-card"><div class="st-title">Winks at ${esc(o.place || "the Wren's Nest")}</div>` +
+            `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one. ${Money.say(o.stake)} on it." (${up(TT.rulesName)} rules)</div>` +
             `<div class="pub-cards">` +
             offer
               .map(k => {
