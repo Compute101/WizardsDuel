@@ -84,7 +84,7 @@ const LORE = {
   ],
   shipping: [
     'The Narrows Office',
-    'House Varenne\'s shipping office, where passage is sold to the Mainland and beyond. A slate by the door lists the sailings: Halemouth (Hallowmark: no magic aboard), Brassmouth (the Dominion), Varrow, "and further, for a price".'
+    'House Varenne\'s shipping office, where passage is sold to the Mainland and beyond. A slate by the door lists the sailings: Halemouth (Stillmark: no magic aboard), Brassmouth (the Dominion), Varrow, "and further, for a price".'
   ],
   // the middle
   exchange: [
@@ -189,7 +189,7 @@ const LORE = {
   ],
   shipFront: [
     'The Narrows Maid',
-    "Varenne's packet to Halemouth, moored bow out so she can slip the moment the tide turns. Every passenger is searched for charms before boarding: Hallowmark's witch-finders wait at the other end, and Varenne would rather lose a fare than a ship."
+    "Varenne's packet to Halemouth, moored bow out so she can slip the moment the tide turns. Every passenger is searched for charms before boarding: Stillmark's witch-finders wait at the other end, and Varenne would rather lose a fare than a ship."
   ],
   shipBack: [
     'The Saltwife',
@@ -233,7 +233,7 @@ const LORE = {
   ],
   coast: [
     'The Coast Road',
-    "West along the shore to Ferryhythe, where Hallowmark's witch-finders search everyone off the ferry. The milestone says FERRYHYTHE 40; someone has scratched under it, WIZARDS 0."
+    "West along the shore to Ferryhythe, where Stillmark's witch-finders search everyone off the ferry. The milestone says FERRYHYTHE 40; someone has scratched under it, WIZARDS 0."
   ]
 };
 

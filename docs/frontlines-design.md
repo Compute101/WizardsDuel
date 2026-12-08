@@ -12,7 +12,7 @@ since that's the Spirit-Speakers' traditional dress. And (the user, later): the 
 orcs **magic is mystical**, passed on by word of mouth, never taught in a university; but they're no technological
 laggards: they **mine and smith and make good steel**, skilled craftsmen. So their soldiers wear good steel with
 bone and fur over it. The Dominion attacks them because they aren't human, and above all because they're orcs; the
-wider politics (Hallowmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
+wider politics (Stillmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
 politics". They're **vegetable and pig farmers** more than grain
 farmers, and keep **a lot of boars**: **small holdings tended by orc families**. The player should come to feel
 more for the orcs than for the Dominion, which is **harsh and ruled by its creed** (the Brazen Creed; never call it fascist in the game or the docs: too modern a word, the user's rule).
@@ -102,19 +102,19 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
 - `tryPlace` in `tools/mapgen/builder.js` takes `anyGround` so props can stand on bare mud (the Mire).
 - Tests: `FrontLines._state()`, `_go(i)` (fight skirmish i now), `_mission(id)`, `_reset()`.
 
-## Act II: the Hallowmark war (as built, November 2026)
+## Act II: the Stillmark war (as built, November 2026)
 
-The user's idea: **beat the orcs and the Dominion gets carried away and attacks Hallowmark.** "Beaten" means the Dominion makes a territorial gain and scores a victory, not that the orcs are defeated (the user, later): emboldened, it attacks Hallowmark over **a slight** (Hallowmark's envoy wouldn't stand for the Creed at the victory feast in Varrow, and a Hale broadsheet called the Tusk March "a squabble over pigsties"). Hallowmark hates
+The user's idea: **beat the orcs and the Dominion gets carried away and attacks Stillmark.** "Beaten" means the Dominion makes a territorial gain and scores a victory, not that the orcs are defeated (the user, later): emboldened, it attacks Stillmark over **a slight** (Stillmark's envoy wouldn't stand for the Creed at the victory feast in Varrow, and a Hale broadsheet called the Tusk March "a squabble over pigsties"). Stillmark hates
 wizards and shuts every one it finds in **magically warded prisons** (like Spellhold in Baldur's Gate II), where
-they're **forced to make weapons effective against magic**: silence staffs, potions (Hallowmark doesn't mind magical
+they're **forced to make weapons effective against magic**: silence staffs, potions (Stillmark doesn't mind magical
 artifacts, being objects it controls, unlike wizards: a bit hypocritical), magic-resistant armour and enchanted
 crossbow bolts. Its squads have **soldiers with silence staffs and potions**, and **captains in magical armour**.
 
 - **When:** after an Act I ending where the Dominion wins its ground on the March, the Tuskholds pushed back but not defeated (**Hammer of the March** or **The Spirit-Speaker Goes
-  Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Hallowmark war** (`startAct2`): Act I's ending is kept as
+  Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Stillmark war** (`startAct2`): Act I's ending is kept as
   `act1`, the squad comes with you healed, and zeal, mercy and notes start again (`act: 2`; `list(s)` gives the
   act's skirmishes, `MISSIONS2`). The Truce and the Turned Coat don't lead there: the Dominion never won.
-- **Hallowmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
+- **Stillmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
   `addStartingGear`, `silenceStaffHit` in `js/game.js`):
   - **Silence staff** (`silence {pct, rounds}`): an Attack of his that lands Silences a wizard (Mordant's curse:
     their spells fail `pct` of the time). 35% until the next round's end (`rounds` 2, as effects tick at round end):
@@ -129,7 +129,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
     that reaches also cuts `dmg` magic that only a ward stops: a Guard turns the steel but not the runes, a skin
     soaks only the blow, and a dodge, Vanish or Foresight means the swing never reached. The AI wards against it
     in a fight of all blows (`aiBladeWard`, `AI_ENCOUNTER.bladeWard` / `bladeWardHp`). A lone wizard is meant to
-    struggle against Hallowmark's anti-magic squads (the user's): against a warden, a crossbowman and a captain
+    struggle against Stillmark's anti-magic squads (the user's): against a warden, a crossbowman and a captain
     about 33% (without the blade about 55%).
 - **Fighters:** `hm_warden` (Long Reach, HP 30, atk 4, silence staff, 1 potion), `hm_crossbow` (At Range, HP 22,
   atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, runed blade 2 Arcane, warded plate 40%, 2 potions). They
@@ -139,7 +139,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
   gallows and notice board), barley fields, woods, and the Dominion's camp in the east. **The Stillwater Gaol**
   (`tools/mapgen/hallow_gaol.js`, 50 × 42): an island in a black mere, a causeway from the south shore to the gate,
   the curtain wall, ward-stones glowing at night, the cell blocks, the chapel, the Workhouse where the prisoners make
-  the gear, the wardens' lodge, the yard. Hallowmark's own gaol pieces wait for art (`has`; low walls, an arch,
+  the gear, the wardens' lodge, the yard. Stillmark's own gaol pieces wait for art (`has`; low walls, an arch,
   slate house backs and plain stones stand in).
 - **Five skirmishes** (`MISSIONS2`): **the Truce-Stone** (the border patrol), **Sedgecombe Green** (Captain
   Isembard Thorne), **the Witch-Finders' Road** (night: Witch-Finder Roderick Vane's column with a prison cart),
@@ -203,7 +203,7 @@ and **you escape through the mountains to the Concord**.
   Albra").
 - **Side with the orcs in Act I** (the Turned Coat) and you escape into the Tuskholds, free to explore unharassed,
   and on to Wyrmreach, the dragon country.
-- **The Wardbreaker** leaves Hallowmark open to you once the prisoners have reached Albra, but it's dangerous:
+- **The Wardbreaker** leaves Stillmark open to you once the prisoners have reached Albra, but it's dangerous:
   **witch-finders** roam it, and if they beat you, you're sent to a magical prison, and must **escape in a
   minigame**.
 - The Concord, where Act III ends, is the way on into the south.
@@ -249,7 +249,7 @@ Every meeting offers the same few ways out, so the player learns them:
   they've seen a wizard, and a wizard is the prize).
 - **Pay them off.** Shillings, more each time, and more for a wizard.
 - **Fight.** A field battle on `bt_road` / `bt_deck` (`fightAway`), the gang being Dominion conscripts in brass
-  with a **press sergeant** and, deeper in, a Prefecture **silence-staff** man (Hallowmark's gear already does
+  with a **press sergeant** and, deeper in, a Prefecture **silence-staff** man (Stillmark's gear already does
   this, `HALLOW_GEAR`). Winning keeps you free but raises **Notice** (below).
 - **Run** (as on the road).
 
@@ -348,7 +348,7 @@ companion?) go through the usual `earnTopper` and companions.
 4. **Getting home** from every ending, with rewards and the possessions rule above; **companions by side of the
    Narrows** (`home` on each ally, the satchel's two lists) and the first Mainland companions from the campaign.
 5. **Hooks:** the recruiter in Gilden, the letter from a pressed friend, Frederick in Brassmouth.
-6. Later: walking Varrow, the Tuskholds after the Turned Coat, Hallowmark's witch-finders and the prison escape.
+6. Later: walking Varrow, the Tuskholds after the Turned Coat, Stillmark's witch-finders and the prison escape.
 
 ### Art it will want
 
@@ -382,7 +382,7 @@ only way onto that part of the Mainland before then.
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion
   conscripts in brass and crossed hammers.
 - Reaching it from the story: see "Plan: getting there from Albra".
-- Hallowmark's own art (above), and a Brazen Dominion conscript look.
+- Stillmark's own art (above), and a Brazen Dominion conscript look.
 - More skirmish types: hold a point for N rounds, escort, rescue; objectives beyond "last side standing".
 - Orc morale: smallholders who break and run when their warden falls.
 - Squad control: per-unit orders, or moving them yourself.

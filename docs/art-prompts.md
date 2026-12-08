@@ -232,9 +232,9 @@ polite smile. Cold, tidy, bureaucratic.
 The Dominion's conscripts stand in with the soldier, archer and halberdier, which fit; Brazen Dominion versions
 (brass-trimmed armour, crossed-hammer tabards) would be nice later.
 
-## 1e. The Front Lines, Act II: Hallowmark
+## 1e. The Front Lines, Act II: Stillmark
 
-Hallowmark outlaws magic and shuts wizards in warded gaols, where they craft weapons against magic. Its soldiers
+Stillmark outlaws magic and shuts wizards in warded gaols, where they craft weapons against magic. Its soldiers
 are sober, pious humans in grey surcoats with a white snuffed-candle badge, their gear black wood and steel bound
 with silver wire and runes. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`. **Save as** `sprites/frontline/<file>`, faces
 at `portraits/small/<id>.jpg`.
@@ -244,7 +244,7 @@ at `portraits/small/<id>.jpg`.
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
 the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a Hallowmark warden: a stern human soldier in a grey surcoat with a white snuffed-candle
+This is a Stillmark warden: a stern human soldier in a grey surcoat with a white snuffed-candle
 badge over mail, a plain steel cap, holding a silence staff: a tall iron-shod quarterstaff of black
 wood wound with silver wire, faint pale runes along it that seem to dim the air round them. A small
 glass potion vial at his belt. A human, ordinary proportions. Hard pixel edges, no glow halo around
@@ -258,7 +258,7 @@ tall.
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
 the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a Hallowmark crossbowman: grey surcoat with a white snuffed-candle badge and a padded jack,
+This is a Stillmark crossbowman: grey surcoat with a white snuffed-candle badge and a padded jack,
 a heavy steel crossbow, a quiver of enchanted bolts whose heads are etched with pale glowing
 unweaving runes, a potion vial at his belt. Aiming, calm. A human, ordinary proportions. Hard pixel
 edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
@@ -271,7 +271,7 @@ figure about 768 pixels tall.
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
 the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a Hallowmark captain in warded plate: full steel plate inlaid with lines of silver runes, a
+This is a Stillmark captain in warded plate: full steel plate inlaid with lines of silver runes, a
 grey tabard with a white snuffed candle, a kite shield, a longsword, two potion vials on a
 bandolier. A gentleman officer, upright and courteous, utterly sure he's right. A human, ordinary
 proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)

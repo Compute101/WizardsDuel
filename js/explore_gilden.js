@@ -1150,7 +1150,7 @@
   // ── passage: by sea, and by air ──
   // fares in pennies (js/money.js)
   const SAILINGS = [
-    ['Halemouth, Hallowmark', 2, Money.c(2), 'magic is banned: they search the baggage'],
+    ['Halemouth, Stillmark', 2, Money.c(2), 'magic is banned: they search the baggage'],
     ['Brassmouth, the Brazen Dominion', 5, Money.c(3) + Money.s(10), 'they draft wizards there, mind'],
     ['the Reaver Isles', 4, Money.c(4) + Money.s(10), 'the Varg sea-toll covers Varenne ships only']
   ];
@@ -1187,7 +1187,7 @@
       off = v >= 6 ? 0.8 : v <= -3 ? 1.5 : 1;
     api.dialog(
       title(n, api),
-      'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Hallowmark, never within a day\'s flight of the Dominion, and the price is the price." He spins a little brass globe and taps the long way round it, east over the Wolf Sea and down through the Tuskholds. "The Dominion drafts anyone useful, and a gnome who can hold up an airship is very useful. So we go the long way. Next ship due in from Tuskhaven on the east wind."\n\n' +
+      'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Stillmark, never within a day\'s flight of the Dominion, and the price is the price." He spins a little brass globe and taps the long way round it, east over the Wolf Sea and down through the Tuskholds. "The Dominion drafts anyone useful, and a gnome who can hold up an airship is very useful. So we go the long way. Next ship due in from Tuskhaven on the east wind."\n\n' +
         FLIGHTS.map(
           ([to, days, price]) => '• ' + to + ': ' + days + ' days aloft, ' + Money.say(fare(price, off))
         ).join('\n') +

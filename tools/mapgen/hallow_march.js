@@ -1,5 +1,5 @@
-// The Hale Marches: Hallowmark's eastern border, where the Front Lines' second act begins (js/front_lines.js,
-// docs/frontlines-design.md, "Act II: the Hallowmark war"). The Brazen Dominion, flush from the Tusk March, has
+// The Hale Marches: Stillmark's eastern border, where the Front Lines' second act begins (js/front_lines.js,
+// docs/frontlines-design.md, "Act II: the Stillmark war"). The Brazen Dominion, flush from the Tusk March, has
 // broken its truce and marches west. A tidy, pious border village (Sedgecombe): slate-roofed houses along the
 // Hale Road, a green with a well, the Chapel of the Still Flame, and at the crossroads the witch-finders' gallows
 // and their notice board. Grain fields round it, woods at the edges, and the Dominion's camp in the east.
@@ -9,7 +9,7 @@ const { MapBuilder, T } = require('./builder');
 const LORE = {
   road: [
     'The Hale Road',
-    'West to Hale, Hallowmark’s capital. Milestones every mile, each carved with a snuffed candle: the sign of the Still Flame.'
+    'West to Hale, Stillmark’s capital. Milestones every mile, each carved with a snuffed candle: the sign of the Still Flame.'
   ],
   village: [
     'Sedgecombe',
@@ -17,7 +17,7 @@ const LORE = {
   ],
   chapel: [
     'The Chapel of the Still Flame',
-    'Hallowmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass.'
+    'Stillmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass.'
   ],
   gallows: [
     'The Witch-Finders’ Gallows',
@@ -30,7 +30,7 @@ const LORE = {
   well: ['The Village Well', 'A notice nailed to the winch: no water to be drawn by the Tainted.'],
   field: [
     'Barley',
-    'Hallowmark grows grain, field on field of it, and feeds itself and the Pale with it. Not a sack has ever gone east. This autumn the Dominion has come to take it.'
+    'Stillmark grows grain, field on field of it, and feeds itself and the Pale with it. Not a sack has ever gone east. This autumn the Dominion has come to take it.'
   ],
   hedgewitch: [
     'A Shuttered Cottage',
@@ -42,7 +42,7 @@ const LORE = {
   ],
   standard: [
     'A Dominion Standard',
-    'The crossed hammers. Six months ago the Dominion and Hallowmark signed a truce under this banner.'
+    'The crossed hammers. Six months ago the Dominion and Stillmark signed a truce under this banner.'
   ]
 };
 

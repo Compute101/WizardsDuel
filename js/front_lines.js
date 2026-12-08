@@ -128,7 +128,7 @@
     tusk_mire: { name: 'The Mire', spawn: 'camp' },
     tusk_scrub: { name: 'The Hollin Scrub', spawn: 'west' },
     tusk_march: { name: 'The Hollin Holdings', spawn: 'west' },
-    // Act II: the Hallowmark war (west of the Dominion)
+    // Act II: the Stillmark war (west of the Dominion)
     hallow_march: { name: 'The Hale Marches', spawn: 'camp' },
     hallow_gaol: { name: 'The Stillwater Gaol', spawn: 'shore' },
     // Act III: the Greatspine (south of the Dominion, the deep dwarves' mountains)
@@ -235,7 +235,7 @@
         ['tusk_boar', 1, 47, 21, null, true]
       ],
       brief:
-        'The Greywater, Captain. Over that old bridge is the Hollin Salient: their farms, and beyond them Hollin Hold. Their soldiers have made a stand on the far bank.\n\nYou are wondering why the Dominion bothers. The witch-finders of Hallowmark would burn every mage in this camp, and we would hang theirs, but for now we each have better things to do. The orcs are not human, Captain. The Prefect will tell you that is reason enough. The Dominion does not stop at rivers.'
+        'The Greywater, Captain. Over that old bridge is the Hollin Salient: their farms, and beyond them Hollin Hold. Their soldiers have made a stand on the far bank.\n\nYou are wondering why the Dominion bothers. The witch-finders of Stillmark would burn every mage in this camp, and we would hang theirs, but for now we each have better things to do. The orcs are not human, Captain. The Prefect will tell you that is reason enough. The Dominion does not stop at rivers.'
     },
     {
       id: 'holdings',
@@ -321,9 +321,9 @@
     }
   ];
 
-  // ── Act II: the Hallowmark war. Win the Dominion its ground on the Tusk March (the chains or spared endings; the
+  // ── Act II: the Stillmark war. Win the Dominion its ground on the Tusk March (the chains or spared endings; the
   // Tuskholds aren't beaten, but the Dominion has its victory and a slice of the March) and it gets carried
-  // away: it breaks its truce with Hallowmark and marches west. Hallowmark outlaws magic and shuts every wizard
+  // away: it breaks its truce with Stillmark and marches west. Stillmark outlaws magic and shuts every wizard
   // it finds in warded gaols, where they're made to craft the weapons it fights magic with: silence staffs,
   // enchanted bolts, warded plate and potions (fighters.json hm_*, their `gear`; HALLOW_GEAR in js/game.js). Five
   // skirmishes through the Hale Marches (tools/mapgen/hallow_march.js) to the Stillwater Gaol
@@ -347,9 +347,9 @@
         ['hm_crossbow', 0, 33, 20]
       ],
       enter:
-        'The Dominion took a slice of the Tusk March and has been drunk on it since. Six months ago it signed a truce with Hallowmark under the crossed hammers. Then Hallowmark’s envoy sat through the Creed at the victory feast, and a Hale broadsheet called the March “a squabble over pigsties”. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Hallowmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
+        'The Dominion took a slice of the Tusk March and has been drunk on it since. Six months ago it signed a truce with Stillmark under the crossed hammers. Then Stillmark’s envoy sat through the Creed at the victory feast, and a Hale broadsheet called the March “a squabble over pigsties”. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Stillmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
       brief:
-        'Captain. You are wondering why a nation of farmers who hate magic should worry a battle-mage. Here is why.\n\nHallowmark keeps every wizard it catches in its gaols, and makes them work: staffs that silence a mage when they strike, bolts that unpick a ward, plate that magic slides off, and potions, which Hallowmark is happy enough to drink. Wizards’ work, in the hands of people who would hang you.\n\nTheir wardens carry silence staffs. Do not let one touch you. The Prefect will read the Creed.\n\n“One Brass, One Will. Hallowmark broke faith with the Dominion the day it was born.”\n\nThe border patrol is at the truce-stone. Take it.',
+        'Captain. You are wondering why a nation of farmers who hate magic should worry a battle-mage. Here is why.\n\nStillmark keeps every wizard it catches in its gaols, and makes them work: staffs that silence a mage when they strike, bolts that unpick a ward, plate that magic slides off, and potions, which Stillmark is happy enough to drink. Wizards’ work, in the hands of people who would hang you.\n\nTheir wardens carry silence staffs. Do not let one touch you. The Prefect will read the Creed.\n\n“One Brass, One Will. Stillmark broke faith with the Dominion the day it was born.”\n\nThe border patrol is at the truce-stone. Take it.',
       aside:
         'On the road ahead, a squad in grey surcoats round a carved stone: the truce-stone, with both nations’ seals on it, the wax still bright. Their wardens carry quarterstaves of black wood bound in silver. Even from here you can feel them: a faint dullness in your magic, like a hand over a candle.'
     },
@@ -424,7 +424,7 @@
       enter:
         'Stillwater. A black mere, a stone causeway, and on the island the gaol: a grey curtain wall with silver in it, ward-stones at the corners humming in the dark. As you come close your magic goes heavy and slow, like wading. Behind the Dominion’s lines, a wagon of empty shackles has come up from the rear. Nobody will say who they’re for.',
       brief:
-        'Stillwater, Captain. Hallowmark’s great gaol. Behind those walls, two hundred wizards, making silence staffs by the gross. Take the gate. The Prefect is most anxious that the prisoners be kept safe. They are Dominion property now.',
+        'Stillwater, Captain. Stillmark’s great gaol. Behind those walls, two hundred wizards, making silence staffs by the gross. Take the gate. The Prefect is most anxious that the prisoners be kept safe. They are Dominion property now.',
       aside:
         'The causeway is narrow: three abreast. At the gate, crossbows. On the water, mist. Somewhere inside, a bell starts to ring.'
     },
@@ -729,7 +729,7 @@
     wardbreaker: {
       title: 'The Wardbreaker',
       act: 2,
-      text: 'You don’t wait for the Prefect. You break the ward-stones, open the cells, and walk out at the head of two hundred wizards, with your squad round you and your brass in the mere. Hallowmark and the Dominion both hunt you all the way west to the coast, and the Narrows, and the boats.\n\nAlbra takes them in, more or less. Wrenford grumbles and finds them rooms. In Hollowmere, they say, there’s a smith who makes silence staffs for nobody at all, and hangs one over his forge to remind him. The Dominion prints your face on a broadsheet. Hallowmark prints it too. It’s the only thing they have ever agreed on.',
+      text: 'You don’t wait for the Prefect. You break the ward-stones, open the cells, and walk out at the head of two hundred wizards, with your squad round you and your brass in the mere. Stillmark and the Dominion both hunt you all the way west to the coast, and the Narrows, and the boats.\n\nAlbra takes them in, more or less. Wrenford grumbles and finds them rooms. In Hollowmere, they say, there’s a smith who makes silence staffs for nobody at all, and hangs one over his forge to remind him. The Dominion prints your face on a broadsheet. Stillmark prints it too. It’s the only thing they have ever agreed on.',
       rank: 4
     },
     chains: {
@@ -786,7 +786,7 @@
   const TUSK = ['tusk_warrior', 'tusk_spear', 'tusk_hunter', 'tusk_guard', 'tusk_militia', 'tusk_boar'];
   // a fighter whose own art isn't in yet (the war-boars) stays out of the fight
   const hasArt = k => !!(window.Placeholders && Placeholders.real(k));
-  // the act you're in: its skirmishes (Act I the Tusk March, Act II the Hallowmark war)
+  // the act you're in: its skirmishes (Act I the Tusk March, Act II the Stillmark war)
   const list = s => (s.act === 3 ? MISSIONS3 : s.act === 2 ? MISSIONS2 : MISSIONS);
   const zoneOf = s => list(s)[Math.min(s.step, list(s).length - 1)].map;
   // every skirmish of the act won (step moves past the last one before its ending is chosen), no ending yet
@@ -886,7 +886,7 @@
     let h = `<div class="fl-card"><div class="fl-head"><div><div class="fl-title">⚔ The Front Lines</div><div class="fl-sub">${esc(ZONES[zoneOf(s)].name)} · Captain ${esc(heroName)}, conscript battle-mage of the Brazen Dominion</div></div><button class="ex-btn fl-x" data-f="close" title="Walk the March">✕</button></div>`;
     // the campaign
     h += `<div class="fl-track">`;
-    if (s.act === 2) h += `<div class="fl-act">Act II · The Hallowmark war</div>`;
+    if (s.act === 2) h += `<div class="fl-act">Act II · The Stillmark war</div>`;
     if (s.act === 3) h += `<div class="fl-act">Act III · The Greatspine</div>`;
     const L = list(s);
     L.forEach((m, i) => {
@@ -901,7 +901,7 @@
     }
     if (s.act === 3 && s.act2) {
       const E2 = ENDINGS[s.act2];
-      h += `<div class="fl-prev">Act II, the Hallowmark war: <b>${esc(E2.title)}</b></div>`;
+      h += `<div class="fl-prev">Act II, the Stillmark war: <b>${esc(E2.title)}</b></div>`;
     }
     if (s.ending) {
       const E = ENDINGS[s.ending];
@@ -932,7 +932,7 @@
         h += `<button class="ex-btn" data-f="recruit" title="The Dominion has plenty more conscripts">🧑‍🌾 Take on a conscript</button>`;
     } else {
       if (!s.act && ACT2_AFTER.includes(s.ending))
-        h += `<button class="ex-btn fl-go" data-f="act2" title="The Dominion turns on Hallowmark">📜 Act II: the Hallowmark war</button>`;
+        h += `<button class="ex-btn fl-go" data-f="act2" title="The Dominion turns on Stillmark">📜 Act II: the Stillmark war</button>`;
       if (s.act === 2 && ACT3_AFTER.includes(s.ending))
         h += `<button class="ex-btn fl-go" data-f="act3" title="The Dominion's sortie through the mountains">📜 Act III: the Greatspine</button>`;
       h += `<button class="ex-btn" data-f="again">↺ Begin the campaign again</button>`;
@@ -977,7 +977,7 @@
           'A conscript who goes down may die, or be carried off badly wounded and miss the next skirmish. Survivors grow into Veterans, Elites and Champions. A night in camp after each skirmish heals everyone a good deal. 🏳 Withdraw pulls your side out of a fight that’s going badly: you lose the skirmish, but nobody else falls.\n\n' +
           'The front pushes east: through the Mire, where the Tuskhold line is dug in, into the Hollin Scrub, where their soldiers fall back fighting, and on into the Hollin Holdings, their farms.\n\n' +
           'Your orders come from Battle-Mage Malachar and Prefect Sallow of the Brazen Creed. You can carry them out to the letter, or show the Tuskholders a little mercy. They notice. So does the Prefecture.\n\n' +
-          'Win the Dominion its ground on the March and, emboldened by the victory and stung by a slight, it turns west on Hallowmark (Act II). Hallowmark hates magic, and arms its soldiers with what its gaoled wizards are made to craft: a warden’s silence staff Silences you when it lands (your spells may fail), enchanted bolts unpick your ward, a captain’s warded plate takes 40% off magic strikes, and they all drink potions when they’re hurt. Let your squad’s steel deal with the captains.',
+          'Win the Dominion its ground on the March and, emboldened by the victory and stung by a slight, it turns west on Stillmark (Act II). Stillmark hates magic, and arms its soldiers with what its gaoled wizards are made to craft: a warden’s silence staff Silences you when it lands (your spells may fail), enchanted bolts unpick your ward, a captain’s warded plate takes 40% off magic strikes, and they all drink potions when they’re hurt. Let your squad’s steel deal with the captains.',
         [{ label: 'Back to camp', fn: () => openCamp() }]
       );
     }
@@ -1208,7 +1208,7 @@
           : (s.act === 3
               ? 'The mountain holds.'
               : s.act === 2
-                ? 'Hallowmark holds.'
+                ? 'Stillmark holds.'
                 : 'The Tuskholders hold.') + ' Your squad drags you back to the camp.') +
           lossNote +
           '\n\nMalachar says nothing at all, which is worse. You’ll go again when you’re ready.',
@@ -1306,7 +1306,7 @@
     say(
       'Westward',
       was +
-        '\n\nThe Dominion is drunk on it. At the victory feast in Varrow, Hallowmark’s envoy would not stand for the Creed, and left before the toasts; a week later a broadsheet in Hale called the Tusk March “a squabble over pigsties”. The Prefecture has taken it very personally. By midsummer the army that took the Tusk March is marching the other way, west, to the border of Hallowmark, where they hate magic and keep every wizard they catch behind wards. Supply wagons, Captain, or not, every mage is needed. Your squad is still yours. Your orders come from the same tent.',
+        '\n\nThe Dominion is drunk on it. At the victory feast in Varrow, Stillmark’s envoy would not stand for the Creed, and left before the toasts; a week later a broadsheet in Hale called the Tusk March “a squabble over pigsties”. The Prefecture has taken it very personally. By midsummer the army that took the Tusk March is marching the other way, west, to the border of Stillmark, where they hate magic and keep every wizard they catch behind wards. Supply wagons, Captain, or not, every mage is needed. Your squad is still yours. Your orders come from the same tent.',
       [
         {
           label: 'March west',

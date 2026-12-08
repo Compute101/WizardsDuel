@@ -129,7 +129,7 @@ choose, or spread your work, or pay gifts. Worth a sim later (`tools/`), like th
 
 ## Passage
 
-- **The Narrows Office** (the Harbourmaster): Halemouth 40 gold (2 days; Hallowmark: magic banned, baggage
+- **The Narrows Office** (the Harbourmaster): Halemouth 40 gold (2 days; Stillmark: magic banned, baggage
   searched), Brassmouth 70 (5 days; the Dominion drafts wizards), the Reaver Isles 90 (4 days). Varenne Trusted
   ×0.8, Cold ×1.5.
 - **The Sky Office** (the gnome): Grukmoot in the Tuskholds 250 gold (3 days aloft), Gimbal by the Long Loop 400
