@@ -341,10 +341,40 @@
     amCartShed: 0.55,
     amBuffer: 0.5,
     amBufferAngle: 0.5,
+    // Hallowmark's Stillwater Gaol (sheet 40; tools/mapgen/hallow_gaol.js)
+    hmGaolWall: 0.5,
+    hmGaolGate: 0.55,
+    hmCellBlock: 0.5,
+    hmWardStone: 0.4,
+    hmWorkhouse: 0.7,
+    // the Tusk March (sheet 39): the Tuskholders' farms, shrine, palisade and camp
+    tuskFarmhouse: 0.75,
+    tuskSty: 0.55,
+    tuskPigs: 0.4,
+    tuskBoar: 0.4,
+    tuskSpiralShrine: 0.55,
+    tuskPalisade: 0.5,
+    tuskGate: 0.55,
+    tuskStakes: 0.45,
+    tuskTotem: 0.45,
+    tuskTent: 0.55,
+    tuskMarker: 0.4,
+    // the Greatspine (sheet 41)
+    spWarnStone: 0.15,
+    spTrapRune: 0.2,
+    spHoldDoor: 0.3,
     // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
     // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
     wrLibrary: 0.8,
     wrChurch: 0.85,
+    // sheet 48: the colleges' chapels, towers and arches, the Wren's Nest, the Bird and Bell, the banners
+    wrChapel: 0.75,
+    wrTower: 0.7,
+    wrTowerLantern: 0.7,
+    wrInn: 0.75,
+    wrPub: 0.75,
+    wrArch: 0.42,
+    wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,
     wrProctors: 0.9,
@@ -432,6 +462,16 @@
     narrowsOffice: [{ w: 0.9, h: 0.3 }],
     // Wrenford (sheets 37–38)
     wrLibrary: [{ w: 0.92, h: 0.3 }],
+    wrChapel: [{ w: 0.9, h: 0.22 }],
+    wrTower: [{ w: 0.9, h: 0.1 }],
+    wrTowerLantern: [{ w: 0.9, h: 0.1 }],
+    wrInn: [{ ox: 0.45, w: 0.86, h: 0.3 }], // the sign hangs out past its east end
+    wrPub: [{ ox: 0.45, w: 0.86, h: 0.3 }],
+    wrArch: [
+      { ox: 0.19, w: 0.38, h: 22 },
+      { ox: 0.81, w: 0.38, h: 22 }
+    ], // you walk through its gateway
+    wrBanner: [{ ox: 0.5, w: 0.2, h: 10 }],
     wrChurch: [{ w: 0.92, h: 0.28 }],
     wrGateTower: [
       { ox: 0.15, w: 0.3, h: 0.25 },
@@ -481,6 +521,27 @@
       { ox: 0.92, w: 0.14, h: 0.3 }
     ], // its corner posts: the tracks run in under it
     amPaddock: [{ w: 1, h: 14 }],
+    hmGaolWall: [{ w: 1, h: 20 }],
+    hmGaolGate: [
+      { ox: 0.14, w: 0.28, h: 0.2 },
+      { ox: 0.86, w: 0.28, h: 0.2 }
+    ], // its towers: you walk in under the arch
+    hmCellBlock: [{ w: 0.98, h: 0.3 }],
+    hmWardStone: [{ w: 0.6, h: 0.2 }],
+    hmWorkhouse: [{ w: 0.9, h: 0.3 }],
+    tuskFarmhouse: [{ w: 0.92, h: 0.35 }],
+    tuskSty: [{ w: 0.9, h: 0.3 }],
+    tuskPigs: [{ w: 0.7, h: 0.3 }],
+    tuskBoar: [{ w: 0.6, h: 0.25 }],
+    tuskSpiralShrine: [{ w: 0.85, h: 0.35 }],
+    tuskPalisade: [{ w: 1, h: 20 }],
+    tuskGate: [{ w: 0.96, h: 0.2 }],
+    tuskStakes: [{ w: 0.9, h: 0.3 }],
+    tuskTotem: [{ w: 0.3, h: 0.08 }],
+    tuskTent: [{ w: 0.85, h: 0.3 }],
+    tuskMarker: [{ w: 0.3, h: 0.1 }],
+    spWarnStone: [{ w: 0.7, h: 0.15 }],
+    spHoldDoor: [{ w: 1, h: 0.25 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],
@@ -937,6 +998,25 @@
       [0.75, 0.12, 'lamp']
     ],
     amTurntable: [[0.32, 0.07, 'lamp']],
+    hmGaolGate: [
+      [0.2, 0.73, 'lamp'],
+      [0.78, 0.73, 'lamp'],
+      [0.16, 0.18],
+      [0.86, 0.18]
+    ],
+    tuskFarmhouse: [
+      [0.23, 0.63],
+      [0.82, 0.63]
+    ],
+    tuskGate: [
+      [0.23, 0.35, 'lamp'],
+      [0.78, 0.35, 'lamp']
+    ],
+    hmWorkhouse: [
+      [0.16, 0.56],
+      [0.49, 0.56],
+      [0.76, 0.73, 'lamp']
+    ],
     // Gilden (fractions of the piece's size)
     palace: [
       [0.5, 0.54],
@@ -978,6 +1058,39 @@
       [0.13, 0.71],
       [0.83, 0.71],
       [0.43, 0.86]
+    ],
+    wrChapel: [
+      [0.49, 0.5],
+      [0.49, 0.62]
+    ],
+    wrTower: [
+      [0.5, 0.56],
+      [0.5, 0.71],
+      [0.5, 0.86]
+    ],
+    wrTowerLantern: [
+      [0.5, 0.14, 'lamp'],
+      [0.5, 0.42],
+      [0.5, 0.56],
+      [0.5, 0.71],
+      [0.5, 0.86]
+    ],
+    wrInn: [
+      [0.16, 0.53],
+      [0.3, 0.53],
+      [0.46, 0.53],
+      [0.7, 0.53],
+      [0.15, 0.79],
+      [0.46, 0.79],
+      [0.21, 0.8, 'lamp'],
+      [0.38, 0.8, 'lamp']
+    ],
+    wrPub: [
+      [0.28, 0.42],
+      [0.63, 0.42],
+      [0.22, 0.76],
+      [0.67, 0.76],
+      [0.46, 0.61, 'lamp']
     ],
     wrGateTower: [
       [0.38, 0.46],
@@ -1367,6 +1480,9 @@
   const DOOR_AS = {
     wrLibrary: 'hall',
     wrChurch: 'temple',
+    wrChapel: 'chapel',
+    wrInn: 'tavern',
+    wrPub: 'tavern',
     wrSchools: 'townhouse',
     wrProctors: 'townhouse',
     wrLab: 'watchTower',
@@ -1375,7 +1491,8 @@
     wrHouse3: 'house1',
     saltPurse: 'tavern',
     charterhouse: 'countingHouse',
-    narrowsOffice: 'gdHouse5'
+    narrowsOffice: 'gdHouse5',
+    hmWorkhouse: 'forge' // the Stillwater Gaol's Workhouse: a forge room, as the slate house it replaced had a door
   };
   const doorBase = k => DOOR_AS[baseKind(k)] || baseKind(k);
   function lightsOf(kind) {

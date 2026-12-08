@@ -123,6 +123,7 @@
 
   // the Dominion's political officer, who stands beside Malachar and reads the Creed (no portrait yet)
   const PREFECT = 'Prefect Corvel Sallow';
+  const PREFECT_FACE = 'portraits/small/prefect.jpg'; // the user's portrait (portraits/prefect.png)
   // the three zones the front pushes through, west to east (each its own map, tools/mapgen/)
   const ZONES = {
     tusk_mire: { name: 'The Mire', spawn: 'camp' },
@@ -528,7 +529,7 @@
         [18, 23]
       ],
       foes: [
-        ['deep_warden', 1, 16, 29, 'Thane-Warden Ostra Gloomhelm'],
+        ['deep_thane', 1, 16, 29, 'Thane-Warden Ostra Gloomhelm'],
         ['deep_warden', 0, 12, 27],
         ['deep_bolter', 1, 20, 27],
         ['deep_bolter', 0, 11, 24],
@@ -1140,9 +1141,9 @@
     tusk_hunter: ['Hunter', 'orc', 'f'],
     tusk_guard: ['Hold-Warden', 'orc', 'f'],
     tusk_militia: ['Smallholder', 'orc'],
-    deep_warden: ['Warden', 'dwarf'],
-    deep_bolter: ['Bolter', 'dwarf'],
-    deep_delver: ['Delver', 'dwarf']
+    deep_warden: ['Warden', 'dwarf', 'm'], // the art: drab hoods are the men's (docs/frontlines-design.md)
+    deep_bolter: ['Bolter', 'dwarf', 'm'],
+    deep_delver: ['Delver', 'dwarf', 'm']
   };
   function foeName(key) {
     const N = window.Names,
@@ -1270,9 +1271,12 @@
     if (!c) return false;
     takeAway(c.name, 're-education');
     api.save();
-    say(PREFECT_TAKES.title, PREFECT_TAKES.text.replace('{who}', c.name), [
-      { label: 'To the camp', fn: () => openCamp() }
-    ]);
+    say(
+      PREFECT_TAKES.title,
+      PREFECT_TAKES.text.replace('{who}', c.name),
+      [{ label: 'To the camp', fn: () => openCamp() }],
+      PREFECT_FACE
+    );
     return true;
   }
   // Urzog beaten on the Hollin Road: what you do with him decides the ending

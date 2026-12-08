@@ -51,6 +51,10 @@ const LORE = {
     'A Seam in the Rock',
     'A line in the rock face, too straight to be natural. No handle. Cold air breathes out of it.'
   ],
+  trap: [
+    'A Carved Plate',
+    'A ring of stone set flush in the path, its grooves still faintly blue. This one has already gone off: the rock round it is scorched and split. There will be others.'
+  ],
   standard: ['A Dominion Standard', 'The crossed hammers, planted in the snow. Already it leans.']
 };
 
@@ -121,6 +125,14 @@ module.exports = function spine(rects, which) {
     m.place('rift', (mid(33) - 8) * T, 33 * T, { lore: 'stair', decal: true });
     for (const y of [3, 41]) m.place('bannerHammers', (mid(y) + 4) * T, y * T, { lore: 'standard' });
     if (has('spWarnStone')) m.place('spWarnStone', (mid(37) + 3) * T, 37 * T, { lore: 'warning' });
+    // old trap-plates set into the Rune Stair, long sprung: a warning of what's still live under the dust
+    if (has('spTrapRune'))
+      for (const [y, dx] of [
+        [27, -3],
+        [31, 3],
+        [35, -2]
+      ])
+        m.place('spTrapRune', (mid(y) + dx) * T, y * T + 20, { lore: 'trap', decal: true });
   }
   if (gorge && has('spHoldDoor')) m.place('spHoldDoor', (mid(41) - 5) * T, 41 * T, { lore: 'door' });
 

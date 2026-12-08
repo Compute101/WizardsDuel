@@ -126,6 +126,8 @@ module.exports = function tuskHoldings(rects) {
   if (has('tuskPalisade'))
     for (let y = 2 * T; y < m.H - T; y += 2 * T)
       if (Math.abs(y - (ROAD + 1) * T) > 2 * T) m.place('tuskPalisade', 54 * T + 30, y, { lore: 'palisade' });
+  // Hollin Hold's gate across the March Road, shut against the Dominion
+  if (has('tuskGate')) m.place('tuskGate', 53 * T, (ROAD + 2) * T + 10, { lore: 'palisade' });
 
   // ── the spiral shrine on the rise, ringed by the ancestor stones ──
   const SX = 45 * T,
