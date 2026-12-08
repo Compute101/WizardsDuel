@@ -6,6 +6,18 @@ you reach decides who joins you. Decided so far (the user): **Albran companions 
 its own** (`docs/frontlines-design.md`, "Companions: two sets"); everyone gathers at Corvanthe in a later chapter
 to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 
+**Decided (the user, December 2026):**
+- Named companions **never die** (struck down, wounded till a night's sleep); hirelings can.
+- The party is **you and 2 companions**, plus hirelings on the battlescape (more than three wizards on a side would
+  be too strong).
+- **Lead or Trust:** companions have their own AI, but you can take any of them over for the hard fights: the AI
+  makes wrong calls and doesn't know your plan.
+- **Malachar and Frederick** are the zeal endings' companions.
+- **Regard**, in the manner of Dragon Age's approval.
+- The **endings table** stands (Nettle's mother joins, not Nettle).
+- **Character interactions like Baldur's Gate II's** (the user enjoyed them most there): companions talk to each
+  other, not just to you (below).
+
 ## As it is now (December 2026)
 
 - **The list:** `allies` in the Explore save, at most `MAX_ALLIES` (2): `{key, name, level, hp, wizard}`.
@@ -68,12 +80,44 @@ Two kinds, treated differently:
 - **Combos** (later): pairs who fight well together get a line in `aiComboPick` style (Sylvara's Oakhide on
   Durin's front line, Corra's traps where the Tuskholder draws foes).
 
-### 5. Regard (light)
+### 4b. Lead or Trust (decided)
+
+Every companion has the AI (`teamChoose`) and a **Lead / Trust** toggle on their card in the field battle's
+panel (and **Lead all** for the whole party). A led companion's turn comes after yours each round: their move
+tiles, their own wheel (their signatures and plain spells, their bans), their target on the map. A trusted one is
+the team AI as now, with your Captain's orders. The toggle is remembered per companion between fights, so a player
+who always leads Durin needn't set it each time. Hirelings are always AI (orders only).
+
+### 5. Regard (Dragon Age style, decided)
 
 Each companion has a **regard** for you, −5..5, moved by your big choices: the Front Lines' zeal and mercy, a
 Gilden house you favour, the Delve's Heart, the forest year. It shows as a word (Wary / Steady / Warm / Devoted).
-Warm unlocks their quest; at −5 they leave (to their home, and can be won back). Kept light, the way the user
-wants the politics kept light: no romance, no long approval sums. ❓ Suggested: yes, a small number.
+Warm unlocks their quest; at −5 they leave (to their home, and can be won back). Like Dragon Age, each choice
+shows who noticed ("Corra approves", "Malachar disapproves") in a small line, and gifts can raise it a little
+(each companion likes a kind of thing: Durin ale and ore, Sylvara seeds and herbs, Malachar trophies, Corra
+anything from underground). Companions with clashing views pull against each other, so you can't please everyone:
+the zeal and mercy choices on the March are where that bites.
+
+### 5b. Character interactions (BG2 style, decided)
+
+What the user enjoyed most in Baldur's Gate II: the companions talking among themselves. Three kinds:
+- **Banter:** short exchanges between two companions (or a companion and you) that fire on their own while you
+  walk: a speech bubble over each in turn on the map (like the strollers' greetings, `drawGreetings`, at a
+  readable screen size), or the dialog box with both faces when it's longer. Triggered by a timer, the place
+  (Durin in a mine, Sylvara in the ruins, Corra in daylight), and what's just happened (a choice, a hard fight, a
+  companion struck down). Each pair has a short **thread** of 3–5 exchanges that runs in order across the game,
+  so a friendship or a feud grows: Durin and Sylvara (stone and root, grudging respect), Malachar and Corra (he'd
+  have hanged her), Wil / Nell and Frederick (the Creed versus a girl who saw what the Wound does), the
+  Spirit-Speaker and the staff-maker (two kinds of magic nobody taught in a university).
+- **Interjections:** at a story moment a companion speaks up, sometimes with a choice of their own (Corra at the
+  Deepgate, Sylvara at a burning wood, Malachar telling you to finish someone). Some change the outcome.
+- **Talks with you:** a companion who's Warm sometimes asks to talk at camp or an inn (their past, then their
+  quest), BG2's "can we speak?".
+- **Writing them:** each companion gets a voice sheet in this doc (how they speak, what they care about, what they
+  never say) before any lines are written, so their lines stay in character. Data, not code: banter as lists of
+  `{a, b, lines:[[who, text]…], when}` in a `js/companion_talk.js`, so writing more is just adding entries.
+- **Reacting to each other's regard:** two companions with a feud may refuse to share a party at the extremes
+  (BG2's fights in camp), but only after a warning exchange and never forcing one out for good.
 
 ### 6. Their own quests (later)
 
@@ -112,18 +156,22 @@ they ever appear in the duel roster (suggested: they don't).
 
 1. **Companions never die; Send home sends home.** Struck down → Wounded till a night's sleep; a `home` on each;
    the satchel lists those waiting. (Small, and fixes the worst of it now: losing Sylvara for good.)
-2. **They walk with you and talk.** The trail, tap to talk, lines per place kind for the four Albran ones.
+2. **They walk with you and talk to you.** The trail, tap to talk, lines per place kind for the four Albran ones.
 3. **Party and homes.** Swap at the Wren's Nest (and Elfhome, Stonedeep); the Narrows split (with the Front Lines'
    voyage).
-4. **Lead or Trust** in field battles, and growth by level.
+4. **Lead or Trust** in field battles (per companion and Lead all), and growth by level.
 5. **Front Lines companions by ending**, joining the next act's squad; the sergeant.
-6. **Regard**, then their quests.
+6. **Regard** with approval lines and gifts.
+7. **Banter and interjections:** the talk data file, voice sheets, the first pair threads (Durin and Sylvara,
+   then each new companion as they arrive).
+8. Their own quests.
 
-## ❓ Questions for the user
+## ❓ Still open
 
-1. **Never die** (struck down and wounded instead), with hirelings still mortal?
-2. **Party size:** you and 2 companions, plus hirelings on the battlescape?
-3. **Lead or Trust:** take a companion's turn yourself in field battles?
-4. **Malachar and Frederick** as companions after the zeal endings, or new Dominion characters?
-5. **Regard:** a small number that can make a companion leave, or no approval at all?
-6. The **endings table**: any you'd swap? (Especially Nettle: she's eleven, so her mother joins, not her.)
+1. **A led companion's casts:** you pick their spell and target; do they then cast it themselves (their level sets
+   how often it lands, no minigame), or do you play their minigame too? Suggested: they cast it themselves, so a
+   round is still one minigame, yours.
+2. **Banter frequency:** suggested about one exchange every 20–30 minutes of play, never two on one map visit,
+   and a 💬 in the satchel to say none for now.
+3. **Romance:** BG2 and Dragon Age both had it. Suggested: no (the game is played by children too), just
+   friendships and rivalries; or gated by `Profiles.canSee('age15')` if you want it later.
