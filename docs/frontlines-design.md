@@ -228,5 +228,7 @@ numbers, HP 46: a noble's black tricorn hood and a great hammer, who leads the D
 full figure and a head-and-shoulders portrait (`portraits/prefect.png`, his face on the Prefect's speeches,
 `PREFECT_FACE`). The deep dwarves' drab hoods are the men's, so their generated names are men's.
 The Stillwater Gaol's own pieces (sheet 40, `ruins40`: curtain wall, gatehouse, cell block, ward-stone, the
-Workhouse, which opens into a forge room) replace its stand-ins. Still wanted: the Tusk March's pieces (sheet 39)
-and the Greatspine's (sheet 41).
+Workhouse, which opens into a forge room) replace its stand-ins. The Tusk March's pieces (sheet 39, `ruins39`)
+are in all three Tusk maps: farmhouses, sties, pigs and boars in the Holdings with Hollin Hold's palisade down the
+east edge and its gatehouse (`tuskGate`, not in the brief) shut across the March Road; staggered breastworks, tents
+and war-totems on the Mire's Tuskhold line; way-markers in the Scrub. Still wanted: the Greatspine's (sheet 41).

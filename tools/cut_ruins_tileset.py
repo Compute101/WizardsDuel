@@ -1196,6 +1196,23 @@ RECTS47 = {
 }
 
 # Hallowmark's Stillwater Gaol (sheet 40, the user's): the Front Lines' Act II
+RECTS39 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'tuskFarmhouse': (6, 6, 598, 329),
+        'tuskSty': (612, 74, 279, 217),
+        'tuskPigs': (904, 104, 332, 165),
+        'tuskBoar': (1252, 85, 271, 186),
+        'tuskSpiralShrine': (18, 388, 453, 264),
+        'tuskPalisade': (495, 366, 419, 262),
+        'tuskGate': (938, 292, 586, 351),
+        'tuskStakes': (14, 735, 447, 248),
+        'tuskTotem': (500, 646, 160, 355),
+        'tuskTent': (705, 660, 485, 339),
+        'tuskMarker': (1280, 741, 158, 250),
+    }.items()
+}
+
 RECTS40 = {
     k: _pad(r, 4)
     for k, r in {
@@ -1458,6 +1475,16 @@ SHEETS = {
         ground=set(),
         out='ruins38',
         key='38',
+        clean=True,
+        holes=40,
+    ),
+    '39': dict(
+        src='tileset39_source.png',
+        bg=(15, 17, 25),
+        rects=RECTS39,
+        ground=set(),
+        out='ruins39',
+        key='39',
         clean=True,
         holes=40,
     ),

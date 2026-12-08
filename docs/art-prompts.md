@@ -136,7 +136,7 @@ rock at one side, glints of ore in the walls, a floor wide enough for a fight in
 
 ## 1d. The Front Lines: the Tuskholders (and the Dominion)
 
-> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), the war-boar included; the Prefect's portrait is `portraits/prefect.png` (`tools/make_portrait_thumbs.py`). Still wanted: the Tusk March's land pieces, sheet 39 (below). The prompts are kept for redraws.
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), the war-boar included; the Prefect's portrait is `portraits/prefect.png` (`tools/make_portrait_thumbs.py`). The Tusk March's land pieces arrived too (sheet 39, `ruins39`, placed by the three Tusk generators). The prompts are kept for redraws.
 
 The Tuskholders (`docs/frontlines-design.md`) are settled orcs, pig and vegetable farmers, skilled smiths, with a
 standing host of real soldiers in **good steel with bone and fur over it as ceremony, well made and well kept**
@@ -790,6 +790,8 @@ The greatest of the three Anvilfells holds of Albra's dwarves (`docs/badger-desi
 not ruined. Its sheets 42–45 (and two extra sheets of ore-cart track, 46–47), its backdrop and the Badgermaster's
 people have arrived (`docs/art-prompts-archive.md`, "Anvilmoot"); the Thane too. The map would be `tools/mapgen/anvilmoot.js`.
 
+> **Delivered (December 2026):** cut by `python3 tools/cut_ruins_tileset.py --sheet 39` into `ruins39` (pieces `tusk*`, sizes in `KIND_SCALE`), with a palisade gatehouse (`tuskGate`) the prompt didn't ask for, now shut across the March Road in the Holdings.
+
 **The Tusk March, sheet 39** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset39_source.png`; the Tusk generators place each piece once it's cut
 
 ```text
@@ -813,7 +815,7 @@ on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hun
 boar skull on a short post with a red spiral painted on it (tuskMarker).
 ```
 
-#### Wrenford's own art, still wanted (sheet 39)
+#### Wrenford's own art, still wanted (sheet 48)
 
 Sheets 37 and 38 arrived (December 2026) and are in: the Remnant Library, the University Church, the college
 gate towers, the Examination Schools, the Proctors' office, the Warded Laboratory, the town's houses from the
@@ -829,7 +831,7 @@ circles, the punt stage and punts, the sundial, lamp posts, a bookseller's stall
 | `stoneArch` (weathered) | the quad gateways of All Absent, Orrin and Lantern | `wrArch` |
 | `bannerP` (purple) | the University's banners at the Schools and the West Gate | `wrBanner` |
 
-**Sheet 39, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset39_source.png`
+**Sheet 48, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset48_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
@@ -847,7 +849,7 @@ low wall, carved, with an iron gate standing open; a tall banner on a pole in da
 open book.
 ```
 
-When it arrives: Claude cuts it (`RECTS39`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
+When it arrives: Claude cuts it (`RECTS48`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
 the stand-ins in `tools/mapgen/wrenford.js`.
 
 #### Gilden, third pass (sheets 35–36)

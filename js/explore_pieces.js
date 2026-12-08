@@ -347,6 +347,18 @@
     hmCellBlock: 0.5,
     hmWardStone: 0.4,
     hmWorkhouse: 0.7,
+    // the Tusk March (sheet 39): the Tuskholders' farms, shrine, palisade and camp
+    tuskFarmhouse: 0.75,
+    tuskSty: 0.55,
+    tuskPigs: 0.4,
+    tuskBoar: 0.4,
+    tuskSpiralShrine: 0.55,
+    tuskPalisade: 0.5,
+    tuskGate: 0.55,
+    tuskStakes: 0.45,
+    tuskTotem: 0.45,
+    tuskTent: 0.55,
+    tuskMarker: 0.4,
     // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
     // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
     wrLibrary: 0.8,
@@ -495,6 +507,17 @@
     hmCellBlock: [{ w: 0.98, h: 0.3 }],
     hmWardStone: [{ w: 0.6, h: 0.2 }],
     hmWorkhouse: [{ w: 0.9, h: 0.3 }],
+    tuskFarmhouse: [{ w: 0.92, h: 0.35 }],
+    tuskSty: [{ w: 0.9, h: 0.3 }],
+    tuskPigs: [{ w: 0.7, h: 0.3 }],
+    tuskBoar: [{ w: 0.6, h: 0.25 }],
+    tuskSpiralShrine: [{ w: 0.85, h: 0.35 }],
+    tuskPalisade: [{ w: 1, h: 20 }],
+    tuskGate: [{ w: 0.96, h: 0.2 }],
+    tuskStakes: [{ w: 0.9, h: 0.3 }],
+    tuskTotem: [{ w: 0.3, h: 0.08 }],
+    tuskTent: [{ w: 0.85, h: 0.3 }],
+    tuskMarker: [{ w: 0.3, h: 0.1 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],
@@ -956,6 +979,14 @@
       [0.78, 0.73, 'lamp'],
       [0.16, 0.18],
       [0.86, 0.18]
+    ],
+    tuskFarmhouse: [
+      [0.23, 0.63],
+      [0.82, 0.63]
+    ],
+    tuskGate: [
+      [0.23, 0.35, 'lamp'],
+      [0.78, 0.35, 'lamp']
     ],
     hmWorkhouse: [
       [0.16, 0.56],

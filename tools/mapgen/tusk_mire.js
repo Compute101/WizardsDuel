@@ -71,14 +71,21 @@ module.exports = function tuskMire(rects) {
 
   // ── the Tuskhold line (east): earthworks, and their own palisade once its art exists ──
   const OX = 44 * T;
-  for (let y = 3 * T; y < H - 3 * T; y += 56) {
-    if (Math.abs(y - 18 * T) < T) continue;
-    const k = has('tuskStakes')
-      ? 'tuskStakes'
-      : ['logs', 'efLog', 'rocks1', 'rocks2', 'boulder2'][Math.floor(m.r() * 5)];
-    m.place(k, OX + (m.r() - 0.5) * 40, y + 40, { lore: 'orcline' });
-  }
-  if (has('tuskTotem')) for (const y of [9, 27]) m.place('tuskTotem', OX + 70, y * T, { lore: 'orcline' });
+  if (has('tuskStakes')) {
+    // stake-and-hide breastworks two tiles apart, staggered, so the line can be crossed only by winding through it
+    let i = 0;
+    for (let y = 3 * T; y < H - 3 * T; y += 2 * T, i++) {
+      if (Math.abs(y - 18 * T) < 1.5 * T) continue;
+      m.place('tuskStakes', OX + (i % 2 ? 60 : -60) + (m.r() - 0.5) * 20, y + 40, { lore: 'orcline' });
+    }
+  } else
+    for (let y = 3 * T; y < H - 3 * T; y += 56) {
+      if (Math.abs(y - 18 * T) < T) continue;
+      const k = ['logs', 'efLog', 'rocks1', 'rocks2', 'boulder2'][Math.floor(m.r() * 5)];
+      m.place(k, OX + (m.r() - 0.5) * 40, y + 40, { lore: 'orcline' });
+    }
+  if (has('tuskTotem'))
+    for (const y of [12, 30]) m.place('tuskTotem', OX + 3 * T, y * T, { lore: 'orcline' });
   if (has('tuskTent'))
     for (const [x, y] of [
       [48, 8],
