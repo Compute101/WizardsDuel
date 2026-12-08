@@ -1594,6 +1594,15 @@
       blocked(x, y) || npcs.some(n => present(n) && Math.abs(n.x - x) < T / 2 && Math.abs(n.y - y) < T / 2),
     solid: (x, y) => solid(x, y),
     img: src => imgOf(src),
+    // a map piece drawn flat, centred on (x, y) and w wide, if its sheet is here (the Greatspine's trap-plates)
+    piece: (c, kind, x, y, w) => {
+      const q = rects[kind],
+        A = q && atlases[q[4]];
+      if (!A) return false;
+      const h = (q[3] * w) / q[2];
+      c.drawImage(A, q[0], q[1], q[2], q[3], x - w / 2, y - h / 2, w, h);
+      return true;
+    },
     heroSprite: () => chars[wizKeys[wizIdx]].sprite,
     homeElem: () => hero && hero.elem,
     root: () => el.root,
@@ -7389,7 +7398,8 @@
     'ruins37',
     'ruins38',
     'ruins40',
-    'ruins39'
+    'ruins39',
+    'ruins41'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};

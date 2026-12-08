@@ -359,6 +359,10 @@
     tuskTotem: 0.45,
     tuskTent: 0.55,
     tuskMarker: 0.4,
+    // the Greatspine (sheet 41)
+    spWarnStone: 0.15,
+    spTrapRune: 0.2,
+    spHoldDoor: 0.3,
     // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
     // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
     wrLibrary: 0.8,
@@ -518,6 +522,8 @@
     tuskTotem: [{ w: 0.3, h: 0.08 }],
     tuskTent: [{ w: 0.85, h: 0.3 }],
     tuskMarker: [{ w: 0.3, h: 0.1 }],
+    spWarnStone: [{ w: 0.7, h: 0.15 }],
+    spHoldDoor: [{ w: 1, h: 0.25 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],

@@ -1213,6 +1213,15 @@ RECTS39 = {
     }.items()
 }
 
+RECTS41 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'spWarnStone': (12, 38, 528, 711),
+        'spTrapRune': (553, 323, 653, 415),
+        'spHoldDoor': (1217, 20, 738, 722),
+    }.items()
+}
+
 RECTS40 = {
     k: _pad(r, 4)
     for k, r in {
@@ -1225,7 +1234,7 @@ RECTS40 = {
 }
 
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed'}
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone'}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
 SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
@@ -1495,6 +1504,16 @@ SHEETS = {
         ground=set(),
         out='ruins40',
         key='40',
+        clean=True,
+        holes=40,
+    ),
+    '41': dict(
+        src='tileset41_source.png',
+        bg=(14, 17, 23),
+        rects=RECTS41,
+        ground=set(),
+        out='ruins41',
+        key='41',
         clean=True,
         holes=40,
     ),

@@ -61,6 +61,10 @@
   ["rift",704,2112,{"lore":"stair","decal":1}],
   ["bannerHammers",2112,192,{"lore":"standard"}],
   ["bannerHammers",1728,2624,{"lore":"standard"}],
+  ["spWarnStone",1472,2368,{"lore":"warning"}],
+  ["spTrapRune",1152,1748,{"lore":"trap","decal":1}],
+  ["spTrapRune",1408,2004,{"lore":"trap","decal":1}],
+  ["spTrapRune",1088,2260,{"lore":"trap","decal":1}],
   ["boulder4",398.9,968.1,{"lore":"boulder"}],
   ["boulder3",1190.1,1099.8,{"lore":"boulder"}],
   ["rockSpire1",270.7,2744,{"lore":"spire"}],
@@ -1036,6 +1040,10 @@
   "door": [
    "A Seam in the Rock",
    "A line in the rock face, too straight to be natural. No handle. Cold air breathes out of it."
+  ],
+  "trap": [
+   "A Carved Plate",
+   "A ring of stone set flush in the path, its grooves still faintly blue. This one has already gone off: the rock round it is scorched and split. There will be others."
   ],
   "standard": [
    "A Dominion Standard",

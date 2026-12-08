@@ -231,4 +231,6 @@ The Stillwater Gaol's own pieces (sheet 40, `ruins40`: curtain wall, gatehouse, 
 Workhouse, which opens into a forge room) replace its stand-ins. The Tusk March's pieces (sheet 39, `ruins39`)
 are in all three Tusk maps: farmhouses, sties, pigs and boars in the Holdings with Hollin Hold's palisade down the
 east edge and its gatehouse (`tuskGate`, not in the brief) shut across the March Road; staggered breastworks, tents
-and war-totems on the Mire's Tuskhold line; way-markers in the Scrub. Still wanted: the Greatspine's (sheet 41).
+and war-totems on the Mire's Tuskhold line; way-markers in the Scrub. The Greatspine's (sheet 41, `ruins41`) are in too: the TURN BACK stone on the Low Pass,
+three spent trap-plates in the Rune Stair's floor (lore `trap`), the hold's hidden door in the Deepgate Gorge, and a
+sensed rune-mine in a field battle now shows its carved plate under the glowing ring (`api.piece`).

@@ -73,6 +73,7 @@
   ["wagonCovered",1024,852,{"lore":"camp"}],
   ["crate4",1216,936,{"lore":"camp"}],
   ["snowdrift",640,2560,{"lore":"ledge"}],
+  ["spHoldDoor",704,2624,{"lore":"door"}],
   ["rockSpire1",2825.3,1149.1,{"lore":"spire"}],
   ["boulder3",1615.9,1280,{"lore":"boulder"}],
   ["rockSpire2",2816.1,644.5,{"lore":"spire"}],
@@ -885,6 +886,10 @@
   "door": [
    "A Seam in the Rock",
    "A line in the rock face, too straight to be natural. No handle. Cold air breathes out of it."
+  ],
+  "trap": [
+   "A Carved Plate",
+   "A ring of stone set flush in the path, its grooves still faintly blue. This one has already gone off: the rock round it is scorched and split. There will be others."
   ],
   "standard": [
    "A Dominion Standard",

@@ -300,7 +300,7 @@ FLAME BE STILL over the arch (hmGaolGate); a long low cell block with narrow sil
 
 ## 1f. The Front Lines, Act III: the Greatspine
 
-> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), plus the Thane-Warden in a noble's tricorn hood (`deep_thane`), and the Prefect's full figure (`prefect.png`). Still wanted: the Greatspine's pieces, sheet 41 (below). The prompts are kept for redraws.
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), plus the Thane-Warden in a noble's tricorn hood (`deep_thane`), and the Prefect's full figure (`prefect.png`). The Greatspine's pieces arrived too (sheet 41, `ruins41`). The prompts are kept for redraws.
 
 The **deep dwarves** loathe daylight and set traps round their holds. Their look comes from the user's old game's
 "Mole" dwarves, **in words only: don't attach the old pixel art** (it would pull the new art toward the old style).
@@ -375,6 +375,8 @@ halo around the figure. Plain flat pure green (#00FF00) background, nothing else
 text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
 pixels tall.
 ```
+
+> **Delivered (December 2026):** cut by `python3 tools/cut_ruins_tileset.py --sheet 41` into `ruins41`: the warning stone on the Low Pass, three spent trap-plates set into the Rune Stair, the hold's door in the Deepgate Gorge, and the plate drawn under every rune-mine your side senses in a field battle.
 
 **The Greatspine's pieces, sheet 41** · attach `sprites/ruins/tileset_source.png` and `tileset18_source.png`; save as `sprites/ruins/tileset41_source.png`; `tools/mapgen/spine.js` leaves them out until they exist
 
