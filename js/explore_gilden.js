@@ -752,7 +752,7 @@
         'Vigdis Tidegrim smells the air as you pass. "Gaspard\'s list has you on it, little wizard. I\'ve drowned men from that list. They go quiet at the end."'
       ],
       quarrender: [
-        'A small gnome in a teal flight-coat and brass goggles, standing on a crate so he can look you in the eye. "Cogglesworth! Windwright, of Gimbaldry. No airship flies without an air mage aboard, holding up the wind under her, every hour of every crossing. I\'ve done the Varrow run ninety times." He tugs a goggle strap. "Quarrender rents me between ships. Mostly to make the other houses nervous."',
+        'A small gnome in a teal flight-coat and brass goggles, standing on a crate so he can look you in the eye. "Cogglesworth! Windwright, of Gimbaldry. No airship flies without an air mage aboard, holding up the wind under her, every hour of every crossing. I\'ve done the Long Loop ninety times, the long way round the Dominion, and I\'ll do it ninety more before I let a Prefect see my face." He tugs a goggle strap. "Quarrender rents me between ships. Mostly to make the other houses nervous."',
         "Cogglesworth peers at you over his goggles. \"Perpetua's cross with you. When I'm cross, the wind stops and starts and stops and starts on a person, until they can't stand up. It's called a gale. It's very unpleasant.\""
       ]
     }[h];
@@ -1155,8 +1155,8 @@
     ['the Reaver Isles', 4, Money.c(4) + Money.s(10), 'the Varg sea-toll covers Varenne ships only']
   ];
   const FLIGHTS = [
-    ['Varrow, over the Greatspine', 2, Money.c(12) + Money.s(10)],
-    ['Gimbal, Gimbaldry', 4, Money.c(20)]
+    ['Grukmoot, the Tuskholds', 3, Money.c(12) + Money.s(10)],
+    ['Gimbal, Gimbaldry, by the Long Loop', 6, Money.c(20)]
   ];
   const fare = (price, off) => Math.round((price * off) / Money.S) * Money.S; // to the shilling
   function harbourTalk(n, api) {
@@ -1187,7 +1187,7 @@
       off = v >= 6 ? 0.8 : v <= -3 ? 1.5 : 1;
     api.dialog(
       title(n, api),
-      'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Hallowmark, and the price is the price." He spins a little brass globe. "Next ship due in from Varrow on the east wind."\n\n' +
+      'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Hallowmark, never within a day\'s flight of the Dominion, and the price is the price." He spins a little brass globe and taps the long way round it, east over the Wolf Sea and down through the Tuskholds. "The Dominion drafts anyone useful, and a gnome who can hold up an airship is very useful. So we go the long way. Next ship due in from Tuskhaven on the east wind."\n\n' +
         FLIGHTS.map(
           ([to, days, price]) => '• ' + to + ': ' + days + ' days aloft, ' + Money.say(fare(price, off))
         ).join('\n') +

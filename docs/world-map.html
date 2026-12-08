@@ -1101,11 +1101,12 @@ aside li {
     addLink(a, b, Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / (DAY * 2))), 'ship');
   });
   const PASSES = [N.deepgate.p, N.highwatch.p, N.ashpass.p];
-  // Gnome airships never fly over Hallowmark (magic is banned there) and come no further north than Gilden: the
-  // northern run crosses the Greatspine to Varrow and Brassmouth, then the Wolf Sea.
+  // Gnome airships never fly over Hallowmark (magic is banned there) nor near the Brazen Dominion (it would draft
+  // their air mages), and come no further north than Gilden: the northern run, the Long Loop, crosses the
+  // Greatspine to the Concord, goes north through the Tuskholds and over the Wolf Sea.
   const SKY = [
     ...['lumen', 'brassgate', 'ember', 'hrakka', 'grukmoot', 'narrowgate'].map(k => [N.gimbal.p, N[k].p]),
-    [N.gimbal.p, [1300, 1440], N.varrow.p, N.brassmouth.p, N.gilden.p]
+    [N.gimbal.p, N.brassgate.p, N.grukmoot.p, N.tuskhaven.p, N.gilden.p]
   ];
   const SEA_LANES = [
     [N.saltreach.p, [820, 340], [600, 400], [-250, 450]],

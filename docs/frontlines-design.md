@@ -214,6 +214,17 @@ The user's idea: work the Front Lines into the real game. You sail from Gilden t
 press gangs come after you. This section turns the "Press gangs" bullet above into steps. **Open questions are
 marked ❓**; each has a suggested answer the user can overrule.
 
+**Decided (the user, December 2026):**
+- **No airships.** The gnomes keep well away from the Dominion for fear of being conscripted themselves (an air mage
+  who can hold up an airship is just what its armies want), so the only way there is by sea. Their airships fly
+  the Long Loop instead, through the Concord and the Tuskholds (`docs/world-design.md`; the Sky Office's fares in
+  `js/explore_gilden.js` changed with it).
+- **Both ways in:** pressed by a gang, or signing up with the recruiter, who then ships you to the front free.
+- **Notice always catches you in the end.**
+- **Albran companions stay in Albra.** The user wants a reason to pick different companions: some are with you
+  in Albra, others only on the Mainland. They all head for Corvanthe in the end, to go into the Wound together,
+  but that's a later chapter.
+
 ### The route
 
 **Gilden → (by sea, 5 days) → Brassmouth → (the Brass Road, 3 days) → Varrow → (the March Road, 2 days) →
@@ -255,17 +266,36 @@ that the Dominion is a place you can visit but not wander for long; going home l
 ### Signing up instead
 
 A **Dominion recruiter** in Gilden (on the quay by the Narrows Office, a brass-buttoned officer) offers a
-battle-mage's commission for good silver and free passage. Signing skips the press gangs and starts Act I
+battle-mage's commission for good silver and free passage (decided: they carry you to the front for nothing, on a
+Dominion troopship, so no press gangs on the way). Signing skips the press gangs and starts Act I
 straight away, with a little more pay and a little less of the Prefect's suspicion (`zeal` +1 at the start?).
 The player who signs is choosing the Dominion's side up front; the story then works to change their mind.
+
+### Companions: two sets (decided)
+
+Albran companions (Sylvara, Durin, Wil / Nell, Clemency…) **don't cross the Narrows**: they stay in Albra and
+you're on your own when you sail. The Mainland has **its own companions**, met there, who in turn don't come back
+to Albra with you (until the Corvanthe chapter, when everyone you've gathered converges on the city to go into the
+Wound). So who you can take depends on which side of the Narrows you're on, and picking them is a real choice.
+
+- **Saved as one list, with a home:** each companion in `allies` gets `home: 'albra' | 'mainland'`; the satchel's
+  Companions tab shows those on your side and lists the others as "waiting in Albra" / "on the Mainland"
+  (greyed out, with a line on where they are). Crossing the Narrows swaps who walks with you.
+- **Mainland companions from the Front Lines** (candidates, ❓ for the user): the **best surviving conscript** of
+  your squad (the one who lived through the most, by name), **Nettle** the hedge-witch's daughter (Act II), a
+  **Tuskhold companion** after the Turned Coat (a hold-warden or one of Urzog's apprentices), **Corra** the deep
+  dwarf after the Deep Stair (Act III), and **Rook**, if the pressed-friend hook is used.
+- **In the campaign itself** your squad is your company; Mainland companions you already have could join the squad
+  as extra seats (❓ or stay out, since you were pressed alone).
+- **Letters home:** Albran companions write now and then while you're away (flavour, and a reminder they're
+  waiting).
 
 ### What happens to your things when you're conscripted
 
 ❓ **Suggested:** the Prefecture takes your purse and potions "into safe keeping" (given back if you leave on good
-terms, lost if you desert or turn coat); your companions (Sylvara, Durin, Wil / Nell…) aren't with you, as you
-were taken alone: they wait in Albra and send letters. Your horse stays at the Salt Purse's stable. Your own
-wizard, HP, magic and wounds carry on into the squad battles (one HP pool, as the Moriquende and the Delve do).
-Too-tired rules apply in camp too, and a night in camp counts as sleep.
+terms, lost if you desert or turn coat). Your horse stays at the Salt Purse's stable. Your own wizard, HP, magic
+and wounds carry on into the squad battles (one HP pool, as the Moriquende and the Delve do). Too-tired rules
+apply in camp too, and a night in camp counts as sleep. If you signed up, you keep your purse.
 
 ### Getting home
 
@@ -294,7 +324,7 @@ companion?) go through the usual `earnTopper` and companions.
 
 1. **The voyage:** a **Mainland sea chart** (a second world map, `maps/world_mainland.json`, drawn by `WorldInk`
    like Albra's: just the Wolf Sea's south coast, Brassmouth, Varrow, Steppegate at first), passage from the
-   Narrows Office, the journey run by the road code at sea (`ROADS` entries with `region:'sea'`, a sea `THREATS`
+   Narrows Office, the recruiter's free troopship, the journey run by the road code at sea (`ROADS` entries with `region:'sea'`, a sea `THREATS`
    table: pressing cutter, Varg raiders through `Sailing` or a deck fight, storms, quiet things). Arriving drops
    you in Brassmouth.
 2. **Press gangs:** the meeting dialog (papers, hide, pay, fight, run), the fight on `bt_deck` / `bt_road`, the
@@ -304,7 +334,8 @@ companion?) go through the usual `earnTopper` and companions.
 3. **Brassmouth:** a walkable port map (generator from Gilden's harbour pieces until its own art; the Brass
    Shilling tavern, the recruiter, the Prefecture's customs shed, a ship home), and the roads to Varrow and the
    front (Varrow can be a stop with no map at first, like Stonedeep).
-4. **Getting home** from every ending, with rewards and the possessions rule above.
+4. **Getting home** from every ending, with rewards and the possessions rule above; **companions by side of the
+   Narrows** (`home` on each ally, the satchel's two lists) and the first Mainland companions from the campaign.
 5. **Hooks:** the recruiter in Gilden, the letter from a pressed friend, Frederick in Brassmouth.
 6. Later: walking Varrow, the Tuskholds after the Turned Coat, Hallowmark's witch-finders and the prison escape.
 
@@ -316,15 +347,15 @@ severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art
 
 ### ❓ Questions for the user
 
-1. **Sea or sky or both?** The gnome airship to Varrow (the Sky Office, 250) skips the sea but lands you in the
-   capital under the Prefecture's eye. Suggested: sea first, airship later.
-2. **Is conscription the only way in,** or can a player sign up with the recruiter? Suggested: both.
-3. **Can you wander the Dominion free,** or does Notice always catch you in the end? Suggested: Notice catches you.
-4. **What's taken from you** when pressed (above), and do companions come? Suggested: alone, purse held.
-5. **When in the story?** After Finals, like the Moriquende and the Delve? Suggested: after Finals, with the
+Answered: sea only (no airships), both ways in, Notice catches you, Albran companions stay home. Still open:
+
+1. **What's taken from you** when pressed (above)? Suggested: purse and potions held, given back on good terms.
+2. **When in the story?** After Finals, like the Moriquende and the Delve? Suggested: after Finals, with the
    Gilden passage open.
-6. **The sea fight:** a full sailing run (Varg raiders) on the way, or only dialog and a deck fight? Suggested:
+3. **The sea fight:** a full sailing run (Varg raiders) on the way, or only dialog and a deck fight? Suggested:
    deck fight for the press cutter, the sailing minigame as an optional "outrun her" choice.
+4. **Which Mainland companions?** The candidates above (your best conscript, Nettle, a Tuskholder, Corra, Rook),
+   and do any you already have join your squad in the campaign?
 
 ## Still to do
 

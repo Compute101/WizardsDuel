@@ -209,8 +209,9 @@ meet → Gilden), and goes out to **the Brazen Dominion** (the best customer, pa
 **the gnome airships**, overland **through the Tuskholds**, and on **trading ships far and wide**. Never to
 Hallowmark, which would burn it. Gilden pays the Varg pirates a yearly sea-toll.
 - **The gnome airships** never fly over Hallowmark and come **no further north than Gilden**, Albra's only
-  skyport (too dangerous for Wrenford): their northern run crosses the Greatspine to Varrow and Brassmouth, then
-  the Wolf Sea.
+  skyport (too dangerous for Wrenford): their northern run, **the Long Loop**, crosses the Greatspine to the Concord,
+  goes north through the Tuskholds and over the Wolf Sea. **They never go near the Brazen Dominion** (the user,
+  December 2026): it would conscript their air mages, so the Mainland's war has no airships.
 - **The Pale of Ferryhythe:** Hallowmark holds Ferryhythe and a few miles round it, on Albra's own coast, as a
   foothold (for two hundred years). Magic is banned inside the Pale, everyone off the ferry is searched, and no
   airship may land there, which is why they fly on to Gilden.
@@ -265,6 +266,9 @@ the world a shape and a few quests.
   prison-escape minigame in Hallowmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
+- **Companions on each side of the Narrows** (the user, December 2026): companions met in Albra stay in Albra,
+  and the Mainland has its own, so who you can take depends on where you are. Everyone gathers at Corvanthe in a
+  later chapter, to go into the Wound together (`docs/frontlines-design.md`, "Companions: two sets").
 - **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will
   really resist. The player finds out and foils it somehow, for instance by **sinking their ships** (a fleet
   gathering in a Dominion port, or crossing the Narrows; Gilden, Captain Crake and the sailing minigame are the
