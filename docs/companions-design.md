@@ -166,12 +166,10 @@ they ever appear in the duel roster (suggested: they don't).
    then each new companion as they arrive).
 8. Their own quests.
 
-## ❓ Still open
+## Answered (December 2026)
 
-1. **A led companion's casts:** you pick their spell and target; do they then cast it themselves (their level sets
-   how often it lands, no minigame), or do you play their minigame too? Suggested: they cast it themselves, so a
-   round is still one minigame, yours.
-2. **Banter frequency:** suggested about one exchange every 20–30 minutes of play, never two on one map visit,
-   and a 💬 in the satchel to say none for now.
-3. **Romance:** BG2 and Dragon Age both had it. Suggested: no (the game is played by children too), just
-   friendships and rivalries; or gated by `Profiles.canSee('age15')` if you want it later.
+1. **A led companion's casts:** you pick their spell and target; they cast it themselves, with no minigame. Whether
+   it lands, and how well, is set by their level and the spell's difficulty.
+2. **Banter frequency:** about one exchange every 20–30 minutes of play, never two on one map visit, and a 💬 in
+   the satchel to say none for now.
+3. **Romance:** none for now; friendships and rivalries only.
