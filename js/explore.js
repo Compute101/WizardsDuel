@@ -265,7 +265,13 @@
   function sleep(frac) {
     const key = wizKeys[wizIdx];
     vit[key] = Math.max(hpOf(key), Math.ceil(maxHp(key) * frac));
-    if (frac >= 1) allies.forEach(a => (a.hp = null));
+    // the party rests together: everyone comes up to at least the same share of their HP as you
+    allies.forEach(a => {
+      if (a.hp == null) return;
+      const mx = allyMax(a),
+        hp = Math.max(a.hp, Math.ceil(mx * frac));
+      a.hp = hp >= mx ? null : hp;
+    });
     mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;

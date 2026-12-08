@@ -151,6 +151,11 @@ Urzog's `URZOG` registered at runtime), `fighters.json` entries for the fighter 
 `docs/art-prompts.md`, stand-ins registered in `js/placeholders.js`), and balance with `tools/balance.html` if
 they ever appear in the duel roster (suggested: they don't).
 
+### 7. Companions' packs (later, the user's)
+
+Potions should heal companions too. The plan: each companion carries a small inventory you can give things to:
+potions they drink (in a fight, or when you tell them), and perhaps other items later. Not for now.
+
 ## Build order
 
 1. **Companions never die; Send home sends home.** Struck down → Wounded till a night's sleep; a `home` on each;
@@ -178,6 +183,8 @@ they ever appear in the duel roster (suggested: they don't).
   and they leave for good. The satchel's **Waiting for you** lists them with where; **Bring along** works when
   you're at one of their homes and the party has room. Homes: Sylvara Elfhome or Wrenford, Durin and Wil / Nell
   Wrenford (the Wren's Nest; Stonedeep has no map yet).
+- **Resting heals the whole party alike** (the user's rule): a sleep brings every ally up to at least the same share
+  of their HP as it brings you (an inn to full, a camp to 60%), in `sleep`.
 - **Joining when the party's full** (`joinParty`, behind `addAlly`): a companion goes to wait at their home
   instead of making a third in the party.
 - Tested in the browser: Sylvara and a gleaner at 1 HP in a Cindergate Echo fight (Sylvara struck down at 16 / 64
