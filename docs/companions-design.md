@@ -191,6 +191,30 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
   and Wounded, the gleaner gone, Sylvara on her feet after sleeping); Durin joining a full party waits; Send home
   and Bring along in Wrenford. Test hooks `Explore._allies()`, `_waiting()`.
 
+## As built (step 2, December 2026)
+
+- **Walking with you:** every ally (companions and hirelings alike) follows you on the map along your trail
+  (`trail`, `trailAt`, `updateParty` in `js/explore.js`), `PARTY_GAP` 46 px apart, stopping when you stop and
+  facing you; a Wounded one limps (an uneven bob and lean) `PARTY_LIMP` further back. They arrive beside you on a
+  new map or in a room (`besideYou`), come indoors with you, and are drawn y-sorted with everything else
+  (`drawAlly`: their battle sprite, a made wizard's staff glow). Hidden during scenes (a field battle draws them
+  itself, a lecture seats you), on battle maps and while you sit. They walk your footprints, so they never block.
+- **Talking:** tap one (`partyAt` in the map's pointerdown) or 💬 by their name in the satchel (`talkAlly`): the
+  close-up camera, their face, and a line from `js/explore_party.js` (`ExploreParty.talk`). In order: how they
+  are if Wounded; else the newest **deed** they haven't spoken of; else a line for the **place kind**
+  (`placeKind`: wrenford, hollowmere, road (the Corvanthe Road and the wayside inns), ruins (the outer sectors),
+  wound (the inner districts), drowned (the Drowned Quarter and the Sunken Harbour: Wil / Nell's sister), elfhome,
+  gilden, anvilmoot, tavern (an inn or tavern room), march (the Front Lines' maps), any), with a general line now
+  and then and never the same line twice running. Sylvara, Durin and Wil / Nell have their own voices; hirelings
+  (gleaners, the war badger) have a few lines of their own.
+- **Deeds** (`deeds` in the save, newest last, `noteDeed`; `api.deed(id)` for other files): `graduate`, `crew` (a
+  warband broken), `forest_<ending>`, `mine_<0–3>` (the Delve's name by rank), `ashgrove` (the Year's finale).
+  Each companion keeps `heard` and speaks of the newest unheard deed they have a line for, once.
+- Tested in the browser: followers in Wrenford and Cindergate, tapping Sylvara, deed lines, place lines, a
+  Wounded line. Test hooks `Explore._party()`, `_talkAlly(i)`, `_deeds()`.
+- Still to do in this step: more lines per place (about 3 a kind now, up to 6), and the Front Lines' companions'
+  voices when they exist.
+
 ## Answered (December 2026)
 
 1. **A led companion's casts:** you pick their spell and target; they cast it themselves, with no minigame. Whether
