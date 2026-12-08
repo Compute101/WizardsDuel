@@ -237,34 +237,98 @@ different shape from the Unquiet:
   stairs. A reason not to linger.
 
 
-## Missions (a campaign of eight)
+## Missions (a campaign of twelve)
 
 Each map is hand built and scored: knights lost, time, Stillness left, side objectives. A knight who
 falls is gone for the rest of the campaign; replacements are green.
 
-1. **The Bone Gate?** (tutorial): reach a shrine down one long corridor. Shades only. Teaches Vigil and
-   bearing down.
-2. **Consecrate the Crossing:** hold a four-way junction for 3 minutes while shades come up shafts on
-   three sides. Teaches facing and back to back.
-3. **The Lamplit Way:** light six old braziers of the Hierarchy's (they were here first, centuries
-   ago); each lit one lights its room for good. Wailers appear, and the first bound dead.
-4. **The Sealed Ossuary:** seal four doors to close off a wing, with only three seals. Find the fourth
-   way: collapse a passage with Holy Fire on a cracked roof, or hold it. **The handover:** as the
+**Why not the board game's own missions** (the user asked, December 2026, whether these could be a
+reskin of the old corridor-squad board game's missions): its missions and maps are that game's own
+levels, so the campaign doesn't copy them, renamed or not. It uses the same *kinds* of objective that
+make the genre tense (get through, hold for a time, burn a room, carry something out, rescue, a last
+stand, kill a leader), in maps and a story of the Gravemarches' own.
+
+### The kinds of mission
+
+| Kind | Win | What makes it tense |
+|---|---|---|
+| **Reach** | a knight stands on the shrine | moving means leaving passages unwatched |
+| **Hold** | survive a timer on the anchor | more doorways than staves |
+| **Burn** | Holy Fire a room (the Censer must get there alive) | one knight carries the whole mission |
+| **Carry** | bring a thing back to the landing | the carrier can't fire, so others guard them |
+| **Rescue** | reach the living, bring them out | the rescued walk slowly and can't fight |
+| **Ward** | seal or light several places, any order | the lance splits up, or goes round slowly |
+| **Hunt** | lay one named foe | it moves, and it has a pack round it |
+| **Stand** | the last N knights, as long as you can | scored by minutes, no win |
+
+Every mission uses one kind (at most two), so it's clear what wins.
+
+### The campaign
+
+**Act I: Mary's lance (missions 1–4).** Mary leads; you're the fifth knight.
+
+1. **The Bone Gate?** (Reach, tutorial; built). One long corridor to a shrine, side passages, shades
+   only. Teaches Vigil and bearing down.
+2. **Consecrate the Crossing** (Hold; built). A 5×5 room with eight doorways, held 3 minutes while
+   shades come up nine shafts. More doors than staves: the Reliquary tells you which door to face.
+3. **The Lamplit Way** (Ward). Light six old braziers of the Hierarchy's (they were here first,
+   centuries ago), in any order; each lit one lights its room for good and no shade rises within
+   it. Wailers first appear, and the first bound dead. *New:* lit rooms as safe ground; a choice of
+   route.
+4. **The Sealed Ossuary** (Ward + Hold). Seal four doors to close off a wing, with only three seals.
+   Find the fourth way: collapse a passage with Holy Fire on a cracked roof, or hold it. The first
+   ossuary walls (two short runs, drawn plainly and named in the briefing). **The handover:** as the
    Translation opens, Mary holds the last door alone so the lance gets out; she comes home wounded and
    is sent back to Lumen, and gives you the lance and her Reliquary. From here you're the sergeant.
-5. **Reliquary Lost:** a lance went missing. Find its Preceptor's reliquary; until you do, your own
-   Reliquary is jammed (no cold spots on the map).
-6. **The Revenant Knights:** the missing lance, risen. Revenants in corridors full of ossuary walls.
-7. **Down the Mourne Stair:** two levels; the second is flooded (slow knights, ghosts unaffected).
-8. **The Grave-lord:** lay the old necromancer in his tomb, with the Lord of Barrowcourt's own
-   necromancers coming down to stop you and the Unquiet hunting everyone.
 
-Between them, missions where the necromancers are the target: **Unbinding** (kill the necromancer who
-has bound a pack of shades before he leads them up into a village) and **Burn the Charnel House** (Holy
-Fire the raising-pits while the Alarm climbs).
+**Act II: your lance (missions 5–8).** You lead, choose who goes where, and the Gravemarches answer.
 
-Later: a **skirmish** mode with generated maps (rooms and corridors from a seed, like the city maps),
-and a "last stand" endless mode scored by minutes survived.
+5. **Bells for the Living** (Rescue). Villagers who hid in the catacomb from the Lord of Barrowcourt's
+   levy are trapped in a chapel crypt. Reach them; lead four of them back to the landing (they walk at
+   half pace, panic and run if a shade gets close, and can't be Stilled). *New:* escorting.
+6. **Reliquary Lost** (Carry). A lance went missing. Find its Preceptor's reliquary; until you do, your
+   own Reliquary is jammed (no cold spots on the map), so the way in is played blind and the way out
+   with the full picture. The carrier can't fire.
+7. **Burn the Charnel House** (Burn). The necromancers' raising-pits. Get the Censer-bearer to the pits
+   and Holy Fire all three while the Alarm climbs (every shot fired raises it; at full, the bound
+   dead come). *New:* the Alarm, so a quiet approach pays.
+8. **Unbinding** (Hunt). A necromancer has bound a pack of shades and is leading them up toward a
+   village. Catch him in the tunnels before he reaches the stair out (he moves, retreats behind his
+   pack and sets shades on the knights he can see). *New:* a moving target and a clock that is his
+   walk, not a timer.
+
+**Act III: the deep (missions 9–12).**
+
+9. **The Revenant Knights** (Reach). The missing lance, risen: Revenants in plate who soak bolts and
+   come on through the ossuary walls that line this level (the one mission built around them, named
+   in the briefing). Lay their Preceptor at the far end so they rest.
+10. **Down the Mourne Stair** (Reach then Hold). Two levels. On the first, reach the stair; on the
+    second, flooded, hold the stair's foot while the Translation is anchored below (knights wade at
+    half pace, ghosts don't).
+11. **The Last Vigil** (Stand). The Translation fails and the lance is cut off; it holds a chapel
+    until Lumen can find them again. However many knights are left from the campaign come; scored by
+    minutes, the campaign goes on whatever the score, but the knights you lose here are lost.
+12. **The Grave-lord** (Hunt + Burn). Lay the old necromancer in his tomb, with the Lord of
+    Barrowcourt's own necromancers coming down to stop you and the Unquiet hunting everyone. Three
+    sides in one map: the necromancers fight the Unquiet too.
+
+### Between missions
+
+- **The roll of the lance:** who's alive, their wounds, a green replacement for each knight lost.
+- **Choosing who goes:** from mission 5 you pick which knight carries the Censer, the Reliquary and
+  the heavy stave (once each exists).
+- **Replays:** any won mission can be played again for a better score, nothing lost.
+
+### Later
+
+A **skirmish** mode with generated maps (rooms and corridors from a seed, like the city maps), one of
+the mission kinds above at random, and **Last Vigil** as an endless mode on its own.
+
+### Sim targets (every mission)
+
+The careless bot loses most missions from 2 on; the careful bot wins about 60–70% (Bone Gate is meant
+to be easy). Each new kind gets a bot rule in `tools/catacomb_sim.js` (the carrier guarded, villagers
+kept behind the lance, the Censer kept in the middle).
 
 ## Tie-ins with what exists
 
