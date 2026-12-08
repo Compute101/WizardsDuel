@@ -41,7 +41,10 @@
     potion: 10, // a pedlar's potion
     shrineHeal: 0.15, // a wayside shrine: this much of your HP, for an hour's rest
     stormHours: 2,
-    lameHours: 3
+    lameHours: 3,
+    rockfallHours: 2, // clearing a rockfall off the Moot Stair
+    badgerHours: 1, // waiting for a wild King Badger to amble off the path
+    badgerKnock: 0.1 // edging past one that won't have it: this much of your HP
   };
   // every road on maps/world.json, by its two ends (sorted): how dangerous, what lives along it, its name
   const ROADS = {
@@ -51,6 +54,8 @@
     'lantern|moriquende': { danger: 2, region: 'wild', name: 'the West Road' },
     'copperhythe|hollowmere': { danger: 2, region: 'hills', name: 'the Copper Road' },
     'copperhythe|stonedeep': { danger: 3, region: 'mountain', name: 'the Anvil Path' },
+    'copperhythe|vargsdelve': { danger: 2, region: 'hills', name: 'the Copper Road' },
+    'anvilmoot|vargsdelve': { danger: 2, region: 'fells', name: 'the Moot Stair' },
     'chepstead|hollowmere': { danger: 2, region: 'ore', name: 'the Ore Road' },
     'chepstead|gilden': { danger: 1, region: 'ore', name: 'the Ore Road' },
     'corvanthe_road|hollowmere': { danger: 2, region: 'east', name: 'the Corvanthe Road' },
@@ -83,6 +88,12 @@
     mountain: [
       ['goblins', 2],
       ['wight', 2],
+      ['robbers', 1]
+    ],
+    // the Moot Stair, Anvilmoot's own road: goblins after the hold's badger cubs, and the odd wight
+    fells: [
+      ['goblins', 3],
+      ['wight', 1],
       ['robbers', 1]
     ],
     ore: [['robbers', 4]],
@@ -125,8 +136,13 @@
     ['storm', 2],
     ['lame', 2],
     ['find', 2],
-    ['stranger', 3]
+    ['stranger', 3],
+    // the Moot Stair's own (REGION_ONLY)
+    ['patrol', 4],
+    ['badger', 3],
+    ['rockfall', 2]
   ];
+  const REGION_ONLY = { patrol: ['fells'], badger: ['fells'], rockfall: ['fells'] };
 
   // ── strangers: one meeting each, the start of a quest that's still to be written (recorded in
   //    quests.road.met[id] = the day you met; their stories come later) ──
@@ -137,7 +153,7 @@
       text: 'A woman in the University\'s grey, a lantern hooked to her pack, unlit at noon, is walking a girl of about nine toward Wrenford. The child keeps looking back the way they came.\n\n"Her mother\'s kettle boiled over and froze in the same breath," the Finder says, quietly, so the girl won\'t hear. "That\'s how it starts. They\'ll want her at the University before the Gilden houses hear of it." She looks you over. "You were found too, weren\'t you? Somebody walked you down a road like this one."'
     },
     courier: {
-      regions: ['hills', 'mountain'],
+      regions: ['hills', 'mountain', 'fells'],
       title: 'A Courier from Anvilmoot',
       text: 'A dwarf in a waxed cloak, a sealed iron case chained to his wrist, stops you with a raised hand. "Is the path clear to Copperhythe? Goblins, wights, anything?" He doesn\'t say what\'s in the case, and he doesn\'t let go of it. "If anyone asks after a courier with the Thane\'s seal, you never saw one."'
     },
@@ -194,6 +210,11 @@
       "A dwarf herder says the stone has been restless on the Anvil Path: rockfalls, and shapes moving in the scree that aren't rocks.",
       'A pair of delvers coming down say the Thane has given someone leave to cut a new mine in the Greyhorn, and nobody thinks it will end well.'
     ],
+    fells: [
+      'A Varg ore carter coming down says the Thane has had the Great Gate shut since the last thaw, and nobody under the mountain will say why.',
+      "A dwarf groom leading a lame war badger down to Varg's Delve says the Badgermaster is short of hands again. \"She'll take anyone who doesn't flinch. Even a wizard.\"",
+      'Two miners from the Delve tell you goblins have been seen on the scree above the stair, watching the badger pens.'
+    ],
     ore: [
       "A Gilden factor's guard says the houses are hiring escorts at the Charterhouse, and paying well, because somebody is paying the bandits better.",
       'A carter says the Wheatsheaf at Chepstead has a dice player who has never lost a game of Bones, and that he cheats.'
@@ -216,6 +237,10 @@
     "Goblins, a scrabbling handful, pour out of a gully with spears and stolen pans. They've had their eye on your pack.",
     'Something laughs in the rocks above the path, and then there are goblins everywhere.'
   ];
+  const GOBLINS_FELLS = [
+    "Goblins on the stair, a dozen hands' worth, with a sack that squeaks and kicks. They've been at the badger pens, and they don't mean to share the road with you.",
+    "Goblins drop off a ledge onto the steps ahead with nets and spears. They're hunting badger cubs for the warrens, and a wizard's pack will do to be going on with."
+  ];
   const WIGHT = [
     'The scree beside the path shifts, rises, and stands up. A shard-wight, all splintered stone, turns its blank face toward you.',
     "The rockfall ahead isn't a rockfall. It's getting up."
@@ -235,6 +260,7 @@
     const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger];
     if (friendly) {
       const pool = QUIET.filter(([k]) => {
+        if (REGION_ONLY[k]) return REGION_ONLY[k].includes(R.region);
         if (k === 'lame') return !!ctx.horse;
         if (k === 'stranger')
           return Object.keys(STRANGERS).some(s => !met[s] && STRANGERS[s].regions.includes(R.region));
@@ -258,14 +284,22 @@
     }
     const threat = pickW(THREATS[R.region] || THREATS.vale);
     const f = foesFor(threat, R.danger, ctx.night);
-    return { kind: 'fight', threat, foes: f.foes, el: f.el || null, danger: R.danger, text: lineFor(threat) };
+    return {
+      kind: 'fight',
+      threat,
+      foes: f.foes,
+      el: f.el || null,
+      danger: R.danger,
+      text: lineFor(threat, R.region)
+    };
   }
   function pickW(t) {
     let q = Math.random() * t.reduce((a, s) => a + s[1], 0);
     for (const [k, w] of t) if ((q -= w) < 0) return k;
     return t[0][0];
   }
-  function lineFor(threat) {
+  function lineFor(threat, region) {
+    if (threat === 'goblins' && region === 'fells') return rnd(GOBLINS_FELLS);
     return rnd({ robbers: HOLDUP, varg: VARG, goblins: GOBLINS, wight: WIGHT, echo: ECHO }[threat]);
   }
   const TITLE = {
@@ -362,6 +396,16 @@
         [{ label: 'Lead her on', fn: () => cb.done(ROAD.lameHours) }]
       );
     }
+    if (ev.kind === 'patrol') return patrolEvent(api, where, cb);
+    if (ev.kind === 'badger') return badgerEvent(api, where, cb);
+    if (ev.kind === 'rockfall')
+      return api.dialog(
+        where,
+        'A crack like a door slamming, high up, and then the mountain comes down the stair in a long grey slide that stops a few steps short of you. The way up is under it. You spend ' +
+          ROAD.rockfallHours +
+          " hours with a Varg ore crew, shifting stone and swearing, before there's a path through.",
+        [{ label: 'Climb on', fn: () => cb.done(ROAD.rockfallHours) }]
+      );
     if (ev.kind === 'find') {
       if (ev.spill) {
         api.addSpill(ev.spill, 1);
@@ -383,6 +427,63 @@
       );
     }
     cb.done(0);
+  }
+
+  // the Moot Stair: a patrol of the hold's badger riders, trotting down to Varg's Delve
+  function patrolEvent(api, where, cb) {
+    const errand = api.quest('torvi').badgers && !api.quest('badgers').charge;
+    const text =
+      "A patrol of the hold's badger riders comes trotting down the stair, four of them, their badgers broad as oxen and twice as cheerful, bells on the harness. The leader raises a gauntlet to you and pulls up.\n\n" +
+      (errand
+        ? '"Torvi\'s wizard? Ambare said you\'d be coming. The pens are below the Great Gate, west side; follow the smell." The badgers snort at you, all four together, and the patrol rattles on down.'
+        : '"Road\'s clear to the top, the goblins are keeping to the scree today. Mind the third hairpin, it\'s loose." The badgers snort at you, all four together, and the patrol rattles on down.');
+    return api.dialog(where, text, [{ label: 'Climb on', fn: () => cb.done(0) }]);
+  }
+  // a wild King Badger across the path. Somebody who's reared the hold's badgers knows how to talk one
+  // round; anyone else waits for it, or tries their luck
+  function badgerEvent(api, where, cb) {
+    const reared = !!api.quest('badgers').charge;
+    const ch = [];
+    if (reared)
+      ch.push({
+        label: '🌿 Hum to it, as Ambare taught you',
+        fn: () =>
+          api.dialog(
+            where,
+            "You hum low in your chest, the pens' song, and hold out a hand. The badger stops digging, sniffs it, huffs, and shoulders off the path into the heather.",
+            [{ label: 'Climb on', fn: () => cb.done(0) }]
+          )
+      });
+    ch.push({
+      label:
+        'Wait for it to move (' + (ROAD.badgerHours === 1 ? 'an hour' : ROAD.badgerHours + ' hours') + ')',
+      fn: () => cb.done(ROAD.badgerHours)
+    });
+    ch.push({
+      label: 'Edge past it',
+      fn: () => {
+        if (Math.random() < 0.5)
+          return api.dialog(
+            where,
+            'It watches you go by with one small black eye, and goes back to its digging.',
+            [{ label: 'Climb on', fn: () => cb.done(0) }]
+          );
+        const n = Math.max(0, Math.min(Math.round(api.maxHp() * ROAD.badgerKnock), api.hp() - 1));
+        api.heal(-n);
+        api.dialog(
+          where,
+          "It does not care for that. One shove of its shoulder and you're on your back in the heather, winded, with a bruise the shape of a badger (−" +
+            n +
+            ' HP). It finishes its digging, takes its time about it, and waddles off.',
+          [{ label: 'Climb on', fn: () => cb.done(ROAD.badgerHours) }]
+        );
+      }
+    });
+    return api.dialog(
+      'A King Badger on the Stair',
+      "A wild King Badger, big as a pony, is digging up the path for grubs, its striped head down and its rump to you. It isn't one of the hold's: no harness, no bells, and a temper you can see from here.",
+      ch
+    );
   }
 
   function fightEvent(api, ctx, ev, cb, R) {
@@ -586,6 +687,35 @@
         hello:
           'A man in a good coat gone shiny at the cuffs, smiling. "Bones, friend? Sixpence. They say I\'ve never lost a game. They say I cheat." He spreads his empty hands. "Do I look like a man who cheats?"'
       }
+    },
+    vargsdelve: {
+      map: 'inn_vargsdelve',
+      inn: "The Delvers' Hall",
+      keeper: {
+        name: 'Old Hrolf',
+        title: "Keeper of the Delvers' Hall",
+        stand: 'peasant_man_4',
+        hello:
+          'A grey-muzzled Varg with a carved ladle in one fist and a stump where the other ear was. "Sit, eat, sleep. Wolfskins on the beds, stew in the pot, ale in the barrel. Up the stair is the Moot and the dwarves; down the road is Copperhythe and the men. Here is us." He grins with all his teeth. "We dig for both."'
+      },
+      winks: {
+        name: 'Sigrun Two-Thumbs',
+        title: 'A Winks Player',
+        stand: 'peasant_woman_2',
+        rules: 'normal',
+        stake: 6, // pennies
+        hello:
+          'A young Varg miner, still grey with rock-dust from the shift, spills a pot of winks across the bench. "Winks, wizard? Proper rules, sixpence. They call me Two-Thumbs because I flick with both. Not at once. Mostly."'
+      },
+      dice: {
+        name: 'Bjarki Stonepaw',
+        title: 'A Dice Player',
+        stand: 'peasant_man_2',
+        stake: 6, // pennies
+        hold: 28,
+        hello:
+          'A huge Varg with a pick-handle across his knees rolls two bones that look like they were somebody\'s knuckles. "Bones. Sixpence. I never bank before twenty-eight. The dwarves say it is because Varg cannot count past it." He laughs, a bark. "They are right."'
+      }
     }
   };
   const INN_OF_MAP = {};
@@ -749,7 +879,9 @@
     eynham: 'Eynham',
     lantern: 'the Last Lantern',
     copperhythe: 'Copperhythe',
-    chepstead: 'Chepstead'
+    chepstead: 'Chepstead',
+    vargsdelve: "Varg's Delve",
+    anvilmoot: 'Anvilmoot'
   };
 
   // ═══ BONES: a pub dice game (push your luck) ═══

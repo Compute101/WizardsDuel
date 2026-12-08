@@ -202,6 +202,22 @@ The hold's insides, from the user's sheet 44 (throne, hearth, feast table, alcov
 - **Uses:** the guest alcoves are a free bed to full (the hold's grooms feed your horse, so no stabling fee); the Thane's table mends 25% of your HP and the ale tap 10%, each once a real day and not when you're hale (`HALL`, `hallInspect`). Everything else is lore (`HALL_LORE`).
 - Checked: the room can be walked from the door (1 cell unreached of 1,076), the Thane is there, the gift pays, the table and beds work, a save inside reloads inside, and the way out puts you before the gate.
 
+## As built (the way there, December 2026)
+
+- **Torvi's errand:** Torvi Anvilson in Hollowmere's market (★ Ask about work at Anvilmoot, `torviBadgers` in
+  `js/explore_folk.js`, `quests.torvi.badgers`) says his cousin Ambare, the Badgermaster, needs hands now her
+  herd-wizard has gone down to the valley. No Finals needed. It puts Copperhythe, Varg's Delve and Anvilmoot on
+  the world map; Ambare greets "Torvi's wizard" the first time. Durin's letter (after Finals) now reveals only
+  Copperhythe and Stonedeep.
+- **The road:** Hollowmere → Copperhythe → Varg's Delve (the Copper Road) → Anvilmoot (the Moot Stair, region
+  `fells` in `js/explore_road.js`). On the stair: the hold's badger riders on patrol (they know you're coming if
+  you're on Torvi's errand), a wild King Badger digging up the path (hum to it if you're rearing Ambare's
+  badgers; otherwise wait or edge past), rockfalls, and goblins after the cubs. A calming fight on the road was
+  left out: the calm runs on the battle screen, which isn't wired to the world map.
+- **Varg's Delve:** a wayside map (`tools/mapgen/wayside.js`, `pit`) with the Delvers' Hall, a Varg longhouse
+  inn (Old Hrolf, Sigrun Two-Thumbs at winks, Bjarki Stonepaw at Bones; peasant stand-ins, prompts in
+  `docs/art-prompts.md` 1i).
+
 ## Still to decide
 
 - Nothing open from the user's picture yet; numbers (trust per minute, how much a missed day costs, how wild

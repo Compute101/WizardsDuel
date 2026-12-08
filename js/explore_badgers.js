@@ -542,7 +542,9 @@
         T0,
         (q.met
           ? '"Back again. Still a wizard, I see."'
-          : 'A grey-haired dwarf woman with a goad in one hand and a bucket of something moving in the other. "Worms. Don\'t look so sorry for them."') +
+          : api.quest('torvi').badgers
+            ? 'A grey-haired dwarf woman with a goad in one hand and a bucket of something moving in the other. "Torvi\'s wizard? He wrote. Said you looked like you\'d last a week." She lifts the bucket. "Worms. Don\'t look so sorry for them."'
+            : 'A grey-haired dwarf woman with a goad in one hand and a bucket of something moving in the other. "Worms. Don\'t look so sorry for them."') +
           "\n\n\"Our herd-wizard went down to the valley for her knees, and I've cubs to rear and nobody who can tell a badger's favourite element without getting bitten finding out. You've the look of a wizard who'd last a week.\"\n\n\"Four in the cub stalls: two boars, two sows. Pair one of each, see the litter through its first week, and I'll pay for every badger that comes out steady. Feed, water, muck out, keep them with their mother, and spend time with them. Every day. They remember.\"",
         [
           {

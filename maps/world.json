@@ -119,6 +119,20 @@
    "blurb": "The oldest and deepest of the three holds, Durin's home. Outsiders see only the gatehouse. Behind it, in the Greyhorn, the Thane has given Durin leave to cut a new mine: the Stoneheart Delve."
   },
   {
+   "id": "vargsdelve",
+   "map": "inn_vargsdelve",
+   "name": "Varg's Delve",
+   "kind": "inn",
+   "x": 950,
+   "y": 285,
+   "seenFrom": [
+    "copperhythe",
+    "anvilmoot"
+   ],
+   "labelDy": 20,
+   "blurb": "A mining town of settled Varg under Anvilmoot's slopes: pitheads, ore carts and longhouses, and the Moot Stair climbing out of the back of it to the hold. The Delvers' Hall keeps beds, and the miners will dice with anyone."
+  },
+  {
    "id": "anvilmoot",
    "name": "Anvilmoot",
    "kind": "hold",
@@ -128,7 +142,7 @@
    "spawn": "road",
    "labelDy": -24,
    "seenFrom": [
-    "copperhythe",
+    "vargsdelve",
     "stonedeep"
    ],
    "blurb": "The greatest of the three Anvilfells holds, and the one the range is named for. The Great Gate is shut to outsiders, but Gate Square before it is open to all: a market, the Moot-Hall, the ore line, and the only King Badgers in the world."
@@ -199,6 +213,10 @@
   ],
   [
    "copperhythe",
+   "vargsdelve"
+  ],
+  [
+   "vargsdelve",
    "anvilmoot"
   ],
   [

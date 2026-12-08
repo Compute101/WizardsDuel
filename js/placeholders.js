@@ -922,7 +922,13 @@
       ['inn_copperhythe_dice', "Fergus Rudd, an ore carter who plays Bones at the Smelter's Arms"],
       ['inn_chepstead_keeper', 'Josiah Marl, landlord of the Wheatsheaf at Chepstead'],
       ['inn_chepstead_winks', 'Prue Daggett, a Gilden clerk who plays winks at the Wheatsheaf'],
-      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost']
+      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost'],
+      [
+        'inn_vargsdelve_keeper',
+        "Old Hrolf, the grey-muzzled Varg who keeps the Delvers' Hall at Varg's Delve"
+      ],
+      ['inn_vargsdelve_winks', "Sigrun Two-Thumbs, a young Varg miner who plays winks at the Delvers' Hall"],
+      ['inn_vargsdelve_dice', "Bjarki Stonepaw, a huge Varg miner who plays Bones at the Delvers' Hall"]
     ].map(([id, what]) => ({
       id,
       kind: 'person',

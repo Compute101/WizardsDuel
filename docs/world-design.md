@@ -196,7 +196,11 @@ the Anvilfells, each with a mountain path up from a mining town: **Stonedeep?** 
 **Anvilmoot?** (the greatest, which named the range; above Varg's Delve) and **Coldforge?** (over the Grey
 Sea, above Tinwell). Outsiders get as far as their gatehouses.
 **Anvilmoot is built** (December 2026) as a walkable map of what stands outside its Great Gate, with the King
-Badger pens; its road runs up from Copperhythe until Varg's Delve is on the map (CLAUDE.md, "Anvilmoot").
+Badger pens. **Varg's Delve is built too** (December 2026), as a wayside stop with a walkable map: the Copper
+Road runs Hollowmere → Copperhythe → Varg's Delve, and the Moot Stair climbs from it to Anvilmoot (about 4 hours
+each, danger 2; the stair has its own road events: badger-rider patrols, a wild King Badger on the path,
+rockfalls, goblins after the pens' cubs). Torvi in Hollowmere sends you there on his cousin Ambare's errand, no
+Finals needed (CLAUDE.md, "Anvilmoot", and "The roads and the wayside inns").
 
 **Gilden is built** (step 1, November 2026): the city with its docks, the three great houses and Thessaly's
 fallen one, standing with each, caravan charters on the Ore Road with house-paid ambushes, and the passage

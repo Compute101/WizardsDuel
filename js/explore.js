@@ -92,7 +92,8 @@
     'inn_eynham',
     'inn_lantern',
     'inn_copperhythe',
-    'inn_chepstead'
+    'inn_chepstead',
+    'inn_vargsdelve'
   ]);
   const KID_PLACES = [
     'wrenford',
@@ -104,6 +105,7 @@
     'lantern',
     'chepstead',
     'copperhythe',
+    'vargsdelve',
     'anvilmoot'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
@@ -4756,7 +4758,8 @@
       kid: isKid(),
       horse: !!(horse && !horse.hungry),
       horseName: horse ? horse.name : null,
-      arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
+      arena:
+        R.region === 'wild' ? 'forest' : R.region === 'mountain' || R.region === 'fells' ? 'quarry' : 'road'
     };
   }
   function startTrip(path) {

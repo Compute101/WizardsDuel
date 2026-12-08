@@ -589,6 +589,11 @@
         label: (mq.asked ? '' : '★ ') + 'Ask about the holds',
         fn: () => durinLetter(n, api)
       });
+      const tq = api.quest('torvi');
+      ch.unshift({
+        label: (tq.badgers ? '' : '★ ') + 'Ask about work at Anvilmoot',
+        fn: () => torviBadgers(n, api)
+      });
     }
     if (n.role === 'agathe') {
       const fq = api.quest('forest');
@@ -730,7 +735,6 @@
               mq.asked = true;
               api.reveal('copperhythe');
               api.reveal('stonedeep');
-              api.reveal('anvilmoot');
               api.save();
               say(
                 '"Good." He hands it over. "North up the Ore Road to Copperhythe, then the mountain path. Show the letter at the gatehouse. Don\'t touch anything you didn\'t dig." He picks up the hinge again. "And Durin\'s banned from Air. You\'re not. That\'s why he wrote."'
@@ -755,6 +759,45 @@
       return;
     }
     say('"Durin\'s waiting on you at Stonedeep. North to Copperhythe, then up the mountain path."');
+  }
+  // Torvi's other errand, no Finals needed: his cousin Ambare, the Badgermaster at Anvilmoot, is short of
+  // hands at the badger pens. It puts the Copper Road on the map: Copperhythe, Varg's Delve and the Moot
+  // Stair up to Anvilmoot (js/explore_badgers.js has the pens; quests.torvi.badgers)
+  function torviBadgers(n, api) {
+    const tq = api.quest('torvi'),
+      say = (x, ch) => api.dialog(title(n, api), x, ch || []);
+    if (api.quest('badgers').charge) {
+      say(
+        '"Ambare says you\'ve not been bitten yet." Torvi grins into his beard. "Or not where it shows. Keep at it; a badger remembers who fed it."'
+      );
+      return;
+    }
+    if (tq.badgers) {
+      say(
+        '"The pens are below the Great Gate, west side. North to Copperhythe, on to Varg\'s Delve, then up the Moot Stair. Ask for Ambare Ghrain, and don\'t call her badgers pets."'
+      );
+      return;
+    }
+    say(
+      '"Work?" Torvi sets down the hinge he\'s filing. "Not here. But my cousin Ambare keeps the King Badgers at Anvilmoot, the war badgers the hold\'s riders go out on, and her herd-wizard\'s gone down to the valley for her knees. She wants someone who can tell what element a badger likes without getting bitten finding out." He looks you over. "You don\'t need Finals for that. You need patience and a strong stomach. The pens stink."',
+      [
+        {
+          label: "I'll go",
+          fn: () => {
+            tq.badgers = true;
+            api.reveal('copperhythe');
+            api.reveal('vargsdelve');
+            api.reveal('anvilmoot');
+            api.save();
+            say(
+              '"Good. North up the Copper Road to Copperhythe, then on to Varg\'s Delve: Varg miners, good folk, they dig for us. From there the Moot Stair climbs to the hold. Outsiders don\'t go past the Great Gate, but the pens are outside it." He takes up the hinge again. "Mind the goblins on the stair. They like badger cubs, and they\'re not fussy about who\'s holding them."'
+            );
+            api.toast("Copperhythe, Varg's Delve and Anvilmoot are on your map.");
+          }
+        },
+        { label: 'Not yet', fn: () => say('"The badgers will keep. Ambare\'s temper won\'t, much."') }
+      ]
+    );
   }
   function westWood(n, api) {
     const fq = api.quest('forest'),

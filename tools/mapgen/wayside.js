@@ -6,6 +6,8 @@
 //   lantern      the Last Lantern: deep woods on every side, the great lantern by the door, a dirt road
 //   copperhythe  the Smelter's Arms: slag heaps and ore carts, smelter glow, ash-grey ground
 //   chepstead    the Wheatsheaf: a market town's yard full of other people's wagons, a stall, cobbles
+//   vargsdelve   the Delvers' Hall: a Varg mining town under Anvilmoot, a pithead crane, ore carts and spoil
+//                heaps, the foot of the Moot Stair (the road east climbs to the hold)
 // Exits at both ends of the road open the world map (to:'world'); spawns west / east (js/explore.js
 // tripArrive picks the side you came from). The map is `safe` (no Echoes, no fights in its rooms) with a
 // few strollers, and `wayside` names the inn, so js/explore.js makes its tavern's door the taproom
@@ -61,6 +63,18 @@ const INNS = {
       'The Wheatsheaf',
       "A big coaching inn where the Ore Road meets the spill road, its yard full of other people's wagons and other people's guards. A sheaf of wheat over the door, a ledger on the bar, and Gilden money in every pocket."
     ]
+  },
+  vargsdelve: {
+    name: "Varg's Delve",
+    seed: 8853,
+    road: 'D',
+    style: 'slate',
+    stable: 'E',
+    pit: true,
+    lore: [
+      "The Delvers' Hall",
+      'A Varg longhouse turned inn, its roof-beams carved with wolves and picks. Miners off the shift sit three to a bench and dice for the next round; the keeper is a grey-muzzled Varg who came over the Wolf Sea forty years ago and never went back. The beds are wolfskin and warm.'
+    ]
   }
 };
 
@@ -68,7 +82,7 @@ const LORE_COMMON = {
   well: ['The Well', 'Deep and cold. A tin cup hangs from the windlass on a chain, for anyone passing.'],
   stable: [
     'The Stable',
-    "Stalls for a dozen horses, a hayloft over them and an ostler's boy asleep in the straw. A night's stabling is three gold."
+    "Stalls for a dozen horses, a hayloft over them and an ostler's boy asleep in the straw. A night's stabling is sixpence."
   ],
   milestone: ['Milestone', ''],
   cross: [
@@ -93,11 +107,28 @@ const LORE_COMMON = {
     'Slow, black water, wide here and quiet, on its way east to Hollowmere and the dead city.'
   ]
 };
+// Varg's Delve's own (only on its map)
+const PIT_LORE = {
+  pithead: [
+    'The Pithead',
+    'A crane over the shaft, a winding drum and a bell. The Varg dig copper and tin for the dwarves above and sell it to them by the cartload; the dwarves say the Varg dig like badgers, and mean it kindly.'
+  ],
+  spoil: [
+    'Spoil Heap',
+    'Grey rock from the levels below, picked over twice for ore and once more by the children.'
+  ],
+  stair: [
+    'The Moot Stair',
+    'The road east climbs out of the town in cut steps and hairpins, up the mountain to Anvilmoot. Badger riders come down it at a trot; carters go up it at a crawl.'
+  ]
+};
 const MILESTONE = {
   eynham: '"WRENFORD 9 · HOLLOWMERE 10." Someone has chalked a swan under it.',
   lantern: '"WRENFORD 9 · MORIQUENDE 9." Below, in fresh chalk: "STAY ON THE ROAD."',
   copperhythe: '"HOLLOWMERE 11 · STONEDEEP 5, BY THE ANVIL PATH." The last word is underlined twice.',
-  chepstead: '"HOLLOWMERE 9 · GILDEN 10." Someone has scratched a little purse beside Gilden.'
+  chepstead: '"HOLLOWMERE 9 · GILDEN 10." Someone has scratched a little purse beside Gilden.',
+  vargsdelve:
+    '"COPPERHYTHE 4 · ANVILMOOT 4, BY THE MOOT STAIR." A wolf\'s head is cut beside it, and a badger\'s under that.'
 };
 
 function wayside(rects, id) {
@@ -189,19 +220,36 @@ function wayside(rects, id) {
     m.place('barrowStone', 19 * T + 40, 10 * T + 60);
     for (const x of [24 * T, 27 * T]) m.glows.push({ x, y: 4 * T, r: 260, c: '255,120,50' });
   }
+  if (I.pit) {
+    Object.assign(m.lore, PIT_LORE);
+    // the pithead east of the inn, spoil heaps behind it, ore carts in the yard; the Moot Stair's foot
+    m.place('crane', 25 * T, 6 * T + 20, { lore: 'pithead' });
+    for (const [k, x, y] of [
+      ['rubble9', 28 * T, 5 * T + 20],
+      ['rocks3', 22 * T + 30, 5 * T],
+      ['gravel', 27 * T, 7 * T + 20],
+      ['rubble7', 23 * T, 7 * T]
+    ])
+      m.place(k, x, y, k === 'rubble9' ? { lore: 'spoil' } : undefined);
+    m.place('cartLoaded', 13 * T, 10 * T + 50);
+    m.place('cartLoaded', 20 * T, 10 * T + 60);
+    m.place('crate3', 13 * T + 60, 9 * T + 30);
+    m.place('rocks2', 29 * T, STREET_S + 40, { lore: 'stair' });
+    m.glows.push({ x: 25 * T, y: 6 * T, r: 220, c: '255,200,120' });
+  }
   if (I.market) {
     m.place('wagonCovered', 12 * T, 10 * T + 50, { lore: 'wagons' });
     m.place('cartLoaded', 19 * T + 40, 10 * T + 60);
     m.place('wagon', 22 * T, 9 * T + 30);
     m.place('sacksGrain', 13 * T + 70, 9 * T + 20);
     m.place('stallTools', 24 * T, STREET_S + 70);
-  } else if (!I.slag) {
+  } else if (!I.slag && !I.pit) {
     m.place('wagon', 12 * T + 20, 10 * T + 40);
   }
   m.place('washLine1', (I.stable === 'W' ? 25 : 6) * T, BACK_Y + 120);
 
   // ── woods and scrub round the edge ──
-  const dead = I.slag;
+  const dead = I.slag || I.pit;
   m.edgeWoods(I.woods ? 900 : 420, T * (I.woods ? 3.6 : 2.2), () =>
     dead && m.r() < 0.6 ? 'deadtree' : 'tree'
   );

@@ -632,7 +632,7 @@ Each icon is a single bold emblem with a strong, simple silhouette that still re
 
 ## 1i. The wayside inns' people
 
-Each wayside inn (Eynham's Swan, the Last Lantern, the Smelter's Arms at Copperhythe, the Wheatsheaf at Chepstead;
+Each wayside inn (Eynham's Swan, the Last Lantern, the Smelter's Arms at Copperhythe, the Wheatsheaf at Chepstead, the Delvers' Hall at Varg's Delve;
 `js/explore_road.js`, `INNS`) has a keeper, a winks player and a dice player in its taproom. **Standing in now:**
 the peasants (`sprites/folk/peasant_<man|woman>_<n>.png`), so the four inns look alike. **Real art goes to:**
 `sprites/folk/source/inn_<inn>_<role>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py` into
@@ -755,6 +755,36 @@ on the ground. No green anywhere on the figure. Portrait image, the figure about
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
 the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
 This is a smiling gambler in a good coat gone shiny at the cuffs: a red silk neckerchief, a feather in a battered tricorn hat, one hand spread open and empty as if to show he isn't cheating, a pair of dice peeking out of his sleeve. Ordinary proportions. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Old Hrolf, the Varg keeper of the Delvers' Hall at Varg's Delve** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_vargsdelve_keeper.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an old Varg (a wolf-headed person, upright, with grey fur and a white muzzle) innkeeper: one ear missing, a stained leather apron over a wolfskin jerkin, a big carved wooden ladle in one fist, a stout belly, a grin full of teeth. A Varg: a wolf-headed person, upright, the same height as a tall human. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Sigrun Two-Thumbs, a young Varg miner who plays winks at the Delvers' Hall** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_vargsdelve_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young Varg (a wolf-headed person, upright, with sandy-brown fur) woman miner, still grey with rock-dust from her shift: a leather miner's cap, a canvas smock with the sleeves rolled up, braids in the fur behind her ears, a small clay pot of coloured winks in one hand and a wink on the other thumb. A Varg: a wolf-headed person, upright, the same height as a tall human. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Bjarki Stonepaw, a huge Varg miner who plays Bones at the Delvers' Hall** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/folk/source/inn_vargsdelve_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a huge, broad Varg (a wolf-headed person, upright, with dark grey fur) miner: a pick-handle resting over one shoulder, a sleeveless leather jerkin, rope-bound forearms, a horn dice cup in the other paw, a pleased, rough laugh on his face. A Varg: a wolf-headed person, upright, the same height as a tall human. Hard pixel edges, no glow halo around the
 figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
 on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
