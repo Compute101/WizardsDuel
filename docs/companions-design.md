@@ -30,8 +30,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
   their known magic, `allyKnown`). They keep their wounds between fights and heal when you sleep.
 - **What's missing:**
   - They **aren't on the map**: they don't walk with you, and you can't talk to them.
-  - **A companion who falls is gone for good**, Sylvara and Durin included ("You leave them where they lie"), and
-    **Send home** in the satchel deletes them too: there's no way to get either back.
+  - ~~A companion who falls is gone for good~~ (fixed by step 1, below).
   - They never level up (`level` stays 0), have nothing to say about what you do, and have no stories of their own.
   - You can't steer them in a fight beyond the four Captain's orders.
   - The Front Lines doesn't use them at all: the campaign's squad is its own conscripts.
@@ -165,6 +164,25 @@ they ever appear in the duel roster (suggested: they don't).
 7. **Banter and interjections:** the talk data file, voice sheets, the first pair threads (Durin and Sylvara,
    then each new companion as they arrive).
 8. Their own quests.
+
+## As built (step 1, December 2026)
+
+- **Who's a companion:** `COMPANIONS` in `js/explore.js` (Sylvara, Durin, Wil / Nell as `partner`), each with its
+  homes (map ids; a room of that map counts) and where they wait in words. Everyone else who joins (wounded
+  gleaners, the lent war badger) is a hireling and still dies when they fall.
+- **Struck down:** `allyFalls` (from `settleAllies` on the battlescape and `afterFight` on the battle screen): a
+  companion stays in the party at a quarter HP (`COMPANION_UP`) and **Wounded** (`wounded` on the ally): they sit
+  fights out (`fitAllies`, used by `allyUnits` and the battle screen's seats) until a night's sleep
+  (`mendWounded` in `sleep`). The satchel says "Wounded: sits out fights till you've slept".
+- **Send home:** a companion's button sends them to `waiting` (saved) at their home; a hireling's says **Let go**
+  and they leave for good. The satchel's **Waiting for you** lists them with where; **Bring along** works when
+  you're at one of their homes and the party has room. Homes: Sylvara Elfhome or Wrenford, Durin and Wil / Nell
+  Wrenford (the Wren's Nest; Stonedeep has no map yet).
+- **Joining when the party's full** (`joinParty`, behind `addAlly`): a companion goes to wait at their home
+  instead of making a third in the party.
+- Tested in the browser: Sylvara and a gleaner at 1 HP in a Cindergate Echo fight (Sylvara struck down at 16 / 64
+  and Wounded, the gleaner gone, Sylvara on her feet after sleeping); Durin joining a full party waits; Send home
+  and Bring along in Wrenford. Test hooks `Explore._allies()`, `_waiting()`.
 
 ## Answered (December 2026)
 

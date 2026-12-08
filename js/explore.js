@@ -266,6 +266,7 @@
     const key = wizKeys[wizIdx];
     vit[key] = Math.max(hpOf(key), Math.ceil(maxHp(key) * frac));
     if (frac >= 1) allies.forEach(a => (a.hp = null));
+    mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
@@ -325,6 +326,7 @@
   let purse = 0,
     potions = 0,
     allies = [],
+    waiting = [], // companions sent home: they wait there till you call them back (docs/companions-design.md)
     rescues = [],
     rooms = {},
     booksRead = [],
@@ -336,6 +338,54 @@
   const POTION_HEAL = 0.3,
     POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 2;
+  // Companions (docs/companions-design.md, step 1): named story characters who never die. Struck down in a fight,
+  // they're back on their feet at a quarter HP afterwards but Wounded (they sit fights out) till you've slept a
+  // night; Send home sends them to wait at a home (map ids, a room of that map counts), where you can call them
+  // back. Everyone else who joins you (gleaners, the lent badger) is a hireling and can die, as before.
+  const COMPANIONS = {
+    sylvara: { homes: ['elfhome', 'wrenford'], where: 'Elfhome, or the Wren’s Nest in Wrenford' },
+    durin: { homes: ['wrenford'], where: 'the Wren’s Nest in Wrenford' },
+    partner: { homes: ['wrenford'], where: 'the Wren’s Nest in Wrenford' }
+  };
+  const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
+  const isCompanion = a => !!(a && COMPANIONS[a.key]);
+  const companionHome = a => COMPANIONS[a.key] || { homes: ['wrenford'], where: 'Wrenford' };
+  // who can fight: the Wounded sit it out
+  const fitAllies = () => allies.filter(a => !a.wounded);
+  function atHome(a) {
+    const id = (MAP && MAP.id) || '';
+    return companionHome(a).homes.some(h => id === h || id.startsWith('room:' + h + '#'));
+  }
+  // an ally who went down in a fight: a companion is struck down, a hireling is gone for good
+  function allyFalls(al) {
+    if (isCompanion(al)) {
+      al.wounded = true;
+      al.hp = Math.max(1, Math.ceil(allyMax(al) * COMPANION_UP));
+      toast(al.name + ' is struck down. Wounded: they’ll sit out fights till you’ve slept a night.');
+    } else {
+      allies = allies.filter(x => x !== al);
+      toast(al.name + ' fell. You leave them where they lie.');
+    }
+  }
+  // a night's sleep: the Wounded are on their feet again
+  function mendWounded() {
+    allies.forEach(a => {
+      if (a.wounded) {
+        a.wounded = false;
+        toast(a.name + ' is on their feet again.');
+      }
+    });
+  }
+  // join the party, or, a companion when the party's full, wait at their home
+  function joinParty(a) {
+    if (allies.some(x => x.key === a.key)) return;
+    waiting = waiting.filter(x => x.key !== a.key);
+    const al = Object.assign({ level: 0, hp: null }, a);
+    if (isCompanion(al) && allies.length >= MAX_ALLIES) {
+      waiting.push(al);
+      toast(al.name + ' will wait for you at ' + companionHome(al).where + '. Your party is full.');
+    } else allies.push(al);
+  }
   let found = new Set(),
     inked = null,
     inkStart = new Map(),
@@ -1528,7 +1578,7 @@
     const foes = (a.e.wizard ? [{ key: a.e.wizard, wizard: true }] : []).concat(
       a.e.foes.map(([key, level]) => ({ key, level }))
     );
-    const fighting = allies.slice();
+    const fighting = fitAllies();
     const text = a.e.band
       ? {
           winTitle: cap(a.e.band.name) + ' Broken',
@@ -1811,20 +1861,18 @@
   }
   // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
   function settleAllies(res) {
-    const fighting = allies.slice();
+    const fighting = fitAllies();
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
       const al = fighting[+u.tag.slice(5)];
       if (!al) return;
-      if (u.out) {
-        allies = allies.filter(x => x !== al);
-        toast(al.name + ' fell. You leave them where they lie.');
-      } else al.hp = u.hp;
+      if (u.out) allyFalls(al);
+      else al.hp = u.hp;
     });
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return allies.map((al, i) => ({
+    return fitAllies().map((al, i) => ({
       key: al.key,
       level: al.level,
       name: al.name,
@@ -2027,10 +2075,8 @@
     (allyHp || []).forEach((hp, i) => {
       const al = fighting[i];
       if (!al) return;
-      if (hp <= 0) {
-        allies = allies.filter(x => x !== al);
-        toast(al.name + ' fell. You leave them where they lie.');
-      } else al.hp = hp;
+      if (hp <= 0) allyFalls(al);
+      else al.hp = hp;
     });
     if (a.e.band) {
       afterBandFight(a, won);
@@ -2694,9 +2740,7 @@
       openSailing(o || {});
     },
     allies: () => allies,
-    addAlly: a => {
-      if (!allies.some(x => x.key === a.key)) allies.push(Object.assign({ level: 0, hp: null }, a));
-    },
+    addAlly: a => joinParty(a),
     bodies: () => wizKeys[wizIdx] === 'hero',
     walkTo: (x, y) => {
       wiz.x = x;
@@ -3766,19 +3810,36 @@
           `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
           `<div class="ex-bag-note">${esc(magicLine())}</div>`;
       h += `<div class="ex-bag-note">Wounds carry from fight to fight. Rest at an inn or a gleaner camp, or drink a potion.</div>`;
-      h += `<div class="ex-bag-sec">Allies · ${allies.length} / ${MAX_ALLIES}</div>`;
+      h += `<div class="ex-bag-sec">Your party · ${allies.length} / ${MAX_ALLIES}</div>`;
       h += allies.length
         ? allies
             .map((a, i) => {
               const f = fighters[a.key] || {},
                 mx = allyMax(a);
+              const comp = isCompanion(a),
+                sub = a.wounded
+                  ? 'Wounded: sits out fights till you’ve slept'
+                  : f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key;
               return (
-                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(f.title || f.name || a.key)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
-                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button">${bagConfirm === 'dismiss' + i ? 'Sure?' : 'Send home'}</button></div>`
+                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
+                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button" title="${comp ? 'They wait for you at ' + esc(companionHome(a).where) : 'They leave you for good'}">${bagConfirm === 'dismiss' + i ? 'Sure?' : comp ? 'Send home' : 'Let go'}</button></div>`
               );
             })
             .join('')
         : '<div class="ex-bag-empty">Nobody. Wounded gleaners in the ruins may join you.</div>';
+      if (waiting.length) {
+        h += `<div class="ex-bag-sec">Waiting for you</div>`;
+        h += waiting
+          .map((a, i) => {
+            const here = atHome(a),
+              room = allies.length < MAX_ALLIES;
+            return (
+              `<div class="ex-bag-row"><img class="ex-bag-face" src="${faceSrc(a.key)}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>At ${esc(companionHome(a).where)}</small></span>` +
+              `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room ? '' : 'disabled'} title="${!here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            );
+          })
+          .join('');
+      }
     } else {
       const quest = Folk
         ? Folk.journal(folkApi)
@@ -3888,11 +3949,23 @@
           const al = allies[i];
           allies.splice(i, 1);
           bagConfirm = null;
-          toast(al.name + ' heads back to the gate.');
+          if (isCompanion(al)) {
+            waiting.push(al);
+            toast(al.name + ' heads off to wait for you at ' + companionHome(al).where + '.');
+          } else toast(al.name + ' heads back to the gate.');
           renderSpill();
           save();
         } else {
           bagConfirm = 'dismiss' + i;
+        }
+      } else if (a === 'recall') {
+        const al = waiting[+t.dataset.i];
+        if (al && atHome(al) && allies.length < MAX_ALLIES) {
+          waiting = waiting.filter(x => x !== al);
+          allies.push(al);
+          toast(al.name + ' picks up their pack and falls in beside you.');
+          renderSpill();
+          save();
         }
       } else if (a === 'restart') {
         if (bagConfirm === 'restart') {
@@ -4367,6 +4440,7 @@
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           potions,
           allies,
+          waiting,
           rescues,
           rooms,
           booksRead,
@@ -4426,6 +4500,7 @@
     if (!s.money) oldGoldToPennies(s);
     potions = s.potions || 0;
     allies = s.allies || [];
+    waiting = s.waiting || [];
     rescues = s.rescues || [];
     rooms = s.rooms || {};
     booksRead = s.booksRead || [];
@@ -7826,6 +7901,7 @@
     _actorIds: () => actors.map(a => a.e.incident || a.e.id),
     _quests: () => quests,
     _allies: () => allies,
+    _waiting: () => waiting,
     _tick: () => Year && Year.tick(folkApi),
     knowAll: () => {
       if (!hero) return false;
