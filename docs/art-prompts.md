@@ -136,6 +136,8 @@ rock at one side, glints of ore in the walls, a floor wide enough for a fight in
 
 ## 1d. The Front Lines: the Tuskholders (and the Dominion)
 
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), the war-boar included; the Prefect's portrait is `portraits/prefect.png` (`tools/make_portrait_thumbs.py`). Still wanted: the Tusk March's land pieces, sheet 39 (below). The prompts are kept for redraws.
+
 The Tuskholders (`docs/frontlines-design.md`) are settled orcs, pig and vegetable farmers, skilled smiths, with a
 standing host of real soldiers in **good steel with bone and fur over it as ceremony, well made and well kept**
 (the user's brief), not ragged raiders. They stand in with the Moriquende's raider orcs now. **Attach**
@@ -234,6 +236,8 @@ The Dominion's conscripts stand in with the soldier, archer and halberdier, whic
 
 ## 1e. The Front Lines, Act II: Hallowmark
 
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces); the Stillwater Gaol's sheet 40 is in too, cut as `ruins40`. The prompts are kept for redraws.
+
 Hallowmark outlaws magic and shuts wizards in warded gaols, where they craft weapons against magic. Its soldiers
 are sober, pious humans in grey surcoats with a white snuffed-candle badge, their gear black wood and steel bound
 with silver wire and runes. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`. **Save as** `sprites/frontline/<file>`, faces
@@ -295,6 +299,8 @@ FLAME BE STILL over the arch (hmGaolGate); a long low cell block with narrow sil
 ```
 
 ## 1f. The Front Lines, Act III: the Greatspine
+
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), plus the Thane-Warden in a noble's tricorn hood (`deep_thane`), and the Prefect's full figure (`prefect.png`). Still wanted: the Greatspine's pieces, sheet 41 (below). The prompts are kept for redraws.
 
 The **deep dwarves** loathe daylight and set traps round their holds. Their look comes from the user's old game's
 "Mole" dwarves, **in words only: don't attach the old pixel art** (it would pull the new art toward the old style).

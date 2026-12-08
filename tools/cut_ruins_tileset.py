@@ -1195,6 +1195,18 @@ RECTS47 = {
     }.items()
 }
 
+# Hallowmark's Stillwater Gaol (sheet 40, the user's): the Front Lines' Act II
+RECTS40 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'hmGaolWall': (56, 67, 713, 251),
+        'hmGaolGate': (842, 21, 668, 499),
+        'hmCellBlock': (32, 369, 768, 256),
+        'hmWardStone': (178, 677, 242, 281),
+        'hmWorkhouse': (551, 528, 810, 432),
+    }.items()
+}
+
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
 NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed'}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
@@ -1446,6 +1458,16 @@ SHEETS = {
         ground=set(),
         out='ruins38',
         key='38',
+        clean=True,
+        holes=40,
+    ),
+    '40': dict(
+        src='tileset40_source.png',
+        bg=(15, 17, 25),
+        rects=RECTS40,
+        ground=set(),
+        out='ruins40',
+        key='40',
         clean=True,
         holes=40,
     ),

@@ -341,6 +341,12 @@
     amCartShed: 0.55,
     amBuffer: 0.5,
     amBufferAngle: 0.5,
+    // Hallowmark's Stillwater Gaol (sheet 40; tools/mapgen/hallow_gaol.js)
+    hmGaolWall: 0.5,
+    hmGaolGate: 0.55,
+    hmCellBlock: 0.5,
+    hmWardStone: 0.4,
+    hmWorkhouse: 0.7,
     // Wrenford's own art (sheets 37–38; tools/mapgen/wrenford.js): its doors are drawn smaller than the first
     // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
     wrLibrary: 0.8,
@@ -481,6 +487,14 @@
       { ox: 0.92, w: 0.14, h: 0.3 }
     ], // its corner posts: the tracks run in under it
     amPaddock: [{ w: 1, h: 14 }],
+    hmGaolWall: [{ w: 1, h: 20 }],
+    hmGaolGate: [
+      { ox: 0.14, w: 0.28, h: 0.2 },
+      { ox: 0.86, w: 0.28, h: 0.2 }
+    ], // its towers: you walk in under the arch
+    hmCellBlock: [{ w: 0.98, h: 0.3 }],
+    hmWardStone: [{ w: 0.6, h: 0.2 }],
+    hmWorkhouse: [{ w: 0.9, h: 0.3 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],
@@ -937,6 +951,17 @@
       [0.75, 0.12, 'lamp']
     ],
     amTurntable: [[0.32, 0.07, 'lamp']],
+    hmGaolGate: [
+      [0.2, 0.73, 'lamp'],
+      [0.78, 0.73, 'lamp'],
+      [0.16, 0.18],
+      [0.86, 0.18]
+    ],
+    hmWorkhouse: [
+      [0.16, 0.56],
+      [0.49, 0.56],
+      [0.76, 0.73, 'lamp']
+    ],
     // Gilden (fractions of the piece's size)
     palace: [
       [0.5, 0.54],
@@ -1375,7 +1400,8 @@
     wrHouse3: 'house1',
     saltPurse: 'tavern',
     charterhouse: 'countingHouse',
-    narrowsOffice: 'gdHouse5'
+    narrowsOffice: 'gdHouse5',
+    hmWorkhouse: 'forge' // the Stillwater Gaol's Workhouse: a forge room, as the slate house it replaced had a door
   };
   const doorBase = k => DOOR_AS[baseKind(k)] || baseKind(k);
   function lightsOf(kind) {

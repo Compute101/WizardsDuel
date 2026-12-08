@@ -7387,7 +7387,8 @@
     'ruins47',
     'ruins35',
     'ruins37',
-    'ruins38'
+    'ruins38',
+    'ruins40'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
