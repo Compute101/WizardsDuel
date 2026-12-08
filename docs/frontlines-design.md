@@ -199,7 +199,8 @@ and **you escape through the mountains to the Concord**.
 ## Later: the Front Lines in the open world (the user's plan, not built)
 
 - **Press gangs:** journey into the Brazen Dominion and you're often set on by press gangs. Lose to one and you're
-  **Conscripted**: the three-act campaign starts from there.
+  **Conscripted**: the three-act campaign starts from there. Drafted in detail below ("Plan: getting there from
+  Albra").
 - **Side with the orcs in Act I** (the Turned Coat) and you escape into the Tuskholds, free to explore unharassed,
   and on to Wyrmreach, the dragon country.
 - **The Wardbreaker** leaves Hallowmark open to you once the prisoners have reached Albra, but it's dangerous:
@@ -207,11 +208,129 @@ and **you escape through the mountains to the Concord**.
   minigame**.
 - The Concord, where Act III ends, is the way on into the south.
 
+## Plan: getting there from Albra (December 2026, a draft to agree, not built)
+
+The user's idea: work the Front Lines into the real game. You sail from Gilden to the Dominion, and on the way
+press gangs come after you. This section turns the "Press gangs" bullet above into steps. **Open questions are
+marked ❓**; each has a suggested answer the user can overrule.
+
+### The route
+
+**Gilden → (by sea, 5 days) → Brassmouth → (the Brass Road, 3 days) → Varrow → (the March Road, 2 days) →
+Steppegate, the Tusk March front.** All of this is already on the sketch (`docs/world-map.html`: Brassmouth,
+Varrow, Steppegate), and the Narrows Office already quotes Brassmouth (3 crowns 10 shillings, 5 days, "they
+draft wizards there, mind"; `PASSAGE` in `js/explore_gilden.js`, greyed out today). The press gangs live along
+it, so the danger grows the further in you go:
+
+| Leg | Where the press gangs are | How it plays |
+|---|---|---|
+| **At sea** (Gilden → Brassmouth) | a Dominion **pressing cutter** stops the ship and comes aboard to take "Creed-subjects who owe service" (real press gangs did this to merchant ships) | the voyage plays out like a road journey on a new **Mainland sea chart**: the ship's mark crosses the Wolf Sea a leg a day, each leg can roll an event (cutter, Varg raiders, a storm, quiet ones) |
+| **Brassmouth** (the port) | a press gang drinks in the dockside tavern: the **Brass Shilling** trick (a coin in your tankard: drink it and you've "taken the Creed's coin") | a walkable port map with a tavern, the Prefecture's customs shed, a recruiter, a ship home |
+| **The Brass Road / March Road** | gangs on the road and at waystations, worse at night | the existing road system (`js/explore_road.js`) with a new region `dominion` |
+
+### How a press gang meeting goes
+
+Every meeting offers the same few ways out, so the player learns them:
+- **Show your papers.** A Gilden house's **letter of passage** (new: bought or earned from a house you're
+  Trusted with, `docs/gilden-design.md`, standing) makes most gangs let you by: the Dominion doesn't want to
+  annoy its quintessence sellers. The better the standing, the better the letter. Not every gang reads.
+- **Hide what you are.** Stow the staff (a quick check, better with a cloak or a Gilden disguise; a fail means
+  they've seen a wizard, and a wizard is the prize).
+- **Pay them off.** Shillings, more each time, and more for a wizard.
+- **Fight.** A field battle on `bt_road` / `bt_deck` (`fightAway`), the gang being Dominion conscripts in brass
+  with a **press sergeant** and, deeper in, a Prefecture **silence-staff** man (Hallowmark's gear already does
+  this, `HALLOW_GEAR`). Winning keeps you free but raises **Notice** (below).
+- **Run** (as on the road).
+
+**Losing a press-gang fight, or failing the tankard trick, means you're Conscripted:** the Front Lines' Act I
+starts, in your real save, with your own hero, on the Tusk March.
+
+### Notice (so it can't be dodged for ever)
+
+Each gang you beat or slip raises the Prefecture's **Notice** of you (saved, `quests.front.notice`). Higher
+Notice means more gangs, stronger ones, and at the top a set piece: **Battle-Mage Malachar** himself comes with
+a full squad, on the battle screen like Ashgrove's finale (`screen:'duel'`), and he is meant to win. The point is
+that the Dominion is a place you can visit but not wander for long; going home lowers Notice again.
+
+### Signing up instead
+
+A **Dominion recruiter** in Gilden (on the quay by the Narrows Office, a brass-buttoned officer) offers a
+battle-mage's commission for good silver and free passage. Signing skips the press gangs and starts Act I
+straight away, with a little more pay and a little less of the Prefect's suspicion (`zeal` +1 at the start?).
+The player who signs is choosing the Dominion's side up front; the story then works to change their mind.
+
+### What happens to your things when you're conscripted
+
+❓ **Suggested:** the Prefecture takes your purse and potions "into safe keeping" (given back if you leave on good
+terms, lost if you desert or turn coat); your companions (Sylvara, Durin, Wil / Nell…) aren't with you, as you
+were taken alone: they wait in Albra and send letters. Your horse stays at the Salt Purse's stable. Your own
+wizard, HP, magic and wounds carry on into the squad battles (one HP pool, as the Moriquende and the Delve do).
+Too-tired rules apply in camp too, and a night in camp counts as sleep.
+
+### Getting home
+
+Each act's ending becomes a way back, so the campaign is a chapter, not a trap:
+- **Act I – Turned Coat** (you side with the orcs): you escape into the Tuskholds (later: explore them and
+  Wyrmreach); for now, a Tuskhold boat takes you home to Gilden from Tuskhaven.
+- **Act I – Chains / Spared** (you serve): Act II offered as now; or ❓ take your discharge, sail home from
+  Brassmouth with your pay.
+- **Act II – the Wardbreaker:** you get the prisoners to Albra yourself (the Pale of Ferryhythe, or Crake's
+  Kittiwake: a reason to run the Narrows again).
+- **Act III – the Deep Stair / the Far Side:** the Concord's coast, a ship home.
+
+Rewards on the way home (pay, a topper or Dominion brass trinket, and for the orc endings a Tuskhold
+companion?) go through the usual `earnTopper` and companions.
+
+### Who points you there (story hooks)
+
+- The **Narrows Office** sells the ticket (buttons no longer greyed out for Brassmouth).
+- **Thessaly** (her house trades with the Dominion), **Joss Hale** or a gleaner in Hollowmere tells of wizards
+  pressed in Brassmouth; a **letter from a friend who was pressed** (Rook from Wrenford's students? or one of
+  your own crew) is a good personal hook: go and get them out, and they turn up in your squad.
+- **Frederick and Malachar** both serve the Dominion: Frederick could be met in Brassmouth as a recruiter with
+  charm, the friendly face before the harsh one.
+
+### Build order
+
+1. **The voyage:** a **Mainland sea chart** (a second world map, `maps/world_mainland.json`, drawn by `WorldInk`
+   like Albra's: just the Wolf Sea's south coast, Brassmouth, Varrow, Steppegate at first), passage from the
+   Narrows Office, the journey run by the road code at sea (`ROADS` entries with `region:'sea'`, a sea `THREATS`
+   table: pressing cutter, Varg raiders through `Sailing` or a deck fight, storms, quiet things). Arriving drops
+   you in Brassmouth.
+2. **Press gangs:** the meeting dialog (papers, hide, pay, fight, run), the fight on `bt_deck` / `bt_road`, the
+   press sergeant and Dominion conscript fighters (stand-in art registered in `js/placeholders.js`), Notice, and
+   **Conscripted → `startFront()` in the real save** (dropping the separate Test slot's assumptions: the camp
+   needs to know it's a real game and how to leave).
+3. **Brassmouth:** a walkable port map (generator from Gilden's harbour pieces until its own art; the Brass
+   Shilling tavern, the recruiter, the Prefecture's customs shed, a ship home), and the roads to Varrow and the
+   front (Varrow can be a stop with no map at first, like Stonedeep).
+4. **Getting home** from every ending, with rewards and the possessions rule above.
+5. **Hooks:** the recruiter in Gilden, the letter from a pressed friend, Frederick in Brassmouth.
+6. Later: walking Varrow, the Tuskholds after the Turned Coat, Hallowmark's witch-finders and the prison escape.
+
+### Art it will want
+
+A Dominion press sergeant and press-gang men (brass, the crossed hammers, cudgels and nets), a recruiter, a
+pressing cutter (sheet 31's ships recoloured would do as a stand-in), Brassmouth's buildings (brass-roofed,
+severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art-prompts.md` once agreed.
+
+### ❓ Questions for the user
+
+1. **Sea or sky or both?** The gnome airship to Varrow (the Sky Office, 250) skips the sea but lands you in the
+   capital under the Prefecture's eye. Suggested: sea first, airship later.
+2. **Is conscription the only way in,** or can a player sign up with the recruiter? Suggested: both.
+3. **Can you wander the Dominion free,** or does Notice always catch you in the end? Suggested: Notice catches you.
+4. **What's taken from you** when pressed (above), and do companions come? Suggested: alone, purse held.
+5. **When in the story?** After Finals, like the Moriquende and the Delve? Suggested: after Finals, with the
+   Gilden passage open.
+6. **The sea fight:** a full sailing run (Varg raiders) on the way, or only dialog and a deck fight? Suggested:
+   deck fight for the press cutter, the sailing minigame as an optional "outrun her" choice.
+
 ## Still to do
 
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion
   conscripts in brass and crossed hammers.
-- Reaching it from the story (a Dominion recruiter in Gilden? the Mainland isn't built yet).
+- Reaching it from the story: see "Plan: getting there from Albra".
 - Hallowmark's own art (above), and a Brazen Dominion conscript look.
 - More skirmish types: hold a point for N rounds, escort, rescue; objectives beyond "last side standing".
 - Orc morale: smallholders who break and run when their warden falls.
