@@ -253,6 +253,12 @@ Every meeting offers the same few ways out, so the player learns them:
   this, `HALLOW_GEAR`). Winning keeps you free but raises **Notice** (below).
 - **Run** (as on the road).
 
+**With Malachar or Frederick in your party** (the user's, December 2026), a press gang in the Dominion knows who
+travels with you: the sergeant salutes, apologises for troubling the Battle-Mage's (or the Black's) company and
+lets you by. No choice, no fight, and no Notice raised. In practice that's only after the Chains (Malachar) or New
+Chains (Frederick) endings, when they've joined you; it makes going back into the Dominion easy for a loyal
+captain, which is the point.
+
 **Losing a press-gang fight, or failing the tankard trick, means you're Conscripted:** the Front Lines' Act I
 starts, in your real save, with your own hero, on the Tusk March.
 
@@ -365,6 +371,7 @@ severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art
    orcish lands (the Tuskholds, after the campaign, `## Later` above).
 7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care. He uses the
    Dominion for his own lust for magical power, and it uses him because he gets results.
+8. **Malachar or Frederick in your party:** Dominion press gangs apologise and let you by (above).
 
 **Locked until the Front Lines are done:** the Tuskholds can't be reached by ship or airship (the Sky Office's
 Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the
