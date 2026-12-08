@@ -473,6 +473,7 @@
       inn: 'The Swan',
       keeper: {
         name: 'Abner Pruett',
+        bed: 'Abner shows you up to a clean, low room under the eaves. The river talks all night.',
         title: 'Landlord of the Swan',
         stand: 'peasant_man_2',
         hello:
@@ -502,6 +503,7 @@
       inn: 'The Last Lantern',
       keeper: {
         name: 'Widow Ivett',
+        bed: "The widow lights you up to a narrow room. All night the great lantern's glow lies on the shutters, and nothing comes near it.",
         title: 'Landlady of the Last Lantern',
         stand: 'peasant_woman_1',
         hello:
@@ -531,6 +533,7 @@
       inn: "The Smelter's Arms",
       keeper: {
         name: 'Brannagh Kell',
+        bed: 'Brannagh puts you in the room over the kitchen, warm from the fire that never goes out. The smelters roar you to sleep.',
         title: "Landlady of the Smelter's Arms",
         stand: 'peasant_woman_2',
         hello:
@@ -560,6 +563,7 @@
       inn: 'The Wheatsheaf',
       keeper: {
         name: 'Josiah Marl',
+        bed: "Josiah gives you the last room on the gallery. Carters snore through the walls, and the yard's guards keep watch till dawn.",
         title: 'Landlord of the Wheatsheaf',
         stand: 'peasant_man_1',
         hello:
@@ -643,7 +647,11 @@
       s = q(api),
       t = title(n, api);
     if (w.r === 'keeper') {
+      const opts = [];
+      if (api.bedChoice) opts.push(api.bedChoice(0, P.bed));
+      if (api.potionChoice) opts.push(api.potionChoice(ROAD.potion));
       api.dialog(t, P.hello, [
+        ...opts,
         {
           label: 'Ask about the road',
           fn: () => {

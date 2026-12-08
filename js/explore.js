@@ -2551,6 +2551,34 @@
     },
     tired: () => tired(),
     sleepy: () => sleepy(),
+    // a bed for the night as a dialog choice (the wayside innkeepers, js/explore_road.js): HP to full, the
+    // horse's stabling paid, the same rules as an inn's 🛏 Sleep
+    bedChoice: (price, said) => {
+      const key = wizKeys[wizIdx],
+        full = hpOf(key) >= maxHp(key) && allies.every(a => a.hp == null),
+        cost = price || 0,
+        can = !full || sleepy();
+      return {
+        label: can
+          ? '🛏 A bed for the night' +
+            (cost ? ' (' + cost + ' gold' : ' (') +
+            (full
+              ? (cost ? ', ' : '') + '8 hours)'
+              : (cost ? ', ' : '') + hpOf(key) + ' → ' + maxHp(key) + ' HP)') +
+            stableTag()
+          : '🛏 Not tired yet',
+        disabled: !can || gold < cost,
+        fn: () => {
+          gold -= cost;
+          const st = stabling(),
+            t = sleep(1);
+          renderSpill();
+          save();
+          toast((said || 'You sleep in a real bed.') + ' You wake at ' + t + '.' + st);
+        }
+      };
+    },
+    potionChoice: price => buyPotion(price),
     horse: () => horse,
     feedHorse: () => {
       if (horse) horse.hungry = false;

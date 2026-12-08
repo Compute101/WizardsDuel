@@ -1420,7 +1420,7 @@
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
     } else if (type === 'safehouse' || type === 'inn' || type === 'wrenInn' || type === 'wayInn') {
       lore.rest = [
-        type === 'safehouse' ? "The Keeper's Hearth" : 'The Fire',
+        type === 'safehouse' ? "The Keeper's Hearth" : type === 'wayInn' ? 'Bed and Board' : 'The Fire',
         type === 'wayInn'
           ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten gold, and no questions about where you got hurt.'
           : type === 'wrenInn'
@@ -1431,6 +1431,8 @@
       ];
       const k = objects.find(o => o[0] === 'safeHearth' || o[0] === 'hearthPot');
       if (k) k[3].lore = 'rest';
+      // and any bed in the inn's back rooms: a bed you can see should be one you can sleep in
+      for (const o of objects) if (o[0] === 'bed' && !o[3].lore) o[3].lore = 'rest';
     }
     // a fixed room's own people (the lecturer and examiner, the landlady and the winks players)
     for (const role of D.npcs || []) {
