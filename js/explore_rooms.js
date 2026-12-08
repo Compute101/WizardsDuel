@@ -1532,9 +1532,9 @@
       lore.rest = [
         type === 'safehouse' ? "The Keeper's Hearth" : 'The Fire',
         type === 'wayInn'
-          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten gold, and no questions about where you got hurt.'
+          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten shillings, and no questions about where you got hurt.'
           : type === 'wrenInn'
-            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight gold."'
+            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight shillings."'
             : type === 'inn'
               ? 'A good fire and a bed upstairs. The landlady asks no questions.'
               : 'Old Marda keeps the Rest for any gleaner who keeps the peace inside it. "No blades drawn under my roof, and no spill sold either. Sit. Eat."'
