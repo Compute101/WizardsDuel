@@ -219,7 +219,7 @@ marked ❓**; each has a suggested answer the user can overrule.
 **Gilden → (by sea, 5 days) → Brassmouth → (the Brass Road, 3 days) → Varrow → (the March Road, 2 days) →
 Steppegate, the Tusk March front.** All of this is already on the sketch (`docs/world-map.html`: Brassmouth,
 Varrow, Steppegate), and the Narrows Office already quotes Brassmouth (3 crowns 10 shillings, 5 days, "they
-draft wizards there, mind"; `PASSAGE` in `js/explore_gilden.js`, greyed out today). The press gangs live along
+draft wizards there, mind"; `SAILINGS` in `js/explore_gilden.js`, greyed out today). The press gangs live along
 it, so the danger grows the further in you go:
 
 | Leg | Where the press gangs are | How it plays |
