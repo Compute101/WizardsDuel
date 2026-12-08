@@ -287,6 +287,8 @@ Wound). So who you can take depends on which side of the Narrows you're on, and 
   dwarf after the Deep Stair (Act III), and **Rook**, if the pressed-friend hook is used.
 - **In the campaign itself** your squad is your company; Mainland companions you already have could join the squad
   as extra seats (❓ or stay out, since you were pressed alone).
+- **The whole companion plan** (what they do on the map and in fights, never dying, homes, regard, and which
+  ending gives which companion) is `docs/companions-design.md`.
 - **Letters home:** Albran companions write now and then while you're away (flavour, and a reminder they're
   waiting).
 
