@@ -326,12 +326,12 @@
       </ul>
       <h3>The Unquiet</h3>
       <ul>
-        <li>Pale pulses are <b>cold spots</b> the Preceptor's Reliquary feels within ${E.N.RELIQUARY} tiles of her:
-        a shade or three, or nothing at all. Light shows what they are.</li>
+        <li>Pale pulses are <b>cold spots</b> the Preceptor's Reliquary feels anywhere in the catacomb (none if
+        she falls): a shade or three, or nothing at all. They rise up the grave shafts. Light shows what they are.</li>
         <li>A ghost touching a knight from the front is a fair fight; from the side or behind it usually wins.
         Plate takes ${E.N.KNIGHT_HP} touches (Mary ${E.N.PRECEPTOR_HP}).</li>
-        <li>They seep slowly through <b>ossuary walls</b> (the bone niches), never through rock. They avoid the light
-        when they can go round.</li>
+        <li>They keep to the passages and avoid the light when they can go round. (In some catacombs they seep
+        slowly through <b>ossuary walls</b>, the bone niches; the briefing will warn you.)</li>
       </ul>
       <h3>Specials</h3>
       <ul>
@@ -803,7 +803,7 @@
           Y = y * T,
           r = hash(x, y);
         if (t === '#') {
-          g.fillStyle = `rgb(${14 + r * 6},${13 + r * 6},${17 + r * 6})`;
+          g.fillStyle = `rgb(${6 + r * 3},${6 + r * 3},${8 + r * 3})`;
           g.fillRect(X, Y, T, T);
           continue;
         }
@@ -834,7 +834,7 @@
           continue;
         }
         // floor flags
-        const base = t === 'A' || t === 'X' ? [58, 52, 38] : [40, 38, 42];
+        const base = t === 'A' || t === 'X' ? [96, 84, 58] : [74, 70, 78];
         const v = (r - 0.5) * 8;
         g.fillStyle = `rgb(${base[0] + v},${base[1] + v},${base[2] + v})`;
         g.fillRect(X, Y, T, T);
@@ -886,7 +886,7 @@
         if (E.tileAt(S, x, y) !== '#') continue;
         const X = x * T,
           Y = y * T;
-        g.fillStyle = 'rgba(110,100,95,.55)';
+        g.fillStyle = 'rgba(170,160,150,.8)';
         if (E.tileAt(S, x, y + 1) !== '#' && y + 1 < S.H) g.fillRect(X, Y + T - 5, T, 5);
         if (E.tileAt(S, x, y - 1) !== '#' && y > 0) g.fillRect(X, Y, T, 2);
         if (E.tileAt(S, x + 1, y) !== '#' && x + 1 < S.W) g.fillRect(X + T - 2, Y, 2, T);
@@ -944,9 +944,11 @@
       for (let x = 0; x < S.W; x++) {
         const l = S.lit ? S.lit[y * S.W + x] : 0;
         if (l === 2) continue;
+        // rock is dark already: dimming it too made the corridors hard to tell from it
+        if (E.tileAt(S, x, y) === '#') continue;
         const [sx, sy] = toScreen(x, y);
         if (sx > cw || sy > ch || sx + ts < 0 || sy + ts < 0) continue;
-        c.fillStyle = l === 1 ? 'rgba(0,0,0,.4)' : 'rgba(0,0,0,.72)';
+        c.fillStyle = l === 1 ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.5)';
         c.fillRect(sx - 0.5, sy - 0.5, ts + 1, ts + 1);
       }
   }
@@ -1025,8 +1027,8 @@
   function drawColdSpots(c, ts, now) {
     const spots = E.coldSpots(S);
     const m = S.knights.find(k => k.role === 'preceptor' && k.alive && !k.home);
-    if (m && ui.sel === m.id) {
-      // the Reliquary's reach
+    if (m && ui.sel === m.id && E.N.RELIQUARY < 40) {
+      // the Reliquary's reach (only drawn when it doesn't cover the whole map)
       const [mx, my] = E.posOf(m);
       const [sx, sy] = toScreen(mx + 0.5, my + 0.5);
       c.strokeStyle = 'rgba(220,230,255,.15)';

@@ -192,6 +192,9 @@ and hunt the nearest knight they can reach without being seen if they can.
 - **Seep?:** the Unquiet pass through **ossuary walls** (bone niches) and rubble, slowly (2 s a tile), but
   never through solid rock or a sealed door. So a map has walls you can trust and walls you can't,
   shown plainly; holding a corridor means knowing which side the ossuary is on.
+  **Used rarely (the user's call, December 2026):** the original's walls were solid and its genestealers
+  kept to corridors and doors, so ossuary is a twist for a few later missions only (the Revenant Knights, a
+  Grave-lord's), always drawn plainly and named in the briefing. Missions 1 and 2 have none.
 - **Fade:** an Unquiet out of the light for a few seconds can drop back to a cold spot on the Reliquary
   and move unseen.
 - **Not in the light:** a ghost won't willingly step into a lit cone it can see the end of; it goes round.
@@ -361,7 +364,14 @@ its art (the user's call: "make it with placeholders for the time being").
   them (`reveal`); a shade out of the light `FADE` 4 s fades back to a cold spot. They hunt along a
   shared path field (`buildField`, Dijkstra from the knights) that costs lit tiles and Holy Fire extra,
   so they go round the light when they can, and **seep** through ossuary walls at `SEEP_STEP` 2 s a tile.
-  The **Reliquary** shows cold spots within `RELIQUARY` 12 tiles of Mary (`coldSpots`), none if she's down.
+  The **Reliquary** shows every cold spot on the map (`RELIQUARY` 99, `coldSpots`), none if she's down: like
+  the old game's scanner blips, so you can see which passage they're coming down. (It was 12 tiles, and on the
+  Bone Gate ghosts reached the lance from shafts beyond it with no warning; the user found they seemed to come
+  from anywhere.) Neither mission has ossuary any more (they seeped out of the wall beside the march): the
+  Unquiet come up the shafts and down the passages. The Crossing was redrawn for it: the hallowed floor is a
+  5 × 5 room with **eight doorways** (two a side, nine shafts), more doors than staves, so you turn knights
+  to the door the cold is heading for; with four corridors and no ossuary the careful bot won 99–100%
+  whatever the spawn rate. Sim, 100 games: Bone Gate careless 69%, careful 97%; Crossing careless 0%, careful 69% (1.4 knights lost in a win).
 - **The Stillness:** `STILL_MAX` 100, drains `STILL_DRAIN` 7 a second while stopped (`pauseTick`),
   refills 1.25 a second while time runs; run dry and you can't stop until it's back to 33 (`canPause`).
 - **Specials:** Holy Fire (`holyFire`: 6 charges, a tile within 4 that he can see plus its neighbours,
