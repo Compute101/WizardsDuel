@@ -17,7 +17,7 @@ const LORE = {
   ],
   chapel: [
     'The Chapel of the Still Flame',
-    'Stillmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass.'
+    'Stillmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass. Over the door, half chiselled away, an older name for the land: HALLOWMARK. The Still Flame renamed it when it rose to rule the region.'
   ],
   gallows: [
     'The Witch-Finders’ Gallows',
