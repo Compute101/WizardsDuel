@@ -321,8 +321,9 @@ companion?) go through the usual `earnTopper` and companions.
   pressed in Brassmouth; a **letter from Rook** (decided), the Wrenford student who was pressed, is the personal
   hook: go and get them out, and they turn up in your squad.
 - **Frederick and Malachar** both serve the Dominion. Frederick is met in Brassmouth (decided) as a selfish
-  enforcer, not a friendly face: he doesn't care what you think of the Creed so long as you're useful to him, so
-  a loyal player gets on with him well enough.
+  enforcer, not a friendly face. **He doesn't believe in the Creed** (the user's): he's using the Dominion to feed
+  his own lust for magical power, and it uses him because he gets results. He doesn't care what you think of the
+  Creed so long as you're useful to him, so a loyal player gets on with him well enough.
 
 ### Build order
 
@@ -362,7 +363,8 @@ severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art
 5. **Signing up** gives `zeal` +1 at the start.
 6. **Discharge after Act I** (Chains or Spared): yes for now. The plan is that you're then free to roam the
    orcish lands (the Tuskholds, after the campaign, `## Later` above).
-7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care.
+7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care. He uses the
+   Dominion for his own lust for magical power, and it uses him because he gets results.
 
 **Locked until the Front Lines are done:** the Tuskholds can't be reached by ship or airship (the Sky Office's
 Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the

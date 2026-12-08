@@ -107,7 +107,7 @@ What the user enjoyed most in Baldur's Gate II: the companions talking among the
   (Durin in a mine, Sylvara in the ruins, Corra in daylight), and what's just happened (a choice, a hard fight, a
   companion struck down). Each pair has a short **thread** of 3–5 exchanges that runs in order across the game,
   so a friendship or a feud grows: Durin and Sylvara (stone and root, grudging respect), Malachar and Corra (he'd
-  have hanged her), Wil / Nell and Frederick (the Creed versus a girl who saw what the Wound does), the
+  have hanged her), Wil / Nell and Frederick (power at any price versus a girl who saw what the Wound does), the
   Spirit-Speaker and the staff-maker (two kinds of magic nobody taught in a university).
 - **Interjections:** at a story moment a companion speaks up, sometimes with a choice of their own (Corra at the
   Deepgate, Sylvara at a burning wood, Malachar telling you to finish someone). Some change the outcome.
@@ -138,7 +138,7 @@ on the Mainland after the campaign).
 | **Act I: The Furrow Truce** (the parley) | **a hold-warden** sent with you as the truce's witness | an orc soldier companion (the `tusk_guard` fighter as a named character): steel, bone and fur | |
 | **Act I: The Spirit-Speaker Goes Home** | none at once; **Urzog himself** comes to find you in Act III, once | a guest for one fight, not a companion | |
 | **Act I: Hammer of the March** (chains) | **Malachar the Relentless**, who takes a liking to you | the roster wizard, as a companion: approves zeal, despises mercy | Malachar as a companion? |
-| **Act II: New Chains** | **Frederick the Black**, sent from Varrow to watch you | the roster wizard; furious, loyal to the Creed until it fails him | Frederick as a companion? |
+| **Act II: New Chains** | **Frederick the Black**, sent from Varrow to watch you | the roster wizard; furious, serves the Creed only for the power it gives him (he uses the Dominion, it uses him because he gets results) | Frederick as a companion? |
 | **Act II: The Open Gaol** | **the staff-maker**: the Stillwater prisoner whose initials were scratched under the silence staff's grip (Act II's first choice) | a new wizard who made weapons against magic for years and wants to unmake them (Dispel-heavy; art needed) | |
 | **Act II: The Wardbreaker** | the staff-maker, and, if you hid Nettle, **her mother, the hedge-witch**, who came looking | two new wizards; Nettle herself is a child and stays a child (a later quest, not a fighter) | |
 | **Act III: The Deep Stair** (Corra spared) | **Corra**, the deep dwarf trap-warden | a new fighter-mage: lays traps on the battlescape (the Rune Stair's `TRAPS`, for your side); loathes daylight (weaker outdoors by day?) | |
