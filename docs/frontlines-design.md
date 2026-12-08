@@ -268,7 +268,7 @@ that the Dominion is a place you can visit but not wander for long; going home l
 A **Dominion recruiter** in Gilden (on the quay by the Narrows Office, a brass-buttoned officer) offers a
 battle-mage's commission for good silver and free passage (decided: they carry you to the front for nothing, on a
 Dominion troopship, so no press gangs on the way). Signing skips the press gangs and starts Act I
-straight away, with a little more pay and a little less of the Prefect's suspicion (`zeal` +1 at the start?).
+straight away, with a little more pay and a little less of the Prefect's suspicion (decided: `zeal` +1 at the start).
 The player who signs is choosing the Dominion's side up front; the story then works to change their mind.
 
 ### Companions: two sets (decided)
@@ -292,19 +292,20 @@ Wound). So who you can take depends on which side of the Narrows you're on, and 
 - **Letters home:** Albran companions write now and then while you're away (flavour, and a reminder they're
   waiting).
 
-### What happens to your things when you're conscripted
+### What happens to your things when you're conscripted (decided)
 
-❓ **Suggested:** the Prefecture takes your purse and potions "into safe keeping" (given back if you leave on good
-terms, lost if you desert or turn coat). Your horse stays at the Salt Purse's stable. Your own wizard, HP, magic
-and wounds carry on into the squad battles (one HP pool, as the Moriquende and the Delve do). Too-tired rules
-apply in camp too, and a night in camp counts as sleep. If you signed up, you keep your purse.
+The Prefecture takes your **purse, potions and quintessence (spill)** "into safe keeping": given back if you leave
+on good terms (a discharge, or an ending where you served), lost if you desert or turn coat. Your horse stays at
+the Salt Purse's stable. Your own wizard, HP, magic and wounds carry on into the squad battles (one HP pool, as the
+Moriquende and the Delve do). Too-tired rules apply in camp too, and a night in camp counts as sleep. If you signed
+up, you keep everything.
 
 ### Getting home
 
 Each act's ending becomes a way back, so the campaign is a chapter, not a trap:
 - **Act I – Turned Coat** (you side with the orcs): you escape into the Tuskholds (later: explore them and
   Wyrmreach); for now, a Tuskhold boat takes you home to Gilden from Tuskhaven.
-- **Act I – Chains / Spared** (you serve): Act II offered as now; or ❓ take your discharge, sail home from
+- **Act I – Chains / Spared** (you serve): Act II offered as now; or (decided) take your discharge, sail home from
   Brassmouth with your pay.
 - **Act II – the Wardbreaker:** you get the prisoners to Albra yourself (the Pale of Ferryhythe, or Crake's
   Kittiwake: a reason to run the Narrows again).
@@ -317,10 +318,11 @@ companion?) go through the usual `earnTopper` and companions.
 
 - The **Narrows Office** sells the ticket (buttons no longer greyed out for Brassmouth).
 - **Thessaly** (her house trades with the Dominion), **Joss Hale** or a gleaner in Hollowmere tells of wizards
-  pressed in Brassmouth; a **letter from a friend who was pressed** (Rook from Wrenford's students? or one of
-  your own crew) is a good personal hook: go and get them out, and they turn up in your squad.
-- **Frederick and Malachar** both serve the Dominion: Frederick could be met in Brassmouth as a recruiter with
-  charm, the friendly face before the harsh one.
+  pressed in Brassmouth; a **letter from Rook** (decided), the Wrenford student who was pressed, is the personal
+  hook: go and get them out, and they turn up in your squad.
+- **Frederick and Malachar** both serve the Dominion. Frederick is met in Brassmouth (decided) as a selfish
+  enforcer, not a friendly face: he doesn't care what you think of the Creed so long as you're useful to him, so
+  a loyal player gets on with him well enough.
 
 ### Build order
 
@@ -347,17 +349,24 @@ A Dominion press sergeant and press-gang men (brass, the crossed hammers, cudgel
 pressing cutter (sheet 31's ships recoloured would do as a stand-in), Brassmouth's buildings (brass-roofed,
 severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art-prompts.md` once agreed.
 
-### ❓ Questions for the user
+### Answered (December 2026)
 
-Answered: sea only (no airships), both ways in, Notice catches you, Albran companions stay home. Still open:
+1. **What's taken when you're pressed:** purse, potions and quintessence, held "in safe keeping" (above).
+2. **When:** after Finals, when the Narrows Office starts selling passage to Brassmouth.
+3. **The sea fight:** a deck fight when the press cutter boards (`bt_deck`), and the sailing minigame as an
+   optional "outrun her" choice.
+4. **Mainland companions:** as `docs/companions-design.md`'s endings table, with **Rook** as the pressed friend
+   whose letter brings you (he turns up in your squad). Mainland companions you already have join the squad as
+   extra seats in later acts. **Later acts split the companions into groups and the story switches between them,
+   in the manner of Final Fantasy VIII** (a planned structure, not built; to be designed with the later acts).
+5. **Signing up** gives `zeal` +1 at the start.
+6. **Discharge after Act I** (Chains or Spared): yes for now. The plan is that you're then free to roam the
+   orcish lands (the Tuskholds, after the campaign, `## Later` above).
+7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care.
 
-1. **What's taken from you** when pressed (above)? Suggested: purse and potions held, given back on good terms.
-2. **When in the story?** After Finals, like the Moriquende and the Delve? Suggested: after Finals, with the
-   Gilden passage open.
-3. **The sea fight:** a full sailing run (Varg raiders) on the way, or only dialog and a deck fight? Suggested:
-   deck fight for the press cutter, the sailing minigame as an optional "outrun her" choice.
-4. **Which Mainland companions?** The candidates above (your best conscript, Nettle, a Tuskholder, Corra, Rook),
-   and do any you already have join your squad in the campaign?
+**Locked until the Front Lines are done:** the Tuskholds can't be reached by ship or airship (the Sky Office's
+Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the
+only way onto that part of the Mainland before then.
 
 ## Still to do
 
