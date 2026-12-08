@@ -817,42 +817,17 @@ on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hun
 boar skull on a short post with a red spiral painted on it (tuskMarker).
 ```
 
-#### Wrenford's own art, still wanted (sheet 48)
+#### Wrenford's own art (sheets 37, 38 and 48)
 
-Sheets 37 and 38 arrived (December 2026) and are in: the Remnant Library, the University Church, the college
-gate towers, the Examination Schools, the Proctors' office, the Warded Laboratory, the town's houses from the
-front, back and side, the Great Orrery, the busts, the Orrin Memorial, benches, urns, ward-posts, the testing
-circles, the punt stage and punts, the sundial, lamp posts, a bookseller's stall and a handcart of books
-(`wr*` pieces, `tools/mapgen/wrenford.js`; prompts in the archive). What Wrenford still borrows:
-
-| Stand-in now (piece, from) | Meant to be | Real piece |
-|---|---|---|
-| `chapel` (sheet 4, purple glass and banners) | the college chapels (Founders', Orrin, All Absent, Lantern) | `wrChapel` |
-| `tower` (sheet 4, purple banners) | Carrefax Tower, the Lantern, Founders' corner tower | `wrTower` |
-| `tavern` (Hollowmere's Drowned Crow, ivy) | the Wren's Nest and the Bird and Bell | `wrInn`, `wrPub` |
-| `stoneArch` (weathered) | the quad gateways of All Absent, Orrin and Lantern | `wrArch` |
-| `bannerP` (purple) | the University's banners at the Schools and the West Gate | `wrBanner` |
-
-**Sheet 48, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset48_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets. A prosperous, well-kept English university town in honey-coloured limestone with grey slate
-and lead roofs, like Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss,
-no purple anywhere, no glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps
-between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The
-pieces: a college chapel, smaller than the attached church, a plain gothic front with one tall
-window of clear and amber glass, a bellcote and a small arched door; a slim square stone tower, four
-storeys, a clock, battlements and a small brass orrery on its roof; a second tower like it with a
-great lantern burning at the top instead; a coaching inn, two storeys and wide, honey stone and slate,
-an arched carriage way at one side, a painted sign of a wren on a nest on an iron bracket; a small
-tavern with bow windows and a painted sign of a bird and a bell; a freestanding stone archway in a
-low wall, carved, with an iron gate standing open; a tall banner on a pole in dark blue with a gold
-open book.
-```
-
-When it arrives: Claude cuts it (`RECTS48`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
-the stand-ins in `tools/mapgen/wrenford.js`.
+All arrived (December 2026) and in, so Wrenford borrows nothing now. Sheets 37 and 38: the Remnant Library,
+the University Church, the college gate towers, the Examination Schools, the Proctors' office, the Warded
+Laboratory, the town's houses from the front, back and side, the Great Orrery, the busts, the Orrin Memorial,
+benches, urns, ward-posts, the testing circles, the punt stage and punts, the sundial, lamp posts, a
+bookseller's stall and a handcart of books. Sheet 48 (`ruins48`): the college chapels (`wrChapel`, Founders',
+Orrin, All Absent, Lantern), Carrefax Tower and Founders' corner tower (`wrTower`, with its brass orrery), the
+Lantern (`wrTowerLantern`), the Wren's Nest (`wrInn`), the Bird and Bell (`wrPub`), the quad gateways in their
+low walls (`wrArch`, you walk through the gate) and the University's blue banners (`wrBanner`). The towers
+have no door drawn, so they no longer open into rooms. Prompts in the archive.
 
 #### Gilden, third pass (sheets 35–36)
 

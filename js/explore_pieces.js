@@ -367,6 +367,14 @@
     // sheets', so its buildings come up to put a door level with Hollowmere's and Gilden's; props come down to size
     wrLibrary: 0.8,
     wrChurch: 0.85,
+    // sheet 48: the colleges' chapels, towers and arches, the Wren's Nest, the Bird and Bell, the banners
+    wrChapel: 0.75,
+    wrTower: 0.7,
+    wrTowerLantern: 0.7,
+    wrInn: 0.75,
+    wrPub: 0.75,
+    wrArch: 0.42,
+    wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,
     wrProctors: 0.9,
@@ -454,6 +462,16 @@
     narrowsOffice: [{ w: 0.9, h: 0.3 }],
     // Wrenford (sheets 37–38)
     wrLibrary: [{ w: 0.92, h: 0.3 }],
+    wrChapel: [{ w: 0.9, h: 0.22 }],
+    wrTower: [{ w: 0.9, h: 0.1 }],
+    wrTowerLantern: [{ w: 0.9, h: 0.1 }],
+    wrInn: [{ ox: 0.45, w: 0.86, h: 0.3 }], // the sign hangs out past its east end
+    wrPub: [{ ox: 0.45, w: 0.86, h: 0.3 }],
+    wrArch: [
+      { ox: 0.19, w: 0.38, h: 22 },
+      { ox: 0.81, w: 0.38, h: 22 }
+    ], // you walk through its gateway
+    wrBanner: [{ ox: 0.5, w: 0.2, h: 10 }],
     wrChurch: [{ w: 0.92, h: 0.28 }],
     wrGateTower: [
       { ox: 0.15, w: 0.3, h: 0.25 },
@@ -1041,6 +1059,39 @@
       [0.83, 0.71],
       [0.43, 0.86]
     ],
+    wrChapel: [
+      [0.49, 0.5],
+      [0.49, 0.62]
+    ],
+    wrTower: [
+      [0.5, 0.56],
+      [0.5, 0.71],
+      [0.5, 0.86]
+    ],
+    wrTowerLantern: [
+      [0.5, 0.14, 'lamp'],
+      [0.5, 0.42],
+      [0.5, 0.56],
+      [0.5, 0.71],
+      [0.5, 0.86]
+    ],
+    wrInn: [
+      [0.16, 0.53],
+      [0.3, 0.53],
+      [0.46, 0.53],
+      [0.7, 0.53],
+      [0.15, 0.79],
+      [0.46, 0.79],
+      [0.21, 0.8, 'lamp'],
+      [0.38, 0.8, 'lamp']
+    ],
+    wrPub: [
+      [0.28, 0.42],
+      [0.63, 0.42],
+      [0.22, 0.76],
+      [0.67, 0.76],
+      [0.46, 0.61, 'lamp']
+    ],
     wrGateTower: [
       [0.38, 0.46],
       [0.55, 0.46]
@@ -1429,6 +1480,9 @@
   const DOOR_AS = {
     wrLibrary: 'hall',
     wrChurch: 'temple',
+    wrChapel: 'chapel',
+    wrInn: 'tavern',
+    wrPub: 'tavern',
     wrSchools: 'townhouse',
     wrProctors: 'townhouse',
     wrLab: 'watchTower',
