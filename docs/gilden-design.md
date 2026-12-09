@@ -211,8 +211,8 @@ too, which sails as Nerissa):
   about 95 s with the hull untouched; with the raiders in and no dodging or magic it's boarded in about 4
   runs in 10. From Gilden: talk to Crake, sail, paid 60 on a clean first run, Varenne −1.
 
-**Stand-in art:** Crake is painted from a hero figure (`gd_crake`); boarding fights use the Drowned
-Quarter's painting until a ship's-deck backdrop (`arena_deck`, `backgrounds/deck.jpg`). The Varg bow and
+**Stand-in art:** Crake is painted from a hero figure (`gd_crake`); a boarding that falls back to the
+battle screen is fought on the user's ship's-deck painting (`backgrounds/deck.jpg`, `arena_deck`). The Varg bow and
 stern views show one mast where the side view has three; the user will judge whether that needs redoing.
 
 **Later sailing games (the user's ideas):**
@@ -277,10 +277,14 @@ a gnome (a dwarf figure drawn small stands in for the Sky Office clerk), and The
 - **No Corvanthe art** (the user's rule): Gilden uses only the first town sheets (1–5) and its own (29–34); the
   generator throws if a piece from another sheet is placed. The Corvanthe props went (banners on posts, the Drift's
   kites and wind rod, the drowned figurehead, the well, bench and cats, urns, notice boards); lamp posts, wagons,
-  carts and sacks come from sheets 1–2; the Charterhouse is a counting-house and the Narrows Office a blue merchant
-  house until their own art (third pass, `docs/art-prompts.md`). More broadly, nothing borrowed that doesn't suit a
+  carts and sacks come from sheets 1–2; the Charterhouse and the Narrows Office have their own art now (sheet 35,
+  below). More broadly, nothing borrowed that doesn't suit a
   rich port (`UNFIT` in the generator): Hollowmere's ivy tavern, the rubble garden walls and the gallows-like
-  milestone went too, and the Salt Purse is a slate merchant house whose door opens on a tavern room.
+  milestone went too.
+- **Third pass, sheet 35** (`ruins35`, December 2026, the user's): the Salt Purse (`saltPurse`, scale 0.38, a door
+  into a tavern room through `doorBase`), the Charterhouse (`charterhouse`, 0.48, in the Caravanserai) and the
+  Narrows Office (`narrowsOffice`, 0.4, Varenne's shipping office by the quay), sized so their doors match the
+  merchant houses'. Sheet 36 (banners, railings, kites, the Charter Board, the well, …) is still to come.
 - **Second pass** (sheets 32–34, `ruins32`–`ruins34`, the user's art for the prompts in `docs/art-prompts-archive.md`,
   "Gilden, second pass"): the harbour (lighters in the three houses' colours instead of the Sunken Harbour's mossy
   boats, piles and bollards on the piers, treadwheel cranes at their roots, anchors, capstans, net racks,

@@ -32,21 +32,9 @@ midnight).
 
 ## Currency
 
-Everything is in **gold** at the moment; nothing in the game or the docs uses pounds, shillings and pence (a
-smugglers' ledger mentions "crowns" once). If £sd is wanted, it's a separate change worth doing before prices
-spread further. A suggestion, keeping the old numbers' feel:
-
-| Coin | Worth | Where it'd show |
-|---|---|---|
-| **Pound** (a sovereign, gold) | 20 shillings | big sums: a horse, a charter's pay, a house's gift |
-| **Shilling** (silver) | 12 pence | most prices: a potion, a night's bed, a winks stake |
-| **Penny** (copper) | | small things: a pie, the bridge toll, stabling |
-
-Today's "1 gold" would become roughly 1 shilling: a horse £2, a potion 10s–20s, stabling 3s, a pie 2d.
-Shown as `£2 4s 6d`. One number underneath (pence) so the code stays simple; only the display changes. (Open
-question 1.)
-
-Prices below are in today's gold.
+Settled since this was written: main brought in three coins (`js/money.js`, `Money`): 12 copper **pennies** to
+the silver **shilling**, 20 shillings to the gold **crown**, every amount kept in pennies. Each old "gold" is a
+shilling. Prices below are in shillings unless they say otherwise.
 
 ---
 
@@ -198,7 +186,7 @@ and a Proctor who finds them on you fines you (an idea).
 
 ## Open questions
 
-1. Pounds, shillings and pence instead of gold? (Before any prices move, ideally.)
+1. ~~Pounds, shillings and pence instead of gold?~~ Done on main: crowns, shillings and pennies (`js/money.js`).
 2. Vigour ebbing by the clock (an hour of game time is 40 s of walking) or by fights (a third gone each fight,
    all gone by the third)? Or both, slower?
 3. Two remedies at once: wasted, or queued?

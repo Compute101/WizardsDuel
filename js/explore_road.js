@@ -32,11 +32,12 @@
     rate: 0.025, // chance an hour of something happening, per point of danger (1 - e^(-rate·danger·hours))
     night: 1.5, // more after dark
     friendly: [0.6, 0.55, 0.35, 0.2], // by danger: the share of what happens that isn't a fight
+    // money is in shillings here (js/money.js turns them into pennies)
     toll: [0, 6, 10, 15], // what highwaymen ask, by danger (or a third of your purse if that's less)
     runFoot: 0.35, // the odds of getting away on foot, and on a horse
     runHorse: 0.7,
     runHours: 1, // a getaway costs an hour off the road
-    lootBy: 4, // a beaten band of robbers carries 2..lootBy·danger gold
+    lootBy: 4, // a beaten band of robbers carries 2..lootBy·danger shillings
     potion: 10, // a pedlar's potion
     shrineHeal: 0.15, // a wayside shrine: this much of your HP, for an hour's rest
     stormHours: 2,
@@ -147,9 +148,9 @@
       help: {
         label: 'Put your shoulder to it (an hour)',
         hours: 1,
-        gold: 5,
+        purse: 12, // a shilling, in pennies
         after:
-          "Between you, her pony and a lot of Varg swearing, the cart comes up out of the ditch. She presses 5 gold on you and won't hear no. \"Hrafna's sister, in Hollowmere market. Tell her Sigga sent you, she'll do you a fish.\""
+          "Between you, her pony and a lot of Varg swearing, the cart comes up out of the ditch. She presses a shilling on you and won't hear no. \"Hrafna's sister, in Hollowmere market. Tell her Sigga sent you, she'll do you a fish.\""
       }
     },
     gleaner: {
@@ -249,7 +250,7 @@
         const spill = R.region === 'east' && Math.random() < 0.5;
         return {
           kind,
-          gold: spill ? 0 : 2 + Math.floor(Math.random() * 5),
+          purse: spill ? 0 : Money.s(2 + Math.floor(Math.random() * 5)) + Math.floor(Math.random() * 12),
           spill: spill ? rnd(ELEMS) : null
         };
       }
@@ -293,7 +294,7 @@
         ch.push({
           label: S.help.label,
           fn: () => {
-            api.addGold(S.help.gold || 0);
+            api.addMoney(S.help.purse || 0);
             api.dialog(S.title, S.help.after, [
               { label: 'On your way', fn: () => cb.done(S.help.hours || 0) }
             ]);
@@ -306,14 +307,14 @@
       return api.dialog(
         where,
         "A pedlar with a donkey and a tray of everything: laces, ribbons, a saint's finger bone (not a saint's), and a row of little stoppered bottles. \"Healing draughts, brewed in Wrenford, licensed and everything. " +
-          ROAD.potion +
-          ' gold."',
+          Money.say(Money.s(ROAD.potion)) +
+          '."',
         [
           {
-            label: 'Buy a potion (' + ROAD.potion + ' gold)',
-            disabled: api.gold() < ROAD.potion,
+            label: 'Buy a potion (' + Money.say(Money.s(ROAD.potion)) + ')',
+            disabled: api.purse() < Money.s(ROAD.potion),
             fn: () => {
-              api.addGold(-ROAD.potion);
+              api.addMoney(-Money.s(ROAD.potion));
               api.addPotions(1);
               api.toast('A healing draught, for the road.');
               cb.done(0);
@@ -372,12 +373,12 @@
           [{ label: 'Pocket it', fn: () => cb.done(0) }]
         );
       }
-      api.addGold(ev.gold);
+      api.addMoney(ev.purse);
       return api.dialog(
         where,
         "A purse in the ditch, cut from somebody's belt and dropped. " +
-          ev.gold +
-          ' gold still in it, and no name.',
+          Money.say(ev.purse) +
+          ' still in it, and no name.',
         [{ label: 'Pocket it', fn: () => cb.done(0) }]
       );
     }
@@ -399,9 +400,11 @@
         onWin: () => {
           let tail = '';
           if (ev.threat === 'robbers') {
-            const loot = 2 + Math.floor(Math.random() * ROAD.lootBy * ev.danger);
-            api.addGold(loot);
-            tail = 'You go through their pockets: ' + loot + ' gold.';
+            const loot =
+              Money.s(2 + Math.floor(Math.random() * ROAD.lootBy * ev.danger)) +
+              Math.floor(Math.random() * 12);
+            api.addMoney(loot);
+            tail = 'You go through their pockets: ' + Money.say(loot) + '.';
           } else if (ev.threat === 'echo') {
             api.addSpill(ev.el, 1);
             tail = 'Where the Echo stood lies a shard of ' + ev.el + ' quintessence.';
@@ -416,13 +419,13 @@
       });
     const ch = [];
     if (ev.threat === 'robbers') {
-      const toll = Math.min(ROAD.toll[ev.danger], Math.ceil(api.gold() / 3));
+      const toll = Math.min(Money.s(ROAD.toll[ev.danger]), Math.ceil(api.purse() / 3));
       if (toll > 0)
         ch.push({
-          label: 'Pay them ' + toll + ' gold',
+          label: 'Pay them ' + Money.say(toll),
           fn: () => {
-            api.addGold(-toll);
-            api.toast('They take ' + toll + ' gold and melt back into the hedges.');
+            api.addMoney(-toll);
+            api.toast('They take ' + Money.say(toll) + ' and melt back into the hedges.');
             cb.done(0);
           }
         });
@@ -484,18 +487,18 @@
         title: 'A Winks Player',
         stand: 'peasant_woman_3',
         rules: 'beginner',
-        stake: 5,
+        stake: 3, // pennies
         hello:
-          'A bargewoman with forearms like hams and a pot of winks at her elbow. "Fancy a game? Beginner\'s rules, five gold. I learnt off old Squop in Wrenford, and he learnt off the devil."'
+          'A bargewoman with forearms like hams and a pot of winks at her elbow. "Fancy a game? Beginner\'s rules, thruppence. I learnt off old Squop in Wrenford, and he learnt off the devil."'
       },
       dice: {
         name: 'Coll Tindey',
         title: 'A Dice Player',
         stand: 'peasant_man_3',
-        stake: 5,
+        stake: 3, // pennies
         hold: 15,
         hello:
-          'A young drover with three days\' beard rolls two bones across the table and back. "Bones? First to fifty, a one loses your turn, two ones lose the lot. Five gold. I\'m terrible at it, ask anyone."'
+          'A young drover with three days\' beard rolls two bones across the table and back. "Bones? First to fifty, a one loses your turn, two ones lose the lot. Thruppence a game. I\'m terrible at it, ask anyone."'
       }
     },
     lantern: {
@@ -514,18 +517,18 @@
         title: 'A Winks Player',
         stand: 'peasant_woman_4',
         rules: 'normal',
-        stake: 10,
+        stake: 6, // pennies
         hello:
-          'A very old woman with very steady hands. "Winks, dear? Proper rules, ten gold. I played with the elves once. They cheat, you know. They make the winks fly."'
+          'A very old woman with very steady hands. "Winks, dear? Proper rules, sixpence. I played with the elves once. They cheat, you know. They make the winks fly."'
       },
       dice: {
         name: 'Dun Sooter',
         title: 'A Dice Player',
         stand: 'peasant_man_4',
-        stake: 5,
+        stake: 3, // pennies
         hold: 20,
         hello:
-          'A charcoal-burner, black to the elbows, rattles the bones in a horn cup. "Bones, five gold. First to fifty. Throw a one and your turn\'s done, throw two and you\'re back to nothing."'
+          'A charcoal-burner, black to the elbows, rattles the bones in a horn cup. "Bones, thruppence. First to fifty. Throw a one and your turn\'s done, throw two and you\'re back to nothing."'
       }
     },
     copperhythe: {
@@ -544,18 +547,18 @@
         title: 'A Winks Player',
         stand: 'peasant_woman_3',
         rules: 'normal',
-        stake: 10,
+        stake: 6, // pennies
         hello:
-          'A Varg miner, grey in the muzzle, flicks a wink into the cup without looking. "Winks. Proper rules. Ten gold. Your thumbs are softer than mine, wizard, so I\'ll give you the first flick."'
+          'A Varg miner, grey in the muzzle, flicks a wink into the cup without looking. "Winks. Proper rules. Sixpence. Your thumbs are softer than mine, wizard, so I\'ll give you the first flick."'
       },
       dice: {
         name: 'Fergus Rudd',
         title: 'A Dice Player',
         stand: 'peasant_man_1',
-        stake: 10,
+        stake: 6, // pennies
         hold: 25,
         hello:
-          'An ore carter with a broken nose and a lucky streak he\'s proud of. "Bones, ten gold. I push my luck. Always have. Look where it\'s got me." He gestures at the nose.'
+          'An ore carter with a broken nose and a lucky streak he\'s proud of. "Bones, sixpence. I push my luck. Always have. Look where it\'s got me." He gestures at the nose.'
       }
     },
     chepstead: {
@@ -574,18 +577,18 @@
         title: 'A Winks Player',
         stand: 'peasant_woman_1',
         rules: 'normal',
-        stake: 10,
+        stake: 6, // pennies
         hello:
-          'A Gilden clerk on her way somewhere with a satchel of papers, killing time. "Winks? Ten gold, proper rules. I keep the score in a ledger, so don\'t think I\'ll forget it."'
+          'A Gilden clerk on her way somewhere with a satchel of papers, killing time. "Winks? Sixpence, proper rules. I keep the score in a ledger, so don\'t think I\'ll forget it."'
       },
       dice: {
         name: 'Lucky Saul',
         title: 'A Dice Player',
         stand: 'peasant_man_3',
-        stake: 10,
+        stake: 6, // pennies
         hold: 22,
         hello:
-          'A man in a good coat gone shiny at the cuffs, smiling. "Bones, friend? Ten gold. They say I\'ve never lost a game. They say I cheat." He spreads his empty hands. "Do I look like a man who cheats?"'
+          'A man in a good coat gone shiny at the cuffs, smiling. "Bones, friend? Sixpence. They say I\'ve never lost a game. They say I cheat." He spreads his empty hands. "Do I look like a man who cheats?"'
       }
     }
   };
@@ -649,7 +652,7 @@
     if (w.r === 'keeper') {
       const opts = [];
       if (api.bedChoice) opts.push(api.bedChoice(0, P.bed));
-      if (api.potionChoice) opts.push(api.potionChoice(ROAD.potion));
+      if (api.potionChoice) opts.push(api.potionChoice(Money.s(ROAD.potion)));
       api.dialog(t, P.hello, [
         ...opts,
         {
@@ -685,8 +688,8 @@
         P.hello + (rec.w || rec.l ? "\n\n(You're " + rec.w + '–' + rec.l + ' against ' + P.name + '.)' : ''),
         [
           {
-            label: 'Play for ' + P.stake + ' gold',
-            disabled: api.gold() < P.stake,
+            label: 'Play for ' + Money.say(P.stake),
+            disabled: api.purse() < P.stake,
             fn: () => {
               if (!window.ExplorePub) return api.toast('The winks are all over the floor. Another time.');
               window.ExplorePub.play(api, {
@@ -698,12 +701,12 @@
                 if (!r) return;
                 if (r.won) {
                   rec.w++;
-                  api.addGold(P.stake);
-                  api.toast('You beat ' + P.name + '! +' + P.stake + ' gold');
+                  api.addMoney(P.stake);
+                  api.toast('You beat ' + P.name + '! +' + Money.say(P.stake));
                 } else {
                   rec.l++;
-                  api.addGold(-P.stake);
-                  api.toast(P.name + ' wins. -' + P.stake + ' gold');
+                  api.addMoney(-P.stake);
+                  api.toast(P.name + ' wins. -' + Money.say(P.stake));
                 }
                 api.save();
               });
@@ -721,19 +724,19 @@
         P.hello + (rec.w || rec.l ? "\n\n(You're " + rec.w + '–' + rec.l + ' against ' + P.name + '.)' : ''),
         [
           {
-            label: 'Play Bones for ' + P.stake + ' gold',
-            disabled: api.gold() < P.stake,
+            label: 'Play Bones for ' + Money.say(P.stake),
+            disabled: api.purse() < P.stake,
             fn: () =>
               Bones.play({ foeName: P.name, stake: P.stake, hold: P.hold, place: I.inn }).then(r => {
                 if (!r) return;
                 if (r.won) {
                   rec.w++;
-                  api.addGold(P.stake);
-                  api.toast('You beat ' + P.name + ' at Bones! +' + P.stake + ' gold');
+                  api.addMoney(P.stake);
+                  api.toast('You beat ' + P.name + ' at Bones! +' + Money.say(P.stake));
                 } else {
                   rec.l++;
-                  api.addGold(-P.stake);
-                  api.toast(P.name + ' wins at Bones. -' + P.stake + ' gold');
+                  api.addMoney(-P.stake);
+                  api.toast(P.name + ' wins at Bones. -' + Money.say(P.stake));
                 }
                 api.save();
               })
@@ -834,8 +837,8 @@
             '<div class="st-sub">' +
             (S.over
               ? S.over === 'you'
-                ? 'You win! ' + esc(o.foeName) + ' pushes ' + o.stake + ' gold across the table.'
-                : esc(o.foeName) + ' wins, and takes your ' + o.stake + ' gold.'
+                ? 'You win! ' + esc(o.foeName) + ' pushes ' + Money.say(o.stake) + ' across the table.'
+                : esc(o.foeName) + ' wins, and takes your ' + Money.say(o.stake) + '.'
               : (S.mine ? 'Your turn' : esc(o.foeName) + "'s turn") +
                 ': ' +
                 S.turn +

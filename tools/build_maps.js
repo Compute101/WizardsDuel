@@ -30,6 +30,7 @@ const GENERATORS = {
   gloamside: rects => require('./mapgen/sector')(rects, 'gloamside'),
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
+  anvilmoot: require('./mapgen/anvilmoot'),
   gilden: require('./mapgen/gilden'),
   tusk_mire: require('./mapgen/tusk_mire'),
   tusk_scrub: require('./mapgen/tusk_scrub'),
@@ -38,6 +39,10 @@ const GENERATORS = {
   hallow_gaol: require('./mapgen/hallow_gaol'),
   spine_pass: rects => require('./mapgen/spine')(rects, 'spine_pass'),
   spine_gorge: rects => require('./mapgen/spine')(rects, 'spine_gorge'),
+  // battle maps for fights with no Explore map under them (js/explore.js fightAway)
+  ...Object.fromEntries(
+    require('./mapgen/battle').IDS.map(id => [id, rects => require('./mapgen/battle')(rects, id)])
+  ),
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
     Object.keys(require('./mapgen/wayside').INNS).map(k => [

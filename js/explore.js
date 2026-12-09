@@ -88,6 +88,7 @@
     'corvanthe_road',
     'gilden',
     'elfhome',
+    'anvilmoot',
     'inn_eynham',
     'inn_lantern',
     'inn_copperhythe',
@@ -101,11 +102,13 @@
     'moriquende',
     'eynham',
     'lantern',
-    'chepstead'
+    'chepstead',
+    'copperhythe',
+    'anvilmoot'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
-  const KID_BOXER_GOLD = 2; // a few coins for knocking one down
+  const KID_BOXER_PAY = 3; // a few copper pennies for knocking one down
   const KID_HELLO = [
     'Hello there, little wizard!',
     'What a fine staff you have!',
@@ -318,8 +321,8 @@
     vh = 0;
   let PAL = '',
     fighters = {};
-  // ── what you carry (saved): gold, potions, allies who follow you, rescues to report, rooms you changed, books read
-  let gold = 0,
+  // ── what you carry (saved): money (in pennies, js/money.js), potions, allies who follow you, rescues to report, rooms you changed, books read
+  let purse = 0,
     potions = 0,
     allies = [],
     rescues = [],
@@ -331,7 +334,7 @@
     nearDoor = null,
     quests = {};
   const POTION_HEAL = 0.3,
-    POTION_PRICE = { shop: 8, safehouse: 10, wayInn: 10 },
+    POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 2;
   let found = new Set(),
     inked = null,
@@ -440,6 +443,12 @@
             return r() < 0.12 ? 'floorSewerWet' : 'floorSewer';
           case 'q':
             return 'sewerChannel';
+          // the Hall of the Thane (sheet 44): granite flags, knotwork panels down the aisle
+          case 'h':
+            return 'amFloorQ' + ((x & 1) + 2 * (y & 1));
+          case 'j': // a knotwork panel's left half, then its right
+          case 'k':
+            return 'amFloorKnotQ' + ((c === 'k' ? 1 : 0) + 2 * (y & 1));
           // Elfhome (sheet 28): mossy forest floor, flowered grass, the mossy flagstone path
           case 'L':
             return 'elfFloor';
@@ -447,6 +456,13 @@
             return 'elfGrass';
           case 'Y':
             return 'tr_elfpath_11';
+          // Anvilmoot (sheet 45): granite paving, snowy scree, the mountain path
+          case 'g':
+            return 'tr_granite_11';
+          case 'n':
+            return 'tr_snowrock_11';
+          case 'm':
+            return 'tr_mpath_11';
           case 'v':
             return null;
           default:
@@ -478,7 +494,12 @@
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
         bridges.push(o);
       } // a bridge, or flat ground art (a crack, glazed cobbles)
-      else for (const b of P.footBoxes(rects, o)) boxes.push(b);
+      else
+        for (const b of P.footBoxes(rects, o)) {
+          // small things in a room (books, crockery, a chest) are in the way but don't stop a spell (solid)
+          if (data.interior && window.ExploreRooms && ExploreRooms.ITEM_SCALE[kind]) b.low = true;
+          boxes.push(b);
+        }
       objs.push(o);
     });
     fireflies = [];
@@ -642,9 +663,9 @@
   // A crew walks the map's streets (ROAD ground kinds, on a tile grid), now and then making for the nearest
   // Echo group to hunt it. Meeting one plays out on the map (CLASH): the odds come from both sides' weight
   // (ExploreBands.clashOdds); a winning crew takes the spill and may lose a member, a losing one is broken.
-  // Toll crews stop you and ask for gold or spill; hostile ones charge. bandState[id] (saved): beaten (time),
-  // lost (fallen members), gold, spill, tollUntil, met.
-  const ROAD_KINDS = 'RMcPfDFY';
+  // Toll crews stop you and ask for coin or spill; hostile ones charge. bandState[id] (saved): beaten (time),
+  // lost (fallen members), purse (pennies), spill, tollUntil, met.
+  const ROAD_KINDS = 'RMcPfDFYgm';
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let roadSet = null,
     roadList = [];
@@ -655,7 +676,7 @@
       const met = st && st.met;
       st = bandState[b.id] = {
         lost: [],
-        gold: B.gold[b.level] + Math.floor(Math.random() * 8),
+        purse: Money.s(B.purse[b.level]) + Math.floor(Math.random() * Money.s(8)),
         spill: {},
         met: !!met
       };
@@ -908,21 +929,21 @@
       bandFight(c);
       return;
     }
-    const toll = B.toll[b.level],
+    const toll = Money.s(B.toll[b.level]),
       spillHave = Object.values(spill).reduce((x, y) => x + y, 0),
-      inSpill = Math.max(1, Math.ceil(toll / 5));
+      inSpill = Math.max(1, Math.ceil(toll / Money.s(5)));
     parley = c;
     talkFocus = { x: c.x, y: c.y };
     sayFace = b.wizard ? faceSrc(b.wizard) : 'portraits/small/' + b.members[0] + '.jpg';
-    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + toll + ' gold.', [
+    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + Money.say(toll) + '.', [
       {
-        label: 'Pay ' + toll + ' gold',
-        disabled: gold < toll,
+        label: 'Pay ' + Money.say(toll),
+        disabled: purse < toll,
         fn: () => {
           parley = null;
           st.robbed = false;
-          gold -= toll;
-          st.gold += toll;
+          purse -= toll;
+          st.purse += toll;
           st.tollUntil = Date.now() + B.tollMs;
           toast('They step aside. "Pleasure doing business."');
         }
@@ -980,14 +1001,14 @@
       st = bandRec(b),
       B = window.ExploreBands.BAND_RULES;
     if (won) {
-      gold += st.gold;
+      purse += st.purse;
       const got = [];
       for (const k in st.spill)
         if (st.spill[k] > 0) {
           spill[k] = (spill[k] || 0) + st.spill[k];
           got.push(st.spill[k] + ' ' + SPILL[k][0]);
         }
-      toast('+' + st.gold + ' gold' + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
+      toast('+' + Money.say(st.purse) + (got.length ? ', ' + got.join(', ') : '') + ' from ' + b.name);
       st.beaten = Date.now();
       crews = crews.filter(x => x !== a.e.crew);
       if (b.bandit)
@@ -1000,16 +1021,16 @@
           900
         );
     } else {
-      const g = Math.floor(gold * B.robGold);
-      gold -= g;
-      st.gold += g;
+      const g = Math.floor(purse * B.robPurse);
+      purse -= g;
+      st.purse += g;
       for (const k in spill) {
         const n = Math.floor(spill[k] * B.robSpill);
         spill[k] -= n;
         st.spill[k] = (st.spill[k] || 0) + n;
       }
       setTimeout(
-        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + g + ' gold gone.' : '.')),
+        () => toast(cap(b.name) + ' went through your pockets' + (g ? ': ' + Money.say(g) + ' gone.' : '.')),
         2600
       );
       st.tollUntil = Date.now() + B.tollMs;
@@ -1159,7 +1180,7 @@
           s.path.push({ x: d.x, y: d.y });
           s.wait = 0;
         } else s.home = { x: s.x, y: s.y };
-      } else if (out.length < want) strollers.push(newStroller(true));
+      } else if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
     }
     const now = performance.now();
     for (const s of strollers) {
@@ -1466,6 +1487,7 @@
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
     elfhome: 'forest',
+    anvilmoot: 'anvilmoot', // the user's painting of the Great Gate and the badger pens
     spirewatch: 'spirewatch',
     conductory: 'spirewatch',
     collegium: 'collegium',
@@ -1490,9 +1512,11 @@
     // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
     return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
-  // walk into an Echo: the battle plays on the duel screen, then we come back here
+  // walk into an Echo, a crew or a little explorer's boxer: it's fought where it stands, on the battlescape,
+  // outdoors or in a room (fieldFight; the rollout's phases 1 and 3, docs/field-rollout-plan.md); the battle
+  // screen below is the fallback when a field fight can't start, and comes back here (afterFight)
   function fight(a) {
-    if (fieldMode && FieldB && !a.e.party && !a.e.band) return fieldFight(a);
+    if (FieldB && !a.onScreen) return fieldFight(a);
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -1544,17 +1568,17 @@
     });
   }
   // ── Field battles (trial, js/field_battle.js): the fight plays out here on the map, with everyone nearby ──
-  // Test → ⚔ Battle in the Streets opens Explore in field mode (fieldMode, this session only): a set piece on
-  // Hollowmere's east bank (startFieldTrial), and every Echo you touch after that fights where it stands, with
-  // every other Echo group within FIELD_JOIN of it joining in (fieldFight).
+  // Every fight that breaks out on the map is fought there (fieldFight), with everyone near it joining in.
+  // Test → ⚔ Battle in the Streets opens a set piece on Hollowmere's east bank (startFieldTrial).
   const FieldB = window.FieldBattle;
-  let fieldMode = false;
-  const FIELD_JOIN = 8; // tiles
+  // tiles: groups on the city maps stand 6–8 tiles apart, so only those that have wandered together join
+  // (at 8, a Cindergate fight averaged 3.4 Echoes, up to 7, against the 2 the battle screen was tuned for)
+  const FIELD_JOIN = 6;
   const FIELD_SLOT = 'wd-field-slot'; // the trial reuses one save slot instead of making a new one each time
   // something that stops a line of sight: a house, a wall, a big prop (water and the map's edge don't)
   function solid(x, y) {
     const b = { x: x - 3, y: y - 3, w: 6, h: 6 };
-    for (const c of boxes) if (overlap(b, c)) return true;
+    for (const c of boxes) if (!c.low && overlap(b, c)) return true;
     for (const c of MAP.blocks || []) if (overlap(b, c)) return true;
     return false;
   }
@@ -1565,9 +1589,20 @@
     },
     WIZ_H,
     map: () => ({ cols: COLS, rows: ROWS, id: MAP.id }),
-    blocked: (x, y) => blocked(x, y),
+    // townsfolk standing about keep their tiles: nobody fights through them
+    blocked: (x, y) =>
+      blocked(x, y) || npcs.some(n => present(n) && Math.abs(n.x - x) < T / 2 && Math.abs(n.y - y) < T / 2),
     solid: (x, y) => solid(x, y),
     img: src => imgOf(src),
+    // a map piece drawn flat, centred on (x, y) and w wide, if its sheet is here (the Greatspine's trap-plates)
+    piece: (c, kind, x, y, w) => {
+      const q = rects[kind],
+        A = q && atlases[q[4]];
+      if (!A) return false;
+      const h = (q[3] * w) / q[2];
+      c.drawImage(A, q[0], q[1], q[2], q[3], x - w / 2, y - h / 2, w, h);
+      return true;
+    },
     heroSprite: () => chars[wizKeys[wizIdx]].sprite,
     homeElem: () => hero && hero.elem,
     root: () => el.root,
@@ -1597,67 +1632,148 @@
     return u;
   }
   const tileOf = (x, y) => ({ tx: Math.floor(x / T), ty: Math.floor(y / T) });
-  // an Echo touched in field mode: it and every group near it fight here, your allies with you
+  // a fight that breaks out on the map: whoever was touched, and everyone near it who'd join in, fight here with
+  // your allies beside you. Who joins (FIELD_JOIN tiles): every Echo group (one side), and every hostile crew
+  // as a side of its own; a toll crew only when it's the one you're fighting, a story's Echo only on its own,
+  // and a little explorer's boxers together
+  function fieldJoins(x, a) {
+    if (x === a) return true;
+    if (x.e.incident || a.e.incident) return false;
+    if (MAP.interior) return true; // a room is one fight: everyone in it
+    if (x.e.party) return false;
+    if (!!x.e.kid !== !!a.e.kid) return false;
+    return Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T;
+  }
   function fieldFight(a) {
     if (busy || FieldB.active()) return;
-    const groups = actors.filter(
-      x => x === a || (!x.e.party && !x.e.band && Math.hypot(x.x - a.x, x.y - a.y) < FIELD_JOIN * T)
+    const touched = a.e.crew || null;
+    const groups = actors.filter(x => fieldJoins(x, a));
+    const inCrews = crews.filter(
+      c =>
+        c === touched ||
+        (!a.e.incident &&
+          !a.e.kid &&
+          c.b.mood === 'hostile' &&
+          !c.clash &&
+          !(bandRec(c.b).tollUntil > Date.now()) &&
+          Math.hypot(c.x - a.x, c.y - a.y) < FIELD_JOIN * T)
     );
     const me = tileOf(wiz.x, wiz.y),
-      units = [fieldHero(me.tx, me.ty)];
-    allies.forEach((al, i) =>
-      units.push({
-        key: al.key,
-        level: al.level,
-        name: al.name,
-        hp: al.hp,
-        wizard: al.wizard,
-        team: 'A',
-        tx: me.tx - 1,
-        ty: me.ty + (i ? 1 : -1),
-        tag: 'ally:' + i
-      })
-    );
-    groups.forEach((g, gi) => {
-      // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
-      let { tx, ty } = tileOf(g.x, g.y);
+      units = [fieldHero(me.tx, me.ty), ...allyUnits(me)];
+    // they stand where they were, pushed a couple of tiles off you so nobody starts in your face
+    const offYou = (x, y, face) => {
+      let { tx, ty } = tileOf(x, y);
       const d = Math.max(Math.abs(tx - me.tx), Math.abs(ty - me.ty));
-      if (d < 3) {
-        tx += Math.sign(tx - me.tx || g.face || 1) * (3 - d);
-      }
-      if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team: 'B', tx, ty, tag: 'g:' + gi });
+      if (d < 3) tx += Math.sign(tx - me.tx || face || 1) * (3 - d);
+      return { tx, ty };
+    };
+    // the side you touched is B; the Echoes (and boxers) are one side, every crew one of its own
+    const letters = 'BCDEFG'.split(''),
+      sides = new Set(),
+      echoTeam = groups.length ? (touched ? letters.splice(1, 1)[0] : letters.shift()) : null,
+      crewTeams = new Map();
+    if (touched) crewTeams.set(touched, letters.shift());
+    inCrews.forEach(c => crewTeams.has(c) || crewTeams.set(c, letters.shift() || 'G'));
+    groups.forEach((g, gi) => {
+      const team = echoTeam;
+      sides.add(team);
+      const { tx, ty } = offYou(g.x, g.y, g.face);
+      if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team, tx, ty, tag: 'g:' + gi });
       g.e.foes.forEach(([k, lv], i) =>
-        units.push({
-          key: k,
-          level: lv,
-          team: 'B',
-          tx: tx + (i % 2),
-          ty: ty + (i > 1 ? 1 : 0),
-          tag: 'g:' + gi
-        })
+        units.push({ key: k, level: lv, team, tx: tx + (i % 2), ty: ty + (i > 1 ? 1 : 0), tag: 'g:' + gi })
       );
     });
-    const n = groups.reduce((s, g) => s + g.e.foes.length, 0);
+    inCrews.forEach((c, ci) => {
+      const st = bandRec(c.b),
+        team = crewTeams.get(c);
+      sides.add(team);
+      // the leader in front, the rest on his trail, as they walked
+      const list = (c.b.wizard && chars[c.b.wizard] ? [{ key: c.b.wizard, wizard: true }] : []).concat(
+        crewFoes(c.b, st).map(([key, level]) => ({ key, level }))
+      );
+      list.forEach((u, i) => {
+        const p = i === 0 ? c : c.trail[Math.min(c.trail.length - 1, i * 14)] || c;
+        const t = offYou(p.x, p.y, c.face);
+        units.push(Object.assign(u, { team, tx: t.tx, ty: t.ty, tag: 'c:' + ci }));
+      });
+    });
+    const n = units.filter(u => u.team !== 'A').length,
+      b = touched && touched.b;
+    const party = groups.some(g => g.e.party);
+    const title = b
+      ? cap(b.name) + (sides.size > 1 ? ', and company!' : '!')
+      : party
+        ? 'A rival crew!'
+        : a.e.kid
+          ? 'Evil boxers!'
+          : groups.length > 1
+            ? groups.length + ' Echo groups close in!'
+            : 'Echoes!';
+    const intro = isKid()
+      ? 'Walk, then tap a spell!'
+      : sides.size > 1
+        ? 'Everyone here is a foe, and they are foes of each other. Move, then pick: the picks play out together.'
+        : n > 1
+          ? n + ' foes, and they all come for you. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.';
+    const text = b
+      ? {
+          winTitle: cap(b.name) + ' Broken',
+          win: b.beaten + ' They scatter, leaving their purse and their haul.'
+        }
+      : party
+        ? {
+            winTitle: 'The Crew Breaks',
+            win: 'They scatter into the dark streets, leaving their takings behind.'
+          }
+        : null;
+    // those in the fight are drawn by the battle, not as they walked
+    groups.forEach(g => (g.inFight = true));
+    inCrews.forEach(c => (c.inFight = true));
+    clearStreet();
     fieldStart({
-      title: groups.length > 1 ? groups.length + ' Echo groups close in!' : 'Echoes!',
-      intro:
-        n > 1
-          ? n + ' Echoes, and they all come for you. Move, then pick: the picks play out together.'
-          : 'Move, then pick your spell: the picks play out together.',
+      title,
+      intro,
+      text,
       units,
       cx: me.tx,
       cy: me.ty,
-      onEnd: res => fieldEnd(res, groups),
+      easy: isKid(),
+      onEnd: res => fieldEnd(res, groups, inCrews, touched),
       // if it can't be fought on the map, fight it on the battle screen as before
       fallback: () => {
-        fieldMode = false;
+        groups.forEach(g => (g.inFight = false));
+        inCrews.forEach(c => (c.inFight = false));
+        a.onScreen = true;
         try {
           fight(a);
         } finally {
-          fieldMode = true;
+          a.onScreen = false;
         }
       }
     });
+  }
+  // a fight in town: the strollers hurry to the nearest door (others come out again later, as at dawn)
+  function clearStreet() {
+    const ds = strollDoors();
+    for (const s of strollers) {
+      if (s.home) continue;
+      if (!ds.length) {
+        s.gone = true;
+        continue;
+      }
+      const d = ds
+        .slice()
+        .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y))[0];
+      const from = roadIdx(s.x, s.y),
+        to = nearestRoad(d.x, d.y);
+      s.home = d;
+      s.path = (roadSet.has(from) && to != null && roadPath(from, to)) || [];
+      s.path.push({ x: d.x, y: d.y });
+      s.speed = Math.max(s.speed, 90); // they run
+      s.wait = 0;
+      s.greet = null;
+    }
   }
   function fieldStart(o) {
     if (tired()) toast('Too tired to cast: you fight with your fists.');
@@ -1682,30 +1798,28 @@
     }
     syncMusic();
   }
-  function fieldEnd(res, groups) {
+  // after a fight on the map: wounds (yours and your allies'), who's cleared, the spoils, a crew's revenge
+  // the start of every field fight's end: the hero back on the map; true if it broke off (an error, or you
+  // left Explore), when you keep your HP and the foes stay where they are
+  function fieldBack(res) {
     const key = wizKeys[wizIdx];
     wiz.hidden = false;
+    exitArmed = false; // a fight that ends with you in an exit doesn't take it: step out first
     if (wiz.x < 0 && heroAt) {
       wiz.x = heroAt.x;
       wiz.y = heroAt.y;
     }
-    if (res.aborted) {
-      // it broke off (an error, or you left Explore): you keep your HP, the foes stay where they are
-      vit[key] = Math.max(1, Math.round(res.heroHp));
-      grace = ECHO.grace * 2;
-      if (res.aborted !== 'left') toast('The fight breaks off.');
-      renderHp();
-      syncMusic();
-      save();
-      return;
-    }
-    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
-    vit[key] = res.won
-      ? Math.max(1, Math.round(res.heroHp))
-      : isKid()
-        ? maxHp(key)
-        : Math.max(1, Math.round(maxHp(key) * 0.25));
-    // allies keep their wounds; the fallen are gone
+    if (!res.aborted) return false;
+    vit[key] = Math.max(1, Math.round(res.heroHp));
+    grace = ECHO.grace * 2;
+    if (res.aborted !== 'left') toast('The fight breaks off.');
+    renderHp();
+    syncMusic();
+    save();
+    return true;
+  }
+  // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
+  function settleAllies(res) {
     const fighting = allies.slice();
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
@@ -1716,14 +1830,59 @@
         toast(al.name + ' fell. You leave them where they lie.');
       } else al.hp = u.hp;
     });
-    // every Echo group whose members all fell is gone for a while and leaves its spill
-    let gotSpill = 0;
+  }
+  // your allies beside you on the map (west of you, then either side)
+  function allyUnits(me) {
+    return allies.map((al, i) => ({
+      key: al.key,
+      level: al.level,
+      name: al.name,
+      hp: al.hp,
+      wizard: al.wizard,
+      known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      team: 'A',
+      tx: me.tx - 1,
+      ty: me.ty + (i ? 1 : -1),
+      tag: 'ally:' + i
+    }));
+  }
+  function fieldEnd(res, groups, inCrews = [], touched = null) {
+    const key = wizKeys[wizIdx];
+    groups.forEach(g => (g.inFight = false));
+    inCrews.forEach(c => (c.inFight = false));
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2)); // a fight takes a while
+    vit[key] = isKid()
+      ? maxHp(key) // a little explorer keeps no wounds
+      : res.won
+        ? Math.max(1, Math.round(res.heroHp))
+        : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
+    const fell = tag => {
+      const mine = res.units.filter(u => u.tag === tag);
+      return mine.length && mine.every(u => u.out);
+    };
+    // every Echo group whose members all fell is gone for a while and leaves its spill (a boxer, a few coins;
+    // a story's Echo, whatever its story says)
+    let gotSpill = 0,
+      gotGold = 0;
+    const wins = [];
     groups.forEach((g, gi) => {
-      const mine = res.units.filter(u => u.tag === 'g:' + gi);
-      if (!mine.length || !mine.every(u => u.out)) return;
-      cleared[MAP.id + ':' + g.e.id] = Date.now();
+      if (!fell('g:' + gi)) return;
       actors = actors.filter(x => x !== g);
-      if (g.e.el) {
+      if (g.e.incident) {
+        wins.push(g);
+        return;
+      }
+      if (g.e.party) {
+        // a rival crew in a room: beaten for good, its packs yours
+        roomState().done = true;
+        gotGold += (MAP.ev || {}).purse || 0;
+        return;
+      }
+      cleared[MAP.id + ':' + g.e.id] = Date.now();
+      if (g.e.kid) gotGold += KID_BOXER_PAY;
+      else if (g.e.el) {
         const got = g.e.foes.reduce(
           (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
           0
@@ -1732,22 +1891,52 @@
         gotSpill += got;
       }
     });
+    purse += gotGold; // in pennies (js/money.js)
+    // a crew wiped out is broken, its purse and haul yours (afterBandFight); one that's left standing when
+    // you fall goes through your pockets (the one you fought first)
+    const broken = inCrews.filter((c, ci) => fell('c:' + ci));
+    broken.forEach(c => afterBandFight({ e: { band: c.b, crew: c } }, true));
+    if (!res.won) {
+      const robber = [touched].concat(inCrews).find(c => c && !broken.includes(c));
+      if (robber) afterBandFight({ e: { band: robber.b, crew: robber } }, false);
+    }
     if (res.won) {
-      toast('⚔ The street is yours.' + (gotSpill ? ' +' + gotSpill + ' spill.' : ''));
+      toast(
+        (isKid() ? '⚔️ Knocked down!' : MAP.interior ? '⚔ The room is yours.' : '⚔ The street is yours.') +
+          (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
+          (gotGold ? ' +' + Money.say(gotGold) : '')
+      );
     } else {
       const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
       wiz.x = p[0];
       wiz.y = p[1];
+      if (MAP.interior) setTimeout(() => takeExit({ to: 'out' }), 50); // thrown out into the street
       groups.forEach(g => {
         g.x = g.tx = g.e.x;
         g.y = g.ty = g.e.y;
       });
-      toast('You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.');
+      toast(
+        isKid()
+          ? 'Phew! You hop back up, good as new. Try again!'
+          : 'You come to, singed and aching, with a quarter of your strength. Find somewhere to rest.'
+      );
     }
     grace = ECHO.grace * (res.won ? 1 : 2);
     renderHp();
     renderSpill();
     syncMusic();
+    navGrid = null;
+    // a story's Echo beaten: its own reward and what comes next; the Year hears of every fight
+    wins.forEach(g => g.e.onWin && g.e.onWin());
+    const inc = groups.find(g => g.e.incident);
+    if (Year && !isKid())
+      Year.afterFight(folkApi, {
+        won: res.won,
+        party: groups.some(g => g.e.party),
+        incident: inc ? inc.e.incident : null,
+        map: MAP.id,
+        type: MAP.type
+      });
     save();
   }
   // ── The Front Lines (js/front_lines.js): Test → ⚔ The Front Lines opens Explore on its own save slot on the
@@ -1761,6 +1950,7 @@
       Object.assign({}, o, {
         onEnd: res => {
           wiz.hidden = false;
+          exitArmed = false;
           if (wiz.x < 0 && heroAt) {
             wiz.x = heroAt.x;
             wiz.y = heroAt.y;
@@ -1826,13 +2016,6 @@
       cy: 15,
       onEnd: res => {
         fieldEnd(res, []);
-        setTimeout(
-          () =>
-            toast(
-              'Field battles stay on this session: Echoes on the Corvanthe Road and in Corvanthe fight right where you meet them.'
-            ),
-          400
-        );
       }
     });
   }
@@ -1870,14 +2053,14 @@
     } else if (won && a.e.party) {
       roomState().done = true;
       actors = actors.filter(x => x !== a);
-      gold += (MAP.ev || {}).gold || 0;
-      toast('+' + ((MAP.ev || {}).gold || 0) + ' gold from their packs');
+      purse += (MAP.ev || {}).purse || 0;
+      toast('+' + Money.say((MAP.ev || {}).purse || 0) + ' from their packs');
       grace = ECHO.grace;
     } else if (won && a.e.kid) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
-      gold += KID_BOXER_GOLD;
-      toast('⚔️ Knocked down! +' + KID_BOXER_GOLD + ' gold');
+      purse += KID_BOXER_PAY;
+      toast('⚔️ Knocked down! +' + Money.say(KID_BOXER_PAY));
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
@@ -1951,10 +2134,7 @@
     const parts = keys.map(
       k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
     );
-    if (gold)
-      parts.unshift(
-        `<span title="gold"><i style="background:#f0c040;border-radius:50%;transform:none"></i>${gold}</span>`
-      );
+    if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
     if (potions) parts.push(`<span title="potions">🧪${potions}</span>`);
     if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
     el.spill.hidden = !parts.length;
@@ -2007,7 +2187,8 @@
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
     wenna: "Knock at Wenna's Bakehouse",
-    lamplighter: "Knock at the Lamplighter's House"
+    lamplighter: "Knock at the Lamplighter's House",
+    thaneHall: 'Enter the Great Gate'
   };
   const CITY_MAPS = [
     'cindergate',
@@ -2027,7 +2208,7 @@
     doors = [];
     if (MAP.interior) return;
     const bases = MAP.safe ? DOOR_BASES.concat('watchTower') : DOOR_BASES; // a safe town's towers have doors too
-    const fronts = objs.filter(o => !o.decal && bases.includes(P.baseKind(o.kind)));
+    const fronts = objs.filter(o => !o.decal && bases.includes(P.doorBase(o.kind)));
     const fixed = {};
     const nearestTo = (x, y, test) =>
       fronts.filter(test).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -2040,7 +2221,7 @@
       if (w) fixed[w.id] = 'wenna';
     }
     if (MAP.id === 'collegium') {
-      const h = fronts.find(o => P.baseKind(o.kind) === 'hall');
+      const h = fronts.find(o => P.doorBase(o.kind) === 'hall');
       if (h) fixed[h.id] = 'library';
     }
     if (MAP.id === 'wrenford')
@@ -2098,9 +2279,30 @@
           }
         });
       }
+    // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
+    const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
+    if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
+      doors.push({
+        x: gate.x,
+        y: gate.y + 14,
+        obj: gate,
+        label: FIXED_LABEL.thaneHall,
+        spec: {
+          id: 'room:anvilmoot#hall',
+          base: 'hall',
+          outside: { map: MAP.id, x: gate.x, y: gate.y + 46 },
+          el: 'earth',
+          depth: 0,
+          city: false,
+          ruined: false,
+          fixed: 'thaneHall',
+          wizards: [],
+          safe: true
+        }
+      });
     for (const o of fronts) {
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
-      const base = o.lore === 'saltpurse' ? 'tavern' : P.baseKind(o.kind),
+      const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
       // how near the Wound: by height on the map, within the map's own range (an inner district's is 0.55–1)
       const dr = MAP.depth || [0, 1],
@@ -2329,10 +2531,10 @@
     allies.forEach(a => (a.hp = null));
   }
   const buyPotion = price => ({
-    label: 'Buy a potion (' + price + ' gold)',
-    disabled: gold < price,
+    label: 'Buy a potion (' + Money.say(price) + ')',
+    disabled: purse < price,
     fn: () => {
-      gold -= price;
+      purse -= price;
       potions++;
       toast('A potion, wrapped in a rag.');
     }
@@ -2392,9 +2594,10 @@
     quest: id => quests[id] || (quests[id] = {}),
     booksRead: () => booksRead,
     lore: k => (MAP.lore || {})[k],
-    gold: () => gold,
-    addGold: n => {
-      gold = Math.max(0, gold + n);
+    // money, in pennies (js/money.js)
+    purse: () => purse,
+    addMoney: n => {
+      purse = Math.max(0, purse + n);
     },
     addPotions: n => {
       potions += n;
@@ -2421,7 +2624,7 @@
     sellSpill: price => {
       const n = Object.values(spill).reduce((a, v) => a + v, 0);
       spill = {};
-      gold += n * price;
+      purse += n * price;
       return n * price;
     },
     removeObj: o => removeObj(o),
@@ -2468,6 +2671,15 @@
         if (n.role === role) n.gone = true;
       });
     },
+    // move someone already on the map (Anvilmoot's badgers change stalls and grow)
+    moveNpc: (role, x, y, scale) => {
+      const n = npcs.find(q => q.role === role && !q.gone);
+      if (!n) return;
+      n.x = x;
+      n.y = y;
+      if (scale != null) n.scale = scale;
+    },
+    potions: () => potions,
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -2550,6 +2762,7 @@
       return t;
     },
     tired: () => tired(),
+    kid: () => isKid(),
     sleepy: () => sleepy(),
     // a bed for the night as a dialog choice (the wayside innkeepers, js/explore_road.js): HP to full, the
     // horse's stabling paid, the same rules as an inn's 🛏 Sleep
@@ -2561,15 +2774,15 @@
       return {
         label: can
           ? '🛏 A bed for the night' +
-            (cost ? ' (' + cost + ' gold' : ' (') +
+            (cost ? ' (' + Money.short(cost) : ' (') +
             (full
               ? (cost ? ', ' : '') + '8 hours)'
               : (cost ? ', ' : '') + hpOf(key) + ' → ' + maxHp(key) + ' HP)') +
             stableTag()
           : '🛏 Not tired yet',
-        disabled: !can || gold < cost,
+        disabled: !can || purse < cost,
         fn: () => {
-          gold -= cost;
+          purse -= cost;
           const st = stabling(),
             t = sleep(1);
           renderSpill();
@@ -2578,7 +2791,7 @@
         }
       };
     },
-    potionChoice: price => buyPotion(price),
+    potionChoice: price => buyPotion(price), // price in pennies
     horse: () => horse,
     feedHorse: () => {
       if (horse) horse.hungry = false;
@@ -2623,6 +2836,7 @@
         hp: maxHp(key),
         allies: al || [],
         text,
+        spar: true, // spars and boxing are duels: the battle screen, and you come back as you went in
         fists: fists || tired(),
         arena: arenaHere(),
         onEnd: won => {
@@ -2694,7 +2908,84 @@
 
   // a real fight from a story or an incident (not a spar): wounds carry, as in any fight on the map; a loss
   // leaves you at a quarter of your HP where you stand (Wrenford is safe), and the clock moves on
-  function battle({ foes, allies: al, text, onWin, onLose, fists, arena }) {
+  // Where it's fought (docs/field-rollout-plan.md, phase 2): on the map (the battlescape), unless it's a set
+  // piece on the battle screen (screen:'duel', the user's rule: 1v1 duels and chosen story fights, Ashgrove's
+  // finale) or has no map under it (`arena`: a charter ambush on the road, phase 4)
+  function battle(o) {
+    if (busy || (FieldB && FieldB.active())) return;
+    if (o.calm) return screenBattle(o); // calming a badger is on the battle screen (BADGER_CALM)
+    if (o.screen !== 'duel' && !o.arena && FieldB && !FieldB.active()) return storyField(o);
+    if (o.screen !== 'duel' && o.arena && BATTLE_MAPS[o.arena] && FieldB) return awayStory(o);
+    screenBattle(o);
+  }
+  // a story fight on the map: you (and your companions, unless it's fists only: they keep out of a brawl) and
+  // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
+  // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
+  // (placeFoes). Wrenford is safe: nobody else joins
+  function placeFoes(me, from) {
+    const src =
+      from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
+    if (src) return { src, at: tileOf(src.x, src.y) };
+    const at = FieldB.spotNear(me.tx, me.ty, 3, 5) ||
+      FieldB.spotNear(me.tx, me.ty, 2, 8) || { tx: me.tx + 4, ty: me.ty };
+    return { src: null, at };
+  }
+  function storyField(o) {
+    const { foes, allies: al = [], text, fists, title } = o;
+    const me = tileOf(wiz.x, wiz.y),
+      hero = fieldHero(me.tx, me.ty);
+    if (fists) hero.fists = true;
+    const units = [hero, ...(fists ? [] : allyUnits(me))];
+    al.forEach((a, i) =>
+      units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
+    );
+    const { src, at } = placeFoes(me, o.from);
+    foes.forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tx: at.tx + (i % 2), ty: at.ty + (i > 1 ? 1 : 0) }))
+    );
+    if (src) src.inFight = true;
+    const n = foes.length;
+    clearStreet();
+    fieldStart({
+      title: title || (n > 1 ? n + ' foes!' : 'A fight!'),
+      intro: fists
+        ? 'Fists only. Move, then pick: the picks play out together.'
+        : n > 1
+          ? n + ' foes. Move, then pick: the picks play out together.'
+          : 'Move, then pick your spell: the picks play out together.',
+      text,
+      units,
+      cx: me.tx,
+      cy: me.ty,
+      fists: fists || tired(),
+      onEnd: res => storyEnd(res, o, src),
+      fallback: () => {
+        if (src) src.inFight = false;
+        screenBattle(o);
+      }
+    });
+  }
+  // a story fight on the map is over: wounds as on the battle screen (a loss leaves you at a quarter where you
+  // stand), your companions' wounds, then the story's own onWin / onLose
+  function storyEnd(res, o, src) {
+    const key = wizKeys[wizIdx];
+    if (src) src.inFight = false;
+    if (fieldBack(res)) return;
+    addTime(Math.min(40, 6 + res.rounds * 2));
+    vit[key] = res.won ? Math.max(1, Math.round(res.heroHp)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+    settleAllies(res);
+    grace = ECHO.grace;
+    navGrid = null;
+    renderHp();
+    syncMusic();
+    if (res.won) o.onWin && o.onWin();
+    else o.onLose && o.onLose();
+    renderHp();
+    renderSpill();
+    save();
+  }
+  // the battle screen: set pieces, and story fights with no map under them
+  function screenBattle({ foes, allies: al, text, onWin, onLose, fists, arena, calm }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
       toast('Too tired to cast: you fight with your fists.');
@@ -2718,6 +3009,7 @@
         text,
         fists: fists || tired(),
         arena: arena || arenaHere(),
+        calm,
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;
@@ -2741,6 +3033,238 @@
           requestAnimationFrame(frame);
         }
       });
+    });
+  }
+  // ═══ FIGHTS WITH NO MAP UNDER THEM (field rollout phase 4) ═══════════
+  // Gilden's charter ambushes on the road, a fight you lead in the Moriquende or the Stoneheart Delve, a
+  // boarding in the Narrows: fought on a small battle map (tools/mapgen/battle.js, maps/bt_*.json) and you're
+  // put back where you were after. `spec` is startExploreBattle's ({wizKey, foes, allies, hp, fists, easy,
+  // text, bind, onEnd(won, low, allyHp, info)}) and: map (a battle map id, or a list to pick from), title,
+  // intro, companions (your own allies fight too: Explore's story fights), guest. It works with Explore open,
+  // or stepped aside for the forest, the Delve or the Narrows (busy, the screen hidden); `guest` (the Test
+  // menu's Delve and Narrows, with no Explore game behind them) loads what it needs and saves nothing.
+  // Returns false if it can't start (the caller falls back to the battle screen).
+  // by the arena a story fight names: Gilden's charters and the roads between towns (js/explore_road.js: the
+  // vale's roads, the wild's wooded ones, the mountains' passes), the Narrows' deck
+  const BATTLE_MAPS = {
+    road: ['bt_road', 'bt_woodroad'],
+    forest: ['bt_woodroad', 'bt_glade'],
+    quarry: ['bt_pass'],
+    deck: ['bt_deck']
+  };
+  let away = null;
+  // the nearest walkable tile to (tx, ty) nobody's been given yet
+  function freeTile(tx, ty, taken) {
+    const ok = (x, y) =>
+      x > 0 &&
+      y > 0 &&
+      x < COLS - 1 &&
+      y < ROWS - 1 &&
+      !taken.has(x + ',' + y) &&
+      !blocked((x + 0.5) * T, (y + 0.5) * T);
+    for (let r = 0; r < 8; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++)
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && ok(tx + dx, ty + dy)) {
+            taken.add(tx + dx + ',' + (ty + dy));
+            return { tx: tx + dx, ty: ty + dy };
+          }
+    return { tx, ty };
+  }
+  async function fightAway(spec) {
+    if (!FieldB || FieldB.active() || away) return false;
+    const guest = !!spec.guest || !MAP || !saveKey;
+    const map = Array.isArray(spec.map) ? spec.map[Math.floor(Math.random() * spec.map.length)] : spec.map;
+    if (!el.root) buildDom();
+    const wasActive = el.root.classList.contains('active');
+    away = {
+      guest,
+      wasActive,
+      wasRunning: running,
+      wasBusy: busy,
+      prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
+    };
+    if (worldOpen) {
+      worldOpen = false;
+      el.world.hidden = true;
+    }
+    if (guest) saveKey = null; // nothing is kept: the next Explore opens its own game afresh
+    el.root.classList.add('ex-away'); // no leaving, satchel or world map from a battle map (css)
+    hideSay();
+    keys.clear();
+    target = null;
+    el.root.classList.add('active');
+    running = true;
+    busy = false;
+    resize();
+    try {
+      if (!built) {
+        showLoading(map, '', [DATA_EST, CORE_EST, MAP_EST, 2 * ATLAS_EST]);
+        await load();
+        LoadBar.next();
+      }
+      await enterMap(map, 'a', !wasActive);
+      if (!MAP || MAP.id !== map) throw new Error('no battle map');
+      if (!el.loading.hidden) await hideLoading();
+      if (guest) {
+        const i = wizKeys.indexOf(spec.wizKey);
+        if (i < 0) throw new Error('no such wizard ' + spec.wizKey);
+        setWizard(i);
+      }
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      awayBack();
+      return false;
+    }
+    if (!away.wasRunning) {
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    const key = wizKeys[wizIdx];
+    if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
+    const taken = new Set(),
+      a = tileOf(MAP.spawns.a[0], MAP.spawns.a[1]),
+      b = tileOf(MAP.spawns.b[0], MAP.spawns.b[1]);
+    const me = freeTile(a.tx, a.ty, taken),
+      hero = fieldHero(me.tx, me.ty);
+    if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.fists) hero.fists = true;
+    const units = [hero];
+    if (spec.companions && !spec.fists)
+      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+    (spec.allies || []).forEach((al, i) =>
+      units.push(
+        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+      )
+    );
+    (spec.foes || []).forEach((f, i) =>
+      units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
+    );
+    const n = (spec.foes || []).length;
+    let started = false;
+    try {
+      started = FieldB.start({
+        title: spec.title || MAP.name,
+        intro:
+          spec.intro ||
+          (spec.fists
+            ? 'Fists only. Move, then pick: the picks play out together.'
+            : n > 1
+              ? n + ' foes. Move, then pick: the picks play out together.'
+              : 'Move, then pick your spell: the picks play out together.'),
+        text: spec.text,
+        units,
+        cx: Math.round((a.tx + b.tx) / 2),
+        cy: Math.round((a.ty + b.ty) / 2),
+        fists: spec.fists,
+        easy: spec.easy,
+        bind: spec.bind,
+        onEnd: res => awayEnd(spec, res)
+      });
+    } catch (e) {
+      console.error('away fight failed to start', e);
+      FieldB.abort();
+    }
+    if (!started) {
+      awayBack();
+      return false;
+    }
+    syncMusic();
+    return true;
+  }
+  // the fight's over: back where you were, then the caller hears it as startExploreBattle's onEnd
+  async function awayEnd(spec, res) {
+    wiz.hidden = false;
+    const allyHp = (spec.allies || []).map((_, i) => {
+      const u = res.units.find(x => x.tag === 'with:' + i);
+      return u && !u.out ? Math.max(0, u.hp) : 0;
+    });
+    if (spec.companions) settleAllies(res);
+    const info = res.info || {
+      foeLeft: res.won ? 0 : 1,
+      hpEnd: res.heroHp,
+      rounds: res.rounds,
+      foeHp: [],
+      bound: [],
+      runesUsed: {}
+    };
+    const won = !!res.won && !res.aborted,
+      low = res.aborted ? (spec.hp != null ? spec.hp : res.heroHp) : res.heroHp;
+    await awayBack();
+    spec.onEnd && spec.onEnd(won, low, allyHp, info);
+  }
+  // put Explore back as it was before the fight: the map you were on (or none, for a guest), its screen
+  // shown or hidden, its loop running or not
+  async function awayBack() {
+    const A = away;
+    if (!A) return;
+    wiz.hidden = false;
+    if (A.guest) {
+      MAP = null; // the next open loads its own game
+      saveKey = A.keep.saveKey;
+      saveOwner = A.keep.saveOwner;
+      vit = A.keep.vit;
+      clock = A.keep.clock;
+      awake = A.keep.awake;
+      wizIdx = A.keep.wizIdx;
+    } else if (A.prev) {
+      busy = false;
+      try {
+        await enterMap(A.prev.map, [A.prev.x, A.prev.y], !A.wasActive);
+        if (!el.loading.hidden) await hideLoading();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    away = null;
+    el.root.classList.remove('ex-away');
+    if (A.world) {
+      worldOpen = true;
+      el.world.hidden = false;
+    }
+    navGrid = null;
+    busy = A.wasBusy;
+    if (!A.wasActive) {
+      running = false;
+      el.root.classList.remove('active');
+    } else {
+      grace = ECHO.grace;
+      resize();
+    }
+    renderHp();
+    renderSpill();
+    syncMusic();
+    if (!A.guest) save();
+  }
+  // a story fight with an arena (Gilden's charter ambushes): on its battle map, with your companions
+  function awayStory(o) {
+    if (busy) return;
+    const key = wizKeys[wizIdx];
+    if (tired() && !o.fists) toast('Too tired to cast: you fight with your fists.');
+    save();
+    fightAway({
+      map: BATTLE_MAPS[o.arena],
+      wizKey: key,
+      foes: o.foes,
+      allies: o.allies || [],
+      hp: hpOf(key),
+      fists: o.fists || tired(),
+      text: o.text,
+      title: o.title,
+      companions: true,
+      onEnd: (won, low) => {
+        addTime(20);
+        vit[key] = won ? Math.max(1, Math.round(low)) : Math.max(1, Math.round(maxHp(key) * 0.25));
+        if (won) o.onWin && o.onWin();
+        else o.onLose && o.onLose();
+        renderHp();
+        renderSpill();
+        save();
+      }
+    }).then(ok => {
+      if (!ok) screenBattle(o);
     });
   }
   // an incident's Echo (the Year): roams near its spot and charges like any; onWin when it's beaten
@@ -2902,11 +3426,11 @@
         {
           label: ev.chest ? 'Open it' : 'Take it',
           fn: () => {
-            gold += ev.gold;
+            purse += ev.purse;
             if (ev.potion) potions++;
             st.taken = true;
             removeObj(o);
-            toast('+' + ev.gold + ' gold' + (ev.potion ? ' and a potion' : ''));
+            toast('+' + Money.say(ev.purse) + (ev.potion ? ' and a potion' : ''));
           }
         }
       ]);
@@ -2964,10 +3488,14 @@
             label: 'Tell Marda about ' + rs.name,
             fn: () => {
               rescues.splice(i, 1);
-              gold += 15;
+              purse += Money.s(15);
               potions++;
               (rooms[rs.room] || (rooms[rs.room] = {})).done = true;
-              toast('Marda sends two of hers for ' + rs.name + '. She presses 15 gold and a potion on you.');
+              toast(
+                'Marda sends two of hers for ' +
+                  rs.name +
+                  '. She presses fifteen shillings and a potion on you.'
+              );
             }
           })
         );
@@ -2999,6 +3527,14 @@
           : 'Someone';
   }
   function talkTo(n) {
+    if (isKid() && /^bdg_/.test(n.role)) {
+      showDialog(
+        npcTitle(n),
+        'The big badger snuffles your hand, sneezes, and goes back to looking for worms.',
+        [{ label: '👋 Bye, badger!' }]
+      );
+      return;
+    }
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: '👋 Bye!' }
@@ -3119,7 +3655,7 @@
   }
   // someone standing about: not gone, and not the wizard you're playing (ExploreFolk.absent)
   function present(n) {
-    return !n.gone && !(Folk && Folk.absent(n, folkApi));
+    return !n.gone && !n.inFight && !(Folk && Folk.absent(n, folkApi)); // inFight: drawn by a field battle
   }
   // fat Bulldogs (by request): about half of Wrenford's Bulldogs, picked once per Bulldog, are the fat one
   const FAT_BULLDOG = { sprite: 'sprites/halberdier_fat.png', face: 'portraits/small/halberdier_fat.jpg' };
@@ -3237,12 +3773,12 @@
     const key = wizKeys[wizIdx];
     let h = '';
     if (bagTab === 'pack') {
-      h += `<div class="ex-bag-row"><span class="ex-bag-coin"></span><b>${gold}</b> gold</div>`;
+      h += `<div class="ex-bag-row ex-bag-money">${Money.html(purse)}<small>${Money.say(purse)}</small></div>`;
       h +=
         `<div class="ex-bag-row"><span class="ex-bag-ico">🧪</span><b>${potions}</b> potion${potions === 1 ? '' : 's'}<span class="ex-bag-sp"></span>` +
         `<button class="ex-btn" data-act="drink" type="button"${potions < 1 || hpOf(key) >= maxHp(key) ? ' disabled' : ''}>Drink (+${Math.round(POTION_HEAL * 100)}% HP)</button></div>`;
       if (horse)
-        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + STABLE_FEE + ' gold a night at inns'}</small></div>`;
+        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}</small></div>`;
       h +=
         `<div class="ex-bag-sec">Quintessence</div><div class="ex-bag-grid">` +
         RING_ELS.map(e => {
@@ -3435,7 +3971,10 @@
     S: { set: 'snow', out: c => c !== 'S' },
     F: { set: 'flood', out: c => c !== 'F' && c !== 'W' },
     X: { set: 'wound', out: c => c !== 'X' },
-    Y: { set: 'elfpath', out: c => c !== 'Y' }
+    Y: { set: 'elfpath', out: c => c !== 'Y' },
+    g: { set: 'granite', out: c => 'GdJLn'.includes(c) },
+    n: { set: 'snowrock', out: c => c !== 'n' },
+    m: { set: 'mpath', out: c => 'GdJLn'.includes(c) }
   };
   function edgeTile(E, x, y, r) {
     const k = groundKind,
@@ -3542,6 +4081,9 @@
       c: '#6a6560',
       f: '#857b70',
       S: '#dfe6f0',
+      g: '#9a9088',
+      n: '#c8ccd0',
+      m: '#7a6248',
       F: '#2f6a78',
       X: '#7a2ab0',
       L: '#4a4a26',
@@ -3564,12 +4106,12 @@
       if (o.decal) {
         m.fillStyle = o.kind.endsWith('Broken') ? '#5a4a3a' : '#b7a58a';
         for (const b of o.fb) m.fillRect(b.x * k, b.y * k, b.w * k, Math.max(2, b.h * k));
-      } else if (/^(house|back|side|tavern|chapel|tower)/.test(o.kind)) {
+      } else if (/^(house|back|side|tavern|chapel|tower|wr(House|Back|Side))/.test(o.kind)) {
         m.fillStyle =
           { slate: '#7d8ea6', moss: '#5f8a4a', dusk: '#7a55a0', char: '#5e5650', burnt: '#4a4038' }[
             o.kind.split('_')[1]
           ] ||
-          (/Slate/.test(o.kind)
+          (/Slate|^wr/.test(o.kind)
             ? '#7d8ea6'
             : /Purple|tower/.test(o.kind)
               ? '#7a55a0'
@@ -3672,7 +4214,7 @@
     'Walk into the gold chevrons, or press the action button near them, to take a road out.',
     'Destroyed Echoes leave spill, the quintessence of their element. Widow Coyle buys it in Wrenford.',
     'An Echo shrugs off its own element and is torn apart by its opposite.',
-    "Toll crews will let you pass for gold. Hostile crews won't ask.",
+    "Toll crews will let you pass for a few shillings. Hostile crews won't ask.",
     'Close in with 🔍, Z, the mouse wheel or a pinch to see people up close.',
     'Echoes sometimes stray across from the sector next door. Look at the colour before you charge in.',
     'Everything is magic, Earth included. Only blows, from fists, blades and arrows, get past a ward.',
@@ -3765,6 +4307,7 @@
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
+      if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       setupMap(data);
       prefetchAround(data);
@@ -3793,12 +4336,14 @@
       exitArmed = false; // arriving in an exit doesn't send you straight back
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
-      if (!id.startsWith('room:')) visited.add(id);
-      if (!isKid()) {
+      const btl = id.startsWith('bt_'); // a battle map (fightAway) is nowhere: not visited, no story hooks
+      if (!id.startsWith('room:') && !btl) visited.add(id);
+      if (!isKid() && !btl) {
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
       }
+      if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
     } catch (err) {
@@ -3830,7 +4375,7 @@
   }
   function save() {
     if (!MAP || !saveKey || !hero) return; // nothing is kept until the wizard has been made
-    if (!MAP.interior && MAP.name) lastPlace = MAP.name; // a room is listed under the town it's in
+    if (!MAP.interior && MAP.name && !away) lastPlace = MAP.name; // a room is listed under the town it's in
     try {
       localStorage.setItem(
         saveKey,
@@ -3838,10 +4383,11 @@
           v: 2,
           t: Date.now(),
           place: lastPlace,
-          map: MAP.id,
+          // away on a battle map (fightAway), keep where you really are
+          map: away && away.prev ? away.prev.map : MAP.id,
           // seated in a scene (a lecture), keep where you stood before sitting, not the bench
-          x: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
-          y: Math.round(wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
+          x: Math.round(away && away.prev ? away.prev.x : wiz.seated && wiz.standAt ? wiz.standAt.x : wiz.x),
+          y: Math.round(away && away.prev ? away.prev.y : wiz.seated && wiz.standAt ? wiz.standAt.y : wiz.y),
           found: [...found],
           inked: inked ? [...inked] : undefined,
           visited: [...visited],
@@ -3854,7 +4400,8 @@
           horse,
           lightMode,
           vit,
-          gold,
+          purse,
+          money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           potions,
           allies,
           rescues,
@@ -3866,7 +4413,7 @@
           magic,
           book,
           toppers,
-          roomSpec: MAP.interior ? roomSpec : null,
+          roomSpec: (away && away.prev ? away.prev.interior : MAP.interior) ? roomSpec : null,
           wiz: wizKeys[wizIdx]
         })
       );
@@ -3878,6 +4425,19 @@
     } catch (e) {
       return null;
     }
+  }
+  // A save's money in pennies. Saves from before the three coins (js/money.js) counted 'gold'; each of those
+  // is a shilling now, so a hard-won purse keeps its worth against the new prices.
+  const savedPurse = s => (s.money ? s.purse || 0 : Money.fromOldGold(s.gold));
+  // the rest of an old save's money: the crews' purses, a road event waiting to play, the room you stood in
+  function oldGoldToPennies(s) {
+    for (const id in s.bands || {}) {
+      const b = s.bands[id];
+      if (b && b.purse == null) b.purse = Money.fromOldGold(b.gold);
+    }
+    [s.trip && s.trip.ev, s.trip && s.trip.pend, s.roomSpec && s.roomSpec.ev].forEach(ev => {
+      if (ev && ev.gold != null && ev.purse == null) ev.purse = Money.fromOldGold(ev.gold);
+    });
   }
   // everything a save holds, from a save (or a fresh start with none)
   function applySave(s) {
@@ -3899,7 +4459,8 @@
     worldBusy = false;
     if (el && el.root) el.root.classList.remove('on-road');
     horse = s.horse || null; // older saves: up since 07:00
-    gold = s.gold || 0;
+    purse = savedPurse(s);
+    if (!s.money) oldGoldToPennies(s);
     potions = s.potions || 0;
     allies = s.allies || [];
     rescues = s.rescues || [];
@@ -3952,17 +4513,17 @@
   const WORLD_SPEED = 25,
     HORSE_SPEED = 2; // a horse (bought from the ostler in Wrenford) halves the hours
   // Stabling: every night you sleep at an inn (a town's, a wayside one, Marda's safe house) your horse costs
-  // STABLE_FEE gold. Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
+  // STABLE_FEE (pennies: hay, oats and a stall). Can't pay, and she goes hungry (horse.hungry): no faster than walking until she's stabled
   // or has grazed at a camp (free). The Healing House's elves see to her for nothing.
-  const STABLE_FEE = 3;
-  const stableTag = () => (horse ? ' · stabling ' + STABLE_FEE + ' gold' : '');
+  const STABLE_FEE = 6;
+  const stableTag = () => (horse ? ' · stabling ' + Money.short(STABLE_FEE) : '');
   function stabling() {
     if (!horse) return '';
-    if (gold >= STABLE_FEE) {
-      gold -= STABLE_FEE;
+    if (purse >= STABLE_FEE) {
+      purse -= STABLE_FEE;
       horse.hungry = false;
       renderSpill();
-      return ' ' + horse.name + ' is stabled, fed and watered: ' + STABLE_FEE + ' gold.';
+      return ' ' + horse.name + ' is stabled, fed and watered: ' + Money.say(STABLE_FEE) + '.';
     }
     horse.hungry = true;
     return (
@@ -4124,7 +4685,7 @@
       inn = null;
     if (!l) {
       label = 'Travel';
-    } else if (isHere && l.kind === 'hold') {
+    } else if (isHere && l.kind === 'hold' && !l.map) {
       const mq = quests.mine || {};
       label = '⛏ Go down into the Delve';
       can = !!window.Mine && !!hero && !!mq.asked;
@@ -4171,7 +4732,7 @@
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
     // a hold has a guest-hall too
-    if (isHere && l.kind === 'hold' && (quests.mine || {}).asked) {
+    if (isHere && l.kind === 'hold' && !l.map && (quests.mine || {}).asked) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       el.wpInn.hidden = false;
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
@@ -4183,7 +4744,7 @@
     if (!l || worldBusy) return;
     const here = hereLoc();
     if (here && l.id === here.id) {
-      if (l.kind === 'hold') {
+      if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
           const st = stabling(),
             t = sleep(1);
@@ -4215,7 +4776,7 @@
   // happens on it (js/explore_road.js: highwaymen, wild Varg, goblins, a stray Echo, a stone-wight, or a
   // pedlar, a shrine, a stranger…). If it does, you stop partway along and it plays out there (fights
   // through battle(), with the road's backdrop); then the journey goes on. A lost fight: robbers take a
-  // third of your gold and half your spill, and you're carried to the nearer end of the road.
+  // third of your money and half your spill, and you're carried to the nearer end of the road.
   const Road = () => window.ExploreRoad || null;
   const TRIP_MS_PER_HOUR = 230, // how long the mark takes to walk an hour of road
     TRIP_MS_MAX = 2600;
@@ -4329,14 +4890,13 @@
         if (!trip) return;
         let msg = 'You come round by the roadside, hurt.';
         if (o && o.rob) {
-          const g = Math.ceil(gold / 3),
+          const g = Math.ceil(purse / 3),
             sp = Math.floor(Object.values(spill).reduce((a, n) => a + n, 0) / 2);
-          gold -= g;
+          purse -= g;
           if (sp) folkApi.takeSpill(sp);
           msg =
             'You come round in the ditch. They took ' +
-            g +
-            ' gold' +
+            Money.say(g) +
             (sp ? ' and ' + sp + ' spill' : '') +
             ' and left you the boots.';
         }
@@ -4407,10 +4967,10 @@
   // quests.mine.S, and closing it leaves you at Stonedeep on the map. Each name the Thane gives the Delve pays
   // once, only when it beats your best (MINE_PRIZE); a Hold of Renown or better brings Durin into your company.
   const MINE_PRIZE = {
-    'a Hole in the Hill': { gold: 10, spill: 0 },
-    'a Fair Working': { gold: 30, spill: 2 },
-    'a Hold of Renown': { gold: 60, spill: 4 },
-    'a Wonder of the Anvilfells': { gold: 100, spill: 8 }
+    'a Hole in the Hill': { purse: Money.s(10), spill: 0 },
+    'a Fair Working': { purse: Money.s(30), spill: 2 },
+    'a Hold of Renown': { purse: Money.c(3), spill: 4 },
+    'a Wonder of the Anvilfells': { purse: Money.c(5), spill: 8 }
   };
   const MINE_RANK = Object.keys(MINE_PRIZE);
   function openMine() {
@@ -4466,12 +5026,12 @@
       out = [];
     if (now > was) {
       const P = MINE_PRIZE[E.name],
-        O = was >= 0 ? MINE_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? MINE_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold from the Thane');
+        purse += g;
+        out.push(Money.say(g) + ' from the Thane');
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -4496,10 +5056,10 @@
   // heals it. Each ending pays once, only when it beats your best (FOREST_PRIZE); the best of all brings
   // Sylvara into your companions.
   const FOREST_PRIZE = {
-    song: { gold: 60, spill: 6 },
-    endures: { gold: 30, spill: 3 },
-    scarred: { gold: 10, spill: 0 },
-    fallen: { gold: 0, spill: 0 }
+    song: { purse: Money.c(3), spill: 6 },
+    endures: { purse: Money.s(30), spill: 3 },
+    scarred: { purse: Money.s(10), spill: 0 },
+    fallen: { purse: 0, spill: 0 }
   };
   const FOREST_RANK = ['fallen', 'scarred', 'endures', 'song'];
   function openForest(o) {
@@ -4608,12 +5168,12 @@
       out = [];
     if (now > was) {
       const P = FOREST_PRIZE[sc.ending],
-        O = was >= 0 ? FOREST_PRIZE[q.best] : { gold: 0, spill: 0 };
-      const g = P.gold - O.gold,
+        O = was >= 0 ? FOREST_PRIZE[q.best] : { purse: 0, spill: 0 };
+      const g = P.purse - O.purse,
         sp = P.spill - O.spill;
       if (g > 0) {
-        gold += g;
-        out.push(g + ' gold');
+        purse += g;
+        out.push(Money.say(g));
       }
       if (sp > 0) {
         spill.earth = (spill.earth || 0) + sp;
@@ -5686,6 +6246,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
+    const cc = document.getElementById('cc-screen'); // the Ossuary Crusade is quiet for now (js/catacomb.js)
     if (
       t &&
       t.classList.contains('active') &&
@@ -5693,7 +6254,8 @@
       !(wk && wk.classList.contains('active')) &&
       !(fr && fr.classList.contains('active')) &&
       !(mn && mn.classList.contains('active')) &&
-      !(sl && sl.classList.contains('active'))
+      !(sl && sl.classList.contains('active')) &&
+      !(cc && cc.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
@@ -6046,6 +6608,7 @@
       el.act.hidden = true;
       el.look.hidden = true;
       scene.update(dt);
+      if (FieldB && FieldB.active()) updateStrollers(dt); // bystanders hurry indoors
       return;
     }
     if (busy || worldOpen || bagOpen || creating) {
@@ -6093,6 +6656,7 @@
       if (moved > 0.1) hideSay();
     }
     if (grace > 0) grace -= dt;
+    if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
@@ -6430,10 +6994,10 @@
     }
     list.push({ wiz: true, y: wiz.y });
     for (const a of actors)
-      if (a.x > cam.x - 80 && a.x < cam.x + cw + 80 && a.y > cam.y && a.y < cam.y + ch + 120)
+      if (!a.inFight && a.x > cam.x - 80 && a.x < cam.x + cw + 80 && a.y > cam.y && a.y < cam.y + ch + 120)
         list.push({ actor: a, y: a.y });
     for (const c of crews)
-      if (c.x > cam.x - 120 && c.x < cam.x + cw + 120 && c.y > cam.y && c.y < cam.y + ch + 160)
+      if (!c.inFight && c.x > cam.x - 120 && c.x < cam.x + cw + 120 && c.y > cam.y && c.y < cam.y + ch + 160)
         list.push({ crew: c, y: c.y });
     for (const n of npcs) if (present(n)) list.push({ npc: n, y: n.y });
     for (const s of strollers)
@@ -6494,7 +7058,7 @@
       ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
       ctx.fillRect(cam.x, cam.y, cw, ch);
     }
-    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : darkness();
+    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
     if (embers.length) drawEmbers(t, cw, ch);
@@ -6851,7 +7415,20 @@
     'ruins31',
     'ruins32',
     'ruins33',
-    'ruins34'
+    'ruins34',
+    'ruins42',
+    'ruins43',
+    'ruins44',
+    'ruins45',
+    'ruins46',
+    'ruins47',
+    'ruins35',
+    'ruins37',
+    'ruins38',
+    'ruins40',
+    'ruins39',
+    'ruins41',
+    'ruins48'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -6869,6 +7446,9 @@
     L: 'elfFloor',
     J: 'elfGrass',
     Y: 'tr_elfpath_11',
+    g: 'tr_granite_11',
+    n: 'tr_snowrock_11',
+    m: 'tr_mpath_11',
     S: 'tr_snow_11',
     F: 'tr_flood_11',
     X: 'tr_wound_21',
@@ -6877,8 +7457,12 @@
     y: 'floorTerra1',
     b: 'floorBroken1',
     u: 'floorSewer',
-    q: 'sewerChannel'
+    q: 'sewerChannel',
+    h: 'amFloor',
+    j: 'amFloorKnot',
+    k: 'amFloorKnot'
   };
+  const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {
     const need = new Set(CORE_ATLASES.map(n => ATLAS_NAMES.indexOf(n)));
     for (const o of data.objects || []) {
@@ -6923,6 +7507,13 @@
     sheets.forEach((rj, i) => {
       for (const k in rj) rects[k] = [...rj[k], i];
     });
+    // floors drawn over 2 × 2 tiles, a quarter each (the Hall of the Thane's flags and knotwork panels)
+    for (const k of BIG_FLOORS)
+      if (rects[k]) {
+        const [x, y, w, h, i] = rects[k];
+        for (let q = 0; q < 4; q++)
+          rects[k + 'Q' + q] = [x + ((q & 1) * w) / 2, y + ((q >> 1) * h) / 2, w / 2, h / 2, i];
+      }
     await Promise.all(CORE_ATLASES.map(n => loadAtlas(ATLAS_NAMES.indexOf(n))));
     chars = cj;
     world = wj;
@@ -6936,7 +7527,6 @@
   // open({slot:key}) loads that slot (Load Game); open() (Test → Explore) the profile's latest, or a new one.
   async function open(opts) {
     opts = opts || {};
-    fieldMode = !!opts.field;
     if (opts.front) {
       // the Front Lines keep their own save slot too (a random graduate the first time)
       let k = null;
@@ -7161,7 +7751,7 @@
               `<div class="ld-slot"><button type="button" class="pf-row ld-row" data-key="${key}">` +
               `<span class="ld-face" style="--ec:${el.col || '#c9a84c'}"><img alt="" data-face="${key}"></span>` +
               `<span class="pf-row-txt"><b>${escHtml((h && h.name) || 'Unnamed wizard')}</b><small>${escHtml(title)}</small><small>${escHtml(where)}</small></span>` +
-              `<span class="ld-gold">${s.gold || 0} gold</span></button>` +
+              `<span class="ld-gold">${Money.short(savedPurse(s))}</span></button>` +
               `<button type="button" class="ld-del${conf ? ' on' : ''}" data-key="${key}" title="Delete this save">${conf ? 'Delete?' : '🗑'}</button></div>`
             );
           })
@@ -7221,6 +7811,9 @@
     close,
     refreshTitle,
     titleMusic: () => titleMusic(),
+    // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
+    fightAway: spec => fightAway(spec),
+    _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,
     _folk: () => folkApi,
@@ -7261,9 +7854,10 @@
       if (h !== undefined) horse = h;
       return horse;
     },
-    _gold: n => {
-      if (n != null) gold = n;
-      return gold;
+    // money in pennies
+    _purse: n => {
+      if (n != null) purse = n;
+      return purse;
     },
     _fightActor: id => {
       const a = actors.find(x => x.e.incident === id || x.e.id === id);
@@ -7287,12 +7881,14 @@
     _enterDoor: d => enterDoor(d),
     _chart: id => openChart(id),
     _climb: d => climb(d),
-    _state: () => ({ gold, potions, allies, rescues, spill, booksRead, vit }),
+    _state: () => ({ purse, potions, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
     _strollers: () => strollers,
     _present: n => present(n),
     _mapId: () => MAP.id,
+    _wizTile: () => tileOf(wiz.x, wiz.y),
+    _chars: () => chars,
     _exit: () => MAP.exits[0],
     _actors: () => actors.map(a => ({ x: Math.round(a.x), y: Math.round(a.y) })),
     _wiz: () => ({ x: Math.round(wiz.x), y: Math.round(wiz.y) }),
@@ -7312,12 +7908,31 @@
       wiz.x = a.x - 60;
       wiz.y = a.y;
       busy = false;
-      fieldMode = true;
       fight(a);
       return true;
     },
+    // tests: a room's foes (its Echoes or rival crew) set on you where you stand
+    _touchAny: () => {
+      const a = actors[0];
+      if (!a) return false;
+      busy = false;
+      fight(a);
+      return true;
+    },
+    // tests: the nearest crew charges you (no toll asked), fought on the map
+    _touchCrew: () => {
+      const c = crews
+        .filter(x => !x.clash)
+        .sort((p, q) => Math.hypot(p.x - wiz.x, p.y - wiz.y) - Math.hypot(q.x - wiz.x, q.y - wiz.y))[0];
+      if (!c) return false;
+      wiz.x = c.x - 90;
+      wiz.y = c.y;
+      busy = false;
+      bandFight(c);
+      return true;
+    },
+    _strollers: () => strollers.map(s => ({ x: s.x, y: s.y, home: !!s.home, gone: !!s.gone })),
     _hpNow: () => hpOf(wizKeys[wizIdx]),
-    _fieldMode: on => (fieldMode = on !== false),
     _crews: () => crews,
     _hero: () => hero,
     _bands: () => bandState,

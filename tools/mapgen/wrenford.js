@@ -88,12 +88,12 @@ const LORE = {
     'Built by statute a long way from anything that matters, behind three wards and a ditch. The smoke from its chimney is a different colour every hour. When it is white the whole University holds its breath.'
   ],
   labRod: [
-    'A Lightning Rod',
-    'One of the Laboratory\'s wards: anything that gets loose in there is meant to go up the rod and harmlessly into the sky. "Harmlessly" is underlined on the plans, three times.'
+    'A Ward-Post',
+    'One of the four brass posts round the Laboratory, a crystal on each. Anything that gets loose in there is meant to find the crystals before it finds anybody. "Before" is underlined on the plans, three times.'
   ],
   labCircle: [
-    'A Warding Circle',
-    'A containment ring, glowing faintly even by day. The inscription round its edge reads: IF THIS LIGHT GOES OUT, RUN.'
+    'The Testing Circle',
+    'Chalk glyphs on the flags, renewed every morning by a junior demonstrator on his knees. A spell cast inside it stops at the line. The inscription round its edge reads: IF THE CHALK IS SMUDGED, RUN.'
   ],
   // the colleges
   founders: [
@@ -155,7 +155,7 @@ const LORE = {
   ],
   punts: [
     'The Punt Stage',
-    'Flat boats for hire by the hour, poled along the Wren. You stand at the back, you lean on the pole, and at least once you are left hanging off it in the middle of the river. It is a Wrenford tradition.'
+    'Flat boats for hire by the hour, poled along the Wren, with cushions and a rug for the passengers. You stand at the back, you lean on the pole, and at least once you are left hanging off it in the middle of the river. It is a Wrenford tradition.'
   ],
   bridge: [
     'Orrin Bridge',
@@ -186,26 +186,27 @@ const LORE = {
     'A Bench',
     'A brass plate: "In memory of the Collegium Library, Corvanthe. She sat here and read."'
   ],
-  urn: ['A Stone Urn', 'Geraniums. Someone waters them every morning before the bell.'],
+  urn: ['A Stone Urn', 'Hydrangeas, blue and white. Someone waters them every morning before the bell.'],
+  books: [
+    'A Handcart of Books',
+    "A bookseller's barrow, left at the Library steps where the readers come out. Nobody steals from it. Nobody in Wrenford would dare be seen stealing a book."
+  ],
+  bookstall: [
+    "Pellow's Books",
+    'Secondhand, mostly, and mostly from the east: spines scorched, pages foxed, a few with names inside the covers that nobody has come to claim. A card: "BOUGHT AND SOLD. NEVER BURNT."'
+  ],
   satchel: [
     "A Scholar's Satchel",
     'Leather, scuffed, stuffed with lecture notes, half of them on the subject of invisibility. A name inside the flap: PONDER, LANTERN COLL. Please return.'
   ]
 };
 
-// the town's houses, all standing: house fronts in five colours, townhouses for the rich streets
+// the town's houses, all standing: Wrenford's own honey-stone houses (sheet 37) from the front, back and side
+const WR = k => [1, 2, 3].map(i => k + i);
 const SETS = {
-  fronts: {
-    0: ['house1', 'house1_slate', 'house1_sand', 'house1_moss', 'house1', 'house1_slate', 'townhouse'],
-    1: ['house1_dusk', 'house1_slate'],
-    2: ['house1']
-  },
-  backs: {
-    0: ['backTerra1', 'backTerra2', 'backSlate', 'backPurple', 'backSlate'],
-    1: ['backSlate', 'backTerra1'],
-    2: ['backSlate']
-  },
-  sides: { 0: ['sideTerra', 'sideSlate', 'sidePurple'], 1: ['sideSlate'], 2: ['sideSlate'] },
+  fronts: { 0: WR('wrHouse'), 1: WR('wrHouse'), 2: WR('wrHouse') },
+  backs: { 0: WR('wrBack'), 1: WR('wrBack'), 2: WR('wrBack') },
+  sides: { 0: WR('wrSide'), 1: WR('wrSide'), 2: WR('wrSide') },
   yard: {
     0: [
       'barrel',
@@ -215,7 +216,7 @@ const SETS = {
       'flowerbush',
       'bush',
       'fence',
-      'urn',
+      'wrUrn',
       'logs',
       'lowwall',
       'fence2',
@@ -225,6 +226,9 @@ const SETS = {
     2: ['barrel']
   }
 };
+// the quads' walls: gable ends of honey stone, taking turns
+let sideN = 0;
+const side = () => 'wrSide' + ((sideN++ % 3) + 1);
 
 module.exports = function wrenford(rects) {
   const m = new MapBuilder(rects, { id: 'wrenford', name: 'Wrenford', cols: COLS, rows: ROWS, seed: 7201 });
@@ -418,38 +422,39 @@ module.exports = function wrenford(rects) {
     m.place(k, tx * T, ty * T, Object.assign(lore ? { lore } : {}, o || {}));
 
   // the Remnant Library faces Wide Street from the north; the Founders' busts beside it
-  put('hall', 30, 9 - 0.05, 'library', { scale: 0.9 });
+  put('wrLibrary', 30, 9 - 0.05, 'library');
   RES(24.5, 35.5, 2.5, 9);
-  for (const x of [25.2, 26.6, 33.8, 35.2]) put('scholarStatue', x, 8.85, 'heads', { scale: 0.45 });
-  for (const x of [27.8, 32.2]) put('lamppost', x, 8.9, 'lamp');
+  for (const x of [25.2, 26.2, 33.8, 34.8]) put('wrBust', x, 8.85, 'heads');
+  for (const x of [27.6, 32.4]) put('wrLampPost', x, 8.9, 'lamp');
+  put('wrBookCart', 36.2, 8.7, 'books');
   // Radwell Square: the Great Orrery, the University Church facing it from the north
-  put('temple', 31, 15, 'church', { scale: 0.78 });
-  put('orrery', 31, 19.4, 'orrery', { scale: 0.8 });
+  put('wrChurch', 31, 15, 'church');
+  put('wrOrrery', 31, 19.4, 'orrery');
   for (const [x, y] of [
     [27.5, 17.5],
     [34.5, 17.5],
     [27.5, 21.2],
     [34.5, 21.2]
   ])
-    put('lamppost', x, y, 'lamp');
+    put('wrLampPost', x, y, 'lamp');
   for (const [x, y] of [
     [29, 21.5],
     [33, 21.5]
   ])
-    put('bench', x, y, 'bench');
+    put('wrBench', x, y, 'bench');
   for (const [x, y] of [
     [27, 14.5],
     [35, 14.5]
   ])
-    put('urn', x, y, 'urn');
+    put('wrUrn', x, y, 'urn');
   put('gravel', 36.2, 20.6, 'square');
   RES(25.5, 37, 12.5, 22);
 
   // Carrefax: the old town tower, the crossroads in front of it
-  put('tower', 19.6, 24, 'carfax', { scale: 0.62 });
+  put('wrTower', 19.6, 24, 'carfax');
   RES(17.8, 21.2, 19.8, 24.2);
   // the foot of St Guilles: Magister Orrin's memorial, wreaths at its feet
-  put('scholarStatue', 22.6, 12.1, 'memorial', { scale: 0.62 });
+  put('wrMemorial', 22.6, 12.1, 'memorial');
   for (const [k, x, y] of [
     ['flowerbush', 21.5, 12.6],
     ['flowerbush', 23.7, 12.5],
@@ -459,51 +464,49 @@ module.exports = function wrenford(rects) {
 
   // Founders' College: north of Merrow Street, the Exiles' Tower at its gate
   const F = { x0: 23.5, x1: 35.5, y0: 28, y1: 39 };
-  put('bellTower', 24.6, 39, 'founders', { scale: 0.8 });
-  put('stoneArch', 27, 39, 'foundersQuad');
+  put('wrGateTower', 27, 39, 'founders'); // the Exiles' Tower: the way into the quad is through its gateway
   m.fill(25, 31, 35, 37, 'G');
   m.fill(25, 38, 35, 38, 'P');
   m.fill(26, 31, 26, 37, 'P');
   m.fill(34, 31, 34, 37, 'P');
   m.fill(27, 31, 33, 31, 'P');
   m.fill(27, 32, 27, 38, 'P');
-  put('chapel', 30.5, 31, 'foundersChapel', { scale: 0.72 });
-  put('tower', 34.2, 31, 'foundersQuad', { scale: 0.55 });
+  put('wrChapel', 30.5, 31, 'foundersChapel');
+  put('wrTower', 34.2, 31, 'foundersQuad', { scale: 0.6 });
   for (const x of [29, 31, 33, 35]) put(x === 29 ? 'wallLow2' : 'wallLow1', x, 39.1);
   for (let y = 32.4; y < 38.5; y += 2) {
-    put('sideSlate', 24.3, y);
-    put('sideSlate', 36.2, y);
+    put(side(), 24.3, y);
+    put(side(), 36.2, y);
   }
   put('statue', 30.5, 35.2, 'foundersQuad', { scale: 0.5 });
   RES(F.x0, F.x1 + 1.5, F.y0, F.y1 + 0.4);
 
   // All Absent College, east of Founders'
-  put('stoneArch', 39.5, 39, 'absent');
+  put('wrArch', 39.5, 39.1, 'absent');
   m.fill(38, 34, 46, 38, 'G');
   m.fill(39, 34, 39, 38, 'P');
   m.fill(39, 38, 46, 38, 'P');
-  put('chapel', 42.5, 33.8, 'absentChapel', { scale: 0.62 });
-  for (const x of [41, 42.5, 44, 45.5]) put('wallLow1', x, 39.1);
-  put('wallLow2', 37.8, 39.1);
-  for (let y = 34.6; y < 38.5; y += 2) put('sidePurple', 47.4, y);
+  put('wrChapel', 42.5, 33.8, 'absentChapel', { scale: 0.68 });
+  for (const x of [42.5, 44, 45.5]) put('wallLow1', x, 39.1);
+  for (let y = 34.6; y < 38.5; y += 2) put(side(), 47.4, y);
   for (const [x, y] of [
     [41.5, 35.5],
     [44, 36.4],
     [45.3, 34.8]
   ])
-    put('urn', x, y, 'urn', { scale: 0.45 });
-  put('bench', 42.8, 37.6, 'bench', { scale: 0.45 });
+    put('wrUrn', x, y, 'urn');
+  put('wrBench', 42.8, 37.6, 'bench');
   RES(37, 48.6, 30.5, 39.4);
 
   // Orrin College: north of the Hythe by the bridge; Orrin Tower at the bridge end
-  put('bellTower', 48.6, 24, 'orrin', { scale: 0.9 });
-  put('stoneArch', 43, 24, 'orrinQuad');
+  put('wrGateTower', 47.5, 24, 'orrin');
+  put('wrArch', 43, 24.1, 'orrinQuad');
   m.fill(40.5, 15, 47.5, 23, 'G');
   m.fill(42, 23, 47, 23, 'P');
   m.fill(43, 17, 43, 23, 'P');
-  put('chapel', 44.5, 17.2, 'orrinChapel', { scale: 0.68 });
-  for (const x of [41, 45, 46.5]) put('wallLow1', x, 24.1);
-  for (let y = 18.4; y < 23.5; y += 2) put('sideSlate', 41, y);
+  put('wrChapel', 44.5, 17.2, 'orrinChapel', { scale: 0.7 });
+  put('wallLow1', 40.4, 24.1);
+  for (let y = 18.4; y < 23.5; y += 2) put(side(), 41, y);
   for (const [k, x, y] of [
     ['pillar1', 45.5, 20.8],
     ['pillar2', 46.6, 20.8],
@@ -514,41 +517,39 @@ module.exports = function wrenford(rects) {
   RES(39.6, 49.6, 12.5, 24.4);
 
   // Lantern College: north of Gorse Street, the Lantern on its corner
-  put('tower', 3.4, 15, 'lanternTower', { scale: 0.66 });
-  put('stoneArch', 7, 15, 'lantern');
+  put('wrTowerLantern', 3.4, 15, 'lanternTower');
+  put('wrArch', 7.5, 15.1, 'lantern', { scale: 0.36 });
   m.fill(5, 8, 9, 14, 'G');
   m.fill(7, 9, 7, 14, 'P');
-  put('chapel', 7.2, 9, 'lantern', { scale: 0.55 });
-  put('wallLow2', 8.6, 15.1);
-  for (let y = 10.4; y < 14.5; y += 2) put('sideTerra', 9.4, y);
+  put('wrChapel', 7.2, 9, 'lantern', { scale: 0.6 });
+  for (let y = 10.4; y < 14.5; y += 2) put(side(), 9.4, y);
   for (const [x, y] of [
     [5.4, 12.6],
     [8.4, 12.8]
   ])
-    put('urn', x, y, 'urn', { scale: 0.45 });
+    put('wrUrn', x, y, 'urn');
   RES(1, 10.2, 4, 15.4);
 
   // the Schools: the examination halls, the duelling court before them
-  put('townhouse', 16, 33, 'schools', { scale: 0.82 });
+  put('wrSchools', 16, 33, 'schools');
   for (const [x, y] of [
     [13.6, 36.6],
     [18.4, 36.6]
   ])
-    put('runeCircle', x, y, 'circle', { scale: 0.5 });
+    put('wrTestCircle', x, y, 'circle', { decal: 1 });
   for (const [x, y] of [
     [12.4, 33.2],
     [19.6, 33.2]
   ])
-    put('bannerP', x, y, 'schools');
-  put('bench', 16, 37.8, 'bench', { scale: 0.5 });
+    put('wrBanner', x, y, 'schools');
+  put('wrBench', 16, 37.8, 'bench');
   RES(11.5, 20.5, 28.5, 38.2);
 
   // the Covered Market: stalls round the square, the inn and the Proctors nearby
   for (const [k, x, y, l] of [
     ['wagon', 13.6, 19.6, 'marketCart'],
     ['cart', 17.5, 21.6, 'marketCart'],
-    ['crateStand', 14.4, 21.3, 'stall'],
-    ['crateStand', 15.1, 21.3, 'stall'],
+    ['wrBookStall', 14.8, 21.4, 'bookstall'],
     ['sacks', 16.6, 19.2, 'stall'],
     ['barrel2', 18, 19.3],
     ['crate3', 12.7, 21],
@@ -560,17 +561,15 @@ module.exports = function wrenford(rects) {
   RES(11.6, 19.6, 17.6, 22.4);
 
   // the Warded Laboratory, alone in the Parks: tower, rods, rings, a chain fence
-  put('watchTower', 45, 7, 'lab', { scale: 0.68 });
+  put('wrLab', 45, 7, 'lab');
   for (const [x, y] of [
-    [42.4, 7.6],
-    [47.6, 7.4]
+    [42.2, 7.6],
+    [47.8, 7.4],
+    [42.6, 11.3],
+    [47.4, 11.3]
   ])
-    put('lightningRod', x, y, 'labRod', { scale: 0.4 });
-  for (const [x, y] of [
-    [43, 10.6],
-    [47, 10.4]
-  ])
-    put('runeCircle', x, y, 'labCircle', { scale: 0.45 });
+    put('wrWardPost', x, y, 'labRod');
+  put('wrTestCircle', 45, 10.4, 'labCircle', { decal: 1 });
   for (let x = 41.2; x < 48.6; x += 1.5) put('chainFence1', x, 12);
   RES(40, 49, 2, 12.4);
 
@@ -579,33 +578,39 @@ module.exports = function wrenford(rects) {
   for (const [k, x, y] of [
     ['flowerbush', 42, 28],
     ['flowerbush', 43.4, 27.9],
-    ['urn', 46.6, 28],
+    ['wrUrn', 46.6, 28],
     ['flowerbush', 41.6, 29.3],
     ['flowerbush', 46.6, 29.4],
-    ['bench', 44.6, 29.2]
+    ['wrBench', 43.2, 29.3],
+    ['wrSundial', 44.6, 28.4]
   ])
-    put(k, x, y, k === 'bench' ? 'garden' : k === 'urn' ? 'garden' : undefined, { scale: 0.5 });
+    put(
+      k,
+      x,
+      y,
+      k === 'wrBench' || k === 'wrUrn' || k === 'wrSundial' ? 'garden' : undefined,
+      /^wr/.test(k) ? {} : { scale: 0.5 }
+    );
   for (const x of [41, 42, 43, 45, 46, 47]) put('lowwall', x, 26.95, x === 45 ? 'garden' : undefined);
   RES(40.4, 48, 26.4, 30);
 
   // the punt stage on the Meadow, boats drawn up on the bank
+  // the landing stage reaches out over the water from the west bank; its deck is walkable
   {
-    const a = rx0(33);
-    m.place('jetty', a * T + 44, 34 * T, { decal: 1, lore: 'punts' });
-    const s = m.size('jetty');
-    m.walk.push({ x: a * T + 44 - s.w * 0.28, y: 34 * T - s.h + 8, w: s.w * 0.56, h: s.h - 16 });
+    const a = rx0(33),
+      cx = a * T + 10;
+    m.place('wrPuntStage', cx, 34 * T, { decal: 1, lore: 'punts' });
+    const s = m.size('wrPuntStage');
+    m.walk.push({ x: cx - s.w * 0.44, y: 34 * T - s.h * 0.88, w: s.w * 0.84, h: s.h * 0.62 });
   }
-  for (const [x, y] of [
-    [rx0(29) - 1.3, 29.6],
-    [rx0(36) - 1.2, 37.2]
-  ])
-    put('boat', x, y, 'punts', { scale: 0.5 });
+  // punts tied up below it, their mooring posts on the bank
+  for (const y of [35.5, 37]) m.place('wrPunt', rx0(Math.floor(y)) * T + 58, y * T, { lore: 'punts' });
   put('postRing', rx0(31) - 0.4, 31, 'river');
 
   // ── the town: terraces along every street, then the dons' and Bulldogs' furniture ──
-  const inn = city.landmark('tavern', 20, 15, 'inn');
-  const pub = city.landmark('tavern', 19, 4, 'pub');
-  const proc = city.landmark('townhouse', 27, 24, 'proctors');
+  const inn = city.landmark('wrInn', 20, 15, 'inn');
+  const pub = city.landmark('wrPub', 19, 4, 'pub');
+  const proc = city.landmark('wrProctors', 27, 24, 'proctors');
   m.place('post2', proc.cx + 90, proc.base + 28, { lore: 'statutes' });
   city.build({ sets: SETS, gap: 0.05, yards: 0.25 });
 
@@ -614,10 +619,10 @@ module.exports = function wrenford(rects) {
     const tx = x,
       ty = 23;
     if (m.at(tx, ty) !== 'R' && m.at(tx, ty + 1) === 'R')
-      m.tryPlace('lamppost', tx * T + 20, (ty + 1) * T - 2, 4);
+      m.tryPlace('wrLampPost', tx * T + 20, (ty + 1) * T - 2, 4);
   }
-  for (let y = 1; y < 38; y += 6) m.tryPlace('lamppost', 20 * T + 30, y * T, 4);
-  for (const o of m.objs) if (o.kind === 'lamppost' && !o.lore) o.lore = 'lamp';
+  for (let y = 1; y < 38; y += 6) m.tryPlace('wrLampPost', 20 * T + 30, y * T, 4);
+  for (const o of m.objs) if (o.kind === 'wrLampPost' && !o.lore) o.lore = 'lamp';
   // the Meadow, the Parks and the far bank: trees, cows' grass
   m.scatter(260, [
     ['tree', 6],
@@ -710,6 +715,6 @@ module.exports = function wrenford(rects) {
     { x: W - 48, y: 24 * T, w: 48, h: 2 * T, label: 'The East Road (Hollowmere)', to: 'world' },
     { x: 21 * T, y: 0, w: 3 * T, h: 40, label: 'The North Road', to: 'world' }
   ];
-  for (const y of [23.9, 26.4]) m.place('bannerP', 1.6 * T, y * T, { lore: 'westgate' });
+  for (const y of [23.9, 26.4]) m.place('wrBanner', 1.6 * T, y * T, { lore: 'westgate' });
   return m;
 };

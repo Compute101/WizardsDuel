@@ -815,12 +815,17 @@
     cancelAnimationFrame(raf);
     woodMusic(false);
     if (ctx && ctx.beforeBattle) ctx.beforeBattle();
-    startExploreBattle({
+    // fought on a battle map (Explore's fightAway): a clearing, or Elfhome's palisade with your side behind it;
+    // the battle screen only if that can't start
+    const fight = {
       wizKey: wk,
       foes: spec.foes,
       allies: spec.allies,
       hp: ctx ? Math.max(1, ctx.hp()) : Math.max(1, Math.round(d.hp * set.hpFrac)),
       arena: 'forest',
+      map: set.k === F.HOME ? 'bt_palisade' : 'bt_glade',
+      title: S.pending.kind === 'attack' ? 'Your attack' : 'An attack in the wood',
+      guest: !ctx,
       text: {
         winTitle: 'The Moriquende Holds',
         win: `The ${foe.fac === 'orc' ? 'orcs' : F.FAC[foe.fac || 'gob'].name.toLowerCase()} break and scatter into the trees.`,
@@ -844,7 +849,12 @@
         }
         runWeek();
       }
-    });
+    };
+    if (window.Explore && Explore.fightAway)
+      Explore.fightAway(fight).then(ok => {
+        if (!ok) startExploreBattle(fight);
+      });
+    else startExploreBattle(fight);
   }
   function selectElf(e) {
     ui.elf = e ? e.id : null;

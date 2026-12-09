@@ -2,7 +2,8 @@
 """Townsfolk drawn by the user, one figure a picture on flat green (sprites/folk/source/<id>.png):
 Wrenford's way-pointers (`FOLK.guide_*`), the ostler, Hollowmere's market folk (`hm_*`), and the
 University Year's people (Wil and Nell Ashby, Dr Ashgrove, the hooded figure, the Boxing
-Club's four boxers, the townie, the college porter, Mrs Pegg, Squop and the Senior Proctor). Keyed out like
+Club's four boxers, the townie, the college porter, Mrs Pegg, Squop and the Senior Proctor) and Anvilmoot's badger folk (`am_*`: the Badgermaster, a groom, a
+badger rider, the Thane). Keyed out like
 the hero figures (tools/cut_hero_figures.py's key_out / drop_specks), cropped, 768 px tall, facing right,
 feet on the bottom edge, into sprites/folk/<id>.png; plus each one's face for the dialog box
 (portraits/small/<id>.jpg, 256 x 256, from FACES).
@@ -52,6 +53,10 @@ FACES = {
     'landlady': (156, 0, 140),
     'squop': (172, 34, 140),
     'proctor': (141, 6, 140),
+    'am_badgermaster': (240, 18, 180),
+    'am_groom': (210, 25, 180),
+    'am_rider': (250, 35, 175),
+    'am_thane': (300, 20, 175),
 }
 
 

@@ -280,6 +280,19 @@
       floor_: [['cauldron'], ['alembic'], ['workbench'], ['herbs'], ['alembic']],
       big: true
     },
+    // Anvilmoot, through the Great Gate once the hold calls you Welcome (js/explore_badgers.js): the Thane's
+    // hall, built by the `hall` branch below from sheet 44 (amThrone, amHearth, the feast tables, the alcove beds)
+    thaneHall: {
+      name: 'The Hall of the Thane',
+      floor: 'h',
+      wall: 'dwarf',
+      back: [],
+      floor_: [],
+      big: true,
+      size: [17, 10],
+      open: true,
+      hall: true
+    },
     lamplighter: {
       name: "The Lamplighter's House",
       floor: 'w',
@@ -390,16 +403,64 @@
     plaster: ['wallPlaster', 'wallPlasterWin'],
     stone: ['wallStone', 'wallStoneWin'],
     panel: ['wallPanel', 'wallPanel'],
-    sewer: ['sewerWall', 'sewerWallGrille']
+    sewer: ['sewerWall', 'sewerWallGrille'],
+    dwarf: ['amWall', 'amWallNiche']
   };
-  const SIDES = { plaster: 'sidePlaster', stone: 'sideStone', panel: 'sidePlaster', sewer: 'sewerSide' };
+  const SIDES = {
+    plaster: 'sidePlaster',
+    stone: 'sideStone',
+    panel: 'sidePlaster',
+    sewer: 'sewerSide',
+    dwarf: 'sideStone'
+  };
   const FRONTS = {
     plaster: 'frontPlaster',
     stone: 'frontStone',
     panel: 'frontPlaster2',
-    sewer: 'frontStone'
+    sewer: 'frontStone',
+    dwarf: 'frontStone'
   };
 
+  // ── the Hall of the Thane (Anvilmoot): what you can look at; js/explore_badgers.js gives the beds, the
+  //    table and the tap their uses ──
+  const HALL_LORE = {
+    'hall:throne': [
+      "The Founders' Throne",
+      "Cut from one block where it stands, with the founders' faces worked into its back, the brother's on the left and the sister's on the right, or the other way about. The red runner up the steps is new every winter. The stone under it is worn into two dips by eleven hundred years of Thanes' boots."
+    ],
+    'hall:hearth': [
+      'The Great Hearth',
+      'Two stone dwarves hold up the chimney-breast, and the fire between them has not been let out since the hold was cut. The firedogs are badgers. Whoever is youngest at the table banks it at night, and it is the first job a dwarf child is proud of.'
+    ],
+    'hall:tapestry': [
+      'The First Riders',
+      'Three riders on King Badgers coming down out of white mountains under the anvil banner: the first badger-riders bringing cubs down from the Greatspine, over the sea. The weavers gave the badgers better faces than the riders. Nobody minds.'
+    ],
+    'hall:beds': [
+      'The Guest Alcoves',
+      'Three beds in arches along the wall, each with its lantern and a chest at its foot, kept for guests of the hold. The quilts are red wool, stuffed with something that smells faintly of badger.'
+    ],
+    'hall:feast': [
+      "The Thane's Table",
+      "Long tables of oak on iron legs, set every night whether anybody comes or not: bread, mutton, a wheel of hard cheese, deepcap pie, and a candlestick at each end. The benches are a dwarf's height. Your knees are near your chin."
+    ],
+    'hall:ale': [
+      'The Ale Tap',
+      'A barrel the size of a cart, on a cradle, with a brass tap and a bucket under the drip. Anvilmoot dark: brewed with deepcaps, and it tastes of the mountain, which is to say of stone and of something older.'
+    ],
+    'hall:forge': [
+      'The Hall Forge',
+      "A small forge in the corner, for the Thane's own work: dwarves of rank still keep their hand in. The tongs and chains hang ready. A half-made hinge lies on the anvil, too good for a door."
+    ],
+    'hall:arms': [
+      'The Weapon Rack',
+      'War-hammers above, axes below, every haft wound with red leather. None of them is for show: each has a name scratched under the binding, and a story the Thane will tell you if you ask, at length.'
+    ],
+    'hall:ores': [
+      'The Ore Cabinet',
+      'Gold, silver, amethyst; emerald, ruby and sapphire; coal, quartz and copper: the best of each the hold has cut, on shelves behind glass. A label under the ruby reads, in very small letters, "from Stonedeep. Ask them where."'
+    ]
+  };
   // ── the Geological Cabinet's wall charts (up the Remnant Library's stair): pinned up and chained, so you
   //    can look but not take ──
   const CHART_SCALE = 0.34;
@@ -860,7 +921,7 @@
     if (type === 'treasure')
       return {
         type,
-        gold: Math.round((4 + r() * 10) * (1 + d * 2.5)),
+        purse: Math.round((4 + r() * 10) * (1 + d * 2.5) * Money.S), // pennies: a few shillings and some coppers
         potion: r() < 0.25 + d * 0.3,
         chest: r() < 0.6
       };
@@ -922,7 +983,7 @@
           ? spec.wizards[Math.floor(r() * spec.wizards.length)]
           : null;
       if (wizard && foes.length > 2) foes.pop();
-      return { type, foes, wizard, gold: Math.round(8 + d * 30 + r() * 8) };
+      return { type, foes, wizard, purse: Math.round((8 + d * 30 + r() * 8) * Money.S) };
     }
     if (type === 'wounded') {
       const n = NAMES[Math.floor(r() * NAMES.length)];
@@ -971,6 +1032,12 @@
         row += x >= 1 && x <= C && y >= 2 && y < 2 + R ? (D.channel && x === 1 ? 'q' : floor) : 'v';
       ground.push(row);
     }
+    if (D.hall)
+      for (let y = 4; y < 2 + R; y++) {
+        // knotwork panels (2 × 2 tiles, j its left half and k its right) either side of the runner
+        const c = Math.floor(cols / 2);
+        ground[y] = ground[y].slice(0, c - 2) + 'jk' + ground[y][c] + 'jk' + ground[y].slice(c + 3);
+      }
     if (D.theatre)
       for (let y = 0; y < rows; y++)
         if (y >= 2 + R - 3 && y < 2 + R) ground[y] = ground[y].replace(/[^v]/g, 'l'); // the stage: flagstones
@@ -1018,7 +1085,7 @@
       }
     }
     const walls = WALLS[D.wall];
-    let wx = D.theatre && rects.lt_wallPlain ? X1 : X0 - 8,
+    let wx = (D.theatre && rects.lt_wallPlain) || D.hall ? X1 : X0 - 8,
       i = 0;
     const rubbleAt = ruined && r() < 0.5 ? Math.floor(r() * Math.max(1, Math.floor((C * T) / 72) - 3)) : -1;
     const hearthAt =
@@ -1145,6 +1212,47 @@
           wallBlock(vx - 10, y - T, 20, T);
         }
       }
+    }
+    // the Hall of the Thane (Anvilmoot): a carved back wall with the great hearth, the throne on its dais,
+    // the riders' tapestry and the guest alcoves; the feast tables either side of a knotwork aisle with a
+    // red runner up to the throne; the forge, the weapon rack, the ore cabinet and the ale tap round the walls
+    function hall() {
+      const WS = 0.45,
+        seq = ['amWall', 'amWallBanner', 'amWall', 'amWallNiche'];
+      const big = [
+        ['amForge', X0 + 62, Y0 + 12, 0.36, 'hall:forge'],
+        ['amHearth', X0 + 4.4 * T, Y0 + 12, 0.42, 'hall:hearth'],
+        ['amWeaponRack', X0 + 6.9 * T, Y0 + 12, 0.38, 'hall:arms'],
+        ['amTapestry', X1 - 5.3 * T, Y0 + 9, 0.3, 'hall:tapestry'],
+        ['amAlcoveBeds', X1 - 1.55 * T, Y0 + 12, 0.4, 'hall:beds']
+      ];
+      let x = X0 - 8,
+        n = 0;
+      while (x < X1 - 10 && rects.amWall) {
+        const k = Math.abs(x + 53 - DX) < 60 ? 'amWallBanner' : seq[n % seq.length],
+          w = rects[k][2] * WS,
+          cx = Math.min(x + w / 2, X1 + 8 - w / 2);
+        objects.push([k, Math.round(cx), Y0 + 6, { scale: WS }]);
+        x += w - 4;
+        n++;
+      }
+      for (const [k, bx, by, sc, L] of big) put(k, bx, by, { scale: sc, lore: L });
+      put('amThrone', DX, Y0 + 50, { scale: 0.4, lore: 'hall:throne' });
+      // the runner up the aisle, over the knotwork
+      for (let y = Y1 + 6; y > Y0 + 1.6 * T; y -= 70)
+        objects.push(['amRug', DX, Math.round(y), { scale: 0.3, decal: 1 }]);
+      for (const y of [Y0 + 4.3 * T, Y0 + 7.2 * T])
+        for (const fx of [DX - 4 * T, DX + 4 * T])
+          put('amFeastTable', fx, y, { scale: 0.4, lore: 'hall:feast' });
+      put('amAleTap', X1 - 0.75 * T, Y0 + 5.6 * T, { scale: 0.34, lore: 'hall:ale' });
+      put('amOreCabinet', X0 + 0.8 * T, Y0 + 5.8 * T, { scale: 0.36, lore: 'hall:ores' });
+      // from the gate's own sheet: the hold's ale and ingots, and lanterns either side of the dais
+      put('amAleBarrels', X1 - 0.8 * T, Y0 + 7.4 * T, { scale: 0.4, lore: 'hall:ale' });
+      put('amIngots', X0 + 1.65 * T, Y0 + 0.75 * T, { scale: 0.4 });
+      for (const lx of [DX - 1.9 * T, DX + 2.6 * T]) put('amLanternPost', lx, Y0 + 1.8 * T, { scale: 0.5 });
+      npcs.push({ role: 'am_thane', x: DX + 1.45 * T, y: Y0 + 1.6 * T, hall: true });
+      boxes.push({ x: DX + 1.45 * T - 20, y: Y0 + 1.6 * T - 50, w: 40, h: 50 });
+      Object.assign(lore, HALL_LORE);
     }
     // the lecture theatre (js/explore_lecture.js plays the lectures in it): seven tiers of benches either
     // side of a stepped aisle, then the stage across the front: the lectern, the demonstration bench, a
@@ -1336,6 +1444,8 @@
           put('q_' + el, x, Y0 + T * 6.2 + (j % 2) * T * 0.5, { scale: 0.22, lore: 'spec:' + el });
       });
       for (const [k, L] of Object.entries(CABINET_LORE)) lore['spec:' + k] = L;
+    } else if (D.hall) {
+      hall();
     } else if (D.theatre) {
       theatreInfo = theatre();
     } else if (D.rows) {
@@ -1397,7 +1507,7 @@
     const echoes = [];
     if (ev.type === 'treasure') {
       const p = spot(80, 60, 10) || centre;
-      put(ev.chest ? 'chest' : ev.gold > 20 ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
+      put(ev.chest ? 'chest' : ev.purse > Money.c(1) ? 'coinsL' : 'coinsM', p[0], p[1], { lore: 'ev' });
       lore.ev = [ev.chest ? 'A Chest' : 'Coins', "Somebody's savings, left behind when they ran."];
     } else if (ev.type === 'spill') {
       const p = spot(50, 60, 10) || centre;
@@ -1569,7 +1679,15 @@
               label: 'Downstairs: the Remnant Library',
               to: { stairs: 'down' }
             }
-          : { x: DX - T, y: Y1 + 8, w: 2 * T, h: T * 0.8, dir: 'S', label: 'Outside', to: 'out' },
+          : {
+              x: DX - T,
+              y: Y1 + 8,
+              w: 2 * T,
+              h: T * 0.8,
+              dir: 'S',
+              label: D.hall ? 'Out through the Great Gate' : 'Outside',
+              to: 'out'
+            },
         ...(stairsUp ? [stairsUp.exit] : [])
       ],
       interior: true,

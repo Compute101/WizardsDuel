@@ -1,0 +1,1082 @@
+// ═══════════════════════════════════════════════════════════════════════
+// THE OSSUARY CRUSADE? (rules). Pure: no DOM, runs in Node (tools/catacomb_sim.js). The screen is
+// js/catacomb.js; the design is docs/catacomb-design.md. Every number is at the top.
+// A lance of five Star-Knights in reliquary plate, landed uninvited in the catacombs under Barrowcourt,
+// against the Unquiet (ghosts). Real time on a tile grid; the screen pauses it (the Stillness).
+// Built so far: build step 1 (knights, facing, light cones, Move / Face / Vigil, staff fire with bearing
+// down, shades, the Reliquary's cold spots, Seep through ossuary walls, the Censer's Holy Fire, Mary's
+// Radiant and Rally, the landing and the anchor; missions 1 and 2).
+// ═══════════════════════════════════════════════════════════════════════
+(function (root) {
+  'use strict';
+
+  // ── Numbers ──
+  const N = {
+    WALK: 1.0, // s a knight takes to walk a tile (heavy plate)
+    TURN: 0.6, // s a knight takes to turn 90°
+    SHADE_STEP: 0.36, // s a shade takes to cover a tile
+    SEEP_STEP: 2.0, // s an Unquiet takes to seep through a tile of ossuary wall
+    LIGHT: 8, // tiles a staff's light reaches
+    CONE: 42, // degrees either side of the facing that the light covers
+    FIRE_GAP: 0.65, // s between shots
+    VIGIL_GAP: 0.55, // s between shots on Vigil
+    REACT: 0.45, // s before a knight not on Vigil fires at something new in his light
+    VIGIL_REACT: 0.12, // s on Vigil
+    HIT: 0.5, // a shot's chance to lay a shade, at short range
+    BEAR: 0.07, // + each shot fired without moving or turning (bearing down)
+    BEAR_MAX: 0.8, // the best a shot can be
+    RANGE_PEN: 0.025, // - a tile beyond 2
+    MOVE_PEN: 0.15, // - while walking
+    VIGIL_PEN: 0.08, // - on Vigil (quick, not careful)
+    MELEE_GAP: 0.9, // s between exchanges when a ghost is at a knight
+    // a ghost's touch against the knight's Guard, by where it comes from: [ghost wins, knight lays it]
+    MELEE: { front: [0.35, 0.45], side: [0.6, 0.15], back: [0.8, 0.05] },
+    PRECEPTOR_GUARD: 0.14, // Mary is better at it: + to laying it, - to being touched
+    KNIGHT_HP: 2, // plate is about two touches
+    PRECEPTOR_HP: 3,
+    STILL_MAX: 100, // the Stillness bar
+    STILL_DRAIN: 7, // a second while stopped (about 14 s of thinking from full)
+    STILL_FILL: 1.25, // a second while time runs
+    STILL_MIN: 33, // run dry and you can't stop again until it's back to this
+    RELIQUARY: 99, // tiles round the Preceptor in which the Reliquary feels cold spots (99: the whole map, like a
+    // scanner showing every blip; a later mission can jam it)
+    FADE: 4, // s out of the light before a seen ghost fades back to a cold spot
+    LIT_COST: 5, // how much a ghost dislikes a lit tile (path cost)
+    FIRE_COST: 25, // and a burning one
+    CENSER: { charges: 6, range: 4, burn: 6, kill: 0.8 }, // Holy Fire: tiles, s, chance a second to lay a ghost in it
+    RADIANT: { radius: 6, secs: 5 }, // Mary's once a mission
+    TRANSLATE: 15, // s from calling the Translation to it opening
+    REPATH: 0.25 // s between ghosts' path fields
+  };
+
+  // ── Tiles ──
+  // '#' solid rock, 'B' ossuary wall (bone niches: the Unquiet seep through), '.' floor, 'S' grave shaft (the
+  // Unquiet rise here; knights can't stand in it), 'L' landing (floor), 'A' the anchor (floor where the
+  // Translation home opens), 'X' the shrine (floor)
+  const FLOOR = { '.': 1, L: 1, A: 1, X: 1 };
+  const DIRS = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0]
+  ]; // facing 0 N, 1 E, 2 S, 3 W
+  const DIR_NAME = ['north', 'east', 'south', 'west'];
+
+  // ── The lance ──
+  // `face` is the portrait key; the screen swaps in the real art from js/placeholders.js once it's there
+  const LANCE = [
+    { id: 'you', name: 'You', role: 'confessor', title: 'Confessor', face: null },
+    { id: 'mary', name: 'Mary the Devoted', role: 'preceptor', title: 'Preceptor', face: 'mary' },
+    { id: 'cuthwin', name: 'Brother Cuthwin', role: 'star', title: 'Star-Knight', face: 'cc_cuthwin' },
+    { id: 'ysmay', name: 'Sister Ysmay', role: 'star', title: 'Star-Knight', face: 'cc_ysmay' },
+    { id: 'halloran', name: 'Brother Halloran', role: 'censer', title: 'Censer-bearer', face: 'cc_halloran' }
+  ];
+
+  // ── Missions ──
+  const MISSIONS = [
+    {
+      id: 'bonegate',
+      name: 'The Bone Gate',
+      brief:
+        "We're through. Lumen didn't ask Barrowcourt's leave, so nobody's coming to help us. The old shrine of the " +
+        'Hierarchy lies at the end of this corridor: get a knight onto it and I can call the Translation home. ' +
+        'Keep your staves on the corridor and hold still when they come: a knight who bears down hits. They ' +
+        'come up the shafts and down the side passages, so keep a staff on each passage as we pass it.',
+      goal: 'Reach the shrine, then hold the anchor until the Translation opens.',
+      kind: 'reach',
+      spawn: { first: 6, gap: [11, 16], gapAfter: [5, 8], n: [1, 2], nAfter: [1, 3], falseChill: 0.18 },
+      map: [
+        '####################################',
+        '#######S###########S################',
+        '#######.###########.########S#######',
+        '#######.###.....###.########.#######',
+        '#######.###.....###.########.#######',
+        '#######.#####.#####..........#AAAAA#',
+        '##LLL##.#####.#####.##########AAAAA#',
+        '##LLL.........................AAXAA#',
+        '##LLL#######.############.####AAAAA#',
+        '############.##########.....##AAAAA#',
+        '############.##########.....########',
+        '############.##########.....########',
+        '############S############S##########',
+        '####################################'
+      ]
+    },
+    {
+      id: 'crossing',
+      name: 'Consecrate the Crossing',
+      brief:
+        "Eight doorways open onto the crossing ahead. While we hold it it's being hallowed, three minutes of it, and then " +
+        "it'll carry the Translation home. They'll come up the shafts on every side. There are more doors than staves, " +
+        'so watch the Reliquary and turn to the door the cold is coming to.',
+      goal: 'Hold the crossing (a knight inside it) for 3 minutes.',
+      kind: 'hold',
+      hold: 180,
+      spawn: { first: 10, gap: [8, 11], gapEnd: [2.5, 4], n: [1, 2], nEnd: [2, 3], falseChill: 0.15 },
+      map: [
+        '###############################',
+        '###############S###############',
+        '###############.###############',
+        '#########S#####.###############',
+        '#########.......######S########',
+        '#####S#########.######.########',
+        '#####.#########.######.########',
+        '#####.#########.######.########',
+        '#####.........#.######.########',
+        '#############.#.######.########',
+        '#############.#.######.########',
+        '#############.#.######.########',
+        '#############AAAAA.....########',
+        '#############AAAAA#############',
+        '#S...........AAAAA...........S#',
+        '#############AAAAA#############',
+        '########.....AAAAA#############',
+        '########.######.#.#############',
+        '########.######.#.#############',
+        '########.######.#.#############',
+        '########.######.#.......#######',
+        '########.######.#######.#######',
+        '########.######.#######.#######',
+        '########S######.....###.#######',
+        '###############.###.###.#######',
+        '###############.###S###S#######',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '###############################',
+        '###############################'
+      ]
+    }
+  ];
+
+  // ── Small helpers ──
+  function rngOf(seed) {
+    let a = seed >>> 0 || 1;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const between = (S, [a, b]) => a + S.rng() * (b - a);
+  const ibetween = (S, [a, b]) => a + Math.floor(S.rng() * (b - a + 1));
+  const tileAt = (S, x, y) => (x < 0 || y < 0 || x >= S.W || y >= S.H ? '#' : S.map[y][x]);
+  const walkable = (S, x, y) => !!FLOOR[tileAt(S, x, y)];
+  const idx = (S, x, y) => y * S.W + x;
+  const opaque = (S, x, y) => {
+    const t = tileAt(S, x, y);
+    return t === '#' || t === 'B';
+  };
+
+  function newGame(missionIx, opts) {
+    opts = opts || {};
+    const M = MISSIONS[missionIx];
+    const S = {
+      v: 1,
+      mission: missionIx,
+      M,
+      map: M.map.slice(),
+      W: M.map[0].length,
+      H: M.map.length,
+      seed: opts.seed == null ? (Math.random() * 1e9) | 0 : opts.seed,
+      t: 0,
+      still: N.STILL_MAX,
+      stillDry: false,
+      knights: [],
+      ghosts: [],
+      spots: [],
+      fires: [],
+      fx: [], // events for the screen: {type, …}; the screen empties it
+      log: [],
+      phase: 'play', // play → won / lost
+      translateAt: null, // when the Translation opens
+      held: 0, // seconds the crossing has been held
+      shrine: false,
+      nextSpawn: M.spawn.first,
+      uid: 1,
+      radiant: null, // {x, y, until}
+      field: null,
+      fieldAt: -1,
+      lit: null,
+      result: null
+    };
+    S.rng = rngOf(S.seed);
+    const landing = [];
+    const anchor = [];
+    S.shafts = [];
+    for (let y = 0; y < S.H; y++)
+      for (let x = 0; x < S.W; x++) {
+        const c = S.map[y][x];
+        if (c === 'L') landing.push([x, y]);
+        if (c === 'A' || c === 'X') anchor.push([x, y]);
+        if (c === 'X') S.shrineAt = [x, y];
+        if (c === 'S') S.shafts.push([x, y]);
+      }
+    S.anchor = anchor;
+    // the landing: the lance in a block, all facing away from the landing's wall
+    const cx = landing.reduce((s, p) => s + p[0], 0) / landing.length;
+    const cy = landing.reduce((s, p) => s + p[1], 0) / landing.length;
+    landing.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+    const startDir = M.id === 'crossing' ? 0 : 1;
+    LANCE.forEach((d, i) => {
+      const [x, y] = landing[i];
+      const k = {
+        id: d.id,
+        name: d.id === 'you' ? opts.youName || 'You' : d.name,
+        role: d.role,
+        title: d.title,
+        face: d.id === 'you' ? opts.youKey || null : d.face,
+        x,
+        y,
+        dir: startDir,
+        hp: d.role === 'preceptor' ? N.PRECEPTOR_HP : N.KNIGHT_HP,
+        max: d.role === 'preceptor' ? N.PRECEPTOR_HP : N.KNIGHT_HP,
+        alive: true,
+        home: false,
+        path: [],
+        want: null, // the facing to take once he's there
+        mv: null, // {fx, fy, p, dur}
+        turn: null, // {to, left, dur, from}
+        vigil: false,
+        bear: 0,
+        cool: 0,
+        react: 0,
+        target: null,
+        melee: 0,
+        blocked: 0,
+        charges: d.role === 'censer' ? N.CENSER.charges : 0,
+        radiant: d.role === 'preceptor' ? 1 : 0,
+        rally: d.role === 'preceptor' ? 1 : 0,
+        touched: 0
+      };
+      S.knights.push(k);
+    });
+    // "sometimes not quite together": a knight now and then lands a few tiles off, facing anywhere
+    if (S.rng() < 0.45) {
+      const k = S.knights[1 + Math.floor(S.rng() * 4)];
+      const spots = [];
+      for (let y = 0; y < S.H; y++)
+        for (let x = 0; x < S.W; x++)
+          if (
+            walkable(S, x, y) &&
+            tileAt(S, x, y) !== 'L' &&
+            Math.abs(x - k.x) + Math.abs(y - k.y) <= 5 &&
+            !S.knights.some(o => o.x === x && o.y === y)
+          )
+            spots.push([x, y]);
+      if (spots.length) {
+        const [x, y] = spots[Math.floor(S.rng() * spots.length)];
+        k.x = x;
+        k.y = y;
+        k.dir = Math.floor(S.rng() * 4);
+        note(S, k.name + ' landed off the mark, facing ' + DIR_NAME[k.dir] + '.', 'warn');
+      }
+    }
+    note(S, 'The Translation sets the lance down in a flash of blue glyphs.');
+    S.fx.push({ type: 'landing' });
+    computeLight(S);
+    return S;
+  }
+
+  function note(S, text, kind) {
+    S.log.push({ t: S.t, text, kind: kind || '' });
+    if (S.log.length > 80) S.log.shift();
+    S.fx.push({ type: 'note', text, kind: kind || '' });
+  }
+
+  // ── Where things are ──
+  const living = S => S.knights.filter(k => k.alive && !k.home);
+  const knightAt = (S, x, y) => S.knights.find(k => k.alive && !k.home && k.x === x && k.y === y);
+  const ghostAt = (S, x, y) => S.ghosts.find(g => g.x === x && g.y === y);
+  // a moving thing's drawn position (between its tiles)
+  function posOf(o) {
+    if (!o.mv) return [o.x, o.y];
+    const p = Math.min(1, o.mv.p);
+    return [o.mv.fx + (o.x - o.mv.fx) * p, o.mv.fy + (o.y - o.mv.fy) * p];
+  }
+  // a knight's facing as an angle (radians, 0 = east), turning smoothly
+  function angleOf(k) {
+    const a = d => ((d + 3) % 4) * (Math.PI / 2); // N → -90°
+    const base = d => a(d) - (d === 0 ? 2 * Math.PI : 0);
+    if (!k.turn) return base(k.dir);
+    let from = base(k.turn.from),
+      to = base(k.turn.to);
+    let d = to - from;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return from + d * (1 - k.turn.left / k.turn.dur);
+  }
+
+  // ── Light ──
+  function lineClear(S, x0, y0, x1, y1) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 3;
+    for (let i = 1; i < n; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / n),
+        y = Math.round(y0 + ((y1 - y0) * i) / n);
+      if ((x !== x1 || y !== y1) && (x !== x0 || y !== y0) && opaque(S, x, y)) return false;
+    }
+    return true;
+  }
+  // the tiles a knight's staff lights: a cone ahead, blocked by walls
+  function coneOf(S, k) {
+    const out = [];
+    const [dx, dy] = DIRS[k.dir];
+    const cos = Math.cos((N.CONE * Math.PI) / 180);
+    out.push(idx(S, k.x, k.y));
+    for (let y = k.y - N.LIGHT; y <= k.y + N.LIGHT; y++)
+      for (let x = k.x - N.LIGHT; x <= k.x + N.LIGHT; x++) {
+        if ((x === k.x && y === k.y) || x < 0 || y < 0 || x >= S.W || y >= S.H) continue;
+        const ox = x - k.x,
+          oy = y - k.y;
+        const d = Math.hypot(ox, oy);
+        if (d > N.LIGHT + 0.3) continue;
+        const along = (ox * dx + oy * dy) / d;
+        if (along < cos && !(d < 1.1 && along >= 0)) continue;
+        if (opaque(S, x, y)) {
+          // a wall face catches the light (drawn), but nothing beyond
+          if (lineClear(S, k.x, k.y, x, y)) out.push(idx(S, x, y));
+          continue;
+        }
+        if (lineClear(S, k.x, k.y, x, y)) out.push(idx(S, x, y));
+      }
+    return out;
+  }
+  function computeLight(S) {
+    const lit = new Uint8Array(S.W * S.H);
+    for (const k of living(S)) {
+      if (k.role === 'censer') {
+        // the censer glows round him, a little: no cone
+        for (let y = k.y - 1; y <= k.y + 1; y++)
+          for (let x = k.x - 1; x <= k.x + 1; x++)
+            if (x >= 0 && y >= 0 && x < S.W && y < S.H) lit[idx(S, x, y)] = Math.max(lit[idx(S, x, y)], 1);
+        continue;
+      }
+      k.cone = coneOf(S, k);
+      for (const i of k.cone) lit[i] = 2;
+    }
+    if (S.radiant && S.t < S.radiant.until) {
+      const r = N.RADIANT.radius;
+      for (let y = S.radiant.y - r; y <= S.radiant.y + r; y++)
+        for (let x = S.radiant.x - r; x <= S.radiant.x + r; x++)
+          if (
+            x >= 0 &&
+            y >= 0 &&
+            x < S.W &&
+            y < S.H &&
+            Math.hypot(x - S.radiant.x, y - S.radiant.y) <= r &&
+            lineClear(S, S.radiant.x, S.radiant.y, x, y)
+          )
+            lit[idx(S, x, y)] = 2;
+    }
+    for (const f of S.fires) if (S.t < f.until) for (const i of f.tiles) lit[i] = 2;
+    S.lit = lit;
+  }
+  const isLit = (S, x, y) => !!(S.lit && S.lit[idx(S, x, y)] === 2);
+
+  // ── Orders (from the screen or a bot) ──
+  function order(S, id, o) {
+    const k = S.knights.find(k => k.id === id);
+    if (!k || !k.alive || k.home || S.phase !== 'play') return false;
+    if (o.type === 'move') {
+      const p = pathFor(S, k, o.x, o.y);
+      if (!p) return false;
+      k.path = p;
+      k.want = o.face == null ? null : o.face;
+      k.vigil = false;
+      return true;
+    }
+    if (o.type === 'face') {
+      if (k.path.length || k.mv) k.want = o.dir;
+      else {
+        k.want = null;
+        startTurn(k, o.dir);
+      }
+      return true;
+    }
+    if (o.type === 'faceAt') {
+      // face toward a tile (the nearest of the four facings)
+      const dx = o.x - k.x,
+        dy = o.y - k.y;
+      if (!dx && !dy) return false;
+      const dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0;
+      return order(S, id, { type: 'face', dir });
+    }
+    if (o.type === 'vigil') {
+      k.vigil = o.on == null ? !k.vigil : !!o.on;
+      if (k.vigil) {
+        k.path = [];
+        k.want = null;
+      }
+      return true;
+    }
+    if (o.type === 'stop') {
+      k.path = [];
+      k.want = null;
+      return true;
+    }
+    if (o.type === 'holyfire') return holyFire(S, k, o.x, o.y);
+    if (o.type === 'radiant') {
+      if (!k.radiant) return false;
+      k.radiant = 0;
+      S.radiant = { x: k.x, y: k.y, until: S.t + N.RADIANT.secs };
+      note(S, k.name + ' raises the Reliquary: Radiant! Every ghost near her shows.', 'good');
+      S.fx.push({ type: 'radiant', x: k.x, y: k.y });
+      computeLight(S);
+      return true;
+    }
+    if (o.type === 'rally') {
+      if (!k.rally) return false;
+      k.rally = 0;
+      S.still = N.STILL_MAX;
+      S.stillDry = false;
+      note(S, k.name + ' leads a prayer: the Stillness is full again.', 'good');
+      S.fx.push({ type: 'rally', x: k.x, y: k.y });
+      return true;
+    }
+    return false;
+  }
+  function startTurn(k, to) {
+    if (k.turn) {
+      // mid-turn: he's as good as there, turn on from it
+      k.dir = k.turn.to;
+      k.turn = null;
+    }
+    if (to === k.dir) return;
+    const turns = (to - k.dir + 4) % 4 === 2 ? 2 : 1;
+    k.turn = { from: k.dir, to, dur: N.TURN * turns, left: N.TURN * turns };
+    k.bear = 0;
+  }
+  // a knight's path over floor, round other knights where it can
+  // (if standing knights wall him in, a path through them: he'll squeeze past when he gets there)
+  function pathFor(S, k, tx, ty, through) {
+    if (!walkable(S, tx, ty)) return null;
+    const prev = new Int32Array(S.W * S.H).fill(-2);
+    const q = [idx(S, k.x, k.y)];
+    prev[q[0]] = -1;
+    const goal = idx(S, tx, ty);
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h];
+      if (c === goal) break;
+      const cx = c % S.W,
+        cy = (c / S.W) | 0;
+      for (const [dx, dy] of DIRS) {
+        const nx = cx + dx,
+          ny = cy + dy;
+        if (!walkable(S, nx, ny)) continue;
+        const n = idx(S, nx, ny);
+        if (prev[n] !== -2) continue;
+        const o = knightAt(S, nx, ny);
+        if (!through && o && o !== k && n !== goal && !o.path.length) continue; // stand-still knights are in the way
+        prev[n] = c;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2) return through ? null : pathFor(S, k, tx, ty, true);
+    const out = [];
+    for (let c = goal; c !== idx(S, k.x, k.y); c = prev[c]) out.unshift(c);
+    return out;
+  }
+
+  // ── Holy Fire ──
+  function holyFire(S, k, x, y) {
+    if (k.role !== 'censer' || !k.charges) return false;
+    if (!walkable(S, x, y) && tileAt(S, x, y) !== 'S') return false;
+    if (Math.abs(x - k.x) + Math.abs(y - k.y) > N.CENSER.range) return false;
+    if (!lineClear(S, k.x, k.y, x, y)) return false;
+    const tiles = [idx(S, x, y)];
+    for (const [dx, dy] of DIRS) {
+      const t = tileAt(S, x + dx, y + dy);
+      if (FLOOR[t] || t === 'S') tiles.push(idx(S, x + dx, y + dy));
+    }
+    k.charges--;
+    S.fires.push({ x, y, tiles, until: S.t + N.CENSER.burn });
+    note(S, k.name + ' swings the censer: Holy Fire (' + k.charges + ' left).', 'good');
+    S.fx.push({ type: 'holyfire', x, y, from: [k.x, k.y] });
+    computeLight(S);
+    return true;
+  }
+  const burning = (S, i) => S.fires.some(f => S.t < f.until && f.tiles.includes(i));
+
+  // ── The Stillness ──
+  const canPause = S => S.phase === 'play' && !S.stillDry && S.still > 0;
+  // call every frame while the world is stopped; returns false when the bar's run dry (the screen resumes)
+  function pauseTick(S, dt) {
+    S.still = Math.max(0, S.still - N.STILL_DRAIN * dt);
+    if (S.still <= 0) {
+      S.stillDry = true;
+      note(S, 'The Stillness runs dry. Time runs on.', 'bad');
+      return false;
+    }
+    return true;
+  }
+
+  // ── The ghosts' path field: how far each tile is from a knight, for things that hunt ──
+  function buildField(S) {
+    const W = S.W,
+      H = S.H;
+    const dist = new Float32Array(W * H).fill(1e9);
+    // a small binary heap (Dijkstra)
+    const hp = [],
+      hv = [];
+    const push = (i, d) => {
+      hp.push(i);
+      hv.push(d);
+      let c = hp.length - 1;
+      while (c) {
+        const p = (c - 1) >> 1;
+        if (hv[p] <= hv[c]) break;
+        [hp[p], hp[c]] = [hp[c], hp[p]];
+        [hv[p], hv[c]] = [hv[c], hv[p]];
+        c = p;
+      }
+    };
+    const pop = () => {
+      const i = hp[0],
+        d = hv[0];
+      const li = hp.pop(),
+        lv = hv.pop();
+      if (hp.length) {
+        hp[0] = li;
+        hv[0] = lv;
+        let c = 0;
+        for (;;) {
+          const l = 2 * c + 1,
+            r = l + 1;
+          let m = c;
+          if (l < hp.length && hv[l] < hv[m]) m = l;
+          if (r < hp.length && hv[r] < hv[m]) m = r;
+          if (m === c) break;
+          [hp[m], hp[c]] = [hp[c], hp[m]];
+          [hv[m], hv[c]] = [hv[c], hv[m]];
+          c = m;
+        }
+      }
+      return [i, d];
+    };
+    for (const k of living(S)) {
+      const i = idx(S, k.x, k.y);
+      dist[i] = 0;
+      push(i, 0);
+    }
+    while (hp.length) {
+      const [c, d] = pop();
+      if (d > dist[c]) continue;
+      const cx = c % W,
+        cy = (c / W) | 0;
+      for (const [dx, dy] of DIRS) {
+        const nx = cx + dx,
+          ny = cy + dy;
+        const t = tileAt(S, nx, ny);
+        if (t === '#') continue;
+        const n = idx(S, nx, ny);
+        let cost = t === 'B' ? N.SEEP_STEP / N.SHADE_STEP : 1;
+        if (d > 0.5) {
+          // near a knight a ghost doesn't care any more
+          if (S.lit[n] === 2) cost += N.LIT_COST;
+          if (burning(S, n)) cost += N.FIRE_COST;
+        }
+        const nd = d + cost;
+        if (nd < dist[n]) {
+          dist[n] = nd;
+          push(n, nd);
+        }
+      }
+    }
+    S.field = dist;
+    S.fieldAt = S.t;
+  }
+  // the best next tile for a hunter at (x, y), or null
+  function nextStep(S, x, y, self) {
+    let best = null,
+      bv = S.field[idx(S, x, y)];
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx,
+        ny = y + dy;
+      const t = tileAt(S, nx, ny);
+      if (t === '#') continue;
+      if (knightAt(S, nx, ny)) continue;
+      const g = ghostAt(S, nx, ny);
+      if (g && g !== self) continue;
+      if (S.ghosts.some(o => o !== self && o.mv && o.x === nx && o.y === ny)) continue;
+      const v = S.field[idx(S, nx, ny)] + S.rng() * 0.4;
+      if (v < bv) {
+        bv = v;
+        best = [nx, ny];
+      }
+    }
+    return best;
+  }
+
+  // ── Spawning: cold spots come up the shafts ──
+  function spawn(S) {
+    const sp = S.M.spawn;
+    const late = S.M.kind === 'reach' ? S.shrine : S.held / S.M.hold;
+    let gap, nr;
+    if (S.M.kind === 'reach') {
+      gap = late ? sp.gapAfter : sp.gap;
+      nr = late ? sp.nAfter : sp.n;
+    } else {
+      const f = Math.min(1, late);
+      gap = [sp.gap[0] + (sp.gapEnd[0] - sp.gap[0]) * f, sp.gap[1] + (sp.gapEnd[1] - sp.gap[1]) * f];
+      nr = f > 0.5 ? sp.nEnd : sp.n;
+    }
+    S.nextSpawn = S.t + between(S, gap);
+    // a shaft no knight is standing over and none can see
+    const free = S.shafts.filter(([x, y]) => !isLit(S, x, y) && !S.spots.some(s => s.x === x && s.y === y));
+    if (!free.length) return;
+    const [x, y] = free[Math.floor(S.rng() * free.length)];
+    const n = S.rng() < sp.falseChill ? 0 : ibetween(S, nr);
+    S.spots.push({ id: S.uid++, x, y, n, mv: null, born: S.t });
+  }
+
+  // ── A ghost made real, and laid ──
+  function reveal(S, s) {
+    S.spots.splice(S.spots.indexOf(s), 1);
+    if (!s.n) {
+      note(S, 'A false chill: only spill drifting.', '');
+      S.fx.push({ type: 'falsechill', x: s.x, y: s.y });
+      return;
+    }
+    // the first stands where the cold was, the rest on the nearest free tiles behind it
+    const tiles = [[s.x, s.y]];
+    const seen = new Set([idx(S, s.x, s.y)]);
+    for (let h = 0; h < tiles.length && tiles.length < s.n + 8; h++)
+      for (const [dx, dy] of DIRS) {
+        const nx = tiles[h][0] + dx,
+          ny = tiles[h][1] + dy;
+        const t = tileAt(S, nx, ny);
+        if (t === '#' || t === 'B' || seen.has(idx(S, nx, ny))) continue;
+        seen.add(idx(S, nx, ny));
+        tiles.push([nx, ny]);
+      }
+    const put = tiles.filter(([x, y]) => !knightAt(S, x, y) && !ghostAt(S, x, y));
+    const n = Math.min(s.n, put.length);
+    // the ones further from the light go first
+    put.sort((a, b) => (isLit(S, a[0], a[1]) ? 1 : 0) - (isLit(S, b[0], b[1]) ? 1 : 0));
+    for (let i = 0; i < n; i++)
+      S.ghosts.push({
+        id: S.uid++,
+        kind: 'shade',
+        x: put[i][0],
+        y: put[i][1],
+        hp: 1,
+        mv: null,
+        seen: S.t,
+        melee: N.MELEE_GAP * 0.6,
+        wait: 0
+      });
+    S.fx.push({ type: 'reveal', x: s.x, y: s.y, n });
+    note(S, n === 1 ? 'The cold spot is a shade!' : 'The cold spot is ' + n + ' shades!', 'warn');
+  }
+  function layGhost(S, g, how) {
+    const i = S.ghosts.indexOf(g);
+    if (i < 0) return;
+    S.ghosts.splice(i, 1);
+    const [x, y] = posOf(g);
+    S.fx.push({ type: 'laid', x, y, how });
+    S.laid = (S.laid || 0) + 1;
+  }
+  function fall(S, k) {
+    k.alive = false;
+    k.path = [];
+    k.mv = null;
+    k.turn = null;
+    note(
+      S,
+      k.id === 'you'
+        ? 'You fall. The lance is pulled home without you finishing it.'
+        : k.name +
+            ' falls, ' +
+            (k.role === 'preceptor' ? 'and is carried home wounded.' : 'and does not rise.'),
+      'bad'
+    );
+    S.fx.push({ type: 'fall', id: k.id, x: k.x, y: k.y });
+  }
+
+  // ── One step of the world ──
+  function step(S, dt) {
+    if (S.phase !== 'play') return;
+    S.t += dt;
+    if (S.stillDry && S.still >= N.STILL_MIN) S.stillDry = false;
+    S.still = Math.min(N.STILL_MAX, S.still + N.STILL_FILL * dt);
+    if (S.radiant && S.t >= S.radiant.until) S.radiant = null;
+    S.fires = S.fires.filter(f => S.t < f.until);
+
+    moveKnights(S, dt);
+    computeLight(S);
+    if (S.t - S.fieldAt >= N.REPATH || !S.field) buildField(S);
+
+    // cold spots: lit ones turn real; the rest creep toward the knights unseen
+    for (const s of S.spots.slice()) {
+      if (s.mv) {
+        s.mv.p += dt / s.mv.dur;
+        if (s.mv.p >= 1) s.mv = null;
+      }
+      if (isLit(S, s.x, s.y) || living(S).some(k => Math.abs(k.x - s.x) + Math.abs(k.y - s.y) <= 1)) {
+        reveal(S, s);
+        continue;
+      }
+      if (!s.mv) {
+        const n = nextStep(S, s.x, s.y, null);
+        if (n && !S.spots.some(o => o !== s && o.x === n[0] && o.y === n[1])) {
+          const seep = tileAt(S, n[0], n[1]) === 'B';
+          s.mv = { fx: s.x, fy: s.y, p: 0, dur: seep ? N.SEEP_STEP : N.SHADE_STEP * 1.3 };
+          s.x = n[0];
+          s.y = n[1];
+        }
+      }
+    }
+
+    moveGhosts(S, dt);
+    fight(S, dt);
+    burn(S, dt);
+    objectives(S, dt);
+    if (S.phase === 'play' && S.t >= S.nextSpawn && S.translateAt == null) spawn(S);
+    else if (S.phase === 'play' && S.t >= S.nextSpawn) S.nextSpawn = S.t + 3; // a last rush as it opens
+  }
+
+  function moveKnights(S, dt) {
+    for (const k of living(S)) {
+      k.cool = Math.max(0, k.cool - dt);
+      if (k.turn) {
+        k.turn.left -= dt;
+        if (k.turn.left <= 0) {
+          k.dir = k.turn.to;
+          k.turn = null;
+        }
+        continue;
+      }
+      if (k.mv) {
+        k.mv.p += dt / k.mv.dur;
+        if (k.mv.p >= 1) k.mv = null;
+        else continue;
+      }
+      if (k.path.length) {
+        const n = k.path[0];
+        const nx = n % S.W,
+          ny = (n / S.W) | 0;
+        const need = DIRS.findIndex(([dx, dy]) => dx === nx - k.x && dy === ny - k.y);
+        if (need < 0) {
+          k.path = [];
+          continue;
+        }
+        if (need !== k.dir) {
+          startTurn(k, need);
+          continue;
+        }
+        const o = knightAt(S, nx, ny);
+        if (o || ghostAt(S, nx, ny)) {
+          // someone in the way: wait, then find another way round
+          k.blocked += dt;
+          if (k.blocked > 1.5 && o) {
+            const goal = k.path[k.path.length - 1];
+            const p = pathFor(S, k, goal % S.W, (goal / S.W) | 0);
+            k.blocked = 0;
+            if (p && p[0] !== n) k.path = p;
+            else if (goal === n)
+              k.path = []; // a brother is standing where he was going: stop short
+            else if (!o.path.length && !o.mv && !o.turn) {
+              // no way round a brother standing still: squeeze past him, trading places
+              o.mv = { fx: o.x, fy: o.y, p: 0, dur: N.WALK };
+              o.x = k.x;
+              o.y = k.y;
+              k.path.shift();
+              k.mv = { fx: k.x, fy: k.y, p: 0, dur: N.WALK };
+              k.x = nx;
+              k.y = ny;
+              k.bear = 0;
+              o.bear = 0;
+            } else k.path = [];
+          }
+          continue;
+        }
+        k.blocked = 0;
+        k.path.shift();
+        k.mv = { fx: k.x, fy: k.y, p: 0, dur: N.WALK };
+        k.x = nx;
+        k.y = ny;
+        k.bear = 0;
+        continue;
+      }
+      if (k.want != null) {
+        const w = k.want;
+        k.want = null;
+        startTurn(k, w);
+      }
+    }
+  }
+
+  function moveGhosts(S, dt) {
+    for (const g of S.ghosts.slice()) {
+      if (g.mv) {
+        g.mv.p += dt / g.mv.dur;
+        if (g.mv.p >= 1) g.mv = null;
+      }
+      const lit = isLit(S, g.x, g.y);
+      const atKnight = living(S).some(k => Math.abs(k.x - g.x) + Math.abs(k.y - g.y) === 1);
+      if (lit || atKnight) g.seen = S.t;
+      else if (S.t - g.seen > N.FADE && !g.mv) {
+        // out of the light too long: it fades back into a cold spot
+        S.ghosts.splice(S.ghosts.indexOf(g), 1);
+        S.spots.push({ id: S.uid++, x: g.x, y: g.y, n: 1, mv: null, born: S.t });
+        continue;
+      }
+      if (g.mv || atKnight) continue;
+      const n = nextStep(S, g.x, g.y, g);
+      if (!n) continue;
+      const seep = tileAt(S, n[0], n[1]) === 'B';
+      g.mv = { fx: g.x, fy: g.y, p: 0, dur: seep ? N.SEEP_STEP : N.SHADE_STEP };
+      g.x = n[0];
+      g.y = n[1];
+    }
+  }
+
+  // where a ghost at (gx, gy) is, seen from a knight: 'front', 'side' or 'back'
+  function sideOf(k, gx, gy) {
+    const d = DIRS.findIndex(([dx, dy]) => dx === gx - k.x && dy === gy - k.y);
+    if (d === k.dir) return 'front';
+    if (d === (k.dir + 2) % 4) return 'back';
+    return 'side';
+  }
+
+  // is a tile inside the cone ahead (not just the glow at his sides)?
+  function ahead(k, x, y) {
+    const [dx, dy] = DIRS[k.dir];
+    const ox = x - k.x,
+      oy = y - k.y,
+      d = Math.hypot(ox, oy);
+    return d > 0 && (ox * dx + oy * dy) / d >= Math.cos((N.CONE * Math.PI) / 180) - 1e-9;
+  }
+  // no other knight standing between a knight and a tile
+  function clearOfKnights(S, k, x1, y1) {
+    const n = Math.max(Math.abs(x1 - k.x), Math.abs(y1 - k.y)) * 3;
+    for (let i = 1; i < n; i++) {
+      const x = Math.round(k.x + ((x1 - k.x) * i) / n),
+        y = Math.round(k.y + ((y1 - k.y) * i) / n);
+      if ((x !== x1 || y !== y1) && (x !== k.x || y !== k.y) && knightAt(S, x, y)) return false;
+    }
+    return true;
+  }
+  function chance(S, k, g) {
+    const [gx, gy] = posOf(g);
+    const d = Math.hypot(gx - k.x, gy - k.y);
+    let p = N.HIT + Math.min(5, k.bear) * N.BEAR - Math.max(0, d - 2) * N.RANGE_PEN;
+    if (k.mv) p -= N.MOVE_PEN;
+    if (k.vigil) p -= N.VIGIL_PEN;
+    return Math.max(0.05, Math.min(N.BEAR_MAX, p));
+  }
+
+  function fight(S, dt) {
+    // staves: each knight fires at the nearest ghost in his light
+    for (const k of living(S)) {
+      if (k.role === 'censer' || k.turn) continue;
+      const cone = new Set(k.cone || []);
+      let best = null,
+        bd = 1e9;
+      for (const g of S.ghosts) {
+        if (!cone.has(idx(S, g.x, g.y))) continue;
+        if (!clearOfKnights(S, k, g.x, g.y)) continue; // no shooting through a brother's back
+        if (!ahead(k, g.x, g.y)) continue; // the glow at his elbows lights a ghost at his side, but he can't aim there
+        const d = Math.abs(g.x - k.x) + Math.abs(g.y - k.y);
+        if (d < bd) {
+          bd = d;
+          best = g;
+        }
+      }
+      if (!best) {
+        k.target = null;
+        continue;
+      }
+      if (k.target !== best.id) {
+        if (k.target == null) k.react = k.vigil ? N.VIGIL_REACT : N.REACT;
+        k.target = best.id;
+      }
+      if (k.react > 0) {
+        k.react -= dt;
+        continue;
+      }
+      if (k.cool > 0) continue;
+      const p = chance(S, k, best);
+      const hit = S.rng() < p;
+      k.cool = k.vigil ? N.VIGIL_GAP : N.FIRE_GAP;
+      k.shots = (k.shots || 0) + 1;
+      const [tx, ty] = posOf(best);
+      S.fx.push({ type: 'shot', id: k.id, x0: k.x, y0: k.y, x1: tx, y1: ty, hit, p });
+      if (hit) {
+        best.hp--;
+        if (best.hp <= 0) {
+          k.laid = (k.laid || 0) + 1;
+          layGhost(S, best, 'bolt');
+        }
+      }
+      if (!k.mv) k.bear++;
+    }
+    // touches: a ghost at a knight wrestles him
+    for (const g of S.ghosts.slice()) {
+      if (g.mv) continue;
+      const k = living(S).find(k => Math.abs(k.x - g.x) + Math.abs(k.y - g.y) === 1);
+      if (!k) {
+        g.melee = N.MELEE_GAP * 0.6;
+        continue;
+      }
+      g.melee -= dt;
+      if (g.melee > 0) continue;
+      g.melee = N.MELEE_GAP;
+      const side = sideOf(k, g.x, g.y);
+      let [win, lay] = N.MELEE[side];
+      if (k.role === 'preceptor') {
+        win -= N.PRECEPTOR_GUARD;
+        lay += N.PRECEPTOR_GUARD;
+      }
+      const r = S.rng();
+      if (r < win) {
+        k.hp--;
+        k.touched = S.t;
+        S.fx.push({ type: 'touch', id: k.id, x: k.x, y: k.y, side });
+        if (k.hp <= 0) fall(S, k);
+        else
+          note(
+            S,
+            'A shade gets its hand through ' +
+              k.name +
+              "'s plate" +
+              (side !== 'front' ? ' from the ' + side : '') +
+              '!',
+            'bad'
+          );
+      } else if (r < win + lay) {
+        S.fx.push({ type: 'parry', id: k.id, x: k.x, y: k.y });
+        k.laid = (k.laid || 0) + 1;
+        layGhost(S, g, 'staff');
+      }
+    }
+  }
+
+  function burn(S, dt) {
+    if (!S.fires.length) return;
+    for (const g of S.ghosts.slice())
+      if (burning(S, idx(S, g.x, g.y)) && S.rng() < N.CENSER.kill * dt) layGhost(S, g, 'fire');
+    for (const s of S.spots.slice())
+      if (burning(S, idx(S, s.x, s.y))) {
+        // fire shows them up
+        reveal(S, s);
+      }
+  }
+
+  const inAnchor = (S, k) => S.anchor.some(([x, y]) => x === k.x && y === k.y);
+  function objectives(S, dt) {
+    const you = S.knights.find(k => k.id === 'you');
+    if (!you.alive) return end(S, false, 'You fell. The lance is pulled home, the catacomb not cleansed.');
+    if (!living(S).length) return end(S, false, 'The whole lance is lost.');
+    const M = S.M;
+    if (M.kind === 'reach' && !S.shrine && living(S).some(k => tileAt(S, k.x, k.y) === 'X')) {
+      S.shrine = true;
+      S.translateAt = S.t + N.TRANSLATE;
+      note(
+        S,
+        "The shrine wakes under a knight's hand. The Translation opens in " +
+          N.TRANSLATE +
+          ' s: get everyone into the chamber!',
+        'good'
+      );
+      S.fx.push({ type: 'shrine' });
+    }
+    if (M.kind === 'hold' && S.translateAt == null) {
+      if (living(S).some(k => inAnchor(S, k))) {
+        S.held += dt;
+        if (S.held >= M.hold) {
+          S.translateAt = S.t + 5;
+          note(
+            S,
+            'The crossing is hallowed. The Translation opens in 5 s: into the crossing, everyone!',
+            'good'
+          );
+          S.fx.push({ type: 'shrine' });
+        }
+      }
+    }
+    if (S.translateAt != null && S.t >= S.translateAt) {
+      const home = [],
+        left = [];
+      for (const k of living(S)) (inAnchor(S, k) ? home : left).push(k);
+      for (const k of home) k.home = true;
+      for (const k of left) {
+        k.alive = false;
+        k.lost = true;
+      }
+      S.fx.push({ type: 'translate' });
+      if (!you.home)
+        return end(
+          S,
+          false,
+          'The Translation closes without you. You are left in the dark under Barrowcourt.'
+        );
+      return end(
+        S,
+        true,
+        'The Translation folds the lance home to Lumen' +
+          (left.length ? ', leaving ' + left.map(k => k.name).join(' and ') + ' behind.' : '.')
+      );
+    }
+  }
+
+  function end(S, won, text) {
+    if (S.phase !== 'play') return;
+    S.phase = won ? 'won' : 'lost';
+    const lost = S.knights.filter(k => !k.home && k.id !== 'you').length;
+    S.result = {
+      won,
+      text,
+      time: S.t,
+      lost,
+      laid: S.laid || 0,
+      still: Math.round(S.still),
+      score: won
+        ? Math.max(0, Math.round(1000 - lost * 180 - S.t * 1.2 + S.still * 2 + (S.laid || 0) * 10))
+        : 0
+    };
+    note(S, text, won ? 'good' : 'bad');
+    S.fx.push({ type: 'end', won });
+  }
+
+  const ENGINE = {
+    N,
+    LANCE,
+    MISSIONS,
+    DIRS,
+    DIR_NAME,
+    newGame,
+    step,
+    order,
+    pauseTick,
+    canPause,
+    tileAt,
+    walkable,
+    isLit,
+    posOf,
+    angleOf,
+    living,
+    knightAt,
+    ghostAt,
+    inAnchor,
+    chance,
+    reliquaryRange: N.RELIQUARY,
+    // what the Reliquary feels: the cold spots within range of the Preceptor (none if she's gone)
+    coldSpots: S => {
+      const m = S.knights.find(k => k.role === 'preceptor' && k.alive && !k.home);
+      if (!m) return [];
+      return S.spots.filter(s => Math.hypot(s.x - m.x, s.y - m.y) <= N.RELIQUARY);
+    },
+    holyFireOk: (S, k, x, y) =>
+      k &&
+      k.role === 'censer' &&
+      k.charges > 0 &&
+      (walkable(S, x, y) || tileAt(S, x, y) === 'S') &&
+      Math.abs(x - k.x) + Math.abs(y - k.y) <= N.CENSER.range &&
+      lineClear(S, k.x, k.y, x, y)
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
+  else root.CatacombEngine = ENGINE;
+})(typeof window !== 'undefined' ? window : this);

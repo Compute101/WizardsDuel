@@ -473,7 +473,7 @@ module.exports = function gilden(rects) {
 
   // the Caravanserai: the yard inside the Ore Gate, the Charterhouse facing it, wagons everywhere
   put('oreGate', 4.5, 2.4, 'oregate');
-  put('countingHouse', 8.6, 5.2, 'charterhouse'); // the Charterhouse (its own art wanted: piece_gd3_charterhouse)
+  put('charterhouse', 8.6, 5.2, 'charterhouse'); // the Charterhouse
   for (const [k, x, y, l] of [
     ['wagon', 2.2, 8.4, 'wagons'],
     ['wagon', 9.6, 8.6, 'wagons'],
@@ -596,11 +596,11 @@ module.exports = function gilden(rects) {
   for (let x = 3; x < COLS - 6; x += 7) drop('lamppost', x + 0.3, QUAY + 0.25, 'lamp');
 
   // the docks' landmarks and the town's houses: terraces along every street, warehouses on the quay
-  city.landmark('gdHouse3', 13, 29, 'saltpurse'); // the Salt Purse (its own art wanted: piece_gd3_saltPurse)
+  city.landmark('saltPurse', 13, 29, 'saltpurse'); // the Salt Purse
   // warehouses facing the quay
   for (const x of [8, 26, 48]) city.landmark('warehouse', x, QUAY - 1, 'cargo');
   for (const x of [14, 40]) city.landmark('countingHouse', x, 23, 'counting');
-  city.landmark('gdHouse5', 46, 36, 'shipping'); // the Narrows Office (its own art wanted: piece_gd3_narrowsOffice)
+  city.landmark('narrowsOffice', 46, 36, 'shipping'); // the Narrows Office
   city.build({ sets: SETS, gap: 0.04, yards: 0.22 });
   for (const o of m.objs) if (o.kind === 'lamppost' && !o.lore) o.lore = 'lamp';
   // lanterns along the main streets

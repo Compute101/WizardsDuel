@@ -3730,7 +3730,10 @@ function battleLoop(ts) {
     const st = bc.parentElement;
     if (st.clientWidth && (st.clientWidth !== bW || bc.height < st.clientHeight)) resizeBC();
   }
-  if (exploreFight && gs.p1) exploreFight.low = Math.min(exploreFight.low, gs.p1.hp); // Explore: the lowest HP reached
+  if (exploreFight && gs.p1) {
+    trackLows(); // temporary healing: the lowest each carrying seat has fallen to
+    exploreFight.low = Math.min(exploreFight.low, gs.p1.lowHp != null ? gs.p1.lowHp : gs.p1.hp);
+  }
   const dt = lastFrameTime ? Math.min(ts - lastFrameTime, 100) : 16;
   lastFrameTime = ts;
   fk = Math.min(dt, 50) / 16.67;
@@ -3855,7 +3858,7 @@ function buildMultiHUD() {
         `<div class="mh-card${cfg.fighter ? ' fighter' : ''}" id="mh-${w}" style="--mh-col:${cfg.col}">` +
         `<img class="mh-img" src="${seatFace(w)}" alt=""><span class="mh-name">${cfg.name}</span>` +
         (team ? `<span class="mh-team">Team ${team}</span>` : '') +
-        `<div class="mh-bar mh-hp"><div class="mh-fill"></div></div><div class="mh-bar mh-mana"><div class="mh-fill"></div></div>` +
+        `<div class="mh-bar mh-hp"><div class="mh-fill"></div><div class="mh-temp" title="Temporary healing: it fades when the fight is over"></div></div><div class="mh-bar mh-mana"><div class="mh-fill"></div></div>` +
         `<div class="mh-nums"><span class="mh-hpn"></span><span class="mh-mn"></span><span class="mh-ward"></span></div></div>`
       );
     }).join('');
@@ -3867,9 +3870,17 @@ function refreshMultiHUD() {
     if (!card) return;
     card.classList.toggle('out', !!st.out);
     card.classList.toggle('turn', gs.myTurn && gs.turnPlayer === w);
-    card.querySelector('.mh-hp .mh-fill').style.width = Math.max(0, (st.hp / st.maxHp) * 100) + '%';
+    // temporary healing (Explore fights): the real HP in green, what's above the low in its own hatched shade
+    const tmp = tempHp(w),
+      real = Math.max(0, st.hp - tmp);
+    card.querySelector('.mh-hp .mh-fill').style.width = (real / st.maxHp) * 100 + '%';
+    const tEl = card.querySelector('.mh-temp');
+    if (tEl) {
+      tEl.style.left = (real / st.maxHp) * 100 + '%';
+      tEl.style.width = (tmp / st.maxHp) * 100 + '%';
+    }
     card.querySelector('.mh-mana .mh-fill').style.width = (st.mana / MAX_MANA) * 100 + '%';
-    card.querySelector('.mh-hpn').textContent = '❤' + st.hp;
+    card.querySelector('.mh-hpn').textContent = '❤' + (tmp ? real + '+' + tmp : st.hp);
     card.querySelector('.mh-mn').textContent = st.cfg && st.cfg.fighter ? '' : '✦' + st.mana;
     card.querySelector('.mh-ward').textContent = hasWard(st) ? '🛡' + wardLabel(st) : '';
   });
@@ -3933,6 +3944,7 @@ function checkDeathless(who, x, y) {
 let dmgSource = null;
 function dealDmgToPlayer(who, dmg, x, y) {
   if (dmg <= 0) return;
+  if (isCalmFoe(who)) return; // a badger to calm takes no harm (badgerHears riles it for trying)
   // Damage in a round is simultaneous, so a knock-out is credited to whoever hurt them most this round
   if (dmgSource && dmgSource !== who) {
     const d = gs.roundDmg || (gs.roundDmg = {}),
@@ -7549,7 +7561,8 @@ const FIGHTER_TRAITS = {
   echo: { name: 'Echo', icon: '✦' },
   pack: { name: 'Pack Hunter', icon: '🐺', mult: 1.5 },
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
-  brute: { name: 'Brute', icon: '💪' }
+  brute: { name: 'Brute', icon: '💪' },
+  spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
 // Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
 // Hallowmark keeps in its warded gaols. A fighter can carry any of:
@@ -7623,6 +7636,188 @@ function isFighter(who) {
 }
 function traitOf(who) {
   return gs[who] ? seatCfg(who).trait || null : null;
+}
+// ── CALMING A KING BADGER (Explore, Anvilmoot's pens: js/explore_badgers.js; docs/badger-design.md) ──
+// You don't fight a wild badger: its HP bar is its fury, and the fight is won when that's gone. Any spell
+// of its secret favourite element (`exploreFight.calm.fav`), whatever the category (a ward on yourself
+// counts), soothes it by ring; any other element a little (it watches the magic); the favourite's opposite
+// riles it (fury back up, and it goes for you for a few rounds). Striking, Attacking or Grappling it never
+// hurts it, only riles it. Its blows are blows: a Guard turns them and a skin (Steelhide) soaks them. Left
+// alone, a round with nothing to soothe it works its fury up a little (`simmer`).
+const BADGER_CALM = {
+  soothe: [10, 15, 22], // its favourite, by ring
+  other: 3, // any other element
+  meditate: 2, // a quiet hum
+  rile: 8, // its favourite's opposite
+  hitRile: 6, // a strike, Attack or Grapple at it
+  rileRounds: 2, // rounds it goes for you once riled
+  simmer: 2, // a round with nothing to soothe it
+  attack: 0.15, // the chance it goes for you, calm…
+  furyAttack: 0.5, // …plus this much at full fury
+  riledAttack: 0.9
+};
+const calmFight = () => !!(exploreFight && exploreFight.calm);
+const isCalmFoe = w => !!(calmFight() && gs[w] && seatCfg(w).trait === 'badger');
+const calmFoe = () => PLAYERS.find(w => isCalmFoe(w) && !gs[w].out && gs[w].hp > 0);
+const BADGER_ICON = {
+  fire: '🔥',
+  air: '🌪',
+  lightning: '⚡',
+  arcane: '✨',
+  water: '💧',
+  earth: '🪨',
+  ice: '❄',
+  dark: '🌑'
+};
+function actionElem(who, action) {
+  if (action.act || action.skin || isSeal(action) || action.cat === 'meditate' || action.cat === 'pass')
+    return null;
+  if (action.sig) {
+    const sp = sigById(who, action.sig);
+    return (sp && sp.el && sp.el.elem) || null;
+  }
+  return action.elem || null;
+}
+function badgerSoothe(b, n, text) {
+  const st = gs[b],
+    x = seatX(b);
+  st.calmRound = gs.round;
+  if (n <= 0) return;
+  st.hp = Math.max(0, st.hp - n);
+  addFloat(x, bH * 0.3, text + ' (fury −' + n + ')', '#9be8a8', 13);
+  if (!simMode) {
+    vfxDrift(x, wizMidY(b), ['#cfeec0', '#fff2b0', '#9be8a8'], 10 + n, {
+      w: 0.12,
+      lift: -0.5,
+      sz: 2.4,
+      dec: 0.012
+    });
+    if (st.hp <= 0)
+      vfxRing(x, wizFeetY(), ['#9be8a8', '#fff2b0', '#cfeec0'], 30, {
+        r: 0.12,
+        ry: 0.03,
+        spd: 0.35,
+        lift: -0.5,
+        out: false,
+        noGrav: true,
+        dec: 0.008
+      });
+  }
+  if (st.hp <= 0) {
+    st.calmed = true;
+    st.riled = 0;
+  }
+}
+function badgerRile(b, n, text) {
+  const st = gs[b],
+    x = seatX(b);
+  st.hp = Math.min(st.maxHp, st.hp + n);
+  st.riled = BADGER_CALM.rileRounds;
+  st.calmRound = gs.round; // riled is no simmer
+  addFloat(x, bH * 0.3, '💢 ' + text + ' (fury +' + n + ')', '#ff8866', 13);
+  if (!simMode) {
+    spawnParts(x, wizMidY(b), '#ff6644', 14);
+    anim(b, 'cast', 500);
+  }
+}
+// called from executeElemental for every pick of yours (team A) once it's cast; true when it's dealt with
+function badgerHears(who, action, cb) {
+  const b = calmFoe();
+  if (!b) return false;
+  const C = BADGER_CALM,
+    fav = exploreFight.calm.fav;
+  if (
+    action.target === b &&
+    (action.cat === 'damage' || action.act === 'attack' || action.act === 'grapple')
+  ) {
+    badgerRile(b, C.hitRile, 'You hit it, and it only gets angrier');
+    combatTimeout(cb, 900);
+    return true;
+  }
+  const el = actionElem(who, action);
+  if (!el) return false;
+  const seen = exploreFight.calm.seen || (exploreFight.calm.seen = {}); // what you learn of its favourite
+  seen[el] = el === fav ? 'calm' : el === opposedElem(fav) ? 'riled' : 'nothing';
+  if (el === fav)
+    badgerSoothe(
+      b,
+      C.soothe[(action.tier || 2) - 1] || C.soothe[1],
+      (BADGER_ICON[el] || '✦') + ' It loves that'
+    );
+  else if (el === opposedElem(fav)) badgerRile(b, C.rile, (BADGER_ICON[el] || '') + ' It bristles at that');
+  else badgerSoothe(b, C.other, (BADGER_ICON[el] || '') + ' It watches the magic');
+  return false;
+}
+// the badger's pick: it goes for you while riled, else as its fury runs high, else circles and growls (Guard)
+function badgerPick(who, tgt, act) {
+  const st = gs[who],
+    C = BADGER_CALM;
+  if (st.calmRound == null) st.calmRound = gs.round;
+  if (gs.round > 1 && st.calmRound < gs.round - 1 && !st.riled) {
+    st.hp = Math.min(st.maxHp, st.hp + C.simmer);
+    if (!simMode)
+      addFloat(seatX(who), bH * 0.3, '💢 Working itself up (fury +' + C.simmer + ')', '#ffaa88', 11);
+  }
+  const riled = st.riled > 0;
+  if (riled) st.riled--;
+  const p = riled ? C.riledAttack : C.attack + C.furyAttack * (st.hp / st.maxHp);
+  return act(_rng() < p ? 'damage' : 'protect');
+}
+// ── THE SPINE KING (Explore, Anvilmoot's Spine expedition: js/explore_badgers.js; docs/badger-design.md) ──
+// A wild King Badger of the Greatspine, a real fight (a boss), not a calming. Its thick hide takes a third
+// off every blow; it has a favourite element like any badger (fighters' `fav`, rolled per fight): that one
+// it shrugs off (half), its opposite gets under its hide (×1.5). Below half its HP it rears up and bellows
+// once (a round spent roaring, behind a Guard), and from then on its blows land harder.
+const SPINE_KING = {
+  hide: 0.67, // blows at it
+  fav: 0.5, // its favourite element
+  opposite: 1.5, // its favourite's opposite
+  furyAtk: 3, // more on every blow once it has bellowed
+  bellowAt: 0.5, // share of its HP when it bellows
+  attack: 0.7, // its picks: Attack, Grapple (a bear hug, through a Guard), else Guard
+  grapple: 0.18,
+  furyAttack: 0.82, // Attack, once bellowed
+  wizard: 0.6 // the share of her blows aimed at a wizard
+};
+function spineTakes(tgt, o) {
+  const fav = seatCfg(tgt).fav,
+    x = seatX(tgt),
+    say = (t, c) => !simMode && addFloat(x, bH * 0.36, t, c, 12);
+  if (strikeKind(o) === 'physical') {
+    say('🦡 Thick hide', '#c8b8a0');
+    return SPINE_KING.hide;
+  }
+  if (fav && o.elem === fav) {
+    say((BADGER_ICON[fav] || '✦') + ' It shrugs that off', '#c8c0b0');
+    return SPINE_KING.fav;
+  }
+  if (fav && o.elem === opposedElem(fav)) {
+    say((BADGER_ICON[o.elem] || '✦') + ' That gets under its hide!', '#ffd75a');
+    return SPINE_KING.opposite;
+  }
+  return 1;
+}
+function spinePick(who, tgt, act) {
+  const st = gs[who],
+    K = SPINE_KING;
+  if (!st.bellowed && st.hp < st.maxHp * K.bellowAt) {
+    st.bellowed = true;
+    if (!simMode) {
+      addFloat(seatX(who), bH * 0.24, '👑 It rears up and BELLOWS', '#ffcc66', 16);
+      addFloat(seatX(who), bH * 0.3, 'Its blows land harder now', '#ffaa88', 12);
+      spawnParts(seatX(who), wizMidY(who), '#ffb060', 24);
+      anim(who, 'cast', 700);
+    }
+    return act('protect');
+  }
+  // she goes for the wizard (the magic is what hurts) more often than not, else whoever the usual AI picks
+  const wiz = PLAYERS.find(w => seatTeam(w) !== seatTeam(who) && !gs[w].out && gs[w].hp > 0 && !isFighter(w));
+  const t = wiz && _rng() < K.wizard ? wiz : tgt,
+    r = _rng(),
+    a = st.bellowed ? K.furyAttack : K.attack,
+    pick = act(r < a ? 'damage' : r < a + K.grapple ? 'dispel' : 'protect');
+  pick.target = t;
+  return pick;
 }
 // ── SURVIVAL (Encounters): a fixed ladder of waves ─────────────────────────────────
 // Your wizard alone against wave after wave of fighters. A wizard swats the early waves; each one adds
@@ -7757,7 +7952,9 @@ let exploreFight = null;
 // instead of fought on (one a round, a rune each; exploreBind), and onEnd's info lists `bound`.
 // easy:true (a little explorer, a profile under 8): spells cast with a tap (no glyph minigame, kidCast),
 // foes at half strength and the easy AI for this fight only.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind }) {
+// calm (Anvilmoot's King Badgers, js/explore_badgers.js): {fav} — the foe is a badger to calm, not fight
+// (BADGER_CALM): its HP is its fury, and it's won when that's gone.
+function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind, calm, spar }) {
   survival = null;
   encounterPending = false;
   if (easy)
@@ -7766,7 +7963,7 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
         : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
     );
-  const seats = exploreSeats({ wizKey, foes, hp, allies, fists }),
+  const seats = exploreSeats({ wizKey, foes, hp, allies, fists, carry: !spar && !easy }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
@@ -7777,7 +7974,10 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
     allies: allyList.length,
     text: text || {},
     arena: arena || null,
-    bind: bind ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] }) : null
+    bind: bind
+      ? Object.assign({}, bind, { runes: Object.assign({}, bind.runes), used: {}, bound: [] })
+      : null,
+    calm: calm || null
   };
   arenaFor(p2Key); // start loading the backdrop now (Explore preloads it on entering the map)
   multiMode = true;
@@ -7793,65 +7993,106 @@ const kidCast = () => !!(exploreFight && exploreFight.easy);
 // The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
 // you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
-function exploreSeats({ wizKey, foes, hp, allies, fists, human = true }) {
+// One seat's character, shared by the battle screen (exploreSeats) and the battlescape (js/field_battle.js,
+// FB.start), so a fighter looks and counts the same on both: a fighter's `level`, `name`, `hpMul`,
+// `spriteHeight`, `sprite` / `face` (someone else's clothes), the fat Bulldogs; a wizard's `known` and `name`.
+function exploreFighterCfg(f) {
+  const cfg = fighterCfg(f.key, f.level || 0);
+  if (f.name) cfg.name = f.name.toUpperCase();
+  if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+  if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
+  if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
+  if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
+  // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
+  // Bulldog gets the fat halberdier's own sprite and face; any other kind is stretched a little (1.3x at most)
+  if (/^bulldog /i.test(f.name || '') && Math.random() < 0.5) {
+    if (f.key === 'halberdier')
+      Object.assign(cfg, {
+        sprite: 'sprites/halberdier_fat.png',
+        face: 'portraits/small/halberdier_fat.jpg'
+      });
+    else cfg.spriteWidth = 1.2 + Math.random() * 0.1;
+  }
+  return cfg;
+}
+// a wizard can hold back (a University spar): `known` limits their wheel as it limits the hero's (the
+// University Year's partner fights beside you the same way); undefined = the roster wizard as they are
+function exploreWizardCfg(f) {
+  return f.known || f.name
+    ? Object.assign(
+        {},
+        defOf(f.key),
+        f.known ? { known: f.known } : {},
+        f.name ? { name: f.name.toUpperCase() } : {}
+      )
+    : undefined;
+}
+// fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
+const FISTS_KNOWN = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
+function fistsCfg(key) {
+  return Object.assign({}, defOf(key), { known: FISTS_KNOWN });
+}
+// The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
+// you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
+// (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
+// carry: you and your allies keep your wounds after the fight (healing in it is temporary, below); a spar
+// (spar:true) and a little explorer's fight (easy) don't.
+function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true }) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
   const fighterSeat = (f, team) => {
-    const cfg = fighterCfg(f.key, f.level || 0);
-    if (f.name) cfg.name = f.name.toUpperCase();
-    if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
-    if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
-    if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
-    // fat Bulldogs (by request): about half the University's Bulldogs are fat in battle too. A halberdier
-    // Bulldog gets the fat halberdier's own sprite and face; any other kind is stretched a little (1.3x at most)
-    if (/^bulldog /i.test(f.name || '') && Math.random() < 0.5) {
-      if (f.key === 'halberdier')
-        Object.assign(cfg, {
-          sprite: 'sprites/halberdier_fat.png',
-          face: 'portraits/small/halberdier_fat.jpg'
-        });
-      else cfg.spriteWidth = 1.2 + Math.random() * 0.1;
-    }
+    const cfg = exploreFighterCfg(f);
     seen[f.key] = (seen[f.key] || 0) + 1;
     if (!f.name && count(f.key) > 1) cfg.name += ' ' + ['I', 'II', 'III', 'IV'][seen[f.key] - 1];
     return { key: f.key, cfg, human: false, team, hp: f.hp };
   };
-  // a wizard foe can hold back (a University spar): `known` limits their wheel as it limits the hero's
-  // (the University Year's partner fights beside you the same way: a wizard ally, team A)
   const wizSeat = (f, team) => ({
     key: f.key,
     human: false,
     team: team || 'B',
     hp: f.hp,
-    cfg:
-      f.known || f.name
-        ? Object.assign(
-            {},
-            defOf(f.key),
-            f.known ? { known: f.known } : {},
-            f.name ? { name: f.name.toUpperCase() } : {}
-          )
-        : undefined
+    cfg: exploreWizardCfg(f)
   });
   const foeSeats = foes.slice(0, 3).map(f => (f.wizard ? wizSeat(f, 'B') : fighterSeat(f, 'B')));
   const room = Math.max(0, 3 - foeSeats.length),
     allyList = (allies || []).slice(0, room);
-  // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
   const me = fists
-    ? {
-        key: wizKey,
-        human,
-        team: 'A',
-        hp,
-        cfg: Object.assign({}, defOf(wizKey), {
-          known: { glyphs: [], elems: [], cats: [], rings: 1, skin: false }
-        })
-      }
+    ? { key: wizKey, human, team: 'A', hp, cfg: fistsCfg(wizKey) }
     : { key: wizKey, human, team: 'A', hp };
+  me.carry = carry;
   return [me].concat(
-    allyList.map(a => (a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'))),
+    allyList.map(a => Object.assign(a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'), { carry })),
     foeSeats
   );
+}
+// ── Temporary healing (the user's rule, every fight whose wounds carry: Explore's, on the battle screen or
+// the battlescape). Each carrying seat's lowHp is the lowest it has fallen to this fight; HP above it is
+// temporary: drawn in its own shade on the HP bars (tempHp), taken first by any damage (so the low only
+// falls once it's gone), and gone when the fight ends (settleLows puts everyone back to their low).
+function carriesWounds(w) {
+  const st = seatSetup && seatSetup.find(x => x.who === w);
+  return !!(exploreFight && st && st.carry);
+}
+function trackLows() {
+  if (!exploreFight || !gs) return;
+  PLAYERS.forEach(w => {
+    const st = gs[w];
+    if (!st || !carriesWounds(w)) return;
+    if (st.lowHp == null) st.lowHp = st.hp;
+    else if (st.hp < st.lowHp) st.lowHp = Math.max(0, st.hp);
+  });
+}
+function tempHp(w) {
+  const st = gs && gs[w];
+  return st && st.lowHp != null && carriesWounds(w) && !st.out ? Math.max(0, st.hp - st.lowHp) : 0;
+}
+// the fight is over: the temporary HP fades (survivors only; the fallen are down anyway)
+function settleLows() {
+  trackLows();
+  PLAYERS.forEach(w => {
+    const st = gs[w];
+    if (st && st.lowHp != null && carriesWounds(w) && st.hp > 0) st.hp = Math.max(1, st.lowHp);
+  });
 }
 window.startExploreBattle = startExploreBattle;
 // The breather between waves: heal, mana, curses gone (the rest carries on)
@@ -7941,6 +8182,8 @@ function fighterAIChoose(who) {
   const me = gs[who];
   if (me.potions > 0 && me.hp < me.maxHp * HALLOW_GEAR.potionAt)
     return Object.assign(act('protect'), { potion: true });
+  if (isCalmFoe(who)) return badgerPick(who, tgt, act);
+  if (traitOf(who) === 'spine') return spinePick(who, tgt, act);
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -9380,6 +9623,8 @@ function executeElemental(who, action, cb) {
       '#7fb2ff',
       13
     );
+    if (calmFight() && seatTeam(who) === 'A' && calmFoe() && !gs[calmFoe()].riled)
+      badgerSoothe(calmFoe(), BADGER_CALM.meditate, '🎶 You hum to it');
     // Candle: resting by the flame sets you alight, as warding does
     const candle = effectsOf(st, 'candle')[0];
     if (candle) {
@@ -9481,6 +9726,7 @@ function executeElemental(who, action, cb) {
     if (hpCost) elemFloatDmg(who, hpCost, '🩸', '#ff4444');
   }
 
+  if (calmFight() && seatTeam(who) === 'A' && badgerHears(who, action, cb)) return;
   if (action.minion != null) {
     const m = effectsOf(gs[action.target], 'minion').find(e => e.uid === action.minion);
     if (m) {
@@ -9585,6 +9831,7 @@ function executeAction(who, action, cb) {
     power = Math.round(power * FIGHTER_TRAITS.pack.mult);
     addFloat(seatX(tgt), bH * 0.42, '🐺 The pack smells blood', '#d8c8b8', 12);
   }
+  if (tr === 'spine' && gs[who].bellowed) power += SPINE_KING.furyAtk;
   if (tr === 'swarm')
     power +=
       FIGHTER_TRAITS.swarm.per *
@@ -10684,6 +10931,7 @@ function strikeResolve(who, tgt, o, b) {
     dmg *= ECHO_RULES.opposite;
     if (!simMode) addFloat(seatX(tgt), bH * 0.36, '✦ Unravels!', '#ffd75a', 13);
   }
+  if (tgt !== who && traitOf(tgt) === 'spine') dmg *= spineTakes(tgt, o);
   effectsOf(ts, 'vuln').forEach(e => {
     dmg *= 1 + e.pct;
   });
@@ -12266,9 +12514,11 @@ function eliminateSeats() {
     st.shieldHp = 0;
     st.shieldType = null;
     syncMinionVisuals(st);
-    gs[w + 'anim'] = 'death';
+    gs[w + 'anim'] = st.calmed ? 'idle' : 'death';
     (gs.outOrder || (gs.outOrder = [])).push({ who: w, round: gs.round });
-    addFloat(seatX(w), bH * (0.2 + 0.06 * i), '☠ ' + seatCfg(w).name + ' is out!', '#ff6677', 15);
+    if (st.calmed)
+      addFloat(seatX(w), bH * (0.2 + 0.06 * i), '🌿 ' + seatCfg(w).name + ' settles down', '#9be8a8', 16);
+    else addFloat(seatX(w), bH * (0.2 + 0.06 * i), '☠ ' + seatCfg(w).name + ' is out!', '#ff6677', 15);
   });
   down.forEach(w => {
     const by = (gs.roundDmg || {})[w] || {},
@@ -12337,16 +12587,23 @@ function showMultiEnd(team) {
   if (exploreFight) {
     const won = team === seatTeam('p1');
     exploreFight.won = won;
+    trackLows();
+    const faded = PLAYERS.some(w => tempHp(w) > 0);
     exploreFight.allyHp = [...Array(exploreFight.allies)].map((_, i) => {
       const w = 'p' + (i + 2);
-      return gs[w] && !gs[w].out ? Math.max(0, gs[w].hp) : 0;
+      return gs[w] && !gs[w].out
+        ? Math.max(0, gs[w].lowHp != null ? Math.min(gs[w].hp, gs[w].lowHp) : gs[w].hp)
+        : 0;
     });
     // what's left of the other side, and of you (the Moriquende turns a lost fight into losses on both sides)
     const foeSeats = PLAYERS.filter(w => seatTeam(w) !== seatTeam('p1'));
     const foeMax = foeSeats.reduce((t, w) => t + gs[w].maxHp, 0) || 1;
     exploreFight.info = {
       foeLeft: foeSeats.reduce((t, w) => t + (gs[w].out ? 0 : Math.max(0, gs[w].hp)), 0) / foeMax,
-      hpEnd: Math.max(0, gs.p1.hp),
+      hpEnd: Math.max(
+        0,
+        carriesWounds('p1') && gs.p1.lowHp != null ? Math.min(gs.p1.hp, gs.p1.lowHp) : gs.p1.hp
+      ),
       maxHp: gs.p1.maxHp,
       rounds: gs.round,
       // each foe seat's HP left (as a share of its max), and the ones Durin bound (by foe index)
@@ -12354,6 +12611,12 @@ function showMultiEnd(team) {
       bound: exploreFight.bind ? exploreFight.bind.bound.slice() : [],
       runesUsed: exploreFight.bind ? Object.assign({}, exploreFight.bind.used) : {}
     };
+    // the temporary healing fades off the bars before the result comes up
+    if (faded)
+      setTimeout(() => {
+        settleLows();
+        refreshMultiHUD();
+      }, 700);
     setTimeout(() => {
       battleRunning = false;
       document.getElementById('ovico').textContent = won ? '✦' : '☠';
@@ -12366,6 +12629,8 @@ function showMultiEnd(team) {
       document.getElementById('ovdesc').textContent = won
         ? T.win || 'They will gather again at the Wound, in time. For now, the street is yours.'
         : T.lose || seatCfg('p1').name + ' falls back, burnt and bruised, to the last safe place.';
+      if (faded && won)
+        document.getElementById('ovdesc').textContent += ' The healing of the fight fades with it.';
       document.getElementById('btn-continue').textContent = 'Back to the Map';
       document.getElementById('overlay').classList.add('active');
     }, 1800);
@@ -19091,7 +19356,8 @@ window.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('active');
       const d = btn.dataset.diff,
         me = typeof Profiles !== 'undefined' && Profiles.active();
-      if (me) Profiles.setDiff(me.id, d); // the active player's own
+      if (me)
+        Profiles.setDiff(me.id, d); // the active player's own
       else GAME_OPTIONS.diff = d; // a guest's: the device's
       diffName = d;
       if (diffName === 'normal' || diffName === 'hard') {
