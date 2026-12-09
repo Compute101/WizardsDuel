@@ -209,7 +209,7 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
   (gleaners, the war badger) have a few lines of their own.
 - **Deeds** (`deeds` in the save, newest last, `noteDeed`; `api.deed(id)` for other files): `graduate`, `crew` (a
   warband broken), `forest_<ending>`, `mine_<0–3>` (the Delve's name by rank), `ashgrove` (the Year's finale).
-  Each companion keeps `heard` and speaks of the newest unheard deed they have a line for, once.
+  Each companion keeps `heard` and speaks of the newest unheard deed they have a line for, once. Lines only for deeds that can come after they join (Sylvara at the forest’s song, Durin at a Hold of Renown, both after Finals; so no `graduate` or `ashgrove` lines for them, nor the lesser endings of their own games, which end their offer).
 - Tested in the browser: followers in Wrenford and Cindergate, tapping Sylvara, deed lines, place lines, a
   Wounded line. Test hooks `Explore._party()`, `_talkAlly(i)`, `_deeds()`.
 - Still to do in this step: more lines per place (about 3 a kind now, up to 6), and the Front Lines' companions'

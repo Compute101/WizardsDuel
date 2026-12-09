@@ -205,32 +205,25 @@
     }
   };
 
-  // what each companion says about the last big thing you did (deeds noted by js/explore.js)
+  // what each companion says about the last big thing you did (deeds noted by js/explore.js). Only deeds
+  // that can come after they join: Sylvara joins at the forest's song ending and Durin at a Hold of Renown,
+  // both after Finals, so neither speaks of graduating or of Ashgrove; Wil / Nell join at Ashgrove.
   const DEEDS = {
     sylvara: {
-      graduate: 'A graduate. Good. Now the learning can begin.',
       crew: 'You broke that crew. I hope you left them their lives. Lives grow back; trust does not.',
       forest_song:
         'You kept the watch, {name}, and the wood sang for it. I have not heard it sing like that in a hundred years. Thank you.',
-      forest_endures: 'The wood endures. That is no small thing. It is also no song.',
-      forest_scarred: 'The wood is scarred. It will heal. Slowly, as I do.',
-      forest_fallen: 'Elfhome fell on your watch. I do not blame you. I blame myself, for asking.',
       mine_2:
         'Durin’s Delve, a Hold of Renown. I am told this is high praise among dwarves. They hide it well.',
-      mine_3: 'A Wonder of the Anvilfells. Even I have heard of you now, and I do not listen to dwarves.',
-      ashgrove: 'That scholar who wished to wake the dead. You stopped him. Some things should stay asleep.'
+      mine_3: 'A Wonder of the Anvilfells. Even I have heard of you now, and I do not listen to dwarves.'
     },
     durin: {
-      graduate: 'Graduated, eh? Good. A wizard with papers. Now let’s see you earn them.',
       crew: 'Saw you break that crew. Clean work. Bit of a mess at the end, but clean.',
       forest_song: 'The elves are singing about you. Loudly. For hours. Never again, wizard.',
       forest_endures: 'You kept the trees standing, I hear. Good. Someone has to.',
-      mine_0: 'A Hole in the Hill. Well. It’s a start. My grandsire’s first was a hole too. Still is.',
-      mine_1: 'A Fair Working. The Thane doesn’t say that lightly. Neither do I.',
       mine_2: 'A Hold of Renown. My name’s on that door now, and yours beside it. I’ll not forget it.',
       mine_3:
-        'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.',
-      ashgrove: 'That Ashgrove business. Never trust a man who drinks tea that slowly.'
+        'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.'
     },
     partner: {
       graduate:
