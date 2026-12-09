@@ -386,3 +386,21 @@ only way onto that part of the Mainland before then.
 - More skirmish types: hold a point for N rounds, escort, rescue; objectives beyond "last side standing".
 - Orc morale: smallholders who break and run when their warden falls.
 - Squad control: per-unit orders, or moving them yourself.
+
+## The user's art (December 2026)
+
+Every Front Lines figure now has the user's art (`sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py`
+into `sprites/frontline/<id>.png` and `portraits/small/<id>.jpg`; `fighters.json` points at them): the Tuskholds'
+warrior, spearman, hunter, Hold-Warden, smallholder and the war-boar (so the boars now join the fights that call
+for them, `needsArt`); Stillmark's warden, captain and crossbowman; the deep dwarves' warden, bolter (kneeling, so
+drawn at `spriteHeight` 0.64), delver and **the Thane-Warden** (`deep_thane`, a new fighter with the warden's
+numbers, HP 46: a noble's black tricorn hood and a great hammer, who leads the Deepgate Ambush); and Prefect Sallow,
+full figure and a head-and-shoulders portrait (`portraits/prefect.png`, his face on the Prefect's speeches,
+`PREFECT_FACE`). The deep dwarves' drab hoods are the men's, so their generated names are men's.
+The Stillwater Gaol's own pieces (sheet 40, `ruins40`: curtain wall, gatehouse, cell block, ward-stone, the
+Workhouse, which opens into a forge room) replace its stand-ins. The Tusk March's pieces (sheet 39, `ruins39`)
+are in all three Tusk maps: farmhouses, sties, pigs and boars in the Holdings with Hollin Hold's palisade down the
+east edge and its gatehouse (`tuskGate`, not in the brief) shut across the March Road; staggered breastworks, tents
+and war-totems on the Mire's Tuskhold line; way-markers in the Scrub. The Greatspine's (sheet 41, `ruins41`) are in too: the TURN BACK stone on the Low Pass,
+three spent trap-plates in the Rune Stair's floor (lore `trap`), the hold's hidden door in the Deepgate Gorge, and a
+sensed rune-mine in a field battle now shows its carved plate under the glowing ring (`api.piece`).

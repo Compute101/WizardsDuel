@@ -4,10 +4,9 @@
 // the Workhouse, behind ward-stones they made themselves. A causeway from the south to the gate, the curtain
 // wall, the yard, the chapel, the cell blocks, the Workhouse, the wardens' lodge.
 //
-// Stillmark's own gaol pieces (curtain wall, gatehouse, cell blocks, ward-stones) wait for art
-// (docs/art-prompts.md 1e, js/placeholders.js `piece_hm_*`): each goes in once it's in the atlases (`has`). Until
-// then the walls are low stone walls with an arch for the gate, the cell blocks are slate house backs and the
-// ward-stones barrow stones, since a gaol with no walls would be empty.
+// Stillmark's own gaol pieces (curtain wall, gatehouse, cell blocks, ward-stones, the Workhouse) are the user's
+// sheet 40 (`ruins40`); each is used when it's in the atlases (`has`), else the old stand-ins (low walls, an arch,
+// slate house backs, barrow stones, a slate house).
 'use strict';
 const { MapBuilder, T } = require('./builder');
 
@@ -120,8 +119,11 @@ module.exports = function hallowGaol(rects) {
     x += s.w + 10;
   }
   m.place('chapel', GX * T + T / 2, 11 * T + 20, { lore: 'chapel' });
-  m.place('house2_slate', 13 * T, 19 * T, { lore: 'workhouse' });
-  m.place('signSmith', 15 * T + 20, 18 * T + 20, { lore: 'workhouse' });
+  if (has('hmWorkhouse')) m.place('hmWorkhouse', 13 * T, 19 * T, { lore: 'workhouse' });
+  else {
+    m.place('house2_slate', 13 * T, 19 * T, { lore: 'workhouse' });
+    m.place('signSmith', 15 * T + 20, 18 * T + 20, { lore: 'workhouse' });
+  }
   m.place('crateBooks', 14 * T + 10, 21 * T + 10, { lore: 'workhouse' });
   m.place('cartPotions', 12 * T, 22 * T + 40, { lore: 'workhouse' });
   m.place('house4_slate', 37 * T, 19 * T, { lore: 'lodge' });

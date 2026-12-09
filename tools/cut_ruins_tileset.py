@@ -1195,8 +1195,59 @@ RECTS47 = {
     }.items()
 }
 
+# Stillmark's Stillwater Gaol (sheet 40, the user's): the Front Lines' Act II
+RECTS39 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'tuskFarmhouse': (6, 6, 598, 329),
+        'tuskSty': (612, 74, 279, 217),
+        'tuskPigs': (904, 104, 332, 165),
+        'tuskBoar': (1252, 85, 271, 186),
+        'tuskSpiralShrine': (18, 388, 453, 264),
+        'tuskPalisade': (495, 366, 419, 262),
+        'tuskGate': (938, 292, 586, 351),
+        'tuskStakes': (14, 735, 447, 248),
+        'tuskTotem': (500, 646, 160, 355),
+        'tuskTent': (705, 660, 485, 339),
+        'tuskMarker': (1280, 741, 158, 250),
+    }.items()
+}
+
+RECTS48 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'wrChapel': (32, 21, 344, 534),
+        'wrTower': (425, 6, 147, 543),
+        'wrTowerLantern': (661, 6, 142, 543),
+        'wrInn': (851, 94, 664, 456),
+        'wrPub': (28, 575, 445, 402),
+        'wrArch': (507, 573, 676, 384),
+        'wrBanner': (1305, 576, 141, 395),
+    }.items()
+}
+
+RECTS41 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'spWarnStone': (12, 38, 528, 711),
+        'spTrapRune': (553, 323, 653, 415),
+        'spHoldDoor': (1217, 20, 738, 722),
+    }.items()
+}
+
+RECTS40 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'hmGaolWall': (56, 67, 713, 251),
+        'hmGaolGate': (842, 21, 668, 499),
+        'hmCellBlock': (32, 369, 768, 256),
+        'hmWardStone': (178, 677, 242, 281),
+        'hmWorkhouse': (551, 528, 810, 432),
+    }.items()
+}
+
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed'}
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
 SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
@@ -1446,6 +1497,46 @@ SHEETS = {
         ground=set(),
         out='ruins38',
         key='38',
+        clean=True,
+        holes=40,
+    ),
+    '39': dict(
+        src='tileset39_source.png',
+        bg=(15, 17, 25),
+        rects=RECTS39,
+        ground=set(),
+        out='ruins39',
+        key='39',
+        clean=True,
+        holes=40,
+    ),
+    '40': dict(
+        src='tileset40_source.png',
+        bg=(15, 17, 25),
+        rects=RECTS40,
+        ground=set(),
+        out='ruins40',
+        key='40',
+        clean=True,
+        holes=40,
+    ),
+    '41': dict(
+        src='tileset41_source.png',
+        bg=(14, 17, 23),
+        rects=RECTS41,
+        ground=set(),
+        out='ruins41',
+        key='41',
+        clean=True,
+        holes=40,
+    ),
+    '48': dict(
+        src='tileset48_source.png',
+        bg=(16, 18, 26),
+        rects=RECTS48,
+        ground=set(),
+        out='ruins48',
+        key='48',
         clean=True,
         holes=40,
     ),

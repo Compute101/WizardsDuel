@@ -123,6 +123,7 @@
 
   // the Dominion's political officer, who stands beside Malachar and reads the Creed (no portrait yet)
   const PREFECT = 'Prefect Corvel Sallow';
+  const PREFECT_FACE = 'portraits/small/prefect.jpg'; // the user's portrait (portraits/prefect.png)
   // the three zones the front pushes through, west to east (each its own map, tools/mapgen/)
   const ZONES = {
     tusk_mire: { name: 'The Mire', spawn: 'camp' },
@@ -347,7 +348,7 @@
         ['hm_crossbow', 0, 33, 20]
       ],
       enter:
-        'The Dominion took a slice of the Tusk March and has been drunk on it since. Six months ago it signed a truce with Stillmark under the crossed hammers. Then Stillmark’s envoy sat through the Creed at the victory feast, and a Hale broadsheet called the March “a squabble over pigsties”. Now the Prefecture prints a broadsheet every morning: HALLOWMARK HARBOURS WITCHES, HALLOWMARK SHORTS OUR GRAIN, HALLOWMARK MOCKS THE CREED. The army turns west.\n\nYou know what Stillmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
+        'The Dominion took a slice of the Tusk March and has been drunk on it since. Six months ago it signed a truce with Stillmark under the crossed hammers. Then Stillmark’s envoy sat through the Creed at the victory feast, and a Hale broadsheet called the March “a squabble over pigsties”. Now the Prefecture prints a broadsheet every morning: STILLMARK HARBOURS WITCHES, STILLMARK SHORTS OUR GRAIN, STILLMARK MOCKS THE CREED. The army turns west.\n\nYou know what Stillmark does to wizards. Everyone does. It shuts them away in warded gaols and calls it care.',
       brief:
         'Captain. You are wondering why a nation of farmers who hate magic should worry a battle-mage. Here is why.\n\nStillmark keeps every wizard it catches in its gaols, and makes them work: staffs that silence a mage when they strike, bolts that unpick a ward, plate that magic slides off, and potions, which Stillmark is happy enough to drink. Wizards’ work, in the hands of people who would hang you.\n\nTheir wardens carry silence staffs. Do not let one touch you. The Prefect will read the Creed.\n\n“One Brass, One Will. Stillmark broke faith with the Dominion the day it was born.”\n\nThe border patrol is at the truce-stone. Take it.',
       aside:
@@ -528,7 +529,7 @@
         [18, 23]
       ],
       foes: [
-        ['deep_warden', 1, 16, 29, 'Thane-Warden Ostra Gloomhelm'],
+        ['deep_thane', 1, 16, 29, 'Thane-Warden Ostra Gloomhelm'],
         ['deep_warden', 0, 12, 27],
         ['deep_bolter', 1, 20, 27],
         ['deep_bolter', 0, 11, 24],
@@ -1140,9 +1141,9 @@
     tusk_hunter: ['Hunter', 'orc', 'f'],
     tusk_guard: ['Hold-Warden', 'orc', 'f'],
     tusk_militia: ['Smallholder', 'orc'],
-    deep_warden: ['Warden', 'dwarf'],
-    deep_bolter: ['Bolter', 'dwarf'],
-    deep_delver: ['Delver', 'dwarf']
+    deep_warden: ['Warden', 'dwarf', 'm'], // the art: drab hoods are the men's (docs/frontlines-design.md)
+    deep_bolter: ['Bolter', 'dwarf', 'm'],
+    deep_delver: ['Delver', 'dwarf', 'm']
   };
   function foeName(key) {
     const N = window.Names,
@@ -1270,9 +1271,12 @@
     if (!c) return false;
     takeAway(c.name, 're-education');
     api.save();
-    say(PREFECT_TAKES.title, PREFECT_TAKES.text.replace('{who}', c.name), [
-      { label: 'To the camp', fn: () => openCamp() }
-    ]);
+    say(
+      PREFECT_TAKES.title,
+      PREFECT_TAKES.text.replace('{who}', c.name),
+      [{ label: 'To the camp', fn: () => openCamp() }],
+      PREFECT_FACE
+    );
     return true;
   }
   // Urzog beaten on the Hollin Road: what you do with him decides the ending

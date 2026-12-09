@@ -38,7 +38,7 @@ const LORE = {
   ],
   camp: [
     'The Dominion Camp',
-    'Brass and canvas. The Prefect’s tent has a press in it: he prints a new broadsheet every morning. Today’s says HALLOWMARK HARBOURS WITCHES.'
+    'Brass and canvas. The Prefect’s tent has a press in it: he prints a new broadsheet every morning. Today’s says STILLMARK HARBOURS WITCHES.'
   ],
   standard: [
     'A Dominion Standard',

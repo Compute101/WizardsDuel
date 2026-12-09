@@ -909,7 +909,7 @@
     "trait": "reach",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc.png",
+    "sprite": "sprites/frontline/tusk_militia.png",
     "spriteHeight": 1.0,
     "col": "#8a9a5a",
     "hp": 28,
@@ -922,7 +922,8 @@
       "My mother broke this ground.",
       "Leave the pigs be!"
     ],
-    "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails."
+    "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails.",
+    "face": "portraits/small/tusk_militia.jpg"
   },
   "tusk_guard": {
     "name": "HOLD-WARDEN",
@@ -931,7 +932,7 @@
     "trait": "shieldwall",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc_bigun.png",
+    "sprite": "sprites/frontline/tusk_guard.png",
     "spriteHeight": 1.05,
     "col": "#5e7a34",
     "hp": 40,
@@ -944,7 +945,8 @@
       "Not one more holding.",
       "For the hold and the ancestors."
     ],
-    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in fine Tuskhold steel plate with ceremonial boar-bone and a bear-fur cloak, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her."
+    "desc": "A sworn warden of a walled hold, veteran of a dozen border fights, in fine Tuskhold steel plate with ceremonial boar-bone and a bear-fur cloak, every piece made well and kept well. Shield Wall: while she Guards, her shield also halves a spell aimed at her.",
+    "face": "portraits/small/tusk_guard.jpg"
   },
   "tusk_warrior": {
     "name": "TUSKHOLD WARRIOR",
@@ -953,7 +955,7 @@
     "trait": "shieldwall",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc_bigun.png",
+    "sprite": "sprites/frontline/tusk_warrior.png",
     "spriteHeight": 1.05,
     "col": "#6b7a44",
     "hp": 34,
@@ -966,7 +968,8 @@
       "We were here before your Dominion.",
       "Hold the line!"
     ],
-    "desc": "A soldier of the Tuskholds' standing host: a hauberk of good Tuskhold steel under ceremonial boar-bone plates and furs, everything oiled and mended, a round shield with a red spiral, a heavy steel axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him."
+    "desc": "A soldier of the Tuskholds' standing host: a hauberk of good Tuskhold steel under ceremonial boar-bone plates and furs, everything oiled and mended, a round shield with a red spiral, a heavy steel axe. Shield Wall: while he Guards, his shield also halves a spell aimed at him.",
+    "face": "portraits/small/tusk_warrior.jpg"
   },
   "tusk_spear": {
     "name": "TUSK-SPEAR",
@@ -975,7 +978,7 @@
     "trait": "reach",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc.png",
+    "sprite": "sprites/frontline/tusk_spear.png",
     "spriteHeight": 1.0,
     "col": "#7d8a4a",
     "hp": 30,
@@ -988,7 +991,8 @@
       "The spear remembers.",
       "For the holdings."
     ],
-    "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails."
+    "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails.",
+    "face": "portraits/small/tusk_spear.jpg"
   },
   "tusk_hunter": {
     "name": "TUSKHOLD HUNTER",
@@ -997,7 +1001,7 @@
     "trait": "ranged",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc.png",
+    "sprite": "sprites/frontline/tusk_hunter.png",
     "spriteHeight": 1.0,
     "col": "#8a8a4a",
     "hp": 20,
@@ -1010,7 +1014,8 @@
       "From the thorns, conscript.",
       "Loose!"
     ],
-    "desc": "A hunter in a fur hood over a steel-ringed jerkin, with a horn-and-steel bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her."
+    "desc": "A hunter in a fur hood over a steel-ringed jerkin, with a horn-and-steel bow, who knows every thorn in the scrub. At Range: her arrows slip past a Guard, and she keeps her distance, so a Grapple can't reach her.",
+    "face": "portraits/small/tusk_hunter.jpg"
   },
   "tusk_boar": {
     "name": "WAR-BOAR",
@@ -1019,7 +1024,7 @@
     "trait": "brute",
     "explore": true,
     "front": true,
-    "sprite": "sprites/forest/orc.png",
+    "sprite": "sprites/frontline/tusk_boar.png",
     "spriteHeight": 0.7,
     "col": "#6a4a30",
     "hp": 24,
@@ -1032,17 +1037,18 @@
       "*grunts, and paws the mud*",
       "*squeals*"
     ],
-    "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not."
+    "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not.",
+    "face": "portraits/small/tusk_boar.jpg"
   },
   "hm_warden": {
-    "name": "HALLOWMARK WARDEN",
+    "name": "STILLMARK WARDEN",
     "title": "Warden of the Hale",
     "fighter": true,
     "trait": "reach",
     "explore": true,
     "front": true,
-    "sprite": "sprites/halberdier.png",
-    "face": "portraits/small/halberdier.jpg",
+    "sprite": "sprites/frontline/hm_warden.png",
+    "face": "portraits/small/hm_warden.jpg",
     "col": "#c8c0a8",
     "hp": 30,
     "phys": {
@@ -1064,14 +1070,14 @@
     "desc": "A warden of Stillmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt."
   },
   "hm_crossbow": {
-    "name": "HALLOWMARK CROSSBOWMAN",
+    "name": "STILLMARK CROSSBOWMAN",
     "title": "Bolt-Warden of the Hale",
     "fighter": true,
     "trait": "ranged",
     "explore": true,
     "front": true,
-    "sprite": "sprites/archer.png",
-    "face": "portraits/small/archer.jpg",
+    "sprite": "sprites/frontline/hm_crossbow.png",
+    "face": "portraits/small/hm_crossbow.jpg",
     "col": "#a8b0c0",
     "hp": 22,
     "phys": {
@@ -1090,14 +1096,14 @@
     "desc": "A crossbowman of Stillmark with a quiver of enchanted bolts, their heads etched with unweaving runes by wizards in the gaols. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 8 from a magic ward. Carries a healing potion."
   },
   "hm_captain": {
-    "name": "HALLOWMARK CAPTAIN",
+    "name": "STILLMARK CAPTAIN",
     "title": "Captain of the Hale",
     "fighter": true,
     "trait": "shieldwall",
     "explore": true,
     "front": true,
-    "sprite": "sprites/knight.png",
-    "face": "portraits/small/knight.jpg",
+    "sprite": "sprites/frontline/hm_captain.png",
+    "face": "portraits/small/hm_captain.jpg",
     "col": "#d8d0b0",
     "hp": 46,
     "phys": {
@@ -1127,8 +1133,8 @@
     "name": "DEEP WARDEN",
     "title": "Warden of the Deepholds",
     "trait": "shieldwall",
-    "sprite": "sprites/soldier.png",
-    "face": "portraits/small/soldier.jpg",
+    "sprite": "sprites/frontline/deep_warden.png",
+    "face": "portraits/small/deep_warden.jpg",
     "spriteHeight": 0.72,
     "col": "#6a6f80",
     "hp": 40,
@@ -1145,6 +1151,32 @@
     ],
     "desc": "A deep dwarf of the Deepholds: pale lilac-white skin that has never seen the sun, pink eyes narrowed against the daylight, a black beard, a pointed hood of drab brown and a cloth mask over mouth and nose, rune-scribed mail, a great shield and a hammer. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
   },
+  "deep_thane": {
+    "fighter": true,
+    "explore": true,
+    "front": true,
+    "spells": [],
+    "name": "THANE-WARDEN",
+    "title": "Noble of the Deepholds",
+    "trait": "shieldwall",
+    "sprite": "sprites/frontline/deep_thane.png",
+    "face": "portraits/small/deep_thane.jpg",
+    "spriteHeight": 0.72,
+    "col": "#5a5068",
+    "hp": 46,
+    "phys": {
+      "atk": 6
+    },
+    "gear": {
+      "magicResist": 0.25
+    },
+    "taunts": [
+      "There. That one. Take him.",
+      "The mountain gave its word. You broke it.",
+      "Lanterns up! Let them see us."
+    ],
+    "desc": "A noble of the Deepholds, who gives the orders: pale lilac-white skin that has never seen the sun, pink eyes narrowed against the daylight, a black beard in ringed braids, a black noble’s hood stiffened into a tricorn with a jewelled clasp, rune-scribed plate and a great hammer. Shield Wall: while he Guards, his rune-plate also halves a spell aimed at him. Rune-mail: magic strikes at him do 25% less."
+  },
   "deep_bolter": {
     "fighter": true,
     "explore": true,
@@ -1153,9 +1185,9 @@
     "name": "DEEP BOLTER",
     "title": "Crossbow of the Deepholds",
     "trait": "ranged",
-    "sprite": "sprites/archer.png",
-    "face": "portraits/small/archer.jpg",
-    "spriteHeight": 0.72,
+    "sprite": "sprites/frontline/deep_bolter.png",
+    "face": "portraits/small/deep_bolter.jpg",
+    "spriteHeight": 0.64,
     "col": "#5a6070",
     "hp": 24,
     "phys": {
@@ -1179,8 +1211,8 @@
     "name": "DEEP DELVER",
     "title": "Delver of the Deepholds",
     "trait": "reach",
-    "sprite": "sprites/halberdier.png",
-    "face": "portraits/small/halberdier.jpg",
+    "sprite": "sprites/frontline/deep_delver.png",
+    "face": "portraits/small/deep_delver.jpg",
     "spriteHeight": 0.72,
     "col": "#706858",
     "hp": 32,
@@ -1202,8 +1234,8 @@
     "name": "PREFECT CORVEL SALLOW",
     "title": "Prefect of the Brazen Creed",
     "trait": "reach",
-    "sprite": "sprites/folk/proctor.png",
-    "face": "portraits/small/proctor.jpg",
+    "sprite": "sprites/frontline/prefect.png",
+    "face": "portraits/small/prefect.jpg",
     "col": "#b08a3a",
     "hp": 56,
     "phys": {

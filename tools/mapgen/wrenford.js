@@ -451,7 +451,7 @@ module.exports = function wrenford(rects) {
   RES(25.5, 37, 12.5, 22);
 
   // Carrefax: the old town tower, the crossroads in front of it
-  put('tower', 19.6, 24, 'carfax', { scale: 0.62 });
+  put('wrTower', 19.6, 24, 'carfax');
   RES(17.8, 21.2, 19.8, 24.2);
   // the foot of St Guilles: Magister Orrin's memorial, wreaths at its feet
   put('wrMemorial', 22.6, 12.1, 'memorial');
@@ -471,8 +471,8 @@ module.exports = function wrenford(rects) {
   m.fill(34, 31, 34, 37, 'P');
   m.fill(27, 31, 33, 31, 'P');
   m.fill(27, 32, 27, 38, 'P');
-  put('chapel', 30.5, 31, 'foundersChapel', { scale: 0.72 });
-  put('tower', 34.2, 31, 'foundersQuad', { scale: 0.55 });
+  put('wrChapel', 30.5, 31, 'foundersChapel');
+  put('wrTower', 34.2, 31, 'foundersQuad', { scale: 0.6 });
   for (const x of [29, 31, 33, 35]) put(x === 29 ? 'wallLow2' : 'wallLow1', x, 39.1);
   for (let y = 32.4; y < 38.5; y += 2) {
     put(side(), 24.3, y);
@@ -482,13 +482,12 @@ module.exports = function wrenford(rects) {
   RES(F.x0, F.x1 + 1.5, F.y0, F.y1 + 0.4);
 
   // All Absent College, east of Founders'
-  put('stoneArch', 39.5, 39, 'absent');
+  put('wrArch', 39.5, 39.1, 'absent');
   m.fill(38, 34, 46, 38, 'G');
   m.fill(39, 34, 39, 38, 'P');
   m.fill(39, 38, 46, 38, 'P');
-  put('chapel', 42.5, 33.8, 'absentChapel', { scale: 0.62 });
-  for (const x of [41, 42.5, 44, 45.5]) put('wallLow1', x, 39.1);
-  put('wallLow2', 37.8, 39.1);
+  put('wrChapel', 42.5, 33.8, 'absentChapel', { scale: 0.68 });
+  for (const x of [42.5, 44, 45.5]) put('wallLow1', x, 39.1);
   for (let y = 34.6; y < 38.5; y += 2) put(side(), 47.4, y);
   for (const [x, y] of [
     [41.5, 35.5],
@@ -501,12 +500,12 @@ module.exports = function wrenford(rects) {
 
   // Orrin College: north of the Hythe by the bridge; Orrin Tower at the bridge end
   put('wrGateTower', 47.5, 24, 'orrin');
-  put('stoneArch', 43, 24, 'orrinQuad');
+  put('wrArch', 43, 24.1, 'orrinQuad');
   m.fill(40.5, 15, 47.5, 23, 'G');
   m.fill(42, 23, 47, 23, 'P');
   m.fill(43, 17, 43, 23, 'P');
-  put('chapel', 44.5, 17.2, 'orrinChapel', { scale: 0.68 });
-  for (const x of [41, 44.6]) put('wallLow1', x, 24.1);
+  put('wrChapel', 44.5, 17.2, 'orrinChapel', { scale: 0.7 });
+  put('wallLow1', 40.4, 24.1);
   for (let y = 18.4; y < 23.5; y += 2) put(side(), 41, y);
   for (const [k, x, y] of [
     ['pillar1', 45.5, 20.8],
@@ -518,12 +517,11 @@ module.exports = function wrenford(rects) {
   RES(39.6, 49.6, 12.5, 24.4);
 
   // Lantern College: north of Gorse Street, the Lantern on its corner
-  put('tower', 3.4, 15, 'lanternTower', { scale: 0.66 });
-  put('stoneArch', 7, 15, 'lantern');
+  put('wrTowerLantern', 3.4, 15, 'lanternTower');
+  put('wrArch', 7.5, 15.1, 'lantern', { scale: 0.36 });
   m.fill(5, 8, 9, 14, 'G');
   m.fill(7, 9, 7, 14, 'P');
-  put('chapel', 7.2, 9, 'lantern', { scale: 0.55 });
-  put('wallLow2', 8.6, 15.1);
+  put('wrChapel', 7.2, 9, 'lantern', { scale: 0.6 });
   for (let y = 10.4; y < 14.5; y += 2) put(side(), 9.4, y);
   for (const [x, y] of [
     [5.4, 12.6],
@@ -543,7 +541,7 @@ module.exports = function wrenford(rects) {
     [12.4, 33.2],
     [19.6, 33.2]
   ])
-    put('bannerP', x, y, 'schools');
+    put('wrBanner', x, y, 'schools');
   put('wrBench', 16, 37.8, 'bench');
   RES(11.5, 20.5, 28.5, 38.2);
 
@@ -610,8 +608,8 @@ module.exports = function wrenford(rects) {
   put('postRing', rx0(31) - 0.4, 31, 'river');
 
   // ── the town: terraces along every street, then the dons' and Bulldogs' furniture ──
-  const inn = city.landmark('tavern', 20, 15, 'inn');
-  const pub = city.landmark('tavern', 19, 4, 'pub');
+  const inn = city.landmark('wrInn', 20, 15, 'inn');
+  const pub = city.landmark('wrPub', 19, 4, 'pub');
   const proc = city.landmark('wrProctors', 27, 24, 'proctors');
   m.place('post2', proc.cx + 90, proc.base + 28, { lore: 'statutes' });
   city.build({ sets: SETS, gap: 0.05, yards: 0.25 });
@@ -717,6 +715,6 @@ module.exports = function wrenford(rects) {
     { x: W - 48, y: 24 * T, w: 48, h: 2 * T, label: 'The East Road (Hollowmere)', to: 'world' },
     { x: 21 * T, y: 0, w: 3 * T, h: 40, label: 'The North Road', to: 'world' }
   ];
-  for (const y of [23.9, 26.4]) m.place('bannerP', 1.6 * T, y * T, { lore: 'westgate' });
+  for (const y of [23.9, 26.4]) m.place('wrBanner', 1.6 * T, y * T, { lore: 'westgate' });
   return m;
 };

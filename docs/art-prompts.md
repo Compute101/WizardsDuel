@@ -136,6 +136,8 @@ rock at one side, glints of ore in the walls, a floor wide enough for a fight in
 
 ## 1d. The Front Lines: the Tuskholders (and the Dominion)
 
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), the war-boar included; the Prefect's portrait is `portraits/prefect.png` (`tools/make_portrait_thumbs.py`). The Tusk March's land pieces arrived too (sheet 39, `ruins39`, placed by the three Tusk generators). The prompts are kept for redraws.
+
 The Tuskholders (`docs/frontlines-design.md`) are settled orcs, pig and vegetable farmers, skilled smiths, with a
 standing host of real soldiers in **good steel with bone and fur over it as ceremony, well made and well kept**
 (the user's brief), not ragged raiders. They stand in with the Moriquende's raider orcs now. **Attach**
@@ -234,6 +236,8 @@ The Dominion's conscripts stand in with the soldier, archer and halberdier, whic
 
 ## 1e. The Front Lines, Act II: Stillmark
 
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces); the Stillwater Gaol's sheet 40 is in too, cut as `ruins40`. The prompts are kept for redraws.
+
 Stillmark outlaws magic and shuts wizards in warded gaols, where they craft weapons against magic. Its soldiers
 are sober, pious humans in grey surcoats with a white snuffed-candle badge, their gear black wood and steel bound
 with silver wire and runes. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`. **Save as** `sprites/frontline/<file>`, faces
@@ -295,6 +299,8 @@ FLAME BE STILL over the arch (hmGaolGate); a long low cell block with narrow sil
 ```
 
 ## 1f. The Front Lines, Act III: the Greatspine
+
+> **Delivered (December 2026):** the user's art for every figure in this section is in `sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py` (sprites and faces), plus the Thane-Warden in a noble's tricorn hood (`deep_thane`), and the Prefect's full figure (`prefect.png`). The Greatspine's pieces arrived too (sheet 41, `ruins41`). The prompts are kept for redraws.
 
 The **deep dwarves** loathe daylight and set traps round their holds. Their look comes from the user's old game's
 "Mole" dwarves, **in words only: don't attach the old pixel art** (it would pull the new art toward the old style).
@@ -369,6 +375,8 @@ halo around the figure. Plain flat pure green (#00FF00) background, nothing else
 text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about 768
 pixels tall.
 ```
+
+> **Delivered (December 2026):** cut by `python3 tools/cut_ruins_tileset.py --sheet 41` into `ruins41`: the warning stone on the Low Pass, three spent trap-plates set into the Rune Stair, the hold's door in the Deepgate Gorge, and the plate drawn under every rune-mine your side senses in a field battle.
 
 **The Greatspine's pieces, sheet 41** · attach `sprites/ruins/tileset_source.png` and `tileset18_source.png`; save as `sprites/ruins/tileset41_source.png`; `tools/mapgen/spine.js` leaves them out until they exist
 
@@ -784,6 +792,8 @@ The greatest of the three Anvilfells holds of Albra's dwarves (`docs/badger-desi
 not ruined. Its sheets 42–45 (and two extra sheets of ore-cart track, 46–47), its backdrop and the Badgermaster's
 people have arrived (`docs/art-prompts-archive.md`, "Anvilmoot"); the Thane too. The map would be `tools/mapgen/anvilmoot.js`.
 
+> **Delivered (December 2026):** cut by `python3 tools/cut_ruins_tileset.py --sheet 39` into `ruins39` (pieces `tusk*`, sizes in `KIND_SCALE`), with a palisade gatehouse (`tuskGate`) the prompt didn't ask for, now shut across the March Road in the Holdings.
+
 **The Tusk March, sheet 39** · attach `sprites/ruins/tileset_source.png` and `tileset4_source.png`; save as `sprites/ruins/tileset39_source.png`; the Tusk generators place each piece once it's cut
 
 ```text
@@ -807,42 +817,17 @@ on a frame of bone and poles, a red spiral painted on the flap (tuskTent); a hun
 boar skull on a short post with a red spiral painted on it (tuskMarker).
 ```
 
-#### Wrenford's own art, still wanted (sheet 39)
+#### Wrenford's own art (sheets 37, 38 and 48)
 
-Sheets 37 and 38 arrived (December 2026) and are in: the Remnant Library, the University Church, the college
-gate towers, the Examination Schools, the Proctors' office, the Warded Laboratory, the town's houses from the
-front, back and side, the Great Orrery, the busts, the Orrin Memorial, benches, urns, ward-posts, the testing
-circles, the punt stage and punts, the sundial, lamp posts, a bookseller's stall and a handcart of books
-(`wr*` pieces, `tools/mapgen/wrenford.js`; prompts in the archive). What Wrenford still borrows:
-
-| Stand-in now (piece, from) | Meant to be | Real piece |
-|---|---|---|
-| `chapel` (sheet 4, purple glass and banners) | the college chapels (Founders', Orrin, All Absent, Lantern) | `wrChapel` |
-| `tower` (sheet 4, purple banners) | Carrefax Tower, the Lantern, Founders' corner tower | `wrTower` |
-| `tavern` (Hollowmere's Drowned Crow, ivy) | the Wren's Nest and the Bird and Bell | `wrInn`, `wrPub` |
-| `stoneArch` (weathered) | the quad gateways of All Absent, Orrin and Lantern | `wrArch` |
-| `bannerP` (purple) | the University's banners at the Schools and the West Gate | `wrBanner` |
-
-**Sheet 39, more of Wrenford** · attach `sprites/ruins/tileset37_source.png` and `tileset38_source.png`; save as `sprites/ruins/tileset39_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets. A prosperous, well-kept English university town in honey-coloured limestone with grey slate
-and lead roofs, like Oxford: clean stone, crisp carving, a little wisteria at most, no ruin, no moss,
-no purple anywhere, no glowing magic. Loose separate pieces on a flat #101217 background, 16 px gaps
-between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The
-pieces: a college chapel, smaller than the attached church, a plain gothic front with one tall
-window of clear and amber glass, a bellcote and a small arched door; a slim square stone tower, four
-storeys, a clock, battlements and a small brass orrery on its roof; a second tower like it with a
-great lantern burning at the top instead; a coaching inn, two storeys and wide, honey stone and slate,
-an arched carriage way at one side, a painted sign of a wren on a nest on an iron bracket; a small
-tavern with bow windows and a painted sign of a bird and a bell; a freestanding stone archway in a
-low wall, carved, with an iron gate standing open; a tall banner on a pole in dark blue with a gold
-open book.
-```
-
-When it arrives: Claude cuts it (`RECTS39`), sizes it beside a wizard as sheet 37 was (`KIND_SCALE`) and swaps
-the stand-ins in `tools/mapgen/wrenford.js`.
+All arrived (December 2026) and in, so Wrenford borrows nothing now. Sheets 37 and 38: the Remnant Library,
+the University Church, the college gate towers, the Examination Schools, the Proctors' office, the Warded
+Laboratory, the town's houses from the front, back and side, the Great Orrery, the busts, the Orrin Memorial,
+benches, urns, ward-posts, the testing circles, the punt stage and punts, the sundial, lamp posts, a
+bookseller's stall and a handcart of books. Sheet 48 (`ruins48`): the college chapels (`wrChapel`, Founders',
+Orrin, All Absent, Lantern), Carrefax Tower and Founders' corner tower (`wrTower`, with its brass orrery), the
+Lantern (`wrTowerLantern`), the Wren's Nest (`wrInn`), the Bird and Bell (`wrPub`), the quad gateways in their
+low walls (`wrArch`, you walk through the gate) and the University's blue banners (`wrBanner`). The towers
+have no door drawn, so they no longer open into rooms. Prompts in the archive.
 
 #### Gilden, third pass (sheets 35–36)
 

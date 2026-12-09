@@ -1558,6 +1558,12 @@
         c.ellipse(cx, cy, Tw * 0.36, Tw * 0.22, 0, 0, Math.PI * 2);
         c.fill();
       } else {
+        // a rune-mine shows its carved plate (sheet 41) under the ring once you've sensed it
+        if (tr.kind === 'rune' && api.piece) {
+          c.globalAlpha = 0.9;
+          api.piece(c, 'spTrapRune', cx, cy, Tw * 1.1);
+          c.globalAlpha = 1;
+        }
         const p = 0.55 + 0.45 * Math.sin(t / 260 + tr.tx);
         c.strokeStyle = T0.col;
         c.globalAlpha = 0.5 + 0.4 * p;
