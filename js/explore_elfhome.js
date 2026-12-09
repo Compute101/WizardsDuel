@@ -470,7 +470,8 @@
     const S = yearOf(api);
     const out = [];
     if (api.feedHorse) api.feedHorse();
-    const t = api.sleep ? api.sleep(1) : (api.healFull(), null);
+    const t = api.sleep ? api.sleep('bed') : null;
+    api.healFull(); // the healers make you whole, as Canon Marrow does: a plain night's sleep mends only a little
     out.push('You sleep among the herbs and wake whole' + (t ? ' at ' + t : '') + '.');
     if (woundsToMend(S)) {
       S.healedWeek = S.turn;

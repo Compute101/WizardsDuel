@@ -769,6 +769,28 @@ on the ground. No green anywhere on the figure. Portrait image, the figure about
 
 ---
 
+## 1j. Gilden's apothecary
+
+Ebenezer Quarle, the licensed apothecary on Exchange Square, Gilden's one seller of healing potions
+(`gd_apothecary` in `js/explore_gilden.js`). **Standing in now:** a hero figure (old man 2) painted in green
+robes (`look`). **Real art goes to:** `sprites/gilden/source/gd_apothecary.png` (Claude cuts it with
+`python3 tools/cut_gilden_people.py`, adding a face square to its `FACES`, into `sprites/gilden/gd_apothecary.png`
+and `portraits/small/gd_apothecary.jpg`, the files `js/placeholders.js` names).
+
+**Ebenezer Quarle, Licensed Apothecary** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_apothecary.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, precise old apothecary of a rich merchant port: a long bottle-green coat with brass buttons
+over a clean white apron, a leather bandolier of small stoppered glass vials across his chest, wire spectacles
+pushed up on his forehead, neat silver hair tied back, holding up a little red potion bottle with a wax seal to
+the light in one hand and a brass funnel in the other. Ordinary proportions. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except his bottle-green coat, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets

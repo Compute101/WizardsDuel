@@ -25,6 +25,7 @@
       ['gd_quarrender', 'Perpetua Quarrender, head of House Quarrender'],
       ['gd_harbour', 'Captain Morwen Hask, Harbourmaster of Gilden'],
       ['gd_fishwife', 'Mag Thrush, a fishwife on the quay'],
+      ['gd_apothecary', 'Ebenezer Quarle, the licensed apothecary on Exchange Square'],
       ['gd_crake', 'Captain Nan Crake of the Kittiwake, an independent sea-captain'],
       ['gd_sky', 'Tibbet Quillaby, the gnome at the Sky Office (drawn at scale 0.6 on the map)']
     ].map(([id, what]) => ({

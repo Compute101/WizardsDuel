@@ -189,23 +189,31 @@
     return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
   // ── wounds: each wizard's HP carries from fight to fight; healing in battle only buys time (after a
-  //    win you keep the lowest you fell to). Rest at a safe place to recover (REST).
+  //    win you keep the lowest you fell to). A night's sleep mends only a little (SLEEP_HEAL, the user's rule:
+  //    resting shouldn't undo a hard road); healers (Canon Marrow in Wrenford, the Healing House) make you whole,
+  //    and potions do the rest (docs/potions-design.md). Corvanthe sells no healing: bring it, or find it.
   let vit = {}; // key → hp
+  const SLEEP_HEAL = { bed: 0.1, camp: 0.05 }; // a share of max HP a night mends: a bed, a camp by a cold fire
   const REST = {
     hollowmere: {
-      tavern: [1, 'You take a room at the Drowned Crow and sleep. The chairs still face the door.']
+      tavern: [
+        SLEEP_HEAL.bed,
+        'You take a room at the Drowned Crow and sleep. The chairs still face the door.'
+      ]
     },
-    corvanthe_road: { camp: [0.6, "You sleep by the gleaners' cold firepit, one eye open."] },
-    cindergate: { camp: [0.6, "You rest in the gate's shadow. The pot on the fire is still warm."] },
+    corvanthe_road: { camp: [SLEEP_HEAL.camp, "You sleep by the gleaners' cold firepit, one eye open."] },
+    cindergate: {
+      camp: [SLEEP_HEAL.camp, "You rest in the gate's shadow. The pot on the fire is still warm."]
+    },
     gilden: {
       saltpurse: [
-        1,
+        SLEEP_HEAL.bed,
         'You take a bed above the Salt Purse and sleep to the creak of rigging. Someone below is singing about a drowned purser, every verse.'
       ]
     },
     wrenford: {
       inn: [
-        1,
+        SLEEP_HEAL.bed,
         "You take a room at the Wren's Nest and sleep. Somewhere a bell is ringing, a long time, for the Absent."
       ]
     }
@@ -261,11 +269,21 @@
     renderClock();
     renderHp();
   }
-  // sleep: HP back to at least frac of full; returns the time you wake
-  function sleep(frac) {
+  // what a night's sleep would bring you to (gain: a share of max HP, SLEEP_HEAL)
+  function sleepTo(key, gain) {
+    return Math.min(maxHp(key), hpOf(key) + Math.ceil(maxHp(key) * gain));
+  }
+  // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
+  function sleep(gain) {
     const key = wizKeys[wizIdx];
-    vit[key] = Math.max(hpOf(key), Math.ceil(maxHp(key) * frac));
-    if (frac >= 1) allies.forEach(a => (a.hp = null));
+    if (gain == null) gain = SLEEP_HEAL.bed;
+    vit[key] = sleepTo(key, gain);
+    allies.forEach(a => {
+      if (a.hp == null) return;
+      const mx = allyMax(a);
+      a.hp = Math.min(mx, a.hp + Math.ceil(mx * gain));
+      if (a.hp >= mx) a.hp = null;
+    });
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
@@ -2190,6 +2208,16 @@
     lamplighter: "Knock at the Lamplighter's House",
     thaneHall: 'Enter the Great Gate'
   };
+  // Corvanthe: its sectors, its inner districts and their rooms (a room's map has `city`)
+  const inCorvanthe = () =>
+    !!MAP &&
+    (CITY_MAPS.includes(MAP.id) ||
+      !!MAP.city ||
+      CITY_MAPS.includes(
+        String(MAP.id)
+          .replace(/^room:/, '')
+          .split(/[#/]/)[0]
+      ));
   const CITY_MAPS = [
     'cindergate',
     'heights',
@@ -2757,7 +2785,13 @@
     wizPos: () => ({ x: wiz.x, y: wiz.y, face: wiz.face, glow: wizGlow }),
     passTime: m => addTime(m),
     sleep: f => {
-      const t = sleep(f == null ? 1 : f);
+      const t = sleep(
+        typeof f === 'string'
+          ? SLEEP_HEAL[f] || SLEEP_HEAL.bed
+          : f == null || f >= 1
+            ? SLEEP_HEAL.bed
+            : SLEEP_HEAL.camp
+      );
       save();
       return t;
     },
@@ -2777,14 +2811,14 @@
             (cost ? ' (' + Money.short(cost) : ' (') +
             (full
               ? (cost ? ', ' : '') + '8 hours)'
-              : (cost ? ', ' : '') + hpOf(key) + ' → ' + maxHp(key) + ' HP)') +
+              : (cost ? ', ' : '') + hpOf(key) + ' → ' + sleepTo(key, SLEEP_HEAL.bed) + ' HP)') +
             stableTag()
           : '🛏 Not tired yet',
         disabled: !can || purse < cost,
         fn: () => {
           purse -= cost;
           const st = stabling(),
-            t = sleep(1);
+            t = sleep(SLEEP_HEAL.bed);
           renderSpill();
           save();
           toast((said || 'You sleep in a real bed.') + ' You wake at ' + t + '.' + st);
@@ -3451,6 +3485,31 @@
       return true;
     }
     if (o.lore === 'shop') {
+      if (inCorvanthe()) {
+        // Corvanthe sells no healing: a fled shop's shelf is loot, once
+        const st = rooms[MAP.id] || (rooms[MAP.id] = {});
+        showDialog(
+          MAP.lore.shop[0],
+          st.shelf
+            ? 'The box still reads "PAY WHAT IS FAIR". The shelf is bare now: you saw to that.'
+            : MAP.lore.shop[1],
+          st.shelf
+            ? []
+            : [
+                {
+                  label: 'Take the potion from the shelf',
+                  fn: () => {
+                    st.shelf = true;
+                    potions++;
+                    renderSpill();
+                    save();
+                    toast('One potion, the last on the shelf. Nobody here is selling.');
+                  }
+                }
+              ]
+        );
+        return true;
+      }
       showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buyPotion(POTION_PRICE.shop)]);
       return true;
     }
@@ -3461,12 +3520,12 @@
           {
             label:
               '🛏 Sleep' +
-              (full ? ' (8 hours)' : ' (' + hpOf(key) + ' → ' + maxHp(key) + ' HP)') +
+              (full ? ' (8 hours)' : ' (' + hpOf(key) + ' → ' + sleepTo(key, SLEEP_HEAL.bed) + ' HP)') +
               stableTag(),
             disabled: full && !sleepy(),
             fn: () => {
               const st = stabling(),
-                t = sleep(1);
+                t = sleep(SLEEP_HEAL.bed);
               toast(
                 (MAP.type === 'safehouse'
                   ? "You sleep by Marda's fire. Nothing comes to the door."
@@ -3482,7 +3541,7 @@
       if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
       if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
       if (MAP.type === 'safehouse') {
-        ch.push(buyPotion(POTION_PRICE.safehouse));
+        // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
           ch.push({
             label: 'Tell Marda about ' + rs.name,
@@ -3802,7 +3861,7 @@
           `<div class="ex-bag-row"><span class="ex-bag-name"><small>${esc(hero.name)}, ${esc(chars.hero.title)}</small></span><button class="ex-btn" data-act="look" type="button">Change look</button></div>` +
           `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
           `<div class="ex-bag-note">${esc(magicLine())}</div>`;
-      h += `<div class="ex-bag-note">Wounds carry from fight to fight. Rest at an inn or a gleaner camp, or drink a potion.</div>`;
+      h += `<div class="ex-bag-note">Wounds carry from fight to fight. A night's sleep mends a little; a healer (Canon Marrow in Wrenford) makes you whole, and potions do the rest. Corvanthe sells none: bring your own.</div>`;
       h += `<div class="ex-bag-sec">Allies · ${allies.length} / ${MAX_ALLIES}</div>`;
       h += allies.length
         ? allies
@@ -4747,7 +4806,7 @@
       if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
           const st = stabling(),
-            t = sleep(1);
+            t = sleep(SLEEP_HEAL.bed);
           save();
           toast("You sleep in Stonedeep's guest-hall. You wake at " + t + '.' + st);
           showWorldPanel();
@@ -4756,7 +4815,7 @@
       }
       if (l.kind === 'inn') {
         const st = stabling(),
-          t = sleep(1);
+          t = sleep(SLEEP_HEAL.bed);
         save();
         toast('You take a bed at ' + l.name + '. You wake at ' + t + '.' + st);
         showWorldPanel();
@@ -6428,17 +6487,18 @@
       btn = document.createElement('button');
       btn.className = 'ex-btn ex-rest';
       btn.type = 'button';
-      const to = Math.max(hpOf(key), Math.ceil(maxHp(key) * R[0]));
+      const to = sleepTo(key, R[0]);
       btn.textContent =
         (to > hpOf(key)
           ? '🛏 Sleep (' + hpOf(key) + ' → ' + to + ' HP)'
           : sleepy()
             ? '🛏 Sleep (8 hours)'
-            : '🛏 Not tired yet') + (R[0] >= 1 && (to > hpOf(key) || sleepy()) ? stableTag() : '');
+            : '🛏 Not tired yet') +
+        (R[0] >= SLEEP_HEAL.bed && (to > hpOf(key) || sleepy()) ? stableTag() : '');
       btn.disabled = to <= hpOf(key) && !sleepy();
       btn.onclick = ev => {
         ev.stopPropagation();
-        const st = R[0] >= 1 ? stabling() : graze(),
+        const st = R[0] >= SLEEP_HEAL.bed ? stabling() : graze(),
           t = sleep(R[0]);
         save();
         hideSay();

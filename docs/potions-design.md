@@ -1,4 +1,4 @@
-# Potions, elixirs and poisons (design, not built)
+# Potions, elixirs and poisons (design, partly built)
 
 The user's brief (December 2026): potions are too easy to come by and too cheap, and one day you should be able
 to make them yourself. Dealers keep a **limited stock that refills**. Two kinds of healing: **temporary** healing,
@@ -7,7 +7,24 @@ like Mary's heal in a duel, which can last more than one fight and winds down ov
 after a fight and expect it to save you. Room for lesser and greater potions, elixirs with interesting effects
 (invisibility and such) and poisons.
 
-Nothing here is built. Numbers are first guesses, to be tuned.
+Mostly not built yet: what is built is under "Built so far". Numbers are first guesses, to be tuned.
+
+## Built so far (December 2026)
+
+The user's rules for rest and where healing comes from:
+
+- **A night's sleep mends about a tenth** of your max HP (`SLEEP_HEAL` in `js/explore.js`: a bed 10%, a camp
+  5%; allies too). It used to heal you to full at an inn, 60% at a camp. Every bed works this way: the inns, the
+  wayside inns, Marda's hearth, Stonedeep's guest-hall, the Thane's alcoves, the badger lodge, Gilden's caravan
+  stops.
+- **Healers still make you whole:** Canon Marrow at the Orrin Memorial in Wrenford (free, as before), so you're
+  good until you leave Wrenford; and the Healing House at Elfhome (Essyllt's herbs).
+- **Gilden sells potions:** Ebenezer Quarle, the licensed apothecary on Exchange Square (`gd_apothecary` in
+  `js/explore_gilden.js`, 10 shillings; stand-in art, `js/placeholders.js`). No stock limit yet (build step 1).
+- **Corvanthe sells none:** you prepare and bring your healing, except what you find as loot. Marda no longer
+  sells potions; a fled shop's honesty box in Corvanthe is a one-off find of one potion, not a sale
+  (`inCorvanthe` in `js/explore.js`; rooms there carry `city`). Wenna's loaf and the Lamplighter's brew (both
+  traded for the sector's spill) stay, as they're loot turned into healing.
 
 ---
 
@@ -16,11 +33,14 @@ Nothing here is built. Numbers are first guesses, to be tuned.
 - One potion: drink it from the satchel, +30% of max HP at once (`POTION_HEAL`). It can't be drunk in a fight.
   (Only Hallowmark's soldiers drink in battle, through their gear: `HALLOW_GEAR`, `action.potion` in
   `js/game.js`.)
-- Bought for 8–10 gold from Widow Coyle, Master Orme, shop honesty boxes, Marda, the wayside innkeepers and road
-  pedlars; distilled by Fizzwick (2 spill) and the Lamplighter (2 nightglass); handed out freely (the Year alone
+- Bought for 8–10 shillings from Widow Coyle, Master Orme, Quarle in Gilden, honesty boxes outside Corvanthe,
+  the wayside innkeepers and road pedlars; distilled by Fizzwick (2 spill) and the Lamplighter (2 nightglass); handed out freely (the Year alone
   gives about 15).
 - **How wounds already work** matters here: in an Explore fight you keep the *lowest* HP you fell to
-  (`exploreFight.low`), so healing in battle only buys time. An inn's bed heals you to full; a camp to 60%.
+  (`exploreFight.low`), so healing in battle only buys time. A night's sleep mends 10% (a camp 5%); Canon Marrow
+  and the Healing House heal you whole. Field battles already have **temporary HP** (`tempHp` / `settleLows` in
+  `js/field_battle.js`: healing in a fight shows hatched pale gold over the bar and is gone when the fight ends),
+  which is what vigour will use.
 
 ## Time in the game
 
@@ -42,9 +62,14 @@ shilling. Prices below are in shillings unless they say otherwise.
 
 ### Vigour: temporary healing
 
-A **draught of vigour** gives temporary HP: a pale gold band over the top of your HP bar. Damage takes vigour
+**Decided (the user):** vigour is a **single-battle potion**. Drunk in a fight (as your turn) it gives temporary
+HP, the same pale gold band field battles already draw (`tempHp`); damage takes it first, and whatever is left
+is gone when the fight ends. It's the potion version of a spell's heal: it keeps you standing, it doesn't mend
+you. The ebbing-over-an-hour version below is kept for reference only.
+
+(Earlier idea, not adopted:) A **draught of vigour** gives temporary HP: a pale gold band over the top of your HP bar. Damage takes vigour
 first. It **ebbs away on its own** (linearly) over its time, whether you're hurt or not, and goes when you
-sleep. It's the potion version of a spell's heal in a duel: it keeps you standing, it doesn't mend you.
+sleep.
 
 - It can be drunk before a fight (going in topped up) or **in a fight as your turn** (like Hallowmark's
   soldiers: a Protection pick, an Action-style choice in the wheel's centre or a satchel button by the
@@ -60,15 +85,15 @@ sleep. It's the potion version of a spell's heal in a duel: it keeps you standin
 | Draught of Vigour | +30% | 2 h | two or three fights close together |
 | Greater Draught | +50% | 3 h | a run through a district |
 
-The time could instead ebb faster after each fight (a fight burns a third of what's left), so it's about
-fights rather than minutes. (Open question 2.)
+With vigour lasting one fight, the table's "Lasts" column goes; the three strengths stay (+15 / 30 / 50%).
 
 ### Remedies: restorative healing
 
 A **remedy** mends real HP, slowly: it restores its amount spread over several game hours, while you walk,
 rest or travel. It doesn't work during a fight (the clock's stopped then anyway) and it can't be rushed. Drink
-one after a hard fight and it'll mend you by the next town, not for the next fight. One remedy at a time; a
-second drunk while one works wastes it (or waits its turn; open question 3).
+one after a hard fight and it'll mend you by the next town, not for the next fight. **One remedy at a time
+(decided):** drink a second while one is working and you feel sick and throw it up: the second is wasted, the
+first works on.
 
 | | Mends | Over (game) | In play |
 |---|---|---|---|
@@ -76,8 +101,8 @@ second drunk while one works wastes it (or waits its turn; open question 3).
 | Remedy | 40% | 6 h | a road leg, or a sleep |
 | Greater Remedy | 70%, and lifts one lasting ailment (poison, a deep wound) | 8 h | a night |
 
-Sleeping at an inn already heals to full, so remedies matter where there's no bed: on the road, in Corvanthe
-(camps only mend to 60%), in the Delve and on the Front.
+A night's sleep mends only a tenth, so remedies are the way to mend between towns: on the road, in Corvanthe
+(nothing is sold there), in the Delve and on the Front.
 
 The HP bar would show both: a gold band for vigour (shrinking), a faint green ghost for what a remedy still
 has to mend. The satchel lists what's working and for how long.
@@ -124,9 +149,9 @@ have: your own lodging, the safe house, a camp kit (a portable alembic, bought o
   the Physic Garden, the Moriquende (Elfhome's healers, a forage task), the Anvilfells (deepcaps from the
   Delve), the Wound's edges. A few in rooms as loot.
 - **Brewing takes time:** an hour or two of game time at the alembic (the clock runs, so you're awake longer).
-- **A brewing minigame** could follow the casting ones: watch the alembic's colours change in an order
+- **A brewing minigame (decided: yes)** follows the casting ones: watch the alembic's colours change in an order
   (the spill's glyphs again, tying it to the Arcana alphabet) and stop the flame at each. A slip gives a
-  weaker potion, or a curdled one. (Open question 4.)
+  weaker potion, or a curdled one.
 - Selling your brews: unlicensed, only to the smugglers; licensed, to dealers at a fair price.
 
 ### What each spill brews
@@ -184,12 +209,18 @@ and a Proctor who finds them on you fines you (an idea).
 5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
 6. Art: potion bottles per kind for the satchel (`docs/art-prompts.md`), an alembic piece, herb bundles.
 
+## Carrying (decided)
+
+Two places: a **belt** of potions you can reach in a fight (a few, say 4; the satchel's Pack lets you choose
+which), and the **backpack**, which holds far more but can't be reached mid-fight. In a fight you can drink from
+the belt as your turn; only vigour helps then, as remedies take hours.
+
 ## Open questions
 
 1. ~~Pounds, shillings and pence instead of gold?~~ Done on main: crowns, shillings and pennies (`js/money.js`).
-2. Vigour ebbing by the clock (an hour of game time is 40 s of walking) or by fights (a third gone each fight,
-   all gone by the third)? Or both, slower?
-3. Two remedies at once: wasted, or queued?
-4. A brewing minigame, or brewing as a plain recipe that always works if you have the makings?
-5. Can you drink in a fight at all, or only before? (Drinking costs your turn, which seems a fair price.)
-6. How many potions may you carry? A belt of, say, 6 would stop hoarding.
+2. ~~Vigour ebbing by the clock or by fights?~~ Neither: vigour lasts a single battle.
+3. ~~Two remedies at once?~~ The second makes you sick: you throw it up and it's wasted.
+4. ~~A brewing minigame?~~ Yes.
+5. ~~Drinking in a fight?~~ Yes, as your turn, but only vigour helps; remedies take too long.
+6. ~~How many potions?~~ A small belt for use in a fight; the backpack carries much more. How many on the belt
+   (4 is a guess) is still open.
