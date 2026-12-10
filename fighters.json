@@ -1041,7 +1041,7 @@
     "face": "portraits/small/tusk_boar.jpg"
   },
   "hm_warden": {
-    "name": "HALLOWMARK WARDEN",
+    "name": "STILLMARK WARDEN",
     "title": "Warden of the Hale",
     "fighter": true,
     "trait": "reach",
@@ -1067,10 +1067,10 @@
       "The Hale keeps no wizards. Only prisoners.",
       "Hush now."
     ],
-    "desc": "A warden of Hallowmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt."
+    "desc": "A warden of Stillmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt."
   },
   "hm_crossbow": {
-    "name": "HALLOWMARK CROSSBOWMAN",
+    "name": "STILLMARK CROSSBOWMAN",
     "title": "Bolt-Warden of the Hale",
     "fighter": true,
     "trait": "ranged",
@@ -1093,10 +1093,10 @@
       "Hold still.",
       "Your bubble won't save you."
     ],
-    "desc": "A crossbowman of Hallowmark with a quiver of enchanted bolts, their heads etched with unweaving runes by wizards in the gaols. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 8 from a magic ward. Carries a healing potion."
+    "desc": "A crossbowman of Stillmark with a quiver of enchanted bolts, their heads etched with unweaving runes by wizards in the gaols. At Range: his bolts slip past a Guard, and a Grapple can't reach him. A bolt that lands also unravels 8 from a magic ward. Carries a healing potion."
   },
   "hm_captain": {
-    "name": "HALLOWMARK CAPTAIN",
+    "name": "STILLMARK CAPTAIN",
     "title": "Captain of the Hale",
     "fighter": true,
     "trait": "shieldwall",
@@ -1121,9 +1121,9 @@
     "taunts": [
       "Your magic is a sickness.",
       "Steel and silver, witch. Made by your own kind.",
-      "Hallowmark stands."
+      "Stillmark stands."
     ],
-    "desc": "A captain of Hallowmark in warded plate: steel inlaid with silver runes by wizards in the gaols, so that magic slides off it. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Warded Plate: magic strikes at him do 40% less, and no dispel can strip it. Runed Blade: his sword's silver runes cut 2 Arcane magic with every swing that reaches you; a Guard turns the steel but not the runes, and only a ward stops them. Carries two healing potions."
+    "desc": "A captain of Stillmark in warded plate: steel inlaid with silver runes by wizards in the gaols, so that magic slides off it. Shield Wall: while he Guards, his shield also halves a spell aimed at him. Warded Plate: magic strikes at him do 40% less, and no dispel can strip it. Runed Blade: his sword's silver runes cut 2 Arcane magic with every swing that reaches you; a Guard turns the steel but not the runes, and only a ward stops them. Carries two healing potions."
   },
   "deep_warden": {
     "fighter": true,

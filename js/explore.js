@@ -265,7 +265,14 @@
   function sleep(frac) {
     const key = wizKeys[wizIdx];
     vit[key] = Math.max(hpOf(key), Math.ceil(maxHp(key) * frac));
-    if (frac >= 1) allies.forEach(a => (a.hp = null));
+    // the party rests together: everyone comes up to at least the same share of their HP as you
+    allies.forEach(a => {
+      if (a.hp == null) return;
+      const mx = allyMax(a),
+        hp = Math.max(a.hp, Math.ceil(mx * frac));
+      a.hp = hp >= mx ? null : hp;
+    });
+    mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
@@ -325,6 +332,7 @@
   let purse = 0,
     potions = 0,
     allies = [],
+    waiting = [], // companions sent home: they wait there till you call them back (docs/companions-design.md)
     rescues = [],
     rooms = {},
     booksRead = [],
@@ -336,6 +344,209 @@
   const POTION_HEAL = 0.3,
     POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 2;
+  // Companions (docs/companions-design.md, step 1): named story characters who never die. Struck down in a fight,
+  // they're back on their feet at a quarter HP afterwards but Wounded (they sit fights out) till you've slept a
+  // night; Send home sends them to wait at a home (map ids, a room of that map counts), where you can call them
+  // back. Everyone else who joins you (gleaners, the lent badger) is a hireling and can die, as before.
+  const COMPANIONS = {
+    sylvara: { homes: ['elfhome', 'wrenford'], where: 'Elfhome, or the Wren’s Nest in Wrenford' },
+    durin: { homes: ['wrenford'], where: 'the Wren’s Nest in Wrenford' },
+    partner: { homes: ['wrenford'], where: 'the Wren’s Nest in Wrenford' }
+  };
+  const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
+  const isCompanion = a => !!(a && COMPANIONS[a.key]);
+  const companionHome = a => COMPANIONS[a.key] || { homes: ['wrenford'], where: 'Wrenford' };
+  // who can fight: the Wounded sit it out
+  const fitAllies = () => allies.filter(a => !a.wounded);
+  function atHome(a) {
+    const id = (MAP && MAP.id) || '';
+    return companionHome(a).homes.some(h => id === h || id.startsWith('room:' + h + '#'));
+  }
+  // an ally who went down in a fight: a companion is struck down, a hireling is gone for good
+  function allyFalls(al) {
+    if (isCompanion(al)) {
+      al.wounded = true;
+      al.hp = Math.max(1, Math.ceil(allyMax(al) * COMPANION_UP));
+      toast(al.name + ' is struck down. Wounded: they’ll sit out fights till you’ve slept a night.');
+    } else {
+      allies = allies.filter(x => x !== al);
+      toast(al.name + ' fell. You leave them where they lie.');
+    }
+  }
+  // a night's sleep: the Wounded are on their feet again
+  function mendWounded() {
+    allies.forEach(a => {
+      if (a.wounded) {
+        a.wounded = false;
+        toast(a.name + ' is on their feet again.');
+      }
+    });
+  }
+  // join the party, or, a companion when the party's full, wait at their home
+  function joinParty(a) {
+    if (allies.some(x => x.key === a.key)) return;
+    waiting = waiting.filter(x => x.key !== a.key);
+    const al = Object.assign({ level: 0, hp: null }, a);
+    if (isCompanion(al) && allies.length >= MAX_ALLIES) {
+      waiting.push(al);
+      toast(al.name + ' will wait for you at ' + companionHome(al).where + '. Your party is full.');
+    } else allies.push(al);
+  }
+  // ── your party on the map (step 2): your allies walk behind you on your trail, stop when you stop, come
+  // indoors with you (a Wounded one limps further back), and a tap on one talks to them (js/explore_party.js).
+  // Hidden in scenes (a field battle draws them itself, a lecture seats you), on battle maps and while you sit.
+  const Party = window.ExploreParty || null;
+  let deeds = []; // the big things you've done, newest last (saved), for your companions to speak of
+  function noteDeed(id) {
+    deeds = deeds.filter(d => d !== id);
+    deeds.push(id);
+    if (deeds.length > 12) deeds.shift();
+  }
+  const PARTY_GAP = 46, // px of your trail between each follower
+    PARTY_LIMP = 28; // a Wounded one hangs this much further back
+  let party = [], // {al, x, y, face, walk, moving, map}
+    trail = []; // where you've walked, newest first
+  const partyImgs = {};
+  const allyDef = al => (al.wizard ? chars[al.key] : fighters[al.key]) || null;
+  function allyImg(al) {
+    const c = allyDef(al),
+      src = c && c.sprite;
+    if (!src) return null;
+    let im = partyImgs[src];
+    if (!im) {
+      im = partyImgs[src] = new Image();
+      im.src = src;
+    }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  const partyShown = () =>
+    !scene && !wiz.hidden && !wiz.seated && MAP && !/^bt_/.test(MAP.id || '') && party.length > 0;
+  // the point `dist` px back along your trail, or null if you haven't walked that far yet
+  function trailAt(dist) {
+    let acc = 0;
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1],
+        b = trail[i],
+        d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (acc + d >= dist) {
+        const k = (dist - acc) / (d || 1);
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      }
+      acc += d;
+    }
+    return null;
+  }
+  // a free spot beside you, for a follower arriving on a new map
+  function besideYou(i) {
+    const f = wiz.face || 1,
+      r = 34 + i * 30;
+    for (const [dx, dy] of [
+      [-f * r, 0],
+      [-f * r * 0.8, 20],
+      [-f * r * 0.8, -20],
+      [f * r, 0],
+      [0, 26],
+      [0, -26]
+    ])
+      if (!blocked(wiz.x + dx, wiz.y + dy)) return { x: wiz.x + dx, y: wiz.y + dy };
+    return { x: wiz.x, y: wiz.y };
+  }
+  function updateParty(dt) {
+    const last = trail[0],
+      gone = last ? Math.hypot(last.x - wiz.x, last.y - wiz.y) : Infinity;
+    if (gone > 120)
+      trail = [{ x: wiz.x, y: wiz.y }]; // a jump (a door, an exit): start the trail afresh
+    else if (gone >= 6) {
+      trail.unshift({ x: wiz.x, y: wiz.y });
+      if (trail.length > 160) trail.pop();
+    }
+    party = allies.map(
+      al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
+    );
+    let gap = 0;
+    party.forEach((p, i) => {
+      gap += PARTY_GAP + (p.al.wounded ? PARTY_LIMP : 0);
+      if (!isFinite(p.x) || p.map !== MAP.id || Math.hypot(p.x - wiz.x, p.y - wiz.y) > 420) {
+        Object.assign(p, besideYou(i));
+        p.map = MAP.id;
+      }
+      const goal = trailAt(gap) || p,
+        dx = goal.x - p.x,
+        dy = goal.y - p.y,
+        d = Math.hypot(dx, dy),
+        step = SPEED * (p.al.wounded ? 0.95 : 1.3) * dt;
+      p.moving = d > 3;
+      if (p.moving) {
+        const k = Math.min(1, step / d);
+        p.x += dx * k;
+        p.y += dy * k;
+        p.walk += dt * 10 * (p.al.wounded ? 0.7 : 1);
+        if (Math.abs(dx) > 2) p.face = dx > 0 ? 1 : -1;
+      } else if (Math.abs(wiz.x - p.x) > 10) p.face = wiz.x > p.x ? 1 : -1;
+    });
+  }
+  function drawAlly(p, t, i) {
+    const im = allyImg(p.al),
+      c = allyDef(p.al) || {};
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y - 2, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!im) return;
+    const sheet = im.naturalWidth === 192 && im.naturalHeight === 320;
+    const sw = sheet ? 48 : im.naturalWidth,
+      sh = sheet ? 64 : im.naturalHeight;
+    const h = WIZ_H * (c.spriteHeight || 1) * (MAP.people || 1) * (p.al.wizard ? 1 : 0.96),
+      w = ((h * sw) / sh) * (c.spriteWidth || 1);
+    const limp = p.al.wounded,
+      bob = p.moving
+        ? limp
+          ? Math.sin(p.walk) > 0
+            ? 4
+            : 0.5
+          : Math.abs(Math.sin(p.walk)) * 3.5
+        : Math.sin(t / 600 + i * 1.7) * 0.8,
+      tilt = p.moving
+        ? limp
+          ? 0.07 * Math.sign(Math.sin(p.walk))
+          : Math.sin(p.walk) * 0.05
+        : limp
+          ? 0.04
+          : 0;
+    ctx.save();
+    ctx.translate(p.x, p.y - bob);
+    ctx.rotate(tilt);
+    const flip = sheet ? p.face > 0 : p.face < 0;
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, 0, 0, sw, sh, -w / 2, -h, w, h);
+    const g = c.glow;
+    if (g && !sheet && window.StaffGlow)
+      StaffGlow.draw(ctx, -w / 2 + g.x * w, -h + g.y * h, Math.max(g.r * h, h * 0.03), g.col, g.elem, t, 0.8);
+    ctx.restore();
+  }
+  // the follower under a tap (world px), if any
+  function partyAt(x, y) {
+    if (!partyShown()) return null;
+    for (const p of party) if (Math.abs(x - p.x) < 20 && y < p.y + 6 && y > p.y - WIZ_H) return p;
+    return null;
+  }
+  const yourName = () => {
+    const n = (hero && hero.name) || (chars[wizKeys[wizIdx]] || {}).name || 'wizard';
+    return n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n;
+  };
+  function talkAlly(al) {
+    if (!Party) return;
+    const p = party.find(x => x.al === al);
+    const text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
+    sayFace = al.wizard ? faceSrc(al.key) : 'portraits/small/' + al.key + '.jpg';
+    talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
+    if (p && Math.abs(p.x - wiz.x) > 4) {
+      wiz.face = p.x > wiz.x ? 1 : -1;
+      p.face = -wiz.face;
+    }
+    target = null;
+    showDialog(al.name + (al.wounded ? ', wounded' : ''), text, [{ label: 'Walk on' }]);
+  }
   let found = new Set(),
     inked = null,
     inkStart = new Map(),
@@ -997,6 +1208,7 @@
     });
   }
   function afterBandFight(a, won) {
+    if (won) noteDeed('crew');
     const b = a.e.band,
       st = bandRec(b),
       B = window.ExploreBands.BAND_RULES;
@@ -1528,7 +1740,7 @@
     const foes = (a.e.wizard ? [{ key: a.e.wizard, wizard: true }] : []).concat(
       a.e.foes.map(([key, level]) => ({ key, level }))
     );
-    const fighting = allies.slice();
+    const fighting = fitAllies();
     const text = a.e.band
       ? {
           winTitle: cap(a.e.band.name) + ' Broken',
@@ -1820,20 +2032,18 @@
   }
   // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
   function settleAllies(res) {
-    const fighting = allies.slice();
+    const fighting = fitAllies();
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
       const al = fighting[+u.tag.slice(5)];
       if (!al) return;
-      if (u.out) {
-        allies = allies.filter(x => x !== al);
-        toast(al.name + ' fell. You leave them where they lie.');
-      } else al.hp = u.hp;
+      if (u.out) allyFalls(al);
+      else al.hp = u.hp;
     });
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return allies.map((al, i) => ({
+    return fitAllies().map((al, i) => ({
       key: al.key,
       level: al.level,
       name: al.name,
@@ -2036,10 +2246,8 @@
     (allyHp || []).forEach((hp, i) => {
       const al = fighting[i];
       if (!al) return;
-      if (hp <= 0) {
-        allies = allies.filter(x => x !== al);
-        toast(al.name + ' fell. You leave them where they lie.');
-      } else al.hp = hp;
+      if (hp <= 0) allyFalls(al);
+      else al.hp = hp;
     });
     if (a.e.band) {
       afterBandFight(a, won);
@@ -2703,9 +2911,8 @@
       openSailing(o || {});
     },
     allies: () => allies,
-    addAlly: a => {
-      if (!allies.some(x => x.key === a.key)) allies.push(Object.assign({ level: 0, hp: null }, a));
-    },
+    addAlly: a => joinParty(a),
+    deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
     bodies: () => wizKeys[wizIdx] === 'hero',
     walkTo: (x, y) => {
       wiz.x = x;
@@ -3775,19 +3982,37 @@
           `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
           `<div class="ex-bag-note">${esc(magicLine())}</div>`;
       h += `<div class="ex-bag-note">Wounds carry from fight to fight. Rest at an inn or a gleaner camp, or drink a potion.</div>`;
-      h += `<div class="ex-bag-sec">Allies · ${allies.length} / ${MAX_ALLIES}</div>`;
+      h += `<div class="ex-bag-sec">Your party · ${allies.length} / ${MAX_ALLIES}</div>`;
       h += allies.length
         ? allies
             .map((a, i) => {
               const f = fighters[a.key] || {},
                 mx = allyMax(a);
+              const comp = isCompanion(a),
+                sub = a.wounded
+                  ? 'Wounded: sits out fights till you’ve slept'
+                  : f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key;
               return (
-                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(f.title || f.name || a.key)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
-                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button">${bagConfirm === 'dismiss' + i ? 'Sure?' : 'Send home'}</button></div>`
+                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
+                `<button class="ex-btn" data-act="talkal" data-i="${i}" type="button" title="Talk">💬</button>` +
+                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button" title="${comp ? 'They wait for you at ' + esc(companionHome(a).where) : 'They leave you for good'}">${bagConfirm === 'dismiss' + i ? 'Sure?' : comp ? 'Send home' : 'Let go'}</button></div>`
               );
             })
             .join('')
         : '<div class="ex-bag-empty">Nobody. Wounded gleaners in the ruins may join you.</div>';
+      if (waiting.length) {
+        h += `<div class="ex-bag-sec">Waiting for you</div>`;
+        h += waiting
+          .map((a, i) => {
+            const here = atHome(a),
+              room = allies.length < MAX_ALLIES;
+            return (
+              `<div class="ex-bag-row"><img class="ex-bag-face" src="${faceSrc(a.key)}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>At ${esc(companionHome(a).where)}</small></span>` +
+              `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room ? '' : 'disabled'} title="${!here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            );
+          })
+          .join('');
+      }
     } else {
       const quest = Folk
         ? Folk.journal(folkApi)
@@ -3897,11 +4122,30 @@
           const al = allies[i];
           allies.splice(i, 1);
           bagConfirm = null;
-          toast(al.name + ' heads back to the gate.');
+          if (isCompanion(al)) {
+            waiting.push(al);
+            toast(al.name + ' heads off to wait for you at ' + companionHome(al).where + '.');
+          } else toast(al.name + ' heads back to the gate.');
           renderSpill();
           save();
         } else {
           bagConfirm = 'dismiss' + i;
+        }
+      } else if (a === 'talkal') {
+        const al = allies[+t.dataset.i];
+        if (al) {
+          closeBag();
+          talkAlly(al);
+        }
+        return;
+      } else if (a === 'recall') {
+        const al = waiting[+t.dataset.i];
+        if (al && atHome(al) && allies.length < MAX_ALLIES) {
+          waiting = waiting.filter(x => x !== al);
+          allies.push(al);
+          toast(al.name + ' picks up their pack and falls in beside you.');
+          renderSpill();
+          save();
         }
       } else if (a === 'restart') {
         if (bagConfirm === 'restart') {
@@ -4376,6 +4620,8 @@
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           potions,
           allies,
+          waiting,
+          deeds,
           rescues,
           rooms,
           booksRead,
@@ -4435,6 +4681,10 @@
     if (!s.money) oldGoldToPennies(s);
     potions = s.potions || 0;
     allies = s.allies || [];
+    waiting = s.waiting || [];
+    deeds = s.deeds || [];
+    party = [];
+    trail = [];
     rescues = s.rescues || [];
     rooms = s.rooms || {};
     booksRead = s.booksRead || [];
@@ -4996,6 +5246,7 @@
     const was = q.best ? MINE_RANK.indexOf(q.best) : -1,
       now = MINE_RANK.indexOf(E.name),
       out = [];
+    if (now >= 0) noteDeed('mine_' + now);
     if (now > was) {
       const P = MINE_PRIZE[E.name],
         O = was >= 0 ? MINE_PRIZE[q.best] : { purse: 0, spill: 0 };
@@ -5135,6 +5386,7 @@
   }
   function forestEnd(q, sc) {
     q.years = (q.years || 0) + 1;
+    if (sc.ending) noteDeed('forest_' + sc.ending);
     const was = q.best ? FOREST_RANK.indexOf(q.best) : -1,
       now = FOREST_RANK.indexOf(sc.ending),
       out = [];
@@ -5736,6 +5988,15 @@
         return;
       }
       if (touches.size > 2) return;
+      if (touches.size === 1) {
+        const b = el.cv.getBoundingClientRect(),
+          hit = partyAt(cam.x + (e.clientX - b.left) / zoom, cam.y + (e.clientY - b.top) / zoom);
+        if (hit) {
+          touches.delete(e.pointerId);
+          talkAlly(hit.al);
+          return;
+        }
+      }
       setTarget(e);
       hideSay();
       dragging = true;
@@ -5971,11 +6232,15 @@
     if (o.rings) magic.rings = Math.max(magic.rings || 1, o.rings);
     if (o.skin) magic.skin = true;
     if (o.atk) magic.atk = (magic.atk || 0) + o.atk;
-    if (o.grad) magic.grad = true;
+    if (o.grad) {
+      if (!magic.grad) noteDeed('graduate');
+      magic.grad = true;
+    }
     applyMagic();
     save();
   }
   function graduate(electives) {
+    noteDeed('graduate');
     magic = fullMagic(hero.elem, electives);
     applyMagic();
     save();
@@ -6627,6 +6892,7 @@
       wiz.walk += ((dt * moved) / step) * 10;
       if (moved > 0.1) hideSay();
     }
+    updateParty(dt);
     if (grace > 0) grace -= dt;
     if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -6965,6 +7231,7 @@
       list.push(o);
     }
     list.push({ wiz: true, y: wiz.y });
+    if (partyShown()) party.forEach((p, i) => list.push({ ally: p, i, y: p.y }));
     for (const a of actors)
       if (!a.inFight && a.x > cam.x - 80 && a.x < cam.x + cw + 80 && a.y > cam.y && a.y < cam.y + ch + 120)
         list.push({ actor: a, y: a.y });
@@ -6986,6 +7253,10 @@
       }
       if (o.wiz) {
         drawWizard(t);
+        continue;
+      }
+      if (o.ally) {
+        drawAlly(o.ally, t, o.i);
         continue;
       }
       if (o.actor) {
@@ -7839,6 +8110,10 @@
     _actorIds: () => actors.map(a => a.e.incident || a.e.id),
     _quests: () => quests,
     _allies: () => allies,
+    _waiting: () => waiting,
+    _party: () => party.map(p => ({ key: p.al.key, x: p.x, y: p.y, wounded: !!p.al.wounded })),
+    _talkAlly: i => talkAlly(allies[i]),
+    _deeds: () => deeds,
     _tick: () => Year && Year.tick(folkApi),
     knowAll: () => {
       if (!hero) return false;

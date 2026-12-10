@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Front Lines' Tuskholders, drawn by the user, one figure a picture on flat green
 (sprites/frontline/source/<id>.png): the Tuskholders (warrior, spearman, hunter, Hold-Warden,
-smallholder militia, the war-boar), Hallowmark's warden, captain and crossbowman, the deep dwarves
+smallholder militia, the war-boar), Stillmark's warden, captain and crossbowman, the deep dwarves
 (warden, bolter, delver and the Thane-Warden in a noble's tricorn hood) and Prefect Sallow. Keyed out like the hero figures (tools/cut_hero_figures.py's key_out /
 drop_specks), cropped, 768 px tall, facing right, feet on the bottom edge, into
 sprites/frontline/<id>.png (the files js/placeholders.js names), plus each one's HUD face

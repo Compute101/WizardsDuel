@@ -729,7 +729,7 @@
  "lore": {
   "road": [
    "The Hale Road",
-   "West to Hale, Hallowmark’s capital. Milestones every mile, each carved with a snuffed candle: the sign of the Still Flame."
+   "West to Hale, Stillmark’s capital. Milestones every mile, each carved with a snuffed candle: the sign of the Still Flame."
   ],
   "village": [
    "Sedgecombe",
@@ -737,7 +737,7 @@
   ],
   "chapel": [
    "The Chapel of the Still Flame",
-   "Hallowmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass."
+   "Stillmark’s faith: magic is a fire that eats whoever holds it, and the faithful keep their candles snuffed. Inside, a candle that has never been lit, under glass. Over the door, half chiselled away, an older name for the land: HALLOWMARK. The Still Flame renamed it when it rose to rule the region."
   ],
   "gallows": [
    "The Witch-Finders’ Gallows",
@@ -753,7 +753,7 @@
   ],
   "field": [
    "Barley",
-   "Hallowmark grows grain, field on field of it, and feeds itself and the Pale with it. Not a sack has ever gone east. This autumn the Dominion has come to take it."
+   "Stillmark grows grain, field on field of it, and feeds itself and the Pale with it. Not a sack has ever gone east. This autumn the Dominion has come to take it."
   ],
   "hedgewitch": [
    "A Shuttered Cottage",
@@ -761,11 +761,11 @@
   ],
   "camp": [
    "The Dominion Camp",
-   "Brass and canvas. The Prefect’s tent has a press in it: he prints a new broadsheet every morning. Today’s says HALLOWMARK HARBOURS WITCHES."
+   "Brass and canvas. The Prefect’s tent has a press in it: he prints a new broadsheet every morning. Today’s says STILLMARK HARBOURS WITCHES."
   ],
   "standard": [
    "A Dominion Standard",
-   "The crossed hammers. Six months ago the Dominion and Hallowmark signed a truce under this banner."
+   "The crossed hammers. Six months ago the Dominion and Stillmark signed a truce under this banner."
   ]
  },
  "spawns": {

@@ -1,0 +1,284 @@
+// Your party on the map (docs/companions-design.md, step 2): what your companions say when you talk to them.
+// js/explore.js draws them following you and calls ExploreParty.talk(ally, ctx) when you tap one (or 💬 in the
+// satchel). A companion says, in order: how they are if Wounded, else a word on the last big thing you did that
+// they haven't spoken of yet (a deed, noted by explore.js: graduating, a crew broken, the Moriquende's ending,
+// the Delve's name, Ashgrove), else a line about where you are (by place kind, placeKind). Hirelings (gleaners,
+// the lent badger) have a few lines of their own. {name} is your wizard's name, {me} the speaker's.
+// The later banter step (step 7) will add companion-to-companion talk alongside these.
+(function () {
+  // what sort of place a map is: a room counts as its map, except the inns and taverns
+  const KIND_OF = {
+    wrenford: 'wrenford',
+    hollowmere: 'hollowmere',
+    corvanthe_road: 'road',
+    inn_eynham: 'road',
+    inn_lantern: 'road',
+    inn_copperhythe: 'road',
+    inn_chepstead: 'road',
+    cindergate: 'ruins',
+    heights: 'ruins',
+    spirewatch: 'ruins',
+    collegium: 'ruins',
+    drowned_quarter: 'drowned',
+    quarry_ward: 'ruins',
+    frostmarket: 'ruins',
+    gloamside: 'ruins',
+    crucible: 'wound',
+    drift: 'wound',
+    conductory: 'wound',
+    old_schools: 'wound',
+    sunken_harbour: 'drowned',
+    deep_cut: 'wound',
+    winter_fair: 'wound',
+    necropolis: 'wound',
+    elfhome: 'elfhome',
+    gilden: 'gilden',
+    anvilmoot: 'anvilmoot'
+  };
+  const TAVERNS = ['tavern', 'inn', 'wrenInn', 'wayInn', 'safehouse'];
+  // where a kind with no lines of its own falls back to
+  const FALLBACK = { drowned: 'ruins', wound: 'ruins', tavern: 'any', road: 'any' };
+  function placeKind(map) {
+    if (!map) return 'any';
+    if (map.interior && TAVERNS.includes(map.type)) return 'tavern';
+    const id = String(map.id || '')
+      .replace(/^room:/, '')
+      .split(/[#/]/)[0];
+    if (KIND_OF[id]) return KIND_OF[id];
+    if (/^(tusk_|hallow_|spine_)/.test(id)) return 'march';
+    return 'any';
+  }
+
+  // ── the companions' lines ──
+  const LINES = {
+    sylvara: {
+      wounded: [
+        'I have been cut down before, {name}. The wood taught me to grow back slowly. Let me sleep a night first.',
+        'Not today. Even an old oak leans after a storm. Find us a bed, and I will stand beside you tomorrow.'
+      ],
+      any: [
+        'You walk as if the ground owed you something. It does not. Walk lighter, and it will tell you more.',
+        'Six hundred years, and the world still finds new ways to surprise me. Mostly unpleasant ones.',
+        'Listen. No, not to me. To the birds. When they stop, so should we.'
+      ],
+      wrenford: [
+        'Your scholars are like young saplings: they grow fast and think it is wisdom.',
+        'They planted their gardens in rows here. Rows! As if the green would ever agree to stand in line.',
+        'I studied here once, before there was a here. It was a river crossing and a heron.'
+      ],
+      hollowmere: [
+        'This town eats too fast. Ore in, coin out, and nobody looking up from either.',
+        'The willows on the far bank are dying. The river carries something from the east that they do not like.'
+      ],
+      road: [
+        'Roads are wounds that people keep open on purpose.',
+        'A hare crossed us three times this morning. In my people’s telling, that means nothing at all. I simply liked the hare.'
+      ],
+      ruins: [
+        'Nothing grows here that should. Even the moss is the wrong colour.',
+        'The city screams very quietly, {name}. Can you not hear it? No. Good. It is not a thing to hear twice.',
+        'Your kind built this to last a thousand years. It lasted a morning. Remember that, next time you build.'
+      ],
+      wound: [
+        'Stay close. This close to the Wound, the land forgets which way is up.',
+        'Every tree I have ever loved would wither here. I am trying very hard not to.'
+      ],
+      drowned: ['The water here is not water any more. Do not drink it, and do not let it touch your staff.'],
+      elfhome: [
+        'Home. The Heart Tree has grown a hand’s breadth since I left. Do not tell it I noticed.',
+        'Olwen will say I look tired. Olwen has said I look tired for three centuries.'
+      ],
+      gilden: [
+        'So many ships. Every one of them was a forest once.',
+        'They weigh everything here, even promises. Especially promises.'
+      ],
+      anvilmoot: [
+        'Dwarves. They love stone the way I love trees, and neither of us will ever say so to the other.',
+        'The badgers here are better kept than most kings I have met.'
+      ],
+      tavern: [
+        'Elves do not drink ale. This elf, however, is prepared to make an exception.',
+        'Too many walls and not enough sky. Still, the fire is honest.'
+      ],
+      march: ['This is not our war, {name}. I will not pretend it is, and neither should you.']
+    },
+    durin: {
+      wounded: [
+        'Knocked flat, aye. Stone does that too, and it’s none the worse after a night. Neither am I. Bed, wizard.',
+        'Don’t fuss. A dwarf mends like granite: slow and certain. Find us a bed and I’ll be swinging again by morning.'
+      ],
+      any: [
+        'Keep your eyes on the ground. Rock tells you everything, if you’ve the patience to read it.',
+        'You cast like a quarryman swings: too wide. Close it up.',
+        'My grandmother used to say the mountain remembers every footstep. She also said a lot about ale.'
+      ],
+      wrenford: [
+        'Pretty town. Soft stone, mind. Honey-coloured stuff that weeps in the rain. Wouldn’t hold a stair.',
+        'All these books and not one of them knows how to cut a pillar.',
+        'The scholars keep asking me about runes. I keep telling them: you don’t learn runes, you earn them.'
+      ],
+      hollowmere: [
+        'Torvi’s stall’s here. Best tongs this side of the Anvilfells, and she knows it.',
+        'Ore Road town. Everyone here’s selling something they didn’t dig themselves.'
+      ],
+      road: [
+        'Flat roads make for soft legs. Give me a mountain path any day.',
+        'If we’re stopping, stop by an inn. A dwarf can walk all day on ale. Water, less so.'
+      ],
+      ruins: [
+        'Look at the masonry. Good work, once. Shame what was done to it.',
+        'Those cracks run deeper than the cellars. Mind your feet.',
+        'Stonewakes would love it here. Everything’s broken open.'
+      ],
+      wound: [
+        'The rock here hums. Wrong note. I’d not dig a hole in this for all the heartsilver under the Greyhorn.',
+        'Stay off the edges. Whatever’s down there isn’t stone.'
+      ],
+      elfhome: [
+        'Trees. Very big trees. I’ll be glad to see a ceiling again.',
+        'The elves keep offering me salad. I keep refusing politely. I’m running out of politely.'
+      ],
+      gilden: [
+        'They pay for our ore in paper here. Paper! You can’t hit anything with paper.',
+        'Every merchant in Gilden counts the coins twice. In Stonedeep we count them once and trust the scales.'
+      ],
+      anvilmoot: [
+        'The Great Gate. My great-great-grandsire helped hang that door, so he always said. So did everyone else’s.',
+        'Smell that? Coal smoke and badger. Home, near enough.'
+      ],
+      tavern: [
+        'Now this is a proper room. Fire, a roof and a barrel.',
+        'Your round, wizard. I paid last time. I always paid last time.'
+      ],
+      march: ['Soldiers. I’ve no quarrel with the orcs, and I’ll not pretend otherwise.']
+    },
+    partner: {
+      wounded: [
+        'Ow. Right. That one landed. I’m fine, I just can’t lift my arm. Bed first, heroics after.',
+        'Don’t look at me like that, {name}. I’ve been hit harder by my mum with a ladle. Give me a night.'
+      ],
+      any: [
+        'You ever notice how the quiet bits are the worst? Give me a fight I can see coming.',
+        'I keep thinking about the lectures. Not the content. The benches. I miss benches.',
+        'If you want me to stop talking, just say. Nobody ever has. Nobody ever does.'
+      ],
+      wrenford: [
+        'Feels odd walking about here without an essay due. Good odd.',
+        'Mr Quill still gives me a look in the library. I returned that book. Eventually.',
+        'I could murder a pie from the Covered Market. Just saying. In case you were going that way.'
+      ],
+      hollowmere: [
+        'We used to sell spill here, my family. Widow Coyle’s prices are a crime, but Orme’s are worse.',
+        'This is where the gleaners stock up before the Road. Rope, lamp oil, prayers.'
+      ],
+      road: [
+        'I grew up on this road. Well, on one like it. Every milestone, Mum would say: one more, love, one more.',
+        'Keep an eye on the hedges. Bandits like a hedge.'
+      ],
+      ruins: [
+        'I’ve walked these streets since I was twelve. You never get used to it. You just stop flinching.',
+        'Look, that shop sign. My dad used to buy nails there, before. That’s the sort of thing that gets you.',
+        'Echoes don’t know what they were. That’s the bit I can’t stand.'
+      ],
+      wound: [
+        'This is further in than I’ve ever been. Further than I wanted to be.',
+        'Clem would have studied this. The Wound, I mean. She’d have had notes.'
+      ],
+      drowned: [
+        'Clem’s here somewhere. My sister. Don’t, {name}. I know. I just need to say it out loud.',
+        'She was a first-year. Water, like me. Every puddle here, I look twice.'
+      ],
+      elfhome: [
+        'The elves keep calling me young. I’m nineteen! That’s practically ancient in Wrenford.',
+        'It’s so quiet here you can hear your own thoughts. I don’t like my own thoughts that much.'
+      ],
+      gilden: [
+        'Gilden! I’ve always wanted to see the ships. They’re bigger than I thought. Everything’s bigger than I thought.',
+        'Mind your purse. Not because of thieves. Because of the shops.'
+      ],
+      anvilmoot: ['Badgers you can ride. If my brothers could see me now.'],
+      tavern: [
+        'Winks? Go on. One game. I’ll let you win. I won’t, but I’ll say I will.',
+        'Best thing about an inn: someone else does the cooking.'
+      ],
+      march: ['None of these people asked for this. I know how that feels.']
+    }
+  };
+
+  // what each companion says about the last big thing you did (deeds noted by js/explore.js). Only deeds
+  // that can come after they join: Sylvara joins at the forest's song ending and Durin at a Hold of Renown,
+  // both after Finals, so neither speaks of graduating or of Ashgrove; Wil / Nell join at Ashgrove.
+  const DEEDS = {
+    sylvara: {
+      crew: 'You broke that crew. I hope you left them their lives. Lives grow back; trust does not.',
+      forest_song:
+        'You kept the watch, {name}, and the wood sang for it. I have not heard it sing like that in a hundred years. Thank you.',
+      mine_2:
+        'Durin’s Delve, a Hold of Renown. I am told this is high praise among dwarves. They hide it well.',
+      mine_3: 'A Wonder of the Anvilfells. Even I have heard of you now, and I do not listen to dwarves.'
+    },
+    durin: {
+      crew: 'Saw you break that crew. Clean work. Bit of a mess at the end, but clean.',
+      forest_song: 'The elves are singing about you. Loudly. For hours. Never again, wizard.',
+      forest_endures: 'You kept the trees standing, I hear. Good. Someone has to.',
+      mine_2: 'A Hold of Renown. My name’s on that door now, and yours beside it. I’ll not forget it.',
+      mine_3:
+        'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.'
+    },
+    partner: {
+      graduate:
+        'We did it! Well, you did it. I mostly turned up. But we did it. Drinks are on you, you’re the clever one.',
+      crew: 'That crew! Did you see their faces? I’ll be telling that one for years.',
+      forest_song: 'The elves sang about you. About YOU. I’m never letting you forget it.',
+      forest_fallen: 'Elfhome… I’m sorry, {name}. You did everything you could. I watched.',
+      mine_2: 'A Hold of Renown! Durin cried. He says it was coal dust. It was not coal dust.',
+      mine_3: 'They’re carving your name into a mountain. An actual mountain.',
+      ashgrove:
+        'Thank you. For talking me down. I’d have done it, you know. Opened that door for Clem. I still dream about it.'
+    }
+  };
+
+  // hirelings: a few lines of their own
+  const HIRELINGS = {
+    hold_badger: [
+      '*The badger snuffles your boots, then sneezes.*',
+      '*A low, contented rumble. It smells worms.*'
+    ],
+    any: [
+      'Just glad to be out of that room, wizard. Lead on.',
+      'I can still swing a blade. Don’t count me out yet.',
+      'My old crew left me for dead. You didn’t. That counts for something.'
+    ]
+  };
+
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const fill = (s, c) => s.replace(/\{name\}/g, c.name || 'wizard').replace(/\{me\}/g, c.me || '');
+  // a line for this ally. ctx: {map, name, deeds (newest last), isCompanion}. Marks the deed it spoke of.
+  function talk(al, ctx) {
+    const c = { name: ctx.name, me: al.name };
+    const L = LINES[al.key];
+    if (!L || !ctx.isCompanion) {
+      const H = HIRELINGS[al.key] || HIRELINGS.any;
+      return fill(pick(H), c);
+    }
+    if (al.wounded) return fill(pick(L.wounded), c);
+    // the newest deed they haven't spoken of
+    al.heard = al.heard || [];
+    const D = DEEDS[al.key] || {};
+    const fresh = (ctx.deeds || []).filter(d => !al.heard.includes(d));
+    if (fresh.length) {
+      fresh.forEach(d => al.heard.push(d));
+      for (let i = fresh.length - 1; i >= 0; i--) if (D[fresh[i]]) return fill(D[fresh[i]], c);
+    }
+    let k = placeKind(ctx.map);
+    while (k !== 'any' && !L[k]) k = FALLBACK[k] || 'any';
+    // a place line, now and then a general one, and never the same as last time
+    const pool = (L[k] || []).concat(Math.random() < 0.3 || k === 'any' ? L.any : []);
+    let s = pick(pool);
+    if (pool.length > 1) while (s === al.lastLine) s = pick(pool);
+    al.lastLine = s;
+    return fill(s, c);
+  }
+
+  window.ExploreParty = { talk, placeKind, LINES, DEEDS };
+})();

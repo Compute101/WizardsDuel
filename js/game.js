@@ -7564,8 +7564,8 @@ const FIGHTER_TRAITS = {
   brute: { name: 'Brute', icon: '💪' },
   spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
-// Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
-// Hallowmark keeps in its warded gaols. A fighter can carry any of:
+// Stillmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
+// Stillmark keeps in its warded gaols. A fighter can carry any of:
 //   silence {pct, rounds}: a silence staff; an Attack of his that lands also Silences (Mordant's curse: the
 //     struck wizard's spells fail pct of the time for that many rounds).
 //   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
@@ -7613,7 +7613,7 @@ function silenceStaffHit(who, hit) {
     who
   );
 }
-// A runed blade (a Hallowmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
+// A runed blade (a Stillmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
 // of `blade.elem`. Only a ward stops that part: a Guard turns the steel (`miss 'guard'`) but not the runes, and
 // a skin soaks only blows. A dodge, Vanish or Foresight means the swing never reached, so nothing cuts.
 function runedBladeHit(who, r) {
@@ -9773,7 +9773,7 @@ function executeAction(who, action, cb) {
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
     const st = gs[who];
     if (action.potion && st.potions > 0) {
-      // a Hallowmark potion, drunk behind his guard
+      // a Stillmark potion, drunk behind his guard
       st.potions--;
       const g = gearOf(who) || {};
       addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
@@ -9867,7 +9867,7 @@ function executeAction(who, action, cb) {
             spawnParts(c.tx, c.ty, '#d8c8a0', 8);
           }
         });
-        // Hallowmark's enchanted bolts: a bolt that lands also unravels a magic ward
+        // Stillmark's enchanted bolts: a bolt that lands also unravels a magic ward
         const g = gearOf(who),
           r = res && res[0],
           hit = r && !r.miss ? r.tgt : null;
@@ -11863,7 +11863,7 @@ function aiPhysAction(who, cat, tgt, smart) {
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
 // bladeWard / bladeWardHp: against a runed blade, ward up (weight) while the magic ward is under that much HP
 const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6, bladeWard: 0.3, bladeWardHp: 12 };
-// Foes whose blows carry magic only a ward stops (a Hallowmark captain's runed blade)
+// Foes whose blows carry magic only a ward stops (a Stillmark captain's runed blade)
 function bladeFoes(who) {
   return foesOf(who).filter(f => !gs[f].out && gearOf(f) && gearOf(f).blade);
 }

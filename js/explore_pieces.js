@@ -341,7 +341,7 @@
     amCartShed: 0.55,
     amBuffer: 0.5,
     amBufferAngle: 0.5,
-    // Hallowmark's Stillwater Gaol (sheet 40; tools/mapgen/hallow_gaol.js)
+    // Stillmark's Stillwater Gaol (sheet 40; tools/mapgen/hallow_gaol.js)
     hmGaolWall: 0.5,
     hmGaolGate: 0.55,
     hmCellBlock: 0.5,

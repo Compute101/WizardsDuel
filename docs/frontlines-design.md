@@ -12,7 +12,7 @@ since that's the Spirit-Speakers' traditional dress. And (the user, later): the 
 orcs **magic is mystical**, passed on by word of mouth, never taught in a university; but they're no technological
 laggards: they **mine and smith and make good steel**, skilled craftsmen. So their soldiers wear good steel with
 bone and fur over it. The Dominion attacks them because they aren't human, and above all because they're orcs; the
-wider politics (Hallowmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
+wider politics (Stillmark, Wyrmreach, the deep dwarves, Albra) are in `docs/world-design.md`, "The Mainland's
 politics". They're **vegetable and pig farmers** more than grain
 farmers, and keep **a lot of boars**: **small holdings tended by orc families**. The player should come to feel
 more for the orcs than for the Dominion, which is **harsh and ruled by its creed** (the Brazen Creed; never call it fascist in the game or the docs: too modern a word, the user's rule).
@@ -102,19 +102,19 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
 - `tryPlace` in `tools/mapgen/builder.js` takes `anyGround` so props can stand on bare mud (the Mire).
 - Tests: `FrontLines._state()`, `_go(i)` (fight skirmish i now), `_mission(id)`, `_reset()`.
 
-## Act II: the Hallowmark war (as built, November 2026)
+## Act II: the Stillmark war (as built, November 2026)
 
-The user's idea: **beat the orcs and the Dominion gets carried away and attacks Hallowmark.** "Beaten" means the Dominion makes a territorial gain and scores a victory, not that the orcs are defeated (the user, later): emboldened, it attacks Hallowmark over **a slight** (Hallowmark's envoy wouldn't stand for the Creed at the victory feast in Varrow, and a Hale broadsheet called the Tusk March "a squabble over pigsties"). Hallowmark hates
+The user's idea: **beat the orcs and the Dominion gets carried away and attacks Stillmark.** "Beaten" means the Dominion makes a territorial gain and scores a victory, not that the orcs are defeated (the user, later): emboldened, it attacks Stillmark over **a slight** (Stillmark's envoy wouldn't stand for the Creed at the victory feast in Varrow, and a Hale broadsheet called the Tusk March "a squabble over pigsties"). Stillmark hates
 wizards and shuts every one it finds in **magically warded prisons** (like Spellhold in Baldur's Gate II), where
-they're **forced to make weapons effective against magic**: silence staffs, potions (Hallowmark doesn't mind magical
+they're **forced to make weapons effective against magic**: silence staffs, potions (Stillmark doesn't mind magical
 artifacts, being objects it controls, unlike wizards: a bit hypocritical), magic-resistant armour and enchanted
 crossbow bolts. Its squads have **soldiers with silence staffs and potions**, and **captains in magical armour**.
 
 - **When:** after an Act I ending where the Dominion wins its ground on the March, the Tuskholds pushed back but not defeated (**Hammer of the March** or **The Spirit-Speaker Goes
-  Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Hallowmark war** (`startAct2`): Act I's ending is kept as
+  Home**, `ACT2_AFTER`), the camp offers 📜 **Act II: the Stillmark war** (`startAct2`): Act I's ending is kept as
   `act1`, the squad comes with you healed, and zeal, mercy and notes start again (`act: 2`; `list(s)` gives the
   act's skirmishes, `MISSIONS2`). The Truce and the Turned Coat don't lead there: the Dominion never won.
-- **Hallowmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
+- **Stillmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
   `addStartingGear`, `silenceStaffHit` in `js/game.js`):
   - **Silence staff** (`silence {pct, rounds}`): an Attack of his that lands Silences a wizard (Mordant's curse:
     their spells fail `pct` of the time). 35% until the next round's end (`rounds` 2, as effects tick at round end):
@@ -129,7 +129,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
     that reaches also cuts `dmg` magic that only a ward stops: a Guard turns the steel but not the runes, a skin
     soaks only the blow, and a dodge, Vanish or Foresight means the swing never reached. The AI wards against it
     in a fight of all blows (`aiBladeWard`, `AI_ENCOUNTER.bladeWard` / `bladeWardHp`). A lone wizard is meant to
-    struggle against Hallowmark's anti-magic squads (the user's): against a warden, a crossbowman and a captain
+    struggle against Stillmark's anti-magic squads (the user's): against a warden, a crossbowman and a captain
     about 33% (without the blade about 55%).
 - **Fighters:** `hm_warden` (Long Reach, HP 30, atk 4, silence staff, 1 potion), `hm_crossbow` (At Range, HP 22,
   atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, runed blade 2 Arcane, warded plate 40%, 2 potions). They
@@ -139,7 +139,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
   gallows and notice board), barley fields, woods, and the Dominion's camp in the east. **The Stillwater Gaol**
   (`tools/mapgen/hallow_gaol.js`, 50 × 42): an island in a black mere, a causeway from the south shore to the gate,
   the curtain wall, ward-stones glowing at night, the cell blocks, the chapel, the Workhouse where the prisoners make
-  the gear, the wardens' lodge, the yard. Hallowmark's own gaol pieces wait for art (`has`; low walls, an arch,
+  the gear, the wardens' lodge, the yard. Stillmark's own gaol pieces wait for art (`has`; low walls, an arch,
   slate house backs and plain stones stand in).
 - **Five skirmishes** (`MISSIONS2`): **the Truce-Stone** (the border patrol), **Sedgecombe Green** (Captain
   Isembard Thorne), **the Witch-Finders' Road** (night: Witch-Finder Roderick Vane's column with a prison cart),
@@ -199,20 +199,190 @@ and **you escape through the mountains to the Concord**.
 ## Later: the Front Lines in the open world (the user's plan, not built)
 
 - **Press gangs:** journey into the Brazen Dominion and you're often set on by press gangs. Lose to one and you're
-  **Conscripted**: the three-act campaign starts from there.
+  **Conscripted**: the three-act campaign starts from there. Drafted in detail below ("Plan: getting there from
+  Albra").
 - **Side with the orcs in Act I** (the Turned Coat) and you escape into the Tuskholds, free to explore unharassed,
   and on to Wyrmreach, the dragon country.
-- **The Wardbreaker** leaves Hallowmark open to you once the prisoners have reached Albra, but it's dangerous:
+- **The Wardbreaker** leaves Stillmark open to you once the prisoners have reached Albra, but it's dangerous:
   **witch-finders** roam it, and if they beat you, you're sent to a magical prison, and must **escape in a
   minigame**.
 - The Concord, where Act III ends, is the way on into the south.
+
+## Plan: getting there from Albra (December 2026, a draft to agree, not built)
+
+The user's idea: work the Front Lines into the real game. You sail from Gilden to the Dominion, and on the way
+press gangs come after you. This section turns the "Press gangs" bullet above into steps. **Open questions are
+marked ❓**; each has a suggested answer the user can overrule.
+
+**Decided (the user, December 2026):**
+- **No airships.** The gnomes keep well away from the Dominion for fear of being conscripted themselves (an air mage
+  who can hold up an airship is just what its armies want), so the only way there is by sea. Their airships fly
+  the Long Loop instead, through the Concord and the Tuskholds (`docs/world-design.md`; the Sky Office's fares in
+  `js/explore_gilden.js` changed with it).
+- **Both ways in:** pressed by a gang, or signing up with the recruiter, who then ships you to the front free.
+- **Notice always catches you in the end.**
+- **Albran companions stay in Albra.** The user wants a reason to pick different companions: some are with you
+  in Albra, others only on the Mainland. They all head for Corvanthe in the end, to go into the Wound together,
+  but that's a later chapter.
+
+### The route
+
+**Gilden → (by sea, 5 days) → Brassmouth → (the Brass Road, 3 days) → Varrow → (the March Road, 2 days) →
+Steppegate, the Tusk March front.** All of this is already on the sketch (`docs/world-map.html`: Brassmouth,
+Varrow, Steppegate), and the Narrows Office already quotes Brassmouth (3 crowns 10 shillings, 5 days, "they
+draft wizards there, mind"; `SAILINGS` in `js/explore_gilden.js`, greyed out today). The press gangs live along
+it, so the danger grows the further in you go:
+
+| Leg | Where the press gangs are | How it plays |
+|---|---|---|
+| **At sea** (Gilden → Brassmouth) | a Dominion **pressing cutter** stops the ship and comes aboard to take "Creed-subjects who owe service" (real press gangs did this to merchant ships) | the voyage plays out like a road journey on a new **Mainland sea chart**: the ship's mark crosses the Wolf Sea a leg a day, each leg can roll an event (cutter, Varg raiders, a storm, quiet ones) |
+| **Brassmouth** (the port) | a press gang drinks in the dockside tavern: the **Brass Shilling** trick (a coin in your tankard: drink it and you've "taken the Creed's coin") | a walkable port map with a tavern, the Prefecture's customs shed, a recruiter, a ship home |
+| **The Brass Road / March Road** | gangs on the road and at waystations, worse at night | the existing road system (`js/explore_road.js`) with a new region `dominion` |
+
+### How a press gang meeting goes
+
+Every meeting offers the same few ways out, so the player learns them:
+- **Show your papers.** A Gilden house's **letter of passage** (new: bought or earned from a house you're
+  Trusted with, `docs/gilden-design.md`, standing) makes most gangs let you by: the Dominion doesn't want to
+  annoy its quintessence sellers. The better the standing, the better the letter. Not every gang reads.
+- **Hide what you are.** Stow the staff (a quick check, better with a cloak or a Gilden disguise; a fail means
+  they've seen a wizard, and a wizard is the prize).
+- **Pay them off.** Shillings, more each time, and more for a wizard.
+- **Fight.** A field battle on `bt_road` / `bt_deck` (`fightAway`), the gang being Dominion conscripts in brass
+  with a **press sergeant** and, deeper in, a Prefecture **silence-staff** man (Stillmark's gear already does
+  this, `HALLOW_GEAR`). Winning keeps you free but raises **Notice** (below).
+- **Run** (as on the road).
+
+**With Malachar or Frederick in your party** (the user's, December 2026), a press gang in the Dominion knows who
+travels with you: the sergeant salutes, apologises for troubling the Battle-Mage's (or the Black's) company and
+lets you by. No choice, no fight, and no Notice raised. In practice that's only after the Chains (Malachar) or New
+Chains (Frederick) endings, when they've joined you; it makes going back into the Dominion easy for a loyal
+captain, which is the point.
+
+**Losing a press-gang fight, or failing the tankard trick, means you're Conscripted:** the Front Lines' Act I
+starts, in your real save, with your own hero, on the Tusk March.
+
+### Notice (so it can't be dodged for ever)
+
+Each gang you beat or slip raises the Prefecture's **Notice** of you (saved, `quests.front.notice`). Higher
+Notice means more gangs, stronger ones, and at the top a set piece: **Battle-Mage Malachar** himself comes with
+a full squad, on the battle screen like Ashgrove's finale (`screen:'duel'`), and he is meant to win. The point is
+that the Dominion is a place you can visit but not wander for long; going home lowers Notice again.
+
+### Signing up instead
+
+A **Dominion recruiter** in Gilden (on the quay by the Narrows Office, a brass-buttoned officer) offers a
+battle-mage's commission for good silver and free passage (decided: they carry you to the front for nothing, on a
+Dominion troopship, so no press gangs on the way). Signing skips the press gangs and starts Act I
+straight away, with a little more pay and a little less of the Prefect's suspicion (decided: `zeal` +1 at the start).
+The player who signs is choosing the Dominion's side up front; the story then works to change their mind.
+
+### Companions: two sets (decided)
+
+Albran companions (Sylvara, Durin, Wil / Nell, Clemency…) **don't cross the Narrows**: they stay in Albra and
+you're on your own when you sail. The Mainland has **its own companions**, met there, who in turn don't come back
+to Albra with you (until the Corvanthe chapter, when everyone you've gathered converges on the city to go into the
+Wound). So who you can take depends on which side of the Narrows you're on, and picking them is a real choice.
+
+- **Saved as one list, with a home:** each companion in `allies` gets `home: 'albra' | 'mainland'`; the satchel's
+  Companions tab shows those on your side and lists the others as "waiting in Albra" / "on the Mainland"
+  (greyed out, with a line on where they are). Crossing the Narrows swaps who walks with you.
+- **Mainland companions from the Front Lines** (candidates, ❓ for the user): the **best surviving conscript** of
+  your squad (the one who lived through the most, by name), **Nettle** the hedge-witch's daughter (Act II), a
+  **Tuskhold companion** after the Turned Coat (a hold-warden or one of Urzog's apprentices), **Corra** the deep
+  dwarf after the Deep Stair (Act III), and **Rook**, if the pressed-friend hook is used.
+- **In the campaign itself** your squad is your company; Mainland companions you already have could join the squad
+  as extra seats (❓ or stay out, since you were pressed alone).
+- **The whole companion plan** (what they do on the map and in fights, never dying, homes, regard, and which
+  ending gives which companion) is `docs/companions-design.md`.
+- **Letters home:** Albran companions write now and then while you're away (flavour, and a reminder they're
+  waiting).
+
+### What happens to your things when you're conscripted (decided)
+
+The Prefecture takes your **purse, potions and quintessence (spill)** "into safe keeping": given back if you leave
+on good terms (a discharge, or an ending where you served), lost if you desert or turn coat. Your horse stays at
+the Salt Purse's stable. Your own wizard, HP, magic and wounds carry on into the squad battles (one HP pool, as the
+Moriquende and the Delve do). Too-tired rules apply in camp too, and a night in camp counts as sleep. If you signed
+up, you keep everything.
+
+### Getting home
+
+Each act's ending becomes a way back, so the campaign is a chapter, not a trap:
+- **Act I – Turned Coat** (you side with the orcs): you escape into the Tuskholds (later: explore them and
+  Wyrmreach); for now, a Tuskhold boat takes you home to Gilden from Tuskhaven.
+- **Act I – Chains / Spared** (you serve): Act II offered as now; or (decided) take your discharge, sail home from
+  Brassmouth with your pay.
+- **Act II – the Wardbreaker:** you get the prisoners to Albra yourself (the Pale of Ferryhythe, or Crake's
+  Kittiwake: a reason to run the Narrows again).
+- **Act III – the Deep Stair / the Far Side:** the Concord's coast, a ship home.
+
+Rewards on the way home (pay, a topper or Dominion brass trinket, and for the orc endings a Tuskhold
+companion?) go through the usual `earnTopper` and companions.
+
+### Who points you there (story hooks)
+
+- The **Narrows Office** sells the ticket (buttons no longer greyed out for Brassmouth).
+- **Thessaly** (her house trades with the Dominion), **Joss Hale** or a gleaner in Hollowmere tells of wizards
+  pressed in Brassmouth; a **letter from Rook** (decided), the Wrenford student who was pressed, is the personal
+  hook: go and get them out, and they turn up in your squad.
+- **Frederick and Malachar** both serve the Dominion. Frederick is met in Brassmouth (decided) as a selfish
+  enforcer, not a friendly face. **He doesn't believe in the Creed** (the user's): he's using the Dominion to feed
+  his own lust for magical power, and it uses him because he gets results. He doesn't care what you think of the
+  Creed so long as you're useful to him, so a loyal player gets on with him well enough.
+
+### Build order
+
+1. **The voyage:** a **Mainland sea chart** (a second world map, `maps/world_mainland.json`, drawn by `WorldInk`
+   like Albra's: just the Wolf Sea's south coast, Brassmouth, Varrow, Steppegate at first), passage from the
+   Narrows Office, the recruiter's free troopship, the journey run by the road code at sea (`ROADS` entries with `region:'sea'`, a sea `THREATS`
+   table: pressing cutter, Varg raiders through `Sailing` or a deck fight, storms, quiet things). Arriving drops
+   you in Brassmouth.
+2. **Press gangs:** the meeting dialog (papers, hide, pay, fight, run), the fight on `bt_deck` / `bt_road`, the
+   press sergeant and Dominion conscript fighters (stand-in art registered in `js/placeholders.js`), Notice, and
+   **Conscripted → `startFront()` in the real save** (dropping the separate Test slot's assumptions: the camp
+   needs to know it's a real game and how to leave).
+3. **Brassmouth:** a walkable port map (generator from Gilden's harbour pieces until its own art; the Brass
+   Shilling tavern, the recruiter, the Prefecture's customs shed, a ship home), and the roads to Varrow and the
+   front (Varrow can be a stop with no map at first, like Stonedeep).
+4. **Getting home** from every ending, with rewards and the possessions rule above; **companions by side of the
+   Narrows** (`home` on each ally, the satchel's two lists) and the first Mainland companions from the campaign.
+5. **Hooks:** the recruiter in Gilden, the letter from a pressed friend, Frederick in Brassmouth.
+6. Later: walking Varrow, the Tuskholds after the Turned Coat, Stillmark's witch-finders and the prison escape.
+
+### Art it will want
+
+A Dominion press sergeant and press-gang men (brass, the crossed hammers, cudgels and nets), a recruiter, a
+pressing cutter (sheet 31's ships recoloured would do as a stand-in), Brassmouth's buildings (brass-roofed,
+severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art-prompts.md` once agreed.
+
+### Answered (December 2026)
+
+1. **What's taken when you're pressed:** purse, potions and quintessence, held "in safe keeping" (above).
+2. **When:** after Finals, when the Narrows Office starts selling passage to Brassmouth.
+3. **The sea fight:** a deck fight when the press cutter boards (`bt_deck`), and the sailing minigame as an
+   optional "outrun her" choice.
+4. **Mainland companions:** as `docs/companions-design.md`'s endings table, with **Rook** as the pressed friend
+   whose letter brings you (he turns up in your squad). Mainland companions you already have join the squad as
+   extra seats in later acts. **Later acts split the companions into groups and the story switches between them,
+   in the manner of Final Fantasy VIII** (a planned structure, not built; to be designed with the later acts).
+5. **Signing up** gives `zeal` +1 at the start.
+6. **Discharge after Act I** (Chains or Spared): yes for now. The plan is that you're then free to roam the
+   orcish lands (the Tuskholds, after the campaign, `## Later` above).
+7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care. He uses the
+   Dominion for his own lust for magical power, and it uses him because he gets results.
+8. **Malachar or Frederick in your party:** Dominion press gangs apologise and let you by (above).
+
+**Locked until the Front Lines are done:** the Tuskholds can't be reached by ship or airship (the Sky Office's
+Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the
+only way onto that part of the Mainland before then.
 
 ## Still to do
 
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion
   conscripts in brass and crossed hammers.
-- Reaching it from the story (a Dominion recruiter in Gilden? the Mainland isn't built yet).
-- Hallowmark's own art (above), and a Brazen Dominion conscript look.
+- Reaching it from the story: see "Plan: getting there from Albra".
+- Stillmark's own art (above), and a Brazen Dominion conscript look.
 - More skirmish types: hold a point for N rounds, escort, rescue; objectives beyond "last side standing".
 - Orc morale: smallholders who break and run when their warden falls.
 - Squad control: per-unit orders, or moving them yourself.
@@ -222,7 +392,7 @@ and **you escape through the mountains to the Concord**.
 Every Front Lines figure now has the user's art (`sprites/frontline/source/`, cut by `python3 tools/cut_frontline.py`
 into `sprites/frontline/<id>.png` and `portraits/small/<id>.jpg`; `fighters.json` points at them): the Tuskholds'
 warrior, spearman, hunter, Hold-Warden, smallholder and the war-boar (so the boars now join the fights that call
-for them, `needsArt`); Hallowmark's warden, captain and crossbowman; the deep dwarves' warden, bolter (kneeling, so
+for them, `needsArt`); Stillmark's warden, captain and crossbowman; the deep dwarves' warden, bolter (kneeling, so
 drawn at `spriteHeight` 0.64), delver and **the Thane-Warden** (`deep_thane`, a new fighter with the warden's
 numbers, HP 46: a noble's black tricorn hood and a great hammer, who leads the Deepgate Ambush); and Prefect Sallow,
 full figure and a head-and-shoulders portrait (`portraits/prefect.png`, his face on the Prefect's speeches,

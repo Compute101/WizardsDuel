@@ -136,7 +136,7 @@ Vale (`maps/world.json`); the Remnant Library's wall charts are rendered from it
 airships between regions), each region with its own walking map at today's scale.
 
 **Decided:** the home island is **Albra** (the user's choice, November 2026). Home is an island, across **the Narrows** from the Mainland (a ferry from Ferryhythe?
-lands in Hallowmark?). The Hollow was reversed (see "The Hollow"). The snakemen are **the Sythrae**,
+lands in Stillmark). The Hollow was reversed (see "The Hollow"). The snakemen are **the Sythrae**,
 Gnash's hyena people **the Hrakka**.
 
 **Scale and geography (the second sketch):** the home isle is half its first size and the Mainland
@@ -150,7 +150,7 @@ Sea coast scrub and olives, the Southlands' desert in the rain shadow of **the S
 New on it: **Westholm?** (an island west of the home isle, its Ireland), **the Westmarch?** (the
 Mainland's rainy west coast, open), **the Free Ports?** (a peninsula into the Middle Sea, open), three
 peninsulas (Hierarchy, Free Ports, Wyrmreach), lakes at the Greatspine's feet, and a Nile-like river
-with a delta in the Southlands. Rivers named so far: the Hale? (Hallowmark), the Brass? (the
+with a delta in the Southlands. Rivers named so far: the Hale? (Stillmark), the Brass? (the
 Dominion), the Holy River? (the Hierarchy), the Mourne? (the Gravemarches).
 
 **Third sketch: coastline, the Inner Sea, towns and a day's travel.** Zoomed out so the Mainland
@@ -207,11 +207,12 @@ down **the Ore Road** with the Anvilfells' copper and tin (Copperhythe → Varg'
 big walled ore market → Hollowmere → **Chepstead?**, a big market town where the ore road and the spill road
 meet → Gilden), and goes out to **the Brazen Dominion** (the best customer, paying in silver for its war), on
 **the gnome airships**, overland **through the Tuskholds**, and on **trading ships far and wide**. Never to
-Hallowmark, which would burn it. Gilden pays the Varg pirates a yearly sea-toll.
-- **The gnome airships** never fly over Hallowmark and come **no further north than Gilden**, Albra's only
-  skyport (too dangerous for Wrenford): their northern run crosses the Greatspine to Varrow and Brassmouth, then
-  the Wolf Sea.
-- **The Pale of Ferryhythe:** Hallowmark holds Ferryhythe and a few miles round it, on Albra's own coast, as a
+Stillmark, which would burn it. Gilden pays the Varg pirates a yearly sea-toll.
+- **The gnome airships** never fly over Stillmark and come **no further north than Gilden**, Albra's only
+  skyport (too dangerous for Wrenford): their northern run, **the Long Loop**, crosses the Greatspine to the Concord,
+  goes north through the Tuskholds and over the Wolf Sea. **They never go near the Brazen Dominion** (the user,
+  December 2026): it would conscript their air mages, so the Mainland's war has no airships.
+- **The Pale of Ferryhythe:** Stillmark holds Ferryhythe and a few miles round it, on Albra's own coast, as a
   foothold (for two hundred years). Magic is banned inside the Pale, everyone off the ferry is searched, and no
   airship may land there, which is why they fly on to Gilden.
 
@@ -231,11 +232,11 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 
 | Country | Who | The idea |
 |---|---|---|
-| **Hallowmark?** (just across the Narrows; capital Hale?) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal. An **uneasy truce with the Brazen Dominion** to its east: they despise each other, but each is busy with its own ends (see "The Mainland's politics") |
-| **The Brazen Dominion?** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike, ruled by its creed** (the Brazen Creed, "One Brass, One Will", a Prefect at every officer's elbow); **hires and drafts wizards** into its armies; keeps attacking **the Tuskholds**, because they aren't human, and above all because they're orcs (the Front Lines, docs/frontlines-design.md); an uneasy truce with Hallowmark; trades mostly within its own borders, and with Albra above all for quintessence. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026) |
-| **The Tuskholds?** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | walled towns and family smallholdings (pigs, boars and vegetables more than grain); **skilled craftsmen who mine and smith, and make good steel**: no technological laggards; their own faith (the ancestors and the spiral), and **magic is mystical**, passed on by word of mouth from Spirit-Speaker to apprentice, never taught in a university; their bone and fur is ceremonial, worn over the steel. **Good relations with Wyrmreach**: they don't fight the dragon nation and trade freely with it. They call the Harrow's orcs savages |
-| **Gimbaldry?** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch) |
-| **The Greatspine? and the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. They look like the old Moriquende Mardi's **Mole** dwarves: pale lilac-white skin, pink eyes, black or grey hair, pointed hoods, drab grey or brown for the men and bright for the women (nobles black hoods with a jewelled clasp, their tops stiffened into a tricorn, the king a gold circlet), often a cloth mask over mouth and nose. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing |
+| **Stillmark** (just across the Narrows; capital Hale?; the user's name, December 2026). **Lore:** it was once **Hallowmark**, until the Chapel of the Still Flame rose to rule the region and renamed the land for its faith; the old name survives on older chapel lintels, half chiselled away, and old folk and foreigners still use it) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal. An **uneasy truce with the Brazen Dominion** to its east: they despise each other, but each is busy with its own ends (see "The Mainland's politics") |
+| **The Brazen Dominion** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike, ruled by its creed** (the Brazen Creed, "One Brass, One Will", a Prefect at every officer's elbow); **hires and drafts wizards** into its armies; keeps attacking **the Tuskholds**, because they aren't human, and above all because they're orcs (the Front Lines, docs/frontlines-design.md); an uneasy truce with Stillmark; trades mostly within its own borders, and with Albra above all for quintessence. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026); Frederick for his own ends: he uses the Dominion to feed his lust for magical power, and it uses him because he gets results |
+| **The Tuskholds** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | walled towns and family smallholdings (pigs, boars and vegetables more than grain); **skilled craftsmen who mine and smith, and make good steel**: no technological laggards; their own faith (the ancestors and the spiral), and **magic is mystical**, passed on by word of mouth from Spirit-Speaker to apprentice, never taught in a university; their bone and fur is ceremonial, worn over the steel. **Good relations with Wyrmreach**: they don't fight the dragon nation and trade freely with it. They call the Harrow's orcs savages |
+| **Gimbaldry** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch) |
+| **The Greatspine** and **the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. They look like the old Moriquende Mardi's **Mole** dwarves: pale lilac-white skin, pink eyes, black or grey hair, pointed hoods, drab grey or brown for the men and bright for the women (nobles black hoods with a jewelled clasp, their tops stiffened into a tricorn, the king a gold circlet), often a cloth mask over mouth and nose. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing |
 | **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields and guard the roads |
 | **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **drow**: dark elves, purple skin, pale hair | a twilight forest over deep caverns |
 | **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages |
@@ -248,23 +249,26 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 Kept light on purpose: the user doesn't want to go deep into WW2-style politics, just enough realpolitik to give
 the world a shape and a few quests.
 - **The Brazen Dominion** attacks the Tuskholds whenever it can, because they aren't human and, above all, because
-  they're orcs. It despises **Hallowmark**, which despises it back, but the two keep an uneasy truce while each
+  they're orcs. It despises **Stillmark**, which despises it back, but the two keep an uneasy truce while each
   pursues its own ends. It dislikes the **deep dwarves** too, but their trapped mountains to its south aren't worth
   crossing. It trades mostly within its own borders, and with **Albra**, above all for quintessence.
 - **The Tuskholds** and **Wyrmreach** are on good terms: no fighting, free trade.
-- **Hallowmark's gaols:** Hallowmark shuts every wizard it finds in magically warded prisons (Stillwater, on a mere
+- **Stillmark's gaols:** Stillmark shuts every wizard it finds in magically warded prisons (Stillwater, on a mere
   east of Hale, is the great one; like Spellhold in Baldur's Gate II) and makes them craft weapons against magic:
   silence staffs, enchanted crossbow bolts, warded plate and potions. It has no quarrel with magical *objects*, which
   it controls, only with wizards, which it can't: a bit hypocritical. Its faith is the **Still Flame** (magic is a
   fire that eats whoever holds it; the faithful keep their candles snuffed). If the Dominion wins ground from the Tuskholds (a victory, not
-  their defeat) it gets carried away and breaks its truce with Hallowmark over a slight (the Front Lines' Act II, `docs/frontlines-design.md`).
+  their defeat) it gets carried away and breaks its truce with Stillmark over a slight (the Front Lines' Act II, `docs/frontlines-design.md`).
 - **The Greatspine sortie:** carried further by its hubris, the Dominion marches an army south through the deep
   dwarves' Greatspine to seize a foothold in the **Concord**. The deep dwarves' traps and an earthquake-trap send
   most of it into a ravine (the Front Lines' Act III). Later plans: press gangs in the Dominion that conscript you
   into the campaign, the Tuskholds and Wyrmreach open to you if you went over to the orcs, and witch-finders and a
-  prison-escape minigame in Hallowmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
+  prison-escape minigame in Stillmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
+- **Companions on each side of the Narrows** (the user, December 2026): companions met in Albra stay in Albra,
+  and the Mainland has its own, so who you can take depends on where you are. Everyone gathers at Corvanthe in a
+  later chapter, to go into the Wound together (`docs/frontlines-design.md`, "Companions: two sets").
 - **A subplot for later (a quest, not a war):** the Dominion plans to invade Albra anyway, believing nobody will
   really resist. The player finds out and foils it somehow, for instance by **sinking their ships** (a fleet
   gathering in a Dominion port, or crossing the Narrows; Gilden, Captain Crake and the sailing minigame are the
