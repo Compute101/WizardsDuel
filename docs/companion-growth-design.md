@@ -48,7 +48,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 | **Sylvara** | Earth and Air; **Regen** (heal) | her path of six lessons (below); Ice, Lightning, Arcane only from a teacher, at a high price | Fire, Dark |
 | **Durin** | Earth and Fire (the forge); **Bedrock** | his path of six lessons (below); the rest only from a teacher, at a high price | Lightning, Air |
 | **Wil / Nell** | their own element (your barred one) and one elective, inner and middle rings; **Spellfist** (below) | their path of six lessons (below) | their own barred element (your home one) |
-| **Mainland companions** | the same rule: two elements, one ability | as above | their bans |
+| **Mainland companions** | the same rule: two elements, one ability (set aside for now: the Albran ones first) | as above | their bans |
 
 - ❓ **Common abilities** (the hide, Cleanse, Seal): suggested learnt like anything else, except where the hide *is*
   the character and is their one ability. Seal Ward comes free with any Protection element (it's how wards work,
@@ -80,9 +80,9 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 ## XP and readiness
 
 - **XP from:** quests (the most: 40–150 by size), story deeds (`deeds`: 50), won fights (10, +5 a foe level above
-  theirs; nothing for a fight far beneath them). ❓ Numbers to tune.
+  theirs; nothing for a fight far beneath them). Numbers to tune to the game once it's more fleshed out (the user's call).
 - **Ready to learn:** when a companion's unspent XP reaches the next lesson's cost, they say so (a line when you
-  talk to them, a mark in the satchel's Party tab). Lesson costs rise: 100, 150, 200, 250, … ❓
+  talk to them, a mark in the satchel's Party tab). Lesson costs rise: 100, 150, 200, 250, … (tuned later, with the XP).
 - **Levels follow lessons:** Veteran after 2 lessons, Elite after 4, Champion after 6 (decided: the end of the path) (`SURVIVAL_LEVELS`, the HP
   boost as now). This replaces `COMPANION_WINS`; wins become XP.
 - Spending is the player's choice: XP can be saved for a dearer lesson.
@@ -99,21 +99,20 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 
 ## How they learn
 
-A companion who's ready leaves the party to learn and is gone for some in-game days (a day is `DAY_MS`, 16 minutes
-of play). While away they're listed in the satchel as "Studying at …, back in n days"; when they're done they wait
-there (like a companion sent home) and you walk there to collect them. ❓ Calling one back early: allowed, but the
-lesson's lost (the XP isn't).
+A companion who's ready leaves the party to learn. **Every lesson takes a week of game time and a day of real time**
+(decided; a game day is `DAY_MS`, 16 minutes of play; ❓ read as both: done once seven game days have passed *and*
+a real day, like the badger cubs' real days, so sleeping seven nights in a row doesn't skip it). While away
+they're listed in the satchel as "Studying at …, back in n days"; when they're done they wait there (like a
+companion sent home) and you walk there to collect them. **No calling them back early** (decided).
 
-- **From a teacher (an NPC):** costs money and time (2–3 days ❓), any element they're allowed. Teachers are places
+- **From a teacher (an NPC):** costs money, any element they're allowed. Teachers are places
   to visit and quest hooks: the Wrenford lecturers for elements (Professor Thorley's lecture list), Weizan for outer
   rings, Essyllt at Elfhome's Healing House for healing, a runesmith at Anvilmoot for Stonehide, Fizzwick for
   Cleanse. Prices in shillings to a crown or two.
-- **Self-taught:** free but slower (5–6 days ❓), and only their preferred elements and their own abilities. They
+- **Self-taught:** free, but only their preferred elements and their own abilities. They
   go home to do it.
-- **From each other:** both companions leave (the party may be you alone, with hirelings, for a while); 3–4 days
-  ❓. The teacher must know it. Only elements, outer rings and common abilities: **signatures are never taught**
-  (Sylvara can't give Durin Regen). ❓ Or a taught signature arrives one ring weaker until trained; suggested no,
-  to keep each companion distinct.
+- **From each other:** both companions leave (the party may be you alone, with hirelings, for a while). The teacher must know it. Only elements, outer rings and common abilities: **signatures are never taught**
+  (Sylvara can't give Durin Regen), to keep each companion distinct.
 - **Hirelings never learn.** Gleaners and the lent badger stay as they are.
 
 ## Reliability
@@ -121,7 +120,7 @@ lesson's lost (the XP isn't).
 Built on the step 4 odds, but split three ways:
 - **Level:** +3% a level (was +5%), so level alone stays useful but isn't everything.
 - **Preferred elements:** each companion has one or two (Sylvara Earth and Air, Durin Earth). +8% in them, −5% in
-  anything else ❓. They also learn their preferred elements faster.
+  anything else (tuned to the game later). They also learn their preferred elements faster.
 - **Mastery of each spell** (shown as pips on the spell book): Fresh −10%, Practised 0, Drilled +5%, Mastered
   +10%. A new spell starts Fresh.
   - **By use:** casts in fights that count (won, and foes at their level or above) move a spell from Fresh to
