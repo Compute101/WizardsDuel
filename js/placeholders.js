@@ -654,6 +654,34 @@
       standIn: 'boat',
       usedBy: 'tools/mapgen/wrenford.js'
     },
+    // ── The Front Lines' companions (js/front_lines.js COMP_DEFS, docs/companions-design.md step 5) ──
+    {
+      id: 'fl_speaker',
+      kind: 'person',
+      what: "a young Spirit-Speaker of Hollin Hold, Urzog's apprentice: an orc woman in a Spirit-Speaker's traditional dress, a bog-oak staff",
+      file: 'sprites/frontline/fl_speaker.png',
+      face: 'portraits/small/fl_speaker.jpg',
+      standIn: 'Urzog (sprites/frontline/urzog.png)',
+      usedBy: 'js/front_lines.js (the Turned Coat ending), Explore companions'
+    },
+    {
+      id: 'fl_staffmaker',
+      kind: 'person',
+      what: 'Abner Quist, the old staff-maker of Stillwater Gaol: burnt fingers, a prisoner’s smock, a bundle of broken silence staffs',
+      file: 'sprites/frontline/fl_staffmaker.png',
+      face: 'portraits/small/fl_staffmaker.jpg',
+      standIn: "Mr Quill's figure (sprites/folk/keeper.png)",
+      usedBy: 'js/front_lines.js (the Open Gaol and Wardbreaker endings), Explore companions'
+    },
+    {
+      id: 'fl_hedgewitch',
+      kind: 'person',
+      what: "Rue Hallam, hedge-witch of Sedgecombe, Nettle's mother: herbs in her hat, a basket of simples",
+      file: 'sprites/frontline/fl_hedgewitch.png',
+      face: 'portraits/small/fl_hedgewitch.jpg',
+      standIn: "Widow Coyle's figure (sprites/folk/dealer.png)",
+      usedBy: 'js/front_lines.js (the Wardbreaker ending, Nettle sent to Hollin), Explore companions'
+    },
     // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
     // the Tuskholders: settled orcs, skilled smiths, with a standing host of real soldiers in good steel under
     // ceremonial bone and fur, well made and well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the

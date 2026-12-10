@@ -368,7 +368,8 @@
   const HOMES = {
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
-    anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] } // Gate Square (Stonedeep has no map yet)
+    anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
@@ -376,6 +377,10 @@
     durin: { homes: ['anvilmoot', 'wrenford'] },
     partner: { homes: ['wrenford'] }
   };
+  // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
+  // is their only home
+  if (window.FrontLines && FrontLines.COMPANIONS)
+    FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
   const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
@@ -476,6 +481,21 @@
   function talkWaiting(n) {
     const al = waitingOf(n);
     if (!al) return;
+    if (al.sulk && Talk) {
+      if (regardOf(al.key) < Talk.BACK_AT) {
+        showDialog(
+          al.name + ' · ' + regardWord(al.key),
+          fillTalk(Talk.pick(Talk.SULK[al.key] || Talk.SULK.any), al.name),
+          giftChoices(al).concat([{ label: 'Leave them be' }])
+        );
+        return;
+      }
+      delete al.sulk;
+      showDialog(al.name, fillTalk(Talk.BACK[al.key] || Talk.BACK.any, al.name), [
+        { label: 'Go on', fn: () => talkWaiting(n) }
+      ]);
+      return;
+    }
     const line = Party
       ? Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: true, waiting: true })
       : '';
@@ -509,6 +529,17 @@
       ch.push({ label: 'Your party is full (let someone go first)', disabled: true });
     ch.push({ label: 'Wait here for now' });
     showDialog(al.name, line, ch);
+  }
+  // a night's sleep: the Wounded are on their feet again, those waiting at a home too
+  function mendWounded() {
+    allies.forEach(a => {
+      if (a.wounded) {
+        a.wounded = false;
+        toast(a.name + ' is on their feet again.');
+      }
+    });
+    waiting.forEach(a => (a.wounded = false));
+    gifted = {}; // a new day: a gift will be welcome again
   }
   // join the party, or, a companion when the party's full, wait at their home
   function joinParty(a) {
@@ -552,13 +583,234 @@
     deeds = deeds.filter(d => d !== id);
     deeds.push(id);
     if (deeds.length > 12) deeds.shift();
+    approve(id);
+  }
+  // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
+  // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
+  // notice, each in a short line ("Malachar approves. “Good.”"). At −5 one leaves for home and won't come back
+  // till it's −3 or better; gifts (one each between sleeps) raise it, but only as far as Warm.
+  const Talk = window.CompanionTalk || null;
+  let regard = {}, // companion key → −5..5 (saved)
+    gifted = {}; // given a gift since the last sleep
+  const regardOf = k => regard[k] || 0;
+  const regardWord = k => (Talk ? Talk.word(regardOf(k)) : '');
+  const nameOfKey = k => {
+    const a = allies.concat(waiting).find(x => x.key === k);
+    return a ? a.name : k === 'partner' ? 'your partner' : (chars[k] || {}).name || k;
+  };
+  const fillTalk = (s, me) =>
+    s
+      .replace(/\{name\}/g, yourName())
+      .replace(/\{partner\}/g, nameOfKey('partner'))
+      .replace(/\{me\}/g, me || '');
+  function shiftRegard(al, d) {
+    const was = regardOf(al.key),
+      now = Math.max(Talk.MIN, Math.min(Talk.MAX, was + d));
+    regard[al.key] = now;
+    if (now <= Talk.LEAVE_AT && allies.includes(al)) walkOut(al);
+    return now - was;
+  }
+  function approve(tag) {
+    if (!Talk || !tag) return;
+    let any = false;
+    allies.filter(isCompanion).forEach(al => {
+      const d = Talk.taste(al.key, tag);
+      if (!d) return;
+      any = true;
+      const line = Talk.react(al.key, tag, d);
+      toast(
+        al.name +
+          (d > 1
+            ? ' approves greatly.'
+            : d > 0
+              ? ' approves.'
+              : d < -1
+                ? ' disapproves greatly.'
+                : ' disapproves.') +
+          (line ? ' “' + fillTalk(line, al.name) + '”' : '')
+      );
+      shiftRegard(al, d);
+    });
+    if (any) banterNudge(tag === 'zeal' || tag === 'mercy' ? tag : 'deed');
+  }
+  // fed up: off home, and sulking there till you've made it up
+  function walkOut(al) {
+    al.sulk = true;
+    sendHome(al, true);
+    toast(
+      al.name +
+        ' leaves you for ' +
+        HOMES[al.at].name +
+        '. “' +
+        fillTalk((Talk.LEAVE[al.key] || 'I’m done.').replace(/\{name\}/g, yourName()), al.name) +
+        '”'
+    );
+    placeWaiting();
+  }
+  // gifts they'd like that you could give now: {id, label, give()}
+  const ALE_PRICE = 4; // pennies, a pint at the bar
+  function giftsFor(al) {
+    const G = Talk && Talk.GIFTS[al.key];
+    if (!G) return [];
+    const out = [];
+    G.likes.forEach(id => {
+      if (id === 'potion' && allPotions() > 0)
+        out.push({ label: 'Give a potion', give: () => takePotions(1) });
+      else if (id === 'ale' && Party && Party.placeKind(MAP) === 'tavern' && purse >= ALE_PRICE)
+        out.push({
+          label: 'Buy them a pint (' + Money.short(ALE_PRICE) + ')',
+          give: () => (purse -= ALE_PRICE)
+        });
+      else if (id.startsWith('spill:')) {
+        const e = id.slice(6);
+        if ((spill[e] || 0) > 0)
+          out.push({ label: 'Give a piece of ' + SPILL[e][0], give: () => (spill[e] -= 1) });
+      }
+    });
+    return out;
+  }
+  function giveGift(al, g) {
+    g.give();
+    gifted[al.key] = true;
+    if (regardOf(al.key) < Talk.GIFT_CAP) shiftRegard(al, 1);
+    if (al.sulk && regardOf(al.key) >= Talk.BACK_AT) delete al.sulk;
+    sayFace = allyFace(al);
+    showDialog(
+      al.name + ' · ' + regardWord(al.key),
+      fillTalk(Talk.pick(Talk.GIFTS[al.key].thanks), al.name),
+      [{ label: 'Walk on' }]
+    );
+    renderSpill();
+    save();
+  }
+  // gift choices for a dialog (none if they've had one since you last slept)
+  function giftChoices(al) {
+    if (!Talk || gifted[al.key]) return [];
+    return giftsFor(al).map(g => ({ label: '🎁 ' + g.label, fn: () => giveGift(al, g) }));
+  }
+  // ── Banter (step 7): companions talk to each other as you walk, a speech bubble over each in turn. Each pair's
+  // thread (js/companion_talk.js) runs in order; one exchange every BANTER.every seconds of walking with two
+  // companions, sooner after something's happened (a fight won, a choice they noticed). What was said is kept
+  // in the satchel (overheard), in case you missed it.
+  const BANTER = { first: 40, every: 150, nudge: 6, fresh: 180, gap: 450, line: 2000, perChar: 55 };
+  let talked = {}, // pair → exchanges done (saved)
+    overheard = [], // the last few exchanges, newest first (saved)
+    banter = null, // {lines:[[who,text]], i, at}
+    banterT = BANTER.first,
+    lastEvent = null; // {tag, at}
+  function banterNudge(tag) {
+    lastEvent = { tag, at: performance.now() };
+    banterT = Math.min(banterT, BANTER.nudge);
+  }
+  const lineMs = l => BANTER.line + l[1].length * BANTER.perChar;
+  function updateBanter(dt) {
+    if (!Talk) return;
+    const shown = partyShown() && el.say && el.say.hidden && !worldOpen;
+    if (banter) {
+      const now = performance.now();
+      if (!shown) {
+        banter.at = now; // hold the line till they're back in view
+        return;
+      }
+      if (now - banter.at > lineMs(banter.lines[banter.i]) + BANTER.gap) {
+        banter.i++;
+        banter.at = now;
+        if (banter.i >= banter.lines.length) banter = null;
+      }
+      return;
+    }
+    const here = allies.filter(isCompanion);
+    if (!shown || here.length < 2) return;
+    if ((banterT -= dt) > 0) return;
+    banterT = BANTER.every * (0.8 + Math.random() * 0.4);
+    const ev = lastEvent && performance.now() - lastEvent.at < BANTER.fresh * 1000 ? lastEvent.tag : null;
+    const n = Talk.next(
+      {
+        present: here.map(a => a.key),
+        place: Party ? Party.placeKind(MAP) : 'any',
+        after: ev,
+        night: darkness() > 0.5
+      },
+      talked
+    );
+    if (!n) return;
+    talked[n.pair] = n.n + 1;
+    if (ev && n.entry.when && n.entry.when.after) lastEvent = null; // that event's been spoken of
+    const lines = n.entry.lines.map(([who, text]) => [who, fillTalk(text, nameOfKey(who))]);
+    banter = { lines, i: 0, at: performance.now() };
+    overheard.unshift({ lines });
+    if (overheard.length > 8) overheard.pop();
+    save();
+  }
+  // where a speaker stands: a follower, or you
+  function speakerAt(who) {
+    if (who === 'you') return { x: wiz.x, y: wiz.y, h: WIZ_H * (MAP.people || 1) };
+    const p = party.find(q => q.al.key === who);
+    if (!p) return null;
+    const c = allyDef(p.al) || {};
+    return { x: p.x, y: p.y, h: WIZ_H * (c.spriteHeight || 1) * (MAP.people || 1) };
+  }
+  // the bubble: wrapped to BUBBLE_W screen px, at the greetings' size, kept on screen
+  const BUBBLE_W = 230;
+  function drawBanter(cw) {
+    if (!banter || !partyShown()) return;
+    const [who, text] = banter.lines[banter.i],
+      sp = speakerAt(who);
+    if (!sp) return;
+    const age = performance.now() - banter.at,
+      a = Math.max(0, Math.min(1, age / 200, (lineMs(banter.lines[banter.i]) - age) / 300));
+    if (a <= 0) return;
+    const k = 1 / zoom,
+      fs = GREET_PX * k,
+      pad = 7 * k,
+      maxW = BUBBLE_W * k;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `${fs.toFixed(2)}px Cinzel, serif`;
+    const rows = [];
+    let row = '';
+    for (const w of text.split(' ')) {
+      const t = row ? row + ' ' + w : w;
+      if (row && ctx.measureText(t).width > maxW) {
+        rows.push(row);
+        row = w;
+      } else row = t;
+    }
+    if (row) rows.push(row);
+    const lh = fs * 1.25,
+      tw = Math.max(...rows.map(r => ctx.measureText(r).width)) + pad * 2,
+      bh = rows.length * lh + pad * 1.4;
+    const bx = Math.max(cam.x + tw / 2 + 4 * k, Math.min(cam.x + cw - tw / 2 - 4 * k, sp.x)),
+      by = Math.max(cam.y + bh + 4 * k, sp.y - sp.h - 8 * k);
+    ctx.fillStyle = who === 'you' ? 'rgba(230,240,255,0.95)' : 'rgba(250,240,215,0.95)';
+    ctx.strokeStyle = 'rgba(60,40,20,0.85)';
+    ctx.lineWidth = 1.5 * k;
+    ctx.beginPath();
+    ctx.rect(bx - tw / 2, by - bh, tw, bh);
+    ctx.fill();
+    ctx.stroke();
+    const tx = Math.max(bx - tw / 2 + 8 * k, Math.min(bx + tw / 2 - 8 * k, sp.x));
+    ctx.beginPath();
+    ctx.moveTo(tx - 5 * k, by);
+    ctx.lineTo(tx + 5 * k, by);
+    ctx.lineTo(tx, by + 7 * k);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#3a2810';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    rows.forEach((r, i) => ctx.fillText(r, bx, by - bh + pad * 0.7 + lh * (i + 0.5)));
+    ctx.restore();
   }
   const PARTY_GAP = 46, // px of your trail between each follower
     PARTY_LIMP = 28; // a Wounded one hangs this much further back
   let party = [], // {al, x, y, face, walk, moving, map}
     trail = []; // where you've walked, newest first
   const partyImgs = {};
-  const allyDef = al => (al.wizard ? chars[al.key] : fighters[al.key]) || null;
+  // a fighter companion (a hold-warden, your sergeant) has a key of its own and its fighter in `base`
+  const bodyKey = al => al.base || al.key;
+  const allyDef = al => (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null;
+  const allyFace = al => (al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg');
   function allyImg(al) {
     const c = allyDef(al),
       src = c && c.sprite;
@@ -689,14 +941,19 @@
     if (!Party) return;
     const p = party.find(x => x.al === al);
     const text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
-    sayFace = al.wizard ? faceSrc(al.key) : 'portraits/small/' + al.key + '.jpg';
+    sayFace = allyFace(al);
     talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
     if (p && Math.abs(p.x - wiz.x) > 4) {
       wiz.face = p.x > wiz.x ? 1 : -1;
       p.face = -wiz.face;
     }
     target = null;
-    showDialog(al.name + (al.wounded ? ', wounded' : ''), text, [{ label: 'Walk on' }]);
+    const comp = isCompanion(al);
+    showDialog(
+      al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
+      text,
+      (comp ? giftChoices(al) : []).concat([{ label: 'Walk on' }])
+    );
   }
   let found = new Set(),
     inked = null,
@@ -2205,12 +2462,15 @@
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
-    if (res.won && !res.aborted) growAllies(fought);
+    if (res.won && !res.aborted) {
+      growAllies(fought);
+      if (fought.length) banterNudge('fight');
+    }
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
     return fitAllies().map((al, i) => ({
-      key: al.key,
+      key: bodyKey(al),
       level: al.level,
       name: al.name,
       hp: al.hp,
@@ -2340,6 +2600,7 @@
             vit[key] = res.won
               ? Math.max(1, Math.round(res.heroHp))
               : Math.max(1, Math.round(maxHp(key) * 0.25));
+          if (res.aborted !== 'failed' && res.aborted !== 'left') settleAllies(res); // your companions' wounds
           renderHp();
           syncMusic();
           save();
@@ -3083,6 +3344,7 @@
       renderHp();
       save();
     },
+    mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
     addSpill: (e, n) => {
       spill[e] = (spill[e] || 0) + n;
@@ -3162,6 +3424,20 @@
       chars[key] = d;
       if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = d;
     },
+    // a companion joins you (or waits at their home if your party is full): {key, name, wizard, base, level}
+    joinCompanion: a => {
+      joinParty(a);
+      renderSpill();
+      save();
+    },
+    // your party's fighting allies as field-battle units, beside the tile you give
+    // `units` are those already placed, so nobody starts on someone else's tile
+    partyUnits: (tx, ty, units = []) => {
+      const taken = new Set(units.map(u => u.tx + ',' + u.ty));
+      return allyUnits({ tx, ty }).map(u => Object.assign(u, freeTile(u.tx, u.ty, taken)));
+    },
+    freeSpot: (tx, ty, units = []) => freeTile(tx, ty, new Set(units.map(u => u.tx + ',' + u.ty))),
+    inParty: key => allies.some(a => a.key === key) || waiting.some(a => a.key === key),
     hero: () => hero,
     heroDef: rec => (window.ExploreHero ? window.ExploreHero.def(rec) : Promise.resolve(null)),
     reveal: id => {
@@ -3179,6 +3455,8 @@
     allies: () => allies,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
+    approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
+    regard: key => regardOf(key),
     bodies: () => wizKeys[wizIdx] === 'hero',
     walkTo: (x, y) => {
       wiz.x = x;
@@ -4015,7 +4293,7 @@
   const NPC_SPRITE = { wenna: 'sprites/echoes/fire_weak.png', lamplighter: 'sprites/echoes/air_weak.png' }; // stand-ins until their own art
   const NPC_FACE = { wenna: 'echo_fire_weak', lamplighter: 'echo_air_weak' }; // ditto
   function npcFace(n) {
-    if (n.comp) return faceSrc(n.comp);
+    if (n.comp) return waitingOf(n) ? allyFace(waitingOf(n)) : faceSrc(n.comp);
     if (fatBulldog(n)) return FAT_BULLDOG.face;
     if (Folk && Folk.knows(n.role)) return Folk.face(n, folkApi);
     const k = n.role === 'wounded' ? (MAP.ev || {}).key : NPC_FACE[n.role];
@@ -4253,7 +4531,9 @@
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
       return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
     }
-    const f = fighters[a.key];
+    const k = bodyKey(a),
+      f = fighters[k];
+    if (f && a.level && typeof fighterCfg === 'function') return fighterCfg(k, a.level).hp; // a fighter grows by level
     return f ? f.hp : 30;
   }
   function openBag(tab) {
@@ -4356,6 +4636,21 @@
       }
       const B = window.ExploreRooms.BOOKS,
         read = B.filter(b => booksRead.includes(b.id));
+      // companions' banter you've overheard on the road (newest first)
+      if (overheard.length)
+        h +=
+          `<div class="ex-bag-sec">Overheard</div>` +
+          overheard
+            .slice(0, 4)
+            .map(
+              o =>
+                `<div class="ex-bag-task">` +
+                o.lines
+                  .map(([w, t]) => `<b>${esc(w === 'you' ? yourName() : nameOfKey(w))}:</b> ${esc(t)}`)
+                  .join('<br>') +
+                `</div>`
+            )
+            .join('');
       h += `<div class="ex-bag-sec">Lore · ${read.length} / ${B.length}</div>`;
       if (bagRead) {
         const b = B.find(x => x.id === bagRead);
@@ -4471,7 +4766,7 @@
   // their belt as four pips, and while you're putting something on a belt (invGive) they glow to be tapped
   function partyFaces(packTab) {
     const key = wizKeys[wizIdx];
-    const faceOfAlly = a => (a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg');
+    const faceOfAlly = a => esc(allyFace(a));
     const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
     const pips = b => (packTab ? `<u>${b.map(x => `<s class="${x ? 'f' : ''}"></s>`).join('')}</u>` : '');
     const cls = (w, b) =>
@@ -4495,7 +4790,7 @@
   function renderInventory() {
     const key = wizKeys[wizIdx],
       al = invWho < 0 ? null : allies[invWho];
-    const faceOfAlly = a => (a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg');
+    const faceOfAlly = a => esc(allyFace(a));
     const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
     const party = partyFaces(false);
     // who: name, title, HP, how they are
@@ -4540,15 +4835,16 @@
           ['Robes', '', '']
         ];
     } else {
-      const f = fighters[al.key] || {};
+      const f = fighters[bodyKey(al)] || {};
       name = al.name;
       const comp = isCompanion(al);
       title =
         (comp && al.level ? levelName(al.level) + ' · ' : '') +
-        (al.wizard ? (chars[al.key] || {}).title || '' : f.title || f.name || '');
+        (al.wizard ? (chars[al.key] || {}).title || '' : f.title || f.name || '') +
+        (comp && Talk ? ' · ' + regardWord(al.key) : '');
       mx = allyMax(al);
       hp = al.hp == null ? mx : al.hp;
-      fig = figureOf(al.key, !al.wizard);
+      fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       gear = [
         ['Staff', '', ''],
@@ -4606,8 +4902,8 @@
           const here = atHome(a),
             room = allies.length < MAX_ALLIES;
           return (
-            `<div class="iv-wait"><img src="${faceSrc(a.key)}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}</small></span>` +
-            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room ? '' : 'disabled'} title="${!here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
           );
         })
         .join('');
@@ -4749,7 +5045,7 @@
         return;
       } else if (a === 'recall') {
         const al = waiting[+t.dataset.i];
-        if (al && atHome(al) && allies.length < MAX_ALLIES) {
+        if (al && atHome(al) && allies.length < MAX_ALLIES && !al.sulk) {
           bringAlong(al);
           renderSpill();
           save();
@@ -5231,6 +5527,10 @@
           waiting,
           deeds,
           leading,
+          regard,
+          talked,
+          overheard,
+          gifted,
           rescues,
           rooms,
           booksRead,
@@ -5293,6 +5593,12 @@
     waiting = s.waiting || [];
     deeds = s.deeds || [];
     leading = s.leading || {};
+    regard = s.regard || {};
+    talked = s.talked || {};
+    overheard = s.overheard || [];
+    gifted = s.gifted || {};
+    banter = null;
+    banterT = BANTER.first;
     party = [];
     trail = [];
     rescues = s.rescues || [];
@@ -5857,6 +6163,7 @@
       now = MINE_RANK.indexOf(E.name),
       out = [];
     if (now >= 0) noteDeed('mine_' + now);
+    if (E.kind) approve('heart_' + E.kind);
     if (now > was) {
       const P = MINE_PRIZE[E.name],
         O = was >= 0 ? MINE_PRIZE[q.best] : { purse: 0, spill: 0 };
@@ -7504,6 +7811,7 @@
       if (moved > 0.1) hideSay();
     }
     updateParty(dt);
+    updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -7918,6 +8226,7 @@
     if (embers.length) drawEmbers(t, cw, ch);
     if (scene) scene.over(ctx, t, { x: cam.x, y: cam.y, w: cw, h: ch, zoom });
     drawGreetings(cw);
+    drawBanter(cw);
     drawExitLabel();
     drawMini();
   }
@@ -8373,6 +8682,9 @@
     world = wj;
     fighters = fj;
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
+    // the Front Lines' new companions (after wizKeys: they're never yours to walk as)
+    if (window.FrontLines && FrontLines.registerCompanions)
+      FrontLines.registerCompanions(folkApi.registerChar);
     built = true;
   }
   // open({fresh:true}) is New Game: a new save slot, so the creator opens in Wrenford.
@@ -8731,6 +9043,11 @@
     _party: () => party.map(p => ({ key: p.al.key, x: p.x, y: p.y, wounded: !!p.al.wounded })),
     _talkAlly: i => talkAlly(allies[i]),
     _deeds: () => deeds,
+    _regard: () => regard, // companions' regard (tests)
+    _approve: tag => approve(tag),
+    _waiting: () => waiting,
+    _banter: () => ({ banter, talked, overheard, banterT }),
+    _banterNow: () => (banterT = 0), // the next exchange at once (tests)
     _tick: () => Year && Year.tick(folkApi),
     knowAll: () => {
       if (!hero) return false;

@@ -392,6 +392,57 @@ plate set into rock, half under dust, a faint blue glow in its grooves, flat on 
 rune over it, about twice a person's height (spHoldDoor).
 ```
 
+## 1g. The Front Lines' companions
+
+The Front Lines' endings bring new companions (`docs/companions-design.md`, step 5). Three are wizards
+with no art yet; they're registered in `js/placeholders.js` (`fl_*`) and their stand-ins are drawn till the
+files are there. **Attach** `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png`
+(and `sprites/frontline/urzog.png` for the Spirit-Speaker). Cut them with `python3 tools/cut_frontline.py`
+after adding each to its list and a face square to its `FACES`.
+
+**Save as** `sprites/frontline/source/fl_speaker.png` · stands in: Urzog
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached wizards: three-quarter view facing right, feet flat at the bottom of the image. A young
+orc woman, a Spirit-Speaker's apprentice from a walled hold of settled orc farmers: green-grey skin,
+small tusks, dark braided hair threaded with bone beads, bright curious eyes. She wears the Spirit-
+Speakers' traditional dress like the attached orc shaman's, simpler and newer: a hide mantle with a
+painted red spiral, a woven sash, a necklace of carved boar teeth, a pack on her back. She holds a
+staff of black bog-oak topped with a carved spiral, a faint green-gold glow of earth magic in the
+spiral. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background,
+nothing else in the picture, no text, no shadow on the ground. No pure green on the figure. Portrait
+image, the figure about 768 pixels tall.
+```
+
+**Save as** `sprites/frontline/source/fl_staffmaker.png` · stands in: Mr Quill's figure
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached wizards: three-quarter view facing right, feet flat at the bottom of the image. An old
+wizard just out of a warded prison: thin, stooped but defiant, a short white beard, burn-scarred
+fingers, a grey prisoner's smock with a stencilled number under a patched brown coat, a leather
+apron. Under one arm a bundle of black staffs broken in half, silver wire spiralling out of the
+breaks. In his other hand a plain ash staff, a pale blue glow of unmaking magic at its tip. Hard
+pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall.
+```
+
+**Save as** `sprites/frontline/source/fl_hedgewitch.png` · stands in: Widow Coyle's figure
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached wizards: three-quarter view facing right, feet flat at the bottom of the image. A
+village hedge-witch in her forties: weathered and kind, auburn hair going grey under a wide felt hat
+stuck with sprigs of yarrow and rosemary, a russet shawl over a homespun dress, a basket of herbs
+and little stoppered bottles on her arm. In her other hand a crooked hawthorn staff with a candle
+lantern hung from it, a warm orange glow inside. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the
+ground. No pure green on the figure (her herbs a muted olive). Portrait image, the figure about 768
+pixels tall.
+```
+
 ## 1h. Ability icons (the spell wheel)
 
 **Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small

@@ -354,6 +354,7 @@
         deadT: 0,
         tag: u.tag,
         comp: !!u.comp, // a named companion: you can Lead them or Trust the AI (LEAD)
+        wizard: !!u.wizard, // only a wizard companion can be led (a fighter companion is always trusted)
         lead: !!u.lead,
         level: u.grow || 0
       };
@@ -544,7 +545,7 @@
   }
   const leadable = () => {
     const h = hero();
-    return B.units.filter(u => u.comp && !u.out && h && u.team === h.team);
+    return B.units.filter(u => u.comp && u.wizard && !u.out && h && u.team === h.team);
   };
   // the next one you plan for this round, after `u` (null: everyone you lead has their orders)
   function nextPlanner(u) {
@@ -2211,7 +2212,7 @@
     }
     if (id.startsWith('lead:')) {
       const u = unitOf(id.slice(5));
-      if (u && u.comp) setLead(u, !u.lead);
+      if (u && u.comp && u.wizard) setLead(u, !u.lead);
       renderPanel();
       return;
     }
