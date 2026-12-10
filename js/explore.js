@@ -8213,7 +8213,8 @@
     _quests: () => quests,
     _allies: () => allies,
     _waiting: () => waiting,
-    _comps: () => npcs.filter(n => n.comp).map(n => ({ key: n.comp, x: n.x, y: n.y, blocked: blocked(n.x, n.y) })),
+    _comps: () =>
+      npcs.filter(n => n.comp).map(n => ({ key: n.comp, x: n.x, y: n.y, blocked: blocked(n.x, n.y) })),
     _here: () => homeHere(),
     _talkWaiting: key => talkWaiting(npcs.find(n => n.comp === key)),
     _party: () => party.map(p => ({ key: p.al.key, x: p.x, y: p.y, wounded: !!p.al.wounded })),
