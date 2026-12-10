@@ -6552,10 +6552,50 @@ body.fb-on #puzzle-screen.active {
 }
 /* the Backpack tab: one page */
 #explore-screen .ex-bag-box.ex-inv-pack {
-  width: min(640px, 100%);
+  width: min(760px, 100%);
 }
-#explore-screen .iv.iv-alone {
-  display: block;
+#explore-screen .iv.iv-packtab {
+  grid-template-areas: 'pack party';
+}
+@media (max-width: 720px) {
+  #explore-screen .iv.iv-packtab {
+    grid-template-areas: 'party' 'pack';
+  }
+}
+#explore-screen .iv-p u {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 1px 0 2px;
+  text-decoration: none;
+}
+#explore-screen .iv-p u s {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #c9a24f;
+  background: transparent;
+}
+#explore-screen .iv-p u s.f {
+  background: #e04040;
+  border-color: #ffb0a0;
+}
+#explore-screen .iv-p.give img {
+  border-color: #ffd76a;
+  box-shadow: 0 0 12px #ffd76a;
+  animation: ivGive 1s ease-in-out infinite alternate;
+}
+#explore-screen .iv-p.full {
+  opacity: 0.45;
+}
+@keyframes ivGive {
+  to {
+    box-shadow: 0 0 3px #ffd76a;
+  }
+}
+#explore-screen .iv-card .ex-btn.on {
+  border-color: #ffd76a;
+  color: #ffd76a;
 }
 @media (min-width: 900px) {
   #explore-screen .ex-bag-box.ex-inv-wide {

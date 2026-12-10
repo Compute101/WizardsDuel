@@ -261,8 +261,10 @@ Party                                                   Backpack
   their counts, the ones you have none of faded (the user found the old block of spill took too much room).
 - **Moving things** is tap-tap: tap an item to pick it up (it glows, and its card says what it is), then tap
   another slot to move it there. On Party, tapping an empty belt slot fills it from the backpack, and a belt
-  item's card has Drink it now / Into the backpack; on Backpack, an item's card has Onto <name>'s belt for
-  each of the party and Drink it now. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
+  item's card has Drink it now / Into the backpack. The Backpack tab shows the party's faces too (the user's
+  idea), each with four pips for their belt: pick a draught up, tap **Onto a belt…** and the faces glow; tap
+  one to put it on their belt (the stack stays in hand for the next face). A face tapped with nothing in hand
+  opens them on the Party tab. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
   looking at for good. Dragging, and ailment icons by the HP bar, come with the potions that need them.
 - **In a fight** (`BELT` in `js/game.js`): a seat whose wounds carry has its belt's draughts. Drinking is
   the round's pick, a Guard and a drink (the Hallowmark potion's mechanics), mending 30% of max HP, which in

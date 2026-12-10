@@ -382,6 +382,7 @@
     bagTab = 'party',
     invWho = -1, // the inventory's person: -1 you, else an index into allies
     invSel = null, // the slot picked up: {where:'pack'|'belt', i}
+    invGive = false, // the Backpack tab: putting the picked-up item on a belt, waiting for a face
     bagRead = null,
     bagConfirm = null;
   const imgCache = {};
@@ -4103,23 +4104,37 @@
       ? { src: sp, face: false }
       : { src: isFighter ? 'portraits/small/' + key + '.jpg' : faceSrc(key), face: true };
   }
+  // the party's faces (you, then companions), an HP bar under each; on the Backpack tab (packTab) each shows
+  // their belt as four pips, and while you're putting something on a belt (invGive) they glow to be tapped
+  function partyFaces(packTab) {
+    const key = wizKeys[wizIdx];
+    const faceOfAlly = a => (a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg');
+    const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
+    const pips = b => (packTab ? `<u>${b.map(x => `<s class="${x ? 'f' : ''}"></s>`).join('')}</u>` : '');
+    const cls = (w, b) =>
+      'iv-p' +
+      (!packTab && invWho === w ? ' on' : '') +
+      (packTab && invGive ? (b.includes(null) ? ' give' : ' full') : '');
+    let h =
+      `<button class="${cls(-1, belt)}" data-who="-1" type="button"><img src="${faceSrc(key)}" alt="">` +
+      `<i><b style="width:${Math.round(hpF(hpOf(key), maxHp(key)) * 100)}%"></b></i>${pips(belt)}<span>You</span></button>`;
+    allies.forEach((a, i) => {
+      const mx = allyMax(a),
+        b = beltOf(a);
+      h +=
+        `<button class="${cls(i, b)}" data-who="${i}" type="button"><img src="${faceOfAlly(a)}" alt="">` +
+        `<i><b style="width:${Math.round(hpF(a.hp == null ? mx : a.hp, mx) * 100)}%"></b></i>${pips(b)}<span>${esc(String(a.name).split(' ')[0])}</span></button>`;
+    });
+    for (let i = allies.length; i < MAX_ALLIES; i++)
+      h += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
+    return h;
+  }
   function renderInventory() {
     const key = wizKeys[wizIdx],
       al = invWho < 0 ? null : allies[invWho];
     const faceOfAlly = a => (a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg');
     const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
-    // the party
-    let party =
-      `<button class="iv-p${invWho < 0 ? ' on' : ''}" data-who="-1" type="button"><img src="${faceSrc(key)}" alt="">` +
-      `<i><b style="width:${Math.round(hpF(hpOf(key), maxHp(key)) * 100)}%"></b></i><span>You</span></button>`;
-    allies.forEach((a, i) => {
-      const mx = allyMax(a);
-      party +=
-        `<button class="iv-p${invWho === i ? ' on' : ''}" data-who="${i}" type="button"><img src="${faceOfAlly(a)}" alt="">` +
-        `<i><b style="width:${Math.round(hpF(a.hp == null ? mx : a.hp, mx) * 100)}%"></b></i><span>${esc(String(a.name).split(' ')[0])}</span></button>`;
-    });
-    for (let i = allies.length; i < MAX_ALLIES; i++)
-      party += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
+    const party = partyFaces(false);
     // who: name, title, HP, how they are
     let name,
       title,
@@ -4216,30 +4231,24 @@
   }
   // the Backpack tab: the party's one backpack, the picked-up item's card (whose belt it goes on), purse, spill
   function renderPack() {
-    let h = `<div class="iv iv-alone">`;
     const id = invSel && invSel.where === 'pack' ? itemAt(invSel) : null;
+    if (!id) invGive = false;
+    let h = `<div class="iv iv-packtab"><div class="iv-party">${partyFaces(true)}</div>`;
     let card = '';
     if (id) {
       const it = ITEMS[id],
         key = wizKeys[wizIdx],
-        people = [[-1, 'your', beltOf(null)]].concat(
-          allies.map((x, i) => [i, esc(String(x.name).split(' ')[0]) + '’s', beltOf(x)])
-        );
+        room = [belt].concat(allies.map(beltOf)).some(b => b.includes(null));
       card =
         `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
         (it.belt
-          ? people
-              .map(
-                ([w, n, bb]) =>
-                  `<button class="ex-btn" data-act="tobelt" data-w="${w}" type="button"${bb.includes(null) ? '' : ' disabled'}>Onto ${n} belt</button>`
-              )
-              .join('')
+          ? `<button class="ex-btn${invGive ? ' on' : ''}" data-act="give" type="button"${room ? '' : ' disabled'}>${room ? 'Onto a belt…' : 'Every belt is full'}</button>`
           : '') +
         (id === 'potion'
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
-        `<div class="iv-note">Or tap another slot to move it there.</div></div>`;
+        `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
     h +=
       `<div class="iv-page iv-pack"><div class="iv-lab"><span>Backpack</span><em>shared by the party</em></div>` +
@@ -4264,9 +4273,32 @@
     const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
     if (!t) return;
     if (t.dataset.who != null) {
-      invWho = +t.dataset.who;
-      invSel = null;
+      const w = +t.dataset.who;
       bagConfirm = null;
+      if (bagTab === 'pack') {
+        const id = invSel && itemAt(invSel);
+        if (id && ITEMS[id].belt) {
+          // the Backpack tab: put the picked-up item on this person's belt
+          invWho = w;
+          const i = invBelt().indexOf(null);
+          if (i < 0) toast((w < 0 ? 'Your' : allies[w].name.split(' ')[0] + '’s') + ' belt is full.');
+          else {
+            const from = invSel;
+            invMove(from, { where: 'belt', i });
+            toast('Onto ' + (w < 0 ? 'your' : allies[w].name.split(' ')[0] + '’s') + ' belt.');
+            // more left in the stack: keep it in hand, so the next face gets one too
+            if (from.where === 'pack' && pack[from.i]) {
+              invSel = from;
+              return renderBag();
+            }
+          }
+          invGive = false;
+          return renderBag();
+        }
+        bagTab = 'party'; // nothing in hand: show them
+      }
+      invWho = w;
+      invSel = null;
       return renderBag();
     }
     if (t.dataset.slot) {
@@ -4289,6 +4321,7 @@
         renderSpill();
         save();
       } else if (a === 'unsel') invSel = null;
+      else if (a === 'give') invGive = !invGive;
       else if (a === 'tobelt') {
         invWho = +t.dataset.w; // whose belt: -1 yours, else an ally's
         const i = invBelt().indexOf(null);
