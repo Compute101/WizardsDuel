@@ -75,7 +75,8 @@ Two kinds, treated differently:
   you're not doing four minigames a round). Suggested: yes; it's what the Front Lines' "Squad control" still-to-do
   asks for, and it makes their own abilities something you learn.
 - **Growth:** companions rise through the levels with you (`SURVIVAL_LEVELS`: Veteran, Elite, Champion) by fights
-  won together; a roster wizard's level adds HP as it does for fighters.
+  won together; a roster wizard's level adds HP as it does for fighters. Learning spells (XP, lessons away from the
+  party, teaching each other, reliability, trimmed starting kits) is its own plan: `docs/companion-growth-design.md`.
 - **Combos** (later): pairs who fight well together get a line in `aiComboPick` style (Sylvara's Oakhide on
   Durin's front line, Corra's traps where the Tuskholder draws foes).
 
