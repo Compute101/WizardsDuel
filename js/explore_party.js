@@ -254,7 +254,35 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const fill = (s, c) => s.replace(/\{name\}/g, c.name || 'wizard').replace(/\{me\}/g, c.me || '');
   // a line for this ally. ctx: {map, name, deeds (newest last), isCompanion}. Marks the deed it spoke of.
+  // a companion found waiting at a home (step 3): glad to see you, or happy where they are
+  const WAITING = {
+    sylvara: [
+      'You came back. The trees said you would. I did not ask them, but they said it anyway.',
+      'I have been resting my roots, as it were. Where are we going?',
+      'Sit a while, {name}, or walk with me. Either is a kindness.'
+    ],
+    durin: [
+      'There you are! I was about to start counting the stones in this place. Again.',
+      'Rested, fed, and bored stiff. Say the word and I’ll fetch my pick.',
+      'You look like someone who needs a dwarf. Lucky for you, I’m sitting right here.'
+    ],
+    partner: [
+      '{name}! I was starting to think you’d found a better partner. You haven’t, have you?',
+      'Mrs Pegg has me washing tankards for my keep. Please take me somewhere. Anywhere.',
+      'I’ve been practising. Want to see? No, better not, not indoors.'
+    ]
+  };
   function talk(al, ctx) {
+    if (
+      ctx.waiting &&
+      WAITING[al.key] &&
+      !(ctx.deeds || []).some(d => !(al.heard || []).includes(d) && (DEEDS[al.key] || {})[d])
+    ) {
+      let s = pick(WAITING[al.key]);
+      while (WAITING[al.key].length > 1 && s === al.lastLine) s = pick(WAITING[al.key]);
+      al.lastLine = s;
+      return fill(s, { name: ctx.name, me: al.name });
+    }
     const c = { name: ctx.name, me: al.name };
     const L = LINES[al.key];
     if (!L || !ctx.isCompanion) {
