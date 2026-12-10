@@ -4,7 +4,7 @@
 // they haven't spoken of yet (a deed, noted by explore.js: graduating, a crew broken, the Moriquende's ending,
 // the Delve's name, Ashgrove), else a line about where you are (by place kind, placeKind). Hirelings (gleaners,
 // the lent badger) have a few lines of their own. {name} is your wizard's name, {me} the speaker's.
-// The later banter step (step 7) will add companion-to-companion talk alongside these.
+// Companion-to-companion banter (step 7) and regard (step 6) are in js/companion_talk.js.
 (function () {
   // what sort of place a map is: a room counts as its map, except the inns and taverns
   const KIND_OF = {

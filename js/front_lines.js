@@ -1321,6 +1321,7 @@
                   s.notes[m.id] = o.note;
                   s.zeal += o.zeal || 0;
                   s.mercy += o.mercy || 0;
+                  noticed(o);
                   api.save();
                   go();
                 }
@@ -1522,6 +1523,7 @@
           fn: () => {
             s.zeal += o.zeal || 0;
             s.mercy += o.mercy || 0;
+            noticed(o);
             if (o.note) s.notes[m.id] = o.note;
             if (o.take) takeAway(o.take, 'reported by you');
             next();
@@ -1529,6 +1531,12 @@
         }))
       );
     else say(A.title, text, [{ label: 'Onward', fn: next }]);
+  }
+  // your companions notice a zeal or mercy choice (regard, js/companion_talk.js)
+  function noticed(o) {
+    if (!api.approve) return;
+    if (o.zeal) api.approve('zeal');
+    if (o.mercy) api.approve('mercy');
   }
   // a conscript taken by the Prefecture: off the squad, onto the list
   function takeAway(name, why) {
@@ -1709,6 +1717,7 @@
   function endCampaign(id) {
     const s = S();
     s.ending = id;
+    if (api.deed) api.deed('fl_' + id); // your companions remember it (and approve or not)
     s.step = list(s).length;
     api.save();
     const E = ENDINGS[id];

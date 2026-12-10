@@ -1122,6 +1122,7 @@
       shift(api, r.house, CHARTER.gain);
       shift(api, H.rival, -CHARTER.rivalLoss);
       shift(api, third, -CHARTER.otherLoss);
+      if (api.approve) api.approve('gilden_' + r.house); // your companions' view of the house you rode for
     } else {
       s.lost++;
       shift(api, r.house, -CHARTER.failLoss);

@@ -118,6 +118,38 @@ What the user enjoyed most in Baldur's Gate II: the companions talking among the
 - **Reacting to each other's regard:** two companions with a feud may refuse to share a party at the extremes
   (BG2's fights in camp), but only after a warning exchange and never forcing one out for good.
 
+### Voice sheets (written before the lines, December 2026)
+
+How each companion speaks, what they care about, and what they never say. Every line in `js/explore_party.js`
+and `js/companion_talk.js` should pass these.
+
+- **Sylvara** (elf, six hundred years old): slow, plain, a little dry; images from trees, roots, seasons and birds.
+  Cares about living things and patience. Never hurries, never swears, never calls anyone "love" or "mate", never
+  boasts of her age (others bring it up). Teases by understatement.
+- **Durin** (dwarf delver): short sentences, "aye", "wizard", grumbles that hide warmth; images from stone,
+  masonry, ale and grudges. Cares about good work and settled debts. Never admits a feeling straight out
+  ("Don't tell anyone"), never praises the surface, never runs down another dwarf's craft.
+- **Wil / Nell Ashby** (your tutorial partner, nineteen): quick, chatty, self-mocking, Wrenford slang (pies, Mum,
+  "brilliant"). Cares about Clemency, their sister in the Wound, and about people being hurt for nothing. Never
+  cruel, never pompous; goes quiet, not angry, when hurt. No pronouns in their lines (Wil or Nell by your choice).
+- **Malachar the Relentless** (Dominion battle-mage): clipped, cold, officer's register, "Captain"; respects
+  results and contempt for softness. Never begs, never jokes warmly, never says he believes the Creed, only that
+  it works.
+- **Frederick the Black** (Dominion, for himself): silky, mocking, power and ambition; "Captain" with an edge.
+  Never sincere about anyone but himself, until a slip; never calls himself loyal.
+- **The Spirit-Speaker** (Urzog's apprentice, orc): earnest, young, a little proud; the ancestors, the furrows,
+  names of fields and stones. Never sneers at surface folk, never says "orc" of herself as an insult.
+- **The hold-warden** (Hollin, the truce's witness): formal, dry, soldierly; speaks for Hollin. Never threatens
+  idly, never flatters.
+- **Abner Quist** (the staff-maker): tired, precise, craftsman's guilt; wire, ash-wood, grips and flaws. Wants to
+  unmake what he made. Never excuses himself.
+- **Rue Hallam** (the hedge-witch): homely, practical, "love", herbs and poultices; Nettle first. Never grand,
+  never helpless.
+- **Corra** (deep dwarf trap-warden): literal, wary of the sky, dry jokes that sound like warnings; the deep
+  halls, ledgers of debts, the Low Pass. Never trusts quickly, never loud.
+- **Your sergeant** (a conscript made companion): a carter's plain speech, "Captain", grumbles for the squad.
+  Never political.
+
 ### 6. Their own quests (later)
 
 One short quest each, unlocked by regard: Sylvara's (the Wildwood west of the Moriquende), Durin's (the Ledger of
@@ -287,6 +319,41 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
   Mainland, so with a full party they wait there (`COMPANIONS[k].homes = ['camp']` from `FrontLines.COMPANIONS`).
 - **Lines** for each in `js/explore_party.js` (wounded, any, the march, waiting).
 - Found on the way: step 3 had deleted `mendWounded`, so sleeping threw; it's back, and mends those waiting too.
+
+## As built (steps 6 and 7, December 2026)
+
+- **Regard** (`js/companion_talk.js`, `CompanionTalk`; run by `js/explore.js`): `regard` in the save, companion
+  key → −5..5, shown as a word (`word`: −5 Leaving, −4..−3 Bitter, −2..−1 Wary, 0..1 Steady, 2..3 Warm, 4..5
+  Devoted) in the satchel's party rows, the waiting rows and a companion's talk title. Choices are tags
+  (`approve(tag)` in explore.js, `api.approve` for other files): the Front Lines' zeal and mercy picks
+  (`noticed` in `js/front_lines.js`), every deed (`noteDeed` calls it: `crew`, `graduate`, `forest_<ending>`,
+  `mine_<rank>`, `ashgrove`, and the Front Lines' endings as `fl_<ending>` from `endCampaign`), the Delve's
+  Heart (`heart_<bound|sealed|slain>` in `mineEnd`) and a Gilden charter done (`gilden_<house>` in
+  `finishCharter`). Who minds what is `TASTES`; only companions in your party notice, each with a toast
+  ("Malachar approves. “Good. You're learning.”", lines from `REACT`, by tag or else by up / down). Clashes are
+  in the tastes: Malachar and Frederick like zeal, everyone from the March's far side and the Albrans like mercy.
+- **Walking out:** at −5 (`LEAVE_AT`) a companion leaves for their home with a parting line (`LEAVE`,
+  `walkOut`) and sulks there (`al.sulk`): talking to them gives a `SULK` line and gift choices, and Bring along
+  is off, till regard is back to −3 (`BACK_AT`), when they come round (`BACK`) and can be asked along again.
+- **Gifts** (`GIFTS`: what each likes and their thanks): a potion, a piece of a liked quintessence
+  (`spill:<element>`) or a pint (`ale`, 4 pennies, only in a tavern), offered as 🎁 choices when you talk to
+  them (`giftChoices`), one each between sleeps (`gifted`, cleared by `mendWounded`), +1 but only up to Warm
+  (`GIFT_CAP` 2): the rest is earned.
+- **Banter** (`BANTER`: `{a, b, when, lines}`, a pair's thread is its entries in file order; `next` picks the
+  pair whose next exchange fits and has spoken least): `updateBanter` in explore.js starts one after
+  `BANTER.first` (40 s) of walking with two companions, then every ~150 s, sooner (6 s) after something they
+  noticed or a won fight (`banterNudge`, `lastEvent`, kept 3 minutes; `when.after` 'fight', 'zeal', 'mercy',
+  'deed'). `when.place` takes the place kinds of `ExploreParty.placeKind`, `when.night` waits for dark. Each
+  line is a wrapped speech bubble over its speaker (`drawBanter`, the greetings' screen size, 230 px wide,
+  2 s + 55 ms a character); it waits while a dialog is open or the party is hidden. `talked` (pair → done) and
+  the last eight exchanges (`overheard`, shown in the satchel under Overheard) are saved. Threads so far:
+  Durin and Sylvara 5, Wil / Nell and Sylvara 3, Durin and Wil / Nell 3, Malachar and Corra 4, Wil / Nell and
+  Frederick 3, the Spirit-Speaker and Abner 3, Abner and Rue 3, Malachar and Frederick 3, Abner and Corra 2,
+  Malachar and Abner 1, Frederick and Corra 1. Speakers may be `'you'` (a blue bubble over your wizard); none
+  use it yet.
+- **Not yet:** interjections with choices at story moments, Warm companions asking to talk, quests unlocked by
+  Warm (step 8), feuding pairs refusing to share a party.
+- Tests: `Explore._regard()`, `_approve(tag)`, `_waiting()`, `_banter()`, `_banterNow()`.
 
 ## Answered (December 2026)
 
