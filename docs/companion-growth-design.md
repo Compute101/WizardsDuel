@@ -47,7 +47,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 |---|---|---|---|
 | **Sylvara** | Earth and Air; **Regen** (heal) | her path of six lessons (below); Ice, Lightning, Arcane only from a teacher, at a high price | Fire, Dark |
 | **Durin** | Earth and Fire (the forge); **Bedrock** | his path of six lessons (below); the rest only from a teacher, at a high price | Lightning, Air |
-| **Wil / Nell** | their own element (your barred one) and one elective, inner and middle rings; **Spellfist** ❓ (below) | their path of six lessons (below) | their own barred element (your home one) |
+| **Wil / Nell** | their own element (your barred one) and one elective, inner and middle rings; **Spellfist** (below) | their path of six lessons (below) | their own barred element (your home one) |
 | **Mainland companions** | the same rule: two elements, one ability | as above | their bans |
 
 - ❓ **Common abilities** (the hide, Cleanse, Seal): suggested learnt like anything else, except where the hide *is*
@@ -61,13 +61,19 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     player's choice, or Cleanse.
   - **Durin's path** (decided): 1 Stonehide, 2 Rockfall, 3 Stonesoul, 4 outer rings, 5 Water or Ice, 6 Cleanse or
     Arcane. Dark only from a teacher.
-  - **Wil / Nell's path** ❓ (suggested; they have no signatures yet, so these are new, built round a brawler
+  - **Wil / Nell's path** (agreed; they had no signatures, so these are new, built round a brawler
     from the Boxing Club with a sister lost in the Wound, and working in whatever element is theirs): 1 **Stand
     By Me** (Protection: a ward on an ally, and they Guard that ally the same round), 2 Steelhide, 3 outer rings,
     4 a second elective, 5 Cleanse, 6 **Clemency's Tide** (a Water signature whatever their element, learnt not
-    with XP but at the end of their sister's thread in the Drowned Quarter). Starting ability **Spellfist**
-    (Damage: their next Attack also lands an inner-ring strike of their element; magic, so a ward stops that
-    part). Every Wrenford teacher is on their doorstep at the Wren's Nest, so their lessons are the quickest.
+    with XP but at the end of their sister's thread in the Drowned Quarter). **The one spell allowed past a ban**
+    (decided): Clemency's magic is borrowed, not learnt, so when Wil / Nell are barred from Water (your wizard is
+    Water) they still cast it. **Clemency appears when it's cast**, her Echo (`echo_clemency`) rising beside them
+    in her water-made gown, so you know it's her doing it. What it does is still to design ❓. Starting ability
+    **Spellfist** (decided): one pick, a punch and an inner-ring strike of their element landing together the
+    same round, about 2 mana ❓; half the damage is physical (a Guard or a hide stops that half), half magic (a
+    ward stops that half), so it's hard to stop whole. It reaches only a foe next to them on the battlescape. (A
+    first idea, a buff casting a round ahead for one stronger Attack, was worse than a plain strike and an Attack,
+    and a lasting buff was too like Grozdak's Forge-Fists.) Every Wrenford teacher is on their doorstep at the Wren's Nest, so their lessons are the quickest.
 - **Saves where a companion has already joined** (decided): trimmed to the starting kit like everyone else, with XP
   for the fights already won. The user has no such saves yet, so nothing needs keeping.
 
