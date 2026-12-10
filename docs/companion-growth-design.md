@@ -46,15 +46,15 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 | Companion | Starts with | Learns later | Never |
 |---|---|---|---|
 | **Sylvara** | Earth and Air; **Regen** (heal) | Water, Ice, Lightning, Arcane; Entangle, Vine Whip; Oakhide; Cleanse; outer rings | Fire, Dark |
-| **Durin** | Earth and Fire ❓ (the forge; Water and Ice are his other choices); **Bedrock** ❓ (or Stonehide, his hide) | Water, Ice, Arcane, Dark; Rockfall, Stonesoul; Stonehide; Cleanse; outer rings | Lightning, Air |
+| **Durin** | Earth and Fire (the forge); **Bedrock** | Water, Ice, Arcane, Dark; Rockfall, Stonesoul; Stonehide; Cleanse; outer rings | Lightning, Air |
 | **Wil / Nell** | what they knew at the Year's finale (their element is your barred one) | from then on they grow by this system instead of mirroring you; a signature of their own later ❓ (none exists yet: a design job) | their own barred element (your home one) |
 | **Mainland companions** | the same rule: two elements, one ability | as above | their bans |
 
 - ❓ **Common abilities** (the hide, Cleanse, Seal): suggested learnt like anything else, except where the hide *is*
   the character and is their one ability. Seal Ward comes free with any Protection element (it's how wards work,
   not a spell to learn).
-- ❓ **Saves where a companion has already joined:** keep what they know now (taking spells away would feel like a
-  punishment) and give them their XP for the fights already won.
+- **Saves where a companion has already joined** (decided): trimmed to the starting kit like everyone else, with XP
+  for the fights already won. The user has no such saves yet, so nothing needs keeping.
 
 ## XP and readiness
 
@@ -107,8 +107,41 @@ Built on the step 4 odds, but split three ways:
     Practised and on to Drilled. Spamming weak foes gives nothing.
   - **By training:** days spent at home drilling (no XP, like a short lesson) move it on, and only training reaches
     Mastered.
-- ❓ **Trusted companions:** today only a led companion's casts roll. Suggested: trusted ones roll too, at the same
-  odds, so leading isn't the worse choice and growth shows whichever way you play.
+- **Trusted companions fizzle too** (decided): today only a led companion's casts roll; trusted ones roll at the
+  same odds, so leading isn't the worse choice and growth shows whichever way you play.
+
+## New common abilities (the user's proposals, December 2026)
+
+The common abilities so far (the hide, Cleanse) are battle spells that take a wheel sector. The user proposed more
+that any wizard can learn, mostly for the world rather than the wheel. Two kinds, so the duel balance stays as it
+is:
+- **Rituals** ❓ (the name): cast on the map, not in battle; no sector, no effect on duels or the balance sim. Fly,
+  Teleport, Unlock and most of Music.
+- **Battle abilities:** take a sector like the hide and Cleanse, Explore only (never on the duel roster). Summon,
+  and Music's songs.
+
+Anyone can learn them, your own wizard through teachers and the University, companions as lessons. A party uses
+the best of what its members know.
+
+| Ability | What it does | Other uses | Notes |
+|---|---|---|---|
+| **Fly** | While one of the party knows it, the party travels at a horse's speed with no stabling. A greater ring later flies at a bird's speed (the user's plan for flying). | Cross rivers, chasms and the Drift's holes onto the Wound; reach rooftops and the Heights' floating parlours; Run from a road fight always works; on the battlescape, step over low walls and water. | Tiring: flying time counts 1½ for weariness ❓. Doesn't stack with the horse. |
+| **Teleport** | Step between **leyline stones** long distances at once: one at each attuned place (the Great Orrery, Elfhome's Heart Tree, Anvilmoot's founders' stone, Gilden's Harbour Light, …), each attuned by visiting it. | Recall home from anywhere in an emergency (once a day). | ⚠ The user's road rule says no teleporting between towns. Suggested: late game only, costs spill each jump (2 of the stone's element ❓), and the stones are far apart, so the road still matters early on. |
+| **Unlock** | Opens magical doors and wards: sealed rooms in Corvanthe, warded chests, the Remnant Library's locked shelf, the Stillwater Gaol's cells. | Ring by the ward's strength (inner / middle / outer), so later doors need the outer ring. | A Dispel-family ability: Dispel's glyphs. |
+| **Summon** | Calls an elemental spirit of the caster's element to fight for a few rounds. | A body like Fathom or a skeleton (soak, a bite of its element), on the existing minion system: stances, targeting. | Timed (3 rounds ❓) and upkept. Battle ability. |
+| **Music** | For bard types. **Songs** (battle, kept up with upkeep): Courage (allies' strikes +), Lullaby (a foe loses its next pick on a failed roll), Dirge (foes' wards wear faster). **On the map:** calm a crowd or a loose badger cub, earn pennies at taverns, lure Echoes away, open the elves' music-locked doors, lift the Front Lines conscripts' spirits. | | Needs an instrument ❓ (a lute, a pipe) carried in the pack. |
+
+**More ideas** (suggestions):
+- **Light:** lights the dark (the Delve, the catacombs, night streets), shows hidden doors and lets you read the
+  world map's moon-letters.
+- **Sense:** dowses for spill and hidden rooms, shows traps before you're near (the Rune Stair) and damp floor in the
+  Delve.
+- **Mend:** repairs broken things: Corvanthe's broken bridges (new shortcuts), carts on the road, gear.
+- **Camp Ward:** sleep on the road without an inn: a warded camp halves the night's ambush odds.
+- **Tongues:** talk to Varg, orcs, elementals and stonewakes, read old runes: new dialogue and quest choices.
+- **Glamour:** a disguise to slip past toll crews, the Prefecture's checkpoints or a hostile house's bravos.
+- **Beast-speech:** soothe animals: badgers settle faster, the horse never goes hungry.
+- **Water-walk:** wade the flooded Sunken Harbour freely and cross rivers without a bridge.
 
 ## Build order
 
@@ -118,6 +151,7 @@ Built on the step 4 odds, but split three ways:
 3. **Learning away:** teachers, self-teaching, studying and collecting, the satchel's status.
 4. **Teaching each other.**
 5. **Reliability:** preferred elements, mastery by use and training, trusted companions rolling too.
+6. **New common abilities:** rituals first (Fly, Unlock, then Teleport), then Summon and Music's songs.
 
 ## As built
 

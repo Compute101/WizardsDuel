@@ -4,7 +4,7 @@
 // they haven't spoken of yet (a deed, noted by explore.js: graduating, a crew broken, the Moriquende's ending,
 // the Delve's name, Ashgrove), else a line about where you are (by place kind, placeKind). Hirelings (gleaners,
 // the lent badger) have a few lines of their own. {name} is your wizard's name, {me} the speaker's.
-// The later banter step (step 7) will add companion-to-companion talk alongside these.
+// Companion-to-companion banter (step 7) and regard (step 6) are in js/companion_talk.js.
 (function () {
   // what sort of place a map is: a room counts as its map, except the inns and taverns
   const KIND_OF = {
@@ -202,6 +202,108 @@
         'Best thing about an inn: someone else does the cooking.'
       ],
       march: ['None of these people asked for this. I know how that feels.']
+    },
+    // the Front Lines' companions (step 5): each act's ending decides who walks on with you
+    fl_speaker: {
+      wounded: [
+        'The ancestors say I should lie down. For once I agree with them.',
+        'I am only bruised in the body, {name}. Give me a night by a fire and I will sing the rest of it out.'
+      ],
+      any: [
+        'Urzog says a Spirit-Speaker listens more than she talks. I am still learning the first half.',
+        'Every field has a name, every stone in a wall. Do you know the name of anything here? You should ask.',
+        'You fight like someone who was taught in a room. That is not an insult. Mostly.'
+      ],
+      march: [
+        'This was Hollin land when my grandmother was young. It will be again. The furrows remember.',
+        'The pigs will be in the beech-mast now. I miss the noise of them.'
+      ]
+    },
+    fl_warden: {
+      wounded: [
+        'A scratch. The steel took the worst of it, and the bear the rest. One night.',
+        'Hollin wardens do not fall. We sit down heavily. Let me sit.'
+      ],
+      any: [
+        'I am the truce’s witness. If you break it, I am to tell Hollin first and kill you second. I would rather not.',
+        'Your soldiers polish their brass. We polish our steel. One of those keeps you alive.',
+        'Walk where I walk. I have walked this country since I could stand.'
+      ],
+      march: ['The Greywater is low this year. Old wardens say that means a hard winter, and harder men.']
+    },
+    mal: {
+      wounded: [
+        'A setback. Note it, Captain, and do not note it to anyone else.',
+        'I’ve bled worse for less. Find me a cot and I will be insufferable again by morning.'
+      ],
+      any: [
+        'The Dominion rewards results. Keep giving it results, and keep me where I can see them.',
+        'Pity is a luxury, Captain. I gave it up when I took the brass, and I’ve slept better since.',
+        'You hesitate before you strike. Learn not to, or learn to hide it.'
+      ],
+      march: ['Every yard of this mud was paid for. Remember the price; the Prefecture won’t.']
+    },
+    frederick: {
+      wounded: [
+        'Don’t look at me like that. Fetch the surgeon, and then look away.',
+        'Pain is instructive. I am being instructed. Leave me to it till morning.'
+      ],
+      any: [
+        'The Creed is a ladder, and Sallow stands on a low rung and calls it the summit. I mean to see the top.',
+        'Power isn’t given, Captain. It is taken, from people who thought they had it.',
+        'You have a talent the Dominion wastes on errands. So did I, once.'
+      ],
+      march: ['Smell that? Burnt fields, and opportunity.']
+    },
+    fl_staffmaker: {
+      wounded: [
+        'Old bones, Captain. They take a night to knit and a week to stop complaining.',
+        'I’ve had worse from a slipped chisel. Let me rest.'
+      ],
+      any: [
+        'Every silence staff I made has a flaw I put in it on purpose, at the grip. Nobody ever looked.',
+        'Wire, ash-wood, a wizard’s own fear wound into the core. That’s all a silence staff is. Fear, stored.',
+        'My initials are on eleven hundred of them. I mean to see every one of them broken.'
+      ],
+      march: [
+        'I came through here in a cart once, in chains, looking at my own hands. They were the only thing they wanted.'
+      ]
+    },
+    fl_hedgewitch: {
+      wounded: [
+        'Physician, heal thyself, they say. I will, love. Tomorrow.',
+        'Fetch me willow bark if you see any, and leave me be till morning.'
+      ],
+      any: [
+        'Nettle got her gift from me, and her temper from her father. I’d have you meet her, if she were safe to meet.',
+        'Hedge-witches don’t do grand. We do fevers and broken arms and cows that won’t calve. It adds up.',
+        'There’s yarrow on that bank. Never walk past yarrow.'
+      ],
+      march: ['They’d burn me in Stillmark for knowing what I know. They’d burn half of us. Keep walking.']
+    },
+    fl_corra: {
+      wounded: [
+        'The mountain says I am a fool. It is right. One night, and I will be a fool on my feet.',
+        'Leave me. Not far. Somewhere with a wall at my back.'
+      ],
+      any: [
+        'Don’t step there. No, there is fine. That was a joke. Don’t step there either.',
+        'Surface folk talk so loud. The stone must hear every word you say up here.',
+        'The deep halls are quiet in a way you would not understand. This is very noisy quiet.'
+      ],
+      march: ['Too much sky. Too much of it, everywhere.']
+    },
+    fl_sergeant: {
+      wounded: [
+        'I’ll live, Captain. Just. Wake me when there’s food.',
+        'Took one for you there. You owe me a pint, and a night off.'
+      ],
+      any: [
+        'The squad sends its regards. Well. The squad sends its complaints, and I’m calling them regards.',
+        'I was a carter before they drafted me. I’d still rather be a carter. You’re all right, though.',
+        'Watch your left, Captain. You always forget your left.'
+      ],
+      march: ['Same mud, different year. I’m starting to know it by its first name.']
     }
   };
 
@@ -270,7 +372,23 @@
       '{name}! I was starting to think you’d found a better partner. You haven’t, have you?',
       'Mrs Pegg has me washing tankards for my keep. Please take me somewhere. Anywhere.',
       'I’ve been practising. Want to see? No, better not, not indoors.'
-    ]
+    ],
+    fl_speaker: [
+      'You came back! The ancestors owe me a copper. I bet them.',
+      'The camp is loud and the food is awful. Take me somewhere with fields.'
+    ],
+    fl_warden: [
+      'The witness waits where the witness is told. Badly.',
+      'Your brass-collars stare at me. I stare back. It passes the time.'
+    ],
+    mal: ['Captain. I’ve been reading the casualty lists. Shall we go and shorten them?'],
+    frederick: ['Ah. You remembered I exist. Most people prefer not to.'],
+    fl_staffmaker: [
+      'I’ve been carving. Not staffs. A spoon. It’s been forty years since I made something kind.'
+    ],
+    fl_hedgewitch: ['Half this camp’s been to me with boils. The other half’s too proud. Let’s go.'],
+    fl_corra: ['Under canvas. Like sleeping in a sack. Get me out of it.'],
+    fl_sergeant: ['Captain! The new lot can’t march in a straight line. Please take me away from them.']
   };
   function talk(al, ctx) {
     if (
