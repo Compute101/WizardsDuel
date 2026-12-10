@@ -202,8 +202,9 @@ and a Proctor who finds them on you fines you (an idea).
 
 1. Day counter (`day` in the save); dealers' stock that refills; the innkeepers, honesty boxes and pedlars stop
    selling; prices up; rewards trimmed. The old potion becomes the Draught of Vigour.
-2. Vigour (temporary HP over the HP bar, ebbing; through Explore battles; drunk in a fight as your turn) and
-   remedies (mending over hours); the three strengths; the satchel and HP bar showing them.
+2. Vigour (temporary HP for one fight, drunk in a fight as your turn) and remedies (mending over hours; a
+   second thrown up); the three strengths; belts of 4 for you and each companion, the shared backpack, and the
+   Baldur's Gate-style inventory screen; companions drinking from their belts in a fight.
 3. Elixirs that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
 4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes).
 5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
@@ -211,9 +212,61 @@ and a Proctor who finds them on you fines you (an idea).
 
 ## Carrying (decided)
 
-Two places: a **belt** of potions you can reach in a fight (a few, say 4; the satchel's Pack lets you choose
-which), and the **backpack**, which holds far more but can't be reached mid-fight. In a fight you can drink from
-the belt as your turn; only vigour helps then, as remedies take hours.
+Two places: a **belt of 4** potions you can reach in a fight, and the **backpack**, which holds far more but
+can't be reached mid-fight. In a fight you can drink from the belt as your turn; only vigour helps then, as
+remedies take hours.
+
+- **Everyone has a belt** (the user): you and each companion (wizard allies, rescued gleaners, Sylvara, Durin,
+  Wil / Nell…), 4 slots each, kept in the save per person (`belt` on the hero and on each entry in `allies`).
+- **One backpack for the party**, shared (the satchel's Pack): belts are filled from it and emptied into it.
+  (An assumption: say if each companion should have a pack of their own, as in Baldur's Gate.)
+- A companion drinks from **their own belt** in a fight: the team AI (`supportPick` in `js/field_battle.js`)
+  has them drink vigour when low and nobody can heal them, as their turn. A companion who falls keeps their
+  belt; one who dies for good drops it into the backpack (an idea).
+- On the battle screen and in field battles your belt shows as 4 slots by the wheel's buttons: tap one to
+  drink, which is your pick for the round (no minigame, like an Action).
+
+## The inventory screen (planned)
+
+The user's idea: an inventory screen **laid out like Baldur's Gate's** (the 1998 game): a party screen with a
+paper doll in the middle. Our own art and names; only the layout is borrowed. It replaces the satchel's Pack
+and Companions tabs (the Journal stays a tab of its own).
+
+```
+┌───────────────────────────────────────────────────────────────┬──────┐
+│  NAME, title                     HP 32 / 48   ⚡ Weary         │ [you]│
+│ ┌──────────┐   ┌──────────────────────┐   ┌──────────┐        │ [Wil]│
+│ │ topper   │   │                      │   │ robes    │        │ [Syl]│
+│ │ staff    │   │    the figure,       │   │ trim     │        │ [ + ]│
+│ │ (wood)   │   │    painted as on     │   │ (looks)  │        │      │
+│ └──────────┘   │    the map, full     │   └──────────┘        │ party│
+│ ┌──────────┐   │    height            │   ┌──────────┐        │ faces│
+│ │ ring /   │   │                      │   │ charm /  │        │      │
+│ │ amulet   │   └──────────────────────┘   │ familiar │        │      │
+│ │ (later)  │   BELT  [▣] [▣] [ ] [ ]      │ (later)  │        │      │
+│ └──────────┘                              └──────────┘        │      │
+├───────────────────────────────────────────────────────────────┤      │
+│ BACKPACK (the party's)                                        │      │
+│ [▣×6][▣×2][◆×3][◆ ][✦ ][ ][ ][ ][ ][ ][ ][ ][ ][ ][ ][ ]      │      │
+│ purse: 2c 6s 4d     spill: 🔥3 💧1 …                           │      │
+└───────────────────────────────────────────────────────────────┴──────┘
+```
+
+- **Party faces down the right** (BG's portraits column): tap one to see that person's doll and belt. Their HP
+  bar under each face.
+- **The doll** is the person's own figure (the hero's painted sprite, a companion's battle sprite), large.
+  Around it, slots for what they wear and hold. Today only the staff (wood and topper) and the look are real;
+  rings, an amulet, a charm and a familiar are empty frames marked "later", so the screen has room to grow
+  (the user may want equipment one day; nothing is promised).
+- **The belt**: 4 slots under the doll. **The backpack**: a grid below (16 slots to start, potions of a kind
+  stack, a number in the corner), the purse and the eight spills beside it.
+- **Moving things**: drag from the backpack to a belt slot (or tap the item, then tap the slot, for phones);
+  drag a belt potion onto another face to hand it to them. Tap an item to read it (what it does, how long), with
+  Drink / Use where it makes sense (remedies out of a fight, vigour only in one).
+- **Ailments and what's working** (a remedy mending, an elixir up, a poison) show as small icons by the HP bar,
+  with their time left.
+- Opened as the satchel is now: 🎒, the carry chip, or I.
+- Art: a parchment-and-leather panel in the house style; potion and item icons per kind (build step 6).
 
 ## Open questions
 
@@ -222,5 +275,6 @@ the belt as your turn; only vigour helps then, as remedies take hours.
 3. ~~Two remedies at once?~~ The second makes you sick: you throw it up and it's wasted.
 4. ~~A brewing minigame?~~ Yes.
 5. ~~Drinking in a fight?~~ Yes, as your turn, but only vigour helps; remedies take too long.
-6. ~~How many potions?~~ A small belt for use in a fight; the backpack carries much more. How many on the belt
-   (4 is a guess) is still open.
+6. ~~How many potions?~~ A belt of 4 for use in a fight, for you and each companion; the backpack carries
+   much more.
+7. One shared backpack for the party, or one each as in Baldur's Gate?
