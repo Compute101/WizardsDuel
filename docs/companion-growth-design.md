@@ -46,8 +46,8 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 | Companion | Starts with | Learns later | Never |
 |---|---|---|---|
 | **Sylvara** | Earth and Air; **Regen** (heal) | her path of six lessons (below); Ice, Lightning, Arcane only from a teacher, at a high price | Fire, Dark |
-| **Durin** | Earth and Fire (the forge); **Bedrock** | Water, Ice, Arcane, Dark; Rockfall, Stonesoul; Stonehide; Cleanse; outer rings | Lightning, Air |
-| **Wil / Nell** | what they knew at the Year's finale (their element is your barred one) | from then on they grow by this system instead of mirroring you; a signature of their own later ❓ (none exists yet: a design job) | their own barred element (your home one) |
+| **Durin** | Earth and Fire (the forge); **Bedrock** | his path of six lessons (below); the rest only from a teacher, at a high price | Lightning, Air |
+| **Wil / Nell** | their own element (your barred one) and one elective, inner and middle rings; **Spellfist** ❓ (below) | their path of six lessons (below) | their own barred element (your home one) |
 | **Mainland companions** | the same rule: two elements, one ability | as above | their bans |
 
 - ❓ **Common abilities** (the hide, Cleanse, Seal): suggested learnt like anything else, except where the hide *is*
@@ -59,6 +59,15 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
   Anything off the path stays possible from a teacher at a high price.
   - **Sylvara's path:** 1 Entangle, 2 Oakhide, 3 Vine Whip, 4 outer rings, 5 Water, 6 one more element of the
     player's choice, or Cleanse.
+  - **Durin's path** (decided): 1 Stonehide, 2 Rockfall, 3 Stonesoul, 4 outer rings, 5 Water or Ice, 6 Cleanse or
+    Arcane. Dark only from a teacher.
+  - **Wil / Nell's path** ❓ (suggested; they have no signatures yet, so these are new, built round a brawler
+    from the Boxing Club with a sister lost in the Wound, and working in whatever element is theirs): 1 **Stand
+    By Me** (Protection: a ward on an ally, and they Guard that ally the same round), 2 Steelhide, 3 outer rings,
+    4 a second elective, 5 Cleanse, 6 **Clemency's Tide** (a Water signature whatever their element, learnt not
+    with XP but at the end of their sister's thread in the Drowned Quarter). Starting ability **Spellfist**
+    (Damage: their next Attack also lands an inner-ring strike of their element; magic, so a ward stops that
+    part). Every Wrenford teacher is on their doorstep at the Wren's Nest, so their lessons are the quickest.
 - **Saves where a companion has already joined** (decided): trimmed to the starting kit like everyone else, with XP
   for the fights already won. The user has no such saves yet, so nothing needs keeping.
 
