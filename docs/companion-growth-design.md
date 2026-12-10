@@ -45,7 +45,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 
 | Companion | Starts with | Learns later | Never |
 |---|---|---|---|
-| **Sylvara** | Earth and Air; **Regen** (heal) | Water, Ice, Lightning, Arcane; Entangle, Vine Whip; Oakhide; Cleanse; outer rings | Fire, Dark |
+| **Sylvara** | Earth and Air; **Regen** (heal) | her path of six lessons (below); Ice, Lightning, Arcane only from a teacher, at a high price | Fire, Dark |
 | **Durin** | Earth and Fire (the forge); **Bedrock** | Water, Ice, Arcane, Dark; Rockfall, Stonesoul; Stonehide; Cleanse; outer rings | Lightning, Air |
 | **Wil / Nell** | what they knew at the Year's finale (their element is your barred one) | from then on they grow by this system instead of mirroring you; a signature of their own later ❓ (none exists yet: a design job) | their own barred element (your home one) |
 | **Mainland companions** | the same rule: two elements, one ability | as above | their bans |
@@ -53,6 +53,12 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 - ❓ **Common abilities** (the hide, Cleanse, Seal): suggested learnt like anything else, except where the hide *is*
   the character and is their one ability. Seal Ward comes free with any Protection element (it's how wards work,
   not a spell to learn).
+- **A path of about six lessons** (decided with Sylvara, December 2026): eleven lessons (every element, ring and
+  ability) was too many, about 3,850 XP and a month of days away. A companion's whole game is about six lessons,
+  roughly one per major place, and their signatures and hide come first, since they're who the companion is.
+  Anything off the path stays possible from a teacher at a high price.
+  - **Sylvara's path:** 1 Entangle, 2 Oakhide, 3 Vine Whip, 4 outer rings, 5 Water, 6 one more element of the
+    player's choice, or Cleanse.
 - **Saves where a companion has already joined** (decided): trimmed to the starting kit like everyone else, with XP
   for the fights already won. The user has no such saves yet, so nothing needs keeping.
 
@@ -62,7 +68,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
   theirs; nothing for a fight far beneath them). ❓ Numbers to tune.
 - **Ready to learn:** when a companion's unspent XP reaches the next lesson's cost, they say so (a line when you
   talk to them, a mark in the satchel's Party tab). Lesson costs rise: 100, 150, 200, 250, … ❓
-- **Levels follow lessons:** Veteran after 2 lessons, Elite after 4, Champion after 7 (`SURVIVAL_LEVELS`, the HP
+- **Levels follow lessons:** Veteran after 2 lessons, Elite after 4, Champion after 6 (decided: the end of the path) (`SURVIVAL_LEVELS`, the HP
   boost as now). This replaces `COMPANION_WINS`; wins become XP.
 - Spending is the player's choice: XP can be saved for a dearer lesson.
 
@@ -71,7 +77,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 | Lesson | XP | Notes |
 |---|---|---|
 | A new element (its glyph set, all three categories, inner and middle rings) | 1 lesson | in their preferred elements, quicker to learn (below) |
-| The outer ring of an element they know | ½ a lesson ❓ | short; self-taught is fine |
+| The outer rings (every element they know, and any learnt later) | 1 lesson (decided) | short; self-taught is fine |
 | One of their own signature abilities | 1 lesson | only their own three |
 | A common ability (hide, Cleanse) | 1 lesson | |
 | **Training** an ability they know (reliability) | no XP | costs only time; see Reliability |
