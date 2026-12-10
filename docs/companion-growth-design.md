@@ -68,7 +68,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     with XP but at the end of their sister's thread in the Drowned Quarter). **The one spell allowed past a ban**
     (decided): Clemency's magic is borrowed, not learnt, so when Wil / Nell are barred from Water (your wizard is
     Water) they still cast it. **Clemency appears when it's cast**, her Echo (`echo_clemency`) rising beside them
-    in her water-made gown, so you know it's her doing it. What it does is still to design ❓. Starting ability
+    in her water-made gown, so you know it's her doing it. **Two uses, by who it's aimed at** (decided): at an ally, a wave washes off their curses and leaves a Water ward; at foes, a wave knocks them back a tile and Drenches them (their next Lightning strike ×1.3, next Fire ×0.7). Its sector is suggested on the Dispel wheel, since both uses wash magic away ❓; cost and sizes to tune. Starting ability
     **Spellfist** (decided): one pick, a punch and an inner-ring strike of their element landing together the
     same round, about 2 mana ❓; half the damage is physical (a Guard or a hide stops that half), half magic (a
     ward stops that half), so it's hard to stop whole. It reaches only a foe next to them on the battlescape. (A
