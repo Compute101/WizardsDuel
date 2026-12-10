@@ -183,10 +183,13 @@ Urzog's `URZOG` registered at runtime), `fighters.json` entries for the fighter 
 `docs/art-prompts.md`, stand-ins registered in `js/placeholders.js`), and balance with `tools/balance.html` if
 they ever appear in the duel roster (suggested: they don't).
 
-### 7. Companions' packs (later, the user's)
+### 7. Companions' belts (built, December 2026)
 
-Potions should heal companions too. The plan: each companion carries a small inventory you can give things to:
-potions they drink (in a fight, or when you tell them), and perhaps other items later. Not for now.
+Potions heal companions too. Built as the inventory screen (`docs/potions-design.md`, "The inventory screen"):
+each companion has a belt of 4 draughts and the party shares one backpack (no encumbrance). In a fight a
+companion drinks from their own belt when hurt (`beltDrinkPick` in `js/game.js`), and outside one you can have
+them drink from the satchel. Sent home or let go, their belt goes back into the backpack; a companion struck
+down keeps theirs.
 
 ## Build order
 

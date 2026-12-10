@@ -514,6 +514,25 @@
         topper: ''
       }
     },
+    // a licensed apothecary on Exchange Square: Gilden's one seller of healing potions (docs/potions-design.md)
+    gd_apothecary: {
+      name: 'Ebenezer Quarle',
+      title: 'Licensed Apothecary, Exchange Square',
+      look: {
+        name: 'Ebenezer',
+        sex: 'm',
+        age: 'old',
+        fig: 'old_man_2',
+        robe: 'Forest',
+        trim: 'Copper',
+        hair: 'Silver',
+        skin: 'Fair',
+        eyes: 'Grey',
+        elem: 'earth',
+        staff: 'Ash',
+        topper: ''
+      }
+    },
     gd_fishwife: {
       name: 'Mag Thrush',
       title: 'A Fishwife',
@@ -695,6 +714,8 @@
         return skyTalk(n, api);
       case 'gd_fishwife':
         return fishwifeTalk(n, api);
+      case 'gd_apothecary':
+        return apothecaryTalk(n, api);
       case 'gd_crake':
         return crakeTalk(n, api);
     }
@@ -1221,6 +1242,21 @@
             : '"Nobody knows you yet. Enjoy it."') +
         ' "And the Vellacourt girl\'s still up there at her own gate with her two hired lumps. Proud as a gull."',
       [{ label: 'Thank you' }]
+    );
+  }
+
+  // ── the apothecary: healing potions for sale (Gilden's only seller; Corvanthe has none at all) ──
+  const APOTHECARY_PRICE = 10; // shillings: dearer than Wrenford's Widow Coyle, it's Gilden
+  function apothecaryTalk(n, api) {
+    const choices = [];
+    if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
+    choices.push({ label: 'Not today' });
+    api.dialog(
+      title(n, api),
+      'A thin old man behind a counter of little stoppered bottles, each with a wax seal and a number. He taps a framed paper on the post: the Charterhouse\'s licence, three seals deep. "Quarle. Licensed. Everything here is what it says on the label, which is more than you\'ll get on the quay." He holds one up to the light. "Healing draught, ' +
+        APOTHECARY_PRICE +
+        " shillings. Dear? You're going east, I'd guess. Nobody in Corvanthe sells these, so buy them here or go without.\"",
+      choices
     );
   }
 

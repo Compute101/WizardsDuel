@@ -6200,3 +6200,436 @@ body.fb-on #puzzle-screen.active {
 #explore-screen .ex-bag-money small {
   color: #b8ab8a;
 }
+
+/* ── The inventory: the satchel's Party tab (renderInventory in js/explore.js) ── */
+#explore-screen .ex-bag-box.ex-inv-wide {
+  width: min(1040px, 100%);
+}
+#explore-screen .iv {
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  grid-template-areas: 'who party';
+  gap: 10px;
+  color: #3b2a18;
+}
+#explore-screen .iv-party {
+  grid-area: party;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#explore-screen .iv-p {
+  background: none;
+  border: 0;
+  padding: 0;
+  font:
+    11px Georgia,
+    serif;
+  color: #f0dfb5;
+  text-align: center;
+  cursor: pointer;
+}
+#explore-screen .iv-p img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  object-position: 50% 8%;
+  border: 3px solid #6b4c27;
+  border-radius: 6px;
+  display: block;
+  margin: 0 auto 3px;
+  background: #3b2a18;
+}
+#explore-screen .iv-p.on img {
+  border-color: #ffd76a;
+  box-shadow: 0 0 10px #ffd76a;
+}
+#explore-screen .iv-p i,
+#explore-screen .iv-hp i {
+  display: block;
+  height: 5px;
+  margin: 0 6px 2px;
+  background: #3b1c12;
+  border-radius: 2px;
+  overflow: hidden;
+}
+#explore-screen .iv-p i b,
+#explore-screen .iv-hp i b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#d44, #912);
+}
+#explore-screen .iv-none {
+  width: 80px;
+  height: 56px;
+  margin: 0 auto;
+  border: 2px dashed #6b4c27;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a6a3a;
+  cursor: default;
+}
+#explore-screen .iv-page {
+  background: radial-gradient(ellipse at 40% 30%, #efe0bd, #d9c08e 70%, #c4a46c);
+  border: 2px solid #6b4c27;
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: inset 0 0 24px rgba(90, 60, 20, 0.4);
+  font-family: Georgia, serif;
+  min-width: 0;
+}
+#explore-screen .iv-who {
+  grid-area: who;
+}
+#explore-screen .iv-pack {
+  grid-area: pack;
+}
+#explore-screen .iv-head b {
+  font-size: 22px;
+  font-variant: small-caps;
+  margin-right: 10px;
+}
+#explore-screen .iv-title {
+  font-style: italic;
+  color: #6b4c27;
+  font-size: 14px;
+}
+#explore-screen .iv-hp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+#explore-screen .iv-hp i {
+  flex: 1;
+  min-width: 80px;
+  height: 10px;
+  margin: 0;
+  border: 1px solid #4a3218;
+}
+#explore-screen .iv-chip {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: #7a5a1e;
+  color: #f4e3b5;
+}
+#explore-screen .iv-doll {
+  display: grid;
+  grid-template-columns: minmax(64px, 170px) 1fr minmax(64px, 170px);
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+#explore-screen .iv-eq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#explore-screen .iv-s {
+  min-height: 70px;
+  border: 2px solid #6b4c27;
+  border-radius: 6px;
+  background: rgba(60, 40, 20, 0.12);
+  padding: 5px 7px;
+  position: relative;
+  overflow: hidden;
+}
+#explore-screen .iv-s em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #6b4c27;
+}
+#explore-screen .iv-s small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+}
+#explore-screen .iv-s img {
+  float: right;
+  height: 40px;
+}
+#explore-screen .iv-s.later {
+  border-style: dashed;
+  opacity: 0.5;
+}
+#explore-screen .iv-fig {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 92%, rgba(80, 50, 20, 0.35), transparent 50%);
+}
+#explore-screen .iv-fig img {
+  height: min(300px, 34vh);
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+}
+#explore-screen .iv-fig img.face {
+  height: 140px;
+  border-radius: 8px;
+  border: 3px solid #6b4c27;
+}
+#explore-screen .iv-lab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-variant: small-caps;
+  letter-spacing: 2px;
+  font-size: 14px;
+  margin: 8px 0 4px;
+}
+#explore-screen .iv-lab em {
+  font-variant: normal;
+  letter-spacing: 0;
+  font-size: 12px;
+  color: #6b4c27;
+}
+#explore-screen .iv-belt {
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  gap: 8px;
+  justify-content: center;
+}
+#explore-screen .iv-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 62px));
+  gap: 6px;
+}
+#explore-screen .iv-c {
+  aspect-ratio: 1;
+  width: 100%;
+  border: 2px solid #5a3d1d;
+  border-radius: 6px;
+  background: linear-gradient(#c9ac74, #b8955a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  padding: 0;
+  cursor: pointer;
+}
+#explore-screen .iv-belt .iv-c {
+  background: linear-gradient(#8a5e2e, #6b4520);
+  border-color: #3b240f;
+}
+#explore-screen .iv-c.sel {
+  outline: 3px solid #ffd76a;
+  outline-offset: 1px;
+}
+#explore-screen .iv-c img {
+  max-width: 70%;
+  max-height: 76%;
+  pointer-events: none;
+}
+#explore-screen .iv-c b {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  font-size: 12px;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 2px #000;
+}
+#explore-screen .iv-card {
+  margin-top: 10px;
+  background: #2a1d13;
+  color: #f0dfb5;
+  border: 2px solid #c9a24f;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+#explore-screen .iv-card b {
+  color: #ffd76a;
+  font-size: 15px;
+}
+#explore-screen .iv-card p {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+#explore-screen .iv-card .iv-note {
+  color: #b8ab8a;
+}
+#explore-screen .iv-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#explore-screen .iv-note {
+  font-size: 12px;
+  font-style: italic;
+  color: #6b4c27;
+  margin-top: 6px;
+}
+#explore-screen .iv-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #a08050;
+  font-size: 13px;
+}
+#explore-screen .iv-purse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#explore-screen .iv-purse small {
+  color: #6b4c27;
+}
+#explore-screen .iv-spill {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 12px;
+  max-width: 520px;
+}
+#explore-screen .iv-spill span {
+  display: flex;
+  align-items: center;
+}
+#explore-screen .iv-spill img {
+  height: 20px;
+}
+#explore-screen .iv-spill .z {
+  opacity: 0.35;
+}
+@media (max-width: 720px) {
+  #explore-screen .iv {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'party' 'who' 'pack';
+  }
+  #explore-screen .iv-party {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  #explore-screen .iv-p img {
+    width: 54px;
+    height: 54px;
+  }
+  #explore-screen .iv-none {
+    width: 54px;
+    height: 54px;
+    font-size: 9px;
+  }
+  #explore-screen .iv-doll {
+    grid-template-columns: 58px 1fr 58px;
+    gap: 6px;
+  }
+  #explore-screen .iv-s {
+    min-height: 58px;
+    padding: 3px;
+    text-align: center;
+  }
+  #explore-screen .iv-s small {
+    display: none;
+  }
+  #explore-screen .iv-s img {
+    float: none;
+    display: block;
+    margin: 0 auto;
+    height: 30px;
+  }
+  #explore-screen .iv-s em {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+  #explore-screen .iv-fig img {
+    height: min(210px, 30vh);
+  }
+  #explore-screen .iv-belt {
+    grid-template-columns: repeat(4, 56px);
+  }
+  #explore-screen .iv-grid {
+    gap: 4px;
+  }
+  #explore-screen .iv-head b {
+    font-size: 18px;
+  }
+}
+/* the Backpack tab: one page */
+#explore-screen .ex-bag-box.ex-inv-pack {
+  width: min(760px, 100%);
+}
+#explore-screen .iv.iv-packtab {
+  grid-template-areas: 'pack party';
+}
+@media (max-width: 720px) {
+  #explore-screen .iv.iv-packtab {
+    grid-template-areas: 'party' 'pack';
+  }
+}
+#explore-screen .iv-p u {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 1px 0 2px;
+  text-decoration: none;
+}
+#explore-screen .iv-p u s {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #c9a24f;
+  background: transparent;
+}
+#explore-screen .iv-p u s.f {
+  background: #e04040;
+  border-color: #ffb0a0;
+}
+#explore-screen .iv-p.give img {
+  border-color: #ffd76a;
+  box-shadow: 0 0 12px #ffd76a;
+  animation: ivGive 1s ease-in-out infinite alternate;
+}
+#explore-screen .iv-p.full {
+  opacity: 0.45;
+}
+@keyframes ivGive {
+  to {
+    box-shadow: 0 0 3px #ffd76a;
+  }
+}
+#explore-screen .iv-card .ex-btn.on {
+  border-color: #ffd76a;
+  color: #ffd76a;
+}
+@media (min-width: 900px) {
+  #explore-screen .ex-bag-box.ex-inv-wide {
+    width: min(900px, 100%);
+  }
+}
+#explore-screen .iv-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+#explore-screen .iv-wait img {
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  border: 2px solid #6b4c27;
+  object-fit: cover;
+}
+#explore-screen .iv-wait span {
+  flex: 1;
+}
+#explore-screen .iv-wait small {
+  display: block;
+  color: #6b4c27;
+  font-style: italic;
+}

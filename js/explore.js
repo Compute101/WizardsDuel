@@ -189,23 +189,31 @@
     return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
   // ── wounds: each wizard's HP carries from fight to fight; healing in battle only buys time (after a
-  //    win you keep the lowest you fell to). Rest at a safe place to recover (REST).
+  //    win you keep the lowest you fell to). A night's sleep mends only a little (SLEEP_HEAL, the user's rule:
+  //    resting shouldn't undo a hard road); healers (Canon Marrow in Wrenford, the Healing House) make you whole,
+  //    and potions do the rest (docs/potions-design.md). Corvanthe sells no healing: bring it, or find it.
   let vit = {}; // key → hp
+  const SLEEP_HEAL = { bed: 0.1, camp: 0.05 }; // a share of max HP a night mends: a bed, a camp by a cold fire
   const REST = {
     hollowmere: {
-      tavern: [1, 'You take a room at the Drowned Crow and sleep. The chairs still face the door.']
+      tavern: [
+        SLEEP_HEAL.bed,
+        'You take a room at the Drowned Crow and sleep. The chairs still face the door.'
+      ]
     },
-    corvanthe_road: { camp: [0.6, "You sleep by the gleaners' cold firepit, one eye open."] },
-    cindergate: { camp: [0.6, "You rest in the gate's shadow. The pot on the fire is still warm."] },
+    corvanthe_road: { camp: [SLEEP_HEAL.camp, "You sleep by the gleaners' cold firepit, one eye open."] },
+    cindergate: {
+      camp: [SLEEP_HEAL.camp, "You rest in the gate's shadow. The pot on the fire is still warm."]
+    },
     gilden: {
       saltpurse: [
-        1,
+        SLEEP_HEAL.bed,
         'You take a bed above the Salt Purse and sleep to the creak of rigging. Someone below is singing about a drowned purser, every verse.'
       ]
     },
     wrenford: {
       inn: [
-        1,
+        SLEEP_HEAL.bed,
         "You take a room at the Wren's Nest and sleep. Somewhere a bell is ringing, a long time, for the Absent."
       ]
     }
@@ -261,16 +269,20 @@
     renderClock();
     renderHp();
   }
-  // sleep: HP back to at least frac of full; returns the time you wake
-  function sleep(frac) {
+  // what a night's sleep would bring you to (gain: a share of max HP, SLEEP_HEAL)
+  function sleepTo(key, gain) {
+    return Math.min(maxHp(key), hpOf(key) + Math.ceil(maxHp(key) * gain));
+  }
+  // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
+  function sleep(gain) {
     const key = wizKeys[wizIdx];
-    vit[key] = Math.max(hpOf(key), Math.ceil(maxHp(key) * frac));
-    // the party rests together: everyone comes up to at least the same share of their HP as you
+    if (gain == null) gain = SLEEP_HEAL.bed;
+    vit[key] = sleepTo(key, gain);
     allies.forEach(a => {
       if (a.hp == null) return;
-      const mx = allyMax(a),
-        hp = Math.max(a.hp, Math.ceil(mx * frac));
-      a.hp = hp >= mx ? null : hp;
+      const mx = allyMax(a);
+      a.hp = Math.min(mx, a.hp + Math.ceil(mx * gain));
+      if (a.hp >= mx) a.hp = null;
     });
     mendWounded();
     let mins = AWAKE.sleep;
@@ -328,9 +340,13 @@
     vh = 0;
   let PAL = '',
     fighters = {};
-  // ── what you carry (saved): money (in pennies, js/money.js), potions, allies who follow you, rescues to report, rooms you changed, books read
+  // ── what you carry (saved): money (in pennies, js/money.js), the backpack and belts, allies who follow you, rescues to report, rooms you changed, books read
+  // pack: the party's one backpack (PACK_SLOTS slots of {id, n}, stacking, no weights: the user doesn't want
+  // encumbrance); belt: your belt (BELT_SLOTS item ids or null), what you can drink in a fight. Each ally has
+  // their own `belt` on their entry in `allies`. Items are ITEMS (docs/potions-design.md, "Carrying").
   let purse = 0,
-    potions = 0,
+    pack = [],
+    belt = [],
     allies = [],
     waiting = [], // companions sent home: they wait there till you call them back (docs/companions-design.md)
     rescues = [],
@@ -392,9 +408,31 @@
   // who can fight: the Wounded sit it out
   const fitAllies = () => allies.filter(a => !a.wounded);
   const atHome = a => homeHere() === waitAt(a);
-  // send a companion to wait at a home
+  // an ally who went down in a fight: a companion is struck down, a hireling is gone for good (their belt
+  // stays with you, in the backpack)
+  function allyFalls(al) {
+    if (isCompanion(al)) {
+      al.wounded = true;
+      al.hp = Math.max(1, Math.ceil(allyMax(al) * COMPANION_UP));
+      toast(al.name + ' is struck down. Wounded: they’ll sit out fights till you’ve slept a night.');
+    } else {
+      allies = allies.filter(x => x !== al);
+      unbelt(al);
+      toast(al.name + ' fell. You leave them where they lie.');
+    }
+  }
+  // a night's sleep: the Wounded are on their feet again, those waiting at home too
+  function mendWounded() {
+    allies.concat(waiting).forEach(a => {
+      if (!a.wounded) return;
+      a.wounded = false;
+      if (allies.includes(a)) toast(a.name + ' is on their feet again.');
+    });
+  }
+  // send a companion to wait at a home (what's on their belt stays with the party, in the backpack)
   function sendHome(al, quiet) {
     allies = allies.filter(x => x !== al);
+    unbelt(al);
     al.at = homeFor(al);
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
@@ -616,7 +654,8 @@
     if (!G) return [];
     const out = [];
     G.likes.forEach(id => {
-      if (id === 'potion' && potions > 0) out.push({ label: 'Give a potion', give: () => potions-- });
+      if (id === 'potion' && allPotions() > 0)
+        out.push({ label: 'Give a potion', give: () => takePotions(1) });
       else if (id === 'ale' && Party && Party.placeKind(MAP) === 'tavern' && purse >= ALE_PRICE)
         out.push({
           label: 'Buy them a pint (' + Money.short(ALE_PRICE) + ')',
@@ -937,7 +976,10 @@
     yearT = 0,
     creating = false,
     bagOpen = false,
-    bagTab = 'pack',
+    bagTab = 'party',
+    invWho = -1, // the inventory's person: -1 you, else an index into allies
+    invSel = null, // the slot picked up: {where:'pack'|'belt', i}
+    invGive = false, // the Backpack tab: putting the picked-up item on a belt, waiting for a face
     bagRead = null,
     bagConfirm = null;
   const imgCache = {};
@@ -2135,6 +2177,7 @@
         hp: hpOf(key),
         fists: tired(),
         easy: isKid(),
+        ...beltSeat(null),
         allies: fighting.map(x => ({
           key: x.key,
           level: x.level,
@@ -2142,6 +2185,7 @@
           hp: x.hp,
           wizard: x.wizard,
           known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined,
+          ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
         text,
@@ -2215,7 +2259,7 @@
   function fieldHero(tx, ty) {
     const key = wizKeys[wizIdx];
     if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
-    const u = { key, hero: true, team: 'A', hp: hpOf(key), tx, ty };
+    const u = { key, hero: true, team: 'A', hp: hpOf(key), tx, ty, ...beltSeat(null) };
     if (tired()) u.known = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
     return u;
   }
@@ -2438,7 +2482,8 @@
       team: 'A',
       tx: me.tx - 1,
       ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i
+      tag: 'ally:' + i,
+      ...beltSeat(al)
     }));
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
@@ -2730,7 +2775,8 @@
       k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
     );
     if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
-    if (potions) parts.push(`<span title="potions">🧪${potions}</span>`);
+    const pots = allPotions();
+    if (pots) parts.push(`<span title="potions">🧪${pots}</span>`);
     if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
     el.spill.hidden = !parts.length;
     el.spill.innerHTML = parts.join('');
@@ -2785,6 +2831,16 @@
     lamplighter: "Knock at the Lamplighter's House",
     thaneHall: 'Enter the Great Gate'
   };
+  // Corvanthe: its sectors, its inner districts and their rooms (a room's map has `city`)
+  const inCorvanthe = () =>
+    !!MAP &&
+    (CITY_MAPS.includes(MAP.id) ||
+      !!MAP.city ||
+      CITY_MAPS.includes(
+        String(MAP.id)
+          .replace(/^room:/, '')
+          .split(/[#/]/)[0]
+      ));
   const CITY_MAPS = [
     'cindergate',
     'heights',
@@ -3113,10 +3169,93 @@
   const heal = (key, amt) => {
     vit[key] = Math.min(maxHp(key), hpOf(key) + amt);
   };
+  // ── the backpack and the belts (docs/potions-design.md, "Carrying" and "The inventory screen") ──
+  // ITEMS: what can be carried. `belt`: it can go on a belt and be drunk in a fight (a Guard and a drink,
+  // js/game.js BELT); `piece`: its picture on the loot sheet.
+  const ITEMS = {
+    potion: {
+      name: 'Healing draught',
+      piece: 'potionRed',
+      belt: true,
+      text:
+        'Mends ' +
+        Math.round(POTION_HEAL * 100) +
+        '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.'
+    }
+  };
+  const PACK_SLOTS = 16,
+    BELT_SLOTS = 4;
+  const emptySlots = n => Array(n).fill(null);
+  function loadPack(s) {
+    pack = Array.isArray(s.pack) ? s.pack.map(x => (x && ITEMS[x.id] && x.n > 0 ? x : null)) : [];
+    while (pack.length < PACK_SLOTS) pack.push(null);
+    belt = Array.isArray(s.belt) ? s.belt.slice(0, BELT_SLOTS).map(x => (ITEMS[x] ? x : null)) : [];
+    while (belt.length < BELT_SLOTS) belt.push(null);
+    if (!Array.isArray(s.pack) && s.potions > 0) {
+      // an older save counted potions: they go in the backpack, and up to four onto your belt
+      let n = s.potions;
+      for (let i = 0; i < BELT_SLOTS && n > 0; i++, n--) belt[i] = 'potion';
+      if (n) pack[0] = { id: 'potion', n };
+    }
+    allies.forEach(beltOf);
+  }
+  const beltOf = a => {
+    if (!a) return belt;
+    if (!Array.isArray(a.belt)) a.belt = emptySlots(BELT_SLOTS);
+    return a.belt;
+  };
+  const packCount = id => pack.reduce((t, x) => t + (x && x.id === id ? x.n : 0), 0);
+  const beltCount = (b, id) => b.filter(x => x === id).length;
+  // your potions: the backpack's and your own belt's (what a shop or a badger counts)
+  const allPotions = () => packCount('potion') + beltCount(belt, 'potion');
+  function addItem(id, n = 1) {
+    if (n <= 0) return;
+    const x = pack.find(x => x && x.id === id);
+    if (x) x.n += n;
+    else {
+      const i = pack.indexOf(null);
+      if (i >= 0) pack[i] = { id, n };
+      else pack.push({ id, n }); // never full: no encumbrance (the slots are only for laying things out)
+    }
+  }
+  // take n from the backpack (the last stack first), then from your belt
+  function takeItem(id, n = 1) {
+    for (let i = pack.length - 1; i >= 0 && n > 0; i--) {
+      const x = pack[i];
+      if (!x || x.id !== id) continue;
+      const k = Math.min(n, x.n);
+      x.n -= k;
+      n -= k;
+      if (!x.n) pack[i] = null;
+    }
+    for (let i = belt.length - 1; i >= 0 && n > 0; i--)
+      if (belt[i] === id) {
+        belt[i] = null;
+        n--;
+      }
+    return n <= 0;
+  }
+  const takePotions = n => takeItem('potion', Math.min(n, allPotions()));
+  // an ally leaving (sent home, or fallen) leaves their belt in the backpack
+  function unbelt(a) {
+    (a.belt || []).forEach(id => id && addItem(id));
+    a.belt = emptySlots(BELT_SLOTS);
+  }
+  // a seat's belt for a fight (js/game.js newState): how many draughts, and what to do when one is drunk
+  function beltSeat(a) {
+    const b = beltOf(a);
+    return {
+      belt: beltCount(b, 'potion'),
+      onDrink: () => {
+        const i = b.lastIndexOf('potion');
+        if (i >= 0) b[i] = null;
+      }
+    };
+  }
   function drinkPotion() {
-    if (potions < 1) return;
+    if (allPotions() < 1) return;
     const key = wizKeys[wizIdx];
-    potions--;
+    takeItem('potion');
     heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
     toast('You drink the potion. Warmth spreads through you.');
   }
@@ -3130,7 +3269,7 @@
     disabled: purse < price,
     fn: () => {
       purse -= price;
-      potions++;
+      addItem('potion');
       toast('A potion, wrapped in a rag.');
     }
   });
@@ -3195,7 +3334,8 @@
       purse = Math.max(0, purse + n);
     },
     addPotions: n => {
-      potions += n;
+      if (n < 0) takePotions(-n);
+      else addItem('potion', n);
     },
     hp: () => hpOf(wizKeys[wizIdx]),
     maxHp: () => maxHp(wizKeys[wizIdx]),
@@ -3275,7 +3415,7 @@
       n.y = y;
       if (scale != null) n.scale = scale;
     },
-    potions: () => potions,
+    potions: () => allPotions(),
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -3368,13 +3508,47 @@
     wizPos: () => ({ x: wiz.x, y: wiz.y, face: wiz.face, glow: wizGlow }),
     passTime: m => addTime(m),
     sleep: f => {
-      const t = sleep(f == null ? 1 : f);
+      const t = sleep(
+        typeof f === 'string'
+          ? SLEEP_HEAL[f] || SLEEP_HEAL.bed
+          : f == null || f >= 1
+            ? SLEEP_HEAL.bed
+            : SLEEP_HEAL.camp
+      );
       save();
       return t;
     },
     tired: () => tired(),
     kid: () => isKid(),
     sleepy: () => sleepy(),
+    // a bed for the night as a dialog choice (the wayside innkeepers, js/explore_road.js): HP to full, the
+    // horse's stabling paid, the same rules as an inn's 🛏 Sleep
+    bedChoice: (price, said) => {
+      const key = wizKeys[wizIdx],
+        full = hpOf(key) >= maxHp(key) && allies.every(a => a.hp == null),
+        cost = price || 0,
+        can = !full || sleepy();
+      return {
+        label: can
+          ? '🛏 A bed for the night' +
+            (cost ? ' (' + Money.short(cost) : ' (') +
+            (full
+              ? (cost ? ', ' : '') + '8 hours)'
+              : (cost ? ', ' : '') + hpOf(key) + ' → ' + sleepTo(key, SLEEP_HEAL.bed) + ' HP)') +
+            stableTag()
+          : '🛏 Not tired yet',
+        disabled: !can || purse < cost,
+        fn: () => {
+          purse -= cost;
+          const st = stabling(),
+            t = sleep(SLEEP_HEAL.bed);
+          renderSpill();
+          save();
+          toast((said || 'You sleep in a real bed.') + ' You wake at ' + t + '.' + st);
+        }
+      };
+    },
+    potionChoice: price => buyPotion(price), // price in pennies
     horse: () => horse,
     feedHorse: () => {
       if (horse) horse.hungry = false;
@@ -3593,6 +3767,7 @@
         fists: fists || tired(),
         arena: arena || arenaHere(),
         calm,
+        ...beltSeat(null),
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;
@@ -4010,7 +4185,7 @@
           label: ev.chest ? 'Open it' : 'Take it',
           fn: () => {
             purse += ev.purse;
-            if (ev.potion) potions++;
+            if (ev.potion) addItem('potion');
             st.taken = true;
             removeObj(o);
             toast('+' + Money.say(ev.purse) + (ev.potion ? ' and a potion' : ''));
@@ -4034,6 +4209,31 @@
       return true;
     }
     if (o.lore === 'shop') {
+      if (inCorvanthe()) {
+        // Corvanthe sells no healing: a fled shop's shelf is loot, once
+        const st = rooms[MAP.id] || (rooms[MAP.id] = {});
+        showDialog(
+          MAP.lore.shop[0],
+          st.shelf
+            ? 'The box still reads "PAY WHAT IS FAIR". The shelf is bare now: you saw to that.'
+            : MAP.lore.shop[1],
+          st.shelf
+            ? []
+            : [
+                {
+                  label: 'Take the potion from the shelf',
+                  fn: () => {
+                    st.shelf = true;
+                    addItem('potion');
+                    renderSpill();
+                    save();
+                    toast('One potion, the last on the shelf. Nobody here is selling.');
+                  }
+                }
+              ]
+        );
+        return true;
+      }
       showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buyPotion(POTION_PRICE.shop)]);
       return true;
     }
@@ -4044,12 +4244,12 @@
           {
             label:
               '🛏 Sleep' +
-              (full ? ' (8 hours)' : ' (' + hpOf(key) + ' → ' + maxHp(key) + ' HP)') +
+              (full ? ' (8 hours)' : ' (' + hpOf(key) + ' → ' + sleepTo(key, SLEEP_HEAL.bed) + ' HP)') +
               stableTag(),
             disabled: full && !sleepy(),
             fn: () => {
               const st = stabling(),
-                t = sleep(1);
+                t = sleep(SLEEP_HEAL.bed);
               toast(
                 (MAP.type === 'safehouse'
                   ? "You sleep by Marda's fire. Nothing comes to the door."
@@ -4065,14 +4265,14 @@
       if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
       if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
       if (MAP.type === 'safehouse') {
-        ch.push(buyPotion(POTION_PRICE.safehouse));
+        // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
           ch.push({
             label: 'Tell Marda about ' + rs.name,
             fn: () => {
               rescues.splice(i, 1);
               purse += Money.s(15);
-              potions++;
+              addItem('potion');
               (rooms[rs.room] || (rooms[rs.room] = {})).done = true;
               toast(
                 'Marda sends two of hers for ' +
@@ -4224,7 +4424,7 @@
             disabled: (spill.dark || 0) < 2,
             fn: () => {
               spill.dark -= 2;
-              potions++;
+              addItem('potion');
               toast('He pours a little of his own light into a bottle.');
             }
           },
@@ -4313,17 +4513,18 @@
   const esc = t =>
     String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const crystalCache = {};
-  function crystalSrc(elm) {
-    // the loot sheet's quintessence crystal, as a small image
-    if (crystalCache[elm]) return crystalCache[elm];
-    const q = rects['q_' + elm];
+  // a piece of the loot sheet (a quintessence crystal, a potion), as a small image
+  function pieceSrc(name) {
+    if (crystalCache[name]) return crystalCache[name];
+    const q = rects[name];
     if (!q || !atlases[q[4]]) return '';
     const c = document.createElement('canvas');
     c.width = q[2];
     c.height = q[3];
     c.getContext('2d').drawImage(atlases[q[4]], q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]);
-    return (crystalCache[elm] = c.toDataURL());
+    return (crystalCache[name] = c.toDataURL());
   }
+  const crystalSrc = elm => pieceSrc('q_' + elm);
   function allyMax(a) {
     if (a.wizard && chars[a.key]) {
       const lv =
@@ -4342,6 +4543,8 @@
     target = null;
     hideSay();
     if (tab) bagTab = tab;
+    invSel = null;
+    if (invWho >= allies.length) invWho = -1;
     bagRead = null;
     bagConfirm = null;
     renderBag();
@@ -4360,8 +4563,8 @@
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
     const tabs = [
-      ['pack', 'Pack'],
-      ['party', 'Companions'],
+      ['party', 'Party'],
+      ['pack', 'Backpack'],
       ['journal', 'Journal']
     ];
     el.bagTabs.innerHTML = tabs
@@ -4370,86 +4573,11 @@
           `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`
       )
       .join('');
-    const key = wizKeys[wizIdx];
+    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-wide', bagTab === 'party');
+    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-pack', bagTab === 'pack');
     let h = '';
-    if (bagTab === 'pack') {
-      h += `<div class="ex-bag-row ex-bag-money">${Money.html(purse)}<small>${Money.say(purse)}</small></div>`;
-      h +=
-        `<div class="ex-bag-row"><span class="ex-bag-ico">🧪</span><b>${potions}</b> potion${potions === 1 ? '' : 's'}<span class="ex-bag-sp"></span>` +
-        `<button class="ex-btn" data-act="drink" type="button"${potions < 1 || hpOf(key) >= maxHp(key) ? ' disabled' : ''}>Drink (+${Math.round(POTION_HEAL * 100)}% HP)</button></div>`;
-      if (horse)
-        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}</small></div>`;
-      h +=
-        `<div class="ex-bag-sec">Quintessence</div><div class="ex-bag-grid">` +
-        RING_ELS.map(e => {
-          const n = spill[e] || 0;
-          return `<div class="ex-bag-q${n ? '' : ' none'}"><img src="${crystalSrc(e)}" alt=""><b>${n}</b><small style="color:${SPILL[e][1]}">${SPILL[e][0]}</small></div>`;
-        }).join('') +
-        `</div>`;
-      h += `<div class="ex-bag-note">Spill from broken Echoes. Wenna in Cindergate bakes with cinderglass; the Lamplighter in Gloamside trades for nightglass.</div>`;
-    } else if (bagTab === 'party') {
-      const wizzes = wizKeys.filter(k => k === key || (vit[k] != null && vit[k] < maxHp(k)));
-      h +=
-        `<div class="ex-bag-sec">Wizards</div>` +
-        wizzes
-          .map(
-            k =>
-              `<div class="ex-bag-row"><img class="ex-bag-face" src="${faceSrc(k)}" alt=""><span class="ex-bag-name">${esc(chars[k].name)}${k === key ? ' <em>(walking)</em>' : ''}</span>${bar(hpOf(k), maxHp(k))}</div>`
-          )
-          .join('');
-      if (hero)
-        h +=
-          `<div class="ex-bag-row"><span class="ex-bag-name"><small>${esc(hero.name)}, ${esc(chars.hero.title)}</small></span><button class="ex-btn" data-act="look" type="button">Change look</button></div>` +
-          `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
-          `<div class="ex-bag-note">${esc(magicLine())}</div>`;
-      h += `<div class="ex-bag-note">Wounds carry from fight to fight. Rest at an inn or a gleaner camp, or drink a potion.</div>`;
-      h += `<div class="ex-bag-sec">Your party · ${allies.length} / ${MAX_ALLIES}</div>`;
-      h += allies.length
-        ? allies
-            .map((a, i) => {
-              const f = fighters[bodyKey(a)] || {},
-                mx = allyMax(a);
-              const comp = isCompanion(a),
-                sub = a.wounded
-                  ? 'Wounded: sits out fights till you’ve slept'
-                  : (comp && a.level ? levelName(a.level) + ' · ' : '') +
-                    (f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key) +
-                    (comp && Talk ? ' · ' + regardWord(a.key) : '');
-              return (
-                `<div class="ex-bag-row"><img class="ex-bag-face" src="${esc(allyFace(a))}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
-                `<button class="ex-btn" data-act="talkal" data-i="${i}" type="button" title="Talk">💬</button>` +
-                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button" title="${comp ? 'They wait for you at ' + esc(HOMES[homeFor(a)].name) : 'They leave you for good'}">${bagConfirm === 'dismiss' + i ? 'Sure?' : comp ? 'Send home' : 'Let go'}</button></div>`
-              );
-            })
-            .join('')
-        : '<div class="ex-bag-empty">Nobody. Wounded gleaners in the ruins may join you.</div>';
-      if (waiting.length) {
-        h += `<div class="ex-bag-sec">Waiting for you</div>`;
-        h += waiting
-          .map((a, i) => {
-            const here = atHome(a),
-              room = allies.length < MAX_ALLIES;
-            return (
-              `<div class="ex-bag-row"><img class="ex-bag-face" src="${esc(allyFace(a))}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
-              `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
-            );
-          })
-          .join('');
-      }
-      if (overheard.length)
-        h +=
-          `<div class="ex-bag-sec">Overheard</div>` +
-          overheard
-            .slice(0, 4)
-            .map(
-              o =>
-                `<div class="ex-bag-task">` +
-                o.lines
-                  .map(([w, t]) => `<b>${esc(w === 'you' ? yourName() : nameOfKey(w))}:</b> ${esc(t)}`)
-                  .join('<br>') +
-                `</div>`
-            )
-            .join('');
+    if (bagTab === 'party' || bagTab === 'pack') {
+      h += bagTab === 'party' ? renderInventory() : renderPack();
     } else {
       const quest = Folk
         ? Folk.journal(folkApi)
@@ -4508,6 +4636,21 @@
       }
       const B = window.ExploreRooms.BOOKS,
         read = B.filter(b => booksRead.includes(b.id));
+      // companions' banter you've overheard on the road (newest first)
+      if (overheard.length)
+        h +=
+          `<div class="ex-bag-sec">Overheard</div>` +
+          overheard
+            .slice(0, 4)
+            .map(
+              o =>
+                `<div class="ex-bag-task">` +
+                o.lines
+                  .map(([w, t]) => `<b>${esc(w === 'you' ? yourName() : nameOfKey(w))}:</b> ${esc(t)}`)
+                  .join('<br>') +
+                `</div>`
+            )
+            .join('');
       h += `<div class="ex-bag-sec">Lore · ${read.length} / ${B.length}</div>`;
       if (bagRead) {
         const b = B.find(x => x.id === bagRead);
@@ -4528,11 +4671,325 @@
     }
     el.bagBody.innerHTML = h;
   }
+  // ── the inventory (the satchel's Party tab; docs/potions-design.md, "The inventory screen"): the party
+  // down one side, the chosen person's figure with their gear and belt, the shared backpack, purse and spill.
+  // Items move by tap-tap: tap one to pick it up (its card says what it is), then tap where it goes.
+  const invBelt = () => beltOf(invWho < 0 ? null : allies[invWho]);
+  const itemAt = sl => (!sl ? null : sl.where === 'belt' ? invBelt()[sl.i] : (pack[sl.i] || {}).id) || null;
+  function invTap(where, i) {
+    const here = { where, i },
+      id = itemAt(here);
+    if (invSel && invSel.where === where && invSel.i === i)
+      invSel = null; // put it down again
+    else if (!invSel) {
+      // an empty belt slot: fill it from the backpack
+      const j = pack.findIndex(x => x && ITEMS[x.id].belt);
+      if (where === 'belt' && !id && j >= 0) invMove({ where: 'pack', i: j }, here);
+      else invSel = id ? here : null;
+    } else if (!invMove(invSel, here)) invSel = id ? here : null;
+  }
+  // move what's at `from` to `to` (a belt slot takes one item; the backpack takes the lot); true if it moved
+  function invMove(from, to) {
+    const id = itemAt(from);
+    if (!id) return false;
+    const b = invBelt();
+    if (to.where === 'belt') {
+      if (!ITEMS[id].belt) {
+        toast("That doesn't go on a belt.");
+        return false;
+      }
+      if (from.where === 'belt') [b[from.i], b[to.i]] = [b[to.i], b[from.i]];
+      else {
+        if (b[to.i]) {
+          if (b[to.i] === id) return false;
+          addItem(b[to.i]);
+        }
+        const x = pack[from.i];
+        if (!--x.n) pack[from.i] = null;
+        b[to.i] = id;
+      }
+    } else {
+      if (from.where === 'belt') {
+        b[from.i] = null;
+        const there = to.i >= 0 && pack[to.i];
+        if (to.i >= 0 && !there && !pack.some(x => x && x.id === id)) pack[to.i] = { id, n: 1 };
+        else addItem(id);
+      } else {
+        if (to.i < 0 || to.i === from.i) return false;
+        [pack[from.i], pack[to.i]] = [pack[to.i], pack[from.i]];
+      }
+    }
+    invSel = null;
+    renderSpill();
+    save();
+    return true;
+  }
+  // drink the picked-up draught: whoever you're looking at drinks it (outside a fight it mends for good)
+  function invDrink() {
+    if (itemAt(invSel) !== 'potion') return;
+    const al = invWho < 0 ? null : allies[invWho];
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+    if (!al) {
+      const key = wizKeys[wizIdx];
+      heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
+      toast('You drink the potion. Warmth spreads through you.');
+    } else {
+      const mx = allyMax(al);
+      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * POTION_HEAL));
+      if (al.hp >= mx) al.hp = null;
+      toast(al.name + ' drinks the potion.');
+    }
+  }
+  const itemSrc = id => pieceSrc(ITEMS[id].piece);
+  function invCell(where, i, id, n) {
+    const sel = invSel && invSel.where === where && invSel.i === i;
+    return (
+      `<button class="iv-c${sel ? ' sel' : ''}" data-slot="${where}" data-i="${i}" type="button"${id ? ` title="${esc(ITEMS[id].name)}"` : ''}>` +
+      (id ? `<img src="${itemSrc(id)}" alt="">` + (n > 1 ? `<b>${n}</b>` : '') : '') +
+      `</button>`
+    );
+  }
+  // a figure for the inventory: a still sprite, or the face for an old spritesheet
+  function figureOf(key, isFighter) {
+    const d = isFighter ? fighters[key] : chars[key];
+    const sp = d && d.sprite;
+    return sp && !/mage-/.test(sp)
+      ? { src: sp, face: false }
+      : { src: isFighter ? 'portraits/small/' + key + '.jpg' : faceSrc(key), face: true };
+  }
+  // the party's faces (you, then companions), an HP bar under each; on the Backpack tab (packTab) each shows
+  // their belt as four pips, and while you're putting something on a belt (invGive) they glow to be tapped
+  function partyFaces(packTab) {
+    const key = wizKeys[wizIdx];
+    const faceOfAlly = a => esc(allyFace(a));
+    const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
+    const pips = b => (packTab ? `<u>${b.map(x => `<s class="${x ? 'f' : ''}"></s>`).join('')}</u>` : '');
+    const cls = (w, b) =>
+      'iv-p' +
+      (!packTab && invWho === w ? ' on' : '') +
+      (packTab && invGive ? (b.includes(null) ? ' give' : ' full') : '');
+    let h =
+      `<button class="${cls(-1, belt)}" data-who="-1" type="button"><img src="${faceSrc(key)}" alt="">` +
+      `<i><b style="width:${Math.round(hpF(hpOf(key), maxHp(key)) * 100)}%"></b></i>${pips(belt)}<span>You</span></button>`;
+    allies.forEach((a, i) => {
+      const mx = allyMax(a),
+        b = beltOf(a);
+      h +=
+        `<button class="${cls(i, b)}" data-who="${i}" type="button"><img src="${faceOfAlly(a)}" alt="">` +
+        `<i><b style="width:${Math.round(hpF(a.hp == null ? mx : a.hp, mx) * 100)}%"></b></i>${pips(b)}<span>${esc(String(a.name).split(' ')[0])}</span></button>`;
+    });
+    for (let i = allies.length; i < MAX_ALLIES; i++)
+      h += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
+    return h;
+  }
+  function renderInventory() {
+    const key = wizKeys[wizIdx],
+      al = invWho < 0 ? null : allies[invWho];
+    const faceOfAlly = a => esc(allyFace(a));
+    const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
+    const party = partyFaces(false);
+    // who: name, title, HP, how they are
+    let name,
+      title,
+      hp,
+      mx,
+      fig,
+      chips = '',
+      gear,
+      extra = '';
+    if (!al) {
+      const c = chars[key];
+      name = c.name;
+      title = c.title || '';
+      hp = hpOf(key);
+      mx = maxHp(key);
+      fig = figureOf(key, false);
+      if (awake >= AWAKE.warn)
+        chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
+      if (hero) {
+        const top = hero.topper && (window.ExploreHero.TOPPERS.find(t => t.id === hero.topper) || {}).name;
+        gear = [
+          [
+            'Staff',
+            esc(hero.staff || 'Oak') + (top ? ', ' + esc(top) + ' topper' : ''),
+            hero.topper ? `sprites/hero/toppers/${hero.topper}.png` : ''
+          ],
+          [
+            'Robes',
+            esc(hero.robe || 'Violet') + ', ' + esc((hero.trim || 'Gold').toLowerCase()) + ' trim',
+            ''
+          ]
+        ];
+        extra =
+          `<div class="iv-btns"><button class="ex-btn" data-act="look" type="button">Change look</button>` +
+          `<button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
+          `<div class="iv-note">${esc(magicLine())}</div>`;
+      } else
+        gear = [
+          ['Staff', '', ''],
+          ['Robes', '', '']
+        ];
+    } else {
+      const f = fighters[bodyKey(al)] || {};
+      name = al.name;
+      const comp = isCompanion(al);
+      title =
+        (comp && al.level ? levelName(al.level) + ' · ' : '') +
+        (al.wizard ? (chars[al.key] || {}).title || '' : f.title || f.name || '') +
+        (comp && Talk ? ' · ' + regardWord(al.key) : '');
+      mx = allyMax(al);
+      hp = al.hp == null ? mx : al.hp;
+      fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      gear = [
+        ['Staff', '', ''],
+        ['Robes', '', '']
+      ];
+      // a companion goes home to wait; a hireling leaves for good
+      extra =
+        `<div class="iv-btns"><button class="ex-btn" data-act="talkal" data-i="${invWho}" type="button">💬 Talk</button>` +
+        `<button class="ex-btn" data-act="dismiss" data-i="${invWho}" type="button" title="${comp ? 'They wait for you at ' + esc(HOMES[homeFor(al)].name) : 'They leave you for good'}">` +
+        `${bagConfirm === 'dismiss' + invWho ? 'Sure? Tap again' : comp ? 'Send home' : 'Let go'}</button></div>`;
+    }
+    const slot = ([n, t, img]) =>
+      `<div class="iv-s"${t ? ` title="${t}"` : ''}>${img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
+    const later = n =>
+      `<div class="iv-s later" title="Not yet: ${n.toLowerCase()}s come later"><em>${n}</em></div>`;
+    const b = invBelt();
+    let h = `<div class="iv"><div class="iv-party">${party}</div><div class="iv-page iv-who">`;
+    h +=
+      `<div class="iv-head"><b>${esc(
+        String(name)
+          .toLowerCase()
+          .replace(/(^|[\s'-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
+      )}</b><span class="iv-title">${esc(title)}</span></div>` +
+      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
+    h +=
+      `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
+      `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
+      `<div class="iv-eq">${later('Amulet')}${later('Charm')}${later('Familiar')}</div></div>`;
+    h +=
+      `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
+      `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;
+    // the picked-up item's card
+    const id = itemAt(invSel);
+    if (id) {
+      const it = ITEMS[id],
+        hurt = hp < mx;
+      h +=
+        `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
+        (id === 'potion'
+          ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
+          : '') +
+        (invSel.where === 'belt'
+          ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
+          : '') +
+        `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
+        `<div class="iv-note">Or tap another belt slot to move it there.</div></div>`;
+    } else if (b.includes(null) && packCount('potion'))
+      h += `<div class="iv-note">Tap an empty belt slot to fill it from the backpack.</div>`;
+    h += extra;
+    // companions waiting at their homes: Bring along where you stand
+    if (waiting.length) {
+      h += `<div class="iv-lab"><span>Waiting for you</span></div>`;
+      h += waiting
+        .map((a, i) => {
+          const here = atHome(a),
+            room = allies.length < MAX_ALLIES;
+          return (
+            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+          );
+        })
+        .join('');
+    }
+    h += `</div>`;
+    return h + `</div>`;
+  }
+  // the Backpack tab: the party's one backpack, the picked-up item's card (whose belt it goes on), purse, spill
+  function renderPack() {
+    const id = invSel && invSel.where === 'pack' ? itemAt(invSel) : null;
+    if (!id) invGive = false;
+    let h = `<div class="iv iv-packtab"><div class="iv-party">${partyFaces(true)}</div>`;
+    let card = '';
+    if (id) {
+      const it = ITEMS[id],
+        key = wizKeys[wizIdx],
+        room = [belt].concat(allies.map(beltOf)).some(b => b.includes(null));
+      card =
+        `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
+        (it.belt
+          ? `<button class="ex-btn${invGive ? ' on' : ''}" data-act="give" type="button"${room ? '' : ' disabled'}>${room ? 'Onto a belt…' : 'Every belt is full'}</button>`
+          : '') +
+        (id === 'potion'
+          ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
+          : '') +
+        `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
+        `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
+    }
+    h +=
+      `<div class="iv-page iv-pack"><div class="iv-lab"><span>Backpack</span><em>shared by the party</em></div>` +
+      `<div class="iv-grid">${pack
+        .slice(0, Math.max(PACK_SLOTS, pack.length))
+        .map((x, i) => invCell('pack', i, x && x.id, x && x.n))
+        .join('')}</div>` +
+      card +
+      `<div class="iv-money"><span class="iv-purse">${purse ? Money.html(purse) : ''}<small>${purse ? Money.say(purse) : 'Not a penny'}</small></span>` +
+      (horse
+        ? `<span class="iv-horse" title="${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}">🐎 ${esc(horse.name)}${horse.hungry ? ' (hungry)' : ''}</span>`
+        : '') +
+      `</div><div class="iv-spill" title="Spill from broken Echoes: quintessence, the stuff of magic">` +
+      RING_ELS.map(e => {
+        const n = spill[e] || 0;
+        return `<span class="${n ? '' : 'z'}" title="${SPILL[e][0]}: ${n}"><img src="${crystalSrc(e)}" alt="">${n}</span>`;
+      }).join('') +
+      `</div></div></div>`;
+    return h;
+  }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book]');
+    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
     if (!t) return;
+    if (t.dataset.who != null) {
+      const w = +t.dataset.who;
+      bagConfirm = null;
+      if (bagTab === 'pack') {
+        const id = invSel && itemAt(invSel);
+        if (id && ITEMS[id].belt) {
+          // the Backpack tab: put the picked-up item on this person's belt
+          invWho = w;
+          const i = invBelt().indexOf(null);
+          if (i < 0) toast((w < 0 ? 'Your' : allies[w].name.split(' ')[0] + '’s') + ' belt is full.');
+          else {
+            const from = invSel;
+            invMove(from, { where: 'belt', i });
+            toast('Onto ' + (w < 0 ? 'your' : allies[w].name.split(' ')[0] + '’s') + ' belt.');
+            // more left in the stack: keep it in hand, so the next face gets one too
+            if (from.where === 'pack' && pack[from.i]) {
+              invSel = from;
+              return renderBag();
+            }
+          }
+          invGive = false;
+          return renderBag();
+        }
+        bagTab = 'party'; // nothing in hand: show them
+      }
+      invWho = w;
+      invSel = null;
+      return renderBag();
+    }
+    if (t.dataset.slot) {
+      invTap(t.dataset.slot, +t.dataset.i);
+      return renderBag();
+    }
     if (t.dataset.tab) {
       bagTab = t.dataset.tab;
+      invSel = null;
       bagRead = null;
       bagConfirm = null;
     } else if (t.dataset.book) {
@@ -4540,11 +4997,20 @@
     } else {
       const a = t.dataset.act;
       if (a === 'drink') {
-        drinkPotion();
+        if (t.dataset.w) invWho = +t.dataset.w;
+        invDrink();
         renderHp();
         renderSpill();
         save();
-      } else if (a === 'book') {
+      } else if (a === 'unsel') invSel = null;
+      else if (a === 'give') invGive = !invGive;
+      else if (a === 'tobelt') {
+        invWho = +t.dataset.w; // whose belt: -1 yours, else an ally's
+        const i = invBelt().indexOf(null);
+        if (i >= 0) invMove(invSel, { where: 'belt', i });
+        toast('Onto ' + (invWho < 0 ? 'your' : allies[invWho].name.split(' ')[0] + '’s') + ' belt.');
+      } else if (a === 'topack') invMove(invSel, { where: 'pack', i: -1 });
+      else if (a === 'book') {
         closeBag();
         openBook();
         return;
@@ -4557,10 +5023,12 @@
         const i = +t.dataset.i;
         if (bagConfirm === 'dismiss' + i) {
           const al = allies[i];
+          invWho = -1;
           bagConfirm = null;
           if (isCompanion(al)) sendHome(al);
           else {
             allies.splice(i, 1);
+            unbelt(al);
             toast(al.name + ' heads back to the gate.');
           }
           renderSpill();
@@ -5053,7 +5521,8 @@
           vit,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
-          potions,
+          pack,
+          belt,
           allies,
           waiting,
           deeds,
@@ -5119,8 +5588,8 @@
     horse = s.horse || null; // older saves: up since 07:00
     purse = savedPurse(s);
     if (!s.money) oldGoldToPennies(s);
-    potions = s.potions || 0;
     allies = s.allies || [];
+    loadPack(s);
     waiting = s.waiting || [];
     deeds = s.deeds || [];
     leading = s.leading || {};
@@ -5416,7 +5885,7 @@
       if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
           const st = stabling(),
-            t = sleep(1);
+            t = sleep(SLEEP_HEAL.bed);
           save();
           toast("You sleep in Stonedeep's guest-hall. You wake at " + t + '.' + st);
           showWorldPanel();
@@ -5425,7 +5894,7 @@
       }
       if (l.kind === 'inn') {
         const st = stabling(),
-          t = sleep(1);
+          t = sleep(SLEEP_HEAL.bed);
         save();
         toast('You take a bed at ' + l.name + '. You wake at ' + t + '.' + st);
         showWorldPanel();
@@ -7113,17 +7582,18 @@
       btn = document.createElement('button');
       btn.className = 'ex-btn ex-rest';
       btn.type = 'button';
-      const to = Math.max(hpOf(key), Math.ceil(maxHp(key) * R[0]));
+      const to = sleepTo(key, R[0]);
       btn.textContent =
         (to > hpOf(key)
           ? '🛏 Sleep (' + hpOf(key) + ' → ' + to + ' HP)'
           : sleepy()
             ? '🛏 Sleep (8 hours)'
-            : '🛏 Not tired yet') + (R[0] >= 1 && (to > hpOf(key) || sleepy()) ? stableTag() : '');
+            : '🛏 Not tired yet') +
+        (R[0] >= SLEEP_HEAL.bed && (to > hpOf(key) || sleepy()) ? stableTag() : '');
       btn.disabled = to <= hpOf(key) && !sleepy();
       btn.onclick = ev => {
         ev.stopPropagation();
-        const st = R[0] >= 1 ? stabling() : graze(),
+        const st = R[0] >= SLEEP_HEAL.bed ? stabling() : graze(),
           t = sleep(R[0]);
         save();
         hideSay();
@@ -8563,6 +9033,8 @@
     _actorIds: () => actors.map(a => a.e.incident || a.e.id),
     _quests: () => quests,
     _allies: () => allies,
+    _addItem: (id, n) => addItem(id, n),
+    _addAlly: a => folkApi.addAlly(a),
     _waiting: () => waiting,
     _comps: () =>
       npcs.filter(n => n.comp).map(n => ({ key: n.comp, x: n.x, y: n.y, blocked: blocked(n.x, n.y) })),
@@ -8590,7 +9062,7 @@
     _enterDoor: d => enterDoor(d),
     _chart: id => openChart(id),
     _climb: d => climb(d),
-    _state: () => ({ purse, potions, allies, rescues, spill, booksRead, vit }),
+    _state: () => ({ purse, potions: allPotions(), pack, belt, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
     _strollers: () => strollers,
