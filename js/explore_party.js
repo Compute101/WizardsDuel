@@ -426,5 +426,24 @@
     return fill(s, c);
   }
 
-  window.ExploreParty = { talk, placeKind, LINES, DEEDS };
+  // ready for a lesson (docs/companion-growth-design.md, step 2): what they say first when you talk to them
+  const READY = {
+    sylvara: [
+      'I’ve been watching how the wood answers me, and it’s asking more. There’s something new I could learn, given time away.',
+      'My hands know the shape of a spell they haven’t cast yet. I’m ready to learn it, {name}.'
+    ],
+    durin: [
+      'I’ve swung this staff enough to know what it’s missing. Time I learnt something new, lad or lass.',
+      'Stone takes its time, and so do I, but I’m ready now. There’s a craft I could take up.'
+    ],
+    partner: [
+      'I’ve been practising when you’re not looking. I think I’m ready for something new, {name}.',
+      'Clemency would laugh, but I’m ready to learn more. Really ready.'
+    ],
+    any: ['I’m ready to learn something new.']
+  };
+  function ready(al, ctx) {
+    return fill(pick(READY[al.key] || READY.any), { name: ctx.name, me: al.name });
+  }
+  window.ExploreParty = { talk, ready, placeKind, LINES, DEEDS };
 })();

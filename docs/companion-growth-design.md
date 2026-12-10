@@ -188,5 +188,17 @@ already in a save are trimmed too. `allyKnownFor` turns it into the seat's `know
 glyph, inner and middle rings) for both screens. In `js/game.js`: `known.sigs` makes `exploreWizardCfg` drop the
 signatures not learnt (their sectors cast the plain spell; the AI follows), a companion has no sector for a hide
 or Cleanse it hasn't learnt (`loadoutItems`), and `known.cleanse === false` gates Cleanse (`cleanseUnlearnt`).
-Seal Ward comes free with any Protection element (decided). Mainland companions aren't trimmed yet. Not built
-yet: Spellfist (Wil / Nell start with no ability until it exists), lessons, XP.
+Seal Ward comes free with any Protection element (decided). Mainland companions aren't trimmed yet.
+
+**Step 2 (December 2026): XP and readiness.** In `js/explore.js` (placeholder numbers, `COMP_XP`): a won fight
+gives each companion who fought 10 XP, +5 for each level the strongest foe stands above them, nothing when every
+foe is 2+ levels beneath them (`growAllies(fought, foeLv)`; field battles read the foes' levels from the result's
+units, `rank` in `js/field_battle.js`, a wizard foe counting as a Veteran); a deed gives everyone in the party 50
+(`noteDeed` → `partyXp`); a quest gives what its caller says (`api.compXp(n)`: a Gilden charter 60). Unspent XP is
+`xp` on the party entry, lessons learnt `magic.lessons`; the next lesson costs `lessonCost(n)` = 100 + 50 × lessons
+learnt. Reaching it toasts "ready to learn something new" once, the satchel's Party row shows `xp / cost XP` or
+✦ Ready to learn, and talking to them opens with a ready line (`ExploreParty.ready`, `READY` in
+`js/explore_party.js`). Levels come from lessons for Albra's companions (`LESSON_LEVELS`: Veteran 2, Elite 4,
+Champion 6; `lessonLevel`, for step 3 to call); fights won still count (`wins`) but no longer level them. The
+Mainland's companions keep `COMPANION_WINS`. Not built yet: Spellfist (Wil / Nell start with no ability until it
+exists), taking lessons (step 3).

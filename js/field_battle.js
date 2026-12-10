@@ -354,7 +354,8 @@
         comp: !!u.comp, // a named companion: you can Lead them or Trust the AI (LEAD)
         wizard: !!u.wizard, // only a wizard companion can be led (a fighter companion is always trusted)
         lead: !!u.lead,
-        level: u.grow || 0
+        level: u.grow || 0,
+        rank: u.level != null ? u.level : u.wizard ? 1 : 0 // the level it came in at (a wizard foe counts as a Veteran), for companions' XP
       };
       B.units.push(unit);
     });
@@ -1196,7 +1197,14 @@
     const res = {
       won,
       heroHp: h ? Math.max(won ? 1 : 0, gs[h.who].hp) : 0,
-      units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
+      units: B.units.map(u => ({
+        key: u.key,
+        team: u.team,
+        out: u.out,
+        hp: gs[u.who].hp,
+        tag: u.tag,
+        level: u.rank
+      })),
       rounds: B.round - 1
     };
     // the battle screen's end info (startExploreBattle's onEnd), for a fight moved here from it (fightAway in
@@ -1263,7 +1271,14 @@
         won: false,
         aborted: why || true,
         heroHp: h ? Math.max(1, gs[h.who].hp) : 1,
-        units: B.units.map(u => ({ key: u.key, team: u.team, out: u.out, hp: gs[u.who].hp, tag: u.tag })),
+        units: B.units.map(u => ({
+          key: u.key,
+          team: u.team,
+          out: u.out,
+          hp: gs[u.who].hp,
+          tag: u.tag,
+          level: u.rank
+        })),
         rounds: B.round - 1
       };
     const cb = B.o.onEnd;
