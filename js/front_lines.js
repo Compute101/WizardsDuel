@@ -87,6 +87,265 @@
       }
     ]
   };
+  // ── Mainland companions (docs/companions-design.md, "The Front Lines: your ending decides your companion") ──
+  // Each act's ending brings someone to walk with you: the zeal endings Dominion wizards, the mercy endings
+  // those the Dominion wronged. They join your party (Explore's allies, so they're companions who never die),
+  // fight in the next act's skirmishes beside your squad, and wait at the camp when your party is full.
+  // The three new wizards are registered at runtime like Urzog, so they stay off the duel roster; their art
+  // stands in until the user's arrives (js/placeholders.js `fl_*`, prompts in docs/art-prompts.md).
+  const spell = (id, name, icon, el, look) => ({ id, name, icon, el, look });
+  const COMP_DEFS = {
+    fl_speaker: {
+      name: 'SPIRIT-SPEAKER',
+      title: 'Spirit-Speaker of Hollin Hold, Urzog’s apprentice',
+      sprite: 'sprites/frontline/urzog.png', // stand-in: Urzog himself
+      face: 'portraits/small/urzog.jpg',
+      arena: 'ruins',
+      col: '#7a9a4a',
+      hp: 46,
+      phys: { atk: 4 },
+      forbidden: ['fire', 'lightning'],
+      aiStyle: 'default',
+      spells: [
+        spell(
+          'earthsong',
+          'Earth-Song',
+          '🌾',
+          {
+            cat: 'protect',
+            kind: 'buff',
+            elem: 'earth',
+            cost: 2,
+            tier: 2,
+            effect: { type: 'regen', timed: true, perRound: 3, rounds: 4 },
+            desc: 'The ancestors hum under the furrow: heal 3 a round for 4 rounds'
+          },
+          'heal'
+        ),
+        spell(
+          'ancestorward',
+          'Ward of the Ancestors',
+          '🌀',
+          {
+            cat: 'protect',
+            kind: 'ward',
+            elem: 'arcane',
+            cost: 6,
+            power: 32,
+            tier: 2,
+            desc: 'An Arcane ward of 32'
+          },
+          null
+        ),
+        spell(
+          'spiritboar',
+          'Spirit-Boar',
+          '🐗',
+          {
+            cat: 'damage',
+            kind: 'strike',
+            elem: 'earth',
+            cost: 3,
+            power: 11,
+            tier: 2,
+            desc: 'A spirit boar charges out of the earth: 11'
+          },
+          null
+        )
+      ]
+    },
+    fl_staffmaker: {
+      name: 'ABNER QUIST',
+      title: 'The staff-maker of Stillwater',
+      sprite: 'sprites/folk/keeper.png', // stand-in: Mr Quill's figure
+      face: 'portraits/small/keeper.jpg',
+      arena: 'ruins',
+      col: '#9aa0b0',
+      hp: 44,
+      phys: { atk: 3 },
+      forbidden: ['fire'],
+      aiStyle: 'calculating',
+      spells: [
+        spell(
+          'unpick',
+          'Unpick',
+          '🪡',
+          {
+            cat: 'dispel',
+            kind: 'instant',
+            elem: 'arcane',
+            cost: 2,
+            tier: 1,
+            action: { type: 'cleanse', heal: 8 },
+            desc: 'Unpick every curse on you and heal 8'
+          },
+          'purge'
+        ),
+        spell(
+          'stillhand',
+          'Still Hand',
+          '🤚',
+          {
+            cat: 'dispel',
+            kind: 'curse',
+            elem: 'arcane',
+            cost: 2,
+            tier: 2,
+            effect: { type: 'silence', pct: 0.4, rounds: 2 },
+            desc: 'What he made silence staffs to do, by hand: 2 rounds, the foe’s spells fail 40%'
+          },
+          'silence'
+        ),
+        spell(
+          'silverwire',
+          'Silver Wire',
+          '✨',
+          {
+            cat: 'damage',
+            kind: 'strike',
+            elem: 'arcane',
+            cost: 3,
+            power: 10,
+            tier: 2,
+            desc: 'A lash of the wire he spent years winding: 10'
+          },
+          null
+        )
+      ]
+    },
+    fl_hedgewitch: {
+      name: 'RUE HALLAM',
+      title: 'Hedge-witch of Sedgecombe, Nettle’s mother',
+      sprite: 'sprites/folk/dealer.png', // stand-in: Widow Coyle's figure
+      face: 'portraits/small/dealer.jpg',
+      arena: 'ruins',
+      col: '#6a8a5a',
+      hp: 46,
+      phys: { atk: 3 },
+      forbidden: ['lightning'],
+      aiStyle: 'default',
+      spells: [
+        spell(
+          'poultice',
+          'Hedge Poultice',
+          '🌿',
+          {
+            cat: 'protect',
+            kind: 'buff',
+            elem: 'earth',
+            cost: 2,
+            tier: 2,
+            effect: { type: 'regen', timed: true, perRound: 4, rounds: 4 },
+            desc: 'Heal 4 a round for 4 rounds, on her or a friend'
+          },
+          'heal'
+        ),
+        spell(
+          'brambles',
+          'Brambles',
+          '🌱',
+          {
+            cat: 'dispel',
+            kind: 'curse',
+            elem: 'earth',
+            cost: 2,
+            tier: 2,
+            effect: { type: 'dot', dmg: 3, rounds: 3 },
+            desc: 'Thorns out of the hedge-bank: 3 a round for 3 rounds'
+          },
+          'blizzard'
+        ),
+        spell(
+          'fevercandle',
+          'Fever-Light',
+          '🕯',
+          {
+            cat: 'damage',
+            kind: 'strike',
+            elem: 'fire',
+            cost: 3,
+            power: 11,
+            tier: 2,
+            desc: 'The fever that lit her daughter’s room, turned outward: 11'
+          },
+          null
+        )
+      ]
+    }
+  };
+  // who each is in your party: a wizard (their own character entry) or a fighter (`base`, a fighters.json key)
+  const COMPS = {
+    fl_speaker: { wizard: true },
+    fl_warden: { base: 'tusk_guard' },
+    mal: { wizard: true, name: 'Malachar' },
+    frederick: { wizard: true, name: 'Frederick' },
+    fl_staffmaker: { wizard: true, name: 'Abner Quist' },
+    fl_hedgewitch: { wizard: true, name: 'Rue Hallam' },
+    fl_corra: { base: 'deep_warden', name: 'Corra' },
+    fl_sergeant: {} // your best conscript, by name (`base` is their fighter)
+  };
+  // who each ending brings (a function of the campaign for the ones with a condition)
+  const ENDING_COMPS = {
+    turncoat: ['fl_speaker'],
+    truce: ['fl_warden'],
+    spared: [], // Urzog comes to find you once, in Act III (`march`)
+    chains: ['mal'],
+    newchains: ['frederick'],
+    opengaol: ['fl_staffmaker'],
+    wardbreaker: s =>
+      ['fl_staffmaker'].concat(s.notes.sedgecombe === 'nettleHollin' ? ['fl_hedgewitch'] : []),
+    deepstair: ['fl_corra'],
+    concord: ['fl_sergeant']
+  };
+  // how each comes to you, said when they join
+  const JOIN_TEXT = {
+    fl_speaker:
+      '{name}, Urzog’s apprentice, is waiting at the gate with a pack and a staff of bog-oak. “The Spirit-Speaker says you will need someone who knows the names of things here. He says I talk too much. He says you will not mind.”',
+    fl_warden:
+      'A hold-warden walks back with you from the verge, in polished steel and a black bear cloak: {name}, sworn to Hollin Hold and sent with you as the truce’s witness. “Where you go, I go, until the Greywater forgets this. It is a long-memoried river.”',
+    mal: 'Malachar finds you at the medal-giving. “You did what was needed, Captain, and you didn’t flinch. I’ve asked for you. Where the Dominion sends you, I’ll be at your shoulder.” It isn’t clear whether that’s a reward.',
+    frederick:
+      'A wizard in black steps down from a Varrow coach with the Prefecture’s seal on its door: Frederick the Black, sent to watch you. “Don’t mistake me for one of Sallow’s clerks. The Creed is a ladder. I intend to climb it. So, I think, do you.”',
+    fl_staffmaker:
+      'On the causeway an old man with burnt fingers catches you up: Abner Quist, whose initials were under the grip of the first silence staff you picked up. “Eleven hundred bolts and more staffs than I can count. I want to spend what’s left of me unmaking them. I’m told you’re the one to follow for that.”',
+    fl_hedgewitch:
+      'At the edge of the mere a woman with herbs in her hat is waiting: Rue Hallam of Sedgecombe, Nettle’s mother. “She’s in Hollin, safe among the pigs, they tell me. I owe you a daughter. I pay my debts, Captain, and I can dress a wound better than any Dominion surgeon.”',
+    fl_corra:
+      'Corra stands at the top of the Deep Stair on her crutch while the others go down into the light. “The mountain can spare me. It says it would rather I watched you.” She taps a rune on her glove. “I lay traps. Don’t step where I tell you not to.”',
+    fl_sergeant:
+      '{name} falls in beside you as if nothing else had been possible. “Somebody has to keep you alive, Captain. Might as well be the one who’s had the practice.”'
+  };
+  FL.COMPANIONS = Object.keys(COMPS); // the keys Explore treats as companions (homes: the camp)
+  FL.registerCompanions = reg => {
+    const made = {};
+    for (const k in COMP_DEFS) reg(k, (made[k] = JSON.parse(JSON.stringify(COMP_DEFS[k]))));
+    borrowLooks();
+    // the user's art, once it's there, replaces the stand-in (js/placeholders.js)
+    if (window.Placeholders)
+      Placeholders.probe(Object.keys(made)).then(() => {
+        for (const k in made) {
+          const sp = Placeholders.real(k),
+            face = Placeholders.realFace(k);
+          if (sp) made[k].sprite = sp;
+          if (face) made[k].face = face;
+        }
+      });
+  };
+  // a new wizard's signatures borrow an existing spell's look (`look`)
+  function borrowLooks() {
+    const looks = [
+      ['furrowblessing', 'heal'],
+      ['ancestorgrudge', 'plague']
+    ];
+    for (const k in COMP_DEFS)
+      for (const sp of COMP_DEFS[k].spells) if (sp.look) looks.push([sp.id, sp.look]);
+    for (const [id, from] of looks) {
+      if (typeof SPELL_VFX !== 'undefined' && SPELL_VFX[from] && !SPELL_VFX[id])
+        SPELL_VFX[id] = SPELL_VFX[from];
+      if (typeof WIZ_VISUAL_BY_ID !== 'undefined' && !WIZ_VISUAL_BY_ID[id])
+        WIZ_VISUAL_BY_ID[id] = WIZ_VISUAL_BY_ID[from] || from;
+    }
+  }
   // your conscripts. Keys are the fighters in fighters.json; their names stay clear of the hero creator's
   // name lists (js/explore_hero.js NAMES), so your wizard is never mistaken for one of them
   const SQUAD_START = [
@@ -545,6 +804,7 @@
     },
     {
       id: 'reckoning',
+      guest: true, // Urzog comes to stand with you if you let him go home (the spared ending)
       map: 'spine_gorge',
       name: 'The Prefect’s Reckoning',
       you: [15, 37],
@@ -783,6 +1043,11 @@
     return f ? f.title : c.key;
   };
   const fit = () => S().squad.filter(c => c.status === 'ok');
+  // a night in camp, or a new act: you and your party healed, your Wounded companions on their feet
+  const restParty = () => {
+    api.healFull();
+    if (api.mendParty) api.mendParty();
+  };
 
   const TUSK = ['tusk_warrior', 'tusk_spear', 'tusk_hunter', 'tusk_guard', 'tusk_militia', 'tusk_boar'];
   // a fighter whose own art isn't in yet (the war-boars) stays out of the fight
@@ -808,14 +1073,7 @@
   // ── setting up: register Urzog, and borrow the right looks for his spells ──
   function prep() {
     api.registerChar('urzog', JSON.parse(JSON.stringify(URZOG)));
-    if (typeof SPELL_VFX !== 'undefined') {
-      if (SPELL_VFX.heal && !SPELL_VFX.furrowblessing) SPELL_VFX.furrowblessing = SPELL_VFX.heal;
-      if (SPELL_VFX.plague && !SPELL_VFX.ancestorgrudge) SPELL_VFX.ancestorgrudge = SPELL_VFX.plague;
-    }
-    if (typeof WIZ_VISUAL_BY_ID !== 'undefined') {
-      WIZ_VISUAL_BY_ID.furrowblessing = WIZ_VISUAL_BY_ID.heal || 'regen';
-      WIZ_VISUAL_BY_ID.ancestorgrudge = WIZ_VISUAL_BY_ID.plague || 'plague';
-    }
+    FL.registerCompanions(api.registerChar);
     // the Tuskholders' own art, once it's delivered (js/placeholders.js)
     if (window.Placeholders && typeof FIGHTER_DEFS !== 'undefined')
       Placeholders.probe(TUSK.concat(HALLOW)).then(() => {
@@ -1096,6 +1354,25 @@
         tag: 'sq:' + c.id
       });
     });
+    // your companions (Explore's party) beside you, and Urzog, come to find you once if you let him go home
+    if (api.partyUnits) units.push(...api.partyUnits(m.you[0], m.you[1], units));
+    if (m.guest && s.act1 === 'spared') {
+      const at = api.freeSpot
+        ? api.freeSpot(m.you[0] + 1, m.you[1], units)
+        : { tx: m.you[0] + 1, ty: m.you[1] + 1 };
+      units.push({
+        key: 'urzog',
+        wizard: true,
+        team: 'A',
+        tx: at.tx,
+        ty: at.ty,
+        name: 'Urzog Furrowkeeper',
+        tag: 'guest'
+      });
+      api.toast(
+        'Urzog Furrowkeeper steps out of the rocks with his staff. “You let me go home. I came to see you home too.”'
+      );
+    }
     const angry = m.angry && s.zeal >= 2 ? 1 : 0;
     // the prisoners rise (Act II's yard, with mercy shown): the last foes on the list are kept busy inside
     const foes = m.uprising && s.mercy >= m.uprising.mercy ? m.foes.slice(0, -m.uprising.drop) : m.foes;
@@ -1195,7 +1472,7 @@
         if (c.status === 'wounded' && sat) c.status = 'ok';
         if (c.status === 'ok') c.hp = Math.min(maxOf(c), hpOf(c) + Math.round(maxOf(c) * NIGHT_HEAL));
       }
-      api.healFull();
+      restParty();
     };
     if (won) for (const c of s.squad) if (res.units.some(u => u.tag === 'sq:' + c.id && !u.out)) c.xp++;
     const lossNote = lost.length ? '\n\n' + lost.join('. ') + '.' : '';
@@ -1300,7 +1577,7 @@
       c.status = 'ok';
       c.hp = null; // a summer's march: everyone healed
     }
-    api.healFull();
+    restParty();
     api.save();
     closeCamp();
     const was =
@@ -1347,7 +1624,7 @@
       c.status = 'ok';
       c.hp = null;
     }
-    api.healFull();
+    restParty();
     api.save();
     closeCamp();
     const was =
@@ -1435,7 +1712,85 @@
     s.step = list(s).length;
     api.save();
     const E = ENDINGS[id];
-    say(E.title, E.text, [{ label: 'To the camp', fn: () => openCamp() }]);
+    say(E.title, E.text, [{ label: 'Go on', fn: () => newCompanions(id, () => offerSergeant(openCamp)) }]);
+  }
+  // ── who walks on with you (companions step 5) ──
+  const COMP_WINS = [0, 3, 8, 15]; // Explore's COMPANION_WINS: a companion who joins at a level has its wins
+  // your best conscript still alive: the most skirmishes, then the most HP
+  const bestConscript = s => s.squad.slice().sort((a, b) => b.xp - a.xp || hpOf(b) - hpOf(a))[0] || null;
+  function companionRec(key) {
+    const s = S(),
+      C = COMPS[key],
+      N = window.Names,
+      rec = { key, name: C.name, wizard: !!C.wizard, level: 0 };
+    if (C.base) rec.base = C.base;
+    if (key === 'fl_speaker') rec.name = N ? N.orc('urth', 'f') : 'the Spirit-Speaker'; // a young woman of the Urth
+    if (key === 'fl_warden') {
+      rec.name = N ? N.orc('urth', 'f') : 'Hold-Warden';
+      rec.level = 1;
+    }
+    if (key === 'fl_corra') rec.level = 1;
+    if (key === 'fl_sergeant') {
+      const c = bestConscript(s);
+      if (!c) return null;
+      rec.name = c.name;
+      rec.base = c.key;
+      rec.level = levelOf(c);
+      s.squad = s.squad.filter(x => x !== c); // out of the squad and into your party
+      s.sergeant = c.name;
+    }
+    rec.wins = COMP_WINS[rec.level];
+    return rec;
+  }
+  function newCompanions(id, done) {
+    const s = S(),
+      e = ENDING_COMPS[id],
+      keys = (typeof e === 'function' ? e(s) : e || []).filter(k => !(api.inParty && api.inParty(k)));
+    const next = i => {
+      if (i >= keys.length) return done();
+      const rec = companionRec(keys[i]);
+      if (!rec) return next(i + 1);
+      api.joinCompanion(rec);
+      say(
+        rec.name + ' joins you',
+        JOIN_TEXT[keys[i]].replace('{name}', rec.name),
+        [{ label: 'Go on', fn: () => next(i + 1) }],
+        joinFace(rec)
+      );
+    };
+    next(0);
+  }
+  const joinFace = rec =>
+    rec.wizard
+      ? (COMP_DEFS[rec.key] && COMP_DEFS[rec.key].face) || 'portraits/small/' + rec.key + '.jpg'
+      : 'portraits/small/' + rec.base + '.jpg';
+  // whatever the ending, your best conscript may walk on with you as your sergeant (once)
+  function offerSergeant(done) {
+    const s = S(),
+      c = bestConscript(s);
+    if (s.sergeant || !c) return done();
+    say(
+      'Your sergeant',
+      c.name +
+        ' finds you by the fire that night. “The squad’s talking, Captain. Wherever they send you next, they reckon you’ll want someone at your back who knows how you fight.” A shrug. “I said I’d ask.”',
+      [
+        {
+          label: 'Make ' + c.name + ' your sergeant',
+          fn: () => {
+            const rec = companionRec('fl_sergeant');
+            api.joinCompanion(rec);
+            say(
+              'Your sergeant',
+              JOIN_TEXT.fl_sergeant.replace('{name}', rec.name),
+              [{ label: 'Go on', fn: done }],
+              joinFace(rec)
+            );
+          }
+        },
+        { label: 'Keep them with the squad', fn: done }
+      ],
+      'portraits/small/' + c.key + '.jpg'
+    );
   }
 
   // ── tests ──
@@ -1445,6 +1800,7 @@
     if (i != null) s.step = i;
     march(list(s)[s.step]);
   };
+  FL._end = id => endCampaign(id); // an act's ending (tests): the companions it brings, the sergeant offer
   FL._mission = id => MISSIONS.concat(MISSIONS2, MISSIONS3).find(m => m.id === id);
   // jump to Act II (tests): as if the orcs had been beaten in chains
   FL._quake = () => quake(); // the earthquake scene (tests)

@@ -256,6 +256,38 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
 - Tested in the browser (lead Sylvara, she casts and is aimed on the map, the fight ends, wins counted) and
   `tools/qa/field.js` passes.
 
+## As built (step 5, December 2026)
+
+- **Who each ending brings** (`ENDING_COMPS` in `js/front_lines.js`, joined in `endCampaign` → `newCompanions`,
+  each with a short scene, `JOIN_TEXT`): the Turned Coat a young Spirit-Speaker of Hollin Hold (`fl_speaker`, an
+  orc woman named by `Names.orc('urth')`), the Truce a hold-warden (`fl_warden`, the `tusk_guard` fighter, a
+  Veteran), the Chains Malachar (`mal`), New Chains Frederick (`frederick`), the Open Gaol Abner Quist the
+  staff-maker (`fl_staffmaker`), the Wardbreaker Abner and, if Nettle was sent to Hollin, her mother Rue Hallam
+  the hedge-witch (`fl_hedgewitch`), the Deep Stair Corra (`fl_corra`, the `deep_warden` fighter, a Veteran; her
+  traps are left for later), the Concord your sergeant. **Spared** brings no one at once: Urzog stands with you
+  as a guest in the Prefect's Reckoning (the mission's `guest`, team A, `s.act1 === 'spared'`).
+- **Your sergeant** (`offerSergeant`): after any ending, once a campaign (`s.sergeant`), your best surviving
+  conscript (most skirmishes, then HP) offers to walk on with you; yes takes them out of the squad and into your
+  party (`fl_sergeant`, their fighter as `base`, their level). The Concord makes them your sergeant outright.
+- **The new wizards** (`COMP_DEFS`) are registered at runtime like Urzog (`FL.registerCompanions`, called by
+  Explore after its roster is read, so they're never yours to walk as and stay off the duel roster), with three
+  signatures each that borrow existing looks (`look`, `borrowLooks`): the Spirit-Speaker Earth-Song (regen),
+  Ward of the Ancestors (Arcane ward), Spirit-Boar (Earth strike); Abner Unpick (cleanse and heal), Still Hand
+  (silence), Silver Wire (Arcane strike); Rue Hedge Poultice (regen), Brambles (DoT), Fever-Light (Fire strike).
+  Their art stands in (Urzog, Mr Quill's and Widow Coyle's figures; `fl_*` in `js/placeholders.js`, prompts in
+  `docs/art-prompts.md` 1g) and is swapped for the user's once it's there.
+- **Fighter companions:** a companion record can carry `base`, the fighter it's drawn and fought as
+  (`bodyKey`, `allyDef`, `allyFace`, `allyMax` in `js/explore.js`; a fighter's HP grows with its level through
+  `fighterCfg`). Only wizard companions can be Led (`leadable` in `js/field_battle.js`); fighters are always
+  trusted.
+- **In the next act:** your party fights every skirmish beside the squad (`api.partyUnits` in `march`, placed on
+  free tiles by you), keeps its wounds (`frontFight` settles allies), and a night in camp heals it and puts the
+  Wounded back on their feet (`restParty`: `healFull` and `mendParty`).
+- **The camp is their home** (`HOMES.camp`, the Dominion camp on the Tusk March): Mainland companions stay on the
+  Mainland, so with a full party they wait there (`COMPANIONS[k].homes = ['camp']` from `FrontLines.COMPANIONS`).
+- **Lines** for each in `js/explore_party.js` (wounded, any, the march, waiting).
+- Found on the way: step 3 had deleted `mendWounded`, so sleeping threw; it's back, and mends those waiting too.
+
 ## Answered (December 2026)
 
 1. **A led companion's casts:** you pick their spell and target; they cast it themselves, with no minigame. Whether

@@ -352,7 +352,8 @@
   const HOMES = {
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
-    anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] } // Gate Square (Stonedeep has no map yet)
+    anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
@@ -360,6 +361,10 @@
     durin: { homes: ['anvilmoot', 'wrenford'] },
     partner: { homes: ['wrenford'] }
   };
+  // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
+  // is their only home
+  if (window.FrontLines && FrontLines.COMPANIONS)
+    FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
   const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
@@ -472,6 +477,16 @@
     ch.push({ label: 'Wait here for now' });
     showDialog(al.name, line, ch);
   }
+  // a night's sleep: the Wounded are on their feet again, those waiting at a home too
+  function mendWounded() {
+    allies.forEach(a => {
+      if (a.wounded) {
+        a.wounded = false;
+        toast(a.name + ' is on their feet again.');
+      }
+    });
+    waiting.forEach(a => (a.wounded = false));
+  }
   // join the party, or, a companion when the party's full, wait at their home
   function joinParty(a) {
     if (allies.some(x => x.key === a.key)) return;
@@ -520,7 +535,10 @@
   let party = [], // {al, x, y, face, walk, moving, map}
     trail = []; // where you've walked, newest first
   const partyImgs = {};
-  const allyDef = al => (al.wizard ? chars[al.key] : fighters[al.key]) || null;
+  // a fighter companion (a hold-warden, your sergeant) has a key of its own and its fighter in `base`
+  const bodyKey = al => al.base || al.key;
+  const allyDef = al => (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null;
+  const allyFace = al => (al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg');
   function allyImg(al) {
     const c = allyDef(al),
       src = c && c.sprite;
@@ -651,7 +669,7 @@
     if (!Party) return;
     const p = party.find(x => x.al === al);
     const text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
-    sayFace = al.wizard ? faceSrc(al.key) : 'portraits/small/' + al.key + '.jpg';
+    sayFace = allyFace(al);
     talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
     if (p && Math.abs(p.x - wiz.x) > 4) {
       wiz.face = p.x > wiz.x ? 1 : -1;
@@ -2167,7 +2185,7 @@
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
     return fitAllies().map((al, i) => ({
-      key: al.key,
+      key: bodyKey(al),
       level: al.level,
       name: al.name,
       hp: al.hp,
@@ -2296,6 +2314,7 @@
             vit[key] = res.won
               ? Math.max(1, Math.round(res.heroHp))
               : Math.max(1, Math.round(maxHp(key) * 0.25));
+          if (res.aborted !== 'failed' && res.aborted !== 'left') settleAllies(res); // your companions' wounds
           renderHp();
           syncMusic();
           save();
@@ -2944,6 +2963,7 @@
       renderHp();
       save();
     },
+    mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
     addSpill: (e, n) => {
       spill[e] = (spill[e] || 0) + n;
@@ -3023,6 +3043,20 @@
       chars[key] = d;
       if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = d;
     },
+    // a companion joins you (or waits at their home if your party is full): {key, name, wizard, base, level}
+    joinCompanion: a => {
+      joinParty(a);
+      renderSpill();
+      save();
+    },
+    // your party's fighting allies as field-battle units, beside the tile you give
+    // `units` are those already placed, so nobody starts on someone else's tile
+    partyUnits: (tx, ty, units = []) => {
+      const taken = new Set(units.map(u => u.tx + ',' + u.ty));
+      return allyUnits({ tx, ty }).map(u => Object.assign(u, freeTile(u.tx, u.ty, taken)));
+    },
+    freeSpot: (tx, ty, units = []) => freeTile(tx, ty, new Set(units.map(u => u.tx + ',' + u.ty))),
+    inParty: key => allies.some(a => a.key === key) || waiting.some(a => a.key === key),
     hero: () => hero,
     heroDef: rec => (window.ExploreHero ? window.ExploreHero.def(rec) : Promise.resolve(null)),
     reveal: id => {
@@ -3816,7 +3850,7 @@
   const NPC_SPRITE = { wenna: 'sprites/echoes/fire_weak.png', lamplighter: 'sprites/echoes/air_weak.png' }; // stand-ins until their own art
   const NPC_FACE = { wenna: 'echo_fire_weak', lamplighter: 'echo_air_weak' }; // ditto
   function npcFace(n) {
-    if (n.comp) return faceSrc(n.comp);
+    if (n.comp) return waitingOf(n) ? allyFace(waitingOf(n)) : faceSrc(n.comp);
     if (fatBulldog(n)) return FAT_BULLDOG.face;
     if (Folk && Folk.knows(n.role)) return Folk.face(n, folkApi);
     const k = n.role === 'wounded' ? (MAP.ev || {}).key : NPC_FACE[n.role];
@@ -4053,7 +4087,9 @@
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
       return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
     }
-    const f = fighters[a.key];
+    const k = bodyKey(a),
+      f = fighters[k];
+    if (f && a.level && typeof fighterCfg === 'function') return fighterCfg(k, a.level).hp; // a fighter grows by level
     return f ? f.hp : 30;
   }
   function openBag(tab) {
@@ -4128,7 +4164,7 @@
       h += allies.length
         ? allies
             .map((a, i) => {
-              const f = fighters[a.key] || {},
+              const f = fighters[bodyKey(a)] || {},
                 mx = allyMax(a);
               const comp = isCompanion(a),
                 sub = a.wounded
@@ -4136,7 +4172,7 @@
                   : (comp && a.level ? levelName(a.level) + ' · ' : '') +
                     (f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key);
               return (
-                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
+                `<div class="ex-bag-row"><img class="ex-bag-face" src="${esc(allyFace(a))}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
                 `<button class="ex-btn" data-act="talkal" data-i="${i}" type="button" title="Talk">💬</button>` +
                 `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button" title="${comp ? 'They wait for you at ' + esc(HOMES[homeFor(a)].name) : 'They leave you for good'}">${bagConfirm === 'dismiss' + i ? 'Sure?' : comp ? 'Send home' : 'Let go'}</button></div>`
               );
@@ -4150,7 +4186,7 @@
             const here = atHome(a),
               room = allies.length < MAX_ALLIES;
             return (
-              `<div class="ex-bag-row"><img class="ex-bag-face" src="${faceSrc(a.key)}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>At ${esc(homeName(a))}</small></span>` +
+              `<div class="ex-bag-row"><img class="ex-bag-face" src="${esc(allyFace(a))}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>At ${esc(homeName(a))}</small></span>` +
               `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room ? '' : 'disabled'} title="${!here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
             );
           })
@@ -7905,6 +7941,9 @@
     world = wj;
     fighters = fj;
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
+    // the Front Lines' new companions (after wizKeys: they're never yours to walk as)
+    if (window.FrontLines && FrontLines.registerCompanions)
+      FrontLines.registerCompanions(folkApi.registerChar);
     built = true;
   }
   // open({fresh:true}) is New Game: a new save slot, so the creator opens in Wrenford.
