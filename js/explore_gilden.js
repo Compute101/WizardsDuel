@@ -1144,6 +1144,7 @@
       shift(api, H.rival, -CHARTER.rivalLoss);
       shift(api, third, -CHARTER.otherLoss);
       if (api.approve) api.approve('gilden_' + r.house); // your companions' view of the house you rode for
+      if (api.compXp) api.compXp(60); // a charter run: XP to the companions who rode with you
     } else {
       s.lost++;
       shift(api, r.house, -CHARTER.failLoss);

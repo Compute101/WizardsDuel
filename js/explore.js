@@ -383,6 +383,56 @@
     FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
   const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
+  // ── What a companion knows (docs/companion-growth-design.md, step 1) ──
+  // Albra's companions start with two elements (all three categories, inner and middle rings) and one ability,
+  // and learn the rest. `magic` on their party entry (saved) is what they know; the first time it's needed it's
+  // their starting kit, so a companion who joined before this is trimmed to it too (the user's call). Wil / Nell
+  // start from what they knew at the Year's finale: their own element and one elective. Mainland companions
+  // aren't trimmed yet.
+  const COMP_KITS = {
+    sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
+    durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
+    partner: { fromYear: true, sigs: [] }
+  };
+  const ALL_CATS = ['damage', 'protect', 'dispel'];
+  function compMagic(al) {
+    const kit = COMP_KITS[al.key];
+    if (!kit) return null;
+    if (!al.magic) {
+      let elems = kit.elems,
+        rings = 2;
+      if (kit.fromYear) {
+        const k = Year && Year.allyKnown(al, folkApi);
+        elems = k ? k.elems.slice(0, 2) : [];
+        rings = k ? Math.min(2, k.rings || 1) : 1;
+      }
+      al.magic = {
+        elems: elems.slice(),
+        rings,
+        sigs: kit.sigs.slice(),
+        skin: false,
+        cleanse: false,
+        lessons: 0
+      };
+    }
+    return al.magic;
+  }
+  // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
+  // free with any Protection element, as it's part of how wards work
+  function allyKnownFor(al) {
+    if (!al.wizard) return undefined;
+    const m = compMagic(al);
+    if (!m) return Year ? Year.allyKnown(al, folkApi) : undefined;
+    return {
+      glyphs: Array.from({ length: 12 }, (_, i) => i),
+      elems: m.elems.slice(),
+      cats: ALL_CATS.slice(),
+      rings: m.rings,
+      skin: !!m.skin,
+      cleanse: !!m.cleanse,
+      sigs: m.sigs.slice()
+    };
+  }
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
   // the home you're standing in, if any
   function homeHere() {
@@ -561,22 +611,60 @@
   // Lead or Trust (field battles): which companions you lead yourself, remembered between fights (saved)
   let leading = {};
   // companions grow by fights won together: wins → level (SURVIVAL_LEVELS: Veteran, Elite, Champion), which
-  // adds HP as it does a fighter's (exploreWizardCfg's `grow`)
+  // adds HP as it does a fighter's (exploreWizardCfg's `grow`). Albra's companions (COMP_KITS) grow by lessons
+  // instead (docs/companion-growth-design.md, step 2): fights, deeds and quests give XP, XP buys lessons, and
+  // lessons give the level. The Mainland's companions still count wins.
   const COMPANION_WINS = [0, 3, 8, 15];
   const levelName = lv =>
     typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[lv] ? SURVIVAL_LEVELS[lv].name : '';
-  function growAllies(fought) {
+  // XP (placeholders, to tune once the game's more fleshed out: the user's call): a won fight 10, +5 for each
+  // level its strongest foe stands above the companion, nothing when every foe is 2+ levels beneath them; a deed
+  // 50; a quest 40–150 by its size (api.compXp)
+  const COMP_XP = { fight: 10, perLevel: 5, far: 2, deed: 50 };
+  // each lesson dearer than the last: 100, 150, 200, …
+  const lessonCost = n => 100 + 50 * n;
+  // Veteran after 2 lessons, Elite after 4, Champion after 6 (the end of a companion's path)
+  const LESSON_LEVELS = [0, 2, 4, 6];
+  const growsByLessons = al => !!COMP_KITS[al.key];
+  const lessonsOf = al => (compMagic(al) || {}).lessons || 0;
+  const nextLesson = al => lessonCost(lessonsOf(al));
+  const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
+  function levelUp(al, lv) {
+    const was = al.level || 0,
+      mxWas = allyMax(al);
+    if (lv <= was) return;
+    al.level = lv;
+    if (al.hp != null) al.hp += allyMax(al) - mxWas;
+    toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
+  }
+  // a companion's level from the lessons learnt (step 3 calls it when a lesson ends)
+  function lessonLevel(al) {
+    let lv = 0;
+    LESSON_LEVELS.forEach((n, i) => lessonsOf(al) >= n && (lv = i));
+    levelUp(al, lv);
+  }
+  // XP to one companion; says so, once, when they're ready to learn something new
+  function giveXp(al, n) {
+    if (!growsByLessons(al) || !(n > 0)) return;
+    const was = readyToLearn(al);
+    al.xp = (al.xp || 0) + Math.round(n);
+    if (!was && readyToLearn(al)) toast(`${al.name} is ready to learn something new.`);
+  }
+  // XP to everyone in your party who can learn (deeds and quests: those who were there)
+  const partyXp = n => allies.forEach(al => giveXp(al, n));
+  function growAllies(fought, foeLv) {
     fought.forEach(al => {
       if (!isCompanion(al)) return;
-      const was = al.level || 0,
-        mxWas = allyMax(al);
       al.wins = (al.wins || 0) + 1;
+      if (growsByLessons(al)) {
+        const lv = al.level || 0,
+          top = foeLv == null ? lv : foeLv;
+        if (top > lv - COMP_XP.far) giveXp(al, COMP_XP.fight + COMP_XP.perLevel * Math.max(0, top - lv));
+        return;
+      }
       let lv = 0;
       COMPANION_WINS.forEach((w, i) => al.wins >= w && (lv = i));
-      if (lv <= was) return;
-      al.level = lv;
-      if (al.hp != null) al.hp += allyMax(al) - mxWas;
-      toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
+      levelUp(al, lv);
     });
   }
   function noteDeed(id) {
@@ -584,6 +672,7 @@
     deeds.push(id);
     if (deeds.length > 12) deeds.shift();
     approve(id);
+    partyXp(COMP_XP.deed);
   }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
@@ -940,7 +1029,10 @@
   function talkAlly(al) {
     if (!Party) return;
     const p = party.find(x => x.al === al);
-    const text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
+    let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
+    // ready for a lesson: they say so first (where to learn it comes with step 3)
+    if (readyToLearn(al) && !al.wounded && Party.ready)
+      text = Party.ready(al, { name: yourName() }) + '\n\n' + text;
     sayFace = allyFace(al);
     talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
     if (p && Math.abs(p.x - wiz.x) > 4) {
@@ -2184,7 +2276,7 @@
           name: x.name,
           hp: x.hp,
           wizard: x.wizard,
-          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined,
+          known: allyKnownFor(x),
           ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
@@ -2463,7 +2555,10 @@
       else al.hp = u.hp;
     });
     if (res.won && !res.aborted) {
-      growAllies(fought);
+      // the strongest foe's level (a hired wizard counts as a Veteran)
+      const ours = (res.units.find(u => u.tag && u.tag.startsWith('ally:')) || {}).team;
+      const foes = res.units.filter(u => u.team !== ours);
+      growAllies(fought, foes.length ? Math.max(...foes.map(u => u.level || 0)) : 0);
       if (fought.length) banterNudge('fight');
     }
   }
@@ -2475,7 +2570,7 @@
       name: al.name,
       hp: al.hp,
       wizard: al.wizard,
-      known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      known: allyKnownFor(al),
       grow: isCompanion(al) ? al.level || 0 : 0,
       comp: isCompanion(al),
       lead: isCompanion(al) && !!leading[al.key],
@@ -2680,7 +2775,11 @@
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
-    if (won) growAllies(fighting.filter((al, i) => allyHp && allyHp[i] != null));
+    if (won)
+      growAllies(
+        fighting.filter((al, i) => allyHp && allyHp[i] != null),
+        Math.max(0, ...(a.e.foes || []).map(f => f[1] || 0), a.e.wizard ? 1 : 0)
+      );
     if (a.e.band) {
       afterBandFight(a, won);
     }
@@ -3455,6 +3554,7 @@
     allies: () => allies,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
+    compXp: n => partyXp(n), // a quest done: XP to the companions with you (40–150 by its size)
     approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
     regard: key => regardOf(key),
     bodies: () => wizKeys[wizIdx] === 'hero',
@@ -4846,6 +4946,11 @@
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
+      if (growsByLessons(al))
+        chips += readyToLearn(al)
+          ? `<span class="iv-chip">✦ Ready to learn</span>`
+          : `<span class="iv-chip">${al.xp || 0} / ${nextLesson(al)} XP</span>`;
       gear = [
         ['Staff', '', ''],
         ['Robes', '', '']
