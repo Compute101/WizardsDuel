@@ -6199,7 +6199,7 @@ body.fb-on #puzzle-screen.active {
 #explore-screen .iv {
   display: grid;
   grid-template-columns: 1fr 92px;
-  grid-template-areas: 'who party' 'pack party';
+  grid-template-areas: 'who party';
   gap: 10px;
   color: #3b2a18;
 }
@@ -6550,27 +6550,15 @@ body.fb-on #puzzle-screen.active {
     font-size: 18px;
   }
 }
-/* wide screens: the backpack in a column of its own beside the person, so nothing needs scrolling */
+/* the Backpack tab: one page */
+#explore-screen .ex-bag-box.ex-inv-pack {
+  width: min(640px, 100%);
+}
+#explore-screen .iv.iv-alone {
+  display: block;
+}
 @media (min-width: 900px) {
   #explore-screen .ex-bag-box.ex-inv-wide {
-    width: min(1180px, 100%);
-  }
-  #explore-screen .iv {
-    grid-template-columns: 1fr 300px 92px;
-    grid-template-areas: 'who pack party';
-    align-items: start;
-  }
-  #explore-screen .iv-grid {
-    grid-template-columns: repeat(4, 62px);
-    gap: 8px;
-    justify-content: center;
-  }
-  #explore-screen .iv-spill {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 6px 12px;
-  }
-  #explore-screen .iv-doll {
-    grid-template-columns: minmax(64px, 150px) 1fr minmax(64px, 150px);
+    width: min(900px, 100%);
   }
 }

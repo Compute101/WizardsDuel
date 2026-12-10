@@ -231,21 +231,22 @@ remedies take hours.
 ## The inventory screen (built, December 2026)
 
 The user's idea: an inventory screen **laid out like Baldur's Gate's** (the 1998 game): a party screen with a
-paper doll in the middle. Our own art and names; only the layout is borrowed. It is the satchel's **Party**
-tab (`renderInventory` in `js/explore.js`), which replaced Pack and Companions; the Journal stays a tab of its
-own. The mockups the user saw were made from the game's art; the built screen follows them.
+paper doll in the middle. Our own art and names; only the layout is borrowed. The satchel has three tabs (the
+user's split, so each has room, on a phone above all): **Party** (`renderInventory` in `js/explore.js`: the
+party, the chosen person's figure, gear and belt), **Backpack** (`renderPack`: the shared backpack, purse and
+spill) and **Journal**. The mockups the user saw were made from the game's art; the built screen follows them.
 
 ```
-wide (900 px and up)                                     phone (narrower than 720 px)
-┌──────────────────────────────────┬───────────┬──────┐  ┌──────────────────────────┐
-│ NAME, title   HP ▬▬▬▬▬▬  Weary   │ BACKPACK  │ [you]│  │ [you] [Syl] [Pell]       │
-│ ┌staff┐               ┌amulet┐   │ [▣5][ ][ ]│ [Syl]│  │ NAME, title  HP ▬▬▬      │
-│ ┌robes┐   the figure  ┌charm ┐   │ [ ][ ][ ][]│ [Pell│  │ [st]   figure    [am]    │
-│ ┌ring ┐               ┌famil.┐   │ …4 × 4    │      │  │ [ro]             [ch]    │
-│ BELT    [▣] [▣] [ ] [ ]          │ purse     │      │  │ BELT [▣][▣][ ][ ]        │
-│ (the picked-up item's card)      │ spill line│      │  │ BACKPACK 8 × 2           │
-└──────────────────────────────────┴───────────┴──────┘  │ purse · spill on one line│
-                                                          └──────────────────────────┘
+Party                                                   Backpack
+┌─────────────────────────────────────────┬──────┐      ┌────────────────────────────────┐
+│ NAME, title   HP ▬▬▬▬▬▬  Weary          │ [you]│      │ BACKPACK   shared by the party │
+│ ┌staff┐                  ┌amulet┐       │ [Syl]│      │ [▣5][ ][ ][ ][ ][ ][ ][ ]      │
+│ ┌robes┐    the figure    ┌charm ┐       │ [Pell│      │ [ ][ ][ ][ ][ ][ ][ ][ ]       │
+│ ┌ring ┐                  ┌famil.┐       │      │      │ (card: onto your / Sylvara's / │
+│ BELT    [▣] [▣] [ ] [ ]                 │      │      │  Pell's belt, drink it)        │
+│ (the picked-up item's card)             │      │      │ purse · spill on one line      │
+└─────────────────────────────────────────┴──────┘      └────────────────────────────────┘
+(on a phone the faces run along the top)
 ```
 
 - **The party** (you and up to two companions): faces down the right on a wide screen, in a row along the
@@ -258,9 +259,10 @@ wide (900 px and up)                                     phone (narrower than 72
   (no encumbrance, the user's rule; it never fills: a 17th kind would get a slot of its own), a kind stacks
   with its count in the corner. The purse sits under it, and the spill is one line of eight crystals with
   their counts, the ones you have none of faded (the user found the old block of spill took too much room).
-- **Moving things** is tap-tap: tap an item to pick it up (it glows, and its card says what it is, with
-  Drink it now / Onto the belt / Into the backpack / Put down), then tap an empty slot to move it, or another
-  belt slot to swap. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
+- **Moving things** is tap-tap: tap an item to pick it up (it glows, and its card says what it is), then tap
+  another slot to move it there. On Party, tapping an empty belt slot fills it from the backpack, and a belt
+  item's card has Drink it now / Into the backpack; on Backpack, an item's card has Onto <name>'s belt for
+  each of the party and Drink it now. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
   looking at for good. Dragging, and ailment icons by the HP bar, come with the potions that need them.
 - **In a fight** (`BELT` in `js/game.js`): a seat whose wounds carry has its belt's draughts. Drinking is
   the round's pick, a Guard and a drink (the Hallowmark potion's mechanics), mending 30% of max HP, which in

@@ -3899,7 +3899,6 @@
     target = null;
     hideSay();
     if (tab) bagTab = tab;
-    if (bagTab === 'pack') bagTab = 'party';
     invSel = null;
     if (invWho >= allies.length) invWho = -1;
     bagRead = null;
@@ -3921,6 +3920,7 @@
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
     const tabs = [
       ['party', 'Party'],
+      ['pack', 'Backpack'],
       ['journal', 'Journal']
     ];
     el.bagTabs.innerHTML = tabs
@@ -3930,9 +3930,10 @@
       )
       .join('');
     el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-wide', bagTab === 'party');
+    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-pack', bagTab === 'pack');
     let h = '';
-    if (bagTab === 'party') {
-      h += renderInventory();
+    if (bagTab === 'party' || bagTab === 'pack') {
+      h += bagTab === 'party' ? renderInventory() : renderPack();
     } else {
       const quest = Folk
         ? Folk.journal(folkApi)
@@ -4021,8 +4022,12 @@
       id = itemAt(here);
     if (invSel && invSel.where === where && invSel.i === i)
       invSel = null; // put it down again
-    else if (!invSel) invSel = id ? here : null;
-    else if (!invMove(invSel, here)) invSel = id ? here : null;
+    else if (!invSel) {
+      // an empty belt slot: fill it from the backpack
+      const j = pack.findIndex(x => x && ITEMS[x.id].belt);
+      if (where === 'belt' && !id && j >= 0) invMove({ where: 'pack', i: j }, here);
+      else invSel = id ? here : null;
+    } else if (!invMove(invSel, here)) invSel = id ? here : null;
   }
   // move what's at `from` to `to` (a belt slot takes one item; the backpack takes the lot); true if it moved
   function invMove(from, to) {
@@ -4199,24 +4204,50 @@
         (id === 'potion'
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
-        (invSel.where === 'pack' && it.belt
-          ? `<button class="ex-btn" data-act="tobelt" type="button"${b.includes(null) ? '' : ' disabled'}>Onto the belt</button>`
-          : '') +
         (invSel.where === 'belt'
           ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
           : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
-        `<div class="iv-note">Or tap an empty slot to move it there.</div></div>`;
-    } else if (!b.some(Boolean) && packCount('potion'))
-      h += `<div class="iv-note">Tap a draught in the backpack, then a belt slot, to carry it into fights.</div>`;
+        `<div class="iv-note">Or tap another belt slot to move it there.</div></div>`;
+    } else if (b.includes(null) && packCount('potion'))
+      h += `<div class="iv-note">Tap an empty belt slot to fill it from the backpack.</div>`;
     h += extra + `</div>`;
-    // the backpack, purse, spill
+    return h + `</div>`;
+  }
+  // the Backpack tab: the party's one backpack, the picked-up item's card (whose belt it goes on), purse, spill
+  function renderPack() {
+    let h = `<div class="iv iv-alone">`;
+    const id = invSel && invSel.where === 'pack' ? itemAt(invSel) : null;
+    let card = '';
+    if (id) {
+      const it = ITEMS[id],
+        key = wizKeys[wizIdx],
+        people = [[-1, 'your', beltOf(null)]].concat(
+          allies.map((x, i) => [i, esc(String(x.name).split(' ')[0]) + '’s', beltOf(x)])
+        );
+      card =
+        `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
+        (it.belt
+          ? people
+              .map(
+                ([w, n, bb]) =>
+                  `<button class="ex-btn" data-act="tobelt" data-w="${w}" type="button"${bb.includes(null) ? '' : ' disabled'}>Onto ${n} belt</button>`
+              )
+              .join('')
+          : '') +
+        (id === 'potion'
+          ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
+          : '') +
+        `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
+        `<div class="iv-note">Or tap another slot to move it there.</div></div>`;
+    }
     h +=
       `<div class="iv-page iv-pack"><div class="iv-lab"><span>Backpack</span><em>shared by the party</em></div>` +
       `<div class="iv-grid">${pack
         .slice(0, Math.max(PACK_SLOTS, pack.length))
         .map((x, i) => invCell('pack', i, x && x.id, x && x.n))
         .join('')}</div>` +
+      card +
       `<div class="iv-money"><span class="iv-purse">${purse ? Money.html(purse) : ''}<small>${purse ? Money.say(purse) : 'Not a penny'}</small></span>` +
       (horse
         ? `<span class="iv-horse" title="${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}">🐎 ${esc(horse.name)}${horse.hungry ? ' (hungry)' : ''}</span>`
@@ -4244,6 +4275,7 @@
     }
     if (t.dataset.tab) {
       bagTab = t.dataset.tab;
+      invSel = null;
       bagRead = null;
       bagConfirm = null;
     } else if (t.dataset.book) {
@@ -4251,15 +4283,17 @@
     } else {
       const a = t.dataset.act;
       if (a === 'drink') {
+        if (t.dataset.w) invWho = +t.dataset.w;
         invDrink();
         renderHp();
         renderSpill();
         save();
       } else if (a === 'unsel') invSel = null;
       else if (a === 'tobelt') {
-        const b = beltOf(invWho < 0 ? null : allies[invWho]),
-          i = b.indexOf(null);
+        invWho = +t.dataset.w; // whose belt: -1 yours, else an ally's
+        const i = invBelt().indexOf(null);
         if (i >= 0) invMove(invSel, { where: 'belt', i });
+        toast('Onto ' + (invWho < 0 ? 'your' : allies[invWho].name.split(' ')[0] + '’s') + ' belt.');
       } else if (a === 'topack') invMove(invSel, { where: 'pack', i: -1 });
       else if (a === 'book') {
         closeBag();
@@ -6066,7 +6100,7 @@
       save();
     };
     el.spill.onclick = () => {
-      if (!busy) openBag('party');
+      if (!busy) openBag('pack');
     };
     $('#ex-bagbtn').onclick = () => {
       if (!busy && MAP) openBag();
