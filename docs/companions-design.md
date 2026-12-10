@@ -138,7 +138,7 @@ and `js/companion_talk.js` should pass these.
 - **Frederick the Black** (Dominion, for himself): silky, mocking, power and ambition; "Captain" with an edge.
   Never sincere about anyone but himself, until a slip; never calls himself loyal.
 - **The Spirit-Speaker** (Urzog's apprentice, orc): earnest, young, a little proud; the ancestors, the furrows,
-  names of fields and stones. Never sneers at surface folk, never says "orc" of herself as an insult.
+  names of fields and stones. Teases book-taught wizards and Dominion conscripts but never sneers at them, never says "orc" of herself as an insult.
 - **The hold-warden** (Hollin, the truce's witness): formal, dry, soldierly; speaks for Hollin. Never threatens
   idly, never flatters.
 - **Abner Quist** (the staff-maker): tired, precise, craftsman's guilt; wire, ash-wood, grips and flaws. Wants to
