@@ -7405,7 +7405,8 @@ function elemForbidden(who, elem, cat) {
 // A seat's cfg.known = {elems, cats, rings, glyphs, skin}; no `known` (every roster wizard, every
 // fighter) knows everything. An element's sector needs its category, the element and its four glyphs
 // (a dispel needs Dispel's own four too); rings above `rings` can't be picked; Steelhide needs `skin`.
-// Glyphs are indices into MG_SYMS. Banned elements stay banned whatever you know.
+// Glyphs are indices into MG_SYMS. Banned elements stay banned whatever you know. A companion's known also has
+// `sigs` (the signatures it has learnt; exploreWizardCfg drops the rest) and `cleanse` (false: not learnt).
 const GLYPH_SETS = {
   fire: [0, 1, 8, 4],
   lightning: [3, 2, 9, 7],
@@ -7441,7 +7442,13 @@ function elemUnlearnt(who, elem, cat) {
 // Cleanse Self: Dispel's category and its glyphs, at a ring you know
 function cleanseUnlearnt(who, tier) {
   const k = knownOf(who);
-  return !!k && (catUnlearnt(who, 'dispel') || !knowsGlyphs(k, GLYPH_SETS.dispel) || ringUnlearnt(who, tier));
+  return (
+    !!k &&
+    (k.cleanse === false ||
+      catUnlearnt(who, 'dispel') ||
+      !knowsGlyphs(k, GLYPH_SETS.dispel) ||
+      ringUnlearnt(who, tier))
+  );
 }
 // the minigame keyboards blank glyphs the caster hasn't learnt (only hard mode shows non-spell glyphs at all)
 function mgKnows(ai) {
@@ -8039,6 +8046,10 @@ function exploreWizardCfg(f) {
       f.known ? { known: f.known } : {},
       f.name ? { name: f.name.toUpperCase() } : {}
     );
+  // a companion knows only the signatures it has learnt (known.sigs, docs/companion-growth-design.md):
+  // the others leave the wheel, so their sectors cast the plain spell
+  if (f.known && f.known.sigs)
+    cfg.spells = (base.spells || []).filter(s => !s.el || f.known.sigs.includes(s.id));
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
   if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
   return cfg;
@@ -8636,10 +8647,18 @@ function sigAtTier(sp, tier) {
 const COMMON_ABILITIES = { skin: 'protect', cleanse: 'dispel' };
 const SPELLBOOK_KEY = 'wd-spellbook';
 function loadoutItems(cfg) {
+  // a companion (known.sigs, docs/companion-growth-design.md) has no sector for a common ability it hasn't
+  // learnt; the hero's unlearnt hide and Cleanse still take theirs, ready for when it does
+  const k = cfg.known,
+    lacks = id => !!(k && k.sigs) && !(id === 'skin' ? k.skin : k.cleanse);
   return (cfg.spells || [])
     .filter(s => s.el)
     .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
-    .concat(Object.entries(COMMON_ABILITIES).map(([id, cat]) => ({ id, cat })));
+    .concat(
+      Object.entries(COMMON_ABILITIES)
+        .filter(([id]) => !lacks(id))
+        .map(([id, cat]) => ({ id, cat }))
+    );
 }
 // Where each item sits: the player's layout, then the default, then the spell's own element, then a
 // spare sector (one the wizard hasn't learnt, else one opposite its own elements, else the last free)
@@ -8774,8 +8793,14 @@ function sectorOk(who, cat, elem, tier) {
   if (slot && slot.kind === 'seal') return canSeal(who);
   if (slot && slot.kind === 'skin') return canSkin(who); // one strength: every ring casts the same hide
   if (slot && slot.kind === 'cleanse') return canCleanse(who, tier);
-  if (elemForbidden(who, elem, cat) || ringUnlearnt(who, tier)) return false;
   const sp = slot && slot.sp;
+  // a signature it knows is castable wherever it sits, even in a sector whose plain element it hasn't learnt
+  // (Durin's Bedrock sits in Water); a banned sector never holds one
+  if (
+    (sp ? (seatCfg(who).forbidden || []).includes(elem) : elemForbidden(who, elem, cat)) ||
+    ringUnlearnt(who, tier)
+  )
+    return false;
   return sp ? !sigBlocked(who, sp, tier) : elemCost(who, cat, tier, elem) <= gs[who].mana;
 }
 // Why a signature spell can't be cast at this ring right now ('' = it can)

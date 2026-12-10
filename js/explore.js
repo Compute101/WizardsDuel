@@ -367,6 +367,49 @@
     FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
   const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
+  // ── What a companion knows (docs/companion-growth-design.md, step 1) ──
+  // Albra's companions start with two elements (all three categories, inner and middle rings) and one ability,
+  // and learn the rest. `magic` on their party entry (saved) is what they know; the first time it's needed it's
+  // their starting kit, so a companion who joined before this is trimmed to it too (the user's call). Wil / Nell
+  // start from what they knew at the Year's finale: their own element and one elective. Mainland companions
+  // aren't trimmed yet.
+  const COMP_KITS = {
+    sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
+    durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
+    partner: { fromYear: true, sigs: [] }
+  };
+  const ALL_CATS = ['damage', 'protect', 'dispel'];
+  function compMagic(al) {
+    const kit = COMP_KITS[al.key];
+    if (!kit) return null;
+    if (!al.magic) {
+      let elems = kit.elems,
+        rings = 2;
+      if (kit.fromYear) {
+        const k = Year && Year.allyKnown(al, folkApi);
+        elems = k ? k.elems.slice(0, 2) : [];
+        rings = k ? Math.min(2, k.rings || 1) : 1;
+      }
+      al.magic = { elems: elems.slice(), rings, sigs: kit.sigs.slice(), skin: false, cleanse: false };
+    }
+    return al.magic;
+  }
+  // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
+  // free with any Protection element, as it's part of how wards work
+  function allyKnownFor(al) {
+    if (!al.wizard) return undefined;
+    const m = compMagic(al);
+    if (!m) return Year ? Year.allyKnown(al, folkApi) : undefined;
+    return {
+      glyphs: Array.from({ length: 12 }, (_, i) => i),
+      elems: m.elems.slice(),
+      cats: ALL_CATS.slice(),
+      rings: m.rings,
+      skin: !!m.skin,
+      cleanse: !!m.cleanse,
+      sigs: m.sigs.slice()
+    };
+  }
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
   // the home you're standing in, if any
   function homeHere() {
@@ -2141,7 +2184,7 @@
           name: x.name,
           hp: x.hp,
           wizard: x.wizard,
-          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined,
+          known: allyKnownFor(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
         text,
@@ -2431,7 +2474,7 @@
       name: al.name,
       hp: al.hp,
       wizard: al.wizard,
-      known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      known: allyKnownFor(al),
       grow: isCompanion(al) ? al.level || 0 : 0,
       comp: isCompanion(al),
       lead: isCompanion(al) && !!leading[al.key],

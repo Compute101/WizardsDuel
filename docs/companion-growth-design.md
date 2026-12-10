@@ -100,7 +100,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 ## How they learn
 
 A companion who's ready leaves the party to learn. **Every lesson takes a week of game time and a day of real time**
-(decided; a game day is `DAY_MS`, 16 minutes of play; ❓ read as both: done once seven game days have passed *and*
+(decided; a game day is `DAY_MS`, 16 minutes of play; both, the user's meaning: done once seven game days have passed *and*
 a real day, like the badger cubs' real days, so sleeping seven nights in a row doesn't skip it). While away
 they're listed in the satchel as "Studying at …, back in n days"; when they're done they wait there (like a
 companion sent home) and you walk there to collect them. **No calling them back early** (decided).
@@ -180,4 +180,13 @@ carried in the pack.
 
 ## As built
 
-Nothing yet.
+**Step 1 (December 2026): starting kits.** `COMP_KITS` in `js/explore.js`: Sylvara Earth and Air with Regen
+(`heal`), Durin Earth and Fire with Bedrock, Wil / Nell their own element and one elective from the Year's finale
+(`Year.allyKnown`, the first two elements). What a companion knows is `magic` on its party entry (saved:
+`{elems, rings, sigs, skin, cleanse}`), made from the kit the first time it's needed (`compMagic`), so companions
+already in a save are trimmed too. `allyKnownFor` turns it into the seat's `known` (all three categories, every
+glyph, inner and middle rings) for both screens. In `js/game.js`: `known.sigs` makes `exploreWizardCfg` drop the
+signatures not learnt (their sectors cast the plain spell; the AI follows), a companion has no sector for a hide
+or Cleanse it hasn't learnt (`loadoutItems`), and `known.cleanse === false` gates Cleanse (`cleanseUnlearnt`).
+Seal Ward comes free with any Protection element (decided). Mainland companions aren't trimmed yet. Not built
+yet: Spellfist (Wil / Nell start with no ability until it exists), lessons, XP.
