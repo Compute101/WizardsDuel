@@ -66,7 +66,7 @@ the roster's ±8%.
 
 | House | Wizard | Who | Kit (`MAGI` in `js/explore_gilden.js`) | HP / Attack | Barred |
 |---|---|---|---|---|---|
-| Quarrender | **Nimble Cogglesworth**, the Windwright | a gnome air mage of Gimbaldry. Gnome airships fly by Air magic and must carry an air mage at all times; he's done the Varrow run ninety times, and Quarrender rents him between ships | **Gale** (his own: a Dispel curse, 4 air a round × 4); Downdraught (Air strike 15); The Envelope (Air ward 30) | 66 / 3, drawn small (0.6) | Earth |
+| Quarrender | **Nimble Cogglesworth**, the Windwright | a gnome air mage of Gimbaldry. Gnome airships fly by Air magic and must carry an air mage at all times; he's done the Long Loop (round the Dominion, which would conscript him) ninety times, and Quarrender rents him between ships | **Gale** (his own: a Dispel curse, 4 air a round × 4); Downdraught (Air strike 15); The Envelope (Air ward 30) | 66 / 3, drawn small (0.6) | Earth |
 | Varenne | **Vigdis Tidegrim**, the Sea-Witch | a Varg pirate witch who came over to Varenne: she collects her own people's sea-toll now, and keeps a share | **Drown** (her own: a Dispel curse, 4 water a round × 3 and a silence, half the foe's spells fail × 2); Rogue Wave (Water strike 16); Sea-Fog (Water ward 30) | 72 / 5 | Fire |
 | Ashcombe | **Grozdak Emberfist**, the Forge-Mage | an orc forge mage, a warrior wizard: strong and tough. He weathers your magic and blows and beats you hand to hand | **Forge-Fists** (a Protection buff: every Attack also burns for 6 fire, magic so a ward stops it, until dispelled); **Forged Hide** (his Steelhide: 2 mana, soaks 25); the usual wheel wards; the **brawler** AI | 80 / 6 | Water |
 
@@ -129,10 +129,11 @@ choose, or spread your work, or pay gifts. Worth a sim later (`tools/`), like th
 
 ## Passage
 
-- **The Narrows Office** (the Harbourmaster): Halemouth 40 gold (2 days; Hallowmark: magic banned, baggage
+- **The Narrows Office** (the Harbourmaster): Halemouth 40 gold (2 days; Stillmark: magic banned, baggage
   searched), Brassmouth 70 (5 days; the Dominion drafts wizards), the Reaver Isles 90 (4 days). Varenne Trusted
   ×0.8, Cold ×1.5.
-- **The Sky Office** (the gnome): Varrow over the Greatspine 250 gold (2 days aloft), Gimbal 400 (4 days).
+- **The Sky Office** (the gnome): Grukmoot in the Tuskholds 250 gold (3 days aloft), Gimbal by the Long Loop 400
+  (6 days). Never the Dominion: it would conscript the gnomes' air mages (the user, December 2026).
   Quarrender Favoured ×0.8, Cold ×1.5.
 
 **Nothing sails or flies yet**: the Mainland isn't built, so the buttons show the prices greyed out.

@@ -589,7 +589,7 @@ aside li {
     ks.forEach((k, i) => pts.push(...roughEdge(V[k], V[ks[(i + 1) % ks.length]])));
     return { ...c, path: pathOf([pts]) };
   });
-  // the Pale of Ferryhythe: Hallowmark's foothold on Albra, round the ferry port
+  // the Pale of Ferryhythe: Stillmark's foothold on Albra, round the ferry port
   COUNTRIES.push({
     id: 'pale',
     tint: '120,120,140',
@@ -891,7 +891,7 @@ aside li {
 
   // ── towns: why each stands where it does ──
   const WHY = {
-    pale: "Hallowmark's foothold on Albra: a walled ferry port its kings have held for two hundred years. Witch-finders search everyone off the boat, and no gnome airship may land.",
+    pale: "Stillmark's foothold on Albra: a walled ferry port its kings have held for two hundred years. Witch-finders search everyone off the boat, and no gnome airship may land.",
     oremarket:
       "A big market town on the Ore Road: carts of copper and tin from the Anvilfells come down it to Gilden, gleaners' quintessence goes the same way, and the money changes hands here.",
     hold: 'A dwarf hold: a great gate in the mountainside, and halls going down further than anyone outside has seen. Outsiders get as far as the gatehouse.',
@@ -943,7 +943,7 @@ aside li {
     ulfvik: { n: 'Ulfvik?', p: isl([1295, 288]), w: 'varg', r: 'ulfvik' },
     reaverhaven: { n: 'Reaver haven', p: [1720, 170], w: 'port', r: 'reavers' },
     skerry: { n: 'Skerry steadings', p: [1000, 95], w: 'coast', r: 'skerries' },
-    // Hallowmark
+    // Stillmark
     halemouth: { n: 'Halemouth?', p: [1222, 575], w: 'port', r: 'hallowmark' },
     hale: { n: 'Hale?', p: [1215, 700], w: 'capital', r: 'hallowmark', cap: 1 },
     coldwater: { n: 'Coldwater?', p: [1236, 880], w: 'bridge', r: 'hallowmark' },
@@ -1101,11 +1101,12 @@ aside li {
     addLink(a, b, Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / (DAY * 2))), 'ship');
   });
   const PASSES = [N.deepgate.p, N.highwatch.p, N.ashpass.p];
-  // Gnome airships never fly over Hallowmark (magic is banned there) and come no further north than Gilden: the
-  // northern run crosses the Greatspine to Varrow and Brassmouth, then the Wolf Sea.
+  // Gnome airships never fly over Stillmark (magic is banned there) nor near the Brazen Dominion (it would draft
+  // their air mages), and come no further north than Gilden: the northern run, the Long Loop, crosses the
+  // Greatspine to the Concord, goes north through the Tuskholds and over the Wolf Sea.
   const SKY = [
     ...['lumen', 'brassgate', 'ember', 'hrakka', 'grukmoot', 'narrowgate'].map(k => [N.gimbal.p, N[k].p]),
-    [N.gimbal.p, [1300, 1440], N.varrow.p, N.brassmouth.p, N.gilden.p]
+    [N.gimbal.p, N.brassgate.p, N.grukmoot.p, N.tuskhaven.p, N.gilden.p]
   ];
   const SEA_LANES = [
     [N.saltreach.p, [820, 340], [600, 400], [-250, 450]],
@@ -1193,11 +1194,11 @@ aside li {
     ['THE REAVER ISLES?', 1820, 265, 'isle'],
     ['THE SKERRIES?', 1180, 126, 'isle'],
     ['THE WESTMARCH?', 230, 1230, 'country'],
-    ['HALLOWMARK?', 930, 1000, 'country'],
-    ['THE BRAZEN DOMINION?', 1960, 780, 'country'],
-    ['THE TUSKHOLDS?', 2820, 480, 'country'],
-    ['GIMBALDRY?', 590, 1700, 'country'],
-    ['THE GREATSPINE?', 1620, 1520, 'country'],
+    ['STILLMARK', 930, 1000, 'country'],
+    ['THE BRAZEN DOMINION', 1960, 780, 'country'],
+    ['THE TUSKHOLDS', 2820, 480, 'country'],
+    ['GIMBALDRY', 590, 1700, 'country'],
+    ['THE GREATSPINE', 1620, 1520, 'country'],
     ['THE GRAVEMARCHES?', 250, 2330, 'country'],
     ['VELUMBRA?', 930, 2350, 'country'],
     ['THE LUMEN HIERARCHY?', 1420, 1730, 'country'],
@@ -1248,10 +1249,10 @@ aside li {
       t: 'Gilden?',
       s: 'planned',
       who: 'Merchant houses, factors and sailors from every coast; Thessaly’s family.',
-      p: 'Albra’s richest city, on the south-east coast where the Narrows meet the Wolf Sea: the Mainland’s trade comes ashore here and Albra’s goes out. Marble on the waterfront, counting-houses, guild halls, hired guards everywhere. This is where you meet Thessaly the Gilded, a daughter of one of the great merchant houses, with her bodyguards. Gilden grew rich on the Unweaving: gleaners’ quintessence comes down the Ore Road with the Anvilfells’ copper and tin, and goes out to the Brazen Dominion (its best customer, paying in silver for its war), on the gnome airships (Gilden is as far north as they fly), overland through the Tuskholds, and on trading ships far and wide. None of it goes to Hallowmark, which would burn it, and the ships give Hallowmark’s Ferryhythe a wide berth.',
+      p: 'Albra’s richest city, on the south-east coast where the Narrows meet the Wolf Sea: the Mainland’s trade comes ashore here and Albra’s goes out. Marble on the waterfront, counting-houses, guild halls, hired guards everywhere. This is where you meet Thessaly the Gilded, a daughter of one of the great merchant houses, with her bodyguards. Gilden grew rich on the Unweaving: gleaners’ quintessence comes down the Ore Road with the Anvilfells’ copper and tin, and goes out to the Brazen Dominion (its best customer, paying in silver for its war), on the gnome airships (Gilden is as far north as they fly), overland through the Tuskholds, and on trading ships far and wide. None of it goes to Stillmark, which would burn it, and the ships give Stillmark’s Ferryhythe a wide berth.',
       h: [
         'Thessaly’s quest: her house’s ship to the Concord never arrived.',
-        'A rival house selling quintessence to Hallowmark’s witch-finders, to prove magic is too dangerous.',
+        'A rival house selling quintessence to Stillmark’s witch-finders, to prove magic is too dangerous.',
         'The place to buy what Wrenford won’t sell, at a price.',
         'The skyport: the only place on Albra where you can board a gnome airship.'
       ]
@@ -1259,8 +1260,8 @@ aside li {
     pale: {
       t: 'The Pale of Ferryhythe',
       s: 'planned',
-      who: 'Hallowmark’s garrison, witch-finders, ferrymen.',
-      p: 'Hallowmark’s foothold on Albra: the ferry port and a few miles round it, held by its kings for two hundred years, the way a Mainland kingdom might keep a town across the water. Magic is banned inside the Pale as it is in Hallowmark. Everyone off the ferry is searched, and no gnome airship may land, which is why they fly on to Gilden instead.',
+      who: 'Stillmark’s garrison, witch-finders, ferrymen.',
+      p: 'Stillmark’s foothold on Albra: the ferry port and a few miles round it, held by its kings for two hundred years, the way a Mainland kingdom might keep a town across the water. Magic is banned inside the Pale as it is in Stillmark. Everyone off the ferry is searched, and no gnome airship may land, which is why they fly on to Gilden instead.',
       h: [
         'Getting a wizard across the Narrows means getting past the Pale.',
         'A Pale official who quietly sells passes to mages.'
@@ -1358,7 +1359,7 @@ aside li {
       t: 'The Narrows',
       s: 'planned',
       who: 'Ferrymen.',
-      p: 'The channel between Albra and the Mainland: a day’s sail from Ferryhythe, in Hallowmark’s Pale on Albra’s own coast, to Halemouth, in Hallowmark, where magic is against the law.',
+      p: 'The channel between Albra and the Mainland: a day’s sail from Ferryhythe, in Stillmark’s Pale on Albra’s own coast, to Halemouth, in Stillmark, where magic is against the law.',
       h: ['Your first step onto the Mainland is into a country where being a wizard is a crime.']
     },
     westmarch: {
@@ -1369,7 +1370,7 @@ aside li {
       h: ['Room for something new: a forest realm, clans, a coast of wreckers.']
     },
     hallowmark: {
-      t: 'Hallowmark?',
+      t: 'Stillmark',
       s: 'planned',
       who: 'Humans. No mages, by law.',
       p: 'The kingdom across the Narrows, along the river Hale from Halemouth up to Lakemere and the Deepgate pass. Magic is illegal because it is dangerous; witch-finders watch the ferries. It also holds the Pale of Ferryhythe on Albra’s coast. It buys Albra’s wool and metal openly and never its quintessence.',
@@ -1380,10 +1381,10 @@ aside li {
       ]
     },
     dominion: {
-      t: 'The Brazen Dominion?',
+      t: 'The Brazen Dominion',
       s: 'planned',
       who: 'Humans: soldiers, officers and battle-mages.',
-      p: 'A warlike country ruled by a creed (the Brazen Creed: One Brass, One Will, a Prefect at every officer\u2019s elbow), that hires and drafts wizards and keeps attacking the Tuskholds because they are orcs. An uneasy truce with Hallowmark; the deep dwarves\u2019 trapped mountains to the south are not worth crossing. It trades mostly at home, and with Albra for quintessence. Varrow, its capital, stands on the river Brass, which runs north to Brassmouth on the Wolf Sea; the army road climbs to the eastern pass at Highwatch.',
+      p: 'A warlike country ruled by a creed (the Brazen Creed: One Brass, One Will, a Prefect at every officer\u2019s elbow), that hires and drafts wizards and keeps attacking the Tuskholds because they are orcs. An uneasy truce with Stillmark; the deep dwarves\u2019 trapped mountains to the south are not worth crossing. It trades mostly at home, and with Albra for quintessence. Varrow, its capital, stands on the river Brass, which runs north to Brassmouth on the Wolf Sea; the army road climbs to the eastern pass at Highwatch.',
       h: [
         'Recruiting sergeants at the border, offering gold and a commission.',
         'Battles fought beside a regiment.',
@@ -1391,7 +1392,7 @@ aside li {
       ]
     },
     tusk: {
-      t: 'The Tuskholds?',
+      t: 'The Tuskholds',
       s: 'planned',
       who: 'Orcs who have settled down, with goblin and human neighbours.',
       p: 'The Mainland’s north-eastern arm and the dry steppe round the Salt Sea, out to Dawnport on the Eastern Ocean: orc clans who farm (pigs, boars and vegetables on family holdings), mine, smith good steel and trade, in walled towns with markets. Their magic is passed on by word of mouth from Spirit-Speaker to apprentice. Friends and free traders with Wyrmreach; the Dominion attacks them because they are orcs.',
@@ -1415,17 +1416,17 @@ aside li {
       ]
     },
     gimbaldry: {
-      t: 'Gimbaldry?',
+      t: 'Gimbaldry',
       s: 'planned',
       who: 'Gnomes.',
-      p: 'A gnome country of terraced hills and skyports in the western foothills of the Greatspine, with a harbour at Baymouth on the western bay. Their magical airships fly all over the world (the purple dotted lines), but never over Hallowmark, and no further north than Gilden: the northern run crosses the Greatspine to Varrow, then the Wolf Sea.',
+      p: 'A gnome country of terraced hills and skyports in the western foothills of the Greatspine, with a harbour at Baymouth on the western bay. Their magical airships fly all over the world (the purple dotted lines), but never over Stillmark, and no further north than Gilden: the northern run crosses the Greatspine to Varrow, then the Wolf Sea.',
       h: [
         'The fast way round the whole map, once you can pay the fare.',
         'An airship as a place of its own: a deck, a crew, sky pirates.'
       ]
     },
     deep: {
-      t: 'The Greatspine? and the Deepholds?',
+      t: 'The Greatspine and the Deepholds?',
       s: 'planned',
       who: 'Deep dwarves, under the mountains.',
       p: 'The great range across the middle of the Mainland and its watershed. Three passes cross it: the Deepgate in the west (the dwarves’ market), Highwatch in the middle, Ashpass at the east end. Deep under it live dwarves who loathe daylight and come up only to trade.',

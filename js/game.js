@@ -7574,8 +7574,8 @@ const FIGHTER_TRAITS = {
   brute: { name: 'Brute', icon: '💪' },
   spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
-// Hallowmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
-// Hallowmark keeps in its warded gaols. A fighter can carry any of:
+// Stillmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
+// Stillmark keeps in its warded gaols. A fighter can carry any of:
 //   silence {pct, rounds}: a silence staff; an Attack of his that lands also Silences (Mordant's curse: the
 //     struck wizard's spells fail pct of the time for that many rounds).
 //   potions n (+ potionHeal, a share of max HP): when he's hurt he drinks one instead of fighting (behind a Guard).
@@ -7646,7 +7646,7 @@ function silenceStaffHit(who, hit) {
     who
   );
 }
-// A runed blade (a Hallowmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
+// A runed blade (a Stillmark captain's): every swing that reaches its target also cuts with `blade.dmg` magic
 // of `blade.elem`. Only a ward stops that part: a Guard turns the steel (`miss 'guard'`) but not the runes, and
 // a skin soaks only blows. A dodge, Vanish or Foresight means the swing never reached, so nothing cuts.
 function runedBladeHit(who, r) {
@@ -8038,6 +8038,18 @@ function startExploreBattle({
 const EASY_FOE_HP = 0.5;
 // a little explorer's cast: no minigame, it always goes off
 const kidCast = () => !!(exploreFight && exploreFight.easy);
+// A companion you lead in a field battle casts with no minigame: their level and the spell's ring decide
+// whether it lands, and how well (fieldHooks.ledCast → {ok, tier}, or null for a caster who weaves it
+// themselves). A lower ring than asked is a spell partly woven (mgLanded, read by mgTakeTier); `whole`: a
+// spell with no lower ring (a skin) lands whole or not at all.
+function ledCast(who, tier, commit, whole) {
+  const r = fieldHooks && fieldHooks.ledCast ? fieldHooks.ledCast(who, tier || 2) : null;
+  if (!r) return false;
+  const ok = !!r.ok && (!whole || r.tier >= (tier || 2));
+  mgLanded = ok && !whole && r.tier < tier ? r.tier : null;
+  commit(ok);
+  return true;
+}
 // The seats of an Explore fight (also used by the Moriquende's duel sim, tools/forest_duel_sim.js):
 // you, then up to three foes, then allies in whatever seats are left. A fighter foe can carry `level`
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
@@ -8065,15 +8077,19 @@ function exploreFighterCfg(f) {
 }
 // a wizard can hold back (a University spar): `known` limits their wheel as it limits the hero's (the
 // University Year's partner fights beside you the same way); undefined = the roster wizard as they are
+// `grow`: a companion's level (SURVIVAL_LEVELS), which adds to their HP as it does a fighter's
 function exploreWizardCfg(f) {
-  return f.known || f.name
-    ? Object.assign(
-        {},
-        defOf(f.key),
-        f.known ? { known: f.known } : {},
-        f.name ? { name: f.name.toUpperCase() } : {}
-      )
-    : undefined;
+  if (!(f.known || f.name || f.grow)) return undefined;
+  const base = defOf(f.key),
+    cfg = Object.assign(
+      {},
+      base,
+      f.known ? { known: f.known } : {},
+      f.name ? { name: f.name.toUpperCase() } : {}
+    );
+  const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
+  if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
+  return cfg;
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
 const FISTS_KNOWN = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
@@ -9228,6 +9244,7 @@ function castSkin() {
   gs.busy = true;
   const done = ok =>
     chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
+  if (ledCast(who, SKIN_MG_TIER, done, true)) return;
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
@@ -9305,6 +9322,7 @@ function castElemental(cat, elemId, tier, self) {
   };
   const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier: mgTakeTier(tier), self, ok });
   gs.busy = true;
+  if (ledCast(who, tier, commit)) return;
   if (kidCast()) commit(true);
   else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
@@ -9452,6 +9470,7 @@ function castSignature(id, tier) {
           call ? { call } : {}
         )
       );
+    if (ledCast(who, tier, commit)) return;
     if (kidCast()) commit(true);
     else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
@@ -9829,7 +9848,7 @@ function executeAction(who, action, cb) {
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
     const st = gs[who];
     if (action.potion && st.potions > 0) {
-      // a Hallowmark potion, drunk behind his guard
+      // a Stillmark potion, drunk behind his guard
       st.potions--;
       const g = gearOf(who) || {};
       addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
@@ -9927,7 +9946,7 @@ function executeAction(who, action, cb) {
             spawnParts(c.tx, c.ty, '#d8c8a0', 8);
           }
         });
-        // Hallowmark's enchanted bolts: a bolt that lands also unravels a magic ward
+        // Stillmark's enchanted bolts: a bolt that lands also unravels a magic ward
         const g = gearOf(who),
           r = res && res[0],
           hit = r && !r.miss ? r.tgt : null;
@@ -11923,7 +11942,7 @@ function aiPhysAction(who, cat, tgt, smart) {
 // archer: arrows slip past) Attacked me last round; else null, and the wheel offers a signature
 // bladeWard / bladeWardHp: against a runed blade, ward up (weight) while the magic ward is under that much HP
 const AI_ENCOUNTER = { skin: 1.4, protect: 0.35, guardRead: 0.6, bladeWard: 0.3, bladeWardHp: 12 };
-// Foes whose blows carry magic only a ward stops (a Hallowmark captain's runed blade)
+// Foes whose blows carry magic only a ward stops (a Stillmark captain's runed blade)
 function bladeFoes(who) {
   return foesOf(who).filter(f => !gs[f].out && gearOf(f) && gearOf(f).blade);
 }

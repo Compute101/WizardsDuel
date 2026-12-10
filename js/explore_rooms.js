@@ -722,19 +722,19 @@
       id: 'G7',
       lib: 'geo',
       title: 'The Pale of Ferryhythe (a pamphlet, much handled)',
-      text: 'For two hundred years the kings of Hallowmark have held Ferryhythe and a few miles round it, on Albra\'s own coast: the Pale. Inside it, magic is a crime. Everyone off the ferry is searched, and every staff is broken on the quay. No sky-ship may land. The pamphlet ends: "A wizard wishing to cross the Narrows is advised not to." Under that, in pencil: "Ask for Corporal Pruett. Bring silver. Do not bring the staff."'
+      text: 'For two hundred years the kings of Stillmark have held Ferryhythe and a few miles round it, on Albra\'s own coast: the Pale. Inside it, magic is a crime. Everyone off the ferry is searched, and every staff is broken on the quay. No sky-ship may land. The pamphlet ends: "A wizard wishing to cross the Narrows is advised not to." Under that, in pencil: "Ask for Corporal Pruett. Bring silver. Do not bring the staff."'
     },
     {
       id: 'G8',
       lib: 'geo',
-      title: 'Hallowmark, for the Traveller Who Values His Neck',
-      text: 'Across the Narrows, up the river Hale from Halemouth to the capital at Hale and on to the lakes under the Deepgate pass, lies a kingdom that has made magic illegal, on the grounds that it is dangerous. The author, a wizard from Corvanthe, writes that he found this unreasonable. The next edition, printed after the Unweaving, has a new preface: "I find it less unreasonable now." Witch-finders watch every ferry. Hallowmark buys Albra\'s wool and copper; it would burn our quintessence, and us with it.'
+      title: 'Stillmark, for the Traveller Who Values His Neck',
+      text: 'Across the Narrows, up the river Hale from Halemouth to the capital at Hale and on to the lakes under the Deepgate pass, lies a kingdom that has made magic illegal, on the grounds that it is dangerous. The author, a wizard from Corvanthe, writes that he found this unreasonable. The next edition, printed after the Unweaving, has a new preface: "I find it less unreasonable now." Witch-finders watch every ferry. Stillmark buys Albra\'s wool and copper; it would burn our quintessence, and us with it.'
     },
     {
       id: 'G9',
       lib: 'geo',
       title: 'A Recruiting Bill of the Brazen Dominion',
-      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Hallowmark burns us. The Dominion buys us by the barrel. They fought each other for forty years, and now keep a truce neither of them believes. Think on what that means for anyone gifted at the border."'
+      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Stillmark burns us. The Dominion buys us by the barrel. They fought each other for forty years, and now keep a truce neither of them believes. Think on what that means for anyone gifted at the border."'
     },
     {
       id: 'G10',
@@ -746,7 +746,7 @@
       id: 'G11',
       lib: 'geo',
       title: 'The Gnomes of Gimbaldry and their Ships',
-      text: 'In the western foothills of the Greatspine, on terraced hills round the skyport of Gimbal, the gnomes build ships that sail on air. Their routes cross the whole known world: to Lumen, to Brassgate, over the mountains to the Ember Throne and far south to the Hrakka. Two rules they keep without exception: they never fly over Hallowmark, and they never fly further north than Gilden. The author asked a captain why. "Wrenford?" said the captain. "Have you seen what they did to the last city?"'
+      text: 'In the western foothills of the Greatspine, on terraced hills round the skyport of Gimbal, the gnomes build ships that sail on air. Their routes cross the whole known world: to Lumen, to Brassgate, over the mountains to the Ember Throne and far south to the Hrakka. Two rules they keep without exception: they never fly over Stillmark, and they never fly further north than Gilden. The author asked a captain why. "Wrenford?" said the captain. "Have you seen what they did to the last city?"'
     },
     {
       id: 'G12',

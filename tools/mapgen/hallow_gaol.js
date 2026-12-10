@@ -1,10 +1,10 @@
-// The Stillwater Gaol: Hallowmark's warded prison on an island in a mere, the end of the Front Lines' second
-// act (js/front_lines.js). Hallowmark outlaws magic and shuts away every wizard it finds; here they're made to
-// craft the weapons Hallowmark fights magic with (silence staffs, warded plate, enchanted bolts, potions) in
+// The Stillwater Gaol: Stillmark's warded prison on an island in a mere, the end of the Front Lines' second
+// act (js/front_lines.js). Stillmark outlaws magic and shuts away every wizard it finds; here they're made to
+// craft the weapons Stillmark fights magic with (silence staffs, warded plate, enchanted bolts, potions) in
 // the Workhouse, behind ward-stones they made themselves. A causeway from the south to the gate, the curtain
 // wall, the yard, the chapel, the cell blocks, the Workhouse, the wardens' lodge.
 //
-// Hallowmark's own gaol pieces (curtain wall, gatehouse, cell blocks, ward-stones, the Workhouse) are the user's
+// Stillmark's own gaol pieces (curtain wall, gatehouse, cell blocks, ward-stones, the Workhouse) are the user's
 // sheet 40 (`ruins40`); each is used when it's in the atlases (`has`), else the old stand-ins (low walls, an arch,
 // slate house backs, barrow stones, a slate house).
 'use strict';
@@ -21,7 +21,7 @@ const LORE = {
   ],
   wall: [
     'The Curtain Wall',
-    'Grey stone, and in every tenth block a silver rune. Prisoners cut them. Hallowmark doesn’t trust a mason with a wizard’s work.'
+    'Grey stone, and in every tenth block a silver rune. Prisoners cut them. Stillmark doesn’t trust a mason with a wizard’s work.'
   ],
   gate: [
     'The Gate of Stillwater',

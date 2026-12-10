@@ -1195,7 +1195,7 @@ RECTS47 = {
     }.items()
 }
 
-# Hallowmark's Stillwater Gaol (sheet 40, the user's): the Front Lines' Act II
+# Stillmark's Stillwater Gaol (sheet 40, the user's): the Front Lines' Act II
 RECTS39 = {
     k: _pad(r, 4)
     for k, r in {

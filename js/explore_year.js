@@ -1150,6 +1150,7 @@
           y.plot.b6 = true;
           api.addMoney(REWARD.plot);
           api.addPotions(2);
+          if (api.deed) api.deed('ashgrove');
           if (turned) {
             api.addAlly({ key: 'partner', wizard: true, name: P + ' Ashby' });
             api.toast(

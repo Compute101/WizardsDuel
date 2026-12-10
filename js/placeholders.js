@@ -739,21 +739,21 @@
       standIn: standIn || 'left out until it exists',
       usedBy: 'tools/mapgen/' + map + '.js'
     })),
-    // ── The Front Lines, Act II: Hallowmark's soldiers and the Stillwater Gaol (docs/art-prompts.md 1e) ──
+    // ── The Front Lines, Act II: Stillmark's soldiers and the Stillwater Gaol (docs/art-prompts.md 1e) ──
     ...[
       [
         'hm_warden',
-        'a Hallowmark warden in a grey surcoat with a snuffed-candle badge, holding a silence staff of black wood bound in silver wire',
+        'a Stillmark warden in a grey surcoat with a snuffed-candle badge, holding a silence staff of black wood bound in silver wire',
         'the halberdier (sprites/halberdier.png)'
       ],
       [
         'hm_crossbow',
-        'a Hallowmark crossbowman with a quiver of rune-etched enchanted bolts',
+        'a Stillmark crossbowman with a quiver of rune-etched enchanted bolts',
         'the archer (sprites/archer.png)'
       ],
       [
         'hm_captain',
-        'a Hallowmark captain in warded plate: steel inlaid with silver runes, a grey tabard, two potion vials',
+        'a Stillmark captain in warded plate: steel inlaid with silver runes, a grey tabard, two potion vials',
         'the knight (sprites/knight.png)'
       ]
     ].map(([id, what, standIn]) => ({
