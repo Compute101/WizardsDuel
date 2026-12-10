@@ -433,7 +433,7 @@
       'My hands know the shape of a spell they haven’t cast yet. I’m ready to learn it, {name}.'
     ],
     durin: [
-      'I’ve swung this staff enough to know what it’s missing. Time I learnt something new, lad or lass.',
+      'I’ve swung this staff enough to know what it’s missing. Time I learnt something new, {name}.',
       'Stone takes its time, and so do I, but I’m ready now. There’s a craft I could take up.'
     ],
     partner: [
