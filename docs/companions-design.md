@@ -237,6 +237,25 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
   Anvilmoot to Elfhome and finding her by the Heart Tree. Test hooks `Explore._comps()`, `_here()`,
   `_talkWaiting(key)`.
 
+## As built (step 4, December 2026)
+
+- **Lead or Trust** (field battles, `js/field_battle.js`): while you plan, the panel lists each companion with a
+  Lead / Trust button, and Lead all / Trust all (`leadRow`, `setLead`). The choice is kept per companion between
+  fights (`leading` in Explore's save, `fieldApi.setLead`). Hirelings are always AI.
+- **A led companion's turn** comes after yours (`planner()`, `planFor`, `nextPlanner`): their own move tiles (not the
+  tile you took, `B.planTaken`), their own wheel (`gs.turnPlayer` is their seat) and their target tapped on the map.
+  The panel's header shows whose turn it is (`.fb-lead-now`). If you've fallen, you still plan your led companions.
+  `commitAll(led)` then lets the AI plan everyone else.
+- **No minigame for them** (`ledCast` in `js/game.js`, before `kidCast` in `castElemental`, `castSignature` and
+  `castSkin`; answered by the `ledCast` field hook): `leadRoll` lands the ring with `LEAD.land` (inner 92%, middle
+  80%, outer 64%) plus `LEAD.perLevel` (5%) a level, up to 98%; a miss rolls the ring below (Partly woven), then
+  Fizzled. Quick cast always lands.
+- **Growth:** companions rise through `SURVIVAL_LEVELS` by fights won together (`COMPANION_WINS`: Veteran at 3,
+  Elite at 8, Champion at 15; `growAllies`, on both screens), with a toast. Level raises their HP like a fighter's
+  (`grow` on the seat, read by `exploreWizardCfg`; `allyMax`), and the satchel shows the level.
+- Tested in the browser (lead Sylvara, she casts and is aimed on the map, the fight ends, wins counted) and
+  `tools/qa/field.js` passes.
+
 ## Answered (December 2026)
 
 1. **A led companion's casts:** you pick their spell and target; they cast it themselves, with no minigame. Whether

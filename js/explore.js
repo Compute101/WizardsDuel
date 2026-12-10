@@ -489,6 +489,27 @@
   // Hidden in scenes (a field battle draws them itself, a lecture seats you), on battle maps and while you sit.
   const Party = window.ExploreParty || null;
   let deeds = []; // the big things you've done, newest last (saved), for your companions to speak of
+  // Lead or Trust (field battles): which companions you lead yourself, remembered between fights (saved)
+  let leading = {};
+  // companions grow by fights won together: wins → level (SURVIVAL_LEVELS: Veteran, Elite, Champion), which
+  // adds HP as it does a fighter's (exploreWizardCfg's `grow`)
+  const COMPANION_WINS = [0, 3, 8, 15];
+  const levelName = lv =>
+    typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[lv] ? SURVIVAL_LEVELS[lv].name : '';
+  function growAllies(fought) {
+    fought.forEach(al => {
+      if (!isCompanion(al)) return;
+      const was = al.level || 0,
+        mxWas = allyMax(al);
+      al.wins = (al.wins || 0) + 1;
+      let lv = 0;
+      COMPANION_WINS.forEach((w, i) => al.wins >= w && (lv = i));
+      if (lv <= was) return;
+      al.level = lv;
+      if (al.hp != null) al.hp += allyMax(al) - mxWas;
+      toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
+    });
+  }
   function noteDeed(id) {
     deeds = deeds.filter(d => d !== id);
     deeds.push(id);
@@ -1864,7 +1885,8 @@
           name: x.name,
           hp: x.hp,
           wizard: x.wizard,
-          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined
+          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined,
+          grow: isCompanion(x) ? x.level || 0 : 0
         })),
         text,
         arena: arenaHere(),
@@ -1889,6 +1911,11 @@
   }
   let heroAt = null; // where the hero stood in a field battle, while they're down (drawn by the battle)
   const fieldApi = {
+    // Lead or Trust, remembered per companion between fights
+    setLead(k, on) {
+      if (on) leading[k] = true;
+      else delete leading[k];
+    },
     get T() {
       return T;
     },
@@ -2125,14 +2152,17 @@
   }
   // allies keep their wounds; the fallen are gone (units tagged ally:<index in allies>)
   function settleAllies(res) {
-    const fighting = fitAllies();
+    const fighting = fitAllies(),
+      fought = [];
     res.units.forEach(u => {
       if (!u.tag || !u.tag.startsWith('ally:')) return;
       const al = fighting[+u.tag.slice(5)];
       if (!al) return;
+      fought.push(al);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
+    if (res.won && !res.aborted) growAllies(fought);
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
@@ -2143,6 +2173,9 @@
       hp: al.hp,
       wizard: al.wizard,
       known: al.wizard && Year ? Year.allyKnown(al, folkApi) : undefined,
+      grow: isCompanion(al) ? al.level || 0 : 0,
+      comp: isCompanion(al),
+      lead: isCompanion(al) && !!leading[al.key],
       team: 'A',
       tx: me.tx - 1,
       ty: me.ty + (i ? 1 : -1),
@@ -2342,6 +2375,7 @@
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
+    if (won) growAllies(fighting.filter((al, i) => allyHp && allyHp[i] != null));
     if (a.e.band) {
       afterBandFight(a, won);
     }
@@ -4014,7 +4048,11 @@
     return (crystalCache[elm] = c.toDataURL());
   }
   function allyMax(a) {
-    if (a.wizard && chars[a.key]) return chars[a.key].hp;
+    if (a.wizard && chars[a.key]) {
+      const lv =
+        isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
+      return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
+    }
     const f = fighters[a.key];
     return f ? f.hp : 30;
   }
@@ -4095,7 +4133,8 @@
               const comp = isCompanion(a),
                 sub = a.wounded
                   ? 'Wounded: sits out fights till you’ve slept'
-                  : f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key;
+                  : (comp && a.level ? levelName(a.level) + ' · ' : '') +
+                    (f.title || (a.wizard && chars[a.key] && chars[a.key].title) || f.name || a.key);
               return (
                 `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(sub)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
                 `<button class="ex-btn" data-act="talkal" data-i="${i}" type="button" title="Talk">💬</button>` +
@@ -4724,6 +4763,7 @@
           allies,
           waiting,
           deeds,
+          leading,
           rescues,
           rooms,
           booksRead,
@@ -4785,6 +4825,7 @@
     allies = s.allies || [];
     waiting = s.waiting || [];
     deeds = s.deeds || [];
+    leading = s.leading || {};
     party = [];
     trail = [];
     rescues = s.rescues || [];

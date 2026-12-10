@@ -5513,6 +5513,15 @@ button:focus:not(:focus-visible) {
   margin-top: 6px;
   align-items: center;
 }
+#fb-panel .fb-leads {
+  margin-top: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#fb-panel .fb-lead-now {
+  color: #9fe0a0;
+  font-weight: 700;
+}
 #fb-panel .fb-sel {
   background: #4a3a14;
   border-color: #ffd866;
