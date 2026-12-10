@@ -215,6 +215,28 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
 - Still to do in this step: more lines per place (about 3 a kind now, up to 6), and the Front Lines' companions'
   voices when they exist.
 
+## As built (step 3, December 2026)
+
+- **Homes are places you walk to** (`HOMES` in `js/explore.js`): the Wren's Nest (the inn room in Wrenford,
+  type `wrenInn`), Elfhome (a few tiles off the Heart Tree spawn) and Anvilmoot (by Gate Square, standing in for
+  Stonedeep until Stonedeep has a map). Each companion has a list (`COMPANIONS[key].homes`): Sylvara Elfhome or
+  the Wren's Nest, Durin Anvilmoot or the Wren's Nest, Wil / Nell the Wren's Nest.
+- **Where they go:** Send home (or joining a full party) sends them to the home you're standing in if it's one of
+  theirs, else their first (`homeFor`); it's kept as `at` on the waiting companion (`waitAt`, `homeName`). The
+  satchel's Waiting list says "At Elfhome" and so on.
+- **They wait in person:** entering a home puts each companion waiting there on the map as a person
+  (`placeWaiting`, an npc `comp_<key>` on a free tile, drawn like a follower standing still). Talk to them
+  (`talkWaiting`): a line (their newest unheard deed, else one of their `WAITING` lines in
+  `js/explore_party.js`), then **Come with me** (if there's room), **Swap: X for Y** for each companion in your
+  party (the one you swap out waits here), or **Wait here for now**. A party full of hirelings says so: let one
+  go first.
+- **Waiting mends:** a night's sleep also mends everyone waiting (`mendWounded`).
+- **Not yet:** the Narrows split (each side's companions waiting on their side) comes with the Front Lines'
+  voyage; the Mainland's camp and safe house become homes then.
+- Tested in the browser: a third companion waiting at the Wren's Nest, swapping there, Sending Sylvara home from
+  Anvilmoot to Elfhome and finding her by the Heart Tree. Test hooks `Explore._comps()`, `_here()`,
+  `_talkWaiting(key)`.
+
 ## Answered (December 2026)
 
 1. **A led companion's casts:** you pick their spell and target; they cast it themselves, with no minigame. Whether
