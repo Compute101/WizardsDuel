@@ -277,4 +277,5 @@ and Companions tabs (the Journal stays a tab of its own).
 5. ~~Drinking in a fight?~~ Yes, as your turn, but only vigour helps; remedies take too long.
 6. ~~How many potions?~~ A belt of 4 for use in a fight, for you and each companion; the backpack carries
    much more.
-7. One shared backpack for the party, or one each as in Baldur's Gate?
+7. ~~One shared backpack, or one each?~~ One shared backpack, with no encumbrance (the user doesn't want
+   encumbrance). Mockups of the screen were made from the game's art (not kept in the repo).
