@@ -339,9 +339,13 @@
     vh = 0;
   let PAL = '',
     fighters = {};
-  // ── what you carry (saved): money (in pennies, js/money.js), potions, allies who follow you, rescues to report, rooms you changed, books read
+  // ── what you carry (saved): money (in pennies, js/money.js), the backpack and belts, allies who follow you, rescues to report, rooms you changed, books read
+  // pack: the party's one backpack (PACK_SLOTS slots of {id, n}, stacking, no weights: the user doesn't want
+  // encumbrance); belt: your belt (BELT_SLOTS item ids or null), what you can drink in a fight. Each ally has
+  // their own `belt` on their entry in `allies`. Items are ITEMS (docs/potions-design.md, "Carrying").
   let purse = 0,
-    potions = 0,
+    pack = [],
+    belt = [],
     allies = [],
     rescues = [],
     rooms = {},
@@ -375,7 +379,9 @@
     yearT = 0,
     creating = false,
     bagOpen = false,
-    bagTab = 'pack',
+    bagTab = 'party',
+    invWho = -1, // the inventory's person: -1 you, else an index into allies
+    invSel = null, // the slot picked up: {where:'pack'|'belt', i}
     bagRead = null,
     bagConfirm = null;
   const imgCache = {};
@@ -1571,13 +1577,15 @@
         hp: hpOf(key),
         fists: tired(),
         easy: isKid(),
+        ...beltSeat(null),
         allies: fighting.map(x => ({
           key: x.key,
           level: x.level,
           name: x.name,
           hp: x.hp,
           wizard: x.wizard,
-          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined
+          known: x.wizard && Year ? Year.allyKnown(x, folkApi) : undefined,
+          ...beltSeat(x)
         })),
         text,
         arena: arenaHere(),
@@ -1645,7 +1653,7 @@
   function fieldHero(tx, ty) {
     const key = wizKeys[wizIdx];
     if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
-    const u = { key, hero: true, team: 'A', hp: hpOf(key), tx, ty };
+    const u = { key, hero: true, team: 'A', hp: hpOf(key), tx, ty, ...beltSeat(null) };
     if (tired()) u.known = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
     return u;
   }
@@ -1845,6 +1853,7 @@
       if (!al) return;
       if (u.out) {
         allies = allies.filter(x => x !== al);
+        unbelt(al); // you take what was on their belt
         toast(al.name + ' fell. You leave them where they lie.');
       } else al.hp = u.hp;
     });
@@ -1861,7 +1870,8 @@
       team: 'A',
       tx: me.tx - 1,
       ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i
+      tag: 'ally:' + i,
+      ...beltSeat(al)
     }));
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
@@ -2056,6 +2066,7 @@
       if (!al) return;
       if (hp <= 0) {
         allies = allies.filter(x => x !== al);
+        unbelt(al); // you take what was on their belt
         toast(al.name + ' fell. You leave them where they lie.');
       } else al.hp = hp;
     });
@@ -2153,7 +2164,8 @@
       k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
     );
     if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
-    if (potions) parts.push(`<span title="potions">🧪${potions}</span>`);
+    const pots = allPotions();
+    if (pots) parts.push(`<span title="potions">🧪${pots}</span>`);
     if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
     el.spill.hidden = !parts.length;
     el.spill.innerHTML = parts.join('');
@@ -2546,10 +2558,93 @@
   const heal = (key, amt) => {
     vit[key] = Math.min(maxHp(key), hpOf(key) + amt);
   };
+  // ── the backpack and the belts (docs/potions-design.md, "Carrying" and "The inventory screen") ──
+  // ITEMS: what can be carried. `belt`: it can go on a belt and be drunk in a fight (a Guard and a drink,
+  // js/game.js BELT); `piece`: its picture on the loot sheet.
+  const ITEMS = {
+    potion: {
+      name: 'Healing draught',
+      piece: 'potionRed',
+      belt: true,
+      text:
+        'Mends ' +
+        Math.round(POTION_HEAL * 100) +
+        '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.'
+    }
+  };
+  const PACK_SLOTS = 16,
+    BELT_SLOTS = 4;
+  const emptySlots = n => Array(n).fill(null);
+  function loadPack(s) {
+    pack = Array.isArray(s.pack) ? s.pack.map(x => (x && ITEMS[x.id] && x.n > 0 ? x : null)) : [];
+    while (pack.length < PACK_SLOTS) pack.push(null);
+    belt = Array.isArray(s.belt) ? s.belt.slice(0, BELT_SLOTS).map(x => (ITEMS[x] ? x : null)) : [];
+    while (belt.length < BELT_SLOTS) belt.push(null);
+    if (!Array.isArray(s.pack) && s.potions > 0) {
+      // an older save counted potions: they go in the backpack, and up to four onto your belt
+      let n = s.potions;
+      for (let i = 0; i < BELT_SLOTS && n > 0; i++, n--) belt[i] = 'potion';
+      if (n) pack[0] = { id: 'potion', n };
+    }
+    allies.forEach(beltOf);
+  }
+  const beltOf = a => {
+    if (!a) return belt;
+    if (!Array.isArray(a.belt)) a.belt = emptySlots(BELT_SLOTS);
+    return a.belt;
+  };
+  const packCount = id => pack.reduce((t, x) => t + (x && x.id === id ? x.n : 0), 0);
+  const beltCount = (b, id) => b.filter(x => x === id).length;
+  // your potions: the backpack's and your own belt's (what a shop or a badger counts)
+  const allPotions = () => packCount('potion') + beltCount(belt, 'potion');
+  function addItem(id, n = 1) {
+    if (n <= 0) return;
+    const x = pack.find(x => x && x.id === id);
+    if (x) x.n += n;
+    else {
+      const i = pack.indexOf(null);
+      if (i >= 0) pack[i] = { id, n };
+      else pack.push({ id, n }); // never full: no encumbrance (the slots are only for laying things out)
+    }
+  }
+  // take n from the backpack (the last stack first), then from your belt
+  function takeItem(id, n = 1) {
+    for (let i = pack.length - 1; i >= 0 && n > 0; i--) {
+      const x = pack[i];
+      if (!x || x.id !== id) continue;
+      const k = Math.min(n, x.n);
+      x.n -= k;
+      n -= k;
+      if (!x.n) pack[i] = null;
+    }
+    for (let i = belt.length - 1; i >= 0 && n > 0; i--)
+      if (belt[i] === id) {
+        belt[i] = null;
+        n--;
+      }
+    return n <= 0;
+  }
+  const takePotions = n => takeItem('potion', Math.min(n, allPotions()));
+  // an ally leaving (sent home, or fallen) leaves their belt in the backpack
+  function unbelt(a) {
+    (a.belt || []).forEach(id => id && addItem(id));
+    a.belt = emptySlots(BELT_SLOTS);
+  }
+  // a seat's belt for a fight (js/game.js newState): how many draughts, and what to do when one is drunk
+  function beltSeat(a) {
+    const b = beltOf(a);
+    return {
+      belt: beltCount(b, 'potion'),
+      onDrink: () => {
+        const i = b.lastIndexOf('potion');
+        if (i >= 0) b[i] = null;
+      }
+    };
+  }
   function drinkPotion() {
-    if (potions < 1) return;
+    if (allPotions() < 1) return;
     const key = wizKeys[wizIdx];
-    potions--;
+    takeItem('potion');
     heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
     toast('You drink the potion. Warmth spreads through you.');
   }
@@ -2563,7 +2658,7 @@
     disabled: purse < price,
     fn: () => {
       purse -= price;
-      potions++;
+      addItem('potion');
       toast('A potion, wrapped in a rag.');
     }
   });
@@ -2628,7 +2723,8 @@
       purse = Math.max(0, purse + n);
     },
     addPotions: n => {
-      potions += n;
+      if (n < 0) takePotions(-n);
+      else addItem('potion', n);
     },
     hp: () => hpOf(wizKeys[wizIdx]),
     maxHp: () => maxHp(wizKeys[wizIdx]),
@@ -2707,7 +2803,7 @@
       n.y = y;
       if (scale != null) n.scale = scale;
     },
-    potions: () => potions,
+    potions: () => allPotions(),
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -3044,6 +3140,7 @@
         fists: fists || tired(),
         arena: arena || arenaHere(),
         calm,
+        ...beltSeat(null),
         onEnd: (won, low) => {
           el.root.classList.add('active');
           running = true;
@@ -3461,7 +3558,7 @@
           label: ev.chest ? 'Open it' : 'Take it',
           fn: () => {
             purse += ev.purse;
-            if (ev.potion) potions++;
+            if (ev.potion) addItem('potion');
             st.taken = true;
             removeObj(o);
             toast('+' + Money.say(ev.purse) + (ev.potion ? ' and a potion' : ''));
@@ -3500,7 +3597,7 @@
                   label: 'Take the potion from the shelf',
                   fn: () => {
                     st.shelf = true;
-                    potions++;
+                    addItem('potion');
                     renderSpill();
                     save();
                     toast('One potion, the last on the shelf. Nobody here is selling.');
@@ -3548,7 +3645,7 @@
             fn: () => {
               rescues.splice(i, 1);
               purse += Money.s(15);
-              potions++;
+              addItem('potion');
               (rooms[rs.room] || (rooms[rs.room] = {})).done = true;
               toast(
                 'Marda sends two of hers for ' +
@@ -3694,7 +3791,7 @@
             disabled: (spill.dark || 0) < 2,
             fn: () => {
               spill.dark -= 2;
-              potions++;
+              addItem('potion');
               toast('He pours a little of his own light into a bottle.');
             }
           },
@@ -3778,17 +3875,18 @@
   const esc = t =>
     String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const crystalCache = {};
-  function crystalSrc(elm) {
-    // the loot sheet's quintessence crystal, as a small image
-    if (crystalCache[elm]) return crystalCache[elm];
-    const q = rects['q_' + elm];
+  // a piece of the loot sheet (a quintessence crystal, a potion), as a small image
+  function pieceSrc(name) {
+    if (crystalCache[name]) return crystalCache[name];
+    const q = rects[name];
     if (!q || !atlases[q[4]]) return '';
     const c = document.createElement('canvas');
     c.width = q[2];
     c.height = q[3];
     c.getContext('2d').drawImage(atlases[q[4]], q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]);
-    return (crystalCache[elm] = c.toDataURL());
+    return (crystalCache[name] = c.toDataURL());
   }
+  const crystalSrc = elm => pieceSrc('q_' + elm);
   function allyMax(a) {
     if (a.wizard && chars[a.key]) return chars[a.key].hp;
     const f = fighters[a.key];
@@ -3801,6 +3899,9 @@
     target = null;
     hideSay();
     if (tab) bagTab = tab;
+    if (bagTab === 'pack') bagTab = 'party';
+    invSel = null;
+    if (invWho >= allies.length) invWho = -1;
     bagRead = null;
     bagConfirm = null;
     renderBag();
@@ -3819,8 +3920,7 @@
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
     const tabs = [
-      ['pack', 'Pack'],
-      ['party', 'Companions'],
+      ['party', 'Party'],
       ['journal', 'Journal']
     ];
     el.bagTabs.innerHTML = tabs
@@ -3829,52 +3929,10 @@
           `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`
       )
       .join('');
-    const key = wizKeys[wizIdx];
+    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-wide', bagTab === 'party');
     let h = '';
-    if (bagTab === 'pack') {
-      h += `<div class="ex-bag-row ex-bag-money">${Money.html(purse)}<small>${Money.say(purse)}</small></div>`;
-      h +=
-        `<div class="ex-bag-row"><span class="ex-bag-ico">🧪</span><b>${potions}</b> potion${potions === 1 ? '' : 's'}<span class="ex-bag-sp"></span>` +
-        `<button class="ex-btn" data-act="drink" type="button"${potions < 1 || hpOf(key) >= maxHp(key) ? ' disabled' : ''}>Drink (+${Math.round(POTION_HEAL * 100)}% HP)</button></div>`;
-      if (horse)
-        h += `<div class="ex-bag-row"><span class="ex-bag-ico">🐎</span><b>${esc(horse.name)}</b>, your horse<span class="ex-bag-sp"></span><small>${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}</small></div>`;
-      h +=
-        `<div class="ex-bag-sec">Quintessence</div><div class="ex-bag-grid">` +
-        RING_ELS.map(e => {
-          const n = spill[e] || 0;
-          return `<div class="ex-bag-q${n ? '' : ' none'}"><img src="${crystalSrc(e)}" alt=""><b>${n}</b><small style="color:${SPILL[e][1]}">${SPILL[e][0]}</small></div>`;
-        }).join('') +
-        `</div>`;
-      h += `<div class="ex-bag-note">Spill from broken Echoes. Wenna in Cindergate bakes with cinderglass; the Lamplighter in Gloamside trades for nightglass.</div>`;
-    } else if (bagTab === 'party') {
-      const wizzes = wizKeys.filter(k => k === key || (vit[k] != null && vit[k] < maxHp(k)));
-      h +=
-        `<div class="ex-bag-sec">Wizards</div>` +
-        wizzes
-          .map(
-            k =>
-              `<div class="ex-bag-row"><img class="ex-bag-face" src="${faceSrc(k)}" alt=""><span class="ex-bag-name">${esc(chars[k].name)}${k === key ? ' <em>(walking)</em>' : ''}</span>${bar(hpOf(k), maxHp(k))}</div>`
-          )
-          .join('');
-      if (hero)
-        h +=
-          `<div class="ex-bag-row"><span class="ex-bag-name"><small>${esc(hero.name)}, ${esc(chars.hero.title)}</small></span><button class="ex-btn" data-act="look" type="button">Change look</button></div>` +
-          `<div class="ex-bag-row"><span class="ex-bag-name"><small>Where your hide and Cleanse sit on the wheels</small></span><button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
-          `<div class="ex-bag-note">${esc(magicLine())}</div>`;
-      h += `<div class="ex-bag-note">Wounds carry from fight to fight. A night's sleep mends a little; a healer (Canon Marrow in Wrenford) makes you whole, and potions do the rest. Corvanthe sells none: bring your own.</div>`;
-      h += `<div class="ex-bag-sec">Allies · ${allies.length} / ${MAX_ALLIES}</div>`;
-      h += allies.length
-        ? allies
-            .map((a, i) => {
-              const f = fighters[a.key] || {},
-                mx = allyMax(a);
-              return (
-                `<div class="ex-bag-row"><img class="ex-bag-face" src="${a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg'}" alt=""><span class="ex-bag-name">${esc(a.name)}<small>${esc(f.title || f.name || a.key)}</small></span>${bar(a.hp == null ? mx : a.hp, mx)}` +
-                `<button class="ex-btn" data-act="dismiss" data-i="${i}" type="button">${bagConfirm === 'dismiss' + i ? 'Sure?' : 'Send home'}</button></div>`
-              );
-            })
-            .join('')
-        : '<div class="ex-bag-empty">Nobody. Wounded gleaners in the ruins may join you.</div>';
+    if (bagTab === 'party') {
+      h += renderInventory();
     } else {
       const quest = Folk
         ? Folk.journal(folkApi)
@@ -3953,9 +4011,237 @@
     }
     el.bagBody.innerHTML = h;
   }
+  // ── the inventory (the satchel's Party tab; docs/potions-design.md, "The inventory screen"): the party
+  // down one side, the chosen person's figure with their gear and belt, the shared backpack, purse and spill.
+  // Items move by tap-tap: tap one to pick it up (its card says what it is), then tap where it goes.
+  const invBelt = () => beltOf(invWho < 0 ? null : allies[invWho]);
+  const itemAt = sl => (!sl ? null : sl.where === 'belt' ? invBelt()[sl.i] : (pack[sl.i] || {}).id) || null;
+  function invTap(where, i) {
+    const here = { where, i },
+      id = itemAt(here);
+    if (invSel && invSel.where === where && invSel.i === i)
+      invSel = null; // put it down again
+    else if (!invSel) invSel = id ? here : null;
+    else if (!invMove(invSel, here)) invSel = id ? here : null;
+  }
+  // move what's at `from` to `to` (a belt slot takes one item; the backpack takes the lot); true if it moved
+  function invMove(from, to) {
+    const id = itemAt(from);
+    if (!id) return false;
+    const b = invBelt();
+    if (to.where === 'belt') {
+      if (!ITEMS[id].belt) {
+        toast("That doesn't go on a belt.");
+        return false;
+      }
+      if (from.where === 'belt') [b[from.i], b[to.i]] = [b[to.i], b[from.i]];
+      else {
+        if (b[to.i]) {
+          if (b[to.i] === id) return false;
+          addItem(b[to.i]);
+        }
+        const x = pack[from.i];
+        if (!--x.n) pack[from.i] = null;
+        b[to.i] = id;
+      }
+    } else {
+      if (from.where === 'belt') {
+        b[from.i] = null;
+        const there = to.i >= 0 && pack[to.i];
+        if (to.i >= 0 && !there && !pack.some(x => x && x.id === id)) pack[to.i] = { id, n: 1 };
+        else addItem(id);
+      } else {
+        if (to.i < 0 || to.i === from.i) return false;
+        [pack[from.i], pack[to.i]] = [pack[to.i], pack[from.i]];
+      }
+    }
+    invSel = null;
+    renderSpill();
+    save();
+    return true;
+  }
+  // drink the picked-up draught: whoever you're looking at drinks it (outside a fight it mends for good)
+  function invDrink() {
+    if (itemAt(invSel) !== 'potion') return;
+    const al = invWho < 0 ? null : allies[invWho];
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+    if (!al) {
+      const key = wizKeys[wizIdx];
+      heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
+      toast('You drink the potion. Warmth spreads through you.');
+    } else {
+      const mx = allyMax(al);
+      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * POTION_HEAL));
+      if (al.hp >= mx) al.hp = null;
+      toast(al.name + ' drinks the potion.');
+    }
+  }
+  const itemSrc = id => pieceSrc(ITEMS[id].piece);
+  function invCell(where, i, id, n) {
+    const sel = invSel && invSel.where === where && invSel.i === i;
+    return (
+      `<button class="iv-c${sel ? ' sel' : ''}" data-slot="${where}" data-i="${i}" type="button"${id ? ` title="${esc(ITEMS[id].name)}"` : ''}>` +
+      (id ? `<img src="${itemSrc(id)}" alt="">` + (n > 1 ? `<b>${n}</b>` : '') : '') +
+      `</button>`
+    );
+  }
+  // a figure for the inventory: a still sprite, or the face for an old spritesheet
+  function figureOf(key, isFighter) {
+    const d = isFighter ? fighters[key] : chars[key];
+    const sp = d && d.sprite;
+    return sp && !/mage-/.test(sp)
+      ? { src: sp, face: false }
+      : { src: isFighter ? 'portraits/small/' + key + '.jpg' : faceSrc(key), face: true };
+  }
+  function renderInventory() {
+    const key = wizKeys[wizIdx],
+      al = invWho < 0 ? null : allies[invWho];
+    const faceOfAlly = a => (a.wizard ? faceSrc(a.key) : 'portraits/small/' + esc(a.key) + '.jpg');
+    const hpF = (hp, mx) => Math.max(0, Math.min(1, hp / mx));
+    // the party
+    let party =
+      `<button class="iv-p${invWho < 0 ? ' on' : ''}" data-who="-1" type="button"><img src="${faceSrc(key)}" alt="">` +
+      `<i><b style="width:${Math.round(hpF(hpOf(key), maxHp(key)) * 100)}%"></b></i><span>You</span></button>`;
+    allies.forEach((a, i) => {
+      const mx = allyMax(a);
+      party +=
+        `<button class="iv-p${invWho === i ? ' on' : ''}" data-who="${i}" type="button"><img src="${faceOfAlly(a)}" alt="">` +
+        `<i><b style="width:${Math.round(hpF(a.hp == null ? mx : a.hp, mx) * 100)}%"></b></i><span>${esc(String(a.name).split(' ')[0])}</span></button>`;
+    });
+    for (let i = allies.length; i < MAX_ALLIES; i++)
+      party += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
+    // who: name, title, HP, how they are
+    let name,
+      title,
+      hp,
+      mx,
+      fig,
+      chips = '',
+      gear,
+      extra = '';
+    if (!al) {
+      const c = chars[key];
+      name = c.name;
+      title = c.title || '';
+      hp = hpOf(key);
+      mx = maxHp(key);
+      fig = figureOf(key, false);
+      if (awake >= AWAKE.warn)
+        chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
+      if (hero) {
+        const top = hero.topper && (window.ExploreHero.TOPPERS.find(t => t.id === hero.topper) || {}).name;
+        gear = [
+          [
+            'Staff',
+            esc(hero.staff || 'Oak') + (top ? ', ' + esc(top) + ' topper' : ''),
+            hero.topper ? `sprites/hero/toppers/${hero.topper}.png` : ''
+          ],
+          [
+            'Robes',
+            esc(hero.robe || 'Violet') + ', ' + esc((hero.trim || 'Gold').toLowerCase()) + ' trim',
+            ''
+          ]
+        ];
+        extra =
+          `<div class="iv-btns"><button class="ex-btn" data-act="look" type="button">Change look</button>` +
+          `<button class="ex-btn" data-act="book" type="button">📖 Spell book</button></div>` +
+          `<div class="iv-note">${esc(magicLine())}</div>`;
+      } else
+        gear = [
+          ['Staff', '', ''],
+          ['Robes', '', '']
+        ];
+    } else {
+      const f = fighters[al.key] || {};
+      name = al.name;
+      title = al.wizard ? (chars[al.key] || {}).title || '' : f.title || f.name || '';
+      mx = allyMax(al);
+      hp = al.hp == null ? mx : al.hp;
+      fig = figureOf(al.key, !al.wizard);
+      gear = [
+        ['Staff', '', ''],
+        ['Robes', '', '']
+      ];
+      extra = `<div class="iv-btns"><button class="ex-btn" data-act="dismiss" data-i="${invWho}" type="button">${bagConfirm === 'dismiss' + invWho ? 'Sure? Tap again' : 'Send home'}</button></div>`;
+    }
+    const slot = ([n, t, img]) =>
+      `<div class="iv-s"${t ? ` title="${t}"` : ''}>${img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
+    const later = n =>
+      `<div class="iv-s later" title="Not yet: ${n.toLowerCase()}s come later"><em>${n}</em></div>`;
+    const b = invBelt();
+    let h = `<div class="iv"><div class="iv-party">${party}</div><div class="iv-page iv-who">`;
+    h +=
+      `<div class="iv-head"><b>${esc(
+        String(name)
+          .toLowerCase()
+          .replace(/(^|[\s'-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
+      )}</b><span class="iv-title">${esc(title)}</span></div>` +
+      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
+    h +=
+      `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
+      `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
+      `<div class="iv-eq">${later('Amulet')}${later('Charm')}${later('Familiar')}</div></div>`;
+    h +=
+      `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
+      `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;
+    // the picked-up item's card
+    const id = itemAt(invSel);
+    if (id) {
+      const it = ITEMS[id],
+        hurt = hp < mx;
+      h +=
+        `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
+        (id === 'potion'
+          ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
+          : '') +
+        (invSel.where === 'pack' && it.belt
+          ? `<button class="ex-btn" data-act="tobelt" type="button"${b.includes(null) ? '' : ' disabled'}>Onto the belt</button>`
+          : '') +
+        (invSel.where === 'belt'
+          ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
+          : '') +
+        `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
+        `<div class="iv-note">Or tap an empty slot to move it there.</div></div>`;
+    } else if (!b.some(Boolean) && packCount('potion'))
+      h += `<div class="iv-note">Tap a draught in the backpack, then a belt slot, to carry it into fights.</div>`;
+    h += extra + `</div>`;
+    // the backpack, purse, spill
+    h +=
+      `<div class="iv-page iv-pack"><div class="iv-lab"><span>Backpack</span><em>shared by the party</em></div>` +
+      `<div class="iv-grid">${pack
+        .slice(0, Math.max(PACK_SLOTS, pack.length))
+        .map((x, i) => invCell('pack', i, x && x.id, x && x.n))
+        .join('')}</div>` +
+      `<div class="iv-money"><span class="iv-purse">${purse ? Money.html(purse) : ''}<small>${purse ? Money.say(purse) : 'Not a penny'}</small></span>` +
+      (horse
+        ? `<span class="iv-horse" title="${horse.hungry ? 'hungry: no faster than walking until stabled' : 'half the time on the roads; stabling ' + Money.say(STABLE_FEE) + ' a night at inns'}">🐎 ${esc(horse.name)}${horse.hungry ? ' (hungry)' : ''}</span>`
+        : '') +
+      `</div><div class="iv-spill" title="Spill from broken Echoes: quintessence, the stuff of magic">` +
+      RING_ELS.map(e => {
+        const n = spill[e] || 0;
+        return `<span class="${n ? '' : 'z'}" title="${SPILL[e][0]}: ${n}"><img src="${crystalSrc(e)}" alt="">${n}</span>`;
+      }).join('') +
+      `</div></div></div>`;
+    return h;
+  }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book]');
+    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
     if (!t) return;
+    if (t.dataset.who != null) {
+      invWho = +t.dataset.who;
+      invSel = null;
+      bagConfirm = null;
+      return renderBag();
+    }
+    if (t.dataset.slot) {
+      invTap(t.dataset.slot, +t.dataset.i);
+      return renderBag();
+    }
     if (t.dataset.tab) {
       bagTab = t.dataset.tab;
       bagRead = null;
@@ -3965,11 +4251,17 @@
     } else {
       const a = t.dataset.act;
       if (a === 'drink') {
-        drinkPotion();
+        invDrink();
         renderHp();
         renderSpill();
         save();
-      } else if (a === 'book') {
+      } else if (a === 'unsel') invSel = null;
+      else if (a === 'tobelt') {
+        const b = beltOf(invWho < 0 ? null : allies[invWho]),
+          i = b.indexOf(null);
+        if (i >= 0) invMove(invSel, { where: 'belt', i });
+      } else if (a === 'topack') invMove(invSel, { where: 'pack', i: -1 });
+      else if (a === 'book') {
         closeBag();
         openBook();
         return;
@@ -3982,7 +4274,9 @@
         const i = +t.dataset.i;
         if (bagConfirm === 'dismiss' + i) {
           const al = allies[i];
+          invWho = -1;
           allies.splice(i, 1);
+          unbelt(al);
           bagConfirm = null;
           toast(al.name + ' heads back to the gate.');
           renderSpill();
@@ -4461,7 +4755,8 @@
           vit,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
-          potions,
+          pack,
+          belt,
           allies,
           rescues,
           rooms,
@@ -4520,8 +4815,8 @@
     horse = s.horse || null; // older saves: up since 07:00
     purse = savedPurse(s);
     if (!s.money) oldGoldToPennies(s);
-    potions = s.potions || 0;
     allies = s.allies || [];
+    loadPack(s);
     rescues = s.rescues || [];
     rooms = s.rooms || {};
     booksRead = s.booksRead || [];
@@ -5771,7 +6066,7 @@
       save();
     };
     el.spill.onclick = () => {
-      if (!busy) openBag('pack');
+      if (!busy) openBag('party');
     };
     $('#ex-bagbtn').onclick = () => {
       if (!busy && MAP) openBag();
@@ -7927,6 +8222,8 @@
     _actorIds: () => actors.map(a => a.e.incident || a.e.id),
     _quests: () => quests,
     _allies: () => allies,
+    _addItem: (id, n) => addItem(id, n),
+    _addAlly: a => folkApi.addAlly(a),
     _tick: () => Year && Year.tick(folkApi),
     knowAll: () => {
       if (!hero) return false;
@@ -7941,7 +8238,7 @@
     _enterDoor: d => enterDoor(d),
     _chart: id => openChart(id),
     _climb: d => climb(d),
-    _state: () => ({ purse, potions, allies, rescues, spill, booksRead, vit }),
+    _state: () => ({ purse, potions: allPotions(), pack, belt, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
     _strollers: () => strollers,

@@ -68,6 +68,11 @@ const WheelArt = (() => {
     phase:
       '<path d="M12 12a1.6 1.6 0 1 1 1.6-1.6 3.4 3.4 0 1 1-5.1 2.9 5.2 5.2 0 1 1 8.6 3.6 7 7 0 0 1-10.7-.6"/>' +
       '<path d="M3.5 7.5l1.6.4M19.8 4.5l-.9 1.4M20.5 18.5l-1.5-.5" stroke-opacity=".6"/>',
+    // a draught from your belt (Explore)
+    potion:
+      '<path d="M9.5 3h5M10.3 3v4.6c-3.3 1.1-5.3 3.8-5.3 6.9 0 3.9 3.1 6.5 7 6.5s7-2.6 7-6.5c0-3.1-2-5.8-5.3-6.9V3"/>' +
+      '<path d="M5.6 13.2c2.1-1 4.3-1 6.4 0s4.3 1 6.4 0c.3 4-2.4 6.3-6.4 6.3s-6.7-2.3-6.4-6.3z" fill="currentColor" fill-opacity=".35"/>' +
+      '<path d="M9 15.6l.2.2M14.6 16.4l.2.2" stroke-opacity=".7"/>',
     // field battles' panel (js/field_battle.js): the captain's orders and the panel's tools
     advance:
       '<path d="M4 18l8-6 8 6" stroke-opacity=".5"/><path d="M4 12.5l8-6 8 6"/><path d="M12 6.5V2.8" stroke-opacity=".6"/>',

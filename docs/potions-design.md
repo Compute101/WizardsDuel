@@ -25,6 +25,8 @@ The user's rules for rest and where healing comes from:
   sells potions; a fled shop's honesty box in Corvanthe is a one-off find of one potion, not a sale
   (`inCorvanthe` in `js/explore.js`; rooms there carry `city`). Wenna's loaf and the Lamplighter's brew (both
   traded for the sector's spill) stay, as they're loot turned into healing.
+- **Carrying and the inventory screen** are built: one shared backpack, a belt of 4 for you and each
+  companion, drunk from in a fight (see "The inventory screen").
 
 ---
 
@@ -226,47 +228,48 @@ remedies take hours.
 - On the battle screen and in field battles your belt shows as 4 slots by the wheel's buttons: tap one to
   drink, which is your pick for the round (no minigame, like an Action).
 
-## The inventory screen (planned)
+## The inventory screen (built, December 2026)
 
 The user's idea: an inventory screen **laid out like Baldur's Gate's** (the 1998 game): a party screen with a
-paper doll in the middle. Our own art and names; only the layout is borrowed. It replaces the satchel's Pack
-and Companions tabs (the Journal stays a tab of its own).
+paper doll in the middle. Our own art and names; only the layout is borrowed. It is the satchel's **Party**
+tab (`renderInventory` in `js/explore.js`), which replaced Pack and Companions; the Journal stays a tab of its
+own. The mockups the user saw were made from the game's art; the built screen follows them.
 
 ```
-┌───────────────────────────────────────────────────────────────┬──────┐
-│  NAME, title                     HP 32 / 48   ⚡ Weary         │ [you]│
-│ ┌──────────┐   ┌──────────────────────┐   ┌──────────┐        │ [Wil]│
-│ │ topper   │   │                      │   │ robes    │        │ [Syl]│
-│ │ staff    │   │    the figure,       │   │ trim     │        │ [ + ]│
-│ │ (wood)   │   │    painted as on     │   │ (looks)  │        │      │
-│ └──────────┘   │    the map, full     │   └──────────┘        │ party│
-│ ┌──────────┐   │    height            │   ┌──────────┐        │ faces│
-│ │ ring /   │   │                      │   │ charm /  │        │      │
-│ │ amulet   │   └──────────────────────┘   │ familiar │        │      │
-│ │ (later)  │   BELT  [▣] [▣] [ ] [ ]      │ (later)  │        │      │
-│ └──────────┘                              └──────────┘        │      │
-├───────────────────────────────────────────────────────────────┤      │
-│ BACKPACK (the party's)                                        │      │
-│ [▣×6][▣×2][◆×3][◆ ][✦ ][ ][ ][ ][ ][ ][ ][ ][ ][ ][ ][ ]      │      │
-│ purse: 2c 6s 4d     spill: 🔥3 💧1 …                           │      │
-└───────────────────────────────────────────────────────────────┴──────┘
+wide (900 px and up)                                     phone (narrower than 720 px)
+┌──────────────────────────────────┬───────────┬──────┐  ┌──────────────────────────┐
+│ NAME, title   HP ▬▬▬▬▬▬  Weary   │ BACKPACK  │ [you]│  │ [you] [Syl] [Pell]       │
+│ ┌staff┐               ┌amulet┐   │ [▣5][ ][ ]│ [Syl]│  │ NAME, title  HP ▬▬▬      │
+│ ┌robes┐   the figure  ┌charm ┐   │ [ ][ ][ ][]│ [Pell│  │ [st]   figure    [am]    │
+│ ┌ring ┐               ┌famil.┐   │ …4 × 4    │      │  │ [ro]             [ch]    │
+│ BELT    [▣] [▣] [ ] [ ]          │ purse     │      │  │ BELT [▣][▣][ ][ ]        │
+│ (the picked-up item's card)      │ spill line│      │  │ BACKPACK 8 × 2           │
+└──────────────────────────────────┴───────────┴──────┘  │ purse · spill on one line│
+                                                          └──────────────────────────┘
 ```
 
-- **Party faces down the right** (BG's portraits column): tap one to see that person's doll and belt. Their HP
-  bar under each face.
-- **The doll** is the person's own figure (the hero's painted sprite, a companion's battle sprite), large.
-  Around it, slots for what they wear and hold. Today only the staff (wood and topper) and the look are real;
-  rings, an amulet, a charm and a familiar are empty frames marked "later", so the screen has room to grow
-  (the user may want equipment one day; nothing is promised).
-- **The belt**: 4 slots under the doll. **The backpack**: a grid below (16 slots to start, potions of a kind
-  stack, a number in the corner), the purse and the eight spills beside it.
-- **Moving things**: drag from the backpack to a belt slot (or tap the item, then tap the slot, for phones);
-  drag a belt potion onto another face to hand it to them. Tap an item to read it (what it does, how long), with
-  Drink / Use where it makes sense (remedies out of a fight, vigour only in one).
-- **Ailments and what's working** (a remedy mending, an elixir up, a poison) show as small icons by the HP bar,
-  with their time left.
-- Opened as the satchel is now: 🎒, the carry chip, or I.
-- Art: a parchment-and-leather panel in the house style; potion and item icons per kind (build step 6).
+- **The party** (you and up to two companions): faces down the right on a wide screen, in a row along the
+  top on a phone, an HP bar under each. Tap one to see their figure and belt.
+- **The doll** is the person's own figure (your painted sprite, a companion's battle sprite; an old
+  spritesheet shows the face). Staff (wood and topper, with the topper's picture) and Robes (colour and trim)
+  are filled in for your own wizard; Ring, Amulet, Charm and Familiar are dashed frames, for later (nothing is
+  promised). Change look and the Spell book are under your own figure; Send home under a companion's.
+- **The belt**: 4 slots under the figure, one item each. **The backpack**: 16 slots, the party's one
+  (no encumbrance, the user's rule; it never fills: a 17th kind would get a slot of its own), a kind stacks
+  with its count in the corner. The purse sits under it, and the spill is one line of eight crystals with
+  their counts, the ones you have none of faded (the user found the old block of spill took too much room).
+- **Moving things** is tap-tap: tap an item to pick it up (it glows, and its card says what it is, with
+  Drink it now / Onto the belt / Into the backpack / Put down), then tap an empty slot to move it, or another
+  belt slot to swap. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
+  looking at for good. Dragging, and ailment icons by the HP bar, come with the potions that need them.
+- **In a fight** (`BELT` in `js/game.js`): a seat whose wounds carry has its belt's draughts. Drinking is
+  the round's pick, a Guard and a drink (the Hallowmark potion's mechanics), mending 30% of max HP, which in
+  such a fight is temporary healing like any. You drink with the 🧪 **Drink** button (the battle screen's
+  action bar and the battlescape's panel, with how many are left); a companion's AI drinks below 45% HP, 80%
+  of the time (`beltDrinkPick`). The engine tells Explore each time (`onDrink`), so it comes off that belt
+  even if the fight is broken off. A companion who falls or is sent home leaves their belt in the backpack.
+- Old saves: their potion count goes into the backpack, the first four onto your belt.
+- Opened as the satchel was: 🎒, the carry chip, or I.
 
 ## Open questions
 

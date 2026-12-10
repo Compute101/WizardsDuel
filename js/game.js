@@ -188,6 +188,7 @@ function newState() {
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
     addStartingGear(st.who);
+    if (st.belt) beltUp(st.who, st.belt, st.onDrink); // Explore: the draughts on their belt
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -3914,6 +3915,15 @@ function refreshActionBar() {
       sc.disabled = !gs.myTurn;
     }
   }
+  const dr = document.getElementById('bel-drink');
+  if (dr) {
+    const has = !!(gs[who] && gs[who].belt && isHumanSeat(who));
+    dr.style.display = has ? '' : 'none';
+    if (has) {
+      document.getElementById('bel-drink-cost').textContent = gs[who].potions + ' on belt';
+      dr.classList.toggle('off', busy || !canDrink(who));
+    }
+  }
   const med = document.getElementById('bel-meditate');
   if (med) {
     document.getElementById('bel-meditate-cost').textContent =
@@ -7573,6 +7583,29 @@ const FIGHTER_TRAITS = {
 //   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
 //   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
 const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
+// A belt (Explore: you and each companion carry up to four draughts, docs/potions-design.md "Carrying"):
+// the same drink as Hallowmark's potions, a Guard and a drink as the round's pick ({act:'guard', potion:true}),
+// mending `heal` of max HP (the Explore potion's 30%; in a fight whose wounds carry it's temporary healing,
+// like any). onDrink tells Explore to take it off the belt. A companion's AI drinks below `at` of its HP, `chance`
+// of the time (beltDrinkPick); you drink with the 🧪 Drink button.
+const BELT = { heal: 0.3, at: 0.45, chance: 0.8 };
+function beltUp(who, n, onDrink) {
+  const st = gs[who];
+  st.potions = n;
+  st.potionHeal = BELT.heal;
+  st.belt = true;
+  st.onDrink = onDrink || null;
+}
+const canDrink = who => {
+  const st = gs && gs[who];
+  return !!(st && st.belt && st.potions > 0 && !st.out && st.hp < st.maxHp);
+};
+const drinkPick = who => ({ type: 'el', cat: 'protect', act: 'guard', potion: true, target: who, ok: true });
+function beltDrinkPick(who) {
+  const st = gs[who];
+  if (!canDrink(who) || st.hp >= st.maxHp * BELT.at || Math.random() > BELT.chance) return null;
+  return drinkPick(who);
+}
 function gearOf(who) {
   return (gs[who] && seatCfg(who).gear) || null;
 }
@@ -7954,7 +7987,22 @@ let exploreFight = null;
 // foes at half strength and the easy AI for this fight only.
 // calm (Anvilmoot's King Badgers, js/explore_badgers.js): {fav} — the foe is a badger to calm, not fight
 // (BADGER_CALM): its HP is its fury, and it's won when that's gone.
-function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fists, easy, bind, calm, spar }) {
+function startExploreBattle({
+  wizKey,
+  foes,
+  onEnd,
+  hp,
+  allies,
+  text,
+  arena,
+  fists,
+  easy,
+  bind,
+  calm,
+  spar,
+  belt,
+  onDrink
+}) {
   survival = null;
   encounterPending = false;
   if (easy)
@@ -7963,7 +8011,7 @@ function startExploreBattle({ wizKey, foes, onEnd, hp, allies, text, arena, fist
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
         : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
     );
-  const seats = exploreSeats({ wizKey, foes, hp, allies, fists, carry: !spar && !easy }),
+  const seats = exploreSeats({ wizKey, foes, hp, allies, fists, carry: !spar && !easy, belt, onDrink }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
@@ -8037,7 +8085,7 @@ function fistsCfg(key) {
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
 // carry: you and your allies keep your wounds after the fight (healing in it is temporary, below); a spar
 // (spar:true) and a little explorer's fight (easy) don't.
-function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true }) {
+function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink }) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
   const fighterSeat = (f, team) => {
@@ -8060,8 +8108,16 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
     ? { key: wizKey, human, team: 'A', hp, cfg: fistsCfg(wizKey) }
     : { key: wizKey, human, team: 'A', hp };
   me.carry = carry;
+  // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
+  if (carry && belt) Object.assign(me, { belt, onDrink });
   return [me].concat(
-    allyList.map(a => Object.assign(a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'), { carry })),
+    allyList.map(a =>
+      Object.assign(
+        a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'),
+        { carry },
+        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink } : {}
+      )
+    ),
     foeSeats
   );
 }
@@ -9777,7 +9833,11 @@ function executeAction(who, action, cb) {
       st.potions--;
       const g = gearOf(who) || {};
       addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
-      elemHeal(who, Math.round(st.maxHp * (g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      elemHeal(who, Math.round(st.maxHp * (st.potionHeal || g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      if (st.onDrink)
+        try {
+          st.onDrink(); // off their belt in Explore
+        } catch (e) {}
       vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
     }
     combatTimeout(cb, 600);
@@ -11938,6 +11998,8 @@ function aiMaybeTargetMinion(who, a) {
   return a;
 }
 function elemAIChoose(who) {
+  const drink = gs[who] && gs[who].belt && beltDrinkPick(who); // a companion drinks from their belt
+  if (drink) return drink;
   if (isFighter(who)) return fighterAIChoose(who);
   aiSetStance(who);
   return aiMaybeTargetMinion(who, elemAIChooseCore(who));
@@ -19308,6 +19370,13 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.currentTarget.classList.contains('off') || !gs.myTurn || gs.busy) return;
     gs.busy = true;
     commitPick(who, { type: 'el', cat: 'phase', ok: true, target: who });
+  });
+  // a draught from your belt (Explore): a Guard and a drink, committed straight away
+  document.getElementById('bel-drink').addEventListener('click', e => {
+    const who = gs.turnPlayer;
+    if (e.currentTarget.classList.contains('off') || !gs.myTurn || gs.busy || !canDrink(who)) return;
+    gs.busy = true;
+    commitPick(who, drinkPick(who));
   });
   // Meditate is a plain choice too: no ritual, no target
   document.getElementById('bel-meditate').addEventListener('click', e => {

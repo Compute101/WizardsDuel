@@ -264,7 +264,9 @@
       if (u.hero && u.name) cfg.name = u.name.toUpperCase();
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
       if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
-      return { key: u.key, team: u.team, hp: u.hp, cfg, carry };
+      // a belt of draughts (Explore's backpack and belts): only where wounds carry, so never in a spar
+      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink } : {};
+      return { key: u.key, team: u.team, hp: u.hp, cfg, carry, ...belt };
     });
     B = {
       o,
@@ -746,7 +748,7 @@
   function teamChoose(u, taken) {
     const r = reach(u, taken);
     let a = elemAIChoose(u.who);
-    if (!u.cfg.fighter) {
+    if (!u.cfg.fighter && !a.potion) {
       const sup = supportPick(u, a);
       if (sup) a = sup;
     }
@@ -2042,6 +2044,16 @@
       dis: !canMeditate(w),
       title: '+' + MEDITATE.gain + ' mana, not two rounds running'
     });
+    // a draught from your belt (Explore's belts): a Guard and a drink
+    if (gs[w].belt)
+      s += btn('drink', ico('potion') + 'Drink ' + gs[w].potions, {
+        cls: 'fb-cat',
+        dis: !canDrink(w),
+        title:
+          'A draught from your belt: Guard and drink (+' +
+          Math.round(BELT.heal * 100) +
+          '% HP, for this fight)'
+      });
     s += `</div>`;
     B.msg = '';
     return s;
@@ -2132,6 +2144,9 @@
       return;
     } else if (id === 'meditate') {
       heroPick({ type: 'el', cat: 'meditate', ok: true });
+      return;
+    } else if (id === 'drink') {
+      if (canDrink(h.who)) commitHero(drinkPick(h.who)); // no aim, no ally: it's yours
       return;
     } else if (id === 'me') {
       P.action.ally = h.who;
