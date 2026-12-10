@@ -115,21 +115,26 @@ Built on the step 4 odds, but split three ways:
 The common abilities so far (the hide, Cleanse) are battle spells that take a wheel sector. The user proposed more
 that any wizard can learn, mostly for the world rather than the wheel. Two kinds, so the duel balance stays as it
 is:
-- **Rituals** ❓ (the name): cast on the map, not in battle; no sector, no effect on duels or the balance sim. Fly,
-  Teleport, Unlock and most of Music.
+- **Rituals** (the name agreed): cast on the map, not in battle; no sector, no effect on duels or the balance sim. Fly,
+  Teleport and Unlock.
 - **Battle abilities:** take a sector like the hide and Cleanse, Explore only (never on the duel roster). Summon,
-  and Music's songs.
+  Summon.
 
 Anyone can learn them, your own wizard through teachers and the University, companions as lessons. A party uses
 the best of what its members know.
 
 | Ability | What it does | Other uses | Notes |
 |---|---|---|---|
-| **Fly** | While one of the party knows it, the party travels at a horse's speed with no stabling. A greater ring later flies at a bird's speed (the user's plan for flying). | Cross rivers, chasms and the Drift's holes onto the Wound; reach rooftops and the Heights' floating parlours; Run from a road fight always works; on the battlescape, step over low walls and water. | Tiring: flying time counts 1½ for weariness ❓. Doesn't stack with the horse. |
-| **Teleport** | Step between **leyline stones** long distances at once: one at each attuned place (the Great Orrery, Elfhome's Heart Tree, Anvilmoot's founders' stone, Gilden's Harbour Light, …), each attuned by visiting it. | Recall home from anywhere in an emergency (once a day). | ⚠ The user's road rule says no teleporting between towns. Suggested: late game only, costs spill each jump (2 of the stone's element ❓), and the stones are far apart, so the road still matters early on. |
+| **Fly** | While one of the party knows it, the party travels at a horse's speed with no stabling. A greater ring later flies at a bird's speed (the user's plan for flying). | Cross rivers, chasms and the Drift's holes onto the Wound; reach rooftops and the Heights' floating parlours; Run from a road fight always works; on the battlescape, step over low walls and water. | Tiring (agreed): flying time counts 1½ for weariness. Doesn't stack with the horse. |
+| **Teleport** | Step between **leyline stones** long distances at once: one at each attuned place (the Great Orrery, Elfhome's Heart Tree, Anvilmoot's founders' stone, Gilden's Harbour Light, …), each attuned by visiting it. | Recall home from anywhere in an emergency (once a day). | Late game only, and each jump costs spill (agreed; how much is still open: 2 of the stone's element suggested). The road rule holds until then, and the stones are far apart. |
 | **Unlock** | Opens magical doors and wards: sealed rooms in Corvanthe, warded chests, the Remnant Library's locked shelf, the Stillwater Gaol's cells. | Ring by the ward's strength (inner / middle / outer), so later doors need the outer ring. | A Dispel-family ability: Dispel's glyphs. |
-| **Summon** | Calls an elemental spirit of the caster's element to fight for a few rounds. | A body like Fathom or a skeleton (soak, a bite of its element), on the existing minion system: stances, targeting. | Timed (3 rounds ❓) and upkept. Battle ability. |
-| **Music** | For bard types. **Songs** (battle, kept up with upkeep): Courage (allies' strikes +), Lullaby (a foe loses its next pick on a failed roll), Dirge (foes' wards wear faster). **On the map:** calm a crowd or a loose badger cub, earn pennies at taverns, lure Echoes away, open the elves' music-locked doors, lift the Front Lines conscripts' spirits. | | Needs an instrument ❓ (a lute, a pipe) carried in the pack. |
+| **Summon** | Calls an elemental spirit of the caster's element to fight for a few rounds. | A body like Fathom or a skeleton (soak, a bite of its element), on the existing minion system: stances, targeting. | Lasts 5 rounds (agreed) and is upkept. Battle ability. |
+
+**Music is not a common ability** (the user's call): it suits a signature spell for a future bard companion.
+The ideas kept for them: songs in battle, kept up with upkeep (Courage, allies' strikes +; Lullaby, a foe may lose
+its next pick; Dirge, foes' wards wear faster), and on the map calming a crowd or a loose badger cub, busking in
+taverns, luring Echoes away, the elves' music-locked doors and lifting the conscripts' spirits; an instrument
+carried in the pack.
 
 **More ideas** (suggestions):
 - **Light:** lights the dark (the Delve, the catacombs, night streets), shows hidden doors and lets you read the
@@ -151,7 +156,7 @@ the best of what its members know.
 3. **Learning away:** teachers, self-teaching, studying and collecting, the satchel's status.
 4. **Teaching each other.**
 5. **Reliability:** preferred elements, mastery by use and training, trusted companions rolling too.
-6. **New common abilities:** rituals first (Fly, Unlock, then Teleport), then Summon and Music's songs.
+6. **New common abilities:** rituals first (Fly, Unlock, then Teleport, last in the game), then Summon.
 
 ## As built
 
