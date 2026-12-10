@@ -1530,17 +1530,19 @@
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
     } else if (type === 'safehouse' || type === 'inn' || type === 'wrenInn' || type === 'wayInn') {
       lore.rest = [
-        type === 'safehouse' ? "The Keeper's Hearth" : 'The Fire',
+        type === 'safehouse' ? "The Keeper's Hearth" : type === 'wayInn' ? 'Bed and Board' : 'The Fire',
         type === 'wayInn'
-          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten gold, and no questions about where you got hurt.'
+          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten shillings, and no questions about where you got hurt.'
           : type === 'wrenInn'
-            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight gold."'
+            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight shillings."'
             : type === 'inn'
               ? 'A good fire and a bed upstairs. The landlady asks no questions.'
               : 'Old Marda keeps the Rest for any gleaner who keeps the peace inside it. "No blades drawn under my roof, and no spill sold either. Sit. Eat."'
       ];
       const k = objects.find(o => o[0] === 'safeHearth' || o[0] === 'hearthPot');
       if (k) k[3].lore = 'rest';
+      // and any bed in the inn's back rooms: a bed you can see should be one you can sleep in
+      for (const o of objects) if (o[0] === 'bed' && !o[3].lore) o[3].lore = 'rest';
     }
     // a fixed room's own people (the lecturer and examiner, the landlady and the winks players)
     for (const role of D.npcs || []) {
@@ -1645,7 +1647,7 @@
         c[3].lore = 'shop';
         lore.shop = [
           'An Honesty Box',
-          'The shopkeeper fled, but the box on the counter still reads "PAY WHAT IS FAIR". A few potions are left on the shelf.'
+          'The shopkeeper fled, but the box on the counter still reads "PAY WHAT IS FAIR". One potion is left on the shelf.'
         ];
       }
     }
@@ -1657,6 +1659,7 @@
       name: spec.label || name,
       cols,
       rows,
+      city: !!spec.city, // a room in Corvanthe (no healing sold there)
       seed: hash(spec.id) & 0xffff,
       ground,
       objects,
