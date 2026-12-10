@@ -350,7 +350,10 @@
         flash: 0,
         lunge: null,
         deadT: 0,
-        tag: u.tag
+        tag: u.tag,
+        comp: !!u.comp, // a named companion: you can Lead them or Trust the AI (LEAD)
+        lead: !!u.lead,
+        level: u.grow || 0
       };
       B.units.push(unit);
     });
@@ -493,10 +496,16 @@
           return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
         });
       },
+      // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
+      ledCast: (who, tier) => {
+        const u = B && B.plan && planner();
+        if (!u || u.who !== who || u.hero) return null;
+        return leadRoll(u, tier);
+      },
       // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): you aim it by
       // tapping someone on the map instead of the duel's target list
       chooseTarget: (who, action) => {
-        const h = B && B.plan && hero();
+        const h = B && B.plan && planner();
         if (!h || who !== h.who) return false;
         backFromWheel();
         heroPick(action);
@@ -512,6 +521,41 @@
   function hero() {
     return B.units.find(u => u.hero);
   }
+  // whose move and pick you're making now: you, then each companion you lead (LEAD)
+  function planner() {
+    return (B.plan && B.plan.u) || hero();
+  }
+  // ── Lead or Trust (docs/companions-design.md, 4b): a companion you lead takes their turn after yours, off
+  // their own wheel, with no minigame; whether it lands, and how well, is their level and the spell's ring.
+  // Missed, it may still go off a ring lower (partly woven), else it fizzles. Hirelings are always the AI's.
+  const LEAD = { land: [0.92, 0.8, 0.64], perLevel: 0.05, max: 0.98 };
+  function leadRoll(u, tier) {
+    if (B.easy) return { ok: true, tier };
+    const chance = r => Math.min(LEAD.max, LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0));
+    if (Math.random() < chance(tier)) return { ok: true, tier };
+    if (tier > 1 && Math.random() < chance(tier - 1)) {
+      float(u.who, 'Partly woven', '#ffd866');
+      return { ok: true, tier: tier - 1 };
+    }
+    float(u.who, 'Fizzled', '#c9a0a0');
+    return { ok: false, tier };
+  }
+  const leadable = () => {
+    const h = hero();
+    return B.units.filter(u => u.comp && !u.out && h && u.team === h.team);
+  };
+  // the next one you plan for this round, after `u` (null: everyone you lead has their orders)
+  function nextPlanner(u) {
+    const q = leadable().filter(c => c.lead);
+    const i = u && !u.hero ? q.indexOf(u) : -1;
+    return q[i + 1] || null;
+  }
+  function planFor(u) {
+    B.plan = { u, step: 'act', dest: { x: u.tx, y: u.ty }, reach: reach(u, B.planTaken) };
+    B.focus = null;
+    if (rooted(u)) B.msg = u.hero ? "🌿 Entangled: you can't move this round." : `🌿 ${u.name} is rooted.`;
+    renderPanel();
+  }
   function startPlan() {
     if (!B) return;
     B.phase = 'plan';
@@ -522,20 +566,26 @@
       if (rooted(u)) float(u.who, '🌿 Rooted', '#7fd35a');
     }
     const h = hero();
+    B.led = [];
+    B.planTaken = new Set();
+    B.plan = null;
     if (!h || h.out || B.auto) {
-      // you're down: your side fights on without you (B.auto: the AI plays you too, for tests)
-      B.plan = null;
+      // you're down: your side fights on without you, those you lead still under your hand (B.auto: the AI
+      // plays you and everyone, for tests)
+      const first = !B.auto && h && nextPlanner(null);
+      if (first) {
+        planFor(first);
+        return;
+      }
       renderPanel();
-      setTimeout(() => B && commitAll(null), 500);
+      setTimeout(() => B && commitAll([]), 500);
       return;
     }
-    B.plan = { step: 'act', dest: { x: h.tx, y: h.ty }, reach: reach(h) };
-    if (rooted(h)) B.msg = "🌿 Entangled: you can't move this round.";
-    renderPanel();
+    planFor(h);
   }
   function heroPick(a) {
     const P = B.plan,
-      h = hero();
+      h = planner();
     P.action = a;
     if (a.ok === false) {
       commitHero(a); // it fizzled in the weaving: no need to aim it
@@ -555,7 +605,7 @@
   }
   function validTargets() {
     const P = B.plan,
-      h = hero(),
+      h = planner(),
       a = P.action;
     if (P.step === 'ally')
       return B.units.filter(
@@ -571,33 +621,43 @@
     gs.busy = false;
   }
   function openWheel(cat) {
-    const h = hero();
+    const h = planner();
     gs.turnPlayer = h.who;
     gs.myTurn = true;
     gs.busy = false;
     openElemWheel(cat);
   }
   function commitHero(a) {
-    const h = hero(),
+    const h = planner(),
       P = B.plan;
     if (!a.target) a.target = foesOf(h.who)[0];
     gs.pending[h.who] = a;
     gs.myTurn = false;
     h.planTile = { x: P.dest.x, y: P.dest.y };
+    B.planTaken.add(key(P.dest.x, P.dest.y)); // the next one you lead can't stand there too
+    B.led.push(h);
     P.step = 'wait';
+    const next = nextPlanner(h);
+    if (next) {
+      planFor(next);
+      return;
+    }
     renderPanel();
-    commitAll(h);
+    commitAll(B.led);
   }
-  // the AI's picks: the duel AI chooses what to cast and at whom; this decides where to stand for it
-  function commitAll(h) {
+  // the AI's picks: the duel AI chooses what to cast and at whom; this decides where to stand for it.
+  // `led`: you and those you lead, whose picks are already made
+  function commitAll(led) {
+    led = led || [];
     const taken = new Set();
     B.teamAim = {}; // who each side is aiming at this round, so teammates pile on (teamChoose)
-    if (h && h.planTile) {
+    for (const h of led) {
+      if (!h.planTile) continue;
       taken.add(key(h.planTile.x, h.planTile.y));
       const ha = gs.pending[h.who];
       if (ha && ha.target && needsTarget(h.who, ha)) aimAt(h, ha.target);
     }
-    const ai = B.units.filter(u => !u.out && !(h && u === h));
+    const ai = B.units.filter(u => !u.out && !led.includes(u));
     // melee first, so they claim the tiles next to their targets before the casters pick a spot
     ai.sort(
       (a, b) =>
@@ -1369,9 +1429,10 @@
         b = B.focus.v || a;
       return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 30 };
     }
-    if (B.phase === 'plan' && h && !h.out && B.plan) {
+    const pl = B.plan && planner();
+    if (B.phase === 'plan' && pl && !pl.out) {
       const f = feet(B.plan.dest.x, B.plan.dest.y);
-      return { x: (h.x + f.x) / 2, y: (h.y + f.y) / 2 - 30 };
+      return { x: (pl.x + f.x) / 2, y: (pl.y + f.y) / 2 - 30 };
     }
     const live = B.units.filter(u => !u.out);
     let x = 0,
@@ -1542,7 +1603,7 @@
   }
   function drawOver(c, t, view) {
     const P = B.plan,
-      h = hero(),
+      h = planner(),
       Tw = T();
     senseTraps();
     // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
@@ -1918,11 +1979,12 @@
       }
       // moving and picking are one step: tap a blue tile any time before you pick to stand there
       // (tap someone else to look at them; tap your own tile to stay)
-      if (P.step === 'act' && (!tapped || tapped.hero)) {
+      const me = planner();
+      if (P.step === 'act' && (!tapped || tapped === me)) {
         const n = P.reach.get(key(tx, ty));
         if (n) {
           P.dest = { x: tx, y: ty };
-          if (tapped && tapped.hero) B.sel = tapped; // staying put: your own threads show too
+          if (tapped === me) B.sel = tapped; // staying put: your own threads show too
           renderPanel();
           return;
         }
@@ -1977,9 +2039,10 @@
   function renderPanel(won) {
     if (!B || !B.panel) return;
     const P = B.plan,
-      h = hero(),
+      h = B.phase === 'plan' && P && P.u ? P.u : hero(),
       st = h && gs[h.who];
     let head = `<div class="fb-head"><span class="fb-round">Round ${B.round}</span>`;
+    if (h && !h.hero) head += `<span class="fb-lead-now">${ico('ally')}${esc(h.name)}</span>`;
     if (st)
       head += `<span class="fb-me"><span class="fb-hp">${ico('heart')}${tempHp(h.who) ? Math.max(0, st.hp - tempHp(h.who)) + '<i class="fb-tmp" title="Temporary healing: it fades when the fight is over">+' + tempHp(h.who) + '</i>' : Math.max(0, st.hp)}/${st.maxHp}</span>${hasWard(st) ? `<span class="fb-wd">${ico('ward')}${wardTotal(st)}</span>` : ''}<span class="fb-mn">${ico('mana')}${st.mana}</span></span>`;
     head += `<span class="fb-tools">${btn('quick', B.quick ? ico('quick') + 'Quick' : ico('weave') + 'Glyphs', { cls: 'fb-small', title: 'Cast with the glyph minigames, or without (trial)' })}${btn('zout', ico('zoomout'), { cls: 'fb-small', title: 'Zoom out' })}${btn('zin', ico('zoomin'), { cls: 'fb-small', title: "Zoom in (up to the battle screen's size)" })}${btn('speed', ico((SPEED_LABEL[B.speed] || ['fast'])[0]) + (SPEED_LABEL[B.speed] || [0, '×' + B.speed])[1], { cls: 'fb-small', title: 'Playback speed' })}${SKIPPABLE.includes(B.phase) && !B.skip ? btn('skip', ico('skip') + 'Skip', { cls: 'fb-small', title: 'Play the rest of this round out at once' }) : ''}${btn('help', ico('help'), { cls: 'fb-small' })}${B.o.canWithdraw && B.phase === 'plan' ? btn('withdraw', ico('flag') + 'Withdraw', { cls: 'fb-small', title: 'Pull your side out: the skirmish is lost, but nobody else falls' }) : ''}</span></div>`;
@@ -2000,7 +2063,7 @@
         resolve: 'The round plays out…',
         resolving: 'The round plays out…'
       }[B.phase];
-      body = `<div class="fb-msg">${h && h.out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
+      body = `<div class="fb-msg">${hero() && hero().out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
     } else if (P.step === 'act') body = actButtons(h);
     else if (P.step === 'target' || P.step === 'ally') {
       const n = validTargets().length;
@@ -2012,7 +2075,10 @@
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;
-    if (B.phase === 'plan' && P && P.step === 'act' && B.orders && hasSquad()) body += orderRow();
+    if (B.phase === 'plan' && P && P.step === 'act' && h && h.hero) {
+      if (leadable().length) body += leadRow();
+      if (B.orders && hasSquad()) body += orderRow();
+    }
     B.panel.innerHTML = head + `<div class="fb-body">${body}</div>`;
   }
   // the duel's action bar: a category opens its real wheel (rings, signatures, Seal / skin / Cleanse below it,
@@ -2046,6 +2112,25 @@
     B.msg = '';
     return s;
   }
+  // Lead or Trust, per companion (and Lead all): remembered between fights (api.setLead)
+  function leadRow() {
+    const cs = leadable();
+    let s = `<div class="fb-row fb-leads">`;
+    for (const u of cs)
+      s += btn('lead:' + u.who, ico('ally') + esc(u.name) + ': ' + (u.lead ? 'Lead' : 'Trust'), {
+        cls: 'fb-small' + (u.lead ? ' fb-sel' : ''),
+        title: u.lead ? 'You pick their move and spell after yours' : 'The AI plays them, with your orders'
+      });
+    if (cs.length > 1) {
+      const all = cs.every(u => u.lead);
+      s += btn('leadall', all ? 'Trust all' : 'Lead all', { cls: 'fb-small' });
+    }
+    return s + `</div>`;
+  }
+  function setLead(u, on) {
+    u.lead = on;
+    if (api.setLead) api.setLead(u.key, on);
+  }
   // 📣 the captain's orders, under the move and the pick
   function orderRow() {
     let s = `<div class="fb-row fb-orders"><span class="fb-dim">${ico('orders')}</span>`;
@@ -2061,7 +2146,7 @@
     if (!b || b.disabled || !B) return;
     const id = b.dataset.b,
       P = B.plan,
-      h = hero();
+      h = planner();
     if (id === 'quick') {
       if (B.easy) return; // a little explorer always casts with a tap
       B.quick = !B.quick;
@@ -2103,12 +2188,26 @@
           ' tiles of them. Bunched-up foes are a gift.\n\n' +
           '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
           '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
+          '• Your companions: Trust lets the AI play them (with your orders); Lead gives you their move and pick after yours, off their own wheel. They cast without the glyphs: their level and the ring decide whether it lands, a ring lower, or fizzles.\n\n' +
           '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
     }
     if (id === 'leave') {
       FB.leave();
+      return;
+    }
+    if (id.startsWith('lead:')) {
+      const u = unitOf(id.slice(5));
+      if (u && u.comp) setLead(u, !u.lead);
+      renderPanel();
+      return;
+    }
+    if (id === 'leadall') {
+      const cs = leadable(),
+        on = !cs.every(u => u.lead);
+      cs.forEach(u => setLead(u, on));
+      renderPanel();
       return;
     }
     if (id.startsWith('order:')) {
