@@ -8624,8 +8624,14 @@
         clock = (clock + m) % 1440;
         passAwake(m);
       }
-      update(dt);
-      draw(now);
+      // one bad frame must not stop the loop: with no next frame the map freezes for good (a lecture
+      // effect that threw once left you frozen in your seat, the lecture never able to end)
+      try {
+        update(dt);
+        draw(now);
+      } catch (e) {
+        console.error(e);
+      }
     }
     if ((clockT += dt) > 1) {
       clockT = 0;
