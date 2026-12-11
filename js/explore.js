@@ -2868,16 +2868,8 @@
           : (d > 0.5 ? MOON : d > 0 ? '\u25D0' : SUN) + ' ' + clockLabel();
   }
   function renderSpill() {
-    if (!el.spill) return;
-    // spill is listed in the backpack only (the user's call: it made the chip too long on a phone)
-    const parts = [];
-    if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
-    const pots = allPotions();
-    if (pots) parts.push(`<span title="potions">🧪${pots}</span>`);
-    if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
-    el.spill.hidden = !parts.length;
-    el.spill.innerHTML = parts.join('');
-    el.spill.title = 'What you carry (tap)';
+    // The top bar's carry chip is gone (the user's call): coins, spill and potions are in the satchel only.
+    if (el.spill) el.spill.hidden = true;
   }
 
   // ═══ DOORS AND ROOMS ═══════════════════════════════════════════════
