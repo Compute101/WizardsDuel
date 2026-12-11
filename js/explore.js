@@ -2992,10 +2992,11 @@
           id: 'yd:' + d.id,
           decal: true,
           fb: [],
-          scale: 0.3,
+          scale: d.scale || 0.45, // big enough to spot from across a square
           yearDoor: true
         };
         if (rects.trapdoor) {
+          loadAtlas(rects.trapdoor[4]); // its sheet isn't one the map itself uses, so it was never drawn
           objs.push(mark);
           bridges.push(mark);
         }
