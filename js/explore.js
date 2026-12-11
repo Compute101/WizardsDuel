@@ -2869,10 +2869,8 @@
   }
   function renderSpill() {
     if (!el.spill) return;
-    const keys = Object.keys(spill).filter(k => spill[k] > 0);
-    const parts = keys.map(
-      k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
-    );
+    // spill is listed in the backpack only (the user's call: it made the chip too long on a phone)
+    const parts = [];
     if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
     const pots = allPotions();
     if (pots) parts.push(`<span title="potions">🧪${pots}</span>`);
