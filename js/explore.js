@@ -2868,18 +2868,8 @@
           : (d > 0.5 ? MOON : d > 0 ? '\u25D0' : SUN) + ' ' + clockLabel();
   }
   function renderSpill() {
-    if (!el.spill) return;
-    const keys = Object.keys(spill).filter(k => spill[k] > 0);
-    const parts = keys.map(
-      k => `<span title="${SPILL[k][0]}"><i style="background:${SPILL[k][1]}"></i>${spill[k]}</span>`
-    );
-    if (purse) parts.unshift(`<span title="${Money.say(purse)}">${Money.html(purse)}</span>`);
-    const pots = allPotions();
-    if (pots) parts.push(`<span title="potions">🧪${pots}</span>`);
-    if (allies.length) parts.push(`<span title="allies">⚔${allies.length}</span>`);
-    el.spill.hidden = !parts.length;
-    el.spill.innerHTML = parts.join('');
-    el.spill.title = 'What you carry (tap)';
+    // The top bar's carry chip is gone (the user's call): coins, spill and potions are in the satchel only.
+    if (el.spill) el.spill.hidden = true;
   }
 
   // ═══ DOORS AND ROOMS ═══════════════════════════════════════════════
@@ -6921,6 +6911,8 @@
     dark = document.createElement('canvas');
     dctx = dark.getContext('2d');
     $('#ex-back').onclick = close;
+    // the top bar grows a row when gold or the tiredness chip shows: keep the minimap below it
+    if (window.ResizeObserver) new ResizeObserver(placeMini).observe($('.ex-top'));
     el.toast.onclick = e => {
       e.stopPropagation();
       toastNext();
@@ -7196,6 +7188,18 @@
     el.mini.height = ROWS * 4;
     el.mini.style.width = mw + 'px';
     el.mini.style.height = Math.round((mw * ROWS) / COLS) + 'px';
+    placeMini();
+  }
+  // On a phone the minimap sits under the top bar (style.css); the bar wraps to two or three rows depending
+  // on what it shows (gold, the tiredness chip), so its spot is measured from the bar, not fixed: at a fixed
+  // 104 px it covered the clock button when the bar wrapped to a third row.
+  function placeMini() {
+    const bar = document.querySelector('#explore-screen .ex-top');
+    if (!bar || !el.mini) return;
+    const narrow = window.matchMedia('(max-width: 560px)').matches;
+    const below = Math.round(bar.getBoundingClientRect().bottom + 8);
+    el.mini.style.top = narrow ? below + 'px' : '';
+    if (el.toast) el.toast.style.top = narrow ? below + 6 + 'px' : '';
   }
 
   // ── what your wizard knows (the University Year, docs/world-design.md) ──
