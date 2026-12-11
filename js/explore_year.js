@@ -1337,8 +1337,8 @@
     if (y.plot.b3)
       out.push({
         id: 'undercroft',
-        x: 14.4 * T,
-        y: 20.8 * T,
+        x: 15 * T, // in the open middle of the Covered Market (it was under Pellow's bookstall, where Agathe stood on it)
+        y: 19.3 * T,
         type: 'undercroft',
         name: 'The Undercroft',
         label: '🗝 Unlock the grate (the Undercroft)',
