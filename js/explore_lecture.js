@@ -693,6 +693,7 @@
       api.seat(mine.x, mine.y + 1, mine.side ? -1 : 1, S.seatLift, PERSON, SEAT_CROP);
       api.scene(scene);
       // paint everyone (cached after the first lecture), then let them in
+      const run = S; // this lecture: the art can arrive after it has been skipped and ended
       (async () => {
         const lk = LOOKS[id] || LOOKS.arcane;
         const [lec, ...rest] = await Promise.all(
@@ -700,6 +701,7 @@
             STUDENTS.map(seatedLook)
           )
         );
+        if (S !== run) return;
         if (lec) {
           S.lect.img = lec.img;
           S.lect.glow = lec.glow;
@@ -713,6 +715,7 @@
           const c = api.chars.partner,
             img = await loadImg(c.sprite);
           if (img) S.partnerLook = { img, glow: c.glow, name: (c.name || '').split(' ')[0], standing: true };
+          if (S !== run) return;
         }
         const used = new Set([mine, theirs]);
         if (theirs && S.partnerLook) {
@@ -733,7 +736,7 @@
         S.ready = true;
       })().catch(e => {
         console.error(e);
-        S.ready = true;
+        if (S === run) S.ready = true;
       });
       // the skip button
       const root = document.getElementById('explore-screen');
@@ -2225,6 +2228,9 @@
         mk({
           dur: 0.7,
           add: true,
+          // it starts at Rook's hand: it can be drawn once before its first upd(), and an unset x froze the game
+          x: from.x,
+          y: from.y,
           upd(dt, u) {
             const to = { x: S.lect.x, y: S.lect.y - 34 },
               p = ELF(from, to, u, 20);
