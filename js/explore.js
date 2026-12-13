@@ -1817,7 +1817,10 @@
         { ph: 'am_walk_merchant', paint: 'm', w: 2 },
         { ph: 'am_walk_carter', paint: 'm', w: 2 },
         { ph: 'am_walk_wife', paint: 'f', w: 2 },
-        { ph: 'am_walk_crafter', paint: 'f', w: 2 }
+        { ph: 'am_walk_crafter', paint: 'f', w: 2 },
+        // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
+        { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
+        { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
       ]
     }
   };
@@ -1839,22 +1842,20 @@
           console.warn('stroller', p.ph, e);
         }
       src = src || p.standIn || 'sprites/folk/hm_smith.png';
-      out.push({ src, w: p.w || 1 });
+      out.push({ src, w: p.w || 1, h: p.h || F.h });
     }
     strollCrowd[kind] = out;
   }
-  function strollSprite() {
+  // who walks next: {src, h} (h their height against a wizard's)
+  function strollPick() {
     const kind = MAP.stroll && MAP.stroll.folk,
       L = kind && strollCrowd[kind];
-    if (!L || !L.length) return STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)];
+    if (!L || !L.length)
+      return { src: STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)], h: 1 };
     let q = Math.random() * L.reduce((a, p) => a + p.w, 0);
-    for (const p of L) if ((q -= p.w) < 0) return p.src;
-    return L[0].src;
+    for (const p of L) if ((q -= p.w) < 0) return p;
+    return L[0];
   }
-  const strollHeight = () => {
-    const F = MAP.stroll && STROLL_FOLK[MAP.stroll.folk];
-    return F ? F.h : 1;
-  };
   let strollers = [],
     strollT = 0;
   function nearestRoad(x, y) {
@@ -1879,7 +1880,8 @@
     return doors.filter(d => (!d.spec || !d.spec.fixed) && d.x < mx);
   }
   function newStroller(atDoor) {
-    const ds = strollDoors();
+    const ds = strollDoors(),
+      who = strollPick();
     let x,
       y,
       door = null;
@@ -1895,14 +1897,14 @@
     const s = {
       x,
       y,
-      img: imgOf(strollSprite()),
+      img: imgOf(who.src),
       face: Math.random() < 0.5 ? 1 : -1,
       walk: Math.random() * 6,
       moving: false,
       path: null,
       wait: Math.random() * 2,
       speed: STROLL.speed[0] + Math.random() * (STROLL.speed[1] - STROLL.speed[0]),
-      h: WIZ_H * strollHeight() * (0.92 + Math.random() * 0.1),
+      h: WIZ_H * who.h * (0.92 + Math.random() * 0.1),
       home: null,
       fade: atDoor ? 0 : 1,
       greet: null,
@@ -5578,6 +5580,7 @@
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
+      if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       setupMap(data);
       prefetchAround(data);

@@ -463,6 +463,37 @@
         '"Ponies are for Coldforge." She sniffs. "They\'ve got the sea. We\'ve got these."'
       ]
     },
+    // Varg traders from Varg's Delve, the mining town below Anvilmoot (docs/world-design.md, "The wider world"):
+    // they sell the hold its charcoal and buy its ore at the ore market. `ph`: still stand-ins (Gunnulf's and
+    // Hrafna's sprites from Hollowmere) until their own art is at the file js/placeholders.js names.
+    am_varg_ore: {
+      kind: 'local',
+      title: "A Varg Ore-Buyer from Varg's Delve",
+      name: 'Bjarki',
+      ph: true,
+      sprite: 'sprites/folk/hm_furs.png',
+      face: 'hm_furs',
+      scale: 1.12,
+      lines: [
+        'A big grey Varg in a miner\'s leather apron stands by the ore stalls, weighing a lump of copper in one paw and sniffing it. "Good ore. Too good to sell to me, they say. Then they sell it to me." His ears go flat with pleasure. "Every week."',
+        '"Varg\'s Delve is down the mountain, where the river turns. Humans and Varg dig the low seams; the dwarves keep the high ones." He jerks a thumb at the Great Gate. "They named our town for us. We took it as a compliment. I am still not sure it was."',
+        '"The hold won\'t let a Varg past the gate. Fair enough: I wouldn\'t let a dwarf in my den either. They snore." A grin full of teeth. "So we do business out here, in the cold, like friends."'
+      ]
+    },
+    am_varg_coal: {
+      kind: 'local',
+      title: "A Varg Charcoal-Seller from Varg's Delve",
+      name: 'Yrsa',
+      ph: true,
+      sprite: 'sprites/folk/hm_fish.png',
+      face: 'hm_fish',
+      scale: 1.05,
+      lines: [
+        'A Varg woman with soot to the elbows and a voice like a crow\'s calls across the square: "Charcoal! Beech and oak, burnt slow in the Delve woods! A forge without charcoal is a cold stone with opinions!"',
+        '"Every smith in Anvilmoot buys from me, and every one of them tells me it\'s worse than last year\'s." She shrugs. "It is the same charcoal. Dwarves like to complain while they pay."',
+        '"Since the white day the deep seams sing at night, my brother says, and he won\'t go below the third gallery." She lowers her voice. "If you\'re the wizard for Stonedeep, tell young Durin the Delve folk are listening for news."'
+      ]
+    },
     // the ostler by the East Road: sells you a horse (api.buyHorse), which halves your time on the world map's roads
     ostler: {
       kind: 'local',
@@ -881,6 +912,13 @@
   function metAtUni(key, api) {
     return !!api.quest('met')[key];
   }
+  const PH = () =>
+    window.Placeholders || {
+      probe: async () => {},
+      real: () => null,
+      realFace: () => null,
+      standing: () => false
+    };
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
@@ -916,6 +954,7 @@
     if (!F)
       return Elf() && Elf().knows(n.role) ? Elf().sprite(n, api) : Year() ? Year().sprite(n, api) : null;
     if (F.look) return F._sprite || null;
+    if (F.ph) return PH().real(n.role) || F.sprite;
     if (F.sprite) return F.sprite;
     if (F.fighter) return (api.fighters[F.fighter] || {}).sprite || null;
     const k = castOf(n.role, api),
@@ -933,6 +972,7 @@
           ? Year().face(n, api)
           : null;
     if (F.look) return F._face || null;
+    if (F.ph && PH().realFace(n.role)) return PH().realFace(n.role);
     const k = F.face || F.fighter || (F.cast ? castOf(n.role, api) : n.role);
     return k ? 'portraits/small/' + k + '.jpg' : null;
   }
@@ -2230,9 +2270,18 @@
   }
 
   // is this person still drawn with stand-in art? (js/placeholders.js; only the extension modules say so yet)
-  const placeholder = n => !FOLK[n.role] && Elf().placeholder(n);
+  const placeholder = n => (FOLK[n.role] ? !!FOLK[n.role].ph && PH().standing(n.role) : Elf().placeholder(n));
+  // townsfolk still standing in (FOLK entries with `ph`): ask js/placeholders.js whether their own art is in yet
+  async function prep(npcs) {
+    const ids = (npcs || []).map(n => n.role).filter(r => FOLK[r] && FOLK[r].ph);
+    if (ids.length)
+      await PH()
+        .probe(ids)
+        .catch(() => {});
+  }
   window.ExploreFolk = {
     placeholder,
+    prep,
     knows,
     title,
     sprite,
