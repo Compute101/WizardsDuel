@@ -988,6 +988,14 @@
   "west": [
    100,
    1098
+  ],
+  "north": [
+   1408,
+   90
+  ],
+  "south": [
+   1408,
+   2086
   ]
  },
  "exits": [
@@ -1007,7 +1015,23 @@
    "y": 1024,
    "w": 48,
    "h": 128,
-   "label": "Travel",
+   "label": "The road west (Eynham, Wrenford)",
+   "to": "world"
+  },
+  {
+   "x": 1344,
+   "y": 0,
+   "w": 128,
+   "h": 44,
+   "label": "The North Road (Copperhythe)",
+   "to": "world"
+  },
+  {
+   "x": 1344,
+   "y": 2132,
+   "w": 128,
+   "h": 44,
+   "label": "The Ore Road (Chepstead, Gilden)",
    "to": "world"
   }
  ],
@@ -1056,6 +1080,7 @@
   "maxX": 1768,
   "n": 14
  },
+ "music": "audio/tavern/jigs.mp3",
  "greet": [
   "Mind the cart!",
   "Pies, hot pies!",

@@ -960,6 +960,39 @@
       face: 'portraits/small/' + id + '.jpg',
       standIn: 'a peasant (sprites/folk/peasant_<man|woman>_<n>.png)',
       usedBy: 'INNS in js/explore_road.js'
+    })),
+    // Anvilmoot's Varg traders from Varg's Delve (FOLK in js/explore_folk.js, `ph`)
+    ...[
+      ['am_varg_ore', "Bjarki, a Varg ore-buyer from Varg's Delve, at Anvilmoot's ore market"],
+      ['am_varg_coal', "Yrsa, a Varg charcoal-seller from Varg's Delve, at Anvilmoot's ore market"]
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: "Hollowmere's Varg traders Gunnulf and Hrafna (sprites/folk/hm_furs.png / hm_fish.png)",
+      usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
+    })),
+    // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
+    ...[
+      ['am_walk_miner', 'a hold miner coming off shift'],
+      ['am_walk_guard', 'a guard of the hold'],
+      ['am_walk_merchant', 'an ore merchant'],
+      ['am_walk_carter', 'an ore carter'],
+      ['am_walk_wife', 'a dwarf housewife going to market'],
+      ['am_walk_crafter', "a smith's apprentice"],
+      ['am_walk_varg_miner', "a Varg miner up from Varg's Delve"],
+      ['am_walk_varg_carter', "a Varg woman carting charcoal up from Varg's Delve"]
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Anvilmoot: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      standIn: /varg/.test(id)
+        ? "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)"
+        : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
+      usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

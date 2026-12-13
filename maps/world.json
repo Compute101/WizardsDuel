@@ -27,6 +27,7 @@
    "y": 500,
    "map": "hollowmere",
    "spawn": "west",
+   "arrive": { "chepstead": "south", "copperhythe": "north", "eynham": "west" },
    "known": true,
    "blurb": "The last town before Corvanthe, and a boom town since the gleaners came: the west bank is crowded with carters, factors and crews going in, and the Ore Road to Gilden runs through it. Across the Hollow the east bank is dead, and nobody sleeps there.",
    "seenFrom": [
