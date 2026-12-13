@@ -4567,6 +4567,17 @@
     if (n._fat === undefined) n._fat = /^bulldog/.test(n.role) && Math.random() < 0.5;
     return n._fat;
   }
+  // the spriteHeight of the roster character whose sprite this is (a gnome or a dwarf drawn as a townsperson)
+  let rosterHeights = null;
+  function rosterHeight(src) {
+    if (!rosterHeights) {
+      if (!chars) return 0;
+      rosterHeights = {};
+      for (const c of Object.values(chars || {}))
+        if (c && c.sprite && c.spriteHeight && c.spriteHeight !== 1) rosterHeights[c.sprite] = c.spriteHeight;
+    }
+    return rosterHeights[src] || 0;
+  }
   function drawNpc(n, t) {
     if (n.comp) {
       const al = waitingOf(n);
@@ -4587,7 +4598,13 @@
     const sheet = img.naturalWidth === 192 && img.naturalHeight === 320,
       sw = sheet ? 48 : img.naturalWidth,
       sh = sheet ? 64 : img.naturalHeight;
-    const fs = (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) || n.scale || 1; // dwarves stand short, Varg tall
+    // dwarves stand short, Varg tall; a roster wizard standing about (Fizzwick, a gnome) keeps the height
+    // their battle sprite has (spriteHeight), as in battle and in the party
+    const fs =
+      (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) ||
+      n.scale ||
+      rosterHeight(src) ||
+      1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
