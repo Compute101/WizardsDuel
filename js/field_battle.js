@@ -682,8 +682,9 @@
     reveal();
   }
   function planAI(u, a, taken) {
+    // under Thessaly's Control its own side are the ones it goes for this round
     const r = reach(u, taken),
-      foes = B.units.filter(f => !f.out && f.team !== u.team),
+      foes = B.units.filter(f => !f.out && f !== u && (a.controlled ? f.team === u.team : f.team !== u.team)),
       ord = orderFor(u);
     let tiles = [...r.values()];
     const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
@@ -736,7 +737,8 @@
         if (near) pick = best(tiles, t => dist(t.x, t.y, near.tx, near.ty) + (keepsAway ? threat(t) * 3 : 0));
         // a blade keeps its blow: if it runs into a foe on the way (zone of control), the blow lands there
         if (a.act) a.target = (near || {}).who || a.target;
-        else if (canMeditate(u.who)) Object.assign(a, { cat: 'meditate', act: undefined, ok: true });
+        else if (!a.controlled && canMeditate(u.who))
+          Object.assign(a, { cat: 'meditate', act: undefined, ok: true });
         else Object.assign(a, { cat: 'pass', ok: true });
       }
     } else {
@@ -810,6 +812,7 @@
   function teamChoose(u, taken) {
     const r = reach(u, taken);
     let a = elemAIChoose(u.who);
+    if (a.controlled) return a; // under Thessaly's Control: her pick, aimed at its own side
     if (!u.cfg.fighter && !a.potion) {
       const sup = supportPick(u, a);
       if (sup) a = sup;
@@ -1064,7 +1067,13 @@
       if (!a || !a.act || a.act === 'guard' || reachOf(u, a) > 1) continue;
       const t = unitOf(a.target);
       if (t && !t.out && cheb(u.tx, u.ty, t.tx, t.ty) <= 1) continue;
-      const near = B.units.filter(f => !f.out && f.team !== u.team && cheb(u.tx, u.ty, f.tx, f.ty) <= 1);
+      const near = B.units.filter(
+        f =>
+          !f.out &&
+          f !== u &&
+          (a.controlled ? f.team === u.team : f.team !== u.team) &&
+          cheb(u.tx, u.ty, f.tx, f.ty) <= 1
+      );
       const pick = near.includes(u.engaged) ? u.engaged : near[0];
       if (pick) {
         a.target = pick.who;
