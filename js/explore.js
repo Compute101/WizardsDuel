@@ -1923,23 +1923,37 @@
     const mx = strollMax();
     strollRoads = roadList.filter(r => (r % COLS) * T + T / 2 < mx);
     if (!strollRoads.length) return;
-    const n = Math.round(strollN() * (1 - darkness()));
+    strollDark = darkness();
+    const n = strollWant();
     for (let i = 0; i < n; i++) strollers.push(newStroller(false));
   }
+  // how many should be out: all by day, none once it's properly dark (indoors by about half past seven,
+  // out again from about a quarter to six); the old 1 − darkness left some walking about well into the night
+  const strollWant = () => Math.round(strollN() * Math.max(0, Math.min(1, 1 - darkness() * 1.6)));
+  const STROLL_HOME_MS = 20000; // one still out this long after being sent home slips away (fades out)
+  let strollDark = 0; // darkness when the crowd was last counted: a jump (sleep, a story's clock) recounts at once
   function updateStrollers(dt) {
     if (!strolls() || !strollRoads.length) {
       strollers = [];
       return;
     }
     // how many should be out: fewer as the light goes; the extra ones head home, new ones come out of doors
+    if (Math.abs(darkness() - strollDark) > 0.3 && !(FieldB && FieldB.active())) {
+      spawnStrollers(); // the clock jumped (a night's sleep, a story's evening): the street as it should be now
+      return;
+    }
     strollT -= dt;
     if (strollT <= 0) {
       strollT = 1.5 + Math.random() * 2;
-      const want = Math.round(strollN() * (1 - darkness())),
+      strollDark = darkness();
+      const want = strollWant(),
         out = strollers.filter(s => !s.home);
-      if (out.length > want) {
-        const s = out[Math.floor(Math.random() * out.length)],
+      // everyone over the count heads home at once (one at a time left the street busy long after dark)
+      for (let k = out.length - want; k > 0; k--) {
+        const s = out.splice(Math.floor(Math.random() * out.length), 1)[0],
           ds = strollDoors();
+        s.homeBy = performance.now() + STROLL_HOME_MS;
+        s.speed *= 1.3; // hurrying home
         if (ds.length) {
           const d = ds.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
           s.home = d;
@@ -1949,10 +1963,16 @@
           s.path.push({ x: d.x, y: d.y });
           s.wait = 0;
         } else s.home = { x: s.x, y: s.y };
-      } else if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
+      }
+      if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
     }
     const now = performance.now();
     for (const s of strollers) {
+      if (s.home && now > s.homeBy) {
+        s.fade -= dt * 1.5; // too far from a door: slips away down a side lane
+        if (s.fade <= 0) s.gone = true;
+        continue;
+      }
       s.fade = Math.min(1, s.fade + dt * 1.5);
       if (s.greet && now - s.greetAt > 2600) s.greet = null;
       const dw = Math.hypot(wiz.x - s.x, (wiz.y - s.y) * 1.3);
