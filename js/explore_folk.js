@@ -680,10 +680,40 @@
   function guideTalk(n, api) {
     const F = FOLK[n.role],
       nx = nextPlace(api);
-    const order = PLACES.slice().sort((a, b) => (b.id === nx) - (a.id === nx));
+    // and, once you have rooms or have graduated, your rooms and the lecturers' (js/explore_colleges.js)
+    const more = Colleges() ? Colleges().fellows(api) : [];
+    const order = PLACES.slice()
+      .sort((a, b) => (b.id === nx) - (a.id === nx))
+      .concat(more.filter(P => P.door === 'myrooms'));
+    if (more.length > 1)
+      order.push({
+        ask: "Where are the lecturers' rooms?",
+        list: more.filter(P => P.door !== 'myrooms')
+      });
+    const go = P => {
+      const pos = placePos(P, api);
+      if (!pos) {
+        api.dialog(title(n, api), P.say, []);
+        return;
+      }
+      api.showWay({ x: pos.x, y: pos.y, label: P.name });
+      api.dialog(
+        title(n, api),
+        P.say + '\n\n' + bearing(n, pos) + ' (The way is marked in gold on the street and on your map.)',
+        []
+      );
+    };
     const ch = order.map(P => ({
       label: (P.id === nx ? '★ ' : '') + P.ask,
       fn: () => {
+        if (P.list) {
+          api.dialog(
+            title(n, api),
+            '"Which one? They\'re all over the town, in their colleges."',
+            P.list.map(Q => ({ label: Q.ask.replace(/^Where are /, '').replace(/\?$/, ''), fn: () => go(Q) }))
+          );
+          return;
+        }
         const pos = placePos(P, api);
         if (!pos) {
           api.dialog(title(n, api), P.say, []);
@@ -889,7 +919,8 @@
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
-      window.ExploreBadgers
+      window.ExploreBadgers,
+      window.ExploreColleges // the lecturers in their rooms, once you've graduated
     ].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
@@ -906,7 +937,14 @@
       }
     };
   };
+  // every scholar's title carries their college (js/explore_colleges.js): "The Keeper of the Library (Mr Quill, Orrin)"
+  const Colleges = () => window.ExploreColleges || null;
   function title(n, api) {
+    const t = title0(n, api),
+      C = Colleges();
+    return C && !C.knows(n.role) ? C.withCollege(t, n.role, api) : t;
+  }
+  function title0(n, api) {
     const F = FOLK[n.role];
     if (!F) return Elf() && Elf().knows(n.role) ? Elf().title(n, api) : Year() ? Year().title(n, api) : null;
     const nm = nameOf(n.role, api);
@@ -1032,6 +1070,8 @@
       out.push(
         "The Moriquende: take Mother Agathe's letter to Sylvara in Elfhome. The West Road out of Wrenford, then on past where it stops."
       );
+    const cj = Colleges() && s.stage >= 1 ? Colleges().journal(api) : '';
+    if (cj) out.push(cj);
     const gj = window.ExploreGilden ? window.ExploreGilden.journal(api) : '';
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
@@ -1051,6 +1091,7 @@
     const nm = r => nameOf(r, api),
       F_ = FOLK[n.role],
       home0 = () => mg(api) && api.homeElem();
+    if (Colleges()) Colleges().meet(n, api); // the first time: a word about their college and yours
     if (!F_) {
       if (Elf() && Elf().knows(n.role)) Elf().talk(n, api);
       else if (Year()) Year().talk(n, api);
@@ -1262,7 +1303,16 @@
                 '"You\'ve the look of someone who\'s done this before." ' +
                   D +
                   ' studies you over the book. "If you like, you can sit Finals this afternoon, and go east with a degree in your pocket."\n\n"You\'ll miss a good deal, mind. The lectures, the clubs, the prizes and purses that go with them, the friends you\'d have made. And whatever else is going on in this town that nobody tells the Senior Tutor." A dry look. "Most people stay."',
-                [{ label: 'Sit Finals', fn: () => pickElectives([]) }, { label: "On reflection, I'll stay" }]
+                [
+                  {
+                    label: 'Sit Finals',
+                    fn: () =>
+                      !s.college && Colleges()
+                        ? Colleges().choose(api, title(n, api), () => pickElectives([]))
+                        : pickElectives([])
+                  },
+                  { label: "On reflection, I'll stay" }
+                ]
               )
           };
         }
@@ -1317,22 +1367,28 @@
             [
               {
                 label: 'Matriculate',
-                fn: () => {
-                  s.stage = 1;
-                  api.save();
-                  say(
-                    0,
-                    '"Good." ' +
-                      D +
-                      ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
-                  );
-                  api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
-                }
+                fn: () => (!s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric())
               },
               sitFinals(),
               { label: 'Not yet' }
             ].filter(Boolean)
           );
+          function matric() {
+            s.stage = 1;
+            api.save();
+            say(
+              0,
+              '"Good." ' +
+                D +
+                ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
+            );
+            api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
+          }
+          return;
+        }
+        // a save from before colleges: she asks, then carries on as before
+        if (!s.college && Colleges()) {
+          Colleges().choose(api, title(n, api), () => talk(n, api));
           return;
         }
         if (s.stage === 1) {

@@ -3004,7 +3004,9 @@
     objs = objs.filter(o => !o.yearDoor);
     bridges = bridges.filter(o => !o.yearDoor);
     if (Year)
-      for (const d of isKid() ? [] : Year.doors(folkApi)) {
+      for (const d of isKid()
+        ? []
+        : Year.doors(folkApi).concat(window.ExploreColleges ? ExploreColleges.doors(folkApi) : [])) {
         const mark = {
           kind: 'trapdoor',
           x: d.x,
@@ -3456,6 +3458,10 @@
     },
     mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
+    spillOf: e => spill[e] || 0,
+    takeSpillOf: (e, n) => {
+      spill[e] = Math.max(0, (spill[e] || 0) - n);
+    },
     addSpill: (e, n) => {
       spill[e] = (spill[e] || 0) + n;
     },
@@ -3685,8 +3691,11 @@
       const n = npcs.find(x => x.role === role && present(x));
       return n ? { x: n.x, y: n.y } : null;
     },
+    // a fixed room's door by its type, or a story door by its id (js/explore_colleges.js: 'don_fire')
     doorPos: type => {
-      const d = doors.find(x => x.spec && x.spec.fixed === type);
+      const d =
+        doors.find(x => x.spec && x.spec.fixed === type) ||
+        doors.find(x => x.spec && String(x.spec.id).endsWith('#' + type));
       return d ? { x: d.x, y: d.y } : null;
     },
     showWay: o => showWay(o),
@@ -7330,6 +7339,8 @@
     graduate(pool.slice(0, 3));
     Object.assign(quests.wren || (quests.wren = {}), {
       stage: 2,
+      // a college of its own (js/explore_colleges.js), as if chosen at matriculation
+      college: ['founders', 'orrin', 'lantern'][Math.floor(Math.random() * 3)],
       finals: true,
       library: true,
       lab: true,
@@ -7341,6 +7352,7 @@
     Object.assign(quests.forest || (quests.forest = {}), { asked: true });
     found.add('moriquende');
     save();
+    if (MAP && MAP.id === 'wrenford') findDoors(); // your rooms and the lecturers' (js/explore_colleges.js)
     toast(
       hero.name +
         ', a graduate of ' +
@@ -7725,8 +7737,10 @@
     const L = loreOf(o);
     if (!L) return;
     setSayFace(null);
+    // a college's lore says so if it's yours (js/explore_colleges.js)
+    const L1 = L[1] + (window.ExploreColleges ? ExploreColleges.loreNote(o.lore, folkApi) : '');
     el.say.querySelector('.ex-say-name').textContent = L[0];
-    el.say.querySelector('.ex-say-text').textContent = L[1];
+    el.say.querySelector('.ex-say-text').textContent = L1;
     const R = (REST[MAP.id] || {})[o.lore],
       key = wizKeys[wizIdx];
     el.say.querySelectorAll('.ex-rest,.ex-choice').forEach(b => b.remove());
@@ -7756,7 +7770,7 @@
     }
     el.say.hidden = false;
     el.hint.classList.add('fade');
-    paginateSay(L[1]);
+    paginateSay(L1);
   }
   // at a door, the building (or the lamp or statue by it) can still be inspected: the second button, or Q
   function lookAtDoor() {

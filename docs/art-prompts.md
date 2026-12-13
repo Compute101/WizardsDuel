@@ -902,6 +902,32 @@ Lantern (`wrTowerLantern`), the Wren's Nest (`wrInn`), the Bird and Bell (`wrPub
 low walls (`wrArch`, you walk through the gate) and the University's blue banners (`wrBanner`). The towers
 have no door drawn, so they no longer open into rooms. Prompts in the archive.
 
+#### Wrenford's college staircases
+
+Your rooms and the lecturers' rooms (`js/explore_colleges.js`, `DONS` / `MY_ROOMS`) are up staircases in the
+college quads. **Stands in now:** nothing; the doors are unmarked spots at the foot of the quads' gable-end
+houses (`wrSide*`), found by walking up to them or by asking a guide. **Real piece:** `wrStaircase`, a doorway
+with a painted board of names, set against those gable ends at each door. When it arrives Claude cuts it, sizes it
+beside a wizard (a door about 1.1 wizards tall, like `wrChapel`'s) and places it at each `DONS` / `MY_ROOMS` spot in
+`tools/mapgen/wrenford.js`. **Attach** `sprites/ruins/tileset37_source.png` and `tileset48_source.png`.
+
+**Sheet 49, college staircases** · save as `sprites/ruins/tileset49_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). An Oxford-style university town
+in honey-coloured stone, well kept, with blue slate and black ironwork; nothing ruined, no moss. Keep
+every piece in true proportion to the attached sheets' buildings. Loose separate pieces on a flat
+#101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
+shadows touching other pieces. The pieces: four college staircase doorways, each a narrow arched
+doorway in honey stone with a heavy oak door standing half open on a dark stair, a worn stone step,
+and beside it a small painted black board with a row of names in white lettering (shown as tiny
+illegible white lines) under a staircase letter (shown as one bold white mark); one with a
+wrought-iron lamp over the arch, one with wisteria round it, one with a boot-scraper and a bucket,
+one with a stack of books left on the step. Each doorway about 120 px tall, made to stand against the
+end wall of a house; drawn as a flat wall section about 140 px wide with nothing behind it.
+```
+
 #### Gilden, third pass (sheets 35–36)
 
 Sheet 35 (the Salt Purse, the Charterhouse, the Narrows Office) arrived and is in (prompt in the archive).

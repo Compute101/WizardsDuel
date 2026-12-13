@@ -656,8 +656,37 @@ Michaelmas: the Statutes of Caution, and why partners are opposites (each can al
 working: the third Statute in a gown). Hilary: what spill is (the thread that comes away when an Echo
 is unwoven, or only magic?), and Dr Ashgrove asking whether anyone kept Orrin's papers. Trinity: the
 Word going out through the city like a wheel, and the partner asking whether it could be undone.
-Considered and left for now: essays you research in the Library and are marked on in the next
-tutorial (the user worried it could be boring). Built: `TUTORIALS` in `js/explore_year.js`.
+**Reading round the essay** (optional; chosen over a graded reading list, which the user worried could
+be boring): if you've read a Remnant or Cabinet book that fits the essay title, the next tutorial has a
+few lines about it (`READING` in `js/explore_year.js`, the first that fits; nothing if none). Michaelmas:
+the Statutes with Commentary (the angry margin note is hers), Orrin's letter, or anything from the
+Cabinet. Hilary ("None that cannot be undone"): Orrin's letter, On Opposites (your partner as proof),
+the Commentary, the Founding minutes. Trinity ("Is spill a commodity, or a remains?"): the Roll of the
+Absent (Clemency is in volume nine), On Echoes, Stone and Spill, On Quintessence. Built: `TUTORIALS`.
+
+### Colleges
+
+The user: at Oxford your college was a big part of who you were, so every scholar has one, and so do
+you. Four colleges (`js/explore_colleges.js`, `COLLEGES`): **Founders'** (the first, the bell for the
+dead, Dr Penhallow's), **Orrin** (careful and insufferable, by the bridge), **Lantern** (the newest,
+Wrenford's own, the workshop to come) and **All Absent** (Fellows only, elected to remember).
+
+| College | Members |
+|---|---|
+| Founders' | Dr Penhallow, Professor Thorley, Canon Marrow, the Head Porter, Professor Rime (Ice), Dr Barrow (Earth), Corin, Rook |
+| Orrin | Mr Quill, the Master of the Schools, Dr Nightingale (Arcane), Miss Wells (Water), Marigold, Aurelia |
+| Lantern | Dr Wrexley, the Master of the Laboratory, Dr Pyle (Fire), Dr Fulmer (Lightning), Isla, Ponder |
+| All Absent | Dr Ashgrove, Dr Crowe (Dark), Professor Drift (Air) |
+
+Your college is chosen when you matriculate (or sit Finals): Dr Penhallow asks which has offered you a
+place (Founders', Orrin or Lantern), and an older save is asked the next time you speak to her. Your
+tutorial partner is in your college. Every scholar's name carries their college ("Mr Quill, Orrin"),
+the first time you speak to each one says something about your college and theirs, a college's own
+lore says "Your college", and your rooms are up a staircase in its quad: a free bed. **The lecturers
+after graduation:** each of the eight is in their rooms in their college (Founders' and Orrin and All
+Absent's quads, Lantern's), with talk about their element's district of Corvanthe and one commission
+(4 spill of their element for 30 shillings). The guides point the way to your rooms and to theirs.
+Wanted: a college staircase doorway piece (the doors are unmarked for now).
 
 ### The cast of the Year
 

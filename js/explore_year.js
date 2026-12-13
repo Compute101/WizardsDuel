@@ -1175,7 +1175,7 @@
   function talkTutorial(n, api) {
     const y = Y(api),
       P = partnerName(api),
-      D = 'The Senior Tutor (Dr Penhallow)',
+      D = "The Senior Tutor (Dr Penhallow, Founders')",
       t = term(api);
     if (tutorialDue(api) && y.plot.met && api.chars.partner) {
       runTutorial(api);
@@ -1219,13 +1219,16 @@
         home: up(api.homeElem() || 'arcane'),
         pe: up(partnerElem(api)),
         plot: y.plot,
-        winks: (y.winks && y.winks.wins) || 0
+        winks: (y.winks && y.winks.wins) || 0,
+        // what you've read in the Library: a book that fits the essay gets a word in the next tutorial
+        read: id => (api.booksRead ? api.booksRead() : []).includes(id),
+        readAny: re => (api.booksRead ? api.booksRead() : []).some(id => re.test(id))
       },
-      script = TUTORIALS[t] && TUTORIALS[t](c);
+      script = TUTORIALS[t] && TUTORIALS[t](c).filter(Boolean);
     if (!script) return;
     tutRunning = true;
     const who = {
-      T: ['The Senior Tutor (Dr Penhallow)', PEOPLE.tutorRoom.face],
+      T: ["The Senior Tutor (Dr Penhallow, Founders')", PEOPLE.tutorRoom.face],
       P: [c.P + ' Ashby', (api.chars.partner && api.chars.partner.face) || null],
       N: ["Dr Penhallow's Rooms", null]
     };
@@ -1284,6 +1287,135 @@
   }
   const WORK = { work: true },
     DONE = { done: true };
+  // Reading round the essay (optional, the user's choice over a graded reading list): a Remnant or
+  // Cabinet book that fits the essay title gets a few lines in the next tutorial. The first that fits, in
+  // order; nothing if you've read none of them. Term 1 has no essay yet, so it's the Statutes' own books.
+  const READING = {
+    1: [
+      [
+        'W2',
+        c => [
+          [
+            'T',
+            '"You\'ve read the Commentary, I see. You have the look." A dry glance. "The second hand in the margin, the one that says nobody understood it and everybody voted for it, is mine. I was angrier then."'
+          ],
+          ['P', '"You wrote in a library book?"'],
+          ['T', '"I wrote the library."']
+        ]
+      ],
+      [
+        'W7',
+        c => [
+          [
+            'T',
+            '"Mr Quill tells me you found Orrin\'s letter in the Remnant." Her voice changes, very slightly. "\'Be so careful it bores you.\' He meant it as a joke, I think. We built a university on it."'
+          ]
+        ]
+      ],
+      [
+        /^[GS]\d/,
+        c => [
+          [
+            'T',
+            '"Mr Quill says you\'ve been up in the Cabinet, reading about places that aren\'t on any list." Approval, almost. "Good. That\'s the reading that sticks."'
+          ],
+          ['P', '"There\'s an upstairs?"']
+        ]
+      ]
+    ],
+    // the essay: "None that cannot be undone." Discuss.
+    2: [
+      [
+        'W7',
+        c => [
+          [
+            'T',
+            '"You ended your essay on Orrin\'s letter. Everyone quotes the drink at the Inkwell. Nobody, until you, quoted the end." She reads it off your pages: "\'Be so careful it bores you.\'"'
+          ],
+          ['P', '"That\'s the end? That\'s a terrible end."'],
+          ['T', '"It\'s the only good one."']
+        ]
+      ],
+      [
+        'W4',
+        c => [
+          [
+            'T',
+            '"You argued from On Opposites: that a working can be undone so long as somebody living can cast its opposite. Neat. And your proof, apparently, is ' +
+              c.P +
+              '."'
+          ],
+          ['P', '"I\'m a proof!"'],
+          ['T', '"You\'re a footnote. Sit down."']
+        ]
+      ],
+      [
+        'W2',
+        c => [
+          [
+            'T',
+            '"You leaned on the Commentary for the third Statute. Careful: half the margin in that copy is mine, and I was wrong at least twice." A pause. "Not about the third."'
+          ]
+        ]
+      ],
+      [
+        'W1',
+        c => [
+          [
+            'T',
+            '"You opened with the Founding minutes. \'That we will teach, and that we will be careful.\'" She almost smiles. "I took those minutes. It was a very short meeting. Nobody could think of anything else to say."'
+          ]
+        ]
+      ]
+    ],
+    // the essay: "Is spill a commodity, or a remains?"
+    3: [
+      [
+        'W5',
+        c => [
+          [
+            'T',
+            '"Your spill essay. You used the Roll of the Absent: a list of names, for an essay about crystals." She turns a page of it. "It was the right thing to use. It was not a comfortable thing to mark."'
+          ],
+          ['P', 'Quietly: "Clem\'s in volume nine. I checked."']
+        ]
+      ],
+      [
+        'W6',
+        c => [
+          [
+            'T',
+            '"You quoted On Echoes: \'you are, in the strict sense, interrupting someone.\' I\'ve thought about it all week." She sets your essay down. "I rather wish I hadn\'t."'
+          ],
+          ['P', '"Interrupting. I like that. Better than killing."']
+        ]
+      ],
+      [
+        'S1',
+        c => [
+          [
+            'T',
+            '"You went up to the Cabinet and read the geologists: spill as a mineral, like any other. A third answer. Mr Quill will be thrilled; nobody reads that shelf."'
+          ],
+          ['P', '"So it\'s a rock. Rocks don\'t have sisters."']
+        ]
+      ],
+      [
+        'L4',
+        c => [
+          [
+            'T',
+            '"You quoted On Quintessence. That book was in the Collegium. Where on earth did you read it?" She holds up a hand. "No. Don\'t tell me. I\'d have to tell the Proctors."'
+          ]
+        ]
+      ]
+    ]
+  };
+  function readingLine(c, t) {
+    for (const [id, f] of READING[t] || [])
+      if (typeof id === 'string' ? c.read(id) : c.readAny(id)) return f(c);
+    return [];
+  }
   // one per term; c: P (Wil / Nell), me, home and pe (your element and your partner's), plot, winks.
   // A step is [who, text] (T the Tutor, P your partner, N narration) or [who, text, [[choice, [steps]], …]]
   const TUTORIALS = {
@@ -1336,6 +1468,7 @@
         '"Now. You\'ll have seen the Statutes of Caution in every lodge. I drafted them, the first winter, in a borrowed room over a chandler\'s. No working larger than its maker. None without a witness. None that cannot be undone. None in the street. No Word not understood."\n\n"Somebody added a sixth in pencil. I have never found out who, and I have never rubbed it out."'
       ],
       ['P', "\"'Don't be clever.' Everyone knows that one.\""],
+      ...readingLine(c, 1),
       [
         'T',
         '"Everyone knows it. Nobody keeps it. Which brings me to why the two of you are sitting in the same room." She looks at you. "Do you know why we pair students as we do?"',
@@ -1431,6 +1564,7 @@
           ]
         ]
       ],
+      ...readingLine(c, 2),
       [
         'T',
         '"Today, quintessence. You\'ve seen Widow Coyle buy it by the ounce. The Bulldogs call it spill, the gleaners call it a living, the Laboratory calls it reagent."\n\n"What we know is this. The Word took the people of Corvanthe and wove them into the city\'s magic. Unmake an Echo and it walks home and is woven again. What comes away, the thing you sell, is the thread."'
@@ -1523,6 +1657,7 @@
           ]
         ]
       ],
+      ...readingLine(c, 3),
       [
         'T',
         '"The Word was spoken beneath the Collegium, and it did not know where to stop. It went out through the city like a wheel: fire one way and water opposite; air against earth; lightning against ice; arcane against dark. Eight districts, each soaked in one. In the middle, the Wound."\n\n"You\'ll see the edge of it on the Master\'s field trip. Cindergate. Stay with him."'

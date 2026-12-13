@@ -253,6 +253,29 @@
       size: [8, 6], // small, so the three of you sit close
       npcs: ['tutorRoom', 'tutPartner']
     },
+    // a lecturer's rooms in their college, once you've graduated (js/explore_colleges.js, DONS): the
+    // lecturer is added by build from the door's id (room:wrenford#don_<element>)
+    donRooms: {
+      name: "A Fellow's Rooms",
+      floor: 'w',
+      wall: 'panel',
+      back: [['bookcase2'], ['bookcase'], ['bookLadder']],
+      floor_: [['readingDesk'], ['rug'], ['bookPile'], ['rockingChair']],
+      open: true,
+      size: [9, 6],
+      npcs: []
+    },
+    // your own rooms in your college (js/explore_colleges.js, MY_ROOMS): a bed you can sleep in, free
+    collegeRoom: {
+      name: 'Your Rooms',
+      floor: 'w',
+      wall: 'panel',
+      back: [['wardrobe'], ['bookcase']],
+      floor_: [['bed'], ['readingDesk'], ['rug']],
+      open: true,
+      size: [8, 6],
+      npcs: []
+    },
     // under the Covered Market, a sewer culvert (sheet 24: brick floor, a channel down the left wall)
     undercroft: {
       name: 'The Undercroft',
@@ -1539,6 +1562,12 @@
       const p = spot(70, 80, 24) || centre;
       npcs.push({ role: type, x: p[0], y: p[1] });
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
+    } else if (type === 'collegeRoom') {
+      lore.rest = [
+        'Your Bed',
+        'A narrow college bed, a jug of water, and a scout who has already been in to tidy and has left a note: "Breakfast in Hall at eight. Gowns." It is free, and it is yours.'
+      ];
+      for (const o of objects) if (o[0] === 'bed' && !o[3].lore) o[3].lore = 'rest';
     } else if (type === 'safehouse' || type === 'inn' || type === 'wrenInn' || type === 'wayInn') {
       lore.rest = [
         type === 'safehouse' ? "The Keeper's Hearth" : type === 'wayInn' ? 'Bed and Board' : 'The Fire',
@@ -1556,7 +1585,8 @@
       for (const o of objects) if (o[0] === 'bed' && !o[3].lore) o[3].lore = 'rest';
     }
     // a fixed room's own people (the lecturer and examiner, the landlady and the winks players)
-    for (const role of D.npcs || []) {
+    const donOf = type === 'donRooms' && /#don_(\w+)$/.exec(spec.id);
+    for (const role of (D.npcs || []).concat(donOf ? ['don_' + donOf[1]] : [])) {
       const p = spot(70, 80, 24) || centre;
       npcs.push({ role, x: p[0], y: p[1] });
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
