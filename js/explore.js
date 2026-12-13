@@ -369,13 +369,15 @@
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
-    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
-    partner: { homes: ['wrenford'] }
+    partner: { homes: ['wrenford'] },
+    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
@@ -392,6 +394,7 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
+    thessaly: { elems: ['arcane', 'water'], sigs: ['arcaneweave'] }, // a shipping house's daughter; Enthral and Spellbind to learn
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
@@ -510,12 +513,15 @@
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
     const H = h && HOMES[h],
       taken = new Set();
-    npcs.forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
       const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
-      if (sp) {
+      if (H.tile) {
+        tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
+        ty = H.tile[1];
+      } else if (sp) {
         tx = Math.floor(sp[0] / T) + H.spot[1] + i;
         ty = Math.floor(sp[1] / T) + H.spot[2];
       } else {
@@ -2277,6 +2283,7 @@
           hp: x.hp,
           wizard: x.wizard,
           known: allyKnownFor(x),
+          comp: isCompanion(x),
           ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
@@ -4620,7 +4627,9 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
+      // a companion fights without the bodyguards it brings to a duel (Thessaly's stay at her gate): soloHp
+      const base = (isCompanion(a) && chars[a.key].soloHp) || chars[a.key].hp;
+      return lv ? Math.round(base * lv.hp) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];

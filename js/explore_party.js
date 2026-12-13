@@ -203,6 +203,62 @@
       ],
       march: ['None of these people asked for this. I know how that feels.']
     },
+    thessaly: {
+      wounded: [
+        'Don’t. I can see my own blood, thank you. Find an inn with clean sheets, and put the room on my account. I have no account. Put it on yours.',
+        'A Vellacourt does not fall over. A Vellacourt sits down with great dignity and stays sat until morning.'
+      ],
+      any: [
+        'Everything has a price, {name}. The trick is to find out what it is before the seller does.',
+        'You keep your purse on the left. So does every cutpurse’s favourite customer.',
+        'I don’t trust people. I trust what they want. It’s far more reliable.',
+        'Seven years I stood at that gate. You’d be surprised how much a city tells a woman it thinks has nothing left.'
+      ],
+      wrenford: [
+        'Scholars. They spend their lives finding out what things are worth, and never once ask the price.',
+        'A whole town that runs on credit and tea. Gilden would eat it in a week.',
+        'There’s a boy here called Ponder. If you see him, keep him talking. I’ll do the rest.'
+      ],
+      hollowmere: [
+        'Orme’s here, Ashcombe’s factor. He buys spill at five and sells it in Gilden at nine. I taught him that.',
+        'Every cart on the Ore Road stops here. Watch what they carry, and you know what Gilden will want next month.'
+      ],
+      road: [
+        'My father rode this road with forty wagons. I have one wizard and a pair of good boots. It’s a start.',
+        'Highwaymen are only merchants who skipped the paperwork.'
+      ],
+      ruins: [
+        'Corvanthe was the richest city in Albra. Look what it bought.',
+        'Someone owned every one of these houses. Somewhere there’s a ledger with all their names in it.',
+        'The gleaners call it spill. In Gilden we call it the only thing worth more than gold this year.'
+      ],
+      wound: [
+        'I have stood in front of the three great houses and not blinked. This is worse. Keep walking.',
+        'There’s no price on this. I’ve tried. That’s what frightens me.'
+      ],
+      drowned: [
+        'A drowned harbour. My father’s ships went down on a calm night, too. Don’t look at me like that.',
+        'Water keeps what it takes. Somewhere under all this, so does the Narrows.'
+      ],
+      elfhome: [
+        'The elves own nothing and want nothing. I can’t do business with them, and I can’t stop admiring it.',
+        'Not a coin in the whole wood. I keep reaching for my purse out of habit.'
+      ],
+      gilden: [
+        'Home. Smell that? Tar, fish and other people’s money.',
+        'Ashcombe’s bravos are watching us. Wave. It annoys them.',
+        'That counting-house used to be ours. So did that one. And that one. I keep a list.'
+      ],
+      anvilmoot: [
+        'Dwarves keep their accounts in stone. I like a people who mean it.',
+        'The Thane’s ore buys half of Gilden’s ships. He could buy the other half if anyone told him.'
+      ],
+      tavern: [
+        'The wine here is a crime. I’ll have two.',
+        'Listen to the next table, not ours. That’s how a Vellacourt drinks.'
+      ],
+      march: ['Wars are bad for trade, {name}. Unless you sell the swords. Someone always sells the swords.']
+    },
     // the Front Lines' companions (step 5): each act's ending decides who walks on with you
     fl_speaker: {
       wounded: [
@@ -327,6 +383,20 @@
       mine_3:
         'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.'
     },
+    thessaly: {
+      graduate: 'A graduate! Your credit just went up in every house in Gilden. Spend it before they notice.',
+      crew: 'You broke that crew and took their purse. Tidy. I’d have hired them afterwards, but tidy.',
+      forest_song:
+        'The elves sang for you. Songs are worth nothing in Gilden, and I’d still give a ship for one like that.',
+      forest_endures:
+        'The Moriquende stands. Quarrender will be furious: they had buyers lined up for that timber.',
+      forest_fallen: 'Elfhome. I’m sorry, {name}. Truly. I know what it is to watch a house fall.',
+      mine_2:
+        'A Hold of Renown. The Thane will send ore down the Ore Road with your name on the crates. Gilden pays for names.',
+      mine_3: 'A Wonder of the Anvilfells. Do you know what that’s worth? I do. I’ve done the sums twice.',
+      ashgrove:
+        'I heard about Ashgrove. A tutor who sold his students to the Wound. Some debts no one can collect.'
+    },
     partner: {
       graduate:
         'We did it! Well, you did it. I mostly turned up. But we did it. Drinks are on you, you’re the clever one.',
@@ -372,6 +442,11 @@
       '{name}! I was starting to think you’d found a better partner. You haven’t, have you?',
       'Mrs Pegg has me washing tankards for my keep. Please take me somewhere. Anywhere.',
       'I’ve been practising. Want to see? No, better not, not indoors.'
+    ],
+    thessaly: [
+      'You took your time. I’ve read every ledger in this street twice and started on the gutters.',
+      'Brask is excellent company, provided you like grunting. Get me out of here.',
+      'There you are. I have three rumours, two debts to collect and nothing to do. Shall we?'
     ],
     fl_speaker: [
       'You came back! The ancestors owe me a copper. I bet them.',
@@ -435,6 +510,10 @@
     durin: [
       'I’ve swung this staff enough to know what it’s missing. Time I learnt something new, {name}.',
       'Stone takes its time, and so do I, but I’m ready now. There’s a craft I could take up.'
+    ],
+    thessaly: [
+      'I’ve been watching how you spend your mana. I could spend mine better. Find me a teacher, {name}.',
+      'There’s a spell I want. I always know what I want. Now I need the time to learn it.'
     ],
     partner: [
       'I’ve been practising when you’re not looking. I think I’m ready for something new, {name}.',

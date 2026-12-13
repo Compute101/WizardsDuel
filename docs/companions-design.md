@@ -23,7 +23,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 - **The list:** `allies` in the Explore save, at most `MAX_ALLIES` (2): `{key, name, level, hp, wizard}`.
 - **Who joins:** a wounded gleaner found in a room (talk to them), **Sylvara** (the Moriquende's best ending, The
   Wood in Song), **Durin** (the Delve at a Hold of Renown or better), **Wil / Nell Ashby** (talked down in the
-  Year's finale), Rubi's **war badger** (lent at Anvilmoot, Badger-friend). A Favoured Gilden house's wizard rides
+  Year's finale), **Thessaly Vellacourt** (at her gate in Gilden, once a great house trusts you), Rubi's **war badger** (lent at Anvilmoot, Badger-friend). A Favoured Gilden house's wizard rides
   with you on a charter, for that job only.
 - **In fights:** they fight beside you, played by the AI: on the battlescape as your team (`allyUnits`, the team
   AI, your Captain's orders) and on the battle screen when seats allow. Wizards use their roster wheel (Wil / Nell
@@ -133,6 +133,11 @@ and `js/companion_talk.js` should pass these.
 - **Wil / Nell Ashby** (your tutorial partner, nineteen): quick, chatty, self-mocking, Wrenford slang (pies, Mum,
   "brilliant"). Cares about Clemency, their sister in the Wound, and about people being hurt for nothing. Never
   cruel, never pompous; goes quiet, not angry, when hurt. No pronouns in their lines (Wil or Nell by your choice).
+- **Thessaly Vellacourt** (the last of Gilden's fallen fourth house, young): cool, precise, dry wit; everything
+  as a deal, a price, a ledger or a debt ("I always pay my debts", "I keep a list"). Cares about her house's
+  name and finding who sank her father's fleet, and, though she'd never say so, about people who pay what they
+  owe. Never gushes, never begs, never raises her voice; shows a feeling by changing the subject or a short
+  "…Since the ships." Calls you "wizard" or by name, Durin "my dear dwarf" when amused.
 - **Malachar the Relentless** (Dominion battle-mage): clipped, cold, officer's register, "Captain"; respects
   results and contempt for softness. Never begs, never jokes warmly, never says he believes the Creed, only that
   it works.
@@ -351,13 +356,36 @@ down keeps theirs.
   line is a wrapped speech bubble over its speaker (`drawBanter`, the greetings' screen size, 230 px wide,
   2 s + 55 ms a character); it waits while a dialog is open or the party is hidden. `talked` (pair → done) and
   the last eight exchanges (`overheard`, shown in the satchel under Overheard) are saved. Threads so far:
-  Durin and Sylvara 5, Wil / Nell and Sylvara 3, Durin and Wil / Nell 3, Malachar and Corra 4, Wil / Nell and
+  Durin and Sylvara 5, Wil / Nell and Sylvara 3, Durin and Wil / Nell 3, Thessaly and each of Durin, Sylvara
+  and Wil / Nell 3, Malachar and Corra 4, Wil / Nell and
   Frederick 3, the Spirit-Speaker and Abner 3, Abner and Rue 3, Malachar and Frederick 3, Abner and Corra 2,
   Malachar and Abner 1, Frederick and Corra 1. Speakers may be `'you'` (a blue bubble over your wizard); none
   use it yet.
 - **Not yet:** interjections with choices at story moments, Warm companions asking to talk, quests unlocked by
   Warm (step 8), feuding pairs refusing to share a party.
 - Tests: `Explore._regard()`, `_approve(tag)`, `_waiting()`, `_banter()`, `_banterNow()`.
+
+## As built (Thessaly, December 2026)
+
+The user's call: three Albran companions weren't enough to leave replacements while two are busy, so Thessaly
+became the fourth.
+- **Joining:** at her chained gate on Gilden's Hill (`thessalyTalk` in `js/explore_gilden.js`): once any great
+  house's standing is Trusted (`THESS_JOIN` 6), she offers 🤝 Travel together: she'll learn more of the houses
+  riding with someone they let into their counting-rooms than standing at her gate. `quests.gilden.thessJoined`;
+  from then on her roster figure at the gate is absent (`absent`) and she's a companion like the others. The
+  journal says when she wants a word. Her own quest (`docs/gilden-design.md`, "Thessaly") is still open.
+- **Homes:** her gate (`HOMES.gilden`, a fixed `tile` beside the chain, which `placeWaiting` now takes as well as
+  a spawn) or the Wren's Nest.
+- **Her guards stay behind:** Brask and Oddny keep the chain on. Her duel HP (38) was cut for the two bodyguards
+  she brings; as a companion she fights without them at `soloHp` 57 (characters.json), the HP she had before
+  them (`exploreWizardCfg` drops `bodyguards` for a seat marked `comp`; `allyMax` reads `soloHp`).
+- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter), Arcane Weave; Enthral and Spellbind to
+  learn.
+- **Talk:** place lines, deeds (she may join before Finals, so she has `graduate` and `ashgrove` lines),
+  waiting, ready-to-learn (`js/explore_party.js`); tastes (crews, the Delve's fame, a fortune not wasted: she
+  likes the Heart slain or bound and minds it sealed, pulling against Durin and Sylvara; truce and open-gaol
+  endings, not the chains), reactions, gifts (arcane and water spill, ale), leaving, sulking, coming back, and
+  banter threads with Durin 3, Sylvara 3 and Wil / Nell 3 (`js/companion_talk.js`).
 
 ## Answered (December 2026)
 

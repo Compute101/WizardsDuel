@@ -79,6 +79,26 @@
       fl_opengaol: 1,
       fl_wardbreaker: 1
     },
+    // Thessaly weighs everything as a merchant would: a fortune buried or burnt is a sin, a war that closes
+    // a market is bad business, cruelty for its own sake is a waste. She pulls against Durin and Sylvara on the
+    // Heart (heartsilver is worth a fleet).
+    thessaly: {
+      crew: 1,
+      graduate: 1,
+      forest_fallen: -1,
+      mine_2: 1,
+      mine_3: 2,
+      heart_slain: 1,
+      heart_bound: 1,
+      heart_sealed: -1, // you buried a fortune
+      fl_chains: -1,
+      fl_newchains: -1,
+      fl_truce: 1, // markets open
+      fl_turncoat: 1,
+      fl_opengaol: 1,
+      fl_wardbreaker: 1,
+      fl_concord: 1
+    },
     mal: {
       zeal: 1,
       mercy: -1,
@@ -134,6 +154,13 @@
       mercy: ['Yes! That’s more like it.', 'Thank you. Really.'],
       up: ['Knew you had it in you.'],
       down: ['I don’t like this, {name}.']
+    },
+    thessaly: {
+      heart_sealed: ['You sealed a fortune in a hole. I shall try not to think about it. I shall fail.'],
+      heart_slain: ['Heartsilver. Do you know what Gilden will pay for heartsilver? I do.'],
+      fl_truce: ['A truce. Markets open again. That was the clever choice.'],
+      up: ['Shrewd, {name}.', 'A good investment.'],
+      down: ['Poor business.', 'That will cost you, and not in coin.']
     },
     mal: {
       zeal: ['Good. You’re learning.', 'Clean. The Prefect will hear of it, and so will I.'],
@@ -212,6 +239,13 @@
         'I’m keeping this. Forever. Or till Tuesday.'
       ]
     },
+    thessaly: {
+      likes: ['spill:arcane', 'spill:water', 'ale'],
+      thanks: [
+        'For me? I shall have it valued. Not to sell it. I like to know what people think I’m worth.',
+        'Quintessence. You do know how to talk to a Vellacourt.'
+      ]
+    },
     mal: {
       likes: ['spill:dark', 'spill:fire'],
       thanks: ['A trophy. Good. You understand me better than the Prefect does.']
@@ -241,6 +275,8 @@
     durin:
       'That’s it. I’m off. You know where the Anvilfells are, if you ever want to say sorry like a dwarf.',
     partner: 'I’m going back to Wrenford. Don’t follow me. Not yet.',
+    thessaly:
+      'Our arrangement is at an end, {name}. I’ll be at my gate in Gilden, where people at least lie to me politely.',
     mal: 'I serve results, Captain, and you have stopped producing them. Find me at camp when you remember how.',
     frederick: 'You bore me. I shall wait at camp for someone who doesn’t.',
     fl_speaker: 'I cannot sing beside you any more. I will be at the camp, listening for a better song.',
@@ -254,12 +290,14 @@
     sylvara: ['I am still angry, {name}. Trees are slow to forgive. So am I.'],
     durin: ['Still sore, wizard. A grudge wants settling, not ignoring.'],
     partner: ['Not yet. I’m still thinking about it.'],
+    thessaly: ['I keep a list, {name}. You are on it. Not the good one.'],
     any: ['Not yet, Captain.', 'I’m not ready to walk with you again.']
   };
   const BACK = {
     sylvara: 'Very well. The wood forgives, in time. So do I.',
     durin: 'Grudge settled. Don’t make me open another.',
     partner: 'Fine. Fine! But you’re buying the pies.',
+    thessaly: 'Very well. The debt is written off. I never write off a debt twice.',
     any: 'All right. Let’s go.'
   };
 
@@ -387,6 +425,121 @@
         ['partner', 'Did you see that? I hit it first!'],
         ['durin', 'You hit it second. I hit it first, then you hit it, then it fell over from the shame.'],
         ['partner', 'I’m counting it.']
+      ]
+    },
+    // Thessaly and Durin: paper money and honest scales
+    {
+      a: 'durin',
+      b: 'thessaly',
+      lines: [
+        [
+          'thessaly',
+          'Stonedeep sells its ore to Ashcombe at four shillings the hundredweight. You could get six.'
+        ],
+        ['durin', 'Ashcombe’s scales are honest. Four on an honest scale beats six on a crooked one.'],
+        ['thessaly', 'There are no honest scales in Gilden, Durin.'],
+        ['durin', 'Then I’ll bring my own.']
+      ]
+    },
+    {
+      a: 'durin',
+      b: 'thessaly',
+      when: { place: ['gilden'] },
+      lines: [
+        ['durin', 'Paper money. They hand you paper and call it silver.'],
+        ['thessaly', 'They hand you a promise and call it paper. The silver is in a vault on the Hill.'],
+        ['durin', 'And whose vault?'],
+        ['thessaly', 'That, my dear dwarf, is the only question in Gilden worth asking.']
+      ]
+    },
+    {
+      a: 'durin',
+      b: 'thessaly',
+      when: { after: 'fight' },
+      lines: [
+        ['thessaly', 'You stood between me and that blade.'],
+        ['durin', 'Aye. You owe me.'],
+        ['thessaly', 'I always pay my debts.'],
+        ['durin', 'I know. That’s why I did it.']
+      ]
+    },
+    // Thessaly and Sylvara: the price of everything and the value of nothing, or the other way round
+    {
+      a: 'sylvara',
+      b: 'thessaly',
+      lines: [
+        ['thessaly', 'What is a Heart Tree worth, Sylvara? Roughly.'],
+        ['sylvara', 'Everything. Nothing. It is not for sale.'],
+        ['thessaly', 'Everything is for sale. Some things are just very expensive.'],
+        [
+          'sylvara',
+          'Then you will never be able to afford it, and neither will anyone else. That is how we keep it.'
+        ]
+      ]
+    },
+    {
+      a: 'sylvara',
+      b: 'thessaly',
+      when: { night: true },
+      lines: [
+        ['sylvara', 'You do not sleep well.'],
+        ['thessaly', 'I sleep perfectly. I simply do it with one eye open.'],
+        ['sylvara', 'Since the ships?'],
+        ['thessaly', '…Since the ships.'],
+        ['sylvara', 'Then I will keep watch, and you may close the other one.']
+      ]
+    },
+    {
+      a: 'sylvara',
+      b: 'thessaly',
+      when: { place: ['gilden'] },
+      lines: [
+        ['sylvara', 'Every ship in this harbour was a forest once.'],
+        [
+          'thessaly',
+          'And every forest is a fleet that hasn’t been cut yet. We are not going to agree, are we?'
+        ],
+        ['sylvara', 'No. But you said it gently. That is a start.']
+      ]
+    },
+    // Thessaly and Wil / Nell: a gleaner's child and a fallen noble
+    {
+      a: 'partner',
+      b: 'thessaly',
+      lines: [
+        ['partner', 'So you’re a noble? Like, a proper one? With a palace?'],
+        ['thessaly', 'I have a palace. It has a chain on the gate and nobody in it.'],
+        ['partner', 'That’s still more palace than me.'],
+        ['thessaly', 'For now, {partner}. Everything is for now.']
+      ]
+    },
+    {
+      a: 'partner',
+      b: 'thessaly',
+      when: { place: ['tavern', 'road'] },
+      lines: [
+        ['thessaly', 'You sold spill for Widow Coyle at four shillings.'],
+        ['partner', 'How do you know that?'],
+        ['thessaly', 'I know everything that crosses a ledger. She sold it on for eight.'],
+        ['partner', 'She WHAT?'],
+        ['thessaly', 'Welcome to commerce.']
+      ]
+    },
+    {
+      a: 'partner',
+      b: 'thessaly',
+      when: { place: ['drowned', 'wound', 'ruins'] },
+      lines: [
+        [
+          'partner',
+          'You lost your family’s ships. I lost my sister in here. Do you ever stop thinking about it?'
+        ],
+        ['thessaly', 'No.'],
+        ['partner', 'Oh.'],
+        [
+          'thessaly',
+          'But you learn to think about it while doing something useful. Come on. We’re looking for her too.'
+        ]
       ]
     },
     // Malachar and Corra: he'd have hanged her

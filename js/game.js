@@ -8098,8 +8098,16 @@ function exploreWizardCfg(f) {
   // the others leave the wheel, so their sectors cast the plain spell
   if (f.known && f.known.sigs)
     cfg.spells = (base.spells || []).filter(s => !s.el || f.known.sigs.includes(s.id));
+  // an Explore companion (comp) fights without the bodyguards it brings to a duel (Thessaly's stay at her
+  // gate in Gilden), at its `soloHp`, the HP it had before they were added
+  let hp = base.hp;
+  if (f.comp && base.bodyguards) {
+    delete cfg.bodyguards;
+    hp = base.soloHp || base.hp;
+    cfg.hp = hp;
+  }
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
-  if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
+  if (lv && hp) cfg.hp = Math.round(hp * lv.hp);
   return cfg;
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone

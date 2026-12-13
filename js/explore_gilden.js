@@ -597,6 +597,8 @@
   // a roster wizard isn't here if you're playing them
   function absent(n, api) {
     const P = PEOPLE[n.role];
+    // Thessaly once she's joined you: she's in your party, or waiting at her gate as a companion (explore.js)
+    if (n.role === 'thessaly' && g(api).thessJoined) return true;
     return !!(P && P.roster && api.wizKey() === P.roster);
   }
 
@@ -1319,35 +1321,76 @@
   }
 
   // ── Thessaly: the last of the Vellacourts. Her quest is open (docs/gilden-design.md, "Thessaly"). ──
+  // She joins you as a companion (docs/companions-design.md) once one of the great houses trusts you (THESS_JOIN):
+  // she'll learn more of their counting-rooms riding with someone they let in than standing at her gate. Brask
+  // and Oddny stay to keep the chain on, so she fights without them (soloHp in characters.json).
+  const THESS_JOIN = 6; // Trusted with any house
+  const thessReady = api => HKEYS.some(h => stand(api, h) >= THESS_JOIN);
+  function thessJoin(n, api) {
+    const s = g(api);
+    s.thessJoined = true;
+    api.save();
+    api.dialog(
+      title(n, api),
+      '"Then we have an arrangement." She takes off one glove, finger by finger, and offers her hand like a contract. "Brask, Oddny: the gate. If anyone so much as looks at the chain, you have my permission to be rude." The Varg grunts; Oddny salutes with her halberd.\n\n"I can pay them to stand still. On the road they cost double, and you, wizard, cost nothing at all." A cool smile. "Don\'t look so pleased. Nothing is free. I simply haven\'t sent you the bill."',
+      [
+        {
+          label: 'Welcome aboard',
+          fn: () => {
+            api.addAlly({ key: 'thessaly', wizard: true, name: 'Thessaly' });
+            api.toast('Thessaly Vellacourt joins your companions.');
+            api.save();
+          }
+        }
+      ]
+    );
+  }
   function thessalyTalk(n, api) {
     const s = g(api),
       first = !s.metThess;
     s.metThess = true;
     api.save();
     const ponderMet = !!(api.quest('met') || {}).ponder;
+    const ready = thessReady(api);
+    const choices = [];
+    if (ready)
+      choices.push({
+        label: '🤝 Travel together',
+        fn: () =>
+          api.dialog(
+            title(n, api),
+            '"' +
+              HOUSES[HKEYS.filter(h => stand(api, h) >= THESS_JOIN)[0]].name +
+              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger. \"I've stood at this gate for seven years waiting for someone the houses would let in. I'd rather not stand here an eighth. Take me with you: on charters, on the road, wherever your business goes. I'll be listening while you're fighting.\"",
+            [{ label: '🤝 Come with me', fn: () => thessJoin(n, api) }, { label: 'Not yet' }]
+          )
+      });
+    choices.push(
+      {
+        label: '📜 What happened to your house?',
+        fn: () =>
+          api.dialog(
+            title(n, api),
+            '"Every ship we had, one night, in a calm sea. Nobody drowns a whole fleet by accident." She doesn\'t say who. "Ashcombe bought our quay. Varenne bought our ships\' names and sailed new hulls under them. Quarrender bought our debts, which was the cleverest of the three. One of them did it. Possibly all of them. I mean to know which, and then I mean to have it all back." A cool smile. "When you\'ve earned enough of their trust to be let into their counting-rooms, come and see me. I\'ll have work for you."',
+            [{ label: 'Good luck' }]
+          )
+      },
+      { label: 'Good day' }
+    );
     api.dialog(
       title(n, api),
       (first
         ? 'A young woman in a gold-threaded gown, not a hair out of place, standing outside a chained gate as if she owned it. She does. "Thessaly Vellacourt. Of House Vellacourt, which you won\'t find in the Golden Ledger: somebody cut us out with a razor." She glances at the chain. "Seven years ago we were the fourth great house of Gilden. Then my father\'s ships went down in one night, all of them, and by morning the other three had our debts, our quay and our name. I have kept two things. This gate, and a list."'
-        : 'Thessaly is reading a ledger that isn\'t hers, upside down, from across the street. "Still here, wizard? Good."') +
+        : ready
+          ? 'Thessaly looks up from a ledger that isn\'t hers. "Wizard. I hear a great house has started to trust you. Come here, we should talk."'
+          : 'Thessaly is reading a ledger that isn\'t hers, upside down, from across the street. "Still here, wizard? Good."') +
         (s.done && first
           ? ' "You\'ve been riding charters for the houses. I know: I know everything that crosses Pollock\'s ledger. That makes you useful."'
           : '') +
         (ponderMet
           ? ' Her eyes narrow. "You were at Wrenford. Did you meet a boy there called Ponder? He has something of mine. Tell him I\'m coming for it."'
           : ''),
-      [
-        {
-          label: '📜 What happened to your house?',
-          fn: () =>
-            api.dialog(
-              title(n, api),
-              '"Every ship we had, one night, in a calm sea. Nobody drowns a whole fleet by accident." She doesn\'t say who. "Ashcombe bought our quay. Varenne bought our ships\' names and sailed new hulls under them. Quarrender bought our debts, which was the cleverest of the three. One of them did it. Possibly all of them. I mean to know which, and then I mean to have it all back." A cool smile. "When you\'ve earned enough of their trust to be let into their counting-rooms, come and see me. I\'ll have work for you."',
-              [{ label: 'Good luck' }]
-            )
-        },
-        { label: 'Good day' }
-      ]
+      choices
     );
   }
 
@@ -1436,7 +1479,12 @@
           (s.lost ? ', ' + s.lost + ' lost' : '') +
           '.'
       );
-    if (s.metThess) out.push('Thessaly Vellacourt wants work done once the houses trust you.');
+    if (s.metThess && !s.thessJoined)
+      out.push(
+        HKEYS.some(h => (s.st[h] || 0) >= THESS_JOIN)
+          ? 'A great house trusts you now: Thessaly Vellacourt wants a word at her gate.'
+          : 'Thessaly Vellacourt wants work done once a great house trusts you.'
+      );
     if (s.narrows && s.narrows.runs)
       out.push(
         'The Narrows: ' +
