@@ -2935,6 +2935,7 @@
     remnant: 'Enter the Remnant Library',
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
+    tutorRooms: "Up Staircase III (Dr Penhallow's rooms)",
     wenna: "Knock at Wenna's Bakehouse",
     lamplighter: "Knock at the Lamplighter's House",
     thaneHall: 'Enter the Great Gate'
@@ -3014,7 +3015,7 @@
           scale: d.scale || 0.45, // big enough to spot from across a square
           yearDoor: true
         };
-        if (rects.trapdoor) {
+        if (rects.trapdoor && !d.noMark) {
           loadAtlas(rects.trapdoor[4]); // its sheet isn't one the map itself uses, so it was never drawn
           objs.push(mark);
           bridges.push(mark);
@@ -3617,6 +3618,19 @@
     },
     wizPos: () => ({ x: wiz.x, y: wiz.y, face: wiz.face, glow: wizGlow }),
     passTime: m => addTime(m),
+    // fade to black, do fn (time passing off stage: a tutorial's hour), hold, fade back in
+    fadeThrough: (fn, ms) =>
+      fade(true).then(
+        () =>
+          new Promise(res =>
+            setTimeout(() => {
+              if (fn) fn();
+              fade(false);
+              res();
+            }, ms || 600)
+          )
+      ),
+    dialogOpen: () => !el.say.hidden,
     sleep: f => {
       const t = sleep(
         typeof f === 'string'

@@ -647,6 +647,18 @@ enough that its founders (the scholars who were away on the day) still teach the
 rung for the dead every night, and the grief is still raw, which is what the villain runs on. Mages
 live long (the intro says so), so the Fellows haven't aged much since.
 
+### Tutorials
+
+Once a term you and your partner see Dr Penhallow in her rooms (Staircase III, Founders' Quad): a short
+cutscene, not a task. A little talk with a choice or two (they change only what's said), a piece of
+lore, "Right. Let's get to the work.", and an hour later you come down with next term's essay title.
+Michaelmas: the Statutes of Caution, and why partners are opposites (each can always undo the other's
+working: the third Statute in a gown). Hilary: what spill is (the thread that comes away when an Echo
+is unwoven, or only magic?), and Dr Ashgrove asking whether anyone kept Orrin's papers. Trinity: the
+Word going out through the city like a wheel, and the partner asking whether it could be undone.
+Considered and left for now: essays you research in the Library and are marked on in the next
+tutorial (the user worried it could be boring). Built: `TUTORIALS` in `js/explore_year.js`.
+
 ### The cast of the Year
 
 **Your tutorial partner: Wil Ashby** if you're playing a woman, **Nell Ashby** if a man (same

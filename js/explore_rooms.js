@@ -242,6 +242,17 @@
       size: [17, 10],
       npcs: []
     },
+    // Dr Penhallow's rooms, up Staircase III in Founders' Quad: the term's tutorial (js/explore_year.js)
+    tutorRooms: {
+      name: "Dr Penhallow's Rooms",
+      floor: 'w',
+      wall: 'panel',
+      back: [['bookcase2'], ['bookcase'], ['wineRack']],
+      floor_: [['readingDesk'], ['rug'], ['rockingChair'], ['bookPile']],
+      open: true,
+      size: [8, 6], // small, so the three of you sit close
+      npcs: ['tutorRoom', 'tutPartner']
+    },
     // under the Covered Market, a sewer culvert (sheet 24: brick floor, a channel down the left wall)
     undercroft: {
       name: 'The Undercroft',

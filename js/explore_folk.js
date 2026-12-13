@@ -1404,7 +1404,11 @@
                 : "You're ready for " +
                   (yt === 3 ? 'Finals' : 'Collections') +
                   '. Professor Thorley, in the Examination Schools.') +
-              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character." Back to the book. "Hurry is how we got here. But do get on."',
+              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character."' +
+              (Year().tutorialDue(api)
+                ? ' "And I\'ll see you and your partner for a tutorial this term: my rooms, Staircase III, in the corner there."'
+                : '') +
+              ' Back to the book. "Hurry is how we got here. But do get on."',
             [sitFinals(), { label: 'Thank you' }].filter(Boolean)
           );
           return;
