@@ -79,7 +79,7 @@
   // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
   // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
   // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
-  // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
+  // lone ruffians (halberdiers gone bad; his "evil boxers", but never called that in the game; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set([
@@ -1856,6 +1856,58 @@
     k => 'sprites/folk/peasant_' + k + '.png'
   );
   const GREET = ['Morning!', 'Good day.', 'Afternoon.', 'Lovely day.', 'Mind your step.']; // a map's own `greet` lines replace these
+  // Who walks a map: the peasants, unless its stroll.folk names a crowd here. Each person is a placeholder
+  // (js/placeholders.js) that uses its real art once it's drawn; till then a stand-in sprite, or (`paint`)
+  // a figure painted from the hero creator's bases of that sex (ExploreHero), so the crowd isn't all twins.
+  // `h` is their height against a wizard's (dwarves stand as tall as Durin); `w` how common each one is.
+  const STROLL_FOLK = {
+    dwarf: {
+      h: 0.72,
+      people: [
+        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3 },
+        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2 },
+        { ph: 'am_walk_merchant', paint: 'm', w: 2 },
+        { ph: 'am_walk_carter', paint: 'm', w: 2 },
+        { ph: 'am_walk_wife', paint: 'f', w: 2 },
+        { ph: 'am_walk_crafter', paint: 'f', w: 2 },
+        // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
+        { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
+        { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
+      ]
+    }
+  };
+  const strollCrowd = {}; // folk kind → [{src, w}] once ready (prepStrollFolk)
+  async function prepStrollFolk(kind) {
+    const F = STROLL_FOLK[kind];
+    if (!F || strollCrowd[kind]) return;
+    const PH = window.Placeholders,
+      H = window.ExploreHero;
+    if (PH) await PH.probe(F.people.map(p => p.ph)).catch(() => {});
+    const out = [];
+    for (const p of F.people) {
+      let src = PH && PH.real(p.ph);
+      if (!src && p.paint && H)
+        try {
+          const look = await H.randomHero({ race: 'dwarf', sex: p.paint });
+          src = (await H.def(H.avoidLook(look, hero))).sprite;
+        } catch (e) {
+          console.warn('stroller', p.ph, e);
+        }
+      src = src || p.standIn || 'sprites/folk/hm_smith.png';
+      out.push({ src, w: p.w || 1, h: p.h || F.h });
+    }
+    strollCrowd[kind] = out;
+  }
+  // who walks next: {src, h} (h their height against a wizard's)
+  function strollPick() {
+    const kind = MAP.stroll && MAP.stroll.folk,
+      L = kind && strollCrowd[kind];
+    if (!L || !L.length)
+      return { src: STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)], h: 1 };
+    let q = Math.random() * L.reduce((a, p) => a + p.w, 0);
+    for (const p of L) if ((q -= p.w) < 0) return p;
+    return L[0];
+  }
   let strollers = [],
     strollT = 0;
   function nearestRoad(x, y) {
@@ -1880,7 +1932,8 @@
     return doors.filter(d => (!d.spec || !d.spec.fixed) && d.x < mx);
   }
   function newStroller(atDoor) {
-    const ds = strollDoors();
+    const ds = strollDoors(),
+      who = strollPick();
     let x,
       y,
       door = null;
@@ -1896,14 +1949,14 @@
     const s = {
       x,
       y,
-      img: imgOf(STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)]),
+      img: imgOf(who.src),
       face: Math.random() < 0.5 ? 1 : -1,
       walk: Math.random() * 6,
       moving: false,
       path: null,
       wait: Math.random() * 2,
       speed: STROLL.speed[0] + Math.random() * (STROLL.speed[1] - STROLL.speed[0]),
-      h: WIZ_H * (0.92 + Math.random() * 0.1),
+      h: WIZ_H * who.h * (0.92 + Math.random() * 0.1),
       home: null,
       fade: atDoor ? 0 : 1,
       greet: null,
@@ -1922,23 +1975,37 @@
     const mx = strollMax();
     strollRoads = roadList.filter(r => (r % COLS) * T + T / 2 < mx);
     if (!strollRoads.length) return;
-    const n = Math.round(strollN() * (1 - darkness()));
+    strollDark = darkness();
+    const n = strollWant();
     for (let i = 0; i < n; i++) strollers.push(newStroller(false));
   }
+  // how many should be out: all by day, none once it's properly dark (indoors by about half past seven,
+  // out again from about a quarter to six); the old 1 − darkness left some walking about well into the night
+  const strollWant = () => Math.round(strollN() * Math.max(0, Math.min(1, 1 - darkness() * 1.6)));
+  const STROLL_HOME_MS = 20000; // one still out this long after being sent home slips away (fades out)
+  let strollDark = 0; // darkness when the crowd was last counted: a jump (sleep, a story's clock) recounts at once
   function updateStrollers(dt) {
     if (!strolls() || !strollRoads.length) {
       strollers = [];
       return;
     }
     // how many should be out: fewer as the light goes; the extra ones head home, new ones come out of doors
+    if (Math.abs(darkness() - strollDark) > 0.3 && !(FieldB && FieldB.active())) {
+      spawnStrollers(); // the clock jumped (a night's sleep, a story's evening): the street as it should be now
+      return;
+    }
     strollT -= dt;
     if (strollT <= 0) {
       strollT = 1.5 + Math.random() * 2;
-      const want = Math.round(strollN() * (1 - darkness())),
+      strollDark = darkness();
+      const want = strollWant(),
         out = strollers.filter(s => !s.home);
-      if (out.length > want) {
-        const s = out[Math.floor(Math.random() * out.length)],
+      // everyone over the count heads home at once (one at a time left the street busy long after dark)
+      for (let k = out.length - want; k > 0; k--) {
+        const s = out.splice(Math.floor(Math.random() * out.length), 1)[0],
           ds = strollDoors();
+        s.homeBy = performance.now() + STROLL_HOME_MS;
+        s.speed *= 1.3; // hurrying home
         if (ds.length) {
           const d = ds.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
           s.home = d;
@@ -1948,10 +2015,16 @@
           s.path.push({ x: d.x, y: d.y });
           s.wait = 0;
         } else s.home = { x: s.x, y: s.y };
-      } else if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
+      }
+      if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
     }
     const now = performance.now();
     for (const s of strollers) {
+      if (s.home && now > s.homeBy) {
+        s.fade -= dt * 1.5; // too far from a door: slips away down a side lane
+        if (s.fade <= 0) s.gone = true;
+        continue;
+      }
       s.fade = Math.min(1, s.fade + dt * 1.5);
       if (s.greet && now - s.greetAt > 2600) s.greet = null;
       const dw = Math.hypot(wiz.x - s.x, (wiz.y - s.y) * 1.3);
@@ -2482,7 +2555,9 @@
       : party
         ? 'A rival crew!'
         : a.e.kid
-          ? 'Evil boxers!'
+          ? groups.length > 1
+            ? 'Ruffians!'
+            : 'A ruffian!' // the boy calls them evil boxers; in the game they're ruffians
           : groups.length > 1
             ? groups.length + ' Echo groups close in!'
             : 'Echoes!';
@@ -2863,7 +2938,7 @@
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
       purse += KID_BOXER_PAY;
-      toast('⚔️ Knocked down! +' + Money.say(KID_BOXER_PAY));
+      toast('⚔️ The ruffian is knocked down! +' + Money.say(KID_BOXER_PAY));
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
@@ -4480,6 +4555,7 @@
       );
       return;
     }
+    if (isKid() && window.ExploreRoad && ExploreRoad.kidTalk && ExploreRoad.kidTalk(n, folkApi)) return; // the inns' junior games
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: '👋 Bye!' }
@@ -5594,6 +5670,8 @@
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
+      if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
+      if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       setupMap(data);
       prefetchAround(data);
       {
@@ -5907,11 +5985,13 @@
       ':' +
       (m < 10 ? '0' : '') +
       m +
-      (up >= AWAKE.drain
-        ? ', exhausted: it will cost you HP'
-        : up >= AWAKE.tired
-          ? ', too tired to cast'
-          : '')
+      (isKid()
+        ? ''
+        : up >= AWAKE.drain
+          ? ', exhausted: it will cost you HP'
+          : up >= AWAKE.tired
+            ? ', too tired to cast'
+            : '')
     );
   };
   const kidBarredLoc = l => isKid() && (l.id === 'corvanthe' || (!!l.map && kidBarredMap(l.map)));
@@ -5925,6 +6005,9 @@
     if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
     worldMode = mode;
     worldOpen = true;
+    worldZoom = 1;
+    worldPtrs.clear();
+    worldDrag = null;
     inkStart = new Map(); // a drawing cut short starts again
     keys.clear();
     target = null;
@@ -6246,7 +6329,13 @@
       return;
     }
     // an inn on the road: you come in at the side you came from
-    const spawn = stop.kind === 'inn' ? (from && from.x < stop.x ? 'west' : 'east') : stop.spawn;
+    // (a town with several roads in names the gate for each: `arrive` in maps/world.json)
+    const spawn =
+      stop.kind === 'inn'
+        ? from && from.x < stop.x
+          ? 'west'
+          : 'east'
+        : (from && stop.arrive && stop.arrive[from.id]) || stop.spawn;
     worldBusy = true;
     fade(true).then(() => {
       worldBusy = false;
@@ -6509,14 +6598,19 @@
   // The parchment (world.w × world.h) is drawn at the scale WORLD_VIEW of it would fit the screen, so it's
   // bigger than the screen: drag it (or wheel it) about. worldView is the world point at the screen's centre.
   let worldView = null,
-    worldDrag = null;
+    worldDrag = null,
+    worldZoom = 1; // × the usual fit: pinch, wheel or the + / − buttons; reset each time the map opens
+  const WORLD_ZOOM_MAX = 2.5,
+    worldPtrs = new Map(); // fingers down on the map, for the pinch
   const worldDims = () => [world.w || 1000, world.h || 700];
   const WORLD_VIEW = [800, 560]; // how much of the parchment fills the screen (the rest scrolls)
   function worldFit() {
     const w = el.worldCv.clientWidth,
       h = el.worldCv.clientHeight,
       [WW, WH] = worldDims();
-    const s = Math.max(Math.min(w / WORLD_VIEW[0], h / WORLD_VIEW[1]), Math.min(w / WW, h / WH));
+    const base = Math.max(Math.min(w / WORLD_VIEW[0], h / WORLD_VIEW[1]), Math.min(w / WW, h / WH)),
+      sMin = Math.min(w / WW, h / WH),
+      s = Math.max(sMin, Math.min(base * WORLD_ZOOM_MAX, base * worldZoom));
     if (!worldView) worldView = { cx: WW / 2, cy: WH / 2 };
     const axis = (len, full, c) => {
       const m = full * s;
@@ -6531,34 +6625,96 @@
     worldView.cx = Math.max(f.w / 2 / f.s, Math.min(WW - f.w / 2 / f.s, worldView.cx - dx / f.s));
     worldView.cy = Math.max(f.h / 2 / f.s, Math.min(WH - f.h / 2 / f.s, worldView.cy - dy / f.s));
   }
+  // zoom by `k` about a point on screen (client px), keeping the parchment under it still
+  function worldZoomAt(k, cx, cy) {
+    const f0 = worldFit(),
+      b = el.worldCv.getBoundingClientRect(),
+      sx = cx == null ? f0.w / 2 : cx - b.left,
+      sy = cy == null ? f0.h / 2 : cy - b.top,
+      px = (sx - f0.ox) / f0.s,
+      py = (sy - f0.oy) / f0.s;
+    const base = f0.s / worldZoom,
+      [WW, WH] = worldDims(),
+      sMin = Math.min(f0.w / WW, f0.h / WH);
+    worldZoom = Math.max(sMin / base, Math.min(WORLD_ZOOM_MAX, worldZoom * k));
+    const s = Math.max(sMin, Math.min(base * WORLD_ZOOM_MAX, base * worldZoom));
+    worldView.cx = px - (sx - f0.w / 2) / s;
+    worldView.cy = py - (sy - f0.h / 2) / s;
+    worldPan(0, 0);
+  }
   function worldDown(e) {
-    worldDrag = { x: e.clientX, y: e.clientY, moved: false };
+    worldPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       el.worldCv.setPointerCapture(e.pointerId);
     } catch (_) {}
+    if (worldPtrs.size === 1) worldDrag = { x: e.clientX, y: e.clientY, moved: false };
+    else {
+      // a second finger: a pinch, never a tap
+      const [p, q] = [...worldPtrs.values()];
+      worldDrag = {
+        pinch: Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        x: (p.x + q.x) / 2,
+        y: (p.y + q.y) / 2,
+        moved: true
+      };
+    }
   }
   function worldMove(e) {
+    if (!worldPtrs.has(e.pointerId)) return;
+    worldPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!worldDrag) return;
+    if (worldPtrs.size >= 2 && worldDrag.pinch) {
+      const [p, q] = [...worldPtrs.values()],
+        d = Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        mx = (p.x + q.x) / 2,
+        my = (p.y + q.y) / 2;
+      worldPan(mx - worldDrag.x, my - worldDrag.y);
+      worldZoomAt(d / worldDrag.pinch, mx, my);
+      worldDrag.pinch = d;
+      worldDrag.x = mx;
+      worldDrag.y = my;
+      return;
+    }
     const dx = e.clientX - worldDrag.x,
       dy = e.clientY - worldDrag.y;
-    if (!worldDrag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!worldDrag.moved && Math.hypot(dx, dy) < 8) return;
     worldDrag.moved = true;
     worldPan(dx, dy);
     worldDrag.x = e.clientX;
     worldDrag.y = e.clientY;
   }
   function worldUp(e) {
+    if (!worldPtrs.has(e.pointerId)) return;
+    worldPtrs.delete(e.pointerId);
     const d = worldDrag;
+    if (worldPtrs.size === 1) {
+      // one finger left after a pinch: carry on dragging from it, no tap
+      const [p] = [...worldPtrs.values()];
+      worldDrag = { x: p.x, y: p.y, moved: true };
+      return;
+    }
+    if (worldPtrs.size) return;
     worldDrag = null;
-    if (d && !d.moved) worldClick(e);
+    if (d && !d.moved && !d.pinch) worldClick(e);
+  }
+  function worldCancel(e) {
+    worldPtrs.delete(e.pointerId);
+    if (!worldPtrs.size) worldDrag = null;
   }
   function worldClick(e) {
-    const p = worldXY(e);
+    const p = worldXY(e),
+      f = worldFit();
     let best = null,
-      bd = 40;
+      bd = Math.max(40, 30 / f.s); // at least a fingertip on screen
     for (const l of world.locations) {
       if (!visible(l)) continue;
-      const d = Math.hypot(l.x - p.x, l.y - p.y);
+      let d = Math.hypot(l.x - p.x, l.y - p.y);
+      // its name counts too (laid out as in drawWorld)
+      const sz = l.kind === 'city' ? 22 : l.kind === 'inn' ? 15 : l.kind === 'port' ? 23 : 20,
+        ly = l.y + (l.labelDy != null ? l.labelDy : l.kind === 'city' ? 60 : 30),
+        lx = l.x + (l.labelDx || 0),
+        hw = (l.name.length * sz * 0.5) / 2 + 6;
+      if (Math.abs(p.x - lx) <= hw && p.y >= ly - sz - 6 && p.y <= ly + 8) d = Math.min(d, 10);
       if (d < bd) {
         bd = d;
         best = l;
@@ -6931,7 +7087,7 @@
     <div class="ex-toast" id="ex-toast" hidden></div>
     <div class="ex-world" id="ex-world" hidden>
       <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
-      <canvas id="ex-world-cv"></canvas>
+      <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
         <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button></div></div>
     </div>
@@ -7008,17 +7164,20 @@
     el.worldCv.addEventListener('pointerdown', worldDown);
     el.worldCv.addEventListener('pointermove', worldMove);
     el.worldCv.addEventListener('pointerup', worldUp);
-    el.worldCv.addEventListener('pointercancel', () => {
-      worldDrag = null;
-    });
+    el.worldCv.addEventListener('pointercancel', worldCancel);
+    el.worldCv.addEventListener('lostpointercapture', worldCancel);
     el.worldCv.addEventListener(
       'wheel',
       e => {
         e.preventDefault();
-        worldPan(-(e.shiftKey ? e.deltaY : e.deltaX), e.shiftKey ? 0 : -e.deltaY);
+        // the wheel (or a trackpad pinch) zooms about the pointer; with Shift it scrolls
+        if (e.shiftKey) worldPan(-e.deltaY, -e.deltaX);
+        else worldZoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
       },
       { passive: false }
     );
+    $('#ex-world-zin').onclick = () => worldZoomAt(1.4);
+    $('#ex-world-zout').onclick = () => worldZoomAt(1 / 1.4);
     el.worldCv.style.touchAction = 'none';
     el.night.onclick = () => {
       lightMode = { auto: 'day', day: 'night', night: 'auto' }[lightMode];
@@ -9220,6 +9379,7 @@
       };
     },
     _pass: m => addTime(m),
+    _world: mode => openWorld(mode || 'travel'), // tests: open the world map
     _travel: (id, inn) => {
       if (!worldOpen) openWorld('travel');
       worldSel = locById(id);

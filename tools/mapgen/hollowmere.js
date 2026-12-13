@@ -127,6 +127,7 @@ const LORE_BY_HAND = ['house1', 'crane', 'gallows', 'wagon', 'sacks'];
 
 module.exports = function hollowmere(rects) {
   const m = new MapBuilder(rects, { id: 'hollowmere', name: 'Hollowmere', cols: 48, rows: 34, seed: 9031 });
+  m.music = 'audio/tavern/jigs.mp3'; // a placeholder until Hollowmere has its own theme: the tavern jigs
   m.flow = 'N'; // the Hollow runs north, to Corvanthe and on to the Wolf Sea
   const { cols: COLS, rows: ROWS, W: WORLD_W } = m;
   m.lore = LORE;
@@ -426,7 +427,13 @@ module.exports = function hollowmere(rects) {
   for (const o of m.objs) if (!o.lore && LORE[o.kind] && !LORE_BY_HAND.includes(o.kind)) o.lore = o.kind;
 
   // ── arrivals and ways out ──
-  m.spawns = { start: [PX, PY + 150], east: [WORLD_W - 100, 17 * T + 10], west: [100, 17 * T + 10] };
+  m.spawns = {
+    start: [PX, PY + 150],
+    east: [WORLD_W - 100, 17 * T + 10],
+    west: [100, 17 * T + 10],
+    north: [22 * T, 90], // the North Road, through the broken gate (Copperhythe and the Anvilfells)
+    south: [22 * T, ROWS * T - 90] // the Ore Road south (Chepstead and Gilden)
+  };
   m.exits = [
     {
       x: WORLD_W - 48,
@@ -436,7 +443,16 @@ module.exports = function hollowmere(rects) {
       label: 'The Corvanthe Road',
       to: { map: 'corvanthe_road', spawn: 'west' }
     },
-    { x: 0, y: 16 * T, w: 48, h: 2 * T, label: 'Travel', to: 'world' }
+    { x: 0, y: 16 * T, w: 48, h: 2 * T, label: 'The road west (Eynham, Wrenford)', to: 'world' },
+    { x: 21 * T, y: 0, w: 2 * T, h: 44, label: 'The North Road (Copperhythe)', to: 'world' },
+    {
+      x: 21 * T,
+      y: ROWS * T - 44,
+      w: 2 * T,
+      h: 44,
+      label: 'The Ore Road (Chepstead, Gilden)',
+      to: 'world'
+    }
   ];
   return m;
 };
