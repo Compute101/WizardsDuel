@@ -8716,7 +8716,8 @@ function sigAtTier(sp, tier) {
   const pct = (v, cap) => Math.min(cap, Math.round(v * s * 100) / 100);
   const mult = v => Math.round((1 + (v - 1) * s) * 100) / 100;
   el.tier = tier;
-  if (el.cost > 0) el.cost = Math.max(1, Math.round(el.cost * SIG_COST_SCALE[tier - 1]));
+  // flatCost: one strength whichever ring, like a hide (Thessaly's Glamour)
+  if (el.cost > 0 && !el.flatCost) el.cost = Math.max(1, Math.round(el.cost * SIG_COST_SCALE[tier - 1]));
   [
     'power',
     'blast',
@@ -8751,8 +8752,7 @@ function sigAtTier(sp, tier) {
     if (e.ramp) e.ramp = e.ramp.map(n);
     if (e.pct) e.pct = pct(e.pct, 0.7);
     if (e.mult) e.mult = mult(e.mult);
-    if (['absorbNext', 'warding', 'bewitch', 'glamour'].includes(e.type))
-      e.rounds = Math.max(1, e.rounds + tier - 2);
+    if (['absorbNext', 'warding', 'bewitch'].includes(e.type)) e.rounds = Math.max(1, e.rounds + tier - 2);
     if (e.type === 'absorbNext' && !e.keep) e.charges = tier; // Foresight: blocks 1 / 2 / 3 strikes by ring
     if (e.extend && tier === 3) e.extend++; // Ward: the outer ring holds the ward one round longer
     if (e.type === 'control') e.grip = tier; // Control: idle / turns on its side / turns its best spell on them

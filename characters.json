@@ -1436,12 +1436,11 @@
           "elem": "water",
           "cost": 2,
           "tier": 2,
+          "flatCost": true,
           "effect": {
-            "type": "glamour",
-            "timed": true,
-            "rounds": 3
+            "type": "glamour"
           },
-          "desc": "A glamour of charm and seeming: while anyone else on her side can be aimed at, foes look past her for the next 1 / 2 / 3 rounds by ring"
+          "desc": "A glamour of charm and seeming, her answer to a hide: while anyone else on her side can be aimed at, foes look past her. Lasts until dispelled; one strength whichever ring"
         }
       }
     ],
