@@ -688,6 +688,21 @@ Absent's quads, Lantern's), with talk about their element's district of Corvanth
 (4 spill of their element for 30 shillings). The guides point the way to your rooms and to theirs.
 Wanted: a college staircase doorway piece (the doors are unmarked for now).
 
+
+#### The lecturers' errands (built)
+After a lecturer's commission (4 spill of their element), each has one errand in their outer district of Corvanthe, themed on them, the user's list of kinds spread across the eight:
+| Lecturer | District | Errand | Kind |
+|---|---|---|---|
+| Dr Pyle (Fire) | Cindergate | The Ember Lens: Kiln Hartop's gleaner gang at the old camp has his predecessor Dr Septimus Blaise's lens | a gleaner gang with a relic (buy, barter, a Lantern member's word, or fight) |
+| Professor Drift (Air) | the Heights | The Last Page: Dr Euphemia Vantage's last page whirls in an Air Echo by the weathervane | retrieve a manuscript |
+| Dr Fulmer (Lightning) | Spirewatch | Catch a Bolt: a ward in his chalk circle by the fallen bell holds a bolt that writes glyphs (a name, repeated) | a ritual in the ruins |
+| Dr Nightingale (Arcane) | the Collegium | The Borrowed Thesis: his student Imelda Lisle has read in the Collegium Library for eleven years, and lights its lamps | talk to someone studying there |
+| Miss Wells (Water) | the Drowned Quarter | The Ferryman's Echo: hail the ferry; nobody gets in, so bottle him | capture an Echo |
+| Dr Barrow (Earth) | the Quarry Ward | The Waking Stone: a listening ward at the stone yard wakes the stone, then sack it | a ritual, then a capture |
+| Professor Rime (Ice) | Frostmarket | An Apple from Frostmarket: leave a penny, or take one and fight the market | something to fetch, with a choice |
+| Dr Crowe (Dark) | Gloamside | A Question for the Lamplighter: what does he light the lamps for? "For the ones coming home" | a word with someone |
+Each pays 50 shillings and a potion. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
+
 ### The cast of the Year
 
 **Your tutorial partner: Wil Ashby** if you're playing a woman, **Nell Ashby** if a man (same
