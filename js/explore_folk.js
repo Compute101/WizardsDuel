@@ -875,6 +875,7 @@
     if (!F && Elf() && Elf().knows(n.role)) return Elf().absent(n, api);
     if (F && window.ExploreBadgers && ExploreBadgers.away(n, api)) return true; // the Thane: at his gate or in his hall
     if (F && F.night && api.night() && !api.interior()) return true;
+    if (F && Year() && Year().away && Year().away(n, api)) return true; // the Master is away on the field trip
     return !!(F && F.fate === 'metLater' && F.cast.includes(api.wizKey()));
   }
   // did you meet this roster wizard at the University? (for later meetings: "we met at uni")
@@ -1625,6 +1626,7 @@
           );
           return;
         }
+        if (Year() && Year().tripTalk && Year().tripTalk(api, M)) return;
         say(
           0,
           '"' +
