@@ -149,7 +149,9 @@ their trust to be let into their counting-rooms". If you met Ponder at Wrenford 
 of hers (her duel rival line: "Thief! Hand back what you pocketed.").
 
 **She joins you as a companion** once any great house trusts you (Trusted standing; `docs/companions-design.md`,
-"As built (Thessaly)"); her guards stay at the gate.
+"As built (Thessaly)"), and Brask and Oddny come with her. She's scheming to bring the three houses down and
+restore House Vellacourt; you are her way into their counting-rooms. Her Explore ability is Control (an enemy
+fights for her for one turn).
 
 **Her quest is the user's to choose.** Some shapes it could take, all using what's now built:
 

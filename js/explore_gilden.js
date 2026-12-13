@@ -599,6 +599,12 @@
     const P = PEOPLE[n.role];
     // Thessaly once she's joined you: she's in your party, or waiting at her gate as a companion (explore.js)
     if (n.role === 'thessaly' && g(api).thessJoined) return true;
+    // her guards go wherever she goes: off with her in your party (they walk behind her, explore.js)
+    if (
+      (n.role === 'gd_guard1' || n.role === 'gd_guard2') &&
+      (api.allies() || []).some(a => a.key === 'thessaly')
+    )
+      return true;
     return !!(P && P.roster && api.wizKey() === P.roster);
   }
 
@@ -1322,8 +1328,9 @@
 
   // ── Thessaly: the last of the Vellacourts. Her quest is open (docs/gilden-design.md, "Thessaly"). ──
   // She joins you as a companion (docs/companions-design.md) once one of the great houses trusts you (THESS_JOIN):
-  // she'll learn more of their counting-rooms riding with someone they let in than standing at her gate. Brask
-  // and Oddny stay to keep the chain on, so she fights without them (soloHp in characters.json).
+  // a wizard the houses let into their counting-rooms is her way in, to find their weak places and bring them
+  // down, so the Vellacourts rise again. Brask and Oddny come too: her guards go wherever she goes, and fight as
+  // her bodyguards (they fall in a fight but get up for the next).
   const THESS_JOIN = 6; // Trusted with any house
   const thessReady = api => HKEYS.some(h => stand(api, h) >= THESS_JOIN);
   function thessJoin(n, api) {
@@ -1332,7 +1339,7 @@
     api.save();
     api.dialog(
       title(n, api),
-      '"Then we have an arrangement." She takes off one glove, finger by finger, and offers her hand like a contract. "Brask, Oddny: the gate. If anyone so much as looks at the chain, you have my permission to be rude." The Varg grunts; Oddny salutes with her halberd.\n\n"I can pay them to stand still. On the road they cost double, and you, wizard, cost nothing at all." A cool smile. "Don\'t look so pleased. Nothing is free. I simply haven\'t sent you the bill."',
+      '"Then we have an arrangement." She takes off one glove, finger by finger, and offers her hand like a contract. "Brask, Oddny: pack. We\'re travelling." The Varg looks at the chained gate, then at the road, and sighs from the bottom of his boots. "Does travelling pay extra, my lady?" "Travelling is a privilege, Brask. I should charge you for it." Oddny shoulders her halberd without a word; she has clearly heard this before.\n\n"You get me through doors, wizard. I find out what is behind them. Ashcombe, Varenne, Quarrender: each of them has something they would kill to keep hidden, and each of them will pay me to keep it that way, until they can\'t." A cool smile. "And when the last of them falls, the Vellacourt banner goes back over the Hill, and you will be the first guest at my table. Don\'t look so pleased. Nothing is free. I simply haven\'t sent you the bill."',
       [
         {
           label: 'Welcome aboard',
@@ -1361,7 +1368,7 @@
             title(n, api),
             '"' +
               HOUSES[HKEYS.filter(h => stand(api, h) >= THESS_JOIN)[0]].name +
-              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger. \"I've stood at this gate for seven years waiting for someone the houses would let in. I'd rather not stand here an eighth. Take me with you: on charters, on the road, wherever your business goes. I'll be listening while you're fighting.\"",
+              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger, which isn't hers. \"Seven years I've stood at this gate waiting for someone the houses would let in. You'll do. Take me with you, wizard: on charters, on the road, wherever your business goes. You fight; I listen. Every house has a crack in it, and I mean to put my fingers in each one and pull until the whole Hill comes down. Then I build it back, with my name on it.\"",
             [{ label: '🤝 Come with me', fn: () => thessJoin(n, api) }, { label: 'Not yet' }]
           )
       });

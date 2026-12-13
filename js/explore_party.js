@@ -205,59 +205,64 @@
     },
     thessaly: {
       wounded: [
-        'Don’t. I can see my own blood, thank you. Find an inn with clean sheets, and put the room on my account. I have no account. Put it on yours.',
-        'A Vellacourt does not fall over. A Vellacourt sits down with great dignity and stays sat until morning.'
+        'Brask! Oddny! I am bleeding, and neither of you is bleeding. Explain that to me while {name} finds us an inn.',
+        'A Vellacourt does not fall over. A Vellacourt sits down with great dignity, and someone else is docked a week’s pay for letting it happen.'
       ],
       any: [
         'Everything has a price, {name}. The trick is to find out what it is before the seller does.',
-        'You keep your purse on the left. So does every cutpurse’s favourite customer.',
-        'I don’t trust people. I trust what they want. It’s far more reliable.',
-        'Seven years I stood at that gate. You’d be surprised how much a city tells a woman it thinks has nothing left.'
+        'I don’t trust people. I trust what they want. Find what a man wants and you can walk him anywhere, like a dog on a lead.',
+        'Seven years I stood at that gate. You’d be surprised how much a city tells a woman it thinks has nothing left.',
+        'Brask, stop sighing. Sighing is not in your contract. I checked.',
+        'Kindness is a coin like any other, {name}. Spend it where it buys something.',
+        'Oddny, walk on my left. No, my other left. Honestly, what do I pay you for? Don’t answer that.'
       ],
       wrenford: [
-        'Scholars. They spend their lives finding out what things are worth, and never once ask the price.',
-        'A whole town that runs on credit and tea. Gilden would eat it in a week.',
+        'Scholars. Clever enough to be useful, poor enough to be bought. I adore a university.',
+        'The Bursar here is three years behind on the college’s debts to Varenne. I know, because I’m the one who told Varenne.',
         'There’s a boy here called Ponder. If you see him, keep him talking. I’ll do the rest.'
       ],
       hollowmere: [
-        'Orme’s here, Ashcombe’s factor. He buys spill at five and sells it in Gilden at nine. I taught him that.',
-        'Every cart on the Ore Road stops here. Watch what they carry, and you know what Gilden will want next month.'
+        'Orme’s here, Ashcombe’s factor. He skims a shilling in five and thinks nobody knows. I know. I’m saving it for the right moment.',
+        'Every cart on the Ore Road stops here. Watch what they carry, and you know which house to ruin next month.'
       ],
       road: [
-        'My father rode this road with forty wagons. I have one wizard and a pair of good boots. It’s a start.',
-        'Highwaymen are only merchants who skipped the paperwork.'
+        'My father rode this road with forty wagons. When the Hill is mine again, I shall ride it with eighty, and charge the others to use it.',
+        'Highwaymen are only merchants who skipped the paperwork. I’ve hired a few. They’re cheaper than lawyers.'
       ],
       ruins: [
-        'Corvanthe was the richest city in Albra. Look what it bought.',
-        'Someone owned every one of these houses. Somewhere there’s a ledger with all their names in it.',
-        'The gleaners call it spill. In Gilden we call it the only thing worth more than gold this year.'
+        'Corvanthe was the richest city in Albra. Somewhere in here is a strongbox nobody alive remembers. I intend to remember it.',
+        'Someone owned every one of these houses. Somewhere there’s a ledger with all their names in it. Deeds can be bought, {name}. Even dead men’s.',
+        'The gleaners call it spill. In Gilden we call it leverage.'
       ],
       wound: [
-        'I have stood in front of the three great houses and not blinked. This is worse. Keep walking.',
+        'Nobody owns this. Nobody can bribe it, flatter it or frighten it. I hate it here. Keep walking.',
         'There’s no price on this. I’ve tried. That’s what frightens me.'
       ],
       drowned: [
-        'A drowned harbour. My father’s ships went down on a calm night, too. Don’t look at me like that.',
-        'Water keeps what it takes. Somewhere under all this, so does the Narrows.'
+        'A drowned harbour. My father’s ships went down on a calm night, with Ashcombe’s pilot aboard. I can wait. I have been waiting.',
+        'Water keeps what it takes. So do I.'
       ],
       elfhome: [
-        'The elves own nothing and want nothing. I can’t do business with them, and I can’t stop admiring it.',
-        'Not a coin in the whole wood. I keep reaching for my purse out of habit.'
+        'The elves own nothing and want nothing. I can’t do business with people like that. I can’t even blackmail them.',
+        'Not a coin in the whole wood. I keep reaching for my purse out of habit, and Brask keeps flinching.'
       ],
       gilden: [
-        'Home. Smell that? Tar, fish and other people’s money.',
-        'Ashcombe’s bravos are watching us. Wave. It annoys them.',
-        'That counting-house used to be ours. So did that one. And that one. I keep a list.'
+        'Home. Smell that? Tar, fish, and three great houses that think they’re safe.',
+        'Ashcombe’s bravos are watching us. Wave. It annoys them, and annoyed men make mistakes.',
+        'That counting-house used to be ours. So did that one. And that one. I keep a list, {name}, and one day I shall read it out at their auctions.',
+        'Varenne and Quarrender hate each other almost as much as they hate me. Almost. Give it a season and I’ll fix that.'
       ],
       anvilmoot: [
-        'Dwarves keep their accounts in stone. I like a people who mean it.',
-        'The Thane’s ore buys half of Gilden’s ships. He could buy the other half if anyone told him.'
+        'Dwarves keep their accounts in stone. Very hard to forge. I’ve never been so offended by a people.',
+        'The Thane’s ore buys half of Gilden’s ships. If the Thane sold only to me, I would own the other half. Put in a word, {name}.'
       ],
       tavern: [
-        'The wine here is a crime. I’ll have two.',
+        'The wine here is a crime. I’ll have two. Brask is paying. Brask, you’re paying.',
         'Listen to the next table, not ours. That’s how a Vellacourt drinks.'
       ],
-      march: ['Wars are bad for trade, {name}. Unless you sell the swords. Someone always sells the swords.']
+      march: [
+        'Wars are bad for trade, {name}. Unless you sell the swords. I intend to sell the swords. To both sides.'
+      ]
     },
     // the Front Lines' companions (step 5): each act's ending decides who walks on with you
     fl_speaker: {
@@ -384,18 +389,21 @@
         'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.'
     },
     thessaly: {
-      graduate: 'A graduate! Your credit just went up in every house in Gilden. Spend it before they notice.',
-      crew: 'You broke that crew and took their purse. Tidy. I’d have hired them afterwards, but tidy.',
+      graduate:
+        'A graduate! The houses will want to hire you now. Let them. A wizard in their pay is a wizard in their counting-rooms, and you, {name}, tell me everything.',
+      crew: 'You broke that crew and took their purse. Tidy. Next time, let me talk to them first. Broken men are cheap to hire.',
       forest_song:
-        'The elves sang for you. Songs are worth nothing in Gilden, and I’d still give a ship for one like that.',
+        'The elves sang for you. Quarrender had buyers lined up for that timber, and now they have angry buyers. I could kiss you.',
       forest_endures:
-        'The Moriquende stands. Quarrender will be furious: they had buyers lined up for that timber.',
-      forest_fallen: 'Elfhome. I’m sorry, {name}. Truly. I know what it is to watch a house fall.',
+        'The Moriquende stands, and Quarrender’s timber contracts are worth nothing. A good week.',
+      forest_fallen:
+        'Elfhome. A pity. Quarrender will get its timber now, and grow fat on it, and fat houses fall harder. I can be patient.',
       mine_2:
-        'A Hold of Renown. The Thane will send ore down the Ore Road with your name on the crates. Gilden pays for names.',
-      mine_3: 'A Wonder of the Anvilfells. Do you know what that’s worth? I do. I’ve done the sums twice.',
+        'A Hold of Renown. The Thane will send his ore with your name on the crates, and your name, {name}, is now a thing I can spend.',
+      mine_3:
+        'A Wonder of the Anvilfells. Ashcombe built its fortune on that ore road. When the Thane chooses who to sell to, I want to be standing next to you.',
       ashgrove:
-        'I heard about Ashgrove. A tutor who sold his students to the Wound. Some debts no one can collect.'
+        'Ashgrove sold his students and was caught. Selling people is an art, {name}. He was an amateur.'
     },
     partner: {
       graduate:
@@ -444,9 +452,9 @@
       'I’ve been practising. Want to see? No, better not, not indoors.'
     ],
     thessaly: [
-      'You took your time. I’ve read every ledger in this street twice and started on the gutters.',
-      'Brask is excellent company, provided you like grunting. Get me out of here.',
-      'There you are. I have three rumours, two debts to collect and nothing to do. Shall we?'
+      'You took your time. I’ve read every ledger in this street twice and ruined a man with one of them, just to keep my hand in.',
+      'Brask has asked for a raise four times since you left. I have said no four times. It’s the most exercise either of us has had.',
+      'There you are. I have three rumours, two debts to collect and a house to destroy. Shall we?'
     ],
     fl_speaker: [
       'You came back! The ancestors owe me a copper. I bet them.',
@@ -501,6 +509,29 @@
     return fill(s, c);
   }
 
+  // Thessaly's bodyguards (they follow her everywhere and fight as her bodyguards; js/explore.js draws them
+  // behind her and calls guardTalk when you tap one). They're paid late, docked for everything, and grumble.
+  const GUARD_LINES = {
+    brask: [
+      'Brask. I watch the lady’s left. Nobody gets behind her. I’d like to, some days. Just for a minute.',
+      'She docked me a day’s pay for blocking her sunlight. I’m a Varg. I’m big. That’s the job.',
+      'Paid to the end of the month, she says. Every month. I’ve not seen the end of a month in a year.',
+      'She called me Bram twice this week. I’ve guarded her six years. Bram. Who’s Bram?',
+      'Don’t lend her money, wizard. She’ll pay it back. With your own money. You won’t know how.',
+      'I took a crossbow bolt for her once. She sent me the bill for the shirt.'
+    ],
+    oddny: [
+      'Oddny. I guard her right. Her right is where she keeps her purse, so I guard it from her too.',
+      'Danger money? She says she IS the danger, so she charges us for being near her.',
+      'We get one meal a day and she calls it a feast. It was a turnip, wizard. One turnip. We shared it.',
+      'If I fall in a fight, I get back up. If I don’t, she takes the cost of the funeral out of Brask.',
+      'She ruined a man last week for overcharging her a penny. Then she overcharged us two for the trouble.',
+      'Between you and me, I’ve a cousin in Varenne’s guard. Pays double. But who’d keep the lady alive? Not the lady.'
+    ]
+  };
+  function guardTalk(key, ctx) {
+    return fill(pick(GUARD_LINES[key] || GUARD_LINES.brask), { name: ctx.name, me: '' });
+  }
   // ready for a lesson (docs/companion-growth-design.md, step 2): what they say first when you talk to them
   const READY = {
     sylvara: [
@@ -512,8 +543,8 @@
       'Stone takes its time, and so do I, but I’m ready now. There’s a craft I could take up.'
     ],
     thessaly: [
-      'I’ve been watching how you spend your mana. I could spend mine better. Find me a teacher, {name}.',
-      'There’s a spell I want. I always know what I want. Now I need the time to learn it.'
+      'I’ve been watching how you spend your mana. I could spend mine better. Find me a teacher, {name}. One who can be bought.',
+      'There’s a spell I want. One that makes people say yes. I always know what I want. Now I need the time to learn it.'
     ],
     partner: [
       'I’ve been practising when you’re not looking. I think I’m ready for something new, {name}.',
@@ -524,5 +555,5 @@
   function ready(al, ctx) {
     return fill(pick(READY[al.key] || READY.any), { name: ctx.name, me: al.name });
   }
-  window.ExploreParty = { talk, ready, placeKind, LINES, DEEDS };
+  window.ExploreParty = { talk, ready, guardTalk, placeKind, LINES, DEEDS, GUARD_LINES };
 })();
