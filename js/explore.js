@@ -457,6 +457,10 @@
   const homeName = a => HOMES[waitAt(a)].name;
   // who can fight: the Wounded sit it out
   const fitAllies = () => allies.filter(a => !a.wounded);
+  // a story's escort (the Schools' field trip, js/explore_year.js): people who walk with you and fight beside you
+  // for a while without joining your party. Not saved: the story sets it again from its own state on each map
+  // (api.setEscort). Each entry is {key, name, wizard, known, talk()}; they come at full strength to every fight.
+  let escort = [];
   const atHome = a => homeHere() === waitAt(a);
   // an ally who went down in a fight: a companion is struck down, a hireling is gone for good (their belt
   // stays with you, in the backpack)
@@ -952,7 +956,7 @@
       trail.unshift({ x: wiz.x, y: wiz.y });
       if (trail.length > 160) trail.pop();
     }
-    party = allies.map(
+    party = allies.concat(escort).map(
       al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
     );
     let gap = 0;
@@ -1027,6 +1031,10 @@
     return n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n;
   };
   function talkAlly(al) {
+    if (al && al.escort) {
+      if (al.talk) al.talk();
+      return;
+    }
     if (!Party) return;
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
@@ -2579,7 +2587,18 @@
       ty: me.ty + (i ? 1 : -1),
       tag: 'ally:' + i,
       ...beltSeat(al)
-    }));
+    })).concat(
+      escort.map((e, i) => ({
+        key: e.key,
+        name: e.name,
+        wizard: e.wizard,
+        known: e.known,
+        team: 'A',
+        tx: me.tx - 2,
+        ty: me.ty + i - 1,
+        tag: 'escort:' + i
+      }))
+    );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -3657,6 +3676,11 @@
       return d ? { x: d.x, y: d.y } : null;
     },
     showWay: o => showWay(o),
+    // a fight, a scene or a screen in front of the map: a story shouldn't open a dialog now
+    busy: () => !!(busy || scene || (FieldB && FieldB.active())),
+    setEscort: list => {
+      escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
+    },
     wizPos0: () => ({ x: wiz.x, y: wiz.y })
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
@@ -5718,7 +5742,7 @@
     if (Year && !MAP.interior && !isKid()) {
       const no = Year.blockExit(folkApi, x);
       if (no) {
-        toast(no);
+        if (typeof no === 'string') toast(no); // true: the story said so itself (a dialog)
         return;
       }
     }
@@ -5995,6 +6019,11 @@
         toast('You take a bed at ' + l.name + '. You wake at ' + t + '.' + st);
         showWorldPanel();
       } else closeWorld();
+      return;
+    }
+    const no = Year && !isKid() && Year.blockTravel ? Year.blockTravel(folkApi, l) : null;
+    if (no) {
+      toast(no);
       return;
     }
     let j = journey(here, l);
@@ -9187,6 +9216,12 @@
     _wizTile: () => tileOf(wiz.x, wiz.y),
     _chars: () => chars,
     _exit: () => MAP.exits[0],
+    _takeExit: i => takeExit(MAP.exits[i]),
+    _worldGo: id => {
+      if (!worldOpen) openWorld('travel');
+      worldSel = locById(id);
+      worldGo();
+    },
     _actors: () => actors.map(a => ({ x: Math.round(a.x), y: Math.round(a.y) })),
     _wiz: () => ({ x: Math.round(wiz.x), y: Math.round(wiz.y) }),
     _place: (x, y) => {

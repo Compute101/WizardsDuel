@@ -87,6 +87,16 @@
       sprite: 'sprites/folk/landlady.png',
       face: 'portraits/small/landlady.jpg'
     },
+    // the Schools' field trip to Corvanthe (Trinity): the Master and your partner at the Wardgate, and the
+    // Proctors' post that keeps undergraduates out of the city
+    tripMaster: { title: 'The Master of the Schools', sprite: null }, // drawn from the roster's Weizan
+    tripPartner: { title: 'Your Tutorial Partner', sprite: null },
+    wardpost: {
+      title: "The Proctors' Post at the Wardgate",
+      name: 'the Senior Proctor',
+      sprite: 'sprites/folk/proctor.png',
+      face: 'portraits/small/proctor.jpg'
+    },
     squop: {
       title: 'A Winks Player',
       name: 'Old Bartholomew "Squop" Finch',
@@ -251,6 +261,16 @@
       );
     if (t >= 3 && !m.cats.includes('dispel'))
       left.push("learn to dispel (Dispel's primer, the lecture On Unmaking, then Fizzwick's practical)");
+    if (t === 3 && !y.plot.b6 && !y.plot.b6go && tripStage(api) !== 'done')
+      left.push(
+        tripStage(api)
+          ? "go on the Schools' field trip to Corvanthe (" +
+              (tripStage(api) === 'muster'
+                ? 'the Master is waiting at the Wardgate, at the end of the Corvanthe Road'
+                : 'stay with the Master') +
+              ')'
+          : "go on the Schools' field trip to Corvanthe (ask the Master of the Schools)"
+      );
     if (t === 3 && !y.plot.b6)
       left.push(
         y.plot.b5
@@ -372,15 +392,20 @@
   function title(n, api) {
     const P = PEOPLE[n.role];
     if (!P) return null;
-    if (n.role === 'partner' || n.role === 'partnerLost')
+    if (n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner')
       return partnerName(api) + ' Ashby, ' + P.title.toLowerCase().replace('your ', 'your ');
+    if (n.role === 'tripMaster') return P.title + ' (' + masterName(api) + ')';
     return P.name ? P.title + ' (' + P.name + ')' : P.title;
   }
   function sprite(n, api) {
     const P = PEOPLE[n.role];
     if (!P) return null;
-    if (n.role === 'partner' || n.role === 'partnerLost') {
+    if (n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner') {
       const c = api.chars.partner;
+      return c && c.sprite;
+    }
+    if (n.role === 'tripMaster') {
+      const c = api.chars[MASTER];
       return c && c.sprite;
     }
     if (n.role === 'ashgrove') {
@@ -465,6 +490,7 @@
   // ── talk ──
   function talk(n, api) {
     if (!PEOPLE[n.role]) return false;
+    if (n.role === 'tripMaster' || n.role === 'tripPartner' || n.role === 'wardpost') return talkTrip(n, api);
     const y = Y(api),
       say = (t, x, ch) => api.dialog(t || title(n, api), x, ch || []),
       me = api.wizName();
@@ -1324,7 +1350,7 @@
         api.addNpc({ role: 'hooded', x: 31.2 * T, y: 32.6 * T, scale: 0.8 }); // kneeling at the chalk
       else if (!api.night()) api.dropNpc('hooded');
       // your partner, in Founders' Quad (gone the night of the finale)
-      if (W(api).stage >= 1 && !(y.plot.b6go && !y.plot.b6))
+      if (W(api).stage >= 1 && !(y.plot.b6go && !y.plot.b6) && !onTrip(api))
         api.addNpc({ role: 'partner', x: 27.6 * T, y: 35 * T });
       else api.dropNpc('partner');
     }
@@ -1385,9 +1411,417 @@
     }
   }
 
+  // ── the Schools' field trip to Corvanthe (Trinity) ──
+  // Undergraduates may go as far as the Corvanthe Road, but the Proctors keep a post at the Wardgate: nobody
+  // in a gown goes into the city without a Master's chit. The first time you try, the Master of the Schools is
+  // there (collecting a second-year who tried it yesterday). In Trinity he takes you in, with your tutorial
+  // partner: you meet them at the Wardgate (no teleporting: you walk the roads), they walk with you and fight
+  // beside you (api.setEscort), to Forge Square, where Echoes come at the party, and back by the Gleaners'
+  // Rest, Marda's safe house. Corvanthe opens for good when you graduate. y.trip.stage:
+  //   muster (waiting at the Wardgate) → square (to Forge Square) → rest (to the Gleaners' Rest) → out (back
+  //   through the Wardgate) → done
+  const MASTER = 'weizan'; // the Year runs for a made wizard, so the roster's Weizan is always free to be him
+  const masterName = api => {
+    const c = api.chars[MASTER];
+    return c ? up(c.name.toLowerCase()) : 'The Master';
+  };
+  const tripStage = api => (Y(api).trip || {}).stage || '';
+  const TRIP_IN = ['square', 'rest', 'out'];
+  const onTrip = api => {
+    const st = tripStage(api);
+    return st === 'muster' || TRIP_IN.includes(st);
+  };
+  // where things are: the Wardgate on the Corvanthe Road, Forge Square's Smith-Father, Cindergate's gate
+  const TRIP = {
+    road: { master: [31.5, 7.3], partner: [30.4, 8.2], proctor: [36.6, 6.7] },
+    square: [2016, 1860],
+    gate: [1792, 2660],
+    reach: 3 * T,
+    foes: [
+      ['echo_fire_weak', 1],
+      ['echo_fire_weak', 1],
+      ['echo_fire_strong', 0]
+    ],
+    potions: 2,
+    pay: Money.s(10)
+  };
+  // the Master holds back on a field trip: he wards and dispels, and the striking is yours
+  function masterKnown(api) {
+    return {
+      glyphs: api.glyphs.map((_, i) => i),
+      elems: api.elems.slice(),
+      cats: ['protect', 'dispel'],
+      rings: 2,
+      skin: true
+    };
+  }
+  function tripEscort(api) {
+    if (api.mapId() !== 'cindergate' || !TRIP_IN.includes(tripStage(api)) || !learning(api)) return null;
+    const P = partnerName(api),
+      list = [
+        {
+          key: MASTER,
+          name: masterName(api),
+          wizard: true,
+          known: masterKnown(api),
+          talk: () => tripSay(api, 'master')
+        }
+      ];
+    if (api.chars.partner)
+      list.push({
+        key: 'partner',
+        name: P + ' Ashby',
+        wizard: true,
+        known: partnerKnown(api),
+        talk: () => tripSay(api, 'partner')
+      });
+    return list;
+  }
+  // what they say if you talk to them on the way
+  function tripSay(api, who) {
+    const st = tripStage(api),
+      M = masterName(api),
+      P = partnerName(api);
+    const lines =
+      who === 'master'
+        ? {
+            square:
+              '"Forge Square. North, up the main street. Eyes on the rooftops and the doorways. They don\'t hide, but they stand very still."',
+            rest: '"The Gleaners\' Rest. West along Wallside, the tavern with its sign still hanging. I want you to know where it is before you need it."',
+            out: '"Back to the Wardgate. Walk, don\'t run. Running looks like something worth chasing."'
+          }
+        : {
+            square:
+              '"It smells of a forge that\'s been cold for thirty years," ' +
+              P +
+              ' says quietly. "And it\'s still warm. How is it still warm?"',
+            rest: '"Did you see their faces? Before they came at us. They looked like they were waiting for somebody."',
+            out:
+              P +
+              ' looks back up the street, once. "Clemency was at the Collegium. That\'s two districts round the ring. Not today, I know. Not today."'
+          };
+    api.dialog(who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby', lines[st] || '"Stay close."', []);
+  }
+  // the Master's word at the Schools: the trip offered in Trinity
+  function tripTalk(api, M) {
+    if (!learning(api) || term(api) < 3) return false;
+    const y = Y(api),
+      st = tripStage(api),
+      P = partnerName(api);
+    if (st === 'done') return false;
+    if (st) {
+      api.dialog(
+        M + ', the Master of the Schools',
+        '"I said the Wardgate. At the end of the Corvanthe Road, past Hollowmere." ' +
+          M +
+          ' doesn\'t look up from the drill. "' +
+          P +
+          ' has already gone ahead. Bring potions: Corvanthe sells none."',
+        []
+      );
+      return true;
+    }
+    api.dialog(
+      M + ', the Master of the Schools',
+      '"Trinity." ' +
+        M +
+        ' lets the drill break up and walks over. "Every year I take the students who can ward, strike and keep their heads, two at a time, through the Wardgate. Not far. Far enough to see what we\'re training for, and to come back."\n\n"You and ' +
+        P +
+        ' Ashby. We meet at the Wardgate, at the end of the Corvanthe Road, past Hollowmere: two days\' walk, less on a horse. The road is yours to get down. Bring potions; Corvanthe sells none. And come rested."',
+      [
+        {
+          label: "I'll meet you at the Wardgate",
+          fn: () => {
+            y.trip = { stage: 'muster' };
+            api.save();
+            api.toast(
+              "The Schools' field trip: meet " + M + ' at the Wardgate, at the end of the Corvanthe Road.'
+            );
+          }
+        },
+        { label: 'Not yet' }
+      ]
+    );
+    return true;
+  }
+  // the Wardgate: the Proctors' post, and the Master at muster
+  function talkTrip(n, api) {
+    const y = Y(api),
+      st = tripStage(api),
+      M = masterName(api),
+      P = partnerName(api),
+      me = api.wizName();
+    if (n.role === 'wardpost') {
+      api.dialog(
+        title(n, api),
+        !learning(api)
+          ? 'The Senior Proctor glances at you and steps aside. "Graduated, Master ' +
+              me +
+              '? Then you\'re no longer my concern, God help you. Mind the Echoes."'
+          : st === 'muster'
+            ? '"The Master of the Schools has your name on his chit, ' +
+              me +
+              '. You go in with him, or not at all."'
+            : 'A tall man in a black gown and bands, with a halberd-bearing Bulldog either side of him and a book of names under his arm. "Statute the Ninth. No member of the University in statu pupillari passes the Wardgate without a Master\'s chit." He doesn\'t open the book. "The gleaners go in for money. Undergraduates go in for a dare. I pull more of the second sort out than the first."',
+        []
+      );
+      return true;
+    }
+    if (n.role === 'tripPartner') {
+      api.dialog(
+        title(n, api),
+        st === 'muster'
+          ? P +
+              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Thirty years ago. Not her, I mean. Her Echo. Never mind."'
+          : '"Later, ' + me + '."',
+        []
+      );
+      return true;
+    }
+    if (n.role !== 'tripMaster') return false;
+    if (st === 'muster') {
+      api.dialog(
+        title(n, api),
+        '"' +
+          me +
+          '. Good." ' +
+          M +
+          ' looks you over: boots, satchel, staff. "Three rules. One: you stay with me. Two: nobody goes past Forge Square. Three: when I say out, we go out, whatever you\'re in the middle of."\n\n"I\'ll ward and I\'ll unpick. The striking is yours and ' +
+          P +
+          '\'s. If I do it for you, you\'ve learnt nothing but that I\'m good at it."',
+        [
+          {
+            label: 'Through the Wardgate',
+            fn: () => {
+              y.trip.stage = 'square';
+              api.save();
+              api.enterMap('cindergate', 'gate');
+            }
+          },
+          { label: 'A moment first' }
+        ]
+      );
+      return true;
+    }
+    api.dialog(
+      title(n, api),
+      term(api) >= 3
+        ? '"Trinity, is it? Then ask me at the Schools about the field trip. Not before."'
+        : '"Hilary. Hollowmere is as far as you go." ' +
+            M +
+            ' nods at a sullen second-year being walked back down the road by two Bulldogs. "Every year, one of you. In Trinity I take students in, properly, two at a time. Ask me then."',
+      []
+    );
+    return true;
+  }
+  // the Wardgate turns undergraduates back; the trip has its own way in and out
+  function tripBlock(api, x) {
+    const y = Y(api),
+      st = tripStage(api),
+      M = masterName(api);
+    if (!learning(api) || !x.to || typeof x.to !== 'object') return null;
+    if (api.mapId() === 'corvanthe_road' && x.to.map === 'cindergate') {
+      if (st === 'muster') {
+        talkTrip({ role: 'tripMaster' }, api);
+        return true;
+      }
+      if (!y.gateMet) {
+        y.gateMet = true;
+        const [mx, my] = TRIP.road.master;
+        api.addNpc({ role: 'tripMaster', x: mx * T, y: my * T });
+        api.save();
+        api.dialog(
+          title({ role: 'tripMaster' }, api),
+          'A hand closes on your shoulder before you reach the gate. It\'s ' +
+            M +
+            ', the Master of the Schools, in a travelling cloak, with two Bulldogs behind him walking a sulky second-year back toward Hollowmere.\n\n"No." Not angry. "The Proctors keep that gate for a reason, and so do I. Through there, a student alone is an Echo by supper."\n\n"In Trinity I take students in, two at a time, properly: a party, a Master, and a way back out. ' +
+            (term(api) >= 3 ? 'That\'s now. Come and ask me at the Schools.' : 'Learn your trade until then.') +
+            ' When you\'ve graduated, and you have people to watch your back, the city is yours to be killed in. Not before."',
+          []
+        );
+        return true;
+      }
+      return "The Senior Proctor at the Wardgate shakes his head. \"No gownsmen through without a Master's chit. Graduate first.\"";
+    }
+    if (api.mapId() === 'cindergate' && TRIP_IN.includes(st)) {
+      if (st === 'out' && x.to.map === 'corvanthe_road') return null;
+      return (
+        M +
+        ': "' +
+        (x.to.map === 'corvanthe_road'
+          ? 'Not yet. We go out when I say, and I haven\'t said.'
+          : 'Not that way. Rule two.') +
+        '"'
+      );
+    }
+    return null;
+  }
+  // travelling to Corvanthe from the world map: as far as the Road
+  function blockTravel(api, l) {
+    if (!l || l.id !== 'corvanthe' || !learning(api)) return null;
+    return tripStage(api) === 'muster'
+      ? 'The Master said the Wardgate, at the end of the Corvanthe Road: travel there, and meet him at the gate.'
+      : "Undergraduates may go no further than the Corvanthe Road: the Proctors' post at the Wardgate turns back anyone in a gown.";
+  }
+  // the trip's people and trail on each map
+  function tripMap(api) {
+    api.setEscort(tripEscort(api));
+    const y = Y(api),
+      st = tripStage(api);
+    if (api.mapId() === 'corvanthe_road') {
+      if (learning(api)) {
+        const [px, py] = TRIP.road.proctor;
+        api.addNpc({ role: 'wardpost', x: px * T, y: py * T });
+      }
+      if (st === 'muster') {
+        const [mx, my] = TRIP.road.master,
+          [qx, qy] = TRIP.road.partner;
+        api.addNpc({ role: 'tripMaster', x: mx * T, y: my * T });
+        if (api.chars.partner) api.addNpc({ role: 'tripPartner', x: qx * T, y: qy * T });
+      }
+      if (st === 'out' && learning(api)) tripDone(api);
+      return;
+    }
+    if (api.mapId() !== 'cindergate' || !TRIP_IN.includes(st) || !learning(api)) return;
+    tripWay(api);
+    if (st === 'square' && !y.trip.inside) {
+      y.trip.inside = true;
+      api.save();
+      setTimeout(
+        () =>
+          api.dialog(
+            'Cindergate',
+            'Through the Wardgate the air is warm, and smells of a forge. The street runs north between burnt-out houses whose windows still glow, faintly, as if someone has banked a fire inside.\n\n' +
+              masterName(api) +
+              ' keeps his voice low. "Forge Square, up the main street. Then out. Stay close."',
+            []
+          ),
+        500
+      );
+    }
+  }
+  function tripWay(api) {
+    const st = tripStage(api);
+    if (st === 'square') api.showWay({ x: TRIP.square[0], y: TRIP.square[1], label: 'Forge Square' });
+    else if (st === 'rest') {
+      const d = api.doorPos('safehouse');
+      if (d) api.showWay({ x: d.x, y: d.y, label: "The Gleaners' Rest" });
+    } else if (st === 'out') api.showWay({ x: TRIP.gate[0], y: TRIP.gate[1], label: 'The Wardgate' });
+  }
+  // every couple of seconds in Cindergate: have you reached the next place?
+  function tripTick(api) {
+    if (api.mapId() !== 'cindergate' || !learning(api) || api.interior() || api.busy()) return;
+    const y = Y(api),
+      st = tripStage(api);
+    if (!TRIP_IN.includes(st)) return;
+    const p = api.wizPos0(),
+      near = (x, yy, r) => Math.hypot(p.x - x, p.y - yy) < r,
+      M = masterName(api),
+      P = partnerName(api);
+    if (st === 'square' && near(TRIP.square[0], TRIP.square[1], TRIP.reach)) {
+      if (y.trip.t && Date.now() - y.trip.t < 15000) return;
+      y.trip.t = Date.now();
+      api.dialog(
+        'Forge Square',
+        'The square is ringed with forges, every one of them cold, and in the middle the Smith-Father stands on his plinth with his hammer broken off at the wrist.\n\n"He was a statue before the Unweaving," ' +
+          M +
+          ' says. "The people who walked past him every morning are still here. Look." In the doorways round the square, figures you took for shadows are turning to face you, slowly, with the heat-shimmer coming off them.\n\n"Line. ' +
+          P +
+          ', on my left. Strike the ones I\'ve warded you from, and don\'t chase."',
+        [{ label: 'Fight', fn: () => tripFight(api) }]
+      );
+      return;
+    }
+    if (st === 'rest') {
+      const d = api.doorPos('safehouse');
+      if (d && near(d.x, d.y, 2.5 * T)) {
+        y.trip.stage = 'out';
+        api.save();
+        tripWay(api);
+        api.dialog(
+          "The Gleaners' Rest",
+          M +
+            ' stops by a tavern whose sign still hangs: a lantern and a sheaf. "The Gleaners\' Rest. Old Marda keeps it. Bed, fire, a door that bars. She sells no potions and nobody else in this city does either: what you need, you carry in."\n\n"Learn this before you come back, because you will come back. Never alone. Never without a way out. Never past what you can carry home." He looks at ' +
+            P +
+            ', then at you. "When you\'ve graduated, and you have a party, the city is yours. Out, now."',
+          []
+        );
+      }
+    }
+  }
+  function tripFight(api) {
+    const y = Y(api),
+      M = masterName(api);
+    api.battle({
+      title: 'Forge Square!',
+      foes: TRIP.foes.map(([key, level]) => ({ key, level })),
+      text: {
+        winTitle: 'The Square Is Quiet',
+        win: 'The last Echo comes apart in sparks and drifting ash. ' + M + ' lets his ward drop. "Good. Now we go."',
+        loseTitle: 'Pulled Out',
+        lose: M + ' hauls you back toward the gate by the collar.'
+      },
+      onWin: () => {
+        y.trip.stage = 'rest';
+        y.trip.t = 0;
+        api.save();
+        tripWay(api);
+        api.toast(M + ': "The Gleaners\' Rest, on the way out. I want you to know where it is."');
+      },
+      onLose: () => {
+        // the Master pulls you out: back to the Wardgate to try again another day
+        y.trip.stage = 'muster';
+        y.trip.inside = false;
+        y.trip.t = 0;
+        api.save();
+        api.setEscort(null);
+        api.enterMap('corvanthe_road', 'gate');
+        setTimeout(
+          () =>
+            api.toast(
+              M +
+                ' and ' +
+                partnerName(api) +
+                ' drag you out through the Wardgate. "Rest. Then we go again. Talk to me when you\'re ready."'
+            ),
+          1200
+        );
+      }
+    });
+  }
+  function tripDone(api) {
+    const y = Y(api),
+      M = masterName(api),
+      P = partnerName(api);
+    y.trip = { stage: 'done' };
+    api.addPotions(TRIP.potions);
+    api.addMoney(TRIP.pay);
+    api.save();
+    setTimeout(
+      () =>
+        api.dialog(
+          "The Schools' Field Trip",
+          'Outside the Wardgate the road is cold and grey and ordinary, and you could kiss it. The Senior Proctor ticks three names in his book.\n\n"That\'s Corvanthe," ' +
+            M +
+            ' says. "The edge of it. Further in, the Echoes come in threes and fours and they don\'t stand still in doorways." He hands you two potions from his own satchel. "Graduate. Find people you\'d trust at your back. Then go in."\n\n' +
+            P +
+            ' is very quiet the whole way back to Hollowmere.\n\n(+' +
+            TRIP.potions +
+            ' potions, +' +
+            Money.say(TRIP.pay) +
+            ' from the Schools)',
+          []
+        ),
+      700
+    );
+  }
+
   // ── each step's hooks ──
   function onMap(api) {
-    if (!api.hero()) return;
+    if (!api.hero()) {
+      api.setEscort(null);
+      return;
+    }
     ensureChars(api);
     const y = Y(api),
       w = W(api);
@@ -1399,8 +1833,10 @@
       plotNpcs(api);
       showIncident(api);
     }
+    tripMap(api);
   }
   function tick(api) {
+    if (api.hero()) tripTick(api);
     if (!api.hero() || api.mapId() !== 'wrenford') return;
     ensureChars(api); // a new game's first map loads before the wizard is made
     const y = Y(api),
@@ -1432,7 +1868,14 @@
       api.toast('Aurelia is looking for you, in Radwell Square.');
     }
     // the finale opens once Trinity's work is done and Aurelia has spoken
-    if (t >= 3 && y.plot.b5 && !y.plot.b6go && m.cats.includes('dispel') && electives(api).length >= 3) {
+    if (
+      t >= 3 &&
+      y.plot.b5 &&
+      !y.plot.b6go &&
+      m.cats.includes('dispel') &&
+      electives(api).length >= 3 &&
+      tripStage(api) === 'done'
+    ) {
       y.plot.b6go = true;
       api.save();
       api.setClock(22 * 60);
@@ -1463,6 +1906,8 @@
     }
   }
   function blockExit(api, x) {
+    const trip = tripBlock(api, x);
+    if (trip) return trip;
     if (api.mapId() !== 'wrenford' || x.to !== 'world' || !learning(api)) return null;
     const y = Y(api);
     if (y.licence) return null;
@@ -1619,8 +2064,9 @@
   // a face for the dialog box: Wil / Nell and Ashgrove have theirs on their character entries (their art,
   // see ensureChars); the rest have a `face` in PEOPLE or wait for their art (docs/art-prompts.md)
   function face(n, api) {
+    if (n.role === 'tripMaster') return 'portraits/small/' + MASTER + '.jpg';
     const k =
-        n.role === 'partner' || n.role === 'partnerLost'
+        n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner'
           ? 'partner'
           : n.role === 'ashgrove'
             ? 'ashgrove'
@@ -1640,6 +2086,9 @@
     afterFight,
     doors,
     blockExit,
+    blockTravel,
+    tripTalk,
+    away: (n, api) => n.role === 'weizan' && api.mapId() === 'wrenford' && onTrip(api),
     allyKnown,
     journal,
     keeperBeat,
