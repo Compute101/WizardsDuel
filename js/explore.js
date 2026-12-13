@@ -369,13 +369,15 @@
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
-    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
-    partner: { homes: ['wrenford'] }
+    partner: { homes: ['wrenford'] },
+    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
@@ -392,6 +394,7 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
+    thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
@@ -457,6 +460,10 @@
   const homeName = a => HOMES[waitAt(a)].name;
   // who can fight: the Wounded sit it out
   const fitAllies = () => allies.filter(a => !a.wounded);
+  // a story's escort (the Schools' field trip, js/explore_year.js): people who walk with you and fight beside you
+  // for a while without joining your party. Not saved: the story sets it again from its own state on each map
+  // (api.setEscort). Each entry is {key, name, wizard, known, talk()}; they come at full strength to every fight.
+  let escort = [];
   const atHome = a => homeHere() === waitAt(a);
   // an ally who went down in a fight: a companion is struck down, a hireling is gone for good (their belt
   // stays with you, in the backpack)
@@ -510,12 +517,15 @@
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
     const H = h && HOMES[h],
       taken = new Set();
-    npcs.forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
       const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
-      if (sp) {
+      if (H.tile) {
+        tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
+        ty = H.tile[1];
+      } else if (sp) {
         tx = Math.floor(sp[0] / T) + H.spot[1] + i;
         ty = Math.floor(sp[1] / T) + H.spot[2];
       } else {
@@ -684,6 +694,7 @@
   const regardOf = k => regard[k] || 0;
   const regardWord = k => (Talk ? Talk.word(regardOf(k)) : '');
   const nameOfKey = k => {
+    if (GUARDS[k]) return GUARDS[k].name;
     const a = allies.concat(waiting).find(x => x.key === k);
     return a ? a.name : k === 'partner' ? 'your partner' : (chars[k] || {}).name || k;
   };
@@ -808,14 +819,15 @@
       }
       return;
     }
-    const here = allies.filter(isCompanion);
-    if (!shown || here.length < 2) return;
+    const here = allies.filter(isCompanion),
+      present = here.map(a => a.key).concat(guardsHere() ? ['brask', 'oddny'] : []);
+    if (!shown || present.length < 2) return;
     if ((banterT -= dt) > 0) return;
     banterT = BANTER.every * (0.8 + Math.random() * 0.4);
     const ev = lastEvent && performance.now() - lastEvent.at < BANTER.fresh * 1000 ? lastEvent.tag : null;
     const n = Talk.next(
       {
-        present: here.map(a => a.key),
+        present,
         place: Party ? Party.placeKind(MAP) : 'any',
         after: ev,
         night: darkness() > 0.5
@@ -898,8 +910,28 @@
   const partyImgs = {};
   // a fighter companion (a hold-warden, your sergeant) has a key of its own and its fighter in `base`
   const bodyKey = al => al.base || al.key;
-  const allyDef = al => (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null;
-  const allyFace = al => (al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg');
+  // Thessaly's bodyguards go everywhere with her: Brask and Oddny walk behind her on the map (not party members:
+  // they fight as her bodyguards, `bodyguards` in characters.json), grumble in the banter and talk when tapped
+  const GUARDS = {
+    brask: {
+      key: 'brask',
+      guard: true,
+      name: 'Brask',
+      sprite: 'sprites/gilden/gd_guard1.png',
+      face: 'portraits/small/gd_guard1.jpg'
+    },
+    oddny: {
+      key: 'oddny',
+      guard: true,
+      name: 'Oddny',
+      sprite: 'sprites/gilden/gd_guard2.png',
+      face: 'portraits/small/gd_guard2.jpg'
+    }
+  };
+  const guardsHere = () => allies.some(a => a.key === 'thessaly');
+  const allyDef = al => (al.guard ? al : (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null);
+  const allyFace = al =>
+    al.guard ? al.face : al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg';
   function allyImg(al) {
     const c = allyDef(al),
       src = c && c.sprite;
@@ -952,7 +984,12 @@
       trail.unshift({ x: wiz.x, y: wiz.y });
       if (trail.length > 160) trail.pop();
     }
-    party = allies.map(
+    const walkers = [];
+    allies.forEach(al => {
+      walkers.push(al);
+      if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
+    });
+    party = walkers.concat(escort).map(
       al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
     );
     let gap = 0;
@@ -1027,7 +1064,22 @@
     return n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n;
   };
   function talkAlly(al) {
+    if (al && al.escort) {
+      if (al.talk) al.talk();
+      return;
+    }
     if (!Party) return;
+    if (al.guard) {
+      // a bodyguard: a grumble about the lady (ExploreParty.GUARD_LINES)
+      sayFace = al.face;
+      const p = party.find(x => x.al === al);
+      talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
+      target = null;
+      showDialog(al.name + ", Thessaly's bodyguard", Party.guardTalk(al.key, { name: yourName() }), [
+        { label: 'Walk on' }
+      ]);
+      return;
+    }
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
     // ready for a lesson: they say so first (where to learn it comes with step 3)
@@ -2350,6 +2402,7 @@
           hp: x.hp,
           wizard: x.wizard,
           known: allyKnownFor(x),
+          comp: isCompanion(x),
           ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
@@ -2654,7 +2707,18 @@
       ty: me.ty + (i ? 1 : -1),
       tag: 'ally:' + i,
       ...beltSeat(al)
-    }));
+    })).concat(
+      escort.map((e, i) => ({
+        key: e.key,
+        name: e.name,
+        wizard: e.wizard,
+        known: e.known,
+        team: 'A',
+        tx: me.tx - 2,
+        ty: me.ty + i - 1,
+        tag: 'escort:' + i
+      }))
+    );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -3732,6 +3796,11 @@
       return d ? { x: d.x, y: d.y } : null;
     },
     showWay: o => showWay(o),
+    // a fight, a scene or a screen in front of the map: a story shouldn't open a dialog now
+    busy: () => !!(busy || scene || (FieldB && FieldB.active())),
+    setEscort: list => {
+      escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
+    },
     wizPos0: () => ({ x: wiz.x, y: wiz.y })
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
@@ -4696,7 +4765,8 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
+      const base = chars[a.key].hp;
+      return lv ? Math.round(base * lv.hp) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];
@@ -5796,7 +5866,7 @@
     if (Year && !MAP.interior && !isKid()) {
       const no = Year.blockExit(folkApi, x);
       if (no) {
-        toast(no);
+        if (typeof no === 'string') toast(no); // true: the story said so itself (a dialog)
         return;
       }
     }
@@ -6078,6 +6148,11 @@
         toast('You take a bed at ' + l.name + '. You wake at ' + t + '.' + st);
         showWorldPanel();
       } else closeWorld();
+      return;
+    }
+    const no = Year && !isKid() && Year.blockTravel ? Year.blockTravel(folkApi, l) : null;
+    if (no) {
+      toast(no);
       return;
     }
     let j = journey(here, l);
@@ -8184,18 +8259,29 @@
     }
   }
   // ── close-up zoom: on top of the fitted view (baseZoom, the most usable, and the default), so people
-  // can be seen more clearly. 🔍 / Z steps through ZOOM_STEPS, the mouse wheel and a pinch zoom freely
-  // between 1 and ZOOM_MAX; it eases there (zoomMul → zoomGoal). Remembered on this device.
-  const ZOOM_STEPS = [1, 1.5, 2.1],
-    ZOOM_MAX = 2.4;
+  // can be seen more clearly. 🔍 / Z steps through zoomSteps(), the mouse wheel and a pinch zoom freely
+  // between 1 and zoomMax(); it eases there (zoomMul → zoomGoal). Remembered on this device.
+  // The limit is set by how big a person is drawn, not a fixed multiple of the fitted view: the user wanted
+  // to get right up close to the sprites (×2.4 left a person about a seventh of a phone's height). At the
+  // limit a person stands CLOSE_MAX of the screen's height.
+  const CLOSE_MAX = 0.6;
+  const zoomMax = () => Math.max(2.4, (Math.max(1, vh) * CLOSE_MAX) / WIZ_H / (baseZoom || 1));
+  function zoomSteps() {
+    // ×1, ×1.5, ×2.1, then ×1.7 a step up to the limit
+    const out = [1, 1.5, 2.1],
+      max = zoomMax();
+    for (let z = 2.1 * 1.7; z < max - 0.3; z *= 1.7) out.push(z);
+    out.push(max);
+    return out;
+  }
   let zoomMul = 1,
     zoomGoal = 1,
     zoomT = 0;
   try {
-    zoomGoal = zoomMul = Math.max(1, Math.min(ZOOM_MAX, +localStorage.getItem('wd-explore-zoom') || 1));
+    zoomGoal = zoomMul = Math.max(1, Math.min(12, +localStorage.getItem('wd-explore-zoom') || 1));
   } catch (e) {}
   function setZoom(z, now) {
-    zoomGoal = Math.max(1, Math.min(ZOOM_MAX, z));
+    zoomGoal = Math.max(1, Math.min(zoomMax(), z));
     if (now) zoomMul = zoomGoal;
     try {
       localStorage.setItem('wd-explore-zoom', zoomGoal.toFixed(2));
@@ -8203,7 +8289,7 @@
     renderZoom();
   }
   function stepZoom() {
-    setZoom(ZOOM_STEPS.find(z => z > zoomGoal + 0.05) || 1);
+    setZoom(zoomSteps().find(z => z > zoomGoal + 0.05) || 1);
   }
   function renderZoom() {
     if (el && el.zoom) {
@@ -8213,9 +8299,25 @@
   }
   // ── a close-up while you talk: the camera eases in on you and whoever you're talking to (talkFocus, set
   // by inspect() / meetBand), framed above the dialog box, and back out when the box closes. It never
-  // changes your own zoom setting: it's TALK_ZOOM × the fitted view (at least TALK_ABS), or yours if that's closer.
+  // changes your own zoom setting. It closes in until the two of you stand about TALK_PERSON of the screen's
+  // height (the user wanted to see who they're talking to close up), as far as both still fit across the
+  // screen and above the box; never further out than TALK_ZOOM × the fitted view (at least TALK_ABS drawn size).
   const TALK_ZOOM = 2,
-    TALK_ABS = 1.7; // ×2 on your view, and at least 1.7 drawn size (phones start at 0.62)
+    TALK_ABS = 1.7,
+    TALK_PERSON = 0.34;
+  function talkGoal() {
+    const f = talkFocus,
+      dx = Math.abs(f.x - wiz.x),
+      dy = Math.abs(f.y - wiz.y),
+      ph = WIZ_H * (MAP.people || 1);
+    const fit = Math.min(
+      (vh * TALK_PERSON) / ph, // a person this share of the screen's height
+      (vw * 0.86) / (dx + ph * 0.9), // both across the screen
+      (vh * 0.5) / (dy + ph * 1.1) // both above the box
+    );
+    const old = baseZoom * Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom));
+    return Math.max(old, fit) / baseZoom;
+  }
   let talkFocus = null,
     talkLast = null,
     talkBlend = 0;
@@ -8235,11 +8337,7 @@
       if (!sc) sceneLast = null;
     }
     if (sceneBlend > 0.998 && sc) sceneBlend = 1;
-    const goal = sc
-      ? sc.zoom / baseZoom
-      : talkFocus
-        ? Math.max(zoomGoal, Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom)))
-        : zoomGoal; // phones start further out
+    const goal = sc ? sc.zoom / baseZoom : talkFocus ? talkGoal() : Math.min(zoomGoal, zoomMax());
     zoomMul += (goal - zoomMul) * Math.min(1, dt * 6);
     if (Math.abs(goal - zoomMul) < 0.002) zoomMul = goal;
     zoom = baseZoom * zoomMul;
@@ -9347,6 +9445,12 @@
     _wizTile: () => tileOf(wiz.x, wiz.y),
     _chars: () => chars,
     _exit: () => MAP.exits[0],
+    _takeExit: i => takeExit(MAP.exits[i]),
+    _worldGo: id => {
+      if (!worldOpen) openWorld('travel');
+      worldSel = locById(id);
+      worldGo();
+    },
     _actors: () => actors.map(a => ({ x: Math.round(a.x), y: Math.round(a.y) })),
     _wiz: () => ({ x: Math.round(wiz.x), y: Math.round(wiz.y) }),
     _place: (x, y) => {

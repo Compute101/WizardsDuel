@@ -484,7 +484,15 @@ missed lecture just comes round again the next day, so nothing is lost by explor
 - The Undercroft (sewers) opens through the plot.
 
 **Trinity: "Unmaking."** Dispel, Cleanse, the third element, Arcane; then Finals.
-- Finals: graduation, the outer ring, and the field trips to Corvanthe (Weizan and Fizzwick, already planned).
+- **The Schools' field trip** (built, December 2026): undergraduates may go as far as the Corvanthe Road, but
+  the Proctors keep a post at the Wardgate (the Senior Proctor) and no gownsman passes without a Master's chit.
+  The first time you try, Weizan is there and turns you back. In Trinity he offers the trip at the Schools: you
+  meet him and your tutorial partner at the Wardgate (you walk the roads yourself), they walk with you and fight
+  beside you through Cindergate to Forge Square, where Echoes come at the party, then by the Gleaners' Rest
+  (Marda's safe house: "Never alone. Never without a way out.") and out. It's part of Trinity's work, before the
+  finale. Lose the fight and he pulls you out to try again.
+- Finals: graduation, the outer ring, and Corvanthe opens for good. Fizzwick's trip (collecting samples in
+  Cindergate) is still to build: the first outing after graduation, teaching the spill trade.
 
 ### The activities
 

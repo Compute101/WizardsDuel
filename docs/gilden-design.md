@@ -148,6 +148,11 @@ means to find out which house did it, and to have it all back. She'll have work 
 their trust to be let into their counting-rooms". If you met Ponder at Wrenford she tells you he has something
 of hers (her duel rival line: "Thief! Hand back what you pocketed.").
 
+**She joins you as a companion** once any great house trusts you (Trusted standing; `docs/companions-design.md`,
+"As built (Thessaly)"), and Brask and Oddny come with her. She's scheming to bring the three houses down and
+restore House Vellacourt; you are her way into their counting-rooms. Her Explore ability is Control (an enemy
+fights for her for one turn).
+
 **Her quest is the user's to choose.** Some shapes it could take, all using what's now built:
 
 1. **The Drowned Fleet (an investigation):** charters and Trusted standing get you into each house's
