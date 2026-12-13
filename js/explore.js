@@ -394,7 +394,7 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
-    thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
+    thessaly: { elems: ['arcane', 'water'], sigs: ['control', 'glamour'] }, // a shipping house's daughter; Control and Glamour (compSpells), then Enthral and Spellbind to learn
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];

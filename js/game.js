@@ -2386,6 +2386,25 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.globalAlpha = 1;
     bx.shadowBlur = 0;
   }
+  // Glamour (Thessaly): a rose-gold shimmer of glints drifting round her, so the eye slides off
+  if (state && state.glamour > 0) {
+    bx.save();
+    for (let i = 0; i < 7; i++) {
+      const a = spinAngle(t, 5200) + (i / 7) * Math.PI * 2,
+        r = sz * (0.5 + 0.12 * Math.sin(t / 600 + i * 1.7)),
+        gx = x + Math.cos(a) * r,
+        gy = wy + Math.sin(a) * r * 0.55 - sz * 0.1 + Math.sin(t / 450 + i) * sz * 0.08,
+        tw = 0.45 + 0.45 * Math.sin(t / 220 + i * 2.3);
+      bx.globalAlpha = tw;
+      bx.fillStyle = i % 2 ? '#ffd98a' : '#ffb3d9';
+      bx.shadowColor = bx.fillStyle;
+      bx.shadowBlur = 8;
+      bx.beginPath();
+      bx.arc(gx, gy, 1.6 + tw * 1.6, 0, Math.PI * 2);
+      bx.fill();
+    }
+    bx.restore();
+  }
   if (state && state.invisible > 0) {
     const gv = 0.18 + 0.12 * Math.sin(t / 280);
     bx.beginPath();
@@ -3697,6 +3716,7 @@ const WIZ_VISUAL_BY_ID = {
   bonetotem: 'boneTotem',
   enthral: 'enthralled',
   control: 'controlled',
+  glamour: 'glamour',
   arcaneweave: 'arcaneWeave',
   curseyears: 'yearsCurse',
   dansemacabre: 'danse',
@@ -6573,6 +6593,12 @@ const SPELL_VFX = {
     }
   },
   // Thessaly
+  glamour: {
+    self: c => {
+      vfxPhaseIn(c.cx, c.cy, ['#ffb3d9', '#ffd98a', '#ffffff'], 16);
+      anim(c.who, 'cast', 800);
+    }
+  },
   control: {
     hit: c => {
       spawnParts(c.tx, c.ty, '#ffcc66', 14);
@@ -6867,7 +6893,7 @@ function protectTarget(who, action) {
 }
 // The foe with the least HP (ties go to a random one, so no seat is everyone's default)
 function weakestFoe(who) {
-  const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
+  const foes = aimableFoes(who);
   if (foes.length <= 1) return foes[0];
   const low = Math.min(...foes.map(w => gs[w].hp)),
     tied = foes.filter(w => gs[w].hp === low);
@@ -6876,7 +6902,7 @@ function weakestFoe(who) {
 // Minions attack whoever their owner last aimed at, else the weakest foe
 function minionTarget(owner) {
   const last = gs[owner].lastTarget;
-  return foesOf(owner).includes(last) ? last : weakestFoe(owner);
+  return foesOf(owner).includes(last) && aimableFoes(owner).includes(last) ? last : weakestFoe(owner);
 }
 function isHumanSeat(who) {
   if (seatSetup && multiMode) return !!seatSetup.find(st => st.who === who).human;
@@ -8725,7 +8751,8 @@ function sigAtTier(sp, tier) {
     if (e.ramp) e.ramp = e.ramp.map(n);
     if (e.pct) e.pct = pct(e.pct, 0.7);
     if (e.mult) e.mult = mult(e.mult);
-    if (['absorbNext', 'warding', 'bewitch'].includes(e.type)) e.rounds = Math.max(1, e.rounds + tier - 2);
+    if (['absorbNext', 'warding', 'bewitch', 'glamour'].includes(e.type))
+      e.rounds = Math.max(1, e.rounds + tier - 2);
     if (e.type === 'absorbNext' && !e.keep) e.charges = tier; // Foresight: blocks 1 / 2 / 3 strikes by ring
     if (e.extend && tier === 3) e.extend++; // Ward: the outer ring holds the ward one round longer
     if (e.type === 'control') e.grip = tier; // Control: idle / turns on its side / turns its best spell on them
@@ -8977,6 +9004,21 @@ function inGate(who) {
 // Foes that can be aimed at right now (not in the Gate)
 function targetableFoes(who) {
   return foesOf(who).filter(w => !inGate(w));
+}
+// Thessaly's Glamour (a companion's ability, compSpells): while it lasts, a foe choosing whom to aim at looks past
+// her as long as anyone else on her side is a viable target. Only the AI's choice: it doesn't shield her from a
+// burst, a blast that hits every foe or a human's own aim.
+function isGlamoured(w) {
+  return !!(gs[w] && effectsOf(gs[w], 'glamour').length);
+}
+function unglamoured(list) {
+  const rest = list.filter(w => !isGlamoured(w));
+  return rest.length ? rest : list;
+}
+// the foes an AI may pick from: those it can reach, then not the glamoured while there's anyone else
+function aimableFoes(who) {
+  const t = targetableFoes(who);
+  return unglamoured(t.length ? t : foesOf(who));
 }
 function enterGate(who) {
   gs[who].gate = { until: gs.round };
@@ -11607,7 +11649,7 @@ function elemIncome(who) {
 // Free-for-all is different: see ffaPickTarget.
 let GANG_AWARE_AI = true; // the simulator switches it off to compare
 function aiPickTarget(who) {
-  const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
+  const foes = aimableFoes(who);
   if (foes.length <= 1) return foes[0];
   if (isFreeForAll()) return ffaPickTarget(who, foes);
   const noise = aiDifficulty === 'normal' ? 10 : 40;
@@ -11721,6 +11763,8 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
   if (!canKeepUp(who, sp)) return false;
+  if (el.kind === 'buff' && el.effect.type === 'glamour')
+    return !active(st, sp.id) && alliesOf(who).length > 0 && foesOf(who).length > 0; // nobody else to look at: wasted
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
   if (el.kind === 'curse')
     return (
@@ -12109,6 +12153,8 @@ function aiMaybeTargetMinion(who, a) {
 // Thessaly's tricks are for ordinary people (the user's brief: strong early, tailing off late). A seasoned
 // fighter (Elite or Champion) has seen it before, a wizard knows the trick, and an Echo has no will of its own
 // to bend: each takes a ring off Control's grip (CONTROL_RESIST). Grip 0 does nothing.
+// how much more readily she takes up the Protection wheel for Glamour, per foe that aimed at her last round
+const AI_GLAMOUR = { aimed: 0.6 };
 const CONTROL_RESIST = { seasoned: 1, wizard: 1, echo: 1 };
 function controlResist(who) {
   const cfg = seatCfg(who) || {};
@@ -12149,8 +12195,9 @@ function elemAIChoose(who) {
 }
 function elemAIChooseCore(who) {
   // Several foes aimed at me last round: hit back at the weakest of them, and turtle
-  const gangedBy = ((gs.focus && gs.focus[who]) || []).filter(f => foesOf(who).includes(f));
-  const ganged = GANG_AWARE_AI && gangedBy.length >= 2;
+  const gangers = ((gs.focus && gs.focus[who]) || []).filter(f => foesOf(who).includes(f));
+  const ganged = GANG_AWARE_AI && gangers.length >= 2;
+  const gangedBy = unglamoured(gangers); // hit back at one of them, looking past a Glamour
   // Phase Shift: bet on it when you expect two or more spells your way — read from how many aimed at you
   // lately, capped by how many foes can afford to — and more readily when hurt
   if (phaseReady(who) && !hasFreeSpell(who)) {
@@ -12328,6 +12375,16 @@ function elemAIChooseCore(who) {
   }
   const free = hasFreeSpell(who);
   if (free) w.damage += 1.2; // a free spell: make it a big strike
+  // Glamour (Thessaly): turn to it when foes are coming for her and there's someone else on her side to look at
+  if (smart && w.protect > 0 && !effectsOf(me, 'glamour').length && alliesOf(who).length) {
+    const g = ELEMENTS.map(e => ({ e: e.id, s: slotAt(who, 'protect', e.id) })).find(
+      x => x.s && x.s.kind === 'sig' && x.s.sp.el.effect && x.s.sp.el.effect.type === 'glamour'
+    );
+    if (g && sectorOk(who, 'protect', g.e, 1) && sigCost(who, g.s.sp, 1) <= me.mana) {
+      const aimed = (me.aimHistory || []).slice(-1)[0] || 0;
+      if (aimed) w.protect += AI_GLAMOUR.aimed * aimed;
+    }
+  }
   // Bewitched: my next strike would hit me, so don't strike — cleanse it, or play around it
   if (effectsOf(me, 'bewitch').length) {
     w.damage *= smart ? 0.15 : 0.6;
@@ -12405,6 +12462,11 @@ function elemAIChooseCore(who) {
     if (sp === siphon && (siphonNow || cover.length)) v += 2;
     if (e.type === 'enthral' && (hasWard(me) || effectsOf(opp, 'spellbind').length)) v += 2;
     if (e.type === 'danse') v += guardCount(me); // more dancers, more worth it
+    // Glamour: worth it once foes are coming for her, or she's worse off than an ally they could go for instead
+    if (e.type === 'glamour') {
+      const mine = me.hp / me.maxHp;
+      if (gangers.length || alliesOf(who).some(a => gs[a].hp / gs[a].maxHp > mine + 0.1)) v += 2;
+    }
     // Infernal Gate: worth opening when the foe can afford to strike; with the Mantle on, hit hardest
     if (e.type === 'gate' && foesOf(who).some(f => gs[f].mana >= elemCost(f, 'damage', 2))) v += 1.5;
     if (mantle && sp.el.kind === 'strike') v += (sp.el.power || 0) >= 20 ? 3 : 1;

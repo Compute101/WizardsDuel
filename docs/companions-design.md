@@ -423,6 +423,18 @@ became the fourth.
   Elites on they cut through her guards and focus her, so she costs the party more and falls now and then.
   Halving her growth did most of it; Control's resistance matters little (Control decides few fights either way;
   it's cast about once in three early fights).
+- **Glamour** (the user's: "makes opponents not target her if there's another viable target"): her second
+  ability, in her kit from the start beside Control. A Water Protection buff (`compSpells`, cost 2, upkept,
+  timed): for the next 1 / 2 / 3 rounds by ring a foe choosing whom to aim at looks past her while anyone else
+  on her side will do (`aimableFoes` in the AI's targeting, the ganging check and minions' targets;
+  `teamTarget` in field battles, where "viable" means in reach this round). It only steers the AI's choice: a
+  burst, a blast at every foe or a human's own aim still find her. It has to outlast the round it's cast in,
+  since foes pick before it lands, so its rounds are one more than the rounds it covers. The AI raises it when
+  foes aimed at her last round (`AI_GLAMOUR`) and only with an ally beside her. Sim (300 fights a cell, party
+  HP lost / struck down; `NOGLAM=1` leaves it out): Early 16, Mid 22 (1%), Late 34 (6%), Echoes won 59% (44%
+  down), against 14 / 23 / 27 / 62% without it, so it doesn't undo her tailing off. It moves the blows onto
+  you rather than saving the party HP: it's up for about a seventh of foes' choices, and while it's up they
+  aim at her about 1 time in 30.
 - **Talk** (rewritten to the user's brief): place lines (the houses she means to ruin, her guards), deeds (she
   may join before Finals, so she has `graduate` and `ashgrove` lines), waiting, ready-to-learn
   (`js/explore_party.js`); tastes (mercy −1, zeal 0; crews, the Delve's fame, the Heart slain, anything that

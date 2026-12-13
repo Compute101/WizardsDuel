@@ -34,7 +34,12 @@ const ALL = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dar
 const COMPS = {
   sylvara: { elems: ['earth', 'air', 'water', 'ice'], sigs: ['heal', 'entangle', 'vinewhip'] },
   durin: { elems: ['earth', 'fire', 'ice', 'dark'], sigs: ['bedrock', 'stonesoul', 'rockfall'] },
-  thessaly: { elems: ['arcane', 'water', 'air', 'ice'], sigs: ['control', 'enthral', 'spellbind'] }
+  // Glamour comes with her kit beside Control (NOGLAM=1 leaves it out, to compare)
+  thessaly: {
+    elems: ['arcane', 'water', 'air', 'ice'],
+    sigs: ['control', 'enthral', 'spellbind'],
+    extra: process.env.NOGLAM ? [] : ['glamour']
+  }
 };
 // stage: the companion's level (SURVIVAL_LEVELS), what they know, what you know, and the foes
 const STAGES = [
@@ -125,7 +130,7 @@ const STAGES = [
         rings: s.rings,
         skin: false,
         cleanse: s.lv >= 3,
-        sigs: c.sigs.slice(0, s.sigs)
+        sigs: c.sigs.slice(0, s.sigs).concat(c.extra || [])
       });
       const run = (s, comp) => {
         let won = 0,

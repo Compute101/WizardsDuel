@@ -1425,6 +1425,24 @@
           },
           "desc": "Take a foe's will for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them"
         }
+      },
+      {
+        "id": "glamour",
+        "name": "Glamour",
+        "icon": "✨",
+        "el": {
+          "cat": "protect",
+          "kind": "buff",
+          "elem": "water",
+          "cost": 2,
+          "tier": 2,
+          "effect": {
+            "type": "glamour",
+            "timed": true,
+            "rounds": 3
+          },
+          "desc": "A glamour of charm and seeming: while anyone else on her side can be aimed at, foes look past her for the next 1 / 2 / 3 rounds by ring"
+        }
       }
     ],
     "spells": [
