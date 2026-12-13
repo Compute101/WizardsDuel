@@ -1053,11 +1053,12 @@
   }
   // a whole random new wizard, as 🎲 Random makes one in the creator (the Test menu's random graduate,
   // js/explore.js open({random:true}))
-  async function randomHero() {
+  // o: {race, sex} to fix either (Anvilmoot's crowd paints dwarves)
+  async function randomHero(o = {}) {
     await loadBases();
     const st = {
-      sex: rnd(['m', 'f']),
-      race: rnd(['human', 'human', 'human', 'human', 'dwarf', 'elf']),
+      sex: o.sex || rnd(['m', 'f']),
+      race: o.race || rnd(['human', 'human', 'human', 'human', 'dwarf', 'elf']),
       elem: rnd(ELEMS).id
     };
     st.name = rnd(namesFor(st.sex, st.race));

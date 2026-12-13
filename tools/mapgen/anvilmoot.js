@@ -361,7 +361,18 @@ module.exports = function anvilmoot(rects) {
     { role: 'am_rider', x: 18.2 * T, y: 34 * T }
   ];
   m.safe = 1;
-  m.noStroll = 1;
+  // hold-folk on the streets for bustle (STROLL_FOLK.dwarf in js/explore.js): miners, guards, merchants…
+  m.stroll = { n: 14, folk: 'dwarf' };
+  m.greet = [
+    'Stone keep you.',
+    'Mind the ore line!',
+    'Good day, tall one.',
+    'Hammer and hold!',
+    'Fine weather for the mountain.',
+    'Keep clear of the badger pens, wizard.',
+    'You look lost. The Gate is north.',
+    'Ale at the Moot-Hall tonight.'
+  ];
   m.music = 'audio/delve/hammer.mp3';
   m.spawns = { road: [GX, H - 2 * T], gate: [GX, 10.5 * T] };
   m.exits = [

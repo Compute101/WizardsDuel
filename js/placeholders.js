@@ -960,6 +960,22 @@
       face: 'portraits/small/' + id + '.jpg',
       standIn: 'a peasant (sprites/folk/peasant_<man|woman>_<n>.png)',
       usedBy: 'INNS in js/explore_road.js'
+    })),
+    // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
+    ...[
+      ['am_walk_miner', 'a hold miner coming off shift'],
+      ['am_walk_guard', 'a guard of the hold'],
+      ['am_walk_merchant', 'an ore merchant'],
+      ['am_walk_carter', 'an ore carter'],
+      ['am_walk_wife', 'a dwarf housewife going to market'],
+      ['am_walk_crafter', "a smith's apprentice"]
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Anvilmoot: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      standIn: 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
+      usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

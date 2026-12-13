@@ -732,6 +732,19 @@
   }
  ],
  "safe": 1,
- "noStroll": 1,
- "music": "audio/delve/hammer.mp3"
+ "stroll": {
+  "n": 14,
+  "folk": "dwarf"
+ },
+ "music": "audio/delve/hammer.mp3",
+ "greet": [
+  "Stone keep you.",
+  "Mind the ore line!",
+  "Good day, tall one.",
+  "Hammer and hold!",
+  "Fine weather for the mountain.",
+  "Keep clear of the badger pens, wizard.",
+  "You look lost. The Gate is north.",
+  "Ale at the Moot-Hall tonight."
+ ]
 }
