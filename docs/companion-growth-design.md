@@ -64,8 +64,9 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     Arcane. Dark only from a teacher.
   - **Thessaly's path** (the user's, December 2026; she's no great mage on purpose, her guards make up for it,
     and she never learns the outer ring, `maxRings` 2): 1 **Timberhide** (her own hide, `compSkin` in
-    characters.json: herself only, soaks 10 for 2 mana and its upkeep, and its bark shields her two guards too,
-    for selfish reasons: a blow at a guard takes the bark first, `barkFor` / `barkTakes` in `js/game.js`),
+    characters.json: soaks 10 on herself for 3 mana and its upkeep, and puts a bark of 10 on each of her two
+    guards too, for selfish reasons: a blow at a guard comes out of its own bark first, `barkOf` / `barkTakes` in
+    `js/game.js`; a shared pool of 30 was tried and was stronger, and the user chose separate barks),
     2 **Siren's Song** (was Control, id `control`: any foe seat, wizard or fighter, not only minions; a seasoned
     fighter, Elite or Champion, takes a ring off its grip, and a wizard or an Echo may see through it by mage
     sight, rolled when it lands, as with her Veil), 3 **Enthral** (her answer to wizards who see through the

@@ -1400,7 +1400,7 @@
       "share": "self",
       "guards": true,
       "icon": "🪵",
-      "cost": 2,
+      "cost": 3,
       "soak": 10,
       "col": "#7a5a34",
       "alpha": 0.5,
