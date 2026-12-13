@@ -8491,7 +8491,7 @@ function minionStrikePower(who, action, sp) {
 function hitMinion(who, owner, m, dmg, el, kind) {
   const pos = minionPos(owner);
   dmgSource = who;
-  if (kind === 'physical') dmg = barkTakes(owner, dmg); // Timberhide takes a blow aimed at one of her guards
+  if (kind === 'physical') dmg = barkTakes(owner, m, dmg); // Timberhide takes a blow aimed at one of her guards
   const d = Math.min(dmg, m.hp);
   m.hp -= d;
   addFloat(pos.x, bH * 0.3, el.icon + ' −' + d + ' ' + minionName(m), el.col, 13);
@@ -8547,8 +8547,25 @@ function nextStance(w) {
 function skinOf(who) {
   return Object.assign({}, SKIN_DEFAULT, seatCfg(who).skin || {});
 }
+// the skin that's soaking this wizard's own blows (Timberhide can outlive its wearer's own bark while her
+// guards still have theirs: skinEff finds it either way)
 function skinOn(st) {
+  return effectsOf(st, 'skin').find(e => e.hp > 0) || null;
+}
+function skinEff(st) {
   return effectsOf(st, 'skin')[0] || null;
+}
+// the AI's "is my hide worn down?": below `frac` of what a fresh cast gives, counting Timberhide's bark on the
+// guards still standing (none on at all is worn)
+function skinWorn(who, frac) {
+  const st = gs[who],
+    e = skinEff(st),
+    full = skinOf(who).soak;
+  if (!e) return true;
+  if (!e.guards || e.shared) return e.hp < full * frac;
+  const guards = bodiesOf(st).filter(m => m.minion === 'guard');
+  const left = Math.max(0, e.hp) + guards.reduce((a, m) => a + Math.max(0, (e.bark || {})[m.uid] || 0), 0);
+  return left < full * (1 + guards.length) * frac;
 }
 // Every skin `who` cast that's still up, on anyone: [{w, e}] (upkeep is paid per one)
 function skinsCastBy(who) {
@@ -9412,20 +9429,29 @@ function castSkin() {
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
+// Timberhide's bark on each of the wearer's guards: a full hide's worth apiece (uid → HP), topped up on a recast
+function guardBarks(who, soak, was) {
+  const out = Object.assign({}, was || {});
+  bodiesOf(gs[who])
+    .filter(m => m.minion === 'guard')
+    .forEach(m => (out[m.uid] = Math.max(out[m.uid] || 0, soak)));
+  return out;
+}
 function executeSkin(who, action) {
   const sk = skinOf(who),
     to = sk.share === 'self' ? who : protectTarget(who, action || {}),
     st = gs[to],
-    on = skinOn(st),
+    on = skinEff(st),
     x = seatX(to);
   // Steelhide is one at a time: casting it on someone new takes it off whoever had it
   if (sk.share === 'one')
     skinsCastBy(who)
       .filter(s => s.w !== to)
       .forEach(s => (gs[s.w].effects = gs[s.w].effects.filter(e => e !== s.e)));
-  if (on && on.id === sk.id && on.from === who)
+  if (on && on.id === sk.id && on.from === who) {
     on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it (one of a kind on a wizard: no stacking)
-  else {
+    if (sk.guards && !sk.shared) on.bark = guardBarks(to, sk.soak, on.bark);
+  } else {
     if (on) st.effects = st.effects.filter(e => e !== on); // one skin a wizard: the new one replaces it
     addEffect(
       to,
@@ -9440,6 +9466,8 @@ function executeSkin(who, action) {
         shine: sk.shine,
         hp: sk.soak,
         guards: !!sk.guards,
+        shared: !!sk.shared,
+        bark: sk.guards && !sk.shared ? guardBarks(to, sk.soak) : undefined,
         rounds: null
       },
       who
@@ -9448,7 +9476,12 @@ function executeSkin(who, action) {
   addFloat(
     x,
     bH * 0.3,
-    sk.icon + ' ' + sk.name + ' ' + sk.soak + (sk.guards ? ' (and her guards)' : ''),
+    sk.icon +
+      ' ' +
+      sk.name +
+      ' ' +
+      sk.soak +
+      (sk.guards ? (sk.shared ? ' (shared with her guards)' : ' (and each guard)') : ''),
     sk.col,
     14
   );
@@ -10832,22 +10865,39 @@ function elemDispelHit(tgt, elem, power, tier) {
 // Soak minions (Valdris's skeletons) stand in front of the ward: damage wears them down, oldest
 // first, before anything reaches the ward. Dispels can't touch them (kind 'minion', not a buff).
 // Soul Tithe: whoever kills them while cursed by their owner loses mana for each one.
-// A hide with `guards` (Thessaly's Timberhide) on a minion's master takes the blows its bodies would: their
-// losses come out of the bark first (physical only), so her hired guards last (for her sake, not theirs)
-function barkFor(owner) {
-  const sk = gs[owner] && skinOn(gs[owner]);
-  return sk && sk.guards && sk.hp > 0 ? sk : null;
+// A hide with `guards` (Thessaly's Timberhide) puts a bark of its own on each of its wearer's guards (the
+// skin's `bark`, uid → HP, set by guardBarks): a blow at a guard comes out of that guard's bark first
+// (physical only), so her hired guards last (for her sake, not theirs). The hide stays up while any bark is left.
+function barkOf(owner, m) {
+  const sk = gs[owner] && skinEff(gs[owner]);
+  if (!sk || !sk.guards) return 0;
+  if (sk.shared) return Math.max(0, sk.hp); // one pool for her and her guards (`shared` on the hide)
+  return sk.bark ? Math.max(0, sk.bark[m.uid] || 0) : 0;
 }
-function barkTakes(owner, loss) {
-  const sk = barkFor(owner);
-  if (!sk || loss <= 0) return loss;
-  const took = Math.min(loss, sk.hp);
-  sk.hp -= took;
-  if (sk.hp <= 0) {
-    gs[owner].effects = gs[owner].effects.filter(e => e !== sk);
-    addFloat(seatX(owner), bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#7a5a34', 13);
+function barkTakes(owner, m, loss) {
+  const sk = gs[owner] && skinEff(gs[owner]),
+    has = barkOf(owner, m);
+  if (!has || loss <= 0) return loss;
+  const took = Math.min(loss, has);
+  if (sk.shared) {
+    sk.hp -= took;
+    if (sk.hp <= 0)
+      addFloat(seatX(owner), bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#7a5a34', 13);
+    skinSpent(owner, sk);
+    return loss - took;
   }
+  sk.bark[m.uid] = has - took;
+  if (sk.bark[m.uid] <= 0) {
+    const pos = minionPos(owner);
+    addFloat(pos.x, bH * 0.22, sk.icon + ' ' + minionName(m) + "'s bark cracks", sk.col || '#7a5a34', 12);
+  }
+  skinSpent(owner, sk);
   return loss - took;
+}
+// a skin with nothing left on anyone goes
+function skinSpent(who, sk) {
+  const barkLeft = sk.guards && sk.bark && bodiesOf(gs[who]).some(m => (sk.bark[m.uid] || 0) > 0);
+  if (sk.hp <= 0 && !barkLeft) gs[who].effects = gs[who].effects.filter(e => e !== sk);
 }
 function soakMinions(tgt, dmg, kind) {
   if (dmg <= 0) return dmg;
@@ -10859,10 +10909,10 @@ function soakMinions(tgt, dmg, kind) {
     const dead = [];
     for (const m of bodiesOf(gs[o])) {
       if (dmg <= 0) break;
-      const bark = kind === 'physical' && barkFor(o) ? barkFor(o).hp : 0;
+      const bark = kind === 'physical' ? barkOf(o, m) : 0;
       const d = Math.min(dmg, Math.floor((m.hp + bark) / MINION_BRACE)); // what this body can stop, braced
       let loss = Math.max(1, Math.ceil(d * MINION_BRACE));
-      if (kind === 'physical') loss = barkTakes(o, loss);
+      if (kind === 'physical') loss = barkTakes(o, m, loss);
       m.hp -= loss;
       dmg -= d;
       soaked += d;
@@ -10917,8 +10967,8 @@ function soakSkin(tgt, dmg) {
   addFloat(x, bH * 0.24, sk.icon + ' −' + took + ' ' + sk.name, sk.col || '#b8c4d4', 12);
   spawnParts(x, wizMidY(tgt), sk.col || '#d8dde8', 6);
   if (sk.hp <= 0) {
-    ts.effects = ts.effects.filter(e => e !== sk);
     addFloat(x, bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#b8c4d4', 13);
+    skinSpent(tgt, sk); // Timberhide stays while her guards still have bark
   }
   return dmg;
 }
@@ -12205,9 +12255,8 @@ function aiBladeWard(who, ok) {
   return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
 }
 function aiEncounterProtect(who, tgt, ok) {
-  const me = gs[who],
-    sk = skinOn(me);
-  if (canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5))
+  const me = gs[who];
+  if (canSkin(who) && skinWorn(who, 0.5))
     return { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, target: tgt, ok };
   const melee = foesOf(who).filter(
     f =>
@@ -12474,8 +12523,7 @@ function elemAIChooseCore(who) {
   // Steelhide (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
   const allBlows = smart && foesOf(who).every(isFighter);
   if (allBlows) {
-    const sk = skinOn(me),
-      skinWant = canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5);
+    const skinWant = canSkin(who) && skinWorn(who, 0.5);
     delete w.seal;
     w.protect = skinWant ? AI_ENCOUNTER.skin : AI_ENCOUNTER.protect;
     if (bladeFoes(who).length && wardHpOfKind(me, 'magic') < AI_ENCOUNTER.bladeWardHp)
@@ -12738,7 +12786,7 @@ function elemStatusTags() {
       .filter(e => e.type !== 'minion')
       .forEach(e => {
         tags.push(
-          `<span class="status-tag ${e.kind === 'curse' ? 'timedrain' : 'regen'}">${e.icon} ${name} ${e.name.toUpperCase()}${e.type === 'skin' ? ' ' + e.hp : ''}${e.charges > 1 ? ' ×' + e.charges : ''}${e.rounds != null ? ' (' + e.rounds + ')' : ''}${e.frayed ? ' 🌀' : ''}</span>`
+          `<span class="status-tag ${e.kind === 'curse' ? 'timedrain' : 'regen'}">${e.icon} ${name} ${e.name.toUpperCase()}${e.type === 'skin' ? ' ' + e.hp + (e.bark ? ' +' + Object.values(e.bark).reduce((a, b) => a + Math.max(0, b), 0) : '') : ''}${e.charges > 1 ? ' ×' + e.charges : ''}${e.rounds != null ? ' (' + e.rounds + ')' : ''}${e.frayed ? ' 🌀' : ''}</span>`
         );
       });
     // A totem shows its own HP (it's smashed, not dispelled)
