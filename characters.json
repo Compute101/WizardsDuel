@@ -1392,6 +1392,7 @@
       "Every spell you cast was mine to exploit. You were generous."
     ],
     "hp": 38,
+    "compGrow": 0.5,
     "dmgMult": 1.0,
     "bodyguards": {
       "count": 2,

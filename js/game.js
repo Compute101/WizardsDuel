@@ -7937,6 +7937,7 @@ function fighterCfg(key, level) {
     phys: Object.assign({}, d.phys, { atk: d.phys.atk + L.atk })
   });
   cfg.name = (L.name ? L.name.toUpperCase() + ' ' : '') + d.name;
+  cfg.level = level || 0; // Thessaly's Control reads it (controlResist)
   return cfg;
 }
 // Seats for one wave: the wizard (p1) on team A, the wave on team B
@@ -8145,9 +8146,12 @@ function exploreWizardCfg(f) {
       .concat(f.comp ? base.compSpells || [] : [])
       .filter(s => !s.el || f.known.sigs.includes(s.id));
   // Thessaly's bodyguards go everywhere with her, as a companion too: they fall in a fight but are back on their
-  // feet for the next, so her HP stays the duel's (scaled for them)
+  // feet for the next, so her HP stays the duel's (scaled for them). `compGrow` (characters.json) scales what
+  // a level adds to a companion's HP: Thessaly's 0.5, as her guards never grow (the user: strong early, tailing
+  // off late)
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
-  if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
+  if (lv && base.hp)
+    cfg.hp = Math.round(base.hp * (1 + (lv.hp - 1) * (base.compGrow == null ? 1 : base.compGrow)));
   return cfg;
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
@@ -11722,7 +11726,9 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     return (
       !(VANISH_STOPS_CURSES && isVanished(tgt)) &&
       !active(ts, sp.id) &&
-      !(el.effect.type === 'lock' && catLocked(tgt, el.effect.cat))
+      !(el.effect.type === 'lock' && catLocked(tgt, el.effect.cat)) &&
+      // Control on a foe it can't hold even from the outer ring is wasted
+      !(el.effect.type === 'control' && controlResist(tgt) >= 3)
     );
   if (el.kind === 'instant') {
     const a = el.action;
@@ -12100,17 +12106,31 @@ function aiMaybeTargetMinion(who, a) {
 // lands, the foe's pick is hers. Inner ring (grip 1): it stands idle. Middle: it swings at the weakest of its own
 // side. Outer: a wizard turns a Damage spell of its own on them (its mana, its middle ring), if it can, else it
 // swings. Alone, with nobody of its own to turn on, it stands idle. Any seat's pick goes through here first.
+// Thessaly's tricks are for ordinary people (the user's brief: strong early, tailing off late). A seasoned
+// fighter (Elite or Champion) has seen it before, a wizard knows the trick, and an Echo has no will of its own
+// to bend: each takes a ring off Control's grip (CONTROL_RESIST). Grip 0 does nothing.
+const CONTROL_RESIST = { seasoned: 1, wizard: 1, echo: 1 };
+function controlResist(who) {
+  const cfg = seatCfg(who) || {};
+  let r = 0;
+  if (!isFighter(who)) r += CONTROL_RESIST.wizard;
+  else if ((cfg.level || 0) >= 2) r += CONTROL_RESIST.seasoned;
+  if (cfg.trait === 'echo') r += CONTROL_RESIST.echo;
+  return r;
+}
 function controlOf(who) {
   return gs && gs[who] && effectsOf(gs[who], 'control')[0];
 }
 function controlledPick(who) {
   const c = controlOf(who);
   if (!c) return null;
+  const grip = (c.grip || 2) - controlResist(who);
+  if (grip < 1) return null; // it shrugs her off
   const idle = { type: 'el', cat: 'pass', ok: true, controlled: true, target: who };
   const mates = alliesOf(who).filter(w => !inGate(w) && !isVanished(w));
-  if ((c.grip || 2) < 2 || !mates.length) return idle;
+  if (grip < 2 || !mates.length) return idle;
   const tgt = mates.reduce((a, b) => (gs[a].hp <= gs[b].hp ? a : b));
-  if ((c.grip || 2) >= 3 && !isFighter(who)) {
+  if (grip >= 3 && !isFighter(who)) {
     const elem = ELEMENTS.map(e => e.id).find(
       e => plainOk(who, 'damage', e, 2) && elemCost(who, 'damage', 2, e) <= gs[who].mana
     );
@@ -12489,9 +12509,17 @@ function elemAIChooseCore(who) {
     _rng() < 0.4
   )
     tier--;
-  // Control's inner ring only stops the foe: if it has friends to turn on, take the middle ring
+  // Control's inner ring only stops the foe: if it has friends to turn on, reach for the ring that turns it,
+  // a ring further for every ring of the foe's resistance (controlResist), as far as she can
   const ctlSp = choice.sp && choice.sp.el.effect && choice.sp.el.effect.type === 'control';
-  if (ctlSp && tier < 2 && alliesOf(aimTgt).length && sectorOk(who, cat, choice.elem, 2)) tier = 2;
+  if (ctlSp) {
+    const want = Math.min(3, (alliesOf(aimTgt).length ? 2 : 1) + controlResist(aimTgt));
+    for (let t = want; t > tier; t--)
+      if (sectorOk(who, cat, choice.elem, t) && sigCost(who, choice.sp, t) <= gs[who].mana) {
+        tier = t;
+        break;
+      }
+  }
   const elem = choice.elem;
   const pick = choice.sp
     ? { type: 'el', cat, elem, tier, sig: choice.sp.id, target: aimTgt, ok }

@@ -399,7 +399,30 @@ became the fourth.
   swings. With nobody of its own side left it stands idle. On the field the controlled foe goes for its own side
   (`teamChoose` keeps her pick, `planAI` and the engaged-blow swap aim at its side). A gold puppeteer's cross-bar
   and strings hang over it while it lasts (`controlled` in `drawWiz`); floats "🎭 Turns on its own side!" /
-  "Stands idle". Untuned: only she has it, and only in Explore.
+  "Stands idle".
+- **Strong early, tailing off late** (the user's brief): her guards never grow (soak 3, bite 1 whatever her
+  level), her levels add half the HP others' do (`compGrow` 0.5 in characters.json, read by `exploreWizardCfg`
+  and `allyMax`: 38, then 43 / 47 / 52 at Veteran / Elite / Champion, against Sylvara's 64 → 112), and her
+  tricks are for ordinary people: Control loses a ring of grip against an Elite or Champion fighter, a wizard
+  and an Echo (`CONTROL_RESIST`, `controlResist`; a grip of 0 does nothing; the AI reaches for the ring that
+  still turns the foe, if she can afford it, and doesn't waste it on one she can't hold even from the outer
+  ring, `aiSigSensible`).
+  `node tools/companion_sim.js [fights]` measures Albra's companions by stage: your plain wizard and one
+  companion, knowing what they'd know then, against two fighters of that stage's level (Early recruits, Mid
+  Elites, Late Champions, and a strong Echo pair). Last run (300 fights a cell), party HP lost per fight and how
+  often the companion is struck down:
+
+  | Stage | Sylvara | Durin | Thessaly | Thessaly before |
+  |-------|---------|-------|----------|-----------------|
+  | Early | 19 | 20 | **13** | 13 |
+  | Mid | 14 | 14 | 23, 1% down | 14 |
+  | Late | 22 | 26 | 28, 8% down | 23 |
+  | Late, Echoes | wins 96% | 92% | 62%, 44% down | 75% |
+
+  Early she's the best of them: foes go for her and her guards, and you come out almost untouched. From the
+  Elites on they cut through her guards and focus her, so she costs the party more and falls now and then.
+  Halving her growth did most of it; Control's resistance matters little (Control decides few fights either way;
+  it's cast about once in three early fights).
 - **Talk** (rewritten to the user's brief): place lines (the houses she means to ruin, her guards), deeds (she
   may join before Finals, so she has `graduate` and `ashgrove` lines), waiting, ready-to-learn
   (`js/explore_party.js`); tastes (mercy −1, zeal 0; crews, the Delve's fame, the Heart slain, anything that

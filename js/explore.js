@@ -989,9 +989,11 @@
       walkers.push(al);
       if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
     });
-    party = walkers.concat(escort).map(
-      al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
-    );
+    party = walkers
+      .concat(escort)
+      .map(
+        al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
+      );
     let gap = 0;
     party.forEach((p, i) => {
       gap += PARTY_GAP + (p.al.wounded ? PARTY_LIMP : 0);
@@ -2617,33 +2619,35 @@
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return fitAllies().map((al, i) => ({
-      key: bodyKey(al),
-      level: al.level,
-      name: al.name,
-      hp: al.hp,
-      wizard: al.wizard,
-      known: allyKnownFor(al),
-      grow: isCompanion(al) ? al.level || 0 : 0,
-      comp: isCompanion(al),
-      lead: isCompanion(al) && !!leading[al.key],
-      team: 'A',
-      tx: me.tx - 1,
-      ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i,
-      ...beltSeat(al)
-    })).concat(
-      escort.map((e, i) => ({
-        key: e.key,
-        name: e.name,
-        wizard: e.wizard,
-        known: e.known,
+    return fitAllies()
+      .map((al, i) => ({
+        key: bodyKey(al),
+        level: al.level,
+        name: al.name,
+        hp: al.hp,
+        wizard: al.wizard,
+        known: allyKnownFor(al),
+        grow: isCompanion(al) ? al.level || 0 : 0,
+        comp: isCompanion(al),
+        lead: isCompanion(al) && !!leading[al.key],
         team: 'A',
-        tx: me.tx - 2,
-        ty: me.ty + i - 1,
-        tag: 'escort:' + i
+        tx: me.tx - 1,
+        ty: me.ty + (i ? 1 : -1),
+        tag: 'ally:' + i,
+        ...beltSeat(al)
       }))
-    );
+      .concat(
+        escort.map((e, i) => ({
+          key: e.key,
+          name: e.name,
+          wizard: e.wizard,
+          known: e.known,
+          team: 'A',
+          tx: me.tx - 2,
+          ty: me.ty + i - 1,
+          tag: 'escort:' + i
+        }))
+      );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -4689,8 +4693,9 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      const base = chars[a.key].hp;
-      return lv ? Math.round(base * lv.hp) : base;
+      const base = chars[a.key].hp,
+        g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/game.js)
+      return lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];
