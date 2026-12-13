@@ -3055,6 +3055,7 @@
     remnant: 'Enter the Remnant Library',
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
+    tutorRooms: "Up Staircase III (Dr Penhallow's rooms)",
     wenna: "Knock at Wenna's Bakehouse",
     lamplighter: "Knock at the Lamplighter's House",
     thaneHall: 'Enter the Great Gate'
@@ -3123,7 +3124,9 @@
     objs = objs.filter(o => !o.yearDoor);
     bridges = bridges.filter(o => !o.yearDoor);
     if (Year)
-      for (const d of isKid() ? [] : Year.doors(folkApi)) {
+      for (const d of isKid()
+        ? []
+        : Year.doors(folkApi).concat(window.ExploreColleges ? ExploreColleges.doors(folkApi) : [])) {
         const mark = {
           kind: 'trapdoor',
           x: d.x,
@@ -3134,7 +3137,7 @@
           scale: d.scale || 0.45, // big enough to spot from across a square
           yearDoor: true
         };
-        if (rects.trapdoor) {
+        if (rects.trapdoor && !d.noMark) {
           loadAtlas(rects.trapdoor[4]); // its sheet isn't one the map itself uses, so it was never drawn
           objs.push(mark);
           bridges.push(mark);
@@ -3575,6 +3578,10 @@
     },
     mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
+    spillOf: e => spill[e] || 0,
+    takeSpillOf: (e, n) => {
+      spill[e] = Math.max(0, (spill[e] || 0) - n);
+    },
     addSpill: (e, n) => {
       spill[e] = (spill[e] || 0) + n;
     },
@@ -3737,6 +3744,19 @@
     },
     wizPos: () => ({ x: wiz.x, y: wiz.y, face: wiz.face, glow: wizGlow }),
     passTime: m => addTime(m),
+    // fade to black, do fn (time passing off stage: a tutorial's hour), hold, fade back in
+    fadeThrough: (fn, ms) =>
+      fade(true).then(
+        () =>
+          new Promise(res =>
+            setTimeout(() => {
+              if (fn) fn();
+              fade(false);
+              res();
+            }, ms || 600)
+          )
+      ),
+    dialogOpen: () => !el.say.hidden,
     sleep: f => {
       const t = sleep(
         typeof f === 'string'
@@ -3791,8 +3811,11 @@
       const n = npcs.find(x => x.role === role && present(x));
       return n ? { x: n.x, y: n.y } : null;
     },
+    // a fixed room's door by its type, or a story door by its id (js/explore_colleges.js: 'don_fire')
     doorPos: type => {
-      const d = doors.find(x => x.spec && x.spec.fixed === type);
+      const d =
+        doors.find(x => x.spec && x.spec.fixed === type) ||
+        doors.find(x => x.spec && String(x.spec.id).endsWith('#' + type));
       return d ? { x: d.x, y: d.y } : null;
     },
     showWay: o => showWay(o),
@@ -3801,7 +3824,63 @@
     setEscort: list => {
       escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
     },
-    wizPos0: () => ({ x: wiz.x, y: wiz.y })
+    wizPos0: () => ({ x: wiz.x, y: wiz.y }),
+    // the street tile nearest a point (outdoors; a free tile indoors): somewhere a quest's person or Echo can
+    // stand that you can walk to (js/explore_colleges.js, the lecturers' quests)
+    streetNear: (x, y) => {
+      if (!MAP.interior) {
+        if (!roadSet) roadsOf();
+        let best = null,
+          bd = 1e9;
+        for (const r of roadList) {
+          const cx = (r % COLS) * T + T / 2,
+            cy = Math.floor(r / COLS) * T + T / 2,
+            d = Math.hypot(cx - x, cy - y);
+          if (d < bd && !blocked(cx, cy)) {
+            bd = d;
+            best = { x: cx, y: cy };
+          }
+        }
+        if (best) return best;
+      }
+      const f = freeTile(Math.floor(x / T), Math.floor(y / T), new Set());
+      return { x: (f.tx + 0.5) * T, y: (f.ty + 0.5) * T };
+    },
+    // where a piece stands on this map: the one matching `test` (a kind or lore regex) nearest (nx, ny)
+    findObj: (test, nx, ny) => {
+      let best = null,
+        bd = 1e9;
+      for (const o of objs) {
+        if (!(test.test(o.kind) || (o.lore && test.test(o.lore)))) continue;
+        const d = nx == null ? 0 : Math.hypot(o.x - nx, o.y - ny);
+        if (d < bd) {
+          bd = d;
+          best = o;
+        }
+      }
+      return best ? { x: best.x, y: best.y, kind: best.kind } : null;
+    },
+    // a quest's thing on the ground (a chalk circle, a basket of apples): inspected like any lore, and
+    // handed to the quest's own inspect (lore 'dq:<id>'); it never blocks the way. Gone with the map.
+    addProp: ({ id, kind, x, y, title, text, scale, decal }) => {
+      const k = 'dq:' + id;
+      if (!rects[kind] || objs.some(o => o.lore === k)) return;
+      MAP.lore = MAP.lore || {};
+      MAP.lore[k] = [title, text];
+      loadAtlas(rects[kind][4]);
+      const o = { kind, x, y, id: k, lore: k, scale, decal: !!decal, dq: true };
+      if (decal) {
+        o.fb = [{ x: x - 34, y: y - 40, w: 68, h: 44 }];
+        bridges.push(o);
+      } else o.lb = [{ x: x - 22, y: y - 26, w: 44, h: 26 }];
+      objs.push(o);
+    },
+    dropProp: id => {
+      const o = objs.find(x => x.lore === 'dq:' + id);
+      if (!o) return;
+      removeObj(o);
+      bridges = bridges.filter(x => x !== o);
+    }
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
   // in (the University's healers see to that); nothing is lost on a defeat
@@ -4672,7 +4751,9 @@
                 '"Hollowmere? I walk out there some nights. Old habits. They never see me, but the lamps get lit." He looks pleased. "Somebody has to."',
                 []
               )
-          }
+          },
+          // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
+          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : [])
         ]
       );
       return;
@@ -5705,6 +5786,7 @@
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
+        if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
       }
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
@@ -7521,6 +7603,8 @@
     graduate(pool.slice(0, 3));
     Object.assign(quests.wren || (quests.wren = {}), {
       stage: 2,
+      // a college of its own (js/explore_colleges.js), as if chosen at matriculation
+      college: ['founders', 'orrin', 'lantern'][Math.floor(Math.random() * 3)],
       finals: true,
       library: true,
       lab: true,
@@ -7532,6 +7616,7 @@
     Object.assign(quests.forest || (quests.forest = {}), { asked: true });
     found.add('moriquende');
     save();
+    if (MAP && MAP.id === 'wrenford') findDoors(); // your rooms and the lecturers' (js/explore_colleges.js)
     toast(
       hero.name +
         ', a graduate of ' +
@@ -7916,8 +8001,10 @@
     const L = loreOf(o);
     if (!L) return;
     setSayFace(null);
+    // a college's lore says so if it's yours (js/explore_colleges.js)
+    const L1 = L[1] + (window.ExploreColleges ? ExploreColleges.loreNote(o.lore, folkApi) : '');
     el.say.querySelector('.ex-say-name').textContent = L[0];
-    el.say.querySelector('.ex-say-text').textContent = L[1];
+    el.say.querySelector('.ex-say-text').textContent = L1;
     const R = (REST[MAP.id] || {})[o.lore],
       key = wizKeys[wizIdx];
     el.say.querySelectorAll('.ex-rest,.ex-choice').forEach(b => b.remove());
@@ -7947,7 +8034,7 @@
     }
     el.say.hidden = false;
     el.hint.classList.add('fade');
-    paginateSay(L[1]);
+    paginateSay(L1);
   }
   // at a door, the building (or the lamp or statue by it) can still be inspected: the second button, or Q
   function lookAtDoor() {
