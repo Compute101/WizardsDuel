@@ -2003,6 +2003,13 @@
               return b;
             })
         );
+        // after graduation the Laboratory's field work is approved (js/explore_year.js, the sample trip)
+        const samples =
+          Year() && Year().samplesStage && mg(api) && mg(api).grad
+            ? Year().samplesStage(api) === 'done'
+              ? 'done'
+              : 'offer'
+            : '';
         const readAheadNote =
           ready.length && !pracs.length
             ? '\n\n"Been reading ahead, have you? ' +
@@ -2016,11 +2023,16 @@
             '! Still in one piece, I see." ' +
             F +
             ' waves at the smoking chimney. "Bring me spill from Corvanthe, any kind, and I\'ll distil you a potion. Two pieces a bottle. The Statutes say I mustn\'t do anything more interesting with it, and I never do anything they say I mustn\'t." A pause. "Lately."' +
-            (s.stage >= 2
-              ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
-              : '') +
+            (samples === 'offer'
+              ? '\n\n"And, oh! The field work is approved! Samples from Cindergate! Ask me, ask me."'
+              : s.stage >= 2 && !samples
+                ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
+                : '') +
             readAheadNote,
-          pracs.concat([brew], shard, [
+          (samples === 'offer'
+            ? [{ label: 'The samples from Cindergate', fn: () => Year().samplesTalk(api, F) }]
+            : []
+          ).concat(pracs, [brew], shard, [
             {
               label: 'Ask about spill',
               fn: () =>
