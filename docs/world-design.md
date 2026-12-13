@@ -701,7 +701,7 @@ After a lecturer's commission (4 spill of their element), each has one errand in
 | Dr Barrow (Earth) | the Quarry Ward | The Waking Stone: a listening ward at the stone yard wakes the stone, then sack it | a ritual, then a capture |
 | Professor Rime (Ice) | Frostmarket | An Apple from Frostmarket: leave a penny, or take one and fight the market | something to fetch, with a choice |
 | Dr Crowe (Dark) | Gloamside | A Question for the Lamplighter: what does he light the lamps for? "For the ones coming home" | a word with someone |
-Each pays 50 shillings and a potion. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
+Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
 
 ### The cast of the Year
 
