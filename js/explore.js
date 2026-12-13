@@ -8025,18 +8025,29 @@
     }
   }
   // ── close-up zoom: on top of the fitted view (baseZoom, the most usable, and the default), so people
-  // can be seen more clearly. 🔍 / Z steps through ZOOM_STEPS, the mouse wheel and a pinch zoom freely
-  // between 1 and ZOOM_MAX; it eases there (zoomMul → zoomGoal). Remembered on this device.
-  const ZOOM_STEPS = [1, 1.5, 2.1],
-    ZOOM_MAX = 2.4;
+  // can be seen more clearly. 🔍 / Z steps through zoomSteps(), the mouse wheel and a pinch zoom freely
+  // between 1 and zoomMax(); it eases there (zoomMul → zoomGoal). Remembered on this device.
+  // The limit is set by how big a person is drawn, not a fixed multiple of the fitted view: the user wanted
+  // to get right up close to the sprites (×2.4 left a person about a seventh of a phone's height). At the
+  // limit a person stands CLOSE_MAX of the screen's height.
+  const CLOSE_MAX = 0.6;
+  const zoomMax = () => Math.max(2.4, (Math.max(1, vh) * CLOSE_MAX) / WIZ_H / (baseZoom || 1));
+  function zoomSteps() {
+    // ×1, ×1.5, ×2.1, then ×1.7 a step up to the limit
+    const out = [1, 1.5, 2.1],
+      max = zoomMax();
+    for (let z = 2.1 * 1.7; z < max - 0.3; z *= 1.7) out.push(z);
+    out.push(max);
+    return out;
+  }
   let zoomMul = 1,
     zoomGoal = 1,
     zoomT = 0;
   try {
-    zoomGoal = zoomMul = Math.max(1, Math.min(ZOOM_MAX, +localStorage.getItem('wd-explore-zoom') || 1));
+    zoomGoal = zoomMul = Math.max(1, Math.min(12, +localStorage.getItem('wd-explore-zoom') || 1));
   } catch (e) {}
   function setZoom(z, now) {
-    zoomGoal = Math.max(1, Math.min(ZOOM_MAX, z));
+    zoomGoal = Math.max(1, Math.min(zoomMax(), z));
     if (now) zoomMul = zoomGoal;
     try {
       localStorage.setItem('wd-explore-zoom', zoomGoal.toFixed(2));
@@ -8044,7 +8055,7 @@
     renderZoom();
   }
   function stepZoom() {
-    setZoom(ZOOM_STEPS.find(z => z > zoomGoal + 0.05) || 1);
+    setZoom(zoomSteps().find(z => z > zoomGoal + 0.05) || 1);
   }
   function renderZoom() {
     if (el && el.zoom) {
@@ -8054,9 +8065,25 @@
   }
   // ── a close-up while you talk: the camera eases in on you and whoever you're talking to (talkFocus, set
   // by inspect() / meetBand), framed above the dialog box, and back out when the box closes. It never
-  // changes your own zoom setting: it's TALK_ZOOM × the fitted view (at least TALK_ABS), or yours if that's closer.
+  // changes your own zoom setting. It closes in until the two of you stand about TALK_PERSON of the screen's
+  // height (the user wanted to see who they're talking to close up), as far as both still fit across the
+  // screen and above the box; never further out than TALK_ZOOM × the fitted view (at least TALK_ABS drawn size).
   const TALK_ZOOM = 2,
-    TALK_ABS = 1.7; // ×2 on your view, and at least 1.7 drawn size (phones start at 0.62)
+    TALK_ABS = 1.7,
+    TALK_PERSON = 0.34;
+  function talkGoal() {
+    const f = talkFocus,
+      dx = Math.abs(f.x - wiz.x),
+      dy = Math.abs(f.y - wiz.y),
+      ph = WIZ_H * (MAP.people || 1);
+    const fit = Math.min(
+      (vh * TALK_PERSON) / ph, // a person this share of the screen's height
+      (vw * 0.86) / (dx + ph * 0.9), // both across the screen
+      (vh * 0.5) / (dy + ph * 1.1) // both above the box
+    );
+    const old = baseZoom * Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom));
+    return Math.max(old, fit) / baseZoom;
+  }
   let talkFocus = null,
     talkLast = null,
     talkBlend = 0;
@@ -8076,11 +8103,7 @@
       if (!sc) sceneLast = null;
     }
     if (sceneBlend > 0.998 && sc) sceneBlend = 1;
-    const goal = sc
-      ? sc.zoom / baseZoom
-      : talkFocus
-        ? Math.max(zoomGoal, Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom)))
-        : zoomGoal; // phones start further out
+    const goal = sc ? sc.zoom / baseZoom : talkFocus ? talkGoal() : Math.min(zoomGoal, zoomMax());
     zoomMul += (goal - zoomMul) * Math.min(1, dt * 6);
     if (Math.abs(goal - zoomMul) < 0.002) zoomMul = goal;
     zoom = baseZoom * zoomMul;
