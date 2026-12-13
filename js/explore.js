@@ -369,13 +369,15 @@
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
-    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
-    partner: { homes: ['wrenford'] }
+    partner: { homes: ['wrenford'] },
+    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
@@ -392,6 +394,7 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
+    thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
@@ -514,12 +517,15 @@
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
     const H = h && HOMES[h],
       taken = new Set();
-    npcs.forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
       const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
-      if (sp) {
+      if (H.tile) {
+        tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
+        ty = H.tile[1];
+      } else if (sp) {
         tx = Math.floor(sp[0] / T) + H.spot[1] + i;
         ty = Math.floor(sp[1] / T) + H.spot[2];
       } else {
@@ -688,6 +694,7 @@
   const regardOf = k => regard[k] || 0;
   const regardWord = k => (Talk ? Talk.word(regardOf(k)) : '');
   const nameOfKey = k => {
+    if (GUARDS[k]) return GUARDS[k].name;
     const a = allies.concat(waiting).find(x => x.key === k);
     return a ? a.name : k === 'partner' ? 'your partner' : (chars[k] || {}).name || k;
   };
@@ -812,14 +819,15 @@
       }
       return;
     }
-    const here = allies.filter(isCompanion);
-    if (!shown || here.length < 2) return;
+    const here = allies.filter(isCompanion),
+      present = here.map(a => a.key).concat(guardsHere() ? ['brask', 'oddny'] : []);
+    if (!shown || present.length < 2) return;
     if ((banterT -= dt) > 0) return;
     banterT = BANTER.every * (0.8 + Math.random() * 0.4);
     const ev = lastEvent && performance.now() - lastEvent.at < BANTER.fresh * 1000 ? lastEvent.tag : null;
     const n = Talk.next(
       {
-        present: here.map(a => a.key),
+        present,
         place: Party ? Party.placeKind(MAP) : 'any',
         after: ev,
         night: darkness() > 0.5
@@ -902,8 +910,28 @@
   const partyImgs = {};
   // a fighter companion (a hold-warden, your sergeant) has a key of its own and its fighter in `base`
   const bodyKey = al => al.base || al.key;
-  const allyDef = al => (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null;
-  const allyFace = al => (al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg');
+  // Thessaly's bodyguards go everywhere with her: Brask and Oddny walk behind her on the map (not party members:
+  // they fight as her bodyguards, `bodyguards` in characters.json), grumble in the banter and talk when tapped
+  const GUARDS = {
+    brask: {
+      key: 'brask',
+      guard: true,
+      name: 'Brask',
+      sprite: 'sprites/gilden/gd_guard1.png',
+      face: 'portraits/small/gd_guard1.jpg'
+    },
+    oddny: {
+      key: 'oddny',
+      guard: true,
+      name: 'Oddny',
+      sprite: 'sprites/gilden/gd_guard2.png',
+      face: 'portraits/small/gd_guard2.jpg'
+    }
+  };
+  const guardsHere = () => allies.some(a => a.key === 'thessaly');
+  const allyDef = al => (al.guard ? al : (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null);
+  const allyFace = al =>
+    al.guard ? al.face : al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg';
   function allyImg(al) {
     const c = allyDef(al),
       src = c && c.sprite;
@@ -956,7 +984,12 @@
       trail.unshift({ x: wiz.x, y: wiz.y });
       if (trail.length > 160) trail.pop();
     }
-    party = allies.concat(escort).map(
+    const walkers = [];
+    allies.forEach(al => {
+      walkers.push(al);
+      if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
+    });
+    party = walkers.concat(escort).map(
       al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
     );
     let gap = 0;
@@ -1036,6 +1069,17 @@
       return;
     }
     if (!Party) return;
+    if (al.guard) {
+      // a bodyguard: a grumble about the lady (ExploreParty.GUARD_LINES)
+      sayFace = al.face;
+      const p = party.find(x => x.al === al);
+      talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
+      target = null;
+      showDialog(al.name + ", Thessaly's bodyguard", Party.guardTalk(al.key, { name: yourName() }), [
+        { label: 'Walk on' }
+      ]);
+      return;
+    }
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
     // ready for a lesson: they say so first (where to learn it comes with step 3)
@@ -2285,6 +2329,7 @@
           hp: x.hp,
           wizard: x.wizard,
           known: allyKnownFor(x),
+          comp: isCompanion(x),
           ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
@@ -4725,7 +4770,8 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
+      const base = chars[a.key].hp;
+      return lv ? Math.round(base * lv.hp) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];
