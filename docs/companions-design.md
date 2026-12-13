@@ -423,7 +423,7 @@ became the fourth.
   Elites on they cut through her guards and focus her, so she costs the party more and falls now and then.
   Halving her growth did most of it; Control's resistance matters little (Control decides few fights either way;
   it's cast about once in three early fights).
-- **Glamour** (the user's: "makes opponents not target her if there's another viable target"; then "it should
+- **Siren's Veil** (was Glamour; the user renamed it, as Glamour didn't sound like Water) (the user's: "makes opponents not target her if there's another viable target"; then "it should
   last until dispelled and require upkeep, it's her version of ironskin"): her second ability, in her kit from
   the start beside Control. A Water Protection buff (`compSpells`), untimed like the armour buffs: it lasts until
   a Dispel strips it, and she pays the usual 1 mana a round to keep it up. Like a hide it has one strength: 2 mana
@@ -431,10 +431,16 @@ became the fourth.
   while anyone else on her side will do (`aimableFoes` in the AI's targeting, the ganging check and minions'
   targets; `teamTarget` in field battles, where "viable" means in reach this round). It only steers the AI's
   choice: a burst, a blast at every foe or a human's own aim still find her. The AI raises it when foes aimed at
-  her last round (`AI_GLAMOUR`), only with an ally beside her and an income that carries the upkeep. Sim (300
+  her last round (`AI_VEIL`), only with an ally beside her and an income that carries the upkeep. Sim (300
   fights a cell, party HP lost / struck down; `NOGLAM=1` leaves it out): Early 16, Mid 21 (1%), Late 30 (4%),
   Echoes won 54% (49% down), against about 14 / 23 / 27 / 62% without it. It's up for about a quarter of foes'
   choices and moves the blows onto you rather than saving the party HP, so her tailing off late stands.
+  **Mage sight** (the user's: "wizards and Echoes and other magical beings should have a chance to see through
+  it"): each foe rolls once a round to see through it (`seesThrough`): a seat's `mageSight`, else a wizard 35%,
+  an Echo or elemental 55%, anyone else never (`MAGE_SIGHT`); Aurelia (a seer) 70%, the Talons 25%, the
+  Stillmark captain and the Prefect (witch-finders) 30%. With it (300 fights a cell): Early 15, Mid 20 (2%),
+  Late 33 (8%), Echoes won 55% (47% down); a veiled Thessaly is aimed at 17% of the time, mostly by those who
+  saw through it or when nobody else is left.
 - **Talk** (rewritten to the user's brief): place lines (the houses she means to ruin, her guards), deeds (she
   may join before Finals, so she has `graduate` and `ashgrove` lines), waiting, ready-to-learn
   (`js/explore_party.js`); tastes (mercy −1, zeal 0; crews, the Delve's fame, the Heart slain, anything that

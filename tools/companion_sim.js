@@ -34,11 +34,11 @@ const ALL = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dar
 const COMPS = {
   sylvara: { elems: ['earth', 'air', 'water', 'ice'], sigs: ['heal', 'entangle', 'vinewhip'] },
   durin: { elems: ['earth', 'fire', 'ice', 'dark'], sigs: ['bedrock', 'stonesoul', 'rockfall'] },
-  // Glamour comes with her kit beside Control (NOGLAM=1 leaves it out, to compare)
+  // Siren's Veil comes with her kit beside Control (NOGLAM=1 leaves it out, to compare)
   thessaly: {
     elems: ['arcane', 'water', 'air', 'ice'],
     sigs: ['control', 'enthral', 'spellbind'],
-    extra: process.env.NOGLAM ? [] : ['glamour']
+    extra: process.env.NOGLAM ? [] : ['veil']
   }
 };
 // stage: the companion's level (SURVIVAL_LEVELS), what they know, what you know, and the foes

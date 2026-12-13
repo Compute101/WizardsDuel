@@ -268,6 +268,7 @@
     "sprite": "sprites/aurelia.png",
     "arena": "library",
     "col": "#ffcc44",
+    "mageSight": 0.7,
     "rivals": {
       "nyxara": "The light will fill your void."
     },
@@ -1427,9 +1428,9 @@
         }
       },
       {
-        "id": "glamour",
-        "name": "Glamour",
-        "icon": "✨",
+        "id": "veil",
+        "name": "Siren's Veil",
+        "icon": "🌊",
         "el": {
           "cat": "protect",
           "kind": "buff",
@@ -1438,9 +1439,9 @@
           "tier": 2,
           "flatCost": true,
           "effect": {
-            "type": "glamour"
+            "type": "veil"
           },
-          "desc": "A glamour of charm and seeming, her answer to a hide: while anyone else on her side can be aimed at, foes look past her. Lasts until dispelled; one strength whichever ring"
+          "desc": "A siren's veil of sea-glamour and seeming, her answer to a hide: while anyone else on her side can be aimed at, foes look past her. Wizards and Echoes may see through it. Lasts until dispelled; one strength whichever ring"
         }
       }
     ],

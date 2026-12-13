@@ -917,8 +917,8 @@
     const foes = B.units.filter(f => !f.out && f.team !== u.team);
     let cands = foes.filter(f => tiles.some(t => canHit(u, a, f, t.x, t.y)));
     if (!cands.length) return null;
-    // Thessaly's Glamour: look past her while anyone else in reach will do
-    const plain = cands.filter(f => !isGlamoured(f.who));
+    // Thessaly's Siren's Veil: look past her while anyone else in reach will do, unless mage sight sees through
+    const plain = cands.filter(f => !hiddenFrom(w, f.who));
     if (plain.length) cands = plain;
     const mine = (B.teamAim && B.teamAim[u.team]) || {};
     const casters = B.units.filter(f => !f.out && f.team === u.team && !f.cfg.fighter);

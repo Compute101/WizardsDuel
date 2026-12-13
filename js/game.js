@@ -2386,8 +2386,8 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.globalAlpha = 1;
     bx.shadowBlur = 0;
   }
-  // Glamour (Thessaly): a rose-gold shimmer of glints drifting round her, so the eye slides off
-  if (state && state.glamour > 0) {
+  // Siren's Veil (Thessaly): a sea-green and pearl shimmer of glints drifting round her, so the eye slides off
+  if (state && state.veil > 0) {
     bx.save();
     for (let i = 0; i < 7; i++) {
       const a = spinAngle(t, 5200) + (i / 7) * Math.PI * 2,
@@ -2396,7 +2396,7 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
         gy = wy + Math.sin(a) * r * 0.55 - sz * 0.1 + Math.sin(t / 450 + i) * sz * 0.08,
         tw = 0.45 + 0.45 * Math.sin(t / 220 + i * 2.3);
       bx.globalAlpha = tw;
-      bx.fillStyle = i % 2 ? '#ffd98a' : '#ffb3d9';
+      bx.fillStyle = i % 2 ? '#f2f7ff' : '#7fe8d8';
       bx.shadowColor = bx.fillStyle;
       bx.shadowBlur = 8;
       bx.beginPath();
@@ -3716,7 +3716,7 @@ const WIZ_VISUAL_BY_ID = {
   bonetotem: 'boneTotem',
   enthral: 'enthralled',
   control: 'controlled',
-  glamour: 'glamour',
+  veil: 'veil',
   arcaneweave: 'arcaneWeave',
   curseyears: 'yearsCurse',
   dansemacabre: 'danse',
@@ -6593,9 +6593,9 @@ const SPELL_VFX = {
     }
   },
   // Thessaly
-  glamour: {
+  veil: {
     self: c => {
-      vfxPhaseIn(c.cx, c.cy, ['#ffb3d9', '#ffd98a', '#ffffff'], 16);
+      vfxPhaseIn(c.cx, c.cy, ['#7fe8d8', '#bfe9ff', '#f2f7ff'], 16);
       anim(c.who, 'cast', 800);
     }
   },
@@ -8716,7 +8716,7 @@ function sigAtTier(sp, tier) {
   const pct = (v, cap) => Math.min(cap, Math.round(v * s * 100) / 100);
   const mult = v => Math.round((1 + (v - 1) * s) * 100) / 100;
   el.tier = tier;
-  // flatCost: one strength whichever ring, like a hide (Thessaly's Glamour)
+  // flatCost: one strength whichever ring, like a hide (Thessaly's Siren's Veil)
   if (el.cost > 0 && !el.flatCost) el.cost = Math.max(1, Math.round(el.cost * SIG_COST_SCALE[tier - 1]));
   [
     'power',
@@ -9005,20 +9005,51 @@ function inGate(who) {
 function targetableFoes(who) {
   return foesOf(who).filter(w => !inGate(w));
 }
-// Thessaly's Glamour (a companion's ability, compSpells): while it lasts, a foe choosing whom to aim at looks past
-// her as long as anyone else on her side is a viable target. Only the AI's choice: it doesn't shield her from a
-// burst, a blast that hits every foe or a human's own aim.
-function isGlamoured(w) {
-  return !!(gs[w] && effectsOf(gs[w], 'glamour').length);
+// Thessaly's Siren's Veil (a companion's ability, compSpells): while it lasts, a foe choosing whom to aim at looks
+// past her as long as anyone else on her side is a viable target. Only the AI's choice: it doesn't shield her from
+// a burst, a blast that hits every foe or a human's own aim.
+// Mage sight: magical beings may see through it. A seat's chance is its `mageSight` (characters.json /
+// fighters.json), else MAGE_SIGHT by kind: a wizard, an Echo (or an elemental, trait 'echo'), anyone else none.
+// Rolled once a round per viewer and veiled foe (gs.sight), so every choice it makes that round agrees.
+const MAGE_SIGHT = { wizard: 0.35, echo: 0.55, other: 0 };
+function mageSightOf(who) {
+  const cfg = (gs[who] && seatCfg(who)) || {};
+  if (typeof cfg.mageSight === 'number') return cfg.mageSight;
+  if (cfg.trait === 'echo') return MAGE_SIGHT.echo;
+  return isFighter(who) ? MAGE_SIGHT.other : MAGE_SIGHT.wizard;
 }
-function unglamoured(list) {
-  const rest = list.filter(w => !isGlamoured(w));
+function isVeiled(w) {
+  return !!(gs[w] && effectsOf(gs[w], 'veil').length);
+}
+// does `viewer` see through w's veil this round?
+function seesThrough(viewer, w) {
+  if (!viewer || !gs[viewer]) return false;
+  const p = mageSightOf(viewer);
+  if (p <= 0) return false;
+  if (p >= 1) return true;
+  if (!gs.sight || gs.sight.round !== gs.round) gs.sight = { round: gs.round, seen: {} };
+  const k = viewer + '>' + w;
+  if (!(k in gs.sight.seen)) gs.sight.seen[k] = _rng() < p;
+  return gs.sight.seen[k];
+}
+// veiled from this viewer (no viewer: veiled from everyone)
+function hiddenFrom(viewer, w) {
+  return isVeiled(w) && !seesThrough(viewer, w);
+}
+function unveiled(list, viewer) {
+  const rest = list.filter(w => !hiddenFrom(viewer, w));
   return rest.length ? rest : list;
 }
-// the foes an AI may pick from: those it can reach, then not the glamoured while there's anyone else
+// the foes an AI may pick from: those it can reach, then not the veiled while there's anyone else
 function aimableFoes(who) {
   const t = targetableFoes(who);
-  return unglamoured(t.length ? t : foesOf(who));
+  return unveiled(t.length ? t : foesOf(who), who);
+}
+// a foe that saw through a Siren's Veil and aimed at her says so as it acts (only an AI's roll is recorded)
+function veilPierced(who, action) {
+  const t = action && action.target;
+  if (!t || t === who || !gs[t] || !isVeiled(t) || !gs.sight || gs.sight.round !== gs.round) return;
+  if (gs.sight.seen[who + '>' + t]) addFloat(seatX(t), bH * 0.2, '👁 Sees through the Veil', '#7fe8d8', 12);
 }
 function enterGate(who) {
   gs[who].gate = { until: gs.round };
@@ -9792,6 +9823,7 @@ function executeElemental(who, action, cb) {
       return;
     }
   }
+  if (action.cat !== 'pass') veilPierced(who, action);
   if (action.cat === 'pass') {
     if (action.controlled) addFloat(x, bH * 0.33, '🎭 Stands idle, puppet-still', '#ffcc66', 12);
     else addFloat(x, bH * 0.33, '… Waits', '#aaaacc', 12);
@@ -11763,7 +11795,7 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
   if (!canKeepUp(who, sp)) return false;
-  if (el.kind === 'buff' && el.effect.type === 'glamour')
+  if (el.kind === 'buff' && el.effect.type === 'veil')
     return !active(st, sp.id) && alliesOf(who).length > 0 && foesOf(who).length > 0; // nobody else to look at: wasted
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
   if (el.kind === 'curse')
@@ -12153,8 +12185,8 @@ function aiMaybeTargetMinion(who, a) {
 // Thessaly's tricks are for ordinary people (the user's brief: strong early, tailing off late). A seasoned
 // fighter (Elite or Champion) has seen it before, a wizard knows the trick, and an Echo has no will of its own
 // to bend: each takes a ring off Control's grip (CONTROL_RESIST). Grip 0 does nothing.
-// how much more readily she takes up the Protection wheel for Glamour, per foe that aimed at her last round
-const AI_GLAMOUR = { aimed: 0.6 };
+// how much more readily she takes up the Protection wheel for Siren's Veil, per foe that aimed at her last round
+const AI_VEIL = { aimed: 0.6 };
 const CONTROL_RESIST = { seasoned: 1, wizard: 1, echo: 1 };
 function controlResist(who) {
   const cfg = seatCfg(who) || {};
@@ -12197,7 +12229,7 @@ function elemAIChooseCore(who) {
   // Several foes aimed at me last round: hit back at the weakest of them, and turtle
   const gangers = ((gs.focus && gs.focus[who]) || []).filter(f => foesOf(who).includes(f));
   const ganged = GANG_AWARE_AI && gangers.length >= 2;
-  const gangedBy = unglamoured(gangers); // hit back at one of them, looking past a Glamour
+  const gangedBy = unveiled(gangers, who); // hit back at one of them, looking past a Siren's Veil
   // Phase Shift: bet on it when you expect two or more spells your way — read from how many aimed at you
   // lately, capped by how many foes can afford to — and more readily when hurt
   if (phaseReady(who) && !hasFreeSpell(who)) {
@@ -12375,14 +12407,14 @@ function elemAIChooseCore(who) {
   }
   const free = hasFreeSpell(who);
   if (free) w.damage += 1.2; // a free spell: make it a big strike
-  // Glamour (Thessaly): turn to it when foes are coming for her and there's someone else on her side to look at
-  if (smart && w.protect > 0 && !effectsOf(me, 'glamour').length && alliesOf(who).length) {
+  // Siren's Veil (Thessaly): turn to it when foes are coming for her and there's someone else on her side to look at
+  if (smart && w.protect > 0 && !effectsOf(me, 'veil').length && alliesOf(who).length) {
     const g = ELEMENTS.map(e => ({ e: e.id, s: slotAt(who, 'protect', e.id) })).find(
-      x => x.s && x.s.kind === 'sig' && x.s.sp.el.effect && x.s.sp.el.effect.type === 'glamour'
+      x => x.s && x.s.kind === 'sig' && x.s.sp.el.effect && x.s.sp.el.effect.type === 'veil'
     );
     if (g && sectorOk(who, 'protect', g.e, 1) && sigCost(who, g.s.sp, 1) <= me.mana) {
       const aimed = (me.aimHistory || []).slice(-1)[0] || 0;
-      if (aimed) w.protect += AI_GLAMOUR.aimed * aimed;
+      if (aimed) w.protect += AI_VEIL.aimed * aimed;
     }
   }
   // Bewitched: my next strike would hit me, so don't strike — cleanse it, or play around it
@@ -12462,8 +12494,8 @@ function elemAIChooseCore(who) {
     if (sp === siphon && (siphonNow || cover.length)) v += 2;
     if (e.type === 'enthral' && (hasWard(me) || effectsOf(opp, 'spellbind').length)) v += 2;
     if (e.type === 'danse') v += guardCount(me); // more dancers, more worth it
-    // Glamour: worth it once foes are coming for her, or she's worse off than an ally they could go for instead
-    if (e.type === 'glamour') {
+    // Siren's Veil: worth it once foes are coming for her, or she's worse off than an ally they could go for instead
+    if (e.type === 'veil') {
       const mine = me.hp / me.maxHp;
       if (gangers.length || alliesOf(who).some(a => gs[a].hp / gs[a].maxHp > mine + 0.1)) v += 2;
     }

@@ -394,7 +394,7 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
-    thessaly: { elems: ['arcane', 'water'], sigs: ['control', 'glamour'] }, // a shipping house's daughter; Control and Glamour (compSpells), then Enthral and Spellbind to learn
+    thessaly: { elems: ['arcane', 'water'], sigs: ['control', 'veil'] }, // a shipping house's daughter; Control and Siren's Veil (compSpells), then Enthral and Spellbind to learn
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
@@ -418,6 +418,9 @@
         lessons: 0
       };
     }
+    // Siren's Veil was called Glamour (id 'glamour') in older saves
+    const gi = al.magic.sigs ? al.magic.sigs.indexOf('glamour') : -1;
+    if (gi >= 0) al.magic.sigs[gi] = 'veil';
     return al.magic;
   }
   // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
