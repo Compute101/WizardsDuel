@@ -701,7 +701,23 @@ After a lecturer's commission (4 spill of their element), each has one errand in
 | Dr Barrow (Earth) | the Quarry Ward | The Waking Stone: a listening ward at the stone yard wakes the stone, then sack it | a ritual, then a capture |
 | Professor Rime (Ice) | Frostmarket | An Apple from Frostmarket: leave a penny, or take one and fight the market | something to fetch, with a choice |
 | Dr Crowe (Dark) | Gloamside | A Question for the Lamplighter: what does he light the lamps for? "For the ones coming home" | a word with someone |
-Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
+Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: lecturers who remember what you did across both errands.
+
+#### The second errands (built)
+Once the first errand is handed in, each lecturer has a second, deeper in, in the inner district behind their outer one (`ERRANDS2`, state `st.q2` / `st.k2` on the same record, placed by `PLACE2` on entering the map, things on the ground under lore `dq:2_<element>`):
+
+| Lecturer | District | Errand | Kind |
+|---|---|---|---|
+| Dr Pyle (Fire) | the Crucible | The Smith-Father's Ember: the forge-master's Echo at the Molten Well, for Lantern's workshop's first fire | Echo fight (a strong and two weak, level 2) |
+| Professor Drift (Air) | the Drift | The Letter on the Desk: ride a ward up the updraught by the rope bridge to his drifting rooms | ritual (ward, middle ring) |
+| Dr Fulmer (Lightning) | the Conductory | Say It Back: strike the great coil with the whole name; the sky answers "here" | ritual (strike, outer ring) |
+| Dr Nightingale (Arcane) | the Old Schools | The Unshelved Lectures: Professor Lumley's notes among the flying books at the scroll racks | Echo fight |
+| Miss Wells (Water) | the Sunken Harbour | Where the Ferry Went: tell Ysella Brine (painted figure) by the Sea-God about the ferryman; her chart shows he ran families to the ships | talk |
+| Dr Barrow (Earth) | the Deep Cut | The Fallen Face's Eye: Mother Greer's crew (the earth hedge-witch, `rogue_1`) chiselling its lodestone eye | pay 2 crowns, 4 lodestone, Barrow's regards (her college only), or fight her crew (level 2) |
+| Professor Rime (Ice) | the Winter Fair | Professor Rime's Shawl, on a sled of furs by the fur tent | leave a potion or 2 cinderglass, or take it and fight (she answers differently) |
+| Dr Crowe (Dark) | the Necropolis | The Fellow's Last Chapter, chained to the grand tomb's door by a woven chain | ritual (dispel, middle ring) |
+
+Each pays 4 crowns, 2 potions and companion XP. A ward or strike in an element you never studied uses your home element, as in the first errands. Like the first, they're meant for a full party.
 
 ### The cast of the Year
 
