@@ -1407,7 +1407,8 @@
             [
               {
                 label: 'Matriculate',
-                fn: () => (!s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric())
+                fn: () =>
+                  !s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric()
               },
               sitFinals(),
               { label: 'Not yet' }
@@ -1737,7 +1738,9 @@
             (s.stage >= 2
               ? "\n\n\"And keep yourself sharp. When the Schools next take a party east, to walk the Corvanthe Road and see what we're training for, I'll want students who can hold a line. I'll be going. You might be.\""
               : ''),
-          [duelMaster, sparHobbes, { label: 'Not now' }]
+          [duelMaster, sparHobbes]
+            .concat(api.teachChoices ? api.teachChoices({ rings: true, who: M }) : []) // companions' lessons
+            .concat([{ label: 'Not now' }])
         );
         return;
       }
@@ -2120,17 +2123,22 @@
               ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
               : '') +
             readAheadNote,
-          pracs.concat([brew], shard, [
-            {
-              label: 'Ask about spill',
-              fn: () =>
-                say(
-                  0,
-                  '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
-                  [brew]
-                )
-            }
-          ])
+          pracs.concat(
+            [brew],
+            shard,
+            api.teachChoices ? api.teachChoices({ cleanse: true, who: F }) : [], // companions' lessons
+            [
+              {
+                label: 'Ask about spill',
+                fn: () =>
+                  say(
+                    0,
+                    '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
+                    [brew]
+                  )
+              }
+            ]
+          )
         );
         return;
       }

@@ -174,6 +174,14 @@
   const DAY_MS = 16 * 60 * 1000;
   let clock = 9 * 60,
     lightMode = 'auto'; // minutes since midnight
+  let days = 0; // whole game days gone by (saved): a companion's lesson counts a week of them
+  const gameMin = () => days * 1440 + clock;
+  // the clock moves on (never back): a day goes by each time it passes midnight
+  function fwd(min) {
+    const t = clock + min;
+    days += Math.floor(t / 1440);
+    clock = t % 1440;
+  }
   function darkness() {
     if (lightMode === 'day') return 0;
     if (lightMode === 'night') return 1;
@@ -264,7 +272,7 @@
     renderTired();
   }
   function addTime(min) {
-    clock = (clock + min) % 1440;
+    fwd(min);
     passAwake(min);
     renderClock();
     renderHp();
@@ -288,7 +296,8 @@
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
-    clock = (clock + mins) % 1440;
+    fwd(mins);
+    checkStudies();
     awake = 0;
     drainAcc = 0;
     renderHp();
@@ -556,6 +565,28 @@
       ]);
       return;
     }
+    // studying: not done yet, they stay at it; done, they've learnt it and can come along
+    if (al.study) {
+      if (!studyDone(al)) {
+        showDialog(
+          al.name,
+          al.name +
+            ' looks up from the work. "Not yet, ' +
+            yourName() +
+            '. I\'m not done." (' +
+            studyNote(al) +
+            '.)',
+          [{ label: 'Leave them to it' }]
+        );
+        return;
+      }
+      const what = lessonName(al, al.study.o);
+      finishStudy(al);
+      showDialog(al.name, al.name + ' has learnt ' + what + '.', [
+        { label: 'Go on', fn: () => talkWaiting(n) }
+      ]);
+      return;
+    }
     const line = Party
       ? Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: true, waiting: true })
       : '';
@@ -683,6 +714,215 @@
     if (deeds.length > 12) deeds.shift();
     approve(id);
     partyXp(COMP_XP.deed);
+  }
+  // ── Lessons (docs/companion-growth-design.md, step 3): a companion who's ready leaves to learn, a week of game
+  // time *and* a day of real time (the user's: both, so seven nights' sleep in a row can't skip it), and waits
+  // where they studied till you come for them; no calling them back early. Self-taught: free, at their own home,
+  // only the next lesson on their path. From a teacher (the lecturers in their college rooms for elements, the
+  // Master of the Schools for the outer rings, Fizzwick for Cleanse): any lesson they're allowed, paid for, at
+  // Wrenford. Every lesson costs its XP and counts toward their level.
+  const STUDY_DAYS = 7;
+  const STUDY_REAL_MS = 24 * 60 * 60 * 1000;
+  // what a teacher charges (placeholders): a lesson on their path, and one off it (the high price)
+  const TEACH_FEE = { path: () => Money.s(15), off: () => Money.c(1) };
+  const ELEMS8 = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
+  // each companion's path of six lessons, in order; a step that lists more than one is the player's choice
+  // ('elem:*' any element they may learn). Wil / Nell's Stand By Me and Clemency's Tide aren't built yet, so
+  // they're passed over until they are (a step whose spells don't exist is skipped).
+  const PATHS = {
+    sylvara: [['entangle'], ['skin'], ['vinewhip'], ['rings'], ['elem:water'], ['elem:*', 'cleanse']],
+    durin: [
+      ['skin'],
+      ['rockfall'],
+      ['stonesoul'],
+      ['rings'],
+      ['elem:water', 'elem:ice'],
+      ['cleanse', 'elem:arcane']
+    ],
+    thessaly: [['enthral'], ['arcaneweave'], ['rings'], ['spellbind'], ['elem:*'], ['cleanse']],
+    partner: [['standbyme'], ['skin'], ['rings'], ['elem:*'], ['cleanse'], ['clemency']]
+  };
+  const sigDefs = al => {
+    const c = chars[al.key] || {};
+    return (c.spells || []).concat(c.compSpells || []);
+  };
+  const bannedFor = al => (chars[al.key] || {}).forbidden || [];
+  // one lesson as {kind, id}: a signature, the hide, Cleanse, the outer rings or an element
+  function lessonOpt(s) {
+    if (s === 'skin' || s === 'cleanse' || s === 'rings') return { kind: s };
+    if (s.startsWith('elem:')) return { kind: 'elem', id: s.slice(5) };
+    return { kind: 'sig', id: s };
+  }
+  function lessonKnown(al, o) {
+    const m = compMagic(al);
+    if (o.kind === 'sig') return m.sigs.includes(o.id);
+    if (o.kind === 'skin') return !!m.skin;
+    if (o.kind === 'cleanse') return !!m.cleanse;
+    if (o.kind === 'rings') return m.rings >= 3;
+    return m.elems.includes(o.id);
+  }
+  // can it be learnt now: built, not barred, not known already
+  function lessonOk(al, o) {
+    if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
+    if (o.kind === 'elem' && bannedFor(al).includes(o.id)) return false;
+    return !lessonKnown(al, o);
+  }
+  // a path step's lessons, 'elem:*' spread out into every element they could learn
+  function stepOpts(al, step) {
+    const out = [];
+    step.forEach(s =>
+      s === 'elem:*' ? ELEMS8.forEach(e => out.push({ kind: 'elem', id: e })) : out.push(lessonOpt(s))
+    );
+    return out;
+  }
+  const sameLesson = (a, b) => a.kind === b.kind && (a.id || '') === (b.id || '');
+  // the next step on their path with something to learn (null at the end of it), and what's on offer there
+  function nextStep(al) {
+    const P = PATHS[al.key] || [],
+      done = compMagic(al).path || [];
+    for (let i = 0; i < P.length; i++) {
+      if (done.includes(i)) continue;
+      const all = stepOpts(al, P[i]);
+      // learnt already (from a teacher, out of order): that step's done
+      if (P[i].some(x => x !== 'elem:*' && lessonKnown(al, lessonOpt(x)))) continue;
+      const opts = all.filter(o => lessonOk(al, o));
+      if (opts.length) return { i, opts };
+    }
+    return null;
+  }
+  const onPath = (al, o) => (PATHS[al.key] || []).some(st => stepOpts(al, st).some(x => sameLesson(x, o)));
+  const upFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function lessonName(al, o) {
+    if (o.kind === 'sig') return (sigDefs(al).find(x => x.id === o.id) || {}).name || o.id;
+    if (o.kind === 'skin') return ((chars[al.key] || {}).skin || {}).name || 'Steelhide';
+    if (o.kind === 'cleanse') return 'Cleanse';
+    if (o.kind === 'rings') return 'the outer rings';
+    return upFirst(o.id) + ' magic';
+  }
+  // set off to study: the XP is spent now, the lesson's learnt when they're done
+  function startStudy(al, o, at, by, fee) {
+    if (fee) purse -= fee;
+    al.xp = (al.xp || 0) - nextLesson(al);
+    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+    allies = allies.filter(x => x !== al);
+    unbelt(al);
+    al.at = at;
+    waiting = waiting.filter(x => x.key !== al.key);
+    waiting.push(al);
+    toast(
+      al.name +
+        ' goes to study ' +
+        lessonName(al, o) +
+        (by ? ' with ' + by : '') +
+        ' at ' +
+        HOMES[at].name +
+        '. Back in a week.'
+    );
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  // how long till they're done: game days and real hours still to go (0 when that part's done)
+  function studyLeft(al) {
+    const S = al.study;
+    if (!S) return null;
+    return {
+      days: Math.max(0, Math.ceil((S.from + STUDY_DAYS * 1440 - gameMin()) / 1440)),
+      hours: Math.max(0, Math.ceil((S.real + STUDY_REAL_MS - Date.now()) / 3600000))
+    };
+  }
+  const studyDone = al => {
+    const L = studyLeft(al);
+    return !!L && !L.days && !L.hours;
+  };
+  function studyNote(al) {
+    const L = studyLeft(al);
+    if (!L) return '';
+    if (!L.days && !L.hours) return 'Done studying ' + lessonName(al, al.study.o);
+    return (
+      'Studying ' +
+      lessonName(al, al.study.o) +
+      ', back in ' +
+      (L.days ? L.days + (L.days === 1 ? ' day' : ' days') : '') +
+      (L.days && L.hours ? ' and ' : '') +
+      (L.hours ? L.hours + (L.hours === 1 ? ' hour' : ' hours') + ' of real time' : '')
+    );
+  }
+  // a lesson finished: they know it now, and it counts toward their level
+  function finishStudy(al) {
+    const o = al.study.o,
+      m = compMagic(al);
+    if (o.kind === 'sig') m.sigs.push(o.id);
+    else if (o.kind === 'skin') m.skin = true;
+    else if (o.kind === 'cleanse') m.cleanse = true;
+    else if (o.kind === 'rings') m.rings = 3;
+    else if (!m.elems.includes(o.id)) m.elems.push(o.id);
+    m.lessons = (m.lessons || 0) + 1;
+    // the path step it belongs to is done (the first one not done that offers it)
+    const P = PATHS[al.key] || [];
+    m.path = m.path || [];
+    const i = P.findIndex((st, j) => !m.path.includes(j) && stepOpts(al, st).some(x => sameLesson(x, o)));
+    if (i >= 0) m.path.push(i);
+    delete al.study;
+    lessonLevel(al);
+    save();
+  }
+  // a toast, once, when someone's lesson is done (after a sleep, on entering a map)
+  function checkStudies() {
+    waiting.forEach(al => {
+      if (al.study && !al.study.told && studyDone(al)) {
+        al.study.told = true;
+        toast(al.name + ' has finished studying at ' + HOMES[al.at].name + '. Go and fetch them.');
+      }
+    });
+  }
+  // the choices for sending a ready companion off: self-taught at home, the next lesson on their path
+  function lessonChoices(al) {
+    if (!readyToLearn(al) || al.wounded) return [];
+    const nx = nextStep(al);
+    if (!nx) return [];
+    const home = homesOf(al)[0],
+      go = o => ({
+        label: 'Study ' + lessonName(al, o) + ' at ' + HOMES[home].name,
+        fn: () =>
+          showDialog(
+            al.name,
+            al.name +
+              ' would go to ' +
+              HOMES[home].name +
+              ' to learn ' +
+              lessonName(al, o) +
+              " alone: a week there, and a day by your own clock too. You can't call them back before they're done.",
+            [{ label: 'Go and learn it', fn: () => startStudy(al, o, home) }, { label: 'Not now' }]
+          )
+      });
+    if (nx.opts.length === 1) return [go(nx.opts[0])];
+    return [
+      {
+        label: 'Go and learn something new…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'What should ' + al.name + ' learn?',
+            nx.opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // a teacher's offer (api.teachChoices): what they teach (an element, the outer rings or Cleanse) to each
+  // companion with you who's ready, allowed and doesn't know it
+  function teachChoices(t) {
+    const o = t.elem ? { kind: 'elem', id: t.elem } : t.rings ? { kind: 'rings' } : { kind: 'cleanse' };
+    return allies
+      .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
+      .map(al => {
+        const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
+        return {
+          label: 'Teach ' + al.name + ' ' + lessonName(al, o) + ' (' + Money.short(fee) + ')',
+          disabled: purse < fee,
+          fn: () => startStudy(al, o, 'wrenford', t.who, fee)
+        };
+      });
   }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
@@ -989,9 +1229,11 @@
       walkers.push(al);
       if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
     });
-    party = walkers.concat(escort).map(
-      al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
-    );
+    party = walkers
+      .concat(escort)
+      .map(
+        al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
+      );
     let gap = 0;
     party.forEach((p, i) => {
       gap += PARTY_GAP + (p.al.wounded ? PARTY_LIMP : 0);
@@ -1082,7 +1324,7 @@
     }
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
-    // ready for a lesson: they say so first (where to learn it comes with step 3)
+    // ready for a lesson: they say so first, and can go off to learn (lessonChoices)
     if (readyToLearn(al) && !al.wounded && Party.ready)
       text = Party.ready(al, { name: yourName() }) + '\n\n' + text;
     sayFace = allyFace(al);
@@ -1096,7 +1338,7 @@
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      (comp ? giftChoices(al) : []).concat([{ label: 'Walk on' }])
+      (comp ? lessonChoices(al).concat(giftChoices(al)) : []).concat([{ label: 'Walk on' }])
     );
   }
   let found = new Set(),
@@ -1287,6 +1529,7 @@
     findDoors();
     npcs = (data.npcs || []).map(n => Object.assign({}, n));
     placeWaiting(); // companions waiting at their home stand there in person
+    checkStudies(); // a lesson that finished while you were away
     applyRoomState();
     spawnEchoes();
     spawnBands();
@@ -2692,33 +2935,35 @@
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return fitAllies().map((al, i) => ({
-      key: bodyKey(al),
-      level: al.level,
-      name: al.name,
-      hp: al.hp,
-      wizard: al.wizard,
-      known: allyKnownFor(al),
-      grow: isCompanion(al) ? al.level || 0 : 0,
-      comp: isCompanion(al),
-      lead: isCompanion(al) && !!leading[al.key],
-      team: 'A',
-      tx: me.tx - 1,
-      ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i,
-      ...beltSeat(al)
-    })).concat(
-      escort.map((e, i) => ({
-        key: e.key,
-        name: e.name,
-        wizard: e.wizard,
-        known: e.known,
+    return fitAllies()
+      .map((al, i) => ({
+        key: bodyKey(al),
+        level: al.level,
+        name: al.name,
+        hp: al.hp,
+        wizard: al.wizard,
+        known: allyKnownFor(al),
+        grow: isCompanion(al) ? al.level || 0 : 0,
+        comp: isCompanion(al),
+        lead: isCompanion(al) && !!leading[al.key],
         team: 'A',
-        tx: me.tx - 2,
-        ty: me.ty + i - 1,
-        tag: 'escort:' + i
+        tx: me.tx - 1,
+        ty: me.ty + (i ? 1 : -1),
+        tag: 'ally:' + i,
+        ...beltSeat(al)
       }))
-    );
+      .concat(
+        escort.map((e, i) => ({
+          key: e.key,
+          name: e.name,
+          wizard: e.wizard,
+          known: e.known,
+          team: 'A',
+          tx: me.tx - 2,
+          ty: me.ty + i - 1,
+          tag: 'escort:' + i
+        }))
+      );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -3629,7 +3874,7 @@
     // a story sets the clock (the night watch, the finale at 22:00): a quest night, so it counts as if you'd
     // rested in the day: no hours awake are added, and you start it fresh
     setClock: m => {
-      clock = ((m % 1440) + 1440) % 1440;
+      fwd((((m - clock) % 1440) + 1440) % 1440);
       awake = Math.min(awake, 2 * 60);
       drainAcc = 0;
       renderClock();
@@ -3691,7 +3936,9 @@
     allies: () => allies,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
-    compXp: n => partyXp(n), // a quest done: XP to the companions with you (40–150 by its size)
+    compXp: n => partyXp(n),
+    // a teacher's lessons for the companions with you (step 3): {elem} / {rings} / {cleanse}, and who
+    teachChoices: t => teachChoices(t), // a quest done: XP to the companions with you (40–150 by its size)
     approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
     regard: key => regardOf(key),
     bodies: () => wizKeys[wizIdx] === 'hero',
@@ -4155,7 +4402,7 @@
       wasRunning: running,
       wasBusy: busy,
       prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
-      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, days, awake } : null,
       world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
     };
     if (worldOpen) {
@@ -4279,6 +4526,7 @@
       saveOwner = A.keep.saveOwner;
       vit = A.keep.vit;
       clock = A.keep.clock;
+      days = A.keep.days;
       awake = A.keep.awake;
       wizIdx = A.keep.wizIdx;
     } else if (A.prev) {
@@ -5222,11 +5470,11 @@
       h += `<div class="iv-lab"><span>Waiting for you</span></div>`;
       h += waiting
         .map((a, i) => {
-          const here = atHome(a),
+          const here = atHome(a) && !a.study,
             room = allies.length < MAX_ALLIES;
           return (
-            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
-            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}${a.study ? '<br>' + esc(studyNote(a)) + (studyDone(a) ? ': talk to them there' : '') : ''}</small></span>` +
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.study ? 'Talk to them where they’re studying' : a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
           );
         })
         .join('');
@@ -5839,6 +6087,7 @@
           spill,
           cleared,
           clock: Math.round(clock),
+          days,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
@@ -5902,6 +6151,7 @@
     spill = s.spill || {};
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
+    days = s.days || 0;
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
@@ -8970,7 +9220,7 @@
     if (MAP) {
       if (!busy && !worldOpen) {
         const m = (dt * 1000 * 1440) / DAY_MS;
-        clock = (clock + m) % 1440;
+        fwd(m);
         passAwake(m);
       }
       // one bad frame must not stop the loop: with no next frame the map freezes for good (a lecture
