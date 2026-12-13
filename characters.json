@@ -1394,6 +1394,18 @@
     ],
     "hp": 38,
     "compGrow": 0.5,
+    "compSkin": {
+      "id": "timberhide",
+      "name": "Timberhide",
+      "share": "self",
+      "guards": true,
+      "icon": "🪵",
+      "cost": 2,
+      "soak": 10,
+      "col": "#7a5a34",
+      "alpha": 0.5,
+      "shine": 0.2
+    },
     "dmgMult": 1.0,
     "bodyguards": {
       "count": 2,
@@ -1412,8 +1424,8 @@
     "compSpells": [
       {
         "id": "control",
-        "name": "Control",
-        "icon": "🎭",
+        "name": "Siren's Song",
+        "icon": "🎶",
         "el": {
           "cat": "dispel",
           "kind": "curse",
@@ -1424,7 +1436,7 @@
             "type": "control",
             "rounds": 2
           },
-          "desc": "Take a foe's will for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them"
+          "desc": "Sing a foe's will away for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them. Wizards and Echoes may see through it"
         }
       },
       {

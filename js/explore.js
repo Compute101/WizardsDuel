@@ -394,7 +394,16 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
-    thessaly: { elems: ['arcane', 'water'], sigs: ['control', 'veil'] }, // a shipping house's daughter; Control and Siren's Veil (compSpells), then Enthral and Spellbind to learn
+    // Thessaly is no great mage (the user's: her guards make up for it): she starts with Siren's Veil alone, never
+    // learns the outer ring (`maxRings`), and her lessons go in this order (`path`): Timberhide (her compSkin, so
+    // she can shield her guards, for selfish reasons), Siren's Song (id `control`), Enthral (her answer to wizards
+    // who see through the song), Cleanse, the Dark element, Spellbind. The lessons themselves are step 3.
+    thessaly: {
+      elems: ['arcane', 'water'],
+      sigs: ['veil'],
+      maxRings: 2,
+      path: ['skin', 'control', 'enthral', 'cleanse', 'elem:dark', 'spellbind']
+    },
     partner: { fromYear: true, sigs: [] }
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
@@ -421,6 +430,9 @@
     // Siren's Veil was called Glamour (id 'glamour') in older saves
     const gi = al.magic.sigs ? al.magic.sigs.indexOf('glamour') : -1;
     if (gi >= 0) al.magic.sigs[gi] = 'veil';
+    // before any lesson she knows only her kit (Thessaly joined with Control and the Veil before her path)
+    if (!al.magic.lessons && !kit.fromYear) al.magic.sigs = al.magic.sigs.filter(id => kit.sigs.includes(id));
+    if (kit.maxRings) al.magic.rings = Math.min(al.magic.rings, kit.maxRings);
     return al.magic;
   }
   // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
@@ -656,12 +668,37 @@
     LESSON_LEVELS.forEach((n, i) => lessonsOf(al) >= n && (lv = i));
     levelUp(al, lv);
   }
+  // the name of the next lesson on a companion's set path (COMP_KITS[key].path), if it has one
+  function nextOnPath(al) {
+    const kit = COMP_KITS[al.key],
+      m = compMagic(al);
+    if (!kit || !kit.path || !m) return null;
+    const c = (chars && chars[al.key]) || {};
+    const step = kit.path.find(p =>
+      p === 'skin'
+        ? !m.skin
+        : p === 'cleanse'
+          ? !m.cleanse
+          : p.startsWith('elem:')
+            ? !m.elems.includes(p.slice(5))
+            : !m.sigs.includes(p)
+    );
+    if (!step) return null;
+    if (step === 'skin') return (c.compSkin && c.compSkin.name) || 'a hide';
+    if (step === 'cleanse') return 'Cleanse';
+    if (step.startsWith('elem:')) return step[5].toUpperCase() + step.slice(6) + ' magic';
+    const sp = (c.spells || []).concat(c.compSpells || []).find(x => x.id === step);
+    return sp ? sp.name : null;
+  }
   // XP to one companion; says so, once, when they're ready to learn something new
   function giveXp(al, n) {
     if (!growsByLessons(al) || !(n > 0)) return;
     const was = readyToLearn(al);
     al.xp = (al.xp || 0) + Math.round(n);
-    if (!was && readyToLearn(al)) toast(`${al.name} is ready to learn something new.`);
+    if (!was && readyToLearn(al)) {
+      const nx = nextOnPath(al);
+      toast(`${al.name} is ready to learn ${nx || 'something new'}.`);
+    }
   }
   // XP to everyone in your party who can learn (deeds and quests: those who were there)
   const partyXp = n => allies.forEach(al => giveXp(al, n));

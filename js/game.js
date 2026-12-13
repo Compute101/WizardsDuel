@@ -8167,6 +8167,11 @@ function exploreWizardCfg(f) {
   // the others leave the wheel, so their sectors cast the plain spell
   // `compSpells` (characters.json) are abilities only an Explore companion has, never in a duel: Thessaly's
   // Control. A companion (comp) can know them too.
+  // a companion's own hide (`compSkin`: Thessaly's Timberhide), in place of the duel's
+  if (f.comp) {
+    cfg.comp = true;
+    if (base.compSkin) cfg.skin = base.compSkin;
+  }
   if (f.known && f.known.sigs)
     cfg.spells = (base.spells || [])
       .concat(f.comp ? base.compSpells || [] : [])
@@ -8483,9 +8488,10 @@ function minionStrikePower(who, action, sp) {
     dmg: previewStrikeDmg(who, action.elem, ELEM_CATS.damage.power[action.tier - 1])
   };
 }
-function hitMinion(who, owner, m, dmg, el) {
+function hitMinion(who, owner, m, dmg, el, kind) {
   const pos = minionPos(owner);
   dmgSource = who;
+  if (kind === 'physical') dmg = barkTakes(owner, dmg); // Timberhide takes a blow aimed at one of her guards
   const d = Math.min(dmg, m.hp);
   m.hp -= d;
   addFloat(pos.x, bH * 0.3, el.icon + ' −' + d + ' ' + minionName(m), el.col, 13);
@@ -8500,7 +8506,14 @@ function executeAtMinion(who, action, m, sp, cb) {
   if (!action.act) gs[who].lastElem = p.elem;
   anim(who, 'cast', 600);
   const land = () => {
-    hitMinion(who, owner, m, p.dmg, el);
+    hitMinion(
+      who,
+      owner,
+      m,
+      p.dmg,
+      el,
+      action.act || (sp && strikeKind(sp.el) === 'physical') ? 'physical' : 'magic'
+    );
     combatTimeout(cb, 600);
   };
   if (action.act) lunge(who, 0.22, land);
@@ -9426,12 +9439,19 @@ function executeSkin(who, action) {
         alpha: sk.alpha,
         shine: sk.shine,
         hp: sk.soak,
+        guards: !!sk.guards,
         rounds: null
       },
       who
     );
   }
-  addFloat(x, bH * 0.3, sk.icon + ' ' + sk.name + ' ' + sk.soak, sk.col, 14);
+  addFloat(
+    x,
+    bH * 0.3,
+    sk.icon + ' ' + sk.name + ' ' + sk.soak + (sk.guards ? ' (and her guards)' : ''),
+    sk.col,
+    14
+  );
   vfxPhaseIn(x, wizMidY(to), [sk.col, sk.col, '#ffffff'], 14);
 }
 function castAction(cat) {
@@ -10380,6 +10400,10 @@ function executeSignature(who, sp, action, cb) {
       if (el.chance != null && _rng() > el.chance) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
         VFX.resisted(tx);
+      } else if (el.effect.type === 'control' && _rng() < mageSightOf(tgt)) {
+        // Siren's Song: a magical being may see through it, as through her Veil (mage sight)
+        addFloat(tx, bH * 0.3, '👁 Sees through ' + sigName(sp), '#9fe8e0', 12);
+        VFX.resisted(tx);
       } else {
         // a lasting spell: its caster keeps it up (spellUpkeep); Control lasts a turn and needs none
         const eff = effect({ kind: 'curse', upkeep: el.effect.type !== 'control' });
@@ -10808,7 +10832,24 @@ function elemDispelHit(tgt, elem, power, tier) {
 // Soak minions (Valdris's skeletons) stand in front of the ward: damage wears them down, oldest
 // first, before anything reaches the ward. Dispels can't touch them (kind 'minion', not a buff).
 // Soul Tithe: whoever kills them while cursed by their owner loses mana for each one.
-function soakMinions(tgt, dmg) {
+// A hide with `guards` (Thessaly's Timberhide) on a minion's master takes the blows its bodies would: their
+// losses come out of the bark first (physical only), so her hired guards last (for her sake, not theirs)
+function barkFor(owner) {
+  const sk = gs[owner] && skinOn(gs[owner]);
+  return sk && sk.guards && sk.hp > 0 ? sk : null;
+}
+function barkTakes(owner, loss) {
+  const sk = barkFor(owner);
+  if (!sk || loss <= 0) return loss;
+  const took = Math.min(loss, sk.hp);
+  sk.hp -= took;
+  if (sk.hp <= 0) {
+    gs[owner].effects = gs[owner].effects.filter(e => e !== sk);
+    addFloat(seatX(owner), bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#7a5a34', 13);
+  }
+  return loss - took;
+}
+function soakMinions(tgt, dmg, kind) {
   if (dmg <= 0) return dmg;
   const guards = guardingFor(tgt);
   if (!guards.length) return dmg;
@@ -10818,8 +10859,11 @@ function soakMinions(tgt, dmg) {
     const dead = [];
     for (const m of bodiesOf(gs[o])) {
       if (dmg <= 0) break;
-      const d = Math.min(dmg, Math.floor(m.hp / MINION_BRACE)); // what this body can stop, braced
-      m.hp -= Math.max(1, Math.ceil(d * MINION_BRACE));
+      const bark = kind === 'physical' && barkFor(o) ? barkFor(o).hp : 0;
+      const d = Math.min(dmg, Math.floor((m.hp + bark) / MINION_BRACE)); // what this body can stop, braced
+      let loss = Math.max(1, Math.ceil(d * MINION_BRACE));
+      if (kind === 'physical') loss = barkTakes(o, loss);
+      m.hp -= loss;
       dmg -= d;
       soaked += d;
       if (m.hp <= 0) dead.push(m);
@@ -10938,7 +10982,7 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
       if (wear) wear.gustNoted = true;
       addFloat(tx, bH * 0.2, '💨 Gusts over the screen', '#c8f4ec', 11);
     }
-  } else dmg = soakMinions(tgt, dmg);
+  } else dmg = soakMinions(tgt, dmg, kind);
   if (kind === 'physical') dmg = soakSkin(tgt, dmg);
   if (blast && hasWardOfKind(ts, kind) && dmg > 0) {
     around = Math.min(blast, dmg);
@@ -11803,8 +11847,8 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
       !(VANISH_STOPS_CURSES && isVanished(tgt)) &&
       !active(ts, sp.id) &&
       !(el.effect.type === 'lock' && catLocked(tgt, el.effect.cat)) &&
-      // Control on a foe it can't hold even from the outer ring is wasted
-      !(el.effect.type === 'control' && controlResist(tgt) >= 3)
+      // Control on a foe it can't hold even from the highest ring she knows is wasted
+      !(el.effect.type === 'control' && controlResist(tgt) >= (((seatCfg(who) || {}).known || {}).rings || 3))
     );
   if (el.kind === 'instant') {
     const a = el.action;
@@ -11922,8 +11966,47 @@ function aiEnthralCall(who, tgt, smart) {
   ENTHRAL_CALLS.forEach(c => {
     w[c] = catLocked(tgt, c) ? 0 : Math.pow(w[c] / (1 + spellbindExtra(tgt, c) / 4), 2);
   });
+  // A companion (Thessaly) reads the foe too: what would it pick in its shoes? (enthralRead)
+  const read = seatCfg(who).comp ? enthralRead(tgt) : null;
+  if (read) {
+    const sum = ENTHRAL_CALLS.reduce((a, c) => a + w[c], 0) || 1;
+    ENTHRAL_CALLS.forEach(c => {
+      w[c] = catLocked(tgt, c)
+        ? 0
+        : Math.pow(ENTHRAL_READ.mix * read[c] + (1 - ENTHRAL_READ.mix) * (w[c] / sum), 2);
+    });
+  }
   let r = _rng() * ENTHRAL_CALLS.reduce((a, c) => a + w[c], 0);
   return ENTHRAL_CALLS.find(c => (r -= w[c]) <= 0) || 'damage';
+}
+// Enthral's read (companions only, so duel balance is untouched): put herself in the foe's shoes and ask its
+// own AI what it would pick, ENTHRAL_READ.samples times (the AI is weighted-random, so the share of each
+// category is how obvious it is), then blend that with the pressures above (`mix` of the read). Thessaly's
+// toolbox against wizards she can't Control: the user asked for the AI to see the obvious choice and counter it.
+// Returns the share of each call, or null when nothing it would pick can be called (meditating, passing).
+const ENTHRAL_READ = { samples: 8, mix: 0.6 };
+let enthralReading = false;
+function enthralRead(tgt) {
+  if (enthralReading || !gs[tgt]) return null;
+  enthralReading = true;
+  const n = { damage: 0, protect: 0, dispel: 0 };
+  let seen = 0;
+  try {
+    for (let i = 0; i < ENTHRAL_READ.samples; i++) {
+      const p = isFighter(tgt) ? fighterAIChoose(tgt) : elemAIChooseCore(tgt);
+      if (p && n[p.cat] != null) {
+        n[p.cat]++;
+        seen++;
+      }
+    }
+  } catch (e) {
+    seen = 0;
+  } finally {
+    enthralReading = false;
+  }
+  if (!seen) return null;
+  ENTHRAL_CALLS.forEach(c => (n[c] /= seen));
+  return n;
 }
 // The fortress ward style (characters.json aiWard:"fortress"): seal an unsealed ward, and over a sealed one
 // raise a ward of a new element, so the stack becomes a Bulwark (WARD_RULES.stackTake). In head-to-head
@@ -12183,11 +12266,12 @@ function aiMaybeTargetMinion(who, a) {
 // side. Outer: a wizard turns a Damage spell of its own on them (its mana, its middle ring), if it can, else it
 // swings. Alone, with nobody of its own to turn on, it stands idle. Any seat's pick goes through here first.
 // Thessaly's tricks are for ordinary people (the user's brief: strong early, tailing off late). A seasoned
-// fighter (Elite or Champion) has seen it before, a wizard knows the trick, and an Echo has no will of its own
-// to bend: each takes a ring off Control's grip (CONTROL_RESIST). Grip 0 does nothing.
+// fighter (Elite or Champion) has heard the song before: it takes a ring off its grip (CONTROL_RESIST). Grip 0
+// does nothing. Wizards and Echoes aren't resisted by ring any more: like her Veil, mage sight (mageSightOf)
+// is rolled when the song lands, and a foe that sees through it shrugs it off whole (executeSignature).
 // how much more readily she takes up the Protection wheel for Siren's Veil, per foe that aimed at her last round
 const AI_VEIL = { aimed: 0.6 };
-const CONTROL_RESIST = { seasoned: 1, wizard: 1, echo: 1 };
+const CONTROL_RESIST = { seasoned: 1, wizard: 0, echo: 0 };
 function controlResist(who) {
   const cfg = seatCfg(who) || {};
   let r = 0;

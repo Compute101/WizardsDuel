@@ -34,13 +34,21 @@ const ALL = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dar
 const COMPS = {
   sylvara: { elems: ['earth', 'air', 'water', 'ice'], sigs: ['heal', 'entangle', 'vinewhip'] },
   durin: { elems: ['earth', 'fire', 'ice', 'dark'], sigs: ['bedrock', 'stonesoul', 'rockfall'] },
-  // Siren's Veil comes with her kit beside Control (NOGLAM=1 leaves it out, to compare)
+  // Thessaly follows her set path (COMP_KITS.thessaly.path in js/explore.js) and never learns the outer ring:
+  // by stage, what she knows (Early: the Veil alone; Mid, 2 lessons: Timberhide and Siren's Song; Late,
+  // 4 lessons: Enthral and Cleanse too). NOGLAM=1 leaves the Veil out, to compare.
   thessaly: {
-    elems: ['arcane', 'water', 'air', 'ice'],
-    sigs: ['control', 'enthral', 'spellbind'],
-    extra: process.env.NOGLAM ? [] : ['veil']
+    maxRings: 2,
+    path: [
+      { elems: ['arcane', 'water'], sigs: ['veil'] },
+      { elems: ['arcane', 'water'], sigs: ['veil', 'control'], skin: true },
+      { elems: ['arcane', 'water'], sigs: ['veil', 'control', 'enthral'], skin: true, cleanse: true },
+      { elems: ['arcane', 'water'], sigs: ['veil', 'control', 'enthral'], skin: true, cleanse: true },
+      { elems: ['arcane', 'water'], sigs: ['veil', 'control', 'enthral'], skin: true, cleanse: true }
+    ]
   }
 };
+if (process.env.NOGLAM) COMPS.thessaly.path.forEach(p => (p.sigs = p.sigs.filter(id => id !== 'veil')));
 // stage: the companion's level (SURVIVAL_LEVELS), what they know, what you know, and the foes
 const STAGES = [
   {
@@ -90,6 +98,19 @@ const STAGES = [
       ['echo_fire_strong', 1],
       ['echo_dark_strong', 2]
     ]
+  },
+  {
+    // two rogue wizards (wizard foes see through Siren's Song by mage sight; Enthral is the answer)
+    name: 'Late (Wizards)',
+    lv: 3,
+    elems: 4,
+    rings: 3,
+    sigs: 3,
+    you: { elems: 8, rings: 3 },
+    foes: [
+      ['mal', 0, true],
+      ['cinder', 0, true]
+    ]
   }
 ];
 (async () => {
@@ -123,7 +144,22 @@ const STAGES = [
         skin: s.lv >= 2,
         cleanse: s.lv >= 2
       });
-      const compKnown = (c, s) => ({
+      const compKnown = (c, s) => {
+        if (c.path) {
+          const p = c.path[STAGES.indexOf(s)];
+          return {
+            glyphs,
+            elems: p.elems,
+            cats: ['damage', 'protect', 'dispel'],
+            rings: Math.min(s.rings, c.maxRings || 3),
+            skin: !!p.skin,
+            cleanse: !!p.cleanse,
+            sigs: p.sigs.slice()
+          };
+        }
+        return compKnown0(c, s);
+      };
+      const compKnown0 = (c, s) => ({
         glyphs,
         elems: c.elems.slice(0, s.elems),
         cats: ['damage', 'protect', 'dispel'],
@@ -145,7 +181,7 @@ const STAGES = [
             : [];
           const seats = exploreSeats({
             wizKey: 'simhero',
-            foes: s.foes.map(([key, level]) => ({ key, level })),
+            foes: s.foes.map(([key, level, wizard]) => ({ key, level, wizard })),
             allies,
             human: false
           });

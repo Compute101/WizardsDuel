@@ -389,9 +389,12 @@ became the fourth.
   their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping
   one gets a grumble (`ExploreParty.guardTalk`, `GUARD_LINES`). In banter they count as present whenever she is
   (`updateBanter`), so her threads with them play even when she's your only companion.
-- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter) and **Control**, her own ability: her
-  abilities are all about manipulating people (the user's brief). Enthral and Spellbind to learn.
-- **Control** (`compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
+- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter), inner and middle rings, and **Siren's
+  Veil** alone: she's no great mage on purpose, her guards make up for it, and she never learns the outer ring
+  (`maxRings` 2). Her abilities are all about manipulating people (the user's brief). Her path
+  (`docs/companion-growth-design.md`): Timberhide (shields her guards too), Siren's Song, Enthral, Cleanse,
+  Dark, Spellbind.
+- **Siren's Song** (id `control`, was Control; works on any foe seat, wizard or fighter; `compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
   `exploreWizardCfg` adds it for a `comp` seat that knows it). Arcane, Dispel, a curse, 3 mana at the middle
   ring, no upkeep (it lasts one turn). For the round after it lands, the foe's pick is hers (`controlledPick`
   in `js/game.js`, ahead of every AI in `elemAIChoose`): inner ring, it stands idle; middle, it swings its Attack
@@ -403,8 +406,9 @@ became the fourth.
 - **Strong early, tailing off late** (the user's brief): her guards never grow (soak 3, bite 1 whatever her
   level), her levels add half the HP others' do (`compGrow` 0.5 in characters.json, read by `exploreWizardCfg`
   and `allyMax`: 38, then 43 / 47 / 52 at Veteran / Elite / Champion, against Sylvara's 64 → 112), and her
-  tricks are for ordinary people: Control loses a ring of grip against an Elite or Champion fighter, a wizard
-  and an Echo (`CONTROL_RESIST`, `controlResist`; a grip of 0 does nothing; the AI reaches for the ring that
+  tricks are for ordinary people: the song loses a ring of grip against an Elite or Champion fighter
+  (`CONTROL_RESIST`, `controlResist`), and a wizard or an Echo may see through it by mage sight, rolled when it
+  lands (it was a ring off for them too, until her path; a grip of 0 does nothing; the AI reaches for the ring that
   still turns the foe, if she can afford it, and doesn't waste it on one she can't hold even from the outer
   ring, `aiSigSensible`).
   `node tools/companion_sim.js [fights]` measures Albra's companions by stage: your plain wizard and one
@@ -418,6 +422,11 @@ became the fourth.
   | Mid | 14 | 14 | 23, 1% down | 14 |
   | Late | 22 | 26 | 28, 8% down | 23 |
   | Late, Echoes | wins 96% | 92% | 62%, 44% down | 75% |
+
+  Along her path (Veil only early, Timberhide and the song by Mid, Enthral and Cleanse by Late, never the outer
+  ring; 200 fights a cell): party HP lost Early 15, Mid 16, Late 26; against Echoes she wins 36% (67% struck
+  down), and against two wizards (a new stage) 16%, Sylvara 57%, Durin 46%. The figures in the table were
+  measured before that.
 
   Early she's the best of them: foes go for her and her guards, and you come out almost untouched. From the
   Elites on they cut through her guards and focus her, so she costs the party more and falls now and then.
