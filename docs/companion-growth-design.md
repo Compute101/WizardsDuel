@@ -200,5 +200,22 @@ learnt. Reaching it toasts "ready to learn something new" once, the satchel's Pa
 ✦ Ready to learn, and talking to them opens with a ready line (`ExploreParty.ready`, `READY` in
 `js/explore_party.js`). Levels come from lessons for Albra's companions (`LESSON_LEVELS`: Veteran 2, Elite 4,
 Champion 6; `lessonLevel`, for step 3 to call); fights won still count (`wins`) but no longer level them. The
-Mainland's companions keep `COMPANION_WINS`. Not built yet: Spellfist (Wil / Nell start with no ability until it
-exists), taking lessons (step 3).
+Mainland's companions keep `COMPANION_WINS`.
+
+**Step 3 (December 2026): taking lessons.** In `js/explore.js` ("Lessons"). Each companion's path is `PATHS`
+(Sylvara, Durin, Wil / Nell as decided; **Thessaly**, who joined since, suggested ❓: 1 Enthral, 2 Arcane Weave,
+3 outer rings, 4 Spellbind, 5 an element of the player's choice, 6 Cleanse); a step with more than one lesson is the
+player's choice, and a step whose spell isn't built yet (Stand By Me, Clemency's Tide) is passed over until it is
+(`nextStep`, `lessonOk`). A ready companion's talk offers **Study X at <their home>** (self-taught, free, the next
+step only, `lessonChoices`); the teachers offer **Teach <name> X** to every ready companion with you who's allowed
+and doesn't know it (`api.teachChoices`, `teachChoices`): each lecturer in their college rooms their element
+(`js/explore_colleges.js`), the Master of the Schools the outer rings, Fizzwick Cleanse (`js/explore_folk.js`), at
+`TEACH_FEE` (placeholders: 15 shillings on their path, a crown off it), studied at Wrenford. Either way the XP is
+spent at once and they leave the party (`startStudy`: `study` on the waiting entry, saved), done once
+`STUDY_DAYS` (7) game days **and** `STUDY_REAL_MS` (a real day) have passed (`studyLeft` / `studyDone`). The game
+now counts whole days (`days` in the save, `fwd` moves the clock on, `gameMin`). Talking to them there before then
+says how long is left; after, they've learnt it (`finishStudy`: into `magic`, `lessons` +1, the path step marked in
+`magic.path`, `lessonLevel`) and can come along. The satchel lists them as "Studying X, back in …" and won't Bring
+them along; a toast says when one's done (`checkStudies`, after a sleep and on entering a map). Not built yet:
+Spellfist (Wil / Nell start with no ability until it exists), Stand By Me, Clemency's Tide; Essyllt and an
+Anvilmoot runesmith as teachers.
