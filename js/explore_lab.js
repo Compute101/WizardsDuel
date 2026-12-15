@@ -575,54 +575,477 @@
   }
 
   // ── drawing ──
+  // An alchemist's cell under the Laboratory: a stone wall with a moonlit window, shelves of glowing jars and
+  // the Arcana circle turning on the wall; a dark oak bench with a chalked sigil under the work; brass and
+  // copper fittings, glowing liquors, candles and drifting motes in the spill's colour. The still parts are
+  // painted once a size into an off-screen canvas (`paintRoom`), the moving ones every frame.
+  const GLYPHS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
+  const JAR_COLS = ['#7ad8a0', '#e070c0', '#60b0ff', '#ffb050', '#b080ff', '#ff6060', '#d0f070'];
+  let room = null; // {key, c}
+  let ringC = null; // the glyph circle, painted once
+  let motes = [];
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const benchY = H => H * 0.86;
+  function paintRoom(W, H) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1),
+      key = W + 'x' + H + '@' + dpr;
+    if (room && room.key === key) return room.c;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const R = rng(7),
+      by = benchY(H);
+    // the wall: dressed stone, each block its own shade
+    g.fillStyle = '#1c1724';
+    g.fillRect(0, 0, W, by);
+    const bh = Math.max(22, H * 0.07),
+      bw = bh * 2.2;
+    for (let r = 0, y = 0; y < by; r++, y += bh)
+      for (let x = r % 2 ? -bw / 2 : 0; x < W; x += bw) {
+        const l = 20 + R() * 10;
+        g.fillStyle = `hsl(${262 + R() * 16},${12 + R() * 8}%,${l}%)`;
+        g.fillRect(x + 1.5, y + 1.5, bw - 3, bh - 3);
+        g.fillStyle = 'rgba(255,255,255,0.04)';
+        g.fillRect(x + 1.5, y + 1.5, bw - 3, 2);
+      }
+    // a gothic window, moonlight through it
+    const wx = W * 0.5,
+      ww = Math.min(W * 0.16, 90),
+      wt = H * 0.06,
+      wb = H * 0.4;
+    const arch = () => {
+      g.beginPath();
+      g.moveTo(wx - ww, wb);
+      g.lineTo(wx - ww, wt + ww);
+      g.quadraticCurveTo(wx - ww, wt, wx, wt - ww * 0.15);
+      g.quadraticCurveTo(wx + ww, wt, wx + ww, wt + ww);
+      g.lineTo(wx + ww, wb);
+      g.closePath();
+    };
+    const sky = g.createLinearGradient(0, wt, 0, wb);
+    sky.addColorStop(0, '#0e1a3c');
+    sky.addColorStop(1, '#27305a');
+    arch();
+    g.fillStyle = sky;
+    g.fill();
+    g.save();
+    arch();
+    g.clip();
+    for (let i = 0; i < 40; i++) {
+      g.fillStyle = `rgba(230,235,255,${0.3 + R() * 0.6})`;
+      g.fillRect(wx - ww + R() * ww * 2, wt - ww * 0.15 + R() * (wb - wt), 1.2, 1.2);
+    }
+    const mx = wx + ww * 0.35,
+      my = wt + ww * 0.7,
+      mr = ww * 0.28;
+    const mg = g.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3);
+    mg.addColorStop(0, 'rgba(220,230,255,0.45)');
+    mg.addColorStop(1, 'rgba(220,230,255,0)');
+    g.fillStyle = mg;
+    g.fillRect(wx - ww, wt - ww, ww * 2, wb - wt + ww);
+    g.fillStyle = '#eef0ff';
+    g.beginPath();
+    g.arc(mx, my, mr, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#18234a';
+    g.beginPath();
+    g.arc(mx + mr * 0.45, my - mr * 0.15, mr * 0.9, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    // its lead tracery and stone frame
+    g.strokeStyle = '#0c0a10';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(wx, wt - ww * 0.15);
+    g.lineTo(wx, wb);
+    for (let y = wt + ww * 0.8; y < wb; y += ww * 0.55) {
+      g.moveTo(wx - ww, y);
+      g.lineTo(wx + ww, y);
+    }
+    g.stroke();
+    arch();
+    g.lineWidth = 7;
+    g.strokeStyle = '#4a4252';
+    g.stroke();
+    g.fillStyle = '#4a4252';
+    g.fillRect(wx - ww - 10, wb, ww * 2 + 20, 8);
+    // a shaft of moonlight falling to the bench
+    const sh = g.createLinearGradient(0, wb, 0, by);
+    sh.addColorStop(0, 'rgba(170,190,255,0.12)');
+    sh.addColorStop(1, 'rgba(170,190,255,0)');
+    g.fillStyle = sh;
+    g.beginPath();
+    g.moveTo(wx - ww, wb);
+    g.lineTo(wx + ww, wb);
+    g.lineTo(wx + ww * 2.2, by);
+    g.lineTo(wx - ww * 0.4, by);
+    g.fill();
+    // shelves of jars, both walls
+    for (const side of [0, 1]) {
+      const sx0 = side ? W * 0.8 : W * 0.02,
+        sx1 = side ? W * 0.98 : W * 0.2;
+      for (let k = 0; k < 2; k++) {
+        const sy = H * (0.22 + k * 0.24);
+        let x = sx0 + 4;
+        while (x < sx1 - 10) {
+          const jw = 8 + R() * 12,
+            jh = 14 + R() * 22,
+            col = JAR_COLS[Math.floor(R() * JAR_COLS.length)],
+            round = R() < 0.4;
+          // the liquor inside, glowing a little
+          const gl = g.createRadialGradient(
+            x + jw / 2,
+            sy - jh * 0.3,
+            1,
+            x + jw / 2,
+            sy - jh * 0.3,
+            jw * 1.6
+          );
+          gl.addColorStop(0, col + '55');
+          gl.addColorStop(1, col + '00');
+          g.fillStyle = gl;
+          g.fillRect(x - jw, sy - jh * 1.5, jw * 3, jh * 1.6);
+          g.fillStyle = col + 'aa';
+          if (round) {
+            g.beginPath();
+            g.arc(x + jw / 2, sy - jw / 2, jw / 2, 0, Math.PI * 2);
+            g.fill();
+            g.fillRect(x + jw * 0.35, sy - jw - jh * 0.3, jw * 0.3, jh * 0.3);
+          } else g.fillRect(x, sy - jh * 0.7, jw, jh * 0.7);
+          g.strokeStyle = 'rgba(220,235,255,0.35)';
+          g.lineWidth = 1;
+          if (round) {
+            g.beginPath();
+            g.arc(x + jw / 2, sy - jw / 2, jw / 2, 0, Math.PI * 2);
+            g.stroke();
+          } else g.strokeRect(x, sy - jh, jw, jh);
+          // a cork
+          g.fillStyle = '#8a6a44';
+          g.fillRect(x + jw * 0.3, sy - (round ? jw + jh * 0.3 : jh) - 3, jw * 0.4, 4);
+          x += jw + 4 + R() * 6;
+        }
+        // the plank
+        g.fillStyle = '#3e2a1c';
+        g.fillRect(sx0, sy, sx1 - sx0, 5);
+        g.fillStyle = '#5a3e28';
+        g.fillRect(sx0, sy, sx1 - sx0, 1.5);
+      }
+    }
+    // the bench: dark oak, grain, a brass edge
+    const bg = g.createLinearGradient(0, by, 0, H);
+    bg.addColorStop(0, '#4a3020');
+    bg.addColorStop(1, '#22160e');
+    g.fillStyle = bg;
+    g.fillRect(0, by, W, H - by);
+    g.strokeStyle = 'rgba(0,0,0,0.25)';
+    g.lineWidth = 1;
+    for (let i = 0; i < 9; i++) {
+      const y = by + 6 + R() * (H - by - 8);
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 40) g.lineTo(x, y + Math.sin(x / 70 + i) * 2);
+      g.stroke();
+    }
+    const eg = g.createLinearGradient(0, by - 3, 0, by + 4);
+    eg.addColorStop(0, '#f0d080');
+    eg.addColorStop(1, '#7a5420');
+    g.fillStyle = eg;
+    g.fillRect(0, by - 2, W, 5);
+    // the wall's shadow over the bench, and a vignette
+    const vg = g.createRadialGradient(
+      W / 2,
+      H * 0.55,
+      Math.min(W, H) * 0.3,
+      W / 2,
+      H * 0.55,
+      Math.max(W, H) * 0.8
+    );
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, W, H);
+    room = { key, c };
+    return c;
+  }
+  // the Arcana circle, painted once and turned
+  function glyphRing() {
+    if (ringC) return ringC;
+    const n = 360,
+      c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d'),
+      r = n / 2;
+    g.translate(r, r);
+    g.strokeStyle = 'rgba(200,170,255,0.8)';
+    g.lineWidth = 2;
+    for (const k of [0.96, 0.76, 0.72]) {
+      g.beginPath();
+      g.arc(0, 0, r * k, 0, Math.PI * 2);
+      g.stroke();
+    }
+    // the hexagram inside
+    g.lineWidth = 1.5;
+    for (const o of [0, Math.PI / 3]) {
+      g.beginPath();
+      for (let i = 0; i <= 3; i++) {
+        const a = o + (i * Math.PI * 2) / 3 - Math.PI / 2;
+        g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+      }
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(220,200,255,0.95)';
+    g.font = `${r * 0.15}px serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    GLYPHS.forEach((s, i) => {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      g.save();
+      g.translate(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86);
+      g.rotate(a + Math.PI / 2);
+      g.fillText(s, 0, 0);
+      g.restore();
+    });
+    ringC = c;
+    return c;
+  }
+  // the sigil chalked on the bench under the work, pulsing in the spill's colour
+  function sigil(x, y, r, now, col, bright) {
+    cx.save();
+    cx.translate(x, y);
+    cx.scale(1, 0.28);
+    const a = 0.35 + 0.2 * Math.sin(now / 700) + (bright || 0);
+    const gl = cx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.3);
+    gl.addColorStop(0, rgb(col, a * 0.5));
+    gl.addColorStop(1, rgb(col, 0));
+    cx.fillStyle = gl;
+    cx.beginPath();
+    cx.arc(0, 0, r * 1.3, 0, Math.PI * 2);
+    cx.fill();
+    cx.rotate(spin(now, 30000));
+    cx.strokeStyle = rgb(col, Math.min(1, a + 0.3));
+    cx.lineWidth = 2.5;
+    cx.beginPath();
+    cx.arc(0, 0, r, 0, Math.PI * 2);
+    cx.stroke();
+    cx.lineWidth = 1.2;
+    cx.beginPath();
+    cx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+    for (let i = 0; i <= 5; i++) {
+      const t = (i * 2 * Math.PI * 2) / 5;
+      cx[i ? 'lineTo' : 'moveTo'](Math.cos(t) * r * 0.8, Math.sin(t) * r * 0.8);
+    }
+    cx.stroke();
+    cx.restore();
+  }
+  // a time-based angle that stays small (canvas angles are 32-bit floats)
+  const spin = (now, ms) => ((now % ms) / ms) * Math.PI * 2;
+  function candle(x, y, s, now, i) {
+    const h = 26 * s,
+      w = 7 * s;
+    cx.fillStyle = '#e8dcc0';
+    cx.fillRect(x - w / 2, y - h, w, h);
+    cx.fillStyle = 'rgba(255,255,255,0.35)';
+    cx.fillRect(x - w / 2, y - h, w * 0.3, h);
+    // the wax dribble and holder
+    cx.fillStyle = '#b08840';
+    cx.beginPath();
+    cx.ellipse(x, y, w * 1.4, w * 0.45, 0, 0, Math.PI * 2);
+    cx.fill();
+    const f = 0.85 + 0.15 * Math.sin(now / 90 + i * 3) + 0.08 * Math.sin(now / 37 + i),
+      fy = y - h - 2;
+    cx.save();
+    cx.globalCompositeOperation = 'lighter';
+    const gl = cx.createRadialGradient(x, fy - 6 * s, 1, x, fy - 6 * s, 70 * s * f);
+    gl.addColorStop(0, 'rgba(255,190,90,0.35)');
+    gl.addColorStop(1, 'rgba(255,150,60,0)');
+    cx.fillStyle = gl;
+    cx.fillRect(x - 80 * s, fy - 80 * s, 160 * s, 160 * s);
+    cx.restore();
+    cx.fillStyle = '#ffd27a';
+    cx.beginPath();
+    cx.moveTo(x - 3 * s, fy);
+    cx.quadraticCurveTo(x, fy - 16 * s * f, x + 3 * s, fy);
+    cx.fill();
+    cx.fillStyle = '#fff6d8';
+    cx.beginPath();
+    cx.ellipse(x, fy - 3 * s, 1.4 * s, 3.5 * s * f, 0, 0, Math.PI * 2);
+    cx.fill();
+  }
+  // motes drifting up in the spill's colour
+  function drawMotes(W, H, dt, col) {
+    while (motes.length < 26)
+      motes.push({
+        x: Math.random() * W,
+        y: H * (0.3 + Math.random() * 0.6),
+        v: 6 + Math.random() * 14,
+        p: Math.random() * 6,
+        r: 0.8 + Math.random() * 1.8
+      });
+    cx.save();
+    cx.globalCompositeOperation = 'lighter';
+    for (const m of motes) {
+      m.y -= m.v * dt;
+      m.p += dt;
+      if (m.y < -5) {
+        m.y = H * 0.9;
+        m.x = Math.random() * W;
+      }
+      const a = 0.25 + 0.25 * Math.sin(m.p * 2);
+      cx.fillStyle = rgb(col, a);
+      cx.beginPath();
+      cx.arc(m.x + Math.sin(m.p) * 6, m.y, m.r, 0, Math.PI * 2);
+      cx.fill();
+    }
+    cx.restore();
+  }
+  // glass: a faint tint inside, a bright rim and a highlight down the left
+  function glassy(x, y0, y1) {
+    cx.save();
+    cx.fillStyle = 'rgba(190,215,255,0.07)';
+    cx.fill();
+    cx.strokeStyle = 'rgba(225,240,255,0.8)';
+    cx.lineWidth = 2;
+    cx.stroke();
+    cx.clip();
+    if (x != null) {
+      const g = cx.createLinearGradient(x, 0, x + 10, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.fillStyle = g;
+      cx.fillRect(x, y0, 10, y1 - y0);
+    }
+    cx.restore();
+  }
+  // a liquor's glow, added on top
+  function liquorGlow(x, y, r, col, a) {
+    cx.save();
+    cx.globalCompositeOperation = 'lighter';
+    const g = cx.createRadialGradient(x, y, 1, x, y, r);
+    g.addColorStop(0, rgb(col, a));
+    g.addColorStop(1, rgb(col, 0));
+    cx.fillStyle = g;
+    cx.fillRect(x - r, y - r, r * 2, r * 2);
+    cx.restore();
+  }
+  function brass(x0, y0, x1, y1) {
+    const g = cx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#6a4a18');
+    g.addColorStop(0.35, '#f4d88a');
+    g.addColorStop(0.6, '#b8862e');
+    g.addColorStop(1, '#5a3c12');
+    return g;
+  }
+  function copper(x0, y0, x1, y1) {
+    const g = cx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#5a2a14');
+    g.addColorStop(0.4, '#e89060');
+    g.addColorStop(0.65, '#b0582c');
+    g.addColorStop(1, '#4a200e');
+    return g;
+  }
+  let lastDraw = 0;
   function draw(now) {
     const W = S.W,
       H = S.H;
     if (!W || !H) return;
+    const dt = Math.min(0.1, lastDraw ? (now - lastDraw) / 1000 : 0.016);
+    lastDraw = now;
     cx.clearRect(0, 0, W, H);
-    // the wall and the bench
-    const g = cx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#2a2230');
-    g.addColorStop(1, '#1a1520');
-    cx.fillStyle = g;
-    cx.fillRect(0, 0, W, H);
-    cx.fillStyle = '#5a3d26';
-    cx.fillRect(0, H * 0.88, W, H * 0.12);
-    cx.fillStyle = '#7a5434';
-    cx.fillRect(0, H * 0.88, W, 4);
-    if (S.stage === 'intro') drawIntro(W, H, now);
+    cx.drawImage(paintRoom(W, H), 0, 0, W, H);
+    const elCol = hex(HEART_COL[S.elem] || '#b07aff');
+    // the Arcana circle on the wall, turning slowly behind the work
+    const rr = Math.min(W, H) * 0.36,
+      rx = S.stage === 'distil' || S.stage === 'done' || S.stage === 'result' ? W * 0.5 : W * 0.5,
+      ry = H * 0.42;
+    cx.save();
+    cx.globalAlpha = 0.16 + 0.05 * Math.sin(now / 1500);
+    cx.translate(rx, ry);
+    cx.rotate(spin(now, 120000));
+    cx.drawImage(glyphRing(), -rr, -rr, rr * 2, rr * 2);
+    cx.restore();
+    const by = benchY(H),
+      s = Math.min(W / 460, H / 460);
+    candle(W * 0.08, by + 2, s, now, 0);
+    candle(W * 0.93, by + 2, s * 0.85, now, 1);
+    if (S.stage === 'intro') drawIntro(W, H, now, elCol);
     else if (S.stage === 'titrate' || S.stage === 'between') drawTitration(W, H, now);
-    else drawAlembic(W, H, now);
+    else drawAlembic(W, H, now, elCol);
+    drawMotes(W, H, dt, elCol);
     if (S.soot > 0) {
       cx.fillStyle = `rgba(20,16,14,${S.soot * 0.55})`;
       cx.fillRect(0, 0, W, H);
     }
   }
-  function drawIntro(W, H, now) {
-    // the spill on a mortar
-    const x = W / 2,
-      y = H * 0.7,
+  function drawIntro(W, H, now, col) {
+    // the spill in a stone mortar on the sigil, crystals turning in a glow
+    const by = benchY(H),
+      x = W / 2,
+      y = by - 4,
       r = Math.min(W, H) * 0.14;
-    cx.fillStyle = '#6a6470';
+    sigil(x, by + 4, r * 1.9, now, col, 0.15);
+    liquorGlow(x, y - r * 0.5, r * 2.2, col, 0.35);
+    // the mortar
+    const mg = cx.createLinearGradient(x - r, 0, x + r, 0);
+    mg.addColorStop(0, '#4a4452');
+    mg.addColorStop(0.4, '#9a94a4');
+    mg.addColorStop(1, '#3a3442');
+    cx.fillStyle = mg;
     cx.beginPath();
-    cx.ellipse(x, y, r, r * 0.45, 0, 0, Math.PI);
+    cx.moveTo(x - r, y - r * 0.55);
+    cx.quadraticCurveTo(x - r, y, x - r * 0.5, y);
+    cx.lineTo(x + r * 0.5, y);
+    cx.quadraticCurveTo(x + r, y, x + r, y - r * 0.55);
     cx.fill();
-    cx.fillStyle = '#8a8490';
+    cx.fillStyle = '#2a2430';
     cx.beginPath();
-    cx.ellipse(x, y, r, r * 0.25, 0, 0, Math.PI * 2);
+    cx.ellipse(x, y - r * 0.55, r, r * 0.22, 0, 0, Math.PI * 2);
     cx.fill();
-    const col = HEART_COL[S.elem] || '#ccc';
-    for (let i = 0; i < 7; i++) {
-      const a = i * 0.9 + now / 3000;
-      cx.fillStyle = col;
-      cx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 400 + i);
+    // the crystals floating over it
+    for (let i = 0; i < 2; i++) {
+      const a = spin(now, 5000) + i * Math.PI,
+        cxp = x + Math.cos(a) * r * 0.45,
+        cyp = y - r * 0.95 + Math.sin(a) * r * 0.12 + Math.sin(now / 500 + i) * 4,
+        k = r * 0.22;
+      liquorGlow(cxp, cyp, k * 3, col, 0.5);
+      cx.fillStyle = rgb(col, 0.95);
       cx.beginPath();
-      cx.arc(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.12, r * 0.07, 0, Math.PI * 2);
+      cx.moveTo(cxp, cyp - k * 1.3);
+      cx.lineTo(cxp + k * 0.6, cyp);
+      cx.lineTo(cxp, cyp + k * 0.9);
+      cx.lineTo(cxp - k * 0.6, cyp);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = 'rgba(255,255,255,0.55)';
+      cx.beginPath();
+      cx.moveTo(cxp, cyp - k * 1.3);
+      cx.lineTo(cxp - k * 0.6, cyp);
+      cx.lineTo(cxp, cyp);
+      cx.closePath();
       cx.fill();
     }
-    cx.globalAlpha = 1;
+    // the pestle leaning in
+    cx.strokeStyle = '#b0aab8';
+    cx.lineWidth = r * 0.14;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    cx.moveTo(x + r * 0.3, y - r * 0.5);
+    cx.lineTo(x + r * 1.1, y - r * 1.4);
+    cx.stroke();
+    cx.lineCap = 'butt';
   }
-  // a conical flask: centre x, base y, half width w; returns its inner shape for filling
+  // a conical flask: centre x, base y, half width w
   function flaskPath(x, yb, w, h) {
     const neck = w * 0.22;
     cx.beginPath();
@@ -635,74 +1058,126 @@
     cx.lineTo(x + neck, yb - h * 0.72);
     cx.lineTo(x + neck, yb - h);
   }
-  function glass() {
-    cx.strokeStyle = 'rgba(220,235,255,0.75)';
-    cx.lineWidth = 2;
-    cx.stroke();
-  }
   function drawTitration(W, H, now) {
     const s = Math.min(W / 420, H / 520),
       bx = W / 2,
       top = H * 0.05,
       bh = H * 0.5,
       bw = Math.max(16, 22 * s),
-      yb = H * 0.88,
+      yb = benchY(H),
       fw = 92 * s,
       fh = 150 * s,
       swirl = now < S.swirlUntil ? Math.sin(now / 50) * 0.06 : 0;
-    // the stand
-    cx.fillStyle = '#3a3a44';
-    cx.fillRect(bx - bw * 2.6, top, 6, yb - top);
-    cx.fillRect(bx - bw * 2.6, top + bh * 0.3, bw * 2.2, 5);
-    // the burette: 0 at the top, 50 at the bottom
+    const bulk = S.v - S.local,
+      pH = pHAt(S.Ca, bulk),
+      col = leafColour(pH),
+      fillTop = yb - fh * 0.42;
+    // the sigil under the flask takes the liquor's colour
+    sigil(bx, yb + 3, fw * 1.35, now, col, 0);
+    // the stand: a brass rod on a carved foot, a crystal on top
+    const rx = bx - bw * 2.6;
+    cx.fillStyle = brass(rx - 4, 0, rx + 8, 0);
+    cx.fillRect(rx - 1, top - 4, 7, yb - top);
+    cx.fillStyle = brass(rx - 30 * s, 0, rx + 36 * s, 0);
+    cx.beginPath();
+    cx.ellipse(rx + 2.5, yb - 2, 32 * s, 7 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    liquorGlow(rx + 2.5, top - 10, 22 * s, [180, 140, 255], 0.5);
+    cx.fillStyle = '#c8a8ff';
+    cx.beginPath();
+    cx.moveTo(rx + 2.5, top - 22 * s);
+    cx.lineTo(rx + 8, top - 8);
+    cx.lineTo(rx + 2.5, top - 2);
+    cx.lineTo(rx - 3, top - 8);
+    cx.closePath();
+    cx.fill();
+    // the clamp arm, a little claw round the burette
+    const ay = top + bh * 0.3;
+    cx.fillStyle = brass(0, ay - 3, 0, ay + 5);
+    cx.fillRect(rx, ay - 2, bx - rx - bw / 2, 6);
+    cx.strokeStyle = brass(bx - bw, 0, bx + bw, 0);
+    cx.lineWidth = 4;
+    cx.beginPath();
+    cx.ellipse(bx, ay + 1, bw * 0.75, 6, 0, 0, Math.PI * 2);
+    cx.stroke();
+    // the burette: 0 at the top, 50 at the bottom; lime water a faint milky cyan
     const lvl = top + (S.v / 50) * bh;
-    cx.fillStyle = 'rgba(230,240,255,0.35)';
+    cx.fillStyle = 'rgba(200,245,240,0.38)';
     cx.fillRect(bx - bw / 2, lvl, bw, top + bh - lvl);
-    cx.strokeStyle = 'rgba(220,235,255,0.8)';
-    cx.lineWidth = 2;
-    cx.strokeRect(bx - bw / 2, top, bw, bh);
-    cx.fillStyle = 'rgba(230,240,255,0.9)';
-    cx.font = `${Math.max(9, 10 * s)}px sans-serif`;
+    cx.beginPath();
+    cx.rect(bx - bw / 2, top, bw, bh);
+    glassy(bx - bw / 2 + 2, top, top + bh);
+    cx.fillStyle = brass(bx - bw, 0, bx + bw, 0);
+    cx.fillRect(bx - bw / 2 - 3, top - 6, bw + 6, 7);
+    cx.fillStyle = 'rgba(240,235,220,0.92)';
+    cx.font = `${Math.max(9, 10 * s)}px Cinzel, Georgia, serif`;
     cx.textAlign = 'right';
     for (let m = 0; m <= 50; m++) {
       const y = top + (m / 50) * bh,
         big = m % 5 === 0;
       cx.fillRect(bx + bw / 2 - (big ? bw * 0.5 : bw * 0.25), y, big ? bw * 0.5 : bw * 0.25, 1);
-      if (big && m % 10 === 0) cx.fillText(String(m), bx - bw / 2 - 4, y + 4);
+      if (big && m % 10 === 0) cx.fillText(String(m), bx - bw / 2 - 5, y + 4);
     }
     // the Easy mark: where the endpoint is
     if (S.diff === 'easy') {
       const y = top + (S.veq / 50) * bh;
+      liquorGlow(bx, y, bw * 1.4, [255, 216, 96], 0.45);
       cx.fillStyle = '#ffd860';
       cx.fillRect(bx - bw * 0.9, y - 1, bw * 1.8, 3);
     }
     // the meniscus
     cx.fillStyle = 'rgba(255,255,255,0.9)';
     cx.fillRect(bx - bw / 2, lvl - 1, bw, 2);
-    // the stopcock and tip
-    const tipY = top + bh + 34 * s;
-    cx.fillStyle = 'rgba(220,235,255,0.6)';
-    cx.fillRect(bx - 3, top + bh, 6, tipY - top - bh);
-    cx.fillStyle = S.pouring ? '#7ad88a' : '#c84a3a';
+    // the stopcock (a brass key with a rune) and the tip
+    const tipY = top + bh + 34 * s,
+      ky = top + bh + 12 * s;
+    cx.beginPath();
+    cx.moveTo(bx - 4, top + bh);
+    cx.lineTo(bx - 2, tipY);
+    cx.lineTo(bx + 2, tipY);
+    cx.lineTo(bx + 4, top + bh);
+    glassy(null);
     cx.save();
-    cx.translate(bx, top + bh + 12 * s);
+    cx.translate(bx, ky);
     cx.rotate(S.pouring ? 0 : Math.PI / 2);
-    cx.fillRect(-12 * s, -3, 24 * s, 6);
+    cx.fillStyle = brass(-14 * s, -4, 14 * s, 4);
+    cx.fillRect(-14 * s, -3, 28 * s, 6);
     cx.restore();
+    cx.fillStyle = brass(bx - 8 * s, ky - 8 * s, bx + 8 * s, ky + 8 * s);
+    cx.beginPath();
+    cx.arc(bx, ky, 7 * s, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = S.pouring ? '#9affb0' : '#5a3c12';
+    cx.font = `${Math.max(8, 9 * s)}px serif`;
+    cx.textAlign = 'center';
+    cx.fillText('⊕', bx, ky + 3.5 * s);
+    if (S.pouring) liquorGlow(bx, ky, 18 * s, [150, 255, 180], 0.4);
     // the flask
     cx.save();
     cx.translate(bx, yb);
     cx.rotate(swirl);
     cx.translate(-bx, -yb);
-    const bulk = S.v - S.local,
-      pH = pHAt(S.Ca, bulk),
-      col = leafColour(pH),
-      fillTop = yb - fh * 0.42;
     flaskPath(bx, yb, fw, fh);
     cx.save();
     cx.clip();
-    cx.fillStyle = rgb(col, 0.88);
-    cx.fillRect(bx - fw, fillTop + (swirl ? Math.sin(now / 40) * 3 : 0), fw * 2, yb - fillTop);
+    const lg = cx.createLinearGradient(0, fillTop, 0, yb);
+    lg.addColorStop(0, rgb(col, 0.78));
+    lg.addColorStop(
+      1,
+      rgb(
+        col.map(v => v * 0.6),
+        0.95
+      )
+    );
+    cx.fillStyle = lg;
+    const wob = swirl ? Math.sin(now / 40) * 3 : 0;
+    cx.fillRect(bx - fw, fillTop + wob, fw * 2, yb - fillTop);
+    // its surface
+    cx.fillStyle = rgb(
+      col.map(v => Math.min(255, v + 70)),
+      0.6
+    );
+    cx.fillRect(bx - fw, fillTop + wob, fw * 2, 2);
     // where the drops land: the local colour, strongest just under the tip
     if (S.local > 0.0005) {
       const lp = pHAt(S.Ca, bulk + Math.min(S.local * 25, 6)),
@@ -721,103 +1196,280 @@
       cx.fillStyle = rg;
       cx.fillRect(bx - fw, fillTop - 4, fw * 2, yb - fillTop + 4);
     }
+    // a slow swirl of light in the liquor, faster when swirled
+    cx.globalCompositeOperation = 'lighter';
+    const sp = now < S.swirlUntil ? 600 : 3500;
+    for (let i = 0; i < 7; i++) {
+      const a = spin(now, sp) + i * 0.9,
+        px = bx + Math.cos(a) * fw * 0.55 * ((i % 3) / 3 + 0.4),
+        py = yb - (yb - fillTop) * 0.45 + Math.sin(a) * (yb - fillTop) * 0.25;
+      cx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(now / 300 + i)})`;
+      cx.beginPath();
+      cx.arc(px, py, 1.6 + (i % 2), 0, Math.PI * 2);
+      cx.fill();
+    }
+    cx.globalCompositeOperation = 'source-over';
     cx.restore();
+    liquorGlow(bx, yb - fh * 0.18, fw * 1.2, col, 0.22);
     flaskPath(bx, yb, fw, fh);
-    glass();
+    glassy(bx - fw * 0.75, yb - fh, yb);
     cx.restore();
-    // falling drops
+    // falling drops, glinting
     const g = 900 * s;
     S.drops = S.drops.filter(d => {
       const t = (now - d.t) / 1000,
         y = tipY + 0.5 * g * t * t;
       if (y > fillTop) return false;
-      cx.fillStyle = 'rgba(230,240,255,0.9)';
+      cx.fillStyle = 'rgba(220,255,250,0.95)';
       cx.beginPath();
       cx.arc(bx, y, d.stream ? 2 : 3, 0, Math.PI * 2);
       cx.fill();
+      if (!d.stream) liquorGlow(bx, y, 8, [200, 255, 245], 0.35);
       return true;
     });
-    // the pH a chemist would read off the colour (no meter: you judge by eye)
     cx.textAlign = 'left';
   }
-  function drawAlembic(W, H, now) {
+  function drawAlembic(W, H, now, elCol) {
     const s = Math.min(W / 520, H / 420),
-      yb = H * 0.88,
-      px = W * 0.28,
-      pw = 70 * s,
-      ph = 120 * s,
+      yb = benchY(H),
+      px = W * 0.3,
+      pw = 64 * s,
       c = boiling(),
       out = now < S.outUntil,
       fl = out ? 0 : S.flame;
-    // the burner and its flame
-    cx.fillStyle = '#44404a';
-    cx.fillRect(px - 20 * s, yb - 26 * s, 40 * s, 26 * s);
-    if (fl > 0) {
-      const fh = (14 + fl * 46) * s;
-      for (let i = 0; i < 3; i++) {
-        const w = (10 - i * 3) * s * (0.8 + fl * 0.6),
-          h = fh * (1 - i * 0.25) * (0.9 + 0.1 * Math.sin(now / 60 + i));
-        cx.fillStyle = ['#ff7a2a', '#ffb040', '#fff0a0'][i];
-        cx.beginPath();
-        cx.moveTo(px - w, yb - 26 * s);
-        cx.quadraticCurveTo(px, yb - 26 * s - h * 1.4, px + w, yb - 26 * s);
-        cx.fill();
+    // the athanor: a squat brick furnace with an arched mouth
+    const aw = pw * 1.25,
+      ah = pw * 1.05,
+      at = yb - ah;
+    sigil(px, yb + 3, aw * 1.4, now, elCol, fl * 0.2);
+    const fg = cx.createLinearGradient(px - aw, 0, px + aw, 0);
+    fg.addColorStop(0, '#2a1e1c');
+    fg.addColorStop(0.45, '#5a4038');
+    fg.addColorStop(1, '#241a18');
+    cx.fillStyle = fg;
+    cx.fillRect(px - aw, at, aw * 2, ah);
+    cx.strokeStyle = 'rgba(0,0,0,0.4)';
+    cx.lineWidth = 1;
+    for (let r = 0, y = at; y < yb; r++, y += 10 * s) {
+      cx.beginPath();
+      cx.moveTo(px - aw, y);
+      cx.lineTo(px + aw, y);
+      for (let x = px - aw + (r % 2 ? 9 * s : 0); x < px + aw; x += 18 * s) {
+        cx.moveTo(x, y);
+        cx.lineTo(x, y + 10 * s);
       }
+      cx.stroke();
     }
-    // the pot (a round flask): its contents
-    const py = yb - 26 * s - 40 * s - pw * 0.9,
+    cx.fillStyle = brass(0, at - 6, 0, at + 4);
+    cx.fillRect(px - aw - 5, at - 5, aw * 2 + 10, 7);
+    // the mouth and its fire: salamander fire, orange tongues over a blue root, sparks
+    const mw = aw * 0.5,
+      mt = yb - ah * 0.72;
+    cx.fillStyle = '#0c0808';
+    cx.beginPath();
+    cx.moveTo(px - mw, yb);
+    cx.lineTo(px - mw, mt + mw);
+    cx.arc(px, mt + mw, mw, Math.PI, 0);
+    cx.lineTo(px + mw, yb);
+    cx.fill();
+    if (fl > 0) {
+      liquorGlow(px, yb - mw * 0.6, aw * (1.4 + fl * 1.6), [255, 140, 50], 0.25 + fl * 0.35);
+      cx.save();
+      cx.beginPath();
+      cx.moveTo(px - mw, yb);
+      cx.lineTo(px - mw, mt + mw);
+      cx.arc(px, mt + mw, mw, Math.PI, 0);
+      cx.lineTo(px + mw, yb);
+      cx.clip();
+      const fh = (10 + fl * 38) * s;
+      const tongues = [
+        ['#3a70ff', 1.0, 0.35],
+        ['#ff6a1a', 0.95, 1],
+        ['#ffb040', 0.7, 0.85],
+        ['#fff0b0', 0.4, 0.6]
+      ];
+      for (let i = 0; i < tongues.length; i++) {
+        const [colr, wk, hk] = tongues[i];
+        for (let j = -1; j <= 1; j++) {
+          const w = mw * 0.42 * wk * (0.8 + fl * 0.4),
+            h = fh * hk * (0.85 + 0.15 * Math.sin(now / 55 + i * 2 + j * 1.7)),
+            fx = px + j * mw * 0.45;
+          cx.fillStyle = colr;
+          cx.beginPath();
+          cx.moveTo(fx - w, yb);
+          cx.quadraticCurveTo(fx - w * 0.2, yb - h, fx + Math.sin(now / 90 + j) * w * 0.3, yb - h * 1.35);
+          cx.quadraticCurveTo(fx + w * 0.2, yb - h, fx + w, yb);
+          cx.fill();
+        }
+      }
+      cx.restore();
+      // sparks up out of the mouth
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4 + fl * 10; i++) {
+        const t = (now / (700 - fl * 300) + i * 0.37) % 1,
+          sx = px + Math.sin(i * 12.9) * mw * 0.8 + Math.sin(now / 200 + i) * 4,
+          sy = mt + mw * 0.3 - t * ah * 0.6;
+        cx.fillStyle = `rgba(255,${170 + (i % 3) * 30},80,${1 - t})`;
+        cx.fillRect(sx, sy, 2, 2);
+      }
+      cx.restore();
+    }
+    // the cucurbit (the pot) sitting in the athanor's collar
+    const py = at - pw * 0.78,
       left = S.pot.heads + S.pot.heart + S.pot.tails,
-      full = D.heads.n + D.heart.n + D.tails.n;
+      full = D.heads.n + D.heart.n + D.tails.n,
+      potCol = [120, 90, 160].map((v, i) => Math.round(lerp(v, elCol[i], 0.35 * (S.pot.heart / D.heart.n))));
     cx.save();
     cx.beginPath();
     cx.arc(px, py, pw, 0, Math.PI * 2);
     cx.clip();
     const ly = py + pw - (left / full) * pw * 1.6;
-    cx.fillStyle = 'rgba(150,120,170,0.75)';
+    const pg = cx.createLinearGradient(0, ly, 0, py + pw);
+    pg.addColorStop(0, rgb(potCol, 0.7));
+    pg.addColorStop(
+      1,
+      rgb(
+        potCol.map(v => v * 0.5),
+        0.9
+      )
+    );
+    cx.fillStyle = pg;
     cx.fillRect(px - pw, ly, pw * 2, py + pw - ly);
-    // boiling: bubbles, more with the rate; froth rising
-    if (S.T >= D[c].bp - 0.5 && fl > 0) {
+    // boiling: bubbles, more with the rate; vapour curling up; froth rising
+    const boilingNow = S.T >= D[c].bp - 0.5 && fl > 0;
+    if (boilingNow) {
       for (let i = 0; i < 6 + fl * 14; i++) {
         const bxp = px + Math.sin(i * 7.3 + now / 200) * pw * 0.7,
-          byp = ly + ((now / 8 + i * 37) % (py + pw - ly));
-        cx.fillStyle = 'rgba(255,255,255,0.5)';
+          byp = py + pw - ((now / 8 + i * 37) % (py + pw - ly));
+        cx.strokeStyle = 'rgba(255,255,255,0.55)';
+        cx.lineWidth = 1;
         cx.beginPath();
         cx.arc(bxp, byp, 2 + (i % 3), 0, Math.PI * 2);
-        cx.fill();
+        cx.stroke();
       }
+      const vc = c === 'heart' ? elCol : hex(D[c].col);
+      cx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) {
+        const t = (now / 1600 + i / 5) % 1,
+          vx = px + Math.sin(t * 6 + i * 2) * pw * 0.35,
+          vy = ly - t * (ly - (py - pw)),
+          vr = pw * (0.15 + t * 0.3);
+        const vg = cx.createRadialGradient(vx, vy, 1, vx, vy, vr);
+        vg.addColorStop(0, rgb(vc, 0.22 * (1 - t)));
+        vg.addColorStop(1, rgb(vc, 0));
+        cx.fillStyle = vg;
+        cx.fillRect(vx - vr, vy - vr, vr * 2, vr * 2);
+      }
+      cx.globalCompositeOperation = 'source-over';
     }
     if (S.froth > 0.05) {
       cx.fillStyle = `rgba(245,240,230,${0.5 + S.froth * 0.4})`;
-      cx.fillRect(px - pw, ly - S.froth * pw * 0.9, pw * 2, S.froth * pw * 0.9);
+      const fy = ly - S.froth * pw * 0.9;
+      cx.beginPath();
+      cx.moveTo(px - pw, ly);
+      for (let x = -pw; x <= pw; x += 8) cx.lineTo(px + x, fy + Math.sin(x / 6 + now / 80) * 3);
+      cx.lineTo(px + pw, ly);
+      cx.fill();
     }
     cx.restore();
+    liquorGlow(px, ly + (py + pw - ly) / 2, pw * 1.3, potCol, 0.2 + (boilingNow ? 0.12 : 0));
     cx.beginPath();
     cx.arc(px, py, pw, 0, Math.PI * 2);
-    glass();
-    // the still head and the condenser arm down to the receivers
+    glassy(px - pw * 0.7, py - pw, py + pw);
+    // the alembic's helm: a copper dome on the neck, its beak running down to the receivers
     const hx = px,
-      hy = py - pw - 50 * s,
-      ex = W * 0.74,
-      ey = yb - 150 * s;
-    cx.strokeStyle = 'rgba(220,235,255,0.75)';
-    cx.lineWidth = 10 * s;
+      hy = py - pw - 34 * s,
+      hr = 26 * s,
+      ex = W * 0.72,
+      ey = yb - 120 * s;
+    cx.fillStyle = 'rgba(190,215,255,0.1)';
+    cx.fillRect(px - 9 * s, py - pw - 12 * s, 18 * s, 14 * s);
+    cx.strokeStyle = 'rgba(225,240,255,0.7)';
+    cx.lineWidth = 1.5;
+    cx.strokeRect(px - 9 * s, py - pw - 12 * s, 18 * s, 14 * s);
+    // the beak (drawn first, under the helm)
     cx.lineCap = 'round';
+    cx.strokeStyle = copper(hx, hy - 6, hx, hy + 8);
+    cx.lineWidth = 11 * s;
     cx.beginPath();
-    cx.moveTo(px, py - pw);
-    cx.lineTo(hx, hy);
+    cx.moveTo(hx + hr * 0.6, hy + 2);
     cx.lineTo(ex, ey);
     cx.stroke();
-    cx.strokeStyle = 'rgba(60,110,150,0.55)';
-    cx.lineWidth = 22 * s;
+    cx.strokeStyle = 'rgba(255,200,160,0.5)';
+    cx.lineWidth = 2;
     cx.beginPath();
-    cx.moveTo(lerp(hx, ex, 0.25), lerp(hy, ey, 0.25));
-    cx.lineTo(lerp(hx, ex, 0.8), lerp(hy, ey, 0.8));
+    cx.moveTo(hx + hr * 0.6, hy - 2 * s);
+    cx.lineTo(ex, ey - 4 * s);
     cx.stroke();
+    // the cooling sleeve: a glass jacket of running water, a rune of Water on it
+    const j0 = 0.3,
+      j1 = 0.78,
+      jx0 = lerp(hx + hr * 0.6, ex, j0),
+      jy0 = lerp(hy + 2, ey, j0),
+      jx1 = lerp(hx + hr * 0.6, ex, j1),
+      jy1 = lerp(hy + 2, ey, j1);
+    cx.strokeStyle = 'rgba(80,150,210,0.5)';
+    cx.lineWidth = 24 * s;
+    cx.beginPath();
+    cx.moveTo(jx0, jy0);
+    cx.lineTo(jx1, jy1);
+    cx.stroke();
+    cx.strokeStyle = 'rgba(225,240,255,0.45)';
+    cx.lineWidth = 1.5;
+    const nx = -(jy1 - jy0),
+      ny = jx1 - jx0,
+      nl = Math.hypot(nx, ny) || 1;
+    for (const k of [-1, 1]) {
+      const ox = (nx / nl) * 12 * s * k,
+        oy = (ny / nl) * 12 * s * k;
+      cx.beginPath();
+      cx.moveTo(jx0 + ox, jy0 + oy);
+      cx.lineTo(jx1 + ox, jy1 + oy);
+      cx.stroke();
+    }
+    // ripples moving down the sleeve
+    cx.fillStyle = 'rgba(200,235,255,0.5)';
+    for (let i = 0; i < 4; i++) {
+      const t = (now / 1400 + i / 4) % 1;
+      cx.beginPath();
+      cx.arc(lerp(jx0, jx1, t), lerp(jy0, jy1, t), 2 * s + 1, 0, Math.PI * 2);
+      cx.fill();
+    }
+    for (const [jx, jy] of [
+      [jx0, jy0],
+      [jx1, jy1]
+    ]) {
+      cx.fillStyle = brass(jx - 8, jy - 8, jx + 8, jy + 8);
+      cx.beginPath();
+      cx.arc(jx, jy, 7 * s, 0, Math.PI * 2);
+      cx.fill();
+    }
     cx.lineCap = 'butt';
-    // the thermometer at the still head
-    drawThermo(W * 0.06, H * 0.06, 26 * s, H * 0.62, s);
-    // the receivers: slops on the left, the draught on the right
-    const rx = { slops: ex - 34 * s, kept: ex + 40 * s };
+    // the helm itself
+    cx.fillStyle = copper(hx - hr, hy - hr, hx + hr, hy + hr);
+    cx.beginPath();
+    cx.moveTo(hx - hr, hy + hr * 0.5);
+    cx.quadraticCurveTo(hx - hr * 1.05, hy - hr * 0.9, hx, hy - hr);
+    cx.quadraticCurveTo(hx + hr * 1.05, hy - hr * 0.9, hx + hr, hy + hr * 0.5);
+    cx.lineTo(hx + 9 * s, py - pw - 10 * s);
+    cx.lineTo(hx - 9 * s, py - pw - 10 * s);
+    cx.closePath();
+    cx.fill();
+    cx.fillStyle = brass(hx - 6, 0, hx + 6, 0);
+    cx.beginPath();
+    cx.arc(hx, hy - hr - 3, 5 * s, 0, Math.PI * 2);
+    cx.fill();
+    // the helm's rune glows while the heart comes over
+    cx.fillStyle = c === 'heart' && boilingNow ? rgb(elCol, 0.95) : 'rgba(60,30,14,0.8)';
+    cx.font = `bold ${Math.max(10, 14 * s)}px serif`;
+    cx.textAlign = 'center';
+    cx.fillText('Φ', hx, hy + 4 * s);
+    if (c === 'heart' && boilingNow) liquorGlow(hx, hy, hr * 1.4, elCol, 0.35);
+    // the thermometer, on a carved plaque
+    drawThermo(W * 0.06, H * 0.08, 26 * s, H * 0.6, s);
+    // the receivers: a slops jar on the left, the draught's phial on the right
+    const rx = { slops: ex - 36 * s, kept: ex + 42 * s };
     for (const k of ['slops', 'kept']) {
       const x = rx[k],
         r = k === 'kept' ? S.kept : S.slops,
@@ -825,52 +1477,74 @@
         w = 30 * s,
         h = 70 * s,
         active = S.into === k;
-      // its contents, coloured by what's in it
+      if (active) sigil(x, yb + 3, w * 1.4, now, [255, 216, 96], 0.25);
+      let mixCol = null;
       flaskPath(x, yb, w, h);
       cx.save();
       cx.clip();
       if (tot > 0) {
-        const mix = ORDER.map(f => [hex(colOf(f)), r[f] / tot]),
-          cc = [0, 1, 2].map(i => Math.round(mix.reduce((a, [c, p]) => a + c[i] * p, 0))),
-          fy = yb - Math.min(1, tot / 22) * h * 0.65;
-        cx.fillStyle = rgb(cc, 0.85);
+        const mix = ORDER.map(f => [colArr(f), r[f] / tot]);
+        mixCol = [0, 1, 2].map(i => Math.round(mix.reduce((a, [c, p]) => a + c[i] * p, 0)));
+        const fy = yb - Math.min(1, tot / 22) * h * 0.65;
+        cx.fillStyle = rgb(mixCol, 0.85);
         cx.fillRect(x - w, fy, w * 2, yb - fy);
       }
       cx.restore();
+      if (mixCol && k === 'kept')
+        liquorGlow(x, yb - h * 0.2, w * 1.6, mixCol, 0.3 * (r.heart / Math.max(1, tot)));
       flaskPath(x, yb, w, h);
-      glass();
-      if (active) {
-        cx.strokeStyle = '#ffd860';
-        cx.lineWidth = 2;
-        cx.strokeRect(x - w - 4, yb - h - 4, w * 2 + 8, h + 6);
-      }
-      cx.fillStyle = active ? '#ffd860' : 'rgba(230,230,240,0.7)';
-      cx.font = `${Math.max(10, 12 * s)}px sans-serif`;
+      glassy(x - w * 0.7, yb - h, yb);
+      // a parchment tag on a string
+      const tw = 46 * s,
+        th = 15 * s,
+        tx = x - tw / 2,
+        ty = yb + 6 * s;
+      cx.fillStyle = active ? '#f6e2a8' : '#d8c8a4';
+      cx.beginPath();
+      cx.moveTo(tx, ty);
+      cx.lineTo(tx + tw, ty);
+      cx.lineTo(tx + tw - 4, ty + th);
+      cx.lineTo(tx + 3, ty + th);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = active ? '#5a2c00' : '#4a3a2a';
+      cx.font = `${active ? 'bold ' : ''}${Math.max(9, 10.5 * s)}px 'IM Fell English', Georgia, serif`;
       cx.textAlign = 'center';
-      cx.fillText(k === 'kept' ? 'Draught' : 'Slops', x, yb + 14 * s + 4);
+      cx.fillText(k === 'kept' ? 'Draught' : 'Slops', x, ty + th * 0.75);
     }
-    // the spout over whichever receiver is under it, and drips falling
+    // the beak's spout over whichever receiver is under it, and the drips: the heart's glow and sparkle
     const sx = rx[S.into],
       sy = yb - 76 * s;
-    cx.strokeStyle = 'rgba(220,235,255,0.75)';
+    cx.strokeStyle = copper(ex, ey, sx, sy);
     cx.lineWidth = 6 * s;
+    cx.lineCap = 'round';
     cx.beginPath();
     cx.moveTo(ex, ey);
     cx.lineTo(sx, sy);
     cx.stroke();
+    cx.lineCap = 'butt';
     S.falling = S.falling.filter(d => {
       d.y += 4 * s;
       if (sy + d.y > yb - 20 * s) return false;
-      cx.fillStyle = colOf(d.k);
+      const ca = colArr(d.k),
+        y = sy + d.y;
+      cx.fillStyle = rgb(ca, 1);
       cx.beginPath();
-      cx.arc(sx, sy + d.y, 3 * s + 1, 0, Math.PI * 2);
+      cx.arc(sx, y, 3 * s + 1, 0, Math.PI * 2);
       cx.fill();
+      if (d.k === 'heart') {
+        liquorGlow(sx, y, 12 * s, ca, 0.5);
+        cx.fillStyle = 'rgba(255,255,255,0.9)';
+        cx.fillRect(sx + Math.sin(d.y) * 5 * s, y - 3 * s, 1.5, 1.5);
+      }
       return true;
     });
+    cx.textAlign = 'left';
   }
   function colOf(k) {
     return k === 'heart' ? HEART_COL[S.elem] || '#ffb0d0' : D[k].col;
   }
+  const colArr = k => hex(colOf(k));
   function hex(h) {
     const n = parseInt(h.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -879,34 +1553,57 @@
     const lo = 20,
       hi = 110,
       yOf = t => y + h - ((t - lo) / (hi - lo)) * h;
-    cx.fillStyle = 'rgba(20,18,26,0.7)';
-    cx.fillRect(x - 6, y - 8, w + 46 * s, h + 46);
+    // the plaque: dark oak in a brass frame, an arched top
+    const px0 = x - 8,
+      pw = w + 52 * s,
+      py0 = y - 18,
+      ph = h + 64;
+    cx.beginPath();
+    cx.moveTo(px0, py0 + ph);
+    cx.lineTo(px0, py0 + pw / 2);
+    cx.arc(px0 + pw / 2, py0 + pw / 2, pw / 2, Math.PI, 0);
+    cx.lineTo(px0 + pw, py0 + ph);
+    cx.closePath();
+    const pg = cx.createLinearGradient(px0, 0, px0 + pw, 0);
+    pg.addColorStop(0, '#2a1a10');
+    pg.addColorStop(0.5, '#4a3020');
+    pg.addColorStop(1, '#22140c');
+    cx.fillStyle = pg;
+    cx.fill();
+    cx.strokeStyle = brass(px0, py0, px0 + pw, py0 + ph);
+    cx.lineWidth = 3;
+    cx.stroke();
     // Easy: the three fractions' bands
     if (S.diff === 'easy')
       for (const k of ORDER) {
         const b = D[k].bp;
-        cx.fillStyle = k === 'heart' ? 'rgba(255,216,96,0.35)' : 'rgba(200,200,220,0.18)';
+        cx.fillStyle = k === 'heart' ? 'rgba(255,216,96,0.4)' : 'rgba(200,200,220,0.18)';
         cx.fillRect(x, yOf(b + 2), w, yOf(b - 2) - yOf(b + 2));
       }
-    cx.strokeStyle = 'rgba(230,240,255,0.8)';
-    cx.lineWidth = 2;
-    cx.strokeRect(x + w * 0.3, y, w * 0.4, h);
-    cx.fillStyle = '#e04848';
-    const ty = yOf(clamp(S.T, lo, hi));
+    cx.beginPath();
+    cx.rect(x + w * 0.3, y, w * 0.4, h);
+    glassy(x + w * 0.32, y, y + h);
+    // the quicksilver-red column, glowing hotter as it climbs
+    const ty = yOf(clamp(S.T, lo, hi)),
+      heat = clamp((S.T - lo) / (hi - lo), 0, 1),
+      mc = [224, Math.round(72 + heat * 60), Math.round(72 - heat * 30)];
+    cx.fillStyle = rgb(mc);
     cx.fillRect(x + w * 0.35, ty, w * 0.3, y + h - ty);
     cx.beginPath();
     cx.arc(x + w * 0.5, y + h + 6, w * 0.35, 0, Math.PI * 2);
     cx.fill();
-    cx.fillStyle = 'rgba(230,240,255,0.85)';
-    cx.font = `${Math.max(9, 10 * s)}px sans-serif`;
+    liquorGlow(x + w * 0.5, y + h + 6, w * 0.9, mc, 0.3 + heat * 0.3);
+    cx.fillStyle = 'rgba(240,225,190,0.9)';
+    cx.font = `${Math.max(9, 10 * s)}px Cinzel, Georgia, serif`;
     cx.textAlign = 'left';
     for (let t = 20; t <= 110; t += 10) {
       const yy = yOf(t);
       cx.fillRect(x + w * 0.7, yy, w * 0.2, 1);
       cx.fillText(t + '°', x + w * 0.95, yy + 4);
     }
-    cx.font = `bold ${Math.max(11, 13 * s)}px sans-serif`;
-    cx.fillText(S.T.toFixed(1) + '°', x, y + h + 32);
+    cx.font = `bold ${Math.max(11, 13 * s)}px Cinzel, Georgia, serif`;
+    cx.fillStyle = '#ffd860';
+    cx.fillText(S.T.toFixed(1) + '°', x, y + h + 34);
   }
 
   window.ExploreLab = {

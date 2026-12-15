@@ -163,6 +163,20 @@ The user's calls: based on real chemistry, not too long, it uses up what goes in
 (no poison: poisons are useful, and nobody should fail on purpose to get one). It replaced Fizzwick's old
 "2 spill for a potion".
 
+A brew takes about 2–3 minutes: the recipe card, titration (about 30–60 s), the alembic (about 40–55 s at a
+steady flame: the heart comes over from about 20 s and Fizzwick douses it 14 s after it's done; a timid flame
+can run to the 150 s limit) and the result.
+
+**The look** (the user asked for it more fantastical, magical alchemy): an alchemist's cell drawn in canvas, no
+art files. A stone wall with a moonlit gothic window, shelves of glowing jars and the Arcana circle turning
+slowly on the wall (the still parts painted once a size into an off-screen canvas, `paintRoom`; the circle once,
+`glyphRing`); a dark oak bench with a brass edge, candles, motes drifting up in the spill's colour, and a chalked
+sigil under the work that glows in the liquor's colour (`sigil`). Brass stand with a crystal finial and a runed
+stopcock; a brick athanor with salamander fire (a blue root, sparks); a glass cucurbit with vapour curling up in
+the boiling fraction's colour; a copper helm whose rune glows while the heart comes over, its beak through a
+glass cooling sleeve of running water; receivers with parchment tags; the thermometer on an arched oak plaque.
+The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.css`).
+
 - **Unlocked** when the Laboratory's samples are in (`y.samples.stage === 'done'`, `js/explore_year.js`).
   Fizzwick's talk then offers **Brew a draught at the bench** (2 spill of one kind, `LAB_BREW` in
   `js/explore_folk.js`) and, while you carry one, **Unweave a muddle**.
