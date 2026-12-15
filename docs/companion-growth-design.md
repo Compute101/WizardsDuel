@@ -70,7 +70,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     Water) they still cast it. **Clemency appears when it's cast**, her Echo (`echo_clemency`) rising beside them
     in her water-made gown, so you know it's her doing it. **Two uses, by who it's aimed at** (decided): at an ally, a wave washes off their curses and leaves a Water ward; at foes, a wave knocks them back a tile and Drenches them (their next Lightning strike ×1.3, next Fire ×0.7). Its sector is suggested on the Dispel wheel, since both uses wash magic away ❓; cost and sizes to tune. Starting ability
     **Spellfist** (decided): one pick, a punch and an inner-ring strike of their element landing together the
-    same round, about 2 mana ❓; half the damage is physical (a Guard or a hide stops that half), half magic (a
+    same round, 2 mana at the middle ring (built, below); half the damage is physical (a Guard or a hide stops that half), half magic (a
     ward stops that half), so it's hard to stop whole. It reaches only a foe next to them on the battlescape. (A
     first idea, a buff casting a round ahead for one stronger Attack, was worse than a plain strike and an Attack,
     and a lasting buff was too like Grozdak's Forge-Fists.) Every Wrenford teacher is on their doorstep at the Wren's Nest, so their lessons are the quickest.
@@ -217,5 +217,38 @@ now counts whole days (`days` in the save, `fwd` moves the clock on, `gameMin`).
 says how long is left; after, they've learnt it (`finishStudy`: into `magic`, `lessons` +1, the path step marked in
 `magic.path`, `lessonLevel`) and can come along. The satchel lists them as "Studying X, back in …" and won't Bring
 them along; a toast says when one's done (`checkStudies`, after a sleep and on entering a map). Not built yet:
-Spellfist (Wil / Nell start with no ability until it exists), Stand By Me, Clemency's Tide; Essyllt and an
-Anvilmoot runesmith as teachers.
+Clemency's Tide; Essyllt and an Anvilmoot runesmith as teachers.
+
+**Step 4 (December 2026): teaching each other.** In `js/explore.js` ("Teaching each other"). A companion who's
+ready to learn has **Learn from a friend…** in their talk (`learnFromChoices`), listing what each other companion
+with you could teach them (`teachersFor`): any element, the outer rings, the hide or Cleanse the teacher knows
+(`canTeach`) and the pupil is allowed (`lessonOk`: not banned, not known); never signatures. ★ marks a lesson on
+the pupil's path. It's free, costs the pupil's XP like any lesson and counts toward their level (and the path step
+it belongs to, if any); the teacher gains nothing yet (mastery from teaching may come with Reliability). Both
+leave (`teachEachOther`): they go to the pupil's home for the week and the real day, their belts go to the
+backpack, and the teacher waits there with `study.teach` (the pupil's key), so they can't be brought along early;
+talking to them says "has finished teaching Sylvara Water magic" (`studyWhat`, `studyNote`, `finishStudy`).
+Tested: Thessaly taught Sylvara Water at Elfhome, both waited there, both came free after the week and the day,
+Sylvara knew Water and had one lesson. Sylvara can't learn Fire from Durin (she's banned from it), so he has
+nothing to teach her until he learns the outer rings, the hide or Cleanse.
+
+**Stand By Me (built, December 2026):** Wil / Nell's first lesson, a second `partner` compSpell (`standBy`,
+`spare`, so it takes an unlearnt Protection sector). Middle ring 6 mana (4 / 6 / 10): a ward of their element on
+a friend, 18 / 30 / 45, and they guard that friend for the round: a blow at them (physical, not a bow shot) is
+blocked as by the friend's own Guard, and an Attack is riposted for Wil / Nell's atk (`gs.standBy`, ally →
+guardian, set in `executeSignature`'s ward branch, cleared as each round's picks resolve; `guardianOf`, read by
+`strikeResolve`, which returns `by`; `strikeMiss` ripostes from `by`). Spells still go to the ward. On the
+battlescape the guard holds only while they stand next to the friend (`fieldHooks.near`), so the AI steps in
+beside them (`planAI`), and `supportPick` casts it on an endangered ally only when blows are coming
+(`physThreat` 0.35+ from a foe near them, never an Echo, whose blow is a spell). Cast on themselves it's just a
+ward. In a duel the AI casts it like any shareable ward.
+
+**Spellfist (built, December 2026):** Wil / Nell's starting ability, a `compSpells` entry on the `partner`
+character registered by `ensureChars` in `js/explore_year.js` (`COMP_KITS.partner.sigs`; an older save's partner
+gets it from `compMagic`). Middle ring 2 mana (1 / 2 / 3 by ring): a punch for their atk (5, physical, `melee`: a
+Guard stops it and counters, a hide soaks it, a ward doesn't) and, as it lands, a strike of their element for
+5 / 8 / 12 (magic: a ward stops it, a Guard doesn't) (`executeSpellfist` in `js/game.js`). It's `spare`, so it
+takes a Damage sector they haven't learnt (`loadoutItems`) and their own element keeps its plain strike; on the
+battlescape it reaches only a foe next to them (`melee`, `reachOf` in `js/field_battle.js`). Against a plain
+Attack (5, free) it's +8 magic for 2 mana; against a Lesser strike (8 for 3 mana) it's +5 physical for a mana
+less, but only at arm's length. Numbers to tune with the rest.
