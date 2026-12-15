@@ -1727,7 +1727,32 @@
     return s;
   }
 
+  // Test → 🎬 Cutscenes: play one second errand's cutscene without doing the errand. `go` is the
+  // viewer's helpers in js/explore.js (enter a map and wait, clear the street, stand the hero, enter a
+  // door); kind is 'intro', 'payoff', 'stolen' (Rime's shawl taken) or 'handin'. Resolves when it's over.
+  async function preview(api, go, el, kind) {
+    const R = ERRANDS2[el],
+      SC = window.ExploreErrandScenes;
+    if (!R || !SC) return false;
+    const q = Q(api);
+    q.dons = q.dons || {};
+    // as if the first errand were done and this one taken, its intro already seen (so onMap only places it)
+    q.dons[el] = Object.assign(q.dons[el] || {}, { asked: true, done: true, q: 'done', q2: 'on', i2: 1 });
+    q.dons[el].k2 = kind === 'stolen' ? 'stole' : 'paid';
+    if (kind === 'handin') {
+      if (!(await go.door('#don_' + el))) return false;
+      return SC.handin(api, el, 'don_' + el);
+    }
+    if (!(await go.map(R.map))) return false;
+    const at = SPOT2[el] || api.wizPos();
+    go.clear(); // no Echo may start a fight mid-scene
+    if (kind === 'intro') return SC.intro(api, el, R, at, lect(el).who);
+    go.stand(at.x - 60, at.y + 40);
+    return SC.payoff(api, el, at, { stole: kind === 'stolen' });
+  }
+
   window.ExploreColleges = {
+    preview,
     COLLEGES,
     CHOOSABLE,
     MEMBERS,

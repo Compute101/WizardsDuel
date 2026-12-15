@@ -2862,6 +2862,73 @@
       })
     );
   }
+  // ── Test → 🎬 Cutscenes: watch any of the lecturers' second-errand cutscenes on demand ──
+  // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
+  const CUT_SLOT = 'wd-cut-slot';
+  const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
+  const cutGo = {
+    map: async id => {
+      if (!MAP || MAP.id !== id) await enterMap(id);
+      return !!MAP && MAP.id === id;
+    },
+    door: async tail => {
+      if (!(await cutGo.map('wrenford'))) return false;
+      const dr = doors.find(d => d.spec && String(d.spec.id).endsWith(tail));
+      if (!dr) return false;
+      roomSpec = Object.assign({}, dr.spec);
+      await enterMap(roomSpec.id, 'door');
+      await new Promise(r => setTimeout(r, 900)); // the room's people take their places
+      return !!MAP && MAP.id === roomSpec.id;
+    },
+    clear: () => {
+      actors.length = 0;
+      crews.length = 0;
+    },
+    stand: (x, y) => {
+      if (!blocked(x, y)) {
+        wiz.x = x;
+        wiz.y = y;
+      }
+      target = null;
+    }
+  };
+  function cutsceneViewer() {
+    const C = window.ExploreColleges;
+    if (!C || !C.preview) return;
+    sayFace = null;
+    showDialog(
+      '🎬 Cutscenes',
+      "Pick a lecturer's second errand to watch its cutscenes. Nothing here touches a real game.",
+      CUT_ELEMS.map(e => ({
+        label: cap(e) + ': ' + C.ERRANDS2[e].name,
+        fn: () => cutsceneKinds(e)
+      })).concat([{ label: 'Close', fn: () => {} }])
+    );
+  }
+  function cutsceneKinds(e) {
+    const C = window.ExploreColleges,
+      R = C.ERRANDS2[e];
+    const play = kind => async () => {
+      try {
+        await C.preview(folkApi, cutGo, e, kind);
+      } catch (err) {
+        console.error(err);
+        toast("That cutscene couldn't play: " + ((err && err.message) || err));
+      }
+      cutsceneKinds(e);
+    };
+    const kinds = [
+      { label: '1 · Intro (entering the district)', fn: play('intro') },
+      { label: '2 · Payoff' + (e === 'ice' ? ' (paid)' : ''), fn: play('payoff') }
+    ];
+    if (e === 'ice') kinds.push({ label: '2 · Payoff (stolen)', fn: play('stolen') });
+    kinds.push(
+      { label: '3 · Hand-in (Wrenford)', fn: play('handin') },
+      { label: '◀ Other errands', fn: cutsceneViewer }
+    );
+    sayFace = null;
+    showDialog('🎬 ' + R.name, R.where ? cap(R.where) + '.' : '', kinds);
+  }
   // the set piece: Hollowmere's east bank. Echoes come down the lane from the north, the Ashwell crew up from
   // the docks, and you're on the street with two of the Watch and Sylvara, who happened to be passing
   async function startFieldTrial() {
@@ -9183,6 +9250,15 @@
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
     }
+    if (opts.cutscenes) {
+      // the cutscene viewer keeps its own save slot too (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(CUT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -9276,6 +9352,12 @@
     setTimeout(() => {
       if (el.hint) el.hint.classList.add('fade');
     }, 7000);
+    if (opts.cutscenes) {
+      try {
+        localStorage.setItem(CUT_SLOT, saveKey);
+      } catch (e) {}
+      cutsceneViewer();
+    }
     if (opts.field) {
       try {
         localStorage.setItem(FIELD_SLOT, saveKey);
@@ -9423,6 +9505,8 @@
     if (fbb) fbb.addEventListener('click', () => open({ field: true }));
     const flb = document.getElementById('btn-front-lines');
     if (flb) flb.addEventListener('click', () => open({ front: true }));
+    const cs = document.getElementById('btn-cutscenes');
+    if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
     if (rg) rg.addEventListener('click', () => open({ random: true }));
     const nb = document.getElementById('btn-new-game'),
@@ -9568,6 +9652,7 @@
     },
     _blocked: (x, y) => blocked(x, y),
     _fieldTrial: () => startFieldTrial(),
+    _cutscenes: () => cutsceneViewer(),
     // tests: a field fight with the nearest Echo group, as if you'd walked into it
     _touchEcho: () => {
       const a = actors
