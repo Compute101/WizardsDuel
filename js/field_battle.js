@@ -996,6 +996,25 @@
       u.track = [{ x: u.tx, y: u.ty }];
       u.engaged = null;
     }
+    // Blows at close quarters (the user's rules): a foe already next to the one it Attacks or Grapples this
+    // round can't be dodged by stepping away. An Attack lands as they go (`a.struck`: movesDone keeps it,
+    // wherever they end up), and they still move; a Grapple holds them where they stand (⚔ Caught). Bows,
+    // blasts and spells do neither: you can still move out of their reach.
+    for (const u of live) u.caught = null;
+    for (const f of live) {
+      const a = gs.pending[f.who];
+      if (!a) continue;
+      a.struck = false;
+      if (!a.act || a.act === 'guard' || a.minion != null || reachOf(f, a) > 1) continue;
+      const t = unitOf(a.target);
+      if (!t || t.out || t === f || (t.team === f.team && !a.controlled)) continue;
+      if (cheb(f.tx, f.ty, t.tx, t.ty) > 1) continue;
+      if (a.act === 'grapple') {
+        path.delete(t);
+        t.caught = t.caught || f;
+        t.engaged = t.engaged || f;
+      } else a.struck = true;
+    }
     const at = (x, y) => [...pos.entries()].find(([, p]) => p.x === x && p.y === y);
     for (let step = 0; step < MOVE; step++) {
       let movers = [...path.keys()].filter(u => path.get(u).length > step);
@@ -1055,16 +1074,18 @@
       u.tx = u.planTile.x;
       u.ty = u.planTile.y;
       u.track = null;
-      if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
+      if (u.caught) float(u.who, '⚔ Caught', '#ffcf6a');
+      else if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
       else if (u.blocked) float(u.who, '⛔ Blocked', '#c8c0b0');
       u.blocked = null;
+      u.caught = null;
     }
     faceFoes();
     senseTraps();
     // a blade whose foe got away swings at whoever is in its face instead (engaged first)
     for (const u of B.units) {
       const a = !u.out && gs.pending[u.who];
-      if (!a || !a.act || a.act === 'guard' || reachOf(u, a) > 1) continue;
+      if (!a || !a.act || a.act === 'guard' || a.struck || reachOf(u, a) > 1) continue;
       const t = unitOf(a.target);
       if (t && !t.out && cheb(u.tx, u.ty, t.tx, t.ty) <= 1) continue;
       const near = B.units.filter(
@@ -1088,7 +1109,7 @@
       if (!a) continue;
       if (needsTarget(u.who, a)) {
         const t = unitOf(a.target);
-        if (t && !t.out && !canHit(u, a, t)) {
+        if (t && !t.out && !a.struck && !canHit(u, a, t)) {
           B.whiffs.push({
             who: u.who,
             t: a.act ? '💨 Out of reach' : '🚫 No clear shot',
@@ -2212,7 +2233,7 @@
           MOVE +
           " tiles (tap a blue tile; a red dot means a foe is in spell reach from there, a dashed red edge that your move ends next to a foe), and pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
           "• The picks are revealed together, everyone moves at once, then the picks play out in the duel's order: wards, then dispels, then strikes.\n\n" +
-          "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
+          "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. A foe already next to you can't be dodged by stepping away: their Attack still hits you as you go, and a Grapple holds you where you stand (⚔ Caught). Bows and spells do neither, so you can still move out of their reach. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
           '• Reach is checked after the moves: spells fly ' +
           SPELL_R +
           ' tiles and need a clear line (houses and walls block it). Attack and Grapple need you next to them; bows reach ' +
