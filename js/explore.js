@@ -277,7 +277,10 @@
   // does: `guards` on her party entry, their HP by guard (null when both are unhurt). A guard at 0 is down and
   // stays out of fights till a night's sleep or a healer puts some HP back. Nothing else heals them, so she
   // has to keep them from getting hurt.
-  const guardMax = a => ((chars[a.key] || {}).bodyguards || {}).soak || 0;
+  const guardMax = a => {
+    const c = chars[a.key] || {};
+    return ((c.bodyguards && Object.assign({}, c.bodyguards, c.compGuards)) || {}).soak || 0;
+  };
   function mendGuards(a, gain) {
     if (!a.guards) return;
     const mx = guardMax(a);

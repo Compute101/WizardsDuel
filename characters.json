@@ -1414,6 +1414,9 @@
       "soak": 3,
       "dmg": 1
     },
+    "compGuards": {
+      "soak": 10
+    },
     "loadout": {
       "arcaneweave": "fire",
       "skin": "earth",

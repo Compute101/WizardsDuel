@@ -8171,6 +8171,9 @@ function exploreWizardCfg(f) {
   if (f.comp) {
     cfg.comp = true;
     if (base.compSkin) cfg.skin = base.compSkin;
+    // her guards as a companion's (`compGuards`): hardier than the duel's, whose wounds carry from fight to fight
+    if (base.compGuards && base.bodyguards)
+      cfg.bodyguards = Object.assign({}, base.bodyguards, base.compGuards);
   }
   if (f.known && f.known.sigs)
     cfg.spells = (base.spells || [])
