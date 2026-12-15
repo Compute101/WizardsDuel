@@ -383,8 +383,10 @@ became the fourth.
 - **Homes:** her gate (`HOMES.gilden`, a fixed `tile` beside the chain, which `placeWaiting` now takes as well as
   a spawn) or the Wren's Nest.
 - **Her guards go with her** (the user's rule): Brask and Oddny are her bodyguard minions in every fight, as in a
-  duel (`bodyguards` in characters.json); they can fall in a fight but are always back on their feet for the
-  next, so they never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
+  duel (`bodyguards` in characters.json); they keep their wounds from fight to fight (the user's: no free
+  healing; she should keep them from getting hurt), mend with the party at a night's sleep (a share of their 3
+  HP, so 1 a night) or in full at a healer, and one who falls is down, sitting fights out, till sleep puts HP
+  back. They never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
   `js/explore.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
   their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping
   one gets a grumble (`ExploreParty.guardTalk`, `GUARD_LINES`). In banter they count as present whenever she is

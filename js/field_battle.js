@@ -1216,6 +1216,7 @@
         team: u.team,
         out: u.out,
         hp: gs[u.who].hp,
+        guards: guardsLeft(u.who),
         tag: u.tag,
         level: u.rank
       })),
@@ -1290,6 +1291,7 @@
           team: u.team,
           out: u.out,
           hp: gs[u.who].hp,
+          guards: guardsLeft(u.who),
           tag: u.tag,
           level: u.rank
         })),

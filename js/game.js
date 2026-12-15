@@ -8176,13 +8176,14 @@ function exploreWizardCfg(f) {
     cfg.spells = (base.spells || [])
       .concat(f.comp ? base.compSpells || [] : [])
       .filter(s => !s.el || f.known.sigs.includes(s.id));
-  // Thessaly's bodyguards go everywhere with her, as a companion too: they fall in a fight but are back on their
-  // feet for the next, so her HP stays the duel's (scaled for them). `compGrow` (characters.json) scales what
+  // Thessaly's bodyguards go everywhere with her, as a companion too: their wounds carry from fight to fight
+  // (`guards` on her party entry → cfg.guardHp, addStartingMinions) and they never die, so her HP stays the duel's (scaled for them). `compGrow` (characters.json) scales what
   // a level adds to a companion's HP: Thessaly's 0.5, as her guards never grow (the user: strong early, tailing
   // off late)
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
   if (lv && base.hp)
     cfg.hp = Math.round(base.hp * (1 + (lv.hp - 1) * (base.compGrow == null ? 1 : base.compGrow)));
+  if (f.guards && base.bodyguards) cfg.guardHp = f.guards.slice(); // their wounds from the last fight
   return cfg;
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
@@ -8446,7 +8447,12 @@ function addStartingMinions(who) {
   const st = gs[who],
     bg = st.cfg && st.cfg.bodyguards;
   if (!bg) return;
-  for (let i = 0; i < (bg.count || 1); i++)
+  // Explore: a companion's guards keep their wounds between fights (cfg.guardHp, by guard; null is unhurt,
+  // and one at 0 is down till a night's sleep or a healer, so stays out of the fight)
+  const was = st.cfg.guardHp;
+  for (let i = 0; i < (bg.count || 1); i++) {
+    const hp = was && was[i] != null ? Math.min(bg.soak, was[i]) : bg.soak;
+    if (hp <= 0) continue;
     st.effects.push({
       id: 'bodyguard',
       type: 'minion',
@@ -8455,14 +8461,26 @@ function addStartingMinions(who) {
       name: bg.name || 'Bodyguard',
       icon: bg.icon || '💂',
       soak: bg.soak,
-      hp: bg.soak,
+      hp,
+      gi: i,
       dmg: bg.dmg || 0,
       max: bg.count || 1,
       rounds: null,
       from: who,
       uid: ++minionUid
     });
+  }
   syncMinionVisuals(st);
+}
+// What's left of a seat's guards at the end of a fight, by guard (0 for one who fell); null with no guards
+function guardsLeft(who) {
+  const st = gs[who],
+    bg = st && st.cfg && st.cfg.bodyguards;
+  if (!bg) return null;
+  return [...Array(bg.count || 1)].map((_, i) => {
+    const m = (st.effects || []).find(e => e.minion === 'guard' && e.gi === i);
+    return m ? Math.max(0, Math.round(m.hp)) : 0;
+  });
 }
 // Can this pick be aimed at a single body? Attacks, Grapples and damage spells that hit for a number
 function canTargetMinion(who, action) {
@@ -13037,6 +13055,9 @@ function showMultiEnd(team) {
         ? Math.max(0, gs[w].lowHp != null ? Math.min(gs[w].hp, gs[w].lowHp) : gs[w].hp)
         : 0;
     });
+    exploreFight.allyGuards = [...Array(exploreFight.allies)].map((_, i) =>
+      gs['p' + (i + 2)] ? guardsLeft('p' + (i + 2)) : null
+    );
     // what's left of the other side, and of you (the Moriquende turns a lost fight into losses on both sides)
     const foeSeats = PLAYERS.filter(w => seatTeam(w) !== seatTeam('p1'));
     const foeMax = foeSeats.reduce((t, w) => t + gs[w].maxHp, 0) || 1;
@@ -20174,7 +20195,7 @@ window.addEventListener('DOMContentLoaded', () => {
       gameEnded = false;
       endMultiMode();
       showScreen('title-screen');
-      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {});
+      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || []);
       return;
     }
     if (multiMode) {

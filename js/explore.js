@@ -273,6 +273,22 @@
   function sleepTo(key, gain) {
     return Math.min(maxHp(key), hpOf(key) + Math.ceil(maxHp(key) * gain));
   }
+  // A companion's guards (Thessaly's Brask and Oddny) keep their wounds between fights, as everyone in the party
+  // does: `guards` on her party entry, their HP by guard (null when both are unhurt). A guard at 0 is down and
+  // stays out of fights till a night's sleep or a healer puts some HP back. Nothing else heals them, so she
+  // has to keep them from getting hurt.
+  const guardMax = a => ((chars[a.key] || {}).bodyguards || {}).soak || 0;
+  function mendGuards(a, gain) {
+    if (!a.guards) return;
+    const mx = guardMax(a);
+    a.guards = a.guards.map(h => (gain == null ? mx : Math.min(mx, h + Math.ceil(mx * gain))));
+    if (a.guards.every(h => h >= mx)) a.guards = null;
+  }
+  function settleGuards(a, left) {
+    if (!left || !guardMax(a)) return;
+    const mx = guardMax(a);
+    a.guards = left.every(h => h >= mx) ? null : left.slice();
+  }
   // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
   function sleep(gain) {
     const key = wizKeys[wizIdx];
@@ -284,6 +300,7 @@
       a.hp = Math.min(mx, a.hp + Math.ceil(mx * gain));
       if (a.hp >= mx) a.hp = null;
     });
+    allies.forEach(a => mendGuards(a, gain));
     mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
@@ -2369,6 +2386,7 @@
           level: x.level,
           name: x.name,
           hp: x.hp,
+          guards: x.guards,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -2377,7 +2395,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp) => afterFight(a, won, low, key, fighting, allyHp)
+        onEnd: (won, low, allyHp, info, allyGuards) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards)
       });
     });
   }
@@ -2646,6 +2665,7 @@
       const al = fighting[+u.tag.slice(5)];
       if (!al) return;
       fought.push(al);
+      settleGuards(al, u.guards);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -2665,6 +2685,7 @@
         level: al.level,
         name: al.name,
         hp: al.hp,
+        guards: al.guards,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -2863,7 +2884,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -2880,6 +2901,7 @@
     (allyHp || []).forEach((hp, i) => {
       const al = fighting[i];
       if (!al) return;
+      settleGuards(al, (allyGuards || [])[i]);
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -3460,7 +3482,10 @@
   function restFull() {
     const key = wizKeys[wizIdx];
     vit[key] = maxHp(key);
-    allies.forEach(a => (a.hp = null));
+    allies.forEach(a => {
+      a.hp = null;
+      a.guards = null;
+    });
   }
   const buyPotion = price => ({
     label: 'Buy a potion (' + Money.say(price) + ')',
@@ -5052,6 +5077,17 @@
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      if (guardMax(al)) {
+        const gm = guardMax(al),
+          gh = al.guards || [gm, gm],
+          names = ['Brask', 'Oddny'];
+        gh.forEach((h, i) => {
+          chips +=
+            h <= 0
+              ? `<span class="iv-chip warn">${names[i] || 'Guard'} is down: back after a night’s sleep</span>`
+              : `<span class="iv-chip${h < gm ? ' warn' : ''}">${names[i] || 'Guard'} ${h} / ${gm} HP</span>`;
+        });
+      }
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
       if (growsByLessons(al))
         chips += readyToLearn(al)
