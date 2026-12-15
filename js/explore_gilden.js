@@ -1259,6 +1259,8 @@
   function apothecaryTalk(n, api) {
     const choices = [];
     if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
+    const d = api.dressingChoice && api.dressingChoice(5); // Gilden prices: a penny dearer
+    if (d) choices.push(d);
     choices.push({ label: 'Not today' });
     api.dialog(
       title(n, api),

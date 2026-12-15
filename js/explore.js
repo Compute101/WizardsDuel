@@ -292,6 +292,32 @@
     const mx = guardMax(a);
     a.guards = left.every(h => h >= mx) ? null : left.slice();
   }
+  // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal of
+  // a guard's HP and gets a downed guard back on his feet; given from her page in the satchel. Guards only:
+  // everyone else has potions and beds.
+  const DRESSING = { heal: 0.5, price: 4, n: 3 }; // a share of a guard's HP; pennies each; sold in threes
+  const GRUMBLE_DRESS = [
+    'Thessaly watches the knot tied. "Four pennies. It comes out of his wages."',
+    '"Try not to bleed on the good linen," Thessaly says. "I paid for that."',
+    'Brask and Oddny exchange a look. Thessaly is counting the pennies on her fingers.',
+    '"There," Thessaly says, not looking. "Now stand in front of things again."'
+  ];
+  function dressGuard(al, gi) {
+    const mx = guardMax(al),
+      g = al.guards || [mx, mx];
+    if (!mx || g[gi] >= mx || !packCount('dressing')) return;
+    takeItem('dressing');
+    g[gi] = Math.min(mx, g[gi] + Math.ceil(mx * DRESSING.heal));
+    al.guards = g.every(h => h >= mx) ? null : g.slice();
+    toast(GRUMBLE_DRESS[Math.floor(Math.random() * GRUMBLE_DRESS.length)]);
+  }
+  // anyone in the party hurt (you, a companion, a guard): what the healers look at
+  function partyHurt() {
+    const key = wizKeys[wizIdx];
+    return hpOf(key) < maxHp(key) || allies.some(a => (a.hp != null && a.hp < allyMax(a)) || !!a.guards);
+  }
+  // anyone with guards in the party or waiting at home: worth selling them dressings
+  const hasGuards = () => allies.concat(waiting).some(a => guardMax(a));
   // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
   function sleep(gain) {
     const key = wizKeys[wizIdx];
@@ -3404,8 +3430,44 @@
         'Mends ' +
         Math.round(POTION_HEAL * 100) +
         '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.'
+    },
+    dressing: {
+      name: 'Field dressing',
+      draw: drawDressing,
+      text: 'Linen and salve for a bodyguard: mends half a guard’s HP and gets a downed guard back on his feet. Give it from the guards’ mistress’s page.'
     }
   };
+  // a rolled linen bandage, drawn until there's art for it (docs/art-prompts.md, Placeholders)
+  function drawDressing() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.lineWidth = 3;
+    g.strokeStyle = '#6b5a44';
+    g.fillStyle = '#efe6d2';
+    g.beginPath();
+    g.moveTo(30, 34);
+    g.quadraticCurveTo(46, 54, 60, 46);
+    g.lineTo(58, 56);
+    g.quadraticCurveTo(42, 62, 28, 44);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.ellipse(26, 30, 20, 20, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#b9a988';
+    g.lineWidth = 2;
+    [14, 8].forEach(r => {
+      g.beginPath();
+      g.arc(26, 30, r, 0, Math.PI * 2);
+      g.stroke();
+    });
+    g.fillStyle = '#a33';
+    g.fillRect(22, 26, 8, 8);
+    return c.toDataURL();
+  }
   const PACK_SLOTS = 16,
     BELT_SLOTS = 4;
   const emptySlots = n => Array(n).fill(null);
@@ -3776,6 +3838,23 @@
       };
     },
     potionChoice: price => buyPotion(price), // price in pennies
+    // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
+    dressingChoice: (each = DRESSING.price) =>
+      !hasGuards()
+        ? null
+        : {
+            label:
+              'Buy ' + DRESSING.n + ' field dressings for the guards (' + Money.say(each * DRESSING.n) + ')',
+            disabled: purse < each * DRESSING.n,
+            fn: () => {
+              purse -= each * DRESSING.n;
+              addItem('dressing', DRESSING.n);
+              renderSpill();
+              save();
+              toast(DRESSING.n + ' field dressings, rolled tight. Into the backpack.');
+            }
+          },
+    partyHurt: () => partyHurt(),
     horse: () => horse,
     feedHorse: () => {
       if (horse) horse.hungry = false;
@@ -4979,7 +5058,9 @@
       toast(al.name + ' drinks the potion.');
     }
   }
-  const itemSrc = id => pieceSrc(ITEMS[id].piece);
+  const drawnItems = {};
+  const itemSrc = id =>
+    ITEMS[id].draw ? drawnItems[id] || (drawnItems[id] = ITEMS[id].draw()) : pieceSrc(ITEMS[id].piece);
   function invCell(where, i, id, n) {
     const sel = invSel && invSel.where === where && invSel.i === i;
     return (
@@ -5087,8 +5168,10 @@
         gh.forEach((h, i) => {
           chips +=
             h <= 0
-              ? `<span class="iv-chip warn">${names[i] || 'Guard'} is down: back after a night’s sleep</span>`
+              ? `<span class="iv-chip warn">${names[i] || 'Guard'} is down: back after a night’s sleep or a dressing</span>`
               : `<span class="iv-chip${h < gm ? ' warn' : ''}">${names[i] || 'Guard'} ${h} / ${gm} HP</span>`;
+          if (h < gm && packCount('dressing'))
+            chips += `<button class="ex-btn iv-dress" data-act="dress" data-w="${invWho}" data-g="${i}" type="button">🩹 Dress ${names[i] || 'Guard'}’s wounds (${packCount('dressing')} left)</button>`;
         });
       }
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
@@ -5253,7 +5336,12 @@
         renderSpill();
         save();
       } else if (a === 'unsel') invSel = null;
-      else if (a === 'give') invGive = !invGive;
+      else if (a === 'dress') {
+        const al = allies[+t.dataset.w];
+        if (al) dressGuard(al, +t.dataset.g);
+        renderSpill();
+        save();
+      } else if (a === 'give') invGive = !invGive;
       else if (a === 'tobelt') {
         invWho = +t.dataset.w; // whose belt: -1 yours, else an ally's
         const i = invBelt().indexOf(null);
