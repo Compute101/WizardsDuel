@@ -45,6 +45,19 @@
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
   const MARKET_POTION = Money.s(8);
+  // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
+  const MARKET_REMEDY = Money.s(6), // Widow Coyle's Lesser remedy
+    HM_REMEDY = Money.s(11); // Master Orme's Remedy
+  const buyRemedy = (api, id, price, line) => ({
+    label: 'Buy a ' + api.itemName(id).toLowerCase() + ' (' + Money.say(price) + ')',
+    disabled: api.purse() < price,
+    fn: () => {
+      api.addMoney(-price);
+      api.addItem(id, 1);
+      api.save();
+      api.toast(line);
+    }
+  });
   // where each element's Echoes come from (the bottled one in the Laboratory says so)
   const SECTOR_OF = {
     fire: 'Cindergate',
@@ -1192,6 +1205,12 @@
                 api.toast('A potion, Gilden-made, the seal a gold coin stamped in wax.');
               }
             },
+            buyRemedy(
+              api,
+              'remedy',
+              HM_REMEDY,
+              'A Remedy in a squat blue bottle. "Drink it and keep walking," says Orme. "It works by the mile."'
+            ),
             { label: 'Not today' }
           ]
         );
@@ -1812,7 +1831,7 @@
             0,
             '"Which spill shall we brew from?" ' +
               F +
-              ' is already lighting the burner. "Any kind makes a healing draught. The heart comes over in its own colour."',
+              ' is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. The heart comes over in its own colour."',
             have
               .map(e => ({
                 label: SP[e][0] + ' (' + api.spillOf(e) + ')',
@@ -2202,6 +2221,12 @@
                 api.toast('A potion, sealed with the University crest.');
               }
             },
+            buyRemedy(
+              api,
+              'remedyLesser',
+              MARKET_REMEDY,
+              'A Lesser remedy. "Slow," says the Widow, "but it mends for good. Not two at once, mind."'
+            ),
             { label: 'Look at her curiosities (staff heads)', fn: () => topperShop(n, api, 'curios') },
             { label: 'Not today' }
           ]

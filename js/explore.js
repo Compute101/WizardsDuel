@@ -238,6 +238,7 @@
     drainAcc = 0;
   const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
+    mendTick(min);
     if (isKid()) {
       awake = 0;
       renderTired();
@@ -288,6 +289,7 @@
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
+    mendTick(mins);
     clock = (clock + mins) % 1440;
     awake = 0;
     drainAcc = 0;
@@ -320,6 +322,50 @@
   function hpOf(key) {
     return vit[key] == null ? maxHp(key) : vit[key];
   }
+  // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
+  // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
+  let mending = {};
+  function startMend(m, id, mx) {
+    const it = ITEMS[id],
+      tot = mx * it.mend;
+    return { left: tot, per: tot / (it.hours * 60), acc: 0, name: it.name };
+  }
+  // n whole HP to add from a remedy over min game minutes (and how much of it is still to come)
+  function mendStep(m, min) {
+    const amt = Math.min(m.left, m.per * min);
+    m.left -= amt;
+    m.acc += amt;
+    const n = Math.floor(m.acc);
+    m.acc -= n;
+    return n;
+  }
+  const mendDone = m => !m || m.left <= 0.01;
+  // time passes (walking, a fight, sleep, travel): the remedies work
+  function mendTick(min) {
+    if (!(min > 0) || !chars) return;
+    Object.keys(mending).forEach(key => {
+      const m = mending[key];
+      if (!m) return;
+      const n = mendStep(m, min);
+      if (n > 0 && maxHp(key)) vit[key] = Math.min(maxHp(key), hpOf(key) + n);
+      if (mendDone(m)) {
+        delete mending[key];
+        if (key === wizKeys[wizIdx]) toast('The ' + m.name.toLowerCase() + ' has done its work.');
+      }
+    });
+    allies.concat(waiting).forEach(a => {
+      if (!a.mend) return;
+      const n = mendStep(a.mend, min);
+      if (n > 0 && a.hp != null) {
+        a.hp = Math.min(allyMax(a), a.hp + n);
+        if (a.hp >= allyMax(a)) a.hp = null;
+      }
+      if (mendDone(a.mend)) delete a.mend;
+    });
+  }
+  // what a remedy still has to mend, as whole HP (the HP bar's green ghost)
+  const mendLeft = m => (m && !mendDone(m) ? Math.ceil(m.left) : 0);
+  const mendHours = m => (m && m.per ? Math.max(1, Math.round(m.left / m.per / 60)) : 0);
   let el = {},
     ctx = null,
     dark = null,
@@ -2869,14 +2915,26 @@
     el.hp.querySelector('i').style.width = Math.round(f * 100) + '%';
     el.hp.querySelector('i').style.background = f > 0.6 ? '#4caf50' : f > 0.3 ? '#e0a030' : '#d04040';
     el.hp.querySelector('b').textContent = hp + '/' + mx;
+    // a remedy at work: a faint green ghost of what it still has to mend
+    const m = mending[key],
+      ghost = el.hp.querySelector('u');
+    if (ghost) ghost.style.width = Math.round(Math.min(1, (hp + mendLeft(m)) / mx) * 100) + '%';
     el.hp.title =
       'HP ' +
       hp +
       ' of ' +
       mx +
-      (hp < mx
-        ? ": rest at the Wren's Nest in Wrenford, the Drowned Crow in Hollowmere, or a gleaner camp"
-        : '');
+      (!mendDone(m)
+        ? ': a ' +
+          m.name.toLowerCase() +
+          ' is mending ' +
+          mendLeft(m) +
+          ' more over about ' +
+          mendHours(m) +
+          ' h'
+        : hp < mx
+          ? ": rest at the Wren's Nest in Wrenford, the Drowned Crow in Hollowmere, or a gleaner camp"
+          : '');
   }
   function renderClock() {
     if (!el.night) return;
@@ -3317,6 +3375,34 @@
       text: draughtText(0.5) + ' Never sold on a shelf.'
     }
   };
+  // remedies (docs/potions-design.md, "Remedies"): they mend real HP slowly, spread over game hours, while
+  // you walk, rest or travel; no use in a fight (the clock's stopped), so they don't go on a belt. One at a
+  // time: drink a second while one is working and you throw it up (it's wasted; the first works on).
+  const remedyText = (f, h, x) =>
+    'Mends ' +
+    Math.round(f * 100) +
+    '% of your HP slowly, over ' +
+    h +
+    ' hours of walking, resting or travel.' +
+    ' No use in a fight. One at a time: a second while one is working comes straight back up.' +
+    (x || '');
+  ITEMS.remedyLesser = {
+    name: 'Lesser remedy',
+    piece: 'potionBlue',
+    css: 'filter:saturate(.45) brightness(1.15)',
+    mend: 0.2,
+    hours: 4,
+    text: remedyText(0.2, 4)
+  };
+  ITEMS.remedy = { name: 'Remedy', piece: 'potionBlue', mend: 0.4, hours: 6, text: remedyText(0.4, 6) };
+  ITEMS.remedyGreater = {
+    name: 'Greater remedy',
+    piece: 'potionBlue',
+    css: 'filter:drop-shadow(0 0 4px #9fd8ff) saturate(1.4)',
+    mend: 0.7,
+    hours: 8,
+    text: remedyText(0.7, 8, ' Never sold on a shelf.')
+  };
   Object.keys(SPILL).forEach(e => {
     ITEMS['muddle_' + e] = {
       name: 'Muddled ' + SPILL[e][0],
@@ -3330,6 +3416,8 @@
     };
   });
   const isDraught = id => !!(id && ITEMS[id] && ITEMS[id].heal);
+  const isRemedy = id => !!(id && ITEMS[id] && ITEMS[id].mend);
+  const drinkable = id => isDraught(id) || isRemedy(id);
   const PACK_SLOTS = 16,
     BELT_SLOTS = 4;
   const emptySlots = n => Array(n).fill(null);
@@ -4932,7 +5020,7 @@
   // drink the picked-up draught: whoever you're looking at drinks it (outside a fight it mends for good)
   function invDrink() {
     const did = itemAt(invSel);
-    if (!isDraught(did)) return;
+    if (!drinkable(did)) return;
     const H = ITEMS[did].heal,
       al = invWho < 0 ? null : allies[invWho];
     if (invSel.where === 'belt') invBelt()[invSel.i] = null;
@@ -4941,6 +5029,7 @@
       if (!--x.n) pack[invSel.i] = null;
     }
     invSel = null;
+    if (isRemedy(did)) return drinkRemedy(did, al);
     if (!al) {
       const key = wizKeys[wizIdx];
       heal(key, Math.ceil(maxHp(key) * H));
@@ -4950,6 +5039,40 @@
       al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * H));
       if (al.hp >= mx) al.hp = null;
       toast(al.name + ' drinks the potion.');
+    }
+  }
+  // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
+  function drinkRemedy(id, al) {
+    const nm = ITEMS[id].name.toLowerCase();
+    if (!al) {
+      const key = wizKeys[wizIdx];
+      if (!mendDone(mending[key]))
+        return toast(
+          'Your stomach turns over: the ' +
+            mending[key].name.toLowerCase() +
+            ' is still working, and the ' +
+            nm +
+            ' comes straight back up. Wasted.'
+        );
+      mending[key] = startMend(null, id, maxHp(key));
+      toast(
+        'You drink the ' +
+          nm +
+          '. A slow, cool steadiness settles in: it will mend you over the next ' +
+          ITEMS[id].hours +
+          ' hours.'
+      );
+    } else {
+      const who = String(al.name).split(' ')[0];
+      if (!mendDone(al.mend))
+        return toast(
+          who +
+            ' goes green and brings the ' +
+            nm +
+            ' straight back up: the last one is still working. Wasted.'
+        );
+      al.mend = startMend(null, id, allyMax(al));
+      toast(who + ' drinks the ' + nm + '. It will mend them over the next ' + ITEMS[id].hours + ' hours.');
     }
   }
   const itemSrc = id => pieceSrc(ITEMS[id].piece);
@@ -5019,6 +5142,8 @@
       hp = hpOf(key);
       mx = maxHp(key);
       fig = figureOf(key, false);
+      if (!mendDone(mending[key]))
+        chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(mending[key])} HP over about ${mendHours(mending[key])} h</span>`;
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
       if (hero) {
@@ -5056,6 +5181,8 @@
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      if (!mendDone(al.mend))
+        chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(al.mend)} HP over about ${mendHours(al.mend)} h</span>`;
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
       if (growsByLessons(al))
         chips += readyToLearn(al)
@@ -5083,7 +5210,7 @@
           .toLowerCase()
           .replace(/(^|[\s'-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
       )}</b><span class="iv-title">${esc(title)}</span></div>` +
-      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
+      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><u style="width:${Math.round(hpF(hp + mendLeft(al ? al.mend : mending[key]), mx) * 100)}%"></u><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
     h +=
       `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
       `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
@@ -5126,6 +5253,18 @@
     h += `</div>`;
     return h + `</div>`;
   }
+  // a remedy's buttons on the Backpack tab: you, or any hurt companion, drinks it
+  function remedyButtons(key) {
+    const btn = (w, label, ok, why) =>
+      `<button class="ex-btn" data-act="drink" data-w="${w}" type="button"${ok ? '' : ` disabled title="${why}"`}>${label}</button>`;
+    const you = hpOf(key) < maxHp(key);
+    let h = btn(-1, you ? 'Drink it now' : 'Not hurt', you, '');
+    allies.forEach((a, i) => {
+      if (a.hp != null && a.hp < allyMax(a))
+        h += btn(i, esc(String(a.name).split(' ')[0]) + ' drinks it', true, '');
+    });
+    return h;
+  }
   // the Backpack tab: the party's one backpack, the picked-up item's card (whose belt it goes on), purse, spill
   function renderPack() {
     const id = invSel && invSel.where === 'pack' ? itemAt(invSel) : null;
@@ -5144,6 +5283,7 @@
         (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
+        (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
@@ -5734,6 +5874,7 @@
           horse,
           lightMode,
           vit,
+          mending,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -5793,6 +5934,7 @@
     clock = s.clock != null ? s.clock : 9 * 60;
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
+    mending = s.mending || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
@@ -6963,7 +7105,7 @@
       <div class="ex-title" id="ex-title"></div>
       <div class="ex-wiz">
         <button class="ex-btn ex-arrow" id="ex-prev" type="button" aria-label="Previous wizard">◀</button>
-        <img id="ex-face" alt=""><span class="ex-who"><span id="ex-name"></span><span class="ex-hp" id="ex-hp"><i></i><b></b></span><span class="ex-tired" id="ex-tired" hidden></span></span>
+        <img id="ex-face" alt=""><span class="ex-who"><span id="ex-name"></span><span class="ex-hp" id="ex-hp"><u></u><i></i><b></b></span><span class="ex-tired" id="ex-tired" hidden></span></span>
         <button class="ex-btn ex-arrow" id="ex-next" type="button" aria-label="Next wizard">▶</button>
       </div>
       <div class="ex-spill" id="ex-spill" hidden></div>
@@ -8765,6 +8907,7 @@
     if ((clockT += dt) > 1) {
       clockT = 0;
       renderClock();
+      if (Object.keys(mending).length) renderHp(); // a remedy mends as you walk
     }
     requestAnimationFrame(frame);
   }

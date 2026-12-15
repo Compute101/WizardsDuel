@@ -53,6 +53,11 @@
     { at: 62, item: 'potion', name: 'Healing draught' },
     { at: 40, item: 'potionLesser', name: 'Lesser draught' }
   ];
+  // Water and Earth spill brew remedies instead (docs/potions-design.md, "What each spill brews"): they mend
+  // slowly over hours rather than at once. The same three grades.
+  const REMEDY_SPILL = { water: 1, earth: 1 };
+  const REMEDY_OF = { potionGreater: 'remedyGreater', potion: 'remedy', potionLesser: 'remedyLesser' };
+  const brewsRemedy = e => !!REMEDY_SPILL[e];
   const FAIL_BELOW = 20; // either station below this, and it's muddled whatever the other did
   const BREW_MIN = 90; // game minutes at the bench
   // red-leaf: the indicator's colour by pH (red cabbage)
@@ -244,8 +249,9 @@
     say(
       `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}, ground and dissolved: that makes a liquor sharp enough to strip varnish. First we neutralise it, then we distil the heart out of it. Titration, then the alembic. Every chemist in Albra does it this way; most of them just don't know it's magic."`
     );
+    const rem = brewsRemedy(S.elem);
     ctl(
-      `<div class="lb-card"><b>Healing draught</b><ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol><small>Your aim makes the grade: Greater, Healing, Lesser, or a muddle.</small></div>` +
+      `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}<ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol><small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>` +
         `<button class="ex-btn lb-go" id="lb-go" type="button">Begin the titration</button>`
     );
     $('lb-go').onclick = startTitration;
@@ -522,7 +528,8 @@
       t = abandoned ? 0 : S.tScore || 0,
       d = abandoned ? 0 : S.dScore || 0,
       g = abandoned ? null : gradeOf(t, d),
-      item = g ? g.item : 'muddle_' + S.elem;
+      rem = brewsRemedy(S.elem),
+      item = g ? (rem ? REMEDY_OF[g.item] : g.item) : 'muddle_' + S.elem;
     S.stage = 'result';
     api.addItem(item, 1);
     api.passTime && api.passTime(BREW_MIN);
@@ -543,6 +550,12 @@
       line = abandoned
         ? `You scrape the half-made brew into a bottle. It's cloudy and faintly warm. "A muddle," ${S.F} says kindly. "Bring it to me: I can unweave it back into ${sp}."`
         : `The flask clouds over and settles into something the colour of pond water. "A muddle," ${S.F} sighs. "Nothing lost but the afternoon: I can unweave it back into ${sp}. Again?"`;
+    else if (rem && g.item === 'potionGreater')
+      line = `It settles slow and heavy in the bottle, cool as a cellar, and the colour goes all the way down. ${S.F} tips it against the light and whistles. "A Greater remedy. That'll knit a mage back together overnight. Drink it after the fight, mind, not in it: it works by the hour."`;
+    else if (rem && g.item === 'potion')
+      line = `It comes over thick and steady and smells of rain on stone. "A Remedy," ${S.F} says, corking it. "Not quick, but thorough: drink it and walk, and you'll be mended by the next town."`;
+    else if (rem)
+      line = `It's thin, but it's steady. "A Lesser remedy," ${S.F} says. "It'll mend you a little over an afternoon. Steadier hands next time."`;
     else if (g.item === 'potionGreater')
       line = `It runs clear as a jewel and glows faintly in the bottle. ${S.F} holds it up to the window and goes quiet. "That," he says at last, "is a Greater draught. I've known Masters who couldn't."`;
     else if (g.item === 'potion')
@@ -1611,6 +1624,7 @@
     T,
     D,
     GRADES,
+    REMEDY_SPILL,
     BREW_MIN,
     // for tests and sims
     _pH: pHAt,

@@ -28,6 +28,7 @@ The user's rules for rest and where healing comes from:
 - **Carrying and the inventory screen** are built: one shared backpack, a belt of 4 for you and each
   companion, drunk from in a fight (see "The inventory screen").
 - **Brewing at the Laboratory bench** is built (see "As built: the bench" under section 3).
+- **Remedies** are built (see "As built: remedies" under section 1).
 
 ---
 
@@ -109,6 +110,24 @@ A night's sleep mends only a tenth, so remedies are the way to mend between town
 
 The HP bar would show both: a gold band for vigour (shrinking), a faint green ghost for what a remedy still
 has to mend. The satchel lists what's working and for how long.
+
+### As built: remedies (December 2026)
+
+- **Three strengths** (`ITEMS` in `js/explore.js`: `remedyLesser` 20% over 4 h, `remedy` 40% over 6 h,
+  `remedyGreater` 70% over 8 h; `mend` and `hours` on the item), drawn as the blue loot-sheet bottle. They don't
+  go on a belt: no use in a fight.
+- **Drinking** (the Backpack tab's card: Drink it now, or a hurt companion drinks it; `drinkRemedy`) starts a
+  mend: `{left, per, acc, name}`, yours in `mending` (by wizard key, saved), a companion's as `a.mend` on their
+  party entry. **One at a time:** a second while one is working comes straight back up and is wasted.
+- **It works as time passes:** `mendTick(min)` from `passAwake` (walking, fights, lectures, travel, the bench)
+  and from `sleep` (the night's hours), so a remedy and a night's sleep add up. Companions waiting at home mend
+  too. Nothing heals in a fight (the clock's stopped). The ailment Greater cures waits for ailments (section 5).
+- **Shown:** a faint green ghost behind the HP bar for what's still to mend (the top bar and the satchel), its
+  tooltip, and a ✚ Mending chip on the Party tab (HP left, about how many hours). A toast when it's done.
+- **Where:** Widow Coyle sells a Lesser remedy (6 shillings), Master Orme a Remedy (11 shillings); the
+  Greater is brewed only. At the **bench**, Water and Earth spill brew remedies instead of draughts, the same
+  three grades (`REMEDY_SPILL` / `REMEDY_OF` in `js/explore_lab.js`; Fizzwick says so). Prices are today's
+  (draughts at 8–9 shillings), not section 2's, until dealers' stock and the price rise come in.
 
 ### Where the old potion goes
 
@@ -207,7 +226,8 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
   `js/game.js`) drinks the strongest first, and `onDrink(heal)` takes that one off.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
   about 26; a fierce 78%: 50–75).
-- Not yet: herbs (the strength still comes from your hands, not your herbs), remedies and elixirs by spill,
+- Water and Earth brew **remedies** (see "As built: remedies").
+- Not yet: herbs (the strength still comes from your hands, not your herbs), elixirs by spill,
   licences and brewing elsewhere, more stations (assay, weighing, crystallisation).
 
 ### What each spill brews
