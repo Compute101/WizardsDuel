@@ -1575,6 +1575,9 @@ button:focus:not(:focus-visible) {
   color: rgba(201, 168, 76, 0.75);
   box-shadow: none;
 }
+.btn.btn-test[hidden] {
+  display: none;
+}
 .btn.btn-test[aria-expanded='true'] {
   border-color: #c9a84c;
   color: #f0cc6a;

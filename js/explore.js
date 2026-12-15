@@ -9387,7 +9387,19 @@
   }
 
   // ── title screen: New Game, Load Game (a list of this profile's wizards), the rest behind Test ──
+  // the 🧪 Test menu is only for the developer's own profile (the user's rule)
+  const TEST_PROFILE = 'kevvers';
   function refreshTitle() {
+    const tb = document.getElementById('btn-test'),
+      tp = document.getElementById('title-test');
+    if (tb) {
+      const dev = String(profileNow().name || '').trim().toLowerCase() === TEST_PROFILE;
+      tb.hidden = !dev;
+      if (!dev && tp) {
+        tp.hidden = true;
+        tb.setAttribute('aria-expanded', 'false');
+      }
+    }
     const load = document.getElementById('btn-load-game'),
       note = document.getElementById('title-load-note');
     if (!load) return;
