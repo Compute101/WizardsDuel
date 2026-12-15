@@ -217,7 +217,18 @@ now counts whole days (`days` in the save, `fwd` moves the clock on, `gameMin`).
 says how long is left; after, they've learnt it (`finishStudy`: into `magic`, `lessons` +1, the path step marked in
 `magic.path`, `lessonLevel`) and can come along. The satchel lists them as "Studying X, back in …" and won't Bring
 them along; a toast says when one's done (`checkStudies`, after a sleep and on entering a map). Not built yet:
-Stand By Me, Clemency's Tide; Essyllt and an Anvilmoot runesmith as teachers.
+Clemency's Tide; Essyllt and an Anvilmoot runesmith as teachers.
+
+**Stand By Me (built, December 2026):** Wil / Nell's first lesson, a second `partner` compSpell (`standBy`,
+`spare`, so it takes an unlearnt Protection sector). Middle ring 6 mana (4 / 6 / 10): a ward of their element on
+a friend, 18 / 30 / 45, and they guard that friend for the round: a blow at them (physical, not a bow shot) is
+blocked as by the friend's own Guard, and an Attack is riposted for Wil / Nell's atk (`gs.standBy`, ally →
+guardian, set in `executeSignature`'s ward branch, cleared as each round's picks resolve; `guardianOf`, read by
+`strikeResolve`, which returns `by`; `strikeMiss` ripostes from `by`). Spells still go to the ward. On the
+battlescape the guard holds only while they stand next to the friend (`fieldHooks.near`), so the AI steps in
+beside them (`planAI`), and `supportPick` casts it on an endangered ally only when blows are coming
+(`physThreat` 0.35+ from a foe near them, never an Echo, whose blow is a spell). Cast on themselves it's just a
+ward. In a duel the AI casts it like any shareable ward.
 
 **Spellfist (built, December 2026):** Wil / Nell's starting ability, a `compSpells` entry on the `partner`
 character registered by `ensureChars` in `js/explore_year.js` (`COMP_KITS.partner.sigs`; an older save's partner

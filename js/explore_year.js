@@ -376,6 +376,24 @@
                     spare: true,
                     desc: 'A punch and a spell together, on a foe next to you: your fists (a Guard or a hide stops them) and a strike of your element, 5 / 8 / 12 (a ward stops it)'
                   }
+                },
+                // Stand By Me, their first lesson: a ward of their element on a friend, and they guard that
+                // friend the same round (guardianOf in js/game.js; on the battlescape, standing next to them)
+                {
+                  id: 'standbyme',
+                  name: 'Stand By Me',
+                  icon: '🤝',
+                  el: {
+                    cat: 'protect',
+                    kind: 'ward',
+                    elem: partnerElem(api),
+                    cost: 6,
+                    tier: 2,
+                    power: 30,
+                    standBy: true,
+                    spare: true,
+                    desc: 'A ward of your element on a friend, 18 / 30 / 45, and you guard them this round: blows at them are blocked and you riposte (on the field, stand next to them)'
+                  }
                 }
               ]
             })

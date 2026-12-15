@@ -473,6 +473,12 @@
         return baseX(w);
       },
       seatOf: seatOfAt,
+      // Stand By Me only guards a friend you're standing next to (guardianOf in js/game.js)
+      near: (a, b) => {
+        const p = unitOf(a),
+          q = unitOf(b);
+        return !!(p && q && cheb(p.tx, p.ty, q.tx, q.ty) <= 1);
+      },
       // the duel has one floor; the map has one for each fighter: the one it last asked about
       feetY: () => {
         const u = unitOf(lastSeat) || hero();
@@ -753,6 +759,10 @@
         .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
       else if (near) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, near.tx, near.ty) - 1) + t.d * 0.1);
+      // Stand By Me: step in beside the friend it guards
+      const sbm = a.sig && a.ally && a.ally !== u.who && sigById(u.who, a.sig);
+      const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
+      if (mate) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, mate.tx, mate.ty) - 1) * 2 + t.d * 0.1);
       if (a.ally && a.ally !== u.who) {
         const al = unitOf(a.ally);
         if (!al || dist((pick || u).x, (pick || u).y, al.tx, al.ty) > SPELL_R) a.ally = u.who;
@@ -895,6 +905,30 @@
       }
     }
     if (!best || bs < 1 || Math.random() > TEAM_AI.guardAlly) return null;
+    // Stand By Me (Wil / Nell): a ward on them and a guard beside them, when blows are what's coming
+    const sbm = sigSpells(w, 'protect').find(sp => sp.el.standBy);
+    const blows = B.units.some(
+      f =>
+        !f.out &&
+        f.team !== u.team &&
+        f.cfg.trait !== 'echo' && // an Echo's blow is a spell: the guard does nothing against it
+        physThreat(f.who) >= 0.35 &&
+        dist(f.tx, f.ty, best.tx, best.ty) <= MOVE + 1.5
+    );
+    if (sbm && blows && dist(u.tx, u.ty, best.tx, best.ty) <= MOVE + 1.5) {
+      const tier = [2, 3, 1].find(t => !sigBlocked(w, sbm, t));
+      if (tier)
+        return {
+          type: 'el',
+          cat: 'protect',
+          elem: sbm.el.elem,
+          tier,
+          sig: sbm.id,
+          ok: Math.random() < (aiDifficulty === 'easy' ? 0.78 : 0.9),
+          ally: best.who,
+          target: foesOf(w)[0] || w
+        };
+    }
     // a plain ward in an element the foes can't unravel if there is one, at the best ring it can pay for
     const els = ELEMENTS.map(e => e.id).filter(
       e => !slotAt(w, 'protect', e) && !elemForbidden(w, e, 'protect')
