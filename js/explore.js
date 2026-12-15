@@ -584,9 +584,10 @@
         );
         return;
       }
-      const what = lessonName(al, al.study.o);
+      const what = studyWhat(al),
+        taught = !!al.study.teach;
       finishStudy(al);
-      showDialog(al.name, al.name + ' has learnt ' + what + '.', [
+      showDialog(al.name, al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.', [
         { label: 'Go on', fn: () => talkWaiting(n) }
       ]);
       return;
@@ -839,13 +840,21 @@
     const L = studyLeft(al);
     return !!L && !L.days && !L.hours;
   };
+  // what they're at: a lesson's name, or "teaching Sylvara Fire magic" for a teacher
+  function studyWhat(al) {
+    const S = al.study;
+    if (!S.teach) return lessonName(al, S.o);
+    const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
+    return (p.name || S.teach) + ' ' + lessonName(p, S.o);
+  }
   function studyNote(al) {
     const L = studyLeft(al);
     if (!L) return '';
-    if (!L.days && !L.hours) return 'Done studying ' + lessonName(al, al.study.o);
+    const verb = al.study.teach ? 'teaching ' : 'studying ';
+    if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
     return (
-      'Studying ' +
-      lessonName(al, al.study.o) +
+      upFirst(verb) +
+      studyWhat(al) +
       ', back in ' +
       (L.days ? L.days + (L.days === 1 ? ' day' : ' days') : '') +
       (L.days && L.hours ? ' and ' : '') +
@@ -854,6 +863,12 @@
   }
   // a lesson finished: they know it now, and it counts toward their level
   function finishStudy(al) {
+    if (al.study.teach) {
+      // the teacher: nothing to learn, they're free to come along again
+      delete al.study;
+      save();
+      return;
+    }
     const o = al.study.o,
       m = compMagic(al);
     if (o.kind === 'sig') m.sigs.push(o.id);
@@ -876,7 +891,12 @@
     waiting.forEach(al => {
       if (al.study && !al.study.told && studyDone(al)) {
         al.study.told = true;
-        toast(al.name + ' has finished studying at ' + HOMES[al.at].name + '. Go and fetch them.');
+        toast(
+          al.name +
+            (al.study.teach ? ' has finished teaching at ' : ' has finished studying at ') +
+            HOMES[al.at].name +
+            '. Go and fetch them.'
+        );
       }
     });
   }
@@ -909,6 +929,75 @@
             al.name,
             'What should ' + al.name + ' learn?',
             nx.opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // ── Teaching each other (step 4): a companion with you who knows an element, the outer rings, the hide or
+  // Cleanse can teach it to another who's ready to learn; signatures are never taught, so each stays
+  // themselves. Free, any lesson the pupil's allowed (on their path or not), and it counts toward the pupil's
+  // level like any lesson. Both leave for it: they go to the pupil's home for the week (and the real day), and
+  // the teacher can't be brought along till it's done. The teacher's belt goes to the backpack too.
+  function canTeach(t) {
+    if (!isCompanion(t) || t.wounded || t.study) return [];
+    const m = compMagic(t);
+    if (!m) return [];
+    const out = m.elems.map(e => ({ kind: 'elem', id: e }));
+    if (m.rings >= 3) out.push({ kind: 'rings' });
+    if (m.skin) out.push({ kind: 'skin' });
+    if (m.cleanse) out.push({ kind: 'cleanse' });
+    return out;
+  }
+  // what each companion with you could teach this pupil: [{t, o}]
+  function teachersFor(al) {
+    if (!readyToLearn(al) || al.wounded || !compMagic(al)) return [];
+    const out = [];
+    allies
+      .filter(t => t !== al)
+      .forEach(t => canTeach(t).forEach(o => lessonOk(al, o) && out.push({ t, o })));
+    return out;
+  }
+  function teachEachOther(al, t, o) {
+    const home = homesOf(al)[0];
+    startStudy(al, o, home, t.name);
+    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real };
+    allies = allies.filter(x => x !== t);
+    unbelt(t);
+    t.at = home;
+    waiting = waiting.filter(x => x.key !== t.key);
+    waiting.push(t);
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  function learnFromChoices(al) {
+    const opts = teachersFor(al);
+    if (!opts.length) return [];
+    const home = homesOf(al)[0],
+      go = ({ t, o }) => ({
+        label: t.name + ' teaches ' + lessonName(al, o) + (onPath(al, o) ? ' ★' : ''),
+        fn: () =>
+          showDialog(
+            al.name,
+            t.name +
+              ' would go with ' +
+              al.name +
+              ' to ' +
+              HOMES[home].name +
+              ' and teach ' +
+              lessonName(al, o) +
+              ": a week there, and a day by your own clock too. Both leave the party till it's done, and you can't call them back early.",
+            [{ label: 'Go and learn it', fn: () => teachEachOther(al, t, o) }, { label: 'Not now' }]
+          )
+      });
+    return [
+      {
+        label: 'Learn from a friend…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'Who should teach ' + al.name + ', and what? (★ is on their path.)',
+            opts.map(go).concat([{ label: 'Not now' }])
           )
       }
     ];
@@ -1342,7 +1431,9 @@
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      (comp ? lessonChoices(al).concat(giftChoices(al)) : []).concat([{ label: 'Walk on' }])
+      (comp ? lessonChoices(al).concat(learnFromChoices(al), giftChoices(al)) : []).concat([
+        { label: 'Walk on' }
+      ])
     );
   }
   let found = new Set(),
