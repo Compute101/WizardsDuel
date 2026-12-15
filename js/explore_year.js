@@ -355,7 +355,29 @@
               hp: 44,
               phys: { atk: 5 },
               hero: false,
-              forbidden: [api.homeElem()].filter(Boolean)
+              forbidden: [api.homeElem()].filter(Boolean),
+              // Spellfist, their own ability as a companion (never in a duel): a punch and a spell of their
+              // element at once, on a foe next to them. It takes a spare Damage sector (`spare`), so their
+              // own element keeps its plain strike.
+              compSpells: [
+                {
+                  id: 'spellfist',
+                  name: 'Spellfist',
+                  icon: '👊',
+                  el: {
+                    cat: 'damage',
+                    kind: 'strike',
+                    elem: partnerElem(api),
+                    cost: 2,
+                    tier: 2,
+                    power: 8,
+                    spellfist: true,
+                    melee: true,
+                    spare: true,
+                    desc: 'A punch and a spell together, on a foe next to you: your fists (a Guard or a hide stops them) and a strike of your element, 5 / 8 / 12 (a ward stops it)'
+                  }
+                }
+              ]
             })
           );
         if (a)
@@ -2086,7 +2108,11 @@
               P +
               ' looks back up the street, once. "Clemency was at the Collegium. That\'s two districts round the ring. Not today, I know. Not today."'
           };
-    api.dialog(who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby', lines[st] || '"Stay close."', []);
+    api.dialog(
+      who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby',
+      lines[st] || '"Stay close."',
+      []
+    );
   }
   // the Master's word at the Schools: the trip offered in Trinity
   function tripTalk(api, M) {
@@ -2174,7 +2200,7 @@
           M +
           ' looks you over: boots, satchel, staff. "Three rules. One: you stay with me. Two: nobody goes past Forge Square. Three: when I say out, we go out, whatever you\'re in the middle of."\n\n"I\'ll ward and I\'ll unpick. The striking is yours and ' +
           P +
-          '\'s. If I do it for you, you\'ve learnt nothing but that I\'m good at it."',
+          "'s. If I do it for you, you've learnt nothing but that I'm good at it.\"",
         [
           {
             label: 'Through the Wardgate',
@@ -2218,16 +2244,18 @@
         api.save();
         api.dialog(
           title({ role: 'tripMaster' }, api),
-          'A hand closes on your shoulder before you reach the gate. It\'s ' +
+          "A hand closes on your shoulder before you reach the gate. It's " +
             M +
             ', the Master of the Schools, in a travelling cloak, with two Bulldogs behind him walking a sulky second-year back toward Hollowmere.\n\n"No." Not angry. "The Proctors keep that gate for a reason, and so do I. Through there, a student alone is an Echo by supper."\n\n"In Trinity I take students in, two at a time, properly: a party, a Master, and a way back out. ' +
-            (term(api) >= 3 ? 'That\'s now. Come and ask me at the Schools.' : 'Learn your trade until then.') +
+            (term(api) >= 3
+              ? "That's now. Come and ask me at the Schools."
+              : 'Learn your trade until then.') +
             ' When you\'ve graduated, and you have people to watch your back, the city is yours to be killed in. Not before."',
           []
         );
         return true;
       }
-      return "The Senior Proctor at the Wardgate shakes his head. \"No gownsmen through without a Master's chit. Graduate first.\"";
+      return 'The Senior Proctor at the Wardgate shakes his head. "No gownsmen through without a Master\'s chit. Graduate first."';
     }
     if (api.mapId() === 'cindergate' && TRIP_IN.includes(st)) {
       if (st === 'out' && x.to.map === 'corvanthe_road') return null;
@@ -2235,7 +2263,7 @@
         M +
         ': "' +
         (x.to.map === 'corvanthe_road'
-          ? 'Not yet. We go out when I say, and I haven\'t said.'
+          ? "Not yet. We go out when I say, and I haven't said."
           : 'Not that way. Rule two.') +
         '"'
       );
@@ -2313,7 +2341,7 @@
           M +
           ' says. "The people who walked past him every morning are still here. Look." In the doorways round the square, figures you took for shadows are turning to face you, slowly, with the heat-shimmer coming off them.\n\n"Line. ' +
           P +
-          ', on my left. Strike the ones I\'ve warded you from, and don\'t chase."',
+          ", on my left. Strike the ones I've warded you from, and don't chase.\"",
         [{ label: 'Fight', fn: () => tripFight(api) }]
       );
       return;
@@ -2343,7 +2371,10 @@
       foes: TRIP.foes.map(([key, level]) => ({ key, level })),
       text: {
         winTitle: 'The Square Is Quiet',
-        win: 'The last Echo comes apart in sparks and drifting ash. ' + M + ' lets his ward drop. "Good. Now we go."',
+        win:
+          'The last Echo comes apart in sparks and drifting ash. ' +
+          M +
+          ' lets his ward drop. "Good. Now we go."',
         loseTitle: 'Pulled Out',
         lose: M + ' hauls you back toward the gate by the collar.'
       },

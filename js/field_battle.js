@@ -220,6 +220,11 @@
       if (u.cfg.trait === 'echo' && a.act === 'attack') return ECHO_R;
       return 1; // fists, swords and grapples: next to them
     }
+    // a melee spell (Spellfist, `melee` on the signature): next to them too
+    if (a.sig && typeof sigById === 'function') {
+      const sp = sigById(u.who, a.sig);
+      if (sp && sp.el && sp.el.melee) return 1;
+    }
     return SPELL_R;
   }
   function canHit(u, a, tgt, fromX, fromY) {

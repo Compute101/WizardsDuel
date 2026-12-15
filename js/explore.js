@@ -404,7 +404,7 @@
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
     thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
-    partner: { fromYear: true, sigs: [] }
+    partner: { fromYear: true, sigs: ['spellfist'] } // Spellfist (compSpells, js/explore_year.js); Stand By Me to learn
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
   function compMagic(al) {
@@ -427,6 +427,10 @@
         lessons: 0
       };
     }
+    // a kit's own abilities, for saves from before one existed (Wil / Nell's Spellfist)
+    kit.sigs.forEach(id => {
+      if (!al.magic.sigs.includes(id)) al.magic.sigs.push(id);
+    });
     return al.magic;
   }
   // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes

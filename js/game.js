@@ -8758,7 +8758,7 @@ function loadoutItems(cfg) {
     lacks = id => !!(k && k.sigs) && !(id === 'skin' ? k.skin : k.cleanse);
   return (cfg.spells || [])
     .filter(s => s.el)
-    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
+    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.spare ? undefined : s.el.elem, sp: s }))
     .concat(
       Object.entries(COMMON_ABILITIES)
         .filter(([id]) => !lacks(id))
@@ -10067,6 +10067,43 @@ function executeAction(who, action, cb) {
   });
   combatTimeout(cb, 1000);
 }
+// Spellfist (Wil / Nell Ashby's, docs/companion-growth-design.md): one pick, a blow and a spell together. A punch for
+// the caster's atk (physical: a Guard or a hide stops it, a ward doesn't) and, as it lands, a strike of the spell's
+// element for its `power` (magic: a ward stops it, a Guard doesn't). In a field battle it reaches only a foe next
+// to them (`melee`, reachOf in js/field_battle.js).
+function executeSpellfist(who, sp, el, tgt, cb) {
+  const e = elemById(el.elem || 'fire'),
+    power = Math.round(physOf(who).atk * (el.fistMult || 1));
+  gs[who].lastElem = el.elem;
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '👊 ' + sigName(sp), e.col, 14);
+  lunge(who, 0.24, () => {
+    elemStrike(who, [tgt], {
+      elem: 'earth',
+      tier: 2,
+      power,
+      dmgKind: 'physical',
+      melee: true,
+      name: sigName(sp),
+      noRiders: true,
+      vfx: c => {
+        spawnParts(c.tx, c.ty, '#e8e8f0', 10);
+      }
+    });
+    if (!gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+    elemStrike(who, [tgt], {
+      elem: el.elem,
+      tier: el.tier,
+      power: el.power,
+      dmgKind: 'magic',
+      name: sigName(sp),
+      vfx: c => {
+        spawnParts(c.tx, c.ty, e.col, 16);
+        vfxRing(c.tx, c.ty, [e.col, '#ffffff'], 12);
+      }
+    });
+  });
+  combatTimeout(cb, 1100);
+}
 function executeWheel(who, action, cb) {
   const st = gs[who],
     x = seatX(who),
@@ -10170,6 +10207,10 @@ function executeSignature(who, sp, action, cb) {
     ctx = vfxCtx(who, tgt);
   const effect = overrides =>
     Object.assign({ id: sp.id, name: sigName(sp), icon: sigIcon(sp), tier: el.tier }, el.effect, overrides);
+  if (el.spellfist) {
+    executeSpellfist(who, sp, el, tgt, cb);
+    return;
+  }
   if (el.kind === 'strike') {
     st.lastElem = el.elem;
     let power = el.power || 0;
