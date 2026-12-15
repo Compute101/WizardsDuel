@@ -27,6 +27,7 @@ The user's rules for rest and where healing comes from:
   traded for the sector's spill) stay, as they're loot turned into healing.
 - **Carrying and the inventory screen** are built: one shared backpack, a belt of 4 for you and each
   companion, drunk from in a fight (see "The inventory screen").
+- **Brewing at the Laboratory bench** is built (see "As built: the bench" under section 3).
 
 ---
 
@@ -36,7 +37,7 @@ The user's rules for rest and where healing comes from:
   (Only Hallowmark's soldiers drink in battle, through their gear: `HALLOW_GEAR`, `action.potion` in
   `js/game.js`.)
 - Bought for 8–10 shillings from Widow Coyle, Master Orme, Quarle in Gilden, honesty boxes outside Corvanthe,
-  the wayside innkeepers and road pedlars; distilled by Fizzwick (2 spill) and the Lamplighter (2 nightglass); handed out freely (the Year alone
+  the wayside innkeepers and road pedlars; brewed at the Laboratory bench (2 spill, see section 3) and distilled by the Lamplighter (2 nightglass); handed out freely (the Year alone
   gives about 15).
 - **How wounds already work** matters here: in an Explore fight you keep the *lowest* HP you fell to
   (`exploreFight.low`), so healing in battle only buys time. A night's sleep mends 10% (a camp 5%); Canon Marrow
@@ -155,6 +156,45 @@ have: your own lodging, the safe house, a camp kit (a portable alembic, bought o
   (the spill's glyphs again, tying it to the Arcana alphabet) and stop the flame at each. A slip gives a
   weaker potion, or a curdled one.
 - Selling your brews: unlicensed, only to the smugglers; licensed, to dealers at a fair price.
+
+### As built: the bench (December 2026)
+
+The user's calls: based on real chemistry, not too long, it uses up what goes in, and a failure costs only time
+(no poison: poisons are useful, and nobody should fail on purpose to get one). It replaced Fizzwick's old
+"2 spill for a potion".
+
+- **Unlocked** when the Laboratory's samples are in (`y.samples.stage === 'done'`, `js/explore_year.js`).
+  Fizzwick's talk then offers **Brew a draught at the bench** (2 spill of one kind, `LAB_BREW` in
+  `js/explore_folk.js`) and, while you carry one, **Unweave a muddle**.
+- **The game** is `js/explore_lab.js` (`ExploreLab.brew(api, {elem, spillName, name, face, again})`, a
+  screen over the map, `css/lab.css`), two stations, a minute or two each:
+  1. **Titration.** The spill is dissolved into a sharp liquor (a strong acid, 25 mL) and neutralised from a
+     burette of lime water (0.100 mol/L, a strong base) with **red-leaf** (red cabbage juice) as the
+     indicator. The pH is worked out properly (`pHAt`, water's own ions included), so it leaps from about 4 to
+     10 in one drop at the endpoint: pink through purple to violet, then blue, teal and green. Hold to pour,
+     one drop (held, it drips), swirl (a drop's colour shows where it lands and mixes in slowly, faster when
+     swirled). Within a drop scores 100, then 9 a drop off (`T`). By difficulty (the profile's casting one):
+     Easy marks the endpoint on the burette, Normal gives a 3 mL range, Hard gives the liquor's strength and
+     leaves you to work it out (C₁V₁ = C₂V₂).
+  2. **Distillation at the alembic.** Three fractions: the heads (64°), the heart (82°, in its spill's own
+     colour) and the tails (92°). The pot heads for a temperature set by the flame; at a boiling point it holds
+     while that fraction boils off, and climbs as the fraction runs out (`D`). You switch the receiver between
+     slops and the draught. A fierce flame is quicker but smears the fractions together, and above about 80%
+     the pot froths up and **boils over** (a small scald, 4% of max HP, soot, the flame out for two seconds and
+     slops in your receiver: the user wanted the mishaps fun). Score from how much of the heart you kept and
+     how pure (`distilScore`). Easy shades the three bands on the thermometer and tells you when to switch.
+- **The grade** (`GRADES`): the two scores' mean; 85+ a **Greater draught** (50% HP), 62+ a **Healing
+  draught** (the old potion, 30%), 40+ a **Lesser draught** (15%); below that, or either station under 20, a
+  **muddled mixture** of that spill (`muddle_<element>` in `ITEMS`), and abandoning a brew gives one too. Each
+  brew passes 90 game minutes.
+- **Unweaving a muddle:** cast a small dispel at it (`api.practise({cat:'dispel'})`, the real minigame); it
+  comes undone into the 2 spill it was made from. Each try passes 30 minutes; a miss can be tried again.
+- **Three strengths on a belt:** `ITEMS` carry `heal`; a fight's belt (`beltSeat` → `heals`, `beltUp` in
+  `js/game.js`) drinks the strongest first, and `onDrink(heal)` takes that one off.
+- Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
+  about 26; a fierce 78%: 50–75).
+- Not yet: herbs (the strength still comes from your hands, not your herbs), remedies and elixirs by spill,
+  licences and brewing elsewhere, more stations (assay, weighing, crystallisation).
 
 ### What each spill brews
 

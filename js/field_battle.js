@@ -265,7 +265,7 @@
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
       if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
       // a belt of draughts (Explore's backpack and belts): only where wounds carry, so never in a spar
-      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink } : {};
+      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink, heals: u.heals } : {};
       return { key: u.key, team: u.team, hp: u.hp, cfg, carry, ...belt };
     });
     B = {
@@ -2133,7 +2133,7 @@
         dis: !canDrink(w),
         title:
           'A draught from your belt: Guard and drink (+' +
-          Math.round(BELT.heal * 100) +
+          Math.round(((gs[w].beltHeals && gs[w].beltHeals[0]) || BELT.heal) * 100) +
           '% HP, for this fight)'
       });
     s += `</div>`;

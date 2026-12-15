@@ -956,9 +956,11 @@
       trail.unshift({ x: wiz.x, y: wiz.y });
       if (trail.length > 160) trail.pop();
     }
-    party = allies.concat(escort).map(
-      al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
-    );
+    party = allies
+      .concat(escort)
+      .map(
+        al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
+      );
     let gap = 0;
     party.forEach((p, i) => {
       gap += PARTY_GAP + (p.al.wounded ? PARTY_LIMP : 0);
@@ -2572,33 +2574,35 @@
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return fitAllies().map((al, i) => ({
-      key: bodyKey(al),
-      level: al.level,
-      name: al.name,
-      hp: al.hp,
-      wizard: al.wizard,
-      known: allyKnownFor(al),
-      grow: isCompanion(al) ? al.level || 0 : 0,
-      comp: isCompanion(al),
-      lead: isCompanion(al) && !!leading[al.key],
-      team: 'A',
-      tx: me.tx - 1,
-      ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i,
-      ...beltSeat(al)
-    })).concat(
-      escort.map((e, i) => ({
-        key: e.key,
-        name: e.name,
-        wizard: e.wizard,
-        known: e.known,
+    return fitAllies()
+      .map((al, i) => ({
+        key: bodyKey(al),
+        level: al.level,
+        name: al.name,
+        hp: al.hp,
+        wizard: al.wizard,
+        known: allyKnownFor(al),
+        grow: isCompanion(al) ? al.level || 0 : 0,
+        comp: isCompanion(al),
+        lead: isCompanion(al) && !!leading[al.key],
         team: 'A',
-        tx: me.tx - 2,
-        ty: me.ty + i - 1,
-        tag: 'escort:' + i
+        tx: me.tx - 1,
+        ty: me.ty + (i ? 1 : -1),
+        tag: 'ally:' + i,
+        ...beltSeat(al)
       }))
-    );
+      .concat(
+        escort.map((e, i) => ({
+          key: e.key,
+          name: e.name,
+          wizard: e.wizard,
+          known: e.known,
+          team: 'A',
+          tx: me.tx - 2,
+          ty: me.ty + i - 1,
+          tag: 'escort:' + i
+        }))
+      );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -3281,17 +3285,51 @@
   // ── the backpack and the belts (docs/potions-design.md, "Carrying" and "The inventory screen") ──
   // ITEMS: what can be carried. `belt`: it can go on a belt and be drunk in a fight (a Guard and a drink,
   // js/game.js BELT); `piece`: its picture on the loot sheet.
+  // A draught carries `heal` (a share of max HP); brewed ones come in three strengths (the Laboratory's bench,
+  // js/explore_lab.js). A brew that goes wrong is a muddled mixture of its spill (`muddle_<element>`): no use
+  // to anyone, but Fizzwick can unweave it back into the spill it was (docs/potions-design.md, "As built").
+  const draughtText = h =>
+    'Mends ' +
+    Math.round(h * 100) +
+    '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.';
   const ITEMS = {
     potion: {
       name: 'Healing draught',
       piece: 'potionRed',
       belt: true,
-      text:
-        'Mends ' +
-        Math.round(POTION_HEAL * 100) +
-        '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.'
+      heal: POTION_HEAL,
+      text: draughtText(POTION_HEAL)
+    },
+    potionLesser: {
+      name: 'Lesser draught',
+      piece: 'potionRed',
+      css: 'filter:saturate(.45) brightness(1.15)',
+      belt: true,
+      heal: 0.15,
+      text: draughtText(0.15)
+    },
+    potionGreater: {
+      name: 'Greater draught',
+      piece: 'potionRed',
+      css: 'filter:drop-shadow(0 0 4px #ffd860) saturate(1.4)',
+      belt: true,
+      heal: 0.5,
+      text: draughtText(0.5) + ' Never sold on a shelf.'
     }
   };
+  Object.keys(SPILL).forEach(e => {
+    ITEMS['muddle_' + e] = {
+      name: 'Muddled ' + SPILL[e][0],
+      piece: 'potionGreen',
+      css: 'filter:sepia(.85) saturate(.7) brightness(.85)',
+      muddle: e,
+      text:
+        'A brew of ' +
+        SPILL[e][0] +
+        ' that went wrong: cloudy, faintly warm, useless. Fizzwick can unweave it back into the spill it was made from.'
+    };
+  });
+  const isDraught = id => !!(id && ITEMS[id] && ITEMS[id].heal);
   const PACK_SLOTS = 16,
     BELT_SLOTS = 4;
   const emptySlots = n => Array(n).fill(null);
@@ -3351,12 +3389,18 @@
     a.belt = emptySlots(BELT_SLOTS);
   }
   // a seat's belt for a fight (js/game.js newState): how many draughts, and what to do when one is drunk
+  // heals: each draught's share of HP, strongest first (js/game.js drinks the strongest); onDrink(h) takes
+  // one of that strength off the belt
   function beltSeat(a) {
-    const b = beltOf(a);
+    const b = beltOf(a),
+      heals = b.filter(isDraught).map(id => ITEMS[id].heal);
+    heals.sort((x, y) => y - x);
     return {
-      belt: beltCount(b, 'potion'),
-      onDrink: () => {
-        const i = b.lastIndexOf('potion');
+      belt: heals.length,
+      heals,
+      onDrink: h => {
+        let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
+        if (i < 0) i = b.findIndex(isDraught);
         if (i >= 0) b[i] = null;
       }
     };
@@ -3525,6 +3569,27 @@
       if (scale != null) n.scale = scale;
     },
     potions: () => allPotions(),
+    // the Laboratory's bench (js/explore_lab.js): spill of one element, items, the casting difficulty
+    spillOf: e => spill[e] || 0,
+    takeSpillOf: (e, n) => {
+      spill[e] = Math.max(0, (spill[e] || 0) - n);
+    },
+    spillNames: () => SPILL,
+    addItem: (id, n) => addItem(id, n),
+    takeItem: (id, n) => takeItem(id, n),
+    countItem: id => packCount(id) + beltCount(belt, id),
+    itemName: id => (ITEMS[id] ? ITEMS[id].name : id),
+    muddles: () =>
+      Object.keys(SPILL)
+        .map(e => ({ e, n: packCount('muddle_' + e) }))
+        .filter(x => x.n),
+    diff: () => (typeof ritualDiff === 'function' ? ritualDiff(null) : 'normal'),
+    // a scald at the bench: never below 1 HP
+    hurt: n => {
+      const key = wizKeys[wizIdx];
+      vit[key] = Math.max(1, hpOf(key) - n);
+      renderHp();
+    },
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -3678,6 +3743,14 @@
     showWay: o => showWay(o),
     // a fight, a scene or a screen in front of the map: a story shouldn't open a dialog now
     busy: () => !!(busy || scene || (FieldB && FieldB.active())),
+    // something drawn over the map (the Laboratory's bench): hold the wizard still till it's done
+    hold: on => {
+      busy = !!on;
+      keys.clear();
+      target = null;
+      if (on) hideSay();
+      else last = performance.now();
+    },
     setEscort: list => {
       escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
     },
@@ -4858,8 +4931,10 @@
   }
   // drink the picked-up draught: whoever you're looking at drinks it (outside a fight it mends for good)
   function invDrink() {
-    if (itemAt(invSel) !== 'potion') return;
-    const al = invWho < 0 ? null : allies[invWho];
+    const did = itemAt(invSel);
+    if (!isDraught(did)) return;
+    const H = ITEMS[did].heal,
+      al = invWho < 0 ? null : allies[invWho];
     if (invSel.where === 'belt') invBelt()[invSel.i] = null;
     else {
       const x = pack[invSel.i];
@@ -4868,11 +4943,11 @@
     invSel = null;
     if (!al) {
       const key = wizKeys[wizIdx];
-      heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
-      toast('You drink the potion. Warmth spreads through you.');
+      heal(key, Math.ceil(maxHp(key) * H));
+      toast('You drink the ' + ITEMS[did].name.toLowerCase() + '. Warmth spreads through you.');
     } else {
       const mx = allyMax(al);
-      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * POTION_HEAL));
+      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * H));
       if (al.hp >= mx) al.hp = null;
       toast(al.name + ' drinks the potion.');
     }
@@ -4882,7 +4957,10 @@
     const sel = invSel && invSel.where === where && invSel.i === i;
     return (
       `<button class="iv-c${sel ? ' sel' : ''}" data-slot="${where}" data-i="${i}" type="button"${id ? ` title="${esc(ITEMS[id].name)}"` : ''}>` +
-      (id ? `<img src="${itemSrc(id)}" alt="">` + (n > 1 ? `<b>${n}</b>` : '') : '') +
+      (id
+        ? `<img src="${itemSrc(id)}" alt=""${ITEMS[id].css ? ` style="${ITEMS[id].css}"` : ''}>` +
+          (n > 1 ? `<b>${n}</b>` : '')
+        : '') +
       `</button>`
     );
   }
@@ -5020,7 +5098,7 @@
         hurt = hp < mx;
       h +=
         `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
-        (id === 'potion'
+        (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
         (invSel.where === 'belt'
@@ -5028,7 +5106,7 @@
           : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">Or tap another belt slot to move it there.</div></div>`;
-    } else if (b.includes(null) && packCount('potion'))
+    } else if (b.includes(null) && pack.some(x => x && ITEMS[x.id].belt))
       h += `<div class="iv-note">Tap an empty belt slot to fill it from the backpack.</div>`;
     h += extra;
     // companions waiting at their homes: Bring along where you stand
@@ -5063,7 +5141,7 @@
         (it.belt
           ? `<button class="ex-btn${invGive ? ' on' : ''}" data-act="give" type="button"${room ? '' : ' disabled'}>${room ? 'Onto a belt…' : 'Every belt is full'}</button>`
           : '') +
-        (id === 'potion'
+        (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +

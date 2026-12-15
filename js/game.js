@@ -188,7 +188,7 @@ function newState() {
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
     addStartingGear(st.who);
-    if (st.belt) beltUp(st.who, st.belt, st.onDrink); // Explore: the draughts on their belt
+    if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -7596,10 +7596,13 @@ const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
 // like any). onDrink tells Explore to take it off the belt. A companion's AI drinks below `at` of its HP, `chance`
 // of the time (beltDrinkPick); you drink with the 🧪 Drink button.
 const BELT = { heal: 0.3, at: 0.45, chance: 0.8 };
-function beltUp(who, n, onDrink) {
+// heals: each draught's share of HP, strongest first (brewed draughts come in three strengths); the strongest
+// is drunk first, and onDrink(heal) says which went
+function beltUp(who, n, onDrink, heals) {
   const st = gs[who];
   st.potions = n;
   st.potionHeal = BELT.heal;
+  st.beltHeals = Array.isArray(heals) && heals.length === n ? heals.slice() : null;
   st.belt = true;
   st.onDrink = onDrink || null;
 }
@@ -8008,7 +8011,8 @@ function startExploreBattle({
   calm,
   spar,
   belt,
-  onDrink
+  onDrink,
+  heals
 }) {
   survival = null;
   encounterPending = false;
@@ -8018,7 +8022,17 @@ function startExploreBattle({
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
         : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
     );
-  const seats = exploreSeats({ wizKey, foes, hp, allies, fists, carry: !spar && !easy, belt, onDrink }),
+  const seats = exploreSeats({
+      wizKey,
+      foes,
+      hp,
+      allies,
+      fists,
+      carry: !spar && !easy,
+      belt,
+      onDrink,
+      heals
+    }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
@@ -8112,7 +8126,7 @@ function fistsCfg(key) {
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
 // carry: you and your allies keep your wounds after the fight (healing in it is temporary, below); a spar
 // (spar:true) and a little explorer's fight (easy) don't.
-function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink }) {
+function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink, heals }) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
   const fighterSeat = (f, team) => {
@@ -8136,13 +8150,13 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
     : { key: wizKey, human, team: 'A', hp };
   me.carry = carry;
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
-  if (carry && belt) Object.assign(me, { belt, onDrink });
+  if (carry && belt) Object.assign(me, { belt, onDrink, heals });
   return [me].concat(
     allyList.map(a =>
       Object.assign(
         a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'),
         { carry },
-        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink } : {}
+        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink, heals: a.heals } : {}
       )
     ),
     foeSeats
@@ -9877,10 +9891,12 @@ function executeAction(who, action, cb) {
       st.potions--;
       const g = gearOf(who) || {};
       addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
-      elemHeal(who, Math.round(st.maxHp * (st.potionHeal || g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      const h =
+        (st.beltHeals && st.beltHeals.shift()) || st.potionHeal || g.potionHeal || HALLOW_GEAR.potionHeal;
+      elemHeal(who, Math.round(st.maxHp * h), '🧪');
       if (st.onDrink)
         try {
-          st.onDrink(); // off their belt in Explore
+          st.onDrink(h); // off their belt in Explore
         } catch (e) {}
       vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
     }
