@@ -292,32 +292,96 @@
     const mx = guardMax(a);
     a.guards = left.every(h => h >= mx) ? null : left.slice();
   }
-  // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal of
-  // a guard's HP and gets a downed guard back on his feet; given from her page in the satchel. Guards only:
-  // everyone else has potions and beds.
-  const DRESSING = { heal: 0.5, price: 4, n: 3 }; // a share of a guard's HP; pennies each; sold in threes
+  // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal HP
+  // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
+  // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
+  // their last dressing, and a dressing mends only what they've lost below it; a rest (any sleep, a healer)
+  // clears the marks, and so does being back at full HP. A flat 5 is half a guard but a tenth of a wizard.
+  const DRESSING = { heal: 5, price: 4, n: 3 }; // HP; pennies each; sold in threes
+  let dressed = {}; // your wizard: key → HP just after the last dressing (saved)
+  const dressRoom = (hp, mx, mark) => Math.max(0, Math.min(DRESSING.heal, (mark == null ? mx : mark) - hp));
   const GRUMBLE_DRESS = [
     'Thessaly watches the knot tied. "Four pennies. It comes out of his wages."',
     '"Try not to bleed on the good linen," Thessaly says. "I paid for that."',
     'Brask and Oddny exchange a look. Thessaly is counting the pennies on her fingers.',
     '"There," Thessaly says, not looking. "Now stand in front of things again."'
   ];
-  function dressGuard(al, gi) {
-    const mx = guardMax(al),
-      g = al.guards || [mx, mx];
-    if (!mx || g[gi] >= mx || !packCount('dressing')) return;
+  // who: -1 you, else an index into allies; gi: one of that ally's guards. Returns {hp, mx, mark} or null.
+  function dressOf(w, gi) {
+    if (w < 0) {
+      const key = wizKeys[wizIdx];
+      return { hp: hpOf(key), mx: maxHp(key), mark: dressed[key] };
+    }
+    const al = allies[w];
+    if (!al) return null;
+    if (gi != null) {
+      const mx = guardMax(al),
+        g = al.guards || [mx, mx];
+      return { hp: g[gi], mx, mark: (al.guardDressed || [])[gi] };
+    }
+    const mx = allyMax(al);
+    return { hp: al.hp == null ? mx : al.hp, mx, mark: al.dressedAt };
+  }
+  function dressPerson(w, gi) {
+    const d = dressOf(w, gi);
+    if (!d || !packCount('dressing')) return;
+    const n = dressRoom(d.hp, d.mx, d.mark);
+    if (!n) return;
     takeItem('dressing');
-    g[gi] = Math.min(mx, g[gi] + Math.ceil(mx * DRESSING.heal));
-    al.guards = g.every(h => h >= mx) ? null : g.slice();
-    toast(GRUMBLE_DRESS[Math.floor(Math.random() * GRUMBLE_DRESS.length)]);
+    const to = d.hp + n;
+    if (w < 0) {
+      const key = wizKeys[wizIdx];
+      vit[key] = to;
+      dressed[key] = to;
+      toast('You bind your cuts in clean linen. +' + n + ' HP');
+      return;
+    }
+    const al = allies[w];
+    if (gi != null) {
+      const g = al.guards ? al.guards.slice() : [d.mx, d.mx];
+      g[gi] = to;
+      al.guards = g.every(h => h >= d.mx) ? null : g;
+      (al.guardDressed = al.guardDressed || [])[gi] = to;
+      toast(GRUMBLE_DRESS[Math.floor(Math.random() * GRUMBLE_DRESS.length)]);
+      return;
+    }
+    al.hp = to >= d.mx ? null : to;
+    al.dressedAt = to;
+    toast(al.name.split(' ')[0] + '’s wounds are dressed. +' + n + ' HP');
+  }
+  // the dressing button for a person (or guard) on their satchel page, or '' when there's nothing to dress
+  function dressBtn(w, gi, who) {
+    const d = dressOf(w, gi),
+      k = packCount('dressing');
+    if (!d || !k || d.hp >= d.mx) return '';
+    const n = dressRoom(d.hp, d.mx, d.mark),
+      g = gi != null ? ` data-g="${gi}"` : '';
+    return n
+      ? `<button class="ex-btn iv-dress" data-act="dress" data-w="${w}"${g} type="button">🩹 Dress ${who ? esc(who) + '’s wounds' : 'wounds'} (+${n} HP, ${k} left)</button>`
+      : `<button class="ex-btn iv-dress" type="button" disabled title="A dressing only reaches fresh wounds: rest first">🩹 ${who ? esc(who) + ' is' : 'Already'} dressed: rest first</button>`;
+  }
+  // rest clears every dressing mark (sleep, a healer)
+  function clearDressed() {
+    dressed = {};
+    allies.concat(waiting).forEach(a => {
+      a.dressedAt = null;
+      a.guardDressed = null;
+    });
+  }
+  // back at full HP: nothing left that a mark could hold back
+  function fullDressed() {
+    const key = wizKeys[wizIdx];
+    if (hpOf(key) >= maxHp(key)) delete dressed[key];
+    allies.forEach(a => {
+      if (a.hp == null) a.dressedAt = null;
+      if (!a.guards) a.guardDressed = null;
+    });
   }
   // anyone in the party hurt (you, a companion, a guard): what the healers look at
   function partyHurt() {
     const key = wizKeys[wizIdx];
     return hpOf(key) < maxHp(key) || allies.some(a => (a.hp != null && a.hp < allyMax(a)) || !!a.guards);
   }
-  // anyone with guards in the party or waiting at home: worth selling them dressings
-  const hasGuards = () => allies.concat(waiting).some(a => guardMax(a));
   // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
   function sleep(gain) {
     const key = wizKeys[wizIdx];
@@ -330,6 +394,7 @@
       if (a.hp >= mx) a.hp = null;
     });
     allies.forEach(a => mendGuards(a, gain));
+    clearDressed();
     mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
@@ -2998,6 +3063,7 @@
   }
   function renderHp() {
     if (!el.hp || !chars) return;
+    fullDressed();
     const key = wizKeys[wizIdx],
       hp = hpOf(key),
       mx = maxHp(key),
@@ -3434,7 +3500,10 @@
     dressing: {
       name: 'Field dressing',
       draw: drawDressing,
-      text: 'Linen and salve for a bodyguard: mends half a guard’s HP and gets a downed guard back on his feet. Give it from the guards’ mistress’s page.'
+      text:
+        'Linen and salve: mends ' +
+        DRESSING.heal +
+        ' HP for anyone, between fights, from their page on the Party tab. It only reaches fresh wounds: once someone’s been dressed, older wounds wait for a rest.'
     }
   };
   // a rolled linen bandage, drawn until there's art for it (docs/art-prompts.md, Placeholders)
@@ -3551,6 +3620,7 @@
       a.hp = null;
       a.guards = null;
     });
+    clearDressed();
   }
   const buyPotion = price => ({
     label: 'Buy a potion (' + Money.say(price) + ')',
@@ -3840,11 +3910,10 @@
     potionChoice: price => buyPotion(price), // price in pennies
     // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
     dressingChoice: (each = DRESSING.price) =>
-      !hasGuards()
+      isKid()
         ? null
         : {
-            label:
-              'Buy ' + DRESSING.n + ' field dressings for the guards (' + Money.say(each * DRESSING.n) + ')',
+            label: 'Buy ' + DRESSING.n + ' field dressings (' + Money.say(each * DRESSING.n) + ')',
             disabled: purse < each * DRESSING.n,
             fn: () => {
               purse -= each * DRESSING.n;
@@ -5126,6 +5195,7 @@
       fig = figureOf(key, false);
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
+      chips += dressBtn(-1, null, '');
       if (hero) {
         const top = hero.topper && (window.ExploreHero.TOPPERS.find(t => t.id === hero.topper) || {}).name;
         gear = [
@@ -5161,6 +5231,7 @@
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      chips += dressBtn(invWho, null, String(name).split(' ')[0]);
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],
@@ -5170,8 +5241,7 @@
             h <= 0
               ? `<span class="iv-chip warn">${names[i] || 'Guard'} is down: back after a night’s sleep or a dressing</span>`
               : `<span class="iv-chip${h < gm ? ' warn' : ''}">${names[i] || 'Guard'} ${h} / ${gm} HP</span>`;
-          if (h < gm && packCount('dressing'))
-            chips += `<button class="ex-btn iv-dress" data-act="dress" data-w="${invWho}" data-g="${i}" type="button">🩹 Dress ${names[i] || 'Guard'}’s wounds (${packCount('dressing')} left)</button>`;
+          chips += dressBtn(invWho, i, names[i] || 'Guard');
         });
       }
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
@@ -5338,7 +5408,8 @@
       } else if (a === 'unsel') invSel = null;
       else if (a === 'dress') {
         const al = allies[+t.dataset.w];
-        if (al) dressGuard(al, +t.dataset.g);
+        dressPerson(+t.dataset.w, t.dataset.g != null ? +t.dataset.g : null);
+        renderHp();
         renderSpill();
         save();
       } else if (a === 'give') invGive = !invGive;
@@ -5857,6 +5928,7 @@
           horse,
           lightMode,
           vit,
+          dressed,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -5916,6 +5988,7 @@
     clock = s.clock != null ? s.clock : 9 * 60;
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
+    dressed = s.dressed || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;

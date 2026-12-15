@@ -1111,7 +1111,7 @@ art page (an Artifact).
 - **Wenna and the Lamplighter** (Cindergate, Gloamside) use Echo sprites: prompts in Part 2, section 1.
 - **The four invented dons** (Dr Penhallow, Mr Quill, Canon Marrow, Widow Coyle) are recolours of two base figures
   (`tools/make_folk_sprites.py`); their own art would use the people prompt in section 1.
-- **The field dressing** (an item for Thessaly's guards, `ITEMS.dressing` in `js/explore.js`): its icon is drawn in
+- **The field dressing** (`ITEMS.dressing` in `js/explore.js`): its icon is drawn in
   canvas (`drawDressing`, a rolled bandage). Real art: a piece called `dressing` on a loot sheet like sheet 13
   (`sprites/ruins/tileset13_source.png`, cut by `tools/cut_ruins_tileset.py`), then give the item `piece: 'dressing'`
   in place of `draw`. Attach `sprites/ruins/tileset13_source.png` as the style reference:

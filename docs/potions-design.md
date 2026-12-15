@@ -286,3 +286,11 @@ Party                                                   Backpack
    much more.
 7. ~~One shared backpack, or one each?~~ One shared backpack, with no encumbrance (the user doesn't want
    encumbrance). Mockups of the screen were made from the game's art (not kept in the repo).
+
+## Field dressings (built)
+
+The user's: a cheap restorative for between fights, so potions keep their job in fights. A dressing (4–5
+pennies, sold in threes by Mother Agathe, Quarle and the wayside inns) mends a flat 5 HP for anyone, you, a
+companion or a companion's guard, from their page in the satchel, never in a fight. It only reaches fresh wounds:
+once someone is dressed, a second dressing does nothing for what they'd already lost until they rest, but wounds
+taken after it can be dressed. Code: `DRESSING`, `dressPerson`, `dressBtn` in `js/explore.js`.
