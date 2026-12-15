@@ -719,6 +719,19 @@ Once the first errand is handed in, each lecturer has a second, deeper in, in th
 
 Each pays 4 crowns, 2 potions and companion XP. A ward or strike in an element you never studied uses your home element, as in the first errands. Like the first, they're meant for a full party.
 
+**Cutscenes** (the user: the hard ones should be rewarded with cutscenes, VFX and cool visuals, much cooler than text and fighting; `js/explore_errand_scenes.js` on the general engine `js/explore_cutscene.js`): an intro the first time you reach the district with the errand on, a payoff when you get the thing, a flourish at the hand-in.
+
+| Errand | Payoff |
+|---|---|
+| The Smith-Father's Ember | the Molten Well erupts in a column of fire; the forge-master's ghost strikes his anvil twice ("Forty years at this well…", "Take it, then. Light it well.") and the coal's light streams to you |
+| The Letter on the Desk | a ward's bubble and the updraught lift you about six tiles; a drifting house comes alongside, its window open; papers burst out and the letter flies to you; you float down among falling pages |
+| Say It Back | a storm cloud gathers over the great coil; your bolt, the coil charging in rings, then the sky's own bolt with a white flash and a quake; ∇ ⊗ written in the sky; a lump of glass glowing in the circle |
+| The Unshelved Lectures | the books orbit and spiral in; Lumley's words written in light: "Gentlemen, and Miss Agnes," / "there is no such thing" / "as a single element." |
+| Where the Ferry Went | dusk mist; Coble's ghost ferry (poler, lantern, passengers) crosses the harbour leaving ripples; Ysella: "Well rowed, Coble."; the chart's course drawn in dotted light |
+| The Fallen Face's Eye | dust falls from the Face; its left eye wakes, takes the chip's light, and its beam turns north toward the Wound |
+| Professor Rime's Shawl | paid: the sled warms, the Fair's lanterns light one by one under a warm aurora; taken: a cold aurora, snow on empty stalls, the shawl slowly warming in your hands |
+| The Fellow's Last Chapter | the chain unravels into purple threads and Dark runes; *On What Comes After* glows over the tomb; braziers light along the path back to you |
+
 ### The cast of the Year
 
 **Your tutorial partner: Wil Ashby** if you're playing a woman, **Nell Ashby** if a man (same

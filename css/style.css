@@ -6775,3 +6775,14 @@ body.fb-on #puzzle-screen.active {
   color: #6b4c27;
   font-style: italic;
 }
+
+/* a cutscene on the map (js/explore_cutscene.js): the top bar and the chips step aside for the letterbox */
+#explore-screen.ex-cut .ex-top,
+#explore-screen.ex-cut .ex-tired,
+#explore-screen.ex-cut .ex-act,
+#explore-screen.ex-cut .ex-look,
+#explore-screen.ex-cut #ex-mini,
+#explore-screen.ex-cut .ex-potchip,
+#explore-screen.ex-cut .ex-toast {
+  visibility: hidden;
+}

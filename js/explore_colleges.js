@@ -724,10 +724,16 @@
             api.addPotions(2);
             if (api.compXp) api.compXp(150);
             api.save();
-            api.toast(
-              '+' + Money.say(ERRAND2_PAY) + ' and 2 potions from ' + COLLEGES[DONS[el].college].name
-            );
-            say(el === 'ice' ? iceBack2(st) : R.back);
+            const thanks = () => {
+              api.toast(
+                '+' + Money.say(ERRAND2_PAY) + ' and 2 potions from ' + COLLEGES[DONS[el].college].name
+              );
+              say(el === 'ice' ? iceBack2(st) : R.back);
+            };
+            // a flourish in their rooms first (js/explore_errand_scenes.js)
+            const SC = window.ExploreErrandScenes;
+            if (SC) SC.handin(api, el, 'don_' + el).then(thanks, thanks);
+            else thanks();
           }
         }
       ];
@@ -744,13 +750,14 @@
   const ST = (api, el) => (Q(api).dons || {})[el] || null;
   const libraryHere = api =>
     /^room:collegium#/.test(api.mapId() || '') && (api.room() || {}).type === 'library';
-  function got(api, el, msg, two) {
+  function got(api, el, msg, two, scene) {
     const st = ST(api, el),
       k = two ? 'q2' : 'q';
     if (!st || st[k] !== 'on') return;
     st[k] = 'got';
     api.save();
-    api.toast(
+    const tell = () =>
+      api.toast(
       msg +
         ' Take it to ' +
         lect(el).who +
@@ -759,7 +766,11 @@
         ', ' +
         COLLEGES[DONS[el].college].name +
         ').'
-    );
+      );
+    // the hard ones get a cutscene first (js/explore_errand_scenes.js); the quest is already done
+    const SC = window.ExploreErrandScenes;
+    if (two && SC) SC.payoff(api, el, scene && scene.at, scene).then(tell, tell);
+    else tell();
   }
   // where a thing stands, on a street you can walk to
   function spotBy(api, re, dx, dy) {
@@ -916,7 +927,8 @@
   }
 
   // ── the second errands on the map (inner districts) ──
-  const got2 = (api, el, msg) => got(api, el, msg, true);
+  const got2 = (api, el, msg, scene) => got(api, el, msg, true, scene || { at: SPOT2[el] });
+  const SPOT2 = {}; // where each second errand was placed on this visit, for its cutscene
   function paint(api, look, then) {
     if (look._sprite) return then();
     api
@@ -1108,7 +1120,7 @@
         glass = api.spillOf('fire');
       const take = msg => {
         api.dropProp('2_ice');
-        got2(api, 'ice', msg);
+        got2(api, 'ice', msg, { at: SPOT2.ice, stole: st.k2 === 'stole' });
       };
       say(L[0], L[1], [
         {
@@ -1312,8 +1324,15 @@
       if (!st || st.q2 !== 'on' || id !== R.map) continue;
       const at = PLACE2[el](api, st);
       if (at) {
+        SPOT2[el] = at;
         api.showWay({ x: at.x, y: at.y, label: R.name });
-        api.toast(lect(el).who + "'s errand: " + R.name + ', ' + R.where + '.');
+        const SC = window.ExploreErrandScenes;
+        if (!st.i2 && SC) {
+          // the first time you come in with it: a little cutscene of the place
+          st.i2 = 1;
+          api.save();
+          SC.intro(api, el, R, at, lect(el).who);
+        } else api.toast(lect(el).who + "'s errand: " + R.name + ', ' + R.where + '.');
       }
     }
   }

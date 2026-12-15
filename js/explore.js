@@ -3533,6 +3533,7 @@
     } else {
       wiz.seated = false;
       wiz.hidden = false;
+      wiz.lift = 0;
       wiz.standAt = null;
       sayFace = null;
       last = performance.now();
@@ -3858,8 +3859,28 @@
           best = o;
         }
       }
-      return best ? { x: best.x, y: best.y, kind: best.kind } : null;
+      if (!best) return null;
+      const sz = rects[best.kind] ? P.sizeOf(rects, best.kind, best.scale) : { w: 0, h: 0 };
+      return { x: best.x, y: best.y, kind: best.kind, w: sz.w, h: sz.h }; // y is its base; w / h as drawn
     },
+    // a cutscene's needs (js/explore_cutscene.js): the light, the hero raised off the ground, a map piece drawn
+    // nothing in front of the map: no fight, scene, dialog, loading screen or other screen (a cutscene may start)
+    calm: () =>
+      !(busy || scene || (FieldB && FieldB.active()) || worldOpen || bagOpen || creating) &&
+      el.say.hidden &&
+      el.loading.hidden &&
+      running &&
+      el.cv.offsetWidth > 0,
+    darkness: () => (MAP && MAP.interior ? 0.55 : Math.max((MAP && MAP.dark) || 0, darkness())),
+    liftHero: px => {
+      wiz.lift = Math.max(0, px || 0);
+    },
+    piece: (kind, x, y, alpha, sc) => {
+      if (rects[kind]) drawPiece(kind, x, y, alpha, sc);
+    },
+    pieceSize: (kind, sc) => (rects[kind] ? P.sizeOf(rects, kind, sc) : null),
+    heroImg: () => wizImg,
+    heroH: () => WIZ_H * ((chars[wizKeys[wizIdx]] || {}).spriteHeight || 1),
     // a quest's thing on the ground (a chalk circle, a basket of apples): inspected like any lore, and
     // handed to the quest's own inspect (lore 'dq:<id>'); it never blocks the way. Gone with the map.
     addProp: ({ id, kind, x, y, title, text, scale, decal }) => {
@@ -8499,7 +8520,7 @@
       k = wiz.seated ? wiz.seatCrop || SEAT_CROP : 1;
     const tilt = wiz.moving ? Math.sin(wiz.walk) * 0.05 : 0;
     ctx.save();
-    ctx.translate(wiz.x, wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0));
+    ctx.translate(wiz.x, wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) - (wiz.lift || 0));
     ctx.rotate(tilt);
     const flip = sheet ? wiz.face > 0 : wiz.face < 0; // stills face right, the old sheets face left
     if (flip) ctx.scale(-1, 1);
@@ -8513,7 +8534,7 @@
       StaffGlow.draw(ctx, lx, ly, Math.max(g.r * h, h * 0.03), g.col, g.elem, t, 1);
       wizGlow = {
         x: wiz.x + (flip ? -lx : lx),
-        y: wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) + ly,
+        y: wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) - (wiz.lift || 0) + ly,
         c: StaffGlow.rgb(g.col).join(','),
         lamp: g.lamp
       };
