@@ -509,6 +509,7 @@
  "stroll": {
   "n": 4
  },
+ "music": "audio/tavern/polka.mp3",
  "greet": [
   "Mind the road after dark.",
   "Good day to you.",

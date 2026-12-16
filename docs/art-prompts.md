@@ -842,6 +842,132 @@ on the ground. No green anywhere on the figure except his bottle-green coat, whi
 green clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1k. Anvilmoot's crowd (dwarves on the streets)
+
+The dwarves who walk Anvilmoot's streets for bustle (`STROLL_FOLK.dwarf` in `js/explore.js`; the map's
+`stroll: {n, folk:'dwarf'}` in `tools/mapgen/anvilmoot.js`). **Standing in now:** the miner is Torvi the smith
+(`sprites/folk/hm_smith.png`), the guard the Delve's dwarf warrior (`sprites/mine/mine_warrior.png`), and the
+merchant, carter, housewife and apprentice are dwarf hero figures painted in random robes (they carry staves).
+**Real art goes to:** `sprites/folk/source/<id>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py <id>`
+into `sprites/folk/<id>.png`, the file `js/placeholders.js` names; the game uses it as soon as it's there).
+Walkers need no face. They're drawn at Durin's height, so keep them as stocky as the references.
+
+**A hold miner coming off shift** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_miner.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a stocky dwarf miner coming off shift: a leather cap with a candle-stub lamp on its brim, a soot-smudged face and a braided brown beard tucked into his belt, a heavy canvas smock and leather apron, a pick over one shoulder and a small brass lantern hanging from the other hand, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**A guard of the hold** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_guard.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a dwarf guard of the hold on his rounds: a round iron helm with a nasal guard, a mail shirt under a deep red surcoat with a gold anvil on it, a long-hafted axe held upright beside him, a round shield on his back, a grey beard in two thick plaits, mid-stride as if patrolling. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**An ore merchant** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_merchant.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a prosperous dwarf ore merchant: a fur-trimmed blue coat over a fine embroidered waistcoat, a heavy gold chain, rings on his fingers, a ledger tucked under one arm and a small sack of ore samples in the other hand, a neat black beard with gold beads in it, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**An ore carter** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_carter.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a broad dwarf ore carter: a sleeveless leather jerkin over a rough wool shirt, thick forearms, a sack of rocks on his back held by a strap across his chest, a coil of rope at his belt, a short red beard and a bald head, mid-stride as if walking under the load. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**A dwarf housewife going to market** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_wife.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a stout dwarf woman going to market: a long dark green dress with an embroidered hem under a white apron, a knitted shawl, her hair in two thick plaits wound round her head, a wicker basket of loaves and turnips on one arm, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**A smith's apprentice** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_crafter.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young dwarf woman, a smith's apprentice: a scorched leather apron over rolled shirtsleeves, heavy gauntlets tucked in her belt, red cheeks, copper hair tied back in a short braid, carrying three bronze ingots stacked in her arms, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+
+### Varg from Varg's Delve
+
+Varg's Delve is the mining town below Anvilmoot (`docs/world-design.md`, "The wider world"), so Varg come up to
+trade. **Standing in now:** Hollowmere's Varg traders, Gunnulf (`sprites/folk/hm_furs.png`) and Hrafna
+(`sprites/folk/hm_fish.png`), for both the two traders at the ore market (`am_varg_ore` Bjarki, `am_varg_coal`
+Yrsa, `FOLK` in `js/explore_folk.js`) and the Varg walkers in the crowd (`am_walk_varg_*`). **Real art goes to:**
+`sprites/folk/source/<id>.png`, cut with `python3 tools/cut_townsfolk.py <id>`; the two traders also need a face
+(Claude sets the face box in the tool's `FACES`, writing `portraits/small/<id>.jpg`).
+
+**Bjarki, a Varg ore-buyer (stands at the ore market)** · Attach `sprites/folk/hm_furs.png` and `sprites/folk/hm_fish.png` as style references · Save as `sprites/folk/source/am_varg_ore.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two Varg (wolf-headed folk): three-quarter view facing right, feet flat at the bottom of the image.
+This is Bjarki, a big grey Varg ore-buyer from a mining town: a miner's thick leather apron over a rust-red wool tunic with rolled sleeves, a broad belt with a set of brass scales and a purse hanging from it, a lump of copper ore held up in one paw as if sniffing it, the other paw on his hip, a scarred ear, standing at ease. Varg proportions: a grey wolf's head on a tall, broad human body, a head taller than a man, like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Yrsa, a Varg charcoal-seller (stands at the ore market)** · Attach `sprites/folk/hm_furs.png` and `sprites/folk/hm_fish.png` as style references · Save as `sprites/folk/source/am_varg_coal.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two Varg (wolf-headed folk): three-quarter view facing right, feet flat at the bottom of the image.
+This is Yrsa, a Varg woman who sells charcoal: soot-blackened arms to the elbow, a dark brown work dress with a sacking apron, a red kerchief round her neck, a sack of charcoal over one shoulder and a small shovel in the other paw, grey fur with a pale throat, her ears pricked, standing as if calling out to customers. Varg proportions: a grey wolf's head on a tall, broad human body, a head taller than a man, like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**A Varg miner up from Varg's Delve (walker)** · Attach `sprites/folk/hm_furs.png` and `sprites/folk/hm_fish.png` as style references · Save as `sprites/folk/source/am_walk_varg_miner.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two Varg (wolf-headed folk): three-quarter view facing right, feet flat at the bottom of the image.
+This is a Varg miner coming up the mountain road: a battered leather helm with a candle lamp, a patched canvas smock dusty with rock, a pick over one shoulder and a lunch bundle tied in cloth in the other paw, dark grey fur, mid-stride as if walking. Varg proportions: a grey wolf's head on a tall, broad human body, a head taller than a man, like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**A Varg woman carting charcoal (walker)** · Attach `sprites/folk/hm_furs.png` and `sprites/folk/hm_fish.png` as style references · Save as `sprites/folk/source/am_walk_varg_carter.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two Varg (wolf-headed folk): three-quarter view facing right, feet flat at the bottom of the image.
+This is a Varg woman hauling charcoal to the forges: a short wool cloak over a rough brown dress, a wicker back-basket heaped with black charcoal, a walking staff in one paw, light grey fur and a braided mane, mid-stride as if walking under the load. Varg proportions: a grey wolf's head on a tall, broad human body, a head taller than a man, like the references. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -901,6 +1027,32 @@ Orrin, All Absent, Lantern), Carrefax Tower and Founders' corner tower (`wrTower
 Lantern (`wrTowerLantern`), the Wren's Nest (`wrInn`), the Bird and Bell (`wrPub`), the quad gateways in their
 low walls (`wrArch`, you walk through the gate) and the University's blue banners (`wrBanner`). The towers
 have no door drawn, so they no longer open into rooms. Prompts in the archive.
+
+#### Wrenford's college staircases
+
+Your rooms and the lecturers' rooms (`js/explore_colleges.js`, `DONS` / `MY_ROOMS`) are up staircases in the
+college quads. **Stands in now:** nothing; the doors are unmarked spots at the foot of the quads' gable-end
+houses (`wrSide*`), found by walking up to them or by asking a guide. **Real piece:** `wrStaircase`, a doorway
+with a painted board of names, set against those gable ends at each door. When it arrives Claude cuts it, sizes it
+beside a wizard (a door about 1.1 wizards tall, like `wrChapel`'s) and places it at each `DONS` / `MY_ROOMS` spot in
+`tools/mapgen/wrenford.js`. **Attach** `sprites/ruins/tileset37_source.png` and `tileset48_source.png`.
+
+**Sheet 49, college staircases** · save as `sprites/ruins/tileset49_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). An Oxford-style university town
+in honey-coloured stone, well kept, with blue slate and black ironwork; nothing ruined, no moss. Keep
+every piece in true proportion to the attached sheets' buildings. Loose separate pieces on a flat
+#101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
+shadows touching other pieces. The pieces: four college staircase doorways, each a narrow arched
+doorway in honey stone with a heavy oak door standing half open on a dark stair, a worn stone step,
+and beside it a small painted black board with a row of names in white lettering (shown as tiny
+illegible white lines) under a staircase letter (shown as one bold white mark); one with a
+wrought-iron lamp over the arch, one with wisteria round it, one with a boot-scraper and a bucket,
+one with a stack of books left on the step. Each doorway about 120 px tall, made to stand against the
+end wall of a house; drawn as a flat wall section about 140 px wide with nothing behind it.
+```
 
 #### Gilden, third pass (sheets 35–36)
 

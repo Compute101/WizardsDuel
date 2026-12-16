@@ -729,9 +729,32 @@
    "role": "am_rider",
    "x": 1164.8,
    "y": 2176
+  },
+  {
+   "role": "am_varg_ore",
+   "x": 1689.6,
+   "y": 1356.8
+  },
+  {
+   "role": "am_varg_coal",
+   "x": 1689.6,
+   "y": 1548.8
   }
  ],
  "safe": 1,
- "noStroll": 1,
- "music": "audio/delve/hammer.mp3"
+ "stroll": {
+  "n": 14,
+  "folk": "dwarf"
+ },
+ "music": "audio/delve/hammer.mp3",
+ "greet": [
+  "Stone keep you.",
+  "Mind the ore line!",
+  "Good day, tall one.",
+  "Hammer and hold!",
+  "Fine weather for the mountain.",
+  "Keep clear of the badger pens, wizard.",
+  "You look lost. The Gate is north.",
+  "Ale at the Moot-Hall tonight."
+ ]
 }

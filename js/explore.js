@@ -79,7 +79,7 @@
   // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
   // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
   // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
-  // lone "evil boxers" (his words for halberdier guards: Wrenford's Bulldogs, which he calls boxers; no spill) wander KID_BOXER_MAPS so
+  // lone ruffians (halberdiers gone bad; his "evil boxers", but never called that in the game; no spill) wander KID_BOXER_MAPS so
   // there's something to fight. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set([
@@ -174,6 +174,14 @@
   const DAY_MS = 16 * 60 * 1000;
   let clock = 9 * 60,
     lightMode = 'auto'; // minutes since midnight
+  let days = 0; // whole game days gone by (saved): a companion's lesson counts a week of them
+  const gameMin = () => days * 1440 + clock;
+  // the clock moves on (never back): a day goes by each time it passes midnight
+  function fwd(min) {
+    const t = clock + min;
+    days += Math.floor(t / 1440);
+    clock = t % 1440;
+  }
   function darkness() {
     if (lightMode === 'day') return 0;
     if (lightMode === 'night') return 1;
@@ -265,7 +273,7 @@
     renderTired();
   }
   function addTime(min) {
-    clock = (clock + min) % 1440;
+    fwd(min);
     passAwake(min);
     renderClock();
     renderHp();
@@ -290,7 +298,8 @@
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
     mendTick(mins);
-    clock = (clock + mins) % 1440;
+    fwd(mins);
+    checkStudies();
     awake = 0;
     drainAcc = 0;
     renderHp();
@@ -415,13 +424,15 @@
     wrenford: { name: 'the Wren’s Nest in Wrenford', room: 'wrenInn', map: 'wrenford' }, // the inn's taproom
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
-    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] } // the Front Lines (step 5)
+    camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
-    partner: { homes: ['wrenford'] }
+    partner: { homes: ['wrenford'] },
+    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
@@ -438,7 +449,8 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
-    partner: { fromYear: true, sigs: [] }
+    thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
+    partner: { fromYear: true, sigs: ['spellfist'] } // Spellfist (compSpells, js/explore_year.js); Stand By Me to learn
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
   function compMagic(al) {
@@ -461,6 +473,10 @@
         lessons: 0
       };
     }
+    // a kit's own abilities, for saves from before one existed (Wil / Nell's Spellfist)
+    kit.sigs.forEach(id => {
+      if (!al.magic.sigs.includes(id)) al.magic.sigs.push(id);
+    });
     return al.magic;
   }
   // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
@@ -560,12 +576,15 @@
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
     const H = h && HOMES[h],
       taken = new Set();
-    npcs.forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
       const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
-      if (sp) {
+      if (H.tile) {
+        tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
+        ty = H.tile[1];
+      } else if (sp) {
         tx = Math.floor(sp[0] / T) + H.spot[1] + i;
         ty = Math.floor(sp[1] / T) + H.spot[2];
       } else {
@@ -592,6 +611,29 @@
       }
       delete al.sulk;
       showDialog(al.name, fillTalk(Talk.BACK[al.key] || Talk.BACK.any, al.name), [
+        { label: 'Go on', fn: () => talkWaiting(n) }
+      ]);
+      return;
+    }
+    // studying: not done yet, they stay at it; done, they've learnt it and can come along
+    if (al.study) {
+      if (!studyDone(al)) {
+        showDialog(
+          al.name,
+          al.name +
+            ' looks up from the work. "Not yet, ' +
+            yourName() +
+            '. I\'m not done." (' +
+            studyNote(al) +
+            '.)',
+          [{ label: 'Leave them to it' }]
+        );
+        return;
+      }
+      const what = studyWhat(al),
+        taught = !!al.study.teach;
+      finishStudy(al);
+      showDialog(al.name, al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.', [
         { label: 'Go on', fn: () => talkWaiting(n) }
       ]);
       return;
@@ -724,6 +766,303 @@
     approve(id);
     partyXp(COMP_XP.deed);
   }
+  // ── Lessons (docs/companion-growth-design.md, step 3): a companion who's ready leaves to learn, a week of game
+  // time *and* a day of real time (the user's: both, so seven nights' sleep in a row can't skip it), and waits
+  // where they studied till you come for them; no calling them back early. Self-taught: free, at their own home,
+  // only the next lesson on their path. From a teacher (the lecturers in their college rooms for elements, the
+  // Master of the Schools for the outer rings, Fizzwick for Cleanse): any lesson they're allowed, paid for, at
+  // Wrenford. Every lesson costs its XP and counts toward their level.
+  const STUDY_DAYS = 7;
+  const STUDY_REAL_MS = 24 * 60 * 60 * 1000;
+  // what a teacher charges (placeholders): a lesson on their path, and one off it (the high price)
+  const TEACH_FEE = { path: () => Money.s(15), off: () => Money.c(1) };
+  const ELEMS8 = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
+  // each companion's path of six lessons, in order; a step that lists more than one is the player's choice
+  // ('elem:*' any element they may learn). Wil / Nell's Stand By Me and Clemency's Tide aren't built yet, so
+  // they're passed over until they are (a step whose spells don't exist is skipped).
+  const PATHS = {
+    sylvara: [['entangle'], ['skin'], ['vinewhip'], ['rings'], ['elem:water'], ['elem:*', 'cleanse']],
+    durin: [
+      ['skin'],
+      ['rockfall'],
+      ['stonesoul'],
+      ['rings'],
+      ['elem:water', 'elem:ice'],
+      ['cleanse', 'elem:arcane']
+    ],
+    thessaly: [['enthral'], ['arcaneweave'], ['rings'], ['spellbind'], ['elem:*'], ['cleanse']],
+    partner: [['standbyme'], ['skin'], ['rings'], ['elem:*'], ['cleanse'], ['clemency']]
+  };
+  const sigDefs = al => {
+    const c = chars[al.key] || {};
+    return (c.spells || []).concat(c.compSpells || []);
+  };
+  const bannedFor = al => (chars[al.key] || {}).forbidden || [];
+  // one lesson as {kind, id}: a signature, the hide, Cleanse, the outer rings or an element
+  function lessonOpt(s) {
+    if (s === 'skin' || s === 'cleanse' || s === 'rings') return { kind: s };
+    if (s.startsWith('elem:')) return { kind: 'elem', id: s.slice(5) };
+    return { kind: 'sig', id: s };
+  }
+  function lessonKnown(al, o) {
+    const m = compMagic(al);
+    if (o.kind === 'sig') return m.sigs.includes(o.id);
+    if (o.kind === 'skin') return !!m.skin;
+    if (o.kind === 'cleanse') return !!m.cleanse;
+    if (o.kind === 'rings') return m.rings >= 3;
+    return m.elems.includes(o.id);
+  }
+  // can it be learnt now: built, not barred, not known already
+  function lessonOk(al, o) {
+    if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
+    if (o.kind === 'elem' && bannedFor(al).includes(o.id)) return false;
+    return !lessonKnown(al, o);
+  }
+  // a path step's lessons, 'elem:*' spread out into every element they could learn
+  function stepOpts(al, step) {
+    const out = [];
+    step.forEach(s =>
+      s === 'elem:*' ? ELEMS8.forEach(e => out.push({ kind: 'elem', id: e })) : out.push(lessonOpt(s))
+    );
+    return out;
+  }
+  const sameLesson = (a, b) => a.kind === b.kind && (a.id || '') === (b.id || '');
+  // the next step on their path with something to learn (null at the end of it), and what's on offer there
+  function nextStep(al) {
+    const P = PATHS[al.key] || [],
+      done = compMagic(al).path || [];
+    for (let i = 0; i < P.length; i++) {
+      if (done.includes(i)) continue;
+      const all = stepOpts(al, P[i]);
+      // learnt already (from a teacher, out of order): that step's done
+      if (P[i].some(x => x !== 'elem:*' && lessonKnown(al, lessonOpt(x)))) continue;
+      const opts = all.filter(o => lessonOk(al, o));
+      if (opts.length) return { i, opts };
+    }
+    return null;
+  }
+  const onPath = (al, o) => (PATHS[al.key] || []).some(st => stepOpts(al, st).some(x => sameLesson(x, o)));
+  const upFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function lessonName(al, o) {
+    if (o.kind === 'sig') return (sigDefs(al).find(x => x.id === o.id) || {}).name || o.id;
+    if (o.kind === 'skin') return ((chars[al.key] || {}).skin || {}).name || 'Steelhide';
+    if (o.kind === 'cleanse') return 'Cleanse';
+    if (o.kind === 'rings') return 'the outer rings';
+    return upFirst(o.id) + ' magic';
+  }
+  // set off to study: the XP is spent now, the lesson's learnt when they're done
+  function startStudy(al, o, at, by, fee) {
+    if (fee) purse -= fee;
+    al.xp = (al.xp || 0) - nextLesson(al);
+    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+    allies = allies.filter(x => x !== al);
+    unbelt(al);
+    al.at = at;
+    waiting = waiting.filter(x => x.key !== al.key);
+    waiting.push(al);
+    toast(
+      al.name +
+        ' goes to study ' +
+        lessonName(al, o) +
+        (by ? ' with ' + by : '') +
+        ' at ' +
+        HOMES[at].name +
+        '. Back in a week.'
+    );
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  // how long till they're done: game days and real hours still to go (0 when that part's done)
+  function studyLeft(al) {
+    const S = al.study;
+    if (!S) return null;
+    return {
+      days: Math.max(0, Math.ceil((S.from + STUDY_DAYS * 1440 - gameMin()) / 1440)),
+      hours: Math.max(0, Math.ceil((S.real + STUDY_REAL_MS - Date.now()) / 3600000))
+    };
+  }
+  const studyDone = al => {
+    const L = studyLeft(al);
+    return !!L && !L.days && !L.hours;
+  };
+  // what they're at: a lesson's name, or "teaching Sylvara Fire magic" for a teacher
+  function studyWhat(al) {
+    const S = al.study;
+    if (!S.teach) return lessonName(al, S.o);
+    const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
+    return (p.name || S.teach) + ' ' + lessonName(p, S.o);
+  }
+  function studyNote(al) {
+    const L = studyLeft(al);
+    if (!L) return '';
+    const verb = al.study.teach ? 'teaching ' : 'studying ';
+    if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
+    return (
+      upFirst(verb) +
+      studyWhat(al) +
+      ', back in ' +
+      (L.days ? L.days + (L.days === 1 ? ' day' : ' days') : '') +
+      (L.days && L.hours ? ' and ' : '') +
+      (L.hours ? L.hours + (L.hours === 1 ? ' hour' : ' hours') + ' of real time' : '')
+    );
+  }
+  // a lesson finished: they know it now, and it counts toward their level
+  function finishStudy(al) {
+    if (al.study.teach) {
+      // the teacher: nothing to learn, they're free to come along again
+      delete al.study;
+      save();
+      return;
+    }
+    const o = al.study.o,
+      m = compMagic(al);
+    if (o.kind === 'sig') m.sigs.push(o.id);
+    else if (o.kind === 'skin') m.skin = true;
+    else if (o.kind === 'cleanse') m.cleanse = true;
+    else if (o.kind === 'rings') m.rings = 3;
+    else if (!m.elems.includes(o.id)) m.elems.push(o.id);
+    m.lessons = (m.lessons || 0) + 1;
+    // the path step it belongs to is done (the first one not done that offers it)
+    const P = PATHS[al.key] || [];
+    m.path = m.path || [];
+    const i = P.findIndex((st, j) => !m.path.includes(j) && stepOpts(al, st).some(x => sameLesson(x, o)));
+    if (i >= 0) m.path.push(i);
+    delete al.study;
+    lessonLevel(al);
+    save();
+  }
+  // a toast, once, when someone's lesson is done (after a sleep, on entering a map)
+  function checkStudies() {
+    waiting.forEach(al => {
+      if (al.study && !al.study.told && studyDone(al)) {
+        al.study.told = true;
+        toast(
+          al.name +
+            (al.study.teach ? ' has finished teaching at ' : ' has finished studying at ') +
+            HOMES[al.at].name +
+            '. Go and fetch them.'
+        );
+      }
+    });
+  }
+  // the choices for sending a ready companion off: self-taught at home, the next lesson on their path
+  function lessonChoices(al) {
+    if (!readyToLearn(al) || al.wounded) return [];
+    const nx = nextStep(al);
+    if (!nx) return [];
+    const home = homesOf(al)[0],
+      go = o => ({
+        label: 'Study ' + lessonName(al, o) + ' at ' + HOMES[home].name,
+        fn: () =>
+          showDialog(
+            al.name,
+            al.name +
+              ' would go to ' +
+              HOMES[home].name +
+              ' to learn ' +
+              lessonName(al, o) +
+              " alone: a week there, and a day by your own clock too. You can't call them back before they're done.",
+            [{ label: 'Go and learn it', fn: () => startStudy(al, o, home) }, { label: 'Not now' }]
+          )
+      });
+    if (nx.opts.length === 1) return [go(nx.opts[0])];
+    return [
+      {
+        label: 'Go and learn something new…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'What should ' + al.name + ' learn?',
+            nx.opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // ── Teaching each other (step 4): a companion with you who knows an element, the outer rings, the hide or
+  // Cleanse can teach it to another who's ready to learn; signatures are never taught, so each stays
+  // themselves. Free, any lesson the pupil's allowed (on their path or not), and it counts toward the pupil's
+  // level like any lesson. Both leave for it: they go to the pupil's home for the week (and the real day), and
+  // the teacher can't be brought along till it's done. The teacher's belt goes to the backpack too.
+  function canTeach(t) {
+    if (!isCompanion(t) || t.wounded || t.study) return [];
+    const m = compMagic(t);
+    if (!m) return [];
+    const out = m.elems.map(e => ({ kind: 'elem', id: e }));
+    if (m.rings >= 3) out.push({ kind: 'rings' });
+    if (m.skin) out.push({ kind: 'skin' });
+    if (m.cleanse) out.push({ kind: 'cleanse' });
+    return out;
+  }
+  // what each companion with you could teach this pupil: [{t, o}]
+  function teachersFor(al) {
+    if (!readyToLearn(al) || al.wounded || !compMagic(al)) return [];
+    const out = [];
+    allies
+      .filter(t => t !== al)
+      .forEach(t => canTeach(t).forEach(o => lessonOk(al, o) && out.push({ t, o })));
+    return out;
+  }
+  function teachEachOther(al, t, o) {
+    const home = homesOf(al)[0];
+    startStudy(al, o, home, t.name);
+    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real };
+    allies = allies.filter(x => x !== t);
+    unbelt(t);
+    t.at = home;
+    waiting = waiting.filter(x => x.key !== t.key);
+    waiting.push(t);
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  function learnFromChoices(al) {
+    const opts = teachersFor(al);
+    if (!opts.length) return [];
+    const home = homesOf(al)[0],
+      go = ({ t, o }) => ({
+        label: t.name + ' teaches ' + lessonName(al, o) + (onPath(al, o) ? ' ★' : ''),
+        fn: () =>
+          showDialog(
+            al.name,
+            t.name +
+              ' would go with ' +
+              al.name +
+              ' to ' +
+              HOMES[home].name +
+              ' and teach ' +
+              lessonName(al, o) +
+              ": a week there, and a day by your own clock too. Both leave the party till it's done, and you can't call them back early.",
+            [{ label: 'Go and learn it', fn: () => teachEachOther(al, t, o) }, { label: 'Not now' }]
+          )
+      });
+    return [
+      {
+        label: 'Learn from a friend…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'Who should teach ' + al.name + ', and what? (★ is on their path.)',
+            opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // a teacher's offer (api.teachChoices): what they teach (an element, the outer rings or Cleanse) to each
+  // companion with you who's ready, allowed and doesn't know it
+  function teachChoices(t) {
+    const o = t.elem ? { kind: 'elem', id: t.elem } : t.rings ? { kind: 'rings' } : { kind: 'cleanse' };
+    return allies
+      .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
+      .map(al => {
+        const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
+        return {
+          label: 'Teach ' + al.name + ' ' + lessonName(al, o) + ' (' + Money.short(fee) + ')',
+          disabled: purse < fee,
+          fn: () => startStudy(al, o, 'wrenford', t.who, fee)
+        };
+      });
+  }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
   // notice, each in a short line ("Malachar approves. “Good.”"). At −5 one leaves for home and won't come back
@@ -734,6 +1073,7 @@
   const regardOf = k => regard[k] || 0;
   const regardWord = k => (Talk ? Talk.word(regardOf(k)) : '');
   const nameOfKey = k => {
+    if (GUARDS[k]) return GUARDS[k].name;
     const a = allies.concat(waiting).find(x => x.key === k);
     return a ? a.name : k === 'partner' ? 'your partner' : (chars[k] || {}).name || k;
   };
@@ -858,14 +1198,15 @@
       }
       return;
     }
-    const here = allies.filter(isCompanion);
-    if (!shown || here.length < 2) return;
+    const here = allies.filter(isCompanion),
+      present = here.map(a => a.key).concat(guardsHere() ? ['brask', 'oddny'] : []);
+    if (!shown || present.length < 2) return;
     if ((banterT -= dt) > 0) return;
     banterT = BANTER.every * (0.8 + Math.random() * 0.4);
     const ev = lastEvent && performance.now() - lastEvent.at < BANTER.fresh * 1000 ? lastEvent.tag : null;
     const n = Talk.next(
       {
-        present: here.map(a => a.key),
+        present,
         place: Party ? Party.placeKind(MAP) : 'any',
         after: ev,
         night: darkness() > 0.5
@@ -948,8 +1289,28 @@
   const partyImgs = {};
   // a fighter companion (a hold-warden, your sergeant) has a key of its own and its fighter in `base`
   const bodyKey = al => al.base || al.key;
-  const allyDef = al => (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null;
-  const allyFace = al => (al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg');
+  // Thessaly's bodyguards go everywhere with her: Brask and Oddny walk behind her on the map (not party members:
+  // they fight as her bodyguards, `bodyguards` in characters.json), grumble in the banter and talk when tapped
+  const GUARDS = {
+    brask: {
+      key: 'brask',
+      guard: true,
+      name: 'Brask',
+      sprite: 'sprites/gilden/gd_guard1.png',
+      face: 'portraits/small/gd_guard1.jpg'
+    },
+    oddny: {
+      key: 'oddny',
+      guard: true,
+      name: 'Oddny',
+      sprite: 'sprites/gilden/gd_guard2.png',
+      face: 'portraits/small/gd_guard2.jpg'
+    }
+  };
+  const guardsHere = () => allies.some(a => a.key === 'thessaly');
+  const allyDef = al => (al.guard ? al : (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null);
+  const allyFace = al =>
+    al.guard ? al.face : al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg';
   function allyImg(al) {
     const c = allyDef(al),
       src = c && c.sprite;
@@ -1002,7 +1363,12 @@
       trail.unshift({ x: wiz.x, y: wiz.y });
       if (trail.length > 160) trail.pop();
     }
-    party = allies
+    const walkers = [];
+    allies.forEach(al => {
+      walkers.push(al);
+      if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
+    });
+    party = walkers
       .concat(escort)
       .map(
         al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
@@ -1084,9 +1450,20 @@
       return;
     }
     if (!Party) return;
+    if (al.guard) {
+      // a bodyguard: a grumble about the lady (ExploreParty.GUARD_LINES)
+      sayFace = al.face;
+      const p = party.find(x => x.al === al);
+      talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
+      target = null;
+      showDialog(al.name + ", Thessaly's bodyguard", Party.guardTalk(al.key, { name: yourName() }), [
+        { label: 'Walk on' }
+      ]);
+      return;
+    }
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
-    // ready for a lesson: they say so first (where to learn it comes with step 3)
+    // ready for a lesson: they say so first, and can go off to learn (lessonChoices)
     if (readyToLearn(al) && !al.wounded && Party.ready)
       text = Party.ready(al, { name: yourName() }) + '\n\n' + text;
     sayFace = allyFace(al);
@@ -1100,7 +1477,9 @@
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      (comp ? giftChoices(al) : []).concat([{ label: 'Walk on' }])
+      (comp ? lessonChoices(al).concat(learnFromChoices(al), giftChoices(al)) : []).concat([
+        { label: 'Walk on' }
+      ])
     );
   }
   let found = new Set(),
@@ -1291,6 +1670,7 @@
     findDoors();
     npcs = (data.npcs || []).map(n => Object.assign({}, n));
     placeWaiting(); // companions waiting at their home stand there in person
+    checkStudies(); // a lesson that finished while you were away
     applyRoomState();
     spawnEchoes();
     spawnBands();
@@ -1860,6 +2240,58 @@
     k => 'sprites/folk/peasant_' + k + '.png'
   );
   const GREET = ['Morning!', 'Good day.', 'Afternoon.', 'Lovely day.', 'Mind your step.']; // a map's own `greet` lines replace these
+  // Who walks a map: the peasants, unless its stroll.folk names a crowd here. Each person is a placeholder
+  // (js/placeholders.js) that uses its real art once it's drawn; till then a stand-in sprite, or (`paint`)
+  // a figure painted from the hero creator's bases of that sex (ExploreHero), so the crowd isn't all twins.
+  // `h` is their height against a wizard's (dwarves stand as tall as Durin); `w` how common each one is.
+  const STROLL_FOLK = {
+    dwarf: {
+      h: 0.72,
+      people: [
+        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3 },
+        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2 },
+        { ph: 'am_walk_merchant', paint: 'm', w: 2 },
+        { ph: 'am_walk_carter', paint: 'm', w: 2 },
+        { ph: 'am_walk_wife', paint: 'f', w: 2 },
+        { ph: 'am_walk_crafter', paint: 'f', w: 2 },
+        // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
+        { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
+        { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
+      ]
+    }
+  };
+  const strollCrowd = {}; // folk kind → [{src, w}] once ready (prepStrollFolk)
+  async function prepStrollFolk(kind) {
+    const F = STROLL_FOLK[kind];
+    if (!F || strollCrowd[kind]) return;
+    const PH = window.Placeholders,
+      H = window.ExploreHero;
+    if (PH) await PH.probe(F.people.map(p => p.ph)).catch(() => {});
+    const out = [];
+    for (const p of F.people) {
+      let src = PH && PH.real(p.ph);
+      if (!src && p.paint && H)
+        try {
+          const look = await H.randomHero({ race: 'dwarf', sex: p.paint });
+          src = (await H.def(H.avoidLook(look, hero))).sprite;
+        } catch (e) {
+          console.warn('stroller', p.ph, e);
+        }
+      src = src || p.standIn || 'sprites/folk/hm_smith.png';
+      out.push({ src, w: p.w || 1, h: p.h || F.h });
+    }
+    strollCrowd[kind] = out;
+  }
+  // who walks next: {src, h} (h their height against a wizard's)
+  function strollPick() {
+    const kind = MAP.stroll && MAP.stroll.folk,
+      L = kind && strollCrowd[kind];
+    if (!L || !L.length)
+      return { src: STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)], h: 1 };
+    let q = Math.random() * L.reduce((a, p) => a + p.w, 0);
+    for (const p of L) if ((q -= p.w) < 0) return p;
+    return L[0];
+  }
   let strollers = [],
     strollT = 0;
   function nearestRoad(x, y) {
@@ -1884,7 +2316,8 @@
     return doors.filter(d => (!d.spec || !d.spec.fixed) && d.x < mx);
   }
   function newStroller(atDoor) {
-    const ds = strollDoors();
+    const ds = strollDoors(),
+      who = strollPick();
     let x,
       y,
       door = null;
@@ -1900,14 +2333,14 @@
     const s = {
       x,
       y,
-      img: imgOf(STROLL_SPRITES[Math.floor(Math.random() * STROLL_SPRITES.length)]),
+      img: imgOf(who.src),
       face: Math.random() < 0.5 ? 1 : -1,
       walk: Math.random() * 6,
       moving: false,
       path: null,
       wait: Math.random() * 2,
       speed: STROLL.speed[0] + Math.random() * (STROLL.speed[1] - STROLL.speed[0]),
-      h: WIZ_H * (0.92 + Math.random() * 0.1),
+      h: WIZ_H * who.h * (0.92 + Math.random() * 0.1),
       home: null,
       fade: atDoor ? 0 : 1,
       greet: null,
@@ -1926,23 +2359,37 @@
     const mx = strollMax();
     strollRoads = roadList.filter(r => (r % COLS) * T + T / 2 < mx);
     if (!strollRoads.length) return;
-    const n = Math.round(strollN() * (1 - darkness()));
+    strollDark = darkness();
+    const n = strollWant();
     for (let i = 0; i < n; i++) strollers.push(newStroller(false));
   }
+  // how many should be out: all by day, none once it's properly dark (indoors by about half past seven,
+  // out again from about a quarter to six); the old 1 − darkness left some walking about well into the night
+  const strollWant = () => Math.round(strollN() * Math.max(0, Math.min(1, 1 - darkness() * 1.6)));
+  const STROLL_HOME_MS = 20000; // one still out this long after being sent home slips away (fades out)
+  let strollDark = 0; // darkness when the crowd was last counted: a jump (sleep, a story's clock) recounts at once
   function updateStrollers(dt) {
     if (!strolls() || !strollRoads.length) {
       strollers = [];
       return;
     }
     // how many should be out: fewer as the light goes; the extra ones head home, new ones come out of doors
+    if (Math.abs(darkness() - strollDark) > 0.3 && !(FieldB && FieldB.active())) {
+      spawnStrollers(); // the clock jumped (a night's sleep, a story's evening): the street as it should be now
+      return;
+    }
     strollT -= dt;
     if (strollT <= 0) {
       strollT = 1.5 + Math.random() * 2;
-      const want = Math.round(strollN() * (1 - darkness())),
+      strollDark = darkness();
+      const want = strollWant(),
         out = strollers.filter(s => !s.home);
-      if (out.length > want) {
-        const s = out[Math.floor(Math.random() * out.length)],
+      // everyone over the count heads home at once (one at a time left the street busy long after dark)
+      for (let k = out.length - want; k > 0; k--) {
+        const s = out.splice(Math.floor(Math.random() * out.length), 1)[0],
           ds = strollDoors();
+        s.homeBy = performance.now() + STROLL_HOME_MS;
+        s.speed *= 1.3; // hurrying home
         if (ds.length) {
           const d = ds.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
           s.home = d;
@@ -1952,10 +2399,16 @@
           s.path.push({ x: d.x, y: d.y });
           s.wait = 0;
         } else s.home = { x: s.x, y: s.y };
-      } else if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
+      }
+      if (out.length < want && !(FieldB && FieldB.active())) strollers.push(newStroller(true));
     }
     const now = performance.now();
     for (const s of strollers) {
+      if (s.home && now > s.homeBy) {
+        s.fade -= dt * 1.5; // too far from a door: slips away down a side lane
+        if (s.fade <= 0) s.gone = true;
+        continue;
+      }
       s.fade = Math.min(1, s.fade + dt * 1.5);
       if (s.greet && now - s.greetAt > 2600) s.greet = null;
       const dw = Math.hypot(wiz.x - s.x, (wiz.y - s.y) * 1.3);
@@ -2333,6 +2786,7 @@
           hp: x.hp,
           wizard: x.wizard,
           known: allyKnownFor(x),
+          comp: isCompanion(x),
           ...beltSeat(x),
           grow: isCompanion(x) ? x.level || 0 : 0
         })),
@@ -2485,7 +2939,9 @@
       : party
         ? 'A rival crew!'
         : a.e.kid
-          ? 'Evil boxers!'
+          ? groups.length > 1
+            ? 'Ruffians!'
+            : 'A ruffian!' // the boy calls them evil boxers; in the game they're ruffians
           : groups.length > 1
             ? groups.length + ' Echo groups close in!'
             : 'Echoes!';
@@ -2868,7 +3324,7 @@
       cleared[MAP.id + ':' + a.e.id] = Date.now();
       actors = actors.filter(x => x !== a);
       purse += KID_BOXER_PAY;
-      toast('⚔️ Knocked down! +' + Money.say(KID_BOXER_PAY));
+      toast('⚔️ The ruffian is knocked down! +' + Money.say(KID_BOXER_PAY));
       grace = ECHO.grace;
     } else if (won) {
       cleared[MAP.id + ':' + a.e.id] = Date.now();
@@ -2997,6 +3453,7 @@
     remnant: 'Enter the Remnant Library',
     lab: 'Enter the Warded Laboratory',
     lectures: 'Enter the Examination Schools',
+    tutorRooms: "Up Staircase III (Dr Penhallow's rooms)",
     wenna: "Knock at Wenna's Bakehouse",
     lamplighter: "Knock at the Lamplighter's House",
     thaneHall: 'Enter the Great Gate'
@@ -3065,7 +3522,9 @@
     objs = objs.filter(o => !o.yearDoor);
     bridges = bridges.filter(o => !o.yearDoor);
     if (Year)
-      for (const d of isKid() ? [] : Year.doors(folkApi)) {
+      for (const d of isKid()
+        ? []
+        : Year.doors(folkApi).concat(window.ExploreColleges ? ExploreColleges.doors(folkApi) : [])) {
         const mark = {
           kind: 'trapdoor',
           x: d.x,
@@ -3076,7 +3535,7 @@
           scale: d.scale || 0.45, // big enough to spot from across a square
           yearDoor: true
         };
-        if (rects.trapdoor) {
+        if (rects.trapdoor && !d.noMark) {
           loadAtlas(rects.trapdoor[4]); // its sheet isn't one the map itself uses, so it was never drawn
           objs.push(mark);
           bridges.push(mark);
@@ -3587,6 +4046,10 @@
     },
     mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
+    spillOf: e => spill[e] || 0,
+    takeSpillOf: (e, n) => {
+      spill[e] = Math.max(0, (spill[e] || 0) - n);
+    },
     addSpill: (e, n) => {
       spill[e] = (spill[e] || 0) + n;
     },
@@ -3634,7 +4097,7 @@
     // a story sets the clock (the night watch, the finale at 22:00): a quest night, so it counts as if you'd
     // rested in the day: no hours awake are added, and you start it fresh
     setClock: m => {
-      clock = ((m % 1440) + 1440) % 1440;
+      fwd((((m - clock) % 1440) + 1440) % 1440);
       awake = Math.min(awake, 2 * 60);
       drainAcc = 0;
       renderClock();
@@ -3717,7 +4180,9 @@
     allies: () => allies,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
-    compXp: n => partyXp(n), // a quest done: XP to the companions with you (40–150 by its size)
+    compXp: n => partyXp(n),
+    // a teacher's lessons for the companions with you (step 3): {elem} / {rings} / {cleanse}, and who
+    teachChoices: t => teachChoices(t), // a quest done: XP to the companions with you (40–150 by its size)
     approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
     regard: key => regardOf(key),
     bodies: () => wizKeys[wizIdx] === 'hero',
@@ -3770,6 +4235,19 @@
     },
     wizPos: () => ({ x: wiz.x, y: wiz.y, face: wiz.face, glow: wizGlow }),
     passTime: m => addTime(m),
+    // fade to black, do fn (time passing off stage: a tutorial's hour), hold, fade back in
+    fadeThrough: (fn, ms) =>
+      fade(true).then(
+        () =>
+          new Promise(res =>
+            setTimeout(() => {
+              if (fn) fn();
+              fade(false);
+              res();
+            }, ms || 600)
+          )
+      ),
+    dialogOpen: () => !el.say.hidden,
     sleep: f => {
       const t = sleep(
         typeof f === 'string'
@@ -3824,8 +4302,11 @@
       const n = npcs.find(x => x.role === role && present(x));
       return n ? { x: n.x, y: n.y } : null;
     },
+    // a fixed room's door by its type, or a story door by its id (js/explore_colleges.js: 'don_fire')
     doorPos: type => {
-      const d = doors.find(x => x.spec && x.spec.fixed === type);
+      const d =
+        doors.find(x => x.spec && x.spec.fixed === type) ||
+        doors.find(x => x.spec && String(x.spec.id).endsWith('#' + type));
       return d ? { x: d.x, y: d.y } : null;
     },
     showWay: o => showWay(o),
@@ -3842,7 +4323,63 @@
     setEscort: list => {
       escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
     },
-    wizPos0: () => ({ x: wiz.x, y: wiz.y })
+    wizPos0: () => ({ x: wiz.x, y: wiz.y }),
+    // the street tile nearest a point (outdoors; a free tile indoors): somewhere a quest's person or Echo can
+    // stand that you can walk to (js/explore_colleges.js, the lecturers' quests)
+    streetNear: (x, y) => {
+      if (!MAP.interior) {
+        if (!roadSet) roadsOf();
+        let best = null,
+          bd = 1e9;
+        for (const r of roadList) {
+          const cx = (r % COLS) * T + T / 2,
+            cy = Math.floor(r / COLS) * T + T / 2,
+            d = Math.hypot(cx - x, cy - y);
+          if (d < bd && !blocked(cx, cy)) {
+            bd = d;
+            best = { x: cx, y: cy };
+          }
+        }
+        if (best) return best;
+      }
+      const f = freeTile(Math.floor(x / T), Math.floor(y / T), new Set());
+      return { x: (f.tx + 0.5) * T, y: (f.ty + 0.5) * T };
+    },
+    // where a piece stands on this map: the one matching `test` (a kind or lore regex) nearest (nx, ny)
+    findObj: (test, nx, ny) => {
+      let best = null,
+        bd = 1e9;
+      for (const o of objs) {
+        if (!(test.test(o.kind) || (o.lore && test.test(o.lore)))) continue;
+        const d = nx == null ? 0 : Math.hypot(o.x - nx, o.y - ny);
+        if (d < bd) {
+          bd = d;
+          best = o;
+        }
+      }
+      return best ? { x: best.x, y: best.y, kind: best.kind } : null;
+    },
+    // a quest's thing on the ground (a chalk circle, a basket of apples): inspected like any lore, and
+    // handed to the quest's own inspect (lore 'dq:<id>'); it never blocks the way. Gone with the map.
+    addProp: ({ id, kind, x, y, title, text, scale, decal }) => {
+      const k = 'dq:' + id;
+      if (!rects[kind] || objs.some(o => o.lore === k)) return;
+      MAP.lore = MAP.lore || {};
+      MAP.lore[k] = [title, text];
+      loadAtlas(rects[kind][4]);
+      const o = { kind, x, y, id: k, lore: k, scale, decal: !!decal, dq: true };
+      if (decal) {
+        o.fb = [{ x: x - 34, y: y - 40, w: 68, h: 44 }];
+        bridges.push(o);
+      } else o.lb = [{ x: x - 22, y: y - 26, w: 44, h: 26 }];
+      objs.push(o);
+    },
+    dropProp: id => {
+      const o = objs.find(x => x.lore === 'dq:' + id);
+      if (!o) return;
+      removeObj(o);
+      bridges = bridges.filter(x => x !== o);
+    }
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
   // in (the University's healers see to that); nothing is lost on a defeat
@@ -4117,7 +4654,7 @@
       wasRunning: running,
       wasBusy: busy,
       prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
-      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, days, awake } : null,
       world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
     };
     if (worldOpen) {
@@ -4241,6 +4778,7 @@
       saveOwner = A.keep.saveOwner;
       vit = A.keep.vit;
       clock = A.keep.clock;
+      days = A.keep.days;
       awake = A.keep.awake;
       wizIdx = A.keep.wizIdx;
     } else if (A.prev) {
@@ -4596,6 +5134,7 @@
       );
       return;
     }
+    if (isKid() && window.ExploreRoad && ExploreRoad.kidTalk && ExploreRoad.kidTalk(n, folkApi)) return; // the inns' junior games
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: '👋 Bye!' }
@@ -4712,7 +5251,9 @@
                 '"Hollowmere? I walk out there some nights. Old habits. They never see me, but the lamps get lit." He looks pleased. "Somebody has to."',
                 []
               )
-          }
+          },
+          // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
+          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : [])
         ]
       );
       return;
@@ -4822,7 +5363,8 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      return lv ? Math.round(chars[a.key].hp * lv.hp) : chars[a.key].hp;
+      const base = chars[a.key].hp;
+      return lv ? Math.round(base * lv.hp) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];
@@ -5241,11 +5783,11 @@
       h += `<div class="iv-lab"><span>Waiting for you</span></div>`;
       h += waiting
         .map((a, i) => {
-          const here = atHome(a),
+          const here = atHome(a) && !a.study,
             room = allies.length < MAX_ALLIES;
           return (
-            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
-            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}${a.study ? '<br>' + esc(studyNote(a)) + (studyDone(a) ? ': talk to them there' : '') : ''}</small></span>` +
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.study ? 'Talk to them where they’re studying' : a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
           );
         })
         .join('');
@@ -5783,6 +6325,8 @@
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
+      if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
+      if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       setupMap(data);
       prefetchAround(data);
       {
@@ -5816,6 +6360,7 @@
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
+        if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
       }
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
@@ -5868,6 +6413,7 @@
           spill,
           cleared,
           clock: Math.round(clock),
+          days,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
@@ -5932,6 +6478,7 @@
     spill = s.spill || {};
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
+    days = s.days || 0;
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     mending = s.mending || {};
@@ -6098,11 +6645,13 @@
       ':' +
       (m < 10 ? '0' : '') +
       m +
-      (up >= AWAKE.drain
-        ? ', exhausted: it will cost you HP'
-        : up >= AWAKE.tired
-          ? ', too tired to cast'
-          : '')
+      (isKid()
+        ? ''
+        : up >= AWAKE.drain
+          ? ', exhausted: it will cost you HP'
+          : up >= AWAKE.tired
+            ? ', too tired to cast'
+            : '')
     );
   };
   const kidBarredLoc = l => isKid() && (l.id === 'corvanthe' || (!!l.map && kidBarredMap(l.map)));
@@ -6116,6 +6665,9 @@
     if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
     worldMode = mode;
     worldOpen = true;
+    worldZoom = 1;
+    worldPtrs.clear();
+    worldDrag = null;
     inkStart = new Map(); // a drawing cut short starts again
     keys.clear();
     target = null;
@@ -6437,7 +6989,13 @@
       return;
     }
     // an inn on the road: you come in at the side you came from
-    const spawn = stop.kind === 'inn' ? (from && from.x < stop.x ? 'west' : 'east') : stop.spawn;
+    // (a town with several roads in names the gate for each: `arrive` in maps/world.json)
+    const spawn =
+      stop.kind === 'inn'
+        ? from && from.x < stop.x
+          ? 'west'
+          : 'east'
+        : (from && stop.arrive && stop.arrive[from.id]) || stop.spawn;
     worldBusy = true;
     fade(true).then(() => {
       worldBusy = false;
@@ -6700,14 +7258,19 @@
   // The parchment (world.w × world.h) is drawn at the scale WORLD_VIEW of it would fit the screen, so it's
   // bigger than the screen: drag it (or wheel it) about. worldView is the world point at the screen's centre.
   let worldView = null,
-    worldDrag = null;
+    worldDrag = null,
+    worldZoom = 1; // × the usual fit: pinch, wheel or the + / − buttons; reset each time the map opens
+  const WORLD_ZOOM_MAX = 2.5,
+    worldPtrs = new Map(); // fingers down on the map, for the pinch
   const worldDims = () => [world.w || 1000, world.h || 700];
   const WORLD_VIEW = [800, 560]; // how much of the parchment fills the screen (the rest scrolls)
   function worldFit() {
     const w = el.worldCv.clientWidth,
       h = el.worldCv.clientHeight,
       [WW, WH] = worldDims();
-    const s = Math.max(Math.min(w / WORLD_VIEW[0], h / WORLD_VIEW[1]), Math.min(w / WW, h / WH));
+    const base = Math.max(Math.min(w / WORLD_VIEW[0], h / WORLD_VIEW[1]), Math.min(w / WW, h / WH)),
+      sMin = Math.min(w / WW, h / WH),
+      s = Math.max(sMin, Math.min(base * WORLD_ZOOM_MAX, base * worldZoom));
     if (!worldView) worldView = { cx: WW / 2, cy: WH / 2 };
     const axis = (len, full, c) => {
       const m = full * s;
@@ -6722,34 +7285,96 @@
     worldView.cx = Math.max(f.w / 2 / f.s, Math.min(WW - f.w / 2 / f.s, worldView.cx - dx / f.s));
     worldView.cy = Math.max(f.h / 2 / f.s, Math.min(WH - f.h / 2 / f.s, worldView.cy - dy / f.s));
   }
+  // zoom by `k` about a point on screen (client px), keeping the parchment under it still
+  function worldZoomAt(k, cx, cy) {
+    const f0 = worldFit(),
+      b = el.worldCv.getBoundingClientRect(),
+      sx = cx == null ? f0.w / 2 : cx - b.left,
+      sy = cy == null ? f0.h / 2 : cy - b.top,
+      px = (sx - f0.ox) / f0.s,
+      py = (sy - f0.oy) / f0.s;
+    const base = f0.s / worldZoom,
+      [WW, WH] = worldDims(),
+      sMin = Math.min(f0.w / WW, f0.h / WH);
+    worldZoom = Math.max(sMin / base, Math.min(WORLD_ZOOM_MAX, worldZoom * k));
+    const s = Math.max(sMin, Math.min(base * WORLD_ZOOM_MAX, base * worldZoom));
+    worldView.cx = px - (sx - f0.w / 2) / s;
+    worldView.cy = py - (sy - f0.h / 2) / s;
+    worldPan(0, 0);
+  }
   function worldDown(e) {
-    worldDrag = { x: e.clientX, y: e.clientY, moved: false };
+    worldPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       el.worldCv.setPointerCapture(e.pointerId);
     } catch (_) {}
+    if (worldPtrs.size === 1) worldDrag = { x: e.clientX, y: e.clientY, moved: false };
+    else {
+      // a second finger: a pinch, never a tap
+      const [p, q] = [...worldPtrs.values()];
+      worldDrag = {
+        pinch: Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        x: (p.x + q.x) / 2,
+        y: (p.y + q.y) / 2,
+        moved: true
+      };
+    }
   }
   function worldMove(e) {
+    if (!worldPtrs.has(e.pointerId)) return;
+    worldPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!worldDrag) return;
+    if (worldPtrs.size >= 2 && worldDrag.pinch) {
+      const [p, q] = [...worldPtrs.values()],
+        d = Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        mx = (p.x + q.x) / 2,
+        my = (p.y + q.y) / 2;
+      worldPan(mx - worldDrag.x, my - worldDrag.y);
+      worldZoomAt(d / worldDrag.pinch, mx, my);
+      worldDrag.pinch = d;
+      worldDrag.x = mx;
+      worldDrag.y = my;
+      return;
+    }
     const dx = e.clientX - worldDrag.x,
       dy = e.clientY - worldDrag.y;
-    if (!worldDrag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!worldDrag.moved && Math.hypot(dx, dy) < 8) return;
     worldDrag.moved = true;
     worldPan(dx, dy);
     worldDrag.x = e.clientX;
     worldDrag.y = e.clientY;
   }
   function worldUp(e) {
+    if (!worldPtrs.has(e.pointerId)) return;
+    worldPtrs.delete(e.pointerId);
     const d = worldDrag;
+    if (worldPtrs.size === 1) {
+      // one finger left after a pinch: carry on dragging from it, no tap
+      const [p] = [...worldPtrs.values()];
+      worldDrag = { x: p.x, y: p.y, moved: true };
+      return;
+    }
+    if (worldPtrs.size) return;
     worldDrag = null;
-    if (d && !d.moved) worldClick(e);
+    if (d && !d.moved && !d.pinch) worldClick(e);
+  }
+  function worldCancel(e) {
+    worldPtrs.delete(e.pointerId);
+    if (!worldPtrs.size) worldDrag = null;
   }
   function worldClick(e) {
-    const p = worldXY(e);
+    const p = worldXY(e),
+      f = worldFit();
     let best = null,
-      bd = 40;
+      bd = Math.max(40, 30 / f.s); // at least a fingertip on screen
     for (const l of world.locations) {
       if (!visible(l)) continue;
-      const d = Math.hypot(l.x - p.x, l.y - p.y);
+      let d = Math.hypot(l.x - p.x, l.y - p.y);
+      // its name counts too (laid out as in drawWorld)
+      const sz = l.kind === 'city' ? 22 : l.kind === 'inn' ? 15 : l.kind === 'port' ? 23 : 20,
+        ly = l.y + (l.labelDy != null ? l.labelDy : l.kind === 'city' ? 60 : 30),
+        lx = l.x + (l.labelDx || 0),
+        hw = (l.name.length * sz * 0.5) / 2 + 6;
+      if (Math.abs(p.x - lx) <= hw && p.y >= ly - sz - 6 && p.y <= ly + 8) d = Math.min(d, 10);
       if (d < bd) {
         bd = d;
         best = l;
@@ -7122,7 +7747,7 @@
     <div class="ex-toast" id="ex-toast" hidden></div>
     <div class="ex-world" id="ex-world" hidden>
       <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
-      <canvas id="ex-world-cv"></canvas>
+      <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
         <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button></div></div>
     </div>
@@ -7199,17 +7824,20 @@
     el.worldCv.addEventListener('pointerdown', worldDown);
     el.worldCv.addEventListener('pointermove', worldMove);
     el.worldCv.addEventListener('pointerup', worldUp);
-    el.worldCv.addEventListener('pointercancel', () => {
-      worldDrag = null;
-    });
+    el.worldCv.addEventListener('pointercancel', worldCancel);
+    el.worldCv.addEventListener('lostpointercapture', worldCancel);
     el.worldCv.addEventListener(
       'wheel',
       e => {
         e.preventDefault();
-        worldPan(-(e.shiftKey ? e.deltaY : e.deltaX), e.shiftKey ? 0 : -e.deltaY);
+        // the wheel (or a trackpad pinch) zooms about the pointer; with Shift it scrolls
+        if (e.shiftKey) worldPan(-e.deltaY, -e.deltaX);
+        else worldZoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
       },
       { passive: false }
     );
+    $('#ex-world-zin').onclick = () => worldZoomAt(1.4);
+    $('#ex-world-zout').onclick = () => worldZoomAt(1 / 1.4);
     el.worldCv.style.touchAction = 'none';
     el.night.onclick = () => {
       lightMode = { auto: 'day', day: 'night', night: 'auto' }[lightMode];
@@ -7553,6 +8181,8 @@
     graduate(pool.slice(0, 3));
     Object.assign(quests.wren || (quests.wren = {}), {
       stage: 2,
+      // a college of its own (js/explore_colleges.js), as if chosen at matriculation
+      college: ['founders', 'orrin', 'lantern'][Math.floor(Math.random() * 3)],
       finals: true,
       library: true,
       lab: true,
@@ -7564,6 +8194,7 @@
     Object.assign(quests.forest || (quests.forest = {}), { asked: true });
     found.add('moriquende');
     save();
+    if (MAP && MAP.id === 'wrenford') findDoors(); // your rooms and the lecturers' (js/explore_colleges.js)
     toast(
       hero.name +
         ', a graduate of ' +
@@ -7948,8 +8579,10 @@
     const L = loreOf(o);
     if (!L) return;
     setSayFace(null);
+    // a college's lore says so if it's yours (js/explore_colleges.js)
+    const L1 = L[1] + (window.ExploreColleges ? ExploreColleges.loreNote(o.lore, folkApi) : '');
     el.say.querySelector('.ex-say-name').textContent = L[0];
-    el.say.querySelector('.ex-say-text').textContent = L[1];
+    el.say.querySelector('.ex-say-text').textContent = L1;
     const R = (REST[MAP.id] || {})[o.lore],
       key = wizKeys[wizIdx];
     el.say.querySelectorAll('.ex-rest,.ex-choice').forEach(b => b.remove());
@@ -7979,7 +8612,7 @@
     }
     el.say.hidden = false;
     el.hint.classList.add('fade');
-    paginateSay(L[1]);
+    paginateSay(L1);
   }
   // at a door, the building (or the lamp or statue by it) can still be inspected: the second button, or Q
   function lookAtDoor() {
@@ -8291,18 +8924,29 @@
     }
   }
   // ── close-up zoom: on top of the fitted view (baseZoom, the most usable, and the default), so people
-  // can be seen more clearly. 🔍 / Z steps through ZOOM_STEPS, the mouse wheel and a pinch zoom freely
-  // between 1 and ZOOM_MAX; it eases there (zoomMul → zoomGoal). Remembered on this device.
-  const ZOOM_STEPS = [1, 1.5, 2.1],
-    ZOOM_MAX = 2.4;
+  // can be seen more clearly. 🔍 / Z steps through zoomSteps(), the mouse wheel and a pinch zoom freely
+  // between 1 and zoomMax(); it eases there (zoomMul → zoomGoal). Remembered on this device.
+  // The limit is set by how big a person is drawn, not a fixed multiple of the fitted view: the user wanted
+  // to get right up close to the sprites (×2.4 left a person about a seventh of a phone's height). At the
+  // limit a person stands CLOSE_MAX of the screen's height.
+  const CLOSE_MAX = 0.6;
+  const zoomMax = () => Math.max(2.4, (Math.max(1, vh) * CLOSE_MAX) / WIZ_H / (baseZoom || 1));
+  function zoomSteps() {
+    // ×1, ×1.5, ×2.1, then ×1.7 a step up to the limit
+    const out = [1, 1.5, 2.1],
+      max = zoomMax();
+    for (let z = 2.1 * 1.7; z < max - 0.3; z *= 1.7) out.push(z);
+    out.push(max);
+    return out;
+  }
   let zoomMul = 1,
     zoomGoal = 1,
     zoomT = 0;
   try {
-    zoomGoal = zoomMul = Math.max(1, Math.min(ZOOM_MAX, +localStorage.getItem('wd-explore-zoom') || 1));
+    zoomGoal = zoomMul = Math.max(1, Math.min(12, +localStorage.getItem('wd-explore-zoom') || 1));
   } catch (e) {}
   function setZoom(z, now) {
-    zoomGoal = Math.max(1, Math.min(ZOOM_MAX, z));
+    zoomGoal = Math.max(1, Math.min(zoomMax(), z));
     if (now) zoomMul = zoomGoal;
     try {
       localStorage.setItem('wd-explore-zoom', zoomGoal.toFixed(2));
@@ -8310,7 +8954,7 @@
     renderZoom();
   }
   function stepZoom() {
-    setZoom(ZOOM_STEPS.find(z => z > zoomGoal + 0.05) || 1);
+    setZoom(zoomSteps().find(z => z > zoomGoal + 0.05) || 1);
   }
   function renderZoom() {
     if (el && el.zoom) {
@@ -8320,9 +8964,25 @@
   }
   // ── a close-up while you talk: the camera eases in on you and whoever you're talking to (talkFocus, set
   // by inspect() / meetBand), framed above the dialog box, and back out when the box closes. It never
-  // changes your own zoom setting: it's TALK_ZOOM × the fitted view (at least TALK_ABS), or yours if that's closer.
+  // changes your own zoom setting. It closes in until the two of you stand about TALK_PERSON of the screen's
+  // height (the user wanted to see who they're talking to close up), as far as both still fit across the
+  // screen and above the box; never further out than TALK_ZOOM × the fitted view (at least TALK_ABS drawn size).
   const TALK_ZOOM = 2,
-    TALK_ABS = 1.7; // ×2 on your view, and at least 1.7 drawn size (phones start at 0.62)
+    TALK_ABS = 1.7,
+    TALK_PERSON = 0.34;
+  function talkGoal() {
+    const f = talkFocus,
+      dx = Math.abs(f.x - wiz.x),
+      dy = Math.abs(f.y - wiz.y),
+      ph = WIZ_H * (MAP.people || 1);
+    const fit = Math.min(
+      (vh * TALK_PERSON) / ph, // a person this share of the screen's height
+      (vw * 0.86) / (dx + ph * 0.9), // both across the screen
+      (vh * 0.5) / (dy + ph * 1.1) // both above the box
+    );
+    const old = baseZoom * Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom));
+    return Math.max(old, fit) / baseZoom;
+  }
   let talkFocus = null,
     talkLast = null,
     talkBlend = 0;
@@ -8342,11 +9002,7 @@
       if (!sc) sceneLast = null;
     }
     if (sceneBlend > 0.998 && sc) sceneBlend = 1;
-    const goal = sc
-      ? sc.zoom / baseZoom
-      : talkFocus
-        ? Math.max(zoomGoal, Math.min(3, Math.max(TALK_ZOOM, TALK_ABS / baseZoom)))
-        : zoomGoal; // phones start further out
+    const goal = sc ? sc.zoom / baseZoom : talkFocus ? talkGoal() : Math.min(zoomGoal, zoomMax());
     zoomMul += (goal - zoomMul) * Math.min(1, dt * 6);
     if (Math.abs(goal - zoomMul) < 0.002) zoomMul = goal;
     zoom = baseZoom * zoomMul;
@@ -8892,7 +9548,7 @@
     if (MAP) {
       if (!busy && !worldOpen) {
         const m = (dt * 1000 * 1440) / DAY_MS;
-        clock = (clock + m) % 1440;
+        fwd(m);
         passAwake(m);
       }
       // one bad frame must not stop the loop: with no next frame the map freezes for good (a lecture
@@ -9389,6 +10045,7 @@
       };
     },
     _pass: m => addTime(m),
+    _world: mode => openWorld(mode || 'travel'), // tests: open the world map
     _travel: (id, inn) => {
       if (!worldOpen) openWorld('travel');
       worldSel = locById(id);

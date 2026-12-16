@@ -654,6 +654,62 @@ enough that its founders (the scholars who were away on the day) still teach the
 rung for the dead every night, and the grief is still raw, which is what the villain runs on. Mages
 live long (the intro says so), so the Fellows haven't aged much since.
 
+### Tutorials
+
+Once a term you and your partner see Dr Penhallow in her rooms (Staircase III, Founders' Quad): a short
+cutscene, not a task. A little talk with a choice or two (they change only what's said), a piece of
+lore, "Right. Let's get to the work.", and an hour later you come down with next term's essay title.
+Michaelmas: the Statutes of Caution, and why partners are opposites (each can always undo the other's
+working: the third Statute in a gown). Hilary: what spill is (the thread that comes away when an Echo
+is unwoven, or only magic?), and Dr Ashgrove asking whether anyone kept Orrin's papers. Trinity: the
+Word going out through the city like a wheel, and the partner asking whether it could be undone.
+**Reading round the essay** (optional; chosen over a graded reading list, which the user worried could
+be boring): if you've read a Remnant or Cabinet book that fits the essay title, the next tutorial has a
+few lines about it (`READING` in `js/explore_year.js`, the first that fits; nothing if none). Michaelmas:
+the Statutes with Commentary (the angry margin note is hers), Orrin's letter, or anything from the
+Cabinet. Hilary ("None that cannot be undone"): Orrin's letter, On Opposites (your partner as proof),
+the Commentary, the Founding minutes. Trinity ("Is spill a commodity, or a remains?"): the Roll of the
+Absent (Clemency is in volume nine), On Echoes, Stone and Spill, On Quintessence. Built: `TUTORIALS`.
+
+### Colleges
+
+The user: at Oxford your college was a big part of who you were, so every scholar has one, and so do
+you. Four colleges (`js/explore_colleges.js`, `COLLEGES`): **Founders'** (the first, the bell for the
+dead, Dr Penhallow's), **Orrin** (careful and insufferable, by the bridge), **Lantern** (the newest,
+Wrenford's own, the workshop to come) and **All Absent** (Fellows only, elected to remember).
+
+| College | Members |
+|---|---|
+| Founders' | Dr Penhallow, Professor Thorley, Canon Marrow, the Head Porter, Professor Rime (Ice), Dr Barrow (Earth), Corin, Rook |
+| Orrin | Mr Quill, the Master of the Schools, Dr Nightingale (Arcane), Miss Wells (Water), Marigold, Aurelia |
+| Lantern | Dr Wrexley, the Master of the Laboratory, Dr Pyle (Fire), Dr Fulmer (Lightning), Isla, Ponder |
+| All Absent | Dr Ashgrove, Dr Crowe (Dark), Professor Drift (Air) |
+
+Your college is chosen when you matriculate (or sit Finals): Dr Penhallow asks which has offered you a
+place (Founders', Orrin or Lantern), and an older save is asked the next time you speak to her. Your
+tutorial partner is in your college. Every scholar's name carries their college ("Mr Quill, Orrin"),
+the first time you speak to each one says something about your college and theirs, a college's own
+lore says "Your college", and your rooms are up a staircase in its quad: a free bed. **The lecturers
+after graduation:** each of the eight is in their rooms in their college (Founders' and Orrin and All
+Absent's quads, Lantern's), with talk about their element's district of Corvanthe and one commission
+(4 spill of their element for 30 shillings). The guides point the way to your rooms and to theirs.
+Wanted: a college staircase doorway piece (the doors are unmarked for now).
+
+
+#### The lecturers' errands (built)
+After a lecturer's commission (4 spill of their element), each has one errand in their outer district of Corvanthe, themed on them, the user's list of kinds spread across the eight:
+| Lecturer | District | Errand | Kind |
+|---|---|---|---|
+| Dr Pyle (Fire) | Cindergate | The Ember Lens: Kiln Hartop's gleaner gang at the old camp has his predecessor Dr Septimus Blaise's lens | a gleaner gang with a relic (buy, barter, a Lantern member's word, or fight) |
+| Professor Drift (Air) | the Heights | The Last Page: Dr Euphemia Vantage's last page whirls in an Air Echo by the weathervane | retrieve a manuscript |
+| Dr Fulmer (Lightning) | Spirewatch | Catch a Bolt: a ward in his chalk circle by the fallen bell holds a bolt that writes glyphs (a name, repeated) | a ritual in the ruins |
+| Dr Nightingale (Arcane) | the Collegium | The Borrowed Thesis: his student Imelda Lisle has read in the Collegium Library for eleven years, and lights its lamps | talk to someone studying there |
+| Miss Wells (Water) | the Drowned Quarter | The Ferryman's Echo: hail the ferry; nobody gets in, so bottle him | capture an Echo |
+| Dr Barrow (Earth) | the Quarry Ward | The Waking Stone: a listening ward at the stone yard wakes the stone, then sack it | a ritual, then a capture |
+| Professor Rime (Ice) | Frostmarket | An Apple from Frostmarket: leave a penny, or take one and fight the market | something to fetch, with a choice |
+| Dr Crowe (Dark) | Gloamside | A Question for the Lamplighter: what does he light the lamps for? "For the ones coming home" | a word with someone |
+Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
+
 ### The cast of the Year
 
 **Your tutorial partner: Wil Ashby** if you're playing a woman, **Nell Ashby** if a man (same

@@ -476,6 +476,37 @@
         '"Ponies are for Coldforge." She sniffs. "They\'ve got the sea. We\'ve got these."'
       ]
     },
+    // Varg traders from Varg's Delve, the mining town below Anvilmoot (docs/world-design.md, "The wider world"):
+    // they sell the hold its charcoal and buy its ore at the ore market. `ph`: still stand-ins (Gunnulf's and
+    // Hrafna's sprites from Hollowmere) until their own art is at the file js/placeholders.js names.
+    am_varg_ore: {
+      kind: 'local',
+      title: "A Varg Ore-Buyer from Varg's Delve",
+      name: 'Bjarki',
+      ph: true,
+      sprite: 'sprites/folk/hm_furs.png',
+      face: 'hm_furs',
+      scale: 1.12,
+      lines: [
+        'A big grey Varg in a miner\'s leather apron stands by the ore stalls, weighing a lump of copper in one paw and sniffing it. "Good ore. Too good to sell to me, they say. Then they sell it to me." His ears go flat with pleasure. "Every week."',
+        '"Varg\'s Delve is down the mountain, where the river turns. Humans and Varg dig the low seams; the dwarves keep the high ones." He jerks a thumb at the Great Gate. "They named our town for us. We took it as a compliment. I am still not sure it was."',
+        '"The hold won\'t let a Varg past the gate. Fair enough: I wouldn\'t let a dwarf in my den either. They snore." A grin full of teeth. "So we do business out here, in the cold, like friends."'
+      ]
+    },
+    am_varg_coal: {
+      kind: 'local',
+      title: "A Varg Charcoal-Seller from Varg's Delve",
+      name: 'Yrsa',
+      ph: true,
+      sprite: 'sprites/folk/hm_fish.png',
+      face: 'hm_fish',
+      scale: 1.05,
+      lines: [
+        'A Varg woman with soot to the elbows and a voice like a crow\'s calls across the square: "Charcoal! Beech and oak, burnt slow in the Delve woods! A forge without charcoal is a cold stone with opinions!"',
+        '"Every smith in Anvilmoot buys from me, and every one of them tells me it\'s worse than last year\'s." She shrugs. "It is the same charcoal. Dwarves like to complain while they pay."',
+        '"Since the white day the deep seams sing at night, my brother says, and he won\'t go below the third gallery." She lowers her voice. "If you\'re the wizard for Stonedeep, tell young Durin the Delve folk are listening for news."'
+      ]
+    },
     // the ostler by the East Road: sells you a horse (api.buyHorse), which halves your time on the world map's roads
     ostler: {
       kind: 'local',
@@ -693,10 +724,40 @@
   function guideTalk(n, api) {
     const F = FOLK[n.role],
       nx = nextPlace(api);
-    const order = PLACES.slice().sort((a, b) => (b.id === nx) - (a.id === nx));
+    // and, once you have rooms or have graduated, your rooms and the lecturers' (js/explore_colleges.js)
+    const more = Colleges() ? Colleges().fellows(api) : [];
+    const order = PLACES.slice()
+      .sort((a, b) => (b.id === nx) - (a.id === nx))
+      .concat(more.filter(P => P.door === 'myrooms'));
+    if (more.length > 1)
+      order.push({
+        ask: "Where are the lecturers' rooms?",
+        list: more.filter(P => P.door !== 'myrooms')
+      });
+    const go = P => {
+      const pos = placePos(P, api);
+      if (!pos) {
+        api.dialog(title(n, api), P.say, []);
+        return;
+      }
+      api.showWay({ x: pos.x, y: pos.y, label: P.name });
+      api.dialog(
+        title(n, api),
+        P.say + '\n\n' + bearing(n, pos) + ' (The way is marked in gold on the street and on your map.)',
+        []
+      );
+    };
     const ch = order.map(P => ({
       label: (P.id === nx ? '★ ' : '') + P.ask,
       fn: () => {
+        if (P.list) {
+          api.dialog(
+            title(n, api),
+            '"Which one? They\'re all over the town, in their colleges."',
+            P.list.map(Q => ({ label: Q.ask.replace(/^Where are /, '').replace(/\?$/, ''), fn: () => go(Q) }))
+          );
+          return;
+        }
         const pos = placePos(P, api);
         if (!pos) {
           api.dialog(title(n, api), P.say, []);
@@ -895,6 +956,13 @@
   function metAtUni(key, api) {
     return !!api.quest('met')[key];
   }
+  const PH = () =>
+    window.Placeholders || {
+      probe: async () => {},
+      real: () => null,
+      realFace: () => null,
+      standing: () => false
+    };
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
@@ -902,7 +970,8 @@
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
-      window.ExploreBadgers
+      window.ExploreBadgers,
+      window.ExploreColleges // the lecturers in their rooms, once you've graduated
     ].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
@@ -919,7 +988,14 @@
       }
     };
   };
+  // every scholar's title carries their college (js/explore_colleges.js): "The Keeper of the Library (Mr Quill, Orrin)"
+  const Colleges = () => window.ExploreColleges || null;
   function title(n, api) {
+    const t = title0(n, api),
+      C = Colleges();
+    return C && !C.knows(n.role) ? C.withCollege(t, n.role, api) : t;
+  }
+  function title0(n, api) {
     const F = FOLK[n.role];
     if (!F) return Elf() && Elf().knows(n.role) ? Elf().title(n, api) : Year() ? Year().title(n, api) : null;
     const nm = nameOf(n.role, api);
@@ -930,6 +1006,7 @@
     if (!F)
       return Elf() && Elf().knows(n.role) ? Elf().sprite(n, api) : Year() ? Year().sprite(n, api) : null;
     if (F.look) return F._sprite || null;
+    if (F.ph) return PH().real(n.role) || F.sprite;
     if (F.sprite) return F.sprite;
     if (F.fighter) return (api.fighters[F.fighter] || {}).sprite || null;
     const k = castOf(n.role, api),
@@ -947,6 +1024,7 @@
           ? Year().face(n, api)
           : null;
     if (F.look) return F._face || null;
+    if (F.ph && PH().realFace(n.role)) return PH().realFace(n.role);
     const k = F.face || F.fighter || (F.cast ? castOf(n.role, api) : n.role);
     return k ? 'portraits/small/' + k + '.jpg' : null;
   }
@@ -1045,6 +1123,8 @@
       out.push(
         "The Moriquende: take Mother Agathe's letter to Sylvara in Elfhome. The West Road out of Wrenford, then on past where it stops."
       );
+    const cj = Colleges() && s.stage >= 1 ? Colleges().journal(api) : '';
+    if (cj) out.push(cj);
     const gj = window.ExploreGilden ? window.ExploreGilden.journal(api) : '';
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
@@ -1064,6 +1144,7 @@
     const nm = r => nameOf(r, api),
       F_ = FOLK[n.role],
       home0 = () => mg(api) && api.homeElem();
+    if (Colleges()) Colleges().meet(n, api); // the first time: a word about their college and yours
     if (!F_) {
       if (Elf() && Elf().knows(n.role)) Elf().talk(n, api);
       else if (Year()) Year().talk(n, api);
@@ -1281,7 +1362,16 @@
                 '"You\'ve the look of someone who\'s done this before." ' +
                   D +
                   ' studies you over the book. "If you like, you can sit Finals this afternoon, and go east with a degree in your pocket."\n\n"You\'ll miss a good deal, mind. The lectures, the clubs, the prizes and purses that go with them, the friends you\'d have made. And whatever else is going on in this town that nobody tells the Senior Tutor." A dry look. "Most people stay."',
-                [{ label: 'Sit Finals', fn: () => pickElectives([]) }, { label: "On reflection, I'll stay" }]
+                [
+                  {
+                    label: 'Sit Finals',
+                    fn: () =>
+                      !s.college && Colleges()
+                        ? Colleges().choose(api, title(n, api), () => pickElectives([]))
+                        : pickElectives([])
+                  },
+                  { label: "On reflection, I'll stay" }
+                ]
               )
           };
         }
@@ -1336,22 +1426,29 @@
             [
               {
                 label: 'Matriculate',
-                fn: () => {
-                  s.stage = 1;
-                  api.save();
-                  say(
-                    0,
-                    '"Good." ' +
-                      D +
-                      ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
-                  );
-                  api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
-                }
+                fn: () =>
+                  !s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric()
               },
               sitFinals(),
               { label: 'Not yet' }
             ].filter(Boolean)
           );
+          function matric() {
+            s.stage = 1;
+            api.save();
+            say(
+              0,
+              '"Good." ' +
+                D +
+                ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
+            );
+            api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
+          }
+          return;
+        }
+        // a save from before colleges: she asks, then carries on as before
+        if (!s.college && Colleges()) {
+          Colleges().choose(api, title(n, api), () => talk(n, api));
           return;
         }
         if (s.stage === 1) {
@@ -1423,7 +1520,11 @@
                 : "You're ready for " +
                   (yt === 3 ? 'Finals' : 'Collections') +
                   '. Professor Thorley, in the Examination Schools.') +
-              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character." Back to the book. "Hurry is how we got here. But do get on."',
+              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character."' +
+              (Year().tutorialDue(api)
+                ? ' "And I\'ll see you and your partner for a tutorial this term: my rooms, Staircase III, in the corner there."'
+                : '') +
+              ' Back to the book. "Hurry is how we got here. But do get on."',
             [sitFinals(), { label: 'Thank you' }].filter(Boolean)
           );
           return;
@@ -1656,7 +1757,9 @@
             (s.stage >= 2
               ? "\n\n\"And keep yourself sharp. When the Schools next take a party east, to walk the Corvanthe Road and see what we're training for, I'll want students who can hold a line. I'll be going. You might be.\""
               : ''),
-          [duelMaster, sparHobbes, { label: 'Not now' }]
+          [duelMaster, sparHobbes]
+            .concat(api.teachChoices ? api.teachChoices({ rings: true, who: M }) : []) // companions' lessons
+            .concat([{ label: 'Not now' }])
         );
         return;
       }
@@ -2135,17 +2238,24 @@
           (samples === 'offer'
             ? [{ label: 'The samples from Cindergate', fn: () => Year().samplesTalk(api, F) }]
             : []
-          ).concat(pracs, brew ? [brew] : [], muddled, shard, [
-            {
-              label: 'Ask about spill',
-              fn: () =>
-                say(
-                  0,
-                  '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
-                  brew ? [brew] : []
-                )
-            }
-          ])
+          ).concat(
+            pracs,
+            brew ? [brew] : [],
+            muddled,
+            shard,
+            api.teachChoices ? api.teachChoices({ cleanse: true, who: F }) : [], // companions' lessons
+            [
+              {
+                label: 'Ask about spill',
+                fn: () =>
+                  say(
+                    0,
+                    '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
+                    brew ? [brew] : []
+                  )
+              }
+            ]
+          )
         );
         return;
       }
@@ -2353,9 +2463,18 @@
   }
 
   // is this person still drawn with stand-in art? (js/placeholders.js; only the extension modules say so yet)
-  const placeholder = n => !FOLK[n.role] && Elf().placeholder(n);
+  const placeholder = n => (FOLK[n.role] ? !!FOLK[n.role].ph && PH().standing(n.role) : Elf().placeholder(n));
+  // townsfolk still standing in (FOLK entries with `ph`): ask js/placeholders.js whether their own art is in yet
+  async function prep(npcs) {
+    const ids = (npcs || []).map(n => n.role).filter(r => FOLK[r] && FOLK[r].ph);
+    if (ids.length)
+      await PH()
+        .probe(ids)
+        .catch(() => {});
+  }
   window.ExploreFolk = {
     placeholder,
+    prep,
     knows,
     title,
     sprite,

@@ -23,7 +23,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 - **The list:** `allies` in the Explore save, at most `MAX_ALLIES` (2): `{key, name, level, hp, wizard}`.
 - **Who joins:** a wounded gleaner found in a room (talk to them), **Sylvara** (the Moriquende's best ending, The
   Wood in Song), **Durin** (the Delve at a Hold of Renown or better), **Wil / Nell Ashby** (talked down in the
-  Year's finale), Rubi's **war badger** (lent at Anvilmoot, Badger-friend). A Favoured Gilden house's wizard rides
+  Year's finale), **Thessaly Vellacourt** (at her gate in Gilden, once a great house trusts you), Rubi's **war badger** (lent at Anvilmoot, Badger-friend). A Favoured Gilden house's wizard rides
   with you on a charter, for that job only.
 - **In fights:** they fight beside you, played by the AI: on the battlescape as your team (`allyUnits`, the team
   AI, your Captain's orders) and on the battle screen when seats allow. Wizards use their roster wheel (Wil / Nell
@@ -133,6 +133,15 @@ and `js/companion_talk.js` should pass these.
 - **Wil / Nell Ashby** (your tutorial partner, nineteen): quick, chatty, self-mocking, Wrenford slang (pies, Mum,
   "brilliant"). Cares about Clemency, their sister in the Wound, and about people being hurt for nothing. Never
   cruel, never pompous; goes quiet, not angry, when hurt. No pronouns in their lines (Wil or Nell by your choice).
+- **Thessaly Vellacourt** (the last of Gilden's fallen fourth house, young): **naughty**, on the user's
+  naughty-and-nice scale a bit less than Frederick, but getting there. Cool, precise, manipulative; everything
+  as a deal, a price, leverage or a debt ("I always pay my debts", "I keep a list"). She loves money and is
+  scheming to bring down Ashcombe, Varenne and Quarrender and put the Vellacourt banner back over the Hill; you
+  are her way into their counting-rooms. Mercy is a coin spent for nothing; cruelty for its own sake bores her.
+  She treats her bodyguards Brask and Oddny badly (late wages, docked pay, wrong names, the wine for her and the
+  water for them) and they grumble about it, the comedy of her banter. Never gushes, never begs, never raises
+  her voice; shows a feeling by changing the subject or a short "…Since the ships." Calls you "wizard" or by
+  name, Durin "my dear dwarf" when amused.
 - **Malachar the Relentless** (Dominion battle-mage): clipped, cold, officer's register, "Captain"; respects
   results and contempt for softness. Never begs, never jokes warmly, never says he believes the Creed, only that
   it works.
@@ -351,13 +360,52 @@ down keeps theirs.
   line is a wrapped speech bubble over its speaker (`drawBanter`, the greetings' screen size, 230 px wide,
   2 s + 55 ms a character); it waits while a dialog is open or the party is hidden. `talked` (pair → done) and
   the last eight exchanges (`overheard`, shown in the satchel under Overheard) are saved. Threads so far:
-  Durin and Sylvara 5, Wil / Nell and Sylvara 3, Durin and Wil / Nell 3, Malachar and Corra 4, Wil / Nell and
+  Durin and Sylvara 5, Wil / Nell and Sylvara 3, Durin and Wil / Nell 3, Thessaly and each of Durin, Sylvara
+  and Wil / Nell 3, Thessaly and Brask 4, Thessaly and Oddny 3, Brask and Oddny 3, Brask and Durin 1, Oddny and
+  Sylvara 1, Oddny and Wil / Nell 1, Malachar and Corra 4, Wil / Nell and
   Frederick 3, the Spirit-Speaker and Abner 3, Abner and Rue 3, Malachar and Frederick 3, Abner and Corra 2,
   Malachar and Abner 1, Frederick and Corra 1. Speakers may be `'you'` (a blue bubble over your wizard); none
   use it yet.
 - **Not yet:** interjections with choices at story moments, Warm companions asking to talk, quests unlocked by
   Warm (step 8), feuding pairs refusing to share a party.
 - Tests: `Explore._regard()`, `_approve(tag)`, `_waiting()`, `_banter()`, `_banterNow()`.
+
+## As built (Thessaly, December 2026)
+
+The user's call: three Albran companions weren't enough to leave replacements while two are busy, so Thessaly
+became the fourth.
+- **Joining:** at her chained gate on Gilden's Hill (`thessalyTalk` in `js/explore_gilden.js`): once any great
+  house's standing is Trusted (`THESS_JOIN` 6), she offers 🤝 Travel together: a wizard the houses let into
+  their counting-rooms is her way to find each house's crack and bring the Hill down, then build it back with her
+  name on it. `quests.gilden.thessJoined`;
+  from then on her roster figure at the gate is absent (`absent`) and she's a companion like the others. The
+  journal says when she wants a word. Her own quest (`docs/gilden-design.md`, "Thessaly") is still open.
+- **Homes:** her gate (`HOMES.gilden`, a fixed `tile` beside the chain, which `placeWaiting` now takes as well as
+  a spawn) or the Wren's Nest.
+- **Her guards go with her** (the user's rule): Brask and Oddny are her bodyguard minions in every fight, as in a
+  duel (`bodyguards` in characters.json); they can fall in a fight but are always back on their feet for the
+  next, so they never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
+  `js/explore.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
+  their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping
+  one gets a grumble (`ExploreParty.guardTalk`, `GUARD_LINES`). In banter they count as present whenever she is
+  (`updateBanter`), so her threads with them play even when she's your only companion.
+- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter) and **Control**, her own ability: her
+  abilities are all about manipulating people (the user's brief). Enthral and Spellbind to learn.
+- **Control** (`compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
+  `exploreWizardCfg` adds it for a `comp` seat that knows it). Arcane, Dispel, a curse, 3 mana at the middle
+  ring, no upkeep (it lasts one turn). For the round after it lands, the foe's pick is hers (`controlledPick`
+  in `js/game.js`, ahead of every AI in `elemAIChoose`): inner ring, it stands idle; middle, it swings its Attack
+  at the weakest of its own side; outer, a wizard turns a Damage spell of its own (its own mana) on them, else it
+  swings. With nobody of its own side left it stands idle. On the field the controlled foe goes for its own side
+  (`teamChoose` keeps her pick, `planAI` and the engaged-blow swap aim at its side). A gold puppeteer's cross-bar
+  and strings hang over it while it lasts (`controlled` in `drawWiz`); floats "🎭 Turns on its own side!" /
+  "Stands idle". Untuned: only she has it, and only in Explore.
+- **Talk** (rewritten to the user's brief): place lines (the houses she means to ruin, her guards), deeds (she
+  may join before Finals, so she has `graduate` and `ashgrove` lines), waiting, ready-to-learn
+  (`js/explore_party.js`); tastes (mercy −1, zeal 0; crews, the Delve's fame, the Heart slain, anything that
+  hurts Quarrender's timber trade; she backs winners, so the Dominion's chains endings please her and the
+  Wardbreaker doesn't), reactions, gifts (arcane and water spill, ale), leaving, sulking, coming back, and banter
+  with Durin 3, Sylvara 3, Wil / Nell 3 and her guards (above) (`js/companion_talk.js`).
 
 ## Answered (December 2026)
 

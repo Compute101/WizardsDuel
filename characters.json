@@ -1407,6 +1407,25 @@
       "spellbind": "earth",
       "cleanse": "air"
     },
+    "compSpells": [
+      {
+        "id": "control",
+        "name": "Control",
+        "icon": "🎭",
+        "el": {
+          "cat": "dispel",
+          "kind": "curse",
+          "elem": "arcane",
+          "cost": 3,
+          "tier": 2,
+          "effect": {
+            "type": "control",
+            "rounds": 2
+          },
+          "desc": "Take a foe's will for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them"
+        }
+      }
+    ],
     "spells": [
       {
         "id": "enthral",

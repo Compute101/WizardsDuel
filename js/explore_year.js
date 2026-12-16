@@ -62,6 +62,14 @@
       face: 'sprites/folk/examiner_face.png'
     },
     partner: { title: 'Your Tutorial Partner', sprite: null }, // drawn from their made look (chars.partner)
+    // the term's tutorial, in Dr Penhallow's rooms up Staircase III (room type tutorRooms)
+    tutorRoom: {
+      title: 'The Senior Tutor',
+      name: 'Dr Penhallow',
+      sprite: 'sprites/folk/tutor.png',
+      face: 'portraits/small/tutor.jpg'
+    },
+    tutPartner: { title: 'Your Tutorial Partner', sprite: null },
     partnerLost: { title: 'Your Tutorial Partner', sprite: null },
     ashgrove: { title: 'The Sub-Warden of All Absent', name: 'Dr Edwin Ashgrove', sprite: null },
     fancy: {
@@ -110,6 +118,8 @@
   const TOWNIE = 'sprites/folk/townie.png',
     TOWNIE_FACE = 'portraits/small/townie.jpg';
   const knows = role => !!PEOPLE[role];
+  const isPartnerRole = r =>
+    r === 'partner' || r === 'partnerLost' || r === 'tripPartner' || r === 'tutPartner';
 
   // ── the lecturers and what they say (each student hears their home element's and three electives') ──
   const LECT = {
@@ -347,7 +357,47 @@
               hp: 44,
               phys: { atk: 5 },
               hero: false,
-              forbidden: [api.homeElem()].filter(Boolean)
+              forbidden: [api.homeElem()].filter(Boolean),
+              // Spellfist, their own ability as a companion (never in a duel): a punch and a spell of their
+              // element at once, on a foe next to them. It takes a spare Damage sector (`spare`), so their
+              // own element keeps its plain strike.
+              compSpells: [
+                {
+                  id: 'spellfist',
+                  name: 'Spellfist',
+                  icon: '👊',
+                  el: {
+                    cat: 'damage',
+                    kind: 'strike',
+                    elem: partnerElem(api),
+                    cost: 2,
+                    tier: 2,
+                    power: 8,
+                    spellfist: true,
+                    melee: true,
+                    spare: true,
+                    desc: 'A punch and a spell together, on a foe next to you: your fists (a Guard or a hide stops them) and a strike of your element, 5 / 8 / 12 (a ward stops it)'
+                  }
+                },
+                // Stand By Me, their first lesson: a ward of their element on a friend, and they guard that
+                // friend the same round (guardianOf in js/game.js; on the battlescape, standing next to them)
+                {
+                  id: 'standbyme',
+                  name: 'Stand By Me',
+                  icon: '🤝',
+                  el: {
+                    cat: 'protect',
+                    kind: 'ward',
+                    elem: partnerElem(api),
+                    cost: 6,
+                    tier: 2,
+                    power: 30,
+                    standBy: true,
+                    spare: true,
+                    desc: 'A ward of your element on a friend, 18 / 30 / 45, and you guard them this round: blows at them are blocked and you riposte (on the field, stand next to them)'
+                  }
+                }
+              ]
             })
           );
         if (a)
@@ -394,8 +444,7 @@
   function title(n, api) {
     const P = PEOPLE[n.role];
     if (!P) return null;
-    if (n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner')
-      return partnerName(api) + ' Ashby, ' + P.title.toLowerCase().replace('your ', 'your ');
+    if (isPartnerRole(n.role)) return partnerName(api) + ' Ashby, ' + P.title.toLowerCase();
     if (n.role === 'tripMaster') return P.title + ' (' + masterName(api) + ')';
     if (n.role === 'labMaster') return P.title + ' (' + labName(api) + ')';
     return P.name ? P.title + ' (' + P.name + ')' : P.title;
@@ -403,7 +452,7 @@
   function sprite(n, api) {
     const P = PEOPLE[n.role];
     if (!P) return null;
-    if (n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner') {
+    if (isPartnerRole(n.role)) {
       const c = api.chars.partner;
       return c && c.sprite;
     }
@@ -659,6 +708,9 @@
 
       case 'partner':
         return talkPartner(n, api);
+      case 'tutorRoom':
+      case 'tutPartner':
+        return talkTutorial(n, api);
       case 'partnerLost':
       case 'ashgrove':
         return talkFinale(n, api);
@@ -1140,6 +1192,568 @@
     return true;
   }
 
+  // ── tutorials: once a term, in Dr Penhallow's rooms with your partner (a cutscene) ──
+  // Up Staircase III in the corner of Founders' Quad (a door from doors(), room type tutorRooms). Walk in
+  // while the term's tutorial is due and it plays: a little talk with the Tutor and your partner (a choice
+  // or two, which only change what's said), a piece of lore, "Right. Let's get to the work.", a fade, and
+  // an hour later you come down the stairs with next term's essay title. Nothing to pass and nothing paid:
+  // it's there for the story (the lore and the All Absent thread). y.tut[term] marks it heard.
+  const TUT_DOOR = 'tutor',
+    TUT_ROOM = 'room:wrenford#' + TUT_DOOR;
+  const TUT_HOUR = 60; // a tutorial takes an hour
+  let tutRunning = false;
+  function tutorialDue(api) {
+    const y = Y(api),
+      t = term(api);
+    return learning(api) && t >= 1 && t <= 3 && !(y.tut && y.tut[t]);
+  }
+  // who's in the rooms: Dr Penhallow always; your partner only while the tutorial is due (once you've met)
+  function tutorialRoom(api) {
+    const y = Y(api);
+    if (!(tutorialDue(api) && y.plot.met && api.chars.partner)) api.dropNpc('tutPartner');
+    if (!tutorialDue(api) || !y.plot.met || tutRunning) return;
+    setTimeout(() => {
+      if (api.mapId() === TUT_ROOM && tutorialDue(api) && !tutRunning) runTutorial(api);
+    }, 700);
+  }
+  function talkTutorial(n, api) {
+    const y = Y(api),
+      P = partnerName(api),
+      D = "The Senior Tutor (Dr Penhallow, Founders')",
+      t = term(api);
+    if (tutorialDue(api) && y.plot.met && api.chars.partner) {
+      runTutorial(api);
+      return true;
+    }
+    if (n.role === 'tutPartner') {
+      api.dialog(title(n, api), '"Go on, sit down. She doesn\'t bite. Much."', []);
+      return true;
+    }
+    api.face(PEOPLE.tutorRoom.face);
+    if (tutorialDue(api))
+      api.dialog(
+        D,
+        '"A tutorial needs two." Dr Penhallow looks past you at the door. "Your partner, Ashby. You\'ll find ' +
+          P +
+          ' on the chapel steps, I expect, with fists up at nothing. Fetch them and come back."',
+        []
+      );
+    else if (t >= 4 || !learning(api))
+      api.dialog(
+        D,
+        '"No more tutorials, I\'m afraid. You\'re a graduate; you may call on me socially, which is much worse." She pours you a very small sherry.',
+        []
+      );
+    else
+      api.dialog(
+        D,
+        '"Same time next term." Dr Penhallow doesn\'t look up from the essays. "And do read something that isn\'t on the list. It\'s the only reading that ever sticks."',
+        []
+      );
+    return true;
+  }
+  function runTutorial(api) {
+    if (tutRunning) return;
+    const y = Y(api),
+      t = term(api),
+      h = api.hero(),
+      c = {
+        P: partnerName(api),
+        me: h && h.name ? h.name.split(' ')[0] : api.wizName(),
+        home: up(api.homeElem() || 'arcane'),
+        pe: up(partnerElem(api)),
+        plot: y.plot,
+        winks: (y.winks && y.winks.wins) || 0,
+        // what you've read in the Library: a book that fits the essay gets a word in the next tutorial
+        read: id => (api.booksRead ? api.booksRead() : []).includes(id),
+        readAny: re => (api.booksRead ? api.booksRead() : []).some(id => re.test(id))
+      },
+      script = TUTORIALS[t] && TUTORIALS[t](c).filter(Boolean);
+    if (!script) return;
+    tutRunning = true;
+    const who = {
+      T: ["The Senior Tutor (Dr Penhallow, Founders')", PEOPLE.tutorRoom.face],
+      P: [c.P + ' Ashby', (api.chars.partner && api.chars.partner.face) || null],
+      N: ["Dr Penhallow's Rooms", null]
+    };
+    const steps = script.slice();
+    let i = 0,
+      working = false;
+    const next = () => {
+      if (i >= steps.length) return;
+      const s = steps[i++];
+      if (s === WORK) {
+        // the work itself happens off stage: fade out, an hour on, fade back in
+        working = true;
+        api
+          .fadeThrough(() => api.passTime(TUT_HOUR), 900)
+          .then(() => {
+            working = false;
+            next();
+          });
+        return;
+      }
+      if (s === DONE) {
+        tutRunning = false;
+        y.tut = y.tut || {};
+        y.tut[t] = true;
+        api.dropNpc('tutPartner');
+        api.save();
+        api.toast(TERMS[t] + ' tutorial done. An hour with Dr Penhallow.');
+        return next();
+      }
+      const [w, text, opts] = s;
+      api.face(who[w][1]);
+      api.dialog(
+        who[w][0],
+        text,
+        opts
+          ? opts.map(([label, reply]) => ({
+              label,
+              fn: () => {
+                steps.splice(i, 0, ...(reply || []));
+                next();
+              }
+            }))
+          : [{ label: steps[i] === DONE ? 'Leave' : '▸', fn: next }]
+      );
+    };
+    next();
+    // if the box is closed partway (tapped away), talking to either of them starts it again
+    setTimeout(function watch() {
+      if (!tutRunning) return;
+      if (api.mapId() !== TUT_ROOM || (!working && !api.dialogOpen())) {
+        tutRunning = false;
+        return;
+      }
+      setTimeout(watch, 500);
+    }, 500);
+  }
+  const WORK = { work: true },
+    DONE = { done: true };
+  // Reading round the essay (optional, the user's choice over a graded reading list): a Remnant or
+  // Cabinet book that fits the essay title gets a few lines in the next tutorial. The first that fits, in
+  // order; nothing if you've read none of them. Term 1 has no essay yet, so it's the Statutes' own books.
+  const READING = {
+    1: [
+      [
+        'W2',
+        c => [
+          [
+            'T',
+            '"You\'ve read the Commentary, I see. You have the look." A dry glance. "The second hand in the margin, the one that says nobody understood it and everybody voted for it, is mine. I was angrier then."'
+          ],
+          ['P', '"You wrote in a library book?"'],
+          ['T', '"I wrote the library."']
+        ]
+      ],
+      [
+        'W7',
+        c => [
+          [
+            'T',
+            '"Mr Quill tells me you found Orrin\'s letter in the Remnant." Her voice changes, very slightly. "\'Be so careful it bores you.\' He meant it as a joke, I think. We built a university on it."'
+          ]
+        ]
+      ],
+      [
+        /^[GS]\d/,
+        c => [
+          [
+            'T',
+            '"Mr Quill says you\'ve been up in the Cabinet, reading about places that aren\'t on any list." Approval, almost. "Good. That\'s the reading that sticks."'
+          ],
+          ['P', '"There\'s an upstairs?"']
+        ]
+      ]
+    ],
+    // the essay: "None that cannot be undone." Discuss.
+    2: [
+      [
+        'W7',
+        c => [
+          [
+            'T',
+            '"You ended your essay on Orrin\'s letter. Everyone quotes the drink at the Inkwell. Nobody, until you, quoted the end." She reads it off your pages: "\'Be so careful it bores you.\'"'
+          ],
+          ['P', '"That\'s the end? That\'s a terrible end."'],
+          ['T', '"It\'s the only good one."']
+        ]
+      ],
+      [
+        'W4',
+        c => [
+          [
+            'T',
+            '"You argued from On Opposites: that a working can be undone so long as somebody living can cast its opposite. Neat. And your proof, apparently, is ' +
+              c.P +
+              '."'
+          ],
+          ['P', '"I\'m a proof!"'],
+          ['T', '"You\'re a footnote. Sit down."']
+        ]
+      ],
+      [
+        'W2',
+        c => [
+          [
+            'T',
+            '"You leaned on the Commentary for the third Statute. Careful: half the margin in that copy is mine, and I was wrong at least twice." A pause. "Not about the third."'
+          ]
+        ]
+      ],
+      [
+        'W1',
+        c => [
+          [
+            'T',
+            '"You opened with the Founding minutes. \'That we will teach, and that we will be careful.\'" She almost smiles. "I took those minutes. It was a very short meeting. Nobody could think of anything else to say."'
+          ]
+        ]
+      ]
+    ],
+    // the essay: "Is spill a commodity, or a remains?"
+    3: [
+      [
+        'W5',
+        c => [
+          [
+            'T',
+            '"Your spill essay. You used the Roll of the Absent: a list of names, for an essay about crystals." She turns a page of it. "It was the right thing to use. It was not a comfortable thing to mark."'
+          ],
+          ['P', 'Quietly: "Clem\'s in volume nine. I checked."']
+        ]
+      ],
+      [
+        'W6',
+        c => [
+          [
+            'T',
+            '"You quoted On Echoes: \'you are, in the strict sense, interrupting someone.\' I\'ve thought about it all week." She sets your essay down. "I rather wish I hadn\'t."'
+          ],
+          ['P', '"Interrupting. I like that. Better than killing."']
+        ]
+      ],
+      [
+        'S1',
+        c => [
+          [
+            'T',
+            '"You went up to the Cabinet and read the geologists: spill as a mineral, like any other. A third answer. Mr Quill will be thrilled; nobody reads that shelf."'
+          ],
+          ['P', '"So it\'s a rock. Rocks don\'t have sisters."']
+        ]
+      ],
+      [
+        'L4',
+        c => [
+          [
+            'T',
+            '"You quoted On Quintessence. That book was in the Collegium. Where on earth did you read it?" She holds up a hand. "No. Don\'t tell me. I\'d have to tell the Proctors."'
+          ]
+        ]
+      ]
+    ]
+  };
+  function readingLine(c, t) {
+    for (const [id, f] of READING[t] || [])
+      if (typeof id === 'string' ? c.read(id) : c.readAny(id)) return f(c);
+    return [];
+  }
+  // one per term; c: P (Wil / Nell), me, home and pe (your element and your partner's), plot, winks.
+  // A step is [who, text] (T the Tutor, P your partner, N narration) or [who, text, [[choice, [steps]], …]]
+  const TUTORIALS = {
+    1: c => [
+      [
+        'N',
+        "Two flights up Staircase III. Dr Penhallow's rooms smell of coal smoke and old paper: two armchairs, a desk buried in essays, a window over the quad. " +
+          c.P +
+          ' is already in one of the armchairs with their knees up, eating an apple.'
+      ],
+      [
+        'T',
+        '"Sit, ' +
+          c.me +
+          '. ' +
+          c.P +
+          ' has been telling me about the Fancy. At length." The essays are squared off. "Half a term. How are you finding Wrenford?"',
+        [
+          [
+            'I love it here',
+            [
+              ['P', '"Course you do. You\'ve not been hit by Mirror Meg yet."'],
+              ['T', '"Good. It\'s meant to be easy to love. That was rather the point of it."']
+            ]
+          ],
+          [
+            "It's very quiet",
+            [
+              [
+                'T',
+                '"Yes. We chose it for that. Nothing had ever happened in Wrenford, and we mean to keep it so."'
+              ],
+              c.plot.b1
+                ? ['P', '"Apart from the Echo in the market."']
+                : ['P', '"Give it time. I\'m here now."'],
+              c.plot.b1 ? ['T', 'A pause, a little too long. "Apart from that."'] : null
+            ].filter(Boolean)
+          ],
+          [
+            'The Library is the best part',
+            [
+              ['T', '"Mr Quill will be unbearable if he hears that. Don\'t tell him."'],
+              ['P', '"I\'ve been in once. He asked me to stop breathing on the books."']
+            ]
+          ]
+        ]
+      ],
+      [
+        'T',
+        '"Now. You\'ll have seen the Statutes of Caution in every lodge. I drafted them, the first winter, in a borrowed room over a chandler\'s. No working larger than its maker. None without a witness. None that cannot be undone. None in the street. No Word not understood."\n\n"Somebody added a sixth in pencil. I have never found out who, and I have never rubbed it out."'
+      ],
+      ['P', "\"'Don't be clever.' Everyone knows that one.\""],
+      ...readingLine(c, 1),
+      [
+        'T',
+        '"Everyone knows it. Nobody keeps it. Which brings me to why the two of you are sitting in the same room." She looks at you. "Do you know why we pair students as we do?"',
+        [
+          ['So we can spar?', [['T', '"Partly. It keeps the Schools busy."']]],
+          ["Because we're opposites", [['T', '"Closer."']]],
+          [
+            'Because nobody else would have ' + c.P + '?',
+            [
+              ['P', '"Oi!"'],
+              ['T', '"That too. But no."']
+            ]
+          ]
+        ]
+      ],
+      [
+        'T',
+        '"A working is a promise you make to the world. Your partner is the one person in Wrenford who can always break your promise for you. Every ward you raise in ' +
+          c.home +
+          ', ' +
+          c.P +
+          "'s " +
+          c.pe +
+          ' will unpick, and every ward ' +
+          c.P +
+          ' raises, yours will. That is the third Statute, walking about in a gown: none that cannot be undone."\n\n"In Corvanthe nobody in that room had a partner. Seven councillors and an Archmage, and not one of them could have stopped it once it was spoken."'
+      ],
+      ['P', 'Quietly: "Orrin could have."'],
+      [
+        'T',
+        '"Orrin could only say no. He said it. It wasn\'t enough." She straightens essays that don\'t need straightening. "Right. Let\'s get to the work. Glyph-forms first, ' +
+          c.me +
+          '. ' +
+          c.P +
+          ', put the apple down."'
+      ],
+      WORK,
+      [
+        'N',
+        'An hour later you come down Staircase III with ink on your fingers, your head full of glyph-forms, and next term\'s essay title in Dr Penhallow\'s small hand:\n\n"None that cannot be undone." Discuss.'
+      ],
+      ['P', '"I\'m going to write mine about Mirror Meg."'],
+      DONE
+    ],
+    2: c => [
+      [
+        'N',
+        "Snow on the quad. Dr Penhallow's fire is lit, and there's tea, which there wasn't last term. " +
+          c.P +
+          ' has taken the armchair nearest the fire and is pretending not to steam.'
+      ],
+      [
+        'T',
+        '"Your essays. ' +
+          c.me +
+          ', yours was sound, and a little too tidy. ' +
+          c.P +
+          ', yours was about a boxer."'
+      ],
+      ['P', '"It had a thesis!"'],
+      [
+        'T',
+        '"It had a left hook. Sit down, ' + c.me + '. How was the vacation?"',
+        [
+          [
+            'I stayed and read',
+            [
+              ['T', '"Commendable. Dull, but commendable."'],
+              ['P', '"Bet Mr Quill liked that. Did he let you breathe?"']
+            ]
+          ],
+          [
+            "I played winks at the Wren's Nest",
+            [
+              c.winks
+                ? ['P', '"You beat Squop? Nobody beats Squop!"']
+                : ['P', '"Did Squop take your money? He takes everyone\'s."'],
+              [
+                'T',
+                '"That man has had half the Senior Common Room\'s stipends off them over the years. I include myself."'
+              ]
+            ]
+          ],
+          [
+            'How was yours, ' + c.P + '?',
+            [
+              [
+                'P',
+                '"Out on the Road with Mum and Dad. Gleaning." The grin goes. "We went as far as the Wardgate. I didn\'t see her."'
+              ],
+              ['T', 'Gently: "No."']
+            ]
+          ]
+        ]
+      ],
+      ...readingLine(c, 2),
+      [
+        'T',
+        '"Today, quintessence. You\'ve seen Widow Coyle buy it by the ounce. The Bulldogs call it spill, the gleaners call it a living, the Laboratory calls it reagent."\n\n"What we know is this. The Word took the people of Corvanthe and wove them into the city\'s magic. Unmake an Echo and it walks home and is woven again. What comes away, the thing you sell, is the thread."'
+      ],
+      ['P', '"So every crystal\'s a bit of somebody."'],
+      [
+        'T',
+        '"That is one reading. The other is that it is only magic, and the somebody walked home whole. Nobody knows. Which is why it\'s licensed, and why it\'s an essay." She looks at you. "What do you think?"',
+        [
+          [
+            "It's only magic. They walk home",
+            [
+              ['P', 'A long look at you. "Yeah. That\'s what I tell Mum."'],
+              ['T', '"A defensible position."']
+            ]
+          ],
+          [
+            "It's part of someone. It shouldn't be sold",
+            [
+              ['P', '"Try saying that on the Road. Spill\'s bread."'],
+              ['T', '"Also defensible. You will be poor."']
+            ]
+          ],
+          [
+            "I don't know",
+            [
+              [
+                'T',
+                '"The only honest answer anyone has given in this room. Write it down; you\'ll need four thousand more words of it."'
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        'T',
+        '"All Absent keeps the notes of the Fellows we lost. Dr Ashgrove asked me last week whether anyone had kept Orrin\'s papers on the Word." She pours more tea. "I told him Orrin kept nothing. That was the whole of his argument: you do not keep a thing like that."'
+      ],
+      c.plot.b4
+        ? ['P', 'Too quickly: "He\'s kind, Dr Ashgrove. He knew Clem\'s tutor."']
+        : ['P', '"He\'s kind, Dr Ashgrove. He gave me tea once and didn\'t ask about my boots."'],
+      [
+        'T',
+        '"He is kind." It\'s hard to tell what she means by it. "Right. Let\'s get to the work. Wards. ' +
+          c.P +
+          ', raise me one in ' +
+          c.pe +
+          '. ' +
+          c.me +
+          ', take it down."'
+      ],
+      WORK,
+      [
+        'N',
+        'An hour later the fire is ash and the quad is dark. Your essay title for Trinity:\n\n"Is spill a commodity, or a remains?"'
+      ],
+      ['P', '"Remains. Definitely." On the stairs: "I think."'],
+      DONE
+    ],
+    3: c => [
+      [
+        'N',
+        "The window is open on the quad. Somebody is practising Air in the Parks, and a punt pole goes by above the wall. On Dr Penhallow's desk is a map of Corvanthe, its eight districts coloured in like a spell wheel."
+      ],
+      [
+        'T',
+        '"Our last tutorial. The next time I see you both will be across an examination table, and I shan\'t be allowed to smile."'
+      ],
+      ['P', '"Do you ever?"'],
+      [
+        'T',
+        '"Once. It was a long time ago." To you: "Are you ready for Finals?"',
+        [
+          ['Yes', [['T', '"Nobody is. Good, though."']]],
+          [
+            'Not even slightly',
+            [
+              ['P', '"Same."'],
+              ['T', '"Then you\'re both exactly the right amount of frightened."']
+            ]
+          ],
+          [
+            'Is it true you were away, on the day?',
+            [
+              [
+                'T',
+                'She is quiet for a moment. "Everyone who teaches here was. I was at my sister\'s funeral, at Eynham. I saw the light from the road: every colour at once, all night." The map gets a small, needless push straight. "I walked to the Wardgate the next morning. Nobody came out."'
+              ]
+            ]
+          ]
+        ]
+      ],
+      ...readingLine(c, 3),
+      [
+        'T',
+        '"The Word was spoken beneath the Collegium, and it did not know where to stop. It went out through the city like a wheel: fire one way and water opposite; air against earth; lightning against ice; arcane against dark. Eight districts, each soaked in one. In the middle, the Wound."\n\n"You\'ll see the edge of it on the Master\'s field trip. Cindergate. Stay with him."'
+      ],
+      ['P', 'Not looking at either of you: "Could it be undone?"'],
+      [
+        'T',
+        'Dr Penhallow looks at ' +
+          c.P +
+          ' for a long time. "The same way it was done. A Word nobody understands, spoken by somebody who is sure. That is the trouble with undoing it. It is the only way anyone has ever found."',
+        [
+          [
+            'Orrin was right',
+            [
+              [
+                'T',
+                '"Orrin was right. He was also outvoted seven to one. Being right is not the same as being heard."'
+              ]
+            ]
+          ],
+          [
+            'Maybe one day someone will understand it',
+            [
+              ['N', c.P + ' looks up, sharply.'],
+              [
+                'T',
+                '"Maybe. Then it will be a working and not a Word, with a witness, that can be undone, and I shall read the paper with great interest."'
+              ]
+            ]
+          ],
+          [
+            'Are you all right, ' + c.P + '?',
+            [
+              ['P', '"Fine. Fine. Thinking about Clem, that\'s all."'],
+              ['T', '"Think of her kindly. It\'s the one working that has never gone wrong."']
+            ]
+          ]
+        ]
+      ],
+      ['T', '"Right. Let\'s get to the work. Unmaking: mine first, then each other\'s."'],
+      WORK,
+      [
+        'N',
+        'An hour later, at the door, there is no essay title. "Revise," says Dr Penhallow. "And sleep. You\'ll do neither, but I\'m obliged to say it."'
+      ],
+      c.plot.b6
+        ? ['P', "\"Pint at the Wren's Nest? I'm buying. Don't get used to it.\""]
+        : ['P', '"You go on. I\'m going to sit in the quad for a bit."'],
+      DONE
+    ]
+  };
+
   // ── the finale: beneath the Orrery ──
   function talkFinale(n, api) {
     const y = Y(api),
@@ -1364,6 +1978,18 @@
     const y = Y(api),
       out = [];
     if (api.mapId() !== 'wrenford' || !learning(api)) return out;
+    if (term(api) >= 1)
+      out.push({
+        id: TUT_DOOR,
+        x: 34.2 * T, // the foot of the tower in the north-east corner of Founders' Quad
+        y: 31.7 * T,
+        type: 'tutorRooms',
+        name: "Dr Penhallow's Rooms",
+        label: "🚪 Staircase III (Dr Penhallow's rooms)",
+        el: 'arcane',
+        noMark: true, // an ordinary door, not a trapdoor
+        ev: { type: 'empty' }
+      });
     if (y.plot.b3)
       out.push({
         id: 'undercroft',
@@ -1504,7 +2130,11 @@
               P +
               ' looks back up the street, once. "Clemency was at the Collegium. That\'s two districts round the ring. Not today, I know. Not today."'
           };
-    api.dialog(who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby', lines[st] || '"Stay close."', []);
+    api.dialog(
+      who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby',
+      lines[st] || '"Stay close."',
+      []
+    );
   }
   // the Master's word at the Schools: the trip offered in Trinity
   function tripTalk(api, M) {
@@ -1592,7 +2222,7 @@
           M +
           ' looks you over: boots, satchel, staff. "Three rules. One: you stay with me. Two: nobody goes past Forge Square. Three: when I say out, we go out, whatever you\'re in the middle of."\n\n"I\'ll ward and I\'ll unpick. The striking is yours and ' +
           P +
-          '\'s. If I do it for you, you\'ve learnt nothing but that I\'m good at it."',
+          "'s. If I do it for you, you've learnt nothing but that I'm good at it.\"",
         [
           {
             label: 'Through the Wardgate',
@@ -1636,16 +2266,18 @@
         api.save();
         api.dialog(
           title({ role: 'tripMaster' }, api),
-          'A hand closes on your shoulder before you reach the gate. It\'s ' +
+          "A hand closes on your shoulder before you reach the gate. It's " +
             M +
             ', the Master of the Schools, in a travelling cloak, with two Bulldogs behind him walking a sulky second-year back toward Hollowmere.\n\n"No." Not angry. "The Proctors keep that gate for a reason, and so do I. Through there, a student alone is an Echo by supper."\n\n"In Trinity I take students in, two at a time, properly: a party, a Master, and a way back out. ' +
-            (term(api) >= 3 ? 'That\'s now. Come and ask me at the Schools.' : 'Learn your trade until then.') +
+            (term(api) >= 3
+              ? "That's now. Come and ask me at the Schools."
+              : 'Learn your trade until then.') +
             ' When you\'ve graduated, and you have people to watch your back, the city is yours to be killed in. Not before."',
           []
         );
         return true;
       }
-      return "The Senior Proctor at the Wardgate shakes his head. \"No gownsmen through without a Master's chit. Graduate first.\"";
+      return 'The Senior Proctor at the Wardgate shakes his head. "No gownsmen through without a Master\'s chit. Graduate first."';
     }
     if (api.mapId() === 'cindergate' && TRIP_IN.includes(st)) {
       if (st === 'out' && x.to.map === 'corvanthe_road') return null;
@@ -1653,7 +2285,7 @@
         M +
         ': "' +
         (x.to.map === 'corvanthe_road'
-          ? 'Not yet. We go out when I say, and I haven\'t said.'
+          ? "Not yet. We go out when I say, and I haven't said."
           : 'Not that way. Rule two.') +
         '"'
       );
@@ -1731,7 +2363,7 @@
           M +
           ' says. "The people who walked past him every morning are still here. Look." In the doorways round the square, figures you took for shadows are turning to face you, slowly, with the heat-shimmer coming off them.\n\n"Line. ' +
           P +
-          ', on my left. Strike the ones I\'ve warded you from, and don\'t chase."',
+          ", on my left. Strike the ones I've warded you from, and don't chase.\"",
         [{ label: 'Fight', fn: () => tripFight(api) }]
       );
       return;
@@ -1761,7 +2393,10 @@
       foes: TRIP.foes.map(([key, level]) => ({ key, level })),
       text: {
         winTitle: 'The Square Is Quiet',
-        win: 'The last Echo comes apart in sparks and drifting ash. ' + M + ' lets his ward drop. "Good. Now we go."',
+        win:
+          'The last Echo comes apart in sparks and drifting ash. ' +
+          M +
+          ' lets his ward drop. "Good. Now we go."',
         loseTitle: 'Pulled Out',
         lose: M + ' hauls you back toward the gate by the collar.'
       },
@@ -1878,8 +2513,7 @@
       echo: '"Now a fresh one. There\'s an Echo on the Chapel steps that\'s been there since the day. Spill goes dull in minutes; I want it bright."',
       crack:
         '"That crack by the Chapel. The glaze on its lip is still half a working. Unpick it, and then it\'s only glass, and then it\'s mine."',
-      baker:
-        '"And now, the best bit. There\'s a baker. In Corvanthe. Nearest house to the gate. Trust me."'
+      baker: '"And now, the best bit. There\'s a baker. In Corvanthe. Nearest house to the gate. Trust me."'
     };
     api.dialog(
       F + ', the Master of the Laboratory',
@@ -1914,7 +2548,9 @@
           fn: () => {
             y.samples = { stage: 'muster', got: {} };
             api.save();
-            api.toast("The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.');
+            api.toast(
+              "The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.'
+            );
           }
         },
         { label: 'Not yet' }
@@ -1949,11 +2585,8 @@
         : F +
             ' is sitting on a crate of empty jars by the Wardgate, with a sample case on his knees and goggles pushed up on his forehead. "' +
             me +
-            '! You came. The Senior Proctor wouldn\'t let me in on my own; apparently I\'m \'a danger to the Statutes\'. Rude. True, but rude."\n\n"Four samples. The boiling river, a fresh Echo, a lava crack, and one I\'m saving as a surprise. I\'ll ward you, and I\'ll throw things. You do the clever bits."',
-      [
-        { label: 'Through the Wardgate', fn: () => samplesIn(api) },
-        { label: 'A moment first' }
-      ]
+            "! You came. The Senior Proctor wouldn't let me in on my own; apparently I'm 'a danger to the Statutes'. Rude. True, but rude.\"\n\n\"Four samples. The boiling river, a fresh Echo, a lava crack, and one I'm saving as a surprise. I'll ward you, and I'll throw things. You do the clever bits.\"",
+      [{ label: 'Through the Wardgate', fn: () => samplesIn(api) }, { label: 'A moment first' }]
     );
     return true;
   }
@@ -1972,11 +2605,16 @@
           Y(api).samples.stage = 'muster';
           api.save();
           api.setEscort(null);
-          api.toast(labName(api) + ' trots out after you. "Back to the gate, then. We\'ll finish another day."');
+          api.toast(
+            labName(api) + ' trots out after you. "Back to the gate, then. We\'ll finish another day."'
+          );
         }
         return null;
       }
-      return labName(api) + ': "Not round the ring! The approval says Cindergate. It\'s very specific about Cindergate."';
+      return (
+        labName(api) +
+        ': "Not round the ring! The approval says Cindergate. It\'s very specific about Cindergate."'
+      );
     }
     return null;
   }
@@ -2085,7 +2723,9 @@
                 );
               else {
                 y.samples.t = 0;
-                api.toast('The ward slips and the jar shatters on the stones. ' + F + ': "Again! I brought spares."');
+                api.toast(
+                  'The ward slips and the jar shatters on the stones. ' + F + ': "Again! I brought spares."'
+                );
               }
             }
           },
@@ -2110,7 +2750,7 @@
         'A Lava Crack',
         'A crack across the cobbles, a hand wide, glowing orange from somewhere far down. Its lip is glazed with black glass, and the glass is moving, very slowly, like something breathing in its sleep.\n\n"Still half a working," ' +
           F +
-          ' says. "Somebody\'s spell, never finished. Unpick it, and it\'s only glass. Don\'t touch it before."',
+          " says. \"Somebody's spell, never finished. Unpick it, and it's only glass. Don't touch it before.\"",
         [
           {
             label: 'Unpick the working (a dispel, inner ring)',
@@ -2134,13 +2774,17 @@
       return;
     }
     if (k === 'baker') {
-      gotSample(api, 'baker', 'Wenna gives ' + F + ' a loaf, and he labels it SAMPLE with great seriousness.');
+      gotSample(
+        api,
+        'baker',
+        'Wenna gives ' + F + ' a loaf, and he labels it SAMPLE with great seriousness.'
+      );
       api.dialog(
         "Wenna's Bakehouse",
         'The nearest house to the gate has its door propped open, and it smells of bread. Inside, a woman made of low red fire is kneading dough with great care, so as not to burn it.\n\n"That\'s Wenna," ' +
           F +
           ' whispers, delighted. "An Echo. She still bakes. Give her two pieces of cinderglass and she\'ll give you a loaf that puts the heart back in you." He buys one, for science.\n\n' +
-          '"So. The trade. Spill is what\'s left when a working comes apart. In here it\'s worth a loaf, and a bed at the Gleaners\' Rest. Out there: Widow Coyle at the Covered Market pays four shillings a piece, House Ashcombe\'s factor in Hollowmere five, and I\'ll make you a potion from two. The gleaners carry it out on their backs. Nobody sells anything in Corvanthe that you\'d want, except her."\n\n"Now: out, with the case, before something notices how pleased I am."',
+          "\"So. The trade. Spill is what's left when a working comes apart. In here it's worth a loaf, and a bed at the Gleaners' Rest. Out there: Widow Coyle at the Covered Market pays four shillings a piece, House Ashcombe's factor in Hollowmere five, and I'll make you a potion from two. The gleaners carry it out on their backs. Nobody sells anything in Corvanthe that you'd want, except her.\"\n\n\"Now: out, with the case, before something notices how pleased I am.\"",
         []
       );
     }
@@ -2153,12 +2797,14 @@
       foes: SAMPLES.foes.map(([key, level]) => ({ key, level })),
       text: {
         winTitle: 'Bottled Fresh',
-        win: 'The Echoes come apart in a shower of sparks, and ' + F + ' is under them with a jar before the spill touches the steps.',
+        win:
+          'The Echoes come apart in a shower of sparks, and ' +
+          F +
+          ' is under them with a jar before the spill touches the steps.',
         loseTitle: 'Pulled Out',
         lose: F + ' throws something that bangs very loudly, and hauls you out toward the gate.'
       },
-      onWin: () =>
-        gotSample(api, 'echo', F + ': "Fresh spill, still angry! Look at it glow."'),
+      onWin: () => gotSample(api, 'echo', F + ': "Fresh spill, still angry! Look at it glow."'),
       onLose: () => {
         // he drags you out: back to the Wardgate, samples kept, to go again another day
         y.samples.stage = 'muster';
@@ -2236,6 +2882,7 @@
       plotNpcs(api);
       showIncident(api);
     }
+    if (api.mapId() === TUT_ROOM) tutorialRoom(api);
     tripMap(api);
     samplesMap(api);
   }
@@ -2336,6 +2983,12 @@
         (termNeeds(api).join('; ') || 'nothing. Sit it with Professor Thorley in the Examination Schools.') +
         '.'
     );
+    if (tutorialDue(api))
+      out.push(
+        'A tutorial with Dr Penhallow and ' +
+          partnerName(api) +
+          " this term: her rooms, Staircase III, in the corner of Founders' Quad."
+      );
     if (y.box < 4) out.push("The Wrenford Fancy (the Schools' yard): " + y.box + ' of 4 bouts won.');
     if (t >= 1 && t <= 3 && !y.spars[t])
       out.push('Spar with ' + partnerName(api) + " for the term, in Founders' Quad.");
@@ -2473,12 +3126,7 @@
   function face(n, api) {
     if (n.role === 'tripMaster') return 'portraits/small/' + MASTER + '.jpg';
     if (n.role === 'labMaster') return 'portraits/small/' + LAB + '.jpg';
-    const k =
-        n.role === 'partner' || n.role === 'partnerLost' || n.role === 'tripPartner'
-          ? 'partner'
-          : n.role === 'ashgrove'
-            ? 'ashgrove'
-            : null,
+    const k = isPartnerRole(n.role) ? 'partner' : n.role === 'ashgrove' ? 'ashgrove' : null,
       c = k && api.chars[k];
     if (c && c.face) return c.face;
     return (PEOPLE[n.role] && PEOPLE[n.role].face) || null;
@@ -2509,6 +3157,7 @@
     skinDue,
     partnerName,
     partnerKnown,
+    tutorialDue,
     termNeeds,
     PEOPLE,
     LECT,

@@ -2579,6 +2579,39 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.arc(x, wy, sz * 0.72, rot + Math.PI, rot + Math.PI * 1.7);
     bx.stroke();
   }
+  // Controlled (Thessaly's Control): a gold puppeteer's cross-bar over the head, its strings down to the
+  // shoulders and hands, swaying
+  if (state && state.controlled > 0) {
+    const sway = Math.sin(t / 420) * sz * 0.06,
+      top = wy - sz * 1.45,
+      bw = sz * 0.42;
+    bx.save();
+    bx.strokeStyle = `rgba(255,214,110,${0.7 + 0.2 * Math.sin(t / 300)})`;
+    bx.shadowColor = '#ffcc66';
+    bx.shadowBlur = 6;
+    bx.lineWidth = 2.5;
+    bx.beginPath();
+    bx.moveTo(x - bw + sway, top);
+    bx.lineTo(x + bw + sway, top);
+    bx.moveTo(x + sway, top - sz * 0.12);
+    bx.lineTo(x + sway, top + sz * 0.12);
+    bx.stroke();
+    bx.lineWidth = 1;
+    bx.globalAlpha = 0.75;
+    const ends = [
+      [-bw, -0.32, -0.05],
+      [bw, 0.32, -0.05],
+      [-bw * 0.6, -0.42, 0.35],
+      [bw * 0.6, 0.42, 0.35]
+    ];
+    bx.beginPath();
+    for (const [sx, ex, ey] of ends) {
+      bx.moveTo(x + sx + sway, top);
+      bx.lineTo(x + ex * sz + sway * 0.3, wy + ey * sz);
+    }
+    bx.stroke();
+    bx.restore();
+  }
   // Arcane Weave: one Arcane rune (Ω ∞ Ψ θ) orbits per empowered strike left, joined by a faint
   // woven thread; each charge used drops a rune. Runes passing behind the wizard dim and shrink.
   if (state && state.arcaneWeave > 0) {
@@ -3663,6 +3696,7 @@ const WIZ_VISUAL_BY_ID = {
   maggotcloud: 'maggotCloud',
   bonetotem: 'boneTotem',
   enthral: 'enthralled',
+  control: 'controlled',
   arcaneweave: 'arcaneWeave',
   curseyears: 'yearsCurse',
   dansemacabre: 'danse',
@@ -6539,6 +6573,14 @@ const SPELL_VFX = {
     }
   },
   // Thessaly
+  control: {
+    hit: c => {
+      spawnParts(c.tx, c.ty, '#ffcc66', 14);
+      spawnParts(c.tx, c.ty, '#ffffff', 5);
+      vfxPhaseIn(c.tx, c.ty, ['#ffcc66', '#ddaa22', '#ffffff'], 12);
+      anim(c.who, 'cast', 800);
+    }
+  },
   enthral: {
     hit: c => {
       spawnParts(c.tx, c.ty, c.col, 18);
@@ -6994,6 +7036,7 @@ function resolveSimRound() {
   if (activeSeats().some(w => !gs.pending[w])) return;
   const acts = gs.pending;
   gs.roundActs = acts; // this round's picks, for Actions that answer each other (Guard, Grapple)
+  gs.standBy = {}; // Stand By Me's guards last the round they're cast (guardianOf)
   gs.pending = {};
   gs.myTurn = false;
   gs.busy = true;
@@ -8110,8 +8153,14 @@ function exploreWizardCfg(f) {
     );
   // a companion knows only the signatures it has learnt (known.sigs, docs/companion-growth-design.md):
   // the others leave the wheel, so their sectors cast the plain spell
+  // `compSpells` (characters.json) are abilities only an Explore companion has, never in a duel: Thessaly's
+  // Control. A companion (comp) can know them too.
   if (f.known && f.known.sigs)
-    cfg.spells = (base.spells || []).filter(s => !s.el || f.known.sigs.includes(s.id));
+    cfg.spells = (base.spells || [])
+      .concat(f.comp ? base.compSpells || [] : [])
+      .filter(s => !s.el || f.known.sigs.includes(s.id));
+  // Thessaly's bodyguards go everywhere with her, as a companion too: they fall in a fight but are back on their
+  // feet for the next, so her HP stays the duel's (scaled for them)
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
   if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
   return cfg;
@@ -8490,6 +8539,15 @@ function isGuarding(w) {
   const a = roundAct(w);
   return !!(a && a.act === 'guard' && !gs[w].out);
 }
+// Stand By Me (Wil / Nell's, a companion's ward on an ally): the friend guarding `w` this round, if they're
+// still standing (and, in a field battle, next to them: fieldHooks.near); null otherwise. Set by the cast
+// (gs.standBy, ally → guardian), cleared as each round's picks resolve.
+function guardianOf(w) {
+  const g = gs.standBy && gs.standBy[w];
+  if (!g || !gs[g] || gs[g].out || gs[g].hp <= 0) return null;
+  if (fieldHooks && fieldHooks.near && !fieldHooks.near(g, w)) return null;
+  return g;
+}
 function hasWard(st) {
   return st.shield > 0 && st.shieldHp > 0;
 }
@@ -8690,6 +8748,7 @@ function sigAtTier(sp, tier) {
     if (['absorbNext', 'warding', 'bewitch'].includes(e.type)) e.rounds = Math.max(1, e.rounds + tier - 2);
     if (e.type === 'absorbNext' && !e.keep) e.charges = tier; // Foresight: blocks 1 / 2 / 3 strikes by ring
     if (e.extend && tier === 3) e.extend++; // Ward: the outer ring holds the ward one round longer
+    if (e.type === 'control') e.grip = tier; // Control: idle / turns on its side / turns its best spell on them
   }
   for (const x of el.also || []) {
     // a curse's extra effects (Drown's silence) scale by ring too
@@ -8723,7 +8782,7 @@ function loadoutItems(cfg) {
     lacks = id => !!(k && k.sigs) && !(id === 'skin' ? k.skin : k.cleanse);
   return (cfg.spells || [])
     .filter(s => s.el)
-    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
+    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.spare ? undefined : s.el.elem, sp: s }))
     .concat(
       Object.entries(COMMON_ABILITIES)
         .filter(([id]) => !lacks(id))
@@ -9701,6 +9760,8 @@ function executeElemental(who, action, cb) {
     combatTimeout(cb, 700);
     return;
   } // Agony knocked them out before they could act
+  if (action.controlled && action.cat !== 'pass')
+    addFloat(x, bH * 0.24, '🎭 Turns on its own side!', '#ffcc66', 13);
   if (action.enthral) {
     showEnthral(who, action);
     if (action.outcome === 'enthralled') {
@@ -9710,7 +9771,8 @@ function executeElemental(who, action, cb) {
     }
   }
   if (action.cat === 'pass') {
-    addFloat(x, bH * 0.33, '… Waits', '#aaaacc', 12);
+    if (action.controlled) addFloat(x, bH * 0.33, '🎭 Stands idle, puppet-still', '#ffcc66', 12);
+    else addFloat(x, bH * 0.33, '… Waits', '#aaaacc', 12);
     combatTimeout(cb, 500);
     return;
   }
@@ -10031,6 +10093,43 @@ function executeAction(who, action, cb) {
   });
   combatTimeout(cb, 1000);
 }
+// Spellfist (Wil / Nell Ashby's, docs/companion-growth-design.md): one pick, a blow and a spell together. A punch for
+// the caster's atk (physical: a Guard or a hide stops it, a ward doesn't) and, as it lands, a strike of the spell's
+// element for its `power` (magic: a ward stops it, a Guard doesn't). In a field battle it reaches only a foe next
+// to them (`melee`, reachOf in js/field_battle.js).
+function executeSpellfist(who, sp, el, tgt, cb) {
+  const e = elemById(el.elem || 'fire'),
+    power = Math.round(physOf(who).atk * (el.fistMult || 1));
+  gs[who].lastElem = el.elem;
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '👊 ' + sigName(sp), e.col, 14);
+  lunge(who, 0.24, () => {
+    elemStrike(who, [tgt], {
+      elem: 'earth',
+      tier: 2,
+      power,
+      dmgKind: 'physical',
+      melee: true,
+      name: sigName(sp),
+      noRiders: true,
+      vfx: c => {
+        spawnParts(c.tx, c.ty, '#e8e8f0', 10);
+      }
+    });
+    if (!gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+    elemStrike(who, [tgt], {
+      elem: el.elem,
+      tier: el.tier,
+      power: el.power,
+      dmgKind: 'magic',
+      name: sigName(sp),
+      vfx: c => {
+        spawnParts(c.tx, c.ty, e.col, 16);
+        vfxRing(c.tx, c.ty, [e.col, '#ffffff'], 12);
+      }
+    });
+  });
+  combatTimeout(cb, 1100);
+}
 function executeWheel(who, action, cb) {
   const st = gs[who],
     x = seatX(who),
@@ -10134,6 +10233,10 @@ function executeSignature(who, sp, action, cb) {
     ctx = vfxCtx(who, tgt);
   const effect = overrides =>
     Object.assign({ id: sp.id, name: sigName(sp), icon: sigIcon(sp), tier: el.tier }, el.effect, overrides);
+  if (el.spellfist) {
+    executeSpellfist(who, sp, el, tgt, cb);
+    return;
+  }
   if (el.kind === 'strike') {
     st.lastElem = el.elem;
     let power = el.power || 0;
@@ -10213,6 +10316,14 @@ function executeSignature(who, sp, action, cb) {
     raiseWard(ally, el.elem, power, el.retaliate || 0, false, sp.id);
     if (fx.self) fx.self(actx);
     else anim(ally, 'shield', 700);
+    if (el.standBy && ally !== who) {
+      // Stand By Me: the caster also guards them this round (blows at them are blocked and riposted)
+      (gs.standBy = gs.standBy || {})[ally] = who;
+      if (!simMode) {
+        addFloat(seatX(who), bH * 0.3, '🤝 ' + sigName(sp), '#ffd75a', 14);
+        spawnParts(seatX(ally), wizMidY(ally), '#ffd75a', 10);
+      }
+    }
     if (el.rewind) {
       const back = Math.min(el.rewind, as.lastRoundLoss || 0);
       if (back > 0) elemHeal(ally, back, '⏪');
@@ -10267,7 +10378,8 @@ function executeSignature(who, sp, action, cb) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
         VFX.resisted(tx);
       } else {
-        const eff = effect({ kind: 'curse', upkeep: true }); // a lasting spell: its caster keeps it up (spellUpkeep)
+        // a lasting spell: its caster keeps it up (spellUpkeep); Control lasts a turn and needs none
+        const eff = effect({ kind: 'curse', upkeep: el.effect.type !== 'control' });
         if (!eff.elem) eff.elem = el.elem; // a curse's ticks meet wards as its element
         if (eff.type === 'spellbind') {
           eff.cat = mostUsedCat(ts);
@@ -11018,6 +11130,9 @@ function strikeResolve(who, tgt, o, b) {
   // A Guard this round turns aside a physical strike (and counters an Attack, in strikeMiss); an archer's
   // shot (o.ranged) slips past it
   if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged) return { tgt, miss: 'guard' };
+  // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
+  const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
+  if (sb) return { tgt, miss: 'guard', by: sb };
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
     dmg *= FIGHTER_TRAITS.shieldwall.magicTake;
@@ -11068,11 +11183,13 @@ function strikeMiss(who, r, o) {
   if (r.miss === 'guard') {
     addFloat(tx, bH * 0.28, '🛡 Blocked!', '#d8dde8', 15);
     spawnParts(tx, wizMidY(r.tgt), '#e8e8f0', 10);
+    const g = r.by || r.tgt; // Stand By Me: the friend who stood by them
+    if (r.by) addFloat(seatX(g), bH * 0.36, '🤝 Stands by them', '#ffd75a', 13);
     if (o.melee) {
       // the guard ripostes
-      const c = Math.round(physOf(r.tgt).atk * ACT_RULES.counterMult);
-      lunge(r.tgt, 0.18, () => {
-        dmgSource = r.tgt;
+      const c = Math.round(physOf(g).atk * ACT_RULES.counterMult);
+      lunge(g, 0.18, () => {
+        dmgSource = g;
         addFloat(seatX(who), bH * 0.3, '⚔️ Counter!', '#ffd75a', 14);
         elemIncoming(who, c, 'earth', '⚔️', '#e8e8f0', true, null, true, 0, 'physical');
         dmgSource = who;
@@ -11656,7 +11773,8 @@ function keptSpell(sp) {
     SPELL_UPKEEP &&
     (el.kind === 'buff' || el.kind === 'curse') &&
     el.effect &&
-    el.effect.type !== 'gate'
+    el.effect.type !== 'gate' &&
+    el.effect.type !== 'control'
   );
 }
 function canKeepUp(who, sp) {
@@ -11665,7 +11783,8 @@ function canKeepUp(who, sp) {
     !SPELL_UPKEEP ||
     !(el.kind === 'buff' || el.kind === 'curse') ||
     !el.effect ||
-    el.effect.type === 'gate'
+    el.effect.type === 'gate' ||
+    el.effect.type === 'control'
   )
     return true;
   if (el.effect.type === 'minion' && effectsOf(gs[who], 'minion').some(e => e.id === sp.id && e.upkeep))
@@ -12057,7 +12176,31 @@ function aiMaybeTargetMinion(who, a) {
   if (prey) a.minion = prey.uid;
   return a;
 }
+// Thessaly's Control (an Explore companion's ability, `compSpells` in characters.json): for the round after it
+// lands, the foe's pick is hers. Inner ring (grip 1): it stands idle. Middle: it swings at the weakest of its own
+// side. Outer: a wizard turns a Damage spell of its own on them (its mana, its middle ring), if it can, else it
+// swings. Alone, with nobody of its own to turn on, it stands idle. Any seat's pick goes through here first.
+function controlOf(who) {
+  return gs && gs[who] && effectsOf(gs[who], 'control')[0];
+}
+function controlledPick(who) {
+  const c = controlOf(who);
+  if (!c) return null;
+  const idle = { type: 'el', cat: 'pass', ok: true, controlled: true, target: who };
+  const mates = alliesOf(who).filter(w => !inGate(w) && !isVanished(w));
+  if ((c.grip || 2) < 2 || !mates.length) return idle;
+  const tgt = mates.reduce((a, b) => (gs[a].hp <= gs[b].hp ? a : b));
+  if ((c.grip || 2) >= 3 && !isFighter(who)) {
+    const elem = ELEMENTS.map(e => e.id).find(
+      e => plainOk(who, 'damage', e, 2) && elemCost(who, 'damage', 2, e) <= gs[who].mana
+    );
+    if (elem) return { type: 'el', cat: 'damage', elem, tier: 2, ok: true, target: tgt, controlled: true };
+  }
+  return { type: 'el', cat: 'damage', act: 'attack', target: tgt, ok: true, controlled: true };
+}
 function elemAIChoose(who) {
+  const ctl = controlledPick(who); // under Thessaly's Control: she makes this turn's pick
+  if (ctl) return ctl;
   const drink = gs[who] && gs[who].belt && beltDrinkPick(who); // a companion drinks from their belt
   if (drink) return drink;
   if (isFighter(who)) return fighterAIChoose(who);
@@ -12426,6 +12569,9 @@ function elemAIChooseCore(who) {
     _rng() < 0.4
   )
     tier--;
+  // Control's inner ring only stops the foe: if it has friends to turn on, take the middle ring
+  const ctlSp = choice.sp && choice.sp.el.effect && choice.sp.el.effect.type === 'control';
+  if (ctlSp && tier < 2 && alliesOf(aimTgt).length && sectorOk(who, cat, choice.elem, 2)) tier = 2;
   const elem = choice.elem;
   const pick = choice.sp
     ? { type: 'el', cat, elem, tier, sig: choice.sp.id, target: aimTgt, ok }

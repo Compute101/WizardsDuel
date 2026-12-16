@@ -358,10 +358,24 @@ module.exports = function anvilmoot(rects) {
     { role: 'am_thane', x: GX - 1.6 * T, y: 10.4 * T },
     { role: 'am_badgermaster', x: 18.6 * T, y: 23 * T },
     { role: 'am_groom', x: 12.8 * T, y: 27 * T },
-    { role: 'am_rider', x: 18.2 * T, y: 34 * T }
+    { role: 'am_rider', x: 18.2 * T, y: 34 * T },
+    // Varg traders up from Varg's Delve, at the ore market inside the loop
+    { role: 'am_varg_ore', x: 26.4 * T, y: 21.2 * T },
+    { role: 'am_varg_coal', x: 26.4 * T, y: 24.2 * T }
   ];
   m.safe = 1;
-  m.noStroll = 1;
+  // hold-folk on the streets for bustle (STROLL_FOLK.dwarf in js/explore.js): miners, guards, merchants…
+  m.stroll = { n: 14, folk: 'dwarf' };
+  m.greet = [
+    'Stone keep you.',
+    'Mind the ore line!',
+    'Good day, tall one.',
+    'Hammer and hold!',
+    'Fine weather for the mountain.',
+    'Keep clear of the badger pens, wizard.',
+    'You look lost. The Gate is north.',
+    'Ale at the Moot-Hall tonight.'
+  ];
   m.music = 'audio/delve/hammer.mp3';
   m.spawns = { road: [GX, H - 2 * T], gate: [GX, 10.5 * T] };
   m.exits = [
