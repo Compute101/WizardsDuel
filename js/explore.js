@@ -585,11 +585,16 @@
         return;
       }
       const what = studyWhat(al),
-        taught = !!al.study.teach;
+        taught = !!al.study.teach,
+        drill = al.study.drill;
       finishStudy(al);
-      showDialog(al.name, al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.', [
-        { label: 'Go on', fn: () => talkWaiting(n) }
-      ]);
+      showDialog(
+        al.name,
+        drill
+          ? al.name + ' has drilled ' + what + ': ' + MASTERY[masteryLv(al, drill)] + ' now.'
+          : al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.',
+        [{ label: 'Go on', fn: () => talkWaiting(n) }]
+      );
       return;
     }
     const line = Party
@@ -623,6 +628,7 @@
     );
     if (allies.length >= MAX_ALLIES && !allies.some(isCompanion))
       ch.push({ label: 'Your party is full (let someone go first)', disabled: true });
+    if (homesOf(al).includes(waitAt(al))) drillChoices(al, waitAt(al)).forEach(c => ch.push(c)); // drill at home
     ch.push({ label: 'Wait here for now' });
     showDialog(al.name, line, ch);
   }
@@ -698,13 +704,15 @@
   }
   // XP to everyone in your party who can learn (deeds and quests: those who were there)
   const partyXp = n => allies.forEach(al => giveXp(al, n));
-  function growAllies(fought, foeLv) {
+  function growAllies(fought, foeLv, uses) {
     fought.forEach(al => {
       if (!isCompanion(al)) return;
       al.wins = (al.wins || 0) + 1;
       if (growsByLessons(al)) {
         const lv = al.level || 0,
           top = foeLv == null ? lv : foeLv;
+        // casts count toward mastery only against foes at their level or above
+        if (uses && top >= lv) addUses(al, uses[al.key]);
         if (top > lv - COMP_XP.far) giveXp(al, COMP_XP.fight + COMP_XP.perLevel * Math.max(0, top - lv));
         return;
       }
@@ -804,16 +812,121 @@
     if (o.kind === 'rings') return 'the outer rings';
     return upFirst(o.id) + ' magic';
   }
-  // set off to study: the XP is spent now, the lesson's learnt when they're done
-  function startStudy(al, o, at, by, fee) {
-    if (fee) purse -= fee;
-    al.xp = (al.xp || 0) - nextLesson(al);
-    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+  // ── Reliability (step 5, docs/companion-growth-design.md): how sure a companion's cast is. Their level,
+  // their preferred elements (+8% in them, −5% in any other element) and their mastery of that spell (Fresh
+  // −10%, Practised 0, Drilled +5%, Mastered +10%) add to the ring's odds (LEAD in js/field_battle.js), led or
+  // trusted alike. A spell is an element's magic, a signature, the hide or Cleanse. The kit's spells start
+  // Practised, a new lesson Fresh; casts in won fights against foes at their level or above move a spell on to
+  // Drilled (MASTERY_USES), and only drilling at home reaches Mastered.
+  const COMP_PREFER = { sylvara: ['earth', 'air'], durin: ['earth'], thessaly: ['arcane', 'water'] };
+  const preferOf = al => COMP_PREFER[al.key] || ((compMagic(al) || {}).elems || []).slice(0, 1); // Wil / Nell: their own
+  const MASTERY = ['Fresh', 'Practised', 'Drilled', 'Mastered'];
+  const MASTERY_USES = [4, 8]; // casts that count, to go Fresh → Practised and Practised → Drilled
+  const PREFER_DAYS = 5; // a lesson in a preferred element takes five days, not seven
+  const DRILL = { days: 3, realMs: 6 * 60 * 60 * 1000 }; // drilling one spell at home: no XP, a step of mastery
+  function knownSpells(al) {
+    const m = compMagic(al);
+    if (!m) return [];
+    return m.elems
+      .map(e => 'elem:' + e)
+      .concat(
+        m.sigs.map(id => 'sig:' + id),
+        m.skin ? ['skin'] : [],
+        m.cleanse ? ['cleanse'] : []
+      );
+  }
+  // each known spell's mastery, {lv, n}: made the first time it's asked for, everything known so far Practised
+  function masteryOf(al) {
+    const m = compMagic(al);
+    if (!m) return {};
+    if (!m.mastery) {
+      m.mastery = {};
+      knownSpells(al).forEach(k => (m.mastery[k] = { lv: 1, n: 0 }));
+    }
+    return m.mastery;
+  }
+  const masteryLv = (al, k) => (masteryOf(al)[k] || { lv: 1 }).lv;
+  function spellName(al, k) {
+    if (k.startsWith('elem:')) return upFirst(k.slice(5)) + ' magic';
+    if (k.startsWith('sig:')) return lessonName(al, { kind: 'sig', id: k.slice(4) });
+    return lessonName(al, { kind: k });
+  }
+  // what the battlescape needs to roll a companion's casts: their preferred elements and each spell's mastery
+  function reliability(al) {
+    if (!growsByLessons(al) || !compMagic(al)) return null;
+    const lv = {};
+    knownSpells(al).forEach(k => (lv[k] = masteryLv(al, k)));
+    return { ck: al.key, prefer: preferOf(al), mastery: lv };
+  }
+  // casts that counted in a won fight (FieldBattle's res.uses): a step of mastery when there are enough
+  function addUses(al, uses) {
+    if (!uses) return;
+    const M = masteryOf(al);
+    for (const k in uses) {
+      const e = M[k];
+      if (!e || e.lv >= 2) continue;
+      e.n += uses[k];
+      while (e.lv < 2 && e.n >= MASTERY_USES[e.lv]) {
+        e.n -= MASTERY_USES[e.lv];
+        e.lv++;
+        toast(`${al.name}'s ${spellName(al, k)} is ${MASTERY[e.lv]} now.`);
+      }
+    }
+  }
+  // leave the party for a while (a lesson, a teacher's week, drilling): wait at `at` till it's done
+  function leaveToStudy(al, at) {
     allies = allies.filter(x => x !== al);
     unbelt(al);
     al.at = at;
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
+  }
+  function startDrill(al, k, at) {
+    al.study = { drill: k, from: gameMin(), real: Date.now(), days: DRILL.days, realMs: DRILL.realMs };
+    if (allies.includes(al)) leaveToStudy(al, at);
+    toast(al.name + ' drills ' + spellName(al, k) + ' at ' + HOMES[at].name + '. Back in three days.');
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  // drilling at home: any spell not Mastered yet; `at` is the home (they go there first if they're with you)
+  function drillChoices(al, at) {
+    if (al.wounded || al.study || !growsByLessons(al)) return [];
+    const ks = knownSpells(al).filter(k => masteryLv(al, k) < 3);
+    if (!ks.length) return [];
+    const go = k => ({
+      label: spellName(al, k) + ' (' + MASTERY[masteryLv(al, k)] + ')',
+      fn: () =>
+        showDialog(
+          al.name,
+          al.name +
+            ' would drill ' +
+            spellName(al, k) +
+            ' at ' +
+            HOMES[at].name +
+            ": three days there, and a few hours by your own clock. It costs no XP, and it's the only way to master a spell.",
+          [{ label: 'Go and drill it', fn: () => startDrill(al, k, at) }, { label: 'Not now' }]
+        )
+    });
+    return [
+      {
+        label: allies.includes(al) ? 'Go home and drill a spell…' : 'Drill a spell…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'What should ' + al.name + ' drill? (Drilled spells land more often; Mastered, more still.)',
+            ks.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // set off to study: the XP is spent now, the lesson's learnt when they're done
+  function startStudy(al, o, at, by, fee) {
+    if (fee) purse -= fee;
+    al.xp = (al.xp || 0) - nextLesson(al);
+    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+    if (o.kind === 'elem' && preferOf(al).includes(o.id)) al.study.days = PREFER_DAYS;
+    leaveToStudy(al, at);
     toast(
       al.name +
         ' goes to study ' +
@@ -821,7 +934,7 @@
         (by ? ' with ' + by : '') +
         ' at ' +
         HOMES[at].name +
-        '. Back in a week.'
+        (al.study.days ? '. Back in five days.' : '. Back in a week.')
     );
     placeWaiting();
     renderSpill();
@@ -832,8 +945,8 @@
     const S = al.study;
     if (!S) return null;
     return {
-      days: Math.max(0, Math.ceil((S.from + STUDY_DAYS * 1440 - gameMin()) / 1440)),
-      hours: Math.max(0, Math.ceil((S.real + STUDY_REAL_MS - Date.now()) / 3600000))
+      days: Math.max(0, Math.ceil((S.from + (S.days || STUDY_DAYS) * 1440 - gameMin()) / 1440)),
+      hours: Math.max(0, Math.ceil((S.real + (S.realMs || STUDY_REAL_MS) - Date.now()) / 3600000))
     };
   }
   const studyDone = al => {
@@ -843,6 +956,7 @@
   // what they're at: a lesson's name, or "teaching Sylvara Fire magic" for a teacher
   function studyWhat(al) {
     const S = al.study;
+    if (S.drill) return spellName(al, S.drill);
     if (!S.teach) return lessonName(al, S.o);
     const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
     return (p.name || S.teach) + ' ' + lessonName(p, S.o);
@@ -850,7 +964,7 @@
   function studyNote(al) {
     const L = studyLeft(al);
     if (!L) return '';
-    const verb = al.study.teach ? 'teaching ' : 'studying ';
+    const verb = al.study.drill ? 'drilling ' : al.study.teach ? 'teaching ' : 'studying ';
     if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
     return (
       upFirst(verb) +
@@ -863,6 +977,16 @@
   }
   // a lesson finished: they know it now, and it counts toward their level
   function finishStudy(al) {
+    if (al.study.drill) {
+      const e = masteryOf(al)[al.study.drill];
+      if (e && e.lv < 3) {
+        e.lv++;
+        e.n = 0;
+      }
+      delete al.study;
+      save();
+      return;
+    }
     if (al.study.teach) {
       // the teacher: nothing to learn, they're free to come along again
       delete al.study;
@@ -870,7 +994,10 @@
       return;
     }
     const o = al.study.o,
-      m = compMagic(al);
+      m = compMagic(al),
+      M = masteryOf(al); // made before the new spell is added, so it starts Fresh
+    const fresh = o.kind === 'elem' ? 'elem:' + o.id : o.kind === 'sig' ? 'sig:' + o.id : o.kind;
+    if (o.kind !== 'rings') M[fresh] = { lv: 0, n: 0 };
     if (o.kind === 'sig') m.sigs.push(o.id);
     else if (o.kind === 'skin') m.skin = true;
     else if (o.kind === 'cleanse') m.cleanse = true;
@@ -960,7 +1087,7 @@
   function teachEachOther(al, t, o) {
     const home = homesOf(al)[0];
     startStudy(al, o, home, t.name);
-    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real };
+    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real, days: al.study.days };
     allies = allies.filter(x => x !== t);
     unbelt(t);
     t.at = home;
@@ -1431,9 +1558,10 @@
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      (comp ? lessonChoices(al).concat(learnFromChoices(al), giftChoices(al)) : []).concat([
-        { label: 'Walk on' }
-      ])
+      (comp
+        ? lessonChoices(al).concat(learnFromChoices(al), drillChoices(al, homesOf(al)[0]), giftChoices(al))
+        : []
+      ).concat([{ label: 'Walk on' }])
     );
   }
   let found = new Set(),
@@ -3024,7 +3152,7 @@
       // the strongest foe's level (a hired wizard counts as a Veteran)
       const ours = (res.units.find(u => u.tag && u.tag.startsWith('ally:')) || {}).team;
       const foes = res.units.filter(u => u.team !== ours);
-      growAllies(fought, foes.length ? Math.max(...foes.map(u => u.level || 0)) : 0);
+      growAllies(fought, foes.length ? Math.max(...foes.map(u => u.level || 0)) : 0, res.uses);
       if (fought.length) banterNudge('fight');
     }
   }
@@ -3041,6 +3169,7 @@
         grow: isCompanion(al) ? al.level || 0 : 0,
         comp: isCompanion(al),
         lead: isCompanion(al) && !!leading[al.key],
+        rel: isCompanion(al) ? reliability(al) : null, // how sure their casts are (LEAD in js/field_battle.js)
         team: 'A',
         tx: me.tx - 1,
         ty: me.ty + (i ? 1 : -1),
@@ -5542,6 +5671,18 @@
     h +=
       `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
       `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;
+    // a companion's spells and how sure each is (Reliability): pips for mastery, ★ a preferred element
+    if (al && growsByLessons(al) && compMagic(al)) {
+      const pref = preferOf(al);
+      h +=
+        `<div class="iv-lab"><span>Spells</span><em>●○○ Practised · ●●○ Drilled · ●●● Mastered · ★ preferred</em></div>` +
+        `<div class="iv-spells">${knownSpells(al)
+          .map(k => {
+            const lv = masteryLv(al, k);
+            return `<span title="${MASTERY[lv]}">${esc(spellName(al, k))}${k.startsWith('elem:') && pref.includes(k.slice(5)) ? ' ★' : ''} <i>${lv ? '●'.repeat(lv) + '○'.repeat(3 - lv) : 'fresh'}</i></span>`;
+          })
+          .join('')}</div>`;
+    }
     // the picked-up item's card
     const id = itemAt(invSel);
     if (id) {

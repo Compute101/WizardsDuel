@@ -232,6 +232,24 @@ Tested: Thessaly taught Sylvara Water at Elfhome, both waited there, both came f
 Sylvara knew Water and had one lesson. Sylvara can't learn Fire from Durin (she's banned from it), so he has
 nothing to teach her until he learns the outer rings, the hide or Cleanse.
 
+**Step 5 (December 2026): reliability.** A companion's cast odds (`castChance` in `js/field_battle.js`): the
+ring's base (inner 92%, middle 80%, outer 64%), +3% a level (`LEAD.perLevel`, was 5%), +8% in a preferred element
+or −5% in any other (`REL`; cleanse, seal and the hide have no element), and the spell's mastery (Fresh −10%,
+Practised 0, Drilled +5%, Mastered +10%), kept between 30% and 98%. Preferred elements (`COMP_PREFER` in
+`js/explore.js`): Sylvara Earth and Air, Durin Earth, Thessaly Arcane and Water, Wil / Nell their own element. A
+"spell" for mastery is an element's magic (all three wheels), a signature, the hide or Cleanse (`knownSpells`;
+mastery `{lv, n}` per spell in `magic.mastery`, `masteryOf`): everything already known when it's first asked for
+is Practised, a lesson learnt after is Fresh. **By use:** every landed cast in a field battle is tallied
+(`B.uses`, returned as `res.uses`), and if the fight's won against foes at the companion's level or above it counts
+(`growAllies` → `addUses`): 4 casts take Fresh to Practised, 8 more Practised to Drilled (`MASTERY_USES`), with a
+toast. **By training:** Go home and drill a spell… in their talk, or Drill a spell… when they're waiting at home
+(`drillChoices` / `startDrill`): no XP, three game days and six real hours (`DRILL`), one step of mastery, and the
+only way to Mastered. A lesson in a preferred element takes five days, not seven (`PREFER_DAYS`; the real day
+stands). **Trusted companions roll too** (`trustRoll`, after the AI picks): a lower ring or a fizzle, shown only
+when the round plays it. Led companions roll as before, now with the same odds (`ledCast` passes the element and
+mastery key). The satchel's Party page lists a companion's spells with mastery pips and ★ for preferred elements.
+Mainland companions have no mastery or preferences yet: only level counts for them.
+
 **Stand By Me (built, December 2026):** Wil / Nell's first lesson, a second `partner` compSpell (`standBy`,
 `spare`, so it takes an unlearnt Protection sector). Middle ring 6 mana (4 / 6 / 10): a ward of their element on
 a friend, 18 / 30 / 45, and they guard that friend for the round: a blow at them (physical, not a bow shot) is

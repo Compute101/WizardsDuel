@@ -276,6 +276,7 @@
     B = {
       o,
       units: [],
+      uses: {},
       round: 1,
       phase: 'intro',
       t: 0,
@@ -361,6 +362,7 @@
         comp: !!u.comp, // a named companion: you can Lead them or Trust the AI (LEAD)
         wizard: !!u.wizard, // only a wizard companion can be led (a fighter companion is always trusted)
         lead: !!u.lead,
+        rel: u.rel || null, // a companion's preferred elements and spell mastery (castChance)
         level: u.grow || 0,
         rank: u.level != null ? u.level : u.wizard ? 1 : 0 // the level it came in at (a wizard foe counts as a Veteran), for companions' XP
       };
@@ -512,10 +514,10 @@
         });
       },
       // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
-      ledCast: (who, tier) => {
+      ledCast: (who, tier, info) => {
         const u = B && B.plan && planner();
         if (!u || u.who !== who || u.hero) return null;
-        return leadRoll(u, tier);
+        return leadRoll(u, tier, info);
       },
       // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): you aim it by
       // tapping someone on the map instead of the duel's target list
@@ -543,17 +545,62 @@
   // ── Lead or Trust (docs/companions-design.md, 4b): a companion you lead takes their turn after yours, off
   // their own wheel, with no minigame; whether it lands, and how well, is their level and the spell's ring.
   // Missed, it may still go off a ring lower (partly woven), else it fizzles. Hirelings are always the AI's.
-  const LEAD = { land: [0.92, 0.8, 0.64], perLevel: 0.05, max: 0.98 };
-  function leadRoll(u, tier) {
-    if (B.easy) return { ok: true, tier };
-    const chance = r => Math.min(LEAD.max, LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0));
-    if (Math.random() < chance(tier)) return { ok: true, tier };
-    if (tier > 1 && Math.random() < chance(tier - 1)) {
-      float(u.who, 'Partly woven', '#ffd866');
-      return { ok: true, tier: tier - 1 };
+  // Reliability (docs/companion-growth-design.md, step 5): an Albran companion's odds also follow their
+  // preferred elements and how well they know the spell (`rel`, from reliability() in js/explore.js), and a
+  // trusted companion's casts roll the same way (trustRoll), so leading isn't the riskier choice.
+  const LEAD = { land: [0.92, 0.8, 0.64], perLevel: 0.03, max: 0.98, min: 0.3 };
+  const REL = { prefer: 0.08, other: -0.05, mastery: [-0.1, 0, 0.05, 0.1] };
+  function castChance(u, r, info) {
+    let c = LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0);
+    const rel = u.rel;
+    if (rel && info) {
+      if (info.elem) c += rel.prefer.includes(info.elem) ? REL.prefer : REL.other;
+      if (info.mk && rel.mastery[info.mk] != null) c += REL.mastery[rel.mastery[info.mk]];
     }
-    float(u.who, 'Fizzled', '#c9a0a0');
-    return { ok: false, tier };
+    return Math.max(LEAD.min, Math.min(LEAD.max, c));
+  }
+  // `info`: {elem, mk} (the element, the spell's mastery key); `quiet`: no float (a trusted cast is only
+  // seen to fizzle when the round plays it); `whole`: a spell with no lower ring (a skin)
+  function leadRoll(u, tier, info, quiet, whole) {
+    if (B.easy) return { ok: true, tier };
+    let r = null;
+    if (Math.random() < castChance(u, tier, info)) r = { ok: true, tier };
+    else if (tier > 1 && !whole && Math.random() < castChance(u, tier - 1, info)) {
+      if (!quiet) float(u.who, 'Partly woven', '#ffd866');
+      r = { ok: true, tier: tier - 1 };
+    } else {
+      if (!quiet) float(u.who, 'Fizzled', '#c9a0a0');
+      return { ok: false, tier };
+    }
+    // a landed cast counts toward that spell's mastery (if the fight's won: growAllies in js/explore.js)
+    if (u.rel && info && info.mk) {
+      const m = (B.uses[u.rel.ck] = B.uses[u.rel.ck] || {});
+      m[info.mk] = (m[info.mk] || 0) + 1;
+    }
+    return r;
+  }
+  // what a pick is, for the roll: its element and mastery key (null: not a cast, nothing to roll)
+  function castInfo(u, a) {
+    if (!a || a.type !== 'el' || a.ok === false || a.act || a.potion) return null;
+    if (!['damage', 'protect', 'dispel'].includes(a.cat)) return null;
+    if (a.skin) return { mk: 'skin', whole: true };
+    if (a.self) return a.cat === 'dispel' ? { mk: 'cleanse' } : {}; // Cleanse; a seal is part of warding
+    if (a.sig) {
+      const sp = sigById(u.who, a.sig);
+      const e = (sp && sp.el && sp.el.elem) || a.elem;
+      return { elem: e, mk: 'sig:' + a.sig };
+    }
+    return a.elem ? { elem: a.elem, mk: 'elem:' + a.elem } : null;
+  }
+  // a trusted companion's cast rolls too (the AI's pick, before the round plays): a lower ring, or a fizzle
+  function trustRoll(u, a) {
+    if (!u.comp || !u.wizard || u.hero || u.lead) return;
+    const info = castInfo(u, a);
+    if (!info) return;
+    const t = info.whole ? 3 : a.tier || 2,
+      r = leadRoll(u, t, info, true, info.whole);
+    if (!r.ok) a.ok = false;
+    else if (!info.whole) a.tier = r.tier;
   }
   const leadable = () => {
     const h = hero();
@@ -687,6 +734,7 @@
         console.error(e);
         a = { type: 'el', cat: 'pass', ok: true };
       }
+      trustRoll(u, a);
       planAI(u, a, taken);
       gs.pending[u.who] = a;
     }
@@ -1255,7 +1303,8 @@
         tag: u.tag,
         level: u.rank
       })),
-      rounds: B.round - 1
+      rounds: B.round - 1,
+      uses: B.uses // companions' landed casts, by companion and spell (mastery, if the fight's won)
     };
     // the battle screen's end info (startExploreBattle's onEnd), for a fight moved here from it (fightAway in
     // js/explore.js): what's left of the other side, each foe's HP share, the Echoes Durin bound (by foe index)

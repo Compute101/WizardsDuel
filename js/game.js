@@ -8092,8 +8092,9 @@ const kidCast = () => !!(exploreFight && exploreFight.easy);
 // whether it lands, and how well (fieldHooks.ledCast → {ok, tier}, or null for a caster who weaves it
 // themselves). A lower ring than asked is a spell partly woven (mgLanded, read by mgTakeTier); `whole`: a
 // spell with no lower ring (a skin) lands whole or not at all.
-function ledCast(who, tier, commit, whole) {
-  const r = fieldHooks && fieldHooks.ledCast ? fieldHooks.ledCast(who, tier || 2) : null;
+// `info`: the spell's element and mastery key ({elem, mk}), for a companion's odds (castChance there).
+function ledCast(who, tier, commit, whole, info) {
+  const r = fieldHooks && fieldHooks.ledCast ? fieldHooks.ledCast(who, tier || 2, info) : null;
   if (!r) return false;
   const ok = !!r.ok && (!whole || r.tier >= (tier || 2));
   mgLanded = ok && !whole && r.tier < tier ? r.tier : null;
@@ -9328,7 +9329,7 @@ function castSkin() {
   gs.busy = true;
   const done = ok =>
     chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
-  if (ledCast(who, SKIN_MG_TIER, done, true)) return;
+  if (ledCast(who, SKIN_MG_TIER, done, true, { mk: 'skin' })) return;
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
@@ -9406,7 +9407,8 @@ function castElemental(cat, elemId, tier, self) {
   };
   const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier: mgTakeTier(tier), self, ok });
   gs.busy = true;
-  if (ledCast(who, tier, commit)) return;
+  const info = self ? (cat === 'dispel' ? { mk: 'cleanse' } : {}) : { elem: elemId, mk: 'elem:' + elemId };
+  if (ledCast(who, tier, commit, false, info)) return;
   if (kidCast()) commit(true);
   else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
@@ -9554,7 +9556,7 @@ function castSignature(id, tier) {
           call ? { call } : {}
         )
       );
-    if (ledCast(who, tier, commit)) return;
+    if (ledCast(who, tier, commit, false, { elem: elemId, mk: 'sig:' + id })) return;
     if (kidCast()) commit(true);
     else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
