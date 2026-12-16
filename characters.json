@@ -1415,7 +1415,8 @@
       "dmg": 1
     },
     "compGuards": {
-      "soak": 10
+      "soak": 24,
+      "dmg": 3
     },
     "loadout": {
       "arcaneweave": "fire",

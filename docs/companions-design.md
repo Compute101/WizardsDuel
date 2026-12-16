@@ -384,8 +384,8 @@ became the fourth.
   a spawn) or the Wren's Nest.
 - **Her guards go with her** (the user's rule): Brask and Oddny are her bodyguard minions in every fight, as in a
   duel (`bodyguards` in characters.json); they keep their wounds from fight to fight (the user's: no free
-  healing; she should keep them from getting hurt), have 10 HP each as a companion's (`compGuards`; the duel's
-  stay 3), mend with the party at a night's sleep (a bed's 10%, so 1 a night) or in full at a healer (Canon Marrow and the Healing House heal whenever anyone in the party is hurt), or by a field dressing (5 HP for anyone, half a guard; 4–5 pennies each, sold in threes by Mother Agathe, Quarle and the wayside inns; given from their page in the satchel between fights, and only to fresh wounds: older ones wait for a rest), and one who falls is down, sitting fights out, till sleep puts HP
+  healing; she should keep them from getting hurt), are real soldiers as a companion's, 24 HP each biting for 3 (`compGuards`; the duel's
+  stay 3 HP biting 1; they never level up, so she's strong early and tails off), mend with the party at a night's sleep (a bed's 10%, so 3 a night) or in full at a healer (Canon Marrow and the Healing House heal whenever anyone in the party is hurt), or by a field dressing (5 HP for anyone, a fifth of a guard; 4–5 pennies each, sold in threes by Mother Agathe, Quarle and the wayside inns; given from their page in the satchel between fights, and only to fresh wounds: older ones wait for a rest), and one who falls is down, sitting fights out, till sleep puts HP
   back. They never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
   `js/explore.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
   their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping

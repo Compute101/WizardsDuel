@@ -296,7 +296,7 @@
   // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
   // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
   // their last dressing, and a dressing mends only what they've lost below it; a rest (any sleep, a healer)
-  // clears the marks, and so does being back at full HP. A flat 5 is half a guard but a tenth of a wizard.
+  // clears the marks, and so does being back at full HP. A flat 5 is a fifth of a guard and a tenth of a wizard.
   const DRESSING = { heal: 5, price: 4, n: 3 }; // HP; pennies each; sold in threes
   let dressed = {}; // your wizard: key → HP just after the last dressing (saved)
   const dressRoom = (hp, mx, mark) => Math.max(0, Math.min(DRESSING.heal, (mark == null ? mx : mark) - hp));
