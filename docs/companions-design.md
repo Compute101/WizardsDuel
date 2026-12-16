@@ -374,8 +374,11 @@ down keeps theirs.
 
 The user's call: three Albran companions weren't enough to leave replacements while two are busy, so Thessaly
 became the fourth.
-- **Joining:** at her chained gate on Gilden's Hill (`thessalyTalk` in `js/explore_gilden.js`): once any great
-  house's standing is Trusted (`THESS_JOIN` 6), she offers 🤝 Travel together: a wizard the houses let into
+- **Joining** (the user's rule: no companion just joins you): at her chained gate on Gilden's Hill
+  (`thessalyTalk` in `js/explore_gilden.js`): once any great house's standing is Trusted (`THESS_JOIN` 6), 🤝
+  Travel together gets her proposal: she rides on your next charter with her guards and a sealed chest, and
+  joins only if her ledger says you did well: guards kept whole, the chest unopened and unsold, the road cheap,
+  and the bribe to look away refused (`docs/gilden-design.md`, "The Vellacourt run"). A wizard the houses let into
   their counting-rooms is her way to find each house's crack and bring the Hill down, then build it back with her
   name on it. `quests.gilden.thessJoined`;
   from then on her roster figure at the gate is absent (`absent`) and she's a companion like the others. The
