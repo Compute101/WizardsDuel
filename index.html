@@ -30,6 +30,7 @@
     <button class="btn btn-duel-main" id="btn-new-game" type="button">✨ New Game</button>
     <button class="btn" id="btn-load-game" type="button">📖 Load Game</button>
     <div class="title-load-note" id="title-load-note"></div>
+    <button class="btn" id="btn-options" type="button">⚙ Options</button>
     <button class="btn btn-test" id="btn-test" type="button" aria-expanded="false" aria-controls="title-test">🧪 Test</button>
     <div class="title-test" id="title-test" hidden>
       <button class="btn" id="btn-duel">⚔ Duel</button>
@@ -46,7 +47,6 @@
       <button class="btn" id="btn-front-lines">🛡 The Front Lines</button>
       <button class="btn" id="btn-random-grad">🎲 Random Graduate</button>
       <button class="btn" id="btn-cutscenes">🎬 Cutscenes</button>
-      <button class="btn" id="btn-options">⚙ Options</button>
     </div>
     <div class="hint">STRIKE · WARD · DISPEL<br>OUTGUESS YOUR RIVAL WIZARD</div>
     <div style="position:absolute;bottom:12px;right:16px;font-size:10px;color:rgba(201,168,76,0.4);letter-spacing:1px;">v0.9</div>
@@ -338,31 +338,7 @@
           <button class="diff-btn active" data-diff="normal">Normal</button>
           <button class="diff-btn" data-diff="hard">Hard</button>
         </div>
-        <div class="op-help">How hard the casting rituals are. Hard has longer glyph sequences (3 / 4 / 5 by ring) and all twelve glyphs on the keyboard. Each player's profile keeps its own; in 2 Player and 3–4 Wizards every player casts at theirs.</div>
-      </div>
-      <div class="op-group">
-        <div class="op-name">Opponent AI</div>
-        <div class="diff-selector">
-          <button class="ai-btn" data-ai="easy">Easy</button>
-          <button class="ai-btn active" data-ai="normal">Normal</button>
-        </div>
-        <div class="op-help">How well computer wizards play.</div>
-      </div>
-      <div class="op-group">
-        <div class="op-name">Long duels</div>
-        <div class="mo-row">
-          <button class="mo-opt" data-long="draw">Draw</button>
-          <button class="mo-opt" data-long="sudden">Sudden death</button>
-        </div>
-        <div class="op-help" id="op-long-help"></div>
-      </div>
-      <div class="op-group" id="op-limit-group">
-        <div class="op-name">Round limit</div>
-        <div class="mo-row">
-          <button class="mo-opt" data-limit="30">30</button>
-          <button class="mo-opt" data-limit="40">40</button>
-          <button class="mo-opt" data-limit="50">50</button>
-        </div>
+        <div class="op-help">How hard the casting rituals are. Each player keeps their own.</div>
       </div>
       <div class="op-group">
         <div class="op-name">Battle music</div>
@@ -372,19 +348,10 @@
         </div>
       </div>
       <div class="op-group">
-        <div class="op-name">Casting sounds</div>
-        <div class="mo-row">
-          <button class="mo-opt" data-castsfx="on">On</button>
-          <button class="mo-opt" data-castsfx="off">Off</button>
-        </div>
-      </div>
-      <div class="op-group">
-        <div class="op-name">Glyph sounds</div>
+        <div class="op-name">Glyph voice</div>
         <div class="mo-row">
           <button class="mo-opt" data-glyphsound="wizard">Wizard</button>
           <button class="mo-opt" data-glyphsound="witch">Witch</button>
-          <button class="mo-opt" data-glyphsound="chime">Chimes</button>
-          <button class="mo-opt" data-glyphsound="off">Off</button>
         </div>
       </div>
       <button class="btn" id="btn-options-done">Done</button>
@@ -523,7 +490,7 @@
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
 <script src="js/wheel_art.js?v=5"></script>
-<script src="js/game.js?v=3.08"></script>
+<script src="js/game.js?v=3.09"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
