@@ -24,24 +24,39 @@ save is not new ground. `MapBuilder` needs only `js/explore_pieces.js`, which th
 wrapped to load in the browser too (one `module.exports` / `window` guard). The new maps get ids like
 `delve:<z>` and `wood`, built on entry from the save and kept in `mapCache` like any other.
 
-### The Moriquende → a walkable wood
+### The Moriquende → a walkable wood (the user's plan: a map per hex)
 
-The year's final state (`quests.forest.S`) holds everything a map needs:
+**Every hex is a map of its own, about Wrenford's size** (58 × 47 tiles), so the wood is big: 90 walkable maps
+(the lake hexes aren't walkable; the Elfhome hex is Elfhome's own map, which exists). The maps aren't stored
+per hex. **Each terrain has a few preset maps**, built once by a Node generator like every other map
+(`tools/mapgen/wood_hex.js` → `maps/wd_<terrain>_<n>.json`: woodland, old growth, glade, hills, marsh and crags,
+two or three of each, about 15 files). A hex's preset is picked from its key (a hash, so the same hex is
+always the same map and nothing is saved for it), and **the year's features are painted on** when you walk in:
 
-| Forest state | On the map |
+| The hex's state (from the year's snapshot) | Painted on the preset |
 |---|---|
-| 91 hexes, radius 5, terrain (`wood`, `old`, `glade`, `hill`, `marsh`, `crag`, `lake`, `home`) | each hex a patch of about 6 × 5 tiles on the offset hex layout (a map about 66 × 55, Wrenford-sized); `L` forest floor, `J` glade grass, `W` lake, hills and crags with rocks, marsh with reeds; trees scattered by terrain (old growth dense and huge) |
-| `felled`, `burnt`, `thicket` | stumps; ash ground (`a`, `e` exist); bramble pieces that block |
-| `talan` (sentry posts) | `efTalan` from Elfhome's sheet |
-| the four ancient trees | landmarks with lore (the Heart Tree's art recoloured as a stand-in) |
-| Varg packs, goblin warrens, orc camps still standing at the year's end | people and groups on the map (below) |
-| Elfhome hex | the exit to Elfhome's own map |
+| `felled` | stumps and log piles in its `fell` areas, the trees there taken out |
+| `burnt` | ash ground (`a` / `e`) and dead trees over part or all of it |
+| `thicket` (a Ward) | bramble pieces that block, across its paths |
+| `talan` (a sentry post) | `efTalan` at its `post` spot, with a Seer to talk to |
+| one of the four ancient trees | the great tree at its `centre`, with lore and Sylvara's lines |
+| a Varg den, goblin warren, orc camp left at the year's end | the den / warren / camp at its `lair` spot, and its people |
+| deer, boar (`game`) | a herd grazing in its glades |
+| the Briar (Sylvara's quest, Act III, below) | thorn ground and briar walls spreading in by stage |
 
-So a year where you burnt the north-east and left a goblin warren by the marsh **looks like that**. That is the
-reward: the strategy game's consequences become a place.
+Each preset marks those spots in its JSON (`slots`: `fell`, `post`, `centre`, `lair`, `herd`, the `briar`
+fronts), so painting is placing pieces at marked places, not generating. What's saved is only the snapshot of
+the year (about 91 small records, already in the save) and what the quest changes.
 
-Patches don't need to be hex-shaped to the tile: a jittered blend at the borders (like `City`'s ragged squares)
-reads better than hard hex edges. Lakes and crags block; the rest is walkable.
+**Getting about:** hexes here are pointy-topped (`js/forest.js`), so each has six neighbours: east and west
+exits on its side edges, north-east / north-west on its top edge's halves, south-east / south-west on its
+bottom's. Walking off one edge enters the neighbour from the matching side (a lake or the wood's edge has no
+exit there; the west edge of the outer hexes leads to the Wildwood, later). The wood is eleven hexes across,
+so crossing it is a long walk; the **wood's map** (the forest screen's hex map, read only) shows where you are
+on 🗺, and the Talons may lead you on their own paths between sentry posts you've visited (an open question).
+
+So a year where you burnt the north-east and left a goblin warren by the marsh **looks like that**, and a
+whole hex you burnt is a whole map of ash. That is the reward: the strategy game's consequences become a place.
 
 ### The Delve → a walkable hold
 
@@ -89,7 +104,7 @@ The user's worry is right: if the wood on the map follows the minigame, a second
 
 ---
 
-## Sylvara's quest: **Galewood** (the Moriquende)
+## Sylvara's quest: **Galewood and Briar** (the Moriquende)
 
 ### The hook
 
@@ -111,11 +126,16 @@ Sylvara's path is Entangle, Oakhide, Vine Whip, the outer rings, Water, then any
   her. Before that, Sylvara only says "The wood is quiet. Too quiet for the season." as a place line.
 - **Act II** waits for **Vine Whip** (her third): the felling camp is a fight against woodcutters, and Vine
   Whip is her answer to blades.
-- **Act III** needs nothing more of her, but it needs the Varg's trust or the orcs' (below).
+- **Act III** waits for **the outer rings** (her fourth): the Briar Queen is the strongest foe in either quest.
+
+**Upping the ante** (the user's): the felling crew is only the first threat. They weren't greedy so much as
+driven: something in the Wildwood pushed Grunna's people east, and felling the galewood nearest the wood's west
+edge has broken the last thing holding it back. Act II ends with the crew's camp overrun, and Act III is the
+real danger.
 
 ### Act I: The Living Wood
 
-1. **Walk it.** The living wood opens (the map built from your year). Sylvara leads you through it; she has
+1. **Walk it.** The living wood opens (a map per hex, painted from your year). Sylvara leads you through it; she has
    lines for its scars ("You burnt this. It will be green in forty years. That is not long."), and for each of
    the four ancient trees.
 2. **The signs**, now on foot: felled galewood with gnome survey marks on the stumps, a goblin snare line, orc
@@ -130,36 +150,73 @@ Sylvara's path is Entangle, Oakhide, Vine Whip, the outer rings, Water, then any
 
 ### Act II: The Felling Camp (the Wildwood edge)
 
-A new map off the living wood's west edge (built by a normal generator): the crew's camp, sawpits, a timber
-slide down to a river, a gnome surveyor's tent and an orc chieftain, **Grunna Barkcleaver**, who isn't evil:
-her people were paid in good Gilden silver for trees no one seemed to own.
+A map off the living wood's west edge (a normal generator): the crew's camp, sawpits, a timber slide down to a
+river, the surveyor's tent and an orc chieftain, **Grunna Barkcleaver**, who isn't evil: her people were paid
+in good Gilden silver for trees no one seemed to own.
 
-Three ways in, any order:
-- **Fight** the camp (a field battle, woodcutters and goblins and the surveyor's clockwork guard).
-- **Talk to Grunna**: she'll leave if someone pays what Quarrender would have, or if the elves' claim is
-  proven (the licence's flaw, below).
+Three ways to stop the felling, any one will do:
+- **Fight** the camp (a field battle: woodcutters, goblins and the surveyor's clockwork guard).
+- **Talk to Grunna**: she'll leave if the elves' claim is proven (the surveyor's papers show Quarrender's
+  licence was sold over land "uncharted and unclaimed"; nobody in Gilden knew the wood had a Warden), or if
+  someone pays what Quarrender would.
 - **Sylvara's way:** by night, Entangle the timber slide and Vine Whip the sawpit ropes, so the felled galewood
-  slides into the river and away (a short dialog-beat sequence like Thessaly's break-ins).
+  slides into the river and away (dialog beats, like Thessaly's break-ins).
 
-The surveyor's papers show the licence was sold by the Charterhouse to Quarrender over land "uncharted and
-unclaimed": nobody in Gilden knew the elves had a Warden.
+**The turn.** However it goes, Grunna tells you why her people came east at all: "We didn't come for trees,
+little wizard. We came away from them." Something in the Wildwood walks with the briars, and her clan's old
+steading is under thorns. That night the camp is overrun: thorns burst out of the felled galewood's stumps, and
+briar-things (thornlings: goblin-sized, fast; a briar-hulk: slow, huge, roots you) come for everyone. A
+three-way field battle becomes one side: you, the crew and Grunna against the briar. Survivors (Grunna
+among them, if you treated her fairly) flee into the living wood.
 
-### Act III: The Charter of Roots
+### Act III: The Briar Queen
 
-At the Charterhouse in Gilden (with or without Thessaly), or at the camp itself with Quarrender's agent, the
-ending is the player's choice:
+**Who she is.** **Ysbail**, once Warden of the Wildwood, as Sylvara is of the Moriquende, and Sylvara's elder
+in the old house: the two tended trees together four hundred years ago. When the Wildwood's elves dwindled she
+would not leave it untended, and she bound herself to its roots to hold it alone. She held it for three
+centuries, and it changed her. Now she is the wood's will with nothing to check it: no Varg, no goblins, no
+orcs, no axes, no fire, only the briar, everywhere. The galewood the felling took near the west edge were the
+roots that held her binding; she is coming east to "keep" the Moriquende as she kept her own.
+
+She is Sylvara's dark mirror: a Warden who wouldn't let the balance happen. That's what the Moriquende year was
+about, so the quest closes the loop.
+
+**The Briar spreads on the map.** A clock (in game days): every few days the Briar takes the next hex in from
+the west edge (the hex's `briar` stage, painted on: thorn ground, briar walls, dead trees, then the hex's
+people gone). Each hex lost costs the living wood for good unless she's beaten (the user's map changes for real
+here: it's the one thing in the canon wood the quest can change). It stops while you're away from the
+Moriquende, so it never punishes you for being elsewhere; it only moves while you dither in the wood.
+
+1. **Rally the wood.** The things your year left alive are your allies now, and how you played the year shows:
+   - **The Varg** (if a pack stands): Hrothna's pack fights in the last battle and scouts the briar's fronts.
+   - **Grunna's clan** (if you treated her fairly in Act II): orc axes, the only thing briar-hulks fear.
+   - **The goblins** (if a warren stands and you bargained): they know the Wildwood's tunnels, a way in that
+     skips one briar front.
+   - **The Talons** and Seers from your sentry posts: a ranged seat each.
+   - Each one you win over is a seat in the final fight. A year that wiped out the Varg and the goblins leaves
+     you few friends: the extermination you didn't need comes back to bite.
+2. **Hold a front.** One hex on the Briar's edge is a field battle you defend (thornlings come in waves from
+   the west of the map), to buy days.
+3. **The heart of the briar.** Into the Wildwood (a new map: the briar's heart, a dead grove of galewood ringed
+   by thorns, the bound Warden grown into the oldest tree). The fight: Ysbail (a wizard: Earth and Dark,
+   Entangle that holds two, a briar ward that regrows each round unless burnt or dispelled, and thornlings
+   rising round her) with your rallied allies. Fire burns her briar but spreads (as in the forest game:
+   Fire in the wood has a price).
+
+**The endings** (the player's choice at her fall, Sylvara beside you):
 
 | Ending | What you do | Result | Regard |
 |---|---|---|---|
-| **The Wood Unbroken** | drive the crew off and burn the licence | no galewood leaves the wood; Quarrender Cold; the Varg and the elves stand together | Sylvara Devoted, Durin +1, Thessaly −1 |
-| **The Deadfall Licence** | broker a deal: Quarrender buys only fallen galewood, under the Warden's mark, and Grunna's people become the wood's paid foresters | the wood gets an income and orc foresters; Quarrender Trusted +1 | Sylvara Warm (+2), Thessaly +2 ("A deal, at last") |
-| **The Sold Glade** | let them have the western glades for a fee to the elves | money; part of the living wood is felled on the map for good | Sylvara Bitter (−3); Thessaly +1 |
+| **The Unbinding** | Sylvara and you cut Ysbail free of the roots (a ritual cast while the briar fights back) | she lives, old and frail, and comes to Elfhome to rest; the Briar withers; the lost hexes slowly green (painted back over game weeks); the Wildwood opens on the world map, its tribes free to come home | Sylvara Devoted |
+| **The Wildwood Burns** | burn the heart grove | the Briar dies with Ysbail; the Wildwood is ash for a generation, the lost Moriquende hexes stay scarred; Grunna's clan can go home to nothing | Sylvara Bitter (−2), Durin +1 ("Fire's honest work"), Thessaly +1 |
+| **A New Warden** | let Sylvara take Ysbail's binding, so the Briar becomes hers to hold back | the Briar stops where it stands; Sylvara stays at the Wildwood's edge: she leaves your party for good unless you go there (a waiting home of her own), and her lines grow stranger | Sylvara Warm; the companion lost is the price |
 
-Either of the first two puts the **Wildwood** on the world map as a place you can travel to (its Varg and orc
-tribes, `docs/world-design.md`, "The wider world"). Sylvara's reward: a lesson she couldn't learn before (the
-seventh step on her path, a new signature: **Rootsong**, a ritual that heals the party over three rounds while
-she can't move, in the spirit of tending the ancient trees), and a topper (a galewood staff head).
+Before the ending, the felling crew's question comes back: with the galewood gone, will Quarrender still buy?
+After the Unbinding or a New Warden, the **Deadfall Licence** can be struck at the Charterhouse (Quarrender buys
+only fallen galewood under the Warden's mark, Grunna's clan become paid foresters; Quarrender +1, Thessaly +2).
 
+Sylvara's reward: a seventh lesson on her path, **Rootsong** (a ritual that heals the party over three rounds
+while she can't move, as she tended the ancient trees), and a galewood staff topper.
 ---
 
 ## Durin's quest: **The Ledger of Grudges** (Anvilmoot and the Delve)
@@ -224,22 +281,33 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 ## Build order (when the user agrees)
 
 1. **MapBuilder in the browser** (one guard) and runtime map ids (`wood`, `delve:<z>`), built from snapshots.
-2. **The living wood**: hex-to-patch generator, its scars, the ancient trees, Varg / goblins / orcs from the
-   final state; the canon snapshot and Olwen's Glass for replays.
-3. **Sylvara's quest** (`js/explore_sylvara.js`, like `explore_thessaly.js`), the felling camp map, endings.
+2. **The living wood**: the preset hex maps per terrain with their `slots`, painting a hex from the snapshot
+   (felling, ash, thickets, posts, trees, lairs, herds), the six-way hex exits, the canon snapshot and Olwen's
+   Glass for replays.
+3a. **The Briar**: thornlings, the briar-hulk and Ysbail (fighters and a wizard, stand-in art first), the briar's
+   painted stages and its clock.
+3. **Sylvara's quest** (`js/explore_sylvara.js`, like `explore_thessaly.js`), the felling camp and the briar's
+   heart maps, rallying, endings.
 4. **The walkable Delve**: tile-to-map generator, furniture, the crew as strollers; stand-in art first, prompts in
    `docs/art-prompts.md`.
 5. **Durin's quest** (`js/explore_durin.js`), the First Delve map, Kael.
 6. Banter: Sylvara and Durin each have lines in the other's quest (stone and root).
 
-## Open questions (the user's to answer)
+## Decided (the user's answers, December 2026)
 
-1. **Replays:** first win fixed, later runs as visions (Olwen's Glass, Durin's next seam)? Or should a better
-   later win be allowed to replace the map until the quest starts (as proposed), or always?
-2. **Sylvara's antagonist:** a Gilden house (Quarrender) felling the wood, as above, or something older from the
-   Wildwood (a sickness in the ancient trees, a rival elven Warden)?
-3. **Durin's quest:** the family grudge and the sealed first delve, as above, or something tied more to
-   Anvilmoot's badgers and the Moot?
-4. **Size of the walkable Delve:** one map per layer at 2 × 2 (proposed), or the whole hold as one map with only
-   the rooms?
-5. Your message ended at "For"; was there a third quest you wanted (Wil / Nell's, perhaps)?
+1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better
+   win may replace the snapshot until the companion's quest starts.
+2. **Sylvara's threat:** the Gilden felling crew first, then a new, more dangerous threat to up the ante (the
+   Briar Queen, above).
+3. **Durin's quest:** the grudge story, as above.
+4. **The walkable Delve:** one map per layer.
+5. **A third quest** (Wil / Nell's): left for now.
+6. **The Moriquende's maps** (the user's plan): every hex a Wrenford-sized map from a preset for its terrain, with
+   the year's features painted on, so little is stored.
+
+## Still open
+
+- Can the Talons lead you along their paths between visited sentry posts, or do you always walk hex to hex?
+- How many days a hex the Briar takes (proposed: one hex every 3 game days, only while you're in the wood).
+- Whether A New Warden (Sylvara staying behind) is too harsh a price; it could instead keep her in the party
+  with a stranger voice.
