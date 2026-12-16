@@ -99,6 +99,8 @@
     // Proctors' post that keeps undergraduates out of the city
     tripMaster: { title: 'The Master of the Schools', sprite: null }, // drawn from the roster's Weizan
     tripPartner: { title: 'Your Tutorial Partner', sprite: null },
+    // the Laboratory's sample trip (after graduation): Fizzwick waiting at the Wardgate with his sample case
+    labMaster: { title: 'The Master of the Laboratory', sprite: null }, // drawn from the roster's Fizzwick
     wardpost: {
       title: "The Proctors' Post at the Wardgate",
       name: 'the Senior Proctor',
@@ -444,6 +446,7 @@
     if (!P) return null;
     if (isPartnerRole(n.role)) return partnerName(api) + ' Ashby, ' + P.title.toLowerCase();
     if (n.role === 'tripMaster') return P.title + ' (' + masterName(api) + ')';
+    if (n.role === 'labMaster') return P.title + ' (' + labName(api) + ')';
     return P.name ? P.title + ' (' + P.name + ')' : P.title;
   }
   function sprite(n, api) {
@@ -453,8 +456,8 @@
       const c = api.chars.partner;
       return c && c.sprite;
     }
-    if (n.role === 'tripMaster') {
-      const c = api.chars[MASTER];
+    if (n.role === 'tripMaster' || n.role === 'labMaster') {
+      const c = api.chars[n.role === 'labMaster' ? LAB : MASTER];
       return c && c.sprite;
     }
     if (n.role === 'ashgrove') {
@@ -539,6 +542,7 @@
   // ── talk ──
   function talk(n, api) {
     if (!PEOPLE[n.role]) return false;
+    if (n.role === 'labMaster') return talkSamples(n, api);
     if (n.role === 'tripMaster' || n.role === 'tripPartner' || n.role === 'wardpost') return talkTrip(n, api);
     const y = Y(api),
       say = (t, x, ch) => api.dialog(t || title(n, api), x, ch || []),
@@ -2451,6 +2455,416 @@
     );
   }
 
+  // ── the Laboratory's sample trip (after graduation) ──
+  // Fizzwick's field work, approved at last: fresh samples from Cindergate, properly collected, by a graduate
+  // with a licence and an escort. Corvanthe is open to you now; this is the first outing, and it teaches the
+  // spill trade. You meet him at the Wardgate (walk the roads), he follows you in (api.setEscort) and fights
+  // beside you, and four stops each want a different piece of your craft:
+  //   river  boiling water from the Hollow at the Wallside bridge, held in a ward (the ward minigame)
+  //   echo   spill fresh from an Echo, bottled before it settles: a fight on the Chapel of the Hearth's steps
+  //   crack  a lava crack's glaze, the working still in it unpicked first (the dispel minigame)
+  //   baker  Wenna's Bakehouse, nearest the gate: where spill is worth something in the city itself
+  // then out through the Wardgate. y.samples = {stage: muster | in | out | done, got: {river, echo, crack, baker}}.
+  // Leave by the Wardgate mid-way and he comes with you, samples kept: muster again to go back in.
+  const LAB = 'fizzwick'; // the Year runs for a made wizard, so the roster's Fizzwick is free to be him
+  const labName = api => {
+    const c = api.chars[LAB];
+    return c ? up(c.name.toLowerCase().split(' ')[0]) : 'Fizzwick';
+  };
+  const SAMPLE_ORDER = ['river', 'echo', 'crack', 'baker'];
+  const SAMPLES = {
+    river: { at: [2784, 2592], label: 'The Hollow, at the Wallside bridge' },
+    echo: { at: [800, 1776], label: 'The Chapel of the Hearth' },
+    crack: { at: [935, 1847], label: 'A lava crack' },
+    gate: [1792, 2660],
+    reach: 2.5 * T,
+    foes: [
+      ['echo_fire_strong', 1],
+      ['echo_fire_weak', 1]
+    ],
+    pay: Money.s(20),
+    spill: 2
+  };
+  const graduated = api => {
+    const m = mg(api);
+    return !!m && !!m.grad;
+  };
+  const smp = api => Y(api).samples || {};
+  const samplesStage = api => smp(api).stage || '';
+  const onSamples = api => ['muster', 'in', 'out'].includes(samplesStage(api));
+  const nextSample = api => SAMPLE_ORDER.find(k => !(smp(api).got || {})[k]) || null;
+  // the cast for a stop: an element you know that suits it (never the barred one)
+  function sampleElem(api, prefer) {
+    const bar = api.barred();
+    return prefer.concat([api.homeElem()]).find(e => e && e !== bar) || 'arcane';
+  }
+  function samplesEscort(api) {
+    if (api.mapId() !== 'cindergate' || !['in', 'out'].includes(samplesStage(api)) || !graduated(api))
+      return null;
+    return [{ key: LAB, name: labName(api), wizard: true, talk: () => samplesSay(api) }];
+  }
+  function samplesSay(api) {
+    const F = labName(api),
+      st = samplesStage(api),
+      k = nextSample(api);
+    const lines = {
+      river:
+        '"The river first! The Hollow boils where it comes through here, and nobody knows why. Down by the Wallside bridge, east of the gate."',
+      echo: '"Now a fresh one. There\'s an Echo on the Chapel steps that\'s been there since the day. Spill goes dull in minutes; I want it bright."',
+      crack:
+        '"That crack by the Chapel. The glaze on its lip is still half a working. Unpick it, and then it\'s only glass, and then it\'s mine."',
+      baker: '"And now, the best bit. There\'s a baker. In Corvanthe. Nearest house to the gate. Trust me."'
+    };
+    api.dialog(
+      F + ', the Master of the Laboratory',
+      st === 'out'
+        ? '"Out! Out with the samples, before something notices how pleased I am."'
+        : lines[k] || '"Stay close. I\'m told that\'s important."',
+      []
+    );
+  }
+  // his word in the Laboratory, after graduation: the trip, approved at last
+  function samplesTalk(api, F) {
+    if (!graduated(api)) return false;
+    const y = Y(api),
+      st = samplesStage(api);
+    if (st === 'done') return false;
+    if (st) {
+      api.dialog(
+        F + ', the Master of the Laboratory',
+        '"The Wardgate! At the end of the Corvanthe Road. I\'ve gone ahead with the sample case." A note pinned to the Laboratory door says so too, in three colours of ink.',
+        []
+      );
+      return true;
+    }
+    api.dialog(
+      F + ', the Master of the Laboratory',
+      '"Graduated! Then you\'re a pair of hands with a licence." ' +
+        F +
+        ' waves a sheet of paper with a great many seals on it. "Approved! Field work! Fresh samples from Cindergate, properly collected. The Statutes say I need an escort, and you, my dear, are an escort."\n\n"Four samples, and I\'ll show you what spill is worth and who pays for it. Meet me at the Wardgate, at the end of the Corvanthe Road. Bring potions: the city sells none. I\'ll bring the jars."',
+      [
+        {
+          label: "I'll meet you at the Wardgate",
+          fn: () => {
+            y.samples = { stage: 'muster', got: {} };
+            api.save();
+            api.toast(
+              "The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.'
+            );
+          }
+        },
+        { label: 'Not yet' }
+      ]
+    );
+    return true;
+  }
+  function samplesIn(api) {
+    const y = Y(api);
+    y.samples.stage = nextSample(api) ? 'in' : 'out';
+    api.save();
+    api.enterMap('cindergate', 'gate');
+  }
+  function talkSamples(n, api) {
+    const y = Y(api),
+      st = samplesStage(api),
+      F = labName(api),
+      me = api.wizName(),
+      got = Object.keys(smp(api).got || {}).length;
+    if (st !== 'muster') {
+      api.dialog(title(n, api), '"' + me + '! Later, later."', []);
+      return true;
+    }
+    api.dialog(
+      title(n, api),
+      got
+        ? '"Back again! ' +
+            got +
+            ' of 4 in the case, and none of them broken." ' +
+            F +
+            ' rattles it. "Shall we?"'
+        : F +
+            ' is sitting on a crate of empty jars by the Wardgate, with a sample case on his knees and goggles pushed up on his forehead. "' +
+            me +
+            "! You came. The Senior Proctor wouldn't let me in on my own; apparently I'm 'a danger to the Statutes'. Rude. True, but rude.\"\n\n\"Four samples. The boiling river, a fresh Echo, a lava crack, and one I'm saving as a surprise. I'll ward you, and I'll throw things. You do the clever bits.\"",
+      [{ label: 'Through the Wardgate', fn: () => samplesIn(api) }, { label: 'A moment first' }]
+    );
+    return true;
+  }
+  // the Wardgate at muster: he goes in with you; in Cindergate he won't let you wander off round the ring
+  function samplesBlock(api, x) {
+    const st = samplesStage(api);
+    if (!graduated(api) || !x.to || typeof x.to !== 'object') return null;
+    if (api.mapId() === 'corvanthe_road' && x.to.map === 'cindergate' && st === 'muster') {
+      talkSamples({ role: 'labMaster' }, api);
+      return true;
+    }
+    if (api.mapId() === 'cindergate' && (st === 'in' || st === 'out')) {
+      if (x.to.map === 'corvanthe_road') {
+        if (st === 'in') {
+          // out mid-way: he comes too, samples kept
+          Y(api).samples.stage = 'muster';
+          api.save();
+          api.setEscort(null);
+          api.toast(
+            labName(api) + ' trots out after you. "Back to the gate, then. We\'ll finish another day."'
+          );
+        }
+        return null;
+      }
+      return (
+        labName(api) +
+        ': "Not round the ring! The approval says Cindergate. It\'s very specific about Cindergate."'
+      );
+    }
+    return null;
+  }
+  function samplesMap(api) {
+    const e = samplesEscort(api);
+    if (e) api.setEscort(e);
+    const y = Y(api),
+      st = samplesStage(api);
+    if (!graduated(api) || !st || st === 'done') return;
+    if (api.mapId() === 'corvanthe_road') {
+      if (st === 'muster') {
+        const [mx, my] = TRIP.road.master;
+        api.addNpc({ role: 'labMaster', x: mx * T, y: my * T });
+      }
+      if (st === 'out') samplesDone(api);
+      return;
+    }
+    if (api.mapId() !== 'cindergate') return;
+    if (st === 'muster') {
+      // came in another way (the world map): he catches up at the gate
+      y.samples.stage = nextSample(api) ? 'in' : 'out';
+      api.save();
+      api.setEscort(samplesEscort(api));
+      setTimeout(
+        () =>
+          api.toast(
+            labName(api) + ' comes puffing through the Wardgate after you, jars clinking. "Wait for me!"'
+          ),
+        600
+      );
+    }
+    samplesWay(api);
+    if (!y.samples.inside) {
+      y.samples.inside = true;
+      api.save();
+      setTimeout(
+        () =>
+          api.dialog(
+            'Cindergate',
+            labName(api) +
+              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Thirty years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
+            []
+          ),
+        700
+      );
+    }
+  }
+  function samplesWay(api) {
+    const st = samplesStage(api),
+      k = nextSample(api);
+    if (st === 'out') return api.showWay({ x: SAMPLES.gate[0], y: SAMPLES.gate[1], label: 'The Wardgate' });
+    if (st !== 'in' || !k) return;
+    if (k === 'baker') {
+      const d = api.doorPos('wenna');
+      if (d) api.showWay({ x: d.x, y: d.y, label: "Wenna's Bakehouse" });
+      return;
+    }
+    api.showWay({ x: SAMPLES[k].at[0], y: SAMPLES[k].at[1], label: SAMPLES[k].label });
+  }
+  function gotSample(api, k, msg) {
+    const y = Y(api);
+    y.samples.got[k] = true;
+    y.samples.t = 0;
+    if (!nextSample(api)) y.samples.stage = 'out';
+    api.save();
+    samplesWay(api);
+    api.toast(msg + ' (' + Object.keys(y.samples.got).length + ' of 4)');
+  }
+  // every couple of seconds in Cindergate: are you at the next stop?
+  function samplesTick(api) {
+    if (api.mapId() !== 'cindergate' || !graduated(api) || api.interior() || api.busy()) return;
+    const y = Y(api);
+    if (samplesStage(api) !== 'in') return;
+    const k = nextSample(api);
+    if (!k) return;
+    const p = api.wizPos0(),
+      F = labName(api);
+    let at = SAMPLES[k] && SAMPLES[k].at;
+    if (k === 'baker') {
+      const d = api.doorPos('wenna');
+      at = d && [d.x, d.y];
+    }
+    if (!at || Math.hypot(p.x - at[0], p.y - at[1]) > SAMPLES.reach) return;
+    if (y.samples.t && Date.now() - y.samples.t < 15000) return;
+    y.samples.t = Date.now();
+    const again = { label: 'Not yet' };
+    if (k === 'river') {
+      const e = sampleElem(api, ['ice', 'water', 'earth']);
+      api.dialog(
+        'The Hollow',
+        'The river comes through Cindergate between stone quays, and it boils: fat slow bubbles, steam lying on it like a fleece. The water is clear and smells of nothing at all.\n\n' +
+          F +
+          ' hands you a jar on a long chain. "It cracks glass, and it\'ll cook your fingers. Put a ward round the jar, a small one, ' +
+          e +
+          ' for choice, and dip it. Steady!"',
+        [
+          {
+            label: 'Ward the jar (' + up(e) + ', inner ring)',
+            fn: async () => {
+              const ok = await api.practise({ cat: 'protect', elem: e, tier: 1 });
+              if (ok)
+                gotSample(
+                  api,
+                  'river',
+                  F + ' corks the jar, still bubbling inside its ward. "Boiling water from the Hollow!"'
+                );
+              else {
+                y.samples.t = 0;
+                api.toast(
+                  'The ward slips and the jar shatters on the stones. ' + F + ': "Again! I brought spares."'
+                );
+              }
+            }
+          },
+          again
+        ]
+      );
+      return;
+    }
+    if (k === 'echo') {
+      api.dialog(
+        'The Chapel of the Hearth',
+        'On the Chapel\'s steps something is kneeling, as it has knelt for thirty years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
+          F +
+          ' whispers, unscrewing a jar. "Bottled fresh, it keeps its temper: the dealers pay double for that. So: make it fresh, and I\'ll be quick."',
+        [{ label: 'Fight', fn: () => samplesFight(api) }, again]
+      );
+      return;
+    }
+    if (k === 'crack') {
+      const e = sampleElem(api, ['fire', 'arcane']);
+      api.dialog(
+        'A Lava Crack',
+        'A crack across the cobbles, a hand wide, glowing orange from somewhere far down. Its lip is glazed with black glass, and the glass is moving, very slowly, like something breathing in its sleep.\n\n"Still half a working," ' +
+          F +
+          " says. \"Somebody's spell, never finished. Unpick it, and it's only glass. Don't touch it before.\"",
+        [
+          {
+            label: 'Unpick the working (a dispel, inner ring)',
+            fn: async () => {
+              const ok = await api.practise({ cat: 'dispel', elem: e, tier: 1 });
+              if (ok)
+                gotSample(
+                  api,
+                  'crack',
+                  'The glaze goes still. ' + F + ' chips it off with a little silver hammer. "Cinderglass!"'
+                );
+              else {
+                y.samples.t = 0;
+                api.toast('The working holds; the glass flexes, warningly. ' + F + ': "Again. Gently."');
+              }
+            }
+          },
+          again
+        ]
+      );
+      return;
+    }
+    if (k === 'baker') {
+      gotSample(
+        api,
+        'baker',
+        'Wenna gives ' + F + ' a loaf, and he labels it SAMPLE with great seriousness.'
+      );
+      api.dialog(
+        "Wenna's Bakehouse",
+        'The nearest house to the gate has its door propped open, and it smells of bread. Inside, a woman made of low red fire is kneading dough with great care, so as not to burn it.\n\n"That\'s Wenna," ' +
+          F +
+          ' whispers, delighted. "An Echo. She still bakes. Give her two pieces of cinderglass and she\'ll give you a loaf that puts the heart back in you." He buys one, for science.\n\n' +
+          "\"So. The trade. Spill is what's left when a working comes apart. In here it's worth a loaf, and a bed at the Gleaners' Rest. Out there: Widow Coyle at the Covered Market pays four shillings a piece, House Ashcombe's factor in Hollowmere five, and I'll make you a potion from two. The gleaners carry it out on their backs. Nobody sells anything in Corvanthe that you'd want, except her.\"\n\n\"Now: out, with the case, before something notices how pleased I am.\"",
+        []
+      );
+    }
+  }
+  function samplesFight(api) {
+    const y = Y(api),
+      F = labName(api);
+    api.battle({
+      title: 'The Chapel Steps!',
+      foes: SAMPLES.foes.map(([key, level]) => ({ key, level })),
+      text: {
+        winTitle: 'Bottled Fresh',
+        win:
+          'The Echoes come apart in a shower of sparks, and ' +
+          F +
+          ' is under them with a jar before the spill touches the steps.',
+        loseTitle: 'Pulled Out',
+        lose: F + ' throws something that bangs very loudly, and hauls you out toward the gate.'
+      },
+      onWin: () => gotSample(api, 'echo', F + ': "Fresh spill, still angry! Look at it glow."'),
+      onLose: () => {
+        // he drags you out: back to the Wardgate, samples kept, to go again another day
+        y.samples.stage = 'muster';
+        y.samples.t = 0;
+        api.save();
+        api.setEscort(null);
+        api.enterMap('corvanthe_road', 'gate');
+        setTimeout(
+          () => api.toast(F + ': "Rest! Then we go again. The jars will keep. Most of them."'),
+          1200
+        );
+      }
+    });
+  }
+  function samplesDone(api) {
+    const y = Y(api),
+      F = labName(api);
+    y.samples = { stage: 'done', got: y.samples.got };
+    api.addMoney(SAMPLES.pay);
+    api.addSpill('fire', SAMPLES.spill);
+    api.save();
+    setTimeout(
+      () =>
+        api.dialog(
+          "The Laboratory's Samples",
+          'Outside the Wardgate ' +
+            F +
+            ' sits down on the road and opens the case, just to look at it: boiling water, an angry little jar of light, a sliver of cinderglass and a loaf. "Perfect. Perfect! The finest field work in thirty years, and nobody\'s even singed. Well. Not much."\n\n"Your fee, from the Laboratory." Coins. "And the spare spill, which is yours by every Statute I\'ve read. Sell it, drink it, or bring it to me." He looks back at the wall. "You know the way in now. Take friends."\n\n(+' +
+            Money.say(SAMPLES.pay) +
+            ', +' +
+            SAMPLES.spill +
+            ' cinderglass)',
+          []
+        ),
+      700
+    );
+  }
+  function samplesJournal(api) {
+    const st = samplesStage(api),
+      F = labName(api);
+    if (!graduated(api) || !st || st === 'done') return '';
+    if (st === 'muster')
+      return "The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.';
+    if (st === 'out') return "The Laboratory's samples: all four in the case. Out through the Wardgate.";
+    const k = nextSample(api),
+      what = {
+        river: 'boiling water from the Hollow, by the Wallside bridge (a ward round the jar)',
+        echo: "fresh spill from the Echoes on the Chapel of the Hearth's steps",
+        crack: 'cinderglass from a lava crack by the Chapel (unpick it first)',
+        baker: 'the last one, nearest the gate ("trust me")'
+      };
+    return (
+      "The Laboratory's samples in Cindergate (" +
+      Object.keys(smp(api).got || {}).length +
+      ' of 4): ' +
+      what[k] +
+      '.'
+    );
+  }
+
   // ── each step's hooks ──
   function onMap(api) {
     if (!api.hero()) {
@@ -2470,9 +2884,13 @@
     }
     if (api.mapId() === TUT_ROOM) tutorialRoom(api);
     tripMap(api);
+    samplesMap(api);
   }
   function tick(api) {
-    if (api.hero()) tripTick(api);
+    if (api.hero()) {
+      tripTick(api);
+      samplesTick(api);
+    }
     if (!api.hero() || api.mapId() !== 'wrenford') return;
     ensureChars(api); // a new game's first map loads before the wizard is made
     const y = Y(api),
@@ -2542,7 +2960,7 @@
     }
   }
   function blockExit(api, x) {
-    const trip = tripBlock(api, x);
+    const trip = tripBlock(api, x) || samplesBlock(api, x);
     if (trip) return trip;
     if (api.mapId() !== 'wrenford' || x.to !== 'world' || !learning(api)) return null;
     const y = Y(api);
@@ -2555,8 +2973,8 @@
     const y = Y(api),
       t = term(api),
       out = [];
-    if (!learning(api) || !t) return '';
-    if (t >= 4) return '';
+    if (!learning(api)) return samplesJournal(api);
+    if (!t || t >= 4) return '';
     out.push(
       TERMS[t] +
         ' term. Still to do before ' +
@@ -2707,6 +3125,7 @@
   // see ensureChars); the rest have a `face` in PEOPLE or wait for their art (docs/art-prompts.md)
   function face(n, api) {
     if (n.role === 'tripMaster') return 'portraits/small/' + MASTER + '.jpg';
+    if (n.role === 'labMaster') return 'portraits/small/' + LAB + '.jpg';
     const k = isPartnerRole(n.role) ? 'partner' : n.role === 'ashgrove' ? 'ashgrove' : null,
       c = k && api.chars[k];
     if (c && c.face) return c.face;
@@ -2725,7 +3144,11 @@
     blockExit,
     blockTravel,
     tripTalk,
-    away: (n, api) => n.role === 'weizan' && api.mapId() === 'wrenford' && onTrip(api),
+    samplesTalk,
+    samplesStage,
+    away: (n, api) =>
+      api.mapId() === 'wrenford' &&
+      ((n.role === 'weizan' && onTrip(api)) || (n.role === 'fizzwick' && onSamples(api))),
     allyKnown,
     journal,
     keeperBeat,

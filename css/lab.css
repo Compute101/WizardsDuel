@@ -1,0 +1,222 @@
+/* The Laboratory bench (js/explore_lab.js): brewing over Explore */
+#lab-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: #120e18;
+  color: #ece4d6;
+  font-family: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  user-select: none;
+  touch-action: manipulation;
+}
+#lab-screen[hidden] {
+  display: none;
+}
+.lb-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(#2c2034, #1a1320);
+  border-bottom: 2px solid #8a6a2a;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.lb-top b {
+  color: #ffd860;
+  font-family: Cinzel, Georgia, serif;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px rgba(255, 200, 90, 0.45);
+}
+#lb-step {
+  flex: 1;
+  opacity: 0.8;
+  font-style: italic;
+}
+#lb-x {
+  background: none;
+  border: 1px solid #6a5070;
+  color: #e8d8e8;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.lb-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#lb-c {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#lb-note {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: radial-gradient(ellipse at 40% 30%, #f6ead0, #dcc79c);
+  color: #2a2018;
+  border-radius: 3px;
+  border: 1px solid #a8864e;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.5);
+  transform: rotate(1.2deg);
+  max-width: 44%;
+}
+#lb-note[hidden] {
+  display: none;
+}
+#lb-read {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: bold;
+}
+.lb-say {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  background: linear-gradient(#21182a, #181220);
+  border-top: 2px solid #8a6a2a;
+  min-height: 64px;
+}
+#lb-face {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #d8b060;
+  box-shadow: 0 0 10px rgba(200, 150, 255, 0.45);
+  object-fit: cover;
+  flex: none;
+}
+#lb-face[hidden] {
+  display: none;
+}
+#lb-said {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#lb-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(#1a1320, #120e18);
+}
+#lb-ctl .ex-btn {
+  background: linear-gradient(#3a2a46, #251a2e);
+  border: 1px solid #8a6a2a;
+  color: #f0e2c4;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.15);
+}
+#lb-ctl .ex-btn {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 15px;
+  touch-action: none;
+}
+#lb-ctl .lb-go {
+  background: linear-gradient(#8a6020, #5a3a10);
+  border-color: #ffd860;
+  color: #fff4d0;
+  box-shadow: 0 0 10px rgba(255, 200, 90, 0.35);
+}
+#lb-ctl .lb-hold:active {
+  background: linear-gradient(#3a7a58, #24503a);
+  box-shadow: 0 0 12px rgba(120, 255, 170, 0.5);
+}
+#lb-ctl .lb-recv.on {
+  background: linear-gradient(#6a4a14, #3a2808);
+  border-color: #ffd860;
+  box-shadow: 0 0 10px rgba(255, 200, 90, 0.4);
+}
+.lb-card {
+  flex-basis: 100%;
+  background: radial-gradient(ellipse at 30% 20%, #f8edd4, #d8c294);
+  color: #2a2018;
+  border: 1px solid #a8864e;
+  border-radius: 3px;
+  box-shadow: inset 0 0 18px rgba(120, 80, 30, 0.35);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.lb-card > b {
+  font-family: Cinzel, Georgia, serif;
+  color: #5a2c00;
+}
+.lb-card ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.lb-card small {
+  opacity: 0.75;
+}
+.lb-sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.lb-res {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.lb-res td {
+  padding: 2px 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+.lb-res td:last-child {
+  text-align: right;
+}
+.lb-flame {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lb-flame span,
+.lb-flame b {
+  width: 56px;
+  font-size: 14px;
+}
+.lb-flame b {
+  text-align: right;
+  color: #ffb040;
+}
+.lb-flame input {
+  flex: 1;
+  height: 36px;
+  accent-color: #ff8a3a;
+}
+@media (max-width: 600px) {
+  .lb-top b {
+    font-size: 13px;
+  }
+  #lb-step {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #lb-note {
+    font-size: 12px;
+    max-width: 52%;
+  }
+  #lb-said {
+    font-size: 13px;
+  }
+  #lb-ctl .ex-btn {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+}
