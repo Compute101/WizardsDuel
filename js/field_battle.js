@@ -548,8 +548,8 @@
   // Reliability (docs/companion-growth-design.md, step 5): an Albran companion's odds also follow their
   // preferred elements and how well they know the spell (`rel`, from reliability() in js/explore.js), and a
   // trusted companion's casts roll the same way (trustRoll), so leading isn't the riskier choice.
-  const LEAD = { land: [0.92, 0.8, 0.64], perLevel: 0.03, max: 0.98, min: 0.3 };
-  const REL = { prefer: 0.08, other: -0.05, mastery: [-0.1, 0, 0.05, 0.1] };
+  const LEAD = { land: [0.72, 0.58, 0.42], perLevel: 0.05, max: 0.97, min: 0.2 };
+  const REL = { prefer: 0.08, other: -0.05, mastery: [-0.1, 0, 0.08, 0.16] };
   function castChance(u, r, info) {
     let c = LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0);
     const rel = u.rel;

@@ -15,7 +15,7 @@ so there's more to learn: **a companion starts knowing a couple of elements and 
 
 - **Levels from wins:** `COMPANION_WINS` (Veteran 3, Elite 8, Champion 15 fights won together), `growAllies` in
   `js/explore.js`. A level adds HP like a fighter's (`grow` on the seat). Hirelings don't level.
-- **A led companion's reliability:** `LEAD` in `js/field_battle.js`: inner 92%, middle 80%, outer 64%, +5% a level,
+- **A led companion's reliability:** `LEAD` in `js/field_battle.js`: inner 72%, middle 58%, outer 42%, +5% a level,
   at most 98% (`leadRoll`); a miss tries the ring below (Partly woven), then fizzles. A trusted companion's casts
   don't roll.
 - **What a wizard knows:** the hero's `known` (`{glyphs, elems, cats, rings, skin}`, "What a made wizard knows" in
@@ -121,8 +121,8 @@ Built on the step 4 odds, but split three ways:
 - **Level:** +3% a level (was +5%), so level alone stays useful but isn't everything.
 - **Preferred elements:** each companion has one or two (Sylvara Earth and Air, Durin Earth). +8% in them, −5% in
   anything else (tuned to the game later). They also learn their preferred elements faster.
-- **Mastery of each spell** (shown as pips on the spell book): Fresh −10%, Practised 0, Drilled +5%, Mastered
-  +10%. A new spell starts Fresh.
+- **Mastery of each spell** (shown as pips on the spell book): Fresh −10%, Practised 0, Drilled +8%, Mastered
+  +16%. A new spell starts Fresh.
   - **By use:** casts in fights that count (won, and foes at their level or above) move a spell from Fresh to
     Practised and on to Drilled. Spamming weak foes gives nothing.
   - **By training:** days spent at home drilling (no XP, like a short lesson) move it on, and only training reaches
@@ -233,13 +233,13 @@ Sylvara knew Water and had one lesson. Sylvara can't learn Fire from Durin (she'
 nothing to teach her until he learns the outer rings, the hide or Cleanse.
 
 **Step 5 (December 2026): reliability.** A companion's cast odds (`castChance` in `js/field_battle.js`): the
-ring's base (inner 92%, middle 80%, outer 64%), +3% a level (`LEAD.perLevel`, was 5%), +8% in a preferred element
+ring's base (inner 72%, middle 58%, outer 42%; was 92 / 80 / 64, which the user found left nothing to grow into), +5% a level (`LEAD.perLevel`), +8% in a preferred element
 or −5% in any other (`REL`; cleanse, seal and the hide have no element), and the spell's mastery (Fresh −10%,
-Practised 0, Drilled +5%, Mastered +10%), kept between 30% and 98%. Preferred elements (`COMP_PREFER` in
+Practised 0, Drilled +8%, Mastered +16%), kept between 20% and 97%. Preferred elements (`COMP_PREFER` in
 `js/explore.js`): Sylvara Earth and Air, Durin Earth, Thessaly Arcane and Water, Wil / Nell their own element. A
 "spell" for mastery is an element's magic (all three wheels), a signature, the hide or Cleanse (`knownSpells`;
-mastery `{lv, n}` per spell in `magic.mastery`, `masteryOf`): everything already known when it's first asked for
-is Practised, a lesson learnt after is Fresh. **By use:** every landed cast in a field battle is tallied
+mastery `{lv, n}` per spell in `magic.mastery`, `masteryOf`): of what's already known when it's first asked for,
+the preferred elements are Practised and the rest Fresh, a lesson learnt after is Fresh. **By use:** every landed cast in a field battle is tallied
 (`B.uses`, returned as `res.uses`), and if the fight's won against foes at the companion's level or above it counts
 (`growAllies` → `addUses`): 4 casts take Fresh to Practised, 8 more Practised to Drilled (`MASTERY_USES`), with a
 toast. **By training:** Go home and drill a spell… in their talk, or Drill a spell… when they're waiting at home

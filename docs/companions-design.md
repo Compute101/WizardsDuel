@@ -292,8 +292,8 @@ down keeps theirs.
   The panel's header shows whose turn it is (`.fb-lead-now`). If you've fallen, you still plan your led companions.
   `commitAll(led)` then lets the AI plan everyone else.
 - **No minigame for them** (`ledCast` in `js/game.js`, before `kidCast` in `castElemental`, `castSignature` and
-  `castSkin`; answered by the `ledCast` field hook): `leadRoll` lands the ring with `LEAD.land` (inner 92%, middle
-  80%, outer 64%) plus `LEAD.perLevel` (5%) a level, up to 98%; a miss rolls the ring below (Partly woven), then
+  `castSkin`; answered by the `ledCast` field hook): `leadRoll` lands the ring with `LEAD.land` (inner 72%, middle
+  58%, outer 42%) plus `LEAD.perLevel` (5%) a level, up to 97%; a miss rolls the ring below (Partly woven), then
   Fizzled. Quick cast always lands.
 - **Growth:** companions rise through `SURVIVAL_LEVELS` by fights won together (`COMPANION_WINS`: Veteran at 3,
   Elite at 8, Champion at 15; `growAllies`, on both screens), with a toast. Level raises their HP like a fighter's

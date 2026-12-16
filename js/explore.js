@@ -841,7 +841,11 @@
     if (!m) return {};
     if (!m.mastery) {
       m.mastery = {};
-      knownSpells(al).forEach(k => (m.mastery[k] = { lv: 1, n: 0 }));
+      // a kit's own preferred elements start Practised, everything else Fresh: room to grow
+      const pref = preferOf(al);
+      knownSpells(al).forEach(
+        k => (m.mastery[k] = { lv: pref.includes(k.slice(5)) && k.startsWith('elem:') ? 1 : 0, n: 0 })
+      );
     }
     return m.mastery;
   }
