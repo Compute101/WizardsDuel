@@ -194,7 +194,7 @@ Code: the "Vellacourt run" section of `js/explore_gilden.js` (`VR`, `VR_ADVICE`,
   away at the ford. No: that house's bravos (and its hired mage) come for her on that leg (`vrHunters`). Tell
   Thessaly: they come, but one fewer and a level lower, as she was ready. Take it: she's carried off
   (`vrTaken`), you keep the money, she's away from Gilden `VR.backDays` (7) game days, then back at her gate,
-  bitter, and only travels again once you pay her price (twice the bribe); her regard starts 2 lower if she ever
+  bitter, and only travels again once you pay her price (four times the bribe, 12 crowns: she's proud, and it was a betrayal); her regard starts 2 lower if she ever
   joins. Her road isn't offered on the bribe leg.
 - **Her ledger** (`vrGrade`, read out at the Charterhouse): the chest unopened 2 points; her guards' HP kept, 75%+
   2, 40%+ 1; the road's cost (tolls and her detours only: winning a fight never costs you) within `VR.thrift` (6 pennies)

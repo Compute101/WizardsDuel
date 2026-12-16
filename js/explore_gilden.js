@@ -1479,7 +1479,7 @@
     toll: 4, // pennies: the carters' road pays its bridge and gate tolls each leg
     thrift: 6, // pennies a leg: what she reckons the road should cost
     bribe: Money.c(3), // what a house offers you to look away
-    price: 2, // her price to ride again after you sold her: the bribe twice over
+    price: 4, // her price to ride again after you sold her: the bribe four times over (she is proud)
     backDays: 7, // game days before she's back at her gate after she was taken
     mend: 0.1 // her guards mend a bed's share each night on the road (mendGuards in explore.js)
   };
@@ -1941,7 +1941,7 @@
           HOUSES[vr.hunter || 'varenne'].name +
           ' kept me a week in a counting-house attic, asking about my father, and then let me go, because I had nothing they wanted. Brask and Oddny got me as far as the Ore Gate." A thin smile. "You sold me for ' +
           Money.say(VR.bribe) +
-          '. If you want me to ride with you again, wizard, you can pay me what they paid you, and the same again for the insult."',
+          '. If you want me to ride with you again, wizard, you can pay me what they paid you, and three times that again for the insult. I am a Vellacourt. I do not come cheap twice."',
         [
           {
             label: '💰 Pay her price (' + Money.short(price) + ')',
