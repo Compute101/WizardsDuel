@@ -182,11 +182,14 @@ hired a Varg sea-witch, **Vigdis Tidegrim**, then a Reaver captain and not yet V
 fleet on a calm night, and Quarrender's underwriters would pay for it. The crews were to be put off at Gull
 Head first, and they were: every ship sank empty. All but one. Gaspard Varenne heard of it from Ashcombe's
 clerks, who had seen the policy, and he outbid Aldous for Vigdis. She also sank the **Gilded Daughter**, the
-flagship (named for Thessaly), with Captain Merriwether and eleven crew still aboard, because it carried
+flagship (named for Thessaly), lost with all hands, because it carried
 the house's charter, the Vellacourt seal and the true accounts. Without the charter there was no house to
 claim the insurance, so the three houses split the wreckage between them. They paid the Exchange to cut the
 chapter out of the Golden Ledger, so nobody would ask why a house that had sunk its own fleet should be
 pitied. Aldous died within the year. So every house is guilty, and so is her father. Thessaly was fourteen.
+
+**The crew (the user's call):** they died, but the quest glosses over it. Nobody dwells on it, no scene is built
+round it: it's one plain line in Vigdis's mouth and in Mag Thrush's, and that's all.
 
 **Who knows what:**
 - Quarrender has the policy, written three weeks before the sinking for twice the fleet's worth.
@@ -224,15 +227,17 @@ Vellacourt ships."
 5. **The reveal** at Vellacourt's chained gate, at night: you lay out the papers and Thessaly reads her
    father's hand. This is the scene the quest is built for. Her lines stay cold and short until "…Since the
    ships" becomes "…He sank them himself." Your answer moves her regard (comfort her: Wary; tell her it doesn't
-   matter, it's leverage: Warm; tell her the Daughter's crew are owed more than she is: no change, but it opens
-   the honest ending).
+   matter, it's leverage: Warm; tell her the truth should come out: no change, but it opens the honest
+   ending).
 
 ### Act II: The Pocketed Seal (with Ponder)
 
 Even with every paper, there is no house without its charter, and the charter is dead without the seal. The
 Daughter went down off the Harbour Light; salvors from Ferryhythe raised her strongbox years ago, and a boy
-on the quay bought the seal for a penny as a lucky charm. The boy was Ponder: a Gilden docker's son, which is
-why he never goes home and keeps putting off Finals. (His `metLater` meeting; if you met him at Wrenford he
+on the quay "bought" it: he pocketed the seal off the salvors' table while they argued over the strongbox,
+and has said ever since that he paid a penny for it (Thessaly's duel taunt, "Thief! Hand back what you
+pocketed.", is the truth). The boy was Ponder: a Gilden docker's son, which is why he never goes home and keeps
+putting off Finals. (His `metLater` meeting; if you met him at Wrenford he
 says "we met at uni".)
 1. **Finding him:** he's back in Gilden, asleep in the Salt Purse, hiding from Finals. He wears the seal on a
    string.
@@ -241,16 +246,18 @@ says "we met at uni".)
 3. Ways to get it:
    - Talk him into it: he wants nothing but to be left alone and pass Finals. Promise the Library's notes
      (Mr Quill's), or sit his practice paper with him.
-   - Buy it (2 crowns, and Thessaly makes you pay).
+   - "Buy" it back (2 crowns, his price for "what I paid and seven years' keep"; Thessaly makes you pay, and
+     points out he paid nothing).
    - Fight him: a 1v1 duel; he Vanishes, it's a proper fight.
 4. **The seal surfaces:** word gets round within the hour (Mag Thrush, or the Exchange). The three houses each
    send bravos for whoever carries it, and they meet on the Long Quay: a **three-way field battle** (each
    house its own side, and you the fourth). The houses fight each other as readily as you. Thessaly's guards
    earn their pay here.
-5. **Optional, the wreck itself:** the Daughter's bell and the crew's names, on Crake's Kittiwake at night out
-   to the Harbour Light (the sailing minigame with a new course: a fixed wreck to reach, Varenne's cutter
-   patrolling, fog). Raising the bell (a ward over the diving line while Brask hauls) gives the honest ending
-   its proof of the drowned crew and the Daughter's families their names.
+5. **Optional, the wreck itself:** on Crake's Kittiwake at night out to the Harbour Light (the sailing
+   minigame with a new course: a fixed wreck to reach, Varenne's cutter patrolling, fog). The salvors took the
+   strongbox but missed the captain's chest, which holds the house's charter itself. Raising it (a ward over
+   the diving line while Brask hauls) means Thessaly needn't beg a copy from the Guildhall in act III, which
+   would cost her a crown and a week.
 
 ### Act III: The Fourth Chair (rebuilding, or not)
 
@@ -262,12 +269,18 @@ player's choice**, made at the Gilded Exchange at noon, with all three heads on 
 | **The Gilded Return** (her choice) | blackmail: each house pays quietly to keep its part out of the Exchange | Ashcombe gives back the quay, Quarrender writes off the debts, Varenne gives back the ships' names; every house stays where it is with you, but each is Cold to Thessaly | Devoted at once (+3) | Durin −1 (a debt hidden is a debt unpaid), Sylvara −1, Wil / Nell −2 |
 | **The Open Ledger** | lay everything before the Exchange, the father's fraud included | all three houses fall a tier with you and lose a place on the Exchange floor; Vellacourt reopens, but with a name worth nothing, so it starts small | Bitter (−3) for a while, then (after act III's charters) Warm: "You cost me everything. It was mine to lose, apparently." | Wil / Nell +2, Durin +1, Sylvara +1 |
 | **The Fourth Chair** | sell the papers to one house for a partnership: Vellacourt under that house's banner | that house Favoured, the other two Enemy | Steady (+1): a good deal, but not hers | as Gilden standing tastes |
-| **Ashes** | burn the papers in front of her | nothing changes; the gate stays chained | walks out (−5, the sulk rule) and comes back at −3, never again above Steady | Sylvara +1 |
+
+**No spiteful ending** (the user's call): an "Ashes" ending, burning the papers in front of her, was offered
+and left out. It was harsh for no gain, and the game shouldn't reward malice for its own sake.
 
 **Rebuilding** (the Gilded Return or the Open Ledger): the gate is unchained and **Vellacourt House** is a fourth
-palace again, with its own standing (`quests.gilden.st.vellacourt`) and its own **charters** from the
-Charterhouse. Each Vellacourt run is +2 Vellacourt and −1 to all three great houses (they want her back down),
-so the ambush odds climb fast. Fettle builds the house's first new hull (3 crowns of yours or hers; Thessaly
+palace again, **for good** (the user's call): a fourth great house on Gilden's board, with its own standing
+(`quests.gilden.st.vellacourt`, the same tiers) and its own **charters** from the Charterhouse, its bravos,
+gifts and ambush sponsors like the other three. It feuds hardest with **Varenne** (who sank the Daughter), both
+ways: a Vellacourt job is +2 Vellacourt, −2 Varenne and −1 Ashcombe and Quarrender; a Varenne job also costs
+Vellacourt 2; an Ashcombe or Quarrender job costs Vellacourt 1. The old cycle (Ashcombe, Varenne, Quarrender)
+stays as it is. Early on, while the house is new, all three great houses are −1 on every Vellacourt run (they
+want her back down), so the ambush odds climb fast. Fettle builds the house's first new hull (3 crowns of yours or hers; Thessaly
 makes it yours, then pays you back late, with interest she calls "a favour"). At Vellacourt Favoured:
 - the banner goes up over the Hill;
 - Vellacourt House becomes her home (`HOMES`), with a free bed for you, the sea-view counting-room as a room
@@ -283,7 +296,7 @@ Thessaly pay (she does, to the penny, docking a fine "for familiarity": Thessaly
 soft; Brask's tally gets a new column), or let it ride (the grumbling goes on for ever, which is the joke).
 
 **Rewards:** the uncut Golden Ledger as a readable book; a **gold-coin staff topper** (the Vellacourt
-mark) from Thessaly at the end, whichever ending but Ashes; money by ending (the Gilded Return the most, 5
+mark) from Thessaly at the end, whichever ending; money by ending (the Gilded Return the most, 5
 crowns paid late in three instalments; the Open Ledger the least, 1 crown and a share); regard as in the table;
 a deed for banter (`thessaly_<ending>`); Spellbind, the last lesson on her path, comes cheaper (half the XP)
 once the house stands.
@@ -302,20 +315,16 @@ once the house stands.
 - Ponder on the Gilden map;
 - the Siren's Song as a dialog choice outside a fight (`api.compKnows('thessaly','control')`);
 - a sailing course with a fixed goal;
-- Vellacourt as a fourth house in `HOUSES` with its own charters (and the ambush maths for three hostile
-  sponsors);
+- Vellacourt as a fourth house in `HOUSES` for good, with its own charters, the four-house feuds above and
+  the ambush maths for three hostile sponsors;
 - the Exchange floor as a scene;
 - an unchained palace and its rooms;
-- art: Captain Merriwether's portrait in the counting-room, Gaspard Varenne at the Exchange (has art), the
+- art: Aldous Vellacourt's portrait in the counting-room, Gaspard Varenne at the Exchange (has art), the
   Guildhall clerk, Ponder's quay look (his roster sprite will do), a gold-coin topper.
 
-**Open questions for the user:**
-- Is the twist right: her father sank his own fleet? The softer version is that the houses did it all.
-- Should the crew of the Daughter have died? It makes Varenne a murderer and the Open Ledger matter. The
-  softer version: they were rescued by Crake, then a young mate, which is why she won't pay the Varg.
-- Ponder as a Gilden docker's son: fine for his roster story?
-- Is Ashes (her walking out) too harsh, or the right price?
-- Should a Vellacourt restored change the Gilden board for good, a fourth house in the standing cycle?
+**Settled with the user (December 2026):** the twist stands (her father sank his own fleet); the Daughter's
+crew died, glossed over; Ponder is a Gilden docker's son who "bought" the seal (pocketed it); no Ashes ending;
+a restored Vellacourt is a fourth house for good.
 
 ## Running the Narrows (the sailing minigame)
 
