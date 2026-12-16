@@ -626,6 +626,10 @@
           api.toast('Bitter, then warm. +' + F.heal + ' HP');
         }
       });
+    if (F.heal && api.dressingChoice) {
+      const d = api.dressingChoice(); // the herbwife rolls bandages too, for anyone with bodyguards
+      if (d) ch.push(d);
+    }
     if (F.shop) ch.push({ label: 'Look at her staff heads', fn: () => topperShop(n, api, F.shop) });
     if (n.role === 'hm_smith') {
       const mq = api.quest('mine');
@@ -2262,19 +2266,25 @@
 
       case 'chaplain': {
         const C = nm('chaplain'),
-          hurt = api.hp() < api.maxHp();
+          me = api.hp() < api.maxHp(),
+          hurt = me || !!(api.partyHurt && api.partyHurt()); // you, a companion or a companion's guard
         say(
           0,
           C +
             ' is laying fresh flowers at the foot of the Memorial, one bunch at a time, reading the cards. "There\'s a card for every one of them, in the end." "Some years it takes a while."\n\n' +
-            (hurt
+            (me
               ? C + ' sees how you are standing. "You\'ve been hurt. Kneel a moment."'
-              : '"Go gently out there. And come back."'),
+              : hurt
+                ? C +
+                  ' looks past you at your companions. "Your friends have been hurt. Bring them here a moment."'
+                : '"Go gently out there. And come back."'),
           [
             {
-              label: hurt
+              label: me
                 ? 'Kneel and be healed (' + api.hp() + ' → ' + api.maxHp() + ' HP)'
-                : 'Light a candle',
+                : hurt
+                  ? 'Have your party healed'
+                  : 'Light a candle',
               fn: () => {
                 if (hurt) {
                   api.healFull();

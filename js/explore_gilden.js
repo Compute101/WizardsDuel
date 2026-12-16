@@ -105,7 +105,51 @@
       }
     }
   };
-  const HKEYS = Object.keys(HOUSES);
+  // House Vellacourt: Thessaly's, the fourth great house again for good once her quest rebuilds it (the Gilded
+  // Return or the Open Ledger, js/explore_thessaly.js). Until then it isn't in HKEYS (syncHouses). It feuds
+  // hardest with Varenne, both ways (feudLoss); the old cycle of the other three stays as it was.
+  HOUSES.vellacourt = {
+    name: 'House Vellacourt',
+    short: 'Vellacourt',
+    head: null,
+    magus: null,
+    mark: 'a gold coin',
+    trade: 'ships again, and whatever pays',
+    rival: 'varenne',
+    colour: 'gold',
+    hire: {
+      name: 'Vellacourt Hireling',
+      sex: 'f',
+      age: 'middle',
+      fig: 'mid_woman_4',
+      elem: 'arcane',
+      robe: 'Midnight',
+      trim: 'Gold',
+      staff: 'Ebony',
+      topper: 'crystal',
+      hair: 'Black',
+      skin: 'Fair',
+      eyes: 'Brown'
+    }
+  };
+  const HKEYS = Object.keys(HOUSES).filter(h => h !== 'vellacourt');
+  function syncHouses(s) {
+    const on = !!(s && s.thess && s.thess.rebuilt),
+      i = HKEYS.indexOf('vellacourt');
+    if (on && i < 0) HKEYS.push('vellacourt');
+    if (!on && i >= 0) HKEYS.splice(i, 1);
+    if (on && s.st.vellacourt == null) s.st.vellacourt = 3; // restored: they start out trusting you
+  }
+  // standing lost with house k when you ride a charter for `job`
+  function feudLoss(job, k, s) {
+    if (job === 'vellacourt') {
+      // early on all three great houses want her back down: a point more each for her first runs
+      const early = ((s.thess && s.thess.vellRuns) || 0) < 3 ? 1 : 0;
+      return (k === 'varenne' ? CHARTER.rivalLoss : CHARTER.otherLoss) + early;
+    }
+    if (k === 'vellacourt') return job === 'varenne' ? CHARTER.rivalLoss : CHARTER.otherLoss;
+    return HOUSES[job].rival === k ? CHARTER.rivalLoss : CHARTER.otherLoss;
+  }
   const hireKey = h => 'gd_hire_' + h;
 
   // standing: -10..10
@@ -165,7 +209,12 @@
       'a sealed quintessence strongbox'
     ],
     varenne: ['bolts of Dominion cloth', 'barrels of southern wine', 'ship-chandlery for Hollowmere'],
-    quarrender: ["a banker's chest of coin", 'gnome clockwork in straw', 'letters of credit under seal']
+    quarrender: ["a banker's chest of coin", 'gnome clockwork in straw', 'letters of credit under seal'],
+    vellacourt: [
+      'a first cargo under the gold coin',
+      'salvaged brass from the old Vellacourt yards',
+      'sealed letters to old friends of the house'
+    ]
   };
 
   // ── state (quests.gilden) ──
@@ -175,6 +224,7 @@
     s.done = s.done || 0;
     s.lost = s.lost || 0;
     s.sponsors = s.sponsors || {}; // which houses you've caught paying bandits
+    syncHouses(s);
     if (!s.money) {
       // pay was counted in 'gold' before the three coins (js/money.js); each of those is a shilling now
       s.money = 1;
@@ -455,6 +505,26 @@
     gd_varmagus: { magus: 'gd_magus_varenne', house: 'varenne', title: 'House Wizard to Varenne' },
     gd_quarmagus: { magus: 'gd_magus_quarrender', house: 'quarrender', title: 'House Wizard to Quarrender' },
     thessaly: { roster: 'thessaly', title: 'The Last of the Vellacourts' },
+    // Thessaly's quest (js/explore_thessaly.js): the Guildhall's Keeper, and Ponder home on the quay
+    gd_clerk: {
+      name: 'Absalom Fenn',
+      title: 'Keeper of the Golden Ledger',
+      look: {
+        name: 'Absalom',
+        sex: 'm',
+        age: 'old',
+        fig: 'old_man_3',
+        robe: 'Ash',
+        trim: 'Gold',
+        hair: 'White',
+        skin: 'Pale',
+        eyes: 'Grey',
+        elem: 'earth',
+        staff: 'Ash',
+        topper: ''
+      }
+    },
+    gd_ponder: { roster: 'ponder', title: 'Home from Wrenford' },
     gd_guard1: { fighter: 'halberdier', name: 'Brask', title: "Thessaly's Bodyguard" },
     gd_guard2: { fighter: 'halberdier', name: 'Oddny', title: "Thessaly's Bodyguard" },
     gd_harbour: {
@@ -697,7 +767,13 @@
     const v = stand(api, h);
     return HOUSES[h].short + ': ' + TIER_NAME(v) + ' (' + (v > 0 ? '+' : '') + v + ')';
   }
+  // Thessaly's quest (js/explore_thessaly.js) gets first word with the people it needs
+  const TQ = () => window.ThessalyQuest || null;
   function talk(n, api) {
+    if (TQ() && TQ().talk(n, api, () => baseTalk(n, api))) return;
+    baseTalk(n, api);
+  }
+  function baseTalk(n, api) {
     const P = PEOPLE[n.role],
       me = api.wizName();
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
@@ -1144,13 +1220,13 @@
     s.run = null;
     s.offerAt = 0; // a new board when you're back
     const H = HOUSES[r.house];
-    const third = HKEYS.find(k => k !== r.house && k !== H.rival);
+    let extra = '';
     if (ok) {
       api.addMoney(r.pay);
       s.done++;
       shift(api, r.house, CHARTER.gain);
-      shift(api, H.rival, -CHARTER.rivalLoss);
-      shift(api, third, -CHARTER.otherLoss);
+      HKEYS.filter(k => k !== r.house).forEach(k => shift(api, k, -feudLoss(r.house, k, s)));
+      if (r.house === 'vellacourt' && TQ()) extra = TQ().afterVellRun(api, r.pay);
       if (api.approve) api.approve('gilden_' + r.house); // your companions' view of the house you rode for
       if (api.compXp) api.compXp(60); // a charter run: XP to the companions who rode with you
     } else {
@@ -1168,7 +1244,9 @@
       ok
         ? 'The wagons roll in under the Ore Gate at dusk. Pollock counts the crates, signs your page and pays you: ' +
             Money.say(r.pay) +
-            '.\n\n' +
+            '.' +
+            (extra ? ' ' + extra : '') +
+            '\n\n' +
             HKEYS.map(h => standLine(api, h)).join('\n')
         : 'You come round in a ditch, the wagons gone. A carter finds you and brings you home to Gilden in the back of a turnip cart. ' +
             H.name +
@@ -1259,6 +1337,8 @@
   function apothecaryTalk(n, api) {
     const choices = [];
     if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
+    const d = api.dressingChoice && api.dressingChoice(5); // Gilden prices: a penny dearer
+    if (d) choices.push(d);
     choices.push({ label: 'Not today' });
     api.dialog(
       title(n, api),
@@ -1409,6 +1489,7 @@
   function onMap(api) {
     if (api.mapId() !== 'gilden') return;
     const s = g(api);
+    if (TQ()) TQ().onMap(api);
     if (!s.welcomed) {
       s.welcomed = true;
       api.toast('Gilden. The charter board is in the Caravanserai, just inside the Ore Gate.');
@@ -1476,7 +1557,10 @@
   function journal(api) {
     const s = api.quest('gilden');
     if (!s.st) return '';
+    syncHouses(s);
     const out = ['Gilden: ' + HKEYS.map(h => standLine(api, h)).join(', ') + '.'];
+    const tq = TQ() && TQ().journal(api);
+    if (tq) out.push(tq);
     if (s.done || s.lost)
       out.push(
         'Charters: ' +
@@ -1523,6 +1607,11 @@
     HOUSES,
     MAGI,
     CHARTER,
+    // Thessaly's quest: her choices when you talk to her in your party; does House Vellacourt stand again?
+    allyChoices: (al, api) => (TQ() ? TQ().allyChoices(al, api) : []),
+    houseStands: api => !!(g(api).thess && g(api).thess.rebuilt),
+    // what js/explore_thessaly.js needs from in here
+    _core: { g, stand, shift, tierOf, standLine, hireKey, title, narrows, syncHouses, HOUSES, CHARTER },
     // for tests
     _stand: (api, h, v) => (g(api).st[h] = v)
   };

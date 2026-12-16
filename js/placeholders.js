@@ -82,7 +82,16 @@
       usedBy: 'MAGI / prep() in js/explore_gilden.js'
     })),
     // the houses' hired mages: battle sprites (facing right, feet on the bottom edge, like the roster's stills)
-    ...['ashcombe', 'varenne', 'quarrender'].map(h => ({
+    {
+      id: 'gd_clerk',
+      kind: 'person',
+      what: "Absalom Fenn, Keeper of the Golden Ledger at Gilden's Guildhall (Thessaly's quest)",
+      file: 'sprites/gilden/gd_clerk.png',
+      face: 'portraits/small/gd_clerk.jpg',
+      standIn: 'painted from the hero figures (PEOPLE.gd_clerk.look)',
+      usedBy: 'PEOPLE.gd_clerk in js/explore_gilden.js, js/explore_thessaly.js'
+    },
+    ...['ashcombe', 'varenne', 'quarrender', 'vellacourt'].map(h => ({
       id: 'gd_hire_' + h,
       kind: 'person',
       what: 'the hired mage of House ' + h.charAt(0).toUpperCase() + h.slice(1) + ' (fights for it)',

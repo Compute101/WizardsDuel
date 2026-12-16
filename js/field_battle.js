@@ -954,8 +954,11 @@
       tiles = [...r.values()],
       melee = reachOf(u, a) <= 1;
     const foes = B.units.filter(f => !f.out && f.team !== u.team);
-    const cands = foes.filter(f => tiles.some(t => canHit(u, a, f, t.x, t.y)));
+    let cands = foes.filter(f => tiles.some(t => canHit(u, a, f, t.x, t.y)));
     if (!cands.length) return null;
+    // Thessaly's Siren's Veil: look past her while anyone else in reach will do, unless mage sight sees through
+    const plain = cands.filter(f => !hiddenFrom(w, f.who));
+    if (plain.length) cands = plain;
     const mine = (B.teamAim && B.teamAim[u.team]) || {};
     const casters = B.units.filter(f => !f.out && f.team === u.team && !f.cfg.fighter);
     const est = a.act
@@ -1273,6 +1276,7 @@
         team: u.team,
         out: u.out,
         hp: gs[u.who].hp,
+        guards: guardsLeft(u.who),
         tag: u.tag,
         level: u.rank
       })),
@@ -1347,6 +1351,7 @@
           team: u.team,
           out: u.out,
           hp: gs[u.who].hp,
+          guards: guardsLeft(u.who),
           tag: u.tag,
           level: u.rank
         })),

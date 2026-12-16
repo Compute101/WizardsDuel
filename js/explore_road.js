@@ -653,6 +653,8 @@
       const opts = [];
       if (api.bedChoice) opts.push(api.bedChoice(0, P.bed));
       if (api.potionChoice) opts.push(api.potionChoice(Money.s(ROAD.potion)));
+      const d = api.dressingChoice && api.dressingChoice(5); // the inn's linen chest, at a road price
+      if (d) opts.push(d);
       api.dialog(t, P.hello, [
         ...opts,
         {

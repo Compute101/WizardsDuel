@@ -6487,6 +6487,11 @@ body.fb-on #puzzle-screen.active {
   background: #7a5a1e;
   color: #f4e3b5;
 }
+#explore-screen .iv-dress {
+  font-size: 11px;
+  padding: 2px 9px;
+  min-height: 0;
+}
 #explore-screen .iv-doll {
   display: grid;
   grid-template-columns: minmax(64px, 170px) 1fr minmax(64px, 170px);

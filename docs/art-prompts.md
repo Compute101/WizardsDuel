@@ -968,6 +968,49 @@ figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
 on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1l. Thessaly's quest (The Gilded Daughter)
+
+**Absalom Fenn, Keeper of the Golden Ledger**, who sits at the Guildhall's door on Exchange Square while Act I
+needs the archive (`gd_clerk` in `js/explore_gilden.js`, `js/explore_thessaly.js`). **Standing in now:** a hero
+figure (old man 3) painted in ash-grey robes (`look`). **Real art goes to:** `sprites/gilden/source/gd_clerk.png`
+(Claude cuts it with `python3 tools/cut_gilden_people.py`, adding a face square to its `FACES`, into
+`sprites/gilden/gd_clerk.png` and `portraits/small/gd_clerk.jpg`).
+
+**Absalom Fenn, Keeper of the Golden Ledger** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_clerk.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, stooped old archivist of a rich merchant port: a long dusty grey gown with ink-stained cuffs,
+a black skullcap, white wisps of hair, half-moon spectacles on the end of his nose, a large iron key on a chain
+round his neck that he keeps one hand closed over, and a small brass-bound ledger tucked under the other arm.
+Suspicious, guarded expression. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**House Vellacourt's hired mage**, who fights for the restored house in charter ambushes and as its bravos
+(`gd_hire_vellacourt`, `HOUSES.vellacourt.hire`). **Standing in now:** a hero figure (middle-aged woman 4)
+painted in midnight blue and gold. **Real art goes to:** `sprites/gilden/gd_hire_vellacourt.png` and
+`portraits/small/gd_hire_vellacourt.jpg` (facing right, feet on the bottom edge, like the roster's stills).
+
+**Vellacourt's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_vellacourt.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a sharp-eyed mercenary witch in the pay of a merchant house: a midnight-blue coat cut like a
+duellist's, gold buttons, a gold coin badge pinned at her collar (the house's mark), black hair in a tight
+braid, a short ebony staff topped with a violet crystal held ready, a faint violet arcane glow in her other
+hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on
+the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+Also wanted for the quest, no stand-in yet: a **gold-coin staff topper** (the Vellacourt mark, Thessaly's gift
+at the end; for the toppers sheet, `tools/cut_toppers.py`), and Severin Vellacourt's portrait for a
+counting-room when the palaces get rooms.
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -1263,6 +1306,17 @@ art page (an Artifact).
 - **Wenna and the Lamplighter** (Cindergate, Gloamside) use Echo sprites: prompts in Part 2, section 1.
 - **The four invented dons** (Dr Penhallow, Mr Quill, Canon Marrow, Widow Coyle) are recolours of two base figures
   (`tools/make_folk_sprites.py`); their own art would use the people prompt in section 1.
+- **The field dressing** (`ITEMS.dressing` in `js/explore.js`): its icon is drawn in
+  canvas (`drawDressing`, a rolled bandage). Real art: a piece called `dressing` on a loot sheet like sheet 13
+  (`sprites/ruins/tileset13_source.png`, cut by `tools/cut_ruins_tileset.py`), then give the item `piece: 'dressing'`
+  in place of `draw`. Attach `sprites/ruins/tileset13_source.png` as the style reference:
+
+```text
+A single pixel-art item in exactly the same style, scale and level of detail as the potions and loot on the
+attached sheet: a field dressing, a tight roll of off-white linen bandage tied with a twist of red thread, a
+small clay pot of green salve beside it. Seen from slightly above, as the potions are. Hard pixel edges, no
+glow. Plain flat dark background (#101217), nothing else in the picture, no text, no shadow.
+```
 
 ---
 

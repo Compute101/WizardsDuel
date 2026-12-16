@@ -2386,6 +2386,25 @@ function drawWiz(x, y, sz, col, flip, animName, shielded, wardActive, who, fores
     bx.globalAlpha = 1;
     bx.shadowBlur = 0;
   }
+  // Siren's Veil (Thessaly): a sea-green and pearl shimmer of glints drifting round her, so the eye slides off
+  if (state && state.veil > 0) {
+    bx.save();
+    for (let i = 0; i < 7; i++) {
+      const a = spinAngle(t, 5200) + (i / 7) * Math.PI * 2,
+        r = sz * (0.5 + 0.12 * Math.sin(t / 600 + i * 1.7)),
+        gx = x + Math.cos(a) * r,
+        gy = wy + Math.sin(a) * r * 0.55 - sz * 0.1 + Math.sin(t / 450 + i) * sz * 0.08,
+        tw = 0.45 + 0.45 * Math.sin(t / 220 + i * 2.3);
+      bx.globalAlpha = tw;
+      bx.fillStyle = i % 2 ? '#f2f7ff' : '#7fe8d8';
+      bx.shadowColor = bx.fillStyle;
+      bx.shadowBlur = 8;
+      bx.beginPath();
+      bx.arc(gx, gy, 1.6 + tw * 1.6, 0, Math.PI * 2);
+      bx.fill();
+    }
+    bx.restore();
+  }
   if (state && state.invisible > 0) {
     const gv = 0.18 + 0.12 * Math.sin(t / 280);
     bx.beginPath();
@@ -3697,6 +3716,7 @@ const WIZ_VISUAL_BY_ID = {
   bonetotem: 'boneTotem',
   enthral: 'enthralled',
   control: 'controlled',
+  veil: 'veil',
   arcaneweave: 'arcaneWeave',
   curseyears: 'yearsCurse',
   dansemacabre: 'danse',
@@ -6573,6 +6593,12 @@ const SPELL_VFX = {
     }
   },
   // Thessaly
+  veil: {
+    self: c => {
+      vfxPhaseIn(c.cx, c.cy, ['#7fe8d8', '#bfe9ff', '#f2f7ff'], 16);
+      anim(c.who, 'cast', 800);
+    }
+  },
   control: {
     hit: c => {
       spawnParts(c.tx, c.ty, '#ffcc66', 14);
@@ -6867,7 +6893,7 @@ function protectTarget(who, action) {
 }
 // The foe with the least HP (ties go to a random one, so no seat is everyone's default)
 function weakestFoe(who) {
-  const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
+  const foes = aimableFoes(who);
   if (foes.length <= 1) return foes[0];
   const low = Math.min(...foes.map(w => gs[w].hp)),
     tied = foes.filter(w => gs[w].hp === low);
@@ -6876,7 +6902,7 @@ function weakestFoe(who) {
 // Minions attack whoever their owner last aimed at, else the weakest foe
 function minionTarget(owner) {
   const last = gs[owner].lastTarget;
-  return foesOf(owner).includes(last) ? last : weakestFoe(owner);
+  return foesOf(owner).includes(last) && aimableFoes(owner).includes(last) ? last : weakestFoe(owner);
 }
 function isHumanSeat(who) {
   if (seatSetup && multiMode) return !!seatSetup.find(st => st.who === who).human;
@@ -7941,6 +7967,7 @@ function fighterCfg(key, level) {
     phys: Object.assign({}, d.phys, { atk: d.phys.atk + L.atk })
   });
   cfg.name = (L.name ? L.name.toUpperCase() + ' ' : '') + d.name;
+  cfg.level = level || 0; // Thessaly's Control reads it (controlResist)
   return cfg;
 }
 // Seats for one wave: the wizard (p1) on team A, the wave on team B
@@ -8155,14 +8182,26 @@ function exploreWizardCfg(f) {
   // the others leave the wheel, so their sectors cast the plain spell
   // `compSpells` (characters.json) are abilities only an Explore companion has, never in a duel: Thessaly's
   // Control. A companion (comp) can know them too.
+  // a companion's own hide (`compSkin`: Thessaly's Timberhide), in place of the duel's
+  if (f.comp) {
+    cfg.comp = true;
+    if (base.compSkin) cfg.skin = base.compSkin;
+    // her guards as a companion's (`compGuards`): hardier than the duel's, whose wounds carry from fight to fight
+    if (base.compGuards && base.bodyguards)
+      cfg.bodyguards = Object.assign({}, base.bodyguards, base.compGuards);
+  }
   if (f.known && f.known.sigs)
     cfg.spells = (base.spells || [])
       .concat(f.comp ? base.compSpells || [] : [])
       .filter(s => !s.el || f.known.sigs.includes(s.id));
-  // Thessaly's bodyguards go everywhere with her, as a companion too: they fall in a fight but are back on their
-  // feet for the next, so her HP stays the duel's (scaled for them)
+  // Thessaly's bodyguards go everywhere with her, as a companion too: their wounds carry from fight to fight
+  // (`guards` on her party entry → cfg.guardHp, addStartingMinions) and they never die, so her HP stays the duel's (scaled for them). `compGrow` (characters.json) scales what
+  // a level adds to a companion's HP: Thessaly's 0.5, as her guards never grow (the user: strong early, tailing
+  // off late)
   const lv = f.grow && SURVIVAL_LEVELS[Math.min(SURVIVAL_LEVELS.length - 1, f.grow)];
-  if (lv && base.hp) cfg.hp = Math.round(base.hp * lv.hp);
+  if (lv && base.hp)
+    cfg.hp = Math.round(base.hp * (1 + (lv.hp - 1) * (base.compGrow == null ? 1 : base.compGrow)));
+  if (f.guards && base.bodyguards) cfg.guardHp = f.guards.slice(); // their wounds from the last fight
   return cfg;
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
@@ -8426,7 +8465,12 @@ function addStartingMinions(who) {
   const st = gs[who],
     bg = st.cfg && st.cfg.bodyguards;
   if (!bg) return;
-  for (let i = 0; i < (bg.count || 1); i++)
+  // Explore: a companion's guards keep their wounds between fights (cfg.guardHp, by guard; null is unhurt,
+  // and one at 0 is down till a night's sleep or a healer, so stays out of the fight)
+  const was = st.cfg.guardHp;
+  for (let i = 0; i < (bg.count || 1); i++) {
+    const hp = was && was[i] != null ? Math.min(bg.soak, was[i]) : bg.soak;
+    if (hp <= 0) continue;
     st.effects.push({
       id: 'bodyguard',
       type: 'minion',
@@ -8435,14 +8479,26 @@ function addStartingMinions(who) {
       name: bg.name || 'Bodyguard',
       icon: bg.icon || '💂',
       soak: bg.soak,
-      hp: bg.soak,
+      hp,
+      gi: i,
       dmg: bg.dmg || 0,
       max: bg.count || 1,
       rounds: null,
       from: who,
       uid: ++minionUid
     });
+  }
   syncMinionVisuals(st);
+}
+// What's left of a seat's guards at the end of a fight, by guard (0 for one who fell); null with no guards
+function guardsLeft(who) {
+  const st = gs[who],
+    bg = st && st.cfg && st.cfg.bodyguards;
+  if (!bg) return null;
+  return [...Array(bg.count || 1)].map((_, i) => {
+    const m = (st.effects || []).find(e => e.minion === 'guard' && e.gi === i);
+    return m ? Math.max(0, Math.round(m.hp)) : 0;
+  });
 }
 // Can this pick be aimed at a single body? Attacks, Grapples and damage spells that hit for a number
 function canTargetMinion(who, action) {
@@ -8468,9 +8524,10 @@ function minionStrikePower(who, action, sp) {
     dmg: previewStrikeDmg(who, action.elem, ELEM_CATS.damage.power[action.tier - 1])
   };
 }
-function hitMinion(who, owner, m, dmg, el) {
+function hitMinion(who, owner, m, dmg, el, kind) {
   const pos = minionPos(owner);
   dmgSource = who;
+  if (kind === 'physical') dmg = barkTakes(owner, m, dmg); // Timberhide takes a blow aimed at one of her guards
   const d = Math.min(dmg, m.hp);
   m.hp -= d;
   addFloat(pos.x, bH * 0.3, el.icon + ' −' + d + ' ' + minionName(m), el.col, 13);
@@ -8485,7 +8542,14 @@ function executeAtMinion(who, action, m, sp, cb) {
   if (!action.act) gs[who].lastElem = p.elem;
   anim(who, 'cast', 600);
   const land = () => {
-    hitMinion(who, owner, m, p.dmg, el);
+    hitMinion(
+      who,
+      owner,
+      m,
+      p.dmg,
+      el,
+      action.act || (sp && strikeKind(sp.el) === 'physical') ? 'physical' : 'magic'
+    );
     combatTimeout(cb, 600);
   };
   if (action.act) lunge(who, 0.22, land);
@@ -8519,8 +8583,25 @@ function nextStance(w) {
 function skinOf(who) {
   return Object.assign({}, SKIN_DEFAULT, seatCfg(who).skin || {});
 }
+// the skin that's soaking this wizard's own blows (Timberhide can outlive its wearer's own bark while her
+// guards still have theirs: skinEff finds it either way)
 function skinOn(st) {
+  return effectsOf(st, 'skin').find(e => e.hp > 0) || null;
+}
+function skinEff(st) {
   return effectsOf(st, 'skin')[0] || null;
+}
+// the AI's "is my hide worn down?": below `frac` of what a fresh cast gives, counting Timberhide's bark on the
+// guards still standing (none on at all is worn)
+function skinWorn(who, frac) {
+  const st = gs[who],
+    e = skinEff(st),
+    full = skinOf(who).soak;
+  if (!e) return true;
+  if (!e.guards || e.shared) return e.hp < full * frac;
+  const guards = bodiesOf(st).filter(m => m.minion === 'guard');
+  const left = Math.max(0, e.hp) + guards.reduce((a, m) => a + Math.max(0, (e.bark || {})[m.uid] || 0), 0);
+  return left < full * (1 + guards.length) * frac;
 }
 // Every skin `who` cast that's still up, on anyone: [{w, e}] (upkeep is paid per one)
 function skinsCastBy(who) {
@@ -8710,7 +8791,8 @@ function sigAtTier(sp, tier) {
   const pct = (v, cap) => Math.min(cap, Math.round(v * s * 100) / 100);
   const mult = v => Math.round((1 + (v - 1) * s) * 100) / 100;
   el.tier = tier;
-  if (el.cost > 0) el.cost = Math.max(1, Math.round(el.cost * SIG_COST_SCALE[tier - 1]));
+  // flatCost: one strength whichever ring, like a hide (Thessaly's Siren's Veil)
+  if (el.cost > 0 && !el.flatCost) el.cost = Math.max(1, Math.round(el.cost * SIG_COST_SCALE[tier - 1]));
   [
     'power',
     'blast',
@@ -8997,6 +9079,52 @@ function inGate(who) {
 // Foes that can be aimed at right now (not in the Gate)
 function targetableFoes(who) {
   return foesOf(who).filter(w => !inGate(w));
+}
+// Thessaly's Siren's Veil (a companion's ability, compSpells): while it lasts, a foe choosing whom to aim at looks
+// past her as long as anyone else on her side is a viable target. Only the AI's choice: it doesn't shield her from
+// a burst, a blast that hits every foe or a human's own aim.
+// Mage sight: magical beings may see through it. A seat's chance is its `mageSight` (characters.json /
+// fighters.json), else MAGE_SIGHT by kind: a wizard, an Echo (or an elemental, trait 'echo'), anyone else none.
+// Rolled once a round per viewer and veiled foe (gs.sight), so every choice it makes that round agrees.
+const MAGE_SIGHT = { wizard: 0.35, echo: 0.55, other: 0 };
+function mageSightOf(who) {
+  const cfg = (gs[who] && seatCfg(who)) || {};
+  if (typeof cfg.mageSight === 'number') return cfg.mageSight;
+  if (cfg.trait === 'echo') return MAGE_SIGHT.echo;
+  return isFighter(who) ? MAGE_SIGHT.other : MAGE_SIGHT.wizard;
+}
+function isVeiled(w) {
+  return !!(gs[w] && effectsOf(gs[w], 'veil').length);
+}
+// does `viewer` see through w's veil this round?
+function seesThrough(viewer, w) {
+  if (!viewer || !gs[viewer]) return false;
+  const p = mageSightOf(viewer);
+  if (p <= 0) return false;
+  if (p >= 1) return true;
+  if (!gs.sight || gs.sight.round !== gs.round) gs.sight = { round: gs.round, seen: {} };
+  const k = viewer + '>' + w;
+  if (!(k in gs.sight.seen)) gs.sight.seen[k] = _rng() < p;
+  return gs.sight.seen[k];
+}
+// veiled from this viewer (no viewer: veiled from everyone)
+function hiddenFrom(viewer, w) {
+  return isVeiled(w) && !seesThrough(viewer, w);
+}
+function unveiled(list, viewer) {
+  const rest = list.filter(w => !hiddenFrom(viewer, w));
+  return rest.length ? rest : list;
+}
+// the foes an AI may pick from: those it can reach, then not the veiled while there's anyone else
+function aimableFoes(who) {
+  const t = targetableFoes(who);
+  return unveiled(t.length ? t : foesOf(who), who);
+}
+// a foe that saw through a Siren's Veil and aimed at her says so as it acts (only an AI's roll is recorded)
+function veilPierced(who, action) {
+  const t = action && action.target;
+  if (!t || t === who || !gs[t] || !isVeiled(t) || !gs.sight || gs.sight.round !== gs.round) return;
+  if (gs.sight.seen[who + '>' + t]) addFloat(seatX(t), bH * 0.2, '👁 Sees through the Veil', '#7fe8d8', 12);
 }
 function enterGate(who) {
   gs[who].gate = { until: gs.round };
@@ -9346,20 +9474,29 @@ function castSkin() {
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
+// Timberhide's bark on each of the wearer's guards: a full hide's worth apiece (uid → HP), topped up on a recast
+function guardBarks(who, soak, was) {
+  const out = Object.assign({}, was || {});
+  bodiesOf(gs[who])
+    .filter(m => m.minion === 'guard')
+    .forEach(m => (out[m.uid] = Math.max(out[m.uid] || 0, soak)));
+  return out;
+}
 function executeSkin(who, action) {
   const sk = skinOf(who),
     to = sk.share === 'self' ? who : protectTarget(who, action || {}),
     st = gs[to],
-    on = skinOn(st),
+    on = skinEff(st),
     x = seatX(to);
   // Steelhide is one at a time: casting it on someone new takes it off whoever had it
   if (sk.share === 'one')
     skinsCastBy(who)
       .filter(s => s.w !== to)
       .forEach(s => (gs[s.w].effects = gs[s.w].effects.filter(e => e !== s.e)));
-  if (on && on.id === sk.id && on.from === who)
+  if (on && on.id === sk.id && on.from === who) {
     on.hp = Math.max(on.hp, sk.soak); // recasting refreshes it (one of a kind on a wizard: no stacking)
-  else {
+    if (sk.guards && !sk.shared) on.bark = guardBarks(to, sk.soak, on.bark);
+  } else {
     if (on) st.effects = st.effects.filter(e => e !== on); // one skin a wizard: the new one replaces it
     addEffect(
       to,
@@ -9373,12 +9510,26 @@ function executeSkin(who, action) {
         alpha: sk.alpha,
         shine: sk.shine,
         hp: sk.soak,
+        guards: !!sk.guards,
+        shared: !!sk.shared,
+        bark: sk.guards && !sk.shared ? guardBarks(to, sk.soak) : undefined,
         rounds: null
       },
       who
     );
   }
-  addFloat(x, bH * 0.3, sk.icon + ' ' + sk.name + ' ' + sk.soak, sk.col, 14);
+  addFloat(
+    x,
+    bH * 0.3,
+    sk.icon +
+      ' ' +
+      sk.name +
+      ' ' +
+      sk.soak +
+      (sk.guards ? (sk.shared ? ' (shared with her guards)' : ' (and each guard)') : ''),
+    sk.col,
+    14
+  );
   vfxPhaseIn(x, wizMidY(to), [sk.col, sk.col, '#ffffff'], 14);
 }
 function castAction(cat) {
@@ -9770,6 +9921,7 @@ function executeElemental(who, action, cb) {
       return;
     }
   }
+  if (action.cat !== 'pass') veilPierced(who, action);
   if (action.cat === 'pass') {
     if (action.controlled) addFloat(x, bH * 0.33, '🎭 Stands idle, puppet-still', '#ffcc66', 12);
     else addFloat(x, bH * 0.33, '… Waits', '#aaaacc', 12);
@@ -10377,6 +10529,10 @@ function executeSignature(who, sp, action, cb) {
       if (el.chance != null && _rng() > el.chance) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
         VFX.resisted(tx);
+      } else if (el.effect.type === 'control' && _rng() < mageSightOf(tgt)) {
+        // Siren's Song: a magical being may see through it, as through her Veil (mage sight)
+        addFloat(tx, bH * 0.3, '👁 Sees through ' + sigName(sp), '#9fe8e0', 12);
+        VFX.resisted(tx);
       } else {
         // a lasting spell: its caster keeps it up (spellUpkeep); Control lasts a turn and needs none
         const eff = effect({ kind: 'curse', upkeep: el.effect.type !== 'control' });
@@ -10805,7 +10961,41 @@ function elemDispelHit(tgt, elem, power, tier) {
 // Soak minions (Valdris's skeletons) stand in front of the ward: damage wears them down, oldest
 // first, before anything reaches the ward. Dispels can't touch them (kind 'minion', not a buff).
 // Soul Tithe: whoever kills them while cursed by their owner loses mana for each one.
-function soakMinions(tgt, dmg) {
+// A hide with `guards` (Thessaly's Timberhide) puts a bark of its own on each of its wearer's guards (the
+// skin's `bark`, uid → HP, set by guardBarks): a blow at a guard comes out of that guard's bark first
+// (physical only), so her hired guards last (for her sake, not theirs). The hide stays up while any bark is left.
+function barkOf(owner, m) {
+  const sk = gs[owner] && skinEff(gs[owner]);
+  if (!sk || !sk.guards) return 0;
+  if (sk.shared) return Math.max(0, sk.hp); // one pool for her and her guards (`shared` on the hide)
+  return sk.bark ? Math.max(0, sk.bark[m.uid] || 0) : 0;
+}
+function barkTakes(owner, m, loss) {
+  const sk = gs[owner] && skinEff(gs[owner]),
+    has = barkOf(owner, m);
+  if (!has || loss <= 0) return loss;
+  const took = Math.min(loss, has);
+  if (sk.shared) {
+    sk.hp -= took;
+    if (sk.hp <= 0)
+      addFloat(seatX(owner), bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#7a5a34', 13);
+    skinSpent(owner, sk);
+    return loss - took;
+  }
+  sk.bark[m.uid] = has - took;
+  if (sk.bark[m.uid] <= 0) {
+    const pos = minionPos(owner);
+    addFloat(pos.x, bH * 0.22, sk.icon + ' ' + minionName(m) + "'s bark cracks", sk.col || '#7a5a34', 12);
+  }
+  skinSpent(owner, sk);
+  return loss - took;
+}
+// a skin with nothing left on anyone goes
+function skinSpent(who, sk) {
+  const barkLeft = sk.guards && sk.bark && bodiesOf(gs[who]).some(m => (sk.bark[m.uid] || 0) > 0);
+  if (sk.hp <= 0 && !barkLeft) gs[who].effects = gs[who].effects.filter(e => e !== sk);
+}
+function soakMinions(tgt, dmg, kind) {
   if (dmg <= 0) return dmg;
   const guards = guardingFor(tgt);
   if (!guards.length) return dmg;
@@ -10815,8 +11005,11 @@ function soakMinions(tgt, dmg) {
     const dead = [];
     for (const m of bodiesOf(gs[o])) {
       if (dmg <= 0) break;
-      const d = Math.min(dmg, Math.floor(m.hp / MINION_BRACE)); // what this body can stop, braced
-      m.hp -= Math.max(1, Math.ceil(d * MINION_BRACE));
+      const bark = kind === 'physical' ? barkOf(o, m) : 0;
+      const d = Math.min(dmg, Math.floor((m.hp + bark) / MINION_BRACE)); // what this body can stop, braced
+      let loss = Math.max(1, Math.ceil(d * MINION_BRACE));
+      if (kind === 'physical') loss = barkTakes(o, m, loss);
+      m.hp -= loss;
       dmg -= d;
       soaked += d;
       if (m.hp <= 0) dead.push(m);
@@ -10870,8 +11063,8 @@ function soakSkin(tgt, dmg) {
   addFloat(x, bH * 0.24, sk.icon + ' −' + took + ' ' + sk.name, sk.col || '#b8c4d4', 12);
   spawnParts(x, wizMidY(tgt), sk.col || '#d8dde8', 6);
   if (sk.hp <= 0) {
-    ts.effects = ts.effects.filter(e => e !== sk);
     addFloat(x, bH * 0.18, sk.icon + ' ' + sk.name + ' cracks away', sk.col || '#b8c4d4', 13);
+    skinSpent(tgt, sk); // Timberhide stays while her guards still have bark
   }
   return dmg;
 }
@@ -10935,7 +11128,7 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
       if (wear) wear.gustNoted = true;
       addFloat(tx, bH * 0.2, '💨 Gusts over the screen', '#c8f4ec', 11);
     }
-  } else dmg = soakMinions(tgt, dmg);
+  } else dmg = soakMinions(tgt, dmg, kind);
   if (kind === 'physical') dmg = soakSkin(tgt, dmg);
   if (blast && hasWardOfKind(ts, kind) && dmg > 0) {
     around = Math.min(blast, dmg);
@@ -11683,7 +11876,7 @@ function elemIncome(who) {
 // Free-for-all is different: see ffaPickTarget.
 let GANG_AWARE_AI = true; // the simulator switches it off to compare
 function aiPickTarget(who) {
-  const foes = targetableFoes(who).length ? targetableFoes(who) : foesOf(who);
+  const foes = aimableFoes(who);
   if (foes.length <= 1) return foes[0];
   if (isFreeForAll()) return ffaPickTarget(who, foes);
   const noise = aiDifficulty === 'normal' ? 10 : 40;
@@ -11797,12 +11990,16 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
   if (!canKeepUp(who, sp)) return false;
+  if (el.kind === 'buff' && el.effect.type === 'veil')
+    return !active(st, sp.id) && alliesOf(who).length > 0 && foesOf(who).length > 0; // nobody else to look at: wasted
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
   if (el.kind === 'curse')
     return (
       !(VANISH_STOPS_CURSES && isVanished(tgt)) &&
       !active(ts, sp.id) &&
-      !(el.effect.type === 'lock' && catLocked(tgt, el.effect.cat))
+      !(el.effect.type === 'lock' && catLocked(tgt, el.effect.cat)) &&
+      // Control on a foe it can't hold even from the highest ring she knows is wasted
+      !(el.effect.type === 'control' && controlResist(tgt) >= (((seatCfg(who) || {}).known || {}).rings || 3))
     );
   if (el.kind === 'instant') {
     const a = el.action;
@@ -11920,8 +12117,47 @@ function aiEnthralCall(who, tgt, smart) {
   ENTHRAL_CALLS.forEach(c => {
     w[c] = catLocked(tgt, c) ? 0 : Math.pow(w[c] / (1 + spellbindExtra(tgt, c) / 4), 2);
   });
+  // A companion (Thessaly) reads the foe too: what would it pick in its shoes? (enthralRead)
+  const read = seatCfg(who).comp ? enthralRead(tgt) : null;
+  if (read) {
+    const sum = ENTHRAL_CALLS.reduce((a, c) => a + w[c], 0) || 1;
+    ENTHRAL_CALLS.forEach(c => {
+      w[c] = catLocked(tgt, c)
+        ? 0
+        : Math.pow(ENTHRAL_READ.mix * read[c] + (1 - ENTHRAL_READ.mix) * (w[c] / sum), 2);
+    });
+  }
   let r = _rng() * ENTHRAL_CALLS.reduce((a, c) => a + w[c], 0);
   return ENTHRAL_CALLS.find(c => (r -= w[c]) <= 0) || 'damage';
+}
+// Enthral's read (companions only, so duel balance is untouched): put herself in the foe's shoes and ask its
+// own AI what it would pick, ENTHRAL_READ.samples times (the AI is weighted-random, so the share of each
+// category is how obvious it is), then blend that with the pressures above (`mix` of the read). Thessaly's
+// toolbox against wizards she can't Control: the user asked for the AI to see the obvious choice and counter it.
+// Returns the share of each call, or null when nothing it would pick can be called (meditating, passing).
+const ENTHRAL_READ = { samples: 8, mix: 0.6 };
+let enthralReading = false;
+function enthralRead(tgt) {
+  if (enthralReading || !gs[tgt]) return null;
+  enthralReading = true;
+  const n = { damage: 0, protect: 0, dispel: 0 };
+  let seen = 0;
+  try {
+    for (let i = 0; i < ENTHRAL_READ.samples; i++) {
+      const p = isFighter(tgt) ? fighterAIChoose(tgt) : elemAIChooseCore(tgt);
+      if (p && n[p.cat] != null) {
+        n[p.cat]++;
+        seen++;
+      }
+    }
+  } catch (e) {
+    seen = 0;
+  } finally {
+    enthralReading = false;
+  }
+  if (!seen) return null;
+  ENTHRAL_CALLS.forEach(c => (n[c] /= seen));
+  return n;
 }
 // The fortress ward style (characters.json aiWard:"fortress"): seal an unsealed ward, and over a sealed one
 // raise a ward of a new element, so the stack becomes a Bulwark (WARD_RULES.stackTake). In head-to-head
@@ -12120,9 +12356,8 @@ function aiBladeWard(who, ok) {
   return { type: 'el', cat: 'protect', elem, tier, self: false, target: foesOf(who)[0], ok };
 }
 function aiEncounterProtect(who, tgt, ok) {
-  const me = gs[who],
-    sk = skinOn(me);
-  if (canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5))
+  const me = gs[who];
+  if (canSkin(who) && skinWorn(who, 0.5))
     return { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, target: tgt, ok };
   const melee = foesOf(who).filter(
     f =>
@@ -12180,17 +12415,34 @@ function aiMaybeTargetMinion(who, a) {
 // lands, the foe's pick is hers. Inner ring (grip 1): it stands idle. Middle: it swings at the weakest of its own
 // side. Outer: a wizard turns a Damage spell of its own on them (its mana, its middle ring), if it can, else it
 // swings. Alone, with nobody of its own to turn on, it stands idle. Any seat's pick goes through here first.
+// Thessaly's tricks are for ordinary people (the user's brief: strong early, tailing off late). A seasoned
+// fighter (Elite or Champion) has heard the song before: it takes a ring off its grip (CONTROL_RESIST). Grip 0
+// does nothing. Wizards and Echoes aren't resisted by ring any more: like her Veil, mage sight (mageSightOf)
+// is rolled when the song lands, and a foe that sees through it shrugs it off whole (executeSignature).
+// how much more readily she takes up the Protection wheel for Siren's Veil, per foe that aimed at her last round
+const AI_VEIL = { aimed: 0.6 };
+const CONTROL_RESIST = { seasoned: 1, wizard: 0, echo: 0 };
+function controlResist(who) {
+  const cfg = seatCfg(who) || {};
+  let r = 0;
+  if (!isFighter(who)) r += CONTROL_RESIST.wizard;
+  else if ((cfg.level || 0) >= 2) r += CONTROL_RESIST.seasoned;
+  if (cfg.trait === 'echo') r += CONTROL_RESIST.echo;
+  return r;
+}
 function controlOf(who) {
   return gs && gs[who] && effectsOf(gs[who], 'control')[0];
 }
 function controlledPick(who) {
   const c = controlOf(who);
   if (!c) return null;
+  const grip = (c.grip || 2) - controlResist(who);
+  if (grip < 1) return null; // it shrugs her off
   const idle = { type: 'el', cat: 'pass', ok: true, controlled: true, target: who };
   const mates = alliesOf(who).filter(w => !inGate(w) && !isVanished(w));
-  if ((c.grip || 2) < 2 || !mates.length) return idle;
+  if (grip < 2 || !mates.length) return idle;
   const tgt = mates.reduce((a, b) => (gs[a].hp <= gs[b].hp ? a : b));
-  if ((c.grip || 2) >= 3 && !isFighter(who)) {
+  if (grip >= 3 && !isFighter(who)) {
     const elem = ELEMENTS.map(e => e.id).find(
       e => plainOk(who, 'damage', e, 2) && elemCost(who, 'damage', 2, e) <= gs[who].mana
     );
@@ -12209,8 +12461,9 @@ function elemAIChoose(who) {
 }
 function elemAIChooseCore(who) {
   // Several foes aimed at me last round: hit back at the weakest of them, and turtle
-  const gangedBy = ((gs.focus && gs.focus[who]) || []).filter(f => foesOf(who).includes(f));
-  const ganged = GANG_AWARE_AI && gangedBy.length >= 2;
+  const gangers = ((gs.focus && gs.focus[who]) || []).filter(f => foesOf(who).includes(f));
+  const ganged = GANG_AWARE_AI && gangers.length >= 2;
+  const gangedBy = unveiled(gangers, who); // hit back at one of them, looking past a Siren's Veil
   // Phase Shift: bet on it when you expect two or more spells your way — read from how many aimed at you
   // lately, capped by how many foes can afford to — and more readily when hurt
   if (phaseReady(who) && !hasFreeSpell(who)) {
@@ -12371,8 +12624,7 @@ function elemAIChooseCore(who) {
   // Steelhide (kept topped up), a body screen, a non-ward signature (Blink, Stonesoul…) or a Guard
   const allBlows = smart && foesOf(who).every(isFighter);
   if (allBlows) {
-    const sk = skinOn(me),
-      skinWant = canSkin(who) && (!sk || sk.hp < skinOf(who).soak * 0.5);
+    const skinWant = canSkin(who) && skinWorn(who, 0.5);
     delete w.seal;
     w.protect = skinWant ? AI_ENCOUNTER.skin : AI_ENCOUNTER.protect;
     if (bladeFoes(who).length && wardHpOfKind(me, 'magic') < AI_ENCOUNTER.bladeWardHp)
@@ -12388,6 +12640,16 @@ function elemAIChooseCore(who) {
   }
   const free = hasFreeSpell(who);
   if (free) w.damage += 1.2; // a free spell: make it a big strike
+  // Siren's Veil (Thessaly): turn to it when foes are coming for her and there's someone else on her side to look at
+  if (smart && w.protect > 0 && !effectsOf(me, 'veil').length && alliesOf(who).length) {
+    const g = ELEMENTS.map(e => ({ e: e.id, s: slotAt(who, 'protect', e.id) })).find(
+      x => x.s && x.s.kind === 'sig' && x.s.sp.el.effect && x.s.sp.el.effect.type === 'veil'
+    );
+    if (g && sectorOk(who, 'protect', g.e, 1) && sigCost(who, g.s.sp, 1) <= me.mana) {
+      const aimed = (me.aimHistory || []).slice(-1)[0] || 0;
+      if (aimed) w.protect += AI_VEIL.aimed * aimed;
+    }
+  }
   // Bewitched: my next strike would hit me, so don't strike — cleanse it, or play around it
   if (effectsOf(me, 'bewitch').length) {
     w.damage *= smart ? 0.15 : 0.6;
@@ -12465,6 +12727,11 @@ function elemAIChooseCore(who) {
     if (sp === siphon && (siphonNow || cover.length)) v += 2;
     if (e.type === 'enthral' && (hasWard(me) || effectsOf(opp, 'spellbind').length)) v += 2;
     if (e.type === 'danse') v += guardCount(me); // more dancers, more worth it
+    // Siren's Veil: worth it once foes are coming for her, or she's worse off than an ally they could go for instead
+    if (e.type === 'veil') {
+      const mine = me.hp / me.maxHp;
+      if (gangers.length || alliesOf(who).some(a => gs[a].hp / gs[a].maxHp > mine + 0.1)) v += 2;
+    }
     // Infernal Gate: worth opening when the foe can afford to strike; with the Mantle on, hit hardest
     if (e.type === 'gate' && foesOf(who).some(f => gs[f].mana >= elemCost(f, 'damage', 2))) v += 1.5;
     if (mantle && sp.el.kind === 'strike') v += (sp.el.power || 0) >= 20 ? 3 : 1;
@@ -12569,9 +12836,17 @@ function elemAIChooseCore(who) {
     _rng() < 0.4
   )
     tier--;
-  // Control's inner ring only stops the foe: if it has friends to turn on, take the middle ring
+  // Control's inner ring only stops the foe: if it has friends to turn on, reach for the ring that turns it,
+  // a ring further for every ring of the foe's resistance (controlResist), as far as she can
   const ctlSp = choice.sp && choice.sp.el.effect && choice.sp.el.effect.type === 'control';
-  if (ctlSp && tier < 2 && alliesOf(aimTgt).length && sectorOk(who, cat, choice.elem, 2)) tier = 2;
+  if (ctlSp) {
+    const want = Math.min(3, (alliesOf(aimTgt).length ? 2 : 1) + controlResist(aimTgt));
+    for (let t = want; t > tier; t--)
+      if (sectorOk(who, cat, choice.elem, t) && sigCost(who, choice.sp, t) <= gs[who].mana) {
+        tier = t;
+        break;
+      }
+  }
   const elem = choice.elem;
   const pick = choice.sp
     ? { type: 'el', cat, elem, tier, sig: choice.sp.id, target: aimTgt, ok }
@@ -12612,7 +12887,7 @@ function elemStatusTags() {
       .filter(e => e.type !== 'minion')
       .forEach(e => {
         tags.push(
-          `<span class="status-tag ${e.kind === 'curse' ? 'timedrain' : 'regen'}">${e.icon} ${name} ${e.name.toUpperCase()}${e.type === 'skin' ? ' ' + e.hp : ''}${e.charges > 1 ? ' ×' + e.charges : ''}${e.rounds != null ? ' (' + e.rounds + ')' : ''}${e.frayed ? ' 🌀' : ''}</span>`
+          `<span class="status-tag ${e.kind === 'curse' ? 'timedrain' : 'regen'}">${e.icon} ${name} ${e.name.toUpperCase()}${e.type === 'skin' ? ' ' + e.hp + (e.bark ? ' +' + Object.values(e.bark).reduce((a, b) => a + Math.max(0, b), 0) : '') : ''}${e.charges > 1 ? ' ×' + e.charges : ''}${e.rounds != null ? ' (' + e.rounds + ')' : ''}${e.frayed ? ' 🌀' : ''}</span>`
         );
       });
     // A totem shows its own HP (it's smashed, not dispelled)
@@ -12863,6 +13138,9 @@ function showMultiEnd(team) {
         ? Math.max(0, gs[w].lowHp != null ? Math.min(gs[w].hp, gs[w].lowHp) : gs[w].hp)
         : 0;
     });
+    exploreFight.allyGuards = [...Array(exploreFight.allies)].map((_, i) =>
+      gs['p' + (i + 2)] ? guardsLeft('p' + (i + 2)) : null
+    );
     // what's left of the other side, and of you (the Moriquende turns a lost fight into losses on both sides)
     const foeSeats = PLAYERS.filter(w => seatTeam(w) !== seatTeam('p1'));
     const foeMax = foeSeats.reduce((t, w) => t + gs[w].maxHp, 0) || 1;
@@ -20000,7 +20278,7 @@ window.addEventListener('DOMContentLoaded', () => {
       gameEnded = false;
       endMultiMode();
       showScreen('title-screen');
-      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {});
+      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || []);
       return;
     }
     if (multiMode) {

@@ -43,6 +43,8 @@
       heart_bound: -1,
       heart_slain: -2,
       gilden_quarrender: -1, // they sell the Wildwood's timber
+      thessaly_return: -1, // Thessaly's quest's endings (js/explore_thessaly.js)
+      thessaly_ledger: 1,
       fl_turncoat: 1,
       fl_truce: 1,
       fl_spared: 1,
@@ -62,6 +64,8 @@
       heart_slain: -2, // you don't kill a mountain
       gilden_ashcombe: 1, // they pay fair for ore
       gilden_varenne: -1,
+      thessaly_return: -1, // a debt hidden is a debt unpaid
+      thessaly_ledger: 1,
       fl_chains: -1,
       fl_newchains: -1,
       fl_deepstair: 2
@@ -74,6 +78,8 @@
       forest_song: 1,
       heart_slain: -1,
       gilden_varenne: 1, // the sea-witch was kind to gleaners
+      thessaly_return: -2,
+      thessaly_ledger: 2,
       fl_chains: -2,
       fl_newchains: -1,
       fl_opengaol: 1,
