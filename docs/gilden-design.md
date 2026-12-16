@@ -148,8 +148,8 @@ means to find out which house did it, and to have it all back. She'll have work 
 their trust to be let into their counting-rooms". If you met Ponder at Wrenford she tells you he has something
 of hers (her duel rival line: "Thief! Hand back what you pocketed.").
 
-**She joins you as a companion** once any great house trusts you (Trusted standing; `docs/companions-design.md`,
-"As built (Thessaly)"), and Brask and Oddny come with her. She's scheming to bring the three houses down and
+**She joins you as a companion** after a good Vellacourt run (below), which she asks for once any great house
+trusts you (`docs/companions-design.md`, "As built (Thessaly)"), and Brask and Oddny come with her. She's scheming to bring the three houses down and
 restore House Vellacourt; you are her way into their counting-rooms. Her Explore ability is Control (an enemy
 fights for her for one turn).
 
@@ -167,6 +167,40 @@ fights for her for one turn).
    Charterhouse, standing with "Vellacourt"), and every run for her lowers all three great houses. Ends with her
    gate unchained and a fourth palace back on the Hill (a big end-game for the city).
 4. A mix: 1 to find the truth, 3 to rebuild, 2 as a side thread when Ponder turns up.
+
+### The Vellacourt run (how she joins, built December 2026)
+
+The user's rule: no companion just joins you; Sylvara joins through the forest year and Durin through the
+Delve, so Thessaly joins through the caravan game. Once any great house trusts you (`THESS_JOIN` 6), 🤝 Travel
+together at her gate gets her proposal: she won't follow a wizard she hasn't watched, so she rides on your next
+charter, with Brask, Oddny and an iron-bound chest of hers, and keeps a little ledger
+(`quests.gilden.vr.stage`: `asked` → `riding` → `joined`, or back to `asked` after a poor run, or `taken`).
+Code: the "Vellacourt run" section of `js/explore_gilden.js` (`VR`, `VR_ADVICE`, `VR_GRADE`, `vrStart` …
+`vrJoin`), hooked into `offerDetail`, `startCharter`, `runLeg`, `finishCharter`, `absent`, `thessalyTalk` and
+`journal`; the run's state is `run.vr`.
+- **She's hunted:** every leg's ambush odds go up by `VR.hunted` (0.15). She and her guards fight beside you in
+  every ambush as a guest (`folkApi.guestUnit`: her party fields and magic without joining you), and their wounds
+  carry through the run (`report` on `api.battle`, which `awayStory` calls with the allies' HP and guards;
+  `vrReport`). Her guards mend `VR.mend` (10%) a night.
+- **Her road (her advice):** before each leg she suggests a road (`VR_ADVICE`). Three are good (the Fallow lane,
+  Tenpenny ford, through Gallow Copse after dark: fewer ambushes); three are for her own ends (the old yards, the
+  Copley tolls, the chapel at Drownhithe: no safer, and they cost tolls or hours on business of hers). You can
+  take the carters' road instead (`VR.toll` 4 pennies). What her road was for is told when the leg's done.
+- **The chest:** at the first stop a man offers 2 crowns for it (`vrBuyer`); every night you can open it
+  (`vrPeek`: river stones and a note, "You opened it. I did wonder. T.V."); in an ambush with the chest still
+  sealed you can hand it to the bandits instead of fighting.
+- **The bribe:** the angriest other house (`vrHunter`) sends a man to the well on the stop before the bribe leg
+  (`bribeLegOf`: the leg out of Hollowmere on the four-leg Hollowmere run, the leg home on the Chepstead run) offering `VR.bribe` (3 crowns) to look
+  away at the ford. No: that house's bravos (and its hired mage) come for her on that leg (`vrHunters`). Tell
+  Thessaly: they come, but one fewer and a level lower, as she was ready. Take it: she's carried off
+  (`vrTaken`), you keep the money, she's away from Gilden `VR.backDays` (7) game days, then back at her gate,
+  bitter, and only travels again once you pay her price (twice the bribe); her regard starts 2 lower if she ever
+  joins. Her road isn't offered on the bribe leg.
+- **Her ledger** (`vrGrade`, read out at the Charterhouse): the chest unopened 2 points; her guards' HP kept, 75%+
+  2, 40%+ 1; the road's cost (tolls, broken crates in fights, `VR.spoil` 3 pennies a fight) within `VR.thrift` (6 pennies)
+  a leg 2, within twice it 1. Good (5+) or fair (3+) and she joins (`vrJoin`, with the HP and guards she ended
+  with; good: regard +2); poor (or the cargo lost, or the chest sold or handed over) and she'll ride again on the
+  next charter.
 
 ## Thessaly's quest: The Gilded Daughter (designed and built December 2026)
 

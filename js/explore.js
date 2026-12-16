@@ -4390,6 +4390,25 @@
     elapsed: () => gameMin(), // game minutes since the save began
     // with you now (not waiting at home)
     withYou: key => allies.some(a => a.key === key),
+    // a companion who hasn't joined yet, riding along as a guest (the Vellacourt run, js/explore_gilden.js):
+    // a seat like a companion's, from `st` ({hp, guards, magic}, kept by the caller; its kit filled in here)
+    guestUnit: (key, st) => {
+      const al = { key, wizard: true, magic: st.magic };
+      compMagic(al);
+      st.magic = al.magic;
+      return {
+        key,
+        name: key === 'thessaly' ? 'Thessaly' : (chars[key] && chars[key].name) || key,
+        wizard: true,
+        comp: true,
+        hp: st.hp,
+        guards: st.guards,
+        known: allyKnownFor(al),
+        grow: 0,
+        level: 0
+      };
+    },
+    guardMaxOf: key => guardMax({ key }),
     // does a companion know this lesson? ('skin', 'cleanse', 'elem:<element>' or a spell's id)
     compKnows: (key, id) => {
       const a = allies.concat(waiting).find(x => x.key === key),
@@ -4994,6 +5013,11 @@
       const u = res.units.find(x => x.tag === 'with:' + i);
       return u && !u.out ? Math.max(0, u.hp) : 0;
     });
+    // each of the spec's allies' guards (a guest Thessaly's Brask and Oddny, js/explore_gilden.js)
+    const allyGuards = (spec.allies || []).map((_, i) => {
+      const u = res.units.find(x => x.tag === 'with:' + i);
+      return u ? u.guards || null : null;
+    });
     if (spec.companions) settleAllies(res);
     const info = res.info || {
       foeLeft: res.won ? 0 : 1,
@@ -5006,7 +5030,7 @@
     const won = !!res.won && !res.aborted,
       low = res.aborted ? (spec.hp != null ? spec.hp : res.heroHp) : res.heroHp;
     await awayBack();
-    spec.onEnd && spec.onEnd(won, low, allyHp, info);
+    spec.onEnd && spec.onEnd(won, low, allyHp, info, allyGuards);
   }
   // put Explore back as it was before the fight: the map you were on (or none, for a guest), its screen
   // shown or hidden, its loop running or not
@@ -5068,7 +5092,9 @@
       text: o.text,
       title: o.title,
       companions: true,
-      onEnd: (won, low) => {
+      onEnd: (won, low, allyHp, info, allyGuards) => {
+        // how the story's own allies came out of it (a guest's HP and guards), before its onWin / onLose
+        if (o.report) o.report({ allyHp: allyHp || [], allyGuards: allyGuards || [] });
         addTime(20);
         vit[key] = won ? Math.max(1, Math.round(low)) : Math.max(1, Math.round(maxHp(key) * 0.25));
         if (won) o.onWin && o.onWin();

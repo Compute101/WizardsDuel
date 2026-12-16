@@ -669,6 +669,12 @@
     const P = PEOPLE[n.role];
     // Thessaly once she's joined you: she's in your party, or waiting at her gate as a companion (explore.js)
     if (n.role === 'thessaly' && g(api).thessJoined) return true;
+    // on the road with your caravan, or carried off by a house you sold her to (the Vellacourt run)
+    const vr = g(api).vr;
+    if ((n.role === 'thessaly' || n.role === 'gd_guard1' || n.role === 'gd_guard2') && vr) {
+      if (vr.stage === 'riding' && g(api).run) return true;
+      if (vr.stage === 'taken' && api.elapsed && api.elapsed() < vr.back) return true;
+    }
     // her guards go wherever she goes: off with her in your party (they walk behind her, explore.js)
     if (
       (n.role === 'gd_guard1' || n.role === 'gd_guard2') &&
@@ -1016,7 +1022,10 @@
         HOUSES[HKEYS.find(k => k !== o.house && k !== H.rival)].short +
         ' ' +
         CHARTER.otherLoss +
-        '.',
+        '.' +
+        (vrSt(api) && vrSt(api).stage === 'asked'
+          ? '\n\nThessaly Vellacourt rides with this one, as she asked: she, her guards and one iron-bound chest of hers. Every house will know a Vellacourt is on the road.'
+          : ''),
       [
         { label: '✅ Take the charter (leaves at dawn)', fn: () => startCharter(api, o) },
         { label: 'Back to the board', fn: () => charterTalk(n, api) }
@@ -1082,6 +1091,8 @@
       cargo: o.cargo,
       leg: 0
     };
+    const vr = vrSt(api) && vrSt(api).stage === 'asked';
+    if (vr) vrStart(api, s.run);
     api.save();
     if (api.sleep) api.sleep(0.6);
     api.setClock(6 * 60); // the wagons roll at dawn
@@ -1096,7 +1107,10 @@
         HOUSES[o.house].mark +
         ' painted on every tailboard, one of ' +
         HOUSES[o.house].short +
-        "'s guards on the box of the first one, and you.",
+        "'s guards on the box of the first one, and you." +
+        (vr
+          ? '\n\nThessaly is waiting under the gate, Brask and Oddny behind her with a chest between them: iron-bound, the lid sealed with a gold coin pressed into black wax. They heave it onto the third wagon. "Mine," she says. "You don\'t open it, you don\'t sell it, and you don\'t ask." Then she climbs onto the second wagon\'s box, takes out a little ledger and a pencil, and starts writing.'
+          : ''),
       [{ label: '🐎 On the road', fn: () => runLeg(api) }]
     );
   }
@@ -1108,16 +1122,23 @@
     if (r.leg >= R.legs.length) return finishCharter(api, true);
     const [where, mins] = R.legs[r.leg];
     const o = { house: r.house, danger: r.danger, magusRode: r.magusRode };
+    // the Vellacourt run: her road for this leg first
+    if (r.vr && !r.vr.gone && r.hit == null && r.vr.adv[r.leg] == null)
+      return vrAdvise(api, r, () => runLeg(api));
     // the leg's ambush roll and its first half on the road happen once: if its dialog is closed and the run
     // picked up again (onMap, the Charterhouse), the same leg carries on, no new roll and no hours twice over
     if (r.hit == null) {
-      r.hit = Math.random() < ambushOdds(api, o);
+      const bl = r.vr && r.leg === bribeLegOf(R) ? r.vr.bribe : null;
+      if (bl === 'taken' && !r.vr.gone) r.hit = 'taken';
+      else if ((bl === 'refused' || bl === 'told' || bl === 'offered') && !r.vr.gone) r.hit = 'hunt';
+      else r.hit = Math.random() < (r.vr ? vrOdds(api, r, ambushOdds(api, o)) : ambushOdds(api, o));
       api.passTime(Math.round(mins / 2));
       api.save();
     }
     const hit = r.hit;
     const arrive = () => {
       api.passTime(Math.round(mins / 2));
+      if (r.vr) r.vr.note = vrRoadNote(r);
       r.hit = null;
       r.leg++;
       if (r.leg >= R.legs.length) return finishCharter(api, true);
@@ -1134,18 +1155,32 @@
             : 'The Wheatsheaf puts you in the hayloft over the carters, which is warm, and loud.') +
           ' You sleep' +
           (t ? ' and wake at ' + t : '') +
-          '.',
-        [{ label: '🐎 On the road', fn: () => runLeg(api) }]
+          '.' +
+          (r.vr && r.vr.note ? '\n\n' + r.vr.note : ''),
+        [
+          {
+            label: '🐎 On the road',
+            fn: () => (r.vr ? vrStop(api, r, r.leg - 1, () => runLeg(api)) : runLeg(api))
+          }
+        ]
       );
     };
+    if (hit === 'taken') return vrTaken(api, r, arrive);
+    if (hit === 'hunt') return vrHunters(api, r, arrive);
     if (!hit) {
-      api.dialog(cap(where), P_QUIET[Math.floor(Math.random() * P_QUIET.length)], [
-        { label: 'Ride on', fn: arrive }
-      ]);
+      api.dialog(
+        cap(where),
+        r.vr && !r.vr.gone && vrRoadNote(r)
+          ? vrRoadNote(r)
+          : P_QUIET[Math.floor(Math.random() * P_QUIET.length)],
+        [{ label: 'Ride on', fn: arrive }]
+      );
       return;
     }
     const A = ambushFor(api, o, r.leg);
     r.magusRode = o.magusRode;
+    const v = r.vr && !r.vr.gone ? r.vr : null;
+    if (v) A.allies.push(vrUnit(api, v)); // Thessaly and her guards fight beside you
     const by = A.wizard && A.angry ? HOUSES[A.angry] : null;
     api.dialog(
       'Ambush!',
@@ -1157,12 +1192,32 @@
             by.mark +
             '.'
           : '') +
-        (A.allies.some(a => a.wizard)
+        (A.allies[0] && A.allies[0].wizard && A.allies[0].key !== 'thessaly'
           ? ' ' +
             properName(api.chars[A.allies[0].key].name) +
             ', riding with the caravan, steps down beside you.'
+          : '') +
+        (v && v.chest === 'sealed'
+          ? ' Their leader points his sword at the third wagon. "The iron-bound one. Somebody says it\'s full of Vellacourt gold. Hand it down and the rest of you can go." Thessaly, on the second wagon, says, "Don\'t you dare."'
           : ''),
       [
+        ...(v && v.chest === 'sealed'
+          ? [
+              {
+                label: "🎁 Give them Thessaly's chest",
+                fn: () => {
+                  v.chest = 'given';
+                  r.hit = false;
+                  api.save();
+                  api.dialog(
+                    'The Chest',
+                    "Brask, at a look from you, heaves the chest down into the road. The bandits drag it into the hedge and the wagons roll on unharmed. Thessaly writes something in her little ledger and doesn't speak to you until dusk.",
+                    [{ label: 'Ride on', fn: arrive }]
+                  );
+                }
+              }
+            ]
+          : []),
         {
           label: '⚔ Defend the wagons',
           fn: () =>
@@ -1170,6 +1225,7 @@
               foes: A.foes,
               allies: A.allies,
               arena: 'road',
+              report: v ? vrReport(api, v, A.allies) : null,
               text: {
                 win: 'The bandits break and run. The wagons roll on.',
                 lose: 'The wagons are gone, and the cargo with them.'
@@ -1179,6 +1235,7 @@
                   Money.s(3 + Math.floor(Math.random() * 6) * r.danger) + Math.floor(Math.random() * 12);
                 r.hit = false; // fought off: the rest of this leg is quiet, even if the run is picked up again
                 api.addMoney(loot);
+                if (v) v.spent += VR.spoil; // a crate or two broken in the fight
                 if (A.angry) g(api).sponsors[A.angry] = true;
                 api.save();
                 api.dialog(
@@ -1221,6 +1278,7 @@
     s.offerAt = 0; // a new board when you're back
     const H = HOUSES[r.house];
     let extra = '';
+    const vrText = r.vr ? (r.vr.note && ok ? '\n\n' + r.vr.note : '') + vrGrade(api, r, ok) : '';
     if (ok) {
       api.addMoney(r.pay);
       s.done++;
@@ -1247,13 +1305,16 @@
             '.' +
             (extra ? ' ' + extra : '') +
             '\n\n' +
-            HKEYS.map(h => standLine(api, h)).join('\n')
+            HKEYS.map(h => standLine(api, h)).join('\n') +
+            vrText
         : 'You come round in a ditch, the wagons gone. A carter finds you and brings you home to Gilden in the back of a turnip cart. ' +
             H.name +
             ' will hear of it before you reach the Ore Gate.\n\n' +
-            standLine(api, r.house),
+            standLine(api, r.house) +
+            vrText,
       []
     );
+    if (r.vr) vrJoin(api, r);
   }
 
   // ── passage: by sea, and by air ──
@@ -1406,32 +1467,465 @@
     ]);
   }
 
-  // ── Thessaly: the last of the Vellacourts. Her quest is open (docs/gilden-design.md, "Thessaly"). ──
-  // She joins you as a companion (docs/companions-design.md) once one of the great houses trusts you (THESS_JOIN):
-  // a wizard the houses let into their counting-rooms is her way in, to find their weak places and bring them
-  // down, so the Vellacourts rise again. Brask and Oddny come too: her guards go wherever she goes, and fight as
-  // her bodyguards (they fall in a fight but get up for the next).
-  const THESS_JOIN = 6; // Trusted with any house
-  const thessReady = api => HKEYS.some(h => stand(api, h) >= THESS_JOIN);
-  function thessJoin(n, api) {
+  // ── The Vellacourt run: how Thessaly comes to join you (the user's rule: no companion just joins; Sylvara
+  // has the forest year, Durin the Delve). Once a great house trusts you she asks to ride on your next charter,
+  // as a guest (`s.vr`, a run's `r.vr`): she and her guards fight beside you, the houses hunt her (ambushes
+  // likelier), she brings a sealed chest you mustn't open or sell, she offers a road each leg (some of her
+  // advice is for herself, and you learn which by taking it), and halfway one house's man offers you a bribe
+  // to look away while they take her. The run is graded (VR_GRADE): the chest, her guards' wounds and what the
+  // road cost; Good she joins Warm, Fair she joins Steady, Poor she asks to ride again. Take the bribe and she's
+  // carried off; she comes back in a week, Bitter, and won't ride again till you've paid her price.
+  const VR = {
+    hunted: 0.15, // the houses know a Vellacourt rides: every leg's ambush odds go up
+    toll: 4, // pennies: the carters' road pays its bridge and gate tolls each leg
+    spoil: 3, // pennies a point of danger: cargo spoiled in a fight
+    thrift: 6, // pennies a leg: what she reckons the road should cost
+    bribe: Money.c(3), // what a house offers you to look away
+    price: 2, // her price to ride again after you sold her: the bribe twice over
+    backDays: 7, // game days before she's back at her gate after she was taken
+    mend: 0.1 // her guards mend a bed's share each night on the road (mendGuards in explore.js)
+  };
+  // her advice for a leg: `truth` good roads are safer and cheaper; the others are for her
+  const VR_ADVICE = [
+    {
+      id: 'fallow',
+      truth: 'good',
+      says: "\"Take the Fallow lane. The carters won't, they say it's haunted, so the bandits don't bother watching it.\"",
+      odds: 0.5,
+      cost: 0,
+      after:
+        "The Fallow lane is overgrown, silent and empty. Not a soul on it, haunted or otherwise. She doesn't say I told you so. She doesn't need to."
+    },
+    {
+      id: 'tenpenny',
+      truth: 'good',
+      says: '"Cross at Tenpenny ford, not the bridge. The bridge has eyes on it, and the ford has no toll."',
+      odds: 0.5,
+      cost: 0,
+      after:
+        "The ford's cold and the oxen complain, but there's no toll-keeper and nobody watching. Thessaly keeps her skirts dry by sitting on Brask's shoulders."
+    },
+    {
+      id: 'night',
+      truth: 'good',
+      says: '"Push on through Gallow Copse after dark. Bandits like their supper as much as anyone."',
+      odds: 0.6,
+      cost: 0,
+      after:
+        'You pass Gallow Copse by lantern-light. A fire burns in the trees, and men laugh round it, and nobody looks up from their supper.'
+    },
+    {
+      id: 'yards',
+      truth: 'selfish',
+      says: '"Go by the Saltmarsh road, past the old yards. It\'s quicker."',
+      odds: 1,
+      cost: 8,
+      hours: 2,
+      after:
+        "It isn't quicker. The road runs past the old Vellacourt yards, empty slipways and a crane with no rope, and Thessaly sits on the wagon-tail and watches them go by and says nothing for an hour. The oxen need extra fodder at the end of it: 8 pennies."
+    },
+    {
+      id: 'copley',
+      truth: 'selfish',
+      says: '"Stop at the Wheel in Copley. I know the landlord; we\'ll eat well."',
+      odds: 1.3,
+      cost: 12,
+      after:
+        'You eat well. Thessaly takes her wine in the back room with a man in a grey coat, and lets you pay for both: a shilling. A rider leaves the Wheel before you do, going the way you\'re going. "Business," she says.'
+    },
+    {
+      id: 'chapel',
+      truth: 'selfish',
+      says: '"There\'s a chapel at Drownhithe. We should stop. The road\'s safer by daylight anyway."',
+      odds: 1,
+      cost: 6,
+      hours: 1,
+      after:
+        "The Drowned Chapel is a sailors' shrine, its walls covered in the names of the lost. Thessaly buys a candle, 6 pennies of yours, and lights it under a long list of Vellacourt crews, and comes back with her face set. The road's no safer for it."
+    }
+  ];
+  const VR_GRADE = { good: 5, fair: 3 }; // points out of 6
+  const vrSt = api => {
     const s = g(api);
-    s.thessJoined = true;
-    api.save();
+    return s.vr || null;
+  };
+  const guardFull = api => (api.guardMaxOf ? api.guardMaxOf('thessaly') : 24);
+  const bribeLegOf = R => (R.legs.length > 2 ? 2 : 1);
+  // the house that wants her: the angriest one, else the rival of the house you ride for
+  function vrHunter(api, house) {
+    const r = HKEYS.filter(h => h !== house)
+      .map(h => [h, stand(api, h)])
+      .sort((a, b) => a[1] - b[1]);
+    return r.length ? r[0][0] : HOUSES[house].rival;
+  }
+  // a guest Thessaly's seat, with her wounds and her guards'
+  function vrUnit(api, v) {
+    return api.guestUnit('thessaly', v);
+  }
+  // what a fight did to her and her guards
+  function vrReport(api, v, allies) {
+    const i = allies.findIndex(a => a.key === 'thessaly');
+    return rep => {
+      if (i < 0) return;
+      if (rep.allyHp[i] != null) v.hp = Math.max(1, Math.round(rep.allyHp[i]));
+      const gs = rep.allyGuards[i];
+      if (gs) v.guards = gs.map(h => Math.max(0, Math.round(h)));
+      v.fights++;
+    };
+  }
+  function vrStart(api, r) {
+    const mx = guardFull(api);
+    r.vr = {
+      hp: null,
+      guards: [mx, mx],
+      magic: null,
+      spent: 0,
+      chest: 'sealed', // sealed | opened | sold | given
+      bribe: null, // null | offered | refused | told | taken
+      hunter: vrHunter(api, r.house),
+      adv: {}, // leg → advice id (or 'carters')
+      fights: 0,
+      gone: false
+    };
+    vrSt(api).stage = 'riding';
+  }
+  // before a leg: her advice, and which road you take
+  function vrAdvise(api, r, go) {
+    const v = r.vr;
+    if (v.gone || v.adv[r.leg] != null) return go();
+    // the leg the bribe set up has its own event at the ford, whatever road you take
+    if (v.bribe && r.leg === bribeLegOf(CHARTER.routes[r.route])) {
+      v.adv[r.leg] = 'ford';
+      return go();
+    }
+    const used = Object.values(v.adv);
+    const pool = VR_ADVICE.filter(a => !used.includes(a.id));
+    const a = pool[Math.floor(Math.random() * pool.length)];
+    api.dialog('Thessaly Has a Road', a.says, [
+      {
+        label: '🧭 Her road',
+        fn: () => {
+          v.adv[r.leg] = a.id;
+          v.spent += a.cost;
+          if (a.hours) api.passTime(a.hours * 60);
+          api.save();
+          go();
+        }
+      },
+      {
+        label: "🐂 The carters' road (" + Money.short(VR.toll) + ' in tolls)',
+        fn: () => {
+          v.adv[r.leg] = 'carters';
+          v.spent += VR.toll;
+          api.save();
+          go();
+        }
+      }
+    ]);
+  }
+  // a leg's ambush odds on her run
+  function vrOdds(api, r, base) {
+    const v = r.vr;
+    if (v.gone) return base;
+    const a = VR_ADVICE.find(x => x.id === v.adv[r.leg]);
+    return Math.min(CHARTER.ambushCap, (base + VR.hunted) * (a ? a.odds : 1));
+  }
+  // what happened on her road, told when the leg is done (you learn which advice was for her)
+  function vrRoadNote(r) {
+    const v = r.vr;
+    if (!v || v.gone) return '';
+    const a = VR_ADVICE.find(x => x.id === v.adv[r.leg]);
+    return a ? a.after : '';
+  }
+  // the hunters: the house that wants her sends its own, on the leg after you refused its man
+  function vrHunters(api, r, arrive) {
+    const v = r.vr,
+      H = HOUSES[v.hunter],
+      lvl = Math.min(3, Math.max(0, r.danger - (v.bribe === 'told' ? 1 : 0)));
+    const foes = [];
+    if (api.chars[hireKey(v.hunter)]) foes.push({ key: hireKey(v.hunter), wizard: true });
+    const n = v.bribe === 'told' ? 2 : 3;
+    while (foes.length < n) foes.push({ key: 'soldier', level: lvl, name: H.short + ' Bravo' });
+    const allies = [vrUnit(api, v)];
     api.dialog(
-      title(n, api),
-      '"Then we have an arrangement." She takes off one glove, finger by finger, and offers her hand like a contract. "Brask, Oddny: pack. We\'re travelling." The Varg looks at the chained gate, then at the road, and sighs from the bottom of his boots. "Does travelling pay extra, my lady?" "Travelling is a privilege, Brask. I should charge you for it." Oddny shoulders her halberd without a word; she has clearly heard this before.\n\n"You get me through doors, wizard. I find out what is behind them. Ashcombe, Varenne, Quarrender: each of them has something they would kill to keep hidden, and each of them will pay me to keep it that way, until they can\'t." A cool smile. "And when the last of them falls, the Vellacourt banner goes back over the Hill, and you will be the first guest at my table. Don\'t look so pleased. Nothing is free. I simply haven\'t sent you the bill."',
+      'They Came for Her',
+      (v.bribe === 'told'
+        ? 'Thessaly was ready for them. When the riders in ' +
+          H.colour +
+          ' come out of the willows at the ford, Oddny has already cut the rope of the ferry they meant to cross by, and there are only ' +
+          n +
+          ' of them on this bank.'
+        : 'At the ford, riders in ' +
+          H.colour +
+          ' come out of the willows, and they ride straight past the wagons for Thessaly. "Wizard," she says, very calmly, "I believe this is the part where you earn your pay."') +
+        ' ' +
+        H.mark +
+        ' on every clasp. They want her alive.',
       [
         {
-          label: 'Welcome aboard',
+          label: '⚔ Stand by her',
+          fn: () =>
+            api.battle({
+              title: 'They came for her!',
+              foes,
+              allies,
+              arena: 'road',
+              text: {
+                win: "The riders break. One of them won't be telling " + H.short + ' anything.',
+                lose: 'They take the wagons, and they take her.'
+              },
+              report: vrReport(api, v, allies),
+              onWin: () => {
+                r.hit = false;
+                v.spent += VR.spoil;
+                if (H) g(api).sponsors[v.hunter] = true;
+                api.save();
+                api.dialog(
+                  'After the Fight',
+                  v.bribe === 'told'
+                    ? 'Thessaly wipes her knife on a ' +
+                        H.colour +
+                        ' sash. "You told me. Most people would have taken the money." A pause. "I would have."'
+                    : 'Thessaly kneels by the one who\'s still breathing and asks him a question, quietly. When she stands up she gives you a long look. "They offered you money for me. He says you said no." Another look. "You didn\'t mention it."',
+                  [{ label: 'Ride on', fn: arrive }]
+                );
+              },
+              onLose: () => finishCharter(api, false)
+            })
+        }
+      ]
+    );
+  }
+  // she's taken on the bribe leg: you looked away
+  function vrTaken(api, r, arrive) {
+    const v = r.vr,
+      H = HOUSES[v.hunter],
+      s = vrSt(api);
+    if (v.gone) return arrive(); // picked up again after its dialog was closed
+    v.gone = true;
+    r.hit = false;
+    api.addMoney(VR.bribe);
+    s.stage = 'taken';
+    s.sold = (s.sold || 0) + 1;
+    s.back = (api.elapsed ? api.elapsed() : 0) + VR.backDays * 24 * 60;
+    api.save();
+    api.dialog(
+      'At the Ford',
+      'You stop to see to an ox. It takes you longer than it should. When you look up, riders in ' +
+        H.colour +
+        ' are going away across the water at a canter, Thessaly across a saddle-bow, Brask and Oddny running after them through the shallows and losing ground with every step.\n\nThe man by the well was as good as his word: ' +
+        Money.say(VR.bribe) +
+        " in a purse on the wagon-seat. The carters don't look at you for the rest of the day.",
+      [{ label: 'Ride on', fn: arrive }]
+    );
+  }
+  // a night on the road: her guards mend a little, and the chest's buyer and the bribe come by
+  function vrStop(api, r, stopIdx, go) {
+    const v = r.vr,
+      s = vrSt(api);
+    if (!v || v.gone) return go();
+    const mx = guardFull(api);
+    v.guards = v.guards.map(h => Math.min(mx, h + Math.ceil(mx * VR.mend)));
+    const R = CHARTER.routes[r.route],
+      bl = bribeLegOf(R);
+    const steps = [];
+    if (stopIdx === 0 && v.chest === 'sealed') steps.push(vrBuyer);
+    if (stopIdx === bl - 1 && !v.bribe) steps.push(vrBribe);
+    if (v.chest === 'sealed') steps.push(vrPeek);
+    const next = i => (i >= steps.length ? go() : steps[i](api, r, () => next(i + 1)));
+    next(0);
+  }
+  function vrBuyer(api, r, go) {
+    const v = r.vr,
+      price = Money.c(2);
+    api.dialog(
+      'A Man in the Hayloft',
+      'Late, when the carters are asleep, a man climbs into the loft and squats beside you. "The iron-bound chest on the third wagon. The one with the gold coin in the wax. ' +
+        Money.say(price) +
+        ' for it, tonight, and no questions either way."',
+      [
+        {
+          label: 'No',
           fn: () => {
-            api.addAlly({ key: 'thessaly', wizard: true, name: 'Thessaly' });
-            api.toast('Thessaly Vellacourt joins your companions.');
+            api.dialog('A Man in the Hayloft', 'He shrugs, climbs down and is gone.', [
+              { label: 'Sleep', fn: go }
+            ]);
+          }
+        },
+        {
+          label: '💰 Sell it (' + Money.short(price) + ')',
+          fn: () => {
+            v.chest = 'sold';
+            api.addMoney(price);
             api.save();
+            api.dialog(
+              'A Man in the Hayloft',
+              'He counts the coins into your hand, lifts the chest as if it were nothing much, and is gone. In the morning Thessaly looks at the third wagon for a long moment, then at you, and says nothing at all.',
+              [{ label: 'Ride on', fn: go }]
+            );
           }
         }
       ]
     );
   }
+  function vrPeek(api, r, go) {
+    const v = r.vr;
+    api.dialog(
+      'The Chest',
+      "Thessaly's chest sits on the third wagon under a tarpaulin: iron-bound, the lid sealed with a gold coin pressed into black wax. Everyone's asleep.",
+      [
+        { label: 'Leave it be', fn: go },
+        {
+          label: '🔓 Look inside',
+          fn: () => {
+            v.chest = 'opened';
+            api.save();
+            api.dialog(
+              'The Chest',
+              'You lift the coin out of the wax with a knife. Inside: river stones, packed in straw, and a folded note in a neat, hard hand. "You opened it. I did wonder. T.V."\n\nThere is no way to put the wax back.',
+              [{ label: 'Sleep', fn: go }]
+            );
+          }
+        }
+      ]
+    );
+  }
+  function vrBribe(api, r, go) {
+    const v = r.vr,
+      H = HOUSES[v.hunter];
+    v.bribe = 'offered';
+    api.dialog(
+      'A Word by the Well',
+      'In the morning, while the oxen are being yoked, a man in a ' +
+        H.colour +
+        ' coat with ' +
+        H.mark +
+        ' on the clasp falls into step beside you at the well. "' +
+        H.name +
+        ' would like a word with Miss Vellacourt. A private one. Tomorrow, at the ford, you stop to look at an ox, for as long as it takes." He lets a purse clink. "' +
+        Money.say(VR.bribe) +
+        '. Nobody gets hurt. She\'ll be home in a week, a little wiser."',
+      [
+        {
+          label: 'No',
+          fn: () => {
+            v.bribe = 'refused';
+            api.save();
+            api.dialog('A Word by the Well', '"Pity," he says, and walks off towards the ford.', [
+              { label: 'Ride on', fn: go }
+            ]);
+          }
+        },
+        {
+          label: '🗣 Tell Thessaly',
+          fn: () => {
+            v.bribe = 'told';
+            api.save();
+            api.dialog(
+              'A Word by the Well',
+              'Thessaly hears you out without a flicker. "' +
+                H.short +
+                '. Of course." She calls Oddny over and says something short. "Tomorrow, then. We\'ll be ready for them at the ford."',
+              [{ label: 'Ride on', fn: go }]
+            );
+          }
+        },
+        {
+          label: '💰 Take it (' + Money.short(VR.bribe) + ')',
+          fn: () => {
+            v.bribe = 'taken';
+            api.save();
+            api.dialog('A Word by the Well', '"Sensible," he says. "Tomorrow, then. At the ford."', [
+              { label: 'Ride on', fn: go }
+            ]);
+          }
+        }
+      ]
+    );
+  }
+  // the end of her run: her ledger, read out
+  function vrGrade(api, r, ok) {
+    const v = r.vr,
+      s = vrSt(api),
+      R = CHARTER.routes[r.route];
+    if (v.gone) {
+      return '\n\nNobody mentions Thessaly Vellacourt. Her gate on the Hill stands chained, and her guards are not outside it.';
+    }
+    const mx = guardFull(api),
+      kept = v.guards.reduce((t, h) => t + h, 0) / (2 * mx),
+      target = VR.thrift * R.legs.length;
+    const pts = {
+      chest: v.chest === 'sealed' ? 2 : 0,
+      guards: kept >= 0.75 ? 2 : kept >= 0.4 ? 1 : 0,
+      thrift: v.spent <= target ? 2 : v.spent <= 2 * target ? 1 : 0
+    };
+    const total = pts.chest + pts.guards + pts.thrift;
+    const bad = !ok || v.chest === 'sold' || v.chest === 'given';
+    const grade = bad ? 'poor' : total >= VR_GRADE.good ? 'good' : total >= VR_GRADE.fair ? 'fair' : 'poor';
+    s.lastGrade = grade;
+    s.tries = (s.tries || 0) + 1;
+    const lines = [
+      'The cargo: ' + (ok ? 'delivered.' : 'lost.'),
+      'My chest: ' +
+        {
+          sealed: 'unopened.',
+          opened: 'opened. I know; the wax.',
+          sold: "sold, to Brask's cousin, who brought it straight back to me.",
+          given: 'handed to the first man with a sword who asked for it.'
+        }[v.chest],
+      'Brask and Oddny: ' + v.guards.reduce((t, h) => t + h, 0) + ' of ' + 2 * mx + '.',
+      'What the road cost: ' + Money.say(v.spent) + ', against the ' + Money.say(target) + ' it should have.'
+    ];
+    let said;
+    if (grade === 'poor') {
+      s.stage = 'asked';
+      said =
+        '"Not yet, I think." She snaps the little ledger shut. "Next run, perhaps. I\'ll choose the roads myself."';
+    } else {
+      s.stage = 'joined';
+      said =
+        grade === 'good'
+          ? '"Well." She snaps the little ledger shut. "You kept my people whole, my chest shut and my money in my purse. I have hired worse. I have married into worse, nearly." She takes off a glove, finger by finger, and offers her hand like a contract. "We have an arrangement, wizard."'
+          : '"Adequate." She snaps the little ledger shut, not quite satisfied. "I have hired better. I have also hired a great deal worse." A glove comes off, finger by finger. "Very well. We have an arrangement. I\'ll be keeping the ledger."';
+    }
+    return (
+      '\n\nThessaly has kept a little ledger of the whole run, and now she reads it out to you in the Charterhouse yard:\n' +
+      lines.map(l => '  ' + l).join('\n') +
+      (v.bribe === 'refused' || v.bribe === 'told'
+        ? '\n  And ' + HOUSES[v.hunter].short + "'s money: not taken."
+        : '') +
+      '\n\n' +
+      said
+    );
+  }
+  // she joins once the graded run is over (called after finishCharter's own dialog)
+  function vrJoin(api, r) {
+    const v = r.vr,
+      s = vrSt(api),
+      gs = g(api);
+    if (s.stage !== 'joined' || gs.thessJoined) return;
+    gs.thessJoined = true;
+    const mx = guardFull(api);
+    api.addAlly({
+      key: 'thessaly',
+      wizard: true,
+      name: 'Thessaly',
+      hp: v.hp,
+      guards: v.guards.every(h => h >= mx) ? null : v.guards.slice()
+    });
+    if (api.regardBy) api.regardBy('thessaly', (s.lastGrade === 'good' ? 2 : 0) - (s.sold ? 2 : 0));
+    api.toast('Thessaly Vellacourt joins your companions.');
+    api.save();
+  }
+
+  // ── Thessaly: the last of the Vellacourts. Her quest is open (docs/gilden-design.md, "Thessaly"). ──
+  // She joins you as a companion (docs/companions-design.md) after a good Vellacourt run (above), which she asks
+  // for once one of the great houses trusts you (THESS_JOIN):
+  // a wizard the houses let into their counting-rooms is her way in, to find their weak places and bring them
+  // down, so the Vellacourts rise again. Brask and Oddny come too: her guards go wherever she goes, and fight as
+  // her bodyguards (they fall in a fight but get up for the next).
+  const THESS_JOIN = 6; // Trusted with any house
+  const thessReady = api => HKEYS.some(h => stand(api, h) >= THESS_JOIN);
   function thessalyTalk(n, api) {
     const s = g(api),
       first = !s.metThess;
@@ -1439,8 +1933,49 @@
     api.save();
     const ponderMet = !!(api.quest('met') || {}).ponder;
     const ready = thessReady(api);
+    const vr = s.vr || {};
     const choices = [];
-    if (ready)
+    // back from where you sold her: Bitter, and she won't ride again till you've paid her price
+    if (vr.stage === 'taken') {
+      const price = VR.bribe * VR.price;
+      return api.dialog(
+        title(n, api),
+        'Thessaly is back at her gate, a bruise yellowing on one cheekbone. Brask won\'t look at you; Oddny looks at nothing else. "' +
+          HOUSES[vr.hunter || 'varenne'].name +
+          ' kept me a week in a counting-house attic, asking about my father, and then let me go, because I had nothing they wanted. Brask and Oddny got me as far as the Ore Gate." A thin smile. "You sold me for ' +
+          Money.say(VR.bribe) +
+          '. If you want me to ride with you again, wizard, you can pay me what they paid you, and the same again for the insult."',
+        [
+          {
+            label: '💰 Pay her price (' + Money.short(price) + ')',
+            disabled: api.purse() < price,
+            fn: () => {
+              api.addMoney(-price);
+              vr.stage = 'asked';
+              api.save();
+              api.dialog(
+                title(n, api),
+                'She counts it twice, slowly, in front of you. "Next run, then. I\'ll be at the Ore Gate. And this time, wizard, look at the ox before we reach the ford."',
+                [{ label: 'Good day' }]
+              );
+            }
+          },
+          { label: 'Not now' }
+        ]
+      );
+    }
+    if (ready && vr.stage === 'asked')
+      choices.push({
+        label: '🐎 About the run',
+        fn: () =>
+          api.dialog(
+            title(n, api),
+            (s.lastGrade === 'poor' ? '"I said not yet. I didn\'t say never." ' : '') +
+              "\"Take a charter at Pollock's board, any house's, any road. I'll be at the Ore Gate when the wagons roll, with Brask, Oddny and a chest of mine. Keep my people whole, my chest shut and my money in my purse, and we'll talk about an arrangement.\"",
+            [{ label: 'Good day' }]
+          )
+      });
+    else if (ready)
       choices.push({
         label: '🤝 Travel together',
         fn: () =>
@@ -1448,8 +1983,22 @@
             title(n, api),
             '"' +
               HOUSES[HKEYS.filter(h => stand(api, h) >= THESS_JOIN)[0]].name +
-              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger, which isn't hers. \"Seven years I've stood at this gate waiting for someone the houses would let in. You'll do. Take me with you, wizard: on charters, on the road, wherever your business goes. You fight; I listen. Every house has a crack in it, and I mean to put my fingers in each one and pull until the whole Hill comes down. Then I build it back, with my name on it.\"",
-            [{ label: '🤝 Come with me', fn: () => thessJoin(n, api) }, { label: 'Not yet' }]
+              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger, which isn't hers. \"Seven years I've stood at this gate waiting for someone the houses would let in. You might do. But I don't hire a wizard on a house's word.\" A cool look. \"Take me with you on your next run. As cargo, if you must. Brask and Oddny come too, and so does a chest of mine. Every house on the Hill will know a Vellacourt is on the road, and some of them would like me off it. Let's see what you're worth.\"",
+            [
+              {
+                label: '🐎 Agreed: the next charter',
+                fn: () => {
+                  s.vr = { stage: 'asked' };
+                  api.save();
+                  api.dialog(
+                    title(n, api),
+                    "\"Pollock's board, then. I'll be at the Ore Gate.\" She makes a note in her little ledger. You get the feeling it's about you.",
+                    [{ label: 'Good day' }]
+                  );
+                }
+              },
+              { label: 'Not yet' }
+            ]
           )
       });
     choices.push(
@@ -1572,9 +2121,15 @@
       );
     if (s.metThess && !s.thessJoined)
       out.push(
-        HKEYS.some(h => (s.st[h] || 0) >= THESS_JOIN)
-          ? 'A great house trusts you now: Thessaly Vellacourt wants a word at her gate.'
-          : 'Thessaly Vellacourt wants work done once a great house trusts you.'
+        s.vr && s.vr.stage === 'asked'
+          ? 'Thessaly Vellacourt rides on your next charter: keep her guards whole, her chest shut and the road cheap.'
+          : s.vr && s.vr.stage === 'taken'
+            ? 'You sold Thessaly Vellacourt to ' +
+              HOUSES[s.vr.hunter || 'varenne'].short +
+              '. She will want her price.'
+            : HKEYS.some(h => (s.st[h] || 0) >= THESS_JOIN)
+              ? 'A great house trusts you now: Thessaly Vellacourt wants a word at her gate.'
+              : 'Thessaly Vellacourt wants work done once a great house trusts you.'
       );
     if (s.narrows && s.narrows.runs)
       out.push(
