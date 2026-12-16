@@ -197,7 +197,7 @@ Code: the "Vellacourt run" section of `js/explore_gilden.js` (`VR`, `VR_ADVICE`,
   bitter, and only travels again once you pay her price (twice the bribe); her regard starts 2 lower if she ever
   joins. Her road isn't offered on the bribe leg.
 - **Her ledger** (`vrGrade`, read out at the Charterhouse): the chest unopened 2 points; her guards' HP kept, 75%+
-  2, 40%+ 1; the road's cost (tolls, broken crates in fights, `VR.spoil` 3 pennies a fight) within `VR.thrift` (6 pennies)
+  2, 40%+ 1; the road's cost (tolls and her detours only: winning a fight never costs you) within `VR.thrift` (6 pennies)
   a leg 2, within twice it 1. Good (5+) or fair (3+) and she joins (`vrJoin`, with the HP and guards she ended
   with; good: regard +2); poor (or the cargo lost, or the chest sold or handed over) and she'll ride again on the
   next charter.

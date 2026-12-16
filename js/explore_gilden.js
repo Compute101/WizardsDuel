@@ -1235,7 +1235,6 @@
                   Money.s(3 + Math.floor(Math.random() * 6) * r.danger) + Math.floor(Math.random() * 12);
                 r.hit = false; // fought off: the rest of this leg is quiet, even if the run is picked up again
                 api.addMoney(loot);
-                if (v) v.spent += VR.spoil; // a crate or two broken in the fight
                 if (A.angry) g(api).sponsors[A.angry] = true;
                 api.save();
                 api.dialog(
@@ -1478,7 +1477,6 @@
   const VR = {
     hunted: 0.15, // the houses know a Vellacourt rides: every leg's ambush odds go up
     toll: 4, // pennies: the carters' road pays its bridge and gate tolls each leg
-    spoil: 3, // pennies a point of danger: cargo spoiled in a fight
     thrift: 6, // pennies a leg: what she reckons the road should cost
     bribe: Money.c(3), // what a house offers you to look away
     price: 2, // her price to ride again after you sold her: the bribe twice over
@@ -1677,7 +1675,6 @@
               report: vrReport(api, v, allies),
               onWin: () => {
                 r.hit = false;
-                v.spent += VR.spoil;
                 if (H) g(api).sponsors[v.hunter] = true;
                 api.save();
                 api.dialog(
