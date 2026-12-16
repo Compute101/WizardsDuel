@@ -174,6 +174,14 @@
   const DAY_MS = 16 * 60 * 1000;
   let clock = 9 * 60,
     lightMode = 'auto'; // minutes since midnight
+  let days = 0; // whole game days gone by (saved): a companion's lesson counts a week of them
+  const gameMin = () => days * 1440 + clock;
+  // the clock moves on (never back): a day goes by each time it passes midnight
+  function fwd(min) {
+    const t = clock + min;
+    days += Math.floor(t / 1440);
+    clock = t % 1440;
+  }
   function darkness() {
     if (lightMode === 'day') return 0;
     if (lightMode === 'night') return 1;
@@ -238,6 +246,7 @@
     drainAcc = 0;
   const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
+    mendTick(min);
     if (isKid()) {
       awake = 0;
       renderTired();
@@ -264,7 +273,7 @@
     renderTired();
   }
   function addTime(min) {
-    clock = (clock + min) % 1440;
+    fwd(min);
     passAwake(min);
     renderClock();
     renderHp();
@@ -272,6 +281,115 @@
   // what a night's sleep would bring you to (gain: a share of max HP, SLEEP_HEAL)
   function sleepTo(key, gain) {
     return Math.min(maxHp(key), hpOf(key) + Math.ceil(maxHp(key) * gain));
+  }
+  // A companion's guards (Thessaly's Brask and Oddny) keep their wounds between fights, as everyone in the party
+  // does: `guards` on her party entry, their HP by guard (null when both are unhurt). A guard at 0 is down and
+  // stays out of fights till a night's sleep or a healer puts some HP back. Nothing else heals them, so she
+  // has to keep them from getting hurt.
+  const guardMax = a => {
+    const c = chars[a.key] || {};
+    return ((c.bodyguards && Object.assign({}, c.bodyguards, c.compGuards)) || {}).soak || 0;
+  };
+  function mendGuards(a, gain) {
+    if (!a.guards) return;
+    const mx = guardMax(a);
+    a.guards = a.guards.map(h => (gain == null ? mx : Math.min(mx, h + Math.ceil(mx * gain))));
+    if (a.guards.every(h => h >= mx)) a.guards = null;
+  }
+  function settleGuards(a, left) {
+    if (!left || !guardMax(a)) return;
+    const mx = guardMax(a);
+    a.guards = left.every(h => h >= mx) ? null : left.slice();
+  }
+  // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal HP
+  // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
+  // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
+  // their last dressing, and a dressing mends only what they've lost below it; a rest (any sleep, a healer)
+  // clears the marks, and so does being back at full HP. A flat 5 is a fifth of a guard and a tenth of a wizard.
+  const DRESSING = { heal: 5, price: 4, n: 3 }; // HP; pennies each; sold in threes
+  let dressed = {}; // your wizard: key → HP just after the last dressing (saved)
+  const dressRoom = (hp, mx, mark) => Math.max(0, Math.min(DRESSING.heal, (mark == null ? mx : mark) - hp));
+  const GRUMBLE_DRESS = [
+    'Thessaly watches the knot tied. "Four pennies. It comes out of his wages."',
+    '"Try not to bleed on the good linen," Thessaly says. "I paid for that."',
+    'Brask and Oddny exchange a look. Thessaly is counting the pennies on her fingers.',
+    '"There," Thessaly says, not looking. "Now stand in front of things again."'
+  ];
+  // who: -1 you, else an index into allies; gi: one of that ally's guards. Returns {hp, mx, mark} or null.
+  function dressOf(w, gi) {
+    if (w < 0) {
+      const key = wizKeys[wizIdx];
+      return { hp: hpOf(key), mx: maxHp(key), mark: dressed[key] };
+    }
+    const al = allies[w];
+    if (!al) return null;
+    if (gi != null) {
+      const mx = guardMax(al),
+        g = al.guards || [mx, mx];
+      return { hp: g[gi], mx, mark: (al.guardDressed || [])[gi] };
+    }
+    const mx = allyMax(al);
+    return { hp: al.hp == null ? mx : al.hp, mx, mark: al.dressedAt };
+  }
+  function dressPerson(w, gi) {
+    const d = dressOf(w, gi);
+    if (!d || !packCount('dressing')) return;
+    const n = dressRoom(d.hp, d.mx, d.mark);
+    if (!n) return;
+    takeItem('dressing');
+    const to = d.hp + n;
+    if (w < 0) {
+      const key = wizKeys[wizIdx];
+      vit[key] = to;
+      dressed[key] = to;
+      toast('You bind your cuts in clean linen. +' + n + ' HP');
+      return;
+    }
+    const al = allies[w];
+    if (gi != null) {
+      const g = al.guards ? al.guards.slice() : [d.mx, d.mx];
+      g[gi] = to;
+      al.guards = g.every(h => h >= d.mx) ? null : g;
+      (al.guardDressed = al.guardDressed || [])[gi] = to;
+      toast(GRUMBLE_DRESS[Math.floor(Math.random() * GRUMBLE_DRESS.length)]);
+      return;
+    }
+    al.hp = to >= d.mx ? null : to;
+    al.dressedAt = to;
+    toast(al.name.split(' ')[0] + '’s wounds are dressed. +' + n + ' HP');
+  }
+  // the dressing button for a person (or guard) on their satchel page, or '' when there's nothing to dress
+  function dressBtn(w, gi, who) {
+    const d = dressOf(w, gi),
+      k = packCount('dressing');
+    if (!d || !k || d.hp >= d.mx) return '';
+    const n = dressRoom(d.hp, d.mx, d.mark),
+      g = gi != null ? ` data-g="${gi}"` : '';
+    return n
+      ? `<button class="ex-btn iv-dress" data-act="dress" data-w="${w}"${g} type="button">🩹 Dress ${who ? esc(who) + '’s wounds' : 'wounds'} (+${n} HP, ${k} left)</button>`
+      : `<button class="ex-btn iv-dress" type="button" disabled title="A dressing only reaches fresh wounds: rest first">🩹 ${who ? esc(who) + ' is' : 'Already'} dressed: rest first</button>`;
+  }
+  // rest clears every dressing mark (sleep, a healer)
+  function clearDressed() {
+    dressed = {};
+    allies.concat(waiting).forEach(a => {
+      a.dressedAt = null;
+      a.guardDressed = null;
+    });
+  }
+  // back at full HP: nothing left that a mark could hold back
+  function fullDressed() {
+    const key = wizKeys[wizIdx];
+    if (hpOf(key) >= maxHp(key)) delete dressed[key];
+    allies.forEach(a => {
+      if (a.hp == null) a.dressedAt = null;
+      if (!a.guards) a.guardDressed = null;
+    });
+  }
+  // anyone in the party hurt (you, a companion, a guard): what the healers look at
+  function partyHurt() {
+    const key = wizKeys[wizIdx];
+    return hpOf(key) < maxHp(key) || allies.some(a => (a.hp != null && a.hp < allyMax(a)) || !!a.guards);
   }
   // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
   function sleep(gain) {
@@ -284,11 +402,15 @@
       a.hp = Math.min(mx, a.hp + Math.ceil(mx * gain));
       if (a.hp >= mx) a.hp = null;
     });
+    allies.forEach(a => mendGuards(a, gain));
+    clearDressed();
     mendWounded();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
-    clock = (clock + mins) % 1440;
+    mendTick(mins);
+    fwd(mins);
+    checkStudies();
     awake = 0;
     drainAcc = 0;
     renderHp();
@@ -320,6 +442,50 @@
   function hpOf(key) {
     return vit[key] == null ? maxHp(key) : vit[key];
   }
+  // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
+  // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
+  let mending = {};
+  function startMend(m, id, mx) {
+    const it = ITEMS[id],
+      tot = mx * it.mend;
+    return { left: tot, per: tot / (it.hours * 60), acc: 0, name: it.name };
+  }
+  // n whole HP to add from a remedy over min game minutes (and how much of it is still to come)
+  function mendStep(m, min) {
+    const amt = Math.min(m.left, m.per * min);
+    m.left -= amt;
+    m.acc += amt;
+    const n = Math.floor(m.acc);
+    m.acc -= n;
+    return n;
+  }
+  const mendDone = m => !m || m.left <= 0.01;
+  // time passes (walking, a fight, sleep, travel): the remedies work
+  function mendTick(min) {
+    if (!(min > 0) || !chars) return;
+    Object.keys(mending).forEach(key => {
+      const m = mending[key];
+      if (!m) return;
+      const n = mendStep(m, min);
+      if (n > 0 && maxHp(key)) vit[key] = Math.min(maxHp(key), hpOf(key) + n);
+      if (mendDone(m)) {
+        delete mending[key];
+        if (key === wizKeys[wizIdx]) toast('The ' + m.name.toLowerCase() + ' has done its work.');
+      }
+    });
+    allies.concat(waiting).forEach(a => {
+      if (!a.mend) return;
+      const n = mendStep(a.mend, min);
+      if (n > 0 && a.hp != null) {
+        a.hp = Math.min(allyMax(a), a.hp + n);
+        if (a.hp >= allyMax(a)) a.hp = null;
+      }
+      if (mendDone(a.mend)) delete a.mend;
+    });
+  }
+  // what a remedy still has to mend, as whole HP (the HP bar's green ghost)
+  const mendLeft = m => (m && !mendDone(m) ? Math.ceil(m.left) : 0);
+  const mendHours = m => (m && m.per ? Math.max(1, Math.round(m.left / m.per / 60)) : 0);
   let el = {},
     ctx = null,
     dark = null,
@@ -394,8 +560,11 @@
   const COMP_KITS = {
     sylvara: { elems: ['earth', 'air'], sigs: ['heal'] },
     durin: { elems: ['earth', 'fire'], sigs: ['bedrock'] },
-    thessaly: { elems: ['arcane', 'water'], sigs: ['control'] }, // a shipping house's daughter; Control (compSpells), then Enthral and Spellbind to learn
-    partner: { fromYear: true, sigs: [] }
+    // Thessaly is no great mage (the user's: her guards make up for it): she starts with Siren's Veil alone and
+    // never learns the outer ring (`maxRings`); her path (PATHS) is Timberhide, Siren's Song (id `control`),
+    // Enthral, Cleanse, the Dark element, Spellbind
+    thessaly: { elems: ['arcane', 'water'], sigs: ['veil'], maxRings: 2 },
+    partner: { fromYear: true, sigs: ['spellfist'] } // Spellfist (compSpells, js/explore_year.js); Stand By Me to learn
   };
   const ALL_CATS = ['damage', 'protect', 'dispel'];
   function compMagic(al) {
@@ -418,6 +587,16 @@
         lessons: 0
       };
     }
+    // Siren's Veil was called Glamour (id 'glamour') in older saves
+    const gi = al.magic.sigs ? al.magic.sigs.indexOf('glamour') : -1;
+    if (gi >= 0) al.magic.sigs[gi] = 'veil';
+    // before any lesson she knows only her kit (Thessaly joined with Control and the Veil before her path)
+    if (!al.magic.lessons && !kit.fromYear) al.magic.sigs = al.magic.sigs.filter(id => kit.sigs.includes(id));
+    if (kit.maxRings) al.magic.rings = Math.min(al.magic.rings, kit.maxRings);
+    // a kit's own abilities, for saves from before one existed (Wil / Nell's Spellfist)
+    kit.sigs.forEach(id => {
+      if (!al.magic.sigs.includes(id)) al.magic.sigs.push(id);
+    });
     return al.magic;
   }
   // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
@@ -556,6 +735,29 @@
       ]);
       return;
     }
+    // studying: not done yet, they stay at it; done, they've learnt it and can come along
+    if (al.study) {
+      if (!studyDone(al)) {
+        showDialog(
+          al.name,
+          al.name +
+            ' looks up from the work. "Not yet, ' +
+            yourName() +
+            '. I\'m not done." (' +
+            studyNote(al) +
+            '.)',
+          [{ label: 'Leave them to it' }]
+        );
+        return;
+      }
+      const what = studyWhat(al),
+        taught = !!al.study.teach;
+      finishStudy(al);
+      showDialog(al.name, al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.', [
+        { label: 'Go on', fn: () => talkWaiting(n) }
+      ]);
+      return;
+    }
     const line = Party
       ? Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: true, waiting: true })
       : '';
@@ -617,6 +819,12 @@
   // indoors with you (a Wounded one limps further back), and a tap on one talks to them (js/explore_party.js).
   // Hidden in scenes (a field battle draws them itself, a lecture seats you), on battle maps and while you sit.
   const Party = window.ExploreParty || null;
+  // how Thessaly's guards' back wages were settled at her quest's end (js/explore_thessaly.js): 'you', 'her',
+  // 'ride' or nothing yet; their grumbles follow it
+  const guardWages = () => {
+    const g = folkApi.quest('gilden');
+    return (g && g.thess && g.thess.wages) || null;
+  };
   let deeds = []; // the big things you've done, newest last (saved), for your companions to speak of
   // Lead or Trust (field battles): which companions you lead yourself, remembered between fights (saved)
   let leading = {};
@@ -637,7 +845,13 @@
   const LESSON_LEVELS = [0, 2, 4, 6];
   const growsByLessons = al => !!COMP_KITS[al.key];
   const lessonsOf = al => (compMagic(al) || {}).lessons || 0;
-  const nextLesson = al => lessonCost(lessonsOf(al));
+  // Thessaly's Spellbind comes at half the XP once House Vellacourt stands again (js/explore_gilden.js)
+  const halfLesson = al => {
+    if (al.key !== 'thessaly' || !(window.ExploreGilden && ExploreGilden.houseStands)) return false;
+    const nx = nextStep(al);
+    return !!nx && nx.opts.some(o => o.id === 'spellbind') && ExploreGilden.houseStands(folkApi);
+  };
+  const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
   function levelUp(al, lv) {
     const was = al.level || 0,
@@ -658,7 +872,13 @@
     if (!growsByLessons(al) || !(n > 0)) return;
     const was = readyToLearn(al);
     al.xp = (al.xp || 0) + Math.round(n);
-    if (!was && readyToLearn(al)) toast(`${al.name} is ready to learn something new.`);
+    if (!was && readyToLearn(al)) {
+      // a path with one lesson next names it (Thessaly's is set: Timberhide, then Siren's Song, …)
+      const nx = nextStep(al);
+      toast(
+        `${al.name} is ready to learn ${nx && nx.opts.length === 1 ? lessonName(al, nx.opts[0]) : 'something new'}.`
+      );
+    }
   }
   // XP to everyone in your party who can learn (deeds and quests: those who were there)
   const partyXp = n => allies.forEach(al => giveXp(al, n));
@@ -683,6 +903,309 @@
     if (deeds.length > 12) deeds.shift();
     approve(id);
     partyXp(COMP_XP.deed);
+  }
+  // ── Lessons (docs/companion-growth-design.md, step 3): a companion who's ready leaves to learn, a week of game
+  // time *and* a day of real time (the user's: both, so seven nights' sleep in a row can't skip it), and waits
+  // where they studied till you come for them; no calling them back early. Self-taught: free, at their own home,
+  // only the next lesson on their path. From a teacher (the lecturers in their college rooms for elements, the
+  // Master of the Schools for the outer rings, Fizzwick for Cleanse): any lesson they're allowed, paid for, at
+  // Wrenford. Every lesson costs its XP and counts toward their level.
+  const STUDY_DAYS = 7;
+  const STUDY_REAL_MS = 24 * 60 * 60 * 1000;
+  // what a teacher charges (placeholders): a lesson on their path, and one off it (the high price)
+  const TEACH_FEE = { path: () => Money.s(15), off: () => Money.c(1) };
+  const ELEMS8 = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
+  // each companion's path of six lessons, in order; a step that lists more than one is the player's choice
+  // ('elem:*' any element they may learn). Wil / Nell's Stand By Me and Clemency's Tide aren't built yet, so
+  // they're passed over until they are (a step whose spells don't exist is skipped).
+  const PATHS = {
+    sylvara: [['entangle'], ['skin'], ['vinewhip'], ['rings'], ['elem:water'], ['elem:*', 'cleanse']],
+    durin: [
+      ['skin'],
+      ['rockfall'],
+      ['stonesoul'],
+      ['rings'],
+      ['elem:water', 'elem:ice'],
+      ['cleanse', 'elem:arcane']
+    ],
+    // Thessaly's: her hide first (Timberhide, to shield her guards), then Siren's Song, Enthral, Cleanse, Dark,
+    // Spellbind; never the outer rings (COMP_KITS.thessaly.maxRings). Her quest waits on the Song and Enthral
+    thessaly: [['skin'], ['control'], ['enthral'], ['cleanse'], ['elem:dark'], ['spellbind']],
+    partner: [['standbyme'], ['skin'], ['rings'], ['elem:*'], ['cleanse'], ['clemency']]
+  };
+  const sigDefs = al => {
+    const c = chars[al.key] || {};
+    return (c.spells || []).concat(c.compSpells || []);
+  };
+  const bannedFor = al => (chars[al.key] || {}).forbidden || [];
+  // one lesson as {kind, id}: a signature, the hide, Cleanse, the outer rings or an element
+  function lessonOpt(s) {
+    if (s === 'skin' || s === 'cleanse' || s === 'rings') return { kind: s };
+    if (s.startsWith('elem:')) return { kind: 'elem', id: s.slice(5) };
+    return { kind: 'sig', id: s };
+  }
+  function lessonKnown(al, o) {
+    const m = compMagic(al);
+    if (o.kind === 'sig') return m.sigs.includes(o.id);
+    if (o.kind === 'skin') return !!m.skin;
+    if (o.kind === 'cleanse') return !!m.cleanse;
+    if (o.kind === 'rings') return m.rings >= 3;
+    return m.elems.includes(o.id);
+  }
+  // can it be learnt now: built, not barred, not known already
+  function lessonOk(al, o) {
+    if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
+    if (o.kind === 'elem' && bannedFor(al).includes(o.id)) return false;
+    if (o.kind === 'rings' && ((COMP_KITS[al.key] || {}).maxRings || 3) < 3) return false;
+    return !lessonKnown(al, o);
+  }
+  // a path step's lessons, 'elem:*' spread out into every element they could learn
+  function stepOpts(al, step) {
+    const out = [];
+    step.forEach(s =>
+      s === 'elem:*' ? ELEMS8.forEach(e => out.push({ kind: 'elem', id: e })) : out.push(lessonOpt(s))
+    );
+    return out;
+  }
+  const sameLesson = (a, b) => a.kind === b.kind && (a.id || '') === (b.id || '');
+  // the next step on their path with something to learn (null at the end of it), and what's on offer there
+  function nextStep(al) {
+    const P = PATHS[al.key] || [],
+      done = compMagic(al).path || [];
+    for (let i = 0; i < P.length; i++) {
+      if (done.includes(i)) continue;
+      const all = stepOpts(al, P[i]);
+      // learnt already (from a teacher, out of order): that step's done
+      if (P[i].some(x => x !== 'elem:*' && lessonKnown(al, lessonOpt(x)))) continue;
+      const opts = all.filter(o => lessonOk(al, o));
+      if (opts.length) return { i, opts };
+    }
+    return null;
+  }
+  const onPath = (al, o) => (PATHS[al.key] || []).some(st => stepOpts(al, st).some(x => sameLesson(x, o)));
+  const upFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function lessonName(al, o) {
+    if (o.kind === 'sig') return (sigDefs(al).find(x => x.id === o.id) || {}).name || o.id;
+    if (o.kind === 'skin') {
+      const c = chars[al.key] || {};
+      return (c.compSkin || c.skin || {}).name || 'Steelhide';
+    }
+    if (o.kind === 'cleanse') return 'Cleanse';
+    if (o.kind === 'rings') return 'the outer rings';
+    return upFirst(o.id) + ' magic';
+  }
+  // set off to study: the XP is spent now, the lesson's learnt when they're done
+  function startStudy(al, o, at, by, fee) {
+    if (fee) purse -= fee;
+    al.xp = (al.xp || 0) - nextLesson(al);
+    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+    allies = allies.filter(x => x !== al);
+    unbelt(al);
+    al.at = at;
+    waiting = waiting.filter(x => x.key !== al.key);
+    waiting.push(al);
+    toast(
+      al.name +
+        ' goes to study ' +
+        lessonName(al, o) +
+        (by ? ' with ' + by : '') +
+        ' at ' +
+        HOMES[at].name +
+        '. Back in a week.'
+    );
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  // how long till they're done: game days and real hours still to go (0 when that part's done)
+  function studyLeft(al) {
+    const S = al.study;
+    if (!S) return null;
+    return {
+      days: Math.max(0, Math.ceil((S.from + STUDY_DAYS * 1440 - gameMin()) / 1440)),
+      hours: Math.max(0, Math.ceil((S.real + STUDY_REAL_MS - Date.now()) / 3600000))
+    };
+  }
+  const studyDone = al => {
+    const L = studyLeft(al);
+    return !!L && !L.days && !L.hours;
+  };
+  // what they're at: a lesson's name, or "teaching Sylvara Fire magic" for a teacher
+  function studyWhat(al) {
+    const S = al.study;
+    if (!S.teach) return lessonName(al, S.o);
+    const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
+    return (p.name || S.teach) + ' ' + lessonName(p, S.o);
+  }
+  function studyNote(al) {
+    const L = studyLeft(al);
+    if (!L) return '';
+    const verb = al.study.teach ? 'teaching ' : 'studying ';
+    if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
+    return (
+      upFirst(verb) +
+      studyWhat(al) +
+      ', back in ' +
+      (L.days ? L.days + (L.days === 1 ? ' day' : ' days') : '') +
+      (L.days && L.hours ? ' and ' : '') +
+      (L.hours ? L.hours + (L.hours === 1 ? ' hour' : ' hours') + ' of real time' : '')
+    );
+  }
+  // a lesson finished: they know it now, and it counts toward their level
+  function finishStudy(al) {
+    if (al.study.teach) {
+      // the teacher: nothing to learn, they're free to come along again
+      delete al.study;
+      save();
+      return;
+    }
+    const o = al.study.o,
+      m = compMagic(al);
+    if (o.kind === 'sig') m.sigs.push(o.id);
+    else if (o.kind === 'skin') m.skin = true;
+    else if (o.kind === 'cleanse') m.cleanse = true;
+    else if (o.kind === 'rings') m.rings = 3;
+    else if (!m.elems.includes(o.id)) m.elems.push(o.id);
+    m.lessons = (m.lessons || 0) + 1;
+    // the path step it belongs to is done (the first one not done that offers it)
+    const P = PATHS[al.key] || [];
+    m.path = m.path || [];
+    const i = P.findIndex((st, j) => !m.path.includes(j) && stepOpts(al, st).some(x => sameLesson(x, o)));
+    if (i >= 0) m.path.push(i);
+    delete al.study;
+    lessonLevel(al);
+    save();
+  }
+  // a toast, once, when someone's lesson is done (after a sleep, on entering a map)
+  function checkStudies() {
+    waiting.forEach(al => {
+      if (al.study && !al.study.told && studyDone(al)) {
+        al.study.told = true;
+        toast(
+          al.name +
+            (al.study.teach ? ' has finished teaching at ' : ' has finished studying at ') +
+            HOMES[al.at].name +
+            '. Go and fetch them.'
+        );
+      }
+    });
+  }
+  // the choices for sending a ready companion off: self-taught at home, the next lesson on their path
+  function lessonChoices(al) {
+    if (!readyToLearn(al) || al.wounded) return [];
+    const nx = nextStep(al);
+    if (!nx) return [];
+    const home = homesOf(al)[0],
+      go = o => ({
+        label: 'Study ' + lessonName(al, o) + ' at ' + HOMES[home].name,
+        fn: () =>
+          showDialog(
+            al.name,
+            al.name +
+              ' would go to ' +
+              HOMES[home].name +
+              ' to learn ' +
+              lessonName(al, o) +
+              " alone: a week there, and a day by your own clock too. You can't call them back before they're done.",
+            [{ label: 'Go and learn it', fn: () => startStudy(al, o, home) }, { label: 'Not now' }]
+          )
+      });
+    if (nx.opts.length === 1) return [go(nx.opts[0])];
+    return [
+      {
+        label: 'Go and learn something new…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'What should ' + al.name + ' learn?',
+            nx.opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // ── Teaching each other (step 4): a companion with you who knows an element, the outer rings, the hide or
+  // Cleanse can teach it to another who's ready to learn; signatures are never taught, so each stays
+  // themselves. Free, any lesson the pupil's allowed (on their path or not), and it counts toward the pupil's
+  // level like any lesson. Both leave for it: they go to the pupil's home for the week (and the real day), and
+  // the teacher can't be brought along till it's done. The teacher's belt goes to the backpack too.
+  function canTeach(t) {
+    if (!isCompanion(t) || t.wounded || t.study) return [];
+    const m = compMagic(t);
+    if (!m) return [];
+    const out = m.elems.map(e => ({ kind: 'elem', id: e }));
+    if (m.rings >= 3) out.push({ kind: 'rings' });
+    if (m.skin) out.push({ kind: 'skin' });
+    if (m.cleanse) out.push({ kind: 'cleanse' });
+    return out;
+  }
+  // what each companion with you could teach this pupil: [{t, o}]
+  function teachersFor(al) {
+    if (!readyToLearn(al) || al.wounded || !compMagic(al)) return [];
+    const out = [];
+    allies
+      .filter(t => t !== al)
+      .forEach(t => canTeach(t).forEach(o => lessonOk(al, o) && out.push({ t, o })));
+    return out;
+  }
+  function teachEachOther(al, t, o) {
+    const home = homesOf(al)[0];
+    startStudy(al, o, home, t.name);
+    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real };
+    allies = allies.filter(x => x !== t);
+    unbelt(t);
+    t.at = home;
+    waiting = waiting.filter(x => x.key !== t.key);
+    waiting.push(t);
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  function learnFromChoices(al) {
+    const opts = teachersFor(al);
+    if (!opts.length) return [];
+    const home = homesOf(al)[0],
+      go = ({ t, o }) => ({
+        label: t.name + ' teaches ' + lessonName(al, o) + (onPath(al, o) ? ' ★' : ''),
+        fn: () =>
+          showDialog(
+            al.name,
+            t.name +
+              ' would go with ' +
+              al.name +
+              ' to ' +
+              HOMES[home].name +
+              ' and teach ' +
+              lessonName(al, o) +
+              ": a week there, and a day by your own clock too. Both leave the party till it's done, and you can't call them back early.",
+            [{ label: 'Go and learn it', fn: () => teachEachOther(al, t, o) }, { label: 'Not now' }]
+          )
+      });
+    return [
+      {
+        label: 'Learn from a friend…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'Who should teach ' + al.name + ', and what? (★ is on their path.)',
+            opts.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // a teacher's offer (api.teachChoices): what they teach (an element, the outer rings or Cleanse) to each
+  // companion with you who's ready, allowed and doesn't know it
+  function teachChoices(t) {
+    const o = t.elem ? { kind: 'elem', id: t.elem } : t.rings ? { kind: 'rings' } : { kind: 'cleanse' };
+    return allies
+      .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
+      .map(al => {
+        const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
+        return {
+          label: 'Teach ' + al.name + ' ' + lessonName(al, o) + ' (' + Money.short(fee) + ')',
+          disabled: purse < fee,
+          fn: () => startStudy(al, o, 'wrenford', t.who, fee)
+        };
+      });
   }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
@@ -989,9 +1512,11 @@
       walkers.push(al);
       if (al.key === 'thessaly') walkers.push(GUARDS.brask, GUARDS.oddny); // her guards walk behind her
     });
-    party = walkers.concat(escort).map(
-      al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
-    );
+    party = walkers
+      .concat(escort)
+      .map(
+        al => party.find(p => p.al === al) || { al, x: NaN, y: NaN, face: wiz.face, walk: 0, moving: false }
+      );
     let gap = 0;
     party.forEach((p, i) => {
       gap += PARTY_GAP + (p.al.wounded ? PARTY_LIMP : 0);
@@ -1075,14 +1600,16 @@
       const p = party.find(x => x.al === al);
       talkFocus = p && partyShown() ? { x: p.x, y: p.y, who: p } : null;
       target = null;
-      showDialog(al.name + ", Thessaly's bodyguard", Party.guardTalk(al.key, { name: yourName() }), [
-        { label: 'Walk on' }
-      ]);
+      showDialog(
+        al.name + ", Thessaly's bodyguard",
+        Party.guardTalk(al.key, { name: yourName(), wages: guardWages() }),
+        [{ label: 'Walk on' }]
+      );
       return;
     }
     const p = party.find(x => x.al === al);
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
-    // ready for a lesson: they say so first (where to learn it comes with step 3)
+    // ready for a lesson: they say so first, and can go off to learn (lessonChoices)
     if (readyToLearn(al) && !al.wounded && Party.ready)
       text = Party.ready(al, { name: yourName() }) + '\n\n' + text;
     sayFace = allyFace(al);
@@ -1093,10 +1620,14 @@
     }
     target = null;
     const comp = isCompanion(al);
+    const ch = comp ? giftChoices(al) : [];
+    // a companion's own quest (Thessaly's, js/explore_gilden.js)
+    if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
+      ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      (comp ? giftChoices(al) : []).concat([{ label: 'Walk on' }])
+      ch.concat(comp ? lessonChoices(al).concat(learnFromChoices(al)) : [], [{ label: 'Walk on' }])
     );
   }
   let found = new Set(),
@@ -1287,6 +1818,7 @@
     findDoors();
     npcs = (data.npcs || []).map(n => Object.assign({}, n));
     placeWaiting(); // companions waiting at their home stand there in person
+    checkStudies(); // a lesson that finished while you were away
     applyRoomState();
     spawnEchoes();
     spawnBands();
@@ -2400,6 +2932,7 @@
           level: x.level,
           name: x.name,
           hp: x.hp,
+          guards: x.guards,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -2408,7 +2941,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp) => afterFight(a, won, low, key, fighting, allyHp)
+        onEnd: (won, low, allyHp, info, allyGuards) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards)
       });
     });
   }
@@ -2679,6 +3213,7 @@
       const al = fighting[+u.tag.slice(5)];
       if (!al) return;
       fought.push(al);
+      settleGuards(al, u.guards);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -2692,33 +3227,36 @@
   }
   // your allies beside you on the map (west of you, then either side)
   function allyUnits(me) {
-    return fitAllies().map((al, i) => ({
-      key: bodyKey(al),
-      level: al.level,
-      name: al.name,
-      hp: al.hp,
-      wizard: al.wizard,
-      known: allyKnownFor(al),
-      grow: isCompanion(al) ? al.level || 0 : 0,
-      comp: isCompanion(al),
-      lead: isCompanion(al) && !!leading[al.key],
-      team: 'A',
-      tx: me.tx - 1,
-      ty: me.ty + (i ? 1 : -1),
-      tag: 'ally:' + i,
-      ...beltSeat(al)
-    })).concat(
-      escort.map((e, i) => ({
-        key: e.key,
-        name: e.name,
-        wizard: e.wizard,
-        known: e.known,
+    return fitAllies()
+      .map((al, i) => ({
+        key: bodyKey(al),
+        level: al.level,
+        name: al.name,
+        hp: al.hp,
+        guards: al.guards,
+        wizard: al.wizard,
+        known: allyKnownFor(al),
+        grow: isCompanion(al) ? al.level || 0 : 0,
+        comp: isCompanion(al),
+        lead: isCompanion(al) && !!leading[al.key],
         team: 'A',
-        tx: me.tx - 2,
-        ty: me.ty + i - 1,
-        tag: 'escort:' + i
+        tx: me.tx - 1,
+        ty: me.ty + (i ? 1 : -1),
+        tag: 'ally:' + i,
+        ...beltSeat(al)
       }))
-    );
+      .concat(
+        escort.map((e, i) => ({
+          key: e.key,
+          name: e.name,
+          wizard: e.wizard,
+          known: e.known,
+          team: 'A',
+          tx: me.tx - 2,
+          ty: me.ty + i - 1,
+          tag: 'escort:' + i
+        }))
+      );
   }
   function fieldEnd(res, groups, inCrews = [], touched = null) {
     const key = wizKeys[wizIdx];
@@ -2961,7 +3499,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -2978,6 +3516,7 @@
     (allyHp || []).forEach((hp, i) => {
       const al = fighting[i];
       if (!al) return;
+      settleGuards(al, (allyGuards || [])[i]);
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -3045,6 +3584,7 @@
   }
   function renderHp() {
     if (!el.hp || !chars) return;
+    fullDressed();
     const key = wizKeys[wizIdx],
       hp = hpOf(key),
       mx = maxHp(key),
@@ -3052,14 +3592,26 @@
     el.hp.querySelector('i').style.width = Math.round(f * 100) + '%';
     el.hp.querySelector('i').style.background = f > 0.6 ? '#4caf50' : f > 0.3 ? '#e0a030' : '#d04040';
     el.hp.querySelector('b').textContent = hp + '/' + mx;
+    // a remedy at work: a faint green ghost of what it still has to mend
+    const m = mending[key],
+      ghost = el.hp.querySelector('u');
+    if (ghost) ghost.style.width = Math.round(Math.min(1, (hp + mendLeft(m)) / mx) * 100) + '%';
     el.hp.title =
       'HP ' +
       hp +
       ' of ' +
       mx +
-      (hp < mx
-        ? ": rest at the Wren's Nest in Wrenford, the Drowned Crow in Hollowmere, or a gleaner camp"
-        : '');
+      (!mendDone(m)
+        ? ': a ' +
+          m.name.toLowerCase() +
+          ' is mending ' +
+          mendLeft(m) +
+          ' more over about ' +
+          mendHours(m) +
+          ' h'
+        : hp < mx
+          ? ": rest at the Wren's Nest in Wrenford, the Drowned Crow in Hollowmere, or a gleaner camp"
+          : '');
   }
   function renderClock() {
     if (!el.night) return;
@@ -3471,17 +4023,120 @@
   // ── the backpack and the belts (docs/potions-design.md, "Carrying" and "The inventory screen") ──
   // ITEMS: what can be carried. `belt`: it can go on a belt and be drunk in a fight (a Guard and a drink,
   // js/game.js BELT); `piece`: its picture on the loot sheet.
+  // A draught carries `heal` (a share of max HP); brewed ones come in three strengths (the Laboratory's bench,
+  // js/explore_lab.js). A brew that goes wrong is a muddled mixture of its spill (`muddle_<element>`): no use
+  // to anyone, but Fizzwick can unweave it back into the spill it was (docs/potions-design.md, "As built").
+  const draughtText = h =>
+    'Mends ' +
+    Math.round(h * 100) +
+    '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.';
   const ITEMS = {
     potion: {
       name: 'Healing draught',
       piece: 'potionRed',
       belt: true,
-      text:
-        'Mends ' +
-        Math.round(POTION_HEAL * 100) +
-        '% of your HP. Drunk in a fight (from a belt) it lasts only that fight, like any healing there.'
+      heal: POTION_HEAL,
+      text: draughtText(POTION_HEAL)
+    },
+    potionLesser: {
+      name: 'Lesser draught',
+      piece: 'potionRed',
+      css: 'filter:saturate(.45) brightness(1.15)',
+      belt: true,
+      heal: 0.15,
+      text: draughtText(0.15)
+    },
+    potionGreater: {
+      name: 'Greater draught',
+      piece: 'potionRed',
+      css: 'filter:drop-shadow(0 0 4px #ffd860) saturate(1.4)',
+      belt: true,
+      heal: 0.5,
+      text: draughtText(0.5) + ' Never sold on a shelf.'
     }
   };
+  // remedies (docs/potions-design.md, "Remedies"): they mend real HP slowly, spread over game hours, while
+  // you walk, rest or travel; no use in a fight (the clock's stopped), so they don't go on a belt. One at a
+  // time: drink a second while one is working and you throw it up (it's wasted; the first works on).
+  const remedyText = (f, h, x) =>
+    'Mends ' +
+    Math.round(f * 100) +
+    '% of your HP slowly, over ' +
+    h +
+    ' hours of walking, resting or travel.' +
+    ' No use in a fight. One at a time: a second while one is working comes straight back up.' +
+    (x || '');
+  ITEMS.remedyLesser = {
+    name: 'Lesser remedy',
+    piece: 'potionBlue',
+    css: 'filter:saturate(.45) brightness(1.15)',
+    mend: 0.2,
+    hours: 4,
+    text: remedyText(0.2, 4)
+  };
+  ITEMS.remedy = { name: 'Remedy', piece: 'potionBlue', mend: 0.4, hours: 6, text: remedyText(0.4, 6) };
+  ITEMS.remedyGreater = {
+    name: 'Greater remedy',
+    piece: 'potionBlue',
+    css: 'filter:drop-shadow(0 0 4px #9fd8ff) saturate(1.4)',
+    mend: 0.7,
+    hours: 8,
+    text: remedyText(0.7, 8, ' Never sold on a shelf.')
+  };
+  Object.keys(SPILL).forEach(e => {
+    ITEMS['muddle_' + e] = {
+      name: 'Muddled ' + SPILL[e][0],
+      piece: 'potionGreen',
+      css: 'filter:sepia(.85) saturate(.7) brightness(.85)',
+      muddle: e,
+      text:
+        'A brew of ' +
+        SPILL[e][0] +
+        ' that went wrong: cloudy, faintly warm, useless. Fizzwick can unweave it back into the spill it was made from.'
+    };
+  });
+  const isDraught = id => !!(id && ITEMS[id] && ITEMS[id].heal);
+  const isRemedy = id => !!(id && ITEMS[id] && ITEMS[id].mend);
+  const drinkable = id => isDraught(id) || isRemedy(id);
+  ITEMS.dressing = {
+    name: 'Field dressing',
+    draw: drawDressing,
+    text:
+      'Linen and salve: mends ' +
+      DRESSING.heal +
+      ' HP for anyone, between fights, from their page on the Party tab. It only reaches fresh wounds: once someone’s been dressed, older wounds wait for a rest.'
+  };
+  // a rolled linen bandage, drawn until there's art for it (docs/art-prompts.md, Placeholders)
+  function drawDressing() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.lineWidth = 3;
+    g.strokeStyle = '#6b5a44';
+    g.fillStyle = '#efe6d2';
+    g.beginPath();
+    g.moveTo(30, 34);
+    g.quadraticCurveTo(46, 54, 60, 46);
+    g.lineTo(58, 56);
+    g.quadraticCurveTo(42, 62, 28, 44);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.ellipse(26, 30, 20, 20, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#b9a988';
+    g.lineWidth = 2;
+    [14, 8].forEach(r => {
+      g.beginPath();
+      g.arc(26, 30, r, 0, Math.PI * 2);
+      g.stroke();
+    });
+    g.fillStyle = '#a33';
+    g.fillRect(22, 26, 8, 8);
+    return c.toDataURL();
+  }
   const PACK_SLOTS = 16,
     BELT_SLOTS = 4;
   const emptySlots = n => Array(n).fill(null);
@@ -3541,12 +4196,18 @@
     a.belt = emptySlots(BELT_SLOTS);
   }
   // a seat's belt for a fight (js/game.js newState): how many draughts, and what to do when one is drunk
+  // heals: each draught's share of HP, strongest first (js/game.js drinks the strongest); onDrink(h) takes
+  // one of that strength off the belt
   function beltSeat(a) {
-    const b = beltOf(a);
+    const b = beltOf(a),
+      heals = b.filter(isDraught).map(id => ITEMS[id].heal);
+    heals.sort((x, y) => y - x);
     return {
-      belt: beltCount(b, 'potion'),
-      onDrink: () => {
-        const i = b.lastIndexOf('potion');
+      belt: heals.length,
+      heals,
+      onDrink: h => {
+        let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
+        if (i < 0) i = b.findIndex(isDraught);
         if (i >= 0) b[i] = null;
       }
     };
@@ -3561,7 +4222,11 @@
   function restFull() {
     const key = wizKeys[wizIdx];
     vit[key] = maxHp(key);
-    allies.forEach(a => (a.hp = null));
+    allies.forEach(a => {
+      a.hp = null;
+      a.guards = null;
+    });
+    clearDressed();
   }
   const buyPotion = price => ({
     label: 'Buy a potion (' + Money.say(price) + ')',
@@ -3697,7 +4362,7 @@
     // a story sets the clock (the night watch, the finale at 22:00): a quest night, so it counts as if you'd
     // rested in the day: no hours awake are added, and you start it fresh
     setClock: m => {
-      clock = ((m % 1440) + 1440) % 1440;
+      fwd((((m - clock) % 1440) + 1440) % 1440);
       awake = Math.min(awake, 2 * 60);
       drainAcc = 0;
       renderClock();
@@ -3720,6 +4385,27 @@
       if (scale != null) n.scale = scale;
     },
     potions: () => allPotions(),
+    // the Laboratory's bench (js/explore_lab.js): spill of one element, items, the casting difficulty
+    spillOf: e => spill[e] || 0,
+    takeSpillOf: (e, n) => {
+      spill[e] = Math.max(0, (spill[e] || 0) - n);
+    },
+    spillNames: () => SPILL,
+    addItem: (id, n) => addItem(id, n),
+    takeItem: (id, n) => takeItem(id, n),
+    countItem: id => packCount(id) + beltCount(belt, id),
+    itemName: id => (ITEMS[id] ? ITEMS[id].name : id),
+    muddles: () =>
+      Object.keys(SPILL)
+        .map(e => ({ e, n: packCount('muddle_' + e) }))
+        .filter(x => x.n),
+    diff: () => (typeof ritualDiff === 'function' ? ritualDiff(null) : 'normal'),
+    // a scald at the bench: never below 1 HP
+    hurt: n => {
+      const key = wizKeys[wizIdx];
+      vit[key] = Math.max(1, hpOf(key) - n);
+      renderHp();
+    },
     spawnEcho: e => spawnIncidentEcho(e),
     dropEcho: id => {
       actors = actors.filter(a => !(a.e.incident === id));
@@ -3759,9 +4445,48 @@
     allies: () => allies,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
-    compXp: n => partyXp(n), // a quest done: XP to the companions with you (40–150 by its size)
+    compXp: n => partyXp(n),
+    // a teacher's lessons for the companions with you (step 3): {elem} / {rings} / {cleanse}, and who
+    teachChoices: t => teachChoices(t), // a quest done: XP to the companions with you (40–150 by its size)
     approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
     regard: key => regardOf(key),
+    // a companion's regard moved by a quest's big moment (never far enough to walk out over it)
+    regardBy: (key, d) => {
+      if (!Talk) return;
+      regard[key] = Math.max(Talk.LEAVE_AT + 1, Math.min(Talk.MAX, regardOf(key) + d));
+    },
+    elapsed: () => gameMin(), // game minutes since the save began
+    // with you now (not waiting at home)
+    withYou: key => allies.some(a => a.key === key),
+    // a companion who hasn't joined yet, riding along as a guest (the Vellacourt run, js/explore_gilden.js):
+    // a seat like a companion's, from `st` ({hp, guards, magic}, kept by the caller; its kit filled in here)
+    guestUnit: (key, st) => {
+      const al = { key, wizard: true, magic: st.magic };
+      compMagic(al);
+      st.magic = al.magic;
+      return {
+        key,
+        name: key === 'thessaly' ? 'Thessaly' : (chars[key] && chars[key].name) || key,
+        wizard: true,
+        comp: true,
+        hp: st.hp,
+        guards: st.guards,
+        known: allyKnownFor(al),
+        grow: 0,
+        level: 0
+      };
+    },
+    guardMaxOf: key => guardMax({ key }),
+    // does a companion know this lesson? ('skin', 'cleanse', 'elem:<element>' or a spell's id)
+    compKnows: (key, id) => {
+      const a = allies.concat(waiting).find(x => x.key === key),
+        m = a && compMagic(a);
+      if (!m) return false;
+      if (id === 'skin') return !!m.skin;
+      if (id === 'cleanse') return !!m.cleanse;
+      if (id.startsWith('elem:')) return m.elems.includes(id.slice(5));
+      return m.sigs.includes(id);
+    },
     bodies: () => wizKeys[wizIdx] === 'hero',
     walkTo: (x, y) => {
       wiz.x = x;
@@ -3867,6 +4592,22 @@
       };
     },
     potionChoice: price => buyPotion(price), // price in pennies
+    // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
+    dressingChoice: (each = DRESSING.price) =>
+      isKid()
+        ? null
+        : {
+            label: 'Buy ' + DRESSING.n + ' field dressings (' + Money.say(each * DRESSING.n) + ')',
+            disabled: purse < each * DRESSING.n,
+            fn: () => {
+              purse -= each * DRESSING.n;
+              addItem('dressing', DRESSING.n);
+              renderSpill();
+              save();
+              toast(DRESSING.n + ' field dressings, rolled tight. Into the backpack.');
+            }
+          },
+    partyHurt: () => partyHurt(),
     horse: () => horse,
     feedHorse: () => {
       if (horse) horse.hungry = false;
@@ -3889,6 +4630,14 @@
     showWay: o => showWay(o),
     // a fight, a scene or a screen in front of the map: a story shouldn't open a dialog now
     busy: () => !!(busy || scene || (FieldB && FieldB.active())),
+    // something drawn over the map (the Laboratory's bench): hold the wizard still till it's done
+    hold: on => {
+      busy = !!on;
+      keys.clear();
+      target = null;
+      if (on) hideSay();
+      else last = performance.now();
+    },
     setEscort: list => {
       escort = (list || []).map(e => Object.assign({ escort: true, level: 0 }, e));
     },
@@ -4099,9 +4848,20 @@
       units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
     );
     const { src, at } = placeFoes(me, o.from);
-    foes.forEach((f, i) =>
-      units.push(Object.assign({}, f, { team: 'B', tx: at.tx + (i % 2), ty: at.ty + (i > 1 ? 1 : 0) }))
-    );
+    // a foe may carry its own `team` ('C', 'D'): sides that fight each other as readily as you (the Long Quay
+    // brawl, js/explore_gilden.js). Each extra side steps out a few tiles away from the first
+    const teams = [...new Set(foes.map(f => f.team || 'B'))];
+    teams.forEach((tm, k) => {
+      const spot = k
+        ? FieldB.spotNear(me.tx + (k === 1 ? -4 : 0), me.ty + (k === 1 ? 0 : 4), 0, 4) ||
+          FieldB.spotNear(me.tx, me.ty, 3, 7) || { tx: me.tx - 4, ty: me.ty }
+        : at;
+      foes
+        .filter(f => (f.team || 'B') === tm)
+        .forEach((f, i) =>
+          units.push(Object.assign({}, f, { team: tm, tx: spot.tx + (i % 2), ty: spot.ty + (i > 1 ? 1 : 0) }))
+        );
+    });
     if (src) src.inFight = true;
     const n = foes.length;
     clearStreet();
@@ -4243,7 +5003,7 @@
       wasRunning: running,
       wasBusy: busy,
       prev: MAP && !guest ? { map: MAP.id, x: wiz.x, y: wiz.y, interior: !!MAP.interior } : null,
-      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, awake } : null,
+      keep: guest ? { saveKey, saveOwner, wizIdx, vit: Object.assign({}, vit), clock, days, awake } : null,
       world: worldOpen // a fight on the road (js/explore_road.js) comes from the world map: back to it after
     };
     if (worldOpen) {
@@ -4341,6 +5101,11 @@
       const u = res.units.find(x => x.tag === 'with:' + i);
       return u && !u.out ? Math.max(0, u.hp) : 0;
     });
+    // each of the spec's allies' guards (a guest Thessaly's Brask and Oddny, js/explore_gilden.js)
+    const allyGuards = (spec.allies || []).map((_, i) => {
+      const u = res.units.find(x => x.tag === 'with:' + i);
+      return u ? u.guards || null : null;
+    });
     if (spec.companions) settleAllies(res);
     const info = res.info || {
       foeLeft: res.won ? 0 : 1,
@@ -4353,7 +5118,7 @@
     const won = !!res.won && !res.aborted,
       low = res.aborted ? (spec.hp != null ? spec.hp : res.heroHp) : res.heroHp;
     await awayBack();
-    spec.onEnd && spec.onEnd(won, low, allyHp, info);
+    spec.onEnd && spec.onEnd(won, low, allyHp, info, allyGuards);
   }
   // put Explore back as it was before the fight: the map you were on (or none, for a guest), its screen
   // shown or hidden, its loop running or not
@@ -4367,6 +5132,7 @@
       saveOwner = A.keep.saveOwner;
       vit = A.keep.vit;
       clock = A.keep.clock;
+      days = A.keep.days;
       awake = A.keep.awake;
       wizIdx = A.keep.wizIdx;
     } else if (A.prev) {
@@ -4414,7 +5180,9 @@
       text: o.text,
       title: o.title,
       companions: true,
-      onEnd: (won, low) => {
+      onEnd: (won, low, allyHp, info, allyGuards) => {
+        // how the story's own allies came out of it (a guest's HP and guards), before its onWin / onLose
+        if (o.report) o.report({ allyHp: allyHp || [], allyGuards: allyGuards || [] });
         addTime(20);
         vit[key] = won ? Math.max(1, Math.round(low)) : Math.max(1, Math.round(maxHp(key) * 0.25));
         if (won) o.onWin && o.onWin();
@@ -4857,6 +5625,17 @@
     if (n._fat === undefined) n._fat = /^bulldog/.test(n.role) && Math.random() < 0.5;
     return n._fat;
   }
+  // the spriteHeight of the roster character whose sprite this is (a gnome or a dwarf drawn as a townsperson)
+  let rosterHeights = null;
+  function rosterHeight(src) {
+    if (!rosterHeights) {
+      if (!chars) return 0;
+      rosterHeights = {};
+      for (const c of Object.values(chars || {}))
+        if (c && c.sprite && c.spriteHeight && c.spriteHeight !== 1) rosterHeights[c.sprite] = c.spriteHeight;
+    }
+    return rosterHeights[src] || 0;
+  }
   function drawNpc(n, t) {
     if (n.comp) {
       const al = waitingOf(n);
@@ -4877,7 +5656,13 @@
     const sheet = img.naturalWidth === 192 && img.naturalHeight === 320,
       sw = sheet ? 48 : img.naturalWidth,
       sh = sheet ? 64 : img.naturalHeight;
-    const fs = (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) || n.scale || 1; // dwarves stand short, Varg tall
+    // dwarves stand short, Varg tall; a roster wizard standing about (Fizzwick, a gnome) keeps the height
+    // their battle sprite has (spriteHeight), as in battle and in the party
+    const fs =
+      (Folk && Folk.FOLK && Folk.FOLK[n.role] && Folk.FOLK[n.role].scale) ||
+      n.scale ||
+      rosterHeight(src) ||
+      1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -4934,8 +5719,9 @@
     if (a.wizard && chars[a.key]) {
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
-      const base = chars[a.key].hp;
-      return lv ? Math.round(base * lv.hp) : base;
+      const base = chars[a.key].hp,
+        g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/game.js)
+      return lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base;
     }
     const k = bodyKey(a),
       f = fighters[k];
@@ -5132,31 +5918,73 @@
   }
   // drink the picked-up draught: whoever you're looking at drinks it (outside a fight it mends for good)
   function invDrink() {
-    if (itemAt(invSel) !== 'potion') return;
-    const al = invWho < 0 ? null : allies[invWho];
+    const did = itemAt(invSel);
+    if (!drinkable(did)) return;
+    const H = ITEMS[did].heal,
+      al = invWho < 0 ? null : allies[invWho];
     if (invSel.where === 'belt') invBelt()[invSel.i] = null;
     else {
       const x = pack[invSel.i];
       if (!--x.n) pack[invSel.i] = null;
     }
     invSel = null;
+    if (isRemedy(did)) return drinkRemedy(did, al);
     if (!al) {
       const key = wizKeys[wizIdx];
-      heal(key, Math.ceil(maxHp(key) * POTION_HEAL));
-      toast('You drink the potion. Warmth spreads through you.');
+      heal(key, Math.ceil(maxHp(key) * H));
+      toast('You drink the ' + ITEMS[did].name.toLowerCase() + '. Warmth spreads through you.');
     } else {
       const mx = allyMax(al);
-      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * POTION_HEAL));
+      al.hp = Math.min(mx, (al.hp == null ? mx : al.hp) + Math.ceil(mx * H));
       if (al.hp >= mx) al.hp = null;
       toast(al.name + ' drinks the potion.');
     }
   }
-  const itemSrc = id => pieceSrc(ITEMS[id].piece);
+  // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
+  function drinkRemedy(id, al) {
+    const nm = ITEMS[id].name.toLowerCase();
+    if (!al) {
+      const key = wizKeys[wizIdx];
+      if (!mendDone(mending[key]))
+        return toast(
+          'Your stomach turns over: the ' +
+            mending[key].name.toLowerCase() +
+            ' is still working, and the ' +
+            nm +
+            ' comes straight back up. Wasted.'
+        );
+      mending[key] = startMend(null, id, maxHp(key));
+      toast(
+        'You drink the ' +
+          nm +
+          '. A slow, cool steadiness settles in: it will mend you over the next ' +
+          ITEMS[id].hours +
+          ' hours.'
+      );
+    } else {
+      const who = String(al.name).split(' ')[0];
+      if (!mendDone(al.mend))
+        return toast(
+          who +
+            ' goes green and brings the ' +
+            nm +
+            ' straight back up: the last one is still working. Wasted.'
+        );
+      al.mend = startMend(null, id, allyMax(al));
+      toast(who + ' drinks the ' + nm + '. It will mend them over the next ' + ITEMS[id].hours + ' hours.');
+    }
+  }
+  const drawnItems = {};
+  const itemSrc = id =>
+    ITEMS[id].draw ? drawnItems[id] || (drawnItems[id] = ITEMS[id].draw()) : pieceSrc(ITEMS[id].piece);
   function invCell(where, i, id, n) {
     const sel = invSel && invSel.where === where && invSel.i === i;
     return (
       `<button class="iv-c${sel ? ' sel' : ''}" data-slot="${where}" data-i="${i}" type="button"${id ? ` title="${esc(ITEMS[id].name)}"` : ''}>` +
-      (id ? `<img src="${itemSrc(id)}" alt="">` + (n > 1 ? `<b>${n}</b>` : '') : '') +
+      (id
+        ? `<img src="${itemSrc(id)}" alt=""${ITEMS[id].css ? ` style="${ITEMS[id].css}"` : ''}>` +
+          (n > 1 ? `<b>${n}</b>` : '')
+        : '') +
       `</button>`
     );
   }
@@ -5215,8 +6043,11 @@
       hp = hpOf(key);
       mx = maxHp(key);
       fig = figureOf(key, false);
+      if (!mendDone(mending[key]))
+        chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(mending[key])} HP over about ${mendHours(mending[key])} h</span>`;
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
+      chips += dressBtn(-1, null, '');
       if (hero) {
         const top = hero.topper && (window.ExploreHero.TOPPERS.find(t => t.id === hero.topper) || {}).name;
         gear = [
@@ -5252,6 +6083,21 @@
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      chips += dressBtn(invWho, null, String(name).split(' ')[0]);
+      if (guardMax(al)) {
+        const gm = guardMax(al),
+          gh = al.guards || [gm, gm],
+          names = ['Brask', 'Oddny'];
+        gh.forEach((h, i) => {
+          chips +=
+            h <= 0
+              ? `<span class="iv-chip warn">${names[i] || 'Guard'} is down: back after a night’s sleep or a dressing</span>`
+              : `<span class="iv-chip${h < gm ? ' warn' : ''}">${names[i] || 'Guard'} ${h} / ${gm} HP</span>`;
+          chips += dressBtn(invWho, i, names[i] || 'Guard');
+        });
+      }
+      if (!mendDone(al.mend))
+        chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(al.mend)} HP over about ${mendHours(al.mend)} h</span>`;
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
       if (growsByLessons(al))
         chips += readyToLearn(al)
@@ -5279,7 +6125,7 @@
           .toLowerCase()
           .replace(/(^|[\s'-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
       )}</b><span class="iv-title">${esc(title)}</span></div>` +
-      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
+      `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><u style="width:${Math.round(hpF(hp + mendLeft(al ? al.mend : mending[key]), mx) * 100)}%"></u><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
     h +=
       `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
       `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
@@ -5294,7 +6140,7 @@
         hurt = hp < mx;
       h +=
         `<div class="iv-card"><b>${esc(it.name)}</b><p>${esc(it.text)}</p><div class="iv-btns">` +
-        (id === 'potion'
+        (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
         (invSel.where === 'belt'
@@ -5302,7 +6148,7 @@
           : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">Or tap another belt slot to move it there.</div></div>`;
-    } else if (b.includes(null) && packCount('potion'))
+    } else if (b.includes(null) && pack.some(x => x && ITEMS[x.id].belt))
       h += `<div class="iv-note">Tap an empty belt slot to fill it from the backpack.</div>`;
     h += extra;
     // companions waiting at their homes: Bring along where you stand
@@ -5310,17 +6156,29 @@
       h += `<div class="iv-lab"><span>Waiting for you</span></div>`;
       h += waiting
         .map((a, i) => {
-          const here = atHome(a),
+          const here = atHome(a) && !a.study,
             room = allies.length < MAX_ALLIES;
           return (
-            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}</small></span>` +
-            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}${a.study ? '<br>' + esc(studyNote(a)) + (studyDone(a) ? ': talk to them there' : '') : ''}</small></span>` +
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.study ? 'Talk to them where they’re studying' : a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
           );
         })
         .join('');
     }
     h += `</div>`;
     return h + `</div>`;
+  }
+  // a remedy's buttons on the Backpack tab: you, or any hurt companion, drinks it
+  function remedyButtons(key) {
+    const btn = (w, label, ok, why) =>
+      `<button class="ex-btn" data-act="drink" data-w="${w}" type="button"${ok ? '' : ` disabled title="${why}"`}>${label}</button>`;
+    const you = hpOf(key) < maxHp(key);
+    let h = btn(-1, you ? 'Drink it now' : 'Not hurt', you, '');
+    allies.forEach((a, i) => {
+      if (a.hp != null && a.hp < allyMax(a))
+        h += btn(i, esc(String(a.name).split(' ')[0]) + ' drinks it', true, '');
+    });
+    return h;
   }
   // the Backpack tab: the party's one backpack, the picked-up item's card (whose belt it goes on), purse, spill
   function renderPack() {
@@ -5337,9 +6195,10 @@
         (it.belt
           ? `<button class="ex-btn${invGive ? ' on' : ''}" data-act="give" type="button"${room ? '' : ' disabled'}>${room ? 'Onto a belt…' : 'Every belt is full'}</button>`
           : '') +
-        (id === 'potion'
+        (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
+        (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
@@ -5414,7 +6273,13 @@
         renderSpill();
         save();
       } else if (a === 'unsel') invSel = null;
-      else if (a === 'give') invGive = !invGive;
+      else if (a === 'dress') {
+        const al = allies[+t.dataset.w];
+        dressPerson(+t.dataset.w, t.dataset.g != null ? +t.dataset.g : null);
+        renderHp();
+        renderSpill();
+        save();
+      } else if (a === 'give') invGive = !invGive;
       else if (a === 'tobelt') {
         invWho = +t.dataset.w; // whose belt: -1 yours, else an ally's
         const i = invBelt().indexOf(null);
@@ -5456,7 +6321,7 @@
         return;
       } else if (a === 'recall') {
         const al = waiting[+t.dataset.i];
-        if (al && atHome(al) && allies.length < MAX_ALLIES && !al.sulk) {
+        if (al && atHome(al) && allies.length < MAX_ALLIES && !al.sulk && !(al.study && !studyDone(al))) {
           bringAlong(al);
           renderSpill();
           save();
@@ -5927,12 +6792,15 @@
           spill,
           cleared,
           clock: Math.round(clock),
+          days,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
           horse,
           lightMode,
           vit,
+          dressed,
+          mending,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -5990,8 +6858,11 @@
     spill = s.spill || {};
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
+    days = s.days || 0;
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
+    dressed = s.dressed || {};
+    mending = s.mending || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
@@ -7240,7 +8111,7 @@
       <div class="ex-title" id="ex-title"></div>
       <div class="ex-wiz">
         <button class="ex-btn ex-arrow" id="ex-prev" type="button" aria-label="Previous wizard">◀</button>
-        <img id="ex-face" alt=""><span class="ex-who"><span id="ex-name"></span><span class="ex-hp" id="ex-hp"><i></i><b></b></span><span class="ex-tired" id="ex-tired" hidden></span></span>
+        <img id="ex-face" alt=""><span class="ex-who"><span id="ex-name"></span><span class="ex-hp" id="ex-hp"><u></u><i></i><b></b></span><span class="ex-tired" id="ex-tired" hidden></span></span>
         <button class="ex-btn ex-arrow" id="ex-next" type="button" aria-label="Next wizard">▶</button>
       </div>
       <div class="ex-spill" id="ex-spill" hidden></div>
@@ -9058,7 +9929,7 @@
     if (MAP) {
       if (!busy && !worldOpen) {
         const m = (dt * 1000 * 1440) / DAY_MS;
-        clock = (clock + m) % 1440;
+        fwd(m);
         passAwake(m);
       }
       // one bad frame must not stop the loop: with no next frame the map freezes for good (a lecture
@@ -9073,6 +9944,7 @@
     if ((clockT += dt) > 1) {
       clockT = 0;
       renderClock();
+      if (Object.keys(mending).length) renderHp(); // a remedy mends as you walk
     }
     requestAnimationFrame(frame);
   }
@@ -9622,6 +10494,19 @@
     _talkAlly: i => talkAlly(allies[i]),
     _deeds: () => deeds,
     _regard: () => regard, // companions' regard (tests)
+    // lessons (tests): XP to a companion; _study(key) ends a study now
+    _xp: (key, n) => {
+      const a = allies.concat(waiting).find(x => x.key === key);
+      if (a) giveXp(a, n);
+      return a && a.xp;
+    },
+    _study: key => {
+      const a = waiting.find(x => x.key === key && x.study);
+      if (!a) return false;
+      a.study.from -= STUDY_DAYS * 1440;
+      a.study.real -= STUDY_REAL_MS;
+      return true;
+    },
     _approve: tag => approve(tag),
     _waiting: () => waiting,
     _banter: () => ({ banter, talked, overheard, banterT }),

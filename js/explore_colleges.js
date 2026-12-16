@@ -642,6 +642,8 @@
       });
     }
     errandChoices(el, st, api, say).forEach(c => ch.push(c));
+    // a companion with you who's ready for a lesson can study this element here (docs/companion-growth-design.md)
+    if (api.teachChoices) api.teachChoices({ elem: el, who: lect(el).who }).forEach(c => ch.push(c));
     ch.push({
       label: 'Ask about ' + D.sector,
       fn: () => say(D.lines[1])

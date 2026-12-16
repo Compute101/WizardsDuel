@@ -491,8 +491,15 @@ missed lecture just comes round again the next day, so nothing is lost by explor
   beside you through Cindergate to Forge Square, where Echoes come at the party, then by the Gleaners' Rest
   (Marda's safe house: "Never alone. Never without a way out.") and out. It's part of Trinity's work, before the
   finale. Lose the fight and he pulls you out to try again.
-- Finals: graduation, the outer ring, and Corvanthe opens for good. Fizzwick's trip (collecting samples in
-  Cindergate) is still to build: the first outing after graduation, teaching the spill trade.
+- Finals: graduation, the outer ring, and Corvanthe opens for good.
+- **The Laboratory's samples** (built, December 2026): the first outing after graduation, teaching the spill
+  trade. Fizzwick's field work is approved; you meet him at the Wardgate and he follows you in and fights beside
+  you (his whole kit, unlike the Master). Four stops in Cindergate, each a different piece of your craft: boiling
+  water from the Hollow by the Wallside bridge, held in a ward (the ward minigame); fresh spill from the Echoes on
+  the Chapel of the Hearth's steps (a fight: bottled fresh, spill "keeps its temper"); cinderglass from a lava
+  crack, its half-finished working unpicked first (the dispel minigame); and Wenna's Bakehouse, where he explains
+  who pays what for spill. Out through the Wardgate for 20 shillings and 2 cinderglass. Leave mid-way, or lose the
+  fight, and he comes out with you, samples kept.
 
 ### The activities
 

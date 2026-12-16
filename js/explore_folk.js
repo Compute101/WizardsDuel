@@ -45,6 +45,19 @@
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
   const MARKET_POTION = Money.s(8);
+  // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
+  const MARKET_REMEDY = Money.s(6), // Widow Coyle's Lesser remedy
+    HM_REMEDY = Money.s(11); // Master Orme's Remedy
+  const buyRemedy = (api, id, price, line) => ({
+    label: 'Buy a ' + api.itemName(id).toLowerCase() + ' (' + Money.say(price) + ')',
+    disabled: api.purse() < price,
+    fn: () => {
+      api.addMoney(-price);
+      api.addItem(id, 1);
+      api.save();
+      api.toast(line);
+    }
+  });
   // where each element's Echoes come from (the bottled one in the Laboratory says so)
   const SECTOR_OF = {
     fire: 'Cindergate',
@@ -613,6 +626,10 @@
           api.toast('Bitter, then warm. +' + F.heal + ' HP');
         }
       });
+    if (F.heal && api.dressingChoice) {
+      const d = api.dressingChoice(); // the herbwife rolls bandages too, for anyone with bodyguards
+      if (d) ch.push(d);
+    }
     if (F.shop) ch.push({ label: 'Look at her staff heads', fn: () => topperShop(n, api, F.shop) });
     if (n.role === 'hm_smith') {
       const mq = api.quest('mine');
@@ -1273,6 +1290,12 @@
                 api.toast('A potion, Gilden-made, the seal a gold coin stamped in wax.');
               }
             },
+            buyRemedy(
+              api,
+              'remedy',
+              HM_REMEDY,
+              'A Remedy in a squat blue bottle. "Drink it and keep walking," says Orme. "It works by the mile."'
+            ),
             { label: 'Not today' }
           ]
         );
@@ -1407,7 +1430,8 @@
             [
               {
                 label: 'Matriculate',
-                fn: () => (!s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric())
+                fn: () =>
+                  !s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric()
               },
               sitFinals(),
               { label: 'Not yet' }
@@ -1737,7 +1761,9 @@
             (s.stage >= 2
               ? "\n\n\"And keep yourself sharp. When the Schools next take a party east, to walk the Corvanthe Road and see what we're training for, I'll want students who can hold a line. I'll be going. You might be.\""
               : ''),
-          [duelMaster, sparHobbes, { label: 'Not now' }]
+          [duelMaster, sparHobbes]
+            .concat(api.teachChoices ? api.teachChoices({ rings: true, who: M }) : []) // companions' lessons
+            .concat([{ label: 'Not now' }])
         );
         return;
       }
@@ -1891,16 +1917,97 @@
           );
           return;
         }
-        const brew = {
-          label: 'Distil a potion (' + LAB_BREW + ' spill of any kind)',
-          disabled: api.spillTotal() < LAB_BREW,
-          fn: () => {
-            api.takeSpill(LAB_BREW);
-            api.addPotions(1);
-            api.save();
-            api.toast('Bubbling, a flash, a smell of burnt sugar: one potion.');
+        // the bench (js/explore_lab.js): once his samples are in, you brew your own; it replaced his old
+        // "two spill for a potion". A brew gone wrong is a muddle, which he unweaves back into its spill.
+        const benchOpen = !!(Year() && Year().samplesStage(api) === 'done' && window.ExploreLab),
+          fk = castOf('fizzwick', api),
+          fface = fk ? 'portraits/small/' + fk + '.jpg' : '';
+        const SP = api.spillNames ? api.spillNames() : {};
+        function bench() {
+          const have = Object.keys(SP).filter(e => api.spillOf(e) >= LAB_BREW);
+          if (!have.length) {
+            say(
+              0,
+              '"Two pieces of one kind, that\'s the recipe. You haven\'t got two of anything." ' +
+                F +
+                ' looks almost hurt. "Corvanthe\'s full of it."'
+            );
+            return;
           }
-        };
+          say(
+            0,
+            '"Which spill shall we brew from?" ' +
+              F +
+              ' is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. The heart comes over in its own colour."',
+            have
+              .map(e => ({
+                label: SP[e][0] + ' (' + api.spillOf(e) + ')',
+                fn: () => brewWith(e)
+              }))
+              .concat({ label: 'Not now' })
+          );
+        }
+        function brewWith(e) {
+          api.takeSpillOf(e, LAB_BREW);
+          api.save();
+          api.hold && api.hold(true);
+          window.ExploreLab.brew(api, {
+            elem: e,
+            spillName: SP[e][0],
+            name: F,
+            face: fface,
+            again: () => api.spillOf(e) >= LAB_BREW
+          }).then(res => {
+            api.hold && api.hold(false);
+            api.save();
+            if (res && res.again) brewWith(e);
+          });
+        }
+        function unweave() {
+          const m = api.muddles();
+          say(
+            0,
+            '"A muddle? Easily mended. It\'s still all there, only tangled." ' +
+              F +
+              ' stands it on a ward-plate. "Cast a dispel at it, a small one, and it\'ll come undone into the spill it was. Miss, and we try again. It\'s only time."',
+            m
+              .map(x => ({
+                label:
+                  'Unweave the ' +
+                  api.itemName('muddle_' + x.e).toLowerCase() +
+                  (x.n > 1 ? ' (' + x.n + ')' : ''),
+                fn: async () => {
+                  const ok = await api.practise({ cat: 'dispel', elem: x.e, tier: 1 });
+                  api.passTime(30);
+                  if (ok) {
+                    api.takeItem('muddle_' + x.e, 1);
+                    api.addSpill(x.e, LAB_BREW);
+                    api.save();
+                    say(
+                      0,
+                      'The cloudy brew shivers, untwists, and settles in the bottom of the bottle as ' +
+                        LAB_BREW +
+                        ' clean pieces of ' +
+                        SP[x.e][0] +
+                        '. "There. Good as new, and nothing lost but the afternoon."',
+                      [{ label: 'To the bench', fn: bench }, { label: 'Thank you' }]
+                    );
+                  } else {
+                    api.save();
+                    say(0, 'It fizzles. The muddle sits there looking smug. "Again!" says ' + F + '.', [
+                      { label: 'Try again', fn: unweave },
+                      { label: 'Later' }
+                    ]);
+                  }
+                }
+              }))
+              .concat({ label: 'Not now' })
+          );
+        }
+        const brew = benchOpen
+          ? { label: 'Brew a draught at the bench (' + LAB_BREW + ' spill of a kind)', fn: bench }
+          : null;
+        const muddled = benchOpen && api.muddles().length ? [{ label: 'Unweave a muddle', fn: unweave }] : [];
         // a practical: cast at the dummy until it's landed PRAC_CASTS times (retakes free); then grant and go on
         const Y = year(api);
         function practical(e, cat, onPass) {
@@ -2103,6 +2210,13 @@
               return b;
             })
         );
+        // after graduation the Laboratory's field work is approved (js/explore_year.js, the sample trip)
+        const samples =
+          Year() && Year().samplesStage && mg(api) && mg(api).grad
+            ? Year().samplesStage(api) === 'done'
+              ? 'done'
+              : 'offer'
+            : '';
         const readAheadNote =
           ready.length && !pracs.length
             ? '\n\n"Been reading ahead, have you? ' +
@@ -2115,41 +2229,62 @@
             me +
             '! Still in one piece, I see." ' +
             F +
-            ' waves at the smoking chimney. "Bring me spill from Corvanthe, any kind, and I\'ll distil you a potion. Two pieces a bottle. The Statutes say I mustn\'t do anything more interesting with it, and I never do anything they say I mustn\'t." A pause. "Lately."' +
-            (s.stage >= 2
-              ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
-              : '') +
+            ' waves at the smoking chimney. ' +
+            (benchOpen
+              ? '"The bench is yours whenever you like: bring two pieces of spill of a kind and brew your own draught. Titration and the alembic, the real thing. I\'ll stand well back."'
+              : '"I\'d brew you potions, but the Statutes won\'t let me teach anyone the bench who hasn\'t done proper field work. The samples, you know. I never do anything they say I mustn\'t." A pause. "Lately."') +
+            (samples === 'offer'
+              ? '\n\n"And, oh! The field work is approved! Samples from Cindergate! Ask me, ask me."'
+              : s.stage >= 2 && !samples
+                ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
+                : '') +
             readAheadNote,
-          pracs.concat([brew], shard, [
-            {
-              label: 'Ask about spill',
-              fn: () =>
-                say(
-                  0,
-                  '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
-                  [brew]
-                )
-            }
-          ])
+          (samples === 'offer'
+            ? [{ label: 'The samples from Cindergate', fn: () => Year().samplesTalk(api, F) }]
+            : []
+          ).concat(
+            pracs,
+            brew ? [brew] : [],
+            muddled,
+            shard,
+            api.teachChoices ? api.teachChoices({ cleanse: true, who: F }) : [], // companions' lessons
+            [
+              {
+                label: 'Ask about spill',
+                fn: () =>
+                  say(
+                    0,
+                    '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
+                    brew ? [brew] : []
+                  )
+              }
+            ]
+          )
         );
         return;
       }
 
       case 'chaplain': {
         const C = nm('chaplain'),
-          hurt = api.hp() < api.maxHp();
+          me = api.hp() < api.maxHp(),
+          hurt = me || !!(api.partyHurt && api.partyHurt()); // you, a companion or a companion's guard
         say(
           0,
           C +
             ' is laying fresh flowers at the foot of the Memorial, one bunch at a time, reading the cards. "There\'s a card for every one of them, in the end." "Some years it takes a while."\n\n' +
-            (hurt
+            (me
               ? C + ' sees how you are standing. "You\'ve been hurt. Kneel a moment."'
-              : '"Go gently out there. And come back."'),
+              : hurt
+                ? C +
+                  ' looks past you at your companions. "Your friends have been hurt. Bring them here a moment."'
+                : '"Go gently out there. And come back."'),
           [
             {
-              label: hurt
+              label: me
                 ? 'Kneel and be healed (' + api.hp() + ' → ' + api.maxHp() + ' HP)'
-                : 'Light a candle',
+                : hurt
+                  ? 'Have your party healed'
+                  : 'Light a candle',
               fn: () => {
                 if (hurt) {
                   api.healFull();
@@ -2206,6 +2341,12 @@
                 api.toast('A potion, sealed with the University crest.');
               }
             },
+            buyRemedy(
+              api,
+              'remedyLesser',
+              MARKET_REMEDY,
+              'A Lesser remedy. "Slow," says the Widow, "but it mends for good. Not two at once, mind."'
+            ),
             { label: 'Look at her curiosities (staff heads)', fn: () => topperShop(n, api, 'curios') },
             { label: 'Not today' }
           ]

@@ -736,6 +736,7 @@
     "name": "TALONS",
     "title": "Wardens of Elfhome",
     "fighter": true,
+    "mageSight": 0.25,
     "trait": "ranged",
     "explore": true,
     "sprite": "sprites/forest/elf_talon.png",
@@ -1099,6 +1100,7 @@
     "name": "STILLMARK CAPTAIN",
     "title": "Captain of the Hale",
     "fighter": true,
+    "mageSight": 0.3,
     "trait": "shieldwall",
     "explore": true,
     "front": true,
@@ -1228,6 +1230,7 @@
   },
   "prefect": {
     "fighter": true,
+    "mageSight": 0.3,
     "explore": true,
     "front": true,
     "spells": [],

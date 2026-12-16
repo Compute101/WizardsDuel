@@ -360,7 +360,11 @@
         const ch = [
           {
             label: '🛏 Sleep in the Healing House (' + api.hp() + ' → ' + api.maxHp() + ' HP)',
-            disabled: api.hp() >= api.maxHp() && !woundsToMend(S) && !(api.sleepy && api.sleepy()),
+            disabled:
+              api.hp() >= api.maxHp() &&
+              !woundsToMend(S) &&
+              !(api.sleepy && api.sleepy()) &&
+              !(api.partyHurt && api.partyHurt()),
             fn: () => rest(n, api)
           }
         ];
