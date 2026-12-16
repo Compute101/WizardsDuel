@@ -378,7 +378,11 @@
         'You kept the watch, {name}, and the wood sang for it. I have not heard it sing like that in a hundred years. Thank you.',
       mine_2:
         'Durin’s Delve, a Hold of Renown. I am told this is high praise among dwarves. They hide it well.',
-      mine_3: 'A Wonder of the Anvilfells. Even I have heard of you now, and I do not listen to dwarves.'
+      mine_3: 'A Wonder of the Anvilfells. Even I have heard of you now, and I do not listen to dwarves.',
+      thessaly_return:
+        'The houses paid her to keep their secret, and she took it. A rotten tree can stand a long time, {name}. It still falls.',
+      thessaly_ledger: 'You told the truth, all of it, with her watching. That was not kind. It was right.',
+      thessaly_chair: 'Sold to the highest bidder. I hope the house you chose is worth what it knows.'
     },
     durin: {
       crew: 'Saw you break that crew. Clean work. Bit of a mess at the end, but clean.',
@@ -386,7 +390,12 @@
       forest_endures: 'You kept the trees standing, I hear. Good. Someone has to.',
       mine_2: 'A Hold of Renown. My name’s on that door now, and yours beside it. I’ll not forget it.',
       mine_3:
-        'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.'
+        'A Wonder of the Anvilfells! They’ll sing of that Delve when the mountain’s dust. Proud of you, wizard.',
+      thessaly_return:
+        'A debt hidden is a debt unpaid. That house is built on a lie, and the lie will want paying.',
+      thessaly_ledger:
+        'Every word, on the Exchange floor. My grandmother would have liked you. She liked honest ledgers.',
+      thessaly_chair: 'One house knows everything now. I’d not want to be the other two. Or you.'
     },
     thessaly: {
       graduate:
@@ -403,7 +412,11 @@
       mine_3:
         'A Wonder of the Anvilfells. Ashcombe built its fortune on that ore road. When the Thane chooses who to sell to, I want to be standing next to you.',
       ashgrove:
-        'Ashgrove sold his students and was caught. Selling people is an art, {name}. He was an amateur.'
+        'Ashgrove sold his students and was caught. Selling people is an art, {name}. He was an amateur.',
+      thessaly_return:
+        'My banner, on my Hill. I will never say thank you, {name}, so take this instead: I will never send you the bill.',
+      thessaly_ledger: 'You know what you did. So do I. Ask me again in a year whether it was right.',
+      thessaly_chair: 'Vellacourt under another house’s mark. A good price. I’ll learn to like it.'
     },
     partner: {
       graduate:
@@ -414,7 +427,12 @@
       mine_2: 'A Hold of Renown! Durin cried. He says it was coal dust. It was not coal dust.',
       mine_3: 'They’re carving your name into a mountain. An actual mountain.',
       ashgrove:
-        'Thank you. For talking me down. I’d have done it, you know. Opened that door for Clem. I still dream about it.'
+        'Thank you. For talking me down. I’d have done it, you know. Opened that door for Clem. I still dream about it.',
+      thessaly_return:
+        'So the houses paid to keep it quiet, and we let them. I know it got her house back, {name}. It still feels like a lie with a bow on.',
+      thessaly_ledger:
+        'You read it all out. On the Exchange floor! Her father and everything. That was the bravest thing I’ve seen, and she’ll never forgive you, and it was right.',
+      thessaly_chair: 'Sold to one house. Well. It’s Gilden. I suppose that’s how they do it here.'
     }
   };
 
@@ -529,8 +547,32 @@
       'Between you and me, I’ve a cousin in Varenne’s guard. Pays double. But who’d keep the lady alive? Not the lady.'
     ]
   };
+  // after Thessaly's quest (js/explore_thessaly.js): you paid their back wages yourself, or she paid and fined them
+  const GUARD_PAID = {
+    brask: [
+      'You paid me. Seven years, and you paid me. Anything you need, wizard. Anything. Except the lady’s purse; I still guard that.',
+      'I bought a shirt. A new one. Nobody has ever paid for one of my shirts before.',
+      'I rubbed out the tally. Felt strange. Lighter.'
+    ],
+    oddny: [
+      'You paid us out of your own purse. She’s furious. Best day of my life.',
+      'My cousin in Varenne’s guard heard what you did. He wants to work for you. I told him to get in line.',
+      'I’d take a bolt for you now, wizard. Not two. One.'
+    ]
+  };
+  const GUARD_FINED = {
+    brask: [
+      'She paid us. To the penny. Then fined us for familiarity. I’ve a column for fines now.',
+      'The fines column’s longer than the wages column. I’ve done the sums. I think I owe her.'
+    ],
+    oddny: [
+      'Paid in full, and fined in full. She says it balances. It does, which is the worst part.',
+      'She fined Brask for smiling when he got paid. He’s not smiled since. Saves money.'
+    ]
+  };
   function guardTalk(key, ctx) {
-    return fill(pick(GUARD_LINES[key] || GUARD_LINES.brask), { name: ctx.name, me: '' });
+    const set = ctx.wages === 'you' ? GUARD_PAID : ctx.wages === 'her' ? GUARD_FINED : GUARD_LINES;
+    return fill(pick(set[key] || GUARD_LINES[key] || GUARD_LINES.brask), { name: ctx.name, me: '' });
   }
   // ready for a lesson (docs/companion-growth-design.md, step 2): what they say first when you talk to them
   const READY = {

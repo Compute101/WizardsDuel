@@ -374,24 +374,32 @@ down keeps theirs.
 
 The user's call: three Albran companions weren't enough to leave replacements while two are busy, so Thessaly
 became the fourth.
-- **Joining:** at her chained gate on Gilden's Hill (`thessalyTalk` in `js/explore_gilden.js`): once any great
-  house's standing is Trusted (`THESS_JOIN` 6), she offers 🤝 Travel together: a wizard the houses let into
+- **Joining** (the user's rule: no companion just joins you): at her chained gate on Gilden's Hill
+  (`thessalyTalk` in `js/explore_gilden.js`): once any great house's standing is Trusted (`THESS_JOIN` 6), 🤝
+  Travel together gets her proposal: she rides on your next charter with her guards and a sealed chest, and
+  joins only if her ledger says you did well: guards kept whole, the chest unopened and unsold, the road cheap,
+  and the bribe to look away refused (`docs/gilden-design.md`, "The Vellacourt run"). A wizard the houses let into
   their counting-rooms is her way to find each house's crack and bring the Hill down, then build it back with her
   name on it. `quests.gilden.thessJoined`;
   from then on her roster figure at the gate is absent (`absent`) and she's a companion like the others. The
-  journal says when she wants a word. Her own quest (`docs/gilden-design.md`, "Thessaly") is still open.
+  journal says when she wants a word. Her own quest is built (`js/explore_thessaly.js`; `docs/gilden-design.md`, "Thessaly's quest: The Gilded Daughter").
 - **Homes:** her gate (`HOMES.gilden`, a fixed `tile` beside the chain, which `placeWaiting` now takes as well as
   a spawn) or the Wren's Nest.
 - **Her guards go with her** (the user's rule): Brask and Oddny are her bodyguard minions in every fight, as in a
-  duel (`bodyguards` in characters.json); they can fall in a fight but are always back on their feet for the
-  next, so they never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
+  duel (`bodyguards` in characters.json); they keep their wounds from fight to fight (the user's: no free
+  healing; she should keep them from getting hurt), are real soldiers as a companion's, 24 HP each biting for 3 (`compGuards`; the duel's
+  stay 3 HP biting 1; they never level up, so she's strong early and tails off), mend with the party at a night's sleep (a bed's 10%, so 3 a night) or in full at a healer (Canon Marrow and the Healing House heal whenever anyone in the party is hurt), or by a field dressing (5 HP for anyone, a fifth of a guard; 4–5 pennies each, sold in threes by Mother Agathe, Quarle and the wayside inns; given from their page in the satchel between fights, and only to fresh wounds: older ones wait for a rest), and one who falls is down, sitting fights out, till sleep puts HP
+  back. They never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
   `js/explore.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
   their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping
   one gets a grumble (`ExploreParty.guardTalk`, `GUARD_LINES`). In banter they count as present whenever she is
   (`updateBanter`), so her threads with them play even when she's your only companion.
-- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter) and **Control**, her own ability: her
-  abilities are all about manipulating people (the user's brief). Enthral and Spellbind to learn.
-- **Control** (`compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
+- **Kit** (`COMP_KITS`): Arcane and Water (a shipping house's daughter), inner and middle rings, and **Siren's
+  Veil** alone: she's no great mage on purpose, her guards make up for it, and she never learns the outer ring
+  (`maxRings` 2). Her abilities are all about manipulating people (the user's brief). Her path
+  (`docs/companion-growth-design.md`): Timberhide (shields her guards too), Siren's Song, Enthral, Cleanse,
+  Dark, Spellbind.
+- **Siren's Song** (id `control`, was Control; works on any foe seat, wizard or fighter; `compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
   `exploreWizardCfg` adds it for a `comp` seat that knows it). Arcane, Dispel, a curse, 3 mana at the middle
   ring, no upkeep (it lasts one turn). For the round after it lands, the foe's pick is hers (`controlledPick`
   in `js/game.js`, ahead of every AI in `elemAIChoose`): inner ring, it stands idle; middle, it swings its Attack
@@ -399,7 +407,54 @@ became the fourth.
   swings. With nobody of its own side left it stands idle. On the field the controlled foe goes for its own side
   (`teamChoose` keeps her pick, `planAI` and the engaged-blow swap aim at its side). A gold puppeteer's cross-bar
   and strings hang over it while it lasts (`controlled` in `drawWiz`); floats "🎭 Turns on its own side!" /
-  "Stands idle". Untuned: only she has it, and only in Explore.
+  "Stands idle".
+- **Strong early, tailing off late** (the user's brief): her guards never grow (soak 3, bite 1 whatever her
+  level), her levels add half the HP others' do (`compGrow` 0.5 in characters.json, read by `exploreWizardCfg`
+  and `allyMax`: 38, then 43 / 47 / 52 at Veteran / Elite / Champion, against Sylvara's 64 → 112), and her
+  tricks are for ordinary people: the song loses a ring of grip against an Elite or Champion fighter
+  (`CONTROL_RESIST`, `controlResist`), and a wizard or an Echo may see through it by mage sight, rolled when it
+  lands (it was a ring off for them too, until her path; a grip of 0 does nothing; the AI reaches for the ring that
+  still turns the foe, if she can afford it, and doesn't waste it on one she can't hold even from the outer
+  ring, `aiSigSensible`).
+  `node tools/companion_sim.js [fights]` measures Albra's companions by stage: your plain wizard and one
+  companion, knowing what they'd know then, against two fighters of that stage's level (Early recruits, Mid
+  Elites, Late Champions, and a strong Echo pair). Last run (300 fights a cell), party HP lost per fight and how
+  often the companion is struck down:
+
+  | Stage | Sylvara | Durin | Thessaly | Thessaly before |
+  |-------|---------|-------|----------|-----------------|
+  | Early | 19 | 20 | **13** | 13 |
+  | Mid | 14 | 14 | 23, 1% down | 14 |
+  | Late | 22 | 26 | 28, 8% down | 23 |
+  | Late, Echoes | wins 96% | 92% | 62%, 44% down | 75% |
+
+  Along her path (Veil only early, Timberhide and the song by Mid, Enthral and Cleanse by Late, never the outer
+  ring; 200 fights a cell): party HP lost Early 15, Mid 16, Late 26; against Echoes she wins 36% (67% struck
+  down), and against two wizards (a new stage) 16%, Sylvara 57%, Durin 46%. The figures in the table were
+  measured before that.
+
+  Early she's the best of them: foes go for her and her guards, and you come out almost untouched. From the
+  Elites on they cut through her guards and focus her, so she costs the party more and falls now and then.
+  Halving her growth did most of it; Control's resistance matters little (Control decides few fights either way;
+  it's cast about once in three early fights).
+- **Siren's Veil** (was Glamour; the user renamed it, as Glamour didn't sound like Water) (the user's: "makes opponents not target her if there's another viable target"; then "it should
+  last until dispelled and require upkeep, it's her version of ironskin"): her second ability, in her kit from
+  the start beside Control. A Water Protection buff (`compSpells`), untimed like the armour buffs: it lasts until
+  a Dispel strips it, and she pays the usual 1 mana a round to keep it up. Like a hide it has one strength: 2 mana
+  at any ring (`flatCost`, which `sigAtTier` reads). While it's up, a foe choosing whom to aim at looks past her
+  while anyone else on her side will do (`aimableFoes` in the AI's targeting, the ganging check and minions'
+  targets; `teamTarget` in field battles, where "viable" means in reach this round). It only steers the AI's
+  choice: a burst, a blast at every foe or a human's own aim still find her. The AI raises it when foes aimed at
+  her last round (`AI_VEIL`), only with an ally beside her and an income that carries the upkeep. Sim (300
+  fights a cell, party HP lost / struck down; `NOGLAM=1` leaves it out): Early 16, Mid 21 (1%), Late 30 (4%),
+  Echoes won 54% (49% down), against about 14 / 23 / 27 / 62% without it. It's up for about a quarter of foes'
+  choices and moves the blows onto you rather than saving the party HP, so her tailing off late stands.
+  **Mage sight** (the user's: "wizards and Echoes and other magical beings should have a chance to see through
+  it"): each foe rolls once a round to see through it (`seesThrough`): a seat's `mageSight`, else a wizard 35%,
+  an Echo or elemental 55%, anyone else never (`MAGE_SIGHT`); Aurelia (a seer) 70%, the Talons 25%, the
+  Stillmark captain and the Prefect (witch-finders) 30%. With it (300 fights a cell): Early 15, Mid 20 (2%),
+  Late 33 (8%), Echoes won 55% (47% down); a veiled Thessaly is aimed at 17% of the time, mostly by those who
+  saw through it or when nobody else is left.
 - **Talk** (rewritten to the user's brief): place lines (the houses she means to ruin, her guards), deeds (she
   may join before Finals, so she has `graduate` and `ashgrove` lines), waiting, ready-to-learn
   (`js/explore_party.js`); tastes (mercy −1, zeal 0; crews, the Delve's fame, the Heart slain, anything that

@@ -6401,6 +6401,33 @@ body.fb-on #puzzle-screen.active {
   height: 100%;
   background: linear-gradient(#d44, #912);
 }
+/* a remedy at work: a faint green ghost of what it still has to mend, behind the HP */
+#explore-screen .iv-hp i {
+  position: relative;
+}
+#explore-screen .iv-hp i u {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(110, 220, 130, 0.45);
+}
+#explore-screen .iv-hp i b {
+  position: relative;
+}
+#explore-screen .iv-chip.mend {
+  background: #2f6b3c;
+  color: #dcf5df;
+}
+#explore-screen .ex-hp u {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: rgba(120, 230, 140, 0.35);
+  box-shadow: inset -1px 0 0 rgba(170, 255, 180, 0.7);
+}
 #explore-screen .iv-none {
   width: 80px;
   height: 56px;
@@ -6478,6 +6505,11 @@ body.fb-on #puzzle-screen.active {
   font-style: normal;
   color: #e8c25a;
   letter-spacing: 1px;
+}
+#explore-screen .iv-dress {
+  font-size: 11px;
+  padding: 2px 9px;
+  min-height: 0;
 }
 #explore-screen .iv-doll {
   display: grid;

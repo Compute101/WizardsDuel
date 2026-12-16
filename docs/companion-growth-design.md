@@ -47,6 +47,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
 |---|---|---|---|
 | **Sylvara** | Earth and Air; **Regen** (heal) | her path of six lessons (below); Ice, Lightning, Arcane only from a teacher, at a high price | Fire, Dark |
 | **Durin** | Earth and Fire (the forge); **Bedrock** | his path of six lessons (below); the rest only from a teacher, at a high price | Lightning, Air |
+| **Thessaly** | Arcane and Water, inner and middle rings; **Siren's Veil** only | her path of six lessons (below) | the outer ring, ever |
 | **Wil / Nell** | their own element (your barred one) and one elective, inner and middle rings; **Spellfist** (below) | their path of six lessons (below) | their own barred element (your home one) |
 | **Mainland companions** | the same rule: two elements, one ability (set aside for now: the Albran ones first) | as above | their bans |
 
@@ -61,6 +62,18 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     player's choice, or Cleanse.
   - **Durin's path** (decided): 1 Stonehide, 2 Rockfall, 3 Stonesoul, 4 outer rings, 5 Water or Ice, 6 Cleanse or
     Arcane. Dark only from a teacher.
+  - **Thessaly's path** (the user's, December 2026; she's no great mage on purpose, her guards make up for it,
+    and she never learns the outer ring, `maxRings` 2): 1 **Timberhide** (her own hide, `compSkin` in
+    characters.json: soaks 10 on herself for 3 mana and its upkeep, and puts a bark of 10 on each of her two
+    guards too, for selfish reasons: a blow at a guard comes out of its own bark first, `barkOf` / `barkTakes` in
+    `js/game.js`; a shared pool of 30 was tried and was stronger, and the user chose separate barks),
+    2 **Siren's Song** (was Control, id `control`: any foe seat, wizard or fighter, not only minions; a seasoned
+    fighter, Elite or Champion, takes a ring off its grip, and a wizard or an Echo may see through it by mage
+    sight, rolled when it lands, as with her Veil), 3 **Enthral** (her answer to wizards who see through the
+    song: the AI puts itself in the foe's shoes, asks the foe's own AI what it would pick eight times and blends
+    that with the usual pressures, `enthralRead`, `ENTHRAL_READ`; companions only, so duels are untouched),
+    4 Cleanse, 5 the Dark element, 6 Spellbind. Kept as `path` on `COMP_KITS.thessaly`; the readiness toast names
+    the next lesson on it (`nextOnPath`).
   - **Wil / Nell's path** (agreed; they had no signatures, so these are new, built round a brawler
     from the Boxing Club with a sister lost in the Wound, and working in whatever element is theirs): 1 **Stand
     By Me** (Protection: a ward on an ally, and they Guard that ally the same round), 2 Steelhide, 3 outer rings,
@@ -203,8 +216,8 @@ Champion 6; `lessonLevel`, for step 3 to call); fights won still count (`wins`) 
 Mainland's companions keep `COMPANION_WINS`.
 
 **Step 3 (December 2026): taking lessons.** In `js/explore.js` ("Lessons"). Each companion's path is `PATHS`
-(Sylvara, Durin, Wil / Nell as decided; **Thessaly**, who joined since, suggested ❓: 1 Enthral, 2 Arcane Weave,
-3 outer rings, 4 Spellbind, 5 an element of the player's choice, 6 Cleanse); a step with more than one lesson is the
+(Sylvara, Durin, Wil / Nell as decided; **Thessaly** as agreed with the user: 1 Timberhide, 2 Siren's Song, 3 Enthral, 4 Cleanse,
+5 Dark, 6 Spellbind, and never the outer rings, `maxRings` 2, which `lessonOk` honours); a step with more than one lesson is the
 player's choice, and a step whose spell isn't built yet (Stand By Me, Clemency's Tide) is passed over until it is
 (`nextStep`, `lessonOk`). A ready companion's talk offers **Study X at <their home>** (self-taught, free, the next
 step only, `lessonChoices`); the teachers offer **Teach <name> X** to every ready companion with you who's allowed
@@ -270,3 +283,14 @@ takes a Damage sector they haven't learnt (`loadoutItems`) and their own element
 battlescape it reaches only a foe next to them (`melee`, `reachOf` in `js/field_battle.js`). Against a plain
 Attack (5, free) it's +8 magic for 2 mana; against a Lesser strike (8 for 3 mana) it's +5 physical for a mana
 less, but only at arm's length. Numbers to tune with the rest.
+
+**Thessaly's path (December 2026).** `COMP_KITS.thessaly` = Arcane and Water, Siren's Veil only, `maxRings` 2
+(`compMagic` caps the rings and trims a save made before it back to the kit while no lesson is taken),
+`path` as above. Timberhide is `compSkin` on her characters.json entry, put on a companion seat by
+`exploreWizardCfg` (`cfg.comp`) and gated by `known.skin` like any hide. `node tools/companion_sim.js 200`
+(her path by stage, and a new Late (Wizards) stage against Malachar and Cinder): party HP lost Early 15 (as
+before), Mid 16 (Sylvara 12, Durin 15), Late 26 (25, 27); against Echoes she wins 36% (Sylvara 98%, Durin 94%),
+against two wizards 16% (57%, 46%). In Mid she casts Timberhide about 3 times a fight and its bark breaks about
+1.5 times. Enthral's read called the foe's pick 69% of the time against wizards (63% without it) and 35% against
+Echoes (30%). Siren's Song is seen through about 1 time in 3 against Echoes and wizards.
+
