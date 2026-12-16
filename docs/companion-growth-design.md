@@ -225,3 +225,16 @@ before), Mid 16 (Sylvara 12, Durin 15), Late 26 (25, 27); against Echoes she win
 against two wizards 16% (57%, 46%). In Mid she casts Timberhide about 3 times a fight and its bark breaks about
 1.5 times. Enthral's read called the foe's pick 69% of the time against wizards (63% without it) and 35% against
 Echoes (30%). Siren's Song is seen through about 1 time in 3 against Echoes and wizards.
+
+**Step 3, the first part (December 2026): self-taught lessons.** A companion with a set `path` (only Thessaly
+so far) who's ready offers 📖 Go and study <the next lesson> when you talk to them: the XP is spent, they go to
+their own home (`homesOf(al)[0]`) to study, and `al.study` = `{step, name, from, real}`. It's done once
+`STUDY.days` (7) game days and `STUDY.realMs` (a real day) have both passed: game time is a new running
+counter, `elapsed` (game minutes since the save began, saved; the clock, sleep, travel and a story's
+`setClock` all add to it). Meanwhile the satchel lists them as "Studying … : n more days, and about h hours of
+real time to go", Bring along is off and talking to them says not to disturb them; once done, talking to them
+or Bring along learns it (`finishStudy`: the hide, Cleanse, an element or a spell into `magic`, `lessons` +1,
+`lessonLevel`). `api.compKnows(key, id)` asks what a companion knows (Thessaly's quest's gates). Tests:
+`Explore._xp(key, n)`, `Explore._study(key)` (ends a study now), `Explore._elapsed()`. Not built yet:
+teachers (every lesson on a path is self-taught for now, Cleanse and Dark included), lessons for Sylvara and
+Durin (no `path`), teaching each other.

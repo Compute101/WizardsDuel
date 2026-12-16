@@ -379,7 +379,7 @@ became the fourth.
   their counting-rooms is her way to find each house's crack and bring the Hill down, then build it back with her
   name on it. `quests.gilden.thessJoined`;
   from then on her roster figure at the gate is absent (`absent`) and she's a companion like the others. The
-  journal says when she wants a word. Her own quest is designed, not built (`docs/gilden-design.md`, "Thessaly's quest: The Gilded Daughter").
+  journal says when she wants a word. Her own quest is built (`js/explore_thessaly.js`; `docs/gilden-design.md`, "Thessaly's quest: The Gilded Daughter").
 - **Homes:** her gate (`HOMES.gilden`, a fixed `tile` beside the chain, which `placeWaiting` now takes as well as
   a spawn) or the Wren's Nest.
 - **Her guards go with her** (the user's rule): Brask and Oddny are her bodyguard minions in every fight, as in a
