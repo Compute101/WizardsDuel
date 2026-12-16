@@ -110,9 +110,17 @@ The user's worry is right: if the wood on the map follows the minigame, a second
 
 Gilden's airships need keels of light, strong wood, and the best is the Moriquende's old growth (galewood: the
 heartwood of trees that grew where the wind never stops, near the ancient trees). **House Quarrender** (the
-gnomes, airships, the Skyport) has hired a felling crew from the Wildwood, west of the wood: orc woodcutters, a
-goblin warren paid in iron, and a gnome surveyor, Pellinor Gusk, with a licence from the Charterhouse that the
-elves have never heard of. They come in through the parts of the wood your year left weakest.
+gnomes, airships, the Skyport) has hired a felling crew: orc axemen from the Harrow's roving bands (paid in
+Gilden silver), a goblin warren they bought with iron once inside, and a gnome surveyor, Pellinor Gusk, with a
+licence from the Charterhouse that the elves have never heard of. They come **from the east, up the West Road**
+(the way the year's orcs came, and the way the timber will go: east to Wrenford, then down the Ore Road to
+Gilden), and cut across the wood through the parts your year left weakest, making for its **western edge**,
+where the best galewood grows in the sea wind off the Sunset Ocean.
+
+**Which way is which** (so the story stays straight): the Moriquende sits between Wrenford (east) and the
+Wildwood (west, the wild forest with no Warden; `docs/world-design.md`, "The wider world"). People, axes and
+money come **from the east**; the danger that wakes in Act II comes **from the west**. The crew are fellers,
+not refugees: they came for the trees.
 
 It ties the Moriquende to Gilden's trade (Thessaly has opinions, and will try to sell the licence back to
 Quarrender), and it's Sylvara's subject: patience against haste, what lives against what sells.
@@ -128,10 +136,10 @@ Sylvara's path is Entangle, Oakhide, Vine Whip, the outer rings, Water, then any
   Whip is her answer to blades.
 - **Act III** waits for **the outer rings** (her fourth): the Briar Queen is the strongest foe in either quest.
 
-**Upping the ante** (the user's): the felling crew is only the first threat. They weren't greedy so much as
-driven: something in the Wildwood pushed Grunna's people east, and felling the galewood nearest the wood's west
-edge has broken the last thing holding it back. Act II ends with the crew's camp overrun, and Act III is the
-real danger.
+**Upping the ante** (the user's): the felling crew is only the first threat. The galewood on the wood's
+western edge isn't just good timber: its roots are the last thing holding back what lives in the Wildwood
+beyond. The crew's felling breaks that, without anyone meaning it to. Act II ends with the crew's camp overrun
+by the briar, and Act III is the real danger.
 
 ### Act I: The Living Wood
 
@@ -148,11 +156,11 @@ real danger.
    Fight them (a field battle at the warren mouth), or bargain: goblins can be bought, and the crew pays them in
    iron you could out-pay.
 
-### Act II: The Felling Camp (the Wildwood edge)
+### Act II: The Felling Camp (the wood's western edge)
 
-A map off the living wood's west edge (a normal generator): the crew's camp, sawpits, a timber slide down to a
-river, the surveyor's tent and an orc chieftain, **Grunna Barkcleaver**, who isn't evil: her people were paid
-in good Gilden silver for trees no one seemed to own.
+A map of its own in one of the western hexes, where the wood meets the Wildwood (a normal generator): the crew's camp, sawpits, a timber slide down to a
+river, the surveyor's tent and an orc chieftain, **Grunna Barkcleaver**, who isn't evil: her band were paid
+in good Gilden silver for trees no one seemed to own, and the Harrow has nothing left worth felling.
 
 Three ways to stop the felling, any one will do:
 - **Fight** the camp (a field battle: woodcutters, goblins and the surveyor's clockwork guard).
@@ -162,9 +170,9 @@ Three ways to stop the felling, any one will do:
 - **Sylvara's way:** by night, Entangle the timber slide and Vine Whip the sawpit ropes, so the felled galewood
   slides into the river and away (dialog beats, like Thessaly's break-ins).
 
-**The turn.** However it goes, Grunna tells you why her people came east at all: "We didn't come for trees,
-little wizard. We came away from them." Something in the Wildwood walks with the briars, and her clan's old
-steading is under thorns. That night the camp is overrun: thorns burst out of the felled galewood's stumps, and
+**The turn.** However it goes, the stumps of the westernmost galewood have been bleeding sap all week, and the
+Seers on the west side have seen the Wildwood move. Sylvara knows what it means before anyone else: "Those
+trees were holding something. We have let it go." That night the camp is overrun: thorns burst out of the felled galewood's stumps, and
 briar-things (thornlings: goblin-sized, fast; a briar-hulk: slow, huge, roots you) come for everyone. A
 three-way field battle becomes one side: you, the crew and Grunna against the briar. Survivors (Grunna
 among them, if you treated her fairly) flee into the living wood.
@@ -189,7 +197,7 @@ Moriquende, so it never punishes you for being elsewhere; it only moves while yo
 
 1. **Rally the wood.** The things your year left alive are your allies now, and how you played the year shows:
    - **The Varg** (if a pack stands): Hrothna's pack fights in the last battle and scouts the briar's fronts.
-   - **Grunna's clan** (if you treated her fairly in Act II): orc axes, the only thing briar-hulks fear.
+   - **Grunna's band** (if you treated her fairly in Act II): orc axes, the only thing briar-hulks fear.
    - **The goblins** (if a warren stands and you bargained): they know the Wildwood's tunnels, a way in that
      skips one briar front.
    - **The Talons** and Seers from your sentry posts: a ranged seat each.
@@ -208,12 +216,14 @@ Moriquende, so it never punishes you for being elsewhere; it only moves while yo
 | Ending | What you do | Result | Regard |
 |---|---|---|---|
 | **The Unbinding** | Sylvara and you cut Ysbail free of the roots (a ritual cast while the briar fights back) | she lives, old and frail, and comes to Elfhome to rest; the Briar withers; the lost hexes slowly green (painted back over game weeks); the Wildwood opens on the world map, its tribes free to come home | Sylvara Devoted |
-| **The Wildwood Burns** | burn the heart grove | the Briar dies with Ysbail; the Wildwood is ash for a generation, the lost Moriquende hexes stay scarred; Grunna's clan can go home to nothing | Sylvara Bitter (−2), Durin +1 ("Fire's honest work"), Thessaly +1 |
-| **A New Warden** | let Sylvara take Ysbail's binding, so the Briar becomes hers to hold back | the Briar stops where it stands; Sylvara stays at the Wildwood's edge: she leaves your party for good unless you go there (a waiting home of her own), and her lines grow stranger | Sylvara Warm; the companion lost is the price |
+| **The Wildwood Burns** | burn the heart grove | the Briar dies with Ysbail; the Wildwood is ash for a generation, the lost Moriquende hexes stay scarred; Grunna's band go back to the Harrow | Sylvara Bitter (−2), Durin +1 ("Fire's honest work"), Thessaly +1 |
+| **Bound Anew** | bind Ysbail again, this time not alone: the Wildwood's tribes (the Varg you rallied, Grunna's band, the goblins) settle on its edge as her check, the way the year's balance worked | the Briar draws back to the Wildwood and stays there, a dangerous neighbour (a hook for later); the lost hexes stay scarred but stop spreading; Grunna's band stay as the wood's foresters | Sylvara Warm ("Balance is not peace. It will do.") |
+
+**Sylvara never leaves** (the user's rule: she's a key character). No ending costs her as a companion.
 
 Before the ending, the felling crew's question comes back: with the galewood gone, will Quarrender still buy?
-After the Unbinding or a New Warden, the **Deadfall Licence** can be struck at the Charterhouse (Quarrender buys
-only fallen galewood under the Warden's mark, Grunna's clan become paid foresters; Quarrender +1, Thessaly +2).
+After the Unbinding or Bound Anew, the **Deadfall Licence** can be struck at the Charterhouse (Quarrender buys
+only fallen galewood under the Warden's mark, Grunna's band become paid foresters; Quarrender +1, Thessaly +2).
 
 Sylvara's reward: a seventh lesson on her path, **Rootsong** (a ritual that heals the party over three rounds
 while she can't move, as she tended the ancient trees), and a galewood staff topper.
@@ -302,12 +312,18 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 3. **Durin's quest:** the grudge story, as above.
 4. **The walkable Delve:** one map per layer.
 5. **A third quest** (Wil / Nell's): left for now.
-6. **The Moriquende's maps** (the user's plan): every hex a Wrenford-sized map from a preset for its terrain, with
+6. **Sylvara stays:** no ending takes her out of the party (A New Warden, which did, became Bound Anew).
+7. **The Moriquende's maps** (the user's plan): every hex a Wrenford-sized map from a preset for its terrain, with
    the year's features painted on, so little is stored.
 
 ## Still open
 
+- **The year's orcs' reason** (the minigame's lore, not its rules): they arrive from the east, which still
+  fits. Today Sylvara's greeting says "the orcs the Unweaving drove out of the east" (`js/explore_elfhome.js`,
+  and `docs/forest-design.md`'s lore hook says they were driven west from round Corvanthe), which the user
+  found odd. Proposed: they're **roving bands from the Harrow** (the orc-plagued lowlands, `docs/world-design.md`)
+  come west for the wood's game and timber. That's one line of Sylvara's and one of the design doc; the
+  minigame itself needs no change.
+
 - Can the Talons lead you along their paths between visited sentry posts, or do you always walk hex to hex?
 - How many days a hex the Briar takes (proposed: one hex every 3 game days, only while you're in the wood).
-- Whether A New Warden (Sylvara staying behind) is too harsh a price; it could instead keep her in the party
-  with a stranger voice.
