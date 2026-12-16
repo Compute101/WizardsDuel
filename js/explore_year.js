@@ -2122,7 +2122,7 @@
           }
         : {
             square:
-              '"It smells of a forge that\'s been cold for thirty years," ' +
+              '"It smells of a forge that\'s been cold for fifteen years," ' +
               P +
               ' says quietly. "And it\'s still warm. How is it still warm?"',
             rest: '"Did you see their faces? Before they came at us. They looked like they were waiting for somebody."',
@@ -2206,7 +2206,7 @@
         title(n, api),
         st === 'muster'
           ? P +
-              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Thirty years ago. Not her, I mean. Her Echo. Never mind."'
+              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Fifteen years ago. Not her, I mean. Her Echo. Never mind."'
           : '"Later, ' + me + '."',
         []
       );
@@ -2655,7 +2655,7 @@
           api.dialog(
             'Cindergate',
             labName(api) +
-              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Thirty years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
+              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Fifteen years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
             []
           ),
         700
@@ -2737,7 +2737,7 @@
     if (k === 'echo') {
       api.dialog(
         'The Chapel of the Hearth',
-        'On the Chapel\'s steps something is kneeling, as it has knelt for thirty years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
+        'On the Chapel\'s steps something is kneeling, as it has knelt for fifteen years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
           F +
           ' whispers, unscrewing a jar. "Bottled fresh, it keeps its temper: the dealers pay double for that. So: make it fresh, and I\'ll be quick."',
         [{ label: 'Fight', fn: () => samplesFight(api) }, again]

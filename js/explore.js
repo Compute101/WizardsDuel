@@ -916,8 +916,8 @@
   // time *and* a day of real time (the user's: both, so seven nights' sleep in a row can't skip it), and waits
   // where they studied till you come for them; no calling them back early. Self-taught: free, at their own home,
   // only the next lesson on their path. From a teacher (the lecturers in their college rooms for elements, the
-  // Master of the Schools for the outer rings, Fizzwick for Cleanse): any lesson they're allowed, paid for, at
-  // Wrenford. Every lesson costs its XP and counts toward their level.
+  // Master of the Schools for the outer rings, Fizzwick for Cleanse, at Wrenford; Essyllt at Elfhome for Cleanse
+  // and Water; Anvilmoot's runesmith for the hide and Earth): any lesson they're allowed, paid for, taken there. Every lesson costs its XP and counts toward their level.
   const STUDY_DAYS = 7;
   const STUDY_REAL_MS = 24 * 60 * 60 * 1000;
   // what a teacher charges (placeholders): a lesson on their path, and one off it (the high price)
@@ -1323,20 +1323,44 @@
       }
     ];
   }
-  // a teacher's offer (api.teachChoices): what they teach (an element, the outer rings or Cleanse) to each
-  // companion with you who's ready, allowed and doesn't know it
+  // a teacher's offer (api.teachChoices): what they teach to each companion with you who's ready, allowed and
+  // doesn't know it. `t`: {who, elem | rings | cleanse | skin, or teaches: [{kind, id}…], at: a HOMES key where
+  // the lesson's taken, default Wrenford}. Essyllt teaches at Elfhome, Anvilmoot's runesmith at Anvilmoot.
   function teachChoices(t) {
-    const o = t.elem ? { kind: 'elem', id: t.elem } : t.rings ? { kind: 'rings' } : { kind: 'cleanse' };
-    return allies
-      .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
-      .map(al => {
-        const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
-        return {
-          label: 'Teach ' + al.name + ' ' + lessonName(al, o) + ' (' + Money.short(fee) + ')',
-          disabled: purse < fee,
-          fn: () => startStudy(al, o, 'wrenford', t.who, fee)
-        };
-      });
+    const list = t.teaches
+      ? t.teaches
+      : [
+          t.elem
+            ? { kind: 'elem', id: t.elem }
+            : t.rings
+              ? { kind: 'rings' }
+              : t.skin
+                ? { kind: 'skin' }
+                : { kind: 'cleanse' }
+        ];
+    const at = HOMES[t.at] ? t.at : 'wrenford',
+      out = [];
+    list.forEach(o =>
+      allies
+        .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
+        .forEach(al => {
+          const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
+          out.push({
+            label:
+              'Teach ' +
+              al.name +
+              ' ' +
+              lessonName(al, o) +
+              (onPath(al, o) ? ' ★' : '') +
+              ' (' +
+              Money.short(fee) +
+              ')',
+            disabled: purse < fee,
+            fn: () => startStudy(al, o, at, t.who, fee)
+          });
+        })
+    );
+    return out;
   }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party

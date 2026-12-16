@@ -361,7 +361,9 @@ module.exports = function anvilmoot(rects) {
     { role: 'am_rider', x: 18.2 * T, y: 34 * T },
     // Varg traders up from Varg's Delve, at the ore market inside the loop
     { role: 'am_varg_ore', x: 26.4 * T, y: 21.2 * T },
-    { role: 'am_varg_coal', x: 26.4 * T, y: 24.2 * T }
+    { role: 'am_varg_coal', x: 26.4 * T, y: 24.2 * T },
+    // the runesmith, by the smithy inside the loop (teaches companions the hide and Earth)
+    { role: 'am_runesmith', x: 32.2 * T, y: 22.8 * T }
   ];
   m.safe = 1;
   // hold-folk on the streets for bustle (STROLL_FOLK.dwarf in js/explore.js): miners, guards, merchants…

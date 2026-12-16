@@ -369,6 +369,16 @@
           }
         ];
         if (S && !S.over) ch.push(watch);
+        // she teaches companions too (docs/companion-growth-design.md): Cleanse and Water, the healers' waters,
+        // studied here at Elfhome for a week and a real day
+        if (api.teachChoices)
+          ch.push(
+            ...api.teachChoices({
+              who: 'Essyllt',
+              at: 'elfhome',
+              teaches: [{ kind: 'cleanse' }, { kind: 'elem', id: 'water' }]
+            })
+          );
         const hurt = S && !S.over ? S.elves.filter(e => e.wounded).length : 0;
         say(intro + (hurt ? ' "' + hurt + ' in my beds this week. I\'m doing what I can."' : ''), ch);
         return;

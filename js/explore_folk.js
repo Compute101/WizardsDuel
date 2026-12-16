@@ -476,6 +476,25 @@
         '"Ponies are for Coldforge." She sniffs. "They\'ve got the sea. We\'ve got these."'
       ]
     },
+    // the hold's runesmith at the forge by the ore market: teaches companions the hide and Earth magic, taken at
+    // Anvilmoot (`teaches`, `teachAt`, read by townTalk → api.teachChoices; docs/companion-growth-design.md).
+    // `ph`: Torvi's sprite stands in until the runesmith's own art is at the file js/placeholders.js names.
+    am_runesmith: {
+      kind: 'local',
+      title: 'The Runesmith of Anvilmoot',
+      name: 'Airkead Innal',
+      ph: true,
+      sprite: 'sprites/folk/hm_smith.png',
+      face: 'hm_smith',
+      scale: 0.72,
+      teaches: [{ kind: 'skin' }, { kind: 'elem', id: 'earth' }],
+      teachAt: 'anvilmoot',
+      lines: [
+        'A white-bearded dwarf with silver wire wound round his fingers taps a chisel along a plate of iron, and the groove he leaves glows faintly blue before it fades. "Airkead Innal. Runesmith to the hold. Silver, my name means. Most of what I do is waiting for it to cool."',
+        '"A rune is a word the stone agrees to keep. You cut it, you sing it, and if you\'ve cut it true the stone holds it for a thousand years." He blows dust off the plate. "If you\'ve cut it badly, it holds it for a week and then tells everyone."',
+        '"Your companions want a hide? I teach it the old way: you learn to be stone for as long as a blow takes. A week of it and they\'ll shrug off an axe." A sniff. "Or Earth magic, if they\'ve never had it. The mountain\'s a patient teacher. So am I. Neither of us is cheap."'
+      ]
+    },
     // Varg traders from Varg's Delve, the mining town below Anvilmoot (docs/world-design.md, "The wider world"):
     // they sell the hold its charcoal and buy its ore at the ore market. `ph`: still stand-ins (Gunnulf's and
     // Hrafna's sprites from Hollowmere) until their own art is at the file js/placeholders.js names.
@@ -631,6 +650,8 @@
       if (d) ch.push(d);
     }
     if (F.shop) ch.push({ label: 'Look at her staff heads', fn: () => topperShop(n, api, F.shop) });
+    if (F.teaches && api.teachChoices)
+      ch.push(...api.teachChoices({ who: F.name, at: F.teachAt, teaches: F.teaches })); // companions' lessons
     if (n.role === 'hm_smith') {
       const mq = api.quest('mine');
       ch.unshift({

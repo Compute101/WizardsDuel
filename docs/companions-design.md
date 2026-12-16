@@ -163,7 +163,8 @@ and `js/companion_talk.js` should pass these.
 ### 6. Their own quests (later)
 
 One short quest each, unlocked by regard: Sylvara's (the Wildwood west of the Moriquende), Durin's (the Ledger of
-Grudges), Wil / Nell's (Clemency, their sister in the Wound), and the Mainland ones below. They're also the reason
+Grudges), Wil / Nell's (Clemency, their sister in the Wound; planned in `docs/clemency-design.md`, The Slow Way),
+and the Mainland ones below. They're also the reason
 everyone comes to Corvanthe at the end.
 
 ## The Front Lines: your ending decides your companion
