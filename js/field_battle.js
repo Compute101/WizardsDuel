@@ -220,6 +220,11 @@
       if (u.cfg.trait === 'echo' && a.act === 'attack') return ECHO_R;
       return 1; // fists, swords and grapples: next to them
     }
+    // a melee spell (Spellfist, `melee` on the signature): next to them too
+    if (a.sig && typeof sigById === 'function') {
+      const sp = sigById(u.who, a.sig);
+      if (sp && sp.el && sp.el.melee) return 1;
+    }
     return SPELL_R;
   }
   function canHit(u, a, tgt, fromX, fromY) {
@@ -265,7 +270,7 @@
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
       if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
       // a belt of draughts (Explore's backpack and belts): only where wounds carry, so never in a spar
-      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink } : {};
+      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink, heals: u.heals } : {};
       return { key: u.key, team: u.team, hp: u.hp, cfg, carry, ...belt };
     });
     B = {
@@ -468,6 +473,12 @@
         return baseX(w);
       },
       seatOf: seatOfAt,
+      // Stand By Me only guards a friend you're standing next to (guardianOf in js/game.js)
+      near: (a, b) => {
+        const p = unitOf(a),
+          q = unitOf(b);
+        return !!(p && q && cheb(p.tx, p.ty, q.tx, q.ty) <= 1);
+      },
       // the duel has one floor; the map has one for each fighter: the one it last asked about
       feetY: () => {
         const u = unitOf(lastSeat) || hero();
@@ -748,6 +759,10 @@
         .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
       else if (near) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, near.tx, near.ty) - 1) + t.d * 0.1);
+      // Stand By Me: step in beside the friend it guards
+      const sbm = a.sig && a.ally && a.ally !== u.who && sigById(u.who, a.sig);
+      const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
+      if (mate) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, mate.tx, mate.ty) - 1) * 2 + t.d * 0.1);
       if (a.ally && a.ally !== u.who) {
         const al = unitOf(a.ally);
         if (!al || dist((pick || u).x, (pick || u).y, al.tx, al.ty) > SPELL_R) a.ally = u.who;
@@ -890,6 +905,30 @@
       }
     }
     if (!best || bs < 1 || Math.random() > TEAM_AI.guardAlly) return null;
+    // Stand By Me (Wil / Nell): a ward on them and a guard beside them, when blows are what's coming
+    const sbm = sigSpells(w, 'protect').find(sp => sp.el.standBy);
+    const blows = B.units.some(
+      f =>
+        !f.out &&
+        f.team !== u.team &&
+        f.cfg.trait !== 'echo' && // an Echo's blow is a spell: the guard does nothing against it
+        physThreat(f.who) >= 0.35 &&
+        dist(f.tx, f.ty, best.tx, best.ty) <= MOVE + 1.5
+    );
+    if (sbm && blows && dist(u.tx, u.ty, best.tx, best.ty) <= MOVE + 1.5) {
+      const tier = [2, 3, 1].find(t => !sigBlocked(w, sbm, t));
+      if (tier)
+        return {
+          type: 'el',
+          cat: 'protect',
+          elem: sbm.el.elem,
+          tier,
+          sig: sbm.id,
+          ok: Math.random() < (aiDifficulty === 'easy' ? 0.78 : 0.9),
+          ally: best.who,
+          target: foesOf(w)[0] || w
+        };
+    }
     // a plain ward in an element the foes can't unravel if there is one, at the best ring it can pay for
     const els = ELEMENTS.map(e => e.id).filter(
       e => !slotAt(w, 'protect', e) && !elemForbidden(w, e, 'protect')
@@ -999,6 +1038,25 @@
       u.track = [{ x: u.tx, y: u.ty }];
       u.engaged = null;
     }
+    // Blows at close quarters (the user's rules): a foe already next to the one it Attacks or Grapples this
+    // round can't be dodged by stepping away. An Attack lands as they go (`a.struck`: movesDone keeps it,
+    // wherever they end up), and they still move; a Grapple holds them where they stand (⚔ Caught). Bows,
+    // blasts and spells do neither: you can still move out of their reach.
+    for (const u of live) u.caught = null;
+    for (const f of live) {
+      const a = gs.pending[f.who];
+      if (!a) continue;
+      a.struck = false;
+      if (!a.act || a.act === 'guard' || a.minion != null || reachOf(f, a) > 1) continue;
+      const t = unitOf(a.target);
+      if (!t || t.out || t === f || (t.team === f.team && !a.controlled)) continue;
+      if (cheb(f.tx, f.ty, t.tx, t.ty) > 1) continue;
+      if (a.act === 'grapple') {
+        path.delete(t);
+        t.caught = t.caught || f;
+        t.engaged = t.engaged || f;
+      } else a.struck = true;
+    }
     const at = (x, y) => [...pos.entries()].find(([, p]) => p.x === x && p.y === y);
     for (let step = 0; step < MOVE; step++) {
       let movers = [...path.keys()].filter(u => path.get(u).length > step);
@@ -1058,16 +1116,18 @@
       u.tx = u.planTile.x;
       u.ty = u.planTile.y;
       u.track = null;
-      if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
+      if (u.caught) float(u.who, '⚔ Caught', '#ffcf6a');
+      else if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
       else if (u.blocked) float(u.who, '⛔ Blocked', '#c8c0b0');
       u.blocked = null;
+      u.caught = null;
     }
     faceFoes();
     senseTraps();
     // a blade whose foe got away swings at whoever is in its face instead (engaged first)
     for (const u of B.units) {
       const a = !u.out && gs.pending[u.who];
-      if (!a || !a.act || a.act === 'guard' || reachOf(u, a) > 1) continue;
+      if (!a || !a.act || a.act === 'guard' || a.struck || reachOf(u, a) > 1) continue;
       const t = unitOf(a.target);
       if (t && !t.out && cheb(u.tx, u.ty, t.tx, t.ty) <= 1) continue;
       const near = B.units.filter(
@@ -1091,7 +1151,7 @@
       if (!a) continue;
       if (needsTarget(u.who, a)) {
         const t = unitOf(a.target);
-        if (t && !t.out && !canHit(u, a, t)) {
+        if (t && !t.out && !a.struck && !canHit(u, a, t)) {
           B.whiffs.push({
             who: u.who,
             t: a.act ? '💨 Out of reach' : '🚫 No clear shot',
@@ -2147,7 +2207,7 @@
         dis: !canDrink(w),
         title:
           'A draught from your belt: Guard and drink (+' +
-          Math.round(BELT.heal * 100) +
+          Math.round(((gs[w].beltHeals && gs[w].beltHeals[0]) || BELT.heal) * 100) +
           '% HP, for this fight)'
       });
     s += `</div>`;
@@ -2217,7 +2277,7 @@
           MOVE +
           " tiles (tap a blue tile; a red dot means a foe is in spell reach from there, a dashed red edge that your move ends next to a foe), and pick off the duel's wheel (a Strike, Ward or Dispel, its ring, or the free Action in the middle) or Meditate, cast it, then tap who it's aimed at. Everyone else picks in secret too.\n\n" +
           "• The picks are revealed together, everyone moves at once, then the picks play out in the duel's order: wards, then dispels, then strikes.\n\n" +
-          "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
+          "• Nobody walks through anybody. Step next to a foe and you both stop there (zone of control, ⚔ Engaged): a blade then swings at whoever it's facing. A foe already next to you can't be dodged by stepping away: their Attack still hits you as you go, and a Grapple holds you where you stand (⚔ Caught). Bows and spells do neither, so you can still move out of their reach. Two fighters wanting the same tile, or each other's, are ⛔ Blocked.\n\n" +
           '• Reach is checked after the moves: spells fly ' +
           SPELL_R +
           ' tiles and need a clear line (houses and walls block it). Attack and Grapple need you next to them; bows reach ' +

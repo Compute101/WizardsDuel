@@ -45,6 +45,19 @@
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
   const MARKET_POTION = Money.s(8);
+  // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
+  const MARKET_REMEDY = Money.s(6), // Widow Coyle's Lesser remedy
+    HM_REMEDY = Money.s(11); // Master Orme's Remedy
+  const buyRemedy = (api, id, price, line) => ({
+    label: 'Buy a ' + api.itemName(id).toLowerCase() + ' (' + Money.say(price) + ')',
+    disabled: api.purse() < price,
+    fn: () => {
+      api.addMoney(-price);
+      api.addItem(id, 1);
+      api.save();
+      api.toast(line);
+    }
+  });
   // where each element's Echoes come from (the bottled one in the Laboratory says so)
   const SECTOR_OF = {
     fire: 'Cindergate',
@@ -463,6 +476,37 @@
         '"Ponies are for Coldforge." She sniffs. "They\'ve got the sea. We\'ve got these."'
       ]
     },
+    // Varg traders from Varg's Delve, the mining town below Anvilmoot (docs/world-design.md, "The wider world"):
+    // they sell the hold its charcoal and buy its ore at the ore market. `ph`: still stand-ins (Gunnulf's and
+    // Hrafna's sprites from Hollowmere) until their own art is at the file js/placeholders.js names.
+    am_varg_ore: {
+      kind: 'local',
+      title: "A Varg Ore-Buyer from Varg's Delve",
+      name: 'Bjarki',
+      ph: true,
+      sprite: 'sprites/folk/hm_furs.png',
+      face: 'hm_furs',
+      scale: 1.12,
+      lines: [
+        'A big grey Varg in a miner\'s leather apron stands by the ore stalls, weighing a lump of copper in one paw and sniffing it. "Good ore. Too good to sell to me, they say. Then they sell it to me." His ears go flat with pleasure. "Every week."',
+        '"Varg\'s Delve is down the mountain, where the river turns. Humans and Varg dig the low seams; the dwarves keep the high ones." He jerks a thumb at the Great Gate. "They named our town for us. We took it as a compliment. I am still not sure it was."',
+        '"The hold won\'t let a Varg past the gate. Fair enough: I wouldn\'t let a dwarf in my den either. They snore." A grin full of teeth. "So we do business out here, in the cold, like friends."'
+      ]
+    },
+    am_varg_coal: {
+      kind: 'local',
+      title: "A Varg Charcoal-Seller from Varg's Delve",
+      name: 'Yrsa',
+      ph: true,
+      sprite: 'sprites/folk/hm_fish.png',
+      face: 'hm_fish',
+      scale: 1.05,
+      lines: [
+        'A Varg woman with soot to the elbows and a voice like a crow\'s calls across the square: "Charcoal! Beech and oak, burnt slow in the Delve woods! A forge without charcoal is a cold stone with opinions!"',
+        '"Every smith in Anvilmoot buys from me, and every one of them tells me it\'s worse than last year\'s." She shrugs. "It is the same charcoal. Dwarves like to complain while they pay."',
+        '"Since the white day the deep seams sing at night, my brother says, and he won\'t go below the third gallery." She lowers her voice. "If you\'re the wizard for Stonedeep, tell young Durin the Delve folk are listening for news."'
+      ]
+    },
     // the ostler by the East Road: sells you a horse (api.buyHorse), which halves your time on the world map's roads
     ostler: {
       kind: 'local',
@@ -684,10 +728,40 @@
   function guideTalk(n, api) {
     const F = FOLK[n.role],
       nx = nextPlace(api);
-    const order = PLACES.slice().sort((a, b) => (b.id === nx) - (a.id === nx));
+    // and, once you have rooms or have graduated, your rooms and the lecturers' (js/explore_colleges.js)
+    const more = Colleges() ? Colleges().fellows(api) : [];
+    const order = PLACES.slice()
+      .sort((a, b) => (b.id === nx) - (a.id === nx))
+      .concat(more.filter(P => P.door === 'myrooms'));
+    if (more.length > 1)
+      order.push({
+        ask: "Where are the lecturers' rooms?",
+        list: more.filter(P => P.door !== 'myrooms')
+      });
+    const go = P => {
+      const pos = placePos(P, api);
+      if (!pos) {
+        api.dialog(title(n, api), P.say, []);
+        return;
+      }
+      api.showWay({ x: pos.x, y: pos.y, label: P.name });
+      api.dialog(
+        title(n, api),
+        P.say + '\n\n' + bearing(n, pos) + ' (The way is marked in gold on the street and on your map.)',
+        []
+      );
+    };
     const ch = order.map(P => ({
       label: (P.id === nx ? '★ ' : '') + P.ask,
       fn: () => {
+        if (P.list) {
+          api.dialog(
+            title(n, api),
+            '"Which one? They\'re all over the town, in their colleges."',
+            P.list.map(Q => ({ label: Q.ask.replace(/^Where are /, '').replace(/\?$/, ''), fn: () => go(Q) }))
+          );
+          return;
+        }
         const pos = placePos(P, api);
         if (!pos) {
           api.dialog(title(n, api), P.say, []);
@@ -886,6 +960,13 @@
   function metAtUni(key, api) {
     return !!api.quest('met')[key];
   }
+  const PH = () =>
+    window.Placeholders || {
+      probe: async () => {},
+      real: () => null,
+      realFace: () => null,
+      standing: () => false
+    };
   const Year = () => window.ExploreYear || null; // the University Year's own people (js/explore_year.js)
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
@@ -893,7 +974,8 @@
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
-      window.ExploreBadgers
+      window.ExploreBadgers,
+      window.ExploreColleges // the lecturers in their rooms, once you've graduated
     ].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
@@ -910,7 +992,14 @@
       }
     };
   };
+  // every scholar's title carries their college (js/explore_colleges.js): "The Keeper of the Library (Mr Quill, Orrin)"
+  const Colleges = () => window.ExploreColleges || null;
   function title(n, api) {
+    const t = title0(n, api),
+      C = Colleges();
+    return C && !C.knows(n.role) ? C.withCollege(t, n.role, api) : t;
+  }
+  function title0(n, api) {
     const F = FOLK[n.role];
     if (!F) return Elf() && Elf().knows(n.role) ? Elf().title(n, api) : Year() ? Year().title(n, api) : null;
     const nm = nameOf(n.role, api);
@@ -921,6 +1010,7 @@
     if (!F)
       return Elf() && Elf().knows(n.role) ? Elf().sprite(n, api) : Year() ? Year().sprite(n, api) : null;
     if (F.look) return F._sprite || null;
+    if (F.ph) return PH().real(n.role) || F.sprite;
     if (F.sprite) return F.sprite;
     if (F.fighter) return (api.fighters[F.fighter] || {}).sprite || null;
     const k = castOf(n.role, api),
@@ -938,6 +1028,7 @@
           ? Year().face(n, api)
           : null;
     if (F.look) return F._face || null;
+    if (F.ph && PH().realFace(n.role)) return PH().realFace(n.role);
     const k = F.face || F.fighter || (F.cast ? castOf(n.role, api) : n.role);
     return k ? 'portraits/small/' + k + '.jpg' : null;
   }
@@ -1036,6 +1127,8 @@
       out.push(
         "The Moriquende: take Mother Agathe's letter to Sylvara in Elfhome. The West Road out of Wrenford, then on past where it stops."
       );
+    const cj = Colleges() && s.stage >= 1 ? Colleges().journal(api) : '';
+    if (cj) out.push(cj);
     const gj = window.ExploreGilden ? window.ExploreGilden.journal(api) : '';
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
@@ -1055,6 +1148,7 @@
     const nm = r => nameOf(r, api),
       F_ = FOLK[n.role],
       home0 = () => mg(api) && api.homeElem();
+    if (Colleges()) Colleges().meet(n, api); // the first time: a word about their college and yours
     if (!F_) {
       if (Elf() && Elf().knows(n.role)) Elf().talk(n, api);
       else if (Year()) Year().talk(n, api);
@@ -1196,6 +1290,12 @@
                 api.toast('A potion, Gilden-made, the seal a gold coin stamped in wax.');
               }
             },
+            buyRemedy(
+              api,
+              'remedy',
+              HM_REMEDY,
+              'A Remedy in a squat blue bottle. "Drink it and keep walking," says Orme. "It works by the mile."'
+            ),
             { label: 'Not today' }
           ]
         );
@@ -1266,7 +1366,16 @@
                 '"You\'ve the look of someone who\'s done this before." ' +
                   D +
                   ' studies you over the book. "If you like, you can sit Finals this afternoon, and go east with a degree in your pocket."\n\n"You\'ll miss a good deal, mind. The lectures, the clubs, the prizes and purses that go with them, the friends you\'d have made. And whatever else is going on in this town that nobody tells the Senior Tutor." A dry look. "Most people stay."',
-                [{ label: 'Sit Finals', fn: () => pickElectives([]) }, { label: "On reflection, I'll stay" }]
+                [
+                  {
+                    label: 'Sit Finals',
+                    fn: () =>
+                      !s.college && Colleges()
+                        ? Colleges().choose(api, title(n, api), () => pickElectives([]))
+                        : pickElectives([])
+                  },
+                  { label: "On reflection, I'll stay" }
+                ]
               )
           };
         }
@@ -1321,22 +1430,29 @@
             [
               {
                 label: 'Matriculate',
-                fn: () => {
-                  s.stage = 1;
-                  api.save();
-                  say(
-                    0,
-                    '"Good." ' +
-                      D +
-                      ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
-                  );
-                  api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
-                }
+                fn: () =>
+                  !s.college && Colleges() ? Colleges().choose(api, title(n, api), matric) : matric()
               },
               sitFinals(),
               { label: 'Not yet' }
             ].filter(Boolean)
           );
+          function matric() {
+            s.stage = 1;
+            api.save();
+            say(
+              0,
+              '"Good." ' +
+                D +
+                ' writes your name in a ledger, slowly, in ink. "Three things before you are one of us. First, the Remnant Library: the Keeper will tell you what we lost, and give you your first glyphs, because you cannot cast what you cannot write. Then the Laboratory: the Master there will show you your first working, and what a working really is, which nobody ever believes until they see it. And last, a bout at the Schools: the Master will teach you to fight, because you will be fought." A card with a crest on it is pressed into your hand. "Come back when it\'s done."'
+            );
+            api.toast('Matriculation begun: the Library, the Laboratory and the Schools.');
+          }
+          return;
+        }
+        // a save from before colleges: she asks, then carries on as before
+        if (!s.college && Colleges()) {
+          Colleges().choose(api, title(n, api), () => talk(n, api));
           return;
         }
         if (s.stage === 1) {
@@ -1408,7 +1524,11 @@
                 : "You're ready for " +
                   (yt === 3 ? 'Finals' : 'Collections') +
                   '. Professor Thorley, in the Examination Schools.') +
-              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character." Back to the book. "Hurry is how we got here. But do get on."',
+              '" A pause. "Lectures are in the Schools, by the court. The Fancy box in the yard in the evenings, and they\'ll tell you it\'s good for the character."' +
+              (Year().tutorialDue(api)
+                ? ' "And I\'ll see you and your partner for a tutorial this term: my rooms, Staircase III, in the corner there."'
+                : '') +
+              ' Back to the book. "Hurry is how we got here. But do get on."',
             [sitFinals(), { label: 'Thank you' }].filter(Boolean)
           );
           return;
@@ -1641,7 +1761,9 @@
             (s.stage >= 2
               ? "\n\n\"And keep yourself sharp. When the Schools next take a party east, to walk the Corvanthe Road and see what we're training for, I'll want students who can hold a line. I'll be going. You might be.\""
               : ''),
-          [duelMaster, sparHobbes, { label: 'Not now' }]
+          [duelMaster, sparHobbes]
+            .concat(api.teachChoices ? api.teachChoices({ rings: true, who: M }) : []) // companions' lessons
+            .concat([{ label: 'Not now' }])
         );
         return;
       }
@@ -1795,16 +1917,97 @@
           );
           return;
         }
-        const brew = {
-          label: 'Distil a potion (' + LAB_BREW + ' spill of any kind)',
-          disabled: api.spillTotal() < LAB_BREW,
-          fn: () => {
-            api.takeSpill(LAB_BREW);
-            api.addPotions(1);
-            api.save();
-            api.toast('Bubbling, a flash, a smell of burnt sugar: one potion.');
+        // the bench (js/explore_lab.js): once his samples are in, you brew your own; it replaced his old
+        // "two spill for a potion". A brew gone wrong is a muddle, which he unweaves back into its spill.
+        const benchOpen = !!(Year() && Year().samplesStage(api) === 'done' && window.ExploreLab),
+          fk = castOf('fizzwick', api),
+          fface = fk ? 'portraits/small/' + fk + '.jpg' : '';
+        const SP = api.spillNames ? api.spillNames() : {};
+        function bench() {
+          const have = Object.keys(SP).filter(e => api.spillOf(e) >= LAB_BREW);
+          if (!have.length) {
+            say(
+              0,
+              '"Two pieces of one kind, that\'s the recipe. You haven\'t got two of anything." ' +
+                F +
+                ' looks almost hurt. "Corvanthe\'s full of it."'
+            );
+            return;
           }
-        };
+          say(
+            0,
+            '"Which spill shall we brew from?" ' +
+              F +
+              ' is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. The heart comes over in its own colour."',
+            have
+              .map(e => ({
+                label: SP[e][0] + ' (' + api.spillOf(e) + ')',
+                fn: () => brewWith(e)
+              }))
+              .concat({ label: 'Not now' })
+          );
+        }
+        function brewWith(e) {
+          api.takeSpillOf(e, LAB_BREW);
+          api.save();
+          api.hold && api.hold(true);
+          window.ExploreLab.brew(api, {
+            elem: e,
+            spillName: SP[e][0],
+            name: F,
+            face: fface,
+            again: () => api.spillOf(e) >= LAB_BREW
+          }).then(res => {
+            api.hold && api.hold(false);
+            api.save();
+            if (res && res.again) brewWith(e);
+          });
+        }
+        function unweave() {
+          const m = api.muddles();
+          say(
+            0,
+            '"A muddle? Easily mended. It\'s still all there, only tangled." ' +
+              F +
+              ' stands it on a ward-plate. "Cast a dispel at it, a small one, and it\'ll come undone into the spill it was. Miss, and we try again. It\'s only time."',
+            m
+              .map(x => ({
+                label:
+                  'Unweave the ' +
+                  api.itemName('muddle_' + x.e).toLowerCase() +
+                  (x.n > 1 ? ' (' + x.n + ')' : ''),
+                fn: async () => {
+                  const ok = await api.practise({ cat: 'dispel', elem: x.e, tier: 1 });
+                  api.passTime(30);
+                  if (ok) {
+                    api.takeItem('muddle_' + x.e, 1);
+                    api.addSpill(x.e, LAB_BREW);
+                    api.save();
+                    say(
+                      0,
+                      'The cloudy brew shivers, untwists, and settles in the bottom of the bottle as ' +
+                        LAB_BREW +
+                        ' clean pieces of ' +
+                        SP[x.e][0] +
+                        '. "There. Good as new, and nothing lost but the afternoon."',
+                      [{ label: 'To the bench', fn: bench }, { label: 'Thank you' }]
+                    );
+                  } else {
+                    api.save();
+                    say(0, 'It fizzles. The muddle sits there looking smug. "Again!" says ' + F + '.', [
+                      { label: 'Try again', fn: unweave },
+                      { label: 'Later' }
+                    ]);
+                  }
+                }
+              }))
+              .concat({ label: 'Not now' })
+          );
+        }
+        const brew = benchOpen
+          ? { label: 'Brew a draught at the bench (' + LAB_BREW + ' spill of a kind)', fn: bench }
+          : null;
+        const muddled = benchOpen && api.muddles().length ? [{ label: 'Unweave a muddle', fn: unweave }] : [];
         // a practical: cast at the dummy until it's landed PRAC_CASTS times (retakes free); then grant and go on
         const Y = year(api);
         function practical(e, cat, onPass) {
@@ -2007,6 +2210,13 @@
               return b;
             })
         );
+        // after graduation the Laboratory's field work is approved (js/explore_year.js, the sample trip)
+        const samples =
+          Year() && Year().samplesStage && mg(api) && mg(api).grad
+            ? Year().samplesStage(api) === 'done'
+              ? 'done'
+              : 'offer'
+            : '';
         const readAheadNote =
           ready.length && !pracs.length
             ? '\n\n"Been reading ahead, have you? ' +
@@ -2019,22 +2229,37 @@
             me +
             '! Still in one piece, I see." ' +
             F +
-            ' waves at the smoking chimney. "Bring me spill from Corvanthe, any kind, and I\'ll distil you a potion. Two pieces a bottle. The Statutes say I mustn\'t do anything more interesting with it, and I never do anything they say I mustn\'t." A pause. "Lately."' +
-            (s.stage >= 2
-              ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
-              : '') +
+            ' waves at the smoking chimney. ' +
+            (benchOpen
+              ? '"The bench is yours whenever you like: bring two pieces of spill of a kind and brew your own draught. Titration and the alembic, the real thing. I\'ll stand well back."'
+              : '"I\'d brew you potions, but the Statutes won\'t let me teach anyone the bench who hasn\'t done proper field work. The samples, you know. I never do anything they say I mustn\'t." A pause. "Lately."') +
+            (samples === 'offer'
+              ? '\n\n"And, oh! The field work is approved! Samples from Cindergate! Ask me, ask me."'
+              : s.stage >= 2 && !samples
+                ? "\n\n\"Oh! And the Laboratory wants fresh samples from Cindergate, properly collected, by somebody with a licence and an escort. Field work. I've put my name down. When it's approved, I'll want a pair of hands that has passed the safety test.\""
+                : '') +
             readAheadNote,
-          pracs.concat([brew], shard, [
-            {
-              label: 'Ask about spill',
-              fn: () =>
-                say(
-                  0,
-                  '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
-                  [brew]
-                )
-            }
-          ])
+          (samples === 'offer'
+            ? [{ label: 'The samples from Cindergate', fn: () => Year().samplesTalk(api, F) }]
+            : []
+          ).concat(
+            pracs,
+            brew ? [brew] : [],
+            muddled,
+            shard,
+            api.teachChoices ? api.teachChoices({ cleanse: true, who: F }) : [], // companions' lessons
+            [
+              {
+                label: 'Ask about spill',
+                fn: () =>
+                  say(
+                    0,
+                    '"Quintessence. What\'s left when a working is unmade: pure element, settled out like frost. Every bit of it in Corvanthe was a person, once, more or less." A sip of tea. "We try not to think about it. We\'re very good at not thinking about things, here. It\'s the one thing we learned."',
+                    brew ? [brew] : []
+                  )
+              }
+            ]
+          )
         );
         return;
       }
@@ -2116,6 +2341,12 @@
                 api.toast('A potion, sealed with the University crest.');
               }
             },
+            buyRemedy(
+              api,
+              'remedyLesser',
+              MARKET_REMEDY,
+              'A Lesser remedy. "Slow," says the Widow, "but it mends for good. Not two at once, mind."'
+            ),
             { label: 'Look at her curiosities (staff heads)', fn: () => topperShop(n, api, 'curios') },
             { label: 'Not today' }
           ]
@@ -2242,9 +2473,18 @@
   }
 
   // is this person still drawn with stand-in art? (js/placeholders.js; only the extension modules say so yet)
-  const placeholder = n => !FOLK[n.role] && Elf().placeholder(n);
+  const placeholder = n => (FOLK[n.role] ? !!FOLK[n.role].ph && PH().standing(n.role) : Elf().placeholder(n));
+  // townsfolk still standing in (FOLK entries with `ph`): ask js/placeholders.js whether their own art is in yet
+  async function prep(npcs) {
+    const ids = (npcs || []).map(n => n.role).filter(r => FOLK[r] && FOLK[r].ph);
+    if (ids.length)
+      await PH()
+        .probe(ids)
+        .catch(() => {});
+  }
   window.ExploreFolk = {
     placeholder,
+    prep,
     knows,
     title,
     sprite,

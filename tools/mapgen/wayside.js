@@ -100,12 +100,15 @@ const MILESTONE = {
   chepstead: '"HOLLOWMERE 9 · GILDEN 10." Someone has scratched a little purse beside Gilden.'
 };
 
+const WAYSIDE_TUNE = { eynham: 'reel', lantern: 'waltz', copperhythe: 'polka', chepstead: 'slipjig' };
 function wayside(rects, id) {
   const I = INNS[id];
   const m = new MapBuilder(rects, { id: 'inn_' + id, name: I.name, cols: 32, rows: 22, seed: I.seed });
   const { W, H, cols: COLS, rows: ROWS } = m;
   m.wayside = id;
   m.safe = true;
+  // placeholder music until each inn has its own: one of the Winks table's tavern tunes (audio/tavern/)
+  m.music = 'audio/tavern/' + WAYSIDE_TUNE[id] + '.mp3';
   m.stroll = { n: 4 };
   m.flow = 'S';
   m.lore = Object.assign({ tavern: I.lore }, LORE_COMMON, {

@@ -3884,12 +3884,33 @@ button:focus:not(:focus-visible) {
   font-size: 18px;
   letter-spacing: 1px;
 }
+#explore-screen .ex-world-map {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
 #ex-world-cv {
   flex: 1;
   width: 100%;
   min-height: 0;
   display: block;
   cursor: pointer;
+}
+#explore-screen .ex-world-zoom {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#explore-screen .ex-world-zoom .ex-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
 }
 #explore-screen .ex-world-panel {
   margin: 10px auto 16px;
@@ -6148,6 +6169,127 @@ body.fb-on #puzzle-screen.active {
   font-size: 12px;
   color: #9a90b0;
 }
+/* the inns' junior games for a little explorer (Junior in js/explore_road.js) */
+#explore-screen .jr-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  text-align: left;
+}
+#explore-screen .jr-score b {
+  font-family: 'Cinzel', serif;
+  font-weight: normal;
+  color: #f0cc6a;
+  min-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#explore-screen .jr-row {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+#explore-screen .jr-w {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px dashed rgba(240, 204, 106, 0.4);
+  box-sizing: border-box;
+}
+#explore-screen .jr-w.in.red {
+  background: #e04a4a;
+  border: 2px solid #ffd0a0;
+}
+#explore-screen .jr-w.in.blue {
+  background: #4a7ae0;
+  border: 2px solid #c0d8ff;
+}
+#explore-screen .jr-w.out {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+}
+#explore-screen .jr-n {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  color: #f0cc6a;
+  min-width: 22px;
+}
+#explore-screen .pub-wink.blue {
+  background: #4a7ae0;
+}
+#explore-screen .jr-mat {
+  height: 56px;
+}
+#explore-screen .jr-mat .pub-wink {
+  top: 15px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+}
+#explore-screen .ex-btn.jr-big {
+  font-size: 22px;
+  padding: 14px 40px;
+}
+#explore-screen .jr-key {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-size: 14px;
+  margin: 4px 0 8px;
+}
+#explore-screen .jr-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#explore-screen .jr-track {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+#explore-screen .jr-sq {
+  position: relative;
+  height: 40px;
+  border-radius: 6px;
+  background: rgba(201, 168, 76, 0.14);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+#explore-screen .jr-sq em {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-style: normal;
+  font-size: 10px;
+  color: #c9a84c;
+}
+#explore-screen .jr-sq.lucky {
+  background: rgba(106, 208, 138, 0.22);
+  border-color: #6ad08a;
+}
+#explore-screen .jr-sq.home {
+  background: rgba(240, 204, 106, 0.35);
+  border-color: #f0cc6a;
+}
+#explore-screen .jr-tok {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #000;
+}
+#explore-screen .jr-tok.red {
+  background: #e04a4a;
+}
+#explore-screen .jr-tok.blue {
+  background: #4a7ae0;
+}
 #explore-screen.on-road #ex-world-close {
   visibility: hidden;
 }
@@ -6258,6 +6400,33 @@ body.fb-on #puzzle-screen.active {
   display: block;
   height: 100%;
   background: linear-gradient(#d44, #912);
+}
+/* a remedy at work: a faint green ghost of what it still has to mend, behind the HP */
+#explore-screen .iv-hp i {
+  position: relative;
+}
+#explore-screen .iv-hp i u {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(110, 220, 130, 0.45);
+}
+#explore-screen .iv-hp i b {
+  position: relative;
+}
+#explore-screen .iv-chip.mend {
+  background: #2f6b3c;
+  color: #dcf5df;
+}
+#explore-screen .ex-hp u {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: rgba(120, 230, 140, 0.35);
+  box-shadow: inset -1px 0 0 rgba(170, 255, 180, 0.7);
 }
 #explore-screen .iv-none {
   width: 80px;

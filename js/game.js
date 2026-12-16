@@ -188,7 +188,7 @@ function newState() {
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
     addStartingGear(st.who);
-    if (st.belt) beltUp(st.who, st.belt, st.onDrink); // Explore: the draughts on their belt
+    if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -7062,6 +7062,7 @@ function resolveSimRound() {
   if (activeSeats().some(w => !gs.pending[w])) return;
   const acts = gs.pending;
   gs.roundActs = acts; // this round's picks, for Actions that answer each other (Guard, Grapple)
+  gs.standBy = {}; // Stand By Me's guards last the round they're cast (guardianOf)
   gs.pending = {};
   gs.myTurn = false;
   gs.busy = true;
@@ -7664,10 +7665,13 @@ const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
 // like any). onDrink tells Explore to take it off the belt. A companion's AI drinks below `at` of its HP, `chance`
 // of the time (beltDrinkPick); you drink with the 🧪 Drink button.
 const BELT = { heal: 0.3, at: 0.45, chance: 0.8 };
-function beltUp(who, n, onDrink) {
+// heals: each draught's share of HP, strongest first (brewed draughts come in three strengths); the strongest
+// is drunk first, and onDrink(heal) says which went
+function beltUp(who, n, onDrink, heals) {
   const st = gs[who];
   st.potions = n;
   st.potionHeal = BELT.heal;
+  st.beltHeals = Array.isArray(heals) && heals.length === n ? heals.slice() : null;
   st.belt = true;
   st.onDrink = onDrink || null;
 }
@@ -8077,7 +8081,8 @@ function startExploreBattle({
   calm,
   spar,
   belt,
-  onDrink
+  onDrink,
+  heals
 }) {
   survival = null;
   encounterPending = false;
@@ -8087,7 +8092,17 @@ function startExploreBattle({
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
         : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
     );
-  const seats = exploreSeats({ wizKey, foes, hp, allies, fists, carry: !spar && !easy, belt, onDrink }),
+  const seats = exploreSeats({
+      wizKey,
+      foes,
+      hp,
+      allies,
+      fists,
+      carry: !spar && !easy,
+      belt,
+      onDrink,
+      heals
+    }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
     onEnd,
@@ -8199,7 +8214,7 @@ function fistsCfg(key) {
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
 // carry: you and your allies keep your wounds after the fight (healing in it is temporary, below); a spar
 // (spar:true) and a little explorer's fight (easy) don't.
-function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink }) {
+function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink, heals }) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
   const fighterSeat = (f, team) => {
@@ -8223,13 +8238,13 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
     : { key: wizKey, human, team: 'A', hp };
   me.carry = carry;
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
-  if (carry && belt) Object.assign(me, { belt, onDrink });
+  if (carry && belt) Object.assign(me, { belt, onDrink, heals });
   return [me].concat(
     allyList.map(a =>
       Object.assign(
         a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'),
         { carry },
-        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink } : {}
+        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink, heals: a.heals } : {}
       )
     ),
     foeSeats
@@ -8605,6 +8620,15 @@ function isGuarding(w) {
   const a = roundAct(w);
   return !!(a && a.act === 'guard' && !gs[w].out);
 }
+// Stand By Me (Wil / Nell's, a companion's ward on an ally): the friend guarding `w` this round, if they're
+// still standing (and, in a field battle, next to them: fieldHooks.near); null otherwise. Set by the cast
+// (gs.standBy, ally → guardian), cleared as each round's picks resolve.
+function guardianOf(w) {
+  const g = gs.standBy && gs.standBy[w];
+  if (!g || !gs[g] || gs[g].out || gs[g].hp <= 0) return null;
+  if (fieldHooks && fieldHooks.near && !fieldHooks.near(g, w)) return null;
+  return g;
+}
 function hasWard(st) {
   return st.shield > 0 && st.shieldHp > 0;
 }
@@ -8840,7 +8864,7 @@ function loadoutItems(cfg) {
     lacks = id => !!(k && k.sigs) && !(id === 'skin' ? k.skin : k.cleanse);
   return (cfg.spells || [])
     .filter(s => s.el)
-    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.elem, sp: s }))
+    .map(s => ({ id: s.id, cat: s.el.cat, home: s.el.spare ? undefined : s.el.elem, sp: s }))
     .concat(
       Object.entries(COMMON_ABILITIES)
         .filter(([id]) => !lacks(id))
@@ -10081,10 +10105,12 @@ function executeAction(who, action, cb) {
       st.potions--;
       const g = gearOf(who) || {};
       addFloat(x, bH * 0.22, '🧪 Drinks a potion', '#88ffcc', 13);
-      elemHeal(who, Math.round(st.maxHp * (st.potionHeal || g.potionHeal || HALLOW_GEAR.potionHeal)), '🧪');
+      const h =
+        (st.beltHeals && st.beltHeals.shift()) || st.potionHeal || g.potionHeal || HALLOW_GEAR.potionHeal;
+      elemHeal(who, Math.round(st.maxHp * h), '🧪');
       if (st.onDrink)
         try {
-          st.onDrink(); // off their belt in Explore
+          st.onDrink(h); // off their belt in Explore
         } catch (e) {}
       vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
     }
@@ -10219,6 +10245,43 @@ function executeAction(who, action, cb) {
   });
   combatTimeout(cb, 1000);
 }
+// Spellfist (Wil / Nell Ashby's, docs/companion-growth-design.md): one pick, a blow and a spell together. A punch for
+// the caster's atk (physical: a Guard or a hide stops it, a ward doesn't) and, as it lands, a strike of the spell's
+// element for its `power` (magic: a ward stops it, a Guard doesn't). In a field battle it reaches only a foe next
+// to them (`melee`, reachOf in js/field_battle.js).
+function executeSpellfist(who, sp, el, tgt, cb) {
+  const e = elemById(el.elem || 'fire'),
+    power = Math.round(physOf(who).atk * (el.fistMult || 1));
+  gs[who].lastElem = el.elem;
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '👊 ' + sigName(sp), e.col, 14);
+  lunge(who, 0.24, () => {
+    elemStrike(who, [tgt], {
+      elem: 'earth',
+      tier: 2,
+      power,
+      dmgKind: 'physical',
+      melee: true,
+      name: sigName(sp),
+      noRiders: true,
+      vfx: c => {
+        spawnParts(c.tx, c.ty, '#e8e8f0', 10);
+      }
+    });
+    if (!gs[tgt] || gs[tgt].out || gs[tgt].hp <= 0) return;
+    elemStrike(who, [tgt], {
+      elem: el.elem,
+      tier: el.tier,
+      power: el.power,
+      dmgKind: 'magic',
+      name: sigName(sp),
+      vfx: c => {
+        spawnParts(c.tx, c.ty, e.col, 16);
+        vfxRing(c.tx, c.ty, [e.col, '#ffffff'], 12);
+      }
+    });
+  });
+  combatTimeout(cb, 1100);
+}
 function executeWheel(who, action, cb) {
   const st = gs[who],
     x = seatX(who),
@@ -10322,6 +10385,10 @@ function executeSignature(who, sp, action, cb) {
     ctx = vfxCtx(who, tgt);
   const effect = overrides =>
     Object.assign({ id: sp.id, name: sigName(sp), icon: sigIcon(sp), tier: el.tier }, el.effect, overrides);
+  if (el.spellfist) {
+    executeSpellfist(who, sp, el, tgt, cb);
+    return;
+  }
   if (el.kind === 'strike') {
     st.lastElem = el.elem;
     let power = el.power || 0;
@@ -10401,6 +10468,14 @@ function executeSignature(who, sp, action, cb) {
     raiseWard(ally, el.elem, power, el.retaliate || 0, false, sp.id);
     if (fx.self) fx.self(actx);
     else anim(ally, 'shield', 700);
+    if (el.standBy && ally !== who) {
+      // Stand By Me: the caster also guards them this round (blows at them are blocked and riposted)
+      (gs.standBy = gs.standBy || {})[ally] = who;
+      if (!simMode) {
+        addFloat(seatX(who), bH * 0.3, '🤝 ' + sigName(sp), '#ffd75a', 14);
+        spawnParts(seatX(ally), wizMidY(ally), '#ffd75a', 10);
+      }
+    }
     if (el.rewind) {
       const back = Math.min(el.rewind, as.lastRoundLoss || 0);
       if (back > 0) elemHeal(ally, back, '⏪');
@@ -11248,6 +11323,9 @@ function strikeResolve(who, tgt, o, b) {
   // A Guard this round turns aside a physical strike (and counters an Attack, in strikeMiss); an archer's
   // shot (o.ranged) slips past it
   if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged) return { tgt, miss: 'guard' };
+  // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
+  const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
+  if (sb) return { tgt, miss: 'guard', by: sb };
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
     dmg *= FIGHTER_TRAITS.shieldwall.magicTake;
@@ -11298,11 +11376,13 @@ function strikeMiss(who, r, o) {
   if (r.miss === 'guard') {
     addFloat(tx, bH * 0.28, '🛡 Blocked!', '#d8dde8', 15);
     spawnParts(tx, wizMidY(r.tgt), '#e8e8f0', 10);
+    const g = r.by || r.tgt; // Stand By Me: the friend who stood by them
+    if (r.by) addFloat(seatX(g), bH * 0.36, '🤝 Stands by them', '#ffd75a', 13);
     if (o.melee) {
       // the guard ripostes
-      const c = Math.round(physOf(r.tgt).atk * ACT_RULES.counterMult);
-      lunge(r.tgt, 0.18, () => {
-        dmgSource = r.tgt;
+      const c = Math.round(physOf(g).atk * ACT_RULES.counterMult);
+      lunge(g, 0.18, () => {
+        dmgSource = g;
         addFloat(seatX(who), bH * 0.3, '⚔️ Counter!', '#ffd75a', 14);
         elemIncoming(who, c, 'earth', '⚔️', '#e8e8f0', true, null, true, 0, 'physical');
         dmgSource = who;

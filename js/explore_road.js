@@ -768,28 +768,28 @@
   // player banks once their turn reaches `hold` (or the win), so each pub's dice player is a little
   // bolder or more careful. Bones.play({foeName, stake, hold, place}) → Promise<{won} | null (backed out)>
   const BONES = { goal: 50, rollMs: 520, aiPause: 700 };
+  const esc = s =>
+    String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // a die as pips on a 3×3 grid (no Unicode die faces: they're in the Miscellaneous Symbols block)
+  const PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+  const die = (n, bad) =>
+    '<span class="bn-die' +
+    (bad ? ' bad' : '') +
+    '">' +
+    [...Array(9)]
+      .map((_, i) => '<i' + ((PIPS[n] || []).includes(i) ? ' class="on"' : '') + '></i>')
+      .join('') +
+    '</span>';
+  const d6 = () => 1 + Math.floor(Math.random() * 6);
   const Bones = (function () {
     let box = null;
-    const esc = s =>
-      String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    // a die as pips on a 3×3 grid (no Unicode die faces: they're in the Miscellaneous Symbols block)
-    const PIPS = {
-      1: [4],
-      2: [0, 8],
-      3: [0, 4, 8],
-      4: [0, 2, 6, 8],
-      5: [0, 2, 4, 6, 8],
-      6: [0, 2, 3, 5, 6, 8]
-    };
-    const die = (n, bad) =>
-      '<span class="bn-die' +
-      (bad ? ' bad' : '') +
-      '">' +
-      [...Array(9)]
-        .map((_, i) => '<i' + ((PIPS[n] || []).includes(i) ? ' class="on"' : '') + '></i>')
-        .join('') +
-      '</span>';
-    const d6 = () => 1 + Math.floor(Math.random() * 6);
     function play(o) {
       return new Promise(resolve => {
         const root = document.getElementById('explore-screen');
@@ -971,6 +971,368 @@
     return { play, _box: () => box };
   })();
 
+  // ═══ JUNIOR GAMES: for a little explorer (a profile under 8) ═══
+  // The real winks game (ExplorePub) and Bones are too involved for a four-year-old, so at the inns the winks
+  // and dice players offer these instead: no stake, a penny for a win, nothing lost.
+  //   Pot the Winks: a marker sweeps along the mat; tap Flick! while it's over the cup. Five winks each,
+  //     most in the cup wins. Junior.winks({foeName, place}) → Promise<{won, draw} | null>
+  //   Race to the Inn: roll one die and move that many; lucky squares whoosh you on. First home wins.
+  //     Junior.race({foeName, place}) → Promise<{won} | null>
+  const JUNIOR = {
+    winks: 5, // winks each
+    cupW: 0.3, // the cup's share of the mat (wide: it's for little hands)
+    sweepMs: 1500, // the marker's trip across the mat and back is twice this
+    foePot: 0.45, // how often the other player pots one
+    track: 20, // squares to the inn
+    lucky: { 4: 3, 9: 3, 14: 2 }, // land here and whoosh on this many
+    pause: 900
+  };
+  const Junior = (function () {
+    let box = null,
+      timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(() => box && fn(), ms));
+    const open = cls => {
+      const root = document.getElementById('explore-screen');
+      if (!root) return null;
+      if (box) box.remove();
+      timers.forEach(clearTimeout);
+      timers = [];
+      box = document.createElement('div');
+      box.className = 'st-wrap pub-wrap jr-wrap ' + cls;
+      root.appendChild(box);
+      return box;
+    };
+    const shut = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (box) box.remove();
+      box = null;
+    };
+    const wire = act =>
+      box.querySelectorAll('[data-a]').forEach(b => {
+        b.onclick = () => act(b.dataset.a);
+      });
+
+    function winks(o) {
+      return new Promise(resolve => {
+        if (!open('jr-winks')) return resolve(null);
+        const S = {
+          you: [],
+          foe: [],
+          mine: true,
+          note: 'Tap Flick! when the wink is over the cup.',
+          over: null,
+          busy: false,
+          pos: 0,
+          t0: performance.now(),
+          flash: ''
+        };
+        const cup0 = 0.5 - JUNIOR.cupW / 2,
+          cup1 = 0.5 + JUNIOR.cupW / 2;
+        let raf = 0;
+        const done = r => {
+          cancelAnimationFrame(raf);
+          shut();
+          resolve(r);
+        };
+        const row = (L, col) =>
+          '<span class="jr-row">' +
+          [...Array(JUNIOR.winks)]
+            .map(
+              (_, i) =>
+                '<i class="jr-w ' + col + (L[i] === true ? ' in' : L[i] === false ? ' out' : '') + '"></i>'
+            )
+            .join('') +
+          '</span>';
+        const render = () => {
+          const yp = S.you.filter(Boolean).length,
+            fp = S.foe.filter(Boolean).length;
+          box.innerHTML =
+            '<div class="st-card"><div class="st-title">Pot the Winks at ' +
+            esc(o.place) +
+            '</div><div class="jr-score"><b>You</b>' +
+            row(S.you, 'red') +
+            '<span class="jr-n">' +
+            yp +
+            '</span></div><div class="jr-score"><b>' +
+            esc(o.foeName) +
+            '</b>' +
+            row(S.foe, 'blue') +
+            '<span class="jr-n">' +
+            fp +
+            '</span></div><div class="pub-bar jr-mat ' +
+            S.flash +
+            '"><div class="pub-cup" style="left:' +
+            cup0 * 100 +
+            '%;right:' +
+            (1 - cup1) * 100 +
+            '%"></div><div class="pub-wink' +
+            (S.mine ? '' : ' blue') +
+            '" style="left:' +
+            S.pos * 100 +
+            '%"></div></div><div class="st-sub">' +
+            (S.over
+              ? S.over === 'you'
+                ? 'You win! Well flicked!'
+                : S.over === 'draw'
+                  ? 'A draw! Everyone gets a cheer.'
+                  : esc(o.foeName) + ' wins this time. Try again?'
+              : esc(S.note)) +
+            '</div><div class="ex-choice bn-btns">' +
+            (S.over
+              ? '<button class="ex-btn" data-a="again" type="button">Play again</button><button class="ex-btn" data-a="done" type="button">Done</button>'
+              : S.mine
+                ? '<button class="ex-btn pub-flick jr-big" data-a="flick" type="button"' +
+                  (S.busy ? ' disabled' : '') +
+                  '>Flick!</button>' +
+                  (S.you.length || S.foe.length
+                    ? ''
+                    : '<button class="ex-btn" data-a="leave" type="button">Not now</button>')
+                : '') +
+            '</div></div>';
+          wire(act);
+        };
+        const wink = () => box && box.querySelector('.pub-wink');
+        const sweep = t => {
+          if (!box) return;
+          if (!S.busy && !S.over) {
+            const ph = ((t - S.t0) / JUNIOR.sweepMs) % 2;
+            S.pos = ph < 1 ? ph : 2 - ph;
+            const w = wink();
+            if (w) w.style.left = S.pos * 100 + '%';
+          }
+          raf = requestAnimationFrame(sweep);
+        };
+        const finish = () => {
+          if (S.you.length < JUNIOR.winks || S.foe.length < JUNIOR.winks) return false;
+          const yp = S.you.filter(Boolean).length,
+            fp = S.foe.filter(Boolean).length;
+          S.over = yp > fp ? 'you' : yp < fp ? 'foe' : 'draw';
+          return true;
+        };
+        const shot = (me, inCup) => {
+          (me ? S.you : S.foe).push(inCup);
+          S.flash = inCup ? 'pot' : 'miss';
+          S.note = inCup
+            ? me
+              ? 'Plink! In it goes!'
+              : esc(o.foeName) + ' pots one!'
+            : me
+              ? 'Oh, just missed!'
+              : esc(o.foeName) + ' misses!';
+          S.busy = true;
+          render();
+          later(() => {
+            S.flash = '';
+            S.busy = false;
+            if (finish()) return render();
+            S.mine = !S.mine;
+            S.t0 = performance.now();
+            if (S.mine) S.note = 'Your turn: tap Flick! when the wink is over the cup.';
+            else {
+              S.note = esc(o.foeName) + ' is taking aim…';
+              later(() => shot(false, Math.random() < JUNIOR.foePot), JUNIOR.pause);
+            }
+            render();
+          }, JUNIOR.pause);
+        };
+        const act = a => {
+          if (a === 'leave') return done(null);
+          if (a === 'done') return done({ won: S.over === 'you', draw: S.over === 'draw' });
+          if (a === 'again') {
+            Object.assign(S, {
+              you: [],
+              foe: [],
+              mine: true,
+              over: null,
+              busy: false,
+              flash: '',
+              note: 'Tap Flick! when the wink is over the cup.'
+            });
+            S.t0 = performance.now();
+            return render();
+          }
+          if (a === 'flick' && S.mine && !S.busy && !S.over) shot(true, S.pos >= cup0 && S.pos <= cup1);
+        };
+        render();
+        raf = requestAnimationFrame(sweep);
+      });
+    }
+
+    function race(o) {
+      return new Promise(resolve => {
+        if (!open('jr-race')) return resolve(null);
+        const N = JUNIOR.track;
+        const S = {
+          you: 0,
+          foe: 0,
+          mine: true,
+          dice: 0,
+          note: 'Roll the die and race to the inn!',
+          over: null,
+          busy: false,
+          rolled: false
+        };
+        const done = r => {
+          shut();
+          resolve(r);
+        };
+        const render = () => {
+          let cells = '';
+          for (let i = 0; i <= N; i++)
+            cells +=
+              '<span class="jr-sq' +
+              (i === 0 ? ' start' : i === N ? ' home' : JUNIOR.lucky[i] ? ' lucky' : '') +
+              '">' +
+              (i === N
+                ? '<em>Inn</em>'
+                : JUNIOR.lucky[i]
+                  ? '<em>+' + JUNIOR.lucky[i] + '</em>'
+                  : i === 0
+                    ? '<em>Go</em>'
+                    : '') +
+              (S.you === i ? '<i class="jr-tok red"></i>' : '') +
+              (S.foe === i ? '<i class="jr-tok blue"></i>' : '') +
+              '</span>';
+          box.innerHTML =
+            '<div class="st-card"><div class="st-title">Race to the Inn at ' +
+            esc(o.place) +
+            '</div><div class="jr-key"><span><i class="jr-tok red"></i> You</span><span><i class="jr-tok blue"></i> ' +
+            esc(o.foeName) +
+            '</span></div><div class="jr-track">' +
+            cells +
+            '</div><div class="bn-table">' +
+            (S.dice ? die(S.dice) : '<span class="bn-cup">🎲</span>') +
+            '</div><div class="st-sub">' +
+            (S.over
+              ? S.over === 'you'
+                ? 'You get to the inn first! You win!'
+                : esc(o.foeName) + ' gets there first this time. Try again?'
+              : esc(S.note)) +
+            '</div><div class="ex-choice bn-btns">' +
+            (S.over
+              ? '<button class="ex-btn" data-a="again" type="button">Play again</button><button class="ex-btn" data-a="done" type="button">Done</button>'
+              : S.mine
+                ? '<button class="ex-btn pub-flick jr-big" data-a="roll" type="button"' +
+                  (S.busy ? ' disabled' : '') +
+                  '>Roll!</button>' +
+                  (S.rolled ? '' : '<button class="ex-btn" data-a="leave" type="button">Not now</button>')
+                : '') +
+            '</div></div>';
+          wire(act);
+        };
+        const go = me => {
+          S.busy = true;
+          let n = 0;
+          const spin = () => {
+            S.dice = d6();
+            render();
+            if (++n < 6) return later(spin, BONES.rollMs / 6);
+            const k = me ? 'you' : 'foe',
+              who = me ? 'You' : o.foeName;
+            S[k] = Math.min(N, S[k] + S.dice);
+            S.note = who + ' rolled ' + S.dice + '!';
+            const jump = JUNIOR.lucky[S[k]];
+            if (jump) {
+              S.note += ' A lucky square: whoosh, on ' + jump + ' more!';
+              render();
+              return later(() => step(k, jump, me), JUNIOR.pause);
+            }
+            after(k, me);
+          };
+          spin();
+        };
+        const step = (k, jump, me) => {
+          S[k] = Math.min(N, S[k] + jump);
+          after(k, me);
+        };
+        const after = (k, me) => {
+          if (S[k] >= N) {
+            S.over = me ? 'you' : 'foe';
+            S.busy = false;
+            return render();
+          }
+          render();
+          later(() => {
+            S.mine = !me;
+            S.busy = false;
+            if (S.mine) S.note = 'Your turn: roll!';
+            else {
+              S.note = esc(o.foeName) + ' shakes the die…';
+              later(() => go(false), JUNIOR.pause);
+            }
+            render();
+          }, JUNIOR.pause);
+        };
+        const act = a => {
+          if (a === 'leave') return done(null);
+          if (a === 'done') return done({ won: S.over === 'you' });
+          if (a === 'again') {
+            Object.assign(S, {
+              you: 0,
+              foe: 0,
+              mine: true,
+              dice: 0,
+              over: null,
+              busy: false,
+              rolled: false,
+              note: 'Roll the die and race to the inn!'
+            });
+            return render();
+          }
+          if (a === 'roll' && S.mine && !S.busy && !S.over) {
+            S.rolled = true;
+            go(true);
+          }
+        };
+        render();
+      });
+    }
+    return { winks, race, _box: () => box, close: shut };
+  })();
+  // a little explorer talking to an inn's people: hello from the keeper, the junior games from the players
+  function kidTalk(n, api) {
+    const w = who(n.role, api);
+    if (!w) return false;
+    const I = INNS[w.inn],
+      P = w.P,
+      t = title(n, api),
+      prize = r => {
+        if (!r) return;
+        if (r.won) {
+          api.addMoney(1);
+          api.toast('You win! +' + Money.say(1));
+        } else if (r.draw) api.toast('A draw!');
+        else api.toast('Good game!');
+        api.save();
+      };
+    if (w.r === 'winks')
+      api.dialog(
+        t,
+        '"Hello, little wizard! Can you flick a wink into my cup? Let\'s see who pots the most."',
+        [
+          {
+            label: '🔴 Play Pot the Winks',
+            fn: () => Junior.winks({ foeName: P.name, place: I.inn }).then(prize)
+          },
+          { label: '👋 Bye!' }
+        ]
+      );
+    else if (w.r === 'dice')
+      api.dialog(t, '"Hello! Fancy a race? Roll the die, and first one to the inn wins."', [
+        {
+          label: '🎲 Play Race to the Inn',
+          fn: () => Junior.race({ foeName: P.name, place: I.inn }).then(prize)
+        },
+        { label: '👋 Bye!' }
+      ]);
+    else
+      api.dialog(t, '"Welcome, welcome! There are games by the fire, if you\'d like to play."', [
+        { label: '👋 Thank you!' }
+      ]);
+    return true;
+  }
+
   window.ExploreRoad = {
     // the road
     ROAD,
@@ -994,6 +1356,9 @@
     onMap,
     journal: () => '',
     Bones,
-    BONES
+    BONES,
+    Junior,
+    JUNIOR,
+    kidTalk
   };
 })();
