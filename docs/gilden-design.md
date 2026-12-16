@@ -200,11 +200,19 @@ round it: it's one plain line in Vigdis's mouth and in Mag Thrush's, and that's 
 
 ### Act I: The Razored Chapter (the investigation)
 
-It opens once she has joined (any house Trusted). Her journal entry: "Find out which house sank the
-Vellacourt ships."
+**Gated by her growth** (the user's call: not available from the start). Each act waits for a lesson on her
+path (`COMP_KITS.thessaly.path`), so the quest comes in the mid game, after she's been fighting beside you:
+- **Act I** opens once she has learnt **Siren's Song** (her second lesson, after Timberhide), which she needs
+  for the archive; until then she only hints ("When I can make a clerk forget his own name, wizard, we'll
+  talk about the Guildhall.").
+- **Act II** waits for **Enthral** (her third): Ponder and the Long Quay brawl are wizard trouble, and Enthral is
+  her answer to wizards.
+- **Act III** (the Exchange) needs nothing more from her, but it needs you **Trusted with two great houses**, so
+  two heads will hear you out on the floor.
+Joining stays where it is (any house Trusted). Her journal entry once Act I opens: "Find out which house sank
+the Vellacourt ships."
 1. **The archive.** The Guildhall's clerk won't show the uncut Ledger to anyone. Thessaly sings him to sleep
-   (her **Siren's Song** used off the battlefield; if she hasn't learnt it yet, a bribe of a crown, or
-   Trusted with Quarrender, who own the Guildhall's debt). The uncut chapter says the fleet was "insured
+   (her **Siren's Song** used off the battlefield). The uncut chapter says the fleet was "insured
    beyond its worth", the first crack in her story. She says nothing and changes the subject.
 2. **The three counting-rooms** (the Hill's palaces get counting-room rooms: build-order step 5). Each holds
    one paper, and each can be got two ways:
