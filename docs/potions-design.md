@@ -257,6 +257,35 @@ a set time; a few are drunk **in** a fight as your turn. Each uses an effect the
 - **Tideward Oil, Stoneskin:** start the next fight with a ward or a skin.
 - **Wakefulness:** tiredness pushed back, paid for later.
 - **Fleetfoot:** faster walking and better odds running on the road.
+
+### As built: elixirs (December 2026)
+
+Eight, one per spill (`ELIXIRS` in `js/explore.js`, items with `elixir:true`; `ELIXIR_OF` maps a spill to its
+elixir). Brewed at the Laboratory bench (Fizzwick asks which brew: the healing one or the spill's elixir;
+`recipeFor` / `brewWith` in `js/explore_folk.js`, `elixir` passed to `ExploreLab.brew`): any passing grade gives
+one bottle, a Greater grade two (`ELIXIR_GREATER`), a fail a muddle as before. Quarle in Gilden sells four
+(`APOTHECARY_ELIXIRS`: Mana Draught 14s, Frost Tonic 12s, Ember Tonic 15s, Fleetfoot 9s). Drunk from the
+satchel's item card ("Drink it before the fight" / "Drink it now"); what's working shows as violet chips under
+your HP (`elixirChips`). Saved as `primed` and `elixirFx`.
+
+| Elixir | Spill | When | Effect |
+|---|---|---|---|
+| Ember Tonic | Fire | next fight | strikes ×1.2 (`ember` buff, read in `strikePrep`; dispellable) |
+| Frost Tonic | Ice | next fight | resist Fire 35% (`resist` with `elem`, so only Fire) |
+| Tideward Oil | Water | next fight | a Water ward of 25 |
+| Stoneskin | Earth | next fight | a skin soaking 20 blows, no upkeep |
+| Mana Draught | Arcane | in a fight, on a belt | a Guard and +4 mana (`MANA_DRAUGHT`) |
+| Wakefulness | Lightning | now, 6 h | 6 hours of waking taken off; when it wears off, 2 hours put back |
+| Fleetfoot | Air | now, 2 h | walk ×1.35 (`FLEET_SPEED`); running on the road 60% (`ROAD.runFleet`) |
+| Shade Elixir | Dark | now, 1 h | Echoes and crews see you at a quarter of their range (indoors they still charge); a fight started while it's on opens with Vanish for 2 rounds |
+
+- **Fight elixirs** are primed: one of each at a time, all used up when the next fight starts (`elixirSeat` →
+  the seat's `elixirs`, applied by `applyElixirs` in `newState`, `ELIXIR_FX`). Not in spars or a little
+  explorer's fights (seats that don't carry).
+- **The Mana Draught** works like a potion on a belt: a Mana button on the battle screen (`#bel-mana`) and
+  the battlescape panel; a companion's AI drinks one below 3 mana when it isn't hurt (`beltDrinkPick`).
+- **Timed ones** count down on game minutes awake or asleep (`elixirTick`, from `passAwake` and `sleep`).
+- Not yet: dealer stock limits, townsfolk looking through a shaded wizard, a stealth quest.
 - **Clearsight** (Arcane + a rare herb, later): the world map's fog lifts a little round you, or hidden things
   in rooms glint. For Aurelia's line of quests, perhaps.
 
@@ -281,7 +310,7 @@ and a Proctor who finds them on you fines you (an idea).
 2. Vigour (temporary HP for one fight, drunk in a fight as your turn) and remedies (mending over hours; a
    second thrown up); the three strengths; belts of 4 for you and each companion, the shared backpack, and the
    Baldur's Gate-style inventory screen; companions drinking from their belts in a fight.
-3. Elixirs that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
+3. Elixirs (built, see "As built: elixirs") that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
 4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes).
 5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
 6. Art: potion bottles per kind for the satchel (`docs/art-prompts.md`), an alembic piece, herb bundles.

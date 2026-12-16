@@ -6419,6 +6419,10 @@ body.fb-on #puzzle-screen.active {
   background: #2f6b3c;
   color: #dcf5df;
 }
+#explore-screen .iv-chip.elx {
+  background: #4b3a72;
+  color: #ece2ff;
+}
 #explore-screen .ex-hp u {
   position: absolute;
   left: 0;

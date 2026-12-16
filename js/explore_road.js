@@ -36,6 +36,7 @@
     toll: [0, 6, 10, 15], // what highwaymen ask, by danger (or a third of your purse if that's less)
     runFoot: 0.35, // the odds of getting away on foot, and on a horse
     runHorse: 0.7,
+    runFleet: 0.6, // on foot with the Fleetfoot elixir in you
     runHours: 1, // a getaway costs an hour off the road
     lootBy: 4, // a beaten band of robbers carries 2..lootBy·danger shillings
     potion: 10, // a pedlar's potion
@@ -431,7 +432,7 @@
         });
     }
     ch.push({ label: '⚔ Fight', fn: fight });
-    const odds = ctx.horse ? ROAD.runHorse : ROAD.runFoot;
+    const odds = ctx.horse ? ROAD.runHorse : ctx.fleet ? ROAD.runFleet : ROAD.runFoot;
     ch.push({
       label: (ctx.horse ? '🐎 Ride for it' : '🏃 Run for it') + ' (' + Math.round(odds * 100) + '%)',
       fn: () => {

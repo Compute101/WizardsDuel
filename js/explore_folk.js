@@ -1934,29 +1934,54 @@
             0,
             '"Which spill shall we brew from?" ' +
               F +
-              ' is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. The heart comes over in its own colour."',
+              ' is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. And every kind has its own elixir, if you know the trick of it. The heart comes over in its own colour."',
             have
               .map(e => ({
                 label: SP[e][0] + ' (' + api.spillOf(e) + ')',
-                fn: () => brewWith(e)
+                fn: () => recipeFor(e)
               }))
               .concat({ label: 'Not now' })
           );
         }
-        function brewWith(e) {
+        // heal or elixir: what the spill becomes (docs/potions-design.md, "What each spill brews")
+        function recipeFor(e) {
+          const elx = api.elixirFor && api.elixirFor(e),
+            heal = e === 'water' || e === 'earth' ? 'A remedy' : 'A healing draught';
+          if (!elx) return brewWith(e);
+          say(
+            0,
+            '"' +
+              SP[e][0][0].toUpperCase() +
+              SP[e][0].slice(1) +
+              '! Healing, or the elixir?" ' +
+              F +
+              ' taps the card. "' +
+              elx.name +
+              ': ' +
+              elx.text +
+              '"',
+            [
+              { label: heal, fn: () => brewWith(e) },
+              { label: elx.name, fn: () => brewWith(e, elx) },
+              { label: 'Not now' }
+            ]
+          );
+        }
+        function brewWith(e, elixir) {
           api.takeSpillOf(e, LAB_BREW);
           api.save();
           api.hold && api.hold(true);
           window.ExploreLab.brew(api, {
             elem: e,
             spillName: SP[e][0],
+            elixir: elixir || null,
             name: F,
             face: fface,
             again: () => api.spillOf(e) >= LAB_BREW
           }).then(res => {
             api.hold && api.hold(false);
             api.save();
-            if (res && res.again) brewWith(e);
+            if (res && res.again) brewWith(e, elixir);
           });
         }
         function unweave() {

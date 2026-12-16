@@ -189,6 +189,11 @@ function newState() {
     addStartingMinions(st.who);
     addStartingGear(st.who);
     if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
+    if (st.manaDraughts) {
+      gs[st.who].manaDraughts = st.manaDraughts; // Explore: mana draughts on their belt
+      gs[st.who].onMana = st.onMana || null;
+    }
+    if (st.elixirs && st.elixirs.length) applyElixirs(st.who, st.elixirs, st.onElixirs);
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
       gs[st.who + 'xOff'] = 0;
@@ -3958,6 +3963,15 @@ function refreshActionBar() {
       dr.classList.toggle('off', busy || !canDrink(who));
     }
   }
+  const mn = document.getElementById('bel-mana');
+  if (mn) {
+    const has = !!(gs[who] && gs[who].manaDraughts && isHumanSeat(who));
+    mn.style.display = has ? '' : 'none';
+    if (has) {
+      document.getElementById('bel-mana-cost').textContent = gs[who].manaDraughts + ' on belt';
+      mn.classList.toggle('off', busy || !canDrinkMana(who));
+    }
+  }
   const med = document.getElementById('bel-meditate');
   if (med) {
     document.getElementById('bel-meditate-cost').textContent =
@@ -7649,6 +7663,87 @@ function beltUp(who, n, onDrink, heals) {
   st.belt = true;
   st.onDrink = onDrink || null;
 }
+// Elixirs (Explore, docs/potions-design.md "Elixirs"): drunk before a fight, they're on you when it starts.
+// ember: your strikes +20% for the fight (a buff, so a Dispel can strip it); frost: Fire does 35% less to you;
+// tide: you start behind a Water ward; stone: you start in Steelhide that needs no upkeep (from nobody); shade:
+// the Shade Elixir was still working, so you start Vanished for 2 rounds. A Mana Draught is drunk in the fight
+// (MANA_DRAUGHT below). onUsed tells Explore they've been spent.
+const ELIXIR_FX = { ember: 1.2, frost: 0.35, tide: 25, stone: 20, shade: 2 };
+function applyElixirs(who, list, onUsed) {
+  const st = gs[who];
+  list.forEach(k => {
+    if (k === 'ember')
+      st.effects.push({
+        id: 'embertonic',
+        type: 'ember',
+        kind: 'buff',
+        mult: ELIXIR_FX.ember,
+        name: 'Ember Tonic',
+        icon: '🔥',
+        rounds: null,
+        from: who
+      });
+    else if (k === 'frost')
+      st.effects.push({
+        id: 'frosttonic',
+        type: 'resist',
+        kind: 'buff',
+        elem: 'fire',
+        pct: ELIXIR_FX.frost,
+        name: 'Frost Tonic',
+        icon: '❄️',
+        rounds: null,
+        from: who
+      });
+    else if (k === 'tide') raiseWard(who, 'water', ELIXIR_FX.tide, 0, true);
+    else if (k === 'stone') {
+      const sk = SKIN_DEFAULT;
+      st.effects.push({
+        id: 'stoneskin',
+        type: 'skin',
+        kind: 'buff',
+        name: 'Stoneskin',
+        icon: '🪨',
+        col: '#a8a49a',
+        alpha: sk.alpha,
+        shine: sk.shine,
+        hp: ELIXIR_FX.stone,
+        rounds: null,
+        from: null
+      });
+    } else if (k === 'shade')
+      st.effects.push({
+        id: 'shadeelixir',
+        type: 'absorbNext',
+        keep: true,
+        kind: 'buff',
+        timed: true,
+        rounds: ELIXIR_FX.shade,
+        name: 'Shade Elixir',
+        icon: '🌑',
+        from: who
+      });
+  });
+  if (onUsed)
+    try {
+      onUsed();
+    } catch (e) {}
+}
+// A Mana Draught from the belt: a Guard and a drink, +MANA_DRAUGHT mana. A companion's AI drinks one when it
+// can't afford a middle-ring spell.
+const MANA_DRAUGHT = 4;
+const canDrinkMana = who => {
+  const st = gs && gs[who];
+  return !!(st && st.manaDraughts > 0 && !st.out && st.mana < MAX_MANA);
+};
+const manaPick = who => ({
+  type: 'el',
+  cat: 'protect',
+  act: 'guard',
+  manaDraught: true,
+  target: who,
+  ok: true
+});
 const canDrink = who => {
   const st = gs && gs[who];
   return !!(st && st.belt && st.potions > 0 && !st.out && st.hp < st.maxHp);
@@ -7656,6 +7751,8 @@ const canDrink = who => {
 const drinkPick = who => ({ type: 'el', cat: 'protect', act: 'guard', potion: true, target: who, ok: true });
 function beltDrinkPick(who) {
   const st = gs[who];
+  if (canDrinkMana(who) && st.mana < 3 && st.hp >= st.maxHp * BELT.at && Math.random() < 0.6)
+    return manaPick(who);
   if (!canDrink(who) || st.hp >= st.maxHp * BELT.at || Math.random() > BELT.chance) return null;
   return drinkPick(who);
 }
@@ -8055,7 +8152,11 @@ function startExploreBattle({
   spar,
   belt,
   onDrink,
-  heals
+  heals,
+  manaDraughts,
+  onMana,
+  elixirs,
+  onElixirs
 }) {
   survival = null;
   encounterPending = false;
@@ -8074,7 +8175,11 @@ function startExploreBattle({
       carry: !spar && !easy,
       belt,
       onDrink,
-      heals
+      heals,
+      manaDraughts,
+      onMana,
+      elixirs,
+      onElixirs
     }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
@@ -8167,6 +8272,13 @@ function exploreWizardCfg(f) {
 }
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
 const FISTS_KNOWN = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
+// what a seat carries besides draughts: mana draughts and the elixirs it drank before the fight
+function beltExtras(u) {
+  const o = {};
+  if (u.manaDraughts) Object.assign(o, { manaDraughts: u.manaDraughts, onMana: u.onMana });
+  if (u.elixirs && u.elixirs.length) Object.assign(o, { elixirs: u.elixirs, onElixirs: u.onElixirs });
+  return o;
+}
 function fistsCfg(key) {
   return Object.assign({}, defOf(key), { known: FISTS_KNOWN });
 }
@@ -8175,7 +8287,22 @@ function fistsCfg(key) {
 // (SURVIVAL_LEVELS), `hpMul` (a seat standing for a bigger band) and `hp` (where it starts).
 // carry: you and your allies keep your wounds after the fight (healing in it is temporary, below); a spar
 // (spar:true) and a little explorer's fight (easy) don't.
-function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = true, belt, onDrink, heals }) {
+function exploreSeats({
+  wizKey,
+  foes,
+  hp,
+  allies,
+  fists,
+  human = true,
+  carry = true,
+  belt,
+  onDrink,
+  heals,
+  manaDraughts,
+  onMana,
+  elixirs,
+  onElixirs
+}) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
   const fighterSeat = (f, team) => {
@@ -8200,12 +8327,15 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
   me.carry = carry;
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
   if (carry && belt) Object.assign(me, { belt, onDrink, heals });
+  // and mana draughts and elixirs drunk before the fight: likewise only where it carries (never a spar)
+  if (carry) Object.assign(me, beltExtras({ manaDraughts, onMana, elixirs, onElixirs }));
   return [me].concat(
     allyList.map(a =>
       Object.assign(
         a.wizard ? wizSeat(a, 'A') : fighterSeat(a, 'A'),
         { carry },
-        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink, heals: a.heals } : {}
+        carry && a.belt ? { belt: a.belt, onDrink: a.onDrink, heals: a.heals } : {},
+        carry ? beltExtras(a) : {}
       )
     ),
     foeSeats
@@ -9962,6 +10092,16 @@ function executeAction(who, action, cb) {
         } catch (e) {}
       vfxFountain(x, wizMidY(who), ['#88ffcc', '#c8fff0'], 10);
     }
+    if (action.manaDraught && st.manaDraughts > 0) {
+      st.manaDraughts--;
+      st.mana = Math.min(MAX_MANA, st.mana + MANA_DRAUGHT);
+      addFloat(x, bH * 0.22, '🧪 +' + MANA_DRAUGHT + ' Mana', '#88aaff', 13);
+      if (st.onMana)
+        try {
+          st.onMana();
+        } catch (e) {}
+      vfxFountain(x, wizMidY(who), ['#88aaff', '#d0dcff'], 10);
+    }
     combatTimeout(cb, 600);
     return;
   }
@@ -11087,6 +11227,8 @@ function strikePrep(who, tgts, o) {
       11
     );
   }
+  const ember = effectsOf(st, 'ember')[0]; // the Ember Tonic: the whole fight, not used up
+  if (ember) b.mult *= ember.mult;
   const frenzy = effectsOf(st, 'frenzy')[0];
   if (frenzy) {
     b.mult *= frenzy.mult;
@@ -11173,7 +11315,10 @@ function strikeResolve(who, tgt, o, b) {
   // magicOnly resists skip blows; physOnly ones (Stonesoul, Iron Patience, Dragon Scales: physical defence) skip magic
   const resist = effectsOf(ts, 'resist')
     .filter(
-      e => !(e.magicOnly && strikeKind(o) === 'physical') && !(e.physOnly && strikeKind(o) !== 'physical')
+      e =>
+        !(e.magicOnly && strikeKind(o) === 'physical') &&
+        !(e.physOnly && strikeKind(o) !== 'physical') &&
+        !(e.elem && e.elem !== o.elem) // an element's own resist (the Frost Tonic: Fire)
     )
     .reduce((m, e) => Math.max(m, e.pct), 0);
   return { tgt, dmg: Math.round(dmg * (1 - resist)), pierce: b.pierce };
@@ -19583,6 +19728,13 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.currentTarget.classList.contains('off') || !gs.myTurn || gs.busy || !canDrink(who)) return;
     gs.busy = true;
     commitPick(who, drinkPick(who));
+  });
+  // a mana draught from your belt (Explore): a Guard and +MANA_DRAUGHT mana
+  document.getElementById('bel-mana').addEventListener('click', e => {
+    const who = gs.turnPlayer;
+    if (e.currentTarget.classList.contains('off') || !gs.myTurn || gs.busy || !canDrinkMana(who)) return;
+    gs.busy = true;
+    commitPick(who, manaPick(who));
   });
   // Meditate is a plain choice too: no ritual, no target
   document.getElementById('bel-meditate').addEventListener('click', e => {

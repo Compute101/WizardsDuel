@@ -270,8 +270,9 @@
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
       if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
       // a belt of draughts (Explore's backpack and belts): only where wounds carry, so never in a spar
-      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink, heals: u.heals } : {};
-      return { key: u.key, team: u.team, hp: u.hp, cfg, carry, ...belt };
+      const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink, heals: u.heals } : {},
+        extras = carry ? beltExtras(u) : {}; // mana draughts and elixirs drunk before the fight
+      return { key: u.key, team: u.team, hp: u.hp, cfg, carry, ...belt, ...extras };
     });
     B = {
       o,
@@ -2205,6 +2206,12 @@
           Math.round(((gs[w].beltHeals && gs[w].beltHeals[0]) || BELT.heal) * 100) +
           '% HP, for this fight)'
       });
+    if (gs[w].manaDraughts)
+      s += btn('mana', ico('mana') + 'Mana ' + gs[w].manaDraughts, {
+        cls: 'fb-cat',
+        dis: !canDrinkMana(w),
+        title: 'A mana draught from your belt: Guard and drink (+' + MANA_DRAUGHT + ' mana)'
+      });
     s += `</div>`;
     B.msg = '';
     return s;
@@ -2331,6 +2338,9 @@
       return;
     } else if (id === 'drink') {
       if (canDrink(h.who)) commitHero(drinkPick(h.who)); // no aim, no ally: it's yours
+      return;
+    } else if (id === 'mana') {
+      if (canDrinkMana(h.who)) commitHero(manaPick(h.who));
       return;
     } else if (id === 'me') {
       P.action.ally = h.who;

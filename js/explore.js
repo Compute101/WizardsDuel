@@ -16,6 +16,7 @@
   const { T, PS } = P;
   const WIZ_H = 62; // wizard drawn height, world px (a door is ~70 atlas px → ~43, shoulders reach the lintel)
   const SPEED = 175; // world px / s
+  const FLEET_SPEED = 1.35; // the Fleetfoot elixir
   const INSPECT_R = 46; // how close (to its footprint's edge) to stand to inspect something
   const START = { map: 'wrenford', spawn: 'start' }; // a new game starts in Wrenford, the University town (the tutorial)
   // Save slots: each player profile (js/profiles.js, Guest included) keeps one save per wizard it has made,
@@ -247,6 +248,7 @@
   const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
     mendTick(min);
+    elixirTick(min);
     if (isKid()) {
       awake = 0;
       renderTired();
@@ -298,6 +300,7 @@
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
     mendTick(mins);
+    elixirTick(mins);
     fwd(mins);
     checkStudies();
     awake = 0;
@@ -334,6 +337,24 @@
   // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
   // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
   let mending = {};
+  // elixirs: `primed` the fight elixirs drunk and waiting for your next fight (their fx keys); elixirFx the map
+  // ones still working, game minutes left ({fleet, shade, wake})
+  let primed = [],
+    elixirFx = {};
+  const fxOn = k => elixirFx[k] > 0;
+  function elixirTick(min) {
+    Object.keys(elixirFx).forEach(k => {
+      if (!(elixirFx[k] > 0)) return delete elixirFx[k];
+      elixirFx[k] -= min;
+      if (elixirFx[k] > 0) return;
+      delete elixirFx[k];
+      if (k === 'wake') {
+        awake += ELIXIRS.wakefulness.crash;
+        toast('The Wakefulness wears off, and the tiredness comes back with interest.');
+      } else if (k === 'fleet') toast('The Fleetfoot wears off: your legs are your own again.');
+      else if (k === 'shade') toast('The Shade Elixir wears off: you can be seen again.');
+    });
+  }
   function startMend(m, id, mx) {
     const it = ITEMS[id],
       tot = mx * it.mend;
@@ -371,6 +392,21 @@
       }
       if (mendDone(a.mend)) delete a.mend;
     });
+  }
+  // the satchel's chips for elixirs at work or waiting for a fight
+  function elixirChips() {
+    let h = '';
+    primed.forEach(k => {
+      const id = Object.keys(ELIXIRS).find(i => ELIXIRS[i].fx === k);
+      if (id)
+        h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ELIXIRS[id].name}: next fight</span>`;
+    });
+    const NAMES = { wake: 'Wakefulness', fleet: 'Fleetfoot', shade: 'Shade Elixir' };
+    Object.keys(elixirFx).forEach(k => {
+      if (fxOn(k))
+        h += `<span class="iv-chip elx">⚗ ${NAMES[k]}: ${elixirFx[k] >= 60 ? Math.round(elixirFx[k] / 60) + ' h' : Math.ceil(elixirFx[k]) + ' min'}</span>`;
+    });
+    return h;
   }
   // what a remedy still has to mend, as whole HP (the HP bar's green ghost)
   const mendLeft = m => (m && !mendDone(m) ? Math.ceil(m.left) : 0);
@@ -1770,7 +1806,8 @@
         continue;
       } // busy with a warband
       const d = Math.hypot(wiz.x - a.x, (wiz.y - a.y) * 1.3);
-      const chasing = grace <= 0 && (d < ECHO.sight || MAP.interior); // indoors there's nowhere to hide
+      // indoors there's nowhere to hide; the Shade Elixir hides you outdoors unless you walk right into them
+      const chasing = grace <= 0 && (MAP.interior || d < (fxOn('shade') ? ECHO.sight * 0.25 : ECHO.sight));
       if (chasing) {
         a.tx = wiz.x;
         a.ty = wiz.y;
@@ -1938,7 +1975,7 @@
       let tx = null,
         ty = null,
         speed = B.wander;
-      if (wants && d < B.sight) {
+      if (wants && d < (fxOn('shade') ? B.sight * 0.25 : B.sight)) {
         tx = wiz.x;
         ty = wiz.y;
         speed = B.chase;
@@ -3874,6 +3911,89 @@
         ' that went wrong: cloudy, faintly warm, useless. Fizzwick can unweave it back into the spill it was made from.'
     };
   });
+  // elixirs (docs/potions-design.md, "Elixirs"): brewed at the bench, one from each spill, or bought. Three
+  // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/game.js
+  // applyElixirs: the key in `fx`); the Mana Draught goes on a belt and is drunk in the fight; `now` ones work
+  // on the map for `mins` game minutes (elixirFx). Wakefulness owes `crash` hours of tiredness when it wears off.
+  const ELIXIRS = {
+    emberTonic: {
+      elem: 'fire',
+      name: 'Ember Tonic',
+      piece: 'potionRed',
+      css: 'filter:hue-rotate(15deg) saturate(1.6) brightness(1.1)',
+      when: 'fight',
+      fx: 'ember',
+      text: 'Drink it before a fight: your strikes do a fifth more for the whole of it. A dispel can strip it.'
+    },
+    frostTonic: {
+      elem: 'ice',
+      name: 'Frost Tonic',
+      piece: 'potionBlue',
+      css: 'filter:saturate(.35) brightness(1.45)',
+      when: 'fight',
+      fx: 'frost',
+      text: 'Drink it before a fight: Fire does a third less to you for the whole of it. A dispel can strip it.'
+    },
+    tidewardOil: {
+      elem: 'water',
+      name: 'Tideward Oil',
+      piece: 'potionBlue',
+      css: 'filter:hue-rotate(-25deg) saturate(1.5)',
+      when: 'fight',
+      fx: 'tide',
+      text: 'Rub it in before a fight: you start it behind a Water ward of 25.'
+    },
+    stoneskin: {
+      elem: 'earth',
+      name: 'Stoneskin',
+      piece: 'potionGreen',
+      css: 'filter:sepia(.7) saturate(.8) brightness(.95)',
+      when: 'fight',
+      fx: 'stone',
+      text: 'Drink it before a fight: you start it in a hide that soaks 20 of the blows, and it costs no upkeep.'
+    },
+    manaDraught: {
+      elem: 'arcane',
+      name: 'Mana Draught',
+      piece: 'potionBlue',
+      css: 'filter:hue-rotate(40deg) saturate(1.8) drop-shadow(0 0 3px #a8b8ff)',
+      belt: true,
+      mana: 4,
+      text: 'Put it on a belt and drink it in a fight, behind a Guard: +4 mana.'
+    },
+    wakefulness: {
+      elem: 'lightning',
+      name: 'Wakefulness',
+      piece: 'potionGreen',
+      css: 'filter:hue-rotate(-60deg) saturate(1.8) brightness(1.2)',
+      when: 'now',
+      mins: 6 * 60,
+      crash: 2 * 60,
+      text: 'Six hours off your tiredness at once. When it wears off you crash: two hours more weariness than before.'
+    },
+    fleetfoot: {
+      elem: 'air',
+      name: 'Fleetfoot',
+      piece: 'potionGreen',
+      css: 'filter:saturate(.4) brightness(1.4)',
+      when: 'now',
+      mins: 2 * 60,
+      text: 'For two hours you walk faster, and running from trouble on the road comes off more often.'
+    },
+    shadeElixir: {
+      elem: 'dark',
+      name: 'Shade Elixir',
+      piece: 'potionGreen',
+      css: 'filter:hue-rotate(160deg) saturate(1.2) brightness(.6)',
+      when: 'now',
+      mins: 60,
+      text: "For an hour you're hard to see: Echoes and crews don't notice you unless you walk into them. A fight that starts while it's working starts with you Vanished for two rounds."
+    }
+  };
+  Object.keys(ELIXIRS).forEach(id => (ITEMS[id] = Object.assign({ elixir: true }, ELIXIRS[id])));
+  const ELIXIR_OF = {};
+  Object.keys(ELIXIRS).forEach(id => (ELIXIR_OF[ELIXIRS[id].elem] = id));
+  const isElixir = id => !!(id && ITEMS[id] && ITEMS[id].elixir);
   const isDraught = id => !!(id && ITEMS[id] && ITEMS[id].heal);
   const isRemedy = id => !!(id && ITEMS[id] && ITEMS[id].mend);
   const drinkable = id => isDraught(id) || isRemedy(id);
@@ -3942,15 +4062,74 @@
     const b = beltOf(a),
       heals = b.filter(isDraught).map(id => ITEMS[id].heal);
     heals.sort((x, y) => y - x);
+    const mana = b.filter(id => id && ITEMS[id] && ITEMS[id].mana).length;
+    return Object.assign(
+      {
+        belt: heals.length,
+        heals,
+        onDrink: h => {
+          let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
+          if (i < 0) i = b.findIndex(isDraught);
+          if (i >= 0) b[i] = null;
+        }
+      },
+      mana
+        ? {
+            manaDraughts: mana,
+            onMana: () => {
+              const i = b.findIndex(id => id && ITEMS[id] && ITEMS[id].mana);
+              if (i >= 0) b[i] = null;
+            }
+          }
+        : {},
+      a ? {} : elixirSeat()
+    );
+  }
+  // the elixirs you drank before this fight (and a Shade Elixir still working): js/game.js applyElixirs puts
+  // them on you when it starts, then onElixirs spends them (a spar never uses them: its seat doesn't carry)
+  function elixirSeat() {
+    const list = primed.slice();
+    if (fxOn('shade')) list.push('shade');
+    if (!list.length) return {};
     return {
-      belt: heals.length,
-      heals,
-      onDrink: h => {
-        let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
-        if (i < 0) i = b.findIndex(isDraught);
-        if (i >= 0) b[i] = null;
+      elixirs: list,
+      onElixirs: () => {
+        primed = [];
+        delete elixirFx.shade;
       }
     };
+  }
+  // drink an elixir outside a fight (from the satchel)
+  function drinkElixir(id) {
+    const it = ITEMS[id];
+    if (it.when === 'fight') {
+      if (primed.includes(it.fx))
+        return toast('You already have ' + it.name + ' in you, waiting for your next fight.');
+      primed.push(it.fx);
+      toast(
+        'You drink the ' +
+          it.name +
+          '. It sits warm and waiting: it will be on you when your next fight starts.'
+      );
+      return true;
+    }
+    if (id === 'wakefulness') {
+      if (fxOn('wake'))
+        return toast('You are already wide awake on Wakefulness: a second would stop your heart.');
+      awake = Math.max(0, awake - it.mins);
+      elixirFx.wake = it.mins;
+      renderTired();
+      toast('You drink the Wakefulness. Your eyes snap open; the weariness drains away, for now.');
+      return true;
+    }
+    const k = id === 'fleetfoot' ? 'fleet' : 'shade';
+    elixirFx[k] = it.mins;
+    toast(
+      id === 'fleetfoot'
+        ? 'You drink the Fleetfoot. Your feet feel like they belong to someone in a hurry.'
+        : 'You drink the Shade Elixir. The light seems to slide off you.'
+    );
+    return true;
   }
   function drinkPotion() {
     if (allPotions() < 1) return;
@@ -4130,6 +4309,11 @@
     takeItem: (id, n) => takeItem(id, n),
     countItem: id => packCount(id) + beltCount(belt, id),
     itemName: id => (ITEMS[id] ? ITEMS[id].name : id),
+    // the elixir a spill brews at the bench (js/explore_folk.js, Fizzwick's bench)
+    elixirFor: e => {
+      const id = ELIXIR_OF[e];
+      return id ? { id, name: ITEMS[id].name, text: ITEMS[id].text } : null;
+    },
     muddles: () =>
       Object.keys(SPILL)
         .map(e => ({ e, n: packCount('muddle_' + e) }))
@@ -5583,6 +5767,21 @@
       toast(al.name + ' drinks the potion.');
     }
   }
+  // drink the picked-up elixir (yours: companions don't take them); it's only used up if it's drunk
+  function invElixir() {
+    const id = itemAt(invSel);
+    if (!isElixir(id) || !ITEMS[id].when || !drinkElixir(id)) return;
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+  }
+  const elixirBtn = id =>
+    isElixir(id) && ITEMS[id].when
+      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
+      : '';
   // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
   function drinkRemedy(id, al) {
     const nm = ITEMS[id].name.toLowerCase();
@@ -5686,6 +5885,7 @@
       fig = figureOf(key, false);
       if (!mendDone(mending[key]))
         chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(mending[key])} HP over about ${mendHours(mending[key])} h</span>`;
+      chips += elixirChips();
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
       if (hero) {
@@ -5770,6 +5970,7 @@
         (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
+        (al ? '' : elixirBtn(id)) +
         (invSel.where === 'belt'
           ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
           : '') +
@@ -5826,6 +6027,7 @@
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
         (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
+        (invGive ? '' : elixirBtn(id)) +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
@@ -5898,6 +6100,10 @@
         invDrink();
         renderHp();
         renderSpill();
+        save();
+      } else if (a === 'elixir') {
+        invElixir();
+        renderTired();
         save();
       } else if (a === 'unsel') invSel = null;
       else if (a === 'give') invGive = !invGive;
@@ -6421,6 +6627,8 @@
           lightMode,
           vit,
           mending,
+          primed,
+          elixirFx,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -6482,6 +6690,8 @@
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     mending = s.mending || {};
+    primed = Array.isArray(s.primed) ? s.primed : [];
+    elixirFx = s.elixirFx || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
@@ -6844,6 +7054,7 @@
       night: darkness() > 0.5,
       kid: isKid(),
       horse: !!(horse && !horse.hungry),
+      fleet: fxOn('fleet'),
       horseName: horse ? horse.name : null,
       arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
     };
@@ -8804,7 +9015,7 @@
       dy /= len;
       const sx = wiz.x,
         sy = wiz.y,
-        step = SPEED * dt;
+        step = SPEED * (fxOn('fleet') ? FLEET_SPEED : 1) * dt;
       if (!blocked(wiz.x + dx * step, wiz.y)) wiz.x += dx * step;
       if (!blocked(wiz.x, wiz.y + dy * step)) wiz.y += dy * step;
       if (Math.abs(dx) > 0.2) wiz.face = dx > 0 ? 1 : -1;
@@ -10074,6 +10285,8 @@
     _quests: () => quests,
     _allies: () => allies,
     _addItem: (id, n) => addItem(id, n),
+    _drinkElixir: id => drinkElixir(id),
+    _elixirs: () => ({ primed: primed.slice(), fx: Object.assign({}, elixirFx) }),
     _addAlly: a => folkApi.addAlly(a),
     _waiting: () => waiting,
     _comps: () =>

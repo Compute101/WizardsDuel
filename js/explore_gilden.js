@@ -1256,9 +1256,30 @@
 
   // ── the apothecary: healing potions for sale (Gilden's only seller; Corvanthe has none at all) ──
   const APOTHECARY_PRICE = 10; // shillings: dearer than Wrenford's Widow Coyle, it's Gilden
+  const APOTHECARY_ELIXIRS = [
+    ['manaDraught', 14],
+    ['frostTonic', 12],
+    ['emberTonic', 15],
+    ['fleetfoot', 9]
+  ];
   function apothecaryTalk(n, api) {
     const choices = [];
     if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
+    // and a few elixirs (docs/potions-design.md, "Elixirs"): the dear end of the shelf
+    if (api.itemName)
+      APOTHECARY_ELIXIRS.forEach(([id, sh]) => {
+        const p = Money.s(sh);
+        choices.push({
+          label: 'Buy ' + api.itemName(id) + ' (' + Money.say(p) + ')',
+          disabled: api.purse() < p,
+          fn: () => {
+            api.addMoney(-p);
+            api.addItem(id, 1);
+            api.save();
+            api.toast('Quarle wraps the ' + api.itemName(id) + ' in paper and writes the dose on it.');
+          }
+        });
+      });
     choices.push({ label: 'Not today' });
     api.dialog(
       title(n, api),

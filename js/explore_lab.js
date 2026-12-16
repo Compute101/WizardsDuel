@@ -58,6 +58,9 @@
   const REMEDY_SPILL = { water: 1, earth: 1 };
   const REMEDY_OF = { potionGreater: 'remedyGreater', potion: 'remedy', potionLesser: 'remedyLesser' };
   const brewsRemedy = e => !!REMEDY_SPILL[e];
+  // An elixir (docs/potions-design.md, "Elixirs"; Fizzwick hands the bench o.elixir = {id, name, text}) has
+  // no strengths: a Greater brew fills ELIXIR_GREATER bottles, a good or Lesser one a single bottle.
+  const ELIXIR_GREATER = 2;
   const FAIL_BELOW = 20; // either station below this, and it's muddled whatever the other did
   const BREW_MIN = 90; // game minutes at the bench
   // red-leaf: the indicator's colour by pH (red cabbage)
@@ -249,9 +252,13 @@
     say(
       `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}, ground and dissolved: that makes a liquor sharp enough to strip varnish. First we neutralise it, then we distil the heart out of it. Titration, then the alembic. Every chemist in Albra does it this way; most of them just don't know it's magic."`
     );
-    const rem = brewsRemedy(S.elem);
+    const rem = brewsRemedy(S.elem),
+      elx = S.o.elixir,
+      steps = `<ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol>`;
     ctl(
-      `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}<ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol><small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>` +
+      (elx
+        ? `<div class="lb-card"><b>${esc(elx.name)}</b><p>${esc(elx.text)}</p>${steps}<small>A Greater brew fills two bottles; a good or a Lesser one, one; a poor one is a muddle.</small></div>`
+        : `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}${steps}<small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>`) +
         `<button class="ex-btn lb-go" id="lb-go" type="button">Begin the titration</button>`
     );
     $('lb-go').onclick = startTitration;
@@ -529,9 +536,11 @@
       d = abandoned ? 0 : S.dScore || 0,
       g = abandoned ? null : gradeOf(t, d),
       rem = brewsRemedy(S.elem),
-      item = g ? (rem ? REMEDY_OF[g.item] : g.item) : 'muddle_' + S.elem;
+      elx = S.o.elixir,
+      item = !g ? 'muddle_' + S.elem : elx ? elx.id : rem ? REMEDY_OF[g.item] : g.item,
+      n = g && elx && g.item === 'potionGreater' ? ELIXIR_GREATER : 1;
     S.stage = 'result';
-    api.addItem(item, 1);
+    api.addItem(item, n);
     api.passTime && api.passTime(BREW_MIN);
     api.save && api.save();
     step('The result');
@@ -550,6 +559,12 @@
       line = abandoned
         ? `You scrape the half-made brew into a bottle. It's cloudy and faintly warm. "A muddle," ${S.F} says kindly. "Bring it to me: I can unweave it back into ${sp}."`
         : `The flask clouds over and settles into something the colour of pond water. "A muddle," ${S.F} sighs. "Nothing lost but the afternoon: I can unweave it back into ${sp}. Again?"`;
+    else if (elx && n > 1)
+      line = `It comes over so clean and strong that ${S.F} has to fetch a second bottle. "Two of them! ${elx.name}, and enough for two fights. I'd sell my hat for hands like that."`;
+    else if (elx && g.item === 'potion')
+      line = `It settles bright in the bottle. "${elx.name}," ${S.F} says, corking it, "and a good one. Mind you drink it at the right moment."`;
+    else if (elx)
+      line = `It's thin, but it took. "${elx.name}," ${S.F} says. "Just the one bottle out of that: a steadier hand would have got two."`;
     else if (rem && g.item === 'potionGreater')
       line = `It settles slow and heavy in the bottle, cool as a cellar, and the colour goes all the way down. ${S.F} tips it against the light and whistles. "A Greater remedy. That'll knit a mage back together overnight. Drink it after the fight, mind, not in it: it works by the hour."`;
     else if (rem && g.item === 'potion')
@@ -565,11 +580,11 @@
     say(line);
     const more = S.o.again && S.o.again();
     ctl(
-      `<div class="lb-card lb-got"><b>${esc(api.itemName ? api.itemName(item) : item)}</b>${rows}</div>` +
+      `<div class="lb-card lb-got"><b>${esc(api.itemName ? api.itemName(item) : item)}${n > 1 ? ' ×' + n : ''}</b>${rows}</div>` +
         (more ? `<button class="ex-btn lb-go" id="lb-again" type="button">Brew another</button>` : '') +
         `<button class="ex-btn" id="lb-done" type="button">Leave the bench</button>`
     );
-    const res = { grade: g ? g.item : null, item, t, d, abandoned };
+    const res = { grade: g ? g.item : null, item, n, t, d, abandoned };
     $('lb-done').onclick = () => close(res);
     if (more) $('lb-again').onclick = () => close(Object.assign(res, { again: true }));
   }
