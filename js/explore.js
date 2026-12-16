@@ -3400,6 +3400,73 @@
       })
     );
   }
+  // ── Test → 🎬 Cutscenes: watch any of the lecturers' second-errand cutscenes on demand ──
+  // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
+  const CUT_SLOT = 'wd-cut-slot';
+  const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
+  const cutGo = {
+    map: async id => {
+      if (!MAP || MAP.id !== id) await enterMap(id);
+      return !!MAP && MAP.id === id;
+    },
+    door: async tail => {
+      if (!(await cutGo.map('wrenford'))) return false;
+      const dr = doors.find(d => d.spec && String(d.spec.id).endsWith(tail));
+      if (!dr) return false;
+      roomSpec = Object.assign({}, dr.spec);
+      await enterMap(roomSpec.id, 'door');
+      await new Promise(r => setTimeout(r, 900)); // the room's people take their places
+      return !!MAP && MAP.id === roomSpec.id;
+    },
+    clear: () => {
+      actors.length = 0;
+      crews.length = 0;
+    },
+    stand: (x, y) => {
+      if (!blocked(x, y)) {
+        wiz.x = x;
+        wiz.y = y;
+      }
+      target = null;
+    }
+  };
+  function cutsceneViewer() {
+    const C = window.ExploreColleges;
+    if (!C || !C.preview) return;
+    sayFace = null;
+    showDialog(
+      '🎬 Cutscenes',
+      "Pick a lecturer's second errand to watch its cutscenes. Nothing here touches a real game.",
+      CUT_ELEMS.map(e => ({
+        label: cap(e) + ': ' + C.ERRANDS2[e].name,
+        fn: () => cutsceneKinds(e)
+      })).concat([{ label: 'Close', fn: () => {} }])
+    );
+  }
+  function cutsceneKinds(e) {
+    const C = window.ExploreColleges,
+      R = C.ERRANDS2[e];
+    const play = kind => async () => {
+      try {
+        await C.preview(folkApi, cutGo, e, kind);
+      } catch (err) {
+        console.error(err);
+        toast("That cutscene couldn't play: " + ((err && err.message) || err));
+      }
+      cutsceneKinds(e);
+    };
+    const kinds = [
+      { label: '1 · Intro (entering the district)', fn: play('intro') },
+      { label: '2 · Payoff' + (e === 'ice' ? ' (paid)' : ''), fn: play('payoff') }
+    ];
+    if (e === 'ice') kinds.push({ label: '2 · Payoff (stolen)', fn: play('stolen') });
+    kinds.push(
+      { label: '3 · Hand-in (Wrenford)', fn: play('handin') },
+      { label: '◀ Other errands', fn: cutsceneViewer }
+    );
+    sayFace = null;
+    showDialog('🎬 ' + R.name, R.where ? cap(R.where) + '.' : '', kinds);
+  }
   // the set piece: Hollowmere's east bank. Echoes come down the lane from the north, the Ashwell crew up from
   // the docks, and you're on the street with two of the Watch and Sylvara, who happened to be passing
   async function startFieldTrial() {
@@ -4198,6 +4265,7 @@
     } else {
       wiz.seated = false;
       wiz.hidden = false;
+      wiz.lift = 0;
       wiz.standAt = null;
       sayFace = null;
       last = performance.now();
@@ -4607,8 +4675,28 @@
           best = o;
         }
       }
-      return best ? { x: best.x, y: best.y, kind: best.kind } : null;
+      if (!best) return null;
+      const sz = rects[best.kind] ? P.sizeOf(rects, best.kind, best.scale) : { w: 0, h: 0 };
+      return { x: best.x, y: best.y, kind: best.kind, w: sz.w, h: sz.h }; // y is its base; w / h as drawn
     },
+    // a cutscene's needs (js/explore_cutscene.js): the light, the hero raised off the ground, a map piece drawn
+    // nothing in front of the map: no fight, scene, dialog, loading screen or other screen (a cutscene may start)
+    calm: () =>
+      !(busy || scene || (FieldB && FieldB.active()) || worldOpen || bagOpen || creating) &&
+      el.say.hidden &&
+      el.loading.hidden &&
+      running &&
+      el.cv.offsetWidth > 0,
+    darkness: () => (MAP && MAP.interior ? 0.55 : Math.max((MAP && MAP.dark) || 0, darkness())),
+    liftHero: px => {
+      wiz.lift = Math.max(0, px || 0);
+    },
+    piece: (kind, x, y, alpha, sc) => {
+      if (rects[kind]) drawPiece(kind, x, y, alpha, sc);
+    },
+    pieceSize: (kind, sc) => (rects[kind] ? P.sizeOf(rects, kind, sc) : null),
+    heroImg: () => wizImg,
+    heroH: () => WIZ_H * ((chars[wizKeys[wizIdx]] || {}).spriteHeight || 1),
     // a quest's thing on the ground (a chalk circle, a basket of apples): inspected like any lore, and
     // handed to the quest's own inspect (lore 'dq:<id>'); it never blocks the way. Gone with the map.
     addProp: ({ id, kind, x, y, title, text, scale, decal }) => {
@@ -9370,7 +9458,7 @@
       k = wiz.seated ? wiz.seatCrop || SEAT_CROP : 1;
     const tilt = wiz.moving ? Math.sin(wiz.walk) * 0.05 : 0;
     ctx.save();
-    ctx.translate(wiz.x, wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0));
+    ctx.translate(wiz.x, wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) - (wiz.lift || 0));
     ctx.rotate(tilt);
     const flip = sheet ? wiz.face > 0 : wiz.face < 0; // stills face right, the old sheets face left
     if (flip) ctx.scale(-1, 1);
@@ -9384,7 +9472,7 @@
       StaffGlow.draw(ctx, lx, ly, Math.max(g.r * h, h * 0.03), g.col, g.elem, t, 1);
       wizGlow = {
         x: wiz.x + (flip ? -lx : lx),
-        y: wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) + ly,
+        y: wiz.y - bob - (wiz.seated ? wiz.seatLift || 0 : 0) - (wiz.lift || 0) + ly,
         c: StaffGlow.rgb(g.col).join(','),
         lamp: g.lamp
       };
@@ -10034,6 +10122,15 @@
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
     }
+    if (opts.cutscenes) {
+      // the cutscene viewer keeps its own save slot too (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(CUT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -10127,6 +10224,12 @@
     setTimeout(() => {
       if (el.hint) el.hint.classList.add('fade');
     }, 7000);
+    if (opts.cutscenes) {
+      try {
+        localStorage.setItem(CUT_SLOT, saveKey);
+      } catch (e) {}
+      cutsceneViewer();
+    }
     if (opts.field) {
       try {
         localStorage.setItem(FIELD_SLOT, saveKey);
@@ -10156,7 +10259,19 @@
   }
 
   // ── title screen: New Game, Load Game (a list of this profile's wizards), the rest behind Test ──
+  // the 🧪 Test menu is only for the developer's own profile (the user's rule)
+  const TEST_PROFILE = 'kevvers';
   function refreshTitle() {
+    const tb = document.getElementById('btn-test'),
+      tp = document.getElementById('title-test');
+    if (tb) {
+      const dev = String(profileNow().name || '').trim().toLowerCase() === TEST_PROFILE;
+      tb.hidden = !dev;
+      if (!dev && tp) {
+        tp.hidden = true;
+        tb.setAttribute('aria-expanded', 'false');
+      }
+    }
     const load = document.getElementById('btn-load-game'),
       note = document.getElementById('title-load-note');
     if (!load) return;
@@ -10274,6 +10389,8 @@
     if (fbb) fbb.addEventListener('click', () => open({ field: true }));
     const flb = document.getElementById('btn-front-lines');
     if (flb) flb.addEventListener('click', () => open({ front: true }));
+    const cs = document.getElementById('btn-cutscenes');
+    if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
     if (rg) rg.addEventListener('click', () => open({ random: true }));
     const nb = document.getElementById('btn-new-game'),
@@ -10432,6 +10549,7 @@
     },
     _blocked: (x, y) => blocked(x, y),
     _fieldTrial: () => startFieldTrial(),
+    _cutscenes: () => cutsceneViewer(),
     // tests: a field fight with the nearest Echo group, as if you'd walked into it
     _touchEcho: () => {
       const a = actors

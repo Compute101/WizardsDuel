@@ -330,6 +330,126 @@
     }
   };
   const KILN = 'Kiln Hartop'; // the gang's leader in Cindergate
+  // ── the second errands (the user: after the first, a harder one in their inner district): offered once
+  //    the first is handed in; state on the same record as st.q2 / st.k2. Inner districts are deeper and
+  //    their Echoes stronger, so these are meant for a full party. ──
+  const ERRAND2_PAY = Money.c(4);
+  const GREER = 'Mother Greer'; // the hedge-witch's crew at the Fallen Face (rogue_1, js/explore_bands.js)
+  const GREER_ROGUE = 'rogue_1';
+  const YSELLA_LOOK = {
+    name: 'Ysella',
+    sex: 'f',
+    age: 'old',
+    fig: 'old_woman_3',
+    robe: 'Forest',
+    trim: 'Silver',
+    hair: 'White',
+    skin: 'Tan',
+    eyes: 'Grey',
+    elem: 'water',
+    staff: 'Driftwood',
+    topper: ''
+  };
+  const ERRANDS2 = {
+    fire: {
+      map: 'crucible',
+      name: "The Smith-Father's Ember",
+      where: 'the Molten Well in the Crucible',
+      kind: 'an Echo to bring down',
+      offer:
+        "\"I've been looking through the Lens.\" Dr Pyle's eyes are red-rimmed. \"Every fire wants. Every one, except one. There's a flame in the Molten Well, past the Furnace Arch, that isn't wanting anything. It's working. The forge-master's Echo, still at his well, still tending it.\" He clears his throat. \"Lantern has been promising its students a workshop for twenty years. A forge needs a first fire. Bring me his ember, and we'll light it with that. He'd have liked that, I think. Take friends. He won't give it up.\"",
+      remind: '"The Molten Well, in the Crucible. The forge-master\'s ember. Take friends."',
+      item: "the Smith-Father's ember",
+      back: "Dr Pyle cups the ember in both hands and it doesn't burn him. \"Look. It isn't wanting. It's just... ready.\" He sets it in an iron box lined with firebrick. \"Lantern's workshop. First fire. You'll come and see it lit? You must. Kiln Hartop's sister will be there. I've been paying her brother's pints for a month.\""
+    },
+    air: {
+      map: 'drift',
+      name: 'The Letter on the Desk',
+      where: 'the rope bridge in the Drift, under the drifting houses',
+      kind: 'a ritual to ride the wind',
+      offer:
+        '"My old rooms." Professor Drift has stopped pacing again. "They drift over the Wound now. I saw them go by from the Wardgate, with the curtains open, and I saw the desk." He swallows. "There was a letter on it. Unopened. It came the morning of the Word, in her hand, and I thought I would read it at lunch." He doesn\'t look at you. "The gleaners say the houses drift low by the rope bridge in the Drift. If you raised a ward into the updraught, the wind would carry you up. Air wards do that. I wrote the paper."',
+      remind:
+        '"The rope bridge in the Drift. Ride an Air ward up the updraught to my rooms. The desk. The letter."',
+      item: "Dr Vantage's letter",
+      back: 'Professor Drift holds the letter a long time before he opens it. He reads it at the window. Then he laughs, a real laugh, and wipes his eyes. "She says my paper on the trade winds is wrong. Three pages of why. And then: \'Come up to the Heights on Sunday and I\'ll show you.\'" He folds it into his breast pocket. "Twenty years late for Sunday. I\'ll still go. Not today."'
+    },
+    lightning: {
+      map: 'conductory',
+      name: 'Say It Back',
+      where: 'the great coil in the Conductory',
+      kind: 'a ritual',
+      offer:
+        '"The name." Dr Fulmer hasn\'t slept, by the look of the wall. "It\'s a name, said over and over, and I think it\'s waiting for an answer. Past Spirewatch, in the Conductory, there\'s the great coil the Council built to listen to the sky. Strike it with the whole name, every glyph, as hard as you can strike, and the sky will hear it said back." He grips your arm. No shock, this time. "Bring me what it answers. And then, please, let me sleep."',
+      remind:
+        '"The great coil in the Conductory. Strike it with the whole name, the outer ring, everything you\'ve got."',
+      item: "the sky's answer",
+      back: "The answer is a lump of glass, fused from the Conductory's cobbles, and the glyphs inside it are different. Dr Fulmer turns it to the lamp. \"∇... ⊗... it isn't the name again. It's a word. It's, I think it's 'here'.\" He sits down on the floor among his wires. \"It heard us. Somebody up there heard us.\" He is asleep before you reach the door."
+    },
+    arcane: {
+      map: 'old_schools',
+      name: 'The Unshelved Lectures',
+      where: 'the scroll racks in the Old Schools',
+      kind: 'a manuscript to win back',
+      offer:
+        '"Imelda wrote to me (see Footnotes, Pleased)." Dr Nightingale taps a letter in a tiny hand. "She says the Old Schools, past the Collegium, have come unshelved. The books fly. Among them are the lecture notes of my own supervisor, Professor Lumley, who taught me everything I mis-remember." He sets the letter down. "They will not want to be shelved again. Books seldom do. Bring the notes home, and bring company. Footnote: a great deal of company."',
+      remind:
+        '"The scroll racks in the Old Schools. Professor Lumley\'s notes, among the flying books. Bring company."',
+      item: "Professor Lumley's lecture notes",
+      back: 'Dr Nightingale opens the notes and a moth flies out. "Lecture One. \'Gentlemen, and Miss Agnes, there is no such thing as a single element.\'" He reads on, very still. "She was right. She was right all along, and I footnoted her." He shelves the notes beside his thesis, then takes them down again and holds them. "Thank you. See also: gratitude."'
+    },
+    water: {
+      map: 'sunken_harbour',
+      name: 'Where the Ferry Went',
+      where: 'the Sea-God statue in the Sunken Harbour',
+      kind: 'someone studying there',
+      offer:
+        '"He keeps rowing." Miss Wells has the jar on her desk; it slaps like oars. "But where to? Nobody I ask knows. There\'s an old woman who takes soundings in the Sunken Harbour, past the Drowned Quarter, by the Sea-God. Ysella Brine. She\'s charted that harbour every day since it sank. If anyone knows where the ferry ran, she does. Tell her about him. She likes a story. She likes a story more than tea, which is saying something for a woman who lives in a boat."',
+      remind: '"Ysella Brine, by the Sea-God in the Sunken Harbour. Ask where the ferry ran."',
+      item: "Ysella Brine's chart of the ferry's run",
+      back: 'Miss Wells spreads the chart on her wet carpet. A dotted line runs from the old stage, round the basin, and out past the harbour mouth, to a mark in the sea with no name. "That\'s where the families went," she says. "On the day. The ones who got out by boat." She looks at the jar. "He was taking them to the ships. He\'s still taking them." She is very quiet. "In the spring, I\'ll let him out there."'
+    },
+    earth: {
+      map: 'deep_cut',
+      name: "The Fallen Face's Eye",
+      where: 'the Fallen Face in the Deep Cut',
+      kind: 'a gang with a relic',
+      offer:
+        '"Vandals." Dr Barrow puts down a hammer with great care. "In the Deep Cut, past the Quarry Ward, there is a giant\'s face fallen out of the old wall, the Fallen Face, older than Corvanthe. Its eyes are worked lodestone. And a hedge-witch\'s crew is chiselling one out to sell." She hands you a sack. A smaller one. "Stop them. Bring me the chip they\'ve taken, and their chisel, so they can\'t take another. Talk, pay, or knock them about: I\'m a geologist, not a magistrate."',
+      remind: '"The Fallen Face in the Deep Cut. The hedge-witch\'s crew. The chip and the chisel."',
+      item: "the Fallen Face's chip, and the chisel",
+      back: 'Dr Barrow fits the chip against a drawing of the Face, and it is warm, and it turns, slowly, towards the Wound. "It\'s an eye. It still sees." She wraps it in her scarf beside the waking stone, and the two of them shift, as if to look at each other. "I am going to need a bigger desk. And possibly a priest."'
+    },
+    ice: {
+      map: 'winter_fair',
+      name: "Professor Rime's Shawl",
+      where: 'the fur tent at the Winter Fair',
+      kind: 'something to fetch, with a choice',
+      offer:
+        '"I was at the Winter Fair, that day." Professor Rime says it to her cup. "I left a shawl on a sled of furs by the fur tent. Blue, with an R on it. My mother made it." She turns the cup. "I ran. I didn\'t go back for it. The Fair is past Frostmarket, deeper in, and the stallholders there are stronger, and colder." A pause. "Bring it home. And you know what I\'ll say about paying."',
+      remind:
+        '"The fur tent at the Winter Fair. A blue shawl, an R on it. You know what I\'ll say about paying."',
+      item: "Professor Rime's shawl",
+      back: null // what she says depends on how you came by it (iceBack2)
+    },
+    dark: {
+      map: 'necropolis',
+      name: "The Fellow's Last Chapter",
+      where: 'the grand tomb in the Necropolis',
+      kind: 'a ritual',
+      offer:
+        '"The Fellow whose work I keep." Dr Crowe is holding the Lamplighter\'s jar. "She studied endings. Her last chapter isn\'t in her papers. She took it with her, into the Necropolis past Gloamside, and had it chained to the door of the grand tomb, where she meant to finish it." The jar brightens a little. "The chain is woven, not forged. Unweave it, a dispel, a strong one, and bring me the chapter. I want to know how she thought it ended. I suspect she didn\'t either."',
+      remind:
+        '"The grand tomb in the Necropolis. A woven chain on the door. Unweave it, and bring me the chapter."',
+      item: "the Fellow's last chapter",
+      back: 'Dr Crowe reads the last chapter by the Lamplighter\'s light. It is three pages long, and the last page is blank but for a heading: On What Comes After. "She left it for me," Dr Crowe says. "She left it blank for me." She takes up her pen, and for the first time since you\'ve known her she lights her own lamp. "Close the door on your way out. I have work."'
+    }
+  };
+  function iceBack2(st) {
+    return st.k2 === 'paid'
+      ? 'Professor Rime puts the shawl round her shoulders, frost and all. "You left something for it." She almost smiles. "Of course you did. Twice now." She sits a while in the shawl. "My mother would have liked you. She liked people who paid."'
+      : 'Professor Rime takes the shawl and shakes the frost out of it. "They came at you again." She looks at you over it. "Twice. You\'ve been told." She folds it, very neatly, and keeps it on her knee. "Thank you, all the same. It\'s warm. It shouldn\'t be, after twenty-two years in the snow. It\'s warm."';
+  }
 
   // ── state ──
   const Q = api => api.quest('wren');
@@ -424,10 +544,16 @@
 
   // ── the lecturers as people ──
   const knows = role =>
-    (/^don_/.test(role) && !!DONS[role.slice(4)]) || role === 'dq_fire' || role === 'dq_arcane';
+    (/^don_/.test(role) && !!DONS[role.slice(4)]) ||
+    role === 'dq_fire' ||
+    role === 'dq_arcane' ||
+    role === 'dq2_water' ||
+    role === 'dq2_earth';
   const elOf = n => n.role.slice(n.role.indexOf('_') + 1);
   function title(n, api) {
     if (n.role === 'dq_fire') return KILN + ' (A Gleaner Gang)';
+    if (n.role === 'dq2_earth') return GREER + ' (A Hedge-Witch)';
+    if (n.role === 'dq2_water') return 'Ysella Brine (Harbour Sounder)';
     if (n.role === 'dq_arcane') return withCollege('A Scholar (Imelda Lisle)', n.role, api);
     const el = elOf(n);
     return withCollege(
@@ -436,23 +562,33 @@
       api
     );
   }
-  const rogue = api => (api && api.chars && api.chars[ROGUE]) || {};
+  const rogue = (api, k) => (api && api.chars && api.chars[k || ROGUE]) || {};
   const sprite = (n, api) =>
-    n.role === 'dq_fire'
-      ? rogue(api).sprite || null
-      : n.role === 'dq_arcane'
-        ? IMELDA_LOOK._sprite || null
-        : 'sprites/folk/lect_' + elOf(n) + '.png';
+    n.role === 'dq2_earth'
+      ? rogue(api, GREER_ROGUE).sprite || null
+      : n.role === 'dq2_water'
+        ? YSELLA_LOOK._sprite || null
+        : n.role === 'dq_fire'
+          ? rogue(api).sprite || null
+          : n.role === 'dq_arcane'
+            ? IMELDA_LOOK._sprite || null
+            : 'sprites/folk/lect_' + elOf(n) + '.png';
   const face = (n, api) =>
-    n.role === 'dq_fire'
-      ? rogue(api).face || null
-      : n.role === 'dq_arcane'
-        ? IMELDA_LOOK._face || null
-        : 'sprites/folk/lect_' + elOf(n) + '_face.png';
+    n.role === 'dq2_earth'
+      ? rogue(api, GREER_ROGUE).face || null
+      : n.role === 'dq2_water'
+        ? YSELLA_LOOK._face || null
+        : n.role === 'dq_fire'
+          ? rogue(api).face || null
+          : n.role === 'dq_arcane'
+            ? IMELDA_LOOK._face || null
+            : 'sprites/folk/lect_' + elOf(n) + '_face.png';
   const absent = () => false;
   function talk(n, api) {
     if (n.role === 'dq_fire') return kilnTalk(n, api);
     if (n.role === 'dq_arcane') return imeldaTalk(n, api);
+    if (n.role === 'dq2_earth') return greerTalk(n, api);
+    if (n.role === 'dq2_water') return ysellaTalk(n, api);
     const el = elOf(n),
       D = DONS[el],
       q = Q(api);
@@ -540,6 +676,7 @@
         }
       ];
     if (st.q === 'on') return [{ label: 'About ' + R.name + '…', fn: () => say(R.remind) }];
+    if (st.q === 'done') return errand2Choices(el, st, api, say);
     if (st.q === 'got')
       return [
         {
@@ -557,6 +694,53 @@
       ];
     return [];
   }
+  function errand2Choices(el, st, api, say) {
+    const R = ERRANDS2[el];
+    if (!R) return [];
+    if (!st.q2)
+      return [
+        {
+          label: 'Is there anything more? (deeper in)',
+          fn: () =>
+            say(R.offer, [
+              {
+                label: "I'll go (" + R.name + ')',
+                fn: () => {
+                  st.q2 = 'on';
+                  api.save();
+                  api.toast('New errand: ' + R.name + '. ' + up(R.where) + '.');
+                }
+              },
+              { label: 'Not now' }
+            ])
+        }
+      ];
+    if (st.q2 === 'on') return [{ label: 'About ' + R.name + '…', fn: () => say(R.remind) }];
+    if (st.q2 === 'got')
+      return [
+        {
+          label: 'Hand over ' + R.item,
+          fn: () => {
+            st.q2 = 'done';
+            api.addMoney(ERRAND2_PAY);
+            api.addPotions(2);
+            if (api.compXp) api.compXp(150);
+            api.save();
+            const thanks = () => {
+              api.toast(
+                '+' + Money.say(ERRAND2_PAY) + ' and 2 potions from ' + COLLEGES[DONS[el].college].name
+              );
+              say(el === 'ice' ? iceBack2(st) : R.back);
+            };
+            // a flourish in their rooms first (js/explore_errand_scenes.js)
+            const SC = window.ExploreErrandScenes;
+            if (SC) SC.handin(api, el, 'don_' + el).then(thanks, thanks);
+            else thanks();
+          }
+        }
+      ];
+    return [];
+  }
   function iceBack(st) {
     return st.k === 'paid'
       ? 'Professor Rime holds the apple in both hands. It is still frozen through, perfect, red under the frost. "You paid for it." She looks at you for a long moment. "Of course you did. A penny on the stall. Somebody will come back for it." She sets the apple on the windowsill, where the cold can keep it. "Thank you."'
@@ -568,12 +752,14 @@
   const ST = (api, el) => (Q(api).dons || {})[el] || null;
   const libraryHere = api =>
     /^room:collegium#/.test(api.mapId() || '') && (api.room() || {}).type === 'library';
-  function got(api, el, msg) {
-    const st = ST(api, el);
-    if (!st || st.q !== 'on') return;
-    st.q = 'got';
+  function got(api, el, msg, two, scene) {
+    const st = ST(api, el),
+      k = two ? 'q2' : 'q';
+    if (!st || st[k] !== 'on') return;
+    st[k] = 'got';
     api.save();
-    api.toast(
+    const tell = () =>
+      api.toast(
       msg +
         ' Take it to ' +
         lect(el).who +
@@ -582,7 +768,11 @@
         ', ' +
         COLLEGES[DONS[el].college].name +
         ').'
-    );
+      );
+    // the hard ones get a cutscene first (js/explore_errand_scenes.js); the quest is already done
+    const SC = window.ExploreErrandScenes;
+    if (two && SC) SC.payoff(api, el, scene && scene.at, scene).then(tell, tell);
+    else tell();
   }
   // where a thing stands, on a street you can walk to
   function spotBy(api, re, dx, dy) {
@@ -738,6 +928,378 @@
     });
   }
 
+  // ── the second errands on the map (inner districts) ──
+  const got2 = (api, el, msg, scene) => got(api, el, msg, true, scene || { at: SPOT2[el] });
+  const SPOT2 = {}; // where each second errand was placed on this visit, for its cutscene
+  function paint(api, look, then) {
+    if (look._sprite) return then();
+    api
+      .heroDef(look)
+      .then(d => {
+        if (!d) return;
+        look._sprite = d.sprite;
+        look._face = d.face;
+        then();
+      })
+      .catch(() => {});
+  }
+  function echo2(api, el, at, foes, msg) {
+    api.spawnEcho({
+      id: 'dq2_' + el,
+      el,
+      foes,
+      x: at.x,
+      y: at.y,
+      r: 80,
+      onWin: () => got2(api, el, msg)
+    });
+  }
+  const PLACE2 = {
+    fire(api) {
+      const at = spotBy(api, /^lavaWell/, 0, T);
+      echo2(
+        api,
+        'fire',
+        at,
+        [
+          ['echo_fire_strong', 2],
+          ['echo_fire_weak', 2],
+          ['echo_fire_weak', 2]
+        ],
+        'The forge-master gutters out, and in the slag where he stood one coal still glows, steady, not wanting anything. You lift it in tongs of ward.'
+      );
+      return at;
+    },
+    air(api) {
+      const at = spotBy(api, /^ropeBridge/, 0, T);
+      api.addProp({
+        id: '2_air',
+        kind: 'ritualCircle',
+        decal: true,
+        scale: 0.55,
+        x: at.x,
+        y: at.y + 20,
+        title: 'The Updraught',
+        text: 'Here, by the rope bridge, the wind comes straight up out of the Wound, warm and steady, and lifts the dust off the cobbles in a column. Overhead the drifting houses go by, close enough to read the numbers on the doors.'
+      });
+      return at;
+    },
+    lightning(api) {
+      const at = spotBy(api, /^coilBig/, 0, T);
+      api.addProp({
+        id: '2_lightning',
+        kind: 'ritualCircle',
+        decal: true,
+        scale: 0.55,
+        x: at.x,
+        y: at.y + 20,
+        title: 'The Great Coil',
+        text: "The Council's listening coil, three storeys of copper wound on iron, humming to itself. A circle is cut into the paving before it, where the operators stood to strike it. Every so often the coil clicks, like a word with no one to say it to."
+      });
+      return at;
+    },
+    arcane(api) {
+      const at = spotBy(api, /^scrollRack/, 0, T);
+      echo2(
+        api,
+        'arcane',
+        at,
+        [
+          ['echo_arcane_strong', 2],
+          ['echo_arcane_weak', 2],
+          ['echo_arcane_weak', 2]
+        ],
+        'The flying books drop like shot birds. One bundle, tied with a faded ribbon, lands at your feet: LUMLEY, LECTURES, in a firm hand.'
+      );
+      return at;
+    },
+    water(api) {
+      const at = spotBy(api, /^seaGod/, 0, T);
+      paint(api, YSELLA_LOOK, () => {
+        if ((api.mapId() || '') === ERRANDS2.water.map) api.addNpc({ role: 'dq2_water', x: at.x, y: at.y });
+      });
+      return at;
+    },
+    earth(api) {
+      const at = spotBy(api, /^giantHead/, 0, T);
+      api.addNpc({ role: 'dq2_earth', x: at.x, y: at.y });
+      return at;
+    },
+    ice(api) {
+      const at = spotBy(api, /^furTent/, 0, T);
+      api.addProp({
+        id: '2_ice',
+        kind: 'sledFurs',
+        x: at.x + 30,
+        y: at.y + 8,
+        title: 'A Sled of Furs',
+        text: 'A sled piled with furs by the fur tent, every hair stiff with frost. Over the top, folded as if somebody meant to come straight back, lies a blue shawl with an R worked in the corner. Round the tent, tall figures of rime stand at their stalls, waiting for customers.'
+      });
+      return at;
+    },
+    dark(api) {
+      const at = spotBy(api, /^tombGrand/, 0, T);
+      api.addProp({
+        id: '2_dark',
+        kind: 'bookClosed',
+        scale: 0.22,
+        x: at.x,
+        y: at.y,
+        title: 'The Chained Chapter',
+        text: "A slim bound manuscript hangs at the grand tomb's door, held there by a chain that isn't iron: it's woven, of something dark that moves when you don't look at it. On the cover, in ink: Chapter the Last."
+      });
+      return at;
+    }
+  };
+  // the second errands' things on the ground (lore 'dq:2_<element>')
+  function inspect2(el, o, api) {
+    const st = ST(api, el),
+      L = api.lore(o.lore) || ['', ''];
+    const say = (t, x, ch) => api.dialog(t, x, ch || []);
+    if (!st || st.q2 !== 'on') {
+      say(L[0], L[1]);
+      return true;
+    }
+    if (el === 'air' || el === 'lightning' || el === 'dark') {
+      const e = el === 'dark' ? null : ritualElem(api, el),
+        own = !e || e === el;
+      const how = {
+        air: "\n\nRaise a ward into the updraught (the middle ring) and let the wind carry you up to Professor Drift's rooms.",
+        lightning:
+          '\n\nStand in the circle and strike the coil with the whole name: the outer ring, everything you have.',
+        dark: '\n\nUnweave the chain: a dispel, the middle ring.'
+      }[el];
+      const cast = {
+        air: { cat: 'protect', elem: e, tier: 2 },
+        lightning: { cat: 'damage', elem: e, tier: 3 },
+        dark: { cat: 'dispel', tier: 2 }
+      }[el];
+      say(
+        L[0],
+        L[1] +
+          how +
+          (own ? '' : '\n\n(You never studied ' + up(el) + '. Your own ' + up(e) + ' will have to do.)'),
+        [
+          {
+            label:
+              (el === 'air'
+                ? 'Raise the ward'
+                : el === 'lightning'
+                  ? 'Strike the coil'
+                  : 'Unweave the chain') + (e ? ' (' + up(e) + ')' : ''),
+            fn: async () => {
+              const ok = await api.practise(cast);
+              if (!ok) {
+                api.toast(
+                  {
+                    air: 'The ward thins, and the wind sets you down on the cobbles with a bump. Try again.',
+                    lightning: 'The strike falls short, and the coil only clicks. Try again.',
+                    dark: 'The chain tightens and slips back into its weave. Try again.'
+                  }[el]
+                );
+                return;
+              }
+              api.dropProp('2_' + el);
+              got2(
+                api,
+                el,
+                {
+                  air: 'The wind takes you up inside your ward, past the drifting chimneys, to an open window with the curtains blowing. The desk is there. So is the letter, unopened. You come down slowly, holding it.',
+                  lightning:
+                    'The coil drinks the strike and the whole Conductory goes white. When you can see again, there is a lump of new glass in the circle, still warm, with glyphs inside it.',
+                  dark: 'The chain comes undone strand by strand, like a sentence unsaid, and the chapter drops into your hands.'
+                }[el]
+              );
+            }
+          },
+          { label: 'Not yet' }
+        ]
+      );
+      return true;
+    }
+    if (el === 'ice') {
+      const potions = api.potions(),
+        glass = api.spillOf('fire');
+      const take = msg => {
+        api.dropProp('2_ice');
+        got2(api, 'ice', msg, { at: SPOT2.ice, stole: st.k2 === 'stole' });
+      };
+      say(L[0], L[1], [
+        {
+          label: 'Leave a potion on the sled, for the cold',
+          disabled: potions < 1,
+          fn: () => {
+            api.addPotions(-1);
+            st.k2 = 'paid';
+            take(
+              'You leave a potion among the furs and lift the shawl. Round the tent, the rime figures turn back to their stalls, as if a sale had been made.'
+            );
+          }
+        },
+        {
+          label: 'Leave 2 cinderglass, something warm (' + glass + ' carried)',
+          disabled: glass < 2,
+          fn: () => {
+            api.takeSpillOf('fire', 2);
+            st.k2 = 'paid';
+            take(
+              'You set two cinderglass in the furs, and the frost on the sled softens around them. Round the tent, the rime figures turn back to their stalls.'
+            );
+          }
+        },
+        {
+          label: 'Just take it',
+          fn: () =>
+            api.battle({
+              title: 'Not Yours',
+              foes: [
+                { key: 'echo_ice_strong', level: 2, name: 'The Furrier' },
+                { key: 'echo_ice_weak', level: 2, name: 'The Fair' },
+                { key: 'echo_ice_weak', level: 2, name: 'The Fair' }
+              ],
+              text: {
+                winTitle: 'Taken',
+                win: 'The rime figures break apart in the snow. The shawl is stiff with frost, and it smells, faintly, of lavender.',
+                loseTitle: 'Not Yours',
+                lose: "You come round in the snow by the Fair's edge. The shawl is back on the sled, folded, waiting for somebody else."
+              },
+              onWin: () => {
+                st.k2 = 'stole';
+                take("You have Professor Rime's shawl.");
+              }
+            })
+        },
+        { label: 'Leave it' }
+      ]);
+      return true;
+    }
+    return false;
+  }
+
+  // Ysella Brine, who has sounded the Sunken Harbour every day since it sank
+  function ysellaTalk(n, api) {
+    const st = ST(api, 'water'),
+      t = title(n, api);
+    const say = (x, ch) => api.dialog(t, x, ch || []);
+    if (!st || st.q2 !== 'on') {
+      const lines = [
+        'An old woman in a sea-green coat is letting a weighted line down into the water, counting under her breath. "Forty-one. Hush. Forty-two."',
+        '"Deeper by a hand since spring. The Wound breathes out, the harbour breathes in." She writes it down. "Somebody has to keep count."',
+        '"Give my regards to Miss Wells. She has the only good ear for water in Wrenford."'
+      ];
+      st && (st.ys = (st.ys || 0) + 1);
+      say(lines[((st && st.ys) || 0) % lines.length]);
+      return true;
+    }
+    const chart = () => {
+      api.dropNpc('dq2_water');
+      got2(api, 'water', "Ysella Brine's chart of the ferry's run, rolled in oilcloth.");
+    };
+    say(
+      'An old woman sits on the Sea-God\'s plinth with a sounding line, a notebook and a kettle on a little spirit stove, entirely at home. "Visitors! Tea? No, you\'ve come for something. Everyone comes for something, and nobody brings biscuits."',
+      [
+        {
+          label: 'Tell her about the ferryman in the jar',
+          fn: () =>
+            say(
+              'You tell her: the stage, the bell, the man of river who wouldn\'t take passengers, the jar on Miss Wells\'s desk that slaps like oars. Ysella listens with her eyes shut. "Old Coble," she says at last. "He ran the ferry forty years. Always a penny, and never took it off a child." She opens her notebook to a page of soundings and pencil lines. "On the day he ran families out to the ships at the harbour mouth. Back and forth, back and forth. I watched him from the Customs roof." She tears out the page and rolls it up. "That\'s where he was going. You tell Miss Wells. And you tell Coble, when she lets him out, that I said well rowed."',
+              [{ label: 'Take the chart', fn: chart }]
+            )
+        },
+        {
+          label: 'Ask where the ferry ran',
+          fn: () =>
+            say(
+              '"Hah. That\'s a question with a story on the end of it, and I want the story first." She pours herself tea. "Who\'s asking? And why now, after twenty years?"'
+            )
+        },
+        { label: 'Leave her to her soundings' }
+      ]
+    );
+    return true;
+  }
+
+  // Mother Greer's crew at the Fallen Face (the earth hedge-witch's painted figure, rogue_1)
+  function greerTalk(n, api) {
+    const st = ST(api, 'earth'),
+      t = title(n, api);
+    const say = (x, ch) => api.dialog(t, x, ch || []);
+    if (!st || st.q2 !== 'on') {
+      say('"It\'s a big face, dearie. Plenty to go round. Go and find your own."');
+      return true;
+    }
+    const done = () => {
+      api.dropNpc('dq2_earth');
+      got2(
+        api,
+        'earth',
+        "The lodestone chip, still warm and turning slowly, and a mason's chisel with its edge worn blue."
+      );
+    };
+    const ours = mine(api) === DONS.earth.college;
+    say(
+      'An old woman in ochre robes with antlers on her staff sits on the Fallen Face\'s cheek, a chisel in one hand and a chip of dark, shining stone in the other. Her crew loaf about the giant\'s jaw. "A scholar! Come to see the eye? It sees, you know. It\'s looking at you now." She holds up the chip. "Worth more than your college, this. Two crowns, and it\'s yours, chisel and all."',
+      [
+        {
+          label: 'Pay 2 crowns',
+          disabled: api.purse() < Money.c(2),
+          fn: () => {
+            api.addMoney(-Money.c(2));
+            say(
+              '"Lovely doing business." She drops the chip and the chisel in your hands. "Mind it doesn\'t stare too long."'
+            );
+            done();
+          }
+        },
+        {
+          label: 'Trade 4 lodestone (' + api.spillOf('earth') + ' carried)',
+          disabled: api.spillOf('earth') < 4,
+          fn: () => {
+            api.takeSpillOf('earth', 4);
+            say(
+              'She counts the lodestone twice, sniffing each one. "Quintessence. Now that I can sell without anybody asking where it came from." The chip and the chisel are yours.'
+            );
+            done();
+          }
+        },
+        {
+          label: lect('earth').who + ' sends her regards',
+          fn: () =>
+            ours
+              ? (say(
+                  '"Barrow? Little Agnes Barrow?" Mother Greer lowers the chisel. "She sat my geology paper. Failed it, the cheek, and she was right to." She sighs and hands everything over. "Tell her the eye\'s the left one, and she\'ll want to keep it out of the sun. And tell her Ottilie Greer says she\'s sorry."'
+                ),
+                done())
+              : say(
+                  '"And I send her mine. Does that make us square?" Her crew laugh. "Two crowns, scholar. Or go and get a letter from her."'
+                )
+        },
+        {
+          label: 'Take it from her',
+          fn: () =>
+            api.battle({
+              title: "Mother Greer's Crew",
+              from: 'dq2_earth',
+              foes: [
+                { key: GREER_ROGUE, wizard: true, name: GREER },
+                { key: 'soldier', level: 2, name: 'Greer Quarryman' },
+                { key: 'halberdier', level: 2, name: 'Greer Pikeman' }
+              ],
+              text: {
+                winTitle: 'The Eye Recovered',
+                win: 'Mother Greer\'s crew scramble off down the Cut. She leaves the chip and the chisel on the giant\'s cheek and waves her antlers at you from the far side. "No manners, scholars!"',
+                loseTitle: 'Chiselled',
+                lose: 'You come round with your head against the Fallen Face\'s chin. Mother Greer is back at work on the eye. "Still two crowns, dearie."'
+              },
+              onWin: done
+            })
+        },
+        { label: 'Leave' }
+      ]
+    );
+    return true;
+  }
+
   function onMap(api) {
     if (!graduated(api)) return;
     const id = api.mapId() || '',
@@ -758,12 +1320,30 @@
         api.toast(lect(el).who + "'s errand: " + R.name + ', ' + R.where + '.');
       }
     }
+    for (const el of Object.keys(ERRANDS2)) {
+      const R = ERRANDS2[el],
+        st = q.dons && q.dons[el];
+      if (!st || st.q2 !== 'on' || id !== R.map) continue;
+      const at = PLACE2[el](api, st);
+      if (at) {
+        SPOT2[el] = at;
+        api.showWay({ x: at.x, y: at.y, label: R.name });
+        const SC = window.ExploreErrandScenes;
+        if (!st.i2 && SC) {
+          // the first time you come in with it: a little cutscene of the place
+          st.i2 = 1;
+          api.save();
+          SC.intro(api, el, R, at, lect(el).who);
+        } else api.toast(lect(el).who + "'s errand: " + R.name + ', ' + R.where + '.');
+      }
+    }
   }
 
   // the errands' things on the ground (lore 'dq:<element>')
   function inspect(o, api) {
     const m = /^dq:(\w+)$/.exec(o.lore || '');
     if (!m) return false;
+    if (/^2_/.test(m[1])) return inspect2(m[1].slice(2), o, api);
     const el = m[1],
       st = ST(api, el),
       L = api.lore(o.lore) || ['', ''];
@@ -938,11 +1518,11 @@
                 ),
                 lens())
               : say(
-                  '"Does it now." Her crew laugh. "And I belong to the Queen of the Wolf Sea. One crown, scholar, or move along."'
+                  '"Does it now." His crew laugh. "And I belong to the Queen of the Wolf Sea. One crown, scholar, or move along."'
                 )
         },
         {
-          label: 'Take it from her',
+          label: 'Take it from him',
           fn: () =>
             api.battle({
               title: 'The Hartop Crew',
@@ -1120,6 +1700,19 @@
         const st = q.dons[el],
           R = ERRANDS[el];
         if (!R) continue;
+        const R2 = ERRANDS2[el];
+        if (R2 && st.q2 === 'on') s += '\n' + lect(el).who + "'s errand, " + R2.name + ': ' + R2.where + '.';
+        else if (R2 && st.q2 === 'got')
+          s +=
+            '\nTake ' +
+            R2.item +
+            ' to ' +
+            lect(el).who +
+            ' (' +
+            DONS[el].stair +
+            ', ' +
+            COLLEGES[DONS[el].college].name +
+            ').';
         if (st.q === 'on') s += '\n' + lect(el).who + "'s errand, " + R.name + ': ' + R.where + '.';
         else if (st.q === 'got')
           s +=
@@ -1136,7 +1729,32 @@
     return s;
   }
 
+  // Test → 🎬 Cutscenes: play one second errand's cutscene without doing the errand. `go` is the
+  // viewer's helpers in js/explore.js (enter a map and wait, clear the street, stand the hero, enter a
+  // door); kind is 'intro', 'payoff', 'stolen' (Rime's shawl taken) or 'handin'. Resolves when it's over.
+  async function preview(api, go, el, kind) {
+    const R = ERRANDS2[el],
+      SC = window.ExploreErrandScenes;
+    if (!R || !SC) return false;
+    const q = Q(api);
+    q.dons = q.dons || {};
+    // as if the first errand were done and this one taken, its intro already seen (so onMap only places it)
+    q.dons[el] = Object.assign(q.dons[el] || {}, { asked: true, done: true, q: 'done', q2: 'on', i2: 1 });
+    q.dons[el].k2 = kind === 'stolen' ? 'stole' : 'paid';
+    if (kind === 'handin') {
+      if (!(await go.door('#don_' + el))) return false;
+      return SC.handin(api, el, 'don_' + el);
+    }
+    if (!(await go.map(R.map))) return false;
+    const at = SPOT2[el] || api.wizPos();
+    go.clear(); // no Echo may start a fight mid-scene
+    if (kind === 'intro') return SC.intro(api, el, R, at, lect(el).who);
+    go.stand(at.x - 60, at.y + 40);
+    return SC.payoff(api, el, at, { stole: kind === 'stolen' });
+  }
+
   window.ExploreColleges = {
+    preview,
     COLLEGES,
     CHOOSABLE,
     MEMBERS,
@@ -1145,6 +1763,8 @@
     COMMISSION,
     ERRANDS,
     ERRAND_PAY,
+    ERRANDS2,
+    ERRAND2_PAY,
     collegeOf,
     mine,
     withCollege,
