@@ -667,7 +667,172 @@ Also wanted for the quest, no stand-in yet: a **gold-coin staff topper** (the Ve
 at the end; for the toppers sheet, `tools/cut_toppers.py`), and Severin Vellacourt's portrait for a
 counting-room when the palaces get rooms.
 
-## 1m. The Slow Way (Wil / Nell's quest)
+## 1m. The Arena: the Xangar fighting pit (Red Wallow?)
+
+The **Xangar** (from the user's old game Elfhome, where their banner was red) are an older orc tribe pushed to the
+edges of the Tuskholds by the moderate Urth. They keep the old ways in the Mire: blood, glory, and a good fight,
+**fair and to the finish**, then share a drink with whoever's still standing. Not the Urth's neat ceremonial steel:
+their gear is **pit trophies**, rust-red dyed leather and iron, plates and helms taken from beaten foes of every
+people, red ochre war-paint, ritual scars, and a red cloth or strip of red on everyone. Furious but honourable.
+Design: `docs/arena-design.md`. All of it is registered in `js/placeholders.js` (ids below), so dropping a file at
+its path is enough.
+
+**People and fighters** · **attach** `sprites/frontline/source/urzog.png` and `sprites/folk/source/old_eldrin.png`.
+**Save as** `sprites/arena/source/<id>.png` (Claude cuts them to `sprites/arena/<id>.png` and faces
+`portraits/small/<id>.jpg`).
+
+**`xg_champion.png`** · the Pit Champion, **Haxx'rikk'xarr, the Red Tusk** (name a placeholder): the boss you
+fight last, and a companion if you beat him · stands in: `sprites/forest/orc_warboss.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the champion of an orc fighting pit: a huge, scarred grey-green orc warrior in his prime,
+broad and powerful, one tusk capped in red-painted iron. He wears mismatched trophy armour taken
+from beaten champions of many peoples (a dwarf's steel pauldron, a knight's dented breastplate, a
+wolf-pelt over one shoulder), rust-red dyed leather, red ochre war-paint in bold stripes across his
+face and chest, ritual scars, a red cloth sash. He carries a great two-handed iron cleaver-axe
+notched from many fights, resting on his shoulder. A confident grin, fierce but good-humoured: he
+loves a good fight. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`xg_pitboss.png`** · the Pit-Mother, **Tugg'rurr** (placeholder), who runs the pit, takes challengers and keeps
+the betting honest · stands in: `sprites/frontline/tusk_guard.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the old orc woman who runs a fighting pit: grey-haired, heavy-set and shrewd, a retired
+champion with many old scars and one milky eye, red ochre handprints painted on her cheeks. She
+wears a long rust-red leather coat hung with trophies (teeth, rings, little banners of beaten
+fighters), iron bangles, and carries a heavy iron-shod staff topped with a ram's skull, which she
+bangs to start bouts. A purse of coin and a slate of wagers at her belt. Hard pixel edges, no glow
+halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**`xg_healer.png`** · the pit's healer, **Mother Lagg'virr** (placeholder), who mends every fighter after a bout,
+free, like Canon Marrow in Wrenford · stands in: `sprites/folk/chaplain.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an orc healer-witch of a fighting pit: a lean middle-aged orc woman with long black braids
+threaded with bone beads and red thread, a red ochre stripe down her chin, wearing a hooded cloak of
+dark red wool over a leather apron stained with salves, pouches of herbs and bandages at her belt,
+a necklace of small bones. In one hand a gnarled staff wound with red cloth; the other hand raised
+and glowing softly with warm golden healing light (the only glow, held in her palm). Kindly but
+no-nonsense. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`xg_bookie.png`** · **Yuxx'pukk**, the bookmaker who takes your bets on other people's bouts · stands in: `sprites/frontline/tusk_militia.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a wiry, sly orc bookmaker at a fighting pit: a small sharp-eyed orc with a gold ring through
+one ear and a red bandana, a patched red waistcoat over a bare chest, a chalk slate of odds under one
+arm, a stick of chalk behind his ear, a jingling strongbox on a strap. Grinning, one hand held out
+for coin. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`xg_brawler.png`** · a Xangar pit-brawler (fighter `xg_brawler`, fists and grapples) · stands in: `sprites/forest/orc.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an orc pit-brawler: a stocky, heavily muscled grey-green orc, bare-chested with red ochre
+war-paint in stripes and handprints, ritual scars, iron-studded leather wraps round both fists and
+forearms, rust-red dyed leather breeches, a red cloth tied round his head, a broken nose. Fists up,
+ready to box or grapple, grinning. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`xg_berserker.png`** · a Xangar blood-berserker (fighter `xg_berserker`, two axes) · stands in: `sprites/forest/orc_bigun.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an orc berserker of a fighting pit: a tall, rangy grey-green orc woman with a wild red-dyed
+mohawk, red ochre smeared across her eyes like a mask, trophy armour of mismatched plates strapped
+over rust-red leather (one human vambrace, one dwarf greave), a necklace of teeth, an iron hand-axe
+in each hand. Mid-charge, roaring with joy. Hard pixel edges, no glow halo around the figure. Plain
+flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**`xg_gladiator.png`** · a Xangar pit-warrior (fighter `xg_gladiator`, net and trident) · stands in: `sprites/frontline/tusk_spear.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an orc pit-fighter: a muscular grey-green orc in a battered iron helm with a red horsehair
+crest, one big iron shoulder-guard, red ochre war-paint, rust-red leather kilt, holding a weighted
+rope net in one hand and an iron trident in the other, feet planted wide. Hard pixel edges, no glow
+halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**`xg_bloodcaller.png`** · a Xangar blood-caller, the pit's war-shaman (a wizard of the old ways, no
+University) · stands in: `sprites/frontline/urzog.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an orc war-shaman of a fighting pit: a gaunt, intense old grey-green orc man, his body
+painted with red ochre spirals and handprints, a cloak of red-dyed hide fringed with bones and
+feathers, a boar-skull headdress, a drum slung at his hip, and a staff of black wood crowned with
+tusks, its tip burning with a small flickering crimson flame. Chanting, eyes rolled up. Hard pixel
+edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
+the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image,
+the figure about 768 pixels tall.
+```
+
+**Battle backdrop `backgrounds/arena.jpg`** (placeholder `arena_pit`) · stands in: `ruins` · attach `backgrounds/ruins.jpg`
+
+```text
+Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
+image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
+will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
+detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
+floor of an orc fighting pit sunk into a misty marsh at dusk: a ring of packed red-brown mud and
+trampled reeds, walled with tarred timber stakes and old stone, a red ochre circle painted on the
+ground, iron braziers burning with crimson-orange fire, tiered stands of rough timber rising behind
+with red banners and trophy shields nailed to the posts, bones and broken weapons in the corners,
+reed huts and the wet grey Mire fading into fog beyond.
+```
+
+**Tileset sheet `sprites/ruins/tileset51_source.png`** (placeholder `sheet_arena`; not 49 or 50, taken by the college staircases and the ships' decks; the walkable pit map and the
+`bt_pit` battle map, both still to build) · attach `sprites/ruins/tileset39_source.png` and `tileset4_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Loose separate pieces on a
+flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text,
+no shadows touching other pieces. The pieces, all for an orc tribe's fighting pit in a marsh, rough
+and red: a 3x3 set of square ground tiles of packed red-brown pit mud with a painted red ochre ring
+across them (centre, edges and corners, so a big ring can be built); a plain red-mud ground tile and
+a trampled-reed marsh ground tile; a straight run of the pit wall (tarred timber stakes lashed
+together with a stone footing, about 200 px long) and a corner piece; tiered timber stands, about
+300 x 200 px, with benches; a big gate of stakes and bone, closed and open; an iron brazier with
+crimson-orange fire; a tall pole with a red banner and trophy shields nailed to it; a rack of iron
+weapons and nets; a pile of bones and broken weapons; the bookmaker's booth, a reed-thatched stall
+with a chalk slate of odds; the healer's hut, small, round, reed-roofed, with herbs drying and a red
+cloth over the door; the champion's tent, a big hide tent painted with a red tusk; a big feasting
+cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold with a gong made from a
+battered round shield; three different reed huts of the Xangar camp.
+```
+
+## 1n. The Slow Way (Wil / Nell's quest)
 
 **Hester Ashby**, Wil / Nell's mum, a gleaner who sells the family's finds at Hollowmere's market
 (`hm_hester` in `js/placeholders.js`, `js/explore_clemency.js`). **Standing in now:** a peasant woman

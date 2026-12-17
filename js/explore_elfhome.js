@@ -226,7 +226,7 @@
       case 'warden': {
         if (!S) {
           say(
-            'A tall woman in bark-brown robes takes Mother Agathe\'s letter from your hand and reads it twice. "So Agathe sent me a wizard." Sylvara, the Warden of the Moriquende, looks you over. "Good. I asked for one. The orcs the Unweaving drove out of the east will be in my wood by midsummer, and I can\'t watch for them: the four eldest trees must be tended before the year turns, or they die, and only I can tend them." She nods at the great table under the Heart Tree. "Keep Elfhome standing. Keep the wood in balance. And keep me alive while I walk. The Watch Table is yours."',
+            'A tall woman in bark-brown robes takes Mother Agathe\'s letter from your hand and reads it twice. "So Agathe sent me a wizard." Sylvara, the Warden of the Moriquende, looks you over. "Good. I asked for one. Orc bands from the Harrow are coming west for my game and my timber, and they will be in my wood by midsummer, and I can\'t watch for them: the four eldest trees must be tended before the year turns, or they die, and only I can tend them." She nods at the great table under the Heart Tree. "Keep Elfhome standing. Keep the wood in balance. And keep me alive while I walk. The Watch Table is yours."',
             [{ label: "I'll keep the watch", fn: () => api.openForest() }, { label: 'Not yet' }]
           );
           return;

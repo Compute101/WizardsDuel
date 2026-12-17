@@ -190,7 +190,7 @@ The landlady is Mrs Ottery (checked against `NAMES` and the townsfolk).
   room fight (Clemency's Echo, the landlady's, a weak Water Echo), and win or lose she's gone till the next dusk.
 - **Hester again** (stage 5): the shells, and she winds the scarf back on Wil / Nell; regard +1.
 - **Art:** Hester stands in as a peasant woman (`hm_hester` in `js/placeholders.js`, prompt in
-  `docs/art-prompts.md` 1m); the landlady's Echo is the weak Water Echo (an Echo, not a stand-in).
+  `docs/art-prompts.md` 1n); the landlady's Echo is the weak Water Echo (an Echo, not a stand-in).
 - **Tests:** `Explore._clem(stage)`; Playwright walk-throughs of every stage, the walk (appears, startles, goes in),
   the room's people, and both uses of the spell (10 damage and Drenched, knocked back 64 px; a cursed friend cleansed
   with a Water ward of 20).

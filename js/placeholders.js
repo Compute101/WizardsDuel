@@ -994,7 +994,56 @@
         ? "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)"
         : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
       usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
-    }))
+    })),
+    // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
+    // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
+    ...[
+      [
+        'xg_champion',
+        "Haxx'rikk'xarr, the Red Tusk, champion of the pit (a companion if beaten)",
+        'sprites/forest/orc_warboss.png'
+      ],
+      ['xg_pitboss', "Tugg'rurr the Pit-Mother, who runs the pit", 'sprites/frontline/tusk_guard.png'],
+      [
+        'xg_healer',
+        "Mother Lagg'virr, the pit's healer (mends everyone after a bout)",
+        'sprites/folk/chaplain.png'
+      ],
+      ['xg_bookie', "Yuxx'pukk, the pit's bookmaker", 'sprites/frontline/tusk_militia.png'],
+      ['xg_brawler', 'a Xangar pit-brawler: fists and grapples', 'sprites/forest/orc.png'],
+      ['xg_berserker', 'a Xangar blood-berserker: two hand-axes', 'sprites/forest/orc_bigun.png'],
+      ['xg_gladiator', 'a Xangar pit-warrior: net and trident', 'sprites/frontline/tusk_spear.png'],
+      [
+        'xg_bloodcaller',
+        'a Xangar blood-caller, the war-shaman of the old ways',
+        'sprites/frontline/urzog.png'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/arena/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy: 'the Arena (js/arena.js); fighters not yet in fighters.json'
+    })),
+    {
+      id: 'arena_pit',
+      kind: 'arena',
+      name: 'arena',
+      what: 'the Xangar fighting pit in the Mire at dusk (1672×941 JPEG)',
+      file: 'backgrounds/arena.jpg',
+      standIn: 'the ruins painting',
+      usedBy: 'js/arena.js (ARENA_BG)'
+    },
+    {
+      id: 'sheet_arena',
+      kind: 'sheet',
+      what: "the fighting pit's tiles and props (pit ring, stake walls, stands, braziers, booths, huts)",
+      file: 'sprites/ruins/tileset51_source.png',
+      standIn: 'nothing yet: the walkable pit and bt_pit are still to build',
+      usedBy: 'tools/cut_ruins_tileset.py (sheet 51, to add), the pit map generator (to write)'
+    }
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const found = {}; // url → true / false once probed
