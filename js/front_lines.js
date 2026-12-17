@@ -98,8 +98,8 @@
     fl_speaker: {
       name: 'SPIRIT-SPEAKER',
       title: 'Spirit-Speaker of Hollin Hold, Urzog’s apprentice',
-      sprite: 'sprites/frontline/urzog.png', // stand-in: Urzog himself
-      face: 'portraits/small/urzog.jpg',
+      sprite: 'sprites/frontline/fl_speaker.png', // the user's art (tools/cut_frontline.py)
+      face: 'portraits/small/fl_speaker.jpg',
       arena: 'ruins',
       col: '#7a9a4a',
       hp: 46,
@@ -157,8 +157,10 @@
     fl_staffmaker: {
       name: 'ABNER QUIST',
       title: 'The staff-maker of Stillwater',
-      sprite: 'sprites/folk/keeper.png', // stand-in: Mr Quill's figure
-      face: 'portraits/small/keeper.jpg',
+      sprite: 'sprites/frontline/fl_staffmaker.png', // cleaned up, on the road against the witch-finders
+      face: 'portraits/small/fl_staffmaker.jpg',
+      // as he's freed from the gaol: ragged, prisoner 4173, a bundle of broken staffs (his join scene)
+      rescuedFace: 'portraits/small/fl_staffmaker_gaol.jpg',
       arena: 'ruins',
       col: '#9aa0b0',
       hp: 44,
@@ -216,8 +218,8 @@
     fl_hedgewitch: {
       name: 'RUE HALLAM',
       title: 'Hedge-witch of Sedgecombe, Nettle’s mother',
-      sprite: 'sprites/folk/dealer.png', // stand-in: Widow Coyle's figure
-      face: 'portraits/small/dealer.jpg',
+      sprite: 'sprites/frontline/fl_hedgewitch.png', // the user's art (tools/cut_frontline.py)
+      face: 'portraits/small/fl_hedgewitch.jpg',
       arena: 'ruins',
       col: '#6a8a5a',
       hp: 46,
@@ -1771,7 +1773,8 @@
   }
   const joinFace = rec =>
     rec.wizard
-      ? (COMP_DEFS[rec.key] && COMP_DEFS[rec.key].face) || 'portraits/small/' + rec.key + '.jpg'
+      ? (COMP_DEFS[rec.key] && (COMP_DEFS[rec.key].rescuedFace || COMP_DEFS[rec.key].face)) ||
+        'portraits/small/' + rec.key + '.jpg'
       : 'portraits/small/' + rec.base + '.jpg';
   // whatever the ending, your best conscript may walk on with you as your sergeant (once)
   function offerSergeant(done) {

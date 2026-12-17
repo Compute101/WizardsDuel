@@ -39,6 +39,10 @@ FACES = {  # x, y, size in the 768-tall still
     'deep_delver': (260, 40, 220),
     'deep_thane': (265, 70, 200),
     'prefect': (230, 0, 140),
+    'fl_speaker': (200, 70, 165),
+    'fl_staffmaker_gaol': (190, 40, 160),
+    'fl_staffmaker': (190, 40, 160),
+    'fl_hedgewitch': (160, 90, 160),
 }
 
 

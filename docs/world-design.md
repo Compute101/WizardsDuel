@@ -708,7 +708,36 @@ After a lecturer's commission (4 spill of their element), each has one errand in
 | Dr Barrow (Earth) | the Quarry Ward | The Waking Stone: a listening ward at the stone yard wakes the stone, then sack it | a ritual, then a capture |
 | Professor Rime (Ice) | Frostmarket | An Apple from Frostmarket: leave a penny, or take one and fight the market | something to fetch, with a choice |
 | Dr Crowe (Dark) | Gloamside | A Question for the Lamplighter: what does he light the lamps for? "For the ones coming home" | a word with someone |
-Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: a second errand each, deeper in (the inner districts), and lecturers who remember what you did (Rime and the penny).
+Each pays 50 shillings and a potion. The fights are meant for a party, not a lone wizard (the user: you shouldn't go into Corvanthe alone): with the AI playing a new graduate, Sylvara and Durin beat Kiln's crew 8 of 8 and the market's Echoes 7 of 8 (the loss had a passing crew join in); alone it lost 0 of 2 and 0 of 4. Ideas for later: lecturers who remember what you did across both errands.
+
+#### The second errands (built)
+Once the first errand is handed in, each lecturer has a second, deeper in, in the inner district behind their outer one (`ERRANDS2`, state `st.q2` / `st.k2` on the same record, placed by `PLACE2` on entering the map, things on the ground under lore `dq:2_<element>`):
+
+| Lecturer | District | Errand | Kind |
+|---|---|---|---|
+| Dr Pyle (Fire) | the Crucible | The Smith-Father's Ember: the forge-master's Echo at the Molten Well, for Lantern's workshop's first fire | Echo fight (a strong and two weak, level 2) |
+| Professor Drift (Air) | the Drift | The Letter on the Desk: ride a ward up the updraught by the rope bridge to his drifting rooms | ritual (ward, middle ring) |
+| Dr Fulmer (Lightning) | the Conductory | Say It Back: strike the great coil with the whole name; the sky answers "here" | ritual (strike, outer ring) |
+| Dr Nightingale (Arcane) | the Old Schools | The Unshelved Lectures: Professor Lumley's notes among the flying books at the scroll racks | Echo fight |
+| Miss Wells (Water) | the Sunken Harbour | Where the Ferry Went: tell Ysella Brine (painted figure) by the Sea-God about the ferryman; her chart shows he ran families to the ships | talk |
+| Dr Barrow (Earth) | the Deep Cut | The Fallen Face's Eye: Mother Greer's crew (the earth hedge-witch, `rogue_1`) chiselling its lodestone eye | pay 2 crowns, 4 lodestone, Barrow's regards (her college only), or fight her crew (level 2) |
+| Professor Rime (Ice) | the Winter Fair | Professor Rime's Shawl, on a sled of furs by the fur tent | leave a potion or 2 cinderglass, or take it and fight (she answers differently) |
+| Dr Crowe (Dark) | the Necropolis | The Fellow's Last Chapter, chained to the grand tomb's door by a woven chain | ritual (dispel, middle ring) |
+
+Each pays 4 crowns, 2 potions and companion XP. A ward or strike in an element you never studied uses your home element, as in the first errands. Like the first, they're meant for a full party.
+
+**Cutscenes** (the user: the hard ones should be rewarded with cutscenes, VFX and cool visuals, much cooler than text and fighting; `js/explore_errand_scenes.js` on the general engine `js/explore_cutscene.js`): an intro the first time you reach the district with the errand on, a payoff when you get the thing, a flourish at the hand-in.
+
+| Errand | Payoff |
+|---|---|
+| The Smith-Father's Ember | the Molten Well erupts in a column of fire; the forge-master's ghost strikes his anvil twice ("Forty years at this well…", "Take it, then. Light it well.") and the coal's light streams to you |
+| The Letter on the Desk | a ward's bubble and the updraught lift you about six tiles; a drifting house comes alongside, its window open; papers burst out and the letter flies to you; you float down among falling pages |
+| Say It Back | a storm cloud gathers over the great coil; your bolt, the coil charging in rings, then the sky's own bolt with a white flash and a quake; ∇ ⊗ written in the sky; a lump of glass glowing in the circle |
+| The Unshelved Lectures | the books orbit and spiral in; Lumley's words written in light: "Gentlemen, and Miss Agnes," / "there is no such thing" / "as a single element." |
+| Where the Ferry Went | dusk mist; Coble's ghost ferry (poler, lantern, passengers) crosses the harbour leaving ripples; Ysella: "Well rowed, Coble."; the chart's course drawn in dotted light |
+| The Fallen Face's Eye | dust falls from the Face; its left eye wakes, takes the chip's light, and its beam turns north toward the Wound |
+| Professor Rime's Shawl | paid: the sled warms, the Fair's lanterns light one by one under a warm aurora; taken: a cold aurora, snow on empty stalls, the shawl slowly warming in your hands |
+| The Fellow's Last Chapter | the chain unravels into purple threads and Dark runes; *On What Comes After* glows over the tomb; braziers light along the path back to you |
 
 ### The cast of the Year
 
