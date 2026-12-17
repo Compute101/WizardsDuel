@@ -1029,6 +1029,29 @@ Also wanted for the quest, no stand-in yet: a **gold-coin staff topper** (the Ve
 at the end; for the toppers sheet, `tools/cut_toppers.py`), and Severin Vellacourt's portrait for a
 counting-room when the palaces get rooms.
 
+## 1m. The Slow Way (Wil / Nell's quest)
+
+**Hester Ashby**, Wil / Nell's mum, a gleaner who sells the family's finds at Hollowmere's market
+(`hm_hester` in `js/placeholders.js`, `js/explore_clemency.js`). **Standing in now:** a peasant woman
+(`sprites/folk/peasant_woman_3.png`). **Real art goes to:** `sprites/folk/source/hm_hester.png` (Claude cuts it with
+`python3 tools/cut_townsfolk.py hm_hester`, adding a face box to its `FACES`, into `sprites/folk/hm_hester.png` and
+`portraits/small/hm_hester.jpg`).
+
+**Hester Ashby** · Attach `sprites/folk/wil.png`, `sprites/folk/nell.png` and `sprites/folk/hm_pies.png` as style references · Save as `sprites/folk/source/hm_hester.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing the viewer, feet flat at the bottom of the image.
+This is Hester Ashby, a tired, kind woman of about fifty who scavenges the ruined road outside a magically
+destroyed city and sells what she finds at a market: a worn brown leather gleaner's apron over a faded green
+dress, a grey wool shawl, sleeves rolled up, sturdy boots caked with road dust, greying auburn hair tied back
+under a kerchief with loose strands, a lined, weathered face with the same features as the attached young
+man and young woman (her children). She holds a bent old silver spoon in one hand, looking at it, and a canvas
+sack hangs from her other shoulder. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets

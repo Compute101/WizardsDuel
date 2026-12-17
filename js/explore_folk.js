@@ -996,7 +996,8 @@
       window.ExploreGilden,
       window.ExploreRoad,
       window.ExploreBadgers,
-      window.ExploreColleges // the lecturers in their rooms, once you've graduated
+      window.ExploreColleges, // the lecturers in their rooms, once you've graduated
+      window.ClemencyQuest // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
     ].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),
@@ -1154,6 +1155,8 @@
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
     if (bj) out.push(bj);
+    const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
+    if (kj) out.push(kj);
     return out.join('\n');
   }
 

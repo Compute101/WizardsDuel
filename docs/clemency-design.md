@@ -1,6 +1,6 @@
 # The Slow Way: Wil / Nell's quest (Clemency's Tide)
 
-A plan (December 2026), not built; the user's answers to its questions are in "Decided" at the end. Wil / Nell
+Built (December 2026); the user's answers to its questions are in "Decided", and what was built in "As built", at the end. Wil / Nell
 Ashby's own quest, the end of their sister's thread, and how they learn **Clemency's Tide**, the sixth and last
 step on their path (`PATHS.partner` in `js/explore.js`; `docs/companion-growth-design.md`). Names are checked
 against the creator's name lists (`NAMES` in `js/explore_hero.js`) and the townsfolk.
@@ -134,3 +134,67 @@ in banter.
 6. **Clemency's Tide** sits on the Dispel wheel.
 
 The landlady is Mrs Ottery (checked against `NAMES` and the townsfolk).
+
+## As built (December 2026)
+
+**The spell** (`js/game.js`, after `executeSpellfist`; the entry is in Wil / Nell's `compSpells`, registered in
+`js/explore_year.js`):
+
+- `kind:'tide'`, `cat:'dispel'`, `elem:'water'`, `spare:true` (a spare Dispel sector, so their own element keeps
+  its plain dispel), cost 4 at the middle ring (2 / 4 / 6), strike `power` 10 (6 / 10 / 15), ward 20 (12 / 20 / 30).
+  No `noBan` was needed: a sector's ban is checked against the sector's element, not the spell's, so a Water spell
+  in a spare sector is cast even when they're barred from Water.
+- **Either way:** `isTide`; `needsTarget` is false once `action.ally` is set. The duel's picker lists you, your
+  allies and the foes ("Who does the tide wash over?"); on the battlescape it's a step of its own, `'either'` in
+  `js/field_battle.js` (friends in green rings, foes in red, Myself). `executeTide`: on a friend, `elemCleanse`
+  (1 / 2 / all by ring) and `raiseWard` Water; on a foe, `spawnWave` then a Water strike, Drenched always (not only
+  when it reaches HP), and on the battlescape `fieldHooks.knock`: a tile straight back from the caster, else
+  sideways, if it's walkable and free ("🌊 Holds firm" if not), slid over a third of a second (`u.knock`).
+- **Clemency rises** (`spawnClemency` / `tickTideFx`, `gs.tideFx`, `CLEMENCY_IMG`): out of a pool beside the
+  caster, 0.95 of their height, facing whoever the tide is for, then she sinks back as she fades; the spell lands
+  as she lifts her hands. Duels and the battlescape (`TICKS.tickTideFx`).
+- **Casting:** the Tide of Runes (Water's glyph minigame), not Dispel's veil.
+- **AI** (`aiTide`, `AI_TIDE`, wrapped round `elemAIChoose`'s pick): a cursed friend (themselves included) gets it,
+  90% of the time when the pick was a Cleanse anyway, 60% with two or more curses, 20% with one; otherwise it's a
+  strike when the duel AI picks it. Sim: in a Cindergate field fight with the party cursed, Nell washed herself
+  at the outer ring and later struck a soldier.
+
+**The quest** (`js/explore_clemency.js`, `ClemencyQuest`, state `quests.clem`):
+
+- Hooked in like the Year and Gilden: `ExploreFolk`'s `Elf()` dispatcher (`hm_hester`, `clem_walk`, `clem_sit`,
+  `ottery`), the journal, `onMap` and a per-frame `tick` from `js/explore.js`, `talkAlly` (★ The slow way, then
+  About Clemency…), Imelda's talk (`imelda`, first in `imeldaTalk`; `wantsImelda` places her in the Collegium
+  Library while stage 2 needs her, even without Dr Nightingale's errand) and the Lamplighter's (`extra`).
+- New folkApi: `compLessons`, `questSig` (the spell learnt outright, Fresh, its path step done, no lesson
+  counted), `route` (a street walk between two points, the crews' `roadPath`), `npcSet` (shimmer, alpha, flip).
+- **Stages:** 0 closed; 1 Hester (Hollowmere market, by Bessie's pies, by day; she won't give anything unless
+  Wil / Nell is with you; the scarf and "Minnow"); 2 Imelda (the register, the Water primer, the six-o'clock note;
+  if you've done Nightingale's errand she goes straight to it, else light the reading room's lamps, a ward cast at
+  the inner ring in your own element); 3 the dusk walk; 4 the lodgings; 5 back to Hester; 6 done.
+- **The walk** (stage 3, the Drowned Quarter, 19:00 to 20:30, Wil / Nell with you): her route is the streets from
+  the west spawn (Wallside, where you arrive from the Collegium) to the lodgings' door; where she is comes from the
+  clock, so she keeps pace with the day and pauses in fights. She isn't drawn till you're 4 tiles or more from her
+  (`SHOW_FROM`: you arrive at the same gate) and has 2 seconds' grace; nearer than 1.8 tiles after that and she
+  startles (`missed`, back the next dusk, 12 game hours). The gold trail ("Wet footprints") is refreshed to her
+  every 2.5 s. At 20:30 she goes in; within 9 tiles of the door you see which (stage 4), else you don't. A walk
+  under way still reaches the door if the clock jumps past 20:30 (a fight's 20 minutes). In the Collegium at dusk,
+  Wil / Nell points east along Wallside.
+- **Mrs Ottery's Lodgings** (fixed room `pennywater`, the Drowned Quarter house nearest the lower jetty; door label
+  in `FIXED_LABEL`; room type in `js/explore_rooms.js`, never ruined): Clemency at the supper table from dusk to
+  dawn at stage 4 (not after a fright that day), the landlady's Echo at the hearth always.
+- **The talk-down** (`clemTalk`): three rounds, each one right line and two wrong (`lines`: scarf, Minnow, the
+  note, Mum, the shells; bringing her back, the Reweaving, come home, Ashgrove), shuffled. Two wrong ones and she
+  panics at once; otherwise two right of three and she knows them. The Lamplighter's light (`c.lamp`, offered once
+  Dr Crowe's question is asked, i.e. her errand is got or done) forgives the first wrong line. Known: stage 5,
+  `questSig('partner','clemency')`, deed `clemency` (a line in `js/explore_party.js`), regard +2. Frightened: a
+  room fight (Clemency's Echo, the landlady's, a weak Water Echo), and win or lose she's gone till the next dusk.
+- **Hester again** (stage 5): the shells, and she winds the scarf back on Wil / Nell; regard +1.
+- **Art:** Hester stands in as a peasant woman (`hm_hester` in `js/placeholders.js`, prompt in
+  `docs/art-prompts.md` 1m); the landlady's Echo is the weak Water Echo (an Echo, not a stand-in).
+- **Tests:** `Explore._clem(stage)`; Playwright walk-throughs of every stage, the walk (appears, startles, goes in),
+  the room's people, and both uses of the spell (10 damage and Drenched, knocked back 64 px; a cursed friend cleansed
+  with a Water ward of 20).
+
+Not done: the AI's smarter foe use from the design (against a foe with a Lightning ally, or to push a blade off a
+hurt friend), banter that changes after the quest, the scarf as a charm-slot keepsake, and tuning the numbers
+with `node tools/companion_sim.js`.

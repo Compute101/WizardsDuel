@@ -961,7 +961,10 @@
     return m.elems.includes(o.id);
   }
   // can it be learnt now: built, not barred, not known already
+  // abilities only a quest teaches, never a lesson: Wil / Nell's Clemency's Tide (The Slow Way)
+  const QUEST_SIGS = ['clemency'];
   function lessonOk(al, o) {
+    if (o.kind === 'sig' && QUEST_SIGS.includes(o.id)) return false;
     if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
     if (o.kind === 'elem' && bannedFor(al).includes(o.id)) return false;
     if (o.kind === 'rings' && ((COMP_KITS[al.key] || {}).maxRings || 3) < 3) return false;
@@ -1779,6 +1782,7 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
@@ -3769,6 +3773,7 @@
     tutorRooms: "Up Staircase III (Dr Penhallow's rooms)",
     wenna: "Knock at Wenna's Bakehouse",
     lamplighter: "Knock at the Lamplighter's House",
+    pennywater: "Mrs Ottery's Lodgings",
     thaneHall: 'Enter the Great Gate'
   };
   // Corvanthe: its sectors, its inner districts and their rooms (a room's map has `city`)
@@ -3820,6 +3825,13 @@
         const f = { inn: 'wrenInn', library: 'remnant', lab: 'lab' }[o.lore];
         if (f) fixed[o.id] = f;
       }
+    if (MAP.id === 'drowned_quarter') {
+      // Mrs Ottery's lodgings on Pennywater Row, by the old harbour: the house nearest the lower jetty
+      // (The Slow Way, js/explore_clemency.js)
+      const j = objs.filter(o => /^jetty/.test(o.kind)).sort((a, b) => b.y - a.y)[0],
+        h = j && nearestTo(j.x, j.y, o => /^house/.test(o.kind));
+      if (h) fixed[h.id] = 'pennywater';
+    }
     if (MAP.id === 'gloamside') {
       const sp = MAP.spawns.west || [0, 0],
         l = nearestTo(sp[0], sp[1], o => /^house/.test(o.kind));
@@ -4475,6 +4487,11 @@
       n.y = y;
       if (scale != null) n.scale = scale;
     },
+    // a person's look on the map: { shimmer, alpha, flip } (Clemency's Echo walking home)
+    npcSet: (role, o) => {
+      const n = npcs.find(q => q.role === role && !q.gone);
+      if (n) Object.assign(n, o);
+    },
     potions: () => allPotions(),
     // the Laboratory's bench (js/explore_lab.js): spill of one element, items, the casting difficulty
     spillOf: e => spill[e] || 0,
@@ -4569,6 +4586,45 @@
     },
     guardMaxOf: key => guardMax({ key }),
     // does a companion know this lesson? ('skin', 'cleanse', 'elem:<element>' or a spell's id)
+    // how many lessons a companion has had (The Slow Way opens at three, js/explore_clemency.js)
+    compLessons: key => {
+      const a = allies.concat(waiting).find(x => x.key === key);
+      return a ? compMagic(a).lessons || 0 : 0;
+    },
+    // a spell a quest teaches outright (Clemency's Tide): no lesson, no week away; its path step is done
+    questSig: (key, id) => {
+      const al = allies.concat(waiting).find(x => x.key === key);
+      if (!al) return false;
+      const m = compMagic(al);
+      if (m.sigs.includes(id)) return true;
+      masteryOf(al)['sig:' + id] = { lv: 0, n: 0 };
+      m.sigs.push(id);
+      const P = PATHS[al.key] || [];
+      m.path = m.path || [];
+      const i = P.findIndex((st, j) => !m.path.includes(j) && st.includes(id));
+      if (i >= 0) m.path.push(i);
+      save();
+      return true;
+    },
+    // a walk along the streets between two points (outdoors), as the crews walk: a list of points, or null
+    route: (x0, y0, x1, y1) => {
+      if (!MAP || MAP.interior) return null;
+      roadsOf();
+      if (!roadList.length) return null;
+      const near = (x, y) =>
+        roadList.reduce(
+          (b, c) => {
+            const d = Math.hypot((c % COLS) * T + T / 2 - x, Math.floor(c / COLS) * T + T / 2 - y);
+            return d < b.d ? { c, d } : b;
+          },
+          { c: roadList[0], d: Infinity }
+        ).c;
+      const a = near(x0, y0),
+        b = near(x1, y1),
+        path = roadPath(a, b);
+      if (!path) return null;
+      return [{ x: (a % COLS) * T + T / 2, y: Math.floor(a / COLS) * T + T / 2 }].concat(path);
+    },
     compKnows: (key, id) => {
       const a = allies.concat(waiting).find(x => x.key === key),
         m = a && compMagic(a);
@@ -5680,7 +5736,8 @@
               )
           },
           // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
-          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : [])
+          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
+          ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
         ]
       );
       return;
@@ -5746,7 +5803,9 @@
       ctx.filter = 'saturate(0.5) brightness(0.85)';
       ctx.scale(-1, 0.8);
     } // slumped, facing in
-    else if (NPC_SPRITE[n.role]) ctx.globalAlpha = 0.9 + 0.1 * Math.sin(t / 200); // named Echoes shimmer; people don't
+    else if (NPC_SPRITE[n.role] || n.shimmer) ctx.globalAlpha = 0.9 + 0.1 * Math.sin(t / 200); // named Echoes shimmer; people don't
+    if (n.alpha != null) ctx.globalAlpha *= Math.max(0, Math.min(1, n.alpha)); // fading (Clemency's Echo)
+    if (n.flip) ctx.scale(-1, 1); // facing left
     if (sheet) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
@@ -6823,6 +6882,7 @@
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
+        if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
       }
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
@@ -9287,6 +9347,7 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
+    if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
@@ -10549,6 +10610,8 @@
     _deeds: () => deeds,
     _regard: () => regard, // companions' regard (tests)
     // lessons (tests): XP to a companion; _study(key) ends a study now
+    // The Slow Way: jump to a stage (js/explore_clemency.js)
+    _clem: n => window.ClemencyQuest && ClemencyQuest._stage(folkApi, n),
     _xp: (key, n) => {
       const a = allies.concat(waiting).find(x => x.key === key);
       if (a) giveXp(a, n);

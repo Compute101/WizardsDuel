@@ -983,6 +983,16 @@
       standIn: "Hollowmere's Varg traders Gunnulf and Hrafna (sprites/folk/hm_furs.png / hm_fish.png)",
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     })),
+    // The Slow Way (js/explore_clemency.js): Wil / Nell's mum, at Hollowmere's market
+    {
+      id: 'hm_hester',
+      kind: 'person',
+      what: "Hester Ashby, Wil / Nell's mum, a gleaner selling the family's finds at Hollowmere's market",
+      file: 'sprites/folk/hm_hester.png',
+      face: 'portraits/small/hm_hester.jpg',
+      standIn: 'a peasant woman (sprites/folk/peasant_woman_3.png)',
+      usedBy: 'ClemencyQuest in js/explore_clemency.js'
+    },
     // Anvilmoot's runesmith, who teaches companions the hide and Earth (FOLK.am_runesmith, `ph`)
     {
       id: 'am_runesmith',

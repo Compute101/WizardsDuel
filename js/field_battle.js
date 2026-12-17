@@ -513,6 +513,30 @@
           return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
         });
       },
+      // Clemency's Tide knocks a foe back a tile, away from the caster, if the tile there is free
+      knock: (who, tgt) => {
+        const a = unitOf(who),
+          u = unitOf(tgt);
+        if (!B || !a || !u || u.out) return;
+        const sx = Math.sign(u.tx - a.tx),
+          sy = Math.sign(u.ty - a.ty);
+        const tries = [
+          [sx, sy],
+          [sx, 0],
+          [0, sy]
+        ].filter(([x, y]) => x || y);
+        const to = tries
+          .map(([x, y]) => ({ x: u.tx + x, y: u.ty + y }))
+          .find(p => walkable(p.x, p.y) && !unitAt(p.x, p.y));
+        if (!to) {
+          addFloat(baseX(tgt), bH * 0.3, '🌊 Holds firm', '#9fe4ff', 12);
+          return;
+        }
+        const f = feet(to.x, to.y);
+        u.knock = { x0: u.x, y0: u.y, x1: f.x, y1: f.y, t: 0 };
+        u.tx = to.x;
+        u.ty = to.y;
+      },
       // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
       ledCast: (who, tier, info) => {
         const u = B && B.plan && planner();
@@ -653,6 +677,11 @@
       commitHero(a); // it fizzled in the weaving: no need to aim it
       return;
     }
+    if (isTide(h.who, a)) {
+      P.step = 'either'; // Clemency's Tide: a friend to wash clean, or a foe to knock back
+      renderPanel();
+      return;
+    }
     if (needsTarget(h.who, a)) {
       P.step = 'target';
       renderPanel();
@@ -669,9 +698,14 @@
     const P = B.plan,
       h = planner(),
       a = P.action;
-    if (P.step === 'ally')
-      return B.units.filter(
+    const friends = () =>
+      B.units.filter(
         u => !u.out && u.team === h.team && (u === h || dist(P.dest.x, P.dest.y, u.tx, u.ty) <= SPELL_R)
+      );
+    if (P.step === 'ally') return friends();
+    if (P.step === 'either')
+      return friends().concat(
+        B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y))
       );
     return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
   }
@@ -1483,6 +1517,15 @@
         }
       }
       for (const u of B.units) if (u.deadT > 0 && u.deadT < 1) u.deadT = Math.min(1, u.deadT + dt * 1.2);
+      for (const u of B.units)
+        if (u.knock) {
+          // swept back by Clemency's Tide
+          const k = (u.knock.t = Math.min(1, u.knock.t + sp * 3)),
+            e = 1 - (1 - k) * (1 - k);
+          u.x = u.knock.x0 + (u.knock.x1 - u.knock.x0) * e;
+          u.y = u.knock.y0 + (u.knock.y1 - u.knock.y0) * e;
+          if (k >= 1) u.knock = null;
+        }
       PLAYERS.forEach(w => tickAnimFrame(w, dt * 1000 * clock.s)); // the duel's sprite frames (and their state)
       if (B.phase === 'playing') {
         syncOut();
@@ -1673,6 +1716,7 @@
     tickBoulders: 'boulders',
     tickStorms: 'storms',
     tickElemFx: 'elemFx',
+    tickTideFx: 'tideFx',
     tickCounterArcs: 'counterArcs',
     tickParts: 'parts'
   };
@@ -1839,8 +1883,8 @@
         c.stroke();
       }
       // the reach of what you're about to cast, from where you'll stand
-      if (P.step === 'target' || P.step === 'ally') {
-        const R = P.step === 'ally' ? SPELL_R : reachOf(h, P.action);
+      if (P.step === 'target' || P.step === 'ally' || P.step === 'either') {
+        const R = P.step === 'target' ? reachOf(h, P.action) : SPELL_R;
         c.strokeStyle = 'rgba(255,216,102,0.35)';
         c.lineWidth = 2;
         c.beginPath();
@@ -1849,7 +1893,10 @@
         const ok = validTargets(),
           pulse = 0.6 + 0.4 * Math.sin(t / 160);
         for (const u of ok) {
-          c.strokeStyle = P.step === 'ally' ? `rgba(120,255,160,${pulse})` : `rgba(255,90,80,${pulse})`;
+          c.strokeStyle =
+            u.team === h.team && P.step !== 'target'
+              ? `rgba(120,255,160,${pulse})`
+              : `rgba(255,90,80,${pulse})`;
           c.lineWidth = 3;
           c.beginPath();
           c.ellipse(u.x, u.y - 2, 26, 10, 0, 0, Math.PI * 2);
@@ -1863,7 +1910,7 @@
         }
         // foes you can see but not reach, crossed
         for (const u of B.units)
-          if (!u.out && u.team !== h.team && !ok.includes(u) && P.step === 'target') {
+          if (!u.out && u.team !== h.team && !ok.includes(u) && P.step !== 'ally') {
             c.strokeStyle = 'rgba(200,200,200,0.4)';
             c.lineWidth = 2;
             c.beginPath();
@@ -2108,12 +2155,13 @@
     }
     const P = B.plan;
     if (B.phase === 'plan' && P) {
-      if ((P.step === 'target' || P.step === 'ally') && tapped) {
+      if ((P.step === 'target' || P.step === 'ally' || P.step === 'either') && tapped) {
+        const friend = P.step === 'ally' || (P.step === 'either' && tapped.team === planner().team);
         if (!validTargets().includes(tapped)) {
-          say(P.step === 'ally' ? 'Too far to reach them.' : "You can't reach them from there.");
+          say(friend ? 'Too far to reach them.' : "You can't reach them from there.");
           return;
         }
-        if (P.step === 'ally') P.action.ally = tapped.who;
+        if (friend) P.action.ally = tapped.who;
         else P.action.target = tapped.who;
         commitHero(P.action);
         return;
@@ -2206,13 +2254,20 @@
       }[B.phase];
       body = `<div class="fb-msg">${hero() && hero().out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
     } else if (P.step === 'act') body = actButtons(h);
-    else if (P.step === 'target' || P.step === 'ally') {
-      const n = validTargets().length;
+    else if (P.step === 'target' || P.step === 'ally' || P.step === 'either') {
+      const n = validTargets().length,
+        either = P.step === 'either';
       body =
-        `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'ally' ? 'Who gets it?' : 'Target:'}</b> ` +
-        (n ? (P.step === 'ally' ? 'tap a green ring.' : 'tap a red ring.') : 'nobody in reach from there.') +
+        `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'target' ? 'Target:' : 'Who gets it?'}</b> ` +
+        (either
+          ? 'a friend (green) or a foe (red).'
+          : n
+            ? P.step === 'ally'
+              ? 'tap a green ring.'
+              : 'tap a red ring.'
+            : 'nobody in reach from there.') +
         `</div>` +
-        (P.step === 'ally' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
+        (P.step !== 'target' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;

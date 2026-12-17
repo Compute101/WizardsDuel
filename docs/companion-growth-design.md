@@ -201,7 +201,9 @@ carried in the pack.
 6. ~~New common abilities~~ (dropped, December 2026): Fly goes to a future air-mage companion, Unlock to Ponder,
    Summon to a mage still to be decided, Teleport to the late game. See "New common abilities".
 7. **More teachers:** Essyllt at Elfhome and a runesmith at Anvilmoot (built, below).
-8. **Clemency's Tide:** Wil / Nell's quest, planned in `docs/clemency-design.md`.
+8. **Clemency's Tide:** Wil / Nell's quest, The Slow Way (built, December 2026: `js/explore_clemency.js`; design
+   and "As built" in `docs/clemency-design.md`). It's never a lesson (`QUEST_SIGS` in `lessonOk`): the quest teaches
+   it outright (`questSig`) and marks its path step done.
 9. Later: mastery and preferred elements for the Mainland companions, then XP and fee tuning.
 
 ## As built
@@ -231,7 +233,8 @@ Mainland's companions keep `COMPANION_WINS`.
 **Step 3 (December 2026): taking lessons.** In `js/explore.js` ("Lessons"). Each companion's path is `PATHS`
 (Sylvara, Durin, Wil / Nell as decided; **Thessaly** as agreed with the user: 1 Timberhide, 2 Siren's Song, 3 Enthral, 4 Cleanse,
 5 Dark, 6 Spellbind, and never the outer rings, `maxRings` 2, which `lessonOk` honours); a step with more than one lesson is the
-player's choice, and a step whose spell isn't built yet (Stand By Me, Clemency's Tide) is passed over until it is
+player's choice, and a step whose spell isn't built yet is passed over until it is, and a step a quest teaches (Clemency's Tide) is never
+offered as a lesson
 (`nextStep`, `lessonOk`). A ready companion's talk offers **Study X at <their home>** (self-taught, free, the next
 step only, `lessonChoices`); the teachers offer **Teach <name> X** to every ready companion with you who's allowed
 and doesn't know it (`api.teachChoices`, `teachChoices`): each lecturer in their college rooms their element

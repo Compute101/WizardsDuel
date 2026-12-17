@@ -396,6 +396,25 @@
                     spare: true,
                     desc: 'A ward of your element on a friend, 18 / 30 / 45, and you guard them this round: blows at them are blocked and you riposte (on the field, stand next to them)'
                   }
+                },
+                // Clemency's Tide, learnt from their sister's Echo in The Slow Way (js/explore_clemency.js,
+                // docs/clemency-design.md), never as a lesson: Water whatever their own element, on the Dispel
+                // wheel, either way (executeTide in js/game.js)
+                {
+                  id: 'clemency',
+                  name: "Clemency's Tide",
+                  icon: '🌊',
+                  el: {
+                    cat: 'dispel',
+                    kind: 'tide',
+                    elem: 'water',
+                    cost: 4,
+                    tier: 2,
+                    power: 10,
+                    ward: 20,
+                    spare: true,
+                    desc: 'Clemency rises beside you. On a friend: washes off curses (1 / 2 / all) and raises a Water ward, 12 / 20 / 30. On a foe: a Water strike, 6 / 10 / 15, that drenches them and knocks them back a tile'
+                  }
                 }
               ]
             })
