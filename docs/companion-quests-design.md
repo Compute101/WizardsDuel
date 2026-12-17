@@ -64,7 +64,7 @@ exits on its side edges, north-east / north-west on its top edge's halves, south
 bottom's. Walking off one edge enters the neighbour from the matching side (a lake or the wood's edge has no
 exit there; the west edge of the outer hexes leads to the Wildwood, later). The wood is eleven hexes across,
 so crossing it is a long walk; the **wood's map** (the forest screen's hex map, read only) shows where you are
-on 🗺, and the Talons may lead you on their own paths between sentry posts you've visited (an open question).
+on 🗺. You walk it: no shortcuts between hexes (the user's call, like the roads between towns).
 
 So a year where you burnt the north-east and left a goblin warren by the marsh **looks like that**, and a
 whole hex you burnt is a whole map of ash. That is the reward: the strategy game's consequences become a place.
@@ -360,14 +360,12 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 6. **Sylvara stays:** no ending takes her out of the party (A New Warden, which did, became Bound Anew).
 7. **The Moriquende's maps** (the user's plan): every hex a Wrenford-sized map from a preset for its terrain, with
    the year's features painted on, so little is stored.
+8. **Walking the wood:** you walk hex to hex; the Talons don't lead you between sentry posts (that was only to
+   save time on a long walk, and the user prefers walking).
+9. **The year's orcs** are roving bands from the Harrow, come west for the wood's game and timber and going back
+   east when harried (Sylvara's greeting and `docs/forest-design.md` changed; the minigame's rules unchanged).
 
 ## Still open
 
-- **The year's orcs' reason** (the minigame's lore, not its rules): they arrive from the east, which still
-  fits. Today Sylvara's greeting says "the orcs the Unweaving drove out of the east" (`js/explore_elfhome.js`,
-  and `docs/forest-design.md`'s lore hook says they were driven west from round Corvanthe), which the user
-  found odd. Proposed: they're **roving bands from the Harrow** (the orc-plagued lowlands, `docs/world-design.md`)
-  come west for the wood's game and timber. That's one line of Sylvara's and one of the design doc; the
-  minigame itself needs no change.
+Nothing at the moment.
 
-- Can the Talons lead you along their paths between visited sentry posts, or do you always walk hex to hex?
