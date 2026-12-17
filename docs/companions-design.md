@@ -307,7 +307,9 @@ down keeps theirs.
   each with a short scene, `JOIN_TEXT`): the Turned Coat a young Spirit-Speaker of Hollin Hold (`fl_speaker`, an
   orc woman named by `Names.orc('urth')`), the Truce a hold-warden (`fl_warden`, the `tusk_guard` fighter, a
   Veteran), the Chains Malachar (`mal`), New Chains Frederick (`frederick`), the Open Gaol Abner Quist the
-  staff-maker (`fl_staffmaker`), the Wardbreaker Abner and, if Nettle was sent to Hollin, her mother Rue Hallam
+  staff-maker (`fl_staffmaker`; the user's art in two looks: his join scene shows him as he comes out of the
+  gaol, ragged, prisoner 4173, `rescuedFace` → `fl_staffmaker_gaol.jpg`, and he travels cleaned up in a grey
+  hooded cloak with a book, `fl_staffmaker`), the Wardbreaker Abner and, if Nettle was sent to Hollin, her mother Rue Hallam
   the hedge-witch (`fl_hedgewitch`), the Deep Stair Corra (`fl_corra`, the `deep_warden` fighter, a Veteran; her
   traps are left for later), the Concord your sergeant. **Spared** brings no one at once: Urzog stands with you
   as a guest in the Prefect's Reckoning (the mission's `guest`, team A, `s.act1 === 'spared'`).
