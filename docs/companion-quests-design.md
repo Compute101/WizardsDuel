@@ -19,7 +19,7 @@ The user's order (December 2026), one at a time, each finished before the next:
 2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). Not started.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
-Progress is ticked off on the GitHub tracking issue (linked from this line once made); the details stay here.
+Progress is ticked off on the GitHub tracking issue, [#384](https://github.com/Compute101/WizardsDuel/issues/384); the details stay here.
 Keep both current: when a step lands, tick the issue and add an "As built" note here.
 
 ---
