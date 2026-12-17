@@ -11,6 +11,17 @@ Moriquende, Durin's around Anvilmoot or the Delve. The user's ideas:
 
 Nothing here is built yet. Open questions for the user are at the end.
 
+## Status and order of work (tracked on GitHub)
+
+The user's order (December 2026), one at a time, each finished before the next:
+
+1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Not started.
+2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). Not started.
+3. **Durin's quest, The Ledger of Grudges**. Not started.
+
+Progress is ticked off on the GitHub tracking issue (linked from this line once made); the details stay here.
+Keep both current: when a step lands, tick the issue and add an "As built" note here.
+
 ---
 
 ## Is it possible? (both: yes)
@@ -189,11 +200,30 @@ roots that held her binding; she is coming east to "keep" the Moriquende as she 
 She is Sylvara's dark mirror: a Warden who wouldn't let the balance happen. That's what the Moriquende year was
 about, so the quest closes the loop.
 
-**The Briar spreads on the map.** A clock (in game days): every few days the Briar takes the next hex in from
-the west edge (the hex's `briar` stage, painted on: thorn ground, briar walls, dead trees, then the hex's
-people gone). Each hex lost costs the living wood for good unless she's beaten (the user's map changes for real
-here: it's the one thing in the canon wood the quest can change). It stops while you're away from the
-Moriquende, so it never punishes you for being elsewhere; it only moves while you dither in the wood.
+**How the Briar spreads (per hex, then within each hex's map).** The wood is still the year's hex grid
+underneath, and the Briar is tracked there: each hex has a **briar stage**, 0 to 3, the only thing saved for it
+(`briar` on the hex's record in the snapshot). Because every hex is a whole walkable map, the stage says **how
+far into that map** the briar has come, and from **which side**:
+
+- **Which side:** the briar comes in across the edges a hex shares with briar-held neighbours (stage 3), or with
+  the Wildwood for the westernmost hexes. On the map those are its exits: a hex with briar to its west and
+  south-west is overgrown from its left side and bottom-left.
+- **How far:** each preset map knows every tile's distance from each of its six edges (worked out when the map
+  is built, not saved). Stage 1 paints thorn ground and a few briar clumps on tiles within a quarter of the map
+  of the briar's edges; stage 2 the half nearest them, with briar walls across the paths (you can still go
+  round, or burn or dispel a way through) and the hex's people gone (they turn up in the next hex east, if
+  there's room); stage 3 the whole map but one narrow path: the exits on its far side are shut, thornlings
+  roam it, and the hex counts as briar-held for its neighbours.
+- **The clock:** every **3 game days** spent in the Moriquende (only while you're in the wood; elsewhere it
+  waits), each hex touching the briar goes up a stage. So it grows along a front, a few hexes at a time, rather
+  than racing down one line. A hex never jumps a stage while you're standing in it: it changes on your way in
+  (a toast says so: "The briar has crept further in from the west.").
+- **Pushing it back:** stage 1 and 2 hexes can be pushed back a stage by hand: burn or dispel the **briar
+  hearts** on that map (one per stage, painted at the front's deepest point; Fire works, but sets the wood
+  alight round it, as in the year), or win the field battle when thornlings come out of the front (**Hold a
+  front**, below). A stage 3 hex can only be taken back by beating Ysbail.
+- **What's lost:** hexes the Briar held at the end stay scarred (dead trees, thorn stumps) in every ending
+  except the Unbinding, where they green again over game weeks.
 
 1. **Rally the wood.** The things your year left alive are your allies now, and how you played the year shows:
    - **The Varg** (if a pack stands): Hrothna's pack fights in the last battle and scouts the briar's fronts.
@@ -203,8 +233,8 @@ Moriquende, so it never punishes you for being elsewhere; it only moves while yo
    - **The Talons** and Seers from your sentry posts: a ranged seat each.
    - Each one you win over is a seat in the final fight. A year that wiped out the Varg and the goblins leaves
      you few friends: the extermination you didn't need comes back to bite.
-2. **Hold a front.** One hex on the Briar's edge is a field battle you defend (thornlings come in waves from
-   the west of the map), to buy days.
+2. **Hold a front.** In any hex at stage 1 or 2, thornlings come out of the briar's side of the map in waves
+   (a field battle on that hex's map); win and the hex goes back a stage and its clock restarts.
 3. **The heart of the briar.** Into the Wildwood (a new map: the briar's heart, a dead grove of galewood ringed
    by thorns, the bound Warden grown into the oldest tree). The fight: Ysbail (a wizard: Earth and Dark,
    Entangle that holds two, a briar ward that regrows each round unless burnt or dispelled, and thornlings
@@ -288,20 +318,35 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 
 ---
 
-## Build order (when the user agrees)
+## Build order (the user's order)
 
-1. **MapBuilder in the browser** (one guard) and runtime map ids (`wood`, `delve:<z>`), built from snapshots.
-2. **The living wood**: the preset hex maps per terrain with their `slots`, painting a hex from the snapshot
-   (felling, ash, thickets, posts, trees, lairs, herds), the six-way hex exits, the canon snapshot and Olwen's
-   Glass for replays.
-3a. **The Briar**: thornlings, the briar-hulk and Ysbail (fighters and a wizard, stand-in art first), the briar's
-   painted stages and its clock.
-3. **Sylvara's quest** (`js/explore_sylvara.js`, like `explore_thessaly.js`), the felling camp and the briar's
-   heart maps, rallying, endings.
-4. **The walkable Delve**: tile-to-map generator, furniture, the crew as strollers; stand-in art first, prompts in
-   `docs/art-prompts.md`.
-5. **Durin's quest** (`js/explore_durin.js`), the First Delve map, Kael.
-6. Banter: Sylvara and Durin each have lines in the other's quest (stone and root).
+**1. The walkable Delve**
+1. `MapBuilder` loadable in the browser (one guard), and runtime map ids (`delve:<z>`) built on entry and kept in
+   `mapCache`.
+2. The canon snapshot: the finished Delve's save kept read only (`quests.mine.canon`); a later, better win may
+   replace it until Durin's quest starts; replays become Durin's next seam.
+3. The tile-to-map generator: 2 × 2 tiles a Delve tile, rock as void with blocks, floors, walls, doors, pillars,
+   wells, drains, rubble, engraving, the stair between layers as exits, rooms furnished from sheets 10–13 and 44,
+   the Wall of Remembrance with the dead's names.
+4. The crew as strollers (by name and trade, at work by day, in bed at night, a line each from the Ledger).
+5. A way in: Stonedeep's panel (⛏ Walk your hold) alongside Go down into the Delve.
+6. Art: stand-ins first; prompts for a cave-wall edge set per stone and dwarf furniture in `docs/art-prompts.md`,
+   registered in `js/placeholders.js`.
+7. QA: the sweep over every layer (every room and the stair reachable).
+
+**2. Sylvara's quest**
+1. The preset hex maps per terrain with their `slots` and edge distances (`tools/mapgen/wood_hex.js`).
+2. Painting a hex from the snapshot (felling, ash, thickets, posts, ancient trees, lairs, herds); the six-way
+   exits; the wood's map on 🗺; the canon snapshot and Olwen's Glass for replays.
+3. The Briar: thornlings, the briar-hulk and Ysbail (stand-in art first), the briar stages and clock, briar
+   hearts, holding a front.
+4. `js/explore_sylvara.js` (like `explore_thessaly.js`): the three acts, the felling camp and the briar's heart
+   maps, rallying, the endings, Rootsong and the topper.
+
+**3. Durin's quest**
+1. `js/explore_durin.js`: the assessor at your hold, the crew's errands, the First Delve map, Kael, the endings,
+   the Old Binding and the topper.
+2. Banter: Sylvara and Durin each have lines in the other's quest (stone and root).
 
 ## Decided (the user's answers, December 2026)
 
@@ -326,4 +371,3 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
   minigame itself needs no change.
 
 - Can the Talons lead you along their paths between visited sentry posts, or do you always walk hex to hex?
-- How many days a hex the Briar takes (proposed: one hex every 3 game days, only while you're in the wood).
