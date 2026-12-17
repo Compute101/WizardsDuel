@@ -11904,6 +11904,10 @@ const GAME_OPTIONS = {
 try {
   Object.assign(GAME_OPTIONS, JSON.parse(localStorage.getItem('wd-options') || '{}'));
 } catch (e) {}
+// Options only offers difficulty, battle music and the glyph voice (the user cut the rest): the others stay
+// at their defaults, and the glyph names always sound (without them the minigames are much harder)
+Object.assign(GAME_OPTIONS, { longDuels: 'draw', roundLimit: 50, ai: 'normal', castSfx: true });
+if (GAME_OPTIONS.glyphSound !== 'witch') GAME_OPTIONS.glyphSound = 'wizard';
 diffName = GAME_OPTIONS.diff;
 aiDifficulty = GAME_OPTIONS.ai;
 // The Options screen's Difficulty row shows and sets the active player's own (the device's for a guest)
@@ -20151,31 +20155,11 @@ window.addEventListener('DOMContentLoaded', () => {
   const renderOptions = () => {
     showDiffChoice();
     optOv
-      .querySelectorAll('[data-long]')
-      .forEach(b => b.classList.toggle('on', b.dataset.long === GAME_OPTIONS.longDuels));
-    optOv
-      .querySelectorAll('[data-limit]')
-      .forEach(b => b.classList.toggle('on', +b.dataset.limit === GAME_OPTIONS.roundLimit));
-    optOv
       .querySelectorAll('[data-music]')
       .forEach(b => b.classList.toggle('on', (b.dataset.music === 'on') === (GAME_OPTIONS.music !== false)));
     optOv
-      .querySelectorAll('[data-castsfx]')
-      .forEach(b =>
-        b.classList.toggle('on', (b.dataset.castsfx === 'on') === (GAME_OPTIONS.castSfx !== false))
-      );
-    optOv
       .querySelectorAll('[data-glyphsound]')
       .forEach(b => b.classList.toggle('on', b.dataset.glyphsound === mgSoundMode()));
-    document.getElementById('op-limit-group').style.display = GAME_OPTIONS.longDuels === 'draw' ? '' : 'none';
-    document.getElementById('op-long-help').textContent =
-      GAME_OPTIONS.longDuels === 'draw'
-        ? 'A duel still going after round ' + GAME_OPTIONS.roundLimit + ' ends in a draw.'
-        : 'From round ' +
-          SUDDEN_DEATH.round.duel +
-          ' (round ' +
-          SUDDEN_DEATH.round.multi +
-          ' with 3–4 wizards) every round hits harder and brings more mana, until someone falls.';
   };
   document.getElementById('btn-options').addEventListener('click', () => {
     renderOptions();
@@ -20185,10 +20169,7 @@ window.addEventListener('DOMContentLoaded', () => {
   optOv.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.long) GAME_OPTIONS.longDuels = b.dataset.long;
-    else if (b.dataset.limit) GAME_OPTIONS.roundLimit = +b.dataset.limit;
-    else if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
-    else if (b.dataset.castsfx) GAME_OPTIONS.castSfx = b.dataset.castsfx === 'on';
+    if (b.dataset.music) GAME_OPTIONS.music = b.dataset.music === 'on';
     else if (b.dataset.glyphsound) {
       GAME_OPTIONS.glyphSound = b.dataset.glyphsound;
       const m = GAME_OPTIONS.glyphSound;
