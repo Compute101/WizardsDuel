@@ -635,6 +635,8 @@
       });
     }
     if (n.role === 'agathe') {
+      // herbs for the Laboratory bench's balance (a healing draught weighs one out with its spill)
+      ch.push({ label: 'Buy herbs for brewing', fn: () => herbStall(n, api) });
       const fq = api.quest('forest');
       ch.unshift({
         label: (fq.asked ? '' : '★ ') + 'Ask about the wood to the west',
@@ -642,6 +644,38 @@
       });
     }
     api.dialog(title(n, api), F.lines[i], ch);
+  }
+  // Mother Agathe's herbs, by the bunch (HERB_PRICE pennies each)
+  const HERB_PRICE = 4;
+  const HERB_SAY = {
+    feverfew: 'Feverfew, for a hot head: it goes in with fire and lightning spill.',
+    mint: 'Mint, for a cool one: air and ice.',
+    comfrey: 'Comfrey, knitbone: arcane and dark.'
+  };
+  function herbStall(n, api) {
+    const ids = ['feverfew', 'mint', 'comfrey'];
+    api.dialog(
+      title(n, api),
+      '"Herbs for brewing? Now you\'re talking." She lays out three bunches on the cloth. "' +
+        ids.map(h => HERB_SAY[h]).join(' ') +
+        ' ' +
+        Money.say(HERB_PRICE) +
+        ' the bunch, and they keep."',
+      ids
+        .map(h => ({
+          label:
+            'A bunch of ' + h + ' (' + Money.short(HERB_PRICE) + ', have ' + api.countItem('herb_' + h) + ')',
+          disabled: api.purse() < HERB_PRICE,
+          fn: () => {
+            api.addMoney(-HERB_PRICE);
+            api.addItem('herb_' + h, 1);
+            api.save();
+            api.toast('A bunch of ' + h + '.');
+            herbStall(n, api);
+          }
+        }))
+        .concat({ label: "That's all" })
+    );
   }
   // ── asking the way: Wrenford's guides (FOLK guide:true). Each place: who or what the trail leads to (a
   // person's role, or a fixed room's door), and how a local would put it. The next place your quest
@@ -1919,7 +1953,23 @@
           fk = castOf('fizzwick', api),
           fface = fk ? 'portraits/small/' + fk + '.jpg' : '';
         const SP = api.spillNames ? api.spillNames() : {};
+        // a healing draught weighs out a bunch of its herb with the spill (js/explore_lab.js HERBS)
+        const HERB_OF = {
+          fire: 'feverfew',
+          lightning: 'feverfew',
+          air: 'mint',
+          ice: 'mint',
+          arcane: 'comfrey',
+          dark: 'comfrey'
+        };
         function bench() {
+          const wq = api.quest('wren');
+          if (!wq.herbGift) {
+            wq.herbGift = 1;
+            for (const h of ['feverfew', 'mint', 'comfrey']) api.addItem('herb_' + h, 2);
+            api.save();
+            api.toast('Fizzwick gives you two bunches each of feverfew, mint and comfrey.');
+          }
           const have = Object.keys(SP).filter(e => api.spillOf(e) >= LAB_BREW);
           if (!have.length) {
             say(
@@ -1946,8 +1996,23 @@
         // heal or elixir: what the spill becomes (docs/potions-design.md, "What each spill brews")
         function recipeFor(e) {
           const elx = api.elixirFor && api.elixirFor(e),
-            heal = e === 'water' || e === 'earth' ? 'A remedy' : 'A healing draught';
-          if (!elx) return brewWith(e);
+            herb = HERB_OF[e],
+            noHerb = herb && api.countItem('herb_' + herb) < 1,
+            heal =
+              e === 'water' || e === 'earth'
+                ? 'A remedy'
+                : 'A healing draught' + (noHerb ? ' (needs ' + herb + ': Mother Agathe sells it)' : '');
+          if (!elx && !noHerb) return brewWith(e);
+          if (!elx)
+            return say(
+              0,
+              '"A healing draught wants a bunch of ' +
+                herb +
+                ' weighed out with it, and you haven\'t any." ' +
+                F +
+                ' shrugs. "Mother Agathe sells it, by the Covered Market."',
+              [{ label: 'Back', fn: bench }]
+            );
           say(
             0,
             '"' +
@@ -1961,23 +2026,27 @@
               elx.text +
               '"',
             [
-              { label: heal, fn: () => brewWith(e) },
+              { label: heal, disabled: noHerb, fn: () => brewWith(e) },
               { label: elx.name, fn: () => brewWith(e, elx) },
               { label: 'Not now' }
             ]
           );
         }
         function brewWith(e, elixir) {
+          const herb = !elixir && HERB_OF[e];
+          if (herb && api.countItem('herb_' + herb) < 1) return recipeFor(e);
           api.takeSpillOf(e, LAB_BREW);
+          if (herb) api.takeItem('herb_' + herb, 1);
           api.save();
           api.hold && api.hold(true);
           window.ExploreLab.brew(api, {
             elem: e,
             spillName: SP[e][0],
             elixir: elixir || null,
+            herb: herb ? { key: herb, name: herb[0].toUpperCase() + herb.slice(1) } : null,
             name: F,
             face: fface,
-            again: () => api.spillOf(e) >= LAB_BREW
+            again: () => api.spillOf(e) >= LAB_BREW && (!herb || api.countItem('herb_' + herb) > 0)
           }).then(res => {
             api.hold && api.hold(false);
             api.save();

@@ -227,8 +227,54 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
   about 26; a fierce 78%: 50–75).
 - Water and Earth brew **remedies** (see "As built: remedies").
-- Not yet: herbs (the strength still comes from your hands, not your herbs), elixirs by spill,
-  licences and brewing elsewhere, more stations (assay, weighing, crystallisation).
+- Not yet: licences and brewing elsewhere, rare herbs that change what a brew does.
+
+### As built: the stations (December 2026)
+
+The user's ideas round had six stations and only titration and distillation were built at first; the user asked
+for the rest. Every brew now goes through **three stations**, chosen by what it makes (`RECIPES` in
+`js/explore_lab.js`, `planOf`), each scoring 0–100; the grade is the three scores' mean (`gradeOf`, any one under
+20 is a muddle). The runner: `STARTS[k]` sets a station up, `UPDATES[k]` / `DRAWS[k]` run it each frame,
+`stationDone(k, score, row, line)` records it and offers the next (`nextStation`), and `finish` builds the result
+table from `S.rows`.
+
+| Brew | Stations |
+|---|---|
+| Healing draught (Fire, Air, Lightning, Ice, Arcane, Dark) | the balance → the water bath → titration |
+| Remedy (Water, Earth) | the flame assay → the water bath → the alembic |
+| Elixir (any spill) | titration → the alembic → crystallisation |
+
+- **The flame assay** (`FLAME`, `ASSAY`, `assayGrains`, `assayMark`): every spill carries a salt that colours a
+  flame its own way (Fire strontium scarlet, Air sodium yellow, Lightning barium apple green, Arcane potassium
+  lilac, Water copper blue-green, Earth calcium brick red, Ice caesium blue-violet, Dark lithium crimson). Three
+  grains held in a spirit lamp's flame, at least one pure and one cut; a cut grain flickers now and then with the
+  other spill's colour (Easy often and long, Hard rarely and briefly). Easy says Pure or Cut; Normal and Hard also
+  name what it's cut with from three offered (Hard's chart gives colour words only, no swatches). Right 1, cut
+  but the wrong spill 0.6.
+- **The balance** (`HERBS`, `WEIGH`, `weighScore`): a draught tempers its spill with a herb by weight: feverfew
+  2 : 3 (Fire, Lightning), mint 1 : 2 (Air, Ice), comfrey 3 : 4 (Arcane, Dark), against 12–24 g of spill. Put brass
+  weights (10, 5, 2, 2, 1, ½ g) on one pan, add the herb to the other (hold, a pinch, a pinch out) until the beam
+  lies level; the needle reads the difference (full tilt at 3 g). Easy puts the weights on for you, Normal gives
+  the grams wanted, Hard only the ratio and the spill's weight. 100 within 0.3 g, then 12 a further 0.3 g.
+- **The water bath** (`HEAT`, `heatStep`, `heatScore`): an exothermic reaction, twice as fast every 7°, that
+  heats itself as it goes (so early on, past about 70°, it runs away; late, it needs the bellows). Hold the
+  bellows or the cold water to keep it at 70–80°. Over 85° it scorches (costs points), at 100° it foams over
+  (a 4% scald, back to 60°, some lost). 45 s at most; scored on how far it reacted. Easy shades the band and the
+  scorch, Normal only the scorch, both show how far it's reacted; Hard shows the thermometer and the liquor's
+  colour. Bots: holding 73–77° about 100, careless (never cooling) about 64, bellows only 0, too cool (62–65°)
+  about 54.
+- **Crystallisation** (`CRYST`, `crystStep`, `crystSeed`, `crystScore`): the liquor saturates at about 70°;
+  cooling past that it goes supersaturated and crashes out in many small cloudy crystals (`crashN`, more the
+  faster it cools) unless a **seed crystal** (3 to try; one dropped in too warm just melts) gives it a couple to
+  grow on; slow cooling keeps them clean (impurity grows with the cooling rate squared), and the ice at the end
+  brings the last out. A slider sets the bath from warm sand (55°) to ice (0°). 50 s, then Fizzwick filters it.
+  Score from yield × purity². Bots: seed at 69° on a moderate bath then ice about 98, no seed about 48, straight
+  onto ice about 16.
+- **Herbs** (`HERB_ITEMS` in `js/explore.js`, items `herb_<feverfew|mint|comfrey>`, a drawn icon): a draught takes
+  one bunch of its herb (`HERB_OF` in Fizzwick's bench, `js/explore_folk.js`; without it the draught is greyed
+  out). Fizzwick gives two of each the first time you open the bench (`quests.wren.herbGift`); Mother Agathe
+  sells them at 4 pennies a bunch (`herbStall`, `HERB_PRICE`). Remedies and elixirs need no herb.
+- A brew now takes about 2½–3½ minutes.
 
 ### What each spill brews
 

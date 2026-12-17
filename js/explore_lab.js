@@ -122,10 +122,194 @@
       pure
     };
   }
-  function gradeOf(t, d) {
-    if (t < FAIL_BELOW || d < FAIL_BELOW) return null;
-    const q = (t + d) / 2;
+  // the grade from every station's score (a pair (t, d) still works, for the old sims)
+  function gradeOf(...sc) {
+    if (Array.isArray(sc[0])) sc = sc[0];
+    if (!sc.length || sc.some(x => x < FAIL_BELOW)) return null;
+    const q = sc.reduce((a, b) => a + b, 0) / sc.length;
     return GRADES.find(g => q >= g.at) || null;
+  }
+  // which stations each brew goes through (docs/potions-design.md, "As built: the stations")
+  const RECIPES = {
+    draught: ['weigh', 'heat', 'titrate'],
+    remedy: ['assay', 'heat', 'distil'],
+    elixir: ['titrate', 'distil', 'crystal']
+  };
+  const STATION_NAME = {
+    assay: 'The flame assay',
+    weigh: 'The balance',
+    heat: 'The water bath',
+    titrate: 'Titration',
+    distil: 'The alembic',
+    crystal: 'Crystallisation'
+  };
+  const STATION_HOW = {
+    assay: 'Hold grains of the spill in the flame and say whether each is pure or cut with something else.',
+    weigh: "Weigh out the herb on the balance in the recipe's proportion.",
+    heat: 'Keep the bath hot enough to drive the reaction, and cool it before it runs away.',
+    titrate: 'Titrate the liquor to neutral with lime water: red-leaf turns violet.',
+    distil: 'Distil it, keeping only the heart.',
+    crystal: 'Cool it slowly to grow big, clean crystals.'
+  };
+  const planOf = o => (o.elixir ? RECIPES.elixir : brewsRemedy(o.elem) ? RECIPES.remedy : RECIPES.draught);
+
+  // ── the flame assay (remedies) ──
+  // Every salt colours a flame its own way; each spill carries one, so a grain of it burns that colour, and a
+  // grain cut with another spill flickers now and then with the other's. Three grains, at least one of each.
+  const FLAME = {
+    fire: ['strontium', '#ff2a1a', 'scarlet'],
+    air: ['sodium', '#ffc21a', 'yellow'],
+    lightning: ['barium', '#a8e05a', 'apple green'],
+    arcane: ['potassium', '#c49aff', 'lilac'],
+    water: ['copper', '#2ad0b0', 'blue-green'],
+    earth: ['calcium', '#ff7a2a', 'brick red'],
+    ice: ['caesium', '#6a7aff', 'blue-violet'],
+    dark: ['lithium', '#d01050', 'crimson']
+  };
+  const ASSAY = {
+    grains: 3,
+    burn: { easy: 7, normal: 5.5, hard: 4.5 }, // seconds a grain burns
+    flick: { easy: [1.3, 260], normal: [0.9, 170], hard: [0.6, 110] }, // flickers a second, ms each
+    choices: 3, // contaminants offered (Normal, Hard)
+    halfRight: 0.6 // right that it's cut, wrong about what with
+  };
+  function assayGrains(elem, rnd = Math.random) {
+    const others = Object.keys(FLAME).filter(e => e !== elem),
+      cut = [true, false, rnd() < 0.5];
+    for (let i = cut.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [cut[i], cut[j]] = [cut[j], cut[i]];
+    }
+    return cut.map(c => {
+      const g = { cut: c ? others[Math.floor(rnd() * others.length)] : null };
+      if (c) {
+        const pool = others.filter(e => e !== g.cut).sort(() => rnd() - 0.5);
+        g.offer = [g.cut, ...pool.slice(0, ASSAY.choices - 1)].sort(() => rnd() - 0.5);
+      } else g.offer = others.sort(() => rnd() - 0.5).slice(0, ASSAY.choices);
+      return g;
+    });
+  }
+  // a grain's mark: said 'pure' or a contaminant ('cut' on Easy)
+  function assayMark(g, said) {
+    if (said === 'pure') return g.cut ? 0 : 1;
+    if (!g.cut) return 0;
+    return said === 'cut' || said === g.cut ? 1 : ASSAY.halfRight;
+  }
+
+  // ── the balance (healing draughts) ──
+  // The spill's weighed out on one pan; the herb that tempers it goes in by the recipe's proportion, weighed
+  // against brass weights on the other pan.
+  const HERBS = {
+    fire: 'feverfew',
+    lightning: 'feverfew',
+    air: 'mint',
+    ice: 'mint',
+    arcane: 'comfrey',
+    dark: 'comfrey'
+  };
+  const WEIGH = {
+    ratio: { feverfew: [2, 3], mint: [1, 2], comfrey: [3, 4] }, // herb : spill, by weight
+    spill: { feverfew: [12, 15, 18, 21, 24], mint: [12, 14, 16, 18, 20], comfrey: [12, 16, 20, 24] }, // g
+    weights: [10, 5, 2, 2, 1, 0.5], // the box of brass weights
+    flow: 2.4, // g a second, holding Add
+    pinch: [0.25, 0.4],
+    near: 0.3, // g: within this is perfect
+    per: 12, // points lost each further 0.3 g
+    full: 3 // g off for the beam to lie on its stop
+  };
+  function weighScore(herb, target) {
+    const e = Math.abs(herb - target);
+    return Math.round(clamp(100 - (WEIGH.per * Math.max(0, e - WEIGH.near)) / WEIGH.near, 0, 100));
+  }
+
+  // ── the water bath (healing draughts and remedies) ──
+  // The reaction runs faster the hotter it is (twice as fast every 8°) and gives off heat as it goes, so past
+  // about 70° it feeds itself: keep it in the band with the bellows and the cold water. Over 85° it scorches;
+  // at 100° it foams over.
+  const HEAT = {
+    start: 20,
+    k0: 0.03, // a second at 60°
+    dbl: 7, // ° to double the rate
+    Q: 60, // ° a unit of reaction gives off
+    bellows: 7, // ° a second, working the bellows
+    cold: 14, // ° a second, pouring cold water round the flask
+    loss: 0.04, // the bath's own cooling, a second for each ° over the room
+    band: [70, 80],
+    scorch: 85,
+    scorchRate: 0.03, // burn a second for each ° over scorch
+    foam: 100,
+    done: 0.97,
+    maxS: 45
+  };
+  function heatStep(h, dt, bellows, cold) {
+    const k = HEAT.k0 * Math.pow(2, (h.T - 60) / HEAT.dbl) * (1 - h.p),
+      dp = Math.min(1 - h.p, k * dt);
+    h.p += dp;
+    h.T +=
+      (bellows ? HEAT.bellows : 0) * dt -
+      (cold ? HEAT.cold : 0) * dt -
+      HEAT.loss * (h.T - 20) * dt +
+      HEAT.Q * dp;
+    if (h.T > HEAT.scorch) h.burn += (h.T - HEAT.scorch) * HEAT.scorchRate * dt;
+    if (h.T >= HEAT.foam) {
+      h.T = 60;
+      h.p = Math.max(0, h.p - 0.15);
+      h.burn += 0.1;
+      h.foams = (h.foams || 0) + 1;
+      return 'foam';
+    }
+    return null;
+  }
+  const heatScore = h => Math.round(clamp((h.p - 0.6) / 0.37, 0, 1) * 100 - Math.min(100, 120 * h.burn));
+
+  // ── crystallisation (elixirs) ──
+  // The hot liquor holds more dissolved than it can once cool. Cool it and it goes supersaturated; past a
+  // point it crashes out in a shower of small crystals that trap the mother liquor (cloudy); a seed crystal
+  // dropped in as it saturates gives a few to grow on, and slow cooling keeps them growing clean.
+  const CRYST = {
+    start: 90,
+    k: 0.06, // how fast the dish follows the bath
+    bath: [55, 0], // warm sand to ice
+    sol: T => clamp((T - 5) / 65, 0.08, 1.3), // what the liquor holds at T (1 = the whole charge)
+    crash: 0.12, // supersaturation that crashes it out
+    grow: 0.25,
+    seeds: 3,
+    imp: [0.004, 0.03], // impurity trapped per unit grown: a crystal, and the cooling rate (° a second) squared
+    maxS: 50
+  };
+  const crashN = rate => clamp(2 + 12 * Math.pow(Math.max(0, rate), 1.3), 2, 40);
+  function crystStep(c, dt, bath) {
+    const T0 = c.T;
+    c.T += -CRYST.k * (c.T - bath) * dt;
+    const rate = Math.max(0, (T0 - c.T) / dt);
+    c.rate = c.rate == null ? rate : c.rate + (rate - c.rate) * Math.min(1, dt * 2);
+    const ex = 1 - c.m - CRYST.sol(c.T); // dissolved - what it can hold
+    if (ex > CRYST.crash && c.N < crashN(c.rate)) {
+      c.N = Math.max(c.N, Math.round(crashN(c.rate)));
+      c.crashed = (c.crashed || 0) + 1;
+    }
+    if (c.N > 0 && ex > 0) {
+      const d = Math.min(ex, CRYST.grow * ex * Math.sqrt(c.N) * dt);
+      c.m += d;
+      c.dirt += d * Math.min(0.9, CRYST.imp[0] * c.N + CRYST.imp[1] * c.rate * c.rate);
+    } else if (c.N > 0 && ex < -0.02 && c.m > 0) {
+      // too warm: the crystals start to go back in
+      const d = Math.min(c.m, 0.1 * -ex * dt);
+      c.dirt *= 1 - d / c.m;
+      c.m -= d;
+    }
+  }
+  function crystSeed(c) {
+    if (c.seeds <= 0) return 'none';
+    c.seeds--;
+    if (1 - c.m - CRYST.sol(c.T) < 0) return 'dissolved';
+    if (!c.N) c.N = 2;
+    return 'took';
+  }
+  function crystScore(c) {
+    const yld = c.m,
+      pure = c.m > 0 ? clamp(1 - c.dirt / c.m, 0, 1) : 0;
+    return { score: Math.round(clamp((yld * pure * pure - 0.3) / 0.47, 0, 1) * 100), yld, pure };
   }
 
   // ── the screen ──
@@ -198,6 +382,11 @@
       F: o.name || 'Fizzwick',
       elem: o.elem,
       stage: 'intro',
+      plan: o.plan || planOf(o),
+      si: -1, // the station under way, an index into plan
+      cur: null,
+      scores: {},
+      rows: {},
       W: 0,
       H: 0,
       t0: performance.now(),
@@ -249,26 +438,67 @@
     const sp = S.o.spillName || 'spill';
     step('Recipe');
     note('');
+    const names = S.plan.map(k => STATION_NAME[k].replace(/^The /, 'the ')),
+      list = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
     say(
-      `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}, ground and dissolved: that makes a liquor sharp enough to strip varnish. First we neutralise it, then we distil the heart out of it. Titration, then the alembic. Every chemist in Albra does it this way; most of them just don't know it's magic."`
+      `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}${S.o.herb ? ' and a bunch of ' + S.o.herb.name.toLowerCase() : ''}. Three stations: ${list}. Every chemist in Albra does it this way; most of them just don't know it's magic."`
     );
     const rem = brewsRemedy(S.elem),
       elx = S.o.elixir,
-      steps = `<ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol>`;
+      steps =
+        '<ol>' +
+        S.plan
+          .map(
+            k =>
+              `<li><b>${STATION_NAME[k]}.</b> ${
+                k === 'titrate'
+                  ? `Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.`
+                  : esc(STATION_HOW[k])
+              }</li>`
+          )
+          .join('') +
+        '</ol>';
     ctl(
       (elx
         ? `<div class="lb-card"><b>${esc(elx.name)}</b><p>${esc(elx.text)}</p>${steps}<small>A Greater brew fills two bottles; a good or a Lesser one, one; a poor one is a muddle.</small></div>`
         : `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}${steps}<small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>`) +
-        `<button class="ex-btn lb-go" id="lb-go" type="button">Begin the titration</button>`
+        `<button class="ex-btn lb-go" id="lb-go" type="button">Begin: ${STATION_NAME[S.plan[0]].toLowerCase()}</button>`
     );
-    $('lb-go').onclick = startTitration;
+    $('lb-go').onclick = nextStation;
   }
 
-  // ── 1. titration ──
+  // ── the stations, in the recipe's order ──
+  const STARTS = {},
+    UPDATES = {},
+    DRAWS = {};
+  function nextStation() {
+    S.si++;
+    if (S.si >= S.plan.length) return finish(false);
+    S.cur = S.plan[S.si];
+    STARTS[S.cur]();
+  }
+  // a station's done: its score, its line in the result table, Fizzwick's verdict, and on to the next
+  function stationDone(k, score, row, line) {
+    S.scores[k] = score;
+    S.rows[k] = row;
+    S.stage = 'between';
+    say(line + ` (${STATION_NAME[k]}: ${score})`);
+    const nx = S.plan[S.si + 1];
+    ctl(
+      `<button class="ex-btn lb-go" id="lb-go" type="button">${nx ? 'On to ' + STATION_NAME[nx].replace(/^The /, 'the ') : "See what you've made"}</button>`
+    );
+    $('lb-go').onclick = nextStation;
+  }
+  const stepName = () => S.si + 1 + ' · ' + STATION_NAME[S.cur];
+
+  STARTS.titrate = () => startTitration();
+  STARTS.distil = () => startDistil();
+
+  // ── titration ──
   function startTitration() {
     S.stage = 'titrate';
     S.tStart = performance.now();
-    step('1 · Titration');
+    step(stepName());
     const hint =
       S.diff === 'hard'
         ? `"The liquor assays at <b>${S.Ca.toFixed(3)} mol/L</b>, ${T.V0} mL of it, and the lime water's <b>${T.Cb.toFixed(3)}</b>. You can work out the endpoint yourself, can't you?"`
@@ -340,10 +570,12 @@
     else if (off > 0 && sc > 0) line = `"Over by ${Math.round(off)} drops: a little soapy. Drinkable."`;
     else if (off < 0) line = `"That's still sharp as a tack. You stopped far too soon."`;
     else line = `"Green as a frog. That's well over: it'll taste of soap and do nobody any good."`;
-    say(line + ` (Titration: ${sc})`);
-    S.stage = 'between';
-    ctl(`<button class="ex-btn lb-go" id="lb-go" type="button">On to the alembic</button>`);
-    $('lb-go').onclick = startDistil;
+    stationDone(
+      'titrate',
+      sc,
+      `${Math.abs(off) <= 1 ? 'to the drop' : Math.round(Math.abs(off)) + ' drops ' + (off < 0 ? 'short' : 'over')} (pH ${pH.toFixed(1)})`,
+      line
+    );
   }
   function updTitrate(dt, now) {
     if (S.pouring) {
@@ -376,7 +608,7 @@
   function startDistil() {
     S.stage = 'distil';
     S.dStart = performance.now();
-    step('2 · The alembic');
+    step(stepName());
     const ease = S.diff === 'easy';
     say(
       `"Into the alembic. Three things come over, one after another: the heads first, at about ${D.heads.bp}°, then the heart at ${D.heart.bp}°, then the tails at ${D.tails.bp}°. Watch the thermometer: it climbs, then holds while a fraction boils, then climbs again. Keep the heart; slop the rest. Gently does it: a fierce flame smears them together, and a fiercer one boils over."` +
@@ -526,15 +758,803 @@
     S.dScore = d.score;
     S.dYield = d.yld;
     S.dPure = d.pure;
-    finish(false);
+    stationDone(
+      'distil',
+      d.score,
+      `${Math.round(d.yld * 100)}% of the heart, ${Math.round(d.pure * 100)}% pure${S.mishaps ? `, ${S.mishaps} boil-over${S.mishaps > 1 ? 's' : ''}` : ''}`,
+      d.score >= 80
+        ? `"A clean heart, and most of it," ${S.F} says, sniffing the receiver. "Lovely."`
+        : d.score >= 40
+          ? `"Some tails in it, or some heart in the slops," ${S.F} says. "It'll do."`
+          : `"That's mostly slops," ${S.F} says, peering in. "Watch the thermometer: it holds, then climbs."`
+    );
   }
+
+  // ── the flame assay ──
+  const cap = e => e[0].toUpperCase() + e.slice(1);
+  const flameOf = e => hex(FLAME[e][1]);
+  function scald() {
+    const hp = S.api.hp ? S.api.hp() : 0,
+      dmg = Math.max(1, Math.round((S.api.maxHp ? S.api.maxHp() : 40) * 0.04));
+    if (hp > 1 && S.api.hurt) S.api.hurt(dmg);
+    return dmg;
+  }
+  function assayChart() {
+    const own = FLAME[S.elem];
+    if (S.diff === 'easy')
+      return `<b>Pure ${cap(S.elem)} spill</b><br><span class="lb-sw" style="background:${own[1]}"></span> ${own[2]} (${own[0]})<br><small>Any other colour is a cut.</small>`;
+    return (
+      '<b>Flame chart</b><br>' +
+      Object.keys(FLAME)
+        .map(
+          e =>
+            `${S.diff === 'hard' ? '' : `<span class="lb-sw" style="background:${FLAME[e][1]}"></span> `}${cap(e)}: ${FLAME[e][2]}`
+        )
+        .join('<br>')
+    );
+  }
+  STARTS.assay = () => {
+    S.stage = 'assay';
+    S.as = {
+      grains: assayGrains(S.elem),
+      i: -1,
+      marks: [],
+      lit: false,
+      left: 0,
+      flickUntil: 0,
+      nextFlick: 0
+    };
+    step(stepName());
+    const own = FLAME[S.elem];
+    say(
+      `"First, is it clean? Gleaners cut their spill with whatever's cheaper. Every salt colours a flame its own way: pure ${S.elem} spill carries ${own[0]}, and burns ${own[2]}. A grain that's been cut flickers now and then with the other one's colour.` +
+        (S.diff === 'easy'
+          ? ` Three grains: pure, or cut? Watch closely."`
+          : ` Three grains. Pure, or cut, and with what? ${S.diff === 'hard' ? "You'll know your colours, I hope." : "The chart's on the wall."}"`)
+    );
+    note(assayChart());
+    ctl(`<button class="ex-btn lb-go" id="lb-dip" type="button">Hold the first grain in the flame</button>`);
+    $('lb-dip').onclick = dipGrain;
+  };
+  function dipGrain() {
+    const a = S.as;
+    a.i++;
+    a.lit = true;
+    a.left = ASSAY.burn[S.diff] || ASSAY.burn.normal;
+    a.nextFlick = performance.now() + 300 + Math.random() * 900;
+    a.flickUntil = 0;
+    a.out = false;
+    const g = a.grains[a.i];
+    say(`Grain ${a.i + 1} of ${ASSAY.grains}: it catches with a hiss. Watch the flame…`);
+    const sw = e =>
+      S.diff === 'hard' ? '' : `<span class="lb-sw" style="background:${FLAME[e][1]}"></span> `;
+    ctl(
+      `<button class="ex-btn" data-say="pure" type="button">Pure</button>` +
+        (S.diff === 'easy'
+          ? `<button class="ex-btn" data-say="cut" type="button">Cut</button>`
+          : g.offer
+              .map(
+                e => `<button class="ex-btn" data-say="${e}" type="button">${sw(e)}Cut: ${cap(e)}</button>`
+              )
+              .join(''))
+    );
+    for (const b of $('lb-ctl').querySelectorAll('[data-say]')) b.onclick = () => answerGrain(b.dataset.say);
+  }
+  function answerGrain(said) {
+    const a = S.as,
+      g = a.grains[a.i],
+      m = assayMark(g, said);
+    a.marks.push(m);
+    a.lit = false;
+    const truth = g.cut ? `cut with ${g.cut} spill (${FLAME[g.cut][0]}, ${FLAME[g.cut][2]})` : 'pure';
+    say(
+      m === 1
+        ? `"${g.cut ? 'Cut, yes: ' + FLAME[g.cut][2] + ' in it. ' + cap(g.cut) + ' spill.' : 'Pure as a bell.'} Well spotted."`
+        : m > 0
+          ? `"Cut, yes, but that was ${g.cut} spill: ${FLAME[g.cut][2]}, not ${FLAME[said] ? FLAME[said][2] : said}."`
+          : `"No: that grain was ${truth}."`
+    );
+    if (a.i + 1 < ASSAY.grains) {
+      ctl(`<button class="ex-btn lb-go" id="lb-dip" type="button">The next grain</button>`);
+      $('lb-dip').onclick = dipGrain;
+      return;
+    }
+    const sc = Math.round((a.marks.reduce((x, y) => x + y, 0) / a.marks.length) * 100),
+      right = a.marks.filter(x => x === 1).length;
+    stationDone(
+      'assay',
+      sc,
+      `${right} of ${ASSAY.grains} grains read right`,
+      sc >= 99
+        ? `"All three! You've a chemist's eye," ${S.F} says. "We'll pick the cut grains out."`
+        : sc >= 60
+          ? `"Near enough. I'll pick out the worst of it."`
+          : `"Hm. Some of that's going in, cut or not. We'll see."`
+    );
+  }
+  UPDATES.assay = (dt, now) => {
+    const a = S.as;
+    if (!a.lit) return;
+    a.left -= dt;
+    const g = a.grains[a.i];
+    if (g.cut && now >= a.nextFlick && a.left > 0) {
+      const [rate, ms] = ASSAY.flick[S.diff] || ASSAY.flick.normal;
+      a.flickUntil = now + ms * (0.7 + Math.random() * 0.6);
+      a.nextFlick = a.flickUntil - Math.log(1 - Math.random()) * (1000 / rate);
+    }
+    if (a.left <= 0 && !a.out) {
+      a.out = true;
+      say(`It's burnt away. Pure, or cut?`);
+    }
+  };
+  DRAWS.assay = (W, H, now, elCol) => {
+    const a = S.as,
+      s = Math.min(W / 460, H / 460),
+      yb = benchY(H),
+      x = W / 2,
+      lw = 46 * s,
+      lh = 54 * s,
+      fy = yb - lh; // the wick
+    sigil(x, yb + 3, lw * 2.4, now, elCol, 0.08);
+    // a brass spirit lamp
+    cx.fillStyle = brass(x - lw, 0, x + lw, 0);
+    cx.beginPath();
+    cx.moveTo(x - lw * 0.9, yb);
+    cx.quadraticCurveTo(x - lw * 1.1, yb - lh * 0.6, x - lw * 0.3, fy + 10 * s);
+    cx.lineTo(x + lw * 0.3, fy + 10 * s);
+    cx.quadraticCurveTo(x + lw * 1.1, yb - lh * 0.6, x + lw * 0.9, yb);
+    cx.closePath();
+    cx.fill();
+    cx.fillRect(x - 6 * s, fy, 12 * s, 12 * s);
+    // the flame: pale blue, or the grain's colour while it burns, flickering the cut's
+    const g = a && a.i >= 0 ? a.grains[a.i] : null,
+      burning = a && a.lit && a.left > 0,
+      col = burning ? (g.cut && now < a.flickUntil ? flameOf(g.cut) : flameOf(S.elem)) : [150, 190, 255],
+      fh = (burning ? 120 : 70) * s * (1 + 0.06 * Math.sin(now / 70) + 0.04 * Math.sin(now / 23)),
+      fw = (burning ? 26 : 16) * s;
+    liquorGlow(x, fy - fh * 0.4, fh * 1.3, col, burning ? 0.5 : 0.25);
+    cx.save();
+    cx.globalCompositeOperation = 'lighter';
+    const fg = cx.createRadialGradient(x, fy - fh * 0.25, 1, x, fy - fh * 0.4, fh * 0.8);
+    fg.addColorStop(0, 'rgba(255,255,255,0.9)');
+    fg.addColorStop(0.35, rgb(col, 0.85));
+    fg.addColorStop(1, rgb(col, 0));
+    cx.fillStyle = fg;
+    cx.beginPath();
+    const sway = Math.sin(now / 160) * 4 * s;
+    cx.moveTo(x - fw, fy);
+    cx.bezierCurveTo(x - fw * 1.2, fy - fh * 0.5, x + sway - fw * 0.3, fy - fh * 0.8, x + sway, fy - fh);
+    cx.bezierCurveTo(x + sway + fw * 0.3, fy - fh * 0.8, x + fw * 1.2, fy - fh * 0.5, x + fw, fy);
+    cx.closePath();
+    cx.fill();
+    cx.restore();
+    // the wire loop with the grain on it
+    if (a && a.lit) {
+      const gx = x + 4 * s,
+        gy = fy - fh * 0.35;
+      cx.strokeStyle = '#d8d8e0';
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.moveTo(W * 0.92, H * 0.18);
+      cx.lineTo(gx + 6 * s, gy);
+      cx.stroke();
+      cx.fillStyle = a.left > 0 ? rgb(elCol, 0.9) : 'rgba(60,50,50,0.9)';
+      cx.beginPath();
+      cx.arc(gx, gy, 5 * s, 0, Math.PI * 2);
+      cx.fill();
+    }
+    // the dish of grains still to test, and the marks so far
+    const left = a ? ASSAY.grains - a.i - 1 - (a.lit ? 0 : 0) : ASSAY.grains;
+    cx.fillStyle = '#3a3040';
+    cx.beginPath();
+    cx.ellipse(W * 0.2, yb - 4 * s, 34 * s, 9 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    for (let i = 0; i < Math.max(0, Math.min(ASSAY.grains, left)); i++) {
+      cx.fillStyle = rgb(elCol, 0.95);
+      cx.beginPath();
+      cx.arc(W * 0.2 + (i - 1) * 14 * s, yb - 8 * s, 5 * s, 0, Math.PI * 2);
+      cx.fill();
+    }
+    if (a)
+      for (let i = 0; i < ASSAY.grains; i++) {
+        const m = a.marks[i],
+          mx = W / 2 + (i - 1) * 34 * s,
+          my = H * 0.08;
+        cx.strokeStyle = 'rgba(240,225,190,0.6)';
+        cx.lineWidth = 1.5;
+        cx.strokeRect(mx - 12 * s, my - 12 * s, 24 * s, 24 * s);
+        if (m != null) {
+          cx.fillStyle = m === 1 ? '#8aff9a' : m > 0 ? '#ffd860' : '#ff6a6a';
+          cx.font = `bold ${Math.round(18 * s)}px Georgia, serif`;
+          cx.textAlign = 'center';
+          cx.fillText(m === 1 ? '✓' : m > 0 ? '½' : '✗', mx, my + 6 * s);
+        }
+      }
+  };
+
+  // ── the balance ──
+  function greedyWeights(t) {
+    const box = WEIGH.weights.slice(),
+      out = [];
+    let r = t;
+    for (const w of box)
+      if (w <= r + 1e-9) {
+        out.push(w);
+        r -= w;
+      }
+    return out;
+  }
+  const panSum = () => S.wg.pan.reduce((a, b) => a + b, 0);
+  const grams = g => (Math.round(g * 10) / 10).toString().replace(/\.0$/, '') + ' g';
+  STARTS.weigh = () => {
+    S.stage = 'weigh';
+    const herb = (S.o.herb && S.o.herb.key) || HERBS[S.elem] || 'feverfew',
+      [a, b] = WEIGH.ratio[herb],
+      list = WEIGH.spill[herb],
+      spill = list[Math.floor(Math.random() * list.length)],
+      target = (spill * a) / b;
+    S.wg = {
+      herb,
+      a,
+      b,
+      spill,
+      target,
+      g: 0,
+      pan: S.diff === 'easy' ? greedyWeights(target) : [],
+      ang: 0,
+      av: 0,
+      adding: false
+    };
+    step(stepName());
+    const H = cap(herb);
+    say(
+      `"${H} tempers it: it goes ${a} part${a > 1 ? 's' : ''} of ${herb} to ${b} of spill, by weight. Here's ${spill} grams of spill, weighed out.` +
+        (S.diff === 'easy'
+          ? ` I've put the brass weights on for you: ${grams(target)}. Add ${herb} till the beam lies level."`
+          : S.diff === 'normal'
+            ? ` That's ${grams(target)} of ${herb}. Put the weights on, then add ${herb} till the beam lies level."`
+            : ` Work out how much ${herb} that wants, put the weights on, and weigh it."`)
+    );
+    weighNote();
+    weighCtl();
+  };
+  function weighNote() {
+    const w = S.wg;
+    note(
+      `<b>Spill</b> ${w.spill} g<br><b>${cap(w.herb)} : spill</b> ${w.a} : ${w.b}` +
+        (S.diff === 'hard' ? '' : `<br><b>Wanted</b> ${grams(w.target)}`) +
+        `<br><b>Weights on</b> ${grams(panSum())}`
+    );
+  }
+  function weighCtl() {
+    const w = S.wg,
+      left = WEIGH.weights.slice();
+    for (const p of w.pan) left.splice(left.indexOf(p), 1);
+    ctl(
+      (S.diff === 'easy'
+        ? ''
+        : left
+            .map((g, i) => `<button class="ex-btn lb-wt" data-w="${g}" type="button">+${grams(g)}</button>`)
+            .join('') +
+          `<button class="ex-btn" id="lb-clear" type="button">Weights off</button><span class="lb-brk"></span>`) +
+        `<button class="ex-btn lb-hold" id="lb-add" type="button">Hold to add ${w.herb}</button>` +
+        `<button class="ex-btn" id="lb-pinch" type="button">A pinch</button>` +
+        `<button class="ex-btn" id="lb-less" type="button">A pinch out</button>` +
+        `<button class="ex-btn lb-go" id="lb-wdone" type="button">Weighed out</button>`
+    );
+    for (const b of $('lb-ctl').querySelectorAll('[data-w]'))
+      b.onclick = () => {
+        w.pan.push(+b.dataset.w);
+        w.pan.sort((x, y) => y - x);
+        weighNote();
+        weighCtl();
+      };
+    if ($('lb-clear'))
+      $('lb-clear').onclick = () => {
+        w.pan = [];
+        weighNote();
+        weighCtl();
+      };
+    holdBtn($('lb-add'), on => (w.adding = on));
+    $('lb-pinch').onclick = () => (w.g += lerp(WEIGH.pinch[0], WEIGH.pinch[1], Math.random()));
+    $('lb-less').onclick = () =>
+      (w.g = Math.max(0, w.g - lerp(WEIGH.pinch[0], WEIGH.pinch[1], Math.random())));
+    $('lb-wdone').onclick = endWeigh;
+  }
+  function endWeigh() {
+    const w = S.wg;
+    w.adding = false;
+    const sc = weighScore(w.g, w.target),
+      off = w.g - w.target;
+    stationDone(
+      'weigh',
+      sc,
+      `${grams(w.g)} of ${w.herb} for ${grams(w.target)}`,
+      sc >= 95
+        ? `"To the grain!" ${S.F} tips the ${w.herb} into the mortar.`
+        : sc >= 50
+          ? `"A touch ${off > 0 ? 'heavy' : 'light'}: ${grams(Math.abs(off))} out. It'll be a shade ${off > 0 ? 'bitter' : 'sharp'}."`
+          : Math.abs(panSum() - w.target) > 0.5
+            ? `"You weighed it against ${grams(panSum())}, and it wanted ${grams(w.target)}. That's well out."`
+            : `"That beam wasn't level, was it? ${grams(Math.abs(off))} ${off > 0 ? 'over' : 'short'}."`
+    );
+  }
+  UPDATES.weigh = (dt, now) => {
+    const w = S.wg;
+    if (w.adding) w.g += WEIGH.flow * (0.6 + 0.8 * Math.random()) * dt;
+    const tgt = clamp((w.g - panSum()) / WEIGH.full, -1, 1) * 0.3;
+    w.av += ((tgt - w.ang) * 40 - w.av * 6) * dt;
+    w.ang += w.av * dt;
+  };
+  DRAWS.weigh = (W, H, now, elCol) => {
+    const w = S.wg,
+      s = Math.min(W / 460, H / 460),
+      yb = benchY(H),
+      px = W / 2,
+      py = H * 0.22,
+      L = Math.min(W * 0.32, 170 * s),
+      ang = w ? w.ang : 0,
+      herbCol =
+        w && w.herb === 'mint'
+          ? [110, 200, 120]
+          : w && w.herb === 'comfrey'
+            ? [90, 150, 90]
+            : [200, 220, 110];
+    sigil(px, yb + 3, L * 1.1, now, elCol, 0.05);
+    // the post and its foot
+    cx.fillStyle = brass(px - 8 * s, 0, px + 8 * s, 0);
+    cx.fillRect(px - 4 * s, py, 8 * s, yb - py);
+    cx.beginPath();
+    cx.ellipse(px, yb - 3 * s, 40 * s, 8 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    // the scale the needle reads against
+    cx.strokeStyle = 'rgba(240,225,190,0.7)';
+    cx.lineWidth = 1;
+    const nr = 60 * s;
+    for (let i = -5; i <= 5; i++) {
+      const t = (i / 5) * 0.3,
+        x0 = px + Math.sin(t) * nr,
+        y0 = py + Math.cos(t) * nr;
+      cx.beginPath();
+      cx.moveTo(x0, y0);
+      cx.lineTo(px + Math.sin(t) * (nr + (i ? 6 : 12) * s), py + Math.cos(t) * (nr + (i ? 6 : 12) * s));
+      cx.stroke();
+    }
+    // the beam
+    const ex = Math.cos(ang) * L,
+      ey = Math.sin(ang) * L;
+    cx.strokeStyle = brass(px - L, py, px + L, py);
+    cx.lineWidth = 6 * s;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    cx.moveTo(px - ex, py - ey);
+    cx.lineTo(px + ex, py + ey);
+    cx.stroke();
+    // the needle, down from the pivot
+    cx.strokeStyle = '#ffd860';
+    cx.lineWidth = 2.5;
+    cx.beginPath();
+    cx.moveTo(px, py);
+    cx.lineTo(px - Math.sin(ang) * nr * 1.08, py + Math.cos(ang) * nr * 1.08);
+    cx.stroke();
+    cx.lineCap = 'butt';
+    cx.fillStyle = '#f4d88a';
+    cx.beginPath();
+    cx.arc(px, py, 7 * s, 0, Math.PI * 2);
+    cx.fill();
+    // the pans on their chains
+    const pan = (x, y, fill) => {
+      const ph = 90 * s,
+        pr = 44 * s;
+      cx.strokeStyle = 'rgba(220,200,150,0.8)';
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.moveTo(x, y);
+      cx.lineTo(x - pr, y + ph);
+      cx.moveTo(x, y);
+      cx.lineTo(x + pr, y + ph);
+      cx.stroke();
+      fill(x, y + ph, pr);
+      cx.fillStyle = brass(x - pr, 0, x + pr, 0);
+      cx.beginPath();
+      cx.ellipse(x, y + ph, pr, 9 * s, 0, 0, Math.PI);
+      cx.fill();
+    };
+    pan(px - ex, py - ey, (x, y, pr) => {
+      if (!w) return;
+      let ox = x - pr * 0.7;
+      for (const g of w.pan) {
+        const hh = (8 + Math.sqrt(g) * 7) * s,
+          ww = (8 + Math.sqrt(g) * 4) * s;
+        cx.fillStyle = brass(ox, 0, ox + ww, 0);
+        cx.fillRect(ox, y - hh, ww, hh);
+        cx.fillStyle = '#5a3c12';
+        cx.fillRect(ox + ww * 0.3, y - hh - 4 * s, ww * 0.4, 4 * s);
+        ox += ww + 3 * s;
+      }
+    });
+    pan(px + ex, py + ey, (x, y, pr) => {
+      if (!w || w.g <= 0) return;
+      const r = Math.min(pr * 0.95, (6 + Math.cbrt(w.g) * 11) * s);
+      cx.fillStyle = rgb(herbCol);
+      cx.beginPath();
+      cx.ellipse(x, y, r, r * 0.6, 0, Math.PI, 0);
+      cx.fill();
+      cx.fillStyle = rgb(herbCol.map(c => c * 0.6));
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI;
+        cx.fillRect(x - Math.cos(a) * r * 0.7, y - Math.sin(a) * r * 0.4, 3 * s, 2 * s);
+      }
+    });
+    // the spill, weighed out in a dish
+    cx.fillStyle = '#3a3040';
+    cx.beginPath();
+    cx.ellipse(W * 0.14, yb - 4 * s, 30 * s, 8 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    liquorGlow(W * 0.14, yb - 10 * s, 30 * s, elCol, 0.35);
+    cx.fillStyle = rgb(elCol, 0.95);
+    for (let i = 0; i < 5; i++) {
+      cx.beginPath();
+      cx.arc(W * 0.14 + (i - 2) * 9 * s, yb - 9 * s - (i % 2) * 4 * s, 4 * s, 0, Math.PI * 2);
+      cx.fill();
+    }
+  };
+
+  // ── the water bath ──
+  STARTS.heat = () => {
+    S.stage = 'heat';
+    S.ht = { T: HEAT.start, p: 0, burn: 0, foams: 0, t: 0, bel: false, cold: false, said: {} };
+    step(stepName());
+    const [lo, hi] = HEAT.band;
+    say(
+      `"Into the water bath. It only goes when it's warm, and once it's going it warms itself: the hotter it gets, the faster it goes, and the faster it goes, the hotter it gets. Too cool and it dawdles; over ${HEAT.scorch}° it scorches; at ${HEAT.foam}° it foams over the top.` +
+        (S.diff === 'hard'
+          ? ` Keep it lively and keep it in hand."`
+          : ` Keep it between ${lo}° and ${hi}°: bellows to warm it, cold water round the flask to cool it."`)
+    );
+    note('');
+    ctl(
+      `<button class="ex-btn lb-hold" id="lb-bel" type="button">Hold: work the bellows</button>` +
+        `<button class="ex-btn lb-hold lb-cool" id="lb-cold" type="button">Hold: cold water</button>` +
+        `<button class="ex-btn" id="lb-off" type="button">Off the heat</button>`
+    );
+    holdBtn($('lb-bel'), on => (S.ht.bel = on));
+    holdBtn($('lb-cold'), on => (S.ht.cold = on));
+    $('lb-off').onclick = endHeat;
+  };
+  function endHeat() {
+    if (S.stage !== 'heat') return;
+    const h = S.ht,
+      sc = heatScore(h);
+    h.bel = h.cold = false;
+    stationDone(
+      'heat',
+      sc,
+      `${Math.round(h.p * 100)}% reacted${h.burn > 0.01 ? ', scorched' : ''}${h.foams ? `, ${h.foams} foam-over${h.foams > 1 ? 's' : ''}` : ''}`,
+      sc >= 85
+        ? `"Gone right through, and not a whiff of scorching," ${S.F} says. "Off it comes."`
+        : h.burn > 0.2
+          ? `"Smell that? Scorched. It ran away from you: cold water sooner."`
+          : `"Not all of it took: it wanted to be warmer for longer."`
+    );
+  }
+  UPDATES.heat = (dt, now) => {
+    const h = S.ht;
+    h.t += dt;
+    const ev = heatStep(h, dt, h.bel, h.cold);
+    if (ev === 'foam') {
+      const dmg = scald();
+      S.soot = 0.6;
+      say(
+        `It foams up the neck and over in a hot gush; you snatch your hand back. (−${dmg} HP) "Cold water!" ${S.F} cries, far too late.`
+      );
+    } else if (h.T > HEAT.scorch && !h.said.scorch) {
+      h.said.scorch = true;
+      say(`"It's catching! Smell that? Cool it, cool it!"`);
+    } else if (h.T > HEAT.band[0] + 2 && h.p < 0.5 && !h.said.going) {
+      h.said.going = true;
+      say(`It starts to fizz and climb on its own. "There it goes," ${S.F} says. "Now don't let it run."`);
+    }
+    if (h.p >= HEAT.done) {
+      h.said.done = true;
+      return endHeat();
+    }
+    if (h.t >= HEAT.maxS) endHeat();
+    const b = $('lb-bel');
+    if (b) b.classList.toggle('on', h.bel);
+  };
+  DRAWS.heat = (W, H, now, elCol) => {
+    const h = S.ht || { T: HEAT.start, p: 0, bel: false, cold: false },
+      s = Math.min(W / 460, H / 460),
+      yb = benchY(H),
+      x = W * 0.55,
+      bw = 80 * s,
+      bh = 52 * s,
+      bt = yb - 44 * s - bh; // the bath's rim
+    sigil(x, yb + 3, bw * 1.5, now, elCol, h.p * 0.2);
+    // the brazier, its coals brighter with the bellows
+    const glow = 0.4 + (h.bel ? 0.5 : 0) + 0.1 * Math.sin(now / 120);
+    cx.fillStyle = '#2a2224';
+    cx.beginPath();
+    cx.moveTo(x - bw * 0.8, yb - 44 * s);
+    cx.lineTo(x + bw * 0.8, yb - 44 * s);
+    cx.lineTo(x + bw * 0.5, yb);
+    cx.lineTo(x - bw * 0.5, yb);
+    cx.closePath();
+    cx.fill();
+    liquorGlow(x, yb - 40 * s, bw * 0.9, [255, 120, 40], glow * 0.6);
+    for (let i = 0; i < 7; i++) {
+      cx.fillStyle = `rgba(255,${120 + i * 15},40,${glow})`;
+      cx.beginPath();
+      cx.arc(x + (i - 3) * 16 * s, yb - 44 * s - (i % 2) * 3 * s, 7 * s, 0, Math.PI * 2);
+      cx.fill();
+    }
+    // the copper bath, water simmering by the temperature
+    cx.fillStyle = copper(x - bw, 0, x + bw, 0);
+    cx.fillRect(x - bw, bt, bw * 2, bh);
+    cx.fillStyle = 'rgba(120,170,210,0.55)';
+    cx.fillRect(x - bw + 4 * s, bt + 6 * s, bw * 2 - 8 * s, 6 * s);
+    // the flask in it
+    const fw = 40 * s,
+      fh = 110 * s,
+      fyb = bt + bh * 0.8,
+      col = [0, 1, 2].map(i => Math.round(lerp([150, 160, 130][i], elCol[i], h.p)));
+    flaskPath(x, fyb, fw, fh);
+    cx.save();
+    cx.clip();
+    cx.fillStyle = rgb(col, 0.9);
+    cx.fillRect(x - fw, fyb - fh * 0.45, fw * 2, fh * 0.45);
+    // bubbles, more and faster as it heats
+    const nb = Math.round(clamp((h.T - 40) / 4, 0, 18));
+    for (let i = 0; i < nb; i++) {
+      const ph = (now / (900 - Math.min(600, h.T * 5)) + i * 0.37) % 1;
+      cx.fillStyle = 'rgba(255,255,255,0.5)';
+      cx.beginPath();
+      cx.arc(x + Math.sin(i * 7.3) * fw * 0.6, fyb - ph * fh * 0.45, (1.5 + (i % 3)) * s, 0, Math.PI * 2);
+      cx.fill();
+    }
+    cx.restore();
+    flaskPath(x, fyb, fw, fh);
+    glassy(x - fw * 0.6, fyb - fh, fyb);
+    liquorGlow(x, fyb - fh * 0.2, fw * 1.6, col, 0.15 + h.p * 0.3);
+    // froth climbing the neck when it's near foaming
+    if (h.T > 88) {
+      const f = clamp((h.T - 88) / 12, 0, 1);
+      cx.fillStyle = 'rgba(250,245,235,0.85)';
+      for (let i = 0; i < 6; i++) {
+        cx.beginPath();
+        cx.arc(
+          x + (i - 2.5) * 3 * s,
+          fyb - fh * (0.45 + f * 0.55) + (i % 2) * 4 * s,
+          (4 + f * 3) * s,
+          0,
+          Math.PI * 2
+        );
+        cx.fill();
+      }
+    }
+    // steam from the cold water
+    if (h.cold) {
+      cx.fillStyle = 'rgba(230,240,255,0.25)';
+      for (let i = 0; i < 5; i++) {
+        const ph = (now / 700 + i / 5) % 1;
+        cx.beginPath();
+        cx.arc(x - bw * 0.6 + i * bw * 0.3, bt - ph * 50 * s, (6 + ph * 10) * s, 0, Math.PI * 2);
+        cx.fill();
+      }
+    }
+    // the thermometer, the bands on Easy (and the scorch on Normal), and how far it's gone
+    const bands = [];
+    if (S.diff === 'easy') bands.push([HEAT.band[0], HEAT.band[1], 'rgba(255,216,96,0.4)']);
+    if (S.diff !== 'hard') bands.push([HEAT.scorch, 100, 'rgba(255,80,60,0.3)']);
+    drawThermo(W * 0.06, H * 0.08, 26 * s, H * 0.6, s, { lo: 20, hi: 100, T: h.T, bands });
+    if (S.diff !== 'hard') {
+      const gx = W * 0.3,
+        gy = H * 0.07,
+        gw = W * 0.5,
+        gh = 10 * s;
+      cx.fillStyle = 'rgba(0,0,0,0.45)';
+      cx.fillRect(gx, gy, gw, gh);
+      cx.fillStyle = rgb(elCol, 0.9);
+      cx.fillRect(gx, gy, gw * h.p, gh);
+      cx.strokeStyle = 'rgba(240,225,190,0.6)';
+      cx.strokeRect(gx, gy, gw, gh);
+      cx.fillStyle = 'rgba(240,225,190,0.9)';
+      cx.font = `${Math.max(10, 11 * s)}px Cinzel, Georgia, serif`;
+      cx.textAlign = 'left';
+      cx.fillText('Reacted ' + Math.round(h.p * 100) + '%', gx, gy + gh + 14 * s);
+    }
+  };
+
+  // ── crystallisation ──
+  STARTS.crystal = () => {
+    S.stage = 'crystal';
+    S.cr = {
+      T: CRYST.start,
+      m: 0,
+      N: 0,
+      dirt: 0,
+      seeds: CRYST.seeds,
+      t: 0,
+      slider: 0.15,
+      spots: [],
+      said: {}
+    };
+    step(stepName());
+    say(
+      `"Last, we crystallise it. Hot, the liquor holds the lot; cool, it can't, and out it comes as crystals. Cool it too fast and it crashes out in a snow of tiny ones full of mother liquor: cloudy. A seed crystal dropped in just as it saturates gives it something to grow on; then cool it slowly, and finish on ice for the last of it.` +
+        (S.diff === 'easy'
+          ? ` It saturates at about 70°: that's when to seed. I've marked it."`
+          : S.diff === 'normal'
+            ? ` It saturates at about 70°."`
+            : ` Watch for the haze: that's it saturating."`) +
+        ` (${Math.round(CRYST.maxS)} seconds, then I filter it.)`
+    );
+    note('');
+    ctl(
+      `<div class="lb-flame"><span>Bath</span><input type="range" id="lb-bath" min="0" max="100" step="1" value="15" aria-label="Bath: warm sand to ice"><b id="lb-bathv">Ice</b></div>` +
+        `<button class="ex-btn" id="lb-seed" type="button"></button>` +
+        `<button class="ex-btn lb-go" id="lb-filter" type="button">Filter it off</button>`
+    );
+    $('lb-bath').oninput = e => setBath(+e.target.value / 100);
+    $('lb-seed').onclick = dropSeed;
+    $('lb-filter').onclick = endCryst;
+    setBath(0.15);
+    seedLabel();
+  };
+  function setBath(f) {
+    S.cr.slider = f;
+    const v = $('lb-bathv'),
+      el = $('lb-bath');
+    if (el) el.style.setProperty('--fill', f * 100 + '%');
+    if (v) v.textContent = Math.round(lerp(CRYST.bath[0], CRYST.bath[1], f)) + '°';
+  }
+  function seedLabel() {
+    const b = $('lb-seed');
+    if (b) {
+      b.textContent = `Drop in a seed crystal (${S.cr.seeds})`;
+      b.disabled = S.cr.seeds <= 0;
+    }
+  }
+  function dropSeed() {
+    const r = crystSeed(S.cr);
+    seedLabel();
+    if (r === 'dissolved') say(`The seed crystal sinks and melts away. "Too warm yet: it isn't saturated."`);
+    else if (r === 'took')
+      say(
+        S.cr.N > 2
+          ? `It's already full of crystals; the seed just joins them.`
+          : `The seed catches the light and starts to grow, a facet at a time. "That's it. Now slowly…"`
+      );
+  }
+  function endCryst() {
+    if (S.stage !== 'crystal') return;
+    const c = S.cr,
+      r = crystScore(c);
+    stationDone(
+      'crystal',
+      r.score,
+      `${Math.round(r.yld * 100)}% crystallised, ${Math.round(r.pure * 100)}% clear`,
+      r.score >= 85
+        ? `"Look at those!" ${S.F} holds one up to the candle. "Clear as ice and big as peas."`
+        : c.N > 12
+          ? `"A snow of little cloudy ones. It crashed out: seed it, and cool it slower."`
+          : r.yld < 0.6
+            ? `"Most of it's still in the liquor. Colder, at the end: put it on the ice."`
+            : `"Fair crystals. A little cloudy."`
+    );
+  }
+  UPDATES.crystal = (dt, now) => {
+    const c = S.cr,
+      N0 = c.N;
+    c.t += dt;
+    crystStep(c, dt, lerp(CRYST.bath[0], CRYST.bath[1], c.slider));
+    if (c.N > N0 && c.crashed && !c.said.crash && c.N > 2) {
+      c.said.crash = true;
+      say(`It goes suddenly cloudy: a snow of tiny crystals all at once. "It's crashed out!" ${S.F} winces.`);
+    }
+    while (c.spots.length < Math.min(40, c.N))
+      c.spots.push({ a: Math.random() * Math.PI * 2, r: Math.sqrt(Math.random()), rot: Math.random() * 3 });
+    if (c.t >= CRYST.maxS) endCryst();
+  };
+  DRAWS.crystal = (W, H, now, elCol) => {
+    const c = S.cr || { T: CRYST.start, m: 0, N: 0, dirt: 0, slider: 0.15, spots: [] },
+      s = Math.min(W / 460, H / 460),
+      yb = benchY(H),
+      x = W * 0.56,
+      dw = 110 * s,
+      dy = yb - 40 * s;
+    sigil(x, yb + 3, dw * 1.3, now, elCol, 0.08);
+    // the bath under it: warm sand to ice
+    const f = c.slider,
+      sand = [196, 150, 90],
+      ice = [190, 220, 240],
+      bc = sand.map((v, i) => Math.round(lerp(v, ice[i], f)));
+    cx.fillStyle = '#2a2024';
+    cx.fillRect(x - dw * 1.15, dy - 6 * s, dw * 2.3, yb - dy + 6 * s);
+    cx.fillStyle = rgb(bc);
+    cx.fillRect(x - dw * 1.1, dy, dw * 2.2, yb - dy - 4 * s);
+    if (f > 0.5)
+      for (let i = 0; i < 8; i++) {
+        cx.fillStyle = 'rgba(255,255,255,0.6)';
+        cx.fillRect(x - dw + i * dw * 0.27, dy + 4 * s + (i % 2) * 8 * s, 12 * s, 10 * s);
+      }
+    // the dish of liquor: brighter while it still holds a lot; hazy as it saturates
+    const ex = 1 - c.m - CRYST.sol(c.T),
+      left = clamp(1 - c.m, 0, 1);
+    cx.fillStyle = '#d8dde8';
+    cx.beginPath();
+    cx.ellipse(x, dy, dw, 26 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = rgb(elCol, 0.35 + 0.45 * left);
+    cx.beginPath();
+    cx.ellipse(x, dy, dw * 0.92, 21 * s, 0, 0, Math.PI * 2);
+    cx.fill();
+    if (ex > -0.06 && !c.N) {
+      cx.fillStyle = `rgba(255,255,255,${clamp((ex + 0.06) * 3, 0, 0.35)})`;
+      cx.beginPath();
+      cx.ellipse(x, dy, dw * 0.92, 21 * s, 0, 0, Math.PI * 2);
+      cx.fill();
+    }
+    // the crystals, bigger the fewer there are, cloudier the dirtier
+    const n = Math.max(1, Math.min(40, c.N)),
+      size = c.m > 0 ? Math.sqrt(c.m / n) * 34 * s : 0,
+      pure = c.m > 0 ? clamp(1 - c.dirt / c.m, 0, 1) : 1;
+    for (let i = 0; i < Math.min(c.spots.length, n); i++) {
+      const p = c.spots[i],
+        px = x + Math.cos(p.a) * p.r * dw * 0.8,
+        py = dy + Math.sin(p.a) * p.r * 17 * s,
+        r = Math.max(1.5 * s, size);
+      cx.save();
+      cx.translate(px, py);
+      cx.rotate(p.rot);
+      cx.beginPath();
+      for (let k = 0; k < 6; k++)
+        cx.lineTo(Math.cos((k * Math.PI) / 3) * r, Math.sin((k * Math.PI) / 3) * r * 0.7);
+      cx.closePath();
+      const k = lerp(0.55, 0.85, pure);
+      cx.fillStyle = rgb(
+        elCol.map(v => Math.round(v * k)),
+        lerp(0.98, 0.8, pure)
+      );
+      cx.fill();
+      cx.strokeStyle = 'rgba(30,20,40,0.7)';
+      cx.lineWidth = 2.5;
+      cx.stroke();
+      cx.strokeStyle = `rgba(255,255,255,${0.45 + 0.5 * pure})`;
+      cx.lineWidth = 1.2;
+      cx.stroke();
+      if (r > 4 * s) {
+        cx.fillStyle = `rgba(255,255,255,${0.2 + 0.4 * pure})`;
+        cx.beginPath();
+        cx.moveTo(-r * 0.5, -r * 0.35);
+        cx.lineTo(0, -r * 0.6);
+        cx.lineTo(r * 0.1, 0);
+        cx.closePath();
+        cx.fill();
+      }
+      cx.restore();
+    }
+    liquorGlow(x, dy, dw * 0.9, elCol, 0.08);
+    const bands = S.diff === 'easy' ? [[68, 72, 'rgba(255,216,96,0.5)']] : [];
+    drawThermo(W * 0.06, H * 0.08, 26 * s, H * 0.6, s, { lo: 0, hi: 100, T: c.T, bands });
+    // the clock
+    const gx = W * 0.3,
+      gy = H * 0.07,
+      gw = W * 0.5,
+      gh = 6 * s;
+    cx.fillStyle = 'rgba(0,0,0,0.45)';
+    cx.fillRect(gx, gy, gw, gh);
+    cx.fillStyle = 'rgba(240,225,190,0.7)';
+    cx.fillRect(gx, gy, gw * clamp(1 - (c.t || 0) / CRYST.maxS, 0, 1), gh);
+  };
 
   // ── the result ──
   function finish(abandoned) {
     const api = S.api,
-      t = abandoned ? 0 : S.tScore || 0,
-      d = abandoned ? 0 : S.dScore || 0,
-      g = abandoned ? null : gradeOf(t, d),
+      done = S.plan.filter(k => S.scores[k] != null),
+      sc = done.map(k => S.scores[k]),
+      g = abandoned || done.length < S.plan.length ? null : gradeOf(sc),
       rem = brewsRemedy(S.elem),
       elx = S.o.elixir,
       item = !g ? 'muddle_' + S.elem : elx ? elx.id : rem ? REMEDY_OF[g.item] : g.item,
@@ -546,14 +1566,14 @@
     step('The result');
     note('');
     const sp = S.o.spillName || 'spill',
-      rows = abandoned
+      rows = !done.length
         ? ''
-        : `<table class="lb-res"><tr><td>Titration</td><td>${
-            Math.abs(S.tOff) <= 1
-              ? 'to the drop'
-              : Math.round(Math.abs(S.tOff)) + ' drops ' + (S.tOff < 0 ? 'short' : 'over')
-          } (pH ${S.tpH.toFixed(1)})</td><td><b>${t}</b></td></tr>` +
-          `<tr><td>Distillation</td><td>${Math.round(S.dYield * 100)}% of the heart, ${Math.round(S.dPure * 100)}% pure${S.mishaps ? `, ${S.mishaps} boil-over${S.mishaps > 1 ? 's' : ''}` : ''}</td><td><b>${d}</b></td></tr></table>`;
+        : `<table class="lb-res">${done
+            .map(
+              k =>
+                `<tr><td>${cap(STATION_NAME[k].replace(/^The /, ''))}</td><td>${S.rows[k] || ''}</td><td><b>${S.scores[k]}</b></td></tr>`
+            )
+            .join('')}</table>`;
     let line;
     if (!g)
       line = abandoned
@@ -584,7 +1604,15 @@
         (more ? `<button class="ex-btn lb-go" id="lb-again" type="button">Brew another</button>` : '') +
         `<button class="ex-btn" id="lb-done" type="button">Leave the bench</button>`
     );
-    const res = { grade: g ? g.item : null, item, n, t, d, abandoned };
+    const res = {
+      grade: g ? g.item : null,
+      item,
+      n,
+      scores: Object.assign({}, S.scores),
+      t: S.scores.titrate,
+      d: S.scores.distil,
+      abandoned
+    };
     $('lb-done').onclick = () => close(res);
     if (more) $('lb-again').onclick = () => close(Object.assign(res, { again: true }));
   }
@@ -600,6 +1628,7 @@
   function update(dt, now) {
     if (S.stage === 'titrate') updTitrate(dt, now);
     else if (S.stage === 'distil') updDistil(dt, now);
+    else if (UPDATES[S.stage]) UPDATES[S.stage](dt, now);
   }
 
   // ── drawing ──
@@ -1007,9 +2036,12 @@
       s = Math.min(W / 460, H / 460);
     candle(W * 0.08, by + 2, s, now, 0);
     candle(W * 0.93, by + 2, s * 0.85, now, 1);
-    if (S.stage === 'intro') drawIntro(W, H, now, elCol);
-    else if (S.stage === 'titrate' || S.stage === 'between') drawTitration(W, H, now);
-    else drawAlembic(W, H, now, elCol);
+    const at =
+      S.stage === 'intro' ? 'intro' : S.cur || (S.stage === 'result' ? S.plan[S.plan.length - 1] : 'intro');
+    if (at === 'intro') drawIntro(W, H, now, elCol);
+    else if (at === 'titrate') drawTitration(W, H, now);
+    else if (at === 'distil') drawAlembic(W, H, now, elCol);
+    else if (DRAWS[at]) DRAWS[at](W, H, now, elCol);
     drawMotes(W, H, dt, elCol);
     if (S.soot > 0) {
       cx.fillStyle = `rgba(20,16,14,${S.soot * 0.55})`;
@@ -1577,9 +2609,13 @@
     const n = parseInt(h.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
-  function drawThermo(x, y, w, h, s) {
-    const lo = 20,
-      hi = 110,
+  // o: {lo, hi, T, bands: [[from, to, colour]], step} (the alembic's by default)
+  function drawThermo(x, y, w, h, s, o) {
+    o = o || {};
+    const lo = o.lo != null ? o.lo : 20,
+      hi = o.hi != null ? o.hi : 110,
+      Tn = o.T != null ? o.T : S.T,
+      tick = o.step || 10,
       yOf = t => y + h - ((t - lo) / (hi - lo)) * h;
     // the plaque: dark oak in a brass frame, an arched top
     const px0 = x - 8,
@@ -1602,7 +2638,12 @@
     cx.lineWidth = 3;
     cx.stroke();
     // Easy: the three fractions' bands
-    if (S.diff === 'easy')
+    if (o.bands)
+      for (const [a, b, c] of o.bands) {
+        cx.fillStyle = c;
+        cx.fillRect(x, yOf(b), w, yOf(a) - yOf(b));
+      }
+    else if (S.diff === 'easy')
       for (const k of ORDER) {
         const b = D[k].bp;
         cx.fillStyle = k === 'heart' ? 'rgba(255,216,96,0.4)' : 'rgba(200,200,220,0.18)';
@@ -1612,8 +2653,8 @@
     cx.rect(x + w * 0.3, y, w * 0.4, h);
     glassy(x + w * 0.32, y, y + h);
     // the quicksilver-red column, glowing hotter as it climbs
-    const ty = yOf(clamp(S.T, lo, hi)),
-      heat = clamp((S.T - lo) / (hi - lo), 0, 1),
+    const ty = yOf(clamp(Tn, lo, hi)),
+      heat = clamp((Tn - lo) / (hi - lo), 0, 1),
       mc = [224, Math.round(72 + heat * 60), Math.round(72 - heat * 30)];
     cx.fillStyle = rgb(mc);
     cx.fillRect(x + w * 0.35, ty, w * 0.3, y + h - ty);
@@ -1624,18 +2665,37 @@
     cx.fillStyle = 'rgba(240,225,190,0.9)';
     cx.font = `${Math.max(9, 10 * s)}px Cinzel, Georgia, serif`;
     cx.textAlign = 'left';
-    for (let t = 20; t <= 110; t += 10) {
+    for (let t = lo; t <= hi; t += tick) {
       const yy = yOf(t);
       cx.fillRect(x + w * 0.7, yy, w * 0.2, 1);
       cx.fillText(t + '°', x + w * 0.95, yy + 4);
     }
     cx.font = `bold ${Math.max(11, 13 * s)}px Cinzel, Georgia, serif`;
     cx.fillStyle = '#ffd860';
-    cx.fillText(S.T.toFixed(1) + '°', x, y + h + 34);
+    cx.fillText(Tn.toFixed(1) + '°', x, y + h + 34);
   }
 
   window.ExploreLab = {
     brew,
+    RECIPES,
+    _m: {
+      heatStep,
+      heatScore,
+      HEAT,
+      crystStep,
+      crystSeed,
+      crystScore,
+      CRYST,
+      crashN,
+      weighScore,
+      WEIGH,
+      HERBS,
+      assayGrains,
+      assayMark,
+      FLAME,
+      ASSAY,
+      gradeOf
+    },
     T,
     D,
     GRADES,

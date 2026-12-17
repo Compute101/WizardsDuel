@@ -3911,6 +3911,61 @@
         ' that went wrong: cloudy, faintly warm, useless. Fizzwick can unweave it back into the spill it was made from.'
     };
   });
+  // herbs for the bench's balance (js/explore_lab.js HERBS): a healing draught weighs out one bunch of its
+  // herb with the spill (feverfew for Fire and Lightning, mint for Air and Ice, comfrey for Arcane and Dark).
+  // Mother Agathe sells them; Fizzwick hands over a few the first time you brew.
+  const HERB_ITEMS = {
+    feverfew: ['Feverfew', ['#7aa83a', '#fff6d8', '#f0c020'], 'Fire and Lightning'],
+    mint: ['Mint', ['#3aa860', '#a8e8b0', null], 'Air and Ice'],
+    comfrey: ['Comfrey', ['#4a7a40', '#b088d8', null], 'Arcane and Dark']
+  };
+  // a herb's icon: a bunch tied with string, drawn once (the room sheets' herbs piece isn't loaded everywhere)
+  const herbIcons = {};
+  function herbIcon(h) {
+    if (herbIcons[h]) return herbIcons[h];
+    const [leaf, bloom, eye] = HERB_ITEMS[h][1],
+      c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const g = c.getContext('2d');
+    g.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const a = -0.55 + i * 0.18,
+        x1 = 48 + Math.sin(a) * 40,
+        y1 = 60 - Math.cos(a) * 52;
+      g.strokeStyle = '#4a6a2a';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(48, 84);
+      g.quadraticCurveTo(48 + Math.sin(a) * 14, 50, x1, y1);
+      g.stroke();
+      g.fillStyle = leaf;
+      g.beginPath();
+      g.ellipse((48 + x1) / 2 + 6, (60 + y1) / 2, 9, 4, a + 0.9, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = bloom;
+      g.beginPath();
+      g.arc(x1, y1, eye ? 7 : 6, 0, Math.PI * 2);
+      g.fill();
+      if (eye) {
+        g.fillStyle = eye;
+        g.beginPath();
+        g.arc(x1, y1, 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.fillStyle = '#c8a060';
+    g.fillRect(40, 66, 16, 6);
+    return (herbIcons[h] = c.toDataURL());
+  }
+  Object.keys(HERB_ITEMS).forEach(h => {
+    const [name, , for_] = HERB_ITEMS[h];
+    ITEMS['herb_' + h] = {
+      name,
+      icon: () => herbIcon(h),
+      herb: h,
+      text: `A bunch of ${name.toLowerCase()}, tied with string. The Laboratory bench weighs it out with ${for_} spill to temper a healing draught.`
+    };
+  });
   // elixirs (docs/potions-design.md, "Elixirs"): brewed at the bench, one from each spill, or bought. Three
   // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/game.js
   // applyElixirs: the key in `fx`); the Mana Draught goes on a belt and is drunk in the fight; `now` ones work
@@ -5816,7 +5871,7 @@
       toast(who + ' drinks the ' + nm + '. It will mend them over the next ' + ITEMS[id].hours + ' hours.');
     }
   }
-  const itemSrc = id => pieceSrc(ITEMS[id].piece);
+  const itemSrc = id => (ITEMS[id].icon ? ITEMS[id].icon() : pieceSrc(ITEMS[id].piece));
   function invCell(where, i, id, n) {
     const sel = invSel && invSel.where === where && invSel.i === i;
     return (
