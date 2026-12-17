@@ -188,7 +188,7 @@
       kind: 'piece',
       piece: 'deckMerchant',
       what: "two ships' decks from above, grappled side by side, for the Narrows' boardings (battle map bt_deck)",
-      file: 'sprites/ruins/tileset46_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
+      file: 'sprites/ruins/tileset50_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
       standIn: "Hollowmere's plank docks on open water, with the docks' cargo",
       usedBy: 'tools/mapgen/battle.js (bt_deck), fight() in js/sailing.js'
     },
