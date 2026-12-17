@@ -23,7 +23,7 @@ is the champion: beat his warband and he can join you as a companion.
 - **Compete** yourself, climbing a ladder of bouts for **respect** (the pit's standing); enough respect earns
   a bout against the champion's warband; beating it offers the Red Tusk as a companion.
 - The healer mends you fully after every bout.
-- A walkable pit map (sheet 49) and a `bt_pit` battle map for fights on the battlescape.
+- A walkable pit map (sheet 51) and a `bt_pit` battle map for fights on the battlescape.
 
 ## As built (step 1: the test builder)
 
@@ -47,7 +47,7 @@ wizard alone beat the Xangar trio 6 of 6, two wizards beat the Red Tusk 6 of 6, 
 **Art:** prompts in `docs/art-prompts.md` 1m, registered in `js/placeholders.js` (`xg_*`, `arena_pit`,
 `sheet_arena`): the champion, the Pit-Mother, the healer, the bookmaker, the brawler, the berserker, the
 pit-warrior, a blood-caller (a war-shaman wizard of the old ways, still to write as a wizard), the backdrop
-`backgrounds/arena.jpg` and tileset sheet 49. When figures arrive, a cutter puts them in `sprites/arena/` and
+`backgrounds/arena.jpg` and tileset sheet 51. When figures arrive, a cutter puts them in `sprites/arena/` and
 the fighters' `sprite` / `face` move to them.
 
 ## Next
