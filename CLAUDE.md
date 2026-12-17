@@ -489,6 +489,14 @@ All the code was put through formatters in November 2026 so it reads one stateme
 ## QA harness (`tools/qa/`)
 Playwright scripts that serve the repo by request interception (no web server needed; `serve.js`), results in `QA_OUT` (default `qa_out/`, git-ignored): `sweep.js` (every map: errors, exits / doors / people unreachable from each spawn, every room built and its unreachable cells), `roomitems.js` (are items, people or Echoes stuck in those pockets?), `battle.js` (19 Explore fight scenarios, the hero's seat played by the AI: errors, stalls, the end screen; `QA_FIELD=1` plays them as field battles on battle maps instead), `away.js` (fights with no map under them: battle maps, back where you were) `monkey.js` (random taps on Forest, Mine, Sailing, Winks, Tabletop or Explore, desktop or phone) and `field.js` (field battles; see Field battles, Robustness). Last full run (November 2026): 21 maps, about 1,100 rooms, no errors; every exit reachable from every spawn; 89 rooms have small pockets behind furniture but nothing in them; all 17 fights ended cleanly. It found the Winks table's timers running into a new or closed game (fixed: `later` in `js/winks_table.js`). Expected noise: Gilden's 404s are `Placeholders.probe` HEAD requests for art not yet delivered, and the Corvanthe Road's 8 doors behind the wall can't be reached, by design.
 
+## Tracking issues (the user's rule)
+Plans that span chats get a **GitHub tracking issue**: a checklist of the jobs, in the agreed order, linking the
+design doc that holds the full details (the issue tracks status only). Tick a box (edit the issue body with
+`gh api -X PATCH repos/Compute101/WizardsDuel/issues/<n> -F body=@file`) as soon as that job is done and pushed,
+add an "As built" note to the doc, and close the issue when every box is ticked. Before starting work on a plan,
+read its issue to see where it stands. Current: [#384](https://github.com/Compute101/WizardsDuel/issues/384),
+the companions' quests (walkable Delve, Sylvara's quest, Durin's quest; `docs/companion-quests-design.md`).
+
 ## Cache-busting
 Every script and the stylesheet in `index.html` carry a `?v=` number. **Bump a file's number whenever you change the file** (and on a merge, bump every file either side touched): a browser that cached the old copy under the same number runs it against newer code, which broke New Game after the University Year merge ("Couldn't load the map", a stale `explore_pieces.js` without `scaleOf`). Explore's JSON data (maps, atlases, figures, toppers, characters, fighters) is fetched with `NC` / `{cache:'no-cache'}` so it revalidates. The map loader's error now shows the underlying message.
 
