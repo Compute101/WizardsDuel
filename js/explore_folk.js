@@ -2059,40 +2059,34 @@
             0,
             '"A muddle? Easily mended. It\'s still all there, only tangled." ' +
               F +
-              ' stands it on a ward-plate. "Cast a dispel at it, a small one, and it\'ll come undone into the spill it was. Miss, and we try again. It\'s only time."',
+              ' reaches for a clean flask. "Dissolve it hot and crystallise the quintessence back out of it. Do it well and the spill comes out clean; botch it and it\'s a muddle still, and we try again. It\'s only time."',
             m
               .map(x => ({
                 label:
                   'Unweave the ' +
                   api.itemName('muddle_' + x.e).toLowerCase() +
                   (x.n > 1 ? ' (' + x.n + ')' : ''),
-                fn: async () => {
-                  const ok = await api.practise({ cat: 'dispel', elem: x.e, tier: 1 });
-                  api.passTime(30);
-                  if (ok) {
-                    api.takeItem('muddle_' + x.e, 1);
-                    api.addSpill(x.e, LAB_BREW);
-                    api.save();
-                    say(
-                      0,
-                      'The cloudy brew shivers, untwists, and settles in the bottom of the bottle as ' +
-                        LAB_BREW +
-                        ' clean pieces of ' +
-                        SP[x.e][0] +
-                        '. "There. Good as new, and nothing lost but the afternoon."',
-                      [{ label: 'To the bench', fn: bench }, { label: 'Thank you' }]
-                    );
-                  } else {
-                    api.save();
-                    say(0, 'It fizzles. The muddle sits there looking smug. "Again!" says ' + F + '.', [
-                      { label: 'Try again', fn: unweave },
-                      { label: 'Later' }
-                    ]);
-                  }
-                }
+                fn: () => unweaveOne(x.e)
               }))
               .concat({ label: 'Not now' })
           );
+        }
+        function unweaveOne(e) {
+          if (api.countItem('muddle_' + e) < 1) return;
+          api.hold && api.hold(true);
+          window.ExploreLab.brew(api, {
+            unweave: true,
+            elem: e,
+            spillName: SP[e][0],
+            yield: LAB_BREW,
+            name: F,
+            face: fface,
+            again: () => api.countItem('muddle_' + e) > 0
+          }).then(res => {
+            api.hold && api.hold(false);
+            api.save();
+            if (res && res.again) unweaveOne(e);
+          });
         }
         const brew = benchOpen
           ? { label: 'Brew a draught at the bench (' + LAB_BREW + ' spill of a kind)', fn: bench }

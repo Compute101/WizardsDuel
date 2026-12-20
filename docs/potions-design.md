@@ -220,8 +220,12 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
   draught** (the old potion, 30%), 40+ a **Lesser draught** (15%); below that, or either station under 20, a
   **muddled mixture** of that spill (`muddle_<element>` in `ITEMS`), and abandoning a brew gives one too. Each
   brew passes 90 game minutes.
-- **Unweaving a muddle:** cast a small dispel at it (`api.practise({cat:'dispel'})`, the real minigame); it
-  comes undone into the 2 spill it was made from. Each try passes 30 minutes; a miss can be tried again.
+- **Unweaving a muddle** (the user's idea, December 2026: you should have to crystallise the slurry back into
+  quintessence; it used to be a dispel cast): the bench runs the crystallisation station alone
+  (`ExploreLab.brew(api, {unweave:true, elem, yield})`, `unweaveIntro` / `finishUnweave`): the muddle is
+  dissolved hot and the quintessence crystallised back out. A score of `UNWEAVE_PASS` (40) or better gives
+  back the 2 spill; less, or abandoning, leaves the muddle as it was, and Try again goes straight back in.
+  Each try passes 40 game minutes (`UNWEAVE_MIN`).
 - **Three strengths on a belt:** `ITEMS` carry `heal`; a fight's belt (`beltSeat` → `heals`, `beltUp` in
   `js/game.js`) drinks the strongest first, and `onDrink(heal)` takes that one off.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:

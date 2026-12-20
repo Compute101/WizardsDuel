@@ -63,6 +63,11 @@
   const ELIXIR_GREATER = 2;
   const FAIL_BELOW = 20; // either station below this, and it's muddled whatever the other did
   const BREW_MIN = 90; // game minutes at the bench
+  // Unweaving a muddle (`o.unweave`): dissolve it hot and crystallise the quintessence back out of the tangle.
+  // The crystallisation station alone; this score or better gets the spill back, less leaves the muddle as it
+  // was (only time lost, the user's rule for every failure at the bench).
+  const UNWEAVE_PASS = 40,
+    UNWEAVE_MIN = 40; // game minutes
   // red-leaf: the indicator's colour by pH (red cabbage)
   // (the leap at the endpoint runs from about pH 4 to 10 in one drop, so violet spans it)
   const RED_LEAF = [
@@ -339,7 +344,9 @@
       if (S.abandon) return finish(true);
       S.abandon = true;
       say(
-        '"Abandon it? It\'ll be a muddle, then: I can unweave it for you, but the time\'s gone." Tap ✕ again.'
+        S.o.unweave
+          ? '"Leave it? It\'ll only settle back into a muddle. Nothing lost; we can try again." Tap ✕ again.'
+          : '"Abandon it? It\'ll be a muddle, then: I can unweave it for you, but the time\'s gone." Tap ✕ again.'
       );
     };
     new ResizeObserver(fit).observe(cv);
@@ -382,7 +389,7 @@
       F: o.name || 'Fizzwick',
       elem: o.elem,
       stage: 'intro',
-      plan: o.plan || planOf(o),
+      plan: o.plan || (o.unweave ? ['crystal'] : planOf(o)),
       si: -1, // the station under way, an index into plan
       cur: null,
       scores: {},
@@ -436,6 +443,7 @@
 
   function intro() {
     const sp = S.o.spillName || 'spill';
+    if (S.o.unweave) return unweaveIntro(sp);
     step('Recipe');
     note('');
     const names = S.plan.map(k => STATION_NAME[k].replace(/^The /, 'the ')),
@@ -463,6 +471,19 @@
         ? `<div class="lb-card"><b>${esc(elx.name)}</b><p>${esc(elx.text)}</p>${steps}<small>A Greater brew fills two bottles; a good or a Lesser one, one; a poor one is a muddle.</small></div>`
         : `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}${steps}<small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>`) +
         `<button class="ex-btn lb-go" id="lb-go" type="button">Begin: ${STATION_NAME[S.plan[0]].toLowerCase()}</button>`
+    );
+    $('lb-go').onclick = nextStation;
+  }
+
+  function unweaveIntro(sp) {
+    step('Unweaving a muddle');
+    note('');
+    say(
+      `"It's all still in there," ${S.F} says, tipping the muddle into a flask, "${sp} and the rest of it, tangled together. Heat it and the whole lot dissolves. Then we crystallise: the quintessence comes out of the liquor first, and clean, if you let it. Crash it out and it drags the muck with it, and we're back where we started."`
+    );
+    ctl(
+      `<div class="lb-card"><b>Unweave the muddle</b><ol><li><b>${STATION_NAME.crystal}.</b> ${esc(STATION_HOW.crystal)} Seed it as it saturates, then finish on ice.</li></ol><small>Good crystals give you back the ${esc(sp)}; a poor batch settles back into a muddle, and you can try again.</small></div>` +
+        `<button class="ex-btn lb-go" id="lb-go" type="button">Dissolve it</button>`
     );
     $('lb-go').onclick = nextStation;
   }
@@ -1382,7 +1403,10 @@
     };
     step(stepName());
     say(
-      `"Last, we crystallise it. Hot, the liquor holds the lot; cool, it can't, and out it comes as crystals. Cool it too fast and it crashes out in a snow of tiny ones full of mother liquor: cloudy. A seed crystal dropped in just as it saturates gives it something to grow on; then cool it slowly, and finish on ice for the last of it.` +
+      (S.o.unweave
+        ? `"There: all dissolved. Now it's the same as any crystallisation. Hot,`
+        : `"Last, we crystallise it. Hot,`) +
+        ` the liquor holds the lot; cool, it can't, and out it comes as crystals. Cool it too fast and it crashes out in a snow of tiny ones full of mother liquor: cloudy. A seed crystal dropped in just as it saturates gives it something to grow on; then cool it slowly, and finish on ice for the last of it.` +
         (S.diff === 'easy'
           ? ` It saturates at about 70°: that's when to seed. I've marked it."`
           : S.diff === 'normal'
@@ -1551,6 +1575,7 @@
 
   // ── the result ──
   function finish(abandoned) {
+    if (S.o.unweave) return finishUnweave(abandoned);
     const api = S.api,
       done = S.plan.filter(k => S.scores[k] != null),
       sc = done.map(k => S.scores[k]),
@@ -1613,6 +1638,42 @@
       d: S.scores.distil,
       abandoned
     };
+    $('lb-done').onclick = () => close(res);
+    if (more) $('lb-again').onclick = () => close(Object.assign(res, { again: true }));
+  }
+  function finishUnweave(abandoned) {
+    const api = S.api,
+      sc = S.scores.crystal,
+      ok = !abandoned && sc != null && sc >= UNWEAVE_PASS,
+      n = S.o.yield || 2,
+      sp = S.o.spillName || 'spill';
+    S.stage = 'result';
+    if (ok) {
+      api.takeItem('muddle_' + S.elem, 1);
+      api.addSpill(S.elem, n);
+    }
+    api.passTime && api.passTime(UNWEAVE_MIN);
+    api.save && api.save();
+    step('The result');
+    note('');
+    say(
+      ok
+        ? `${S.F} tips the crystals out onto a cloth: ${n} clean pieces of ${sp}, and a puddle of brown liquor left behind. "There. Good as new, and nothing lost but the afternoon."`
+        : abandoned
+          ? `You let it cool. It settles back into the same cloudy muddle. "No harm done," ${S.F} says. "Again whenever you like."`
+          : `The crystals come out grey and sticky and slump back into the liquor as it cools. "Too much muck came with it," ${S.F} says. "It's a muddle still. Seed it as it saturates, and cool it slower. Again?"`
+    );
+    const more = !ok && S.o.again && S.o.again();
+    ctl(
+      `<div class="lb-card lb-got"><b>${ok ? n + ' × ' + esc(sp) : esc(api.itemName ? api.itemName('muddle_' + S.elem) : 'A muddle')}</b>` +
+        (sc != null
+          ? `<table class="lb-res"><tr><td>Crystallisation</td><td>${S.rows.crystal || ''}</td><td><b>${sc}</b></td></tr></table>`
+          : '') +
+        `</div>` +
+        (more ? `<button class="ex-btn lb-go" id="lb-again" type="button">Try again</button>` : '') +
+        `<button class="ex-btn" id="lb-done" type="button">Leave the bench</button>`
+    );
+    const res = { unweave: true, ok, score: sc, abandoned };
     $('lb-done').onclick = () => close(res);
     if (more) $('lb-again').onclick = () => close(Object.assign(res, { again: true }));
   }
@@ -2701,6 +2762,7 @@
     GRADES,
     REMEDY_SPILL,
     BREW_MIN,
+    UNWEAVE_PASS,
     // for tests and sims
     _pH: pHAt,
     _colour: leafColour,
