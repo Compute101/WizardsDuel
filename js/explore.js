@@ -6552,7 +6552,35 @@
   function locationOfMap(id) {
     return world && world.locations.find(l => l.map === id);
   }
+  // ── maps built at runtime from the save, by id prefix ('delve:2'): build(id, rects) gives a map object like
+  // a maps/*.json file (tools/mapgen/builder.js loads in the browser for it). Built once and kept in mapCache;
+  // forgetMaps(prefix) drops them when what they're built from changes.
+  const RUNTIME_MAPS = {};
+  function runtimeMap(prefix, build) {
+    RUNTIME_MAPS[prefix] = build;
+  }
+  function runtimeOf(id) {
+    const i = id.indexOf(':');
+    return i > 0 ? RUNTIME_MAPS[id.slice(0, i)] || null : null;
+  }
+  function forgetMaps(prefix) {
+    for (const k in mapCache) if (k.startsWith(prefix + ':')) delete mapCache[k];
+  }
+  // the walkable Delve: a layer of the hold that was (quests.mine.canon), 'delve:1' … 'delve:5' (js/delve_map.js)
+  runtimeMap('delve', (id, rects) => {
+    const c = (quests.mine || {}).canon;
+    return c && window.DelveMap ? window.DelveMap.build(c, +id.slice(6), rects) : null;
+  });
   async function getMap(id) {
+    const rt = runtimeOf(id);
+    if (rt) {
+      if (!mapCache[id]) {
+        const m = await rt(id, rects);
+        if (!m) throw new Error('map ' + id);
+        mapCache[id] = m;
+      }
+      return mapCache[id];
+    }
     if (id.startsWith('room:')) {
       const spec = roomSpec && roomSpec.id === id ? roomSpec : null;
       if (!spec) throw new Error('no room ' + id);
@@ -7101,6 +7129,7 @@
       el.wpGo.textContent = horse ? '🐎 Riding…' : '🥾 Walking…';
       el.wpGo.disabled = true;
       el.wpInn.hidden = true;
+      el.wpMore.hidden = true;
       return;
     }
     const l = worldSel,
@@ -7166,6 +7195,33 @@
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
       el.wpInn.disabled = !(sleepy() || !full);
     } else el.wpInn.disabled = false;
+    // a hold's third button: a better finished Delve offered as the hold that was
+    const more = isHere && l.kind === 'hold' && !l.map ? holdMore() : null;
+    el.wpMore.hidden = !more;
+    if (more) el.wpMore.textContent = more.label;
+  }
+  function holdMore() {
+    const q = quests.mine || {};
+    if (q.canonOffer && !canonFixed())
+      return {
+        label: '📜 Let this be the hold that was',
+        go: () => {
+          const name = q.canonOffer.ending ? q.canonOffer.ending.name : 'your new Delve';
+          if (takeCanonOffer())
+            toast(
+              'Durin: "Aye. ' +
+                name[0].toUpperCase() +
+                name.slice(1) +
+                ' it is. That\'s the hold the songs will have."'
+            );
+          showWorldPanel();
+        }
+      };
+    return null;
+  }
+  function worldMore() {
+    const m = holdMore();
+    if (m && !worldBusy) m.go();
   }
   function worldGo(toInn) {
     const l = worldSel;
@@ -7441,7 +7497,8 @@
             q.S = S;
             save();
           },
-          onEnd: (S, E) => mineEnd(q, E),
+          onEnd: (S, E) => mineEnd(q, E, S),
+          canon: () => !!q.canon,
           onClose: () => {
             el.root.classList.add('active');
             running = true;
@@ -7459,10 +7516,39 @@
       });
     });
   }
-  function mineEnd(q, E) {
+  // the hold that was (docs/companion-quests-design.md, "Replaying"): the first Delve you finish is kept read
+  // only (quests.mine.canon, MineEngine.canon) and the walkable hold is built from it. A later finish that the
+  // Thane names higher may take its place, your choice at Stonedeep, until Durin's own quest has begun.
+  const canonFixed = () => !!(quests.durin && quests.durin.started);
+  function keepCanon(q, S, E) {
+    if (!S || !window.MineEngine || !MineEngine.canon) return '';
+    if (!q.canon) {
+      q.canon = MineEngine.canon(S);
+      forgetMaps('delve');
+      return 'This is the hold that was: Durin will show you round it.';
+    }
+    const was = MINE_RANK.indexOf(q.canon.ending ? q.canon.ending.name : ''),
+      now = MINE_RANK.indexOf(E.name);
+    if (now > was && !canonFixed()) {
+      q.canonOffer = MineEngine.canon(S);
+      return 'Durin asks, at Stonedeep, whether this should be the hold that was.';
+    }
+    return '';
+  }
+  function takeCanonOffer() {
+    const q = quests.mine || {};
+    if (!q.canonOffer || canonFixed()) return false;
+    q.canon = q.canonOffer;
+    q.canonOffer = null;
+    forgetMaps('delve');
+    save();
+    return true;
+  }
+  function mineEnd(q, E, S) {
     const was = q.best ? MINE_RANK.indexOf(q.best) : -1,
       now = MINE_RANK.indexOf(E.name),
       out = [];
+    const kept = keepCanon(q, S, E);
     if (now >= 0) noteDeed('mine_' + now);
     if (E.kind) approve('heart_' + E.kind);
     if (now > was) {
@@ -7486,7 +7572,7 @@
       out.push('Durin himself, who joins your companions');
     }
     save();
-    return out.length ? 'You take from the Delve ' + out.join(', ') + '.' : '';
+    return (out.length ? 'You take from the Delve ' + out.join(', ') + '. ' : '') + kept;
   }
 
   // ═══ THE MORIQUENDE ═════════════════════════════════════════════════
@@ -8130,7 +8216,7 @@
       <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
       <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
-        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button></div></div>
+        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-more" type="button" hidden></button></div></div>
     </div>
     <div class="ex-bag" id="ex-bag" hidden>
       <div class="ex-bag-box">
@@ -8178,7 +8264,8 @@
       wpName: $('#ex-wp-name'),
       wpText: $('#ex-wp-text'),
       wpGo: $('#ex-wp-go'),
-      wpInn: $('#ex-wp-inn')
+      wpInn: $('#ex-wp-inn'),
+      wpMore: $('#ex-wp-more')
     };
     ctx = el.cv.getContext('2d');
     dark = document.createElement('canvas');
@@ -8198,6 +8285,7 @@
     $('#ex-world-close').onclick = closeWorld;
     el.wpGo.onclick = () => worldGo(false);
     el.wpInn.onclick = () => worldGo(true);
+    el.wpMore.onclick = () => worldMore();
     el.tired.onclick = e => {
       e.stopPropagation();
       toast(el.tired.title);
@@ -10265,7 +10353,10 @@
     const tb = document.getElementById('btn-test'),
       tp = document.getElementById('title-test');
     if (tb) {
-      const dev = String(profileNow().name || '').trim().toLowerCase() === TEST_PROFILE;
+      const dev =
+        String(profileNow().name || '')
+          .trim()
+          .toLowerCase() === TEST_PROFILE;
       tb.hidden = !dev;
       if (!dev && tp) {
         tp.hidden = true;
@@ -10520,6 +10611,11 @@
       return true;
     }, // testing: the whole Year at once
     enterMap: (id, at) => enterMap(id, at || 'start'),
+    _runtimeMap: (prefix, build) => runtimeMap(prefix, build), // tests: a map built at runtime
+    _forgetMaps: prefix => forgetMaps(prefix),
+    _canon: () => (quests.mine || {}).canon || null,
+    _keepCanon: (S, E) => keepCanon(quests.mine || (quests.mine = {}), S, E),
+    _takeCanon: () => takeCanonOffer(),
     _doors: () => doors,
     _rects: () => rects,
     _enterDoor: d => enterDoor(d),

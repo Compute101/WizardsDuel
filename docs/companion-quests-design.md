@@ -15,7 +15,7 @@ Nothing here is built yet. Open questions for the user are at the end.
 
 The user's order (December 2026), one at a time, each finished before the next:
 
-1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Not started.
+1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Jobs 1–2 built (see "As built").
 2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). Not started.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
@@ -347,6 +347,27 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 1. `js/explore_durin.js`: the assessor at your hold, the crew's errands, the First Delve map, Kael, the endings,
    the Old Binding and the topper.
 2. Banter: Sylvara and Durin each have lines in the other's quest (stone and root).
+
+## As built
+
+**The walkable Delve, jobs 1–2 (December 2026):**
+- **Maps built at runtime.** `tools/mapgen/builder.js` loads in the browser too (a UMD wrapper: `window.MapBuilder`
+  = `{MapBuilder, T, P}`, after `js/explore_pieces.js` in `index.html`); the Node generators are unchanged and every
+  map rebuilds byte for byte. `js/explore.js` keeps a registry of runtime maps by id prefix (`runtimeMap(prefix,
+  build)`, `runtimeOf`, `forgetMaps(prefix)`): `getMap` builds one the first time (`build(id, rects)` returns a map
+  object like a `maps/*.json` file) and keeps it in `mapCache`. `delve` is registered: `delve:<z>` (1–5) is built by
+  `window.DelveMap.build(canon, z, rects)` (`js/delve_map.js`, job 3) from `quests.mine.canon`. Test hooks
+  `Explore._runtimeMap`, `_forgetMaps`.
+- **The hold that was.** `MineEngine.canon(S)` (`js/mine_engine.js`, `CANON_V` 1) is a read-only snapshot of a
+  finished Delve: dug tiles with every field that isn't its default (passing state such as `cr` left out), rock
+  with only its ore, the gate, the stair links and deep spots, the rooms with their stars, the crew living (name,
+  sex, trade, bed, a few grudges), the dead, the Heart's centre and how it ended, and the ending. A 20-day sim hold
+  is 24 KB against its 865 KB live save (`node tools/mine_sim.js 20 7 --canon <file>` writes one). `mineEnd` in
+  `js/explore.js` keeps the first finished Delve as `quests.mine.canon` (`keepCanon`); a later one the Thane names
+  higher is held as `quests.mine.canonOffer`, and Stonedeep's panel gets a third button, 📜 Let this be the hold
+  that was (`#ex-wp-more`, `holdMore` / `worldMore` / `takeCanonOffer`), until Durin's quest has started
+  (`canonFixed`: `quests.durin.started`). A worse finish is ignored. The Delve's ↺ says "Durin's next seam?" once a
+  hold is kept (the hold stays walkable). Test hooks `Explore._canon`, `_keepCanon`, `_takeCanon`.
 
 ## Decided (the user's answers, December 2026)
 
