@@ -955,6 +955,26 @@
       standIn: "Hollowmere's Varg traders Gunnulf and Hrafna (sprites/folk/hm_furs.png / hm_fish.png)",
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     })),
+    // The Slow Way (js/explore_clemency.js): Wil / Nell's mum, at Hollowmere's market
+    {
+      id: 'hm_hester',
+      kind: 'person',
+      what: "Hester Ashby, Wil / Nell's mum, a gleaner selling the family's finds at Hollowmere's market",
+      file: 'sprites/folk/hm_hester.png',
+      face: 'portraits/small/hm_hester.jpg',
+      standIn: 'a peasant woman (sprites/folk/peasant_woman_3.png)',
+      usedBy: 'ClemencyQuest in js/explore_clemency.js'
+    },
+    // Anvilmoot's runesmith, who teaches companions the hide and Earth (FOLK.am_runesmith, `ph`)
+    {
+      id: 'am_runesmith',
+      kind: 'person',
+      what: 'Airkead Innal, the runesmith of Anvilmoot, by the smithy (teaches companions the hide and Earth)',
+      file: 'sprites/folk/am_runesmith.png',
+      face: 'portraits/small/am_runesmith.jpg',
+      standIn: 'Torvi the smith (sprites/folk/hm_smith.png)',
+      usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
+    },
     // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
     ...[
       ['am_walk_miner', 'a hold miner coming off shift'],

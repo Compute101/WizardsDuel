@@ -432,7 +432,9 @@
         'So the houses paid to keep it quiet, and we let them. I know it got her house back, {name}. It still feels like a lie with a bow on.',
       thessaly_ledger:
         'You read it all out. On the Exchange floor! Her father and everything. That was the bravest thing I’ve seen, and she’ll never forgive you, and it was right.',
-      thessaly_chair: 'Sold to one house. Well. It’s Gilden. I suppose that’s how they do it here.'
+      thessaly_chair: 'Sold to one house. Well. It’s Gilden. I suppose that’s how they do it here.',
+      clemency:
+        'She said Minnow. Out loud. I keep hearing it. Thank you for sitting with me, {name}. I didn’t want to do that bit on my own.'
     }
   };
 

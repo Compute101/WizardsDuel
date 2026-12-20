@@ -15,7 +15,7 @@ so there's more to learn: **a companion starts knowing a couple of elements and 
 
 - **Levels from wins:** `COMPANION_WINS` (Veteran 3, Elite 8, Champion 15 fights won together), `growAllies` in
   `js/explore.js`. A level adds HP like a fighter's (`grow` on the seat). Hirelings don't level.
-- **A led companion's reliability:** `LEAD` in `js/field_battle.js`: inner 92%, middle 80%, outer 64%, +5% a level,
+- **A led companion's reliability:** `LEAD` in `js/field_battle.js`: inner 72%, middle 58%, outer 42%, +5% a level,
   at most 98% (`leadRoll`); a miss tries the ring below (Partly woven), then fizzles. A trusted companion's casts
   don't roll.
 - **What a wizard knows:** the hero's `known` (`{glyphs, elems, cats, rings, skin}`, "What a made wizard knows" in
@@ -120,8 +120,8 @@ companion sent home) and you walk there to collect them. **No calling them back 
 
 - **From a teacher (an NPC):** costs money, any element they're allowed. Teachers are places
   to visit and quest hooks: the Wrenford lecturers for elements (Professor Thorley's lecture list), Weizan for outer
-  rings, Essyllt at Elfhome's Healing House for healing, a runesmith at Anvilmoot for Stonehide, Fizzwick for
-  Cleanse. Prices in shillings to a crown or two.
+  rings, Essyllt at Elfhome's Healing House for Cleanse and Water, Airkead Innal the runesmith at Anvilmoot for
+  the hide and Earth, Fizzwick for Cleanse. Prices in shillings to a crown or two.
 - **Self-taught:** free, but only their preferred elements and their own abilities. They
   go home to do it.
 - **From each other:** both companions leave (the party may be you alone, with hirelings, for a while). The teacher must know it. Only elements, outer rings and common abilities: **signatures are never taught**
@@ -134,8 +134,8 @@ Built on the step 4 odds, but split three ways:
 - **Level:** +3% a level (was +5%), so level alone stays useful but isn't everything.
 - **Preferred elements:** each companion has one or two (Sylvara Earth and Air, Durin Earth). +8% in them, −5% in
   anything else (tuned to the game later). They also learn their preferred elements faster.
-- **Mastery of each spell** (shown as pips on the spell book): Fresh −10%, Practised 0, Drilled +5%, Mastered
-  +10%. A new spell starts Fresh.
+- **Mastery of each spell** (shown as pips on the spell book): Fresh −10%, Practised 0, Drilled +8%, Mastered
+  +16%. A new spell starts Fresh.
   - **By use:** casts in fights that count (won, and foes at their level or above) move a spell from Fresh to
     Practised and on to Drilled. Spamming weak foes gives nothing.
   - **By training:** days spent at home drilling (no XP, like a short lesson) move it on, and only training reaches
@@ -144,6 +144,15 @@ Built on the step 4 odds, but split three ways:
   same odds, so leading isn't the worse choice and growth shows whichever way you play.
 
 ## New common abilities (the user's proposals, December 2026)
+
+**Decided (December 2026): these aren't common abilities after all.** Each will come with a companion or the late
+game instead, so nothing here is built now:
+- **Fly** is the ability of an **air mage**, a companion still to be introduced.
+- **Unlock** is **Ponder's** ability, for when he's introduced as a companion.
+- **Summon** belongs to a mage still to be decided.
+- **Teleport** is a late-game ability, put in when the late game is built (still costing spill).
+
+The notes below are kept for when each is built.
 
 The common abilities so far (the hide, Cleanse) are battle spells that take a wheel sector. The user proposed more
 that any wizard can learn, mostly for the world rather than the wheel. Two kinds, so the duel balance stays as it
@@ -189,7 +198,13 @@ carried in the pack.
 3. **Learning away:** teachers, self-teaching, studying and collecting, the satchel's status.
 4. **Teaching each other.**
 5. **Reliability:** preferred elements, mastery by use and training, trusted companions rolling too.
-6. **New common abilities:** rituals first (Fly, Unlock, then Teleport, last in the game), then Summon.
+6. ~~New common abilities~~ (dropped, December 2026): Fly goes to a future air-mage companion, Unlock to Ponder,
+   Summon to a mage still to be decided, Teleport to the late game. See "New common abilities".
+7. **More teachers:** Essyllt at Elfhome and a runesmith at Anvilmoot (built, below).
+8. **Clemency's Tide:** Wil / Nell's quest, The Slow Way (built, December 2026: `js/explore_clemency.js`; design
+   and "As built" in `docs/clemency-design.md`). It's never a lesson (`QUEST_SIGS` in `lessonOk`): the quest teaches
+   it outright (`questSig`) and marks its path step done.
+9. Later: mastery and preferred elements for the Mainland companions, then XP and fee tuning.
 
 ## As built
 
@@ -218,7 +233,8 @@ Mainland's companions keep `COMPANION_WINS`.
 **Step 3 (December 2026): taking lessons.** In `js/explore.js` ("Lessons"). Each companion's path is `PATHS`
 (Sylvara, Durin, Wil / Nell as decided; **Thessaly** as agreed with the user: 1 Timberhide, 2 Siren's Song, 3 Enthral, 4 Cleanse,
 5 Dark, 6 Spellbind, and never the outer rings, `maxRings` 2, which `lessonOk` honours); a step with more than one lesson is the
-player's choice, and a step whose spell isn't built yet (Stand By Me, Clemency's Tide) is passed over until it is
+player's choice, and a step whose spell isn't built yet is passed over until it is, and a step a quest teaches (Clemency's Tide) is never
+offered as a lesson
 (`nextStep`, `lessonOk`). A ready companion's talk offers **Study X at <their home>** (self-taught, free, the next
 step only, `lessonChoices`); the teachers offer **Teach <name> X** to every ready companion with you who's allowed
 and doesn't know it (`api.teachChoices`, `teachChoices`): each lecturer in their college rooms their element
@@ -230,7 +246,7 @@ now counts whole days (`days` in the save, `fwd` moves the clock on, `gameMin`).
 says how long is left; after, they've learnt it (`finishStudy`: into `magic`, `lessons` +1, the path step marked in
 `magic.path`, `lessonLevel`) and can come along. The satchel lists them as "Studying X, back in …" and won't Bring
 them along; a toast says when one's done (`checkStudies`, after a sleep and on entering a map). Not built yet:
-Clemency's Tide; Essyllt and an Anvilmoot runesmith as teachers.
+Clemency's Tide (planned in `docs/clemency-design.md`). The two other teachers came later (below, "More teachers").
 
 **Step 4 (December 2026): teaching each other.** In `js/explore.js` ("Teaching each other"). A companion who's
 ready to learn has **Learn from a friend…** in their talk (`learnFromChoices`), listing what each other companion
@@ -244,6 +260,24 @@ talking to them says "has finished teaching Sylvara Water magic" (`studyWhat`, `
 Tested: Thessaly taught Sylvara Water at Elfhome, both waited there, both came free after the week and the day,
 Sylvara knew Water and had one lesson. Sylvara can't learn Fire from Durin (she's banned from it), so he has
 nothing to teach her until he learns the outer rings, the hide or Cleanse.
+
+**Step 5 (December 2026): reliability.** A companion's cast odds (`castChance` in `js/field_battle.js`): the
+ring's base (inner 72%, middle 58%, outer 42%; was 92 / 80 / 64, which the user found left nothing to grow into), +5% a level (`LEAD.perLevel`), +8% in a preferred element
+or −5% in any other (`REL`; cleanse, seal and the hide have no element), and the spell's mastery (Fresh −10%,
+Practised 0, Drilled +8%, Mastered +16%), kept between 20% and 97%. Preferred elements (`COMP_PREFER` in
+`js/explore.js`): Sylvara Earth and Air, Durin Earth, Thessaly Arcane and Water, Wil / Nell their own element. A
+"spell" for mastery is an element's magic (all three wheels), a signature, the hide or Cleanse (`knownSpells`;
+mastery `{lv, n}` per spell in `magic.mastery`, `masteryOf`): of what's already known when it's first asked for,
+the preferred elements are Practised and the rest Fresh, a lesson learnt after is Fresh. **By use:** every landed cast in a field battle is tallied
+(`B.uses`, returned as `res.uses`), and if the fight's won against foes at the companion's level or above it counts
+(`growAllies` → `addUses`): 4 casts take Fresh to Practised, 8 more Practised to Drilled (`MASTERY_USES`), with a
+toast. **By training:** Go home and drill a spell… in their talk, or Drill a spell… when they're waiting at home
+(`drillChoices` / `startDrill`): no XP, three game days and six real hours (`DRILL`), one step of mastery, and the
+only way to Mastered. A lesson in a preferred element takes five days, not seven (`PREFER_DAYS`; the real day
+stands). **Trusted companions roll too** (`trustRoll`, after the AI picks): a lower ring or a fizzle, shown only
+when the round plays it. Led companions roll as before, now with the same odds (`ledCast` passes the element and
+mastery key). The satchel's Party page lists a companion's spells with mastery pips and ★ for preferred elements.
+Mainland companions have no mastery or preferences yet: only level counts for them.
 
 **Stand By Me (built, December 2026):** Wil / Nell's first lesson, a second `partner` compSpell (`standBy`,
 `spare`, so it takes an unlearnt Protection sector). Middle ring 6 mana (4 / 6 / 10): a ward of their element on
@@ -276,3 +310,13 @@ against two wizards 16% (57%, 46%). In Mid she casts Timberhide about 3 times a 
 1.5 times. Enthral's read called the foe's pick 69% of the time against wizards (63% without it) and 35% against
 Echoes (30%). Siren's Song is seen through about 1 time in 3 against Echoes and wizards.
 
+**More teachers (December 2026).** `teachChoices` in `js/explore.js` takes a list of lessons (`teaches: [{kind,
+id}…]`) and where the lesson's taken (`at`, a `HOMES` key, default Wrenford): the companion waits there till it's
+done, like any lesson. **Essyllt** at Elfhome's Healing House (`elf_healer` in `js/explore_elfhome.js`) teaches
+**Cleanse and Water magic** (the healers' waters), taken at Elfhome. **Airkead Innal, the runesmith of Anvilmoot**
+(`am_runesmith` in `FOLK`, `js/explore_folk.js`, standing by the smithy inside the ore line's loop; Torvi's sprite
+stands in, `ph`, registered in `js/placeholders.js` with a prompt in `docs/art-prompts.md` 1k) teaches **the hide
+and Earth magic**, taken at Anvilmoot; any `FOLK` entry with `teaches` / `teachAt` offers them through `townTalk`.
+The teachers' fee is the same as Wrenford's (`TEACH_FEE`), and ★ marks a lesson on the pupil's path. Tested: the
+runesmith offered Sylvara Oakhide and Durin Stonehide, Essyllt Durin Cleanse and Water, and Durin came back from
+Elfhome knowing Water; the runesmith is reachable from both of Anvilmoot's spawns.

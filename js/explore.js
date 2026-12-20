@@ -751,11 +751,16 @@
         return;
       }
       const what = studyWhat(al),
-        taught = !!al.study.teach;
+        taught = !!al.study.teach,
+        drill = al.study.drill;
       finishStudy(al);
-      showDialog(al.name, al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.', [
-        { label: 'Go on', fn: () => talkWaiting(n) }
-      ]);
+      showDialog(
+        al.name,
+        drill
+          ? al.name + ' has drilled ' + what + ': ' + MASTERY[masteryLv(al, drill)] + ' now.'
+          : al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.',
+        [{ label: 'Go on', fn: () => talkWaiting(n) }]
+      );
       return;
     }
     const line = Party
@@ -789,6 +794,7 @@
     );
     if (allies.length >= MAX_ALLIES && !allies.some(isCompanion))
       ch.push({ label: 'Your party is full (let someone go first)', disabled: true });
+    if (homesOf(al).includes(waitAt(al))) drillChoices(al, waitAt(al)).forEach(c => ch.push(c)); // drill at home
     ch.push({ label: 'Wait here for now' });
     showDialog(al.name, line, ch);
   }
@@ -882,13 +888,15 @@
   }
   // XP to everyone in your party who can learn (deeds and quests: those who were there)
   const partyXp = n => allies.forEach(al => giveXp(al, n));
-  function growAllies(fought, foeLv) {
+  function growAllies(fought, foeLv, uses) {
     fought.forEach(al => {
       if (!isCompanion(al)) return;
       al.wins = (al.wins || 0) + 1;
       if (growsByLessons(al)) {
         const lv = al.level || 0,
           top = foeLv == null ? lv : foeLv;
+        // casts count toward mastery only against foes at their level or above
+        if (uses && top >= lv) addUses(al, uses[al.key]);
         if (top > lv - COMP_XP.far) giveXp(al, COMP_XP.fight + COMP_XP.perLevel * Math.max(0, top - lv));
         return;
       }
@@ -908,8 +916,8 @@
   // time *and* a day of real time (the user's: both, so seven nights' sleep in a row can't skip it), and waits
   // where they studied till you come for them; no calling them back early. Self-taught: free, at their own home,
   // only the next lesson on their path. From a teacher (the lecturers in their college rooms for elements, the
-  // Master of the Schools for the outer rings, Fizzwick for Cleanse): any lesson they're allowed, paid for, at
-  // Wrenford. Every lesson costs its XP and counts toward their level.
+  // Master of the Schools for the outer rings, Fizzwick for Cleanse, at Wrenford; Essyllt at Elfhome for Cleanse
+  // and Water; Anvilmoot's runesmith for the hide and Earth): any lesson they're allowed, paid for, taken there. Every lesson costs its XP and counts toward their level.
   const STUDY_DAYS = 7;
   const STUDY_REAL_MS = 24 * 60 * 60 * 1000;
   // what a teacher charges (placeholders): a lesson on their path, and one off it (the high price)
@@ -953,7 +961,10 @@
     return m.elems.includes(o.id);
   }
   // can it be learnt now: built, not barred, not known already
+  // abilities only a quest teaches, never a lesson: Wil / Nell's Clemency's Tide (The Slow Way)
+  const QUEST_SIGS = ['clemency'];
   function lessonOk(al, o) {
+    if (o.kind === 'sig' && QUEST_SIGS.includes(o.id)) return false;
     if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
     if (o.kind === 'elem' && bannedFor(al).includes(o.id)) return false;
     if (o.kind === 'rings' && ((COMP_KITS[al.key] || {}).maxRings || 3) < 3) return false;
@@ -994,16 +1005,125 @@
     if (o.kind === 'rings') return 'the outer rings';
     return upFirst(o.id) + ' magic';
   }
-  // set off to study: the XP is spent now, the lesson's learnt when they're done
-  function startStudy(al, o, at, by, fee) {
-    if (fee) purse -= fee;
-    al.xp = (al.xp || 0) - nextLesson(al);
-    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+  // ── Reliability (step 5, docs/companion-growth-design.md): how sure a companion's cast is. Their level,
+  // their preferred elements (+8% in them, −5% in any other element) and their mastery of that spell (Fresh
+  // −10%, Practised 0, Drilled +5%, Mastered +10%) add to the ring's odds (LEAD in js/field_battle.js), led or
+  // trusted alike. A spell is an element's magic, a signature, the hide or Cleanse. The kit's spells start
+  // Practised, a new lesson Fresh; casts in won fights against foes at their level or above move a spell on to
+  // Drilled (MASTERY_USES), and only drilling at home reaches Mastered.
+  const COMP_PREFER = { sylvara: ['earth', 'air'], durin: ['earth'], thessaly: ['arcane', 'water'] };
+  const preferOf = al => COMP_PREFER[al.key] || ((compMagic(al) || {}).elems || []).slice(0, 1); // Wil / Nell: their own
+  const MASTERY = ['Fresh', 'Practised', 'Drilled', 'Mastered'];
+  const MASTERY_USES = [4, 8]; // casts that count, to go Fresh → Practised and Practised → Drilled
+  const PREFER_DAYS = 5; // a lesson in a preferred element takes five days, not seven
+  const DRILL = { days: 3, realMs: 6 * 60 * 60 * 1000 }; // drilling one spell at home: no XP, a step of mastery
+  function knownSpells(al) {
+    const m = compMagic(al);
+    if (!m) return [];
+    return m.elems
+      .map(e => 'elem:' + e)
+      .concat(
+        m.sigs.map(id => 'sig:' + id),
+        m.skin ? ['skin'] : [],
+        m.cleanse ? ['cleanse'] : []
+      );
+  }
+  // each known spell's mastery, {lv, n}: made the first time it's asked for, everything known so far Practised
+  function masteryOf(al) {
+    const m = compMagic(al);
+    if (!m) return {};
+    if (!m.mastery) {
+      m.mastery = {};
+      // a kit's own preferred elements start Practised, everything else Fresh: room to grow
+      const pref = preferOf(al);
+      knownSpells(al).forEach(
+        k => (m.mastery[k] = { lv: pref.includes(k.slice(5)) && k.startsWith('elem:') ? 1 : 0, n: 0 })
+      );
+    }
+    return m.mastery;
+  }
+  const masteryLv = (al, k) => (masteryOf(al)[k] || { lv: 1 }).lv;
+  function spellName(al, k) {
+    if (k.startsWith('elem:')) return upFirst(k.slice(5)) + ' magic';
+    if (k.startsWith('sig:')) return lessonName(al, { kind: 'sig', id: k.slice(4) });
+    return lessonName(al, { kind: k });
+  }
+  // what the battlescape needs to roll a companion's casts: their preferred elements and each spell's mastery
+  function reliability(al) {
+    if (!growsByLessons(al) || !compMagic(al)) return null;
+    const lv = {};
+    knownSpells(al).forEach(k => (lv[k] = masteryLv(al, k)));
+    return { ck: al.key, prefer: preferOf(al), mastery: lv };
+  }
+  // casts that counted in a won fight (FieldBattle's res.uses): a step of mastery when there are enough
+  function addUses(al, uses) {
+    if (!uses) return;
+    const M = masteryOf(al);
+    for (const k in uses) {
+      const e = M[k];
+      if (!e || e.lv >= 2) continue;
+      e.n += uses[k];
+      while (e.lv < 2 && e.n >= MASTERY_USES[e.lv]) {
+        e.n -= MASTERY_USES[e.lv];
+        e.lv++;
+        toast(`${al.name}'s ${spellName(al, k)} is ${MASTERY[e.lv]} now.`);
+      }
+    }
+  }
+  // leave the party for a while (a lesson, a teacher's week, drilling): wait at `at` till it's done
+  function leaveToStudy(al, at) {
     allies = allies.filter(x => x !== al);
     unbelt(al);
     al.at = at;
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
+  }
+  function startDrill(al, k, at) {
+    al.study = { drill: k, from: gameMin(), real: Date.now(), days: DRILL.days, realMs: DRILL.realMs };
+    if (allies.includes(al)) leaveToStudy(al, at);
+    toast(al.name + ' drills ' + spellName(al, k) + ' at ' + HOMES[at].name + '. Back in three days.');
+    placeWaiting();
+    renderSpill();
+    save();
+  }
+  // drilling at home: any spell not Mastered yet; `at` is the home (they go there first if they're with you)
+  function drillChoices(al, at) {
+    if (al.wounded || al.study || !growsByLessons(al)) return [];
+    const ks = knownSpells(al).filter(k => masteryLv(al, k) < 3);
+    if (!ks.length) return [];
+    const go = k => ({
+      label: spellName(al, k) + ' (' + MASTERY[masteryLv(al, k)] + ')',
+      fn: () =>
+        showDialog(
+          al.name,
+          al.name +
+            ' would drill ' +
+            spellName(al, k) +
+            ' at ' +
+            HOMES[at].name +
+            ": three days there, and a few hours by your own clock. It costs no XP, and it's the only way to master a spell.",
+          [{ label: 'Go and drill it', fn: () => startDrill(al, k, at) }, { label: 'Not now' }]
+        )
+    });
+    return [
+      {
+        label: allies.includes(al) ? 'Go home and drill a spell…' : 'Drill a spell…',
+        fn: () =>
+          showDialog(
+            al.name,
+            'What should ' + al.name + ' drill? (Drilled spells land more often; Mastered, more still.)',
+            ks.map(go).concat([{ label: 'Not now' }])
+          )
+      }
+    ];
+  }
+  // set off to study: the XP is spent now, the lesson's learnt when they're done
+  function startStudy(al, o, at, by, fee) {
+    if (fee) purse -= fee;
+    al.xp = (al.xp || 0) - nextLesson(al);
+    al.study = { o, from: gameMin(), real: Date.now(), by: by || null };
+    if (o.kind === 'elem' && preferOf(al).includes(o.id)) al.study.days = PREFER_DAYS;
+    leaveToStudy(al, at);
     toast(
       al.name +
         ' goes to study ' +
@@ -1011,7 +1131,7 @@
         (by ? ' with ' + by : '') +
         ' at ' +
         HOMES[at].name +
-        '. Back in a week.'
+        (al.study.days ? '. Back in five days.' : '. Back in a week.')
     );
     placeWaiting();
     renderSpill();
@@ -1022,8 +1142,8 @@
     const S = al.study;
     if (!S) return null;
     return {
-      days: Math.max(0, Math.ceil((S.from + STUDY_DAYS * 1440 - gameMin()) / 1440)),
-      hours: Math.max(0, Math.ceil((S.real + STUDY_REAL_MS - Date.now()) / 3600000))
+      days: Math.max(0, Math.ceil((S.from + (S.days || STUDY_DAYS) * 1440 - gameMin()) / 1440)),
+      hours: Math.max(0, Math.ceil((S.real + (S.realMs || STUDY_REAL_MS) - Date.now()) / 3600000))
     };
   }
   const studyDone = al => {
@@ -1033,6 +1153,7 @@
   // what they're at: a lesson's name, or "teaching Sylvara Fire magic" for a teacher
   function studyWhat(al) {
     const S = al.study;
+    if (S.drill) return spellName(al, S.drill);
     if (!S.teach) return lessonName(al, S.o);
     const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
     return (p.name || S.teach) + ' ' + lessonName(p, S.o);
@@ -1040,7 +1161,7 @@
   function studyNote(al) {
     const L = studyLeft(al);
     if (!L) return '';
-    const verb = al.study.teach ? 'teaching ' : 'studying ';
+    const verb = al.study.drill ? 'drilling ' : al.study.teach ? 'teaching ' : 'studying ';
     if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
     return (
       upFirst(verb) +
@@ -1053,6 +1174,16 @@
   }
   // a lesson finished: they know it now, and it counts toward their level
   function finishStudy(al) {
+    if (al.study.drill) {
+      const e = masteryOf(al)[al.study.drill];
+      if (e && e.lv < 3) {
+        e.lv++;
+        e.n = 0;
+      }
+      delete al.study;
+      save();
+      return;
+    }
     if (al.study.teach) {
       // the teacher: nothing to learn, they're free to come along again
       delete al.study;
@@ -1060,7 +1191,10 @@
       return;
     }
     const o = al.study.o,
-      m = compMagic(al);
+      m = compMagic(al),
+      M = masteryOf(al); // made before the new spell is added, so it starts Fresh
+    const fresh = o.kind === 'elem' ? 'elem:' + o.id : o.kind === 'sig' ? 'sig:' + o.id : o.kind;
+    if (o.kind !== 'rings') M[fresh] = { lv: 0, n: 0 };
     if (o.kind === 'sig') m.sigs.push(o.id);
     else if (o.kind === 'skin') m.skin = true;
     else if (o.kind === 'cleanse') m.cleanse = true;
@@ -1150,7 +1284,7 @@
   function teachEachOther(al, t, o) {
     const home = homesOf(al)[0];
     startStudy(al, o, home, t.name);
-    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real };
+    t.study = { teach: al.key, o, from: al.study.from, real: al.study.real, days: al.study.days };
     allies = allies.filter(x => x !== t);
     unbelt(t);
     t.at = home;
@@ -1192,20 +1326,44 @@
       }
     ];
   }
-  // a teacher's offer (api.teachChoices): what they teach (an element, the outer rings or Cleanse) to each
-  // companion with you who's ready, allowed and doesn't know it
+  // a teacher's offer (api.teachChoices): what they teach to each companion with you who's ready, allowed and
+  // doesn't know it. `t`: {who, elem | rings | cleanse | skin, or teaches: [{kind, id}…], at: a HOMES key where
+  // the lesson's taken, default Wrenford}. Essyllt teaches at Elfhome, Anvilmoot's runesmith at Anvilmoot.
   function teachChoices(t) {
-    const o = t.elem ? { kind: 'elem', id: t.elem } : t.rings ? { kind: 'rings' } : { kind: 'cleanse' };
-    return allies
-      .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
-      .map(al => {
-        const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
-        return {
-          label: 'Teach ' + al.name + ' ' + lessonName(al, o) + ' (' + Money.short(fee) + ')',
-          disabled: purse < fee,
-          fn: () => startStudy(al, o, 'wrenford', t.who, fee)
-        };
-      });
+    const list = t.teaches
+      ? t.teaches
+      : [
+          t.elem
+            ? { kind: 'elem', id: t.elem }
+            : t.rings
+              ? { kind: 'rings' }
+              : t.skin
+                ? { kind: 'skin' }
+                : { kind: 'cleanse' }
+        ];
+    const at = HOMES[t.at] ? t.at : 'wrenford',
+      out = [];
+    list.forEach(o =>
+      allies
+        .filter(al => readyToLearn(al) && !al.wounded && lessonOk(al, o))
+        .forEach(al => {
+          const fee = onPath(al, o) ? TEACH_FEE.path() : TEACH_FEE.off();
+          out.push({
+            label:
+              'Teach ' +
+              al.name +
+              ' ' +
+              lessonName(al, o) +
+              (onPath(al, o) ? ' ★' : '') +
+              ' (' +
+              Money.short(fee) +
+              ')',
+            disabled: purse < fee,
+            fn: () => startStudy(al, o, at, t.who, fee)
+          });
+        })
+    );
+    return out;
   }
   // ── Regard (step 6, js/companion_talk.js): what each companion thinks of you, −5..5, moved by your big
   // choices (a tag: 'zeal', 'mercy', a deed, 'heart_<kind>', 'gilden_<house>'). Only those in your party
@@ -1624,10 +1782,14 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
-      ch.concat(comp ? lessonChoices(al).concat(learnFromChoices(al)) : [], [{ label: 'Walk on' }])
+      ch.concat(
+        comp ? lessonChoices(al).concat(learnFromChoices(al), drillChoices(al, homesOf(al)[0])) : [],
+        [{ label: 'Walk on' }]
+      )
     );
   }
   let found = new Set(),
@@ -3221,7 +3383,7 @@
       // the strongest foe's level (a hired wizard counts as a Veteran)
       const ours = (res.units.find(u => u.tag && u.tag.startsWith('ally:')) || {}).team;
       const foes = res.units.filter(u => u.team !== ours);
-      growAllies(fought, foes.length ? Math.max(...foes.map(u => u.level || 0)) : 0);
+      growAllies(fought, foes.length ? Math.max(...foes.map(u => u.level || 0)) : 0, res.uses);
       if (fought.length) banterNudge('fight');
     }
   }
@@ -3239,6 +3401,7 @@
         grow: isCompanion(al) ? al.level || 0 : 0,
         comp: isCompanion(al),
         lead: isCompanion(al) && !!leading[al.key],
+        rel: isCompanion(al) ? reliability(al) : null, // how sure their casts are (LEAD in js/field_battle.js)
         team: 'A',
         tx: me.tx - 1,
         ty: me.ty + (i ? 1 : -1),
@@ -3677,6 +3840,7 @@
     tutorRooms: "Up Staircase III (Dr Penhallow's rooms)",
     wenna: "Knock at Wenna's Bakehouse",
     lamplighter: "Knock at the Lamplighter's House",
+    pennywater: "Mrs Ottery's Lodgings",
     thaneHall: 'Enter the Great Gate'
   };
   // Corvanthe: its sectors, its inner districts and their rooms (a room's map has `city`)
@@ -3728,6 +3892,13 @@
         const f = { inn: 'wrenInn', library: 'remnant', lab: 'lab' }[o.lore];
         if (f) fixed[o.id] = f;
       }
+    if (MAP.id === 'drowned_quarter') {
+      // Mrs Ottery's lodgings on Pennywater Row, by the old harbour: the house nearest the lower jetty
+      // (The Slow Way, js/explore_clemency.js)
+      const j = objs.filter(o => /^jetty/.test(o.kind)).sort((a, b) => b.y - a.y)[0],
+        h = j && nearestTo(j.x, j.y, o => /^house/.test(o.kind));
+      if (h) fixed[h.id] = 'pennywater';
+    }
     if (MAP.id === 'gloamside') {
       const sp = MAP.spawns.west || [0, 0],
         l = nearestTo(sp[0], sp[1], o => /^house/.test(o.kind));
@@ -4384,6 +4555,11 @@
       n.y = y;
       if (scale != null) n.scale = scale;
     },
+    // a person's look on the map: { shimmer, alpha, flip } (Clemency's Echo walking home)
+    npcSet: (role, o) => {
+      const n = npcs.find(q => q.role === role && !q.gone);
+      if (n) Object.assign(n, o);
+    },
     potions: () => allPotions(),
     // the Laboratory's bench (js/explore_lab.js): spill of one element, items, the casting difficulty
     spillOf: e => spill[e] || 0,
@@ -4478,6 +4654,45 @@
     },
     guardMaxOf: key => guardMax({ key }),
     // does a companion know this lesson? ('skin', 'cleanse', 'elem:<element>' or a spell's id)
+    // how many lessons a companion has had (The Slow Way opens at three, js/explore_clemency.js)
+    compLessons: key => {
+      const a = allies.concat(waiting).find(x => x.key === key);
+      return a ? compMagic(a).lessons || 0 : 0;
+    },
+    // a spell a quest teaches outright (Clemency's Tide): no lesson, no week away; its path step is done
+    questSig: (key, id) => {
+      const al = allies.concat(waiting).find(x => x.key === key);
+      if (!al) return false;
+      const m = compMagic(al);
+      if (m.sigs.includes(id)) return true;
+      masteryOf(al)['sig:' + id] = { lv: 0, n: 0 };
+      m.sigs.push(id);
+      const P = PATHS[al.key] || [];
+      m.path = m.path || [];
+      const i = P.findIndex((st, j) => !m.path.includes(j) && st.includes(id));
+      if (i >= 0) m.path.push(i);
+      save();
+      return true;
+    },
+    // a walk along the streets between two points (outdoors), as the crews walk: a list of points, or null
+    route: (x0, y0, x1, y1) => {
+      if (!MAP || MAP.interior) return null;
+      roadsOf();
+      if (!roadList.length) return null;
+      const near = (x, y) =>
+        roadList.reduce(
+          (b, c) => {
+            const d = Math.hypot((c % COLS) * T + T / 2 - x, Math.floor(c / COLS) * T + T / 2 - y);
+            return d < b.d ? { c, d } : b;
+          },
+          { c: roadList[0], d: Infinity }
+        ).c;
+      const a = near(x0, y0),
+        b = near(x1, y1),
+        path = roadPath(a, b);
+      if (!path) return null;
+      return [{ x: (a % COLS) * T + T / 2, y: Math.floor(a / COLS) * T + T / 2 }].concat(path);
+    },
     compKnows: (key, id) => {
       const a = allies.concat(waiting).find(x => x.key === key),
         m = a && compMagic(a);
@@ -5609,7 +5824,8 @@
               )
           },
           // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
-          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : [])
+          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
+          ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
         ]
       );
       return;
@@ -5675,7 +5891,9 @@
       ctx.filter = 'saturate(0.5) brightness(0.85)';
       ctx.scale(-1, 0.8);
     } // slumped, facing in
-    else if (NPC_SPRITE[n.role]) ctx.globalAlpha = 0.9 + 0.1 * Math.sin(t / 200); // named Echoes shimmer; people don't
+    else if (NPC_SPRITE[n.role] || n.shimmer) ctx.globalAlpha = 0.9 + 0.1 * Math.sin(t / 200); // named Echoes shimmer; people don't
+    if (n.alpha != null) ctx.globalAlpha *= Math.max(0, Math.min(1, n.alpha)); // fading (Clemency's Echo)
+    if (n.flip) ctx.scale(-1, 1); // facing left
     if (sheet) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
@@ -6133,6 +6351,18 @@
     h +=
       `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
       `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;
+    // a companion's spells and how sure each is (Reliability): pips for mastery, ★ a preferred element
+    if (al && growsByLessons(al) && compMagic(al)) {
+      const pref = preferOf(al);
+      h +=
+        `<div class="iv-lab"><span>Spells</span><em>●○○ Practised · ●●○ Drilled · ●●● Mastered · ★ preferred</em></div>` +
+        `<div class="iv-spells">${knownSpells(al)
+          .map(k => {
+            const lv = masteryLv(al, k);
+            return `<span title="${MASTERY[lv]}">${esc(spellName(al, k))}${k.startsWith('elem:') && pref.includes(k.slice(5)) ? ' ★' : ''} <i>${lv ? '●'.repeat(lv) + '○'.repeat(3 - lv) : 'fresh'}</i></span>`;
+          })
+          .join('')}</div>`;
+    }
     // the picked-up item's card
     const id = itemAt(invSel);
     if (id) {
@@ -6740,6 +6970,7 @@
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
+        if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
       }
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
@@ -9204,6 +9435,7 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
+    if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
       Year.tick(folkApi);
@@ -10265,7 +10497,10 @@
     const tb = document.getElementById('btn-test'),
       tp = document.getElementById('title-test');
     if (tb) {
-      const dev = String(profileNow().name || '').trim().toLowerCase() === TEST_PROFILE;
+      const dev =
+        String(profileNow().name || '')
+          .trim()
+          .toLowerCase() === TEST_PROFILE;
       tb.hidden = !dev;
       if (!dev && tp) {
         tp.hidden = true;
@@ -10495,6 +10730,8 @@
     _deeds: () => deeds,
     _regard: () => regard, // companions' regard (tests)
     // lessons (tests): XP to a companion; _study(key) ends a study now
+    // The Slow Way: jump to a stage (js/explore_clemency.js)
+    _clem: n => window.ClemencyQuest && ClemencyQuest._stage(folkApi, n),
     _xp: (key, n) => {
       const a = allies.concat(waiting).find(x => x.key === key);
       if (a) giveXp(a, n);

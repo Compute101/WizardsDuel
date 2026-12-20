@@ -3847,6 +3847,7 @@ function battleLoop(ts) {
   tickBoulders();
   tickStorms();
   tickElemFx();
+  tickTideFx();
   tickCounterArcs();
   tickParts();
   tickFloats();
@@ -6868,6 +6869,7 @@ function needsTarget(who, action) {
   if (action.skin) return false;
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return action.cat === 'damage' || action.cat === 'dispel';
+  if (sp.el.kind === 'tide') return !action.ally; // Clemency's Tide on a friend aims at no foe
   return (
     sp.el.kind === 'strike' || sp.el.kind === 'curse' || !!(sp.el.action && sp.el.action.type === 'siphon')
   );
@@ -8133,8 +8135,9 @@ const kidCast = () => !!(exploreFight && exploreFight.easy);
 // whether it lands, and how well (fieldHooks.ledCast → {ok, tier}, or null for a caster who weaves it
 // themselves). A lower ring than asked is a spell partly woven (mgLanded, read by mgTakeTier); `whole`: a
 // spell with no lower ring (a skin) lands whole or not at all.
-function ledCast(who, tier, commit, whole) {
-  const r = fieldHooks && fieldHooks.ledCast ? fieldHooks.ledCast(who, tier || 2) : null;
+// `info`: the spell's element and mastery key ({elem, mk}), for a companion's odds (castChance there).
+function ledCast(who, tier, commit, whole, info) {
+  const r = fieldHooks && fieldHooks.ledCast ? fieldHooks.ledCast(who, tier || 2, info) : null;
   if (!r) return false;
   const ok = !!r.ok && (!whole || r.tier >= (tier || 2));
   mgLanded = ok && !whole && r.tier < tier ? r.tier : null;
@@ -9470,7 +9473,7 @@ function castSkin() {
   gs.busy = true;
   const done = ok =>
     chooseTarget(who, { type: 'el', cat: 'protect', skin: true, elem: 'earth', tier: 1, ok });
-  if (ledCast(who, SKIN_MG_TIER, done, true)) return;
+  if (ledCast(who, SKIN_MG_TIER, done, true, { mk: 'skin' })) return;
   if (kidCast()) done(true);
   else launchBuffTileMatch(spell, 'stoneskin', who, done);
 }
@@ -9571,7 +9574,8 @@ function castElemental(cat, elemId, tier, self) {
   };
   const commit = ok => chooseTarget(who, { type: 'el', cat, elem: elemId, tier: mgTakeTier(tier), self, ok });
   gs.busy = true;
-  if (ledCast(who, tier, commit)) return;
+  const info = self ? (cat === 'dispel' ? { mk: 'cleanse' } : {}) : { elem: elemId, mk: 'elem:' + elemId };
+  if (ledCast(who, tier, commit, false, info)) return;
   if (kidCast()) commit(true);
   else if (cat === 'protect') launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
   else if (cat === 'dispel') launchDispelPattern(spell, commit);
@@ -9618,6 +9622,19 @@ function chooseTarget(who, action) {
     commitPick(who, action);
   };
   if (action.self) done(who);
+  else if (action.ok && isTide(who, action))
+    // either way: a friend (yourself included) to wash clean and ward, or a foe to knock back
+    showTargetPicker(
+      who,
+      [who].concat(alliesOf(who), foes),
+      t => {
+        if (t === who || seatTeam(t) === seatTeam(who)) {
+          action.ally = t;
+          done(foes[0]);
+        } else done(t);
+      },
+      'Who does the tide wash over?'
+    );
   else if (action.ok && canShareProtection(who, action) && alliesOf(who).length)
     showTargetPicker(
       who,
@@ -9708,7 +9725,7 @@ function castSignature(id, tier) {
     element: elemId,
     col: e.col,
     tier,
-    glyphs: el.kind === 'strike' ? ELEM_GLYPHS[elemId] : undefined
+    glyphs: el.kind === 'strike' || el.kind === 'tide' ? ELEM_GLYPHS[elemId] : undefined
   };
   const cast = call => {
     const commit = ok =>
@@ -9719,8 +9736,10 @@ function castSignature(id, tier) {
           call ? { call } : {}
         )
       );
-    if (ledCast(who, tier, commit)) return;
+    if (ledCast(who, tier, commit, false, { elem: elemId, mk: 'sig:' + id })) return;
     if (kidCast()) commit(true);
+    else if (el.kind === 'tide')
+      ELEM_MINIGAME.water(spell, commit); // Clemency's Tide: the Tide of Runes
     else if (el.cat === 'dispel') launchDispelPattern(spell, commit);
     else if (el.kind === 'strike') ELEM_MINIGAME[elemId](spell, commit);
     else launchBuffTileMatch(spell, ELEM_WARD_THEME[elemId], who, ok => commit(ok));
@@ -10282,6 +10301,138 @@ function executeSpellfist(who, sp, el, tgt, cb) {
   });
   combatTimeout(cb, 1100);
 }
+// Clemency's Tide (Wil / Nell Ashby's, learnt from their sister's Echo in The Slow Way): a Dispel-wheel
+// ability that goes either way. On a friend (`action.ally`, or the caster) it washes off curses (as a
+// Cleanse of its ring) and raises a Water ward; on a foe it's a Water strike that always leaves them
+// Drenched and, on the battlescape, knocks them back a tile (fieldHooks.knock). Clemency's Echo rises
+// beside the caster as it's cast (spawnClemency), so you can see it's her.
+function isTide(who, action) {
+  const sp = action && action.sig && sigById(who, action.sig);
+  return !!(sp && sp.el.kind === 'tide');
+}
+function executeTide(who, sp, el, action, cb) {
+  gs[who].lastElem = 'water';
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '🌊 ' + sigName(sp), '#7fd8ff', 14);
+  const friend = action.ally && gs[action.ally] && !gs[action.ally].out ? action.ally : null;
+  spawnClemency(who, friend || action.target, () => {
+    if (friend) {
+      elemCleanse(friend, el.tier >= 3, el.tier);
+      raiseWard(friend, 'water', el.ward, 0, false, sp.id);
+      vfxFountain(seatX(friend), wizMidY(friend), ['#7fd8ff', '#e8fbff'], 12);
+      combatTimeout(cb, 700);
+      return;
+    }
+    const tgt = action.target;
+    if (!gs[tgt] || gs[tgt].out) {
+      combatTimeout(cb, 500);
+      return;
+    }
+    const dmg = previewStrikeDmg(who, 'water', el.power);
+    spawnWave(who, tgt, dmg, () => {
+      elemStrike(who, [tgt], { elem: 'water', tier: el.tier, power: el.power, name: sigName(sp) });
+      const ts = gs[tgt];
+      if (ts && !ts.out && ts.hp > 0) {
+        if (!effectsOf(ts, 'drenched').length)
+          addEffect(
+            tgt,
+            {
+              id: 'drenched',
+              type: 'drenched',
+              kind: 'curse',
+              name: 'Drenched',
+              icon: '💧',
+              rounds: DRENCH.rounds
+            },
+            who
+          );
+        if (fieldHooks && fieldHooks.knock) fieldHooks.knock(who, tgt);
+      }
+      combatTimeout(cb, 600);
+    });
+  });
+}
+// Clemency's Echo, a girl of water in a gown, rises out of a pool beside the caster, lifts her hands
+// towards whoever the tide is for, then sinks back into it. `cb` fires as she lifts her hands.
+const CLEMENCY_IMG = new Image();
+CLEMENCY_IMG.src = 'sprites/echoes/clemency.png';
+const CLEM_RISE_MS = 650,
+  CLEM_HOLD_MS = 500,
+  CLEM_FADE_MS = 700;
+function spawnClemency(who, toward, cb) {
+  if (simMode) {
+    if (cb) cb();
+    return;
+  }
+  gs.tideFx = gs.tideFx || [];
+  const h = wizSize(who) * 0.95,
+    x0 = seatX(who),
+    feet = wizFeetY(),
+    tx = toward != null && toward !== who ? seatX(toward) : x0 + 1,
+    dir = tx >= x0 ? 1 : -1;
+  anim(who, 'cast', CLEM_RISE_MS + CLEM_HOLD_MS);
+  gs.tideFx.push({ x: x0 + dir * h * 0.42, feet, h, dir, start: Date.now(), cb, fired: false });
+}
+function tickTideFx() {
+  const now = Date.now(),
+    life = CLEM_RISE_MS + CLEM_HOLD_MS + CLEM_FADE_MS;
+  gs.tideFx = (gs.tideFx || []).filter(f => !f.fired || now - f.start < life);
+  gs.tideFx.forEach(f => {
+    const age = now - f.start;
+    if (!f.fired && age >= CLEM_RISE_MS) {
+      f.fired = true;
+      if (f.cb) f.cb();
+    }
+    const rise = Math.min(1, age / CLEM_RISE_MS),
+      fade =
+        age > CLEM_RISE_MS + CLEM_HOLD_MS
+          ? Math.min(1, (age - CLEM_RISE_MS - CLEM_HOLD_MS) / CLEM_FADE_MS)
+          : 0,
+      a = Math.max(0, Math.min(1, rise * 1.4) * (1 - fade)),
+      pool = f.h * 0.38;
+    bx.save();
+    // the pool she rises from
+    bx.globalAlpha = 0.55 * (1 - fade);
+    const g = bx.createRadialGradient(f.x, f.feet, 2, f.x, f.feet, pool);
+    g.addColorStop(0, 'rgba(190,240,255,0.9)');
+    g.addColorStop(1, 'rgba(60,150,220,0)');
+    bx.fillStyle = g;
+    bx.beginPath();
+    bx.ellipse(f.x, f.feet, pool, pool * 0.28, 0, 0, Math.PI * 2);
+    bx.fill();
+    // ripples
+    bx.strokeStyle = 'rgba(200,245,255,0.7)';
+    bx.lineWidth = 1.5;
+    for (let i = 0; i < 2; i++) {
+      const k = ((age / 900 + i * 0.5) % 1) * (1 - fade);
+      bx.globalAlpha = 0.6 * (1 - k) * (1 - fade);
+      bx.beginPath();
+      bx.ellipse(f.x, f.feet, pool * (0.4 + k), pool * (0.4 + k) * 0.28, 0, 0, Math.PI * 2);
+      bx.stroke();
+    }
+    // Clemency: risen to her full height, then sinking back as she fades
+    const shown = f.h * (fade ? 1 - fade * 0.6 : rise),
+      top = f.feet - shown;
+    bx.globalAlpha = a * 0.92;
+    bx.beginPath();
+    bx.rect(f.x - f.h, top - 4, f.h * 2, shown + 4);
+    bx.clip();
+    if (CLEMENCY_IMG.complete && CLEMENCY_IMG.naturalWidth) {
+      const w = (f.h * CLEMENCY_IMG.naturalWidth) / CLEMENCY_IMG.naturalHeight;
+      bx.translate(f.x, 0);
+      bx.scale(f.dir, 1);
+      bx.drawImage(CLEMENCY_IMG, -w / 2, top, w, f.h);
+    } else {
+      bx.fillStyle = 'rgba(140,215,255,0.8)';
+      bx.beginPath();
+      bx.ellipse(f.x, f.feet - shown / 2, f.h * 0.16, shown / 2, 0, 0, Math.PI * 2);
+      bx.fill();
+    }
+    bx.restore();
+    // drips falling from her as she rises
+    if (!fade && Math.random() < 0.4)
+      spawnParts(f.x + (Math.random() - 0.5) * f.h * 0.3, top + Math.random() * shown, '#9fe4ff', 1);
+  });
+}
 function executeWheel(who, action, cb) {
   const st = gs[who],
     x = seatX(who),
@@ -10387,6 +10538,10 @@ function executeSignature(who, sp, action, cb) {
     Object.assign({ id: sp.id, name: sigName(sp), icon: sigIcon(sp), tier: el.tier }, el.effect, overrides);
   if (el.spellfist) {
     executeSpellfist(who, sp, el, tgt, cb);
+    return;
+  }
+  if (el.kind === 'tide') {
+    executeTide(who, sp, el, action, cb);
     return;
   }
   if (el.kind === 'strike') {
@@ -12461,7 +12616,36 @@ function elemAIChoose(who) {
   if (drink) return drink;
   if (isFighter(who)) return fighterAIChoose(who);
   aiSetStance(who);
-  return aiMaybeTargetMinion(who, elemAIChooseCore(who));
+  return aiTide(who, aiMaybeTargetMinion(who, elemAIChooseCore(who)));
+}
+// Clemency's Tide (Wil / Nell's): a cursed friend (themselves included) gets washed clean and warded,
+// most often when the pick was a Cleanse anyway or two curses are on; otherwise it stays a strike
+const AI_TIDE = { friend: 0.6, cleanseSwap: 0.9 };
+function aiTide(who, pick) {
+  const sp = sigSpells(who, 'dispel').find(s => s.el.kind === 'tide');
+  if (!sp || !elemCanPick(who, 'dispel')) return pick;
+  const tier = [3, 2, 1].find(t => !sigBlocked(who, sp, t));
+  if (!tier) return pick;
+  const friends = [who].concat(alliesOf(who)).filter(w => gs[w] && !gs[w].out);
+  const worst = friends
+    .map(w => ({ w, n: cursesOf(gs[w]).length }))
+    .filter(f => f.n > 0)
+    .sort((a, b) => b.n - a.n)[0];
+  if (!worst) return pick;
+  const wasCleanse = pick && pick.cat === 'dispel' && pick.self;
+  const odds = wasCleanse ? AI_TIDE.cleanseSwap : worst.n >= 2 ? AI_TIDE.friend : AI_TIDE.friend / 3;
+  if (_rng() >= odds) return pick;
+  const foe = weakestFoe(who) || foesOf(who)[0];
+  return {
+    type: 'el',
+    cat: 'dispel',
+    elem: 'water',
+    tier,
+    sig: sp.id,
+    ally: worst.w,
+    target: foe,
+    ok: pick && pick.ok != null && !pick.act ? pick.ok : _rng() < 0.9
+  };
 }
 function elemAIChooseCore(who) {
   // Several foes aimed at me last round: hit back at the weakest of them, and turtle
@@ -13419,6 +13603,7 @@ function resetTrainingRound(knockedOut) {
     gs.boulders = [];
     gs.storms = [];
     gs.elemFx = [];
+    gs.tideFx = [];
     gs.counterArcs = [];
     gs.quake = null;
     gs.pending = {};
@@ -18895,6 +19080,7 @@ function simMatch(k1, k2, ai) {
     gs.boulders = [];
     gs.storms = [];
     gs.elemFx = [];
+    gs.tideFx = [];
     gs.counterArcs = [];
     gs.quake = null;
   }
@@ -18950,6 +19136,7 @@ function simSurvival(wizKey, ai) {
         gs.boulders = [];
         gs.storms = [];
         gs.elemFx = [];
+        gs.tideFx = [];
         gs.counterArcs = [];
         gs.quake = null;
       }
@@ -19009,6 +19196,7 @@ function simMatchN(seats, ai) {
       gs.boulders = [];
       gs.storms = [];
       gs.elemFx = [];
+      gs.tideFx = [];
       gs.counterArcs = [];
       gs.quake = null;
     }

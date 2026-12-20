@@ -760,14 +760,14 @@
     api.save();
     const tell = () =>
       api.toast(
-      msg +
-        ' Take it to ' +
-        lect(el).who +
-        ' (' +
-        DONS[el].stair +
-        ', ' +
-        COLLEGES[DONS[el].college].name +
-        ').'
+        msg +
+          ' Take it to ' +
+          lect(el).who +
+          ' (' +
+          DONS[el].stair +
+          ', ' +
+          COLLEGES[DONS[el].college].name +
+          ').'
       );
     // the hard ones get a cutscene first (js/explore_errand_scenes.js); the quest is already done
     const SC = window.ExploreErrandScenes;
@@ -1304,6 +1304,9 @@
     if (!graduated(api)) return;
     const id = api.mapId() || '',
       q = Q(api);
+    // The Slow Way sends you to her for Clemency's borrowing (js/explore_clemency.js)
+    const clem = window.ClemencyQuest && ClemencyQuest.wantsImelda(api);
+    if (clem && libraryHere(api) && !((q.dons || {}).arcane || {}).q) PLACE.arcane(api);
     for (const el of Object.keys(ERRANDS)) {
       const R = ERRANDS[el],
         st = q.dons && q.dons[el];
@@ -1552,6 +1555,9 @@
     const st = ST(api, 'arcane'),
       t = title(n, api);
     const say = (x, ch) => api.dialog(t, x, ch || []);
+    // The Slow Way: Clemency Ashby's last borrowing (js/explore_clemency.js) comes first
+    if (window.ClemencyQuest && ClemencyQuest.imelda(api, t, !!(st && (st.q === 'got' || st.q === 'done'))))
+      return true;
     if (!st || st.q !== 'on') {
       const lines = [
         'Imelda Lisle is reading by lamplight, a pencil behind each ear. "Shh. No, it\'s fine. Nobody else comes. You may shush me instead, if you like."',

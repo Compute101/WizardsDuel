@@ -6490,6 +6490,25 @@ body.fb-on #puzzle-screen.active {
   background: #7a5a1e;
   color: #f4e3b5;
 }
+#explore-screen .iv-spells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+#explore-screen .iv-spells span {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: rgba(60, 40, 18, 0.55);
+  border: 1px solid #6a4a22;
+  color: #f4e3b5;
+}
+#explore-screen .iv-spells i {
+  font-style: normal;
+  color: #e8c25a;
+  letter-spacing: 1px;
+}
 #explore-screen .iv-dress {
   font-size: 11px;
   padding: 2px 9px;
