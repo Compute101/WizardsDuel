@@ -6970,3 +6970,112 @@ body.fb-on #puzzle-screen.active {
 #arena-overlay .ar-empty {
   color: #b08868;
 }
+/* The Arena's Pit (step 2): betting and the respect ladder */
+#arena-overlay .ar-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+#arena-overlay .ar-tab.on {
+  background: #6a1e14;
+  border-color: #e8a23a;
+  font-weight: bold;
+}
+#arena-overlay .ar-pitbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #5a2a1a;
+  border-radius: 8px;
+}
+#arena-overlay #ar-pitmsg {
+  margin: 8px 2px;
+  min-height: 22px;
+}
+#arena-overlay .ar-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  #arena-overlay .ar-cols {
+    grid-template-columns: 1fr;
+  }
+}
+#arena-overlay .ar-rung,
+#arena-overlay .ar-bout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid #4a2416;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#arena-overlay .ar-rung.won {
+  border-color: #7a6a30;
+}
+#arena-overlay .ar-rung.next {
+  border-color: #e8a23a;
+  box-shadow: 0 0 8px rgba(232, 162, 58, 0.35);
+}
+#arena-overlay .ar-rung i {
+  color: #d8b890;
+  font-size: 13px;
+}
+#arena-overlay .ar-bout {
+  flex-direction: column;
+  align-items: stretch;
+}
+#arena-overlay .ar-bact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+#arena-overlay .ar-stakes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  margin-right: 8px;
+  font-size: 13px;
+}
+#arena-overlay .ar-stakes button {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+#arena-overlay button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#arena-overlay .ar-odds {
+  color: #f0c060;
+  font-size: 12px;
+}
+#arena-overlay .ar-bet {
+  color: #9fe07a;
+  font-size: 12px;
+}
+#arena-overlay .ar-vs2 {
+  color: #b08868;
+  margin: 0 4px;
+}
+#arena-overlay .ar-done {
+  color: #f0c060;
+  font-weight: bold;
+}
+#arena-overlay .ar-locked {
+  opacity: 0.6;
+}
+#arena-overlay .ar-rec {
+  color: #b08868;
+  font-size: 12px;
+}

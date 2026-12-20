@@ -17,13 +17,13 @@ People (names are placeholders): **Tugg'rurr the Pit-Mother** runs the pit and t
 free (like Canon Marrow in Wrenford), so wounds never carry out of the Arena. **Haxx'rikk'xarr, the Red Tusk**
 is the champion: beat his warband and he can join you as a companion.
 
-## The minigame (planned, step 2)
+## The minigame
 
 - **Bet** on other people's bouts with Yuxx'pukk (odds from the sim, `simMatchN`).
 - **Compete** yourself, climbing a ladder of bouts for **respect** (the pit's standing); enough respect earns
   a bout against the champion's warband; beating it offers the Red Tusk as a companion.
 - The healer mends you fully after every bout.
-- A walkable pit map (sheet 51) and a `bt_pit` battle map for fights on the battlescape.
+- A walkable pit map (sheet 51) and a `bt_pit` battle map for fights on the battlescape (not built yet).
 
 ## As built (step 1: the test builder)
 
@@ -50,9 +50,51 @@ pit-warrior, a blood-caller (a war-shaman wizard of the old ways, still to write
 `backgrounds/arena.jpg` and tileset sheet 51. When figures arrive, a cutter puts them in `sprites/arena/` and
 the fighters' `sprite` / `face` move to them.
 
+## As built (step 2: the Pit, betting and the respect ladder)
+
+The Arena opens on a **🪓 The Pit** tab (the test builder is the **🧪 Test bouts** tab). Standalone for now,
+like the Forest and the Delve before they joined Explore: its own purse and respect in `wd-arena-pit`
+(`pitLoad` / `pitSave`), money in pennies through `Money`, starting with two shillings (`START_PURSE`). You
+pick which roster wizard steps into the sand; respect and purse are yours, not the wizard's.
+
+- **The book** (Yuxx'pukk): a card of three bouts between strangers (`randomBout`: a roster wizard against
+  another wizard 30% of the time, else against one of `BOOK_BOUTS`, the Xangar groups the ladder's tuning
+  found close; a wizard against one or two plain Xangar priced 1.1× against 11×, not worth a bet).
+  **Odds** (`priceBout`): side A's chance from the ledger's bouts of that matchup topped up to `ODDS_SIMS` (16)
+  fresh sims, with a little doubt either way (+1 / +2), clamped 8–92%, paying `HOUSE` (0.88) of the fair
+  price, at least 1.1×. Stakes 3d, 6d, a shilling, five shillings, a crown (`STAKES`, not more than your
+  purse), one bet a bout. Each bout is **👁 Watched** live (the AI plays both sides on the battle screen) or
+  **⚡ Settled** with one silent sim; a draw gives the stake back. Next card once every bet is settled. Every
+  bout, priced or played, goes into the test ledger too.
+- **The respect ladder** (Tugg'rurr the Pit-Mother, `LADDER`): six rungs, each a spar on the battle screen
+  (⚔ Fight, or 👁 to let the AI fight your seat). A first win pays the rung's purse and its respect and opens
+  the next; a rung fought again pays half its respect (`REFIGHT_RESPECT`) and no purse; a loss costs 1 respect
+  (`LOSS_RESPECT`). Respect tiers (`TIERS`): Grub 0, Bloodied 3, Pit-Kin 7, Red-Handed 12, Sand-Sworn 20.
+
+  | Rung | Foes | Purse | Respect | A lone wizard wins |
+  |------|------|-------|---------|--------------------|
+  | 1 First Blood | brawler | 2s | 1 | ~100% |
+  | 2 Two at Once | Elite brawler, Elite pit-warrior | 3s | 2 | 82% |
+  | 3 Berserker's Due | Elite berserker, Elite brawler | 5s | 3 | 64% |
+  | 4 Three of the Wallow | brawler, berserker, pit-warrior | 8s | 4 | 49% |
+  | 5 The Veterans' Ring | the three as Veterans | 12s | 5 | 39% |
+  | 6 The Red Tusk's Warband | Veteran Red Tusk, brawler, pit-warrior | 2c | 8 | 29% |
+
+  Win rates: 12 roster wizards, 6–8 bouts each, Normal AI both sides (December 2026). The sixth rung needs
+  `CHAMP_RESPECT` (12) as well as the fifth beaten, so a run with losses fights a rung or two again first.
+  Beating it sets `champ` (🐗 Tusk-Friend): the Red Tusk says he'll walk with you, which becomes a real
+  companion once the Pit is in Explore.
+- **The healer**: every bout is a spar (`startExploreBattle` with `spar`), and Mother Lagg'virr's line follows
+  each result (`HEAL_LINES`).
+- Tests: `Arena._pit()`, `_ladder()`, `_rungResult(r, won, first)`, `_settle(i)`, `_newCard()`.
+
+The fighter numbers were left alone: one or two Xangar at any level barely trouble a wizard, and three at once
+are a real fight, so the ladder is tuned by levels and numbers of foes.
+
 ## Next
 
 1. Fighting on the battlescape (more than four seats, via `Explore.fightAway` on `bt_pit`).
 2. Free-for-all and three-way bouts in the builder.
 3. Companions at a level, and your Explore hero, as seats.
-4. The minigame above.
+4. The Pit in Explore: a walkable pit in the Mire (sheet 51), Explore's purse, the Red Tusk as a companion,
+   bouts fought on the battlescape (`bt_pit`), your companions in your corner for later rungs.
