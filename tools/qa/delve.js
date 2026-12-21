@@ -105,6 +105,7 @@ const D = require('../../js/delve_map.js');
           t: n.dw.trade,
           out: !n.gone,
           sleep: !!n.asleep,
+          walking: !!(n.path && n.path.length),
           x: Math.round(n.x),
           y: Math.round(n.y),
           line: DelveCrew.line(n)
@@ -158,9 +159,21 @@ const D = require('../../js/delve_map.js');
   });
   await page.waitForTimeout(1500);
   await page.evaluate(() => Explore._pass(5));
-  await page.waitForTimeout(60000);
-  const c2 = await crew();
-  console.log('night: out', c2.filter(d => d.out).length, '· asleep', c2.filter(d => d.sleep).length);
+  // a layer is up to 36 Delve tiles across, over a minute's brisk walk: wait till nobody's still on the way
+  let c2;
+  for (let i = 0; i < 24; i++) {
+    await page.waitForTimeout(10000);
+    c2 = await crew();
+    if (i >= 5 && !c2.some(d => d.out && d.walking)) break;
+  }
+  console.log(
+    'night: out',
+    c2.filter(d => d.out).length,
+    '· asleep',
+    c2.filter(d => d.sleep).length,
+    '· still walking',
+    c2.filter(d => d.out && d.walking).length
+  );
   // stand by someone asleep in a bed, and look
   const bed = await page.evaluate(() => {
     const n = Explore._npcs().find(n => n.dw && n.asleep && n.dw.hasBed);

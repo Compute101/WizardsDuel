@@ -451,3 +451,13 @@ real pieces get used on the five-layer test hold, and `tools/qa/delve.js` is unc
 
 Nothing at the moment.
 
+
+**The walkable Delve, job 7 (December 2026): the QA sweep.** `node tools/qa/delve.js` over ten kept holds (the
+five from building it, the synthetic five-layer hold, and four fresh ones from `node tools/mine_sim.js 40 <seed>
+--canon <file>`, seeds 11–14): 22 layers in all, from the Topstone alone to all five. Every layer built and entered
+with no errors; every exit and spawn reachable from where you arrive, and every Delve floor tile walkable to
+(25–408 a layer, none missed); talking to the crew worked in all ten. By day 11–19 of each crew were out and
+walking (the rest on other layers); at night every dwarf out was asleep in a bed or by their work. The first run
+counted only a third to a half asleep in five holds: not a fault, the check gave them 60 s and a layer is up to 36
+Delve tiles across, over a minute's brisk walk. The check now waits until nobody is still on the way (up to 4
+minutes) and reports who is. That completes the walkable Delve.
