@@ -90,17 +90,12 @@
   };
   const ROCKS = ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'];
 
-  function build(canon, z, rects) {
-    if (!canon || z < 0 || z >= canon.layers.length) return null;
+  // the floor that's part of the hold on layer z: joined to the gate (the Topstone) or to a stair, as a Set of
+  // x + y * W. A hollow that was never broken into stays rock, and a layer nobody reached has none
+  function openOf(canon, z) {
     const W = canon.W,
       LH = canon.LH,
       top = z * canon.STRIDE;
-    const tile = (x, y) =>
-      x < 0 || y < 0 || x >= W || y >= LH
-        ? null
-        : Object.assign({ _i: x + y * W }, canon.tiles[(top + y) * W + x]);
-    // the floor that's part of the hold: joined to the gate (the Topstone) or to a stair. A hollow that was
-    // never broken into stays rock, and a layer nobody reached has no map
     const raw = (x, y) => (x < 0 || y < 0 || x >= W || y >= LH ? null : canon.tiles[(top + y) * W + x]);
     const open = new Set(),
       q = [];
@@ -129,6 +124,56 @@
         }
       }
     }
+    return open;
+  }
+  // where the crew are: by day at their trade's rooms (TRADE_ROOMS) on one layer, the miners at the faces of
+  // the deepest layers, at night in their beds (a dwarf with no bed sleeps by their work). One layer each, by
+  // day and by night (crewLayers)
+  const TRADE_ROOMS = {
+    mason: ['workshop'],
+    farmer: ['farm', 'grove'],
+    brewer: ['brewery'],
+    smith: ['forge'],
+    keeper: ['tavern', 'taproom'],
+    soldier: ['barracks'],
+    bonesetter: ['infirmary'],
+    runesmith: ['runehall'],
+    engraver: ['greathall', 'dining', 'memorial', 'tavern', 'bedroom'],
+    carpenter: ['carpentry', 'grove']
+  };
+  const layerOfIdx = (canon, c) => Math.floor(c / canon.W / canon.STRIDE);
+  function crewLayers(canon) {
+    const reached = [];
+    for (let z = 0; z < canon.layers.length; z++) if (openOf(canon, z).size) reached.push(z);
+    const roomLayers = {};
+    for (const rm of canon.rooms || []) {
+      const z = Math.floor(rm.y0 / canon.STRIDE);
+      if (reached.includes(z)) (roomLayers[rm.type] = roomLayers[rm.type] || new Set()).add(z);
+    }
+    let miners = 0;
+    return (canon.crew || []).map(d => {
+      const bed = d.bed >= 0 ? layerOfIdx(canon, d.bed) : -1;
+      let day;
+      if (d.trade === 'miner') day = reached[reached.length - 1 - (miners++ % reached.length)];
+      else {
+        const zs = [];
+        for (const t of TRADE_ROOMS[d.trade] || []) for (const z of roomLayers[t] || []) zs.push(z);
+        day = zs.includes(bed) ? bed : zs.length ? Math.min(...zs) : bed >= 0 ? bed : 0;
+      }
+      return { day, night: reached.includes(bed) ? bed : day };
+    });
+  }
+
+  function build(canon, z, rects) {
+    if (!canon || z < 0 || z >= canon.layers.length) return null;
+    const W = canon.W,
+      LH = canon.LH,
+      top = z * canon.STRIDE;
+    const tile = (x, y) =>
+      x < 0 || y < 0 || x >= W || y >= LH
+        ? null
+        : Object.assign({ _i: x + y * W }, canon.tiles[(top + y) * W + x]);
+    const open = openOf(canon, z);
     if (!open.size) return null;
     const floor = t => t && t.k === 'f' && open.has(t._i);
     const m = new MapBuilder(rects, {
@@ -378,10 +423,91 @@
             break;
           }
     if (!m.spawns.start) m.spawns.start = m.spawns.gate || Object.values(m.spawns)[0];
+    // ── the crew on this layer (js/delve_crew.js walks them): their work spots and beds, in world px ──
+    const spotsOf = types => {
+      const out = [];
+      for (let y = 0; y < LH; y++)
+        for (let x = 0; x < W; x++) {
+          const t = tile(x, y),
+            rm = floor(t) && t.r && rooms[t.r];
+          if (!rm || !types.includes(rm.type)) continue;
+          if (!busy.has(x + ',' + y)) out.push([cx(x), cy(y) + 20]);
+          else if (t.fu && t.fb)
+            for (const [dx, dy] of [
+              [0, 1],
+              [1, 0],
+              [-1, 0]
+            ]) {
+              const n = tile(x + dx, y + dy);
+              if (floor(n) && !n.sr && !busy.has(x + dx + ',' + (y + dy))) {
+                out.push([cx(x + dx) - dx * 30, cy(y + dy) - dy * 30 + 20]); // at the bench, by the bed
+                break;
+              }
+            }
+        }
+      return out;
+    };
+    const faces = [];
+    for (let y = 0; y < LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = tile(x, y);
+        if (floor(t) && !t.r && !t.sr && nextToRock(x, y)) faces.push([cx(x), cy(y) + 20]);
+      }
+    const thin = (L, n) => (L.length <= n ? L : L.filter((_, i) => i % Math.ceil(L.length / n) === 0));
+    const meals = spotsOf(['dining', 'greathall', 'tavern', 'taproom']);
+    const where = crewLayers(canon);
+    const crew = [];
+    (canon.crew || []).forEach((d, i) => {
+      const L = where[i];
+      if (L.day !== z && L.night !== z) return;
+      let work = [];
+      if (L.day === z) {
+        work = d.trade === 'miner' ? faces : spotsOf(TRADE_ROOMS[d.trade] || []);
+        if (!work.length) work = faces.length ? faces : spotsOf(['stockpile', 'dining', 'greathall']);
+        // pick a few, by the name, so each dwarf keeps to their own corner
+        let h = 0;
+        for (const ch of d.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const k = Math.min(work.length, 4),
+          pick = [];
+        for (let j = 0; j < k; j++) pick.push(work[(h + j * 7) % work.length]);
+        work = pick;
+      }
+      let bed = null;
+      if (L.night === z) {
+        if (d.bed >= 0 && layerOfIdx(canon, d.bed) === z) {
+          const bx = d.bed % W,
+            by = Math.floor(d.bed / W) - top;
+          bed = [cx(bx), cy(by) + DT * 0.3 + 40]; // (in front of the bed, so they draw over it: js/explore.js lifts them onto it)
+        } else bed = work[0] || faces[0] || null; // no bed: curled up by their work
+      }
+      crew.push({
+        name: d.name,
+        sex: d.sex,
+        trade: d.trade,
+        grudges: (d.grudges || []).map(g => g.why),
+        day: L.day,
+        night: L.night,
+        work,
+        bed,
+        hasBed: d.bed >= 0
+      });
+    });
+    const exitsAt = m.exits.map(e => [
+      e.x + e.w / 2,
+      e.y + e.h / 2,
+      e.to && e.to.map ? +e.to.map.slice(6) : -1
+    ]);
+    const fl = [];
+    for (let y = 0; y < LH; y++) {
+      let row = '';
+      for (let x = 0; x < W; x++) row += floor(tile(x, y)) ? '1' : '0';
+      fl.push(row);
+    }
     const out = m.toJSON();
-    out.delve = { z, layers: canon.layers.length };
+    out.delve = { z, layers: canon.layers.length, floor: fl, exits: exitsAt, meals: thin(meals, 8) };
+    out.crew = crew;
     return out;
   }
 
-  return { build, TILE };
+  return { build, TILE, crewLayers, openOf };
 });

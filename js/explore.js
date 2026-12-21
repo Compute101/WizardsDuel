@@ -1817,6 +1817,10 @@
         });
     findDoors();
     npcs = (data.npcs || []).map(n => Object.assign({}, n));
+    if (data.crew && window.DelveCrew) {
+      DelveCrew.reset();
+      npcs.push(...DelveCrew.place(data, crewApi)); // the hold that was: its dwarves at work or abed
+    }
     placeWaiting(); // companions waiting at their home stand there in person
     checkStudies(); // a lesson that finished while you were away
     applyRoomState();
@@ -2396,12 +2400,12 @@
     dwarf: {
       h: 0.72,
       people: [
-        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3 },
-        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2 },
-        { ph: 'am_walk_merchant', paint: 'm', w: 2 },
-        { ph: 'am_walk_carter', paint: 'm', w: 2 },
-        { ph: 'am_walk_wife', paint: 'f', w: 2 },
-        { ph: 'am_walk_crafter', paint: 'f', w: 2 },
+        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3, sex: 'm' },
+        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2, sex: 'm', guard: 1 },
+        { ph: 'am_walk_merchant', paint: 'm', w: 2, sex: 'm' },
+        { ph: 'am_walk_carter', paint: 'm', w: 2, sex: 'm' },
+        { ph: 'am_walk_wife', paint: 'f', w: 2, sex: 'f' },
+        { ph: 'am_walk_crafter', paint: 'f', w: 2, sex: 'f' },
         // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
         { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
         { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
@@ -2426,7 +2430,7 @@
           console.warn('stroller', p.ph, e);
         }
       src = src || p.standIn || 'sprites/folk/hm_smith.png';
-      out.push({ src, w: p.w || 1, h: p.h || F.h });
+      out.push({ src, w: p.w || 1, h: p.h || F.h, sex: p.sex, guard: p.guard });
     }
     strollCrowd[kind] = out;
   }
@@ -2440,6 +2444,26 @@
     for (const p of L) if ((q -= p.w) < 0) return p;
     return L[0];
   }
+  // the walkable Delve's crew (js/delve_crew.js): a dwarf of the right sex from Anvilmoot's crowd, the same one
+  // every time for a name (a soldier wears the guard's armour)
+  function dwarfSprite(d) {
+    const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
+    if (!L.length) return 'sprites/folk/hm_smith.png';
+    if (d.trade === 'soldier') {
+      const g = L.find(p => p.guard);
+      if (g) return g.src;
+    }
+    const mine = L.filter(p => p.sex === d.sex && !p.guard);
+    const pool = mine.length ? mine : L;
+    let h = 0;
+    for (const ch of d.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length].src;
+  }
+  const crewApi = {
+    clock: () => clock,
+    dwarfSprite,
+    showDialog: (t, x, c) => showDialog(t, x, c)
+  };
   let strollers = [],
     strollT = 0;
   function nearestRoad(x, y) {
@@ -5473,6 +5497,7 @@
     const ev = MAP.ev || {};
     if (n.comp) return (waitingOf(n) || {}).name || 'Someone';
     if (Folk && Folk.knows(n.role)) return Folk.title(n, folkApi);
+    if (n.dw && window.DelveCrew) return DelveCrew.title(n);
     return n.role === 'wounded'
       ? ev.name + ', wounded'
       : n.role === 'wenna'
@@ -5499,6 +5524,11 @@
     }
     if (n.comp) {
       talkWaiting(n);
+      return;
+    }
+    if (n.dw && window.DelveCrew) {
+      if (Math.abs(n.x - wiz.x) > 4) n.face = wiz.x > n.x ? 1 : -1;
+      DelveCrew.talk(n, crewApi);
       return;
     }
     if (Folk && Folk.knows(n.role)) {
@@ -5642,7 +5672,7 @@
       if (al) drawAlly({ al, x: n.x, y: n.y, face: wiz.x > n.x ? 1 : -1, moving: false, walk: 0 }, t, 0);
       return;
     }
-    let src = NPC_SPRITE[n.role];
+    let src = n.src || NPC_SPRITE[n.role];
     if (!src && Folk && Folk.knows(n.role))
       src = fatBulldog(n) ? FAT_BULLDOG.sprite : Folk.sprite(n, folkApi);
     if (n.role === 'wounded') {
@@ -5665,12 +5695,25 @@
       1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!n.asleep) {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.save();
-    ctx.translate(n.x, n.y);
+    const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
+    ctx.translate(n.x, n.y - bob);
+    if (n.fade != null) ctx.globalAlpha = n.fade;
+    if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go
+    if (n.moving) ctx.rotate(Math.sin(n.walk) * 0.025);
+    if (n.asleep) {
+      // lying down along the bed, head to one side (the bed's base is just behind them, so they draw over it)
+      ctx.filter = 'brightness(0.8)';
+      ctx.translate(h / 2, -64);
+      ctx.rotate(-Math.PI / 2);
+      ctx.translate(0, w / 2);
+    }
     if (n.role === 'wounded') {
       ctx.filter = 'saturate(0.5) brightness(0.85)';
       ctx.scale(-1, 0.8);
@@ -5679,6 +5722,18 @@
     if (sheet) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
+    if (n.asleep) {
+      // z z z rising over a sleeper
+      ctx.save();
+      ctx.font = 'italic bold 13px serif';
+      ctx.fillStyle = 'rgba(220,225,255,0.85)';
+      for (let i = 0; i < 3; i++) {
+        const k = (t / 1400 + i / 3) % 1;
+        ctx.globalAlpha = Math.sin(k * Math.PI) * 0.85;
+        ctx.fillText('z', n.x - (n.face < 0 ? -1 : 1) * (h / 2 - 4) + k * 14, n.y - 78 - k * 22);
+      }
+      ctx.restore();
+    }
     // ?placeholders (or localStorage wd-show-ph = 1): tag people still drawn with stand-in art
     if (showPlaceholders() && Folk && Folk.placeholder && Folk.placeholder(n)) {
       ctx.save();
@@ -6736,6 +6791,7 @@
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
+      if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
       setupMap(data);
       prefetchAround(data);
       {
@@ -9304,6 +9360,7 @@
     updateBands(dt);
     if (busy) return;
     updateStrollers(dt);
+    if (MAP.crew && window.DelveCrew) DelveCrew.tick(dt, npcs, MAP, crewApi);
     updateWay(dt);
     // a way out? (you must step out of the one you arrived in first)
     const ex = exitAt(wiz.x, wiz.y);
@@ -10548,6 +10605,7 @@
       };
     },
     _pass: m => addTime(m),
+    _clockMin: () => clock,
     _world: mode => openWorld(mode || 'travel'), // tests: open the world map
     _travel: (id, inn) => {
       if (!worldOpen) openWorld('travel');

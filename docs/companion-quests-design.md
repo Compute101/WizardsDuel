@@ -390,6 +390,25 @@ floor tile can be walked to from where you arrive (sim holds of seeds 1, 3, 5 an
 all reachable, no errors). Test hook `Explore._setCanon(c)`. Doors are only a flagstone threshold, and rock edges are
 straight until the cave-wall art (job 6).
 
+**The walkable Delve, job 4 (December 2026): the crew.** Every living dwarf of the kept hold walks it, by name and
+trade (`js/delve_crew.js`, `DelveCrew`). `DelveMap.crewLayers` gives each one a layer by day and one by night: by day
+their trade's rooms (`TRADE_ROOMS`: the mason's workshop, the brewery, the forge, the tavern, the barracks…, on
+their bed's layer if they have rooms there, else the shallowest), the miners spread over the reached layers from the
+deepest; at night their bed's layer (no bed: they curl up by their work). A layer's map carries `crew` (each one's
+work spots on it, beside their furniture or at the rock faces, their bed, trade and grudges) and `delve` (`floor`, a
+row string per Delve tile, `exits` with the layer each leads to, `meals`). In Explore they're map people (role
+`delve_crew`, `n.dw`, `n.src`): placed by `DelveCrew.place` in `setupMap`, moved by `DelveCrew.tick` each frame
+(BFS over the Delve tiles; nobody blocks anybody). The day shift is 06:00–22:00 (`SHIFT`): by day they move between
+their own few spots (picked by name) with a pause at each, now and then to the dining hall; when the shift turns
+they hurry off: to bed, where they lie down on it and sleep (drawn lying, z z z), or to the stair and away to
+their other layer, while those coming the other way walk in from it. A jump in the clock (sleep, a load) puts
+everyone straight where they'd be (`settle`). Talking to one gives their name and trade and a line from the
+Ledger: one of their grudges in their own words (`GRUDGE`), or a line of their trade (`SAY`); asleep, a snore. Their
+faces are Anvilmoot's crowd (`dwarfSprite` in `js/explore.js`: by sex, the same one for a name, soldiers in the
+guard's armour), so they use that crowd's art once it's drawn. `node tools/qa/delve.js` now also counts who's out
+and moving by day, puts the clock over the end of the shift and checks everyone gets to bed, and talks to one
+(sim holds: 15–16 of 16–19 out by day, all in bed by night).
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better

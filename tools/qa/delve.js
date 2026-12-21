@@ -95,6 +95,81 @@ const D = require('../../js/delve_map.js');
     console.log(z, JSON.stringify(info));
     await page.screenshot({ path: (process.env.QA_OUT || 'qa_out') + '/delve_' + z + '.png' });
   }
-  console.log('errors', errs.slice(0, 8));
+  // the crew: who's out by day on the Topstone and walking, then who's in bed after the end of the shift
+  const crew = async () =>
+    page.evaluate(() =>
+      Explore._npcs()
+        .filter(n => n.dw)
+        .map(n => ({
+          n: n.dw.name,
+          t: n.dw.trade,
+          out: !n.gone,
+          sleep: !!n.asleep,
+          x: Math.round(n.x),
+          y: Math.round(n.y),
+          line: DelveCrew.line(n)
+        }))
+    );
+  await page.evaluate(() => Explore.enterMap('delve:0', 'gate'));
+  await page.waitForTimeout(3000);
+  const c0 = await crew();
+  await page.evaluate(() => {
+    const n = Explore._npcs().find(n => n.dw && !n.gone);
+    if (n) Explore._place(n.x + 70, n.y + 40);
+  });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: (process.env.QA_OUT || 'qa_out') + '/delve_day.png' });
+  // talk to the nearest: E
+  await page.evaluate(() => {
+    const n = Explore._npcs().find(n => n.dw && !n.gone);
+    Explore._place(n.x + 30, n.y);
+    n.wait = 99; // hold still for the question
+    n.path = [];
+  });
+  await page.waitForTimeout(400);
+  await page.keyboard.press('e');
+  await page.waitForTimeout(600);
+  console.log(
+    'talk:',
+    await page.evaluate(
+      () =>
+        document.querySelector('#ex-say .ex-say-name').textContent +
+        ' — ' +
+        document.querySelector('#ex-say .ex-say-text').textContent
+    )
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(6000);
+  const c1 = await crew();
+  const moved = c1.filter((d, i) => d.out && (d.x !== c0[i].x || d.y !== c0[i].y)).length;
+  console.log('day: out', c0.filter(d => d.out).length, 'of', c0.length, '· moved in 6 s', moved);
+  console.log(
+    '  e.g.',
+    c0
+      .slice(0, 3)
+      .map(d => d.n + ' (' + d.t + '): ' + d.line)
+      .join('\n        ')
+  );
+  // on to 23:00: everyone whose bed is here walks to it and sleeps
+  // to just before the shift ends (a jump: everyone is put where they'd be), then over it in a few minutes, so
+  // the crew walk to bed rather than being put there
+  await page.evaluate(() => {
+    while (Explore._clockMin() < DelveCrew.SHIFT.end - 3) Explore._pass(30);
+  });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => Explore._pass(5));
+  await page.waitForTimeout(60000);
+  const c2 = await crew();
+  console.log('night: out', c2.filter(d => d.out).length, '· asleep', c2.filter(d => d.sleep).length);
+  // stand by someone asleep in a bed, and look
+  const bed = await page.evaluate(() => {
+    const n = Explore._npcs().find(n => n.dw && n.asleep && n.dw.hasBed);
+    if (n) Explore._place(n.x + 60, n.y + 30);
+    return !!n;
+  });
+  await page.waitForTimeout(1200);
+  if (bed) await page.screenshot({ path: (process.env.QA_OUT || 'qa_out') + '/delve_night.png' });
+  // (404s are Placeholders.probe asking after art not drawn yet: the crowd's dwarves)
+  console.log('errors', errs.filter(e => !/404/.test(e.m)).slice(0, 8));
   await b.close();
 })();
