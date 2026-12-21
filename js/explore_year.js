@@ -396,6 +396,25 @@
                     spare: true,
                     desc: 'A ward of your element on a friend, 18 / 30 / 45, and you guard them this round: blows at them are blocked and you riposte (on the field, stand next to them)'
                   }
+                },
+                // Clemency's Tide, learnt from their sister's Echo in The Slow Way (js/explore_clemency.js,
+                // docs/clemency-design.md), never as a lesson: Water whatever their own element, on the Dispel
+                // wheel, either way (executeTide in js/game.js)
+                {
+                  id: 'clemency',
+                  name: "Clemency's Tide",
+                  icon: '🌊',
+                  el: {
+                    cat: 'dispel',
+                    kind: 'tide',
+                    elem: 'water',
+                    cost: 4,
+                    tier: 2,
+                    power: 10,
+                    ward: 20,
+                    spare: true,
+                    desc: 'Clemency rises beside you. On a friend: washes off curses (1 / 2 / all) and raises a Water ward, 12 / 20 / 30. On a foe: a Water strike, 6 / 10 / 15, that drenches them and knocks them back a tile'
+                  }
                 }
               ]
             })
@@ -2122,7 +2141,7 @@
           }
         : {
             square:
-              '"It smells of a forge that\'s been cold for thirty years," ' +
+              '"It smells of a forge that\'s been cold for fifteen years," ' +
               P +
               ' says quietly. "And it\'s still warm. How is it still warm?"',
             rest: '"Did you see their faces? Before they came at us. They looked like they were waiting for somebody."',
@@ -2206,7 +2225,7 @@
         title(n, api),
         st === 'muster'
           ? P +
-              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Thirty years ago. Not her, I mean. Her Echo. Never mind."'
+              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Fifteen years ago. Not her, I mean. Her Echo. Never mind."'
           : '"Later, ' + me + '."',
         []
       );
@@ -2655,7 +2674,7 @@
           api.dialog(
             'Cindergate',
             labName(api) +
-              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Thirty years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
+              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Fifteen years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
             []
           ),
         700
@@ -2737,7 +2756,7 @@
     if (k === 'echo') {
       api.dialog(
         'The Chapel of the Hearth',
-        'On the Chapel\'s steps something is kneeling, as it has knelt for thirty years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
+        'On the Chapel\'s steps something is kneeling, as it has knelt for fifteen years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
           F +
           ' whispers, unscrewing a jar. "Bottled fresh, it keeps its temper: the dealers pay double for that. So: make it fresh, and I\'ll be quick."',
         [{ label: 'Fight', fn: () => samplesFight(api) }, again]

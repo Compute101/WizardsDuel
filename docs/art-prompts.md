@@ -515,6 +515,25 @@ on the ground. No green anywhere on the figure except where stated, which must b
 green clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
+
+### The runesmith (teaches companions)
+
+Airkead Innal, the hold's runesmith, stands by the smithy inside the ore line's loop and teaches companions the
+hide and Earth magic (`am_runesmith` in `FOLK`, `js/explore_folk.js`; `ph`). **Standing in now:** Torvi the smith
+(`sprites/folk/hm_smith.png`). **Real art goes to:** `sprites/folk/source/am_runesmith.png`, cut with
+`python3 tools/cut_townsfolk.py am_runesmith` into `sprites/folk/am_runesmith.png`; Claude sets the face box in the
+tool's `FACES`, writing `portraits/small/am_runesmith.jpg`.
+
+**Airkead Innal, the runesmith (stands by the smithy)** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_thane.png` as style references · Save as `sprites/folk/source/am_runesmith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is Airkead Innal, an old dwarf runesmith: a long white beard braided with fine silver wire, bushy white eyebrows, a leather cap pushed back, round brass spectacles on his nose, a dark blue smock under a scorched leather apron covered in tiny tools in loops, silver wire wound round his fingers, one hand holding a small chisel and the other a square iron plate with a carved rune glowing pale blue in its groove, standing at ease. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, the only glow is the small pale blue light in the rune's groove, no halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
 ### Varg from Varg's Delve
 
 Varg's Delve is the mining town below Anvilmoot (`docs/world-design.md`, "The wider world"), so Varg come up to
@@ -811,6 +830,29 @@ with a chalk slate of odds; the healer's hut, small, round, reed-roofed, with he
 cloth over the door; the champion's tent, a big hide tent painted with a red tusk; a big feasting
 cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold with a gong made from a
 battered round shield; three different reed huts of the Xangar camp.
+```
+
+## 1n. The Slow Way (Wil / Nell's quest)
+
+**Hester Ashby**, Wil / Nell's mum, a gleaner who sells the family's finds at Hollowmere's market
+(`hm_hester` in `js/placeholders.js`, `js/explore_clemency.js`). **Standing in now:** a peasant woman
+(`sprites/folk/peasant_woman_3.png`). **Real art goes to:** `sprites/folk/source/hm_hester.png` (Claude cuts it with
+`python3 tools/cut_townsfolk.py hm_hester`, adding a face box to its `FACES`, into `sprites/folk/hm_hester.png` and
+`portraits/small/hm_hester.jpg`).
+
+**Hester Ashby** · Attach `sprites/folk/wil.png`, `sprites/folk/nell.png` and `sprites/folk/hm_pies.png` as style references · Save as `sprites/folk/source/hm_hester.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing the viewer, feet flat at the bottom of the image.
+This is Hester Ashby, a tired, kind woman of about fifty who scavenges the ruined road outside a magically
+destroyed city and sells what she finds at a market: a worn brown leather gleaner's apron over a faded green
+dress, a grey wool shawl, sleeves rolled up, sturdy boots caked with road dust, greying auburn hair tied back
+under a kerchief with loose strands, a lined, weathered face with the same features as the attached young
+man and young woman (her children). She holds a bent old silver spoon in one hand, looking at it, and a canvas
+sack hangs from her other shoulder. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
 
 ## 2. Places (tilesets and backdrops)
