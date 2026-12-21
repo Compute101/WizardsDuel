@@ -409,6 +409,14 @@ guard's armour), so they use that crowd's art once it's drawn. `node tools/qa/de
 and moving by day, puts the clock over the end of the shift and checks everyone gets to bed, and talks to one
 (sim holds: 15–16 of 16–19 out by day, all in bed by night).
 
+**The walkable Delve, job 5 (December 2026): the way in.** At Stonedeep on the world map, once there's a hold
+that was (`quests.mine.canon`), the panel has ⛏ Walk your hold beside the Delve and the guest-hall (`#ex-wp-walk`,
+`canWalkHold` / `walkHold` in `js/explore.js`): it enters `delve:0` at its gate. The gate's way out (`to:'world'`)
+leaves you standing at Stonedeep on the world map (`roadAt`, as if you'd come by road), from where you can walk
+in again, go down into the Delve or travel on. While you're inside, `hereLoc` is Stonedeep (`locationOfMap` maps
+every `delve:` map to it), so a save there is at Stonedeep and loads back into the hold; the hold's buttons only
+show when you stand at its gate (`atHold`), not on a look at the map from inside.
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better

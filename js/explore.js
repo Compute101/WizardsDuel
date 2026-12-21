@@ -6607,6 +6607,7 @@
     palettesLoaded[pal] = true;
   }
   function locationOfMap(id) {
+    if (world && id && id.startsWith('delve:')) return world.locations.find(l => l.mine); // the hold that was is Stonedeep's
     return world && world.locations.find(l => l.map === id);
   }
   // ── maps built at runtime from the save, by id prefix ('delve:2'): build(id, rects) gives a map object like
@@ -7006,8 +7007,15 @@
       enterMap(o.map, [o.x, o.y + 30]);
       return;
     }
-    if (x.to === 'world') openWorld('travel');
-    else enterMap(x.to.map, x.to.spawn);
+    if (x.to === 'world') {
+      // out of the walkable Delve's gate: you stand at Stonedeep on the world map, as if you'd come by road
+      if (MAP && MAP.id.startsWith('delve:')) {
+        const sd = world.locations.find(l => l.mine);
+        if (sd) roadAt = sd.id;
+        save();
+      }
+      openWorld('travel');
+    } else enterMap(x.to.map, x.to.spawn);
   }
 
   // ═══ WORLD MAP ═════════════════════════════════════════════════════
@@ -7188,6 +7196,7 @@
       el.wpGo.disabled = true;
       el.wpInn.hidden = true;
       el.wpMore.hidden = true;
+      el.wpWalk.hidden = true;
       return;
     }
     const l = worldSel,
@@ -7195,12 +7204,14 @@
     el.wpName.textContent = l ? l.name : world.name;
     let text = l ? l.blurb : '';
     const isHere = l && here && l.id === here.id;
+    // standing at a hold with no map of its own (Stonedeep): not when you're inside its walkable Delve
+    const atHold = isHere && l.kind === 'hold' && !l.map && roadAt === l.id;
     let can = false,
       label = 'Travel',
       inn = null;
     if (!l) {
       label = 'Travel';
-    } else if (isHere && l.kind === 'hold' && !l.map) {
+    } else if (atHold) {
       const mq = quests.mine || {};
       label = '⛏ Go down into the Delve';
       can = !!window.Mine && !!hero && !!mq.asked;
@@ -7247,16 +7258,39 @@
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
     // a hold has a guest-hall too
-    if (isHere && l.kind === 'hold' && !l.map && (quests.mine || {}).asked) {
+    if (atHold && (quests.mine || {}).asked) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       el.wpInn.hidden = false;
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
       el.wpInn.disabled = !(sleepy() || !full);
     } else el.wpInn.disabled = false;
     // a hold's third button: a better finished Delve offered as the hold that was
-    const more = isHere && l.kind === 'hold' && !l.map ? holdMore() : null;
+    const more = atHold ? holdMore() : null;
     el.wpMore.hidden = !more;
     if (more) el.wpMore.textContent = more.label;
+    // and, once there is a hold that was, a way in to walk it
+    const walk = atHold && canWalkHold();
+    el.wpWalk.hidden = !walk;
+  }
+  // the walkable Delve (js/delve_map.js): the hold that was, its gate the way in
+  function canWalkHold() {
+    const q = quests.mine || {};
+    return !!(q.canon && window.DelveMap && window.MapBuilder && hero);
+  }
+  function walkHold() {
+    if (worldBusy || !canWalkHold()) return;
+    worldBusy = true;
+    fade(true).then(() => {
+      worldBusy = false;
+      roadAt = null;
+      closeWorld();
+      fade(false);
+      enterMap('delve:0', 'gate').then(() => {
+        const c = quests.mine.canon,
+          nm = c.ending && c.ending.name ? c.ending.name : 'the Stoneheart Delve';
+        toast('Past the gatehouse and in: ' + nm + ', as it was.');
+      });
+    });
   }
   function holdMore() {
     const q = quests.mine || {};
@@ -8274,7 +8308,7 @@
       <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
       <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
-        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-more" type="button" hidden></button></div></div>
+        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-more" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-walk" type="button" hidden>⛏ Walk your hold</button></div></div>
     </div>
     <div class="ex-bag" id="ex-bag" hidden>
       <div class="ex-bag-box">
@@ -8323,7 +8357,8 @@
       wpText: $('#ex-wp-text'),
       wpGo: $('#ex-wp-go'),
       wpInn: $('#ex-wp-inn'),
-      wpMore: $('#ex-wp-more')
+      wpMore: $('#ex-wp-more'),
+      wpWalk: $('#ex-wp-walk')
     };
     ctx = el.cv.getContext('2d');
     dark = document.createElement('canvas');
@@ -8344,6 +8379,7 @@
     el.wpGo.onclick = () => worldGo(false);
     el.wpInn.onclick = () => worldGo(true);
     el.wpMore.onclick = () => worldMore();
+    el.wpWalk.onclick = () => walkHold();
     el.tired.onclick = e => {
       e.stopPropagation();
       toast(el.tired.title);
@@ -10694,6 +10730,7 @@
     _wizTile: () => tileOf(wiz.x, wiz.y),
     _chars: () => chars,
     _exit: () => MAP.exits[0],
+    _exits: () => MAP.exits.map(e => (e.to === 'world' ? 'world' : e.label)),
     _takeExit: i => takeExit(MAP.exits[i]),
     _worldGo: id => {
       if (!worldOpen) openWorld('travel');
