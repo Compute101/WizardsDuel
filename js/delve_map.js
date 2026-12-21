@@ -88,6 +88,34 @@
       'Shards of heartsilver in the floor, and a silence the stone never had before.'
     ]
   };
+  // the Delve's own art (docs/art-prompts.md, "The walkable Delve"; registered in js/placeholders.js as
+  // piece_dv_*): each is used as soon as it's cut into the atlases, else the stand-in named beside it
+  const STONES = ['Granite', 'Basalt', 'Quartz', 'Hot', 'Living']; // by layer: the rock face pieces dvFace<Stone>1/2
+  const ART = {
+    wall: 'dvWall',
+    engraved: 'dvWallEngraved',
+    pillar: 'dvPillar',
+    down: 'dvStairDown',
+    up: 'dvStairUp',
+    door: 'dvDoor',
+    wooddoor: 'dvDoorWood',
+    bed: 'dvBed',
+    bunk: 'dvBunk',
+    table: 'dvTable',
+    longtable: 'dvLongTable',
+    bench: 'dvMasonBench',
+    sawbench: 'dvSawbench',
+    still: 'dvStill',
+    hearth: 'dvHearth',
+    anvil: 'dvAnvil',
+    keg: 'dvKegs',
+    cot: 'dvCot',
+    rack: 'dvRack',
+    runeanvil: 'dvRuneAnvil',
+    plaque: 'dvPlaque',
+    timbercap: 'dvTimbercap',
+    deepcap: 'dvDeepcaps'
+  };
   const ROCKS = ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'];
 
   // the floor that's part of the hold on layer z: joined to the gate (the Topstone) or to a stair, as a Set of
@@ -184,7 +212,9 @@
       seed: (canon.seed || 1) * 7 + z
     });
     const r = m.r,
-      has = k => !!rects[k];
+      has = k => !!rects[k],
+      art = (id, standIn) => (has(ART[id]) ? ART[id] : standIn); // the real piece once it's cut
+    const faceArt = [1, 2].map(i => 'dvFace' + STONES[Math.min(z, STONES.length - 1)] + i).filter(has);
     m.noStroll = true;
     m.fx = 'dust';
     m.haze = z >= 3 ? '40,18,10,0.2' : '30,22,14,0.18';
@@ -200,6 +230,7 @@
       drain: ['A Drain', 'It gurgles. The floods go down it now.'],
       rubble: ['Rubble', 'A cave-in. Nobody has cleared it yet.'],
       lava: ['Cooling Magma', 'It glows through a black crust, and the air above it shimmers.'],
+      door: ['A Door', 'It stands open. The Mason’s Eye likes a room with a door on every way in.'],
       crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.']
     };
     const cx = x => (x + 0.5) * DT,
@@ -240,9 +271,11 @@
       for (let x = 0; x < W; x++) {
         const t = tile(x, y);
         if (floor(t) || !nextToFloor(x, y)) continue;
-        if (t.p) fit('pillar1', 40, cx(x), (y + 1) * DT - 10, { lore: 'pillar' });
+        if (t.p) fit(art('pillar', 'pillar1'), 40, cx(x), (y + 1) * DT - 10, { lore: 'pillar' });
         else if (t.w) {
-          const k = t.en && has('amWallNiche') ? 'amWallNiche' : 'wallStone';
+          const k = t.en
+            ? art('engraved', has('amWallNiche') ? 'amWallNiche' : 'wallStone')
+            : art('wall', 'wallStone');
           fit(k, DT, cx(x), (y + 1) * DT, { lore: t.en ? 'engraved' : 'wall' });
         } else if (t.rb) fit('rubble3', 110, cx(x), cy(y) + 30, { lore: 'rubble' });
         else if (t.o === 'c') {
@@ -251,6 +284,9 @@
         } else if (t.lv) {
           fit('lavaCrack', 110, cx(x), cy(y) + 40, { lore: 'lava', decal: 1 });
           m.glows.push({ x: cx(x), y: cy(y), r: 170, c: '255,120,40' });
+        } else if (faceArt.length) {
+          // the layer's own rock face, a whole Delve tile wide so the faces join up
+          fit(faceArt[Math.floor(r() * faceArt.length)], DT + 12, cx(x), (y + 1) * DT, { lore: 'rock' });
         } else if (r() < 0.75) {
           const k = ROCKS[Math.floor(r() * ROCKS.length)];
           fit(k, 90 + r() * 40, cx(x) + (r() - 0.5) * 40, cy(y) + 20 + r() * 30, { lore: 'rock' });
@@ -288,9 +324,15 @@
           busy.add(x + ',' + y);
         if (t.fu && t.fb && FURN[t.fu]) {
           let [k, w] = FURN[t.fu];
-          if (t.fu === 'table' && rm && BIG_TABLE[rm.type] && has('amFeastTable'))
-            [k, w] = ['amFeastTable', 118];
-          if (t.fu === 'bed' && rm && rm.type === 'dorm' && has('bedrolls')) [k, w] = ['bedrolls', 96];
+          k = art(t.fu, k);
+          if (t.fu === 'table' && rm && BIG_TABLE[rm.type])
+            [k, w] = has(ART.longtable)
+              ? [ART.longtable, 118]
+              : has('amFeastTable')
+                ? ['amFeastTable', 118]
+                : [k, w];
+          if (t.fu === 'bed' && rm && rm.type === 'dorm')
+            [k, w] = has(ART.bunk) ? [ART.bunk, 96] : has('bedrolls') ? ['bedrolls', 96] : [k, w];
           fit(k, w, cx(x), cy(y) + DT * 0.3, { lore });
           if (t.fu === 'hearth' || t.fu === 'anvil' || t.fu === 'runeanvil')
             m.glows.push({ x: cx(x), y: cy(y), r: 160, c: '255,150,60' });
@@ -306,8 +348,14 @@
           continue;
         }
         if (t.sr) continue;
+        if (t.dr) {
+          // a door stands open in its doorway (no stand-in: the doorway is plain floor till the art comes)
+          if (has(t.wd ? ART.wooddoor : ART.door))
+            fit(t.wd ? ART.wooddoor : ART.door, DT, cx(x), (y + 1) * DT - 8, { lore: 'door', decal: 1 });
+          continue;
+        }
         if (rm && (rm.type === 'farm' || rm.type === 'grove') && (t.crop || t.g || rm.type === 'grove')) {
-          const k = rm.type === 'grove' ? 'efToadstools2' : 'efToadstools1';
+          const k = rm.type === 'grove' ? art('timbercap', 'efToadstools2') : art('deepcap', 'efToadstools1');
           if (rm.type === 'grove' && (x + y) % 2) continue; // a way through the grove
           for (let i = 0; i < 2; i++)
             fit(k, rm.type === 'grove' ? 70 : 44, cx(x) + (r() - 0.5) * 70, cy(y) + (r() - 0.2) * 50, {
@@ -352,7 +400,7 @@
         const x = c % W,
           y = Math.floor(c / W) - top,
           oz = Math.floor(other / W / canon.STRIDE);
-        fit('amStair', DT * 2.2, cx(x), (y + 1.5) * DT, { decal: 1 });
+        fit(art(dir, 'amStair'), DT * 2.2, cx(x), (y + 1.5) * DT, { decal: 1 });
         m.exits.push({
           x: x * DT + 24,
           y: y * DT + 24,
@@ -509,5 +557,5 @@
     return out;
   }
 
-  return { build, TILE, crewLayers, openOf };
+  return { build, TILE, crewLayers, openOf, ART, STONES };
 });

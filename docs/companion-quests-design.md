@@ -417,6 +417,19 @@ in again, go down into the Delve or travel on. While you're inside, `hereLoc` is
 every `delve:` map to it), so a save there is at Stonedeep and loads back into the hold; the hold's buttons only
 show when you stand at its gate (`atHold`), not on a look at the map from inside.
 
+**The walkable Delve, job 6 (December 2026): its art, ready to drop in.** Every piece the Delve's maps borrow is
+registered in `js/placeholders.js` (`piece_dv*`: a rock face per layer's stone in two variants, `dvFace<Stone>1/2`,
+the worked wall and its engraved version, the pillar, the stairs down and up, stone and wooden doors on sheet 52;
+the beds, bunks, tables, benches, still, hearth, forge, kegs, cot, rack, rune anvil, the memorial plaque,
+timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts.md` ("The walkable Delve
+(sheets 52–53)"). `DelveMap.build` asks for each real piece first (`ART`, `STONES`, `art(id, standIn)`) and uses
+the stand-in until it's in the atlases, so swapping in the art is cutting the sheets (`tools/cut_ruins_tileset.py`,
+`ATLAS_NAMES`) and giving the pieces footprints in `js/explore_pieces.js`. Rock faces are drawn a whole Delve tile
+wide so a row joins into one wall (the stand-in boulders leave the straight void edge showing between them).
+Doors stand open in their doorway as a decal once the art is in; until then a doorway is plain floor. The crew's
+figures are Anvilmoot's crowd (`am_walk_*`, already registered). Checked with fake pieces in every slot: all 29
+real pieces get used on the five-layer test hold, and `tools/qa/delve.js` is unchanged with the stand-ins.
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better
