@@ -355,12 +355,12 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
   = `{MapBuilder, T, P}`, after `js/explore_pieces.js` in `index.html`); the Node generators are unchanged and every
   map rebuilds byte for byte. `js/explore.js` keeps a registry of runtime maps by id prefix (`runtimeMap(prefix,
   build)`, `runtimeOf`, `forgetMaps(prefix)`): `getMap` builds one the first time (`build(id, rects)` returns a map
-  object like a `maps/*.json` file) and keeps it in `mapCache`. `delve` is registered: `delve:<z>` (1–5) is built by
+  object like a `maps/*.json` file) and keeps it in `mapCache`. `delve` is registered: `delve:<z>` (0 the Topstone … 4 the Heartstone) is built by
   `window.DelveMap.build(canon, z, rects)` (`js/delve_map.js`, job 3) from `quests.mine.canon`. Test hooks
   `Explore._runtimeMap`, `_forgetMaps`.
 - **The hold that was.** `MineEngine.canon(S)` (`js/mine_engine.js`, `CANON_V` 1) is a read-only snapshot of a
-  finished Delve: dug tiles with every field that isn't its default (passing state such as `cr` left out), rock
-  with only its ore, the gate, the stair links and deep spots, the rooms with their stars, the crew living (name,
+  finished Delve: every tile with the fields that aren't its default (passing state such as `cr` left out, so
+  rock keeps its ore, worked walls, engraving, pillars and rubble), the gate, the stair links and deep spots, the rooms with their stars, the crew living (name,
   sex, trade, bed, a few grudges), the dead, the Heart's centre and how it ended, and the ending. A 20-day sim hold
   is 24 KB against its 865 KB live save (`node tools/mine_sim.js 20 7 --canon <file>` writes one). `mineEnd` in
   `js/explore.js` keeps the first finished Delve as `quests.mine.canon` (`keepCanon`); a later one the Thane names
@@ -368,6 +368,27 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
   that was (`#ex-wp-more`, `holdMore` / `worldMore` / `takeCanonOffer`), until Durin's quest has started
   (`canonFixed`: `quests.durin.started`). A worse finish is ignored. The Delve's ↺ says "Durin's next seam?" once a
   hold is kept (the hold stays walkable). Test hooks `Explore._canon`, `_keepCanon`, `_takeCanon`.
+
+**The walkable Delve, job 3 (December 2026): the layers.** `js/delve_map.js` (`DelveMap.build(canon, z, rects)`,
+loaded after the builder; runs in Node too) turns one layer of the canon into an Explore map, 2 × 2 Explore tiles a
+Delve tile (`TILE`), so 72 × 52. Only floor joined to the gate (the Topstone) or a stair is part of the hold: a
+hollow never broken into stays rock, and a layer nobody reached has no map (`build` returns null). Raw rock is void
+and blocked (row runs merged into `blocks`), with boulders and spires along its faces (`ROCKS`); dug floor is ash
+dirt `e`, a room's floor Anvilmoot flags `h`, soil a dirt lane `D`, standing water a pond `O`. Worked walls facing
+the floor are `wallStone` (engraved: `amWallNiche`), pillars `pillar1`, rubble, crystal seams (glowing), cooling
+magma as a lava crack with a glow. Built furniture by `FURN` (beds, cots, tables (a feast table in a dining hall,
+tavern or the Great Hall), the mason's bench, saw bench, still, hearth, anvil, kegs, racks, the rune anvil, the
+plaque), wells, drains, deepcaps on farm tiles and timbercaps on a grove's checkerboard (stand-ins: toadstools),
+crates and sacks in a stockpile, a lantern in every room and here and there in the tunnels; each room's lore is
+its name and stars (`ROOM_NAME`, `ROOM_LORE`), and the Wall of Remembrance's lists the dead by name and day. The
+stair is an `amStair` on the link's centre with an exit to the other layer (`Down to` / `Up to`, spawns `st<i>a`
+above and `st<i>b` below, on the nearest clear floor off its 3 × 3 well); the Topstone's gate is an exit to the
+world map (spawn `gate`). The Heart (Heartstone) is a big crystal, its lore and glow by how it ended (`HEART_LORE`;
+slain: rubble). Dark 0.75, dust, `arena:'mine'`, the Delve's quiet music below the Ironroots. A layer builds in about
+2 ms. QA: `node tools/qa/delve.js <canon.json>` enters every layer in the game and checks the exits, spawns and every
+floor tile can be walked to from where you arrive (sim holds of seeds 1, 3, 5 and 7 and a five-layer test hold:
+all reachable, no errors). Test hook `Explore._setCanon(c)`. Doors are only a flagstone threshold, and rock edges are
+straight until the cave-wall art (job 6).
 
 ## Decided (the user's answers, December 2026)
 

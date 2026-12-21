@@ -6483,7 +6483,9 @@
       X: '#7a2ab0',
       L: '#4a4a26',
       J: '#5f8a32',
-      Y: '#8a8478'
+      Y: '#8a8478',
+      h: '#8e8478',
+      v: '#14121a'
     };
     Object.assign(col, MINI_PAL[MAP.palette] || {});
     for (let y = 0; y < ROWS; y++)
@@ -6566,7 +6568,7 @@
   function forgetMaps(prefix) {
     for (const k in mapCache) if (k.startsWith(prefix + ':')) delete mapCache[k];
   }
-  // the walkable Delve: a layer of the hold that was (quests.mine.canon), 'delve:1' … 'delve:5' (js/delve_map.js)
+  // the walkable Delve: a layer of the hold that was (quests.mine.canon), 'delve:0' (the Topstone) … 'delve:4' (the Heartstone) (js/delve_map.js)
   runtimeMap('delve', (id, rects) => {
     const c = (quests.mine || {}).canon;
     return c && window.DelveMap ? window.DelveMap.build(c, +id.slice(6), rects) : null;
@@ -10616,6 +10618,10 @@
     _canon: () => (quests.mine || {}).canon || null,
     _keepCanon: (S, E) => keepCanon(quests.mine || (quests.mine = {}), S, E),
     _takeCanon: () => takeCanonOffer(),
+    _setCanon: c => {
+      (quests.mine = quests.mine || {}).canon = c;
+      forgetMaps('delve');
+    },
     _doors: () => doors,
     _rects: () => rects,
     _enterDoor: d => enterDoor(d),

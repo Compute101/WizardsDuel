@@ -1,0 +1,387 @@
+// The walkable Delve (docs/companion-quests-design.md, job 3): a kept hold (MineEngine.canon, saved as
+// quests.mine.canon) turned into one Explore map per layer, built at runtime by js/explore.js's
+// runtimeMap('delve', …) as `delve:<z>`. Every Delve tile is 2 × 2 Explore tiles (TILE), so a layer is
+// 72 × 52. Raw rock is void, walled off, with boulders along its faces; dug floor is rough ash dirt, a room's
+// floor granite flags, soil a dirt lane, standing water a pond. Worked walls, pillars, wells, drains, rubble,
+// lava, built furniture, the stair between layers (exits to the layer above or below), the gate out to the
+// world (layer 0), the Wall of Remembrance with the names of the dead, and the Mountain's Heart (Heartstone).
+// Loads in Node too (needs tools/mapgen/builder.js) for tests.
+(function (root, factory) {
+  const node = typeof module === 'object' && module.exports;
+  const m = factory(node ? require('../tools/mapgen/builder.js') : root.MapBuilder);
+  if (node) module.exports = m;
+  else root.DelveMap = m;
+})(this, function (MB) {
+  'use strict';
+  const { MapBuilder, T } = MB;
+  const TILE = 2; // Explore tiles a side per Delve tile
+  const DT = TILE * T; // a Delve tile in world px
+
+  // what each piece of the Delve's furniture is drawn as: [piece, width in px, lore]
+  const FURN = {
+    bed: ['bed', 84],
+    cot: ['cot', 68],
+    table: ['roundTable', 92],
+    bench: ['masonBench', 96],
+    sawbench: ['workbench', 104],
+    still: ['alembic', 100],
+    hearth: ['hearthPot', 118],
+    anvil: ['anvil', 88],
+    keg: ['amAleBarrels', 74],
+    rack: ['weaponRack', 100],
+    runeanvil: ['anvilBlock', 88],
+    plaque: ['spWarnStone', 70]
+  };
+  const BIG_TABLE = { dining: 1, greathall: 1, tavern: 1 };
+  const ROOM_LORE = {
+    stockpile: "Crates and sacks in rows, every one chalked with what's in it and who carried it down.",
+    bedroom: 'A dwarf’s own room. The bed is made, mostly.',
+    workshop: 'Stone dust in drifts. The mason’s chisels hang in order of size.',
+    dorm: 'Bunks in a row, and the smell of boots.',
+    dining: 'Long tables scarred by knives and tankards.',
+    farm: 'Deepcaps in rows on dark soil, pale as candles.',
+    grove: 'Timbercaps taller than a dwarf, their gills dripping.',
+    carpentry: 'Planks stacked to dry and capwood shavings underfoot.',
+    brewery: 'The still ticks as it cools. It smells of barley and something stronger.',
+    kitchen: 'The hearth is never quite out.',
+    forge: 'The anvil rings when you touch it.',
+    tavern: 'Kegs on the wall and a bar worn smooth by elbows.',
+    taproom: 'A plain tap and a plainer bench. It does the job.',
+    infirmary: 'Clean cots and a shelf of bandages.',
+    barracks: 'Weapon racks, and a floor worn by drill.',
+    runehall: 'Runes glow faintly on the walls, half finished.',
+    memorial: '',
+    greathall: 'The hold’s pride: a hall long enough to feast the whole crew at once.'
+  };
+  const ROOM_NAME = {
+    stockpile: 'The Stockpile',
+    bedroom: 'A Bedroom',
+    workshop: "The Mason's Workshop",
+    dorm: 'The Dormitory',
+    dining: 'The Dining Hall',
+    farm: 'A Mushroom Farm',
+    grove: 'A Timbercap Grove',
+    carpentry: "The Carpenter's Shop",
+    brewery: 'The Brewery',
+    kitchen: 'The Kitchen',
+    forge: 'The Forge',
+    tavern: 'The Tavern',
+    taproom: 'The Taproom',
+    infirmary: 'The Infirmary',
+    barracks: 'The Barracks',
+    runehall: "The Runesmith's Hall",
+    memorial: 'The Wall of Remembrance',
+    greathall: 'The Great Hall'
+  };
+  const HEART_LORE = {
+    sleep: ['The Mountain’s Heart', 'Something vast sleeps in the stone here. You can feel it breathe.'],
+    seal: [
+      'The Sealed Heart',
+      'A ring of worked stone with no door. Behind it, the Mountain’s Heart sleeps on, shut in for good.'
+    ],
+    bind: [
+      'The Bound Heart',
+      'The Heart sits in its engraved ring, bound by silver runes. It hums when a dwarf walks past.'
+    ],
+    slay: [
+      'Where the Heart Was',
+      'Shards of heartsilver in the floor, and a silence the stone never had before.'
+    ]
+  };
+  const ROCKS = ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'];
+
+  function build(canon, z, rects) {
+    if (!canon || z < 0 || z >= canon.layers.length) return null;
+    const W = canon.W,
+      LH = canon.LH,
+      top = z * canon.STRIDE;
+    const tile = (x, y) =>
+      x < 0 || y < 0 || x >= W || y >= LH
+        ? null
+        : Object.assign({ _i: x + y * W }, canon.tiles[(top + y) * W + x]);
+    // the floor that's part of the hold: joined to the gate (the Topstone) or to a stair. A hollow that was
+    // never broken into stays rock, and a layer nobody reached has no map
+    const raw = (x, y) => (x < 0 || y < 0 || x >= W || y >= LH ? null : canon.tiles[(top + y) * W + x]);
+    const open = new Set(),
+      q = [];
+    const seed = c => {
+      const x = c % W,
+        y = Math.floor(c / W) - top;
+      if (y >= 0 && y < LH && raw(x, y) && raw(x, y).k === 'f' && !open.has(x + y * W)) {
+        open.add(x + y * W);
+        q.push([x, y]);
+      }
+    };
+    if (z === 0) (canon.gate || []).forEach(seed);
+    (canon.links || []).forEach(l => l.forEach(seed));
+    while (q.length) {
+      const [x, y] = q.pop();
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+      ]) {
+        const t = raw(x + dx, y + dy);
+        if (t && t.k === 'f' && !open.has(x + dx + (y + dy) * W)) {
+          open.add(x + dx + (y + dy) * W);
+          q.push([x + dx, y + dy]);
+        }
+      }
+    }
+    if (!open.size) return null;
+    const floor = t => t && t.k === 'f' && open.has(t._i);
+    const m = new MapBuilder(rects, {
+      id: 'delve:' + z,
+      name: canon.layers[z],
+      cols: W * TILE,
+      rows: LH * TILE,
+      seed: (canon.seed || 1) * 7 + z
+    });
+    const r = m.r,
+      has = k => !!rects[k];
+    m.noStroll = true;
+    m.fx = 'dust';
+    m.haze = z >= 3 ? '40,18,10,0.2' : '30,22,14,0.18';
+    m.dark = 0.75;
+    m.arena = 'mine';
+    m.music = z >= 2 ? 'audio/delve/deep.mp3' : 'audio/delve/work.mp3';
+    m.lore = {
+      rock: ['Raw Rock', 'Unworked stone. Things move through it as you move through water.'],
+      wall: ['A Worked Wall', 'Dressed stone, set true. The Mason’s Eye would approve.'],
+      engraved: ['An Engraved Wall', 'Knotwork and the hold’s story, cut into the stone by an engraver.'],
+      pillar: ['A Pillar', 'It holds up the roof. Nobody here leans on it.'],
+      well: ['A Well', 'Cold water from deep in the rock.'],
+      drain: ['A Drain', 'It gurgles. The floods go down it now.'],
+      rubble: ['Rubble', 'A cave-in. Nobody has cleared it yet.'],
+      lava: ['Cooling Magma', 'It glows through a black crust, and the air above it shimmers.'],
+      crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.']
+    };
+    const cx = x => (x + 0.5) * DT,
+      cy = y => (y + 0.5) * DT;
+    const fit = (k, w, x, y, opts) => {
+      if (!has(k)) return null;
+      return m.place(k, x, y, Object.assign({ scale: w / rects[k][2] }, opts || {}));
+    };
+
+    // ── ground, and the rock walled off ──
+    for (let y = 0; y < LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = tile(x, y);
+        let g = 'v';
+        if (floor(t)) {
+          g = t.r ? 'h' : 'e';
+          if (t.o === 'soil') g = 'D';
+          if (t.wa) g = 'O';
+        }
+        m.fill(x * TILE, y * TILE, x * TILE + TILE - 1, y * TILE + TILE - 1, g);
+      }
+    for (let y = 0; y < LH; y++) {
+      let x0 = -1;
+      for (let x = 0; x <= W; x++) {
+        const solid = x < W && !floor(tile(x, y));
+        if (solid && x0 < 0) x0 = x;
+        if (!solid && x0 >= 0) {
+          m.blocks.push({ x: x0 * DT, y: y * DT, w: (x - x0) * DT, h: DT });
+          x0 = -1;
+        }
+      }
+    }
+
+    // ── rock faces, worked walls, pillars, rubble ──
+    const nextToFloor = (x, y) =>
+      floor(tile(x - 1, y)) || floor(tile(x + 1, y)) || floor(tile(x, y - 1)) || floor(tile(x, y + 1));
+    for (let y = 0; y < LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = tile(x, y);
+        if (floor(t) || !nextToFloor(x, y)) continue;
+        if (t.p) fit('pillar1', 40, cx(x), (y + 1) * DT - 10, { lore: 'pillar' });
+        else if (t.w) {
+          const k = t.en && has('amWallNiche') ? 'amWallNiche' : 'wallStone';
+          fit(k, DT, cx(x), (y + 1) * DT, { lore: t.en ? 'engraved' : 'wall' });
+        } else if (t.rb) fit('rubble3', 110, cx(x), cy(y) + 30, { lore: 'rubble' });
+        else if (t.o === 'c') {
+          if (fit('crystalEarth', 60, cx(x), cy(y) + 30, { lore: 'crystal' }))
+            m.glows.push({ x: cx(x), y: cy(y), r: 150, c: '230,170,90' });
+        } else if (t.lv) {
+          fit('lavaCrack', 110, cx(x), cy(y) + 40, { lore: 'lava', decal: 1 });
+          m.glows.push({ x: cx(x), y: cy(y), r: 170, c: '255,120,40' });
+        } else if (r() < 0.75) {
+          const k = ROCKS[Math.floor(r() * ROCKS.length)];
+          fit(k, 90 + r() * 40, cx(x) + (r() - 0.5) * 40, cy(y) + 20 + r() * 30, { lore: 'rock' });
+        }
+      }
+
+    // ── rooms: their lore, and what's built in them ──
+    const rooms = {};
+    for (const rm of canon.rooms || []) if (Math.floor(rm.y0 / canon.STRIDE) === z) rooms[rm.id] = rm;
+    for (const id in rooms) {
+      const rm = rooms[id];
+      let text = ROOM_LORE[rm.type] || '';
+      if (rm.type === 'memorial') {
+        const dead = canon.dead || [];
+        text = dead.length
+          ? 'Their names are cut into the stone: ' +
+            dead.map(d => d.name + (d.day ? ', day ' + d.day : '')).join('; ') +
+            '. The candles are kept lit.'
+          : 'The stone is smooth and waiting. Nobody has had to be remembered here yet.';
+      }
+      m.lore['rm' + id] = [
+        (ROOM_NAME[rm.type] || 'A Room') + (rm.stars ? ' ' + '★'.repeat(rm.stars) : ''),
+        text
+      ];
+    }
+    const lit = {},
+      busy = new Set(); // tiles with something in the way: no one arrives on them
+    for (let y = 0; y < LH; y++)
+      for (let x = 0; x < W; x++) {
+        const t = tile(x, y);
+        if (!floor(t)) continue;
+        const rm = t.r && rooms[t.r];
+        const lore = rm ? 'rm' + rm.id : undefined;
+        if ((t.fu && t.fb) || t.wl || (rm && (rm.type === 'grove' || rm.type === 'stockpile')))
+          busy.add(x + ',' + y);
+        if (t.fu && t.fb && FURN[t.fu]) {
+          let [k, w] = FURN[t.fu];
+          if (t.fu === 'table' && rm && BIG_TABLE[rm.type] && has('amFeastTable'))
+            [k, w] = ['amFeastTable', 118];
+          if (t.fu === 'bed' && rm && rm.type === 'dorm' && has('bedrolls')) [k, w] = ['bedrolls', 96];
+          fit(k, w, cx(x), cy(y) + DT * 0.3, { lore });
+          if (t.fu === 'hearth' || t.fu === 'anvil' || t.fu === 'runeanvil')
+            m.glows.push({ x: cx(x), y: cy(y), r: 160, c: '255,150,60' });
+          if (t.fu === 'plaque' && has('candles')) fit('candles', 50, cx(x) + 40, cy(y) + DT * 0.4, { lore });
+          continue;
+        }
+        if (t.wl) {
+          fit('amWell', 80, cx(x), cy(y) + 30, { lore: 'well' });
+          continue;
+        }
+        if (t.dn) {
+          fit('drainGrate', 60, cx(x), cy(y) + 20, { lore: 'drain', decal: 1 });
+          continue;
+        }
+        if (t.sr) continue;
+        if (rm && (rm.type === 'farm' || rm.type === 'grove') && (t.crop || t.g || rm.type === 'grove')) {
+          const k = rm.type === 'grove' ? 'efToadstools2' : 'efToadstools1';
+          if (rm.type === 'grove' && (x + y) % 2) continue; // a way through the grove
+          for (let i = 0; i < 2; i++)
+            fit(k, rm.type === 'grove' ? 70 : 44, cx(x) + (r() - 0.5) * 70, cy(y) + (r() - 0.2) * 50, {
+              lore,
+              decal: rm.type === 'farm' ? 1 : undefined
+            });
+          continue;
+        }
+        if (rm && rm.type === 'stockpile' && r() < 0.5) {
+          const k = ['crate1', 'crate2', 'sacksGrain', 'barrel', 'amOreCrates', 'amIngots'][
+            Math.floor(r() * 6)
+          ];
+          fit(k, 44 + r() * 16, cx(x) + (r() - 0.5) * 50, cy(y) + (r() - 0.2) * 40, { lore });
+          continue;
+        }
+        // a lantern in every room and here and there along the tunnels
+        const key = rm ? 'r' + rm.id : 'c' + Math.floor(x / 6) + ',' + Math.floor(y / 6);
+        if (!lit[key] && (rm || r() < 0.5) && nextToRock(x, y)) {
+          lit[key] = 1;
+          fit('amLanternPost', 34, cx(x) + (r() - 0.5) * 40, cy(y) + 20, { lore });
+        }
+      }
+    function nextToRock(x, y) {
+      for (const [dx, dy] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+      ])
+        if (!floor(tile(x + dx, y + dy))) return true;
+      return false;
+    }
+
+    // ── the stair between layers: an exit up or down from each end of a link ──
+    m.spawns = {};
+    (canon.links || []).forEach(([a, b], i) => {
+      for (const [c, other, dir] of [
+        [a, b, 'down'],
+        [b, a, 'up']
+      ]) {
+        if (Math.floor(c / W / canon.STRIDE) !== z) continue;
+        const x = c % W,
+          y = Math.floor(c / W) - top,
+          oz = Math.floor(other / W / canon.STRIDE);
+        fit('amStair', DT * 2.2, cx(x), (y + 1.5) * DT, { decal: 1 });
+        m.exits.push({
+          x: x * DT + 24,
+          y: y * DT + 24,
+          w: DT - 48,
+          h: DT - 48,
+          label: (dir === 'down' ? 'Down to ' : 'Up to ') + canon.layers[oz],
+          to: { map: 'delve:' + oz, spawn: 'st' + i + (dir === 'down' ? 'b' : 'a') }
+        });
+        // arrive beside the stair: the nearest floor tile off its 3 × 3 well
+        let sp = [cx(x), cy(y) + DT * 0.6];
+        find: for (let d = 1; d <= 6; d++)
+          for (let dy = -d; dy <= d; dy++)
+            for (let dx = -d; dx <= d; dx++) {
+              if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+              const n = tile(x + dx, y + dy);
+              if (floor(n) && !n.sr && !busy.has(x + dx + ',' + (y + dy))) {
+                sp = [cx(x + dx), cy(y + dy)];
+                break find;
+              }
+            }
+        m.spawns['st' + i + (dir === 'down' ? 'a' : 'b')] = sp;
+      }
+    });
+
+    // ── the gate out (the Topstone) ──
+    if (z === 0 && canon.gate && canon.gate.length) {
+      const g = canon.gate.map(c => [c % W, Math.floor(c / W) - top]);
+      const xs = g.map(p => p[0]),
+        ys = g.map(p => p[1]);
+      const x0 = Math.min(...xs),
+        x1 = Math.max(...xs),
+        y0 = Math.min(...ys),
+        y1 = Math.max(...ys);
+      const west = x0 === 0,
+        east = x1 === W - 1,
+        north = y0 === 0;
+      const label = 'The gate (out onto the mountain)';
+      if (west || east) {
+        const ex = west ? 0 : W * DT - 48;
+        m.exits.push({ x: ex, y: y0 * DT, w: 48, h: (y1 - y0 + 1) * DT, label, to: 'world' });
+        m.spawns.gate = [west ? (x0 + 1.2) * DT : (x1 - 0.2) * DT, ((y0 + y1 + 1) / 2) * DT];
+      } else {
+        const ey = north ? 0 : LH * DT - 48;
+        m.exits.push({ x: x0 * DT, y: ey, w: (x1 - x0 + 1) * DT, h: 48, label, to: 'world' });
+        m.spawns.gate = [((x0 + x1 + 1) / 2) * DT, north ? (y0 + 1.2) * DT : (y1 - 0.2) * DT];
+      }
+      m.lore.gate = ['The Gate', 'Daylight, and the wind off the Anvilfells.'];
+    }
+
+    // ── the Mountain's Heart ──
+    const h = canon.heart;
+    if (h && Math.floor(h.c / W / canon.STRIDE) === z) {
+      const x = h.c % W,
+        y = Math.floor(h.c / W) - top;
+      m.lore.heart = HEART_LORE[h.state] || HEART_LORE.sleep;
+      if (h.state !== 'slay') {
+        fit('crystalEarth', 120, cx(x), cy(y) + 50, { lore: 'heart' });
+        m.glows.push({ x: cx(x), y: cy(y), r: 240, c: h.state === 'bind' ? '200,220,255' : '255,180,90' });
+      } else fit('rubble1', 90, cx(x), cy(y) + 30, { lore: 'heart' });
+    }
+
+    // somewhere to stand if nothing else gave one: the first floor tile
+    if (!Object.keys(m.spawns).length)
+      for (let y = 0; y < LH && !m.spawns.start; y++)
+        for (let x = 0; x < W; x++)
+          if (floor(tile(x, y)) && !tile(x, y).fu) {
+            m.spawns.start = [cx(x), cy(y)];
+            break;
+          }
+    if (!m.spawns.start) m.spawns.start = m.spawns.gate || Object.values(m.spawns)[0];
+    const out = m.toJSON();
+    out.delve = { z, layers: canon.layers.length };
+    return out;
+  }
+
+  return { build, TILE };
+});

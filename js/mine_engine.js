@@ -4377,8 +4377,8 @@
     return { ok: true };
   }
   // ── the canon: a finished Delve kept read only (quests.mine.canon), what the walkable hold is built from
-  // (js/delve_map.js). Only what the map shows: dug tiles with every field that isn't its default, rock with
-  // just its ore, the rooms, the crew still living (name, trade, bed), the dead, the stairs and the Heart.
+  // (js/delve_map.js). Only what the map shows: every tile's fields that aren't their default (smoothed and
+  // built walls, engravings, pillars and rubble are rock tiles; raw rock keeps only its ore), the rooms, the crew still living (name, trade, bed), the dead, the stairs and the Heart.
   // About a tenth of a live save, and nothing in it ever changes.
   const CANON_V = 1;
   const CANON_SKIP = { cr: 1, gt: 1, cl: 1, h: 1, s: 1 }; // passing state, not what the hold looks like
@@ -4388,9 +4388,7 @@
     S.tiles.forEach((t, i) => {
       if (t.k === 'x') return;
       const c = {};
-      if (t.k === 'r') {
-        if (t.o) c.o = t.o;
-      } else for (const k in t) if (!CANON_SKIP[k] && t[k] !== blank[k] && t[k] != null) c[k] = t[k];
+      for (const k in t) if (!CANON_SKIP[k] && t[k] && t[k] !== blank[k]) c[k] = t[k]; // false, 0 and '' are defaults
       if (Object.keys(c).length) tiles[i] = c;
     });
     return {
