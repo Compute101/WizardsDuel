@@ -15,7 +15,7 @@ Nothing here is built yet. Open questions for the user are at the end.
 
 The user's order (December 2026), one at a time, each finished before the next:
 
-1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Not started.
+1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Jobs 1–2 built (see "As built").
 2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). Not started.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
@@ -348,6 +348,88 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
    the Old Binding and the topper.
 2. Banter: Sylvara and Durin each have lines in the other's quest (stone and root).
 
+## As built
+
+**The walkable Delve, jobs 1–2 (December 2026):**
+- **Maps built at runtime.** `tools/mapgen/builder.js` loads in the browser too (a UMD wrapper: `window.MapBuilder`
+  = `{MapBuilder, T, P}`, after `js/explore_pieces.js` in `index.html`); the Node generators are unchanged and every
+  map rebuilds byte for byte. `js/explore.js` keeps a registry of runtime maps by id prefix (`runtimeMap(prefix,
+  build)`, `runtimeOf`, `forgetMaps(prefix)`): `getMap` builds one the first time (`build(id, rects)` returns a map
+  object like a `maps/*.json` file) and keeps it in `mapCache`. `delve` is registered: `delve:<z>` (0 the Topstone … 4 the Heartstone) is built by
+  `window.DelveMap.build(canon, z, rects)` (`js/delve_map.js`, job 3) from `quests.mine.canon`. Test hooks
+  `Explore._runtimeMap`, `_forgetMaps`.
+- **The hold that was.** `MineEngine.canon(S)` (`js/mine_engine.js`, `CANON_V` 1) is a read-only snapshot of a
+  finished Delve: every tile with the fields that aren't its default (passing state such as `cr` left out, so
+  rock keeps its ore, worked walls, engraving, pillars and rubble), the gate, the stair links and deep spots, the rooms with their stars, the crew living (name,
+  sex, trade, bed, a few grudges), the dead, the Heart's centre and how it ended, and the ending. A 20-day sim hold
+  is 24 KB against its 865 KB live save (`node tools/mine_sim.js 20 7 --canon <file>` writes one). `mineEnd` in
+  `js/explore.js` keeps the first finished Delve as `quests.mine.canon` (`keepCanon`); a later one the Thane names
+  higher is held as `quests.mine.canonOffer`, and Stonedeep's panel gets a third button, 📜 Let this be the hold
+  that was (`#ex-wp-more`, `holdMore` / `worldMore` / `takeCanonOffer`), until Durin's quest has started
+  (`canonFixed`: `quests.durin.started`). A worse finish is ignored. The Delve's ↺ says "Durin's next seam?" once a
+  hold is kept (the hold stays walkable). Test hooks `Explore._canon`, `_keepCanon`, `_takeCanon`.
+
+**The walkable Delve, job 3 (December 2026): the layers.** `js/delve_map.js` (`DelveMap.build(canon, z, rects)`,
+loaded after the builder; runs in Node too) turns one layer of the canon into an Explore map, 2 × 2 Explore tiles a
+Delve tile (`TILE`), so 72 × 52. Only floor joined to the gate (the Topstone) or a stair is part of the hold: a
+hollow never broken into stays rock, and a layer nobody reached has no map (`build` returns null). Raw rock is void
+and blocked (row runs merged into `blocks`), with boulders and spires along its faces (`ROCKS`); dug floor is ash
+dirt `e`, a room's floor Anvilmoot flags `h`, soil a dirt lane `D`, standing water a pond `O`. Worked walls facing
+the floor are `wallStone` (engraved: `amWallNiche`), pillars `pillar1`, rubble, crystal seams (glowing), cooling
+magma as a lava crack with a glow. Built furniture by `FURN` (beds, cots, tables (a feast table in a dining hall,
+tavern or the Great Hall), the mason's bench, saw bench, still, hearth, anvil, kegs, racks, the rune anvil, the
+plaque), wells, drains, deepcaps on farm tiles and timbercaps on a grove's checkerboard (stand-ins: toadstools),
+crates and sacks in a stockpile, a lantern in every room and here and there in the tunnels; each room's lore is
+its name and stars (`ROOM_NAME`, `ROOM_LORE`), and the Wall of Remembrance's lists the dead by name and day. The
+stair is an `amStair` on the link's centre with an exit to the other layer (`Down to` / `Up to`, spawns `st<i>a`
+above and `st<i>b` below, on the nearest clear floor off its 3 × 3 well); the Topstone's gate is an exit to the
+world map (spawn `gate`). The Heart (Heartstone) is a big crystal, its lore and glow by how it ended (`HEART_LORE`;
+slain: rubble). Dark 0.75, dust, `arena:'mine'`, the Delve's quiet music below the Ironroots. A layer builds in about
+2 ms. QA: `node tools/qa/delve.js <canon.json>` enters every layer in the game and checks the exits, spawns and every
+floor tile can be walked to from where you arrive (sim holds of seeds 1, 3, 5 and 7 and a five-layer test hold:
+all reachable, no errors). Test hook `Explore._setCanon(c)`. Doors are only a flagstone threshold, and rock edges are
+straight until the cave-wall art (job 6).
+
+**The walkable Delve, job 4 (December 2026): the crew.** Every living dwarf of the kept hold walks it, by name and
+trade (`js/delve_crew.js`, `DelveCrew`). `DelveMap.crewLayers` gives each one a layer by day and one by night: by day
+their trade's rooms (`TRADE_ROOMS`: the mason's workshop, the brewery, the forge, the tavern, the barracks…, on
+their bed's layer if they have rooms there, else the shallowest), the miners spread over the reached layers from the
+deepest; at night their bed's layer (no bed: they curl up by their work). A layer's map carries `crew` (each one's
+work spots on it, beside their furniture or at the rock faces, their bed, trade and grudges) and `delve` (`floor`, a
+row string per Delve tile, `exits` with the layer each leads to, `meals`). In Explore they're map people (role
+`delve_crew`, `n.dw`, `n.src`): placed by `DelveCrew.place` in `setupMap`, moved by `DelveCrew.tick` each frame
+(BFS over the Delve tiles; nobody blocks anybody). The day shift is 06:00–22:00 (`SHIFT`): by day they move between
+their own few spots (picked by name) with a pause at each, now and then to the dining hall; when the shift turns
+they hurry off: to bed, where they lie down on it and sleep (drawn lying, z z z), or to the stair and away to
+their other layer, while those coming the other way walk in from it. A jump in the clock (sleep, a load) puts
+everyone straight where they'd be (`settle`). Talking to one gives their name and trade and a line from the
+Ledger: one of their grudges in their own words (`GRUDGE`), or a line of their trade (`SAY`); asleep, a snore. Their
+faces are Anvilmoot's crowd (`dwarfSprite` in `js/explore.js`: by sex, the same one for a name, soldiers in the
+guard's armour), so they use that crowd's art once it's drawn. `node tools/qa/delve.js` now also counts who's out
+and moving by day, puts the clock over the end of the shift and checks everyone gets to bed, and talks to one
+(sim holds: 15–16 of 16–19 out by day, all in bed by night).
+
+**The walkable Delve, job 5 (December 2026): the way in.** At Stonedeep on the world map, once there's a hold
+that was (`quests.mine.canon`), the panel has ⛏ Walk your hold beside the Delve and the guest-hall (`#ex-wp-walk`,
+`canWalkHold` / `walkHold` in `js/explore.js`): it enters `delve:0` at its gate. The gate's way out (`to:'world'`)
+leaves you standing at Stonedeep on the world map (`roadAt`, as if you'd come by road), from where you can walk
+in again, go down into the Delve or travel on. While you're inside, `hereLoc` is Stonedeep (`locationOfMap` maps
+every `delve:` map to it), so a save there is at Stonedeep and loads back into the hold; the hold's buttons only
+show when you stand at its gate (`atHold`), not on a look at the map from inside.
+
+**The walkable Delve, job 6 (December 2026): its art, ready to drop in.** Every piece the Delve's maps borrow is
+registered in `js/placeholders.js` (`piece_dv*`: a rock face per layer's stone in two variants, `dvFace<Stone>1/2`,
+the worked wall and its engraved version, the pillar, the stairs down and up, stone and wooden doors on sheet 52;
+the beds, bunks, tables, benches, still, hearth, forge, kegs, cot, rack, rune anvil, the memorial plaque,
+timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts.md` ("The walkable Delve
+(sheets 52–53)"). `DelveMap.build` asks for each real piece first (`ART`, `STONES`, `art(id, standIn)`) and uses
+the stand-in until it's in the atlases, so swapping in the art is cutting the sheets (`tools/cut_ruins_tileset.py`,
+`ATLAS_NAMES`) and giving the pieces footprints in `js/explore_pieces.js`. Rock faces are drawn a whole Delve tile
+wide so a row joins into one wall (the stand-in boulders leave the straight void edge showing between them).
+Doors stand open in their doorway as a decal once the art is in; until then a doorway is plain floor. The crew's
+figures are Anvilmoot's crowd (`am_walk_*`, already registered). Checked with fake pieces in every slot: all 29
+real pieces get used on the five-layer test hold, and `tools/qa/delve.js` is unchanged with the stand-ins.
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better
@@ -369,3 +451,13 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
 
 Nothing at the moment.
 
+
+**The walkable Delve, job 7 (December 2026): the QA sweep.** `node tools/qa/delve.js` over ten kept holds (the
+five from building it, the synthetic five-layer hold, and four fresh ones from `node tools/mine_sim.js 40 <seed>
+--canon <file>`, seeds 11–14): 22 layers in all, from the Topstone alone to all five. Every layer built and entered
+with no errors; every exit and spawn reachable from where you arrive, and every Delve floor tile walkable to
+(25–408 a layer, none missed); talking to the crew worked in all ten. By day 11–19 of each crew were out and
+walking (the rest on other layers); at night every dwarf out was asleep in a bed or by their work. The first run
+counted only a third to a half asleep in five holds: not a fault, the check gave them 60 s and a layer is up to 36
+Delve tiles across, over a minute's brisk walk. The check now waits until nobody is still on the way (up to 4
+minutes) and reports who is. That completes the walkable Delve.

@@ -4376,6 +4376,55 @@
     askLead(S, [f], 'heart');
     return { ok: true };
   }
+  // ── the canon: a finished Delve kept read only (quests.mine.canon), what the walkable hold is built from
+  // (js/delve_map.js). Only what the map shows: every tile's fields that aren't their default (smoothed and
+  // built walls, engravings, pillars and rubble are rock tiles; raw rock keeps only its ore), the rooms, the crew still living (name, trade, bed), the dead, the stairs and the Heart.
+  // About a tenth of a live save, and nothing in it ever changes.
+  const CANON_V = 1;
+  const CANON_SKIP = { cr: 1, gt: 1, cl: 1, h: 1, s: 1 }; // passing state, not what the hold looks like
+  function canon(S) {
+    const blank = newTile(false),
+      tiles = {};
+    S.tiles.forEach((t, i) => {
+      if (t.k === 'x') return;
+      const c = {};
+      for (const k in t) if (!CANON_SKIP[k] && t[k] && t[k] !== blank[k]) c[k] = t[k]; // false, 0 and '' are defaults
+      if (Object.keys(c).length) tiles[i] = c;
+    });
+    return {
+      v: CANON_V,
+      W,
+      LH,
+      STRIDE,
+      layers: LAYERS.map(L => L.name),
+      seed: S.seed,
+      day: dayOf(S),
+      depth: S.depth,
+      ending: S.ending ? Object.assign({}, S.ending) : null,
+      tiles,
+      gate: S.gate.slice(),
+      links: S.links.map(l => l.slice()),
+      deep: S.deep.slice(),
+      rooms: S.rooms.map(r => ({
+        id: r.id,
+        type: r.type,
+        x0: r.x0,
+        y0: r.y0,
+        x1: r.x1,
+        y1: r.y1,
+        stars: roomStars(S, r)
+      })),
+      crew: S.dwarves.map(d => ({
+        name: d.name,
+        sex: d.sex,
+        trade: d.trade,
+        bed: d.bed,
+        grudges: (d.grudges || []).slice(0, 3)
+      })),
+      dead: S.dead.map(d => Object.assign({}, d)),
+      heart: S.heart ? { c: S.heart.c, state: S.heart.state } : null
+    };
+  }
   // the end of the Delve: its name from every Assay's stars and how the Heart ended
   function endDelve(S, kind) {
     if (S.ending) return;
@@ -5297,6 +5346,8 @@
     sealHeart,
     rouseHeart,
     endDelve,
+    canon,
+    CANON_V,
     LETTERS,
     ASSAY,
     CARAVAN,

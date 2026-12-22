@@ -1979,6 +1979,10 @@
         });
     findDoors();
     npcs = (data.npcs || []).map(n => Object.assign({}, n));
+    if (data.crew && window.DelveCrew) {
+      DelveCrew.reset();
+      npcs.push(...DelveCrew.place(data, crewApi)); // the hold that was: its dwarves at work or abed
+    }
     placeWaiting(); // companions waiting at their home stand there in person
     checkStudies(); // a lesson that finished while you were away
     applyRoomState();
@@ -2558,12 +2562,12 @@
     dwarf: {
       h: 0.72,
       people: [
-        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3 },
-        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2 },
-        { ph: 'am_walk_merchant', paint: 'm', w: 2 },
-        { ph: 'am_walk_carter', paint: 'm', w: 2 },
-        { ph: 'am_walk_wife', paint: 'f', w: 2 },
-        { ph: 'am_walk_crafter', paint: 'f', w: 2 },
+        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3, sex: 'm' },
+        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2, sex: 'm', guard: 1 },
+        { ph: 'am_walk_merchant', paint: 'm', w: 2, sex: 'm' },
+        { ph: 'am_walk_carter', paint: 'm', w: 2, sex: 'm' },
+        { ph: 'am_walk_wife', paint: 'f', w: 2, sex: 'f' },
+        { ph: 'am_walk_crafter', paint: 'f', w: 2, sex: 'f' },
         // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
         { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
         { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
@@ -2588,7 +2592,7 @@
           console.warn('stroller', p.ph, e);
         }
       src = src || p.standIn || 'sprites/folk/hm_smith.png';
-      out.push({ src, w: p.w || 1, h: p.h || F.h });
+      out.push({ src, w: p.w || 1, h: p.h || F.h, sex: p.sex, guard: p.guard });
     }
     strollCrowd[kind] = out;
   }
@@ -2602,6 +2606,26 @@
     for (const p of L) if ((q -= p.w) < 0) return p;
     return L[0];
   }
+  // the walkable Delve's crew (js/delve_crew.js): a dwarf of the right sex from Anvilmoot's crowd, the same one
+  // every time for a name (a soldier wears the guard's armour)
+  function dwarfSprite(d) {
+    const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
+    if (!L.length) return 'sprites/folk/hm_smith.png';
+    if (d.trade === 'soldier') {
+      const g = L.find(p => p.guard);
+      if (g) return g.src;
+    }
+    const mine = L.filter(p => p.sex === d.sex && !p.guard);
+    const pool = mine.length ? mine : L;
+    let h = 0;
+    for (const ch of d.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length].src;
+  }
+  const crewApi = {
+    clock: () => clock,
+    dwarfSprite,
+    showDialog: (t, x, c) => showDialog(t, x, c)
+  };
   let strollers = [],
     strollT = 0;
   function nearestRoad(x, y) {
@@ -5688,6 +5712,7 @@
     const ev = MAP.ev || {};
     if (n.comp) return (waitingOf(n) || {}).name || 'Someone';
     if (Folk && Folk.knows(n.role)) return Folk.title(n, folkApi);
+    if (n.dw && window.DelveCrew) return DelveCrew.title(n);
     return n.role === 'wounded'
       ? ev.name + ', wounded'
       : n.role === 'wenna'
@@ -5714,6 +5739,11 @@
     }
     if (n.comp) {
       talkWaiting(n);
+      return;
+    }
+    if (n.dw && window.DelveCrew) {
+      if (Math.abs(n.x - wiz.x) > 4) n.face = wiz.x > n.x ? 1 : -1;
+      DelveCrew.talk(n, crewApi);
       return;
     }
     if (Folk && Folk.knows(n.role)) {
@@ -5858,7 +5888,7 @@
       if (al) drawAlly({ al, x: n.x, y: n.y, face: wiz.x > n.x ? 1 : -1, moving: false, walk: 0 }, t, 0);
       return;
     }
-    let src = NPC_SPRITE[n.role];
+    let src = n.src || NPC_SPRITE[n.role];
     if (!src && Folk && Folk.knows(n.role))
       src = fatBulldog(n) ? FAT_BULLDOG.sprite : Folk.sprite(n, folkApi);
     if (n.role === 'wounded') {
@@ -5881,12 +5911,25 @@
       1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!n.asleep) {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.save();
-    ctx.translate(n.x, n.y);
+    const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
+    ctx.translate(n.x, n.y - bob);
+    if (n.fade != null) ctx.globalAlpha = n.fade;
+    if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go
+    if (n.moving) ctx.rotate(Math.sin(n.walk) * 0.025);
+    if (n.asleep) {
+      // lying down along the bed, head to one side (the bed's base is just behind them, so they draw over it)
+      ctx.filter = 'brightness(0.8)';
+      ctx.translate(h / 2, -64);
+      ctx.rotate(-Math.PI / 2);
+      ctx.translate(0, w / 2);
+    }
     if (n.role === 'wounded') {
       ctx.filter = 'saturate(0.5) brightness(0.85)';
       ctx.scale(-1, 0.8);
@@ -5897,6 +5940,18 @@
     if (sheet) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
+    if (n.asleep) {
+      // z z z rising over a sleeper
+      ctx.save();
+      ctx.font = 'italic bold 13px serif';
+      ctx.fillStyle = 'rgba(220,225,255,0.85)';
+      for (let i = 0; i < 3; i++) {
+        const k = (t / 1400 + i / 3) % 1;
+        ctx.globalAlpha = Math.sin(k * Math.PI) * 0.85;
+        ctx.fillText('z', n.x - (n.face < 0 ? -1 : 1) * (h / 2 - 4) + k * 14, n.y - 78 - k * 22);
+      }
+      ctx.restore();
+    }
     // ?placeholders (or localStorage wd-show-ph = 1): tag people still drawn with stand-in art
     if (showPlaceholders() && Folk && Folk.placeholder && Folk.placeholder(n)) {
       ctx.save();
@@ -6713,7 +6768,9 @@
       X: '#7a2ab0',
       L: '#4a4a26',
       J: '#5f8a32',
-      Y: '#8a8478'
+      Y: '#8a8478',
+      h: '#8e8478',
+      v: '#14121a'
     };
     Object.assign(col, MINI_PAL[MAP.palette] || {});
     for (let y = 0; y < ROWS; y++)
@@ -6780,9 +6837,38 @@
     palettesLoaded[pal] = true;
   }
   function locationOfMap(id) {
+    if (world && id && id.startsWith('delve:')) return world.locations.find(l => l.mine); // the hold that was is Stonedeep's
     return world && world.locations.find(l => l.map === id);
   }
+  // ── maps built at runtime from the save, by id prefix ('delve:2'): build(id, rects) gives a map object like
+  // a maps/*.json file (tools/mapgen/builder.js loads in the browser for it). Built once and kept in mapCache;
+  // forgetMaps(prefix) drops them when what they're built from changes.
+  const RUNTIME_MAPS = {};
+  function runtimeMap(prefix, build) {
+    RUNTIME_MAPS[prefix] = build;
+  }
+  function runtimeOf(id) {
+    const i = id.indexOf(':');
+    return i > 0 ? RUNTIME_MAPS[id.slice(0, i)] || null : null;
+  }
+  function forgetMaps(prefix) {
+    for (const k in mapCache) if (k.startsWith(prefix + ':')) delete mapCache[k];
+  }
+  // the walkable Delve: a layer of the hold that was (quests.mine.canon), 'delve:0' (the Topstone) … 'delve:4' (the Heartstone) (js/delve_map.js)
+  runtimeMap('delve', (id, rects) => {
+    const c = (quests.mine || {}).canon;
+    return c && window.DelveMap ? window.DelveMap.build(c, +id.slice(6), rects) : null;
+  });
   async function getMap(id) {
+    const rt = runtimeOf(id);
+    if (rt) {
+      if (!mapCache[id]) {
+        const m = await rt(id, rects);
+        if (!m) throw new Error('map ' + id);
+        mapCache[id] = m;
+      }
+      return mapCache[id];
+    }
     if (id.startsWith('room:')) {
       const spec = roomSpec && roomSpec.id === id ? roomSpec : null;
       if (!spec) throw new Error('no room ' + id);
@@ -6936,6 +7022,7 @@
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
+      if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
       setupMap(data);
       prefetchAround(data);
       {
@@ -7151,8 +7238,15 @@
       enterMap(o.map, [o.x, o.y + 30]);
       return;
     }
-    if (x.to === 'world') openWorld('travel');
-    else enterMap(x.to.map, x.to.spawn);
+    if (x.to === 'world') {
+      // out of the walkable Delve's gate: you stand at Stonedeep on the world map, as if you'd come by road
+      if (MAP && MAP.id.startsWith('delve:')) {
+        const sd = world.locations.find(l => l.mine);
+        if (sd) roadAt = sd.id;
+        save();
+      }
+      openWorld('travel');
+    } else enterMap(x.to.map, x.to.spawn);
   }
 
   // ═══ WORLD MAP ═════════════════════════════════════════════════════
@@ -7332,6 +7426,8 @@
       el.wpGo.textContent = horse ? '🐎 Riding…' : '🥾 Walking…';
       el.wpGo.disabled = true;
       el.wpInn.hidden = true;
+      el.wpMore.hidden = true;
+      el.wpWalk.hidden = true;
       return;
     }
     const l = worldSel,
@@ -7339,12 +7435,14 @@
     el.wpName.textContent = l ? l.name : world.name;
     let text = l ? l.blurb : '';
     const isHere = l && here && l.id === here.id;
+    // standing at a hold with no map of its own (Stonedeep): not when you're inside its walkable Delve
+    const atHold = isHere && l.kind === 'hold' && !l.map && roadAt === l.id;
     let can = false,
       label = 'Travel',
       inn = null;
     if (!l) {
       label = 'Travel';
-    } else if (isHere && l.kind === 'hold' && !l.map) {
+    } else if (atHold) {
       const mq = quests.mine || {};
       label = '⛏ Go down into the Delve';
       can = !!window.Mine && !!hero && !!mq.asked;
@@ -7391,12 +7489,62 @@
     el.wpInn.hidden = !inn;
     if (inn) el.wpInn.textContent = 'Stop at ' + inn.stop.name + ' (' + hoursFmt(inn.hours) + ')';
     // a hold has a guest-hall too
-    if (isHere && l.kind === 'hold' && !l.map && (quests.mine || {}).asked) {
+    if (atHold && (quests.mine || {}).asked) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       el.wpInn.hidden = false;
       el.wpInn.textContent = sleepy() || !full ? '🛏 Sleep in the guest-hall' + stableTag() : 'Not tired yet';
       el.wpInn.disabled = !(sleepy() || !full);
     } else el.wpInn.disabled = false;
+    // a hold's third button: a better finished Delve offered as the hold that was
+    const more = atHold ? holdMore() : null;
+    el.wpMore.hidden = !more;
+    if (more) el.wpMore.textContent = more.label;
+    // and, once there is a hold that was, a way in to walk it
+    const walk = atHold && canWalkHold();
+    el.wpWalk.hidden = !walk;
+  }
+  // the walkable Delve (js/delve_map.js): the hold that was, its gate the way in
+  function canWalkHold() {
+    const q = quests.mine || {};
+    return !!(q.canon && window.DelveMap && window.MapBuilder && hero);
+  }
+  function walkHold() {
+    if (worldBusy || !canWalkHold()) return;
+    worldBusy = true;
+    fade(true).then(() => {
+      worldBusy = false;
+      roadAt = null;
+      closeWorld();
+      fade(false);
+      enterMap('delve:0', 'gate').then(() => {
+        const c = quests.mine.canon,
+          nm = c.ending && c.ending.name ? c.ending.name : 'the Stoneheart Delve';
+        toast('Past the gatehouse and in: ' + nm + ', as it was.');
+      });
+    });
+  }
+  function holdMore() {
+    const q = quests.mine || {};
+    if (q.canonOffer && !canonFixed())
+      return {
+        label: '📜 Let this be the hold that was',
+        go: () => {
+          const name = q.canonOffer.ending ? q.canonOffer.ending.name : 'your new Delve';
+          if (takeCanonOffer())
+            toast(
+              'Durin: "Aye. ' +
+                name[0].toUpperCase() +
+                name.slice(1) +
+                ' it is. That\'s the hold the songs will have."'
+            );
+          showWorldPanel();
+        }
+      };
+    return null;
+  }
+  function worldMore() {
+    const m = holdMore();
+    if (m && !worldBusy) m.go();
   }
   function worldGo(toInn) {
     const l = worldSel;
@@ -7672,7 +7820,8 @@
             q.S = S;
             save();
           },
-          onEnd: (S, E) => mineEnd(q, E),
+          onEnd: (S, E) => mineEnd(q, E, S),
+          canon: () => !!q.canon,
           onClose: () => {
             el.root.classList.add('active');
             running = true;
@@ -7690,10 +7839,39 @@
       });
     });
   }
-  function mineEnd(q, E) {
+  // the hold that was (docs/companion-quests-design.md, "Replaying"): the first Delve you finish is kept read
+  // only (quests.mine.canon, MineEngine.canon) and the walkable hold is built from it. A later finish that the
+  // Thane names higher may take its place, your choice at Stonedeep, until Durin's own quest has begun.
+  const canonFixed = () => !!(quests.durin && quests.durin.started);
+  function keepCanon(q, S, E) {
+    if (!S || !window.MineEngine || !MineEngine.canon) return '';
+    if (!q.canon) {
+      q.canon = MineEngine.canon(S);
+      forgetMaps('delve');
+      return 'This is the hold that was: Durin will show you round it.';
+    }
+    const was = MINE_RANK.indexOf(q.canon.ending ? q.canon.ending.name : ''),
+      now = MINE_RANK.indexOf(E.name);
+    if (now > was && !canonFixed()) {
+      q.canonOffer = MineEngine.canon(S);
+      return 'Durin asks, at Stonedeep, whether this should be the hold that was.';
+    }
+    return '';
+  }
+  function takeCanonOffer() {
+    const q = quests.mine || {};
+    if (!q.canonOffer || canonFixed()) return false;
+    q.canon = q.canonOffer;
+    q.canonOffer = null;
+    forgetMaps('delve');
+    save();
+    return true;
+  }
+  function mineEnd(q, E, S) {
     const was = q.best ? MINE_RANK.indexOf(q.best) : -1,
       now = MINE_RANK.indexOf(E.name),
       out = [];
+    const kept = keepCanon(q, S, E);
     if (now >= 0) noteDeed('mine_' + now);
     if (E.kind) approve('heart_' + E.kind);
     if (now > was) {
@@ -7717,7 +7895,7 @@
       out.push('Durin himself, who joins your companions');
     }
     save();
-    return out.length ? 'You take from the Delve ' + out.join(', ') + '.' : '';
+    return (out.length ? 'You take from the Delve ' + out.join(', ') + '. ' : '') + kept;
   }
 
   // ═══ THE MORIQUENDE ═════════════════════════════════════════════════
@@ -8361,7 +8539,7 @@
       <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
       <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
-        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button></div></div>
+        <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-more" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-walk" type="button" hidden>⛏ Walk your hold</button></div></div>
     </div>
     <div class="ex-bag" id="ex-bag" hidden>
       <div class="ex-bag-box">
@@ -8409,7 +8587,9 @@
       wpName: $('#ex-wp-name'),
       wpText: $('#ex-wp-text'),
       wpGo: $('#ex-wp-go'),
-      wpInn: $('#ex-wp-inn')
+      wpInn: $('#ex-wp-inn'),
+      wpMore: $('#ex-wp-more'),
+      wpWalk: $('#ex-wp-walk')
     };
     ctx = el.cv.getContext('2d');
     dark = document.createElement('canvas');
@@ -8429,6 +8609,8 @@
     $('#ex-world-close').onclick = closeWorld;
     el.wpGo.onclick = () => worldGo(false);
     el.wpInn.onclick = () => worldGo(true);
+    el.wpMore.onclick = () => worldMore();
+    el.wpWalk.onclick = () => walkHold();
     el.tired.onclick = e => {
       e.stopPropagation();
       toast(el.tired.title);
@@ -9446,6 +9628,7 @@
     updateBands(dt);
     if (busy) return;
     updateStrollers(dt);
+    if (MAP.crew && window.DelveCrew) DelveCrew.tick(dt, npcs, MAP, crewApi);
     updateWay(dt);
     // a way out? (you must step out of the one you arrived in first)
     const ex = exitAt(wiz.x, wiz.y);
@@ -10690,6 +10873,7 @@
       };
     },
     _pass: m => addTime(m),
+    _clockMin: () => clock,
     _world: mode => openWorld(mode || 'travel'), // tests: open the world map
     _travel: (id, inn) => {
       if (!worldOpen) openWorld('travel');
@@ -10757,6 +10941,15 @@
       return true;
     }, // testing: the whole Year at once
     enterMap: (id, at) => enterMap(id, at || 'start'),
+    _runtimeMap: (prefix, build) => runtimeMap(prefix, build), // tests: a map built at runtime
+    _forgetMaps: prefix => forgetMaps(prefix),
+    _canon: () => (quests.mine || {}).canon || null,
+    _keepCanon: (S, E) => keepCanon(quests.mine || (quests.mine = {}), S, E),
+    _takeCanon: () => takeCanonOffer(),
+    _setCanon: c => {
+      (quests.mine = quests.mine || {}).canon = c;
+      forgetMaps('delve');
+    },
     _doors: () => doors,
     _rects: () => rects,
     _enterDoor: d => enterDoor(d),
@@ -10771,6 +10964,7 @@
     _wizTile: () => tileOf(wiz.x, wiz.y),
     _chars: () => chars,
     _exit: () => MAP.exits[0],
+    _exits: () => MAP.exits.map(e => (e.to === 'world' ? 'world' : e.label)),
     _takeExit: i => takeExit(MAP.exits[i]),
     _worldGo: id => {
       if (!worldOpen) openWorld('travel');
