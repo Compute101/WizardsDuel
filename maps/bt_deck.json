@@ -4,7 +4,7 @@
  "cols": 32,
  "rows": 22,
  "seed": 7106,
- "flow": "E",
+ "flow": "S",
  "fx": null,
  "haze": null,
  "palette": null,
@@ -18,15 +18,15 @@
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -35,21 +35,23 @@
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
  ],
  "objects": [
-  ["crate4",562.7,927.5,{"lore":"cargo"}],
-  ["crate2",676.4,592.3,{"lore":"cargo"}],
-  ["crate1",231.9,671.9,{"lore":"cargo"}],
-  ["barrel",407.3,559.7,{"lore":"cargo"}],
-  ["barrel",432.2,684.3,{"lore":"cargo"}],
-  ["nets",758.6,915.7,{"lore":"cargo"}],
-  ["barrel",264.6,818.9,{"lore":"cargo"}],
-  ["tarBarrels",825,578.9,{"lore":"cargo"}],
-  ["crate1",761.3,720.5,{"lore":"cargo"}],
-  ["nets",1457.8,666.1,{"lore":"cargo"}],
-  ["crate2",1482.7,827.5,{"lore":"cargo"}],
-  ["crate2",1478.6,728.6,{"lore":"cargo"}],
-  ["barrel",1568.9,755,{"lore":"cargo"}],
-  ["crate2",1672.5,622.2,{"lore":"cargo"}],
-  ["sacks",1702.7,863.8,{"lore":"cargo"}]
+  ["deckMerchant",1052.2,675.8,{"scale":1.28,"decal":1}],
+  ["deckRaider",1095,1218.6,{"scale":1.28,"decal":1}],
+  ["deckMast1",1079.7,505.6,{"lore":"mast","scale":1.28}],
+  ["deckMast2",1473.9,485.1,{"lore":"mast","scale":1.28}],
+  ["deckWheel",538.2,419.8,{"lore":"helm","scale":1.28}],
+  ["deckMast3",1091.2,963.8,{"lore":"mast","scale":1.28}],
+  ["deckBarrels",901.1,951,{"lore":"cargo","scale":1.28}],
+  ["grapple1",768,720.6,{"scale":0.72,"decal":1}],
+  ["grapple2",1056,720.6,{"scale":0.72,"decal":1}],
+  ["grapple3",1356.8,720.6,{"scale":0.72,"decal":1}],
+  ["gangway",893.4,736,{"scale":1.05,"decal":1}],
+  ["gangway",1213.4,736,{"scale":1.05,"decal":1}],
+  ["fallenSpar",1548.8,720.6,{"scale":0.8,"decal":1}],
+  ["ropeSmoking",819.2,848.6,{"scale":0.42,"decal":1}],
+  ["seaChest",1570.6,418.6,{"lore":"cargo"}],
+  ["barrelSpilled",1436.2,894.7,{"lore":"cargo"}],
+  ["deckLantern",1196.8,290.6,{"lore":"cargo"}]
  ],
  "lore": {
   "road": [
@@ -80,6 +82,14 @@
    "A Crystal Seam",
    "Earth-quintessence grown through the rock, glowing faintly."
   ],
+  "mast": [
+   "A Mast",
+   "Thick as a man, and the only cover on the deck."
+  ],
+  "helm": [
+   "The Wheel",
+   "Lashed. Nobody is steering anything until this is settled."
+  ],
   "cargo": [
    "Cargo",
    "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."
@@ -87,18 +97,218 @@
  },
  "spawns": {
   "a": [
-   512,
-   736
+   800,
+   407.04
   ],
   "b": [
-   1600,
-   736
+   1312,
+   919.04
   ]
  },
  "exits": [],
  "blocks": [],
- "glows": [],
+ "glows": [
+  {
+   "x": 374,
+   "y": 552,
+   "r": 90,
+   "c": "255,205,110"
+  },
+  {
+   "x": 522,
+   "y": 571,
+   "r": 130,
+   "c": "255,205,110"
+  },
+  {
+   "x": 621,
+   "y": 923,
+   "r": 190,
+   "c": "255,140,60"
+  }
+ ],
  "echoes": [],
- "walk": [],
+ "walk": [
+  {
+   "x": 448,
+   "y": 256,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 448,
+   "y": 320,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 448,
+   "y": 384,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 640,
+   "y": 256,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 448,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 256,
+   "w": 384,
+   "h": 64
+  },
+  {
+   "x": 1408,
+   "y": 256,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 320,
+   "w": 896,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 384,
+   "w": 320,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 384,
+   "w": 256,
+   "h": 64
+  },
+  {
+   "x": 1536,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 448,
+   "w": 256,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 448,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 1408,
+   "y": 448,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 512,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 512,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 704,
+   "w": 704,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 768,
+   "w": 896,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 832,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 832,
+   "w": 384,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 896,
+   "w": 192,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 896,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 896,
+   "w": 384,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 960,
+   "w": 640,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 576,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 640,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 576,
+   "w": 128,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 640,
+   "w": 128,
+   "h": 64
+  }
+ ],
  "noStroll": 1
 }

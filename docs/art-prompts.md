@@ -898,32 +898,6 @@ one with a stack of books left on the step. Each doorway about 120 px tall, made
 end wall of a house; drawn as a flat wall section about 140 px wide with nothing behind it.
 ```
 
-#### Ships' decks (the Narrows' boardings)
-
-A boarding in Run the Narrows is fought on a battle map, `bt_deck` (`tools/mapgen/battle.js`): the Kittiwake and a
-Varg raider grappled side by side. **Stands in now:** Hollowmere's plank docks (`K` ground) on open water, with
-crates, barrels and nets from the docks. Registry id `piece_deck` in `js/placeholders.js`; when it arrives Claude
-cuts it, sizes it beside a wizard and swaps the decks in. **Attach** `sprites/ruins/tileset2_source.png` and
-`tileset29_source.png` (the galleon).
-
-**Sheet 50, two ships' decks from above** · save as `sprites/ruins/tileset50_source.png` (not 46: that's Anvilmoot's ore-cart track)
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Two sailing ships seen from
-almost straight above, so their decks can be walked on and fought over, each about 14 tiles long and
-7 tiles wide (about 1400 × 700 px), bow pointing right. Loose separate pieces on a flat #101217
-background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows
-touching other pieces. The pieces: a trim merchant ship's whole deck in blue paint and gold leaf,
-pale scrubbed planking, a low rail all round, a hatch with a grating, the round foot of the mainmast
-and of the foremast, a ship's wheel on a raised quarterdeck at the stern with two short stairs, coils
-of rope, a ship's bell; a Varg raider's whole deck, longer and narrower, dark tarred planking, black
-rail, a carved wolf's-head prow, rowers' benches along both sides with oars shipped, a round shield
-hung on the rail every few feet, one mast; three grappling lines with iron hooks; a gangplank,
-about two tiles long; a broken section of rail; a fallen spar with torn sail cloth; a coil of
-smoking rope; a spilled barrel of fish; a sea-chest; a lantern hung on a short post.
-```
-
 #### The walkable Delve (sheets 52–53)
 
 Your finished Stoneheart Delve is walkable, one map per layer (`js/delve_map.js`, `DelveMap.build`; issue #384).

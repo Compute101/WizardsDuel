@@ -6,8 +6,8 @@
 //   bt_glade    — a clearing in the Moriquende (leading a fight in the forest year)
 //   bt_palisade — Elfhome's fence line, your side behind it (a fight at home)
 //   bt_cavern   — a dark cavern of raw rock (the Stoneheart Delve)
-//   bt_deck     — two ships' decks grappled side by side at sea (Running the Narrows: a boarding). The
-//                 decks are plank docks and cargo until the deck art exists (piece_deck in js/placeholders.js)
+//   bt_deck     — two ships' decks grappled broadside at sea (Running the Narrows: a boarding): the user's
+//                 sheet 50, the Kittiwake to the north, the Varg raider to the south, two gangways between
 // Every map has spawns `a` (your side, west or north) and `b` (the foes, east or south), and is noStroll: nobody
 // lives here, nothing roams.
 'use strict';
@@ -28,6 +28,8 @@ const LORE = {
   pass: ['A Mountain Pass', 'The road squeezes between fallen rock. Every boulder could hide someone.'],
   rock: ['Raw Rock', 'Unworked stone. Things move through it as you move through water.'],
   crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.'],
+  mast: ['A Mast', 'Thick as a man, and the only cover on the deck.'],
+  helm: ['The Wheel', 'Lashed. Nobody is steering anything until this is settled.'],
   cargo: ['Cargo', 'Lashed down, mostly. The Kittiwake’s hold was full when you sailed.']
 };
 
@@ -224,42 +226,81 @@ module.exports = function battleMap(rects, which) {
     m.objs.forEach(o => !o.lore && (o.lore = 'rock'));
   } else if (which === 'bt_deck') {
     m.fill(0, 0, cols - 1, rows - 1, 'W');
-    m.flow = 'E';
-    // the Kittiwake (west), the Varg ship (east), grappled: a gangway of planks between them
-    m.fill(2, midY - 4, 15, midY + 4, 'K');
-    m.fill(19, midY - 3, 29, midY + 3, 'K');
-    m.fill(16, midY - 1, 18, midY + 1, 'K');
-    m.spawns.a = [8 * T, (midY + 0.5) * T];
-    m.spawns.b = [25 * T, (midY + 0.5) * T];
-    const cargo = [
-      'crate1',
-      'crate2',
-      'crate4',
-      'barrel',
-      'barrel2',
-      'barrelsTrio',
-      'ropeCoils',
-      'pilesRope',
-      'tarBarrels',
-      'nets',
-      'sacks'
-    ].filter(has);
-    for (const [x0, x1, y0, y1, n] of [
-      [3, 14, midY - 3, midY + 3, 9],
-      [20, 28, midY - 2, midY + 2, 6]
+    // The two decks are flat art laid on the water (decals), and `walk` says which tiles of them you can stand
+    // on. Everything here is in the sheet's own pixels (tileset50_source.png), 50 to a tile: `at` puts the
+    // Kittiwake's on the map, `rd` the raider's, moved over and up until she lies two tiles off, rail to rail.
+    const PX = 50,
+      SC = T / PX,
+      OX = 200,
+      OY = 101; // the first row of deck starts at y 99 on the sheet, row 4 on the map
+    const at = (x, y) => [(x + OX) * SC, (y + OY) * SC],
+      rd = (x, y) => at(x + 50, y - 70);
+    // a piece cut from sheet box [x0, y0, x1, y1], put back exactly where it was drawn
+    const lay = (k, f, [x0, , x1, y1], o) =>
+      m.place(k, ...f((x0 + x1) / 2, y1), Object.assign({ scale: SC }, o));
+    // n columns of deck from the tile at sheet x, on deck row r (0–4 the Kittiwake, 5–6 between, 7–11 the raider)
+    const deck = (r, x, n = 1) => m.walk.push({ x: (x + OX) * SC, y: (4 + r) * T, w: n * T, h: T });
+    lay('deckMerchant', at, [21, 7, 1223, 427], { decal: true });
+    lay('deckRaider', rd, [19, 464, 1192, 921], { decal: true });
+    // the Kittiwake: the quarterdeck, its two stairs, then the main deck round the masts, hatch and cargo
+    for (const r of [0, 1, 2]) deck(r, 150, 3);
+    deck(0, 300, 2);
+    deck(3, 250, 3);
+    deck(4, 350);
+    deck(0, 500, 6);
+    deck(0, 900, 2);
+    deck(1, 350, 14);
+    deck(2, 350, 5);
+    deck(2, 700, 4);
+    deck(2, 1000);
+    deck(3, 400, 4);
+    deck(3, 700, 2);
+    deck(3, 900, 3);
+    deck(4, 400, 3);
+    deck(4, 650, 3);
+    // the raider: over the rowers' benches, round the mast and the barrels, up to the fire at the stern
+    deck(7, 350, 11);
+    deck(8, 250, 14);
+    deck(9, 250, 3);
+    deck(9, 500);
+    deck(9, 650, 6);
+    deck(10, 250, 3);
+    deck(10, 500);
+    deck(10, 650, 6);
+    deck(11, 400, 10);
+    // what stands up on the decks, drawn again over whoever's behind it
+    lay('deckMast1', at, [590, 114, 697, 294], { lore: 'mast' });
+    lay('deckMast2', at, [911, 147, 992, 278], { lore: 'mast' });
+    lay('deckWheel', at, [170, 106, 271, 227], { lore: 'helm' });
+    lay('deckMast3', rd, [557, 494, 648, 722], { lore: 'mast' });
+    lay('deckBarrels', rd, [413, 646, 495, 712], { lore: 'cargo' });
+    // the Varg's hooks over the Kittiwake's rail, and two gangways across
+    for (const [k, x] of [
+      ['grapple1', 400],
+      ['grapple2', 625],
+      ['grapple3', 860]
     ])
-      for (let i = 0, tries = 0; i < n && tries < 200; tries++)
-        if (
-          m.tryPlace(
-            cargo[Math.floor(m.r() * cargo.length)],
-            (x0 + m.r() * (x1 - x0)) * T,
-            (y0 + 0.6 + m.r() * (y1 - y0)) * T,
-            26,
-            true
-          )
-        )
-          i++;
-    m.objs.forEach(o => (o.lore = 'cargo'));
+      m.place(k, ...at(x, 462), { decal: true, scale: 0.72 });
+    for (const x of [450, 700]) {
+      m.place('gangway', ...at(x + 48, 474), { decal: true, scale: 1.05 });
+      deck(5, x, 2);
+      deck(6, x, 2);
+    }
+    // the fight's wreckage, and what the crews left lying
+    m.place('fallenSpar', ...at(1010, 462), { decal: true, scale: 0.8 });
+    m.place('ropeSmoking', ...rd(390, 632), { decal: true, scale: 0.42 });
+    m.place('seaChest', ...at(1027, 226), { lore: 'cargo' });
+    m.place('barrelSpilled', ...rd(872, 668), { lore: 'cargo' });
+    m.place('deckLantern', ...at(735, 126), { lore: 'cargo' });
+    m.glows.push(
+      ...[
+        [at(92, 330), 90, '255,205,110'],
+        [at(208, 345), 130, '255,205,110'], // the stern cabin's windows
+        [rd(235, 690), 190, '255,140,60'] // the raider's brazier
+      ].map(([[x, y], r, c]) => ({ x: Math.round(x), y: Math.round(y), r, c }))
+    );
+    m.spawns.a = at(425, 217);
+    m.spawns.b = rd(775, 687);
   }
   m.exits = [];
   return m;

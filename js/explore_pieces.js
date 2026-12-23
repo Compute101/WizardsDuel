@@ -422,7 +422,11 @@
     charterBoard: 0.27,
     sailingsSlate: 0.2,
     gdWell: 0.24,
-    oreWagon: 0.25
+    oreWagon: 0.25,
+    // the ships' decks' loose pieces (sheet 50); the decks themselves are laid to the tile (tools/mapgen/battle.js)
+    seaChest: 0.42,
+    barrelSpilled: 0.42,
+    deckLantern: 0.6
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -494,6 +498,13 @@
     sailingsSlate: [{ w: 0.85, h: 12 }],
     gdWell: [{ w: 0.95, h: 0.32 }],
     oreWagon: [{ ox: 0.42, w: 0.78, h: 24 }],
+    // the ships' decks (sheet 50)
+    deckMast: [{ w: 0.7, h: 0.3 }],
+    deckWheel: [{ w: 0.45, h: 20 }],
+    deckBarrels: [{ w: 0.85, h: 0.4 }],
+    seaChest: [{ w: 0.85, h: 0.45 }],
+    barrelSpilled: [{ w: 0.7, h: 0.4 }],
+    deckLantern: [{ ox: 0.18, w: 0.3, h: 8 }],
     // Wrenford (sheets 37–38)
     wrLibrary: [{ w: 0.92, h: 0.3 }],
     wrChapel: [{ w: 0.9, h: 0.22 }],
@@ -1192,6 +1203,7 @@
       [0.78, 0.68],
       [0.53, 0.24]
     ],
+    deckLantern: [[0.68, 0.43, 'lamp']],
     charterBoard: [
       [0.06, 0.49, 'lamp'],
       [0.94, 0.49, 'lamp']
