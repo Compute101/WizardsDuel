@@ -6352,7 +6352,7 @@ body.fb-on #puzzle-screen.active {
 }
 #explore-screen .iv {
   display: grid;
-  grid-template-columns: 1fr 92px;
+  grid-template-columns: 1fr 76px;
   grid-template-areas: 'who party';
   gap: 10px;
   color: #3b2a18;
@@ -6361,7 +6361,7 @@ body.fb-on #puzzle-screen.active {
   grid-area: party;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 #explore-screen .iv-p {
   background: none;
@@ -6375,8 +6375,9 @@ body.fb-on #puzzle-screen.active {
   cursor: pointer;
 }
 #explore-screen .iv-p img {
-  width: 80px;
-  height: 80px;
+  /* small enough that a party of six stands in one column beside the figure */
+  width: 64px;
+  height: 64px;
   object-fit: cover;
   object-position: 50% 8%;
   border: 3px solid #6b4c27;
@@ -6688,17 +6689,33 @@ body.fb-on #puzzle-screen.active {
     grid-template-columns: 1fr;
     grid-template-areas: 'party' 'who' 'pack';
   }
+  /* a party of six shares the row: each face shrinks to fit rather than scrolling off the edge */
   #explore-screen .iv-party {
     flex-direction: row;
-    overflow-x: auto;
+    gap: 4px;
+  }
+  #explore-screen .iv-p {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #explore-screen .iv-p span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   #explore-screen .iv-p img {
-    width: 54px;
-    height: 54px;
+    width: 100%;
+    max-width: 54px;
+    height: auto;
+    aspect-ratio: 1;
   }
   #explore-screen .iv-none {
-    width: 54px;
-    height: 54px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 54px;
+    height: auto;
+    aspect-ratio: 1;
     font-size: 9px;
   }
   #explore-screen .iv-doll {
