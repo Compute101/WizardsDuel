@@ -9708,8 +9708,10 @@
     if (nearLook) el.look.textContent = '✋ ' + loreOf(nearLook)[0];
     if (near)
       el.act.textContent = (near.npc ? '💬 ' : '✋ ') + (near.npc ? npcTitle(near.npc) : loreOf(near)[0]);
-    else if (nearDoor) el.act.textContent = '🚪 ' + (nearDoor.label || 'Enter');
-    else if (exitClose)
+    else if (nearDoor) {
+      const l = nearDoor.label || 'Enter'; // a story door's label brings its own icon
+      el.act.textContent = /^\p{Extended_Pictographic}/u.test(l) ? l : '🚪 ' + l;
+    } else if (exitClose)
       el.act.textContent =
         '⟶ ' + (nearExit.to === 'world' ? (nearExit.label || 'Travel') + ' (world map)' : nearExit.label);
     // remember where you are
@@ -10427,6 +10429,7 @@
     'ruins39',
     'ruins41',
     'ruins48',
+    'ruins49',
     'ruins36',
     'ruins50'
   ];

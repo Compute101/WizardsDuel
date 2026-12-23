@@ -374,6 +374,7 @@
     wrInn: 0.75,
     wrPub: 0.75,
     wrArch: 0.42,
+    wrStair: 0.34, // sheet 49: the college staircases' doorways
     wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,
@@ -528,6 +529,7 @@
     wrHouse: [{ w: 0.9, h: 0.3 }],
     wrBack: [{ w: 0.9, h: 66 }], // a fixed depth: a fraction of these tall backs reached into the street behind
     wrSide: [{ w: 0.85, h: 0.4 }],
+    wrStair: [{ w: 0.9, h: 18 }],
     wrOrrery: [{ w: 0.85, h: 0.3 }],
     wrBust: [{ w: 0.6, h: 0.15 }],
     wrMemorial: [{ w: 0.75, h: 0.2 }],
@@ -1179,6 +1181,11 @@
       [0.27, 0.31]
     ],
     wrLampPost: [[0.5, 0.12, 'lamp']],
+    wrStair_A: [[0.63, 0.23, 'lamp']],
+    wrStair_II: [[0.63, 0.23, 'lamp']],
+    wrStair_IIIlamp: [[0.63, 0.23, 'lamp']],
+    wrStair_VII: [[0.63, 0.23, 'lamp']],
+    wrStair_lantern: [[0.63, 0.23, 'lamp']],
     saltPurse: [
       [0.39, 0.69, 'lamp'],
       [0.64, 0.69, 'lamp'],

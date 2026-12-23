@@ -693,7 +693,7 @@ lore says "Your college", and your rooms are up a staircase in its quad: a free 
 after graduation:** each of the eight is in their rooms in their college (Founders' and Orrin and All
 Absent's quads, Lantern's), with talk about their element's district of Corvanthe and one commission
 (4 spill of their element for 30 shillings). The guides point the way to your rooms and to theirs.
-Wanted: a college staircase doorway piece (the doors are unmarked for now).
+Every staircase has its own doorway in the quad (the user's sheet 49), its letter or number on the board.
 
 
 #### The lecturers' errands (built)
