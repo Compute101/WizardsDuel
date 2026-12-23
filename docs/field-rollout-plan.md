@@ -301,8 +301,8 @@ they stay on the battle screen. The notes below are kept in case that changes.
   `bt_woodroad` (a wooded bend, more cover) for Gilden's charter ambushes, one at random; `bt_glade` (a clearing
   in the Moriquende: ferns, stumps, logs and a standing stone for cover) and `bt_palisade` (Elfhome's fence across
   the map with two gaps, your side behind it, for a fight on the Elfhome hex); `bt_cavern` (raw rock with
-  pillars standing in the open, ore carts, crystal seams that glow) for the Delve; `bt_deck` (two plank decks
-  grappled on open water, cargo for cover) for the Narrows. A map's new `dark` field (0–1, `toJSON`) is the least
+  pillars standing in the open, ore carts, crystal seams that glow) for the Delve; `bt_deck` (two ships' decks
+  grappled on open water, masts for cover) for the Narrows. A map's new `dark` field (0–1, `toJSON`) is the least
   darkness it ever has; the cavern's is 0.7, so it's dim even at noon, lit by its crystals.
 - **Explore's away fight** (`fightAway(spec)` in `js/explore.js`, public as `Explore.fightAway`; not the
   separate `Explore.open({battle})` first planned: one function serves every caller): `spec` is
@@ -324,8 +324,9 @@ they stay on the battle screen. The notes below are kept in case that changes.
   `Explore.fightAway`. Each still names its `arena` backdrop for the fallback.
 - **Durin binds on the map:** `FB.start` takes `bind` into `exploreFight` as `startExploreBattle` does, so
   `exploreBind` binds Echoes worn below half from the field battle too.
-- **The deck is stand-in art:** Hollowmere's plank docks on water. Sheet 46 (two ships' decks from above) is in
-  `docs/art-prompts.md` ("Ships' decks") and registered as `piece_deck`.
+- **The decks are the user's art** (sheet 50, `ruins50`, December 2026; Hollowmere's plank docks stood in before):
+  the Kittiwake and a Varg raider laid whole on the water, broadside, two gangways and the Varg's grapples between
+  them. About 80 tiles to stand on, four rows a ship, all joined; the masts, the wheel and the loose cargo stop a shot. The raider's near oars are erased (pulled in).
 - **Not done:** the Delve's fight on its own layer (a second host for `FieldBattle`), and the forest band coming
   in from the side it arrived from.
 - **Tests:** `node tools/qa/away.js` plays a guest boarding before any game is loaded (nothing saved, Explore
