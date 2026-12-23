@@ -31,6 +31,7 @@ const GENERATORS = {
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
   anvilmoot: require('./mapgen/anvilmoot'),
+  xangar_pit: require('./mapgen/xangar_pit'),
   gilden: require('./mapgen/gilden'),
   tusk_mire: require('./mapgen/tusk_mire'),
   tusk_scrub: require('./mapgen/tusk_scrub'),

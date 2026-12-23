@@ -109,6 +109,7 @@ const Arena = (() => {
   // a live bout on the battle screen: sides {A, B} (A[0] a wizard), watch hands your seat to the AI
   function liveBout(sides, watch, text, onEnd, aiLevel) {
     close();
+    if (ctx) ctx.leave();
     const aiWas = aiDifficulty;
     aiDifficulty = aiLevel || ai;
     startExploreBattle({
@@ -122,7 +123,8 @@ const Arena = (() => {
         stopWatch();
         aiDifficulty = aiWas;
         onEnd(won, (gs && gs.round) || 0);
-        open();
+        if (ctx) ctx.back();
+        open(ctx ? { explore: ctx } : undefined);
       }
     });
     if (watch) {
@@ -330,9 +332,14 @@ const Arena = (() => {
       .filter(k => isWiz(k) && !CHAR_DEFS[k].hidden && k !== 'hero')
       .sort((a, b) => defName(a).localeCompare(defName(b)));
 
+  // In Explore (open({explore})) the Pit is played with your own wizard and Explore's purse, and its state is
+  // kept in the save (quests.arena) instead of wd-arena-pit.
+  let ctx = null;
+  const purseGet = () => (ctx ? ctx.purse() : pit.purse);
+  const purseAdd = n => (ctx ? ctx.addMoney(n) : (pit.purse += n));
   function pitLoad() {
     try {
-      pit = JSON.parse(localStorage.getItem(PIT_KEY) || 'null');
+      pit = ctx ? ctx.load() : JSON.parse(localStorage.getItem(PIT_KEY) || 'null');
     } catch (e) {
       pit = null;
     }
@@ -349,9 +356,10 @@ const Arena = (() => {
         rec: { won: 0, lost: 0, betsWon: 0, betsLost: 0, paid: 0, staked: 0 },
         msg: ''
       };
-    if (!CHAR_DEFS[pit.wiz]) pit.wiz = rosterWiz()[0];
+    if (ctx) pit.wiz = ctx.wizKey();
+    else if (!CHAR_DEFS[pit.wiz]) pit.wiz = rosterWiz()[0];
   }
-  const pitSave = () => localStorage.setItem(PIT_KEY, JSON.stringify(pit));
+  const pitSave = () => (ctx ? ctx.store(pit) : localStorage.setItem(PIT_KEY, JSON.stringify(pit)));
 
   // ── the bout card: three bouts between strangers, odds from the book ──
   // Bouts worth a bet: a lone wizard beats one or two Xangar nearly always (1.1× against 11×), so the book
@@ -442,8 +450,8 @@ const Arena = (() => {
   function placeBet(i, side, stake) {
     const bt = pit.card && pit.card[i];
     if (!bt || bt.bet || bt.done) return;
-    if (stake > pit.purse) return pitSay('Your purse is too light for that.');
-    pit.purse -= stake;
+    if (stake > purseGet()) return pitSay('Your purse is too light for that.');
+    purseAdd(-stake);
     pit.rec.staked += stake;
     bt.bet = { side, stake };
     pitSay(`Yuxx'pukk chalks ${moneyShort(stake)} on ${sideLabel(bt[side])} at ${bt.odds[side]}×.`);
@@ -457,11 +465,11 @@ const Arena = (() => {
       winner === 'draw' ? 'The bout runs out of time. ' : `${who} win${bt[winner].length > 1 ? '' : 's'}. `;
     if (bt.bet) {
       if (winner === 'draw') {
-        pit.purse += bt.bet.stake;
+        purseAdd(bt.bet.stake);
         line += 'Your stake comes back.';
       } else if (bt.bet.side === winner) {
         const pay = Math.floor(bt.bet.stake * bt.odds[winner]);
-        pit.purse += pay;
+        purseAdd(pay);
         pit.rec.betsWon++;
         pit.rec.paid += pay;
         line += `Yuxx'pukk counts out ${money(pay)}, grumbling.`;
@@ -543,7 +551,7 @@ const Arena = (() => {
       const gain = first ? R.respect : Math.ceil(R.respect * REFIGHT_RESPECT);
       pit.respect += gain;
       if (first) {
-        pit.purse += shillings(R.prize);
+        purseAdd(shillings(R.prize));
         pit.rung = r + 1;
         line = `You win ${R.name}: +${gain} respect and ${money(shillings(R.prize))} from the Pit-Mother.`;
       } else line = `You win ${R.name} again: +${gain} respect.`;
@@ -581,7 +589,7 @@ const Arena = (() => {
             s =>
               `<span class="ar-stakes">On ${s}: ${STAKES.map(
                 p =>
-                  `<button data-bet="${i}:${s}:${p}"${p > pit.purse ? ' disabled' : ''}>${moneyShort(p)}</button>`
+                  `<button data-bet="${i}:${s}:${p}"${p > purseGet() ? ' disabled' : ''}>${moneyShort(p)}</button>`
               ).join('')}</span>`
           )
           .join('') +
@@ -612,8 +620,8 @@ const Arena = (() => {
       .join('');
     const rec = pit.rec;
     return (
-      `<div class="ar-pitbar"><label>Your wizard <select data-pitwiz>${wiz}</select></label>` +
-      `<span>Purse <b>${typeof Money !== 'undefined' ? Money.html(pit.purse) : pit.purse + 'd'}</b></span>` +
+      `<div class="ar-pitbar">${ctx ? `<span>${esc(defName(pit.wiz))}</span>` : `<label>Your wizard <select data-pitwiz>${wiz}</select></label>`}` +
+      `<span>Purse <b>${typeof Money !== 'undefined' ? Money.html(purseGet()) : purseGet() + 'd'}</b></span>` +
       `<span>Respect <b>${pit.respect}</b> · ${tierOf(pit.respect)}${pit.champ ? ' · 🐗 Tusk-Friend' : ''}</span></div>` +
       `<div class="ar-msg ok" id="ar-pitmsg">${esc(pit.msg || '')}</div>` +
       `<div class="ar-cols"><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_pitboss.jpg" alt="">The respect ladder <small>Tugg'rurr the Pit-Mother</small></h3>` +
@@ -622,7 +630,7 @@ const Arena = (() => {
       `<button class="ar-go" data-newcard${pitBusy ? ' disabled' : ''}>${pit.card ? 'Next card' : 'See the card'}</button>` +
       `<p class="ar-rec">Bouts ${rec.won} won, ${rec.lost} lost · bets ${rec.betsWon} won, ${rec.betsLost} lost · ` +
       `staked ${moneyShort(rec.staked)}, paid ${moneyShort(rec.paid)}</p></div></div>` +
-      `<p class="ar-rec"><button data-pitreset>Start afresh</button></p>`
+      (ctx ? '' : `<p class="ar-rec"><button data-pitreset>Start afresh</button></p>`)
     );
   }
   let resetArmed = false;
@@ -729,7 +737,7 @@ const Arena = (() => {
     root.innerHTML =
       `<div class="ar-box"><div class="ar-top"><h2>⚔ The Arena <small>the Xangar pit in the Mire</small></h2>` +
       `<button class="ar-x" data-close>✕</button></div>` +
-      `<div class="ar-tabs">${t('pit', '🪓 The Pit')}${t('test', '🧪 Test bouts')}</div>` +
+      (ctx ? '' : `<div class="ar-tabs">${t('pit', '🪓 The Pit')}${t('test', '🧪 Test bouts')}</div>`) +
       (tab === 'pit' ? pitHtml() : testHtml()) +
       `</div>`;
   }
@@ -745,7 +753,7 @@ const Arena = (() => {
     const b = ev.target.closest('button');
     if (!b || busy || pitBusy) return;
     const d = b.dataset;
-    if ('close' in d) return close();
+    if ('close' in d) return shut();
     if (d.tab) {
       tab = d.tab;
       return render();
@@ -794,9 +802,11 @@ const Arena = (() => {
     } else if ('n' in d) simN = Math.max(1, Math.min(1000, Math.round(+t.value) || 50));
     saveSetup();
   }
-  function open() {
+  function open(o) {
     if (typeof CHAR_DEFS === 'undefined' || !Object.keys(FIGHTER_DEFS || {}).length)
-      return setTimeout(open, 300); // characters and fighters still loading
+      return setTimeout(() => open(o), 300); // characters and fighters still loading
+    ctx = (o && o.explore) || null;
+    if (ctx) tab = 'pit';
     if (!root) {
       root = document.createElement('div');
       root.id = 'arena-overlay';
@@ -812,9 +822,14 @@ const Arena = (() => {
   function close() {
     if (root) root.classList.remove('on');
   }
+  // the ✕ button: in Explore, back to the pit's sand
+  function shut() {
+    close();
+    if (ctx && ctx.closed) ctx.closed();
+  }
   window.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('btn-arena');
-    if (b) b.addEventListener('click', open);
+    if (b) b.addEventListener('click', () => open());
   });
   return {
     open,

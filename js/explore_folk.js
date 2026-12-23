@@ -975,6 +975,7 @@
       window.ExploreGilden,
       window.ExploreRoad,
       window.ExploreBadgers,
+      window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
       window.ExploreColleges // the lecturers in their rooms, once you've graduated
     ].filter(Boolean);
     return {

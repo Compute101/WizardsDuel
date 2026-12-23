@@ -1751,6 +1751,11 @@
             return 'elfFloor';
           case 'J':
             return 'elfGrass';
+          // the Xangar pit (sheet 51): churned mud, marsh grass in the wet
+          case 'U':
+            return 'xgMud';
+          case 'Z':
+            return 'xgMarsh';
           case 'Y':
             return 'tr_elfpath_11';
           // Anvilmoot (sheet 45): granite paving, snowy scree, the mountain path
@@ -2856,6 +2861,7 @@
     cabinet: 'library'
   };
   const ARENA_MAPS = {
+    xangar_pit: 'arena', // the Xangar pit (the user's painting)
     hollowmere: 'hollowmere',
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
@@ -3403,6 +3409,7 @@
   // ── Test → 🎬 Cutscenes: watch any of the lecturers' second-errand cutscenes on demand ──
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
+  const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
   const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   const cutGo = {
     map: async id => {
@@ -4304,6 +4311,7 @@
     },
     hp: () => hpOf(wizKeys[wizIdx]),
     maxHp: () => maxHp(wizKeys[wizIdx]),
+    arena: view => openArena(view),
     healFull: () => {
       restFull();
       renderHp();
@@ -6483,6 +6491,8 @@
       X: '#7a2ab0',
       L: '#4a4a26',
       J: '#5f8a32',
+      U: '#6e4630',
+      Z: '#4d5a34',
       Y: '#8a8478'
     };
     Object.assign(col, MINI_PAL[MAP.palette] || {});
@@ -7412,6 +7422,56 @@
     'a Wonder of the Anvilfells': { purse: Money.c(5), spill: 8 }
   };
   const MINE_RANK = Object.keys(MINE_PRIZE);
+  // the Xangar pit (js/arena.js): the Pit played with your own wizard and purse, its state in quests.arena.
+  // Every bout is a spar on the battle screen (Mother Lagg'virr mends everyone), so wounds never carry out.
+  function openArena(view) {
+    if (!window.Arena || busy) return;
+    const key = wizKeys[wizIdx];
+    busy = true;
+    keys.clear();
+    target = null;
+    hideSay();
+    save();
+    running = false;
+    const defs = () => {
+      if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = chars[key];
+    };
+    defs();
+    window.Arena.open({
+      view,
+      explore: {
+        wizKey: () => (defs(), key),
+        purse: () => purse,
+        addMoney: n => {
+          purse = Math.max(0, purse + n);
+        },
+        load: () => (quests.arena ? JSON.parse(JSON.stringify(quests.arena)) : null),
+        store: st => {
+          quests.arena = JSON.parse(JSON.stringify(st));
+          save();
+        },
+        leave: () => {
+          el.root.classList.remove('active');
+          defs();
+        },
+        back: () => {
+          el.root.classList.add('active');
+          resize();
+          syncMusic();
+        },
+        closed: () => {
+          running = true;
+          busy = false;
+          resize();
+          syncMusic();
+          renderHp();
+          save();
+          last = performance.now();
+          requestAnimationFrame(frame);
+        }
+      }
+    });
+  }
   function openMine() {
     if (!window.Mine || busy || !hero) return;
     const key = wizKeys[wizIdx],
@@ -10011,7 +10071,8 @@
     'ruins40',
     'ruins39',
     'ruins41',
-    'ruins48'
+    'ruins48',
+    'ruins51'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -10043,7 +10104,9 @@
     q: 'sewerChannel',
     h: 'amFloor',
     j: 'amFloorKnot',
-    k: 'amFloorKnot'
+    k: 'amFloorKnot',
+    U: 'xgMud',
+    Z: 'xgMarsh'
   };
   const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {
@@ -10127,6 +10190,15 @@
       let k = null;
       try {
         k = localStorage.getItem(CUT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
+    if (opts.pit) {
+      // the walkable Xangar pit keeps its own save slot (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(PIT_SLOT);
       } catch (e) {}
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
@@ -10236,6 +10308,12 @@
       } catch (e) {}
       startFieldTrial();
     }
+    if (opts.pit) {
+      try {
+        localStorage.setItem(PIT_SLOT, saveKey);
+      } catch (e) {}
+      if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
+    }
     // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
     // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
     if (opts.front || (quests.front && quests.front.v && MAP && FRONT_MAPS.test(MAP.id))) startFront();
@@ -10265,7 +10343,10 @@
     const tb = document.getElementById('btn-test'),
       tp = document.getElementById('title-test');
     if (tb) {
-      const dev = String(profileNow().name || '').trim().toLowerCase() === TEST_PROFILE;
+      const dev =
+        String(profileNow().name || '')
+          .trim()
+          .toLowerCase() === TEST_PROFILE;
       tb.hidden = !dev;
       if (!dev && tp) {
         tp.hidden = true;
@@ -10389,6 +10470,8 @@
     if (fbb) fbb.addEventListener('click', () => open({ field: true }));
     const flb = document.getElementById('btn-front-lines');
     if (flb) flb.addEventListener('click', () => open({ front: true }));
+    const pitb = document.getElementById('btn-walk-pit');
+    if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
     const cs = document.getElementById('btn-cutscenes');
     if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');

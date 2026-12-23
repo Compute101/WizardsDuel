@@ -359,6 +359,26 @@
     tuskTotem: 0.45,
     tuskTent: 0.55,
     tuskMarker: 0.4,
+    // the Xangar fighting pit (sheet 51, the Arena)
+    xgGate: 0.7,
+    xgGateOpen: 0.7,
+    xgStands: 0.75,
+    xgStandsSteps: 0.75,
+    xgWall: 0.55,
+    xgWallCorner: 0.55,
+    xgBrazier: 0.5,
+    xgBanner: 0.6,
+    xgRack: 0.6,
+    xgBones: 0.5,
+    xgBookStall: 0.65,
+    xgHealerHut: 0.85,
+    xgTent: 0.8,
+    xgCauldron: 0.5,
+    xgTable: 0.55,
+    xgGong: 0.6,
+    xgHut1: 0.85,
+    xgHut2: 0.85,
+    xgHut3: 0.85,
     // the Greatspine (sheet 41)
     spWarnStone: 0.15,
     spTrapRune: 0.2,
@@ -533,6 +553,28 @@
     tuskSty: [{ w: 0.9, h: 0.3 }],
     tuskPigs: [{ w: 0.7, h: 0.3 }],
     tuskBoar: [{ w: 0.6, h: 0.25 }],
+    xgGate: [{ w: 0.96, h: 0.2 }],
+    xgGateOpen: [
+      { ox: 0.13, w: 0.26, h: 0.2 },
+      { ox: 0.87, w: 0.26, h: 0.2 }
+    ],
+    xgStands: [{ w: 0.96, h: 0.45 }],
+    xgStandsSteps: [{ w: 0.96, h: 0.45 }],
+    xgWall: [{ w: 1, h: 0.25 }],
+    xgWallCorner: [{ w: 1, h: 0.5 }],
+    xgBrazier: [{ w: 0.6, h: 0.15 }],
+    xgBanner: [{ ox: 0.45, w: 0.4, h: 0.1 }],
+    xgRack: [{ w: 0.9, h: 0.2 }],
+    xgBones: [{ w: 0.7, h: 0.25 }],
+    xgBookStall: [{ w: 0.88, h: 0.3 }],
+    xgHealerHut: [{ w: 0.85, h: 0.3 }],
+    xgTent: [{ w: 0.85, h: 0.3 }],
+    xgCauldron: [{ w: 0.8, h: 0.3 }],
+    xgTable: [{ w: 0.85, h: 0.3 }],
+    xgGong: [{ w: 0.7, h: 0.12 }],
+    xgHut1: [{ w: 0.85, h: 0.3 }],
+    xgHut2: [{ w: 0.85, h: 0.3 }],
+    xgHut3: [{ w: 0.85, h: 0.3 }],
     tuskSpiralShrine: [{ w: 0.85, h: 0.35 }],
     tuskPalisade: [{ w: 1, h: 20 }],
     tuskGate: [{ w: 0.96, h: 0.2 }],
@@ -927,6 +969,26 @@
       [0.4, 0.69]
     ],
     efLantern: [[0.74, 0.47, 'lamp']],
+    // the Xangar pit (fractions of the piece's size): torches, braziers, lanterns, the cauldron's fire
+    xgGate: [
+      [0.17, 0.55, 'lamp'],
+      [0.83, 0.55, 'lamp']
+    ],
+    xgGateOpen: [
+      [0.17, 0.55, 'lamp'],
+      [0.83, 0.55, 'lamp']
+    ],
+    xgBrazier: [[0.5, 0.3, 'lamp']],
+    xgCauldron: [[0.5, 0.82, 'lamp']],
+    xgStands: [[0.15, 0.3, 'lamp']],
+    xgStandsSteps: [[0.14, 0.3, 'lamp']],
+    xgBookStall: [
+      [0.06, 0.45, 'lamp'],
+      [0.82, 0.45, 'lamp']
+    ],
+    xgHealerHut: [[0.78, 0.5, 'lamp']],
+    xgHut2: [[0.53, 0.7]],
+    xgHut3: [[0.6, 0.38]],
     // Anvilmoot (fractions of the piece's size): windows, braziers, lanterns, the forge
     amGreatGate: [
       [0.3, 0.76, 'lamp'],

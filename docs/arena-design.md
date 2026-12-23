@@ -99,6 +99,28 @@ The user's art arrived in December 2026: all eight Xangar (`sprites/arena/source
 tileset (`sprites/ruins/tileset51_source.png`, saved, not yet cut). Mother Lagg'virr and the blood-caller have
 sprites but no role on screen yet; the blood-caller still needs a fighter or wizard entry.
 
+## As built (the walkable pit in Explore)
+
+🧪 Test → 🪓 **Walk the Pit** (`Explore.open({pit:true})`, its own save slot `wd-pit-slot`, a random graduate the
+first time) opens **the Red Wallow** (`maps/xangar_pit.json`, built by `tools/mapgen/xangar_pit.js` from sheet 51,
+`ruins51`, pieces `xg*`; ground kinds `U` pit mud and `Z` marsh grass in `js/explore.js` / `GROUND_PIECE`; sizes,
+footprints and torches in `js/explore_pieces.js`; backdrop `ARENA_MAPS.xangar_pit` = the pit painting). The ring
+is painted at the heart of a stake-walled pit, the stands and the shut Champion's Gate along the north, the open
+Sand Gate in the south wall, and outside it the camp: Tugg'rurr's tent, Yuxx'pukk's book stall, Mother
+Lagg'virr's hut, the cauldron and feast table, huts round the edge, dead wood and marsh. The south causeway leads
+to the Mire (`tusk_mire`, spawn `camp`).
+
+Its people (`js/explore_pit.js`, `ExplorePit`, hooked into `js/explore_folk.js`'s `Elf()` list): **Tugg'rurr**
+(🪓 The respect ladder) and **Yuxx'pukk** (🎲 See the card) open the Pit (`folkApi.arena` → `openArena` in
+`js/explore.js` → `Arena.open({explore})`): your own wizard (no picker), Explore's purse, the Pit's state in the
+save as `quests.arena`, no Test tab or Start afresh. Bouts are spars on the battle screen (Explore's screen hidden
+meanwhile, `leave` / `back`), so wounds never carry. **Mother Lagg'virr** heals the whole party free
+(`healFull`). The Red Tusk stands by the Champion's Gate (a Tusk-Friend line once his warband falls) and four
+Xangar stand about (brawler, pit-warrior, berserker, blood-caller), all on the user's art.
+
+Not yet: the pit on the world map (the Mainland isn't reachable from Albra), the Red Tusk joining as a companion,
+bouts on the battlescape (`bt_pit`), its own music (the tavern jigs stand in).
+
 ## Next
 
 1. Fighting on the battlescape (more than four seats, via `Explore.fightAway` on `bt_pit`).

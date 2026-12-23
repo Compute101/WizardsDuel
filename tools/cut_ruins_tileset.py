@@ -1166,6 +1166,39 @@ RECTS44 = {
     }.items()
 }
 RECTS44.update({'amFloor': (22, 722, 214, 229), 'amFloorKnot': (268, 722, 222, 229)})
+RECTS51 = {  # the Xangar fighting pit (the Arena, js/arena.js): the painted ring, mud, stake walls, stands, gates, huts
+    **{
+        'xgRing%d%d' % (_r, _c): (_x + 1, _y + 1, _w - 2, _h - 2)
+        for _r, (_y, _h) in enumerate([(22, 121), (152, 122), (282, 122)])
+        for _c, (_x, _w) in enumerate([(20, 120), (148, 121), (277, 120)])
+    },
+    **{
+        k: _pad(r, 4)
+        for k, r in {
+            'xgMud': (420, 18, 120, 138),
+            'xgMarsh': (420, 168, 120, 132),
+            'xgWall': (576, 30, 258, 144),
+            'xgWallCorner': (858, 24, 144, 168),
+            'xgStands': (1026, 12, 312, 192),
+            'xgStandsSteps': (1368, 12, 288, 198),
+            'xgGate': (552, 186, 336, 258),
+            'xgGateOpen': (912, 198, 330, 240),
+            'xgBrazier': (1272, 258, 120, 174),
+            'xgBanner': (1434, 216, 198, 228),
+            'xgRack': (36, 450, 264, 198),
+            'xgBones': (324, 498, 240, 150),
+            'xgBookStall': (588, 456, 276, 198),
+            'xgHealerHut': (906, 450, 276, 204),
+            'xgTent': (1224, 438, 414, 222),
+            'xgCauldron': (18, 660, 216, 222),
+            'xgTable': (252, 714, 354, 162),
+            'xgGong': (630, 672, 210, 198),
+            'xgHut1': (870, 684, 246, 192),
+            'xgHut2': (1128, 678, 240, 198),
+            'xgHut3': (1386, 672, 264, 210),
+        }.items()
+    },
+}
 RECTS45 = {}
 for _set, _xs in [('granite', [22, 187, 349]), ('snowrock', [529, 692, 855]), ('mpath', [1039, 1202, 1365])]:
     for _r, (_y, _h) in enumerate([(255, 154), (420, 159), (590, 151)]):
@@ -1247,7 +1280,20 @@ RECTS40 = {
 }
 
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'}
+NO_HOLES = {
+    'amStable',
+    'amStallOpen',
+    'amWormShed',
+    'amCartShed',
+    'spHoldDoor',
+    'spWarnStone',
+    'wrArch',
+    'wrInn',
+    'wrPub',
+    'wrChapel',
+    'wrTower',
+    'wrTowerLantern',
+}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
 SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
@@ -1587,6 +1633,16 @@ SHEETS = {
         ground=set(),
         out='ruins47',
         key='47',
+        clean=True,
+        holes=40,
+    ),
+    '51': dict(
+        src='tileset51_source.png',
+        bg=(12, 13, 17),
+        rects=RECTS51,
+        ground=set(),
+        out='ruins51',
+        key='51',
         clean=True,
         holes=40,
     ),
