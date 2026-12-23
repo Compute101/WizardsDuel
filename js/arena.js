@@ -559,7 +559,8 @@ const Arena = (() => {
         pit.champ = true;
         line +=
           " Haxx'rikk'xarr gets up from the sand, laughing, and grips your arm. \"No one has put me down in " +
-          'nine winters. When you walk out of the Mire, I walk with you."';
+          'nine winters. When you walk out of the Mire, I walk with you."' +
+          (ctx ? " (Find him by the Champion's Gate to take him with you.)" : '');
       }
     } else {
       pit.rec.lost++;

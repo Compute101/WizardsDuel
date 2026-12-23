@@ -536,14 +536,18 @@
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
     camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
-    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] }, // Thessaly's chained gate on the Hill
+    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] } // the Xangar pit (the Red Tusk)
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
     partner: { homes: ['wrenford'] },
-    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
+    thessaly: { homes: ['gilden', 'wrenford'] }, // joins at her gate once a great house trusts you (js/explore_gilden.js)
+    // the Xangar pit's champion (js/explore_pit.js): beat his warband on the respect ladder, then ask him; a fighter
+    // (`base` xg_champion) who grows by wins like the Mainland's companions
+    red_tusk: { homes: ['pit'] }
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home

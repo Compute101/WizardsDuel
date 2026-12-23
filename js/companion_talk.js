@@ -135,6 +135,7 @@
     fl_staffmaker: { mercy: 1, zeal: -1, fl_newchains: -2, fl_deepstair: 1, fl_concord: -1 },
     fl_hedgewitch: { mercy: 1, zeal: -2, fl_deepstair: 1, fl_concord: -1 },
     fl_corra: { mercy: 1, zeal: -1, fl_concord: -2 },
+    red_tusk: { crew: 1, zeal: -1, mercy: 1, fl_turncoat: 2, fl_chains: -2, fl_newchains: -2 },
     fl_sergeant: { zeal: -1, crew: 1, fl_concord: 1 }
   };
   const taste = (key, tag) => (TASTES[key] || {})[tag] || 0;
@@ -207,6 +208,12 @@
       up: ['Good.'],
       down: ['Oh, Captain.']
     },
+    red_tusk: {
+      zeal: ['That was not fair. Fair, then finish. You forgot the first part.'],
+      mercy: ['Ha! Good. A beaten foe buys you a drink.'],
+      up: ['Good fight!'],
+      down: ['Hrm.']
+    },
     fl_corra: {
       zeal: ['Surface cruelty. It is the same as ours, only louder.'],
       mercy: ['The deep folk keep a ledger too. That goes in it.'],
@@ -273,6 +280,10 @@
       thanks: ['Oh, that’ll go in a draught. Thank you, love.']
     },
     fl_corra: { likes: ['spill:earth', 'spill:dark'], thanks: ['From under the ground. You listened.'] },
+    red_tusk: {
+      likes: ['ale', 'spill:fire'],
+      thanks: ['Ha! A gift. Now I owe you a fight. A friendly one.']
+    },
     fl_sergeant: { likes: ['ale', 'potion'], thanks: ['You’re a gent, Captain. Of sorts.'] }
   };
 
@@ -292,6 +303,8 @@
     fl_staffmaker: 'I didn’t leave one prison to carry the keys for another. I’ll be at the camp.',
     fl_hedgewitch: 'I’ll not be party to it, love. I’ll wait at the camp.',
     fl_corra: 'The deep folk have a word for what you are. I will not say it. I will wait at the camp.',
+    red_tusk:
+      'There is no honour walking with you, little mage. I am going back to the Wallow. Come and earn it again.',
     fl_sergeant: 'Permission to fall out, Captain. Permanently. I’ll be at camp.'
   };
   const SULK = {

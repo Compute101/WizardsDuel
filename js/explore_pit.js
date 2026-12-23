@@ -33,7 +33,7 @@
         '"Every plate on me came off a champion. Dwarf, knight, a troll once. Mind you, the troll\'s still sore about it."'
       ],
       friend:
-        'The Red Tusk claps a hand on your shoulder that nearly drives you into the mud. "Tusk-Friend! When you take the road out of the Mire, shout for me. I\'ll walk with you, and bring my axe."'
+        'The Red Tusk claps a hand on your shoulder that nearly drives you into the mud. "Tusk-Friend! You beat my warband fair, and that has not happened since my tusks came in. Say the word and I walk with you, and bring my axe."'
     },
     xg_brawler: {
       title: 'A Xangar pit-brawler',
@@ -66,7 +66,8 @@
   const title = n => PEOPLE[n.role].title;
   const sprite = n => 'sprites/arena/' + n.role + '.png';
   const face = n => 'portraits/small/' + n.role + '.jpg';
-  const absent = () => false;
+  // the Red Tusk's own figure steps off the sand once he's yours: in your party, or waiting here as a companion
+  const absent = (n, api) => n.role === 'xg_champion' && !!(api.inParty && api.inParty('red_tusk'));
   const placeholder = () => false;
   function line(role) {
     const L = PEOPLE[role].lines,
@@ -97,7 +98,28 @@
       }
       return api.dialog(P.title, line(n.role));
     }
-    if (n.role === 'xg_champion' && st.champ) return api.dialog(P.title, P.friend);
+    if (n.role === 'xg_champion' && st.champ)
+      return api.dialog(P.title, P.friend, [
+        {
+          label: '🪓 Walk with me',
+          fn: () => {
+            api.joinCompanion({
+              key: 'red_tusk',
+              name: 'Red Tusk',
+              base: 'xg_champion',
+              wizard: false,
+              level: 1,
+              wins: 3
+            });
+            if (api.deed) api.deed('red_tusk');
+            api.dialog(
+              'The Red Tusk joins you',
+              'He shoulders the great cleaver and bellows something at the stands. Half the Wallow bellows back. "Tugg\'rurr! The little mage is taking me for a walk!" The Pit-Mother bangs her staff once, which may be a blessing.\n\n"Lead, then. When you find me someone worth a plate, point."'
+            );
+          }
+        },
+        { label: 'Not yet', fn: () => {} }
+      ]);
     return api.dialog(P.title, line(n.role));
   }
   window.ExplorePit = { knows, title, sprite, face, talk, absent, placeholder, PEOPLE };

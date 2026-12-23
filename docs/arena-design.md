@@ -118,7 +118,15 @@ meanwhile, `leave` / `back`), so wounds never carry. **Mother Lagg'virr** heals 
 (`healFull`). The Red Tusk stands by the Champion's Gate (a Tusk-Friend line once his warband falls) and four
 Xangar stand about (brawler, pit-warrior, berserker, blood-caller), all on the user's art.
 
-Not yet: the pit on the world map (the Mainland isn't reachable from Albra), the Red Tusk joining as a companion,
+**The Red Tusk as a companion:** once his warband falls on the respect ladder (`champ` in `quests.arena`),
+talking to him by the Champion's Gate offers 🪓 Walk with me: he joins as a named companion (`COMPANIONS.red_tusk`
+in `js/explore.js`, home `HOMES.pit`, the Red Wallow's Sand Gate), a fighter (`base: 'xg_champion'`, Veteran,
+3 wins) who never dies (struck down, Wounded till a night's sleep) and grows by wins like the Mainland's
+companions. His figure leaves the gate while he's yours (`ExplorePit.absent`); sent home he waits on the sand.
+Lines, waiting lines, tastes (likes a fair fight and mercy: `crew`, `mercy` up, `zeal` down), gifts (ale, fire
+spill), reactions and walking out are in `js/explore_party.js` / `js/companion_talk.js`; no banter threads yet.
+
+Not yet: the pit on the world map (the Mainland isn't reachable from Albra),
 bouts on the battlescape (`bt_pit`), its own music (the tavern jigs stand in).
 
 ## Next

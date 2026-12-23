@@ -280,6 +280,18 @@
         'The pigs will be in the beech-mast now. I miss the noise of them.'
       ]
     },
+    red_tusk: {
+      wounded: [
+        'Ha! A good one. I will feel that tomorrow. Leave me with a drink and a fire.',
+        'Down, not out. In the Wallow we call this a nap.'
+      ],
+      any: [
+        'Every plate on me came off a champion. Find me someone worth a plate, little mage.',
+        'Fair and to the finish, then a drink with whoever is standing. Is there another way to live?',
+        'You fight like a Xangar with a stick. That is praise. Take it.',
+        "Tugg'rurr says I will get soft walking with a wizard. I have not got soft. Look. Hit me. No, not with magic."
+      ]
+    },
     fl_warden: {
       wounded: [
         'A scratch. The steel took the worst of it, and the bear the rest. One night.',
@@ -489,6 +501,10 @@
     ],
     fl_hedgewitch: ['Half this camp’s been to me with boils. The other half’s too proud. Let’s go.'],
     fl_corra: ['Under canvas. Like sleeping in a sack. Get me out of it.'],
+    red_tusk: [
+      'Little mage! The pit is boring without you. I have beaten everyone twice. Where are we going?',
+      "Tugg'rurr has me splitting firewood. A champion! Splitting firewood! Take me away."
+    ],
     fl_sergeant: ['Captain! The new lot can’t march in a straight line. Please take me away from them.']
   };
   function talk(al, ctx) {
