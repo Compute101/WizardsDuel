@@ -7,6 +7,7 @@
 // doors, blockExit, allyKnown and journal for explore.js.
 (function () {
   'use strict';
+  const dlg = Dialogue.book('university-year'); // the words: dialogue/university-year.md
 
   const up = s => s.charAt(0).toUpperCase() + s.slice(1);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -23,12 +24,12 @@
   const RIDERS = {
     // what a strike of each element leaves behind (the lectures' second question)
     fire: 'a scorch',
-    water: 'a drench: their next Lightning hits harder, their next Fire is doused',
-    air: 'a gust that skips over guarding minions',
-    earth: 'nothing extra, but it is magic: a ward stops it',
-    lightning: 'a mana burn',
+    water: dlg('RIDERS.water'),
+    air: dlg('RIDERS.air'),
+    earth: dlg('RIDERS.earth'),
+    lightning: dlg('RIDERS.lightning'),
     ice: 'frostbite',
-    arcane: 'it unweaves their enchantments',
+    arcane: dlg('RIDERS.arcane'),
     dark: 'dread'
   };
   // money in pennies (js/money.js): 12 to the shilling, 240 to the crown
@@ -125,63 +126,63 @@
   const LECT = {
     fire: {
       who: 'Dr Ignatius Pyle',
-      text: 'A stout man with no eyebrows strides to the front. The front row is empty; it always is. "Fire! The most honest of the elements. It wants one thing: more." A flick of the tongs and a ball of flame hangs over the bench, swelling. "Feed it and it grows. Hold it and it grows. Throw it, quickly, before it decides to grow on you." The ball streaks into a dummy, which goes up like a haystack. "Strong strikes leave a scorch behind. And never, ever stand in front of the Water students in an exam."'
+      text: dlg('LECT.fire.text')
     },
     water: {
       who: 'Miss Perpetua Wells',
-      text: 'A tall, damp woman takes the lectern; a drip falls from her hem with every step. "Water does not hit. It arrives." A wave curls out of nothing and crashes over the dummy. "It soaks in, too. Anything a Water strike lands on is drenched: the next Lightning that finds it hits harder, and the next Fire is doused. Remember that when you choose your friends."'
+      text: dlg('LECT.water.text')
     },
     air: {
       who: 'Professor Halcyon Drift',
-      text: 'An old man in a gown that never stops flapping paces the stage from end to end. His notes keep blowing away; he keeps not picking them up. "Air is the element of getting past. Past walls. Past guards. Past those who stand in the way." A whirlwind lifts the dummy clean off its stand. "An Air strike gusts over the minions guarding a wizard, straight at the wizard. Very rude. Very useful."'
+      text: dlg('LECT.air.text')
     },
     earth: {
       who: 'Dr Agnes Barrow',
-      text: 'A sturdy, sun-browned woman stands among crates of rocks she has asked you twice not to touch. "Earth. Before the Unweaving we taught it as a separate art, Physical, and the Collegium paid for that mistake." A boulder heaves up over her head and drops on the dummy. "Hear me: Earth is magic. A ward stops it like any other strike. And a blow is not Earth. Don\'t confuse the two in the field."'
+      text: dlg('LECT.earth.text')
     },
     lightning: {
       who: 'Dr Erasmus Fulmer',
-      text: 'A wiry man whose hair stands straight up bounds to the bench, sparks crawling between his fingers. "Lightning! The fastest working there is, and the greediest." A storm cloud gathers over the dummy and splits it with a bolt. "It doesn\'t just hurt. It burns the mana out of whoever it strikes. A wizard with no mana is a wizard with a stick."'
+      text: dlg('LECT.lightning.text')
     },
     ice: {
       who: 'Professor Ingrid Rime',
-      text: 'A tall, stern woman in a white fur hat takes the lectern. The inkwells in the front row freeze over. "Ice is patience made solid." A snowflake the size of a cartwheel crystallises over the dummy, turns once and shatters. "A strong Ice strike leaves frostbite in the wound. It will slow them down long after you have stopped." Her breath mists. "Questions?"'
+      text: dlg('LECT.ice.text')
     },
     arcane: {
       who: 'Dr Oriel Nightingale',
-      text: 'A slight scholar of no particular age opens a book, and violet runes drift up off its pages. "The Arcane is the element beneath the other elements (see Collegium, Lectures, vol. IV, sadly lost). It shares a glyph with each of them (see your primer, pp. 1 to 4)." A volley of pulsing blue orbs pours into the dummy. "A strong Arcane strike unweaves its target\'s enchantments, which is to say, footnote one: very annoying for them."'
+      text: dlg('LECT.arcane.text')
     },
     dark: {
       who: 'Dr Lavinia Crowe',
-      text: 'The lamps go out. In the dark a calm voice begins. "I am the only Fellow of this University who went into Corvanthe after the Unweaving and came back out." A ring of runes lights on the floor round the dummy, whirls, and burns white. "The Dark is not evil. It is the element of endings, and everything ends. A strong Dark strike leaves dread behind it." The lamps come back on. She is standing exactly where she was.'
+      text: dlg('LECT.dark.text')
     },
     wards: {
       who: 'Professor Ingrid Rime',
-      text: '"Today: walls." Professor Rime raises a ward round herself, and frost orbits it. "A ward stops magic. It does not stop a fist, a blade or a bite; for those you want Steelhide, and the Master of the Schools will teach you that. A ward resists every element but one: its opposite, across the wheel, unravels it. A sealed ward does not wear, and a dispel must break the seal before it can touch the ward." She taps it. "Build your walls in an element your foe cannot cast."'
+      text: dlg('LECT.wards.text')
     },
     unmaking: {
       who: 'Dr Oriel Nightingale',
-      text: '"Unmaking (see Statutes, III: no working that cannot be undone)." Dr Nightingale lifts a hand and the ward round a dummy comes apart in threads. "A dispel breaks wards: twice as hard if it is the ward\'s opposite element. With no ward to break, it strips an enchantment instead. And one may unmake one\'s own curses: Cleanse. Footnote: the Dispel glyphs are in the Library. Footnote two: you will need them."'
+      text: dlg('LECT.unmaking.text')
     }
   };
   const QUESTIONS = {
     wards: [
       [
-        'What unravels a ward fastest?',
-        ['Its opposite element', 'Its own element', 'Any Greater strike', 'A blow'],
+        dlg('QUESTIONS.wards.what-unravels-a-ward-fastest'),
+        dlg.list('QUESTIONS.wards.its-opposite-element'),
         0
       ],
-      ['What does a ward stop?', ['Magic, never blows', 'Blows, never magic', 'Everything', 'Only curses'], 0]
+      [dlg('QUESTIONS.wards.what-does-a-ward-stop'), dlg.list('QUESTIONS.wards.magic-never-blows'), 0]
     ],
     unmaking: [
       [
-        'What does a dispel do when there is no ward to break?',
-        ['Strips an enchantment', 'Nothing at all', 'Heals its caster', 'Breaks a minion'],
+        dlg('QUESTIONS.unmaking.what-does-a-dispel-do'),
+        dlg.list('QUESTIONS.unmaking.strips-an-enchantment'),
         0
       ],
       [
-        'What does a seal do to a dispel?',
-        ['The dispel only breaks the seal', 'Doubles it', 'Nothing', 'Turns it on its caster'],
+        dlg('QUESTIONS.unmaking.what-does-a-seal-do'),
+        dlg.list('QUESTIONS.unmaking.the-dispel-only-breaks-the'),
         0
       ]
     ]
@@ -191,7 +192,7 @@
     const opp = api.elems[(api.elems.indexOf(id) + 4) % 8];
     const others = shuffle(api.elems.filter(e => e !== id && e !== opp)).slice(0, 3);
     const q1 = [
-      'What is ' + up(id) + "'s opposite, across the wheel?",
+      dlg('lectQuestions.what-is-s-opposite-across', { Id: up(id) }),
       shuffle([opp].concat(others)).map(up)
     ];
     q1.push(q1[1].indexOf(up(opp)));
@@ -200,7 +201,7 @@
       .map(e => RIDERS[e]);
     const opts = shuffle([RIDERS[id]].concat(wrong));
     const q2 = [
-      'What does a strong ' + up(id) + ' strike leave behind?',
+      dlg('lectQuestions.what-does-a-strong-strike', { Id: up(id) }),
       opts.map(up),
       opts.indexOf(RIDERS[id])
     ];
@@ -248,48 +249,46 @@
     if (!m) return left;
     if (electives(api).length < Math.min(t, 3))
       left.push(
-        'learn ' +
-          (t === 1
-            ? 'an elective element'
-            : t === 2
-              ? 'a second elective element'
-              : 'a third elective element') +
-          " (its primer, its lecture and Fizzwick's practical)"
+        dlg('termNeeds.learn-its-primer-its-lecture', {
+          either:
+            t === 1
+              ? dlg('termNeeds.an-elective-element')
+              : t === 2
+                ? dlg('termNeeds.a-second-elective-element')
+                : dlg('termNeeds.a-third-elective-element')
+        })
       );
     if (t === 1 && !y.plot.b2)
       left.push(
         y.plot.b1
-          ? "keep watch in Founders' Quad after dark (ask " + partnerName(api) + ')'
-          : 'see to the trouble in the Covered Market'
+          ? dlg('termNeeds.keep-watch-in-founders-quad', { partnerName: partnerName(api) })
+          : dlg('termNeeds.see-to-the-trouble-in')
       );
-    if (t >= 2 && !m.cats.includes('protect'))
-      left.push("learn to ward (the lecture On Wards, then Fizzwick's practical)");
-    if (t >= 2 && !m.skin) left.push('learn Steelhide (the Master of the Schools)');
+    if (t >= 2 && !m.cats.includes('protect')) left.push(dlg('termNeeds.learn-to-ward-the-lecture'));
+    if (t >= 2 && !m.skin) left.push(dlg('termNeeds.learn-steelhide-the-master-of'));
     if (t === 2 && !y.plot.b4)
       left.push(
-        y.plot.b3
-          ? 'go down into the Undercroft, under the Covered Market'
-          : 'see what Mr Quill wants (the Library)'
+        y.plot.b3 ? dlg('termNeeds.go-down-into-the-undercroft') : dlg('termNeeds.see-what-mr-quill-wants')
       );
-    if (t >= 3 && !m.cats.includes('dispel'))
-      left.push("learn to dispel (Dispel's primer, the lecture On Unmaking, then Fizzwick's practical)");
+    if (t >= 3 && !m.cats.includes('dispel')) left.push(dlg('termNeeds.learn-to-dispel-dispels-primer'));
     if (t === 3 && !y.plot.b6 && !y.plot.b6go && tripStage(api) !== 'done')
       left.push(
         tripStage(api)
-          ? "go on the Schools' field trip to Corvanthe (" +
-              (tripStage(api) === 'muster'
-                ? 'the Master is waiting at the Wardgate, at the end of the Corvanthe Road'
-                : 'stay with the Master') +
-              ')'
-          : "go on the Schools' field trip to Corvanthe (ask the Master of the Schools)"
+          ? dlg('termNeeds.go-on-the-schools-field', {
+              either:
+                tripStage(api) === 'muster'
+                  ? dlg('termNeeds.the-master-is-waiting-at')
+                  : dlg('termNeeds.stay-with-the-master')
+            })
+          : dlg('termNeeds.go-on-the-schools-field-2')
       );
     if (t === 3 && !y.plot.b6)
       left.push(
         y.plot.b5
           ? y.plot.b6go
-            ? 'find ' + partnerName(api) + ': beneath the Orrery, in Radwell Square'
-            : "finish the term's work; then come back to the Examination Schools"
-          : 'hear what Aurelia has seen (Radwell Square)'
+            ? dlg('termNeeds.find-beneath-the-orrery-in', { partnerName: partnerName(api) })
+            : dlg('termNeeds.finish-the-terms-work-then')
+          : dlg('termNeeds.hear-what-aurelia-has-seen')
       );
     return left;
   }
@@ -528,22 +527,16 @@
           '"' +
           callName(c) +
           '."' +
-          (i === 0
-            ? "\n\n(Cast each call as it's given. " +
-              need +
-              ' of ' +
-              n +
-              ' to pass. Retakes whenever you like.)'
-            : ''),
+          (i === 0 ? '\n\n' + dlg('runExam.cast-each-call-as-its', { need, n }) : ''),
         [
           {
-            label: 'Cast it',
+            label: dlg('runExam.cast-it'),
             fn: async () => {
               const ok = await api.practise(c);
               if (ok) score++;
               i++;
               next(
-                (ok ? 'A nod, and a mark in the book.' : 'A pause, and a different mark in the book.') +
+                (ok ? dlg('runExam.a-nod-and-a-mark') : dlg('runExam.a-pause-and-a-different')) +
                   ' ' +
                   score +
                   ' of ' +
@@ -569,17 +562,11 @@
     switch (n.role) {
       case 'lecturer': {
         if (!(W(api).stage >= 1)) {
-          say(
-            null,
-            'A board of lecture notices, most of them for a University you aren\'t a member of yet. "Members only. Matriculate first."'
-          );
+          say(null, dlg('talk.lecturer.a-board-of-lecture-notices'));
           return true;
         }
         if (!learning(api)) {
-          say(
-            null,
-            'The lecture list for the term, pinned up in a neat hand. You know all of this already; you could give half of these lectures yourself.'
-          );
+          say(null, dlg('talk.lecturer.the-lecture-list-for-the'));
           return true;
         }
         const t = Math.max(1, term(api)),
@@ -595,7 +582,7 @@
             disabled: !ok,
             fn: () => lecture(api, id)
           });
-        add(home, LECT[home].who + ': On ' + up(home) + ' (your element)', true);
+        add(home, dlg('talk.lecturer.on-your-element', { who: LECT[home].who, Home: up(home) }), true);
         for (const e of api.elems) {
           if (e === home || e === ban) continue;
           const free = y.lect[e] || heardElect < allowed;
@@ -603,43 +590,33 @@
             e,
             LECT[e].who + ': On ' + up(e),
             free,
-            heardElect >= 3 ? 'your timetable is full' : 'next term'
+            heardElect >= 3 ? dlg('talk.lecturer.your-timetable-is-full') : 'next term'
           );
         }
         add('wards', LECT.wards.who + ': On Wards', t >= 2, 'Hilary term');
         add('unmaking', LECT.unmaking.who + ': On Unmaking', t >= 3, 'Trinity term');
         say(
-          'The Lecture List',
-          "The Examination Schools' lecture theatre: tiered benches, a long scorched demonstration bench, and a list on the board. " +
-            (t ? TERMS[Math.min(3, t)] + ' term. ' : '') +
-            'You may hear ' +
-            allowed +
-            ' elective element' +
-            (allowed > 1 ? 's' : '') +
-            " by this term (you've heard " +
-            heardElect +
-            '), and your own element whenever you like. ' +
-            up(ban) +
-            " isn't offered to you: your gift runs the other way.",
-          list.concat({ label: 'Not now' })
+          dlg('talk.lecturer.the-lecture-list'),
+          dlg('talk.lecturer.the-examination-schools-lecture', {
+            either: t ? TERMS[Math.min(3, t)] + ' term. ' : '',
+            allowed,
+            s: allowed > 1 ? 's' : '',
+            heardElect,
+            Ban: up(ban)
+          }),
+          list.concat({ label: dlg('talk.lecturer.not-now') })
         );
         return true;
       }
 
       case 'examiner': {
         if (!learning(api)) {
-          say(
-            null,
-            'Professor Thorley, small and terrifying, looks up from a pile of scripts. "You\'ve graduated. I remember your viva. So, I suspect, do you."'
-          );
+          say(null, dlg('talk.examiner.professor-thorley-small-and'));
           return true;
         }
         const t = term(api);
         if (!t) {
-          say(
-            null,
-            'Professor Thorley, small and terrifying, looks up from a pile of scripts. "Matriculate first. Then lectures. Then, at the end of term, me."'
-          );
+          say(null, dlg('talk.examiner.professor-thorley-small-and-2'));
           return true;
         }
         const left = termNeeds(api),
@@ -648,40 +625,28 @@
         if (left.length) {
           say(
             null,
-            'Professor Thorley looks up from a pile of scripts. "' +
-              TERMS[t] +
-              ' term. ' +
-              label +
-              " when you're ready, and you are not ready. Still to do: " +
-              left.join('; ') +
-              '."'
+            dlg('talk.examiner.professor-thorley-looks-up-from', {
+              terms: TERMS[t],
+              label,
+              left: left.join('; ')
+            })
           );
           return true;
         }
         say(
           null,
-          '"' +
-            me +
-            '. ' +
-            label +
-            '?" Professor Thorley uncaps a pen. "I shall call spells. You will cast them. ' +
-            (t >= 3
-              ? 'Ten calls, then a viva: a bout with the Master of the Schools, holding back nothing you have been taught.'
-              : 'Six calls.') +
-            ' Seven in ten to pass, and you may sit again as often as you like. Nobody here has ever failed for good, only for now."',
+          dlg('talk.examiner.professor-thorley-uncaps-a-pen', {
+            me,
+            label,
+            either: t >= 3 ? dlg('talk.examiner.ten-calls-then-a-viva') : dlg('talk.examiner.six-calls')
+          }),
           [
             {
-              label: 'Sit ' + label,
+              label: dlg('talk.examiner.sit', { label }),
               fn: () =>
                 runExam(api, kind, (pass, score, n, tries) => {
                   if (!pass) {
-                    say(
-                      null,
-                      score +
-                        ' of ' +
-                        n +
-                        '. Professor Thorley writes something short. "Not yet. Go and practise; the Laboratory\'s open. Come back whenever you like."'
-                    );
+                    say(null, dlg('talk.examiner.of-professor-thorley-writes', { score, n }));
                     return;
                   }
                   if (t >= 3) {
@@ -696,30 +661,25 @@
                   api.save();
                   say(
                     null,
-                    score +
-                      ' of ' +
-                      n +
-                      '. "Passed' +
-                      (tries === 1 ? ', and at the first sitting. A First, in fact' : '') +
-                      '." Professor Thorley signs the slip. "' +
-                      (t === 1 ? 'You may cast at the middle ring from today. Use it carefully. ' : '') +
-                      TERMS[t + 1] +
-                      ' term begins. Off you go."'
+                    dlg('talk.examiner.of-passed-professor-thorley-signs', {
+                      score,
+                      n,
+                      either: tries === 1 ? dlg('talk.examiner.and-at-the-first-sitting') : '',
+                      either2: t === 1 ? dlg('talk.examiner.you-may-cast-at-the') + ' ' : '',
+                      terms: TERMS[t + 1]
+                    })
                   );
                   api.toast(
-                    'Collections passed! +' +
-                      Money.say(REWARD.coll.purse + (tries === 1 ? REWARD.first : 0)) +
-                      ', +' +
-                      REWARD.coll.potions +
-                      ' potions' +
-                      (t === 1 ? ' · middle ring unlocked' : '') +
-                      ' · ' +
-                      TERMS[t + 1] +
-                      ' term'
+                    dlg('talk.examiner.collections-passed-potions-term', {
+                      purse: Money.say(REWARD.coll.purse + (tries === 1 ? REWARD.first : 0)),
+                      potions: REWARD.coll.potions,
+                      either: t === 1 ? ' ' + dlg('talk.examiner.middle-ring-unlocked') : '',
+                      terms: TERMS[t + 1]
+                    })
                   );
                 })
             },
-            { label: 'Not yet' }
+            { label: dlg('talk.examiner.not-yet') }
           ]
         );
         return true;
@@ -737,190 +697,154 @@
       case 'fancy': {
         const rungs = ['boxer_tolley', 'boxer_meg', 'boxer_horace', 'boxer_jem'];
         // the coach hints, he doesn't tell: you learn a boxer's pattern by watching it (the patterns: fighters.json)
-        const tips = [
-          '"Tolley?" says the Head Porter, who coaches the club, leaning on the ropes. "Count his punches. Then watch what he does after."',
-          '"Meg\'s a funny one," the Porter says. "Ever feel you\'re boxing a looking-glass?"',
-          '"Horace is patient. He\'s waiting for you to do something, and then he\'s on you. Notice what."',
-          '"Jem\'s a gentleman: everything in its proper order. Hurt him, mind, and he stops being one."'
-        ];
+        const tips = dlg.list('talk.fancy.tolley-says-the-head-porter');
         const r = y.box;
         if (!(W(api).stage >= 1)) {
-          say(
-            null,
-            'A chalked ring in the Schools\' yard, ropes slung between posts. A tall, moustached man in shirtsleeves bows. "Gentleman Jem, Captain of the Wrenford Fancy. Members of the University only, I\'m afraid. Matriculate, and come and be hit."'
-          );
+          say(null, dlg('talk.fancy.a-chalked-ring-in-the'));
           return true;
         }
         if (r >= rungs.length) {
-          say(
-            null,
-            'Gentleman Jem bows. "The Champion! Come back any time and keep us honest." He touches his brow. "Nobody here forgets a bout like that."',
-            [
-              { label: 'A friendly bout with Jem', fn: () => box(api, 'boxer_jem', false) },
-              { label: 'Not now' }
-            ]
-          );
+          say(null, dlg('talk.fancy.gentleman-jem-bows-the-champion'), [
+            { label: dlg('talk.fancy.a-friendly-bout-with-jem'), fn: () => box(api, 'boxer_jem', false) },
+            { label: dlg('talk.fancy.not-now') }
+          ]);
           return true;
         }
         const f = api.fighters[rungs[r]] || {},
           nm = (f.name || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
         say(
           null,
-          (r
-            ? '"Next on the card: ' + nm + '."'
-            : 'A chalked ring in the Schools\' yard, ropes slung between posts. A tall, moustached man in shirtsleeves bows. "Gentleman Jem, Captain of the Wrenford Fancy. Bare knuckles, no magic, no hard feelings: the Statutes are very clear about magic in the ring. Fists, a guard, a grapple. Every one of us has a way of fighting, and the club\'s secret is that you can learn it." He grins. "First on the card: ' +
-              nm +
-              '."') +
-            '\n\n' +
-            tips[r] +
-            '\n\n(Purse: ' +
-            Money.say(REWARD.box) +
-            " a win. Beat the Champion and you'll hit harder for good.)",
-          [{ label: 'Box ' + nm, fn: () => box(api, rungs[r], true) }, { label: 'Not now' }]
+          dlg('talk.fancy.purse-a-win-beat-the', {
+            either: r
+              ? dlg('talk.fancy.next-on-the-card', { nm })
+              : dlg('talk.fancy.a-chalked-ring-in-the-2', { nm }),
+            tips: tips[r],
+            box: Money.say(REWARD.box)
+          }),
+          [
+            { label: dlg('talk.fancy.box', { nm }), fn: () => box(api, rungs[r], true) },
+            { label: dlg('talk.fancy.not-now') }
+          ]
         );
         return true;
       }
 
       case 'hooded': {
-        say(
-          null,
-          "A figure in a dark gown is kneeling by the chapel wall in Founders' Quad, chalking something on the stones. Spill glitters in a bag beside them. They look up, see you, and run.\n\nA whistle shrieks. Two Bulldogs come through the gate at a run, see you standing over a bag of contraband spill, and come straight for you.",
-          [
-            {
-              label: 'Put up your fists',
-              fn: () =>
-                api.battle({
-                  title: 'Bulldogs!',
-                  fists: true,
-                  foes: [
-                    { key: 'halberdier', level: 0, name: 'Bulldog Pike' },
-                    { key: 'halberdier', level: 0, name: 'Bulldog Crane' }
-                  ],
-                  text: {
-                    winTitle: 'Over the Wall',
-                    win: 'You leave two Bulldogs sitting in the flower bed and are over the wall before the whistles start again. In your hand, without quite knowing how, is something the figure dropped: an old iron key, stamped UNDERCROFT.',
-                    loseTitle: 'Caught',
-                    lose: 'The Bulldogs march you to the Proctors, who fine you half a mark and believe nothing. In the morning the Head Porter hands you something "found in the Quad, by your feet": an old iron key, stamped UNDERCROFT.'
-                  },
-                  onWin: () => {
-                    y.plot.b2 = true;
-                    api.dropNpc('hooded');
-                    api.save();
-                    api.toast('Clue: an iron key stamped UNDERCROFT');
-                  },
-                  onLose: () => {
-                    y.plot.b2 = true;
-                    api.addMoney(-REWARD.fine);
-                    api.dropNpc('hooded');
-                    api.save();
-                    api.toast(
-                      'Fined half a mark (' +
-                        Money.say(REWARD.fine) +
-                        '). Clue: an iron key stamped UNDERCROFT'
-                    );
-                  }
-                })
-            },
-            {
-              label: 'Run',
-              fn: () => {
-                api.toast("You slip away. They'll be back another night.");
-                api.dropNpc('hooded');
-              }
+        say(null, dlg('talk.hooded.a-figure-in-a-dark'), [
+          {
+            label: dlg('talk.hooded.put-up-your-fists'),
+            fn: () =>
+              api.battle({
+                title: 'Bulldogs!',
+                fists: true,
+                foes: [
+                  { key: 'halberdier', level: 0, name: 'Bulldog Pike' },
+                  { key: 'halberdier', level: 0, name: 'Bulldog Crane' }
+                ],
+                text: {
+                  winTitle: 'Over the Wall',
+                  win: dlg('talk.hooded.you-leave-two-bulldogs-sitting'),
+                  loseTitle: 'Caught',
+                  lose: dlg('talk.hooded.the-bulldogs-march-you-to')
+                },
+                onWin: () => {
+                  y.plot.b2 = true;
+                  api.dropNpc('hooded');
+                  api.save();
+                  api.toast(dlg('talk.hooded.clue-an-iron-key-stamped'));
+                },
+                onLose: () => {
+                  y.plot.b2 = true;
+                  api.addMoney(-REWARD.fine);
+                  api.dropNpc('hooded');
+                  api.save();
+                  api.toast(dlg('talk.hooded.fined-half-a-mark-clue', { fine: Money.say(REWARD.fine) }));
+                }
+              })
+          },
+          {
+            label: dlg('talk.hooded.run'),
+            fn: () => {
+              api.toast(dlg('talk.hooded.you-slip-away-theyll-be'));
+              api.dropNpc('hooded');
             }
-          ]
-        );
+          }
+        ]);
         return true;
       }
 
       case 'brawl': {
-        say(
-          null,
-          'Outside the Bird and Bell, two townies have a student up against the wall by his gown. "Scholars! Prices doubled since you lot came, and your Word blew up a city." One of them turns to you and spits on his palms. "You want some, gown?"\n\n(No spells in the street: Statute the Fourth. Fists only.)',
-          [
-            {
-              label: 'Step in',
-              fn: () =>
-                api.battle({
-                  title: 'Town v Gown!',
-                  from: 'brawl', // they were standing right there
-                  fists: true,
-                  foes: [
-                    { key: 'soldier', level: 0, name: 'A Townie', sprite: TOWNIE, face: TOWNIE_FACE },
-                    { key: 'archer', level: 0, name: 'His Mate', sprite: TOWNIE, face: TOWNIE_FACE }
-                  ],
-                  text: {
-                    winTitle: 'Town Nil, Gown One',
-                    win: 'They pick themselves up and go off muttering. The student presses some coins on you: "I\'d have been fine. Probably."',
-                    loseTitle: 'Gown Nil',
-                    lose: 'You come round in the gutter with the student fanning you with a lecture note.'
-                  },
-                  onWin: () => {
-                    api.addMoney(REWARD.brawl);
-                    endIncident(api);
-                    api.toast('+' + Money.say(REWARD.brawl));
-                  },
-                  onLose: () => {
-                    endIncident(api);
-                  }
-                })
-            },
-            {
-              label: 'Fetch a Bulldog instead',
-              fn: () => {
-                endIncident(api);
-                api.toast('By the time the Bulldog comes, everyone has gone home.');
-              }
+        say(null, dlg('talk.brawl.outside-the-bird-and-bell'), [
+          {
+            label: dlg('talk.brawl.step-in'),
+            fn: () =>
+              api.battle({
+                title: 'Town v Gown!',
+                from: 'brawl', // they were standing right there
+                fists: true,
+                foes: [
+                  { key: 'soldier', level: 0, name: 'A Townie', sprite: TOWNIE, face: TOWNIE_FACE },
+                  { key: 'archer', level: 0, name: 'His Mate', sprite: TOWNIE, face: TOWNIE_FACE }
+                ],
+                text: {
+                  winTitle: 'Town Nil, Gown One',
+                  win: dlg('talk.brawl.they-pick-themselves-up-and'),
+                  loseTitle: 'Gown Nil',
+                  lose: dlg('talk.brawl.you-come-round-in-the')
+                },
+                onWin: () => {
+                  api.addMoney(REWARD.brawl);
+                  endIncident(api);
+                  api.toast('+' + Money.say(REWARD.brawl));
+                },
+                onLose: () => {
+                  endIncident(api);
+                }
+              })
+          },
+          {
+            label: dlg('talk.brawl.fetch-a-bulldog-instead'),
+            fn: () => {
+              endIncident(api);
+              api.toast(dlg('talk.brawl.by-the-time-the-bulldog'));
             }
-          ]
-        );
+          }
+        ]);
         return true;
       }
 
       case 'gateward': {
         const m = mg(api),
           can = !m || m.cats.includes('protect');
-        say(
-          null,
-          'A college porter is pressed against the gate, his hands on the old ward-stones, which are guttering like candles. "The gate ward\'s failing! Something on the other side keeps leaning on it. Can you hold it while I fetch the Fellows?"',
-          [
-            {
-              label: can ? 'Raise a ward on the gate' : "You can't ward yet",
-              disabled: !can,
-              fn: async () => {
-                const ok = await api.practise({ cat: 'protect', elem: api.homeElem() || 'arcane', tier: 2 });
-                if (ok) {
-                  api.addMoney(REWARD.gate);
-                  endIncident(api);
-                  api.toast('The ward holds. +' + Money.say(REWARD.gate) + ' from a grateful college');
-                } else
-                  say(null, 'Your ward sputters. The porter is still pushing. "Again! Please!"', [
-                    { label: 'Again', fn: () => talk(n, api) }
-                  ]);
-              }
-            },
-            { label: 'Not my college', fn: () => {} }
-          ]
-        );
+        say(null, dlg('talk.gateward.a-college-porter-is-pressed'), [
+          {
+            label: can ? dlg('talk.gateward.raise-a-ward-on-the') : dlg('talk.gateward.you-cant-ward-yet'),
+            disabled: !can,
+            fn: async () => {
+              const ok = await api.practise({ cat: 'protect', elem: api.homeElem() || 'arcane', tier: 2 });
+              if (ok) {
+                api.addMoney(REWARD.gate);
+                endIncident(api);
+                api.toast(dlg('talk.gateward.the-ward-holds-from-a', { gate: Money.say(REWARD.gate) }));
+              } else
+                say(null, dlg('talk.gateward.your-ward-sputters-the-porter'), [
+                  { label: dlg('talk.gateward.again'), fn: () => talk(n, api) }
+                ]);
+            }
+          },
+          { label: dlg('talk.gateward.not-my-college'), fn: () => {} }
+        ]);
         return true;
       }
 
       case 'landlady': {
-        say(
-          null,
-          "Mrs Pegg, broad and rosy, polishes a tankard that was already clean. \"Sit down, love, you look like you've walked in from the east road, and everybody who walks in from the east road looks like that.\" She nods at the corner. \"And if you've coin to lose, old Squop's at the winks table. He's not lost a game since the Unweaving. Says it's the only good thing that came out of it.\"",
-          [
-            {
-              label: 'Ask about the regulars',
-              fn: () =>
-                say(
-                  null,
-                  '"The scholars drink in the Bird and Bell, mostly. In here it\'s carters, porters, and Squop. And lately a gentleman from All Absent who sits in the snug with his tea and asks after everybody\'s family." She frowns. "Nice man. Asks a lot about the ones who were in Corvanthe."'
-                )
-            },
-            { label: 'Not now' }
-          ]
-        );
+        say(null, dlg('talk.landlady.mrs-pegg-broad-and-rosy'), [
+          {
+            label: dlg('talk.landlady.ask-about-the-regulars'),
+            fn: () => say(null, dlg('talk.landlady.the-scholars-drink-in-the'))
+          },
+          { label: dlg('talk.landlady.not-now') }
+        ]);
         return true;
       }
 
@@ -931,19 +855,22 @@
           rules = normal ? 'normal' : 'beginner';
         say(
           null,
-          'A little old man in a flat cap sits at a felt-covered table, a cup in the middle and coloured counters round its edge. "Winks! The Wizard\'s Duel, as played by those of us with no magic and a steady thumb. You pick a wizard\'s card, I pick mine, and we flick for our spells." He rattles the cup. "' +
-            (normal
-              ? "You've beaten me twice. Proper rules now, sixpence a game."
-              : "Beginner's rules for a beginner. Thruppence a game.") +
-            '"' +
-            (w.wins || w.losses ? "\n\n(You're " + w.wins + '–' + w.losses + ' against Squop.)' : ''),
+          dlg('talk.squop.a-little-old-man-in', {
+            either: normal
+              ? dlg('talk.squop.youve-beaten-me-twice-proper')
+              : dlg('talk.squop.beginners-rules-for-a-beginner'),
+            either2:
+              w.wins || w.losses
+                ? '\n\n' + dlg('talk.squop.youre-against-squop', { wins: w.wins, losses: w.losses })
+                : ''
+          }),
           [
             {
-              label: 'Play for ' + Money.say(stake),
+              label: dlg('talk.squop.play-for', { stake: Money.say(stake) }),
               disabled: api.purse() < stake,
               fn: () => {
                 if (!window.ExplorePub) {
-                  api.toast('The winks table is being re-felted. Come back later.');
+                  api.toast(dlg('talk.squop.the-winks-table-is-being'));
                   return;
                 }
                 window.ExplorePub.play(api, { rules, stake, foeName: 'Squop' }).then(r => {
@@ -951,7 +878,7 @@
                   if (r.won) {
                     w.wins++;
                     api.addMoney(stake);
-                    api.toast('You beat Squop! +' + Money.say(stake));
+                    api.toast(dlg('talk.squop.you-beat-squop', { stake: Money.say(stake) }));
                   } else {
                     w.losses++;
                     api.addMoney(-stake);
@@ -962,14 +889,10 @@
               }
             },
             {
-              label: 'Ask about the rules',
-              fn: () =>
-                say(
-                  null,
-                  '"Same as the duel: a strike, a ward or a dispel, picked in secret. A spell costs mana; the bigger it is, the fewer flicks you get to pot it. Pot a wink in the cup and it\'s cast; miss them all and it fizzles. Attack, Guard and Grapple need no flick at all." He winks, which seems appropriate. "There\'s a rulebook in the University bookshop, if you\'re the reading kind."'
-                )
+              label: dlg('talk.squop.ask-about-the-rules'),
+              fn: () => say(null, dlg('talk.squop.same-as-the-duel-a'))
             },
-            { label: 'Not now' }
+            { label: dlg('talk.squop.not-now') }
           ]
         );
         return true;
@@ -1000,7 +923,7 @@
       });
       return;
     }
-    api.dialog(L.who, L.text, [{ label: 'Take notes', fn: () => ask(0, 0) }]);
+    api.dialog(L.who, L.text, [{ label: dlg('lecture.take-notes'), fn: () => ask(0, 0) }]);
     function ask(i, right, end, face) {
       if (i >= qs.length) {
         const fresh = !y.lect[id];
@@ -1011,29 +934,29 @@
         api.save();
         const next =
           id === 'wards'
-            ? 'Fizzwick will see your first ward in the Laboratory.'
+            ? dlg('lecture.fizzwick-will-see-your-first')
             : id === 'unmaking'
-              ? "Learn Dispel's glyphs in the Library, then Fizzwick will see your first dispel."
+              ? dlg('lecture.learn-dispels-glyphs-in-the')
               : id === api.homeElem()
                 ? ''
-                : "Learn its glyphs in the Library, if you haven't, then Fizzwick will see your first " +
-                  up(id) +
-                  ' strike in the Laboratory.';
+                : dlg('lecture.learn-its-glyphs-in-the', { Id: up(id) });
         const close = () => {
           if (face) api.face(face);
           api.dialog(
             L.who,
-            (right === qs.length
-              ? '"Quite right." '
-              : '"' + right + ' of ' + qs.length + '. Read your notes." ') +
-              'The lecture ends; the benches empty.' +
-              (next ? '\n\n' + next : ''),
+            dlg('lecture.the-lecture-ends-the-benches', {
+              either:
+                right === qs.length
+                  ? dlg('lecture.quite-right')
+                  : dlg('lecture.of-read-your-notes', { right, qs_length: qs.length }),
+              either2: next ? '\n\n' + next : ''
+            }),
             []
           );
           api.toast(
-            (fresh ? 'Lecture heard: ' : 'Heard again: ') +
+            (fresh ? dlg('lecture.lecture-heard') + ' ' : dlg('lecture.heard-again') + ' ') +
               (id === 'wards' ? 'On Wards' : id === 'unmaking' ? 'On Unmaking' : 'On ' + up(id)) +
-              (prize ? ' · +1 potion for answering well' : '')
+              (prize ? ' ' + dlg('lecture.1-potion-for-answering-well') : '')
           );
         };
         if (end) end(close);
@@ -1042,7 +965,7 @@
       }
       const [q, opts, good] = qs[i];
       if (face) api.face(face);
-      const lead = end && i === 0 ? '"Now then. You, ' + me + '." ' : '';
+      const lead = end && i === 0 ? dlg('lecture.now-then-you', { me }) + ' ' : '';
       api.dialog(
         L.who,
         lead + q,
@@ -1060,13 +983,14 @@
       foes: [{ key, level: 0 }],
       text: {
         winTitle: 'Bout to You',
-        win:
-          'The crowd round the ropes roars. ' +
-          (key === 'boxer_jem' && ladder
-            ? 'Gentleman Jem picks himself up and raises your hand. "The new Champion of the Fancy!"'
-            : 'Gentleman Jem holds up your hand.'),
+        win: dlg('box.the-crowd-round-the-ropes', {
+          either:
+            key === 'boxer_jem' && ladder
+              ? dlg('box.gentleman-jem-picks-himself-up')
+              : dlg('box.gentleman-jem-holds-up-your')
+        }),
         loseTitle: 'Down',
-        lose: 'You sit on the chalk, seeing stars. "Again whenever you\'re ready," says the Head Porter. "Watch what they do."'
+        lose: dlg('box.you-sit-on-the-chalk')
       },
       onWin: () => {
         if (!ladder) return;
@@ -1074,12 +998,8 @@
         api.addMoney(REWARD.box);
         if (key === 'boxer_jem') {
           api.learn({ atk: 1 });
-          api.toast(
-            'Champion of the Wrenford Fancy! +' +
-              Money.say(REWARD.box) +
-              ' · your Attack hits 1 harder for good'
-          );
-        } else api.toast('Won the bout! +' + Money.say(REWARD.box));
+          api.toast(dlg('box.champion-of-the-wrenford-fancy', { box: Money.say(REWARD.box) }));
+        } else api.toast(dlg('box.won-the-bout', { box: Money.say(REWARD.box) }));
         api.save();
       }
     });
@@ -1096,11 +1016,7 @@
       pe = partnerElem(api);
     if (!api.chars.partner) {
       ensureChars(api);
-      api.dialog(
-        title(n, api),
-        '"Hang on, I\'m all over the place." ' + P + ' is rummaging through a satchel. "Talk in a moment?"',
-        []
-      );
+      api.dialog(title(n, api), dlg('talkPartner.hang-on-im-all-over', { partner: P }), []);
       return true;
     }
     const sparDue =
@@ -1119,16 +1035,20 @@
           foes: [{ key: 'partner', wizard: true, known: partnerKnown(api) }],
           text: {
             winTitle: 'Bout to You',
-            win:
-              P + ' laughs from the floor. "All right, all right! That one\'s yours. Same again next term."',
+            win: dlg('talkPartner.laughs-from-the-floor-all', { partner: P }),
             loseTitle: P + ' Wins',
-            lose: '"Ha! Mine." ' + P + ' helps you up. "You left yourself open. Again?"'
+            lose: dlg('talkPartner.ha-mine-helps-you-up', { partner: P })
           },
           onWin: () => {
             if (!y.spars[t] && t >= 1 && t <= 3) {
               y.spars[t] = true;
               api.addMoney(REWARD.partner);
-              api.toast("Won the term's spar with " + P + '! +' + Money.say(REWARD.partner) + ' (the wager)');
+              api.toast(
+                dlg('talkPartner.won-the-terms-spar-with', {
+                  partner: P,
+                  partner2: Money.say(REWARD.partner)
+                })
+              );
               api.save();
             }
           }
@@ -1139,73 +1059,36 @@
       api.save();
       api.dialog(
         title(n, api),
-        "A freckled student in a short Commoner's gown thrown over a patched gleaner's jerkin is sitting on the chapel steps, fists half-raised at nobody. \"You're the other new one! Penhallow said to find you. " +
-          P +
-          " Ashby. We're tutorial partners, apparently: they pair you off with somebody who can do what you can't.\" A grin. \"I'm " +
-          up(pe) +
-          ". You're " +
-          up(home || 'arcane') +
-          ', yeah? So I can\'t ever do yours and you can\'t ever do mine. That\'s going to make sparring interesting."\n\n"My family glean the Corvanthe Road. My sister Clemency was a first-year at the Collegium, on the day." The grin goes. "She\'s down in the Drowned Quarter now. I\'ve seen her. She doesn\'t know me." A shrug that doesn\'t work. "Anyway. Spar with me each term? Half a crown says I win."',
-        [{ label: "You're on" }]
+        dlg('talkPartner.a-freckled-student-in-a', { partner: P, Pe: up(pe), Home: up(home || 'arcane') }),
+        [{ label: dlg('talkPartner.youre-on') }]
       );
       return true;
     }
     let line;
-    if (y.plot.b6)
-      line =
-        '"' +
-        me +
-        '." ' +
-        P +
-        ' looks better than they have all year. "Still sparring? Good. I\'m coming east with you, you know, when you go. Somebody has to keep you out of cellars."';
-    else if (y.plot.b5)
-      line =
-        P +
-        ' won\'t quite meet your eye. "Dr Ashgrove says there might be a way. For the Echoes. For Clemency. A proper way, a scholarly one, not like the Word." A pause. "Don\'t look at me like that. You didn\'t lose anybody."';
-    else if (y.plot.b4)
-      line =
-        '"A ledger marked A.A.?" ' +
-        P +
-        " goes quiet. \"All Absent. Dr Ashgrove's college. He's been kind to me, you know. He knew Clemency's tutor.\" A frown. \"It'll be some porter on the take. It'll be nothing.\"";
-    else if (y.plot.b1)
-      line =
-        '"An Echo! In Wrenford! In the market!" ' +
-        P +
-        ' is pale under the freckles. "They don\'t come out here. They walk home. They always walk home. Somebody brought that one."';
-    else
-      line =
-        '"' +
-        TERMS[Math.max(1, t)] +
-        ' term, ' +
-        me +
-        '. Library, lectures, Laboratory, and the Fancy in the evenings. I\'ve been hit by Mirror Meg four times. She just does what you did!"';
+    if (y.plot.b6) line = dlg('talkPartner.looks-better-than-they-have', { me, partner: P });
+    else if (y.plot.b5) line = dlg('talkPartner.wont-quite-meet-your-eye', { partner: P });
+    else if (y.plot.b4) line = dlg('talkPartner.a-ledger-marked-a-a', { partner: P });
+    else if (y.plot.b1) line = dlg('talkPartner.an-echo-in-wrenford-in', { partner: P });
+    else line = dlg('talkPartner.term-library-lectures-laboratory', { terms: TERMS[Math.max(1, t)], me });
     const ch = [];
-    if (sparDue) ch.push(spar('Spar for the term (half a crown on it)'));
-    else if (t >= 1 && !y.plot.b6) ch.push(spar('A friendly spar'));
-    else if (y.plot.b6) ch.push(spar('A friendly spar'));
+    if (sparDue) ch.push(spar(dlg('talkPartner.spar-for-the-term-half')));
+    else if (t >= 1 && !y.plot.b6) ch.push(spar(dlg('talkPartner.a-friendly-spar')));
+    else if (y.plot.b6) ch.push(spar(dlg('talkPartner.a-friendly-spar')));
     if (y.plot.b1 && !y.plot.b2)
       ch.unshift({
-        label: "Keep watch in Founders' Quad tonight",
+        label: dlg('talkPartner.keep-watch-in-founders-quad'),
         fn: () => {
           api.setClock(22 * 60);
           plotNpcs(api);
-          api.dialog(
-            title(n, api),
-            '"Somebody brought that Echo here, and Bulldogs don\'t walk the Quad after the bell." ' +
-              P +
-              ' settles on the chapel steps with you as the light goes. Hours later, by the chapel wall, something moves.',
-            []
-          );
+          api.dialog(title(n, api), dlg('talkPartner.somebody-brought-that-echo-here', { partner: P }), []);
         }
       });
-    ch.push({ label: 'Not now' });
+    ch.push({ label: dlg('talkPartner.not-now') });
     api.dialog(
       title(n, api),
       line +
-        (y.plot.b1 && !y.plot.b2
-          ? '\n\n"Want to keep watch tonight? Whoever let it loose has to come back for the rest."'
-          : '') +
-        (sparDue ? '\n\n"Spar? This term\'s bout. Half a crown on it."' : ''),
+        (y.plot.b1 && !y.plot.b2 ? '\n\n' + dlg('talkPartner.want-to-keep-watch-tonight') : '') +
+        (sparDue ? '\n\n' + dlg('talkPartner.spar-this-terms-bout-half') : ''),
       ch
     );
     return true;
@@ -1238,37 +1121,20 @@
   function talkTutorial(n, api) {
     const y = Y(api),
       P = partnerName(api),
-      D = "The Senior Tutor (Dr Penhallow, Founders')",
+      D = dlg('talkTutorial.the-senior-tutor-dr-penhallow'),
       t = term(api);
     if (tutorialDue(api) && y.plot.met && api.chars.partner) {
       runTutorial(api);
       return true;
     }
     if (n.role === 'tutPartner') {
-      api.dialog(title(n, api), '"Go on, sit down. She doesn\'t bite. Much."', []);
+      api.dialog(title(n, api), dlg('talkTutorial.tutPartner.go-on-sit-down-she'), []);
       return true;
     }
     api.face(PEOPLE.tutorRoom.face);
-    if (tutorialDue(api))
-      api.dialog(
-        D,
-        '"A tutorial needs two." Dr Penhallow looks past you at the door. "Your partner, Ashby. You\'ll find ' +
-          P +
-          ' on the chapel steps, I expect, with fists up at nothing. Fetch them and come back."',
-        []
-      );
-    else if (t >= 4 || !learning(api))
-      api.dialog(
-        D,
-        '"No more tutorials, I\'m afraid. You\'re a graduate; you may call on me socially, which is much worse." She pours you a very small sherry.',
-        []
-      );
-    else
-      api.dialog(
-        D,
-        '"Same time next term." Dr Penhallow doesn\'t look up from the essays. "And do read something that isn\'t on the list. It\'s the only reading that ever sticks."',
-        []
-      );
+    if (tutorialDue(api)) api.dialog(D, dlg('talkTutorial.a-tutorial-needs-two-dr', { partner: P }), []);
+    else if (t >= 4 || !learning(api)) api.dialog(D, dlg('talkTutorial.no-more-tutorials-im-afraid'), []);
+    else api.dialog(D, dlg('talkTutorial.same-time-next-term-dr'), []);
     return true;
   }
   function runTutorial(api) {
@@ -1291,9 +1157,9 @@
     if (!script) return;
     tutRunning = true;
     const who = {
-      T: ["The Senior Tutor (Dr Penhallow, Founders')", PEOPLE.tutorRoom.face],
+      T: [dlg('runTutorial.the-senior-tutor-dr-penhallow'), PEOPLE.tutorRoom.face],
       P: [c.P + ' Ashby', (api.chars.partner && api.chars.partner.face) || null],
-      N: ["Dr Penhallow's Rooms", null]
+      N: [dlg('runTutorial.dr-penhallows-rooms'), null]
     };
     const steps = script.slice();
     let i = 0,
@@ -1318,7 +1184,7 @@
         y.tut[t] = true;
         api.dropNpc('tutPartner');
         api.save();
-        api.toast(TERMS[t] + ' tutorial done. An hour with Dr Penhallow.');
+        api.toast(dlg('runTutorial.tutorial-done-an-hour-with', { terms: TERMS[t] }));
         return next();
       }
       const [w, text, opts] = s;
@@ -1334,7 +1200,7 @@
                 next();
               }
             }))
-          : [{ label: steps[i] === DONE ? 'Leave' : '▸', fn: next }]
+          : [{ label: steps[i] === DONE ? dlg('runTutorial.leave') : '▸', fn: next }]
       );
     };
     next();
@@ -1358,31 +1224,17 @@
       [
         'W2',
         c => [
-          [
-            'T',
-            '"You\'ve read the Commentary, I see. You have the look." A dry glance. "The second hand in the margin, the one that says nobody understood it and everybody voted for it, is mine. I was angrier then."'
-          ],
-          ['P', '"You wrote in a library book?"'],
-          ['T', '"I wrote the library."']
+          ['T', dlg('READING.1.youve-read-the-commentary-i')],
+          ['P', dlg('READING.1.you-wrote-in-a-library')],
+          ['T', dlg('READING.1.i-wrote-the-library')]
         ]
       ],
-      [
-        'W7',
-        c => [
-          [
-            'T',
-            '"Mr Quill tells me you found Orrin\'s letter in the Remnant." Her voice changes, very slightly. "\'Be so careful it bores you.\' He meant it as a joke, I think. We built a university on it."'
-          ]
-        ]
-      ],
+      ['W7', c => [['T', dlg('READING.1.mr-quill-tells-me-you')]]],
       [
         /^[GS]\d/,
         c => [
-          [
-            'T',
-            '"Mr Quill says you\'ve been up in the Cabinet, reading about places that aren\'t on any list." Approval, almost. "Good. That\'s the reading that sticks."'
-          ],
-          ['P', '"There\'s an upstairs?"']
+          ['T', dlg('READING.1.mr-quill-says-youve-been')],
+          ['P', dlg('READING.1.theres-an-upstairs')]
         ]
       ]
     ],
@@ -1391,87 +1243,46 @@
       [
         'W7',
         c => [
-          [
-            'T',
-            '"You ended your essay on Orrin\'s letter. Everyone quotes the drink at the Inkwell. Nobody, until you, quoted the end." She reads it off your pages: "\'Be so careful it bores you.\'"'
-          ],
-          ['P', '"That\'s the end? That\'s a terrible end."'],
-          ['T', '"It\'s the only good one."']
+          ['T', dlg('READING.2.you-ended-your-essay-on')],
+          ['P', dlg('READING.2.thats-the-end-thats-a')],
+          ['T', dlg('READING.2.its-the-only-good-one')]
         ]
       ],
       [
         'W4',
         c => [
-          [
-            'T',
-            '"You argued from On Opposites: that a working can be undone so long as somebody living can cast its opposite. Neat. And your proof, apparently, is ' +
-              c.P +
-              '."'
-          ],
-          ['P', '"I\'m a proof!"'],
-          ['T', '"You\'re a footnote. Sit down."']
+          ['T', dlg('READING.2.you-argued-from-on-opposites', { partner: c.P })],
+          ['P', dlg('READING.2.im-a-proof')],
+          ['T', dlg('READING.2.youre-a-footnote-sit-down')]
         ]
       ],
-      [
-        'W2',
-        c => [
-          [
-            'T',
-            '"You leaned on the Commentary for the third Statute. Careful: half the margin in that copy is mine, and I was wrong at least twice." A pause. "Not about the third."'
-          ]
-        ]
-      ],
-      [
-        'W1',
-        c => [
-          [
-            'T',
-            '"You opened with the Founding minutes. \'That we will teach, and that we will be careful.\'" She almost smiles. "I took those minutes. It was a very short meeting. Nobody could think of anything else to say."'
-          ]
-        ]
-      ]
+      ['W2', c => [['T', dlg('READING.2.you-leaned-on-the-commentary')]]],
+      ['W1', c => [['T', dlg('READING.2.you-opened-with-the-founding')]]]
     ],
     // the essay: "Is spill a commodity, or a remains?"
     3: [
       [
         'W5',
         c => [
-          [
-            'T',
-            '"Your spill essay. You used the Roll of the Absent: a list of names, for an essay about crystals." She turns a page of it. "It was the right thing to use. It was not a comfortable thing to mark."'
-          ],
-          ['P', 'Quietly: "Clem\'s in volume nine. I checked."']
+          ['T', dlg('READING.3.your-spill-essay-you-used')],
+          ['P', dlg('READING.3.quietly-clems-in-volume-nine')]
         ]
       ],
       [
         'W6',
         c => [
-          [
-            'T',
-            '"You quoted On Echoes: \'you are, in the strict sense, interrupting someone.\' I\'ve thought about it all week." She sets your essay down. "I rather wish I hadn\'t."'
-          ],
-          ['P', '"Interrupting. I like that. Better than killing."']
+          ['T', dlg('READING.3.you-quoted-on-echoes-you')],
+          ['P', dlg('READING.3.interrupting-i-like-that-better')]
         ]
       ],
       [
         'S1',
         c => [
-          [
-            'T',
-            '"You went up to the Cabinet and read the geologists: spill as a mineral, like any other. A third answer. Mr Quill will be thrilled; nobody reads that shelf."'
-          ],
-          ['P', '"So it\'s a rock. Rocks don\'t have sisters."']
+          ['T', dlg('READING.3.you-went-up-to-the')],
+          ['P', dlg('READING.3.so-its-a-rock-rocks')]
         ]
       ],
-      [
-        'L4',
-        c => [
-          [
-            'T',
-            '"You quoted On Quintessence. That book was in the Collegium. Where on earth did you read it?" She holds up a hand. "No. Don\'t tell me. I\'d have to tell the Proctors."'
-          ]
-        ]
-      ]
+      ['L4', c => [['T', dlg('READING.3.you-quoted-on-quintessence-that')]]]
     ]
   };
   function readingLine(c, t) {
@@ -1483,292 +1294,179 @@
   // A step is [who, text] (T the Tutor, P your partner, N narration) or [who, text, [[choice, [steps]], …]]
   const TUTORIALS = {
     1: c => [
-      [
-        'N',
-        "Two flights up Staircase III. Dr Penhallow's rooms smell of coal smoke and old paper: two armchairs, a desk buried in essays, a window over the quad. " +
-          c.P +
-          ' is already in one of the armchairs with their knees up, eating an apple.'
-      ],
+      ['N', dlg('TUTORIALS.1.two-flights-up-staircase-iii', { partner: c.P })],
       [
         'T',
-        '"Sit, ' +
-          c.me +
-          '. ' +
-          c.P +
-          ' has been telling me about the Fancy. At length." The essays are squared off. "Half a term. How are you finding Wrenford?"',
+        dlg('TUTORIALS.1.sit-has-been-telling-me', { me: c.me, partner: c.P }),
         [
           [
-            'I love it here',
+            dlg('TUTORIALS.1.i-love-it-here'),
             [
-              ['P', '"Course you do. You\'ve not been hit by Mirror Meg yet."'],
-              ['T', '"Good. It\'s meant to be easy to love. That was rather the point of it."']
+              ['P', dlg('TUTORIALS.1.course-you-do-youve-not')],
+              ['T', dlg('TUTORIALS.1.good-its-meant-to-be')]
             ]
           ],
           [
-            "It's very quiet",
+            dlg('TUTORIALS.1.its-very-quiet'),
             [
-              [
-                'T',
-                '"Yes. We chose it for that. Nothing had ever happened in Wrenford, and we mean to keep it so."'
-              ],
+              ['T', dlg('TUTORIALS.1.yes-we-chose-it-for')],
               c.plot.b1
-                ? ['P', '"Apart from the Echo in the market."']
-                : ['P', '"Give it time. I\'m here now."'],
-              c.plot.b1 ? ['T', 'A pause, a little too long. "Apart from that."'] : null
+                ? ['P', dlg('TUTORIALS.1.apart-from-the-echo-in')]
+                : ['P', dlg('TUTORIALS.1.give-it-time-im-here')],
+              c.plot.b1 ? ['T', dlg('TUTORIALS.1.a-pause-a-little-too')] : null
             ].filter(Boolean)
           ],
           [
-            'The Library is the best part',
+            dlg('TUTORIALS.1.the-library-is-the-best'),
             [
-              ['T', '"Mr Quill will be unbearable if he hears that. Don\'t tell him."'],
-              ['P', '"I\'ve been in once. He asked me to stop breathing on the books."']
+              ['T', dlg('TUTORIALS.1.mr-quill-will-be-unbearable')],
+              ['P', dlg('TUTORIALS.1.ive-been-in-once-he')]
             ]
           ]
         ]
       ],
-      [
-        'T',
-        '"Now. You\'ll have seen the Statutes of Caution in every lodge. I drafted them, the first winter, in a borrowed room over a chandler\'s. No working larger than its maker. None without a witness. None that cannot be undone. None in the street. No Word not understood."\n\n"Somebody added a sixth in pencil. I have never found out who, and I have never rubbed it out."'
-      ],
-      ['P', "\"'Don't be clever.' Everyone knows that one.\""],
+      ['T', dlg('TUTORIALS.1.now-youll-have-seen-the')],
+      ['P', dlg('TUTORIALS.1.dont-be-clever-everyone-knows')],
       ...readingLine(c, 1),
       [
         'T',
-        '"Everyone knows it. Nobody keeps it. Which brings me to why the two of you are sitting in the same room." She looks at you. "Do you know why we pair students as we do?"',
+        dlg('TUTORIALS.1.everyone-knows-it-nobody-keeps'),
         [
-          ['So we can spar?', [['T', '"Partly. It keeps the Schools busy."']]],
-          ["Because we're opposites", [['T', '"Closer."']]],
+          [dlg('TUTORIALS.1.so-we-can-spar'), [['T', dlg('TUTORIALS.1.partly-it-keeps-the-schools')]]],
+          [dlg('TUTORIALS.1.because-were-opposites'), [['T', dlg('TUTORIALS.1.closer')]]],
           [
-            'Because nobody else would have ' + c.P + '?',
+            dlg('TUTORIALS.1.because-nobody-else-would-have', { partner: c.P }),
             [
-              ['P', '"Oi!"'],
-              ['T', '"That too. But no."']
+              ['P', dlg('TUTORIALS.1.oi')],
+              ['T', dlg('TUTORIALS.1.that-too-but-no')]
             ]
           ]
         ]
       ],
-      [
-        'T',
-        '"A working is a promise you make to the world. Your partner is the one person in Wrenford who can always break your promise for you. Every ward you raise in ' +
-          c.home +
-          ', ' +
-          c.P +
-          "'s " +
-          c.pe +
-          ' will unpick, and every ward ' +
-          c.P +
-          ' raises, yours will. That is the third Statute, walking about in a gown: none that cannot be undone."\n\n"In Corvanthe nobody in that room had a partner. Seven councillors and an Archmage, and not one of them could have stopped it once it was spoken."'
-      ],
-      ['P', 'Quietly: "Orrin could have."'],
-      [
-        'T',
-        '"Orrin could only say no. He said it. It wasn\'t enough." She straightens essays that don\'t need straightening. "Right. Let\'s get to the work. Glyph-forms first, ' +
-          c.me +
-          '. ' +
-          c.P +
-          ', put the apple down."'
-      ],
+      ['T', dlg('TUTORIALS.1.a-working-is-a-promise', { home: c.home, partner: c.P, pe: c.pe })],
+      ['P', dlg('TUTORIALS.1.quietly-orrin-could-have')],
+      ['T', dlg('TUTORIALS.1.orrin-could-only-say-no', { me: c.me, partner: c.P })],
       WORK,
-      [
-        'N',
-        'An hour later you come down Staircase III with ink on your fingers, your head full of glyph-forms, and next term\'s essay title in Dr Penhallow\'s small hand:\n\n"None that cannot be undone." Discuss.'
-      ],
-      ['P', '"I\'m going to write mine about Mirror Meg."'],
+      ['N', dlg('TUTORIALS.1.an-hour-later-you-come')],
+      ['P', dlg('TUTORIALS.1.im-going-to-write-mine')],
       DONE
     ],
     2: c => [
-      [
-        'N',
-        "Snow on the quad. Dr Penhallow's fire is lit, and there's tea, which there wasn't last term. " +
-          c.P +
-          ' has taken the armchair nearest the fire and is pretending not to steam.'
-      ],
+      ['N', dlg('TUTORIALS.2.snow-on-the-quad-dr', { partner: c.P })],
+      ['T', dlg('TUTORIALS.2.your-essays-yours-was-sound', { me: c.me, partner: c.P })],
+      ['P', dlg('TUTORIALS.2.it-had-a-thesis')],
       [
         'T',
-        '"Your essays. ' +
-          c.me +
-          ', yours was sound, and a little too tidy. ' +
-          c.P +
-          ', yours was about a boxer."'
-      ],
-      ['P', '"It had a thesis!"'],
-      [
-        'T',
-        '"It had a left hook. Sit down, ' + c.me + '. How was the vacation?"',
+        dlg('TUTORIALS.2.it-had-a-left-hook', { me: c.me }),
         [
           [
-            'I stayed and read',
+            dlg('TUTORIALS.2.i-stayed-and-read'),
             [
-              ['T', '"Commendable. Dull, but commendable."'],
-              ['P', '"Bet Mr Quill liked that. Did he let you breathe?"']
+              ['T', dlg('TUTORIALS.2.commendable-dull-but-commendable')],
+              ['P', dlg('TUTORIALS.2.bet-mr-quill-liked-that')]
             ]
           ],
           [
-            "I played winks at the Wren's Nest",
+            dlg('TUTORIALS.2.i-played-winks-at-the'),
             [
               c.winks
-                ? ['P', '"You beat Squop? Nobody beats Squop!"']
-                : ['P', '"Did Squop take your money? He takes everyone\'s."'],
-              [
-                'T',
-                '"That man has had half the Senior Common Room\'s stipends off them over the years. I include myself."'
-              ]
+                ? ['P', dlg('TUTORIALS.2.you-beat-squop-nobody-beats')]
+                : ['P', dlg('TUTORIALS.2.did-squop-take-your-money')],
+              ['T', dlg('TUTORIALS.2.that-man-has-had-half')]
             ]
           ],
           [
-            'How was yours, ' + c.P + '?',
+            dlg('TUTORIALS.2.how-was-yours', { partner: c.P }),
             [
-              [
-                'P',
-                '"Out on the Road with Mum and Dad. Gleaning." The grin goes. "We went as far as the Wardgate. I didn\'t see her."'
-              ],
-              ['T', 'Gently: "No."']
+              ['P', dlg('TUTORIALS.2.out-on-the-road-with')],
+              ['T', dlg('TUTORIALS.2.gently-no')]
             ]
           ]
         ]
       ],
       ...readingLine(c, 2),
+      ['T', dlg('TUTORIALS.2.today-quintessence-youve-seen-widow')],
+      ['P', dlg('TUTORIALS.2.so-every-crystals-a-bit')],
       [
         'T',
-        '"Today, quintessence. You\'ve seen Widow Coyle buy it by the ounce. The Bulldogs call it spill, the gleaners call it a living, the Laboratory calls it reagent."\n\n"What we know is this. The Word took the people of Corvanthe and wove them into the city\'s magic. Unmake an Echo and it walks home and is woven again. What comes away, the thing you sell, is the thread."'
-      ],
-      ['P', '"So every crystal\'s a bit of somebody."'],
-      [
-        'T',
-        '"That is one reading. The other is that it is only magic, and the somebody walked home whole. Nobody knows. Which is why it\'s licensed, and why it\'s an essay." She looks at you. "What do you think?"',
+        dlg('TUTORIALS.2.that-is-one-reading-the'),
         [
           [
-            "It's only magic. They walk home",
+            dlg('TUTORIALS.2.its-only-magic-they-walk'),
             [
-              ['P', 'A long look at you. "Yeah. That\'s what I tell Mum."'],
-              ['T', '"A defensible position."']
+              ['P', dlg('TUTORIALS.2.a-long-look-at-you')],
+              ['T', dlg('TUTORIALS.2.a-defensible-position')]
             ]
           ],
           [
-            "It's part of someone. It shouldn't be sold",
+            dlg('TUTORIALS.2.its-part-of-someone-it'),
             [
-              ['P', '"Try saying that on the Road. Spill\'s bread."'],
-              ['T', '"Also defensible. You will be poor."']
+              ['P', dlg('TUTORIALS.2.try-saying-that-on-the')],
+              ['T', dlg('TUTORIALS.2.also-defensible-you-will-be')]
             ]
           ],
-          [
-            "I don't know",
-            [
-              [
-                'T',
-                '"The only honest answer anyone has given in this room. Write it down; you\'ll need four thousand more words of it."'
-              ]
-            ]
-          ]
+          [dlg('TUTORIALS.2.i-dont-know'), [['T', dlg('TUTORIALS.2.the-only-honest-answer-anyone')]]]
         ]
       ],
-      [
-        'T',
-        '"All Absent keeps the notes of the Fellows we lost. Dr Ashgrove asked me last week whether anyone had kept Orrin\'s papers on the Word." She pours more tea. "I told him Orrin kept nothing. That was the whole of his argument: you do not keep a thing like that."'
-      ],
+      ['T', dlg('TUTORIALS.2.all-absent-keeps-the-notes')],
       c.plot.b4
-        ? ['P', 'Too quickly: "He\'s kind, Dr Ashgrove. He knew Clem\'s tutor."']
-        : ['P', '"He\'s kind, Dr Ashgrove. He gave me tea once and didn\'t ask about my boots."'],
-      [
-        'T',
-        '"He is kind." It\'s hard to tell what she means by it. "Right. Let\'s get to the work. Wards. ' +
-          c.P +
-          ', raise me one in ' +
-          c.pe +
-          '. ' +
-          c.me +
-          ', take it down."'
-      ],
+        ? ['P', dlg('TUTORIALS.2.too-quickly-hes-kind-dr')]
+        : ['P', dlg('TUTORIALS.2.hes-kind-dr-ashgrove-he')],
+      ['T', dlg('TUTORIALS.2.he-is-kind-its-hard', { partner: c.P, pe: c.pe, me: c.me })],
       WORK,
-      [
-        'N',
-        'An hour later the fire is ash and the quad is dark. Your essay title for Trinity:\n\n"Is spill a commodity, or a remains?"'
-      ],
-      ['P', '"Remains. Definitely." On the stairs: "I think."'],
+      ['N', dlg('TUTORIALS.2.an-hour-later-the-fire')],
+      ['P', dlg('TUTORIALS.2.remains-definitely-on-the-stairs')],
       DONE
     ],
     3: c => [
-      [
-        'N',
-        "The window is open on the quad. Somebody is practising Air in the Parks, and a punt pole goes by above the wall. On Dr Penhallow's desk is a map of Corvanthe, its eight districts coloured in like a spell wheel."
-      ],
-      [
-        'T',
-        '"Our last tutorial. The next time I see you both will be across an examination table, and I shan\'t be allowed to smile."'
-      ],
-      ['P', '"Do you ever?"'],
+      ['N', dlg('TUTORIALS.3.the-window-is-open-on')],
+      ['T', dlg('TUTORIALS.3.our-last-tutorial-the-next')],
+      ['P', dlg('TUTORIALS.3.do-you-ever')],
       [
         'T',
-        '"Once. It was a long time ago." To you: "Are you ready for Finals?"',
+        dlg('TUTORIALS.3.once-it-was-a-long'),
         [
-          ['Yes', [['T', '"Nobody is. Good, though."']]],
+          ['Yes', [['T', dlg('TUTORIALS.3.nobody-is-good-though')]]],
           [
-            'Not even slightly',
+            dlg('TUTORIALS.3.not-even-slightly'),
             [
-              ['P', '"Same."'],
-              ['T', '"Then you\'re both exactly the right amount of frightened."']
+              ['P', dlg('TUTORIALS.3.same')],
+              ['T', dlg('TUTORIALS.3.then-youre-both-exactly-the')]
             ]
           ],
-          [
-            'Is it true you were away, on the day?',
-            [
-              [
-                'T',
-                'She is quiet for a moment. "Everyone who teaches here was. I was at my sister\'s funeral, at Eynham. I saw the light from the road: every colour at once, all night." The map gets a small, needless push straight. "I walked to the Wardgate the next morning. Nobody came out."'
-              ]
-            ]
-          ]
+          [dlg('TUTORIALS.3.is-it-true-you-were'), [['T', dlg('TUTORIALS.3.she-is-quiet-for-a')]]]
         ]
       ],
       ...readingLine(c, 3),
+      ['T', dlg('TUTORIALS.3.the-word-was-spoken-beneath')],
+      ['P', dlg('TUTORIALS.3.not-looking-at-either-of')],
       [
         'T',
-        '"The Word was spoken beneath the Collegium, and it did not know where to stop. It went out through the city like a wheel: fire one way and water opposite; air against earth; lightning against ice; arcane against dark. Eight districts, each soaked in one. In the middle, the Wound."\n\n"You\'ll see the edge of it on the Master\'s field trip. Cindergate. Stay with him."'
-      ],
-      ['P', 'Not looking at either of you: "Could it be undone?"'],
-      [
-        'T',
-        'Dr Penhallow looks at ' +
-          c.P +
-          ' for a long time. "The same way it was done. A Word nobody understands, spoken by somebody who is sure. That is the trouble with undoing it. It is the only way anyone has ever found."',
+        dlg('TUTORIALS.3.dr-penhallow-looks-at-for', { partner: c.P }),
         [
+          [dlg('TUTORIALS.3.orrin-was-right'), [['T', dlg('TUTORIALS.3.orrin-was-right-he-was')]]],
           [
-            'Orrin was right',
+            dlg('TUTORIALS.3.maybe-one-day-someone-will'),
             [
-              [
-                'T',
-                '"Orrin was right. He was also outvoted seven to one. Being right is not the same as being heard."'
-              ]
+              ['N', dlg('TUTORIALS.3.looks-up-sharply', { partner: c.P })],
+              ['T', dlg('TUTORIALS.3.maybe-then-it-will-be')]
             ]
           ],
           [
-            'Maybe one day someone will understand it',
+            dlg('TUTORIALS.3.are-you-all-right', { partner: c.P }),
             [
-              ['N', c.P + ' looks up, sharply.'],
-              [
-                'T',
-                '"Maybe. Then it will be a working and not a Word, with a witness, that can be undone, and I shall read the paper with great interest."'
-              ]
-            ]
-          ],
-          [
-            'Are you all right, ' + c.P + '?',
-            [
-              ['P', '"Fine. Fine. Thinking about Clem, that\'s all."'],
-              ['T', '"Think of her kindly. It\'s the one working that has never gone wrong."']
+              ['P', dlg('TUTORIALS.3.fine-fine-thinking-about-clem')],
+              ['T', dlg('TUTORIALS.3.think-of-her-kindly-its')]
             ]
           ]
         ]
       ],
-      ['T', '"Right. Let\'s get to the work. Unmaking: mine first, then each other\'s."'],
+      ['T', dlg('TUTORIALS.3.right-lets-get-to-the')],
       WORK,
-      [
-        'N',
-        'An hour later, at the door, there is no essay title. "Revise," says Dr Penhallow. "And sleep. You\'ll do neither, but I\'m obliged to say it."'
-      ],
+      ['N', dlg('TUTORIALS.3.an-hour-later-at-the')],
       c.plot.b6
-        ? ['P', "\"Pint at the Wren's Nest? I'm buying. Don't get used to it.\""]
-        : ['P', '"You go on. I\'m going to sit in the quad for a bit."'],
+        ? ['P', dlg('TUTORIALS.3.pint-at-the-wrens-nest')]
+        : ['P', dlg('TUTORIALS.3.you-go-on-im-going')],
       DONE
     ]
   };
@@ -1779,16 +1477,12 @@
       P = partnerName(api),
       me = api.wizName();
     if (y.plot.b6) {
-      api.dialog(
-        title(n, api),
-        "The cellar beneath the Orrery is empty now, the chalk circle scrubbed away by the Proctors' men.",
-        []
-      );
+      api.dialog(title(n, api), dlg('talkFinale.the-cellar-beneath-the-orrery'), []);
       return true;
     }
     if (!api.chars.ashgrove || !api.chars.partner) {
       ensureChars(api);
-      api.dialog('Beneath the Orrery', 'The candles gutter. Give it a moment.', []);
+      api.dialog('Beneath the Orrery', dlg('talkFinale.the-candles-gutter-give-it'), []);
       return true;
     }
     const fight = turned => {
@@ -1805,9 +1499,9 @@
           : [],
         text: {
           winTitle: 'The Word Unspoken',
-          win: 'Ashgrove\'s working comes apart in threads of light, and the circle goes dark. He sits down heavily on the cellar steps. "Margery," he says, to nobody. When the Proctors come down the stairs with their lanterns he holds out his wrists without being asked.',
+          win: dlg('talkFinale.ashgroves-working-comes-apart-in'),
           loseTitle: 'The Circle Holds',
-          lose: "You come round on the cellar floor, the circle still humming. Ashgrove hasn't finished. There's still time."
+          lose: dlg('talkFinale.you-come-round-on-the')
         },
         onWin: () => {
           y.plot.b6 = true;
@@ -1817,21 +1511,17 @@
           if (turned) {
             api.addAlly({ key: 'partner', wizard: true, name: P + ' Ashby' });
             api.toast(
-              'The Word is stopped. ' + P + ' Ashby joins you. +' + Money.say(REWARD.plot) + ', +2 potions'
+              dlg('talkFinale.the-word-is-stopped-ashby', { partner: P, plot: Money.say(REWARD.plot) })
             );
-          } else api.toast('The Word is stopped. +' + Money.say(REWARD.plot) + ', +2 potions');
+          } else api.toast(dlg('talkFinale.the-word-is-stopped-2', { plot: Money.say(REWARD.plot) }));
           api.dropNpc('ashgrove');
           api.dropNpc('partnerLost');
           api.save();
           api.dialog(
             'Beneath the Orrery',
             turned
-              ? P +
-                  ' sits beside you on the steps while the Proctors work. "She\'d have hated it," they say at last. "Clemency. A Word. She\'d have called him a fool to his face." A long breath. "When you go east, I\'m coming. We\'ll find her properly. The slow way."\n\nFinals are in the morning.'
-              : P +
-                  ' won\'t look at you as the Proctors lead them up the stairs behind Ashgrove. "I\'m sorry," they say, once, at the top. By the end of the week ' +
-                  P +
-                  ' has gone down from Wrenford, and nobody knows where.\n\nFinals are in the morning.',
+              ? dlg('talkFinale.sits-beside-you-on-the', { partner: P })
+              : dlg('talkFinale.wont-look-at-you-as', { partner: P }),
             []
           );
         }
@@ -1839,10 +1529,10 @@
     };
     // talk them down: three things to say, two right ones turn them
     const lines = [
-      ['"' + P + '. Clemency was a first-year at the Collegium. She\'d have known what this is."', 1],
-      ["\"It's the same kind of Word. It doesn't know where to stop. He doesn't either.\"", 1],
-      ['"Fine. Bring her back. What\'s one more city?"', 0],
-      ['"You\'re the one who told me they walk home. Let\'s go and find her. The slow way."', 1]
+      [dlg('talkFinale.clemency-was-a-first-year', { partner: P }), 1],
+      [dlg('talkFinale.its-the-same-kind-of'), 1],
+      [dlg('talkFinale.fine-bring-her-back-whats'), 0],
+      [dlg('talkFinale.youre-the-one-who-told'), 1]
     ];
     const ask = (i, score, order) => {
       if (i >= 2) {
@@ -1850,29 +1540,17 @@
         api.dialog(
           'Beneath the Orrery',
           turned
-            ? P +
-                ' looks from you to the circle, and steps out of it. "No," ' +
-                P +
-                ' says, to Ashgrove. "No. Not like this." Ashgrove sighs, like a tutor with a slow pupil, and raises his hands, and the cellar fills with Echo-light.'
-            : P +
-                ' shakes their head. "You don\'t understand. You didn\'t lose anybody." They turn back to the circle, and Ashgrove raises his hands.',
-          [{ label: 'Fight', fn: () => fight(turned) }]
+            ? dlg('talkFinale.looks-from-you-to-the', { partner: P })
+            : dlg('talkFinale.shakes-their-head-you-dont', { partner: P }),
+          [{ label: dlg('talkFinale.fight'), fn: () => fight(turned) }]
         );
         return;
       }
       api.dialog(
         'Beneath the Orrery',
         i === 0
-          ? 'A cellar under Radwell Square, hung with chalked glyphs, crates of spill split open around a circle. In it stands Dr Ashgrove, kindly as ever, a book open on his arm; and beside him, ' +
-              P +
-              '.\n\n"Ah, ' +
-              me +
-              '." Ashgrove smiles. "You\'ve come to see. Fifteen years I have kept her work. Margery\'s. And it is finished: a Word that does not unweave, but reweaves. Every Echo, a person again." ' +
-              P +
-              ' says nothing.\n\nWhat do you say to ' +
-              P +
-              '?'
-          : P + ' hesitates. Ashgrove turns a page.\n\nAnd?',
+          ? dlg('talkFinale.a-cellar-under-radwell-square', { partner: P, me })
+          : dlg('talkFinale.hesitates-ashgrove-turns-a-page', { partner: P }),
         order.map(([t, good]) => ({
           label: t,
           fn: () =>
@@ -1905,10 +1583,10 @@
       [40, 43, 'the Meadow'],
       [22, 27, 'Carrefax']
     ],
-    brawl: [[19.2, 6.6, 'outside the Bird and Bell']],
+    brawl: [[19.2, 6.6, dlg('SPOTS.brawl.outside-the-bird-and-bell')]],
     gateward: [
-      [39.5, 40.4, "All Absent's gate"],
-      [7, 16, "Lantern College's gate"]
+      [39.5, 40.4, dlg('SPOTS.gateward.all-absents-gate')],
+      [7, 16, dlg('SPOTS.gateward.lantern-colleges-gate')]
     ]
   };
   function startIncident(api, kind) {
@@ -1924,10 +1602,10 @@
     showIncident(api);
     api.toast(
       type === 'echo'
-        ? 'Screams from ' + where + '! Something has got loose.'
+        ? dlg('startIncident.screams-from-something-has-got', { where })
         : type === 'brawl'
-          ? 'Shouting ' + where + ': a Town v Gown brawl!'
-          : 'A bell clanging at ' + where + ': a ward is failing!'
+          ? dlg('startIncident.shouting-a-town-v-gown', { where })
+          : dlg('startIncident.a-bell-clanging-at-a', { where })
     );
   }
   function showIncident(api) {
@@ -1944,7 +1622,7 @@
         onWin: () => {
           api.addMoney(REWARD.echo);
           endIncident(api);
-          api.toast('The Echo breaks. +' + Money.say(REWARD.echo) + " from the Proctors' reward box");
+          api.toast(dlg('showIncident.the-echo-breaks-from-the', { echo: Money.say(REWARD.echo) }));
         }
       });
     else
@@ -1979,7 +1657,7 @@
           onWin: () => {
             y.plot.b1 = true;
             api.save();
-            api.toast('An Echo, in Wrenford. The Bulldogs call it a prank. Somebody brought it here.');
+            api.toast(dlg('plotNpcs.an-echo-in-wrenford-the'));
           }
         });
       // beat 2: the hooded figure, after dark
@@ -2004,7 +1682,7 @@
         y: 31.7 * T,
         type: 'tutorRooms',
         name: "Dr Penhallow's Rooms",
-        label: "🚪 Staircase III (Dr Penhallow's rooms)",
+        label: dlg('doors.staircase-iii-dr-penhallows-rooms'),
         el: 'arcane',
         noMark: true, // an ordinary door, not a trapdoor
         ev: { type: 'empty' }
@@ -2016,7 +1694,7 @@
         y: 19.3 * T,
         type: 'undercroft',
         name: 'The Undercroft',
-        label: '🗝 Unlock the grate (the Undercroft)',
+        label: dlg('doors.unlock-the-grate-the-undercroft'),
         el: 'dark',
         ev: {
           type: 'party',
@@ -2035,7 +1713,7 @@
         y: 18.2 * T,
         type: 'undercroft2',
         name: 'Beneath the Orrery',
-        label: '🕯 Down the steps beneath the Orrery',
+        label: dlg('doors.down-the-steps-beneath-the'),
         el: 'arcane',
         ev: { type: 'empty' }
       });
@@ -2049,12 +1727,7 @@
       for (const e of api.elems) api.addSpill(e, 1);
       api.save();
       setTimeout(
-        () =>
-          api.dialog(
-            'The Undercroft',
-            'The smugglers scatter into the culverts. Their crates are full of spill, every kind, packed in straw: far more than any licensed dealer handles in a year. Under the straw is a ledger. Every delivery is to the same two letters: A. A.\n\n(+1 spill of every kind, +2 potions)',
-            []
-          ),
+        () => api.dialog('The Undercroft', dlg('afterFight.the-smugglers-scatter-into-the'), []),
         600
       );
     }
@@ -2134,24 +1807,18 @@
     const lines =
       who === 'master'
         ? {
-            square:
-              '"Forge Square. North, up the main street. Eyes on the rooftops and the doorways. They don\'t hide, but they stand very still."',
-            rest: '"The Gleaners\' Rest. West along Wallside, the tavern with its sign still hanging. I want you to know where it is before you need it."',
-            out: '"Back to the Wardgate. Walk, don\'t run. Running looks like something worth chasing."'
+            square: dlg('tripSay.forge-square-north-up-the'),
+            rest: dlg('tripSay.the-gleaners-rest-west-along'),
+            out: dlg('tripSay.back-to-the-wardgate-walk')
           }
         : {
-            square:
-              '"It smells of a forge that\'s been cold for fifteen years," ' +
-              P +
-              ' says quietly. "And it\'s still warm. How is it still warm?"',
-            rest: '"Did you see their faces? Before they came at us. They looked like they were waiting for somebody."',
-            out:
-              P +
-              ' looks back up the street, once. "Clemency was at the Collegium. That\'s two districts round the ring. Not today, I know. Not today."'
+            square: dlg('tripSay.it-smells-of-a-forge', { partner: P }),
+            rest: dlg('tripSay.did-you-see-their-faces'),
+            out: dlg('tripSay.looks-back-up-the-street', { partner: P })
           };
     api.dialog(
       who === 'master' ? M + ', the Master of the Schools' : P + ' Ashby',
-      lines[st] || '"Stay close."',
+      lines[st] || dlg('tripSay.stay-close'),
       []
     );
   }
@@ -2165,34 +1832,24 @@
     if (st) {
       api.dialog(
         M + ', the Master of the Schools',
-        '"I said the Wardgate. At the end of the Corvanthe Road, past Hollowmere." ' +
-          M +
-          ' doesn\'t look up from the drill. "' +
-          P +
-          ' has already gone ahead. Bring potions: Corvanthe sells none."',
+        dlg('tripTalk.i-said-the-wardgate-at', { M, partner: P }),
         []
       );
       return true;
     }
     api.dialog(
       M + ', the Master of the Schools',
-      '"Trinity." ' +
-        M +
-        ' lets the drill break up and walks over. "Every year I take the students who can ward, strike and keep their heads, two at a time, through the Wardgate. Not far. Far enough to see what we\'re training for, and to come back."\n\n"You and ' +
-        P +
-        ' Ashby. We meet at the Wardgate, at the end of the Corvanthe Road, past Hollowmere: two days\' walk, less on a horse. The road is yours to get down. Bring potions; Corvanthe sells none. And come rested."',
+      dlg('tripTalk.trinity-lets-the-drill-break', { M, partner: P }),
       [
         {
-          label: "I'll meet you at the Wardgate",
+          label: dlg('tripTalk.ill-meet-you-at-the'),
           fn: () => {
             y.trip = { stage: 'muster' };
             api.save();
-            api.toast(
-              "The Schools' field trip: meet " + M + ' at the Wardgate, at the end of the Corvanthe Road.'
-            );
+            api.toast(dlg('tripTalk.the-schools-field-trip-meet', { M }));
           }
         },
-        { label: 'Not yet' }
+        { label: dlg('tripTalk.not-yet') }
       ]
     );
     return true;
@@ -2208,14 +1865,10 @@
       api.dialog(
         title(n, api),
         !learning(api)
-          ? 'The Senior Proctor glances at you and steps aside. "Graduated, Master ' +
-              me +
-              '? Then you\'re no longer my concern, God help you. Mind the Echoes."'
+          ? dlg('talkTrip.wardpost.the-senior-proctor-glances-at', { me })
           : st === 'muster'
-            ? '"The Master of the Schools has your name on his chit, ' +
-              me +
-              '. You go in with him, or not at all."'
-            : 'A tall man in a black gown and bands, with a halberd-bearing Bulldog either side of him and a book of names under his arm. "Statute the Ninth. No member of the University in statu pupillari passes the Wardgate without a Master\'s chit." He doesn\'t open the book. "The gleaners go in for money. Undergraduates go in for a dare. I pull more of the second sort out than the first."',
+            ? dlg('talkTrip.wardpost.the-master-of-the-schools', { me })
+            : dlg('talkTrip.wardpost.a-tall-man-in-a'),
         []
       );
       return true;
@@ -2224,45 +1877,32 @@
       api.dialog(
         title(n, api),
         st === 'muster'
-          ? P +
-              ' is checking the straps on their satchel for the third time. "You came. Good. I thought I\'d be the only one daft enough." A glance at the wall. "Clemency went in that way. Fifteen years ago. Not her, I mean. Her Echo. Never mind."'
-          : '"Later, ' + me + '."',
+          ? dlg('talkTrip.tripPartner.is-checking-the-straps-on', { partner: P })
+          : dlg('talkTrip.tripPartner.later', { me }),
         []
       );
       return true;
     }
     if (n.role !== 'tripMaster') return false;
     if (st === 'muster') {
-      api.dialog(
-        title(n, api),
-        '"' +
-          me +
-          '. Good." ' +
-          M +
-          ' looks you over: boots, satchel, staff. "Three rules. One: you stay with me. Two: nobody goes past Forge Square. Three: when I say out, we go out, whatever you\'re in the middle of."\n\n"I\'ll ward and I\'ll unpick. The striking is yours and ' +
-          P +
-          "'s. If I do it for you, you've learnt nothing but that I'm good at it.\"",
-        [
-          {
-            label: 'Through the Wardgate',
-            fn: () => {
-              y.trip.stage = 'square';
-              api.save();
-              api.enterMap('cindergate', 'gate');
-            }
-          },
-          { label: 'A moment first' }
-        ]
-      );
+      api.dialog(title(n, api), dlg('talkTrip.good-looks-you-over-boots', { me, M, partner: P }), [
+        {
+          label: dlg('talkTrip.through-the-wardgate'),
+          fn: () => {
+            y.trip.stage = 'square';
+            api.save();
+            api.enterMap('cindergate', 'gate');
+          }
+        },
+        { label: dlg('talkTrip.a-moment-first') }
+      ]);
       return true;
     }
     api.dialog(
       title(n, api),
       term(api) >= 3
-        ? '"Trinity, is it? Then ask me at the Schools about the field trip. Not before."'
-        : '"Hilary. Hollowmere is as far as you go." ' +
-            M +
-            ' nods at a sullen second-year being walked back down the road by two Bulldogs. "Every year, one of you. In Trinity I take students in, properly, two at a time. Ask me then."',
+        ? dlg('talkTrip.trinity-is-it-then-ask')
+        : dlg('talkTrip.hilary-hollowmere-is-as-far', { M }),
       []
     );
     return true;
@@ -2285,18 +1925,18 @@
         api.save();
         api.dialog(
           title({ role: 'tripMaster' }, api),
-          "A hand closes on your shoulder before you reach the gate. It's " +
-            M +
-            ', the Master of the Schools, in a travelling cloak, with two Bulldogs behind him walking a sulky second-year back toward Hollowmere.\n\n"No." Not angry. "The Proctors keep that gate for a reason, and so do I. Through there, a student alone is an Echo by supper."\n\n"In Trinity I take students in, two at a time, properly: a party, a Master, and a way back out. ' +
-            (term(api) >= 3
-              ? "That's now. Come and ask me at the Schools."
-              : 'Learn your trade until then.') +
-            ' When you\'ve graduated, and you have people to watch your back, the city is yours to be killed in. Not before."',
+          dlg('tripBlock.a-hand-closes-on-your', {
+            M,
+            either:
+              term(api) >= 3
+                ? dlg('tripBlock.thats-now-come-and-ask')
+                : dlg('tripBlock.learn-your-trade-until-then')
+          }),
           []
         );
         return true;
       }
-      return 'The Senior Proctor at the Wardgate shakes his head. "No gownsmen through without a Master\'s chit. Graduate first."';
+      return dlg('tripBlock.the-senior-proctor-at-the');
     }
     if (api.mapId() === 'cindergate' && TRIP_IN.includes(st)) {
       if (st === 'out' && x.to.map === 'corvanthe_road') return null;
@@ -2304,8 +1944,8 @@
         M +
         ': "' +
         (x.to.map === 'corvanthe_road'
-          ? "Not yet. We go out when I say, and I haven't said."
-          : 'Not that way. Rule two.') +
+          ? dlg('tripBlock.not-yet-we-go-out')
+          : dlg('tripBlock.not-that-way-rule-two')) +
         '"'
       );
     }
@@ -2315,8 +1955,8 @@
   function blockTravel(api, l) {
     if (!l || l.id !== 'corvanthe' || !learning(api)) return null;
     return tripStage(api) === 'muster'
-      ? 'The Master said the Wardgate, at the end of the Corvanthe Road: travel there, and meet him at the gate.'
-      : "Undergraduates may go no further than the Corvanthe Road: the Proctors' post at the Wardgate turns back anyone in a gown.";
+      ? dlg('blockTravel.the-master-said-the-wardgate')
+      : dlg('blockTravel.undergraduates-may-go-no-further');
   }
   // the trip's people and trail on each map
   function tripMap(api) {
@@ -2346,9 +1986,7 @@
         () =>
           api.dialog(
             'Cindergate',
-            'Through the Wardgate the air is warm, and smells of a forge. The street runs north between burnt-out houses whose windows still glow, faintly, as if someone has banked a fire inside.\n\n' +
-              masterName(api) +
-              ' keeps his voice low. "Forge Square, up the main street. Then out. Stay close."',
+            dlg('tripMap.through-the-wardgate-the-air', { masterName: masterName(api) }),
             []
           ),
         500
@@ -2357,11 +1995,13 @@
   }
   function tripWay(api) {
     const st = tripStage(api);
-    if (st === 'square') api.showWay({ x: TRIP.square[0], y: TRIP.square[1], label: 'Forge Square' });
+    if (st === 'square')
+      api.showWay({ x: TRIP.square[0], y: TRIP.square[1], label: dlg('tripWay.forge-square') });
     else if (st === 'rest') {
       const d = api.doorPos('safehouse');
-      if (d) api.showWay({ x: d.x, y: d.y, label: "The Gleaners' Rest" });
-    } else if (st === 'out') api.showWay({ x: TRIP.gate[0], y: TRIP.gate[1], label: 'The Wardgate' });
+      if (d) api.showWay({ x: d.x, y: d.y, label: dlg('tripWay.the-gleaners-rest') });
+    } else if (st === 'out')
+      api.showWay({ x: TRIP.gate[0], y: TRIP.gate[1], label: dlg('tripWay.the-wardgate') });
   }
   // every couple of seconds in Cindergate: have you reached the next place?
   function tripTick(api) {
@@ -2376,15 +2016,9 @@
     if (st === 'square' && near(TRIP.square[0], TRIP.square[1], TRIP.reach)) {
       if (y.trip.t && Date.now() - y.trip.t < 15000) return;
       y.trip.t = Date.now();
-      api.dialog(
-        'Forge Square',
-        'The square is ringed with forges, every one of them cold, and in the middle the Smith-Father stands on his plinth with his hammer broken off at the wrist.\n\n"He was a statue before the Unweaving," ' +
-          M +
-          ' says. "The people who walked past him every morning are still here. Look." In the doorways round the square, figures you took for shadows are turning to face you, slowly, with the heat-shimmer coming off them.\n\n"Line. ' +
-          P +
-          ", on my left. Strike the ones I've warded you from, and don't chase.\"",
-        [{ label: 'Fight', fn: () => tripFight(api) }]
-      );
+      api.dialog('Forge Square', dlg('tripTick.the-square-is-ringed-with', { M, partner: P }), [
+        { label: dlg('tripTick.fight'), fn: () => tripFight(api) }
+      ]);
       return;
     }
     if (st === 'rest') {
@@ -2393,14 +2027,7 @@
         y.trip.stage = 'out';
         api.save();
         tripWay(api);
-        api.dialog(
-          "The Gleaners' Rest",
-          M +
-            ' stops by a tavern whose sign still hangs: a lantern and a sheaf. "The Gleaners\' Rest. Old Marda keeps it. Bed, fire, a door that bars. She sells no potions and nobody else in this city does either: what you need, you carry in."\n\n"Learn this before you come back, because you will come back. Never alone. Never without a way out. Never past what you can carry home." He looks at ' +
-            P +
-            ', then at you. "When you\'ve graduated, and you have a party, the city is yours. Out, now."',
-          []
-        );
+        api.dialog("The Gleaners' Rest", dlg('tripTick.stops-by-a-tavern-whose', { M, partner: P }), []);
       }
     }
   }
@@ -2412,19 +2039,16 @@
       foes: TRIP.foes.map(([key, level]) => ({ key, level })),
       text: {
         winTitle: 'The Square Is Quiet',
-        win:
-          'The last Echo comes apart in sparks and drifting ash. ' +
-          M +
-          ' lets his ward drop. "Good. Now we go."',
+        win: dlg('tripFight.the-last-echo-comes-apart', { M }),
         loseTitle: 'Pulled Out',
-        lose: M + ' hauls you back toward the gate by the collar.'
+        lose: dlg('tripFight.hauls-you-back-toward-the', { M })
       },
       onWin: () => {
         y.trip.stage = 'rest';
         y.trip.t = 0;
         api.save();
         tripWay(api);
-        api.toast(M + ': "The Gleaners\' Rest, on the way out. I want you to know where it is."');
+        api.toast(dlg('tripFight.the-gleaners-rest-on-the', { M }));
       },
       onLose: () => {
         // the Master pulls you out: back to the Wardgate to try again another day
@@ -2435,13 +2059,7 @@
         api.setEscort(null);
         api.enterMap('corvanthe_road', 'gate');
         setTimeout(
-          () =>
-            api.toast(
-              M +
-                ' and ' +
-                partnerName(api) +
-                ' drag you out through the Wardgate. "Rest. Then we go again. Talk to me when you\'re ready."'
-            ),
+          () => api.toast(dlg('tripFight.and-drag-you-out-through', { M, partnerName: partnerName(api) })),
           1200
         );
       }
@@ -2459,15 +2077,12 @@
       () =>
         api.dialog(
           "The Schools' Field Trip",
-          'Outside the Wardgate the road is cold and grey and ordinary, and you could kiss it. The Senior Proctor ticks three names in his book.\n\n"That\'s Corvanthe," ' +
-            M +
-            ' says. "The edge of it. Further in, the Echoes come in threes and fours and they don\'t stand still in doorways." He hands you two potions from his own satchel. "Graduate. Find people you\'d trust at your back. Then go in."\n\n' +
-            P +
-            ' is very quiet the whole way back to Hollowmere.\n\n(+' +
-            TRIP.potions +
-            ' potions, +' +
-            Money.say(TRIP.pay) +
-            ' from the Schools)',
+          dlg('tripDone.outside-the-wardgate-the-road', {
+            M,
+            partner: P,
+            potions: TRIP.potions,
+            pay: Money.say(TRIP.pay)
+          }),
           []
         ),
       700
@@ -2492,9 +2107,9 @@
   };
   const SAMPLE_ORDER = ['river', 'echo', 'crack', 'baker'];
   const SAMPLES = {
-    river: { at: [2784, 2592], label: 'The Hollow, at the Wallside bridge' },
-    echo: { at: [800, 1776], label: 'The Chapel of the Hearth' },
-    crack: { at: [935, 1847], label: 'A lava crack' },
+    river: { at: [2784, 2592], label: dlg('SAMPLES.river.the-hollow-at-the-wallside') },
+    echo: { at: [800, 1776], label: dlg('SAMPLES.echo.the-chapel-of-the-hearth') },
+    crack: { at: [935, 1847], label: dlg('SAMPLES.crack.a-lava-crack') },
     gate: [1792, 2660],
     reach: 2.5 * T,
     foes: [
@@ -2527,18 +2142,16 @@
       st = samplesStage(api),
       k = nextSample(api);
     const lines = {
-      river:
-        '"The river first! The Hollow boils where it comes through here, and nobody knows why. Down by the Wallside bridge, east of the gate."',
-      echo: '"Now a fresh one. There\'s an Echo on the Chapel steps that\'s been there since the day. Spill goes dull in minutes; I want it bright."',
-      crack:
-        '"That crack by the Chapel. The glaze on its lip is still half a working. Unpick it, and then it\'s only glass, and then it\'s mine."',
-      baker: '"And now, the best bit. There\'s a baker. In Corvanthe. Nearest house to the gate. Trust me."'
+      river: dlg('samplesSay.the-river-first-the-hollow'),
+      echo: dlg('samplesSay.now-a-fresh-one-theres'),
+      crack: dlg('samplesSay.that-crack-by-the-chapel'),
+      baker: dlg('samplesSay.and-now-the-best-bit')
     };
     api.dialog(
       F + ', the Master of the Laboratory',
       st === 'out'
-        ? '"Out! Out with the samples, before something notices how pleased I am."'
-        : lines[k] || '"Stay close. I\'m told that\'s important."',
+        ? dlg('samplesSay.out-out-with-the-samples')
+        : lines[k] || dlg('samplesSay.stay-close-im-told-thats'),
       []
     );
   }
@@ -2549,32 +2162,20 @@
       st = samplesStage(api);
     if (st === 'done') return false;
     if (st) {
-      api.dialog(
-        F + ', the Master of the Laboratory',
-        '"The Wardgate! At the end of the Corvanthe Road. I\'ve gone ahead with the sample case." A note pinned to the Laboratory door says so too, in three colours of ink.',
-        []
-      );
+      api.dialog(F + ', the Master of the Laboratory', dlg('samplesTalk.the-wardgate-at-the-end'), []);
       return true;
     }
-    api.dialog(
-      F + ', the Master of the Laboratory',
-      '"Graduated! Then you\'re a pair of hands with a licence." ' +
-        F +
-        ' waves a sheet of paper with a great many seals on it. "Approved! Field work! Fresh samples from Cindergate, properly collected. The Statutes say I need an escort, and you, my dear, are an escort."\n\n"Four samples, and I\'ll show you what spill is worth and who pays for it. Meet me at the Wardgate, at the end of the Corvanthe Road. Bring potions: the city sells none. I\'ll bring the jars."',
-      [
-        {
-          label: "I'll meet you at the Wardgate",
-          fn: () => {
-            y.samples = { stage: 'muster', got: {} };
-            api.save();
-            api.toast(
-              "The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.'
-            );
-          }
-        },
-        { label: 'Not yet' }
-      ]
-    );
+    api.dialog(F + ', the Master of the Laboratory', dlg('samplesTalk.graduated-then-youre-a-pair', { F }), [
+      {
+        label: dlg('samplesTalk.ill-meet-you-at-the'),
+        fn: () => {
+          y.samples = { stage: 'muster', got: {} };
+          api.save();
+          api.toast(dlg('samplesTalk.the-laboratorys-samples-meet-at', { F }));
+        }
+      },
+      { label: dlg('samplesTalk.not-yet') }
+    ]);
     return true;
   }
   function samplesIn(api) {
@@ -2590,22 +2191,18 @@
       me = api.wizName(),
       got = Object.keys(smp(api).got || {}).length;
     if (st !== 'muster') {
-      api.dialog(title(n, api), '"' + me + '! Later, later."', []);
+      api.dialog(title(n, api), dlg('talkSamples.later-later', { me }), []);
       return true;
     }
     api.dialog(
       title(n, api),
       got
-        ? '"Back again! ' +
-            got +
-            ' of 4 in the case, and none of them broken." ' +
-            F +
-            ' rattles it. "Shall we?"'
-        : F +
-            ' is sitting on a crate of empty jars by the Wardgate, with a sample case on his knees and goggles pushed up on his forehead. "' +
-            me +
-            "! You came. The Senior Proctor wouldn't let me in on my own; apparently I'm 'a danger to the Statutes'. Rude. True, but rude.\"\n\n\"Four samples. The boiling river, a fresh Echo, a lava crack, and one I'm saving as a surprise. I'll ward you, and I'll throw things. You do the clever bits.\"",
-      [{ label: 'Through the Wardgate', fn: () => samplesIn(api) }, { label: 'A moment first' }]
+        ? dlg('talkSamples.back-again-of-4-in', { got, F })
+        : dlg('talkSamples.is-sitting-on-a-crate', { F, me }),
+      [
+        { label: dlg('talkSamples.through-the-wardgate'), fn: () => samplesIn(api) },
+        { label: dlg('talkSamples.a-moment-first') }
+      ]
     );
     return true;
   }
@@ -2624,16 +2221,11 @@
           Y(api).samples.stage = 'muster';
           api.save();
           api.setEscort(null);
-          api.toast(
-            labName(api) + ' trots out after you. "Back to the gate, then. We\'ll finish another day."'
-          );
+          api.toast(dlg('samplesBlock.trots-out-after-you-back', { labName: labName(api) }));
         }
         return null;
       }
-      return (
-        labName(api) +
-        ': "Not round the ring! The approval says Cindergate. It\'s very specific about Cindergate."'
-      );
+      return dlg('samplesBlock.not-round-the-ring-the', { labName: labName(api) });
     }
     return null;
   }
@@ -2658,10 +2250,7 @@
       api.save();
       api.setEscort(samplesEscort(api));
       setTimeout(
-        () =>
-          api.toast(
-            labName(api) + ' comes puffing through the Wardgate after you, jars clinking. "Wait for me!"'
-          ),
+        () => api.toast(dlg('samplesMap.comes-puffing-through-the-wardgate', { labName: labName(api) })),
         600
       );
     }
@@ -2673,8 +2262,7 @@
         () =>
           api.dialog(
             'Cindergate',
-            labName(api) +
-              ' stops just inside the gate and breathes in, deeply, with his eyes shut. "Smell that! Fifteen years of fire with nothing to burn." He opens the case: four jars, each in its own velvet hollow, one already labelled RIVER in a hand nobody else could read.\n\n"The river first. East, by the Wallside bridge."',
+            dlg('samplesMap.stops-just-inside-the-gate', { labName: labName(api) }),
             []
           ),
         700
@@ -2684,11 +2272,12 @@
   function samplesWay(api) {
     const st = samplesStage(api),
       k = nextSample(api);
-    if (st === 'out') return api.showWay({ x: SAMPLES.gate[0], y: SAMPLES.gate[1], label: 'The Wardgate' });
+    if (st === 'out')
+      return api.showWay({ x: SAMPLES.gate[0], y: SAMPLES.gate[1], label: dlg('samplesWay.the-wardgate') });
     if (st !== 'in' || !k) return;
     if (k === 'baker') {
       const d = api.doorPos('wenna');
-      if (d) api.showWay({ x: d.x, y: d.y, label: "Wenna's Bakehouse" });
+      if (d) api.showWay({ x: d.x, y: d.y, label: dlg('samplesWay.wennas-bakehouse') });
       return;
     }
     api.showWay({ x: SAMPLES[k].at[0], y: SAMPLES[k].at[1], label: SAMPLES[k].label });
@@ -2719,93 +2308,53 @@
     if (!at || Math.hypot(p.x - at[0], p.y - at[1]) > SAMPLES.reach) return;
     if (y.samples.t && Date.now() - y.samples.t < 15000) return;
     y.samples.t = Date.now();
-    const again = { label: 'Not yet' };
+    const again = { label: dlg('samplesTick.not-yet') };
     if (k === 'river') {
       const e = sampleElem(api, ['ice', 'water', 'earth']);
-      api.dialog(
-        'The Hollow',
-        'The river comes through Cindergate between stone quays, and it boils: fat slow bubbles, steam lying on it like a fleece. The water is clear and smells of nothing at all.\n\n' +
-          F +
-          ' hands you a jar on a long chain. "It cracks glass, and it\'ll cook your fingers. Put a ward round the jar, a small one, ' +
-          e +
-          ' for choice, and dip it. Steady!"',
-        [
-          {
-            label: 'Ward the jar (' + up(e) + ', inner ring)',
-            fn: async () => {
-              const ok = await api.practise({ cat: 'protect', elem: e, tier: 1 });
-              if (ok)
-                gotSample(
-                  api,
-                  'river',
-                  F + ' corks the jar, still bubbling inside its ward. "Boiling water from the Hollow!"'
-                );
-              else {
-                y.samples.t = 0;
-                api.toast(
-                  'The ward slips and the jar shatters on the stones. ' + F + ': "Again! I brought spares."'
-                );
-              }
+      api.dialog('The Hollow', dlg('samplesTick.the-river-comes-through-cindergate', { F, e }), [
+        {
+          label: dlg('samplesTick.ward-the-jar-inner-ring', { E: up(e) }),
+          fn: async () => {
+            const ok = await api.practise({ cat: 'protect', elem: e, tier: 1 });
+            if (ok) gotSample(api, 'river', dlg('samplesTick.corks-the-jar-still-bubbling', { F }));
+            else {
+              y.samples.t = 0;
+              api.toast(dlg('samplesTick.the-ward-slips-and-the', { F }));
             }
-          },
-          again
-        ]
-      );
+          }
+        },
+        again
+      ]);
       return;
     }
     if (k === 'echo') {
-      api.dialog(
-        'The Chapel of the Hearth',
-        'On the Chapel\'s steps something is kneeling, as it has knelt for fifteen years: an Echo, burning low, with its hands together. As you come up the street it gets to its feet. Something bigger steps out of the doorway behind it.\n\n"Spill settles in minutes and goes dull," ' +
-          F +
-          ' whispers, unscrewing a jar. "Bottled fresh, it keeps its temper: the dealers pay double for that. So: make it fresh, and I\'ll be quick."',
-        [{ label: 'Fight', fn: () => samplesFight(api) }, again]
-      );
+      api.dialog('The Chapel of the Hearth', dlg('samplesTick.on-the-chapels-steps-something', { F }), [
+        { label: dlg('samplesTick.fight'), fn: () => samplesFight(api) },
+        again
+      ]);
       return;
     }
     if (k === 'crack') {
       const e = sampleElem(api, ['fire', 'arcane']);
-      api.dialog(
-        'A Lava Crack',
-        'A crack across the cobbles, a hand wide, glowing orange from somewhere far down. Its lip is glazed with black glass, and the glass is moving, very slowly, like something breathing in its sleep.\n\n"Still half a working," ' +
-          F +
-          " says. \"Somebody's spell, never finished. Unpick it, and it's only glass. Don't touch it before.\"",
-        [
-          {
-            label: 'Unpick the working (a dispel, inner ring)',
-            fn: async () => {
-              const ok = await api.practise({ cat: 'dispel', elem: e, tier: 1 });
-              if (ok)
-                gotSample(
-                  api,
-                  'crack',
-                  'The glaze goes still. ' + F + ' chips it off with a little silver hammer. "Cinderglass!"'
-                );
-              else {
-                y.samples.t = 0;
-                api.toast('The working holds; the glass flexes, warningly. ' + F + ': "Again. Gently."');
-              }
+      api.dialog('A Lava Crack', dlg('samplesTick.a-crack-across-the-cobbles', { F }), [
+        {
+          label: dlg('samplesTick.unpick-the-working-a-dispel'),
+          fn: async () => {
+            const ok = await api.practise({ cat: 'dispel', elem: e, tier: 1 });
+            if (ok) gotSample(api, 'crack', dlg('samplesTick.the-glaze-goes-still-chips', { F }));
+            else {
+              y.samples.t = 0;
+              api.toast(dlg('samplesTick.the-working-holds-the-glass', { F }));
             }
-          },
-          again
-        ]
-      );
+          }
+        },
+        again
+      ]);
       return;
     }
     if (k === 'baker') {
-      gotSample(
-        api,
-        'baker',
-        'Wenna gives ' + F + ' a loaf, and he labels it SAMPLE with great seriousness.'
-      );
-      api.dialog(
-        "Wenna's Bakehouse",
-        'The nearest house to the gate has its door propped open, and it smells of bread. Inside, a woman made of low red fire is kneading dough with great care, so as not to burn it.\n\n"That\'s Wenna," ' +
-          F +
-          ' whispers, delighted. "An Echo. She still bakes. Give her two pieces of cinderglass and she\'ll give you a loaf that puts the heart back in you." He buys one, for science.\n\n' +
-          "\"So. The trade. Spill is what's left when a working comes apart. In here it's worth a loaf, and a bed at the Gleaners' Rest. Out there: Widow Coyle at the Covered Market pays four shillings a piece, House Ashcombe's factor in Hollowmere five, and I'll make you a potion from two. The gleaners carry it out on their backs. Nobody sells anything in Corvanthe that you'd want, except her.\"\n\n\"Now: out, with the case, before something notices how pleased I am.\"",
-        []
-      );
+      gotSample(api, 'baker', dlg('samplesTick.wenna-gives-a-loaf-and', { F }));
+      api.dialog("Wenna's Bakehouse", dlg('samplesTick.the-nearest-house-to-the', { F }), []);
     }
   }
   function samplesFight(api) {
@@ -2816,14 +2365,11 @@
       foes: SAMPLES.foes.map(([key, level]) => ({ key, level })),
       text: {
         winTitle: 'Bottled Fresh',
-        win:
-          'The Echoes come apart in a shower of sparks, and ' +
-          F +
-          ' is under them with a jar before the spill touches the steps.',
+        win: dlg('samplesFight.the-echoes-come-apart-in', { F }),
         loseTitle: 'Pulled Out',
-        lose: F + ' throws something that bangs very loudly, and hauls you out toward the gate.'
+        lose: dlg('samplesFight.throws-something-that-bangs-very', { F })
       },
-      onWin: () => gotSample(api, 'echo', F + ': "Fresh spill, still angry! Look at it glow."'),
+      onWin: () => gotSample(api, 'echo', dlg('samplesFight.fresh-spill-still-angry-look', { F })),
       onLose: () => {
         // he drags you out: back to the Wardgate, samples kept, to go again another day
         y.samples.stage = 'muster';
@@ -2831,10 +2377,7 @@
         api.save();
         api.setEscort(null);
         api.enterMap('corvanthe_road', 'gate');
-        setTimeout(
-          () => api.toast(F + ': "Rest! Then we go again. The jars will keep. Most of them."'),
-          1200
-        );
+        setTimeout(() => api.toast(dlg('samplesFight.rest-then-we-go-again', { F })), 1200);
       }
     });
   }
@@ -2849,13 +2392,11 @@
       () =>
         api.dialog(
           "The Laboratory's Samples",
-          'Outside the Wardgate ' +
-            F +
-            ' sits down on the road and opens the case, just to look at it: boiling water, an angry little jar of light, a sliver of cinderglass and a loaf. "Perfect. Perfect! The finest field work in thirty years, and nobody\'s even singed. Well. Not much."\n\n"Your fee, from the Laboratory." Coins. "And the spare spill, which is yours by every Statute I\'ve read. Sell it, drink it, or bring it to me." He looks back at the wall. "You know the way in now. Take friends."\n\n(+' +
-            Money.say(SAMPLES.pay) +
-            ', +' +
-            SAMPLES.spill +
-            ' cinderglass)',
+          dlg('samplesDone.outside-the-wardgate-sits-down', {
+            F,
+            pay: Money.say(SAMPLES.pay),
+            spill: SAMPLES.spill
+          }),
           []
         ),
       700
@@ -2865,23 +2406,19 @@
     const st = samplesStage(api),
       F = labName(api);
     if (!graduated(api) || !st || st === 'done') return '';
-    if (st === 'muster')
-      return "The Laboratory's samples: meet " + F + ' at the Wardgate, at the end of the Corvanthe Road.';
-    if (st === 'out') return "The Laboratory's samples: all four in the case. Out through the Wardgate.";
+    if (st === 'muster') return dlg('samplesJournal.the-laboratorys-samples-meet-at', { F });
+    if (st === 'out') return dlg('samplesJournal.the-laboratorys-samples-all-four');
     const k = nextSample(api),
       what = {
-        river: 'boiling water from the Hollow, by the Wallside bridge (a ward round the jar)',
-        echo: "fresh spill from the Echoes on the Chapel of the Hearth's steps",
-        crack: 'cinderglass from a lava crack by the Chapel (unpick it first)',
-        baker: 'the last one, nearest the gate ("trust me")'
+        river: dlg('samplesJournal.boiling-water-from-the-hollow'),
+        echo: dlg('samplesJournal.fresh-spill-from-the-echoes'),
+        crack: dlg('samplesJournal.cinderglass-from-a-lava-crack'),
+        baker: dlg('samplesJournal.the-last-one-nearest-the')
       };
-    return (
-      "The Laboratory's samples in Cindergate (" +
-      Object.keys(smp(api).got || {}).length +
-      ' of 4): ' +
-      what[k] +
-      '.'
-    );
+    return dlg('samplesJournal.the-laboratorys-samples-in', {
+      keys_length: Object.keys(smp(api).got || {}).length,
+      what: what[k]
+    });
   }
 
   // ── each step's hooks ──
@@ -2918,8 +2455,7 @@
     if (!y.term && w.stage >= 2) {
       y.term = w.finals || !learning(api) ? 4 : 1;
       api.save();
-      if (y.term === 1)
-        api.toast("Michaelmas term begins. Lectures in the Examination Schools (by the Schools' court).");
+      if (y.term === 1) api.toast(dlg('tick.michaelmas-term-begins-lectures-in'));
     }
     const t = term(api);
     if (!learning(api)) return;
@@ -2927,18 +2463,18 @@
     if (t >= 1 && !y.plot.b1go) {
       y.plot.b1go = true;
       api.save();
-      api.toast('Smoke over the Covered Market! Something is burning in the stalls.');
+      api.toast(dlg('tick.smoke-over-the-covered-market'));
       plotNpcs(api);
     }
     if (t >= 2 && !y.plot.b3go) {
       y.plot.b3go = true;
       api.save();
-      api.toast('A note in your pigeonhole: "Come to the Library. Q."');
+      api.toast(dlg('tick.a-note-in-your-pigeonhole'));
     }
     if (t >= 3 && !y.plot.b5go) {
       y.plot.b5go = true;
       api.save();
-      api.toast('Aurelia is looking for you, in Radwell Square.');
+      api.toast(dlg('tick.aurelia-is-looking-for-you'));
     }
     // the finale opens once Trinity's work is done and Aurelia has spoken
     if (
@@ -2953,14 +2489,14 @@
       api.save();
       api.setClock(22 * 60);
       api.refreshDoors();
-      api.toast(partnerName(api) + ' is missing. Finals are tomorrow. Aurelia said: beneath the Orrery.');
+      api.toast(dlg('tick.is-missing-finals-are-tomorrow', { partnerName: partnerName(api) }));
       plotNpcs(api);
     }
     // the Proctors' licence: once you can ward
     if (m.cats.includes('protect') && !y.licence) {
       y.licence = true;
       api.save();
-      api.toast("The Proctors' licence: you may now go out of bounds (beyond Wrenford).");
+      api.toast(dlg('tick.the-proctors-licence-you-may'));
     }
     plotNpcs(api);
     // incidents: now and then, never two at once, not before Michaelmas
@@ -2984,7 +2520,7 @@
     if (api.mapId() !== 'wrenford' || x.to !== 'world' || !learning(api)) return null;
     const y = Y(api);
     if (y.licence) return null;
-    return 'A Bulldog steps across the road. "Out of bounds, Commoner. Not without a Proctors\' licence, and you don\'t get one of those till you can ward."';
+    return dlg('blockExit.a-bulldog-steps-across-the');
   }
 
   // ── the journal ──
@@ -2995,25 +2531,20 @@
     if (!learning(api)) return samplesJournal(api);
     if (!t || t >= 4) return '';
     out.push(
-      TERMS[t] +
-        ' term. Still to do before ' +
-        (t >= 3 ? 'Finals' : 'Collections') +
-        ': ' +
-        (termNeeds(api).join('; ') || 'nothing. Sit it with Professor Thorley in the Examination Schools.') +
-        '.'
+      dlg('journal.term-still-to-do-before', {
+        terms: TERMS[t],
+        finals: t >= 3 ? 'Finals' : 'Collections',
+        termNeeds: termNeeds(api).join('; ') || dlg('journal.nothing-sit-it-with-professor')
+      })
     );
     if (tutorialDue(api))
-      out.push(
-        'A tutorial with Dr Penhallow and ' +
-          partnerName(api) +
-          " this term: her rooms, Staircase III, in the corner of Founders' Quad."
-      );
-    if (y.box < 4) out.push("The Wrenford Fancy (the Schools' yard): " + y.box + ' of 4 bouts won.');
+      out.push(dlg('journal.a-tutorial-with-dr-penhallow', { partnerName: partnerName(api) }));
+    if (y.box < 4) out.push(dlg('journal.the-wrenford-fancy-the-schools', { box: y.box }));
     if (t >= 1 && t <= 3 && !y.spars[t])
-      out.push('Spar with ' + partnerName(api) + " for the term, in Founders' Quad.");
-    if (y.inc.active) out.push('Trouble at ' + y.inc.active.where + '.');
-    if (y.plot.b3go && !y.plot.b3) out.push('Mr Quill left a note: come to the Library.');
-    if (y.plot.b5go && !y.plot.b5) out.push('Aurelia is looking for you in Radwell Square.');
+      out.push(dlg('journal.spar-with-for-the-term', { partnerName: partnerName(api) }));
+    if (y.inc.active) out.push(dlg('journal.trouble-at', { where: y.inc.active.where }));
+    if (y.plot.b3go && !y.plot.b3) out.push(dlg('journal.mr-quill-left-a-note'));
+    if (y.plot.b5go && !y.plot.b5) out.push(dlg('journal.aurelia-is-looking-for-you'));
     return out.join('\n');
   }
 
@@ -3021,65 +2552,50 @@
   function viva(api, tries) {
     const y = Y(api),
       m = mg(api);
-    api.dialog(
-      'Professor Thorley',
-      '"The calls are passed. Now the viva." The Master of the Schools is waiting in the circle in the yard, sleeves rolled. "Everything you have, ' +
-        api.wizName() +
-        '. Everything I have that you have."',
-      [
-        {
-          label: 'Into the circle',
-          fn: () =>
-            api.spar({
-              foes: [
-                {
-                  key: api.chars.weizan ? 'weizan' : 'fizzwick',
-                  wizard: true,
-                  hp: 46,
-                  known: {
-                    glyphs: api.glyphs.map((_, i) => i),
-                    elems: api.elems.slice(),
-                    cats: m.cats.slice(),
-                    rings: m.rings || 2,
-                    skin: !!m.skin
-                  }
+    api.dialog('Professor Thorley', dlg('viva.the-calls-are-passed-now', { wizName: api.wizName() }), [
+      {
+        label: dlg('viva.into-the-circle'),
+        fn: () =>
+          api.spar({
+            foes: [
+              {
+                key: api.chars.weizan ? 'weizan' : 'fizzwick',
+                wizard: true,
+                hp: 46,
+                known: {
+                  glyphs: api.glyphs.map((_, i) => i),
+                  elems: api.elems.slice(),
+                  cats: m.cats.slice(),
+                  rings: m.rings || 2,
+                  skin: !!m.skin
                 }
-              ],
-              text: {
-                winTitle: 'Viva Passed',
-                win: 'The Master lowers their hands, and bows. "Pass." Professor Thorley writes one word in the book and underlines it.',
-                loseTitle: 'Not Yet',
-                lose: '"Not yet," says the Master, offering a hand up. "The calls stand; come back for the viva whenever you like."'
-              },
-              onWin: () => {
-                y.exams.finals = true;
-                y.term = 4;
-                api.learn({ rings: 3, grad: true });
-                api.addMoney(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0));
-                api.addPotions(REWARD.finals.potions);
-                api.save();
-                api.toast(
-                  'Graduated! The outer ring is yours. +' +
-                    Money.say(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0)) +
-                    ', +' +
-                    REWARD.finals.potions +
-                    ' potions'
-                );
-                setTimeout(
-                  () =>
-                    api.dialog(
-                      'Encaenia',
-                      'The whole University in Radwell Square, under a sky with no fire in it. Your name is read out, in Latin, badly. Dr Penhallow presents you with your hood, and says, quietly: "Bring back what you can. Books, if you find them. Names, if you find those."\n\nThe east road is open. The Master of the Schools and Fizzwick are putting together a party for Corvanthe.',
-                      []
-                    ),
-                  800
-                );
               }
-            })
-        },
-        { label: 'Later' }
-      ]
-    );
+            ],
+            text: {
+              winTitle: 'Viva Passed',
+              win: dlg('viva.the-master-lowers-their-hands'),
+              loseTitle: 'Not Yet',
+              lose: dlg('viva.not-yet-says-the-master')
+            },
+            onWin: () => {
+              y.exams.finals = true;
+              y.term = 4;
+              api.learn({ rings: 3, grad: true });
+              api.addMoney(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0));
+              api.addPotions(REWARD.finals.potions);
+              api.save();
+              api.toast(
+                dlg('viva.graduated-the-outer-ring-is', {
+                  purse: Money.say(REWARD.finals.purse + (tries === 1 ? REWARD.first : 0)),
+                  potions: REWARD.finals.potions
+                })
+              );
+              setTimeout(() => api.dialog('Encaenia', dlg('viva.the-whole-university-in-radwell'), []), 800);
+            }
+          })
+      },
+      { label: dlg('viva.later') }
+    ]);
   }
 
   // ── Mr Quill's slips (beat 3) and Aurelia's vision (beat 5): called from js/explore_folk.js ──
@@ -3087,19 +2603,17 @@
     const y = Y(api);
     if (!learning(api) || term(api) < 2 || y.plot.b3) return null;
     return {
-      label: '"You wanted a word?"',
+      label: dlg('keeperBeat.you-wanted-a-word'),
       fn: () => {
         y.plot.b3 = true;
         api.save();
         api.refreshDoors();
         api.dialog(
           'The Keeper of the Library (' + K + ')',
-          '"I did." ' +
-            K +
-            ' takes you behind the desk and lays out a lending slip. "Lantern\'s Formulary of the Reweaving. Forbidden stacks. Borrowed last month, and signed for." He taps the name. "Dr Margery Ashgrove. A Fellow of the Collegium, and lost on the day. Fifteen years ago." He looks at you over his spectacles. "The dead don\'t borrow books. And the stacks are entered from below, by an old door into the Undercroft, under the Covered Market. I gather you have a key."\n\n(The grate in the Covered Market can be unlocked now.)',
+          dlg('keeperBeat.i-did-takes-you-behind', { K }),
           []
         );
-        api.toast('The Undercroft can be entered: the grate in the Covered Market.');
+        api.toast(dlg('keeperBeat.the-undercroft-can-be-entered'));
       }
     };
   }
@@ -3108,13 +2622,8 @@
     if (!learning(api) || term(api) < 3 || y.plot.b5) return null;
     y.plot.b5 = true;
     api.save();
-    api.dialog(
-      'A Doctoral Student (' + A + ')',
-      A +
-        ' is waiting for you, cards already laid out in a cross. "I\'ve read it four times. Radwell Square on fire, on the night of Encaenia. A circle of chalk under the Orrery. And your friend, the freckled one, standing in it." The top card is turned: a tower, falling. "The Proctors laughed at me. You won\'t, will you?"\n\n"When it starts, it starts beneath the Orrery. Go before Finals. Take a coat."',
-      []
-    );
-    api.toast("Aurelia's vision: beneath the Orrery, the night before Finals.");
+    api.dialog('A Doctoral Student (' + A + ')', dlg('aureliaBeat.is-waiting-for-you-cards', { A }), []);
+    api.toast(dlg('aureliaBeat.aurelias-vision-beneath-the-orrery'));
     return true;
   }
   // Fizzwick's practicals for wards and dispels (js/explore_folk.js asks which are open)
