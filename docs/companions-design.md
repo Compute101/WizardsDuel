@@ -20,7 +20,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 
 ## As it is now (December 2026)
 
-- **The list:** `allies` in the Explore save, at most `MAX_ALLIES` (2): `{key, name, level, hp, wizard}`.
+- **The list:** `allies` in the Explore save, at most `MAX_ALLIES` (5, a party of six; it was 2 until December 2026, when foes began to scale with the party, `scaleFoes`, and wizards' HP in the main game was cut to `MAIN_WIZ_HP` 0.75): `{key, name, level, hp, wizard}`.
 - **Who joins:** a wounded gleaner found in a room (talk to them), **Sylvara** (the Moriquende's best ending, The
   Wood in Song), **Durin** (the Delve at a Hold of Renown or better), **Wil / Nell Ashby** (talked down in the
   Year's finale), **Thessaly Vellacourt** (at her gate in Gilden, once a great house trusts you), Rubi's **war badger** (lent at Anvilmoot, Badger-friend). A Favoured Gilden house's wizard rides

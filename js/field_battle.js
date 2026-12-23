@@ -268,6 +268,7 @@
         );
       if (u.hero && u.name) cfg.name = u.name.toUpperCase();
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
+      if ((u.hero || u.wizard) && typeof mainCfg === 'function') cfg = mainCfg(u.key, cfg); // the main game's wizard HP
       if (u.wizard && foe && easyHp !== 1) cfg = Object.assign({}, cfg, { hp: Math.round(cfg.hp * easyHp) });
       // a belt of draughts (Explore's backpack and belts): only where wounds carry, so never in a spar
       const belt = carry && u.belt ? { belt: u.belt, onDrink: u.onDrink, heals: u.heals } : {};

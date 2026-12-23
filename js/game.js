@@ -8204,6 +8204,21 @@ function exploreWizardCfg(f) {
   if (f.guards && base.bodyguards) cfg.guardHp = f.guards.slice(); // their wounds from the last fight
   return cfg;
 }
+// ── Wizards in the main game (the user's rule): with a party of six, wizards fight beside soldiers, Echoes
+// and orcs, so in every Explore fight (and the Arena, the sims built on exploreSeats) a wizard has
+// MAIN_WIZ_HP of their duel HP: the hero, wizard companions and wizard foes alike, Explore's own duels too.
+// Fighters are untouched, and so is the Duel menu's game outside Explore (Arcade, 2 Player, Survival...),
+// which never builds its seats here. Explore's own HP bars read mainWizHp too (maxHp / allyMax).
+const MAIN_WIZ_HP = 0.75;
+const mainWizHp = hp => Math.max(1, Math.round(hp * MAIN_WIZ_HP));
+window.mainWizHp = mainWizHp;
+// a seat's character with the main game's wizard HP (a fighter's as it is)
+function mainCfg(key, cfg) {
+  if (FIGHTER_DEFS[key]) return cfg;
+  const c = Object.assign({}, cfg || defOf(key));
+  if (c.hp) c.hp = mainWizHp(c.hp);
+  return c;
+}
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
 const FISTS_KNOWN = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
 function fistsCfg(key) {
@@ -8228,14 +8243,12 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
     human: false,
     team: team || 'B',
     hp: f.hp,
-    cfg: exploreWizardCfg(f)
+    cfg: mainCfg(f.key, exploreWizardCfg(f))
   });
   const foeSeats = foes.slice(0, 3).map(f => (f.wizard ? wizSeat(f, 'B') : fighterSeat(f, 'B')));
   const room = Math.max(0, 3 - foeSeats.length),
     allyList = (allies || []).slice(0, room);
-  const me = fists
-    ? { key: wizKey, human, team: 'A', hp, cfg: fistsCfg(wizKey) }
-    : { key: wizKey, human, team: 'A', hp };
+  const me = { key: wizKey, human, team: 'A', hp, cfg: mainCfg(wizKey, fists ? fistsCfg(wizKey) : null) };
   me.carry = carry;
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
   if (carry && belt) Object.assign(me, { belt, onDrink, heals });

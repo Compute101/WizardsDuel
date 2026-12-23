@@ -754,7 +754,16 @@
     }));
     const allies = set.allies.map(a =>
       a.wizard
-        ? { key: a.key, wizard: true, hp: Math.max(1, Math.round(CHAR_DEFS[a.key].hp * a.hpFrac)) }
+        ? {
+            key: a.key,
+            wizard: true,
+            hp: Math.max(
+              1,
+              Math.round(
+                (window.mainWizHp ? window.mainWizHp(CHAR_DEFS[a.key].hp) : CHAR_DEFS[a.key].hp) * a.hpFrac
+              )
+            )
+          }
         : { key: a.key, level: a.level, hpMul: a.hpMul, name: a.name }
     );
     return { foes, allies };

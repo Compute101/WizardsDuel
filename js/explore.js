@@ -226,8 +226,10 @@
       ]
     }
   };
+  // a wizard's HP in the main game: MAIN_WIZ_HP of their duel HP (mainWizHp in js/game.js), as their seat has it
+  const wizHpOf = hp => (window.mainWizHp ? window.mainWizHp(hp) : hp);
   function maxHp(key) {
-    return (chars[key] && chars[key].hp) || 50;
+    return wizHpOf((chars[key] && chars[key].hp) || 50);
   }
   // ── tiredness: you're awake whenever the clock runs (walking, fighting, travelling). After AWAKE.tired
   //    minutes you're too tired to cast (you fight with the Actions alone), after AWAKE.drain (a whole day, so a
@@ -440,7 +442,7 @@
       ' Sleep at an inn or a camp.';
   }
   function hpOf(key) {
-    return vit[key] == null ? maxHp(key) : vit[key];
+    return vit[key] == null ? maxHp(key) : Math.min(vit[key], maxHp(key));
   }
   // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
   // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
@@ -525,7 +527,7 @@
     quests = {};
   const POTION_HEAL = 0.3,
     POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
-    MAX_ALLIES = 2;
+    MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
   // fight, they're back on their feet at a quarter HP afterwards but Wounded (they sit fights out) till you've slept
   // a night. One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
@@ -3171,7 +3173,30 @@
       s.greet = null;
     }
   }
+  // ── Foes scale with your party (the user's): every fight was tuned for you and two allies, so each ally past
+  // PARTY_BASE brings FOE_PER_ALLY more foes, copies of the fight's own fighters (strongest first, round the
+  // list), standing beside the one copied and sharing its tag, so a group or crew still falls as one. Only your
+  // party counts (units tagged ally:), not a story's escort or the Front Lines' conscripts; wizard foes are
+  // never copied (they're people), so a fight of wizards alone doesn't grow.
+  const PARTY_BASE = 2,
+    FOE_PER_ALLY = 1;
+  function scaleFoes(units) {
+    const party = units.filter(u => /^ally:/.test(u.tag || '')).length,
+      extra = Math.max(0, party - PARTY_BASE) * FOE_PER_ALLY;
+    if (!extra) return 0;
+    const heroTeam = (units.find(u => u.hero) || {}).team || 'A';
+    const pool = units
+      .filter(u => u.team !== heroTeam && !u.wizard && !u.hero && !u.noCopy)
+      .sort((a, b) => (b.level || 0) - (a.level || 0));
+    if (!pool.length) return 0;
+    for (let i = 0; i < extra; i++) {
+      const src = pool[i % pool.length];
+      units.push(Object.assign({}, src, { name: undefined, copy: true }));
+    }
+    return extra;
+  }
   function fieldStart(o) {
+    if (o.units) scaleFoes(o.units);
     if (tired()) toast('Too tired to cast: you fight with your fists.');
     hideSay();
     keys.clear();
@@ -3235,7 +3260,15 @@
       if (fought.length) banterNudge('fight');
     }
   }
-  // your allies beside you on the map (west of you, then either side)
+  // your allies beside you on the map: either side of you just behind, then a second rank behind that (the
+  // battle moves anyone whose tile is taken or blocked to the nearest free one)
+  const ALLY_SPOTS = [
+    [-1, -1],
+    [-1, 1],
+    [-2, 0],
+    [-2, -2],
+    [-2, 2]
+  ];
   function allyUnits(me) {
     return fitAllies()
       .map((al, i) => ({
@@ -3250,8 +3283,8 @@
         comp: isCompanion(al),
         lead: isCompanion(al) && !!leading[al.key],
         team: 'A',
-        tx: me.tx - 1,
-        ty: me.ty + (i ? 1 : -1),
+        tx: me.tx + ALLY_SPOTS[i % ALLY_SPOTS.length][0],
+        ty: me.ty + ALLY_SPOTS[i % ALLY_SPOTS.length][1],
         tag: 'ally:' + i,
         ...beltSeat(al)
       }))
@@ -3262,7 +3295,7 @@
           wizard: e.wizard,
           known: e.known,
           team: 'A',
-          tx: me.tx - 2,
+          tx: me.tx - 3,
           ty: me.ty + i - 1,
           tag: 'escort:' + i
         }))
@@ -5074,6 +5107,7 @@
     (spec.foes || []).forEach((f, i) =>
       units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
     );
+    scaleFoes(units);
     const n = (spec.foes || []).length;
     let started = false;
     try {
@@ -5733,7 +5767,7 @@
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
       const base = chars[a.key].hp,
         g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/game.js)
-      return lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base;
+      return wizHpOf(lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base);
     }
     const k = bodyKey(a),
       f = fighters[k];
@@ -6888,6 +6922,10 @@
     purse = savedPurse(s);
     if (!s.money) oldGoldToPennies(s);
     allies = s.allies || [];
+    // wizards' HP was cut for the main game (MAIN_WIZ_HP): an older save's wounds can't be above the new most
+    allies.forEach(al => {
+      if (al.wizard && al.hp != null) al.hp = Math.min(al.hp, allyMax(al));
+    });
     loadPack(s);
     waiting = s.waiting || [];
     deeds = s.deeds || [];
