@@ -969,74 +969,7 @@ about two tiles long; a broken section of rail; a fallen spar with torn sail clo
 smoking rope; a spilled barrel of fish; a sea-chest; a lantern hung on a short post.
 ```
 
-#### The walkable Delve (sheets 52–53)
-
-Your finished Stoneheart Delve is walkable, one map per layer (`js/delve_map.js`, `DelveMap.build`; issue #384).
-It's built at runtime from the hold you dug, so its pieces must join up along any shape of tunnel: every rock
-face and wall section is drawn **one Delve tile wide** (two ground tiles, about 200 px on the sheet) so a row of
-them makes a continuous wall. **Stands in now:** boulders and rock spires along the rock faces, a ruined town wall
-for worked walls, a temple pillar, Anvilmoot's outdoor stair, Elfhome's toadstools for deepcaps and timbercaps, and
-furniture borrowed from the house interiors and the Thane's hall; doorways are plain floor. Each piece is
-registered as `piece_<name>` in `js/placeholders.js`, and `DelveMap.build` uses it the moment it's cut into the
-atlases (`ART` / `STONES` in `js/delve_map.js`). When a sheet arrives Claude cuts it (names as in the prompt) and
-checks the sizes beside a wizard on a walked layer.
-
-| Stand-in now | Real piece (sheet) |
-|---|---|
-| boulders and rock spires | `dvFace<Stone>1` / `2` for Granite, Basalt, Quartz, Hot, Living, one stone a layer (52) |
-| a ruined town wall (`wallStone`), Anvilmoot's niche | `dvWall`, `dvWallEngraved` (52) |
-| a broken temple pillar (`pillar1`) | `dvPillar` (52) |
-| Anvilmoot's outdoor stair (`amStair`) | `dvStairDown`, `dvStairUp` (52) |
-| nothing (plain floor) | `dvDoor`, `dvDoorWood` (52) |
-| household furniture, the Thane's feast table, bedrolls | `dvBed`, `dvBunk`, `dvTable`, `dvLongTable`, `dvMasonBench`, `dvSawbench`, `dvStill`, `dvHearth`, `dvAnvil`, `dvKegs`, `dvCot`, `dvRack`, `dvRuneAnvil`, `dvPlaque` (53) |
-| Elfhome's toadstools | `dvTimbercap`, `dvDeepcaps` (53) |
-
-**Sheet 52, the Delve's stone** · attach `sprites/ruins/tileset42_source.png` and `tileset_source.png`; save as `sprites/ruins/tileset52_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). The inside of a dwarf mine deep
-under a mountain: raw rock, dressed stone and dwarf craftsmanship, lit by lanterns. Keep every piece in
-true proportion to the attached sheets. Loose separate pieces on a flat #101217 background, 16 px gaps
-between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The
-pieces: rough rock faces of a tunnel wall seen from the tunnel floor, each exactly 200 px wide and
-about 170 px tall, a craggy face with a dark top so a row of them joins into one continuous cave wall,
-two variants each in five stones: grey granite with pale flecks; dark blue-black basalt in columns;
-grey rock shot through with glinting white quartz veins; red-brown hot rock with thin glowing orange
-cracks; and ancient dark green-grey living rock with faint gold veins that seem to pulse. Then: a
-section of dressed dwarf stonework wall in big square-cut grey blocks, 200 px wide, about 170 px tall,
-made to join in a row; the same section carved all over with dwarf knotwork and a band of runes; a
-thick dwarf pillar with a carved square base and capital, about 60 px wide and 190 px tall; a wide
-stone stair cut down into the floor, seen from above, steps descending into darkness with a lantern
-on a post at its head, about 280 × 280 px; a stair rising up out of the floor into an arched opening
-in the rock, about 280 × 280 px; a heavy stone-framed doorway with an iron-bound oak door standing open
-against the frame, 200 px wide; the same doorway with a paler plank door of mushroom wood standing
-open.
-```
-
-**Sheet 53, the Delve's furniture** · attach `sprites/ruins/tileset11_source.png` and `tileset44_source.png`; save as `sprites/ruins/tileset53_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px; a bed about the size of the
-attached bed). Dwarf furniture for rooms cut out of a mountain: heavy, low, built of stone and dark
-wood with iron bands and brass, plain but well made. Keep every piece in true proportion to the
-attached sheets' furniture. Loose separate pieces on a flat #101217 background, 16 px gaps between
-pieces, no labels, no grid lines, no dividers, no text, no shadows touching other pieces. The pieces:
-a short dwarf box bed with a carved stone headboard and a blue wool blanket; a row of three stone
-bunks with straw mattresses and grey blankets; a square stone table with four stone stools; a long
-feast table of dark wood with benches down both sides, tankards and a candle; a mason's bench, a
-stone block on trestles with chisels, a mallet and a square; a carpenter's trestle with a plank, a
-saw and pale shavings; a copper brewing still with coiled pipes over a little fire; a kitchen hearth
-built into a stone block with a hanging iron pot; a forge with a glowing coal bed and bellows beside
-an anvil; three ale kegs on a wooden stand with a brass tap; a narrow infirmary cot with a white
-sheet and a basin; a weapon rack with war-hammers and axes; a small dark rune anvil with a glowing
-blue rune on its face and silver wire coiled beside it; a memorial wall plaque of polished stone with
-rows of small carved names (shown as tiny illegible lines) and three candles burning on a ledge
-below; a clump of timbercaps, tall woody brown mushroom stalks with flat dark caps, about 160 px
-tall; a flat bed of pale deepcap mushrooms growing in rows in dark soil, about 100 × 70 px, lying
-flat on the ground.
-```
+The walkable Delve's stone and furniture (sheets 52 and 53) arrived and are in (prompts in the archive).
 
 ### Battle backdrops
 

@@ -1050,17 +1050,17 @@
     ...[
       [
         'dvFaceGranite1',
-        'a rough granite rock face (the Topstone), two variants (…1 / …2)',
+        'a rough granite rock face (the Topstone), five variants (…1 to …5)',
         'boulders and rock spires'
       ],
-      ['dvFaceBasalt1', 'a rough basalt rock face (the Ironroots), two variants', 'boulders and rock spires'],
+      ['dvFaceBasalt1', 'a rough basalt rock face (the Ironroots), five variants', 'boulders and rock spires'],
       [
         'dvFaceQuartz1',
-        'a quartz-shot rock face (the Glimmerdark), two variants',
+        'a quartz-shot rock face (the Glimmerdark), five variants',
         'boulders and rock spires'
       ],
-      ['dvFaceHot1', 'a hot, cracked rock face (the Emberdeep), two variants', 'boulders and rock spires'],
-      ['dvFaceLiving1', 'a living-rock face (the Heartstone), two variants', 'boulders and rock spires'],
+      ['dvFaceHot1', 'a hot, cracked rock face (the Emberdeep), five variants', 'boulders and rock spires'],
+      ['dvFaceLiving1', 'a living-rock face (the Heartstone), five variants', 'boulders and rock spires'],
       ['dvWall', 'a dressed-stone dwarf wall section', 'wallStone (a ruined town wall)'],
       ['dvWallEngraved', 'the same wall carved with knotwork', "Anvilmoot's wall niche (amWallNiche)"],
       ['dvPillar', 'a dwarf pillar, carved base and capital', 'pillar1 (a broken temple pillar)'],
