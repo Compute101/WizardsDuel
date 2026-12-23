@@ -1027,6 +1027,30 @@ RECTS35 = {
         'narrowsOffice': (1190, 247, 339, 578),
     }.items()
 }
+# 36: Gilden's props (the houses' banners, the palaces' railings and gates, the gnomes' kites and wind gauge, the
+#    mole's figurehead, the quintessence strongbox and its halberd stand, the Charter Board, the sailings slate, the
+#    well, an ore wagon; docs/art-prompts-archive.md)
+RECTS36 = {
+    k: _pad(r, 3)
+    for k, r in {
+        'bannerAshcombe': (23, 9, 108, 283),
+        'bannerVarenne': (146, 9, 111, 283),
+        'bannerQuarrender': (273, 9, 113, 283),
+        'bannerVellacourt': (398, 9, 103, 283),
+        'railing': (591, 11, 471, 246),
+        'railGate': (1142, 6, 483, 251),
+        'windKite': (25, 297, 317, 261),
+        'windKiteBlue': (361, 294, 328, 264),
+        'windGauge': (721, 268, 121, 290),
+        'moleFigurehead': (858, 263, 207, 290),
+        'quintBox': (1150, 347, 304, 211),
+        'halberdStand': (1470, 279, 186, 278),
+        'charterBoard': (27, 537, 498, 382),
+        'sailingsSlate': (559, 607, 198, 304),
+        'gdWell': (796, 556, 255, 362),
+        'oreWagon': (1143, 601, 504, 310),
+    }.items()
+}
 RECTS37 = {
     k: _pad(r, 4)
     for k, r in {
@@ -1246,13 +1270,59 @@ RECTS40 = {
     }.items()
 }
 
+# ── sheet 50, from the user: two ships' decks from above for the Narrows' boardings (tools/mapgen/battle.js, bt_deck):
+#    the merchant's and the Varg raider's whole decks, laid as decals and walked on; and the loose pieces. What stands
+#    up on a deck is cut a second time on its own (MASK), so it can be drawn over whoever stands behind it ──
+RECTS50 = {
+    k: _pad(r, 3)
+    for k, r in {
+        'deckMerchant': (20, 5, 1205, 424),
+        'deckRaider': (18, 448, 1176, 475),
+        'grapple1': (1264, 24, 128, 195),
+        'grapple2': (1399, 23, 113, 196),
+        'grapple3': (1526, 21, 111, 202),
+        'gangway': (1213, 241, 188, 174),
+        'railBroken': (1446, 272, 208, 98),
+        'fallenSpar': (1206, 397, 412, 183),
+        'ropeSmoking': (1248, 537, 149, 165),
+        'barrelSpilled': (1421, 561, 203, 138),
+        'seaChest': (1220, 758, 197, 134),
+        'deckLantern': (1487, 717, 131, 193),
+        'deckMast1': (588, 112, 112, 184),
+        'deckMast2': (908, 145, 86, 134),
+        'deckWheel': (166, 102, 108, 126),
+        'deckMast3': (554, 490, 96, 234),
+        'deckBarrels': (410, 645, 88, 70),
+    }.items()
+}
+# a piece cut out of a bigger one: only what's inside these shapes (sheet coords; 4 numbers an ellipse's box, more a
+# polygon's corners) is kept
+MASK = {
+    'deckMast1': [(590, 194, 696, 293), (623, 114, 663, 114, 664, 215, 622, 215)],
+    'deckMast2': [(911, 194, 991, 277), (937, 147, 966, 147, 967, 215, 936, 215)],
+    'deckWheel': [(170, 106, 270, 206), (197, 190, 246, 190, 246, 226, 197, 226)],
+    'deckMast3': [(557, 634, 647, 721), (582, 494, 623, 494, 630, 650, 575, 650)],
+    'deckBarrels': [(442, 646, 494, 712), (413, 660, 450, 708)],
+}
+TURN = {'grapple1', 'grapple2', 'grapple3'}  # turned end for end: the hooks up, on the other ship's rail
+
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'}
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern', 'quintBox', 'oreWagon', 'charterBoard', 'deckMerchant', 'deckRaider'}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
-SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
+SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)]}
+# near-black sides of a piece that run out to the background and get cleared with it: kept solid (sheet coords)
+SOLID = {
+    'deckMerchant': [(320, 100, 920, 360)],
+    'deckRaider': [(270, 522, 900, 800), (900, 550, 958, 760), (300, 800, 900, 838)],
+    'quintBox': [(1350, 392, 1384, 444)], 'oreWagon': [(1494, 709, 1534, 768)],
+}
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
-ERASE = {'armillary': [(150, 0, 372, 325)]}
+# (and the raider's oars on the side she's grappled by: pulled in)
+ERASE = {
+    'armillary': [(150, 0, 372, 325)],
+    'deckRaider': [(322, 440, 580, 506), (625, 440, 900, 507)],
+}
 
 SHEETS = {
     '1': dict(
@@ -1480,6 +1550,16 @@ SHEETS = {
         clean=True,
         holes=40,
     ),
+    '36': dict(
+        src='tileset36_source.png',
+        bg=(11, 12, 18),
+        rects=RECTS36,
+        ground=set(),
+        out='ruins36',
+        key='36',
+        clean=True,
+        holes=40,
+    ),
     '37': dict(
         src='tileset37_source.png',
         bg=(13, 15, 21),
@@ -1537,6 +1617,16 @@ SHEETS = {
         ground=set(),
         out='ruins48',
         key='48',
+        clean=True,
+        holes=40,
+    ),
+    '50': dict(
+        src='tileset50_source.png',
+        bg=(10, 12, 17),
+        rects=RECTS50,
+        ground=set(),
+        out='ruins50',
+        key='50',
         clean=True,
         holes=40,
     ),
@@ -1863,6 +1953,10 @@ def cut(sh, write=True):
             c = whole.crop((x, y, x + w, y + h))
         else:
             c = sheet.crop((x, y, x + w, y + h))
+        for sx0, sy0, sx1, sy1 in SOLID.get(k, []):
+            a = np.array(c)
+            a[sy0 - y : sy1 - y, sx0 - x : sx1 - x, 3] = 255
+            c = Image.fromarray(a, 'RGBA')
         for gx0, gy0, gx1, gy1 in SOFT_GLOW.get(k, []):
             a = np.array(c).astype(int)
             sub = a[max(0, gy0 - y) : max(0, gy1 - y), max(0, gx0 - x) : max(0, gx1 - x)]
@@ -1873,6 +1967,17 @@ def cut(sh, write=True):
             a = np.array(c)
             a[max(0, ey0 - y) : max(0, ey1 - y), max(0, ex0 - x) : max(0, ex1 - x), 3] = 0
             c = Image.fromarray(a, 'RGBA')
+        if k in MASK:
+            keep = Image.new('L', c.size, 0)
+            d = ImageDraw.Draw(keep)
+            for sh_ in MASK[k]:
+                pts = [(sh_[i] - x, sh_[i + 1] - y) for i in range(0, len(sh_), 2)]
+                (d.ellipse if len(pts) == 2 else d.polygon)(pts, fill=255)
+            a = np.array(c)
+            a[..., 3] = np.minimum(a[..., 3], np.array(keep))
+            c = Image.fromarray(a, 'RGBA')
+        if k in TURN:
+            c = c.transpose(Image.ROTATE_180)
         if k in KNOCK_DARK:
             a = np.array(c)
             a[..., 3] = np.where(a[..., :3].max(2) < KNOCK_DARK[k], 0, a[..., 3])
@@ -1890,6 +1995,9 @@ def cut(sh, write=True):
         if sh.get('clean'):
             c = drop_edge_scraps(c, 1.0 if sh['clean'] == 'strict' else 0.15)
         if k not in sh['ground']:
+            if '--where' in sys.argv:  # where each piece sits on its sheet once trimmed: left, top, right, bottom
+                bx = c.getbbox()
+                print(k, (x + bx[0], y + bx[1], x + bx[2], y + bx[3]))
             c = c.crop(c.getbbox())
             if sh.get('shrink'):
                 c = c.resize(
