@@ -2000,8 +2000,8 @@
     if (term(api) >= 1)
       out.push({
         id: TUT_DOOR,
-        x: 34.2 * T, // the foot of the tower in the north-east corner of Founders' Quad
-        y: 31.7 * T,
+        x: 34.1 * T, // the staircase doorway at the foot of the tower in the north-east corner of Founders' Quad
+        y: 31.3 * T,
         type: 'tutorRooms',
         name: "Dr Penhallow's Rooms",
         label: "🚪 Staircase III (Dr Penhallow's rooms)",
