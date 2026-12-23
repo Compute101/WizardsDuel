@@ -1226,6 +1226,67 @@ RECTS48 = {
     }.items()
 }
 
+# Wrenford's college staircases (sheet 49, the user's): four doorways (lamp, wisteria, boot-scraper and
+# bucket, books), whose painted boards say A–D. Founders' and Lantern number their staircases, so those
+# boards are repainted: name → (doorway, mark; None = as painted)
+_STAIRS = {
+    'A': (40, 46, 462, 618),
+    'B': (567, 52, 480, 612),
+    'C': (1122, 53, 468, 611),
+    'D': (1671, 53, 465, 611),
+}
+_STAIR_MARK_X = {'A': 424, 'B': 971, 'C': 1511, 'D': 2059}  # the middle of each board (sheet coords)
+STAIR_BOARDS = {
+    'wrStair_A': ('A', None),
+    'wrStair_B': ('B', None),
+    'wrStair_C': ('C', None),
+    'wrStair_D': ('D', None),
+    'wrStair_I': ('C', 'I'),
+    'wrStair_II': ('A', 'II'),
+    'wrStair_III': ('D', 'III'),
+    'wrStair_IIIlamp': ('A', 'III'),
+    'wrStair_IV': ('B', 'IV'),
+    'wrStair_VII': ('A', 'VII'),
+    'wrStair_lantern': ('A', '*'),
+}
+RECTS49 = {k: _pad(_STAIRS[d], 4) for k, (d, _) in STAIR_BOARDS.items()}
+STAIR_GLYPHS = {
+    'I': ['####'] + ['.##.'] * 9 + ['####'],
+    'V': ['##....##'] * 3 + ['.##..##.'] * 4 + ['..####..'] * 2 + ['...##...'] * 2,
+    '*': [  # a lantern
+        '...##...',
+        '..#..#..',
+        '..####..',
+        '.######.',
+        '.#....#.',
+        '.#.##.#.',
+        '.#.##.#.',
+        '.#.##.#.',
+        '.#....#.',
+        '.######.',
+        '..####..',
+    ],
+}
+
+
+def repaint_board(c, name, x0, y0):
+    """Wipe the letter off a staircase's board and paint its numeral in the same white, 3 px a cell."""
+    door, mark = STAIR_BOARDS[name]
+    if not mark:
+        return c
+    a = np.array(c)
+    mid, top, cell = _STAIR_MARK_X[door] - x0, 311 - y0, 3
+    a[top - 2 : top + 35, mid - 20 : mid + 21, :3] = a[top + 8 : top + 9, mid - 26 : mid - 25, :3]
+    rows = ['.'.join(STAIR_GLYPHS[ch][r] for ch in mark) for r in range(11)]
+    left = mid - len(rows[0]) * cell // 2
+    for r, row in enumerate(rows):
+        for i, px in enumerate(row):
+            if px == '#':
+                y, x = top + r * cell, left + i * cell
+                a[y : y + cell, x : x + cell, :3] = (238, 232, 226)
+    return Image.fromarray(a, 'RGBA')
+
+
 RECTS41 = {
     k: _pad(r, 4)
     for k, r in {
@@ -1247,7 +1308,7 @@ RECTS40 = {
 }
 
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'}
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'} | set(RECTS49)
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
 SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
@@ -1539,6 +1600,17 @@ SHEETS = {
         key='48',
         clean=True,
         holes=40,
+    ),
+    '49': dict(
+        src='tileset49_source.png',
+        bg=(12, 14, 19),
+        rects=RECTS49,
+        ground=set(),
+        out='ruins49',
+        key='49',
+        clean=True,
+        holes=40,
+        shrink=0.5,  # drawn far bigger than their size beside the other buildings
     ),
     '42': dict(
         src='tileset42_source.png',
@@ -1863,6 +1935,8 @@ def cut(sh, write=True):
             c = whole.crop((x, y, x + w, y + h))
         else:
             c = sheet.crop((x, y, x + w, y + h))
+        if k in STAIR_BOARDS:
+            c = repaint_board(c, k, x, y)
         for gx0, gy0, gx1, gy1 in SOFT_GLOW.get(k, []):
             a = np.array(c).astype(int)
             sub = a[max(0, gy0 - y) : max(0, gy1 - y), max(0, gx0 - x) : max(0, gx1 - x)]

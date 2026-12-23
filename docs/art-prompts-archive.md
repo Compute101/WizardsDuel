@@ -1221,3 +1221,25 @@ Plain flat pure green (#00FF00) background, nothing else in the picture, no text
 ground. No pure green on the figure (her herbs a muted olive). Portrait image, the figure about 768
 pixels tall.
 ```
+
+## Done in December 2026: Wrenford's college staircases
+
+Sheet 49 arrived and is in: four doorways (`RECTS49` / `STAIR_BOARDS` in `tools/cut_ruins_tileset.py`, which also
+repaints the boards for the numbered staircases), placed by `STAIR_AT` in `tools/mapgen/wrenford.js`.
+
+**Sheet 49, college staircases** · save as `sprites/ruins/tileset49_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). An Oxford-style university town
+in honey-coloured stone, well kept, with blue slate and black ironwork; nothing ruined, no moss. Keep
+every piece in true proportion to the attached sheets' buildings. Loose separate pieces on a flat
+#101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
+shadows touching other pieces. The pieces: four college staircase doorways, each a narrow arched
+doorway in honey stone with a heavy oak door standing half open on a dark stair, a worn stone step,
+and beside it a small painted black board with a row of names in white lettering (shown as tiny
+illegible white lines) under a staircase letter (shown as one bold white mark); one with a
+wrought-iron lamp over the arch, one with wisteria round it, one with a boot-scraper and a bucket,
+one with a stack of books left on the step. Each doorway about 120 px tall, made to stand against the
+end wall of a house; drawn as a flat wall section about 140 px wide with nothing behind it.
+```

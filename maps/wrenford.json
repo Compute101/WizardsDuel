@@ -96,20 +96,18 @@
   ["wallLow1",2240,2502.4],
   ["wrSide1",1555.2,2073.6],
   ["wrSide2",2316.8,2073.6],
-  ["wrSide3",1555.2,2201.6],
-  ["wrSide1",2316.8,2201.6],
-  ["wrSide2",1555.2,2329.6],
-  ["wrSide3",2316.8,2329.6],
-  ["wrSide1",1555.2,2457.6],
-  ["wrSide2",2316.8,2457.6],
+  ["wrSide3",1555.2,2265.6],
+  ["wrSide1",2316.8,2265.6],
+  ["wrSide2",1555.2,2457.6],
+  ["wrSide3",2316.8,2457.6],
   ["statue",1952,2252.8,{"lore":"foundersQuad","scale":0.5}],
   ["wrArch",2528,2502.4,{"lore":"absent"}],
   ["wrChapel",2720,2163.2,{"lore":"absentChapel","scale":0.68}],
   ["wallLow1",2720,2502.4],
   ["wallLow1",2816,2502.4],
   ["wallLow1",2912,2502.4],
-  ["wrSide3",3033.6,2214.4],
-  ["wrSide1",3033.6,2342.4],
+  ["wrSide1",3033.6,2240],
+  ["wrSide2",3033.6,2432],
   ["wrUrn",2656,2272,{"lore":"urn"}],
   ["wrUrn",2816,2329.6,{"lore":"urn"}],
   ["wrUrn",2899.2,2227.2,{"lore":"urn"}],
@@ -118,9 +116,9 @@
   ["wrArch",2752,1542.4,{"lore":"orrinQuad"}],
   ["wrChapel",2848,1100.8,{"lore":"orrinChapel","scale":0.7}],
   ["wallLow1",2585.6,1542.4],
-  ["wrSide2",2624,1177.6],
-  ["wrSide3",2624,1305.6],
-  ["wrSide1",2624,1433.6],
+  ["wrSide3",2624,1049.6],
+  ["wrSide1",2624,1235.2],
+  ["wrSide2",2624,1420.8],
   ["pillar1",2912,1331.2,{"lore":"orrinQuad","scale":0.5}],
   ["pillar2",2982.4,1331.2,{"lore":"orrinQuad","scale":0.5}],
   ["pillar3",3052.8,1331.2,{"lore":"orrinQuad","scale":0.5}],
@@ -128,11 +126,22 @@
   ["wrTowerLantern",217.6,960,{"lore":"lanternTower"}],
   ["wrArch",480,966.4,{"lore":"lantern","scale":0.36}],
   ["wrChapel",460.8,576,{"lore":"lantern","scale":0.6}],
-  ["wrSide2",601.6,665.6],
-  ["wrSide3",601.6,793.6],
-  ["wrSide1",601.6,921.6],
+  ["wrSide3",601.6,652.8],
+  ["wrSide1",601.6,844.8],
   ["wrUrn",345.6,806.4,{"lore":"urn"}],
-  ["wrUrn",537.6,819.2,{"lore":"urn"}],
+  ["wrUrn",531.2,748.8,{"lore":"urn"}],
+  ["wrStair_VII",1555.2,2076.8,{"lore":"stair:VII"}],
+  ["wrStair_I",1555.2,2268.8,{"lore":"stair:I"}],
+  ["wrStair_IV",2316.8,2076.8,{"lore":"stair:IV"}],
+  ["wrStair_III",2188.8,1987.2,{"lore":"stair:III"}],
+  ["wrStair_A",3033.6,2243.2,{"lore":"stair:A"}],
+  ["wrStair_B",3033.6,2435.2,{"lore":"stair:B:absent"}],
+  ["wrStair_B",2624,1052.8,{"lore":"stair:B:orrin"}],
+  ["wrStair_C",2624,1238.4,{"lore":"stair:C"}],
+  ["wrStair_D",2624,1424,{"lore":"stair:D"}],
+  ["wrStair_II",601.6,656,{"lore":"stair:II"}],
+  ["wrStair_IIIlamp",601.6,848,{"lore":"stair:IIIlamp"}],
+  ["wrStair_lantern",217.6,963.2,{"lore":"stair:lantern"}],
   ["wrSchools",1024,2112,{"lore":"schools"}],
   ["wrTestCircle",870.4,2342.4,{"lore":"circle","decal":1}],
   ["wrTestCircle",1177.6,2342.4,{"lore":"circle","decal":1}],
@@ -927,6 +936,54 @@
   "satchel": [
    "A Scholar's Satchel",
    "Leather, scuffed, stuffed with lecture notes, half of them on the subject of invisibility. A name inside the flap: PONDER, LANTERN COLL. Please return."
+  ],
+  "stair:VII": [
+   "Staircase VII",
+   "College rooms. The top name is freshly painted. The rest have been painted over so often that the board is thicker than it was."
+  ],
+  "stair:I": [
+   "Staircase I",
+   "Dr Barrow (Earth). Below it, in chalk: \"BOOTS.\" The scraper and the bucket are hers, and so is the towel."
+  ],
+  "stair:IV": [
+   "Staircase IV",
+   "Professor Rime (Ice). The wisteria flowers late on this side of the quad, and nobody has ever dared ask her why."
+  ],
+  "stair:III": [
+   "Staircase III",
+   "Dr Penhallow, Senior Tutor. The books on the step are last term's, returned. She has not decided whether to forgive them."
+  ],
+  "stair:A": [
+   "Staircase A",
+   "Dr Crowe (the Dark). The lamp over the arch is lit at all hours. She says it is for visitors."
+  ],
+  "stair:B:absent": [
+   "Staircase B",
+   "Professor Drift (Air). The wisteria moves a little, even when there is no wind."
+  ],
+  "stair:B:orrin": [
+   "Staircase B",
+   "Dr Nightingale (the Arcane). Somebody has added a footnote to the board, and somebody else a footnote to that."
+  ],
+  "stair:C": [
+   "Staircase C",
+   "Miss Wells (Water). The bucket is not for cleaning. It is for the stairs."
+  ],
+  "stair:D": [
+   "Staircase D",
+   "College rooms. Somebody has left their library books on the step, every one of them overdue, and every one on caution."
+  ],
+  "stair:II": [
+   "Staircase II",
+   "Dr Pyle (Fire). The board has been scorched and repainted. The lamp is the only flame he is allowed outside."
+  ],
+  "stair:IIIlamp": [
+   "Staircase III",
+   "Dr Fulmer (Lightning). The lamp hums. Do not touch the lamp."
+  ],
+  "stair:lantern": [
+   "The Lantern Stair",
+   "The Lantern stair: college rooms, all the way up to the light. The board has a little lantern on it where the number should be."
   ],
   "q:satchel": [
    "A Scholar's Satchel",
