@@ -430,6 +430,16 @@ Doors stand open in their doorway as a decal once the art is in; until then a do
 figures are Anvilmoot's crowd (`am_walk_*`, already registered). Checked with fake pieces in every slot: all 29
 real pieces get used on the five-layer test hold, and `tools/qa/delve.js` is unchanged with the stand-ins.
 
+**The walkable Delve's art (December 2026): in.** The user's sheets 52 and 53, cut by `tools/cut_ruins_tileset.py`
+(`RECTS52` / `RECTS53`), are used on every layer, with footprints and lights in `js/explore_pieces.js` and drawn
+widths in `WIDTH` in `js/delve_map.js`. The sheet has **five** faces a stone, cut square and opaque so each fills
+its tile; `ownFace` never puts the same one beside or below itself, and rock at a corner gets one too. Walls are
+capped with their top course (`CAPPED`) so they fill the tile. A pillar stands on the room's floor and only its foot
+blocks. A doorway walked north–south is the arch with its opening cut out (`CUT_OUT`), so people show through it;
+one walked east–west has the leaf folded back against its north wall (`dvDoorSide`, `dvDoorWoodSide`, cut from the
+same door with `KEEP`). Sleepers lie along the bed they're in (`bedKind`). `tools/qa/delve.js` on three sim holds
+and a made-up five-layer one using all 50 pieces: no errors, every exit and floor tile reachable, everyone to bed.
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better

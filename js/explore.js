@@ -5926,8 +5926,15 @@
     if (n.asleep) {
       // lying down along the bed, head to one side (the bed's base is just behind them, so they draw over it)
       ctx.filter = 'brightness(0.8)';
-      ctx.translate(h / 2, -64);
-      ctx.rotate(-Math.PI / 2);
+      const bk = n.dw && n.dw.bedKind; // the Delve's own beds: a box bed lies aslant, a bunk has shelves
+      if (bk === 'dvBed') {
+        if (n.face < 0) ctx.scale(-1, 1); // the bed isn't mirrored, so neither is who's in it
+        ctx.translate(15, -70);
+        ctx.rotate(-Math.PI / 2 + 0.62);
+      } else {
+        ctx.translate(h / 2, bk === 'dvBunk' ? -70 : -64);
+        ctx.rotate(-Math.PI / 2);
+      }
       ctx.translate(0, w / 2);
     }
     if (n.role === 'wounded') {
@@ -10429,6 +10436,8 @@
     'ruins39',
     'ruins41',
     'ruins48',
+    'ruins52',
+    'ruins53',
     'ruins49',
     'ruins36',
     'ruins50'
