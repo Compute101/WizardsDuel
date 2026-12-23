@@ -14,6 +14,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('clemency'); // the words: dialogue/clemency.md
   const T = 64;
   const DUSK = 19 * 60,
     DUSK_END = 20 * 60 + 30; // her walk: a game hour and a half (about a minute and a half of play)
@@ -66,26 +67,22 @@
     if (c.stage === 0 && canOpen(api))
       return [
         {
-          label: '★ The slow way',
+          label: dlg('allyChoices.the-slow-way'),
           fn: () =>
             api.dialog(
               pn(api),
-              '"You remember what I said, under the Orrery. That we\'d find her properly." ' +
-                up(he(api)) +
-                ' turns ' +
-                his(api) +
-                ' sleeve over and over. "Not to bring her back. I know you can\'t. I just want her to know me. Once." A breath. "Mum\'s at Hollowmere market most days. She\'ll have things of Clem\'s. Will you come?"',
+              dlg('allyChoices.you-remember-what-i-said', { He: up(he(api)), his: his(api) }),
               [
                 {
-                  label: "We'll go together",
+                  label: dlg('allyChoices.well-go-together'),
                   fn: () => {
                     c.stage = 1;
                     api.regardBy('partner', 1);
-                    api.toast('The Slow Way: find Hester Ashby at Hollowmere market.');
+                    api.toast(dlg('allyChoices.the-slow-way-find-hester'));
                     api.save();
                   }
                 },
-                { label: 'Not yet' }
+                { label: dlg('allyChoices.not-yet') }
               ]
             )
         }
@@ -93,7 +90,7 @@
     if (c.stage > 0 && c.stage < 6)
       return [
         {
-          label: 'About Clemency…',
+          label: dlg('allyChoices.about-clemency'),
           fn: () => api.dialog(pn(api), allyLine(api, c))
         }
       ];
@@ -102,13 +99,11 @@
   function allyLine(api, c) {
     return [
       '',
-      '"Mum first. Hollowmere market. She\'ll be by the pie stall, she always is."',
-      '"The Collegium Library. Clem was always in there. If anyone wrote down what she was reading, it\'s whoever keeps the lamps lit."',
-      '"Dusk, in the Drowned Quarter. She walks home. Don\'t get close, don\'t frighten her. Just follow."',
-      '"Mrs Ottery\'s, on Pennywater Row. She\'ll be at the table after dark." ' +
-        up(he(api)) +
-        ' swallows. "I\'ve got the scarf. And the note. And she used to call me Minnow. Help me say it right."',
-      '"Mum should know. Hollowmere." ' + up(he(api)) + ' almost smiles. "She won\'t believe me. She will."'
+      dlg('allyLine.mum-first-hollowmere-market-shell'),
+      dlg('allyLine.the-collegium-library-clem-was'),
+      dlg('allyLine.dusk-in-the-drowned-quarter'),
+      dlg('allyLine.mrs-otterys-on-pennywater-row', { He: up(he(api)) }),
+      dlg('allyLine.mum-should-know-hollowmere-almost', { He: up(he(api)) })
     ][c.stage];
   }
 
@@ -144,7 +139,7 @@
     if (n.role === 'ottery') return otteryTalk(api);
     if (n.role === 'clem_sit') return clemTalk(api);
     if (n.role === 'clem_walk') {
-      api.toast("She mustn't see you. Keep your distance.");
+      api.toast(dlg('talk.clem_walk.she-mustnt-see-you-keep'));
       return true;
     }
     return false;
@@ -156,58 +151,34 @@
       say = (x, ch) => api.dialog('Hester Ashby', x, ch || []);
     const P = pn(api);
     if (c.stage === 1 && !withThem(api)) {
-      say(
-        "A tired woman in a gleaner's leather apron is laying out bent spoons and pieces of window lead on a blanket. \"Buying? No? Then you're one of " +
-          P +
-          "'s friends from the University. You've the look.\" She doesn't smile. \"Tell " +
-          him(api) +
-          ' to come and see ' +
-          his(api) +
-          ' mother."'
-      );
+      say(dlg('hesterTalk.a-tired-woman-in-a', { partner: P, him: him(api), his: his(api) }));
       return true;
     }
     if (c.stage === 1) {
-      say(
-        'Hester Ashby looks up from her blanket of gleanings and goes very still. "' +
-          P +
-          '." Then to you: "And you\'ll be the one who brought ' +
-          him(api) +
-          ' back from under the Orrery. I heard." She hears ' +
-          P +
-          ' out without a word. When ' +
-          he(api) +
-          ' has finished she says, "Fifteen years I walked that road looking for her. Then I stopped. Do you know why? Because she didn\'t know me. She looked straight through me."',
-        [
-          {
-            label: "I'll bring " + him(api) + ' back safe',
-            fn: () => hesterGives(api, c, 'promise')
-          },
-          {
-            label: "It's " + his(api) + ' choice, not mine',
-            fn: () => hesterGives(api, c, 'straight')
-          }
-        ]
-      );
+      say(dlg('hesterTalk.hester-ashby-looks-up-from', { partner: P, him: him(api), he: he(api) }), [
+        {
+          label: dlg('hesterTalk.ill-bring-back-safe', { him: him(api) }),
+          fn: () => hesterGives(api, c, 'promise')
+        },
+        {
+          label: dlg('hesterTalk.its-choice-not-mine', { his: his(api) }),
+          fn: () => hesterGives(api, c, 'straight')
+        }
+      ]);
       return true;
     }
     if (c.stage === 5) {
-      say(
-        P +
-          ' sets a jar of shells down on the blanket among the spoons. "She knew me, Mum. She said Minnow." Hester picks up one shell and turns it over, and for a long while neither of them says anything. Then she unwinds the blue and silver scarf from round ' +
-          P +
-          '\'s neck where it ended up, and winds it back on again, properly. "Keep it," she says. "She\'d want you to." She looks at you. "Thank you. Both of you. Go on, before I make a fool of myself in the market."'
-      );
+      say(dlg('hesterTalk.sets-a-jar-of-shells', { partner: P }));
       c.stage = 6;
       api.regardBy('partner', 1);
-      api.toast('The Slow Way is done.');
+      api.toast(dlg('hesterTalk.the-slow-way-is-done'));
       api.save();
       return true;
     }
     const lines = [
-      '"She was the clever one. ' + P + ' was the brave one. I never told either of them."',
-      '"Spoons, lead, a doorknob. That\'s what the Road gives you now. Buy something or move along, love."',
-      '"Mind ' + him(api) + ' in there."'
+      dlg('hesterTalk.she-was-the-clever-one', { partner: P }),
+      dlg('hesterTalk.spoons-lead-a-doorknob-thats'),
+      dlg('hesterTalk.mind-in-there', { him: him(api) })
     ];
     c.hl = (c.hl || 0) + 1;
     say(lines[c.hl % lines.length]);
@@ -217,20 +188,21 @@
     const P = pn(api);
     api.dialog(
       'Hester Ashby',
-      (how === 'promise'
-        ? '"You will," she says, "or don\'t come back to this market." '
-        : '"No," she says after a moment. "It never was. ' + up(he(api)) + ' gets that from me." ') +
-        "From a sack under the blanket she takes a scarf, blue and silver, the Collegium's colours, and holds it a moment before she gives it to " +
-        P +
-        '. "Her scarf. She left it at home that summer; it was too warm." Then, more quietly: "She called you Minnow. You were too small to remember. You followed her everywhere." She looks at you both. "If she knows anything, she\'ll know that."',
+      dlg('hesterGives.from-a-sack-under-the', {
+        either:
+          how === 'promise'
+            ? dlg('hesterGives.you-will-she-says-or')
+            : dlg('hesterGives.no-she-says-after-a', { He: up(he(api)) }),
+        partner: P
+      }),
       [
         {
-          label: 'Thank her',
+          label: dlg('hesterGives.thank-her'),
           fn: () => {
             c.stage = 2;
             c.scarf = true;
             api.regardBy('partner', how === 'straight' ? 1 : 0);
-            api.toast('The Slow Way: ask after Clemency Ashby in the Collegium Library, in Corvanthe.');
+            api.toast(dlg('hesterGives.the-slow-way-ask-after'));
             api.save();
           }
         }
@@ -248,51 +220,37 @@
     const say = (x, ch) => api.dialog(t, x, ch || []);
     const P = pn(api);
     const give = () => {
-      say(
-        'She runs a finger down the lending register, a ledger as thick as a doorstep. "Ashby, Ashby… here. Clemency Ashby, first year. Her last borrowing, the day before." She fetches it from a shelf without looking: a slim book, <i>On Tides and Their Keeping</i>. "Water. She\'d just taken it as an elective." A slip of paper falls out of it, and ' +
-          P +
-          " catches it. In a round, hurried hand: <i>Home by six. Tell Minnow I'll bring the shells.</i>" +
-          ' Imelda says, gently: "The ones from the Collegium cross Wallside at dusk. Into the Drowned Quarter. I hear them go past, some evenings."',
-        [
-          {
-            label: 'Thank her',
-            fn: () => {
-              c.stage = 3;
-              c.note = true;
-              api.toast('The Slow Way: at dusk (19:00), Clemency walks home through the Drowned Quarter.');
-              api.save();
-            }
+      say(dlg('imelda.she-runs-a-finger-down', { partner: P }), [
+        {
+          label: dlg('imelda.thank-her'),
+          fn: () => {
+            c.stage = 3;
+            c.note = true;
+            api.toast(dlg('imelda.the-slow-way-at-dusk'));
+            api.save();
           }
-        ]
-      );
+        }
+      ]);
     };
     if (knowsYou) {
-      say(
-        '"You again! The thesis person." She beams. "Did he hate it? He hated it." ' +
-          P +
-          ' asks after a Clemency Ashby, a first-year, fifteen years ago. Imelda stops smiling. "Of course. Come here."',
-        [{ label: 'Go with her to the register', fn: give }]
-      );
+      say(dlg('imelda.you-again-the-thesis-person', { partner: P }), [
+        { label: dlg('imelda.go-with-her-to-the'), fn: give }
+      ]);
       return true;
     }
-    say(
-      'A woman in teal robes looks up from a fort of open books. "A person! And another. Hello." ' +
-        P +
-        ' asks after a Clemency Ashby, a first-year, fifteen years ago. "The register," she says. "Yes. But the lamps in the reading room have gone out and I can\'t read a word of it in the dark. Light them for me, would you? Any light will do."',
-      [
-        {
-          label: 'Light the lamps (cast a ward)',
-          fn: () =>
-            api
-              .practise({ cat: 'protect', elem: (api.homeElem && api.homeElem()) || 'arcane', tier: 1 })
-              .then(ok => {
-                if (ok) give();
-                else say('"Nearly," she says kindly. "Try again. They\'re fussy lamps."');
-              })
-        },
-        { label: 'Later' }
-      ]
-    );
+    say(dlg('imelda.a-woman-in-teal-robes', { partner: P }), [
+      {
+        label: dlg('imelda.light-the-lamps-cast-a'),
+        fn: () =>
+          api
+            .practise({ cat: 'protect', elem: (api.homeElem && api.homeElem()) || 'arcane', tier: 1 })
+            .then(ok => {
+              if (ok) give();
+              else say(dlg('imelda.nearly-she-says-kindly-try'));
+            })
+      },
+      { label: dlg('imelda.later') }
+    ]);
     return true;
   }
 
@@ -304,14 +262,11 @@
     if (c.stage < 3 || c.stage > 4 || c.lamp || !(dark === 'got' || dark === 'done')) return [];
     return [
       {
-        label: 'Ask for a light for someone coming home',
+        label: dlg('extra.ask-for-a-light-for'),
         fn: () => {
           c.lamp = true;
           api.save();
-          api.dialog(
-            'The Lamplighter',
-            '"Coming home?" His light brightens. "Then she\'ll want to see the way." He fills a little glass with his own glow and closes it. "Set it on the table. If she startles, it\'ll steady her. Once." He thinks. "Lamps only work once, for the ones coming home. That\'s what makes them lamps."'
-          );
+          api.dialog('The Lamplighter', dlg('extra.coming-home-his-light-brightens'));
         }
       }
     ];
@@ -373,8 +328,8 @@
       if (!c.seenFrom || api.elapsed() - c.seenFrom > 12 * 60) {
         c.seenFrom = api.elapsed();
         const sp = (api.room() || {}).spawns || {};
-        if (sp.east) api.showWay({ x: sp.east[0], y: sp.east[1], label: 'Wallside, east' });
-        api.toast(pn(api) + ': "There. Going east along Wallside. Into the Drowned Quarter."');
+        if (sp.east) api.showWay({ x: sp.east[0], y: sp.east[1], label: dlg('tick.wallside-east') });
+        api.toast(dlg('tick.there-going-east-along-wallside', { partner: pn(api) }));
       }
       return;
     }
@@ -405,21 +360,19 @@
     api.npcSet('clem_walk', { flip: at.left, alpha: Math.min(1, 1 - walk.grace / 2) });
     if (!walk.told) {
       walk.told = true;
-      api.toast(
-        pn(api) + ' grips your arm. "That\'s her." A girl made of water, walking home. Follow. Not too close.'
-      );
+      api.toast(dlg('tick.grips-your-arm-thats-her', { partner: pn(api) }));
     }
     if (d < NEAR && walk.grace <= 0) {
       c.missed = api.elapsed();
       endWalk(api);
-      api.toast('She turns, sees you, and is only water on the cobbles. Tomorrow at dusk, then.');
+      api.toast(dlg('tick.she-turns-sees-you-and'));
       api.save();
       return;
     }
     // her wet footprints: the trail to her, refreshed as she walks
     if ((wayT += dt) > 2.5) {
       wayT = 0;
-      api.showWay({ x: at.x, y: at.y, label: 'Wet footprints' });
+      api.showWay({ x: at.x, y: at.y, label: dlg('tick.wet-footprints') });
     }
     if (k >= 1) {
       const seen = Math.hypot(me.x - walk.door.x, me.y - walk.door.y) < SEE_IN;
@@ -427,15 +380,11 @@
       endWalk(api);
       if (seen) {
         c.stage = 4;
-        api.showWay({ x: door.x, y: door.y, label: "Mrs Ottery's Lodgings" });
-        api.toast(
-          "She goes in at a door on Pennywater Row: Mrs Ottery's, a lodging house, flooded to the sills."
-        );
+        api.showWay({ x: door.x, y: door.y, label: dlg('tick.mrs-otterys-lodgings') });
+        api.toast(dlg('tick.she-goes-in-at-a'));
       } else {
         c.missed = api.elapsed();
-        api.toast(
-          "She has gone in somewhere along Pennywater Row, and you didn't see which door. Tomorrow at dusk."
-        );
+        api.toast(dlg('tick.she-has-gone-in-somewhere'));
       }
       api.save();
     }
@@ -447,8 +396,8 @@
     api.dialog(
       "Mrs Ottery's Echo",
       c.stage === 4 || c.stage === 5
-        ? 'The landlady\'s Echo stands at the cold hearth, ladling nothing into bowls that aren\'t there. "Home by six," she says, to no one. "Supper on the table. Home by six." She sets a bowl at Clemency\'s place, very carefully.'
-        : 'A woman made of murky water stands at the hearth, stirring a pot that isn\'t there. The table behind her is laid for five, and the plates are full of river water. "Home by six," she says, without turning round. "Supper on the table."'
+        ? dlg('otteryTalk.the-landladys-echo-stands-at')
+        : dlg('otteryTalk.a-woman-made-of-murky')
     );
     return true;
   }
@@ -459,50 +408,46 @@
       right: [
         {
           id: 'scarf',
-          text: 'Hold out the blue and silver scarf',
-          say: P + ' holds out the scarf. "You left it at home. It was too warm."'
+          text: dlg('lines.hold-out-the-blue-and'),
+          say: dlg('lines.holds-out-the-scarf-you', { partner: P })
         },
-        { id: 'minnow', text: '"Clem. It\'s me. It\'s Minnow."', say: '"Clem. It\'s me. It\'s Minnow."' },
+        { id: 'minnow', text: dlg('lines.clem-its-me-its-minnow'), say: dlg('lines.clem-its-me-its-minnow') },
         {
           id: 'note',
-          text: 'Read her the note: "Home by six…"',
-          say:
-            P +
-            ' unfolds the note and reads it out, very quietly. "Home by six. Tell Minnow I\'ll bring the shells."'
+          text: dlg('lines.read-her-the-note-home'),
+          say: dlg('lines.unfolds-the-note-and-reads', { partner: P })
         },
         {
           id: 'mum',
-          text: '"Mum says hello. Hester. She\'s well."',
-          say: '"Mum says hello. Hester. She\'s still at the market. She\'s well."'
+          text: dlg('lines.mum-says-hello-hester-shes'),
+          say: dlg('lines.mum-says-hello-hester-shes-2')
         },
         {
           id: 'shells',
-          text: 'Point to the jar of shells on her shelf',
-          say:
-            P +
-            ' points to the jar of shells on the shelf. "You were bringing those for me. I\'ve come for them."'
+          text: dlg('lines.point-to-the-jar-of'),
+          say: dlg('lines.points-to-the-jar-of', { partner: P })
         }
       ],
       wrong: [
         {
           id: 'back',
-          text: '"We\'ll find a way to bring you back."',
-          say: '"We\'ll bring you back, Clem. We\'ll find a way."'
+          text: dlg('lines.well-find-a-way-to'),
+          say: dlg('lines.well-bring-you-back-clem')
         },
         {
           id: 'reweave',
-          text: '"There\'s a spell, the Reweaving. It could undo this."',
-          say: '"There\'s a spell that could undo it. The Reweaving."'
+          text: dlg('lines.theres-a-spell-the-reweaving'),
+          say: dlg('lines.theres-a-spell-that-could')
         },
         {
           id: 'home',
-          text: '"Come home with us. Now. Please."',
-          say: '"Come home with us. Please. Right now."'
+          text: dlg('lines.come-home-with-us-now'),
+          say: dlg('lines.come-home-with-us-please')
         },
         {
           id: 'ashgrove',
-          text: '"Dr Ashgrove said you could all come back."',
-          say: '"Dr Ashgrove said you could all be brought back."'
+          text: dlg('lines.dr-ashgrove-said-you-could'),
+          say: dlg('lines.dr-ashgrove-said-you-could-2')
         }
       ]
     };
@@ -519,11 +464,7 @@
     if (!withThem(api)) {
       api.dialog(
         "Clemency's Echo",
-        "A girl made of water sits at the supper table with her hands in her lap, waiting. She doesn't look at you. This is for " +
-          pn(api) +
-          ' to do. Bring ' +
-          him(api) +
-          '.'
+        dlg('clemTalk.a-girl-made-of-water', { partner: pn(api), him: him(api) })
       );
       return true;
     }
@@ -532,14 +473,11 @@
       wrong = shuffle(L.wrong.slice());
     const st = { round: 0, good: 0, bad: 0, lamp: !!c.lamp, forgave: false };
     const P = pn(api);
-    const intro =
-      "Water laps at the windowsills. The table is laid for five; at the end of it sits a girl made of water in a gown of water, her hair a slow ripple, her hands in her lap. She is waiting for supper. She doesn't look up." +
-      (st.lamp ? " You set the Lamplighter's little light on the table. It glows steadily." : '') +
-      ' ' +
-      P +
-      ' sits down opposite her. "Help me," ' +
-      he(api) +
-      ' whispers. "What do I say?"';
+    const intro = dlg('clemTalk.water-laps-at-the-windowsills', {
+      either: st.lamp ? ' ' + dlg('clemTalk.you-set-the-lamplighters-little') : '',
+      partner: P,
+      he: he(api)
+    });
     const round = text => {
       if (st.round >= 3) return finish();
       const opts = shuffle([
@@ -549,7 +487,7 @@
       ]);
       api.dialog(
         "Clemency's Echo",
-        text + '\n\n<i>' + ['First', 'Then', 'Last'][st.round] + ': what should ' + P + ' say?</i>',
+        dlg('clemTalk.what-should-say', { text, x: ['First', 'Then', 'Last'][st.round], partner: P }),
         opts.map(o => ({
           label: o.text,
           fn: () => {
@@ -562,20 +500,16 @@
                 o.say +
                 ' ' +
                 [
-                  "The girl's head turns, a little. The ripple in her hair slows.",
-                  'Something in her face settles, the way a pond settles. She is looking at ' + P + ' now.',
-                  'She reaches across the table, and her fingers are cold and wet on ' + P + "'s hand."
+                  dlg('clemTalk.the-girls-head-turns-a'),
+                  dlg('clemTalk.something-in-her-face-settles', { partner: P }),
+                  dlg('clemTalk.she-reaches-across-the-table', { partner: P })
                 ][Math.min(st.good - 1, 2)];
             } else if (st.lamp && !st.forgave) {
               st.forgave = true;
-              after =
-                o.say +
-                ' The girl flinches and the water at the sills rises, but the little light on the table burns steadily, and she watches it, and the water goes still again.';
+              after = dlg('clemTalk.the-girl-flinches-and-the', { o: o.say });
             } else {
               st.bad++;
-              after =
-                o.say +
-                ' The girl flinches as if struck. The water at the windowsills rises and slops over onto the floor.';
+              after = dlg('clemTalk.the-girl-flinches-as-if', { o: o.say });
             }
             if (st.bad >= 2) return panic(after);
             round(after);
@@ -585,41 +519,28 @@
     };
     const finish = () => (st.good >= 2 ? known() : panic(''));
     const known = () => {
-      api.dialog(
-        "Clemency's Echo",
-        'For a long moment nobody moves. Then the girl made of water says one word, in a voice like a tap left running in another room: "Minnow."\n\n' +
-          P +
-          " makes a sound that isn't quite a laugh. \"Yeah. It's me.\"\n\n\"Home by six,\" Clemency says. She looks round at the flooded room, at the landlady's Echo ladling nothing, and something in her face understands. She can't stay. She can't come home. But she puts her wet hand flat on " +
-          P +
-          "'s chest, over " +
-          his(api) +
-          ' heart, and the water there is warm. "Call," she says. "I\'ll come."\n\nThen she is only water on a chair, and the jar of shells is on the table in front of ' +
-          P +
-          ', and the room is very quiet.',
-        [
-          {
-            label: 'Sit with ' + him(api) + ' a while',
-            fn: () => {
-              c.stage = 5;
-              api.questSig('partner', 'clemency');
-              api.deed('clemency');
-              api.regardBy('partner', 2);
-              api.toast(P + " has learnt Clemency's Tide. Take the shells home to Hester, in Hollowmere.");
-              api.save();
-            }
+      api.dialog("Clemency's Echo", dlg('clemTalk.for-a-long-moment-nobody', { partner: P, his: his(api) }), [
+        {
+          label: dlg('clemTalk.sit-with-a-while', { him: him(api) }),
+          fn: () => {
+            c.stage = 5;
+            api.questSig('partner', 'clemency');
+            api.deed('clemency');
+            api.regardBy('partner', 2);
+            api.toast(dlg('clemTalk.has-learnt-clemencys-tide-take', { partner: P }));
+            api.save();
           }
-        ]
-      );
+        }
+      ]);
     };
     const panic = after => {
       c.tries = (c.tries || 0) + 1;
       api.dialog(
         "Clemency's Echo",
-        (after ? after + '\n\n' : '') +
-          "The girl stands up so fast the chair goes over, and the water comes in through the windows all at once. She is screaming without any sound. The landlady's Echo turns from the hearth.",
+        dlg('clemTalk.the-girl-stands-up-so', { either: after ? after + '\n\n' : '' }),
         [
           {
-            label: 'Hold your ground',
+            label: dlg('clemTalk.hold-your-ground'),
             fn: () =>
               api.battle({
                 title: 'The Flood at Pennywater Row',
@@ -631,19 +552,9 @@
                 ],
                 text: {
                   winTitle: 'The Water Goes Down',
-                  win:
-                    'The flood drains away through the floorboards. Clemency is gone, only a wet chair and the smell of the river. ' +
-                    P +
-                    ' rights the chair and sits on it. "Tomorrow," ' +
-                    he(api) +
-                    ' says. "Dusk. I\'ll get it right."',
+                  win: dlg('clemTalk.the-flood-drains-away-through', { partner: P, he: he(api) }),
                   loseTitle: 'Swept Out',
-                  lose:
-                    'You come to on the step outside, soaked through, with ' +
-                    P +
-                    ' beside you. The house is quiet again. "Tomorrow," ' +
-                    he(api) +
-                    ' says. "I\'ll get it right."'
+                  lose: dlg('clemTalk.you-come-to-on-the', { partner: P, he: he(api) })
                 },
                 onWin: () => {
                   c.missed = api.elapsed();
@@ -675,11 +586,11 @@
       const b = api.npcPos('hm_pies'),
         at = api.streetNear(b ? b.x + 2.2 * T : 21 * T, b ? b.y : 19.5 * T);
       api.addNpc({ role: 'hm_hester', x: at.x, y: at.y });
-      if (c.stage === 1 || c.stage === 5) api.showWay({ x: at.x, y: at.y, label: 'Hester Ashby' });
+      if (c.stage === 1 || c.stage === 5) api.showWay({ x: at.x, y: at.y, label: dlg('onMap.hester-ashby') });
     }
     if (id === 'drowned_quarter' && c.stage === 4) {
       const d = lodgingDoor(api);
-      if (d) api.showWay({ x: d.x, y: d.y, label: "Mrs Ottery's Lodgings" });
+      if (d) api.showWay({ x: d.x, y: d.y, label: dlg('onMap.mrs-otterys-lodgings') });
     }
   }
 
@@ -689,19 +600,16 @@
       P = pn(api);
     const line = [
       '',
-      'The Slow Way: go with ' + P + ' to find their mum, Hester Ashby, at Hollowmere market.',
-      'The Slow Way: ask after Clemency Ashby in the Collegium Library, in Corvanthe.',
-      'The Slow Way: at dusk (19:00 to 20:30) Clemency walks home from Wallside into the Drowned Quarter. Follow her, not too close, with ' +
-        P +
-        '.',
-      "The Slow Way: Mrs Ottery's lodgings on Pennywater Row, after dark, with " +
-        P +
-        '. Help ' +
-        him(api) +
-        ' say the right things.' +
-        (c.lamp ? " You carry the Lamplighter's light." : ''),
-      'The Slow Way: take the jar of shells home to Hester, in Hollowmere.',
-      'The Slow Way: done. Clemency comes when ' + P + ' calls.'
+      dlg('journal.the-slow-way-go-with', { partner: P }),
+      dlg('journal.the-slow-way-ask-after'),
+      dlg('journal.the-slow-way-at-dusk', { partner: P }),
+      dlg('journal.the-slow-way-mrs-otterys', {
+        partner: P,
+        him: him(api),
+        either: c.lamp ? ' ' + dlg('journal.you-carry-the-lamplighters-light') : ''
+      }),
+      dlg('journal.the-slow-way-take-the'),
+      dlg('journal.the-slow-way-done-clemency', { partner: P })
     ][c.stage];
     return line || '';
   }

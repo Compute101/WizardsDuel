@@ -6989,3 +6989,12 @@ body.fb-on #puzzle-screen.active {
 #arena-overlay .ar-empty {
   color: #b08868;
 }
+
+/* the dialogue files wouldn't load (js/dialogue.js): over everything, the splash too */
+.dialogue-failed {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 100000;
+}
