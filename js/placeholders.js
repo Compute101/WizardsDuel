@@ -1053,7 +1053,11 @@
         'a rough granite rock face (the Topstone), five variants (…1 to …5)',
         'boulders and rock spires'
       ],
-      ['dvFaceBasalt1', 'a rough basalt rock face (the Ironroots), five variants', 'boulders and rock spires'],
+      [
+        'dvFaceBasalt1',
+        'a rough basalt rock face (the Ironroots), five variants',
+        'boulders and rock spires'
+      ],
       [
         'dvFaceQuartz1',
         'a quartz-shot rock face (the Glimmerdark), five variants',
