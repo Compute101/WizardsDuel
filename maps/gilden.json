@@ -21,8 +21,8 @@
   "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
   "GDDDDDDDDDDDGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
   "GPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPGGG",
-  "GPPPPPPPPPPPGGGGGGPPGGGGGGGPPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGRRGGGG",
-  "GGGRRRGGGGGGGGGGGGPPGGGGGGGPPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGRRGGGG",
+  "GPPPPPPPPPPPGGGGGPPGGGGGGGGPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGGRRGGGG",
+  "GGGRRRGGGGGGGGGGGPPGGGGGGGGPGGGGGGGGGPPGGGGGGGGPPGGGGGGGGGRRGGGG",
   "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGG",
   "GGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGG",
   "GGGRRRGGGGGGGGGGRGGGGGGGGGGGGGGRRGGGGGGGGGGGRGGGGGGGGGGGGGRRGGGG",
@@ -69,16 +69,32 @@
  ],
  "objects": [
   ["palace_sand",1152,614.4,{"lore":"ashcombe"}],
+  ["railing",997.2,758.4,{"lore":"railings"}],
+  ["bannerAshcombe",1072,688,{"lore":"bravo"}],
+  ["railing",1306.8,758.4,{"lore":"railings"}],
+  ["bannerAshcombe",1232,688,{"lore":"bravo"}],
   ["flowerbush",972.8,409.6],
   ["tree",1382.4,435.2],
   ["palaceShut",1760,614.4,{"lore":"vellacourt"}],
+  ["railing",1617.8,758.4,{"lore":"railings"}],
+  ["railing",1902.2,758.4,{"lore":"railings"}],
+  ["railGate",1760,759.7,{"lore":"vellGate"}],
+  ["bannerVellacourt",1638.4,774.4,{"lore":"vellBanner"}],
   ["bush",1612.8,409.6],
   ["tree",1894.4,435.2],
   ["tree",1651.2,550.4],
   ["palace",2432,614.4,{"lore":"varenne"}],
+  ["railing",2277.2,758.4,{"lore":"railings"}],
+  ["bannerVarenne",2352,688,{"lore":"bravo"}],
+  ["railing",2586.8,758.4,{"lore":"railings"}],
+  ["bannerVarenne",2512,688,{"lore":"bravo"}],
   ["flowerbush",2252.8,409.6],
   ["flowerbush",2662.4,435.2],
-  ["palace_rose",3097.6,614.4,{"lore":"quarrender"}],
+  ["palace_rose",3072,614.4,{"lore":"quarrender"}],
+  ["railing",2917.2,758.4,{"lore":"railings"}],
+  ["bannerQuarrender",2992,688,{"lore":"bravo"}],
+  ["railing",3226.8,758.4,{"lore":"railings"}],
+  ["bannerQuarrender",3152,688,{"lore":"bravo"}],
   ["tree",2956.8,409.6],
   ["flowerbush",3238.4,435.2],
   ["exchange",2048,1209.6,{"lore":"exchange"}],
@@ -88,14 +104,16 @@
   ["stallCloth",1856,1376,{"lore":"stallCloth"}],
   ["stallCharms",1856,1532.8,{"lore":"stallCharms"}],
   ["stallBakery",2265.6,1532.8,{"lore":"stallBakery"}],
+  ["gdWell",2278.4,1369.6,{"lore":"well"}],
   ["oreGate",288,153.6,{"lore":"oregate"}],
   ["charterhouse",550.4,332.8,{"lore":"charterhouse"}],
   ["wagon",140.8,537.6,{"lore":"wagons"}],
   ["wagon",614.4,550.4,{"lore":"wagons"}],
   ["stallTools",121.6,320,{"lore":"stallTools"}],
   ["cart",396.8,601.6,{"lore":"wagons"}],
-  ["cart",652.8,652.8,{"lore":"ore"}],
-  ["cart",121.6,665.6,{"lore":"ore"}],
+  ["charterBoard",422.4,454.4,{"lore":"charters"}],
+  ["oreWagon",665.6,684.8,{"lore":"ore"}],
+  ["oreWagon",108.8,672,{"lore":"ore"}],
   ["sacks",294.4,627.2],
   ["barrel2",512,633.6],
   ["crateForge",665.6,204.8,{"lore":"cargo"}],
@@ -106,6 +124,9 @@
   ["crateStand",3635.2,601.6,{"lore":"skyport"}],
   ["sacks",3814.4,614.4,{"lore":"skyport"}],
   ["barrel2",3558.4,627.2,{"lore":"skyport"}],
+  ["windKite",3468.8,345.6,{"lore":"kites"}],
+  ["windKiteBlue",3648,236.8,{"lore":"kites"}],
+  ["windGauge",3827.2,230.4,{"lore":"windGauge"}],
   ["customsHouse",2214.4,2361.6,{"lore":"customs"}],
   ["seaGodStatue",2425.6,2297.6,{"lore":"seaGod"}],
   ["gdFishStall",1254.4,2137.6,{"lore":"fishmarket"}],
@@ -137,6 +158,8 @@
   ["crate5",3296,2726.4,{"lore":"cargo"}],
   ["pierPiles",3315.2,2854.4,{"lore":"pier"}],
   ["stallLamps",2969.6,2508.8,{"lore":"stallLamps"}],
+  ["quintBox",1894.4,2508.8,{"lore":"quint"}],
+  ["halberdStand",1984,2502.4,{"lore":"halberds"}],
   ["herringBarrels",96,2477.2,{"lore":"quay"}],
   ["crate3",208.7,2434.4,{"lore":"cargo"}],
   ["barrel",402.6,2464.1,{"lore":"cargo"}],
@@ -149,7 +172,6 @@
   ["ropeCoils",1581,2475.4,{"lore":"quay"}],
   ["ropeCoils",1734.3,2519.1,{"lore":"quay"}],
   ["crateScale",1909.7,2480.5,{"lore":"cargo"}],
-  ["netRack",2032.9,2495.6,{"lore":"nets"}],
   ["gdAnchor",2429.2,2492.8,{"lore":"quay"}],
   ["crate3",2541.8,2433.8,{"lore":"cargo"}],
   ["bollard",2732.7,2553.6,{"lore":"quay"}],
@@ -159,7 +181,6 @@
   ["barrel",3339.2,2497.3,{"lore":"cargo"}],
   ["crate2",3553.6,2446.3,{"lore":"cargo"}],
   ["crate1",3730.5,2485.8,{"lore":"cargo"}],
-  ["crateScale",1932.8,2508.8,{"lore":"quint"}],
   ["slipHull",268.8,2316.8,{"lore":"shipyard"}],
   ["timberStack",128,2105.6,{"lore":"shipyard"}],
   ["tarBarrels",422.4,2099.2,{"lore":"shipyard"}],
@@ -174,6 +195,7 @@
   ["harbourLight",3724.8,3046.4,{"lore":"harbourLight"}],
   ["bollard",3763.2,2649.6,{"lore":"quay"}],
   ["bollard",3763.2,2828.8,{"lore":"quay"}],
+  ["moleFigurehead",3641.6,2777.6,{"lore":"figurehead"}],
   ["lamppost",211.2,2384,{"lore":"lamp"}],
   ["lamppost",659.2,2384,{"lore":"lamp"}],
   ["lamppost",1107.2,2384,{"lore":"lamp"}],
@@ -189,6 +211,7 @@
   ["countingHouse",896,1532,{"lore":"counting"}],
   ["countingHouse",2624,1532,{"lore":"counting"}],
   ["narrowsOffice",2752,2364,{"lore":"shipping"}],
+  ["sailingsSlate",2800,2383.2,{"lore":"slate"}],
   ["gdHouse4",2096.4,764],
   ["gdHouse5",699.5,1148],
   ["gdHouse4",830.8,1148],
@@ -391,7 +414,6 @@
   ["bush",864.8,1714.6],
   ["flowerbush",2128.6,646.4],
   ["tree",1456.1,534.8],
-  ["tree",2263.8,746.3],
   ["tree",1494,1784.7],
   ["flowerbush",1044,1819.6],
   ["tree",1434.2,998.3],
@@ -522,7 +544,7 @@
   ],
   "well": [
    "A Well",
-   "The water is good. The bucket costs a copper. The copper goes to House Ashcombe, who dug it."
+   "The water is good. The bucket costs a penny, in the brass box on the rim. The penny goes to House Ashcombe, who dug it."
   ],
   "lamp": [
    "A Lantern Post",
@@ -555,6 +577,18 @@
   "bravo": [
    "A House Banner",
    "Silk, in the house's colours. In Gilden you can tell who a man works for by the colour of his sash, and who he used to work for by the colour of the bruise."
+  ],
+  "vellBanner": [
+   "A Bare Pole",
+   "What's left of a gold banner, torn off short. The mark on it was a coin with a face; somebody has picked at the stitches until the face is nobody's. The pole is polished, though. Somebody still does that."
+  ],
+  "vellGate": [
+   "The Vellacourt Gate",
+   "Shut, and locked on the inside. The hinges have been oiled lately, and the gravel behind it is raked. Whoever keeps this house in ruins is keeping it very carefully."
+  ],
+  "railings": [
+   "Palace Railings",
+   "Black iron and gilt spear-heads, chest high: enough to keep the city out, and low enough for the city to see what it is being kept out of."
   ],
   "oregate": [
    "The Ore Gate",
@@ -595,6 +629,22 @@
   "kites": [
    "Wind Kites",
    "The gnomes fly them from the mast to read the wind before a ship comes in. Children chase their shadows across the paving."
+  ],
+  "windGauge": [
+   "The Wind Gauge",
+   "Spinning brass cups, an arrow and a little propeller. The gnomes read it every quarter of an hour and write the number down. Ask what the number means and they look at you with great kindness."
+  ],
+  "figurehead": [
+   "The Queen of the Narrows",
+   "The figurehead of the first ship ever to come home rich to Gilden, painted and gilded every spring at the harbour's expense. The brass plaque gives the ship, the captain and the value of the cargo. Only the last is polished."
+  ],
+  "slate": [
+   "The Sailings Slate",
+   "Chalked fresh each tide: Halemouth (no magic aboard), Brassmouth, Varrow, \"and further, for a price\". The prices are chalked too, and have been rubbed out and put up twice today."
+  ],
+  "halberds": [
+   "Halberds",
+   "Oiled, sharp and within reach. The men who guard the strongbox take it in turns to eat."
   ],
   "shipSide": [
    "The Gull's Purse",
@@ -716,7 +766,7 @@
   },
   {
    "role": "gd_ashcombe",
-   "x": 1254.4,
+   "x": 1280,
    "y": 697.6
   },
   {
@@ -726,12 +776,12 @@
   },
   {
    "role": "gd_varmagus",
-   "x": 2624,
+   "x": 2636.8,
    "y": 672
   },
   {
    "role": "gd_quarmagus",
-   "x": 3014.4,
+   "x": 2956.8,
    "y": 684.8,
    "scale": 0.6
   },
@@ -752,7 +802,7 @@
   },
   {
    "role": "gd_varenne",
-   "x": 2534.4,
+   "x": 2560,
    "y": 697.6
   },
   {

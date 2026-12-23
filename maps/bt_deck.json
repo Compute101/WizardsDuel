@@ -4,7 +4,7 @@
  "cols": 32,
  "rows": 22,
  "seed": 7106,
- "flow": "E",
+ "flow": "S",
  "fx": null,
  "haze": null,
  "palette": null,
@@ -18,15 +18,15 @@
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKKKKKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWKKKKKKKKKKKWW",
-  "WWKKKKKKKKKKKKKKWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -35,21 +35,23 @@
   "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
  ],
  "objects": [
-  ["crate4",562.7,927.5,{"lore":"cargo"}],
-  ["crate2",676.4,592.3,{"lore":"cargo"}],
-  ["crate1",231.9,671.9,{"lore":"cargo"}],
-  ["barrel",407.3,559.7,{"lore":"cargo"}],
-  ["barrel",432.2,684.3,{"lore":"cargo"}],
-  ["nets",758.6,915.7,{"lore":"cargo"}],
-  ["barrel",264.6,818.9,{"lore":"cargo"}],
-  ["tarBarrels",825,578.9,{"lore":"cargo"}],
-  ["crate1",761.3,720.5,{"lore":"cargo"}],
-  ["nets",1457.8,666.1,{"lore":"cargo"}],
-  ["crate2",1482.7,827.5,{"lore":"cargo"}],
-  ["crate2",1478.6,728.6,{"lore":"cargo"}],
-  ["barrel",1568.9,755,{"lore":"cargo"}],
-  ["crate2",1672.5,622.2,{"lore":"cargo"}],
-  ["sacks",1702.7,863.8,{"lore":"cargo"}]
+  ["deckMerchant",1055,651,{"scale":1,"decal":1}],
+  ["deckRaider",1088.5,1047,{"scale":1,"decal":1}],
+  ["deckMast1",1076.5,518,{"lore":"mast","scale":1}],
+  ["deckMast2",1384.5,502,{"lore":"mast","scale":1}],
+  ["deckWheel",653.5,451,{"lore":"helm","scale":1}],
+  ["deckMast3",1085.5,848,{"lore":"mast","scale":1}],
+  ["deckBarrels",937,838,{"lore":"cargo","scale":1}],
+  ["grapple1",768,679,{"scale":0.56,"decal":1}],
+  ["grapple2",1023,679,{"scale":0.56,"decal":1}],
+  ["grapple3",1293,679,{"scale":0.56,"decal":1}],
+  ["gangway",896,708,{"scale":1,"decal":1}],
+  ["gangway",1152,708,{"scale":1,"decal":1}],
+  ["fallenSpar",1453,664,{"scale":0.62,"decal":1}],
+  ["ropeSmoking",883,766,{"scale":0.36,"decal":1}],
+  ["seaChest",1443,450,{"lore":"cargo"}],
+  ["barrelSpilled",1355,794,{"lore":"cargo"}],
+  ["deckLantern",1168,350,{"lore":"cargo"}]
  ],
  "lore": {
   "road": [
@@ -80,6 +82,14 @@
    "A Crystal Seam",
    "Earth-quintessence grown through the rock, glowing faintly."
   ],
+  "mast": [
+   "A Mast",
+   "Thick as a man, and the only cover on the deck."
+  ],
+  "helm": [
+   "The Wheel",
+   "Lashed. Nobody is steering anything until this is settled."
+  ],
   "cargo": [
    "Cargo",
    "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."
@@ -87,18 +97,506 @@
  },
  "spawns": {
   "a": [
-   512,
-   736
+   864,
+   430
   ],
   "b": [
-   1600,
-   736
+   1312,
+   814
   ]
  },
  "exits": [],
  "blocks": [],
- "glows": [],
+ "glows": [
+  {
+   "x": 525,
+   "y": 554,
+   "r": 75,
+   "c": "255,205,110"
+  },
+  {
+   "x": 641,
+   "y": 569,
+   "r": 105,
+   "c": "255,205,110"
+  },
+  {
+   "x": 718,
+   "y": 816,
+   "r": 160,
+   "c": "255,140,60"
+  }
+ ],
  "echoes": [],
- "walk": [],
+ "walk": [
+  {
+   "x": 576,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 640,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1024,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 320,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1024,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1344,
+   "y": 384,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 576,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 640,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 448,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 512,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1024,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1344,
+   "y": 640,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1024,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1344,
+   "y": 704,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 640,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 704,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 768,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1344,
+   "y": 768,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 960,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1024,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1216,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1280,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1344,
+   "y": 832,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 832,
+   "y": 576,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 896,
+   "y": 576,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1088,
+   "y": 576,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "x": 1152,
+   "y": 576,
+   "w": 64,
+   "h": 64
+  }
+ ],
  "noStroll": 1
 }
