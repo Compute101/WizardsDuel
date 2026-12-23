@@ -91,6 +91,14 @@ pick which roster wizard steps into the sand; respect and purse are yours, not t
 The fighter numbers were left alone: one or two Xangar at any level barely trouble a wizard, and three at once
 are a real fight, so the ladder is tuned by levels and numbers of foes.
 
+## As built (the art)
+
+The user's art arrived in December 2026: all eight Xangar (`sprites/arena/source/`, cut by
+`python3 tools/cut_arena.py` into `sprites/arena/<id>.png` and `portraits/small/<id>.jpg`), the pit backdrop
+(`backgrounds/arena.jpg`, 1672×941, used for every Arena bout and as the `xg_*` fighters' `arena`) and the pit's
+tileset (`sprites/ruins/tileset51_source.png`, saved, not yet cut). Mother Lagg'virr and the blood-caller have
+sprites but no role on screen yet; the blood-caller still needs a fighter or wizard entry.
+
 ## Next
 
 1. Fighting on the battlescape (more than four seats, via `Explore.fightAway` on `bt_pit`).

@@ -650,6 +650,8 @@ counting-room when the palaces get rooms.
 
 ## 1m. The Arena: the Xangar fighting pit (Red Wallow?)
 
+**Delivered (December 2026):** all eight figures, the backdrop and sheet 51. Kept for reference.
+
 The **Xangar** (from the user's old game Elfhome, where their banner was red) are an older orc tribe pushed to the
 edges of the Tuskholds by the moderate Urth. They keep the old ways in the Mire: blood, glory, and a good fight,
 **fair and to the finish**, then share a drink with whoever's still standing. Not the Urth's neat ceremonial steel:

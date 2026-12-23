@@ -7079,3 +7079,12 @@ body.fb-on #puzzle-screen.active {
   color: #b08868;
   font-size: 12px;
 }
+#arena-overlay .ar-npc {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #a04030;
+  vertical-align: middle;
+  margin-right: 8px;
+  object-fit: cover;
+}

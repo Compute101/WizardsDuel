@@ -1005,7 +1005,7 @@
       file: 'sprites/arena/' + id + '.png',
       face: 'portraits/small/' + id + '.jpg',
       standIn,
-      usedBy: 'the Arena (js/arena.js); fighters not yet in fighters.json'
+      usedBy: 'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
       id: 'arena_pit',
@@ -1014,7 +1014,7 @@
       what: 'the Xangar fighting pit in the Mire at dusk (1672×941 JPEG)',
       file: 'backgrounds/arena.jpg',
       standIn: 'the ruins painting',
-      usedBy: 'js/arena.js (ARENA_BG)'
+      usedBy: "js/arena.js (liveBout's arena), the xg_* fighters' arena"
     },
     {
       id: 'sheet_arena',

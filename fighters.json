@@ -1350,11 +1350,11 @@
     "fighter": true,
     "explore": true,
     "pit": true,
-    "arena": "ruins",
+    "arena": "arena",
     "name": "XANGAR BRAWLER",
     "title": "Pit-Brawler of the Xangar",
     "trait": "brute",
-    "sprite": "sprites/forest/orc.png",
+    "sprite": "sprites/arena/xg_brawler.png",
     "spriteHeight": 1,
     "col": "#a04030",
     "hp": 36,
@@ -1368,17 +1368,17 @@
     ],
     "desc": "A Xangar pit-brawler, all scars and red war-paint, with iron-studded wraps on his fists. Brute: his Grapple lands in full, guard or no guard.",
     "spells": [],
-    "face": "portraits/small/orc.jpg"
+    "face": "portraits/small/xg_brawler.jpg"
   },
   "xg_berserker": {
     "fighter": true,
     "explore": true,
     "pit": true,
-    "arena": "ruins",
+    "arena": "arena",
     "name": "XANGAR BERSERKER",
     "title": "Blood-Berserker of the Xangar",
     "trait": "brute",
-    "sprite": "sprites/forest/orc_bigun.png",
+    "sprite": "sprites/arena/xg_berserker.png",
     "spriteHeight": 1.05,
     "col": "#b8322a",
     "hp": 40,
@@ -1392,17 +1392,17 @@
     ],
     "desc": "A Xangar berserker in mismatched trophy armour with an axe in each hand, roaring with joy. Brute: her Grapple lands in full, guard or no guard.",
     "spells": [],
-    "face": "portraits/small/orc_bigun.jpg"
+    "face": "portraits/small/xg_berserker.jpg"
   },
   "xg_gladiator": {
     "fighter": true,
     "explore": true,
     "pit": true,
-    "arena": "ruins",
+    "arena": "arena",
     "name": "XANGAR PIT-WARRIOR",
     "title": "Net and Trident",
     "trait": "reach",
-    "sprite": "sprites/frontline/tusk_spear.png",
+    "sprite": "sprites/arena/xg_gladiator.png",
     "spriteHeight": 1.05,
     "col": "#8a3a2a",
     "hp": 36,
@@ -1416,17 +1416,17 @@
     ],
     "desc": "A Xangar pit-warrior with a weighted net and an iron trident. Long Reach: a Grapple at him fails.",
     "spells": [],
-    "face": "portraits/small/tusk_spear.jpg"
+    "face": "portraits/small/xg_gladiator.jpg"
   },
   "xg_champion": {
     "fighter": true,
     "explore": true,
     "pit": true,
-    "arena": "ruins",
+    "arena": "arena",
     "name": "HAXX'RIKK'XARR",
     "title": "The Red Tusk, Champion of the Pit",
     "trait": "brute",
-    "sprite": "sprites/forest/orc_warboss.png",
+    "sprite": "sprites/arena/xg_champion.png",
     "spriteHeight": 1.2,
     "col": "#c0302a",
     "hp": 64,
@@ -1440,6 +1440,6 @@
     ],
     "desc": "Champion of the Xangar pit, in trophy armour from every champion he has beaten, a notched great cleaver-axe on his shoulder. Brute: his Grapple lands in full, guard or no guard.",
     "spells": [],
-    "face": "portraits/small/orc_warboss.jpg"
+    "face": "portraits/small/xg_champion.jpg"
   }
 }

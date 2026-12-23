@@ -117,6 +117,7 @@ const Arena = (() => {
       allies: sides.A.slice(1).map(toFoe),
       spar: true,
       text,
+      arena: 'arena',
       onEnd: won => {
         stopWatch();
         aiDifficulty = aiWas;
@@ -615,8 +616,8 @@ const Arena = (() => {
       `<span>Purse <b>${typeof Money !== 'undefined' ? Money.html(pit.purse) : pit.purse + 'd'}</b></span>` +
       `<span>Respect <b>${pit.respect}</b> · ${tierOf(pit.respect)}${pit.champ ? ' · 🐗 Tusk-Friend' : ''}</span></div>` +
       `<div class="ar-msg ok" id="ar-pitmsg">${esc(pit.msg || '')}</div>` +
-      `<div class="ar-cols"><div class="ar-col"><h3>The respect ladder <small>Tugg'rurr the Pit-Mother</small></h3>` +
-      `${ladderHtml()}</div><div class="ar-col"><h3>The book <small>Yuxx'pukk · day ${pit.day}</small></h3>` +
+      `<div class="ar-cols"><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_pitboss.jpg" alt="">The respect ladder <small>Tugg'rurr the Pit-Mother</small></h3>` +
+      `${ladderHtml()}</div><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_bookie.jpg" alt="">The book <small>Yuxx'pukk · day ${pit.day}</small></h3>` +
       (pit.card ? pit.card.map(boutHtml).join('') : '<p class="ar-empty">No bouts on the slate.</p>') +
       `<button class="ar-go" data-newcard${pitBusy ? ' disabled' : ''}>${pit.card ? 'Next card' : 'See the card'}</button>` +
       `<p class="ar-rec">Bouts ${rec.won} won, ${rec.lost} lost · bets ${rec.betsWon} won, ${rec.betsLost} lost · ` +
