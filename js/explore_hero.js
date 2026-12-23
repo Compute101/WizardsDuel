@@ -858,7 +858,7 @@
           d = await def(st);
         if (n !== drawn) return;
         const img = await loadImg(d.sprite);
-        if (n !== drawn) return;
+        if (n !== drawn || !document.body.contains(cv)) return; // Begin or Cancel may have closed it meanwhile
         shown = { img, d, el: ELEMS.find(e => e.id === st.elem) };
         if (!anim) anim = requestAnimationFrame(frame);
         $('.hc-who').textContent = (st.name || '?') + ', ' + d.title;

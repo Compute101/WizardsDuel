@@ -161,7 +161,7 @@ window.LoadBar = (function () {
   function next(est) {
     if (!on) return;
     if (cur < stages.length - 1) cur++;
-    else stages.push({ est: 1, items: [] }), (cur = stages.length - 1);
+    else (stages.push({ est: 1, items: [] }), (cur = stages.length - 1));
     if (est != null) stages[cur].est = Math.max(1, est);
   }
   // the work's done: run the bar to the end, quickly
