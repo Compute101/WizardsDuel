@@ -226,81 +226,109 @@ module.exports = function battleMap(rects, which) {
     m.objs.forEach(o => !o.lore && (o.lore = 'rock'));
   } else if (which === 'bt_deck') {
     m.fill(0, 0, cols - 1, rows - 1, 'W');
-    // The two decks are flat art laid on the water (decals), and `walk` says which tiles of them you can stand
-    // on. Everything here is in the sheet's own pixels (tileset50_source.png), 50 to a tile: `at` puts the
-    // Kittiwake's on the map, `rd` the raider's, moved over and up until she lies two tiles off, rail to rail.
-    const PX = 50,
-      SC = T / PX,
-      OX = 200,
-      OY = 101; // the first row of deck starts at y 99 on the sheet, row 4 on the map
-    const at = (x, y) => [(x + OX) * SC, (y + OY) * SC],
-      rd = (x, y) => at(x + 50, y - 70);
+    // The two decks are flat art laid on the water (decals) at the sheet's own size (tileset50_source.png): any
+    // bigger and the wheel and the barrels dwarf the crew. Everything here is in the sheet's pixels: `at` puts the
+    // Kittiwake's on the map, `rd` the raider's, moved over and up until she lies hard against her.
+    const OX = 433,
+      OY = 224,
+      RX = 50,
+      RY = -98;
+    const at = (x, y) => [x + OX, y + OY],
+      rd = (x, y) => at(x + RX, y + RY);
     // a piece cut from sheet box [x0, y0, x1, y1], put back exactly where it was drawn
     const lay = (k, f, [x0, , x1, y1], o) =>
-      m.place(k, ...f((x0 + x1) / 2, y1), Object.assign({ scale: SC }, o));
-    // n columns of deck from the tile at sheet x, on deck row r (0–4 the Kittiwake, 5–6 between, 7–11 the raider)
-    const deck = (r, x, n = 1) => m.walk.push({ x: (x + OX) * SC, y: (4 + r) * T, w: n * T, h: T });
+      m.place(k, ...f((x0 + x1) / 2, y1), Object.assign({ scale: 1 }, o));
     lay('deckMerchant', at, [21, 7, 1223, 427], { decal: true });
     lay('deckRaider', rd, [19, 464, 1192, 921], { decal: true });
-    // the Kittiwake: the quarterdeck, its two stairs, then the main deck round the masts, hatch and cargo
-    for (const r of [0, 1, 2]) deck(r, 150, 3);
-    deck(0, 300, 2);
-    deck(3, 250, 3);
-    deck(4, 350);
-    deck(0, 500, 6);
-    deck(0, 900, 2);
-    deck(1, 350, 14);
-    deck(2, 350, 5);
-    deck(2, 700, 4);
-    deck(2, 1000);
-    deck(3, 400, 4);
-    deck(3, 700, 2);
-    deck(3, 900, 3);
-    deck(4, 400, 3);
-    deck(4, 650, 3);
-    // the raider: over the rowers' benches, round the mast and the barrels, up to the fire at the stern
-    deck(7, 350, 11);
-    deck(8, 250, 14);
-    deck(9, 250, 3);
-    deck(9, 500);
-    deck(9, 650, 6);
-    deck(10, 250, 3);
-    deck(10, 500);
-    deck(10, 650, 6);
-    deck(11, 400, 10);
+    // where you can stand: a tile counts if a fighter's feet there land on a `floor` (a polygon) and clear of
+    // everything `up` on the deck (boxes [x0, y0, x1, y1])
+    const SHIPS = [
+      {
+        dx: 0,
+        dy: 0,
+        floor: [
+          [130, 110, 290, 110, 290, 275, 130, 275], // the quarterdeck
+          [285, 105, 385, 105, 385, 205, 285, 205], // its two stairs
+          [285, 262, 385, 262, 385, 355, 285, 355],
+          [355, 132, 910, 132, 1000, 170, 1000, 310, 960, 330, 900, 345, 355, 345] // the main deck
+        ],
+        up: [
+          [196, 195, 246, 226], // the wheel
+          [435, 130, 472, 165], // the bell
+          [598, 215, 690, 292], // the masts
+          [916, 215, 988, 278],
+          [828, 125, 908, 180], // barrels, crate, chest
+          [820, 290, 905, 342],
+          [568, 320, 642, 357]
+        ]
+      },
+      {
+        dx: RX,
+        dy: RY,
+        floor: [
+          [178, 590, 300, 590, 300, 740, 178, 740], // the stern, by the fire
+          [300, 552, 900, 552, 940, 590, 940, 720, 880, 765, 360, 765, 300, 700]
+        ],
+        up: [
+          [565, 655, 640, 720], // the mast
+          [415, 670, 492, 712], // barrels
+          [198, 555, 262, 636], // spears
+          [205, 690, 264, 742] // the brazier
+        ]
+      }
+    ];
+    const inside = (P, x, y) => {
+      let c = false;
+      for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2)
+        if (P[i + 1] > y !== P[j + 1] > y)
+          if (x < ((P[j] - P[i]) * (y - P[i + 1])) / (P[j + 1] - P[i + 1]) + P[i]) c = !c;
+      return c;
+    };
+    const FEET = 0.72, // how far down a tile a fighter's feet are (js/field_battle.js, feet)
+      BODY = 14; // half a fighter's width at the feet
+    const stand = (tx, ty) => m.walk.push({ x: tx * T, y: ty * T, w: T, h: T });
+    for (let ty = 0; ty < rows; ty++)
+      for (let tx = 0; tx < cols; tx++)
+        for (const s of SHIPS) {
+          const x = (tx + 0.5) * T - OX - s.dx,
+            y = (ty + FEET) * T - OY - s.dy;
+          if (!s.floor.some(p => inside(p, x, y))) continue;
+          if (s.up.some(b => x > b[0] - BODY && x < b[2] + BODY && y > b[1] && y < b[3])) continue;
+          stand(tx, ty);
+        }
     // what stands up on the decks, drawn again over whoever's behind it
     lay('deckMast1', at, [590, 114, 697, 294], { lore: 'mast' });
     lay('deckMast2', at, [911, 147, 992, 278], { lore: 'mast' });
     lay('deckWheel', at, [170, 106, 271, 227], { lore: 'helm' });
     lay('deckMast3', rd, [557, 494, 648, 722], { lore: 'mast' });
     lay('deckBarrels', rd, [413, 646, 495, 712], { lore: 'cargo' });
-    // the Varg's hooks over the Kittiwake's rail, and two gangways across
+    // the Varg's hooks over the Kittiwake's rail, and two gangways across, two tiles wide
     for (const [k, x] of [
-      ['grapple1', 400],
-      ['grapple2', 625],
+      ['grapple1', 335],
+      ['grapple2', 590],
       ['grapple3', 860]
     ])
-      m.place(k, ...at(x, 462), { decal: true, scale: 0.72 });
-    for (const x of [450, 700]) {
-      m.place('gangway', ...at(x + 48, 474), { decal: true, scale: 1.05 });
-      deck(5, x, 2);
-      deck(6, x, 2);
+      m.place(k, ...at(x, 455), { decal: true, scale: 0.56 });
+    for (const tx of [13, 17]) {
+      m.place('gangway', (tx + 1) * T, at(0, 484)[1], { decal: true, scale: 1 });
+      stand(tx, 9);
+      stand(tx + 1, 9);
     }
     // the fight's wreckage, and what the crews left lying
-    m.place('fallenSpar', ...at(1010, 462), { decal: true, scale: 0.8 });
-    m.place('ropeSmoking', ...rd(390, 632), { decal: true, scale: 0.42 });
-    m.place('seaChest', ...at(1027, 226), { lore: 'cargo' });
+    m.place('fallenSpar', ...at(1020, 440), { decal: true, scale: 0.62 });
+    m.place('ropeSmoking', ...rd(400, 640), { decal: true, scale: 0.36 });
+    m.place('seaChest', ...at(1010, 226), { lore: 'cargo' });
     m.place('barrelSpilled', ...rd(872, 668), { lore: 'cargo' });
     m.place('deckLantern', ...at(735, 126), { lore: 'cargo' });
     m.glows.push(
       ...[
-        [at(92, 330), 90, '255,205,110'],
-        [at(208, 345), 130, '255,205,110'], // the stern cabin's windows
-        [rd(235, 690), 190, '255,140,60'] // the raider's brazier
+        [at(92, 330), 75, '255,205,110'],
+        [at(208, 345), 105, '255,205,110'], // the stern cabin's windows
+        [rd(235, 690), 160, '255,140,60'] // the raider's brazier
       ].map(([[x, y], r, c]) => ({ x: Math.round(x), y: Math.round(y), r, c }))
     );
-    m.spawns.a = at(425, 217);
-    m.spawns.b = rd(775, 687);
+    m.spawns.a = at(431, 206);
+    m.spawns.b = rd(829, 688);
   }
   m.exits = [];
   return m;

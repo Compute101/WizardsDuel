@@ -424,9 +424,9 @@
     gdWell: 0.24,
     oreWagon: 0.25,
     // the ships' decks' loose pieces (sheet 50); the decks themselves are laid to the tile (tools/mapgen/battle.js)
-    seaChest: 0.42,
-    barrelSpilled: 0.42,
-    deckLantern: 0.6
+    seaChest: 0.33,
+    barrelSpilled: 0.33,
+    deckLantern: 0.47
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;

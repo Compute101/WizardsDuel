@@ -326,7 +326,7 @@ they stay on the battle screen. The notes below are kept in case that changes.
   `exploreBind` binds Echoes worn below half from the field battle too.
 - **The decks are the user's art** (sheet 50, `ruins50`, December 2026; Hollowmere's plank docks stood in before):
   the Kittiwake and a Varg raider laid whole on the water, broadside, two gangways and the Varg's grapples between
-  them. 119 tiles to stand on, all joined; the masts, the wheel and the loose cargo stop a shot. The raider's near oars are erased (pulled in).
+  them. About 80 tiles to stand on, four rows a ship, all joined; the masts, the wheel and the loose cargo stop a shot. The raider's near oars are erased (pulled in).
 - **Not done:** the Delve's fight on its own layer (a second host for `FieldBattle`), and the forest band coming
   in from the side it arrived from.
 - **Tests:** `node tools/qa/away.js` plays a guest boarding before any game is loaded (nothing saved, Explore
