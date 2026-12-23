@@ -374,6 +374,7 @@
     wrInn: 0.75,
     wrPub: 0.75,
     wrArch: 0.42,
+    wrStair: 0.34, // sheet 49: the college staircases' doorways
     wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,
@@ -528,6 +529,7 @@
     wrHouse: [{ w: 0.9, h: 0.3 }],
     wrBack: [{ w: 0.9, h: 66 }], // a fixed depth: a fraction of these tall backs reached into the street behind
     wrSide: [{ w: 0.85, h: 0.4 }],
+    wrStair: [{ w: 0.9, h: 18 }],
     wrOrrery: [{ w: 0.85, h: 0.3 }],
     wrBust: [{ w: 0.6, h: 0.15 }],
     wrMemorial: [{ w: 0.75, h: 0.2 }],
@@ -587,6 +589,31 @@
     tuskMarker: [{ w: 0.3, h: 0.1 }],
     spWarnStone: [{ w: 0.7, h: 0.15 }],
     spHoldDoor: [{ w: 1, h: 0.25 }],
+    // the walkable Delve (sheets 52 and 53): its walls and rock faces stand on tiles that block already
+    dvFace: [{ w: 0.9, h: 40 }],
+    dvWall: [{ w: 1, h: 40 }],
+    dvPillar: [{ w: 0.95, h: 26 }],
+    dvDoor: [
+      { ox: 0.11, w: 0.2, h: 14 },
+      { ox: 0.89, w: 0.2, h: 14 }
+    ],
+    dvDoorSide: [{ w: 1, h: 6 }],
+    dvDoorWoodSide: [{ w: 1, h: 6 }],
+    dvBed: [{ w: 0.9, h: 0.5 }],
+    dvBunk: [{ w: 1, h: 0.4 }],
+    dvTable: [{ w: 0.95, h: 0.5 }],
+    dvLongTable: [{ w: 0.92, h: 0.5 }],
+    dvMasonBench: [{ w: 0.95, h: 0.4 }],
+    dvSawbench: [{ w: 0.92, h: 0.35 }],
+    dvStill: [{ w: 0.95, h: 0.25 }],
+    dvHearth: [{ w: 1, h: 0.25 }],
+    dvAnvil: [{ w: 0.95, h: 0.3 }],
+    dvKegs: [{ w: 0.95, h: 0.3 }],
+    dvCot: [{ w: 0.85, h: 0.45 }],
+    dvRack: [{ w: 0.95, h: 14 }],
+    dvRuneAnvil: [{ w: 0.95, h: 0.4 }],
+    dvPlaque: [{ w: 0.95, h: 14 }],
+    dvTimbercap: [{ w: 0.6, h: 12 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],
@@ -1033,6 +1060,17 @@
     amHearth: [[0.5, 0.75, 'lamp']],
     amForge: [[0.46, 0.62, 'lamp']],
     amWallNiche: [[0.5, 0.55, 'lamp']],
+    // the walkable Delve: lanterns, fires and candles (its hearths and forges have their own glow as well)
+    dvStairDown: [
+      [0.32, 0.19, 'lamp'],
+      [0.62, 0.55, 'lamp']
+    ],
+    dvStairUp: [[0.63, 0.24, 'lamp']],
+    dvLongTable: [[0.48, 0.1, 'lamp']],
+    dvStill: [[0.33, 0.88, 'lamp']],
+    dvHearth: [[0.5, 0.7, 'lamp']],
+    dvAnvil: [[0.33, 0.5, 'lamp']],
+    dvPlaque: [[0.5, 0.78, 'lamp']],
     amAlcoveBeds: [
       [0.18, 0.3, 'lamp'],
       [0.5, 0.3, 'lamp'],
@@ -1179,6 +1217,11 @@
       [0.27, 0.31]
     ],
     wrLampPost: [[0.5, 0.12, 'lamp']],
+    wrStair_A: [[0.63, 0.23, 'lamp']],
+    wrStair_II: [[0.63, 0.23, 'lamp']],
+    wrStair_IIIlamp: [[0.63, 0.23, 'lamp']],
+    wrStair_VII: [[0.63, 0.23, 'lamp']],
+    wrStair_lantern: [[0.63, 0.23, 'lamp']],
     saltPurse: [
       [0.39, 0.69, 'lamp'],
       [0.64, 0.69, 'lamp'],

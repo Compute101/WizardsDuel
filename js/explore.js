@@ -5922,8 +5922,15 @@
     if (n.asleep) {
       // lying down along the bed, head to one side (the bed's base is just behind them, so they draw over it)
       ctx.filter = 'brightness(0.8)';
-      ctx.translate(h / 2, -64);
-      ctx.rotate(-Math.PI / 2);
+      const bk = n.dw && n.dw.bedKind; // the Delve's own beds: a box bed lies aslant, a bunk has shelves
+      if (bk === 'dvBed') {
+        if (n.face < 0) ctx.scale(-1, 1); // the bed isn't mirrored, so neither is who's in it
+        ctx.translate(15, -70);
+        ctx.rotate(-Math.PI / 2 + 0.62);
+      } else {
+        ctx.translate(h / 2, bk === 'dvBunk' ? -70 : -64);
+        ctx.rotate(-Math.PI / 2);
+      }
       ctx.translate(0, w / 2);
     }
     if (n.role === 'wounded') {
@@ -9704,8 +9711,10 @@
     if (nearLook) el.look.textContent = '✋ ' + loreOf(nearLook)[0];
     if (near)
       el.act.textContent = (near.npc ? '💬 ' : '✋ ') + (near.npc ? npcTitle(near.npc) : loreOf(near)[0]);
-    else if (nearDoor) el.act.textContent = '🚪 ' + (nearDoor.label || 'Enter');
-    else if (exitClose)
+    else if (nearDoor) {
+      const l = nearDoor.label || 'Enter'; // a story door's label brings its own icon
+      el.act.textContent = /^\p{Extended_Pictographic}/u.test(l) ? l : '🚪 ' + l;
+    } else if (exitClose)
       el.act.textContent =
         '⟶ ' + (nearExit.to === 'world' ? (nearExit.label || 'Travel') + ' (world map)' : nearExit.label);
     // remember where you are
@@ -10423,6 +10432,9 @@
     'ruins39',
     'ruins41',
     'ruins48',
+    'ruins52',
+    'ruins53',
+    'ruins49',
     'ruins36',
     'ruins50'
   ];

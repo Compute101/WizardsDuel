@@ -100,72 +100,72 @@
     // All Absent
     ashgrove: 'absent'
   };
-  const PARTNER_ROLES = ['partner', dlg('PARTNER_ROLES.partnerlost'), 'tripPartner', 'tutPartner'];
+  const PARTNER_ROLES = ['partner', 'partnerLost', 'tripPartner', 'tutPartner'];
 
   // the lecturers' rooms: up a staircase in their college's quad (tile coordinates of the doorway, just in
-  // front of the building). Names and art are the Year's (LECT, sprites/folk/lect_<element>.png).
+  // front of its step; the doorways themselves are STAIR_AT in tools/mapgen/wrenford.js). Names and art are the Year's (LECT, sprites/folk/lect_<element>.png).
   const DONS = {
     ice: {
       college: 'founders',
       stair: 'Staircase IV',
-      x: 35.4,
-      y: 33.0,
+      x: 36.3,
+      y: 33.3,
       sector: 'Frostmarket',
       lines: dlg.list('DONS.ice.lines')
     },
     earth: {
       college: 'founders',
       stair: 'Staircase I',
-      x: 25.2,
-      y: 37.0,
-      sector: dlg('DONS.earth.sector'),
+      x: 24.2,
+      y: 38.7,
+      sector: 'the Quarry Ward',
       lines: dlg.list('DONS.earth.lines')
     },
     arcane: {
       college: 'orrin',
       stair: 'Staircase B',
-      x: 41.8,
-      y: 19.0,
+      x: 47.9,
+      y: 17.6,
       sector: 'the Collegium',
       lines: dlg.list('DONS.arcane.lines')
     },
     water: {
       college: 'orrin',
       stair: 'Staircase C',
-      x: 41.8,
-      y: 21.0,
-      sector: dlg('DONS.water.sector'),
+      x: 40.9,
+      y: 16.9,
+      sector: 'the Drowned Quarter',
       lines: dlg.list('DONS.water.lines')
     },
     fire: {
       college: 'lantern',
       stair: 'Staircase II',
-      x: 8.6,
-      y: 11.0,
+      x: 9.6,
+      y: 9.3,
       sector: 'Cindergate',
       lines: dlg.list('DONS.fire.lines')
     },
     lightning: {
       college: 'lantern',
       stair: 'Staircase III',
-      x: 8.6,
-      y: 13.0,
+      x: 9.6,
+      y: 13.7,
       sector: 'Spirewatch',
       lines: dlg.list('DONS.lightning.lines')
     },
     dark: {
       college: 'absent',
       stair: 'Staircase A',
-      x: 46.6,
-      y: 35.1,
+      x: 47.2,
+      y: 33.7,
       sector: 'Gloamside',
       lines: dlg.list('DONS.dark.lines')
     },
     air: {
       college: 'absent',
       stair: 'Staircase B',
-      x: 46.6,
-      y: 37.1,
+      x: 47.2,
+      y: 38.9,
       sector: 'the Heights',
       lines: dlg.list('DONS.air.lines')
     }
@@ -174,9 +174,9 @@
   const COMMISSION = { n: 4, pay: Money.s(30) };
   // your own rooms, up a staircase in your college's quad
   const MY_ROOMS = {
-    founders: { stair: 'Staircase VII', x: 25.2, y: 33.0 },
-    orrin: { stair: 'Staircase D', x: 41.8, y: 23.0 },
-    lantern: { stair: dlg('MY_ROOMS.lantern.stair'), x: 3.4, y: 15.6 }
+    founders: { stair: 'Staircase VII', x: 24.2, y: 33.3 },
+    orrin: { stair: 'Staircase D', x: 40.9, y: 22.1 },
+    lantern: { stair: 'the Lantern stair', x: 3.3, y: 15.3 }
   };
 
   // ── the lecturers' errands in Corvanthe (the user: "after you do their job, the lecturers should have a

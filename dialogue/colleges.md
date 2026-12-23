@@ -80,11 +80,6 @@ Lantern. You never knew them. That's no fault of yours.
 `none`
 We take no students. We only remember them.
 
-## PARTNER_ROLES
-
-**Wil / Nell** `partnerlost`
-partnerLost
-
 ## DONS
 
 _the lecturers' rooms: up a staircase in their college's quad (tile coordinates of the doorway, just in front of the building). Names and art are the Year's (LECT, sprites/folk/lect\_<element>.png)._
@@ -97,9 +92,6 @@ _the lecturers' rooms: up a staircase in their college's quad (tile coordinates 
 - "Wards, wards, wards. Build them in what your foe can't cast. Seal them. I said it in my lecture and I'll say it at your funeral if you don't listen."
 
 ### earth
-
-`sector`
-the Quarry Ward
 
 `lines`
 - Dr Barrow's rooms are mostly crates. She is sitting on one, labelling a rock. "Don't touch that. Or that. You can touch that one, it's a doorstop." She squints. "You've graduated. Good. Then you can carry things."
@@ -114,9 +106,6 @@ the Quarry Ward
 - "Arcane shares a glyph with every element. It is the element underneath. Footnote two: so is grief, I find, but that is not on the syllabus."
 
 ### water
-
-`sector`
-the Drowned Quarter
 
 `lines`
 - Miss Wells's rooms are on the ground floor, by the river, and the carpet squelches. "Do sit. The chair's only a little damp. Everything is only a little damp."
@@ -150,15 +139,6 @@ the Drowned Quarter
 - Professor Drift is pacing. His rooms have a window open on every side, and every paper in them is weighted with a stone. "Come in, come in, mind the draught, there is always a draught."
 - "The Heights float now, did you know? Whole houses, drifting over the Wound on nothing at all. My old rooms are up there. I saw them from the Wardgate once, going by." He stops pacing, for once. "The curtains were open."
 - "I keep the papers of a Fellow who studied the winds. She left her notes mid-sentence. I have been trying for twenty years to guess the end of it."
-
-## MY_ROOMS
-
-_your own rooms, up a staircase in your college's quad_
-
-### lantern
-
-`stair`
-the Lantern stair
 
 ## ERRANDS
 

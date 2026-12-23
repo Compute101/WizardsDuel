@@ -90,7 +90,7 @@
   };
   // the Delve's own art (docs/art-prompts.md, "The walkable Delve"; registered in js/placeholders.js as
   // piece_dv_*): each is used as soon as it's cut into the atlases, else the stand-in named beside it
-  const STONES = ['Granite', 'Basalt', 'Quartz', 'Hot', 'Living']; // by layer: the rock face pieces dvFace<Stone>1/2
+  const STONES = ['Granite', 'Basalt', 'Quartz', 'Hot', 'Living']; // by layer: the rock face pieces dvFace<Stone>1 to 5
   const ART = {
     wall: 'dvWall',
     engraved: 'dvWallEngraved',
@@ -99,6 +99,8 @@
     up: 'dvStairUp',
     door: 'dvDoor',
     wooddoor: 'dvDoorWood',
+    doorside: 'dvDoorSide', // folded back against its north wall, in a doorway walked through east–west
+    wooddoorside: 'dvDoorWoodSide',
     bed: 'dvBed',
     bunk: 'dvBunk',
     table: 'dvTable',
@@ -115,6 +117,26 @@
     plaque: 'dvPlaque',
     timbercap: 'dvTimbercap',
     deepcap: 'dvDeepcaps'
+  };
+  // how wide the Delve's own pieces are drawn, world px (a wizard stands 62, a dwarf about 45)
+  const WIDTH = {
+    pillar: 56,
+    bed: 74,
+    bunk: 122,
+    table: 84,
+    longtable: 120,
+    bench: 82,
+    sawbench: 90,
+    still: 88,
+    hearth: 104,
+    anvil: 116,
+    keg: 84,
+    cot: 62,
+    rack: 76,
+    runeanvil: 62,
+    plaque: 76,
+    timbercap: 60,
+    deepcap: 54
   };
   const ROCKS = ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'];
 
@@ -214,7 +236,9 @@
     const r = m.r,
       has = k => !!rects[k],
       art = (id, standIn) => (has(ART[id]) ? ART[id] : standIn); // the real piece once it's cut
-    const faceArt = [1, 2].map(i => 'dvFace' + STONES[Math.min(z, STONES.length - 1)] + i).filter(has);
+    const faceArt = [1, 2, 3, 4, 5]
+      .map(i => 'dvFace' + STONES[Math.min(z, STONES.length - 1)] + i)
+      .filter(has);
     m.noStroll = true;
     m.fx = 'dust';
     m.haze = z >= 3 ? '40,18,10,0.2' : '30,22,14,0.18';
@@ -240,6 +264,11 @@
       return m.place(k, x, y, Object.assign({ scale: w / rects[k][2] }, opts || {}));
     };
 
+    const nextToFloor = (x, y) =>
+      floor(tile(x - 1, y)) || floor(tile(x + 1, y)) || floor(tile(x, y - 1)) || floor(tile(x, y + 1));
+    // a pillar with the hold's floor beside it: only its own foot is in the way, not its whole tile
+    const pillar = (t, x, y) => t && t.p && has(ART.pillar) && nextToFloor(x, y);
+
     // ── ground, and the rock walled off ──
     for (let y = 0; y < LH; y++)
       for (let x = 0; x < W; x++) {
@@ -249,13 +278,13 @@
           g = t.r ? 'h' : 'e';
           if (t.o === 'soil') g = 'D';
           if (t.wa) g = 'O';
-        }
+        } else if (pillar(t, x, y)) g = t.r ? 'h' : 'e'; // a pillar stands on the floor round it
         m.fill(x * TILE, y * TILE, x * TILE + TILE - 1, y * TILE + TILE - 1, g);
       }
     for (let y = 0; y < LH; y++) {
       let x0 = -1;
       for (let x = 0; x <= W; x++) {
-        const solid = x < W && !floor(tile(x, y));
+        const solid = x < W && !floor(tile(x, y)) && !pillar(tile(x, y), x, y);
         if (solid && x0 < 0) x0 = x;
         if (!solid && x0 >= 0) {
           m.blocks.push({ x: x0 * DT, y: y * DT, w: (x - x0) * DT, h: DT });
@@ -265,13 +294,38 @@
     }
 
     // ── rock faces, worked walls, pillars, rubble ──
-    const nextToFloor = (x, y) =>
-      floor(tile(x - 1, y)) || floor(tile(x + 1, y)) || floor(tile(x, y - 1)) || floor(tile(x, y + 1));
+    const atCorner = (x, y) =>
+      floor(tile(x - 1, y - 1)) ||
+      floor(tile(x + 1, y - 1)) ||
+      floor(tile(x - 1, y + 1)) ||
+      floor(tile(x + 1, y + 1));
+    const ownFace = (x, y) => {
+      // the layer's own rock face, a whole Delve tile wide so the faces join up; never the same twice running
+      const left = faceAt[x - 1 + y * W],
+        up = faceAt[x + (y - 1) * W];
+      const L = faceArt.filter(k => k !== left && k !== up),
+        k = (L.length ? L : faceArt)[Math.floor(r() * (L.length || faceArt.length))];
+      faceAt[x + y * W] = k;
+      fit(k, DT, cx(x), (y + 1) * DT, { lore: 'rock' });
+    };
+    const faceAt = {};
     for (let y = 0; y < LH; y++)
       for (let x = 0; x < W; x++) {
         const t = tile(x, y);
-        if (floor(t) || !nextToFloor(x, y)) continue;
-        if (t.p) fit(art('pillar', 'pillar1'), 40, cx(x), (y + 1) * DT - 10, { lore: 'pillar' });
+        if (floor(t)) continue;
+        if (!nextToFloor(x, y)) {
+          // round a corner, so the rock has no black notches
+          if (faceArt.length && atCorner(x, y) && !t.w) ownFace(x, y);
+          else if (faceArt.length && atCorner(x, y) && has(ART.wall))
+            fit(t.en && has(ART.engraved) ? ART.engraved : ART.wall, DT, cx(x), (y + 1) * DT, {
+              lore: 'wall'
+            });
+          continue;
+        }
+        if (t.p)
+          fit(art('pillar', 'pillar1'), has(ART.pillar) ? WIDTH.pillar : 40, cx(x), (y + 1) * DT - 30, {
+            lore: 'pillar'
+          });
         else if (t.w) {
           const k = t.en
             ? art('engraved', has('amWallNiche') ? 'amWallNiche' : 'wallStone')
@@ -285,8 +339,7 @@
           fit('lavaCrack', 110, cx(x), cy(y) + 40, { lore: 'lava', decal: 1 });
           m.glows.push({ x: cx(x), y: cy(y), r: 170, c: '255,120,40' });
         } else if (faceArt.length) {
-          // the layer's own rock face, a whole Delve tile wide so the faces join up
-          fit(faceArt[Math.floor(r() * faceArt.length)], DT + 12, cx(x), (y + 1) * DT, { lore: 'rock' });
+          ownFace(x, y);
         } else if (r() < 0.75) {
           const k = ROCKS[Math.floor(r() * ROCKS.length)];
           fit(k, 90 + r() * 40, cx(x) + (r() - 0.5) * 40, cy(y) + 20 + r() * 30, { lore: 'rock' });
@@ -324,19 +377,20 @@
           busy.add(x + ',' + y);
         if (t.fu && t.fb && FURN[t.fu]) {
           let [k, w] = FURN[t.fu];
-          k = art(t.fu, k);
+          if (has(ART[t.fu])) [k, w] = [ART[t.fu], WIDTH[t.fu]];
           if (t.fu === 'table' && rm && BIG_TABLE[rm.type])
             [k, w] = has(ART.longtable)
-              ? [ART.longtable, 118]
+              ? [ART.longtable, WIDTH.longtable]
               : has('amFeastTable')
                 ? ['amFeastTable', 118]
                 : [k, w];
           if (t.fu === 'bed' && rm && rm.type === 'dorm')
-            [k, w] = has(ART.bunk) ? [ART.bunk, 96] : has('bedrolls') ? ['bedrolls', 96] : [k, w];
+            [k, w] = has(ART.bunk) ? [ART.bunk, WIDTH.bunk] : has('bedrolls') ? ['bedrolls', 96] : [k, w];
           fit(k, w, cx(x), cy(y) + DT * 0.3, { lore });
           if (t.fu === 'hearth' || t.fu === 'anvil' || t.fu === 'runeanvil')
             m.glows.push({ x: cx(x), y: cy(y), r: 160, c: '255,150,60' });
-          if (t.fu === 'plaque' && has('candles')) fit('candles', 50, cx(x) + 40, cy(y) + DT * 0.4, { lore });
+          if (t.fu === 'plaque' && !has(ART.plaque) && has('candles'))
+            fit('candles', 50, cx(x) + 40, cy(y) + DT * 0.4, { lore });
           continue;
         }
         if (t.wl) {
@@ -349,19 +403,35 @@
         }
         if (t.sr) continue;
         if (t.dr) {
-          // a door stands open in its doorway (no stand-in: the doorway is plain floor till the art comes)
-          if (has(t.wd ? ART.wooddoor : ART.door))
-            fit(t.wd ? ART.wooddoor : ART.door, DT, cx(x), (y + 1) * DT - 8, { lore: 'door', decal: 1 });
+          // a door stands open in its doorway: an arch to walk through going north or south, the leaf folded
+          // back against the north wall going east or west (no stand-in: plain floor without the art)
+          const wall = (dx, dy) => !floor(tile(x + dx, y + dy)) || tile(x + dx, y + dy).dr;
+          const across = !(wall(-1, 0) && wall(1, 0)) && wall(0, -1);
+          const side = across && !floor(tile(x, y - 1));
+          if (across && !side) continue; // the lower half of a wide side doorway: the one door is enough
+          const k = ART[(t.wd ? 'wooddoor' : 'door') + (side ? 'side' : '')];
+          if (side) fit(k, 66, cx(x), y * DT + 12, { lore: 'door' });
+          else fit(k, DT, cx(x), (y + 1) * DT - 8, { lore: 'door' });
           continue;
         }
         if (rm && (rm.type === 'farm' || rm.type === 'grove') && (t.crop || t.g || rm.type === 'grove')) {
           const k = rm.type === 'grove' ? art('timbercap', 'efToadstools2') : art('deepcap', 'efToadstools1');
           if (rm.type === 'grove' && (x + y) % 2) continue; // a way through the grove
           for (let i = 0; i < 2; i++)
-            fit(k, rm.type === 'grove' ? 70 : 44, cx(x) + (r() - 0.5) * 70, cy(y) + (r() - 0.2) * 50, {
-              lore,
-              decal: rm.type === 'farm' ? 1 : undefined
-            });
+            fit(
+              k,
+              /^dv/.test(k)
+                ? WIDTH[rm.type === 'grove' ? 'timbercap' : 'deepcap']
+                : rm.type === 'grove'
+                  ? 70
+                  : 44,
+              cx(x) + (r() - 0.5) * 70,
+              cy(y) + (r() - 0.2) * 50,
+              {
+                lore,
+                decal: rm.type === 'farm' ? 1 : undefined
+              }
+            );
           continue;
         }
         if (rm && rm.type === 'stockpile' && r() < 0.5) {
@@ -520,11 +590,15 @@
         for (let j = 0; j < k; j++) pick.push(work[(h + j * 7) % work.length]);
         work = pick;
       }
-      let bed = null;
+      let bed = null,
+        bedKind = null;
       if (L.night === z) {
         if (d.bed >= 0 && layerOfIdx(canon, d.bed) === z) {
           const bx = d.bed % W,
             by = Math.floor(d.bed / W) - top;
+          const brm = rooms[(tile(bx, by) || {}).r];
+          bedKind = brm && brm.type === 'dorm' ? ART.bunk : ART.bed;
+          if (!has(bedKind)) bedKind = null; // (which bed, so the sleeper lies along it)
           bed = [cx(bx), cy(by) + DT * 0.3 + 40]; // (in front of the bed, so they draw over it: js/explore.js lifts them onto it)
         } else bed = work[0] || faces[0] || null; // no bed: curled up by their work
       }
@@ -537,6 +611,7 @@
         night: L.night,
         work,
         bed,
+        bedKind,
         hasBed: d.bed >= 0
       });
     });
