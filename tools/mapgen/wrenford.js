@@ -228,29 +228,31 @@ const SETS = {
 };
 // the quads' walls: gable ends of honey stone, taking turns
 let sideN = 0;
-const side = () => 'wrSide' + ((sideN++ % 3) + 1);
+const side = () => 'wrSide' + ((sideN++ % 2) + 2); // the two slim ones
+const GABLE = { scale: 0.9 }; // as tall as the town's house fronts
 // the staircase doorways (sheet 49) stand against the foot of those gable ends, one to a lecturer's rooms, a
 // tutor's or yours. The boards say which: keep them, and STAIR_AT, in step with the doors in
 // js/explore_colleges.js (DONS, MY_ROOMS) and js/explore_year.js (TUT_DOOR), which stand 0.1 tiles left of a
 // doorway (its arch is off centre) and 0.3 below the gable.
-// Gables with a doorway need about 2.9 tiles between them, or the next one's roof hides the step.
+// The gables are full-size houses (GABLE), so the doorway is a door at the foot of three storeys, not the whole
+// house: two in a column need about 5 tiles between them, or the next one's roof hides the step.
 const STAIR_AT = [
   [
     'VII',
     24.3,
-    32.4,
+    33,
     'College rooms. The top name is freshly painted. The rest have been painted over so often that the board is thicker than it was.'
   ],
   [
     'I',
     24.3,
-    35.4,
+    38.4,
     'Dr Barrow (Earth). Below it, in chalk: "BOOTS." The scraper and the bucket are hers, and so is the towel.'
   ],
   [
     'IV',
-    36.2,
-    32.4,
+    36.4,
+    33,
     'Professor Rime (Ice). The wisteria flowers late on this side of the quad, and nobody has ever dared ask her why.'
   ],
   [
@@ -261,38 +263,38 @@ const STAIR_AT = [
   ],
   [
     'A',
-    47.4,
-    35,
+    47.3,
+    33.4,
     'Dr Crowe (the Dark). The lamp over the arch is lit at all hours. She says it is for visitors.'
   ],
   [
     'B',
-    47.4,
-    38,
+    47.3,
+    38.6,
     'Professor Drift (Air). The wisteria moves a little, even when there is no wind.',
     'absent'
   ],
   [
     'B',
-    41,
-    16.4,
+    48,
+    17.3,
     'Dr Nightingale (the Arcane). Somebody has added a footnote to the board, and somebody else a footnote to that.',
     'orrin'
   ],
-  ['C', 41, 19.3, 'Miss Wells (Water). The bucket is not for cleaning. It is for the stairs.'],
+  ['C', 41, 16.6, 'Miss Wells (Water). The bucket is not for cleaning. It is for the stairs.'],
   [
     'D',
     41,
-    22.2,
+    21.8,
     'College rooms. Somebody has left their library books on the step, every one of them overdue, and every one on caution.'
   ],
   [
     'II',
-    9.4,
-    10.2,
+    9.7,
+    9,
     'Dr Pyle (Fire). The board has been scorched and repainted. The lamp is the only flame he is allowed outside.'
   ],
-  ['IIIlamp', 9.4, 13.2, 'Dr Fulmer (Lightning). The lamp hums. Do not touch the lamp.'],
+  ['IIIlamp', 9.7, 13.4, 'Dr Fulmer (Lightning). The lamp hums. Do not touch the lamp.'],
   [
     'lantern',
     3.4,
@@ -543,11 +545,11 @@ module.exports = function wrenford(rects) {
   m.fill(27, 31, 33, 31, 'P');
   m.fill(27, 32, 27, 38, 'P');
   put('wrChapel', 30.5, 31, 'foundersChapel');
-  put('wrTower', 34.2, 31, 'foundersQuad', { scale: 0.6 });
+  put('wrTower', 34.2, 31, 'foundersQuad', { scale: 0.64 });
   for (const x of [29, 31, 33, 35]) put(x === 29 ? 'wallLow2' : 'wallLow1', x, 39.1);
-  for (const y of [32.4, 35.4, 38.4]) {
-    put(side(), 24.3, y);
-    put(side(), 36.2, y);
+  for (const y of [33, 38.4]) {
+    put(side(), 24.3, y, undefined, GABLE);
+    put(side(), 36.4, y, undefined, GABLE);
   }
   put('statue', 30.5, 35.2, 'foundersQuad', { scale: 0.5 });
   RES(F.x0, F.x1 + 1.5, F.y0, F.y1 + 0.4);
@@ -559,7 +561,7 @@ module.exports = function wrenford(rects) {
   m.fill(39, 38, 46, 38, 'P');
   put('wrChapel', 42.5, 33.8, 'absentChapel', { scale: 0.68 });
   for (const x of [42.5, 44, 45.5]) put('wallLow1', x, 39.1);
-  for (const y of [35, 38]) put(side(), 47.4, y);
+  for (const y of [33.4, 38.6]) put(side(), 47.3, y, undefined, GABLE);
   for (const [x, y] of [
     [41.5, 35.5],
     [44, 36.4],
@@ -577,7 +579,12 @@ module.exports = function wrenford(rects) {
   m.fill(43, 17, 43, 23, 'P');
   put('wrChapel', 44.5, 17.2, 'orrinChapel', { scale: 0.7 });
   put('wallLow1', 40.4, 24.1);
-  for (const y of [16.4, 19.3, 22.2]) put(side(), 41, y);
+  for (const [x, y] of [
+    [41, 16.6],
+    [41, 21.8],
+    [48, 17.3]
+  ])
+    put(side(), x, y, undefined, GABLE);
   for (const [k, x, y] of [
     ['pillar1', 45.5, 20.8],
     ['pillar2', 46.6, 20.8],
@@ -592,8 +599,8 @@ module.exports = function wrenford(rects) {
   put('wrArch', 7.5, 15.1, 'lantern', { scale: 0.36 });
   m.fill(5, 8, 9, 14, 'G');
   m.fill(7, 9, 7, 14, 'P');
-  put('wrChapel', 7.2, 9, 'lantern', { scale: 0.6 });
-  for (const y of [10.2, 13.2]) put(side(), 9.4, y);
+  put('wrChapel', 7.1, 9, 'lantern', { scale: 0.56 });
+  for (const y of [9, 13.4]) put(side(), 9.7, y, undefined, GABLE);
   for (const [x, y] of [
     [5.4, 12.6],
     [8.3, 11.7]

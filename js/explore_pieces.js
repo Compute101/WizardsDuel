@@ -374,7 +374,7 @@
     wrInn: 0.75,
     wrPub: 0.75,
     wrArch: 0.42,
-    wrStair: 0.4, // sheet 49: the college staircases' doorways
+    wrStair: 0.34, // sheet 49: the college staircases' doorways
     wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,

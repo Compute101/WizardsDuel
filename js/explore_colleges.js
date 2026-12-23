@@ -111,8 +111,8 @@
     ice: {
       college: 'founders',
       stair: 'Staircase IV',
-      x: 36.1,
-      y: 32.7,
+      x: 36.3,
+      y: 33.3,
       sector: 'Frostmarket',
       lines: [
         '"Come in, close the door. No, the inner one. The fire is for show." Professor Rime is at her desk under a frost of papers. "A graduate. I remember your Ice paper. Or I remember someone\'s. Sit."',
@@ -124,7 +124,7 @@
       college: 'founders',
       stair: 'Staircase I',
       x: 24.2,
-      y: 35.7,
+      y: 38.7,
       sector: 'the Quarry Ward',
       lines: [
         'Dr Barrow\'s rooms are mostly crates. She is sitting on one, labelling a rock. "Don\'t touch that. Or that. You can touch that one, it\'s a doorstop." She squints. "You\'ve graduated. Good. Then you can carry things."',
@@ -135,8 +135,8 @@
     arcane: {
       college: 'orrin',
       stair: 'Staircase B',
-      x: 40.9,
-      y: 16.7,
+      x: 47.9,
+      y: 17.6,
       sector: 'the Collegium',
       lines: [
         '"Ah. A graduate (see Lists, Degree, Recent)." Dr Nightingale looks up over a book with three other books open inside it. "Sit anywhere that isn\'t a footnote. Which is to say, stand."',
@@ -148,7 +148,7 @@
       college: 'orrin',
       stair: 'Staircase C',
       x: 40.9,
-      y: 19.6,
+      y: 16.9,
       sector: 'the Drowned Quarter',
       lines: [
         'Miss Wells\'s rooms are on the ground floor, by the river, and the carpet squelches. "Do sit. The chair\'s only a little damp. Everything is only a little damp."',
@@ -159,8 +159,8 @@
     fire: {
       college: 'lantern',
       stair: 'Staircase II',
-      x: 9.3,
-      y: 10.5,
+      x: 9.6,
+      y: 9.3,
       sector: 'Cindergate',
       lines: [
         '"Ha! A survivor!" Dr Pyle\'s rooms smell of singed wool. There is a scorch mark on the ceiling the shape of a man. "That\'s not me. That\'s my predecessor. Sit, sit."',
@@ -171,8 +171,8 @@
     lightning: {
       college: 'lantern',
       stair: 'Staircase III',
-      x: 9.3,
-      y: 13.5,
+      x: 9.6,
+      y: 13.7,
       sector: 'Spirewatch',
       lines: [
         'Dr Fulmer\'s rooms hum. Every lamp is a jar of something blue. "Mind the wires! Graduate, yes? Excellent, excellent. Have you come to help? Nobody ever comes to help."',
@@ -183,8 +183,8 @@
     dark: {
       college: 'absent',
       stair: 'Staircase A',
-      x: 47.3,
-      y: 35.3,
+      x: 47.2,
+      y: 33.7,
       sector: 'Gloamside',
       lines: [
         'Dr Crowe\'s rooms are dark, and she is sitting in them. "Come in. You can light the lamp if you need to. I find I don\'t." It lights itself as you look for it.',
@@ -195,8 +195,8 @@
     air: {
       college: 'absent',
       stair: 'Staircase B',
-      x: 47.3,
-      y: 38.3,
+      x: 47.2,
+      y: 38.9,
       sector: 'the Heights',
       lines: [
         'Professor Drift is pacing. His rooms have a window open on every side, and every paper in them is weighted with a stone. "Come in, come in, mind the draught, there is always a draught."',
@@ -209,8 +209,8 @@
   const COMMISSION = { n: 4, pay: Money.s(30) };
   // your own rooms, up a staircase in your college's quad
   const MY_ROOMS = {
-    founders: { stair: 'Staircase VII', x: 24.2, y: 32.7 },
-    orrin: { stair: 'Staircase D', x: 40.9, y: 22.5 },
+    founders: { stair: 'Staircase VII', x: 24.2, y: 33.3 },
+    orrin: { stair: 'Staircase D', x: 40.9, y: 22.1 },
     lantern: { stair: 'the Lantern stair', x: 3.3, y: 15.3 }
   };
 
