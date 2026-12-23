@@ -394,6 +394,7 @@
     wrInn: 0.75,
     wrPub: 0.75,
     wrArch: 0.42,
+    wrStair: 0.34, // sheet 49: the college staircases' doorways
     wrBanner: 0.3,
     wrGateTower: 0.85,
     wrSchools: 0.8,
@@ -425,7 +426,28 @@
     // Gilden's third pass (sheet 35)
     saltPurse: 0.38,
     charterhouse: 0.48,
-    narrowsOffice: 0.4
+    narrowsOffice: 0.4,
+    // Gilden's props (sheet 36): the railing's bars at a wizard's chest, the well's rim at the waist
+    bannerAshcombe: 0.42,
+    bannerVarenne: 0.42,
+    bannerQuarrender: 0.42,
+    bannerVellacourt: 0.42,
+    railing: 0.36,
+    railGate: 0.36,
+    windKite: 0.48,
+    windKiteBlue: 0.48,
+    windGauge: 0.4,
+    moleFigurehead: 0.4,
+    quintBox: 0.27,
+    halberdStand: 0.3,
+    charterBoard: 0.27,
+    sailingsSlate: 0.2,
+    gdWell: 0.24,
+    oreWagon: 0.25,
+    // the ships' decks' loose pieces (sheet 50); the decks themselves are laid to the tile (tools/mapgen/battle.js)
+    seaChest: 0.33,
+    barrelSpilled: 0.33,
+    deckLantern: 0.47
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -480,6 +502,30 @@
     saltPurse: [{ w: 0.92, h: 0.3 }],
     charterhouse: [{ w: 0.92, h: 0.28 }],
     narrowsOffice: [{ w: 0.9, h: 0.3 }],
+    // Gilden's props (sheet 36)
+    bannerAshcombe: [{ w: 0.3, h: 10 }],
+    bannerVarenne: [{ w: 0.3, h: 10 }],
+    bannerQuarrender: [{ w: 0.3, h: 10 }],
+    bannerVellacourt: [{ w: 0.3, h: 10 }],
+    railing: [{ w: 1, h: 14 }],
+    railGate: [{ w: 1, h: 14 }],
+    windKite: [{ ox: 0.36, w: 0.4, h: 16 }], // its winch: the kite flies over your head
+    windKiteBlue: [{ ox: 0.31, w: 0.38, h: 16 }],
+    windGauge: [{ w: 0.5, h: 12 }],
+    moleFigurehead: [{ w: 0.88, h: 0.24 }],
+    quintBox: [{ w: 0.85, h: 0.35 }],
+    halberdStand: [{ w: 0.9, h: 14 }],
+    charterBoard: [{ w: 0.86, h: 18 }],
+    sailingsSlate: [{ w: 0.85, h: 12 }],
+    gdWell: [{ w: 0.95, h: 0.32 }],
+    oreWagon: [{ ox: 0.42, w: 0.78, h: 24 }],
+    // the ships' decks (sheet 50)
+    deckMast: [{ w: 0.7, h: 0.3 }],
+    deckWheel: [{ w: 0.45, h: 20 }],
+    deckBarrels: [{ w: 0.85, h: 0.4 }],
+    seaChest: [{ w: 0.85, h: 0.45 }],
+    barrelSpilled: [{ w: 0.7, h: 0.4 }],
+    deckLantern: [{ ox: 0.18, w: 0.3, h: 8 }],
     // Wrenford (sheets 37–38)
     wrLibrary: [{ w: 0.92, h: 0.3 }],
     wrChapel: [{ w: 0.9, h: 0.22 }],
@@ -503,6 +549,7 @@
     wrHouse: [{ w: 0.9, h: 0.3 }],
     wrBack: [{ w: 0.9, h: 66 }], // a fixed depth: a fraction of these tall backs reached into the street behind
     wrSide: [{ w: 0.85, h: 0.4 }],
+    wrStair: [{ w: 0.9, h: 18 }],
     wrOrrery: [{ w: 0.85, h: 0.3 }],
     wrBust: [{ w: 0.6, h: 0.15 }],
     wrMemorial: [{ w: 0.75, h: 0.2 }],
@@ -584,6 +631,31 @@
     tuskMarker: [{ w: 0.3, h: 0.1 }],
     spWarnStone: [{ w: 0.7, h: 0.15 }],
     spHoldDoor: [{ w: 1, h: 0.25 }],
+    // the walkable Delve (sheets 52 and 53): its walls and rock faces stand on tiles that block already
+    dvFace: [{ w: 0.9, h: 40 }],
+    dvWall: [{ w: 1, h: 40 }],
+    dvPillar: [{ w: 0.95, h: 26 }],
+    dvDoor: [
+      { ox: 0.11, w: 0.2, h: 14 },
+      { ox: 0.89, w: 0.2, h: 14 }
+    ],
+    dvDoorSide: [{ w: 1, h: 6 }],
+    dvDoorWoodSide: [{ w: 1, h: 6 }],
+    dvBed: [{ w: 0.9, h: 0.5 }],
+    dvBunk: [{ w: 1, h: 0.4 }],
+    dvTable: [{ w: 0.95, h: 0.5 }],
+    dvLongTable: [{ w: 0.92, h: 0.5 }],
+    dvMasonBench: [{ w: 0.95, h: 0.4 }],
+    dvSawbench: [{ w: 0.92, h: 0.35 }],
+    dvStill: [{ w: 0.95, h: 0.25 }],
+    dvHearth: [{ w: 1, h: 0.25 }],
+    dvAnvil: [{ w: 0.95, h: 0.3 }],
+    dvKegs: [{ w: 0.95, h: 0.3 }],
+    dvCot: [{ w: 0.85, h: 0.45 }],
+    dvRack: [{ w: 0.95, h: 14 }],
+    dvRuneAnvil: [{ w: 0.95, h: 0.4 }],
+    dvPlaque: [{ w: 0.95, h: 14 }],
+    dvTimbercap: [{ w: 0.6, h: 12 }],
     amBadgerPool: [{ w: 0.9, h: 0.5 }],
     amTerrace: [{ w: 1, h: 18 }],
     amFounders: [{ w: 0.7, h: 18 }],
@@ -1050,6 +1122,17 @@
     amHearth: [[0.5, 0.75, 'lamp']],
     amForge: [[0.46, 0.62, 'lamp']],
     amWallNiche: [[0.5, 0.55, 'lamp']],
+    // the walkable Delve: lanterns, fires and candles (its hearths and forges have their own glow as well)
+    dvStairDown: [
+      [0.32, 0.19, 'lamp'],
+      [0.62, 0.55, 'lamp']
+    ],
+    dvStairUp: [[0.63, 0.24, 'lamp']],
+    dvLongTable: [[0.48, 0.1, 'lamp']],
+    dvStill: [[0.33, 0.88, 'lamp']],
+    dvHearth: [[0.5, 0.7, 'lamp']],
+    dvAnvil: [[0.33, 0.5, 'lamp']],
+    dvPlaque: [[0.5, 0.78, 'lamp']],
     amAlcoveBeds: [
       [0.18, 0.3, 'lamp'],
       [0.5, 0.3, 'lamp'],
@@ -1196,6 +1279,11 @@
       [0.27, 0.31]
     ],
     wrLampPost: [[0.5, 0.12, 'lamp']],
+    wrStair_A: [[0.63, 0.23, 'lamp']],
+    wrStair_II: [[0.63, 0.23, 'lamp']],
+    wrStair_IIIlamp: [[0.63, 0.23, 'lamp']],
+    wrStair_VII: [[0.63, 0.23, 'lamp']],
+    wrStair_lantern: [[0.63, 0.23, 'lamp']],
     saltPurse: [
       [0.39, 0.69, 'lamp'],
       [0.64, 0.69, 'lamp'],
@@ -1219,6 +1307,11 @@
       [0.27, 0.8],
       [0.78, 0.68],
       [0.53, 0.24]
+    ],
+    deckLantern: [[0.68, 0.43, 'lamp']],
+    charterBoard: [
+      [0.06, 0.49, 'lamp'],
+      [0.94, 0.49, 'lamp']
     ],
     gdHouse1: [
       [0.25, 0.47],

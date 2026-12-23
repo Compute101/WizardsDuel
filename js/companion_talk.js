@@ -13,6 +13,7 @@
 // placeKind), something that just happened (`after`: a won fight, a zeal or mercy choice) or the night.
 // Speakers are companion keys ('partner' is Wil / Nell) or 'you'; {name} is your wizard, {partner} Wil / Nell.
 (function () {
+  const dlg = Dialogue.book('companions'); // the words: dialogue/companions.md
   // ── regard ──
   const MIN = -5,
     MAX = 5,
@@ -143,86 +144,86 @@
   // what they say when they notice (a few words after "Malachar approves."): by tag, else by approve / disapprove
   const REACT = {
     sylvara: {
-      zeal: ['You did not have to do that.', 'The wood remembers who burns it.'],
-      mercy: ['Good. Something will grow there now.', 'That was kind. Kindness is rarer than it should be.'],
-      heart_slain: ['You killed a mountain’s heart. I did not think even your kind would.'],
-      up: ['Well done, {name}.'],
-      down: ['I hoped for better.']
+      zeal: dlg.list('REACT.sylvara.zeal'),
+      mercy: dlg.list('REACT.sylvara.mercy'),
+      heart_slain: dlg.list('REACT.sylvara.heart_slain'),
+      up: dlg.list('REACT.sylvara.up'),
+      down: dlg.list('REACT.sylvara.down')
     },
     durin: {
-      zeal: ['That’s not soldiering, that’s spite.'],
-      mercy: ['Good. A grudge you don’t start is one you needn’t settle.'],
-      heart_bound: ['Bound! The mountain’ll sing of that.'],
-      heart_slain: ['You broke the Heart. The mountain won’t forget it, and neither will I.'],
-      up: ['Proper job.'],
+      zeal: dlg.list('REACT.durin.zeal'),
+      mercy: dlg.list('REACT.durin.mercy'),
+      heart_bound: dlg.list('REACT.durin.heart_bound'),
+      heart_slain: dlg.list('REACT.durin.heart_slain'),
+      up: dlg.list('REACT.durin.up'),
       down: ['Hmph.']
     },
     partner: {
-      zeal: ['That wasn’t you. Tell me that wasn’t you.', '{name}… no.'],
-      mercy: ['Yes! That’s more like it.', 'Thank you. Really.'],
-      up: ['Knew you had it in you.'],
-      down: ['I don’t like this, {name}.']
+      zeal: dlg.list('REACT.partner.zeal'),
+      mercy: dlg.list('REACT.partner.mercy'),
+      up: dlg.list('REACT.partner.up'),
+      down: dlg.list('REACT.partner.down')
     },
     thessaly: {
-      mercy: ['Sweet. Useless, but sweet.', 'You let them go? They owed you. Now they owe you nothing.'],
-      heart_sealed: ['You sealed a fortune in a hole. I shall try not to think about it. I shall fail.'],
-      heart_slain: ['Heartsilver. Do you know what Gilden will pay for heartsilver? Ashcombe will weep.'],
-      forest_song: ['Quarrender’s timber, gone. You’ve made a woman very happy.'],
-      up: ['Shrewd, {name}.', 'A good investment.', 'Now you’re thinking like a Vellacourt.'],
-      down: ['Poor business.', 'Sentiment. How expensive.']
+      mercy: dlg.list('REACT.thessaly.mercy'),
+      heart_sealed: dlg.list('REACT.thessaly.heart_sealed'),
+      heart_slain: dlg.list('REACT.thessaly.heart_slain'),
+      forest_song: dlg.list('REACT.thessaly.forest_song'),
+      up: dlg.list('REACT.thessaly.up'),
+      down: dlg.list('REACT.thessaly.down')
     },
     mal: {
-      zeal: ['Good. You’re learning.', 'Clean. The Prefect will hear of it, and so will I.'],
-      mercy: ['Soft. It will cost you.', 'Every one you spare comes back with a spear.'],
-      up: ['Results, Captain.'],
-      down: ['A mistake. Note it.']
+      zeal: dlg.list('REACT.mal.zeal'),
+      mercy: dlg.list('REACT.mal.mercy'),
+      up: dlg.list('REACT.mal.up'),
+      down: dlg.list('REACT.mal.down')
     },
     frederick: {
-      zeal: ['There. Was that so hard?', 'Power, Captain. That was what it looked like.'],
-      mercy: ['How touching. How useless.', 'You let it go? You had it in your hand.'],
-      heart_slain: ['Heartsilver. Now that is a reward.'],
+      zeal: dlg.list('REACT.frederick.zeal'),
+      mercy: dlg.list('REACT.frederick.mercy'),
+      heart_slain: dlg.list('REACT.frederick.heart_slain'),
       up: ['Better.'],
       down: ['Wasted.']
     },
     fl_speaker: {
-      zeal: ['The ancestors saw that. So did I.', 'There was a family in that holding, Captain.'],
-      mercy: ['The furrows will remember that kindly.', 'Urzog would bow to you for that.'],
+      zeal: dlg.list('REACT.fl_speaker.zeal'),
+      mercy: dlg.list('REACT.fl_speaker.mercy'),
       up: ['Good.'],
       down: ['No.']
     },
     fl_warden: {
-      zeal: ['I will tell Hollin of that.'],
-      mercy: ['I will tell Hollin of that, too.'],
-      up: ['Well done.'],
+      zeal: dlg.list('REACT.fl_warden.zeal'),
+      mercy: dlg.list('REACT.fl_warden.mercy'),
+      up: dlg.list('REACT.fl_warden.up'),
       down: ['Hm.']
     },
     fl_staffmaker: {
-      zeal: ['I made staffs for men who did that.'],
-      mercy: ['There. That’s one thing undone.'],
+      zeal: dlg.list('REACT.fl_staffmaker.zeal'),
+      mercy: dlg.list('REACT.fl_staffmaker.mercy'),
       up: ['Good.'],
-      down: ['I’ve seen enough of that.']
+      down: dlg.list('REACT.fl_staffmaker.down')
     },
     fl_hedgewitch: {
-      zeal: ['You’ll be wanting a poultice for your conscience.'],
-      mercy: ['That’s the way, love.'],
+      zeal: dlg.list('REACT.fl_hedgewitch.zeal'),
+      mercy: dlg.list('REACT.fl_hedgewitch.mercy'),
       up: ['Good.'],
-      down: ['Oh, Captain.']
+      down: dlg.list('REACT.fl_hedgewitch.down')
     },
     red_tusk: {
-      zeal: ['That was not fair. Fair, then finish. You forgot the first part.'],
-      mercy: ['Ha! Good. A beaten foe buys you a drink.'],
-      up: ['Good fight!'],
-      down: ['Hrm.']
+      zeal: dlg.list('REACT.red_tusk.zeal'),
+      mercy: dlg.list('REACT.red_tusk.mercy'),
+      up: dlg.list('REACT.red_tusk.up'),
+      down: dlg.list('REACT.red_tusk.down')
     },
     fl_corra: {
-      zeal: ['Surface cruelty. It is the same as ours, only louder.'],
-      mercy: ['The deep folk keep a ledger too. That goes in it.'],
+      zeal: dlg.list('REACT.fl_corra.zeal'),
+      mercy: dlg.list('REACT.fl_corra.mercy'),
       up: ['Good.'],
       down: ['No.']
     },
     fl_sergeant: {
-      zeal: ['The lads won’t like that, Captain.'],
-      up: ['Nice one, Captain.'],
+      zeal: dlg.list('REACT.fl_sergeant.zeal'),
+      up: dlg.list('REACT.fl_sergeant.up'),
       down: ['Captain…']
     }
   };
@@ -238,88 +239,72 @@
   const GIFTS = {
     sylvara: {
       likes: ['spill:water', 'spill:air', 'potion'],
-      thanks: [
-        'For me? It hums like a spring after rain. Thank you, {name}.',
-        'You remembered I like small, living things. This is almost one.'
-      ]
+      thanks: dlg.list('GIFTS.sylvara.thanks')
     },
     durin: {
       likes: ['ale', 'spill:earth', 'spill:fire'],
-      thanks: ['Now that is a proper gift. You can stay.', 'Hah! You know a dwarf, wizard. Cheers.']
+      thanks: dlg.list('GIFTS.durin.thanks')
     },
     partner: {
       likes: ['ale', 'spill:water', 'potion'],
-      thanks: [
-        'You shouldn’t have. No, you should. Thank you!',
-        'I’m keeping this. Forever. Or till Tuesday.'
-      ]
+      thanks: dlg.list('GIFTS.partner.thanks')
     },
     thessaly: {
       likes: ['spill:arcane', 'spill:water', 'ale'],
-      thanks: [
-        'For me? I shall have it valued. Not to sell it. I like to know what people think I’m worth.',
-        'Quintessence. You do know how to talk to a Vellacourt. Don’t tell Brask. He’ll want a raise.'
-      ]
+      thanks: dlg.list('GIFTS.thessaly.thanks')
     },
     mal: {
       likes: ['spill:dark', 'spill:fire'],
-      thanks: ['A trophy. Good. You understand me better than the Prefect does.']
+      thanks: dlg.list('GIFTS.mal.thanks')
     },
     frederick: {
       likes: ['spill:dark', 'spill:fire', 'spill:arcane'],
-      thanks: ['Quintessence. You know the way to a man’s heart, Captain. Through his ambition.']
+      thanks: dlg.list('GIFTS.frederick.thanks')
     },
-    fl_speaker: { likes: ['spill:earth', 'ale'], thanks: ['The ancestors like this. I like it more.'] },
-    fl_warden: { likes: ['potion', 'ale'], thanks: ['Practical. Hollin thanks you.'] },
+    fl_speaker: { likes: ['spill:earth', 'ale'], thanks: dlg.list('GIFTS.fl_speaker.thanks') },
+    fl_warden: { likes: ['potion', 'ale'], thanks: dlg.list('GIFTS.fl_warden.thanks') },
     fl_staffmaker: {
       likes: ['spill:arcane', 'spill:lightning'],
-      thanks: ['I’ll wire this into something kind.']
+      thanks: dlg.list('GIFTS.fl_staffmaker.thanks')
     },
     fl_hedgewitch: {
       likes: ['potion', 'spill:water'],
-      thanks: ['Oh, that’ll go in a draught. Thank you, love.']
+      thanks: dlg.list('GIFTS.fl_hedgewitch.thanks')
     },
-    fl_corra: { likes: ['spill:earth', 'spill:dark'], thanks: ['From under the ground. You listened.'] },
-    red_tusk: {
-      likes: ['ale', 'spill:fire'],
-      thanks: ['Ha! A gift. Now I owe you a fight. A friendly one.']
-    },
-    fl_sergeant: { likes: ['ale', 'potion'], thanks: ['You’re a gent, Captain. Of sorts.'] }
+    fl_corra: { likes: ['spill:earth', 'spill:dark'], thanks: dlg.list('GIFTS.fl_corra.thanks') },
+    red_tusk: { likes: ['ale', 'spill:fire'], thanks: dlg.list('GIFTS.red_tusk.thanks') },
+    fl_sergeant: { likes: ['ale', 'potion'], thanks: dlg.list('GIFTS.fl_sergeant.thanks') }
   };
 
   // walking out, and being found again
   const LEAVE = {
-    sylvara:
-      'I cannot walk this road with you, {name}. I am going home. Come to Elfhome when you remember who you were.',
-    durin:
-      'That’s it. I’m off. You know where the Anvilfells are, if you ever want to say sorry like a dwarf.',
-    partner: 'I’m going back to Wrenford. Don’t follow me. Not yet.',
-    thessaly:
-      'Our arrangement is at an end, {name}. Brask, Oddny: we’re leaving. I’ll be at my gate in Gilden, where people at least lie to me politely.',
-    mal: 'I serve results, Captain, and you have stopped producing them. Find me at camp when you remember how.',
-    frederick: 'You bore me. I shall wait at camp for someone who doesn’t.',
-    fl_speaker: 'I cannot sing beside you any more. I will be at the camp, listening for a better song.',
-    fl_warden: 'The truce’s witness has seen enough. I will wait at the camp.',
-    fl_staffmaker: 'I didn’t leave one prison to carry the keys for another. I’ll be at the camp.',
-    fl_hedgewitch: 'I’ll not be party to it, love. I’ll wait at the camp.',
-    fl_corra: 'The deep folk have a word for what you are. I will not say it. I will wait at the camp.',
-    red_tusk:
-      'There is no honour walking with you, little mage. I am going back to the Wallow. Come and earn it again.',
-    fl_sergeant: 'Permission to fall out, Captain. Permanently. I’ll be at camp.'
+    sylvara: dlg('LEAVE.sylvara'),
+    durin: dlg('LEAVE.durin'),
+    partner: dlg('LEAVE.partner'),
+    thessaly: dlg('LEAVE.thessaly'),
+    mal: dlg('LEAVE.mal'),
+    frederick: dlg('LEAVE.frederick'),
+    fl_speaker: dlg('LEAVE.fl_speaker'),
+    fl_warden: dlg('LEAVE.fl_warden'),
+    fl_staffmaker: dlg('LEAVE.fl_staffmaker'),
+    fl_hedgewitch: dlg('LEAVE.fl_hedgewitch'),
+    fl_corra: dlg('LEAVE.fl_corra'),
+    red_tusk: dlg('LEAVE.red_tusk'),
+    fl_sergeant: dlg('LEAVE.fl_sergeant')
   };
   const SULK = {
-    sylvara: ['I am still angry, {name}. Trees are slow to forgive. So am I.'],
-    durin: ['Still sore, wizard. A grudge wants settling, not ignoring.'],
-    partner: ['Not yet. I’m still thinking about it.'],
-    thessaly: ['I keep a list, {name}. You are on it. Not the good one.'],
-    any: ['Not yet, Captain.', 'I’m not ready to walk with you again.']
+    sylvara: dlg.list('SULK.sylvara'),
+    durin: dlg.list('SULK.durin'),
+    partner: dlg.list('SULK.partner'),
+    thessaly: dlg.list('SULK.thessaly'),
+    any: dlg.list('SULK.any')
   };
   const BACK = {
-    sylvara: 'Very well. The wood forgives, in time. So do I.',
-    durin: 'Grudge settled. Don’t make me open another.',
-    partner: 'Fine. Fine! But you’re buying the pies.',
-    thessaly: 'Very well. The debt is written off. I never write off a debt twice.',
-    any: 'All right. Let’s go.'
+    sylvara: dlg('BACK.sylvara'),
+    durin: dlg('BACK.durin'),
+    partner: dlg('BACK.partner'),
+    thessaly: dlg('BACK.thessaly'),
+    any: dlg('BACK.any')
   };
 
   // ── banter: pair threads, in order ──
@@ -330,9 +315,9 @@
       a: 'durin',
       b: 'sylvara',
       lines: [
-        ['durin', 'Your trees crack stone, you know. A root in a wall, and in a hundred years, no wall.'],
-        ['sylvara', 'And your stone outlives every tree I have planted. We each have our patience, Durin.'],
-        ['durin', 'Hmph. Mine’s quicker.']
+        ['durin', dlg('BANTER.durin-sylvara-1.your-trees-crack-stone-you')],
+        ['sylvara', dlg('BANTER.durin-sylvara-1.and-your-stone-outlives-every')],
+        ['durin', dlg('BANTER.durin-sylvara-1.hmph-mines-quicker')]
       ]
     },
     {
@@ -340,24 +325,21 @@
       b: 'sylvara',
       when: { place: ['ruins', 'wound', 'drowned', 'wrenford', 'hollowmere', 'gilden', 'anvilmoot'] },
       lines: [
-        ['sylvara', 'You keep touching the walls.'],
-        [
-          'durin',
-          'Reading them. This one was laid by someone who cared. That one, by someone paid by the day.'
-        ],
-        ['sylvara', 'You can tell that from the stone?'],
-        ['durin', 'Same as you can tell a tree that was loved from one that was only watered.'],
-        ['sylvara', '…Yes. I suppose you can.']
+        ['sylvara', dlg('BANTER.durin-sylvara-2.you-keep-touching-the-walls')],
+        ['durin', dlg('BANTER.durin-sylvara-2.reading-them-this-one-was')],
+        ['sylvara', dlg('BANTER.durin-sylvara-2.you-can-tell-that-from')],
+        ['durin', dlg('BANTER.durin-sylvara-2.same-as-you-can-tell')],
+        ['sylvara', dlg('BANTER.durin-sylvara-2.yes-i-suppose-you-can')]
       ]
     },
     {
       a: 'durin',
       b: 'sylvara',
       lines: [
-        ['durin', 'Elf. What do you drink, when you drink?'],
-        ['sylvara', 'Dew, at dawn. Spring water. Once, in the year of the long frost, mead.'],
-        ['durin', 'Once! In six hundred years!'],
-        ['sylvara', 'It was very good mead.']
+        ['durin', dlg('BANTER.durin-sylvara-3.elf-what-do-you-drink')],
+        ['sylvara', dlg('BANTER.durin-sylvara-3.dew-at-dawn-spring-water')],
+        ['durin', dlg('BANTER.durin-sylvara-3.once-in-six-hundred-years')],
+        ['sylvara', dlg('BANTER.durin-sylvara-3.it-was-very-good-mead')]
       ]
     },
     {
@@ -365,10 +347,10 @@
       b: 'sylvara',
       when: { after: 'fight' },
       lines: [
-        ['sylvara', 'You stood in front of me, back there.'],
-        ['durin', 'You were in the way of my hammer. I was moving you.'],
-        ['sylvara', 'You were in front of me, Durin.'],
-        ['durin', '…Don’t tell anyone.']
+        ['sylvara', dlg('BANTER.durin-sylvara-4.you-stood-in-front-of')],
+        ['durin', dlg('BANTER.durin-sylvara-4.you-were-in-the-way')],
+        ['sylvara', dlg('BANTER.durin-sylvara-4.you-were-in-front-of')],
+        ['durin', dlg('BANTER.durin-sylvara-4.dont-tell-anyone')]
       ]
     },
     {
@@ -376,10 +358,10 @@
       b: 'sylvara',
       when: { night: true },
       lines: [
-        ['sylvara', 'When you go back under the mountain, will you miss the sky?'],
-        ['durin', 'No. Aye. Bits of it. The stars. Don’t tell the Thane.'],
-        ['sylvara', 'When I go back under the trees, I will miss the stone. A little. Do not tell Olwen.'],
-        ['durin', 'Deal.']
+        ['sylvara', dlg('BANTER.durin-sylvara-5.when-you-go-back-under')],
+        ['durin', dlg('BANTER.durin-sylvara-5.no-aye-bits-of-it')],
+        ['sylvara', dlg('BANTER.durin-sylvara-5.when-i-go-back-under')],
+        ['durin', dlg('BANTER.durin-sylvara-5.deal')]
       ]
     },
     // Wil / Nell and Sylvara
@@ -387,10 +369,10 @@
       a: 'partner',
       b: 'sylvara',
       lines: [
-        ['partner', 'Is it true elves don’t sleep?'],
-        ['sylvara', 'We sleep. We simply do not snore, {partner}.'],
-        ['partner', 'I don’t snore!'],
-        ['sylvara', 'The owls of Elfhome would disagree.']
+        ['partner', dlg('BANTER.partner-sylvara-1.is-it-true-elves-dont')],
+        ['sylvara', dlg('BANTER.partner-sylvara-1.we-sleep-we-simply-do')],
+        ['partner', dlg('BANTER.partner-sylvara-1.i-dont-snore')],
+        ['sylvara', dlg('BANTER.partner-sylvara-1.the-owls-of-elfhome-would')]
       ]
     },
     {
@@ -398,20 +380,20 @@
       b: 'sylvara',
       when: { place: ['drowned', 'wound', 'ruins'] },
       lines: [
-        ['sylvara', 'You keep looking at the water.'],
-        ['partner', 'My sister. Clemency. She’s… somewhere in all this.'],
-        ['sylvara', 'Then we will look with you, and not look away.'],
-        ['partner', 'Thanks. Really.']
+        ['sylvara', dlg('BANTER.partner-sylvara-2.you-keep-looking-at-the')],
+        ['partner', dlg('BANTER.partner-sylvara-2.my-sister-clemency-shes-somewhere')],
+        ['sylvara', dlg('BANTER.partner-sylvara-2.then-we-will-look-with')],
+        ['partner', dlg('BANTER.partner-sylvara-2.thanks-really')]
       ]
     },
     {
       a: 'partner',
       b: 'sylvara',
       lines: [
-        ['partner', 'How do you stay so calm all the time?'],
-        ['sylvara', 'I am not calm. I am old. They look alike from outside.'],
-        ['partner', 'Brilliant. So I just have to wait six hundred years.'],
-        ['sylvara', 'Five hundred and eighty-one. You have a head start.']
+        ['partner', dlg('BANTER.partner-sylvara-3.how-do-you-stay-so')],
+        ['sylvara', dlg('BANTER.partner-sylvara-3.i-am-not-calm-i')],
+        ['partner', dlg('BANTER.partner-sylvara-3.brilliant-so-i-just-have')],
+        ['sylvara', dlg('BANTER.partner-sylvara-3.five-hundred-and-eighty-one')]
       ]
     },
     // Wil / Nell and Durin
@@ -419,12 +401,12 @@
       a: 'durin',
       b: 'partner',
       lines: [
-        ['partner', 'Can you teach me a rune? Just a little one.'],
-        ['durin', 'Runes aren’t taught. They’re earned.'],
-        ['partner', 'Fine. How do I earn one?'],
-        ['durin', 'Carry my pack to the next inn.'],
-        ['partner', '…That’s not how runes work.'],
-        ['durin', 'Try it and see.']
+        ['partner', dlg('BANTER.durin-partner-1.can-you-teach-me-a')],
+        ['durin', dlg('BANTER.durin-partner-1.runes-arent-taught-theyre-earned')],
+        ['partner', dlg('BANTER.durin-partner-1.fine-how-do-i-earn')],
+        ['durin', dlg('BANTER.durin-partner-1.carry-my-pack-to-the')],
+        ['partner', dlg('BANTER.durin-partner-1.thats-not-how-runes-work')],
+        ['durin', dlg('BANTER.durin-partner-1.try-it-and-see')]
       ]
     },
     {
@@ -432,10 +414,10 @@
       b: 'partner',
       when: { place: ['tavern', 'road'] },
       lines: [
-        ['durin', 'Your round, {partner}.'],
-        ['partner', 'I was a student! I’m a professional pauper.'],
-        ['durin', 'Then I’ll pay. Once. Write it in your little notebook.'],
-        ['partner', 'I’m writing it in very large letters.']
+        ['durin', dlg('BANTER.durin-partner-2.your-round')],
+        ['partner', dlg('BANTER.durin-partner-2.i-was-a-student-im')],
+        ['durin', dlg('BANTER.durin-partner-2.then-ill-pay-once-write')],
+        ['partner', dlg('BANTER.durin-partner-2.im-writing-it-in-very')]
       ]
     },
     {
@@ -443,9 +425,9 @@
       b: 'partner',
       when: { after: 'fight' },
       lines: [
-        ['partner', 'Did you see that? I hit it first!'],
-        ['durin', 'You hit it second. I hit it first, then you hit it, then it fell over from the shame.'],
-        ['partner', 'I’m counting it.']
+        ['partner', dlg('BANTER.durin-partner-3.did-you-see-that-i')],
+        ['durin', dlg('BANTER.durin-partner-3.you-hit-it-second-i')],
+        ['partner', dlg('BANTER.durin-partner-3.im-counting-it')]
       ]
     },
     // Thessaly and Durin: paper money and honest scales
@@ -453,13 +435,10 @@
       a: 'durin',
       b: 'thessaly',
       lines: [
-        [
-          'thessaly',
-          'Stonedeep sells its ore to Ashcombe at four shillings the hundredweight. You could get six.'
-        ],
-        ['durin', 'Ashcombe’s scales are honest. Four on an honest scale beats six on a crooked one.'],
-        ['thessaly', 'There are no honest scales in Gilden, Durin.'],
-        ['durin', 'Then I’ll bring my own.']
+        ['thessaly', dlg('BANTER.durin-thessaly-1.stonedeep-sells-its-ore-to')],
+        ['durin', dlg('BANTER.durin-thessaly-1.ashcombes-scales-are-honest-four')],
+        ['thessaly', dlg('BANTER.durin-thessaly-1.there-are-no-honest-scales')],
+        ['durin', dlg('BANTER.durin-thessaly-1.then-ill-bring-my-own')]
       ]
     },
     {
@@ -467,10 +446,10 @@
       b: 'thessaly',
       when: { place: ['gilden'] },
       lines: [
-        ['durin', 'Paper money. They hand you paper and call it silver.'],
-        ['thessaly', 'They hand you a promise and call it paper. The silver is in a vault on the Hill.'],
-        ['durin', 'And whose vault?'],
-        ['thessaly', 'That, my dear dwarf, is the only question in Gilden worth asking.']
+        ['durin', dlg('BANTER.durin-thessaly-2.paper-money-they-hand-you')],
+        ['thessaly', dlg('BANTER.durin-thessaly-2.they-hand-you-a-promise')],
+        ['durin', dlg('BANTER.durin-thessaly-2.and-whose-vault')],
+        ['thessaly', dlg('BANTER.durin-thessaly-2.that-my-dear-dwarf-is')]
       ]
     },
     {
@@ -478,10 +457,10 @@
       b: 'thessaly',
       when: { after: 'fight' },
       lines: [
-        ['thessaly', 'You stood between me and that blade.'],
-        ['durin', 'Aye. You owe me.'],
-        ['thessaly', 'I always pay my debts.'],
-        ['durin', 'I know. That’s why I did it.']
+        ['thessaly', dlg('BANTER.durin-thessaly-3.you-stood-between-me-and')],
+        ['durin', dlg('BANTER.durin-thessaly-3.aye-you-owe-me')],
+        ['thessaly', dlg('BANTER.durin-thessaly-3.i-always-pay-my-debts')],
+        ['durin', dlg('BANTER.durin-thessaly-3.i-know-thats-why-i')]
       ]
     },
     // Thessaly and Sylvara: the price of everything and the value of nothing, or the other way round
@@ -489,13 +468,10 @@
       a: 'sylvara',
       b: 'thessaly',
       lines: [
-        ['thessaly', 'What is a Heart Tree worth, Sylvara? Roughly.'],
-        ['sylvara', 'Everything. Nothing. It is not for sale.'],
-        ['thessaly', 'Everything is for sale. Some things are just very expensive.'],
-        [
-          'sylvara',
-          'Then you will never be able to afford it, and neither will anyone else. That is how we keep it.'
-        ]
+        ['thessaly', dlg('BANTER.sylvara-thessaly-1.what-is-a-heart-tree')],
+        ['sylvara', dlg('BANTER.sylvara-thessaly-1.everything-nothing-it-is-not')],
+        ['thessaly', dlg('BANTER.sylvara-thessaly-1.everything-is-for-sale-some')],
+        ['sylvara', dlg('BANTER.sylvara-thessaly-1.then-you-will-never-be')]
       ]
     },
     {
@@ -503,11 +479,11 @@
       b: 'thessaly',
       when: { night: true },
       lines: [
-        ['sylvara', 'You do not sleep well.'],
-        ['thessaly', 'I sleep perfectly. I simply do it with one eye open.'],
-        ['sylvara', 'Since the ships?'],
-        ['thessaly', '…Since the ships.'],
-        ['sylvara', 'Then I will keep watch, and you may close the other one.']
+        ['sylvara', dlg('BANTER.sylvara-thessaly-2.you-do-not-sleep-well')],
+        ['thessaly', dlg('BANTER.sylvara-thessaly-2.i-sleep-perfectly-i-simply')],
+        ['sylvara', dlg('BANTER.sylvara-thessaly-2.since-the-ships')],
+        ['thessaly', dlg('BANTER.sylvara-thessaly-2.since-the-ships-2')],
+        ['sylvara', dlg('BANTER.sylvara-thessaly-2.then-i-will-keep-watch')]
       ]
     },
     {
@@ -515,12 +491,9 @@
       b: 'thessaly',
       when: { place: ['gilden'] },
       lines: [
-        ['sylvara', 'Every ship in this harbour was a forest once.'],
-        [
-          'thessaly',
-          'And every forest is a fleet that hasn’t been cut yet. We are not going to agree, are we?'
-        ],
-        ['sylvara', 'No. But you said it gently. That is a start.']
+        ['sylvara', dlg('BANTER.sylvara-thessaly-3.every-ship-in-this-harbour')],
+        ['thessaly', dlg('BANTER.sylvara-thessaly-3.and-every-forest-is-a')],
+        ['sylvara', dlg('BANTER.sylvara-thessaly-3.no-but-you-said-it')]
       ]
     },
     // Thessaly and Wil / Nell: a gleaner's child and a fallen noble
@@ -528,15 +501,12 @@
       a: 'partner',
       b: 'thessaly',
       lines: [
-        ['partner', 'So you’re a noble? Like, a proper one? With a palace?'],
-        ['thessaly', 'I have a palace. It has a chain on the gate and nobody in it.'],
-        ['partner', 'That’s still more palace than me.'],
-        [
-          'thessaly',
-          'For now. One day I shall have four palaces, and the other three families will rent rooms in them.'
-        ],
-        ['partner', 'That’s… a plan?'],
-        ['thessaly', 'That, {partner}, is the plan.']
+        ['partner', dlg('BANTER.partner-thessaly-1.so-youre-a-noble-like')],
+        ['thessaly', dlg('BANTER.partner-thessaly-1.i-have-a-palace-it')],
+        ['partner', dlg('BANTER.partner-thessaly-1.thats-still-more-palace-than')],
+        ['thessaly', dlg('BANTER.partner-thessaly-1.for-now-one-day-i')],
+        ['partner', dlg('BANTER.partner-thessaly-1.thats-a-plan')],
+        ['thessaly', dlg('BANTER.partner-thessaly-1.that-is-the-plan')]
       ]
     },
     {
@@ -544,11 +514,11 @@
       b: 'thessaly',
       when: { place: ['tavern', 'road'] },
       lines: [
-        ['thessaly', 'You sold spill for Widow Coyle at four shillings.'],
-        ['partner', 'How do you know that?'],
-        ['thessaly', 'I know everything that crosses a ledger. She sold it on for eight.'],
-        ['partner', 'She WHAT?'],
-        ['thessaly', 'Welcome to commerce.']
+        ['thessaly', dlg('BANTER.partner-thessaly-2.you-sold-spill-for-widow')],
+        ['partner', dlg('BANTER.partner-thessaly-2.how-do-you-know-that')],
+        ['thessaly', dlg('BANTER.partner-thessaly-2.i-know-everything-that-crosses')],
+        ['partner', dlg('BANTER.partner-thessaly-2.she-what')],
+        ['thessaly', dlg('BANTER.partner-thessaly-2.welcome-to-commerce')]
       ]
     },
     {
@@ -556,18 +526,12 @@
       b: 'thessaly',
       when: { place: ['drowned', 'wound', 'ruins'] },
       lines: [
-        [
-          'partner',
-          'You lost your family’s ships. I lost my sister in here. Do you ever stop thinking about it?'
-        ],
-        ['thessaly', 'No.'],
-        ['partner', 'Oh.'],
-        [
-          'thessaly',
-          'Somebody always profits, {partner}. Find who profited, and make them pay. That’s what I’m doing. It’s very soothing.'
-        ],
-        ['partner', 'That’s… actually quite frightening.'],
-        ['thessaly', 'Thank you.']
+        ['partner', dlg('BANTER.partner-thessaly-3.you-lost-your-familys-ships')],
+        ['thessaly', dlg('BANTER.partner-thessaly-3.no')],
+        ['partner', dlg('BANTER.partner-thessaly-3.oh')],
+        ['thessaly', dlg('BANTER.partner-thessaly-3.somebody-always-profits-find-who')],
+        ['partner', dlg('BANTER.partner-thessaly-3.thats-actually-quite-frightening')],
+        ['thessaly', dlg('BANTER.partner-thessaly-3.thank-you')]
       ]
     },
     // Thessaly and her bodyguards: she treats them badly and they grumble (the user's idea). Brask and Oddny
@@ -576,30 +540,30 @@
       a: 'brask',
       b: 'thessaly',
       lines: [
-        ['brask', 'My lady. About my wages.'],
-        ['thessaly', 'Paid to the end of the month, Brask.'],
-        ['brask', 'Which month?'],
-        ['thessaly', 'A future one. Have faith.']
+        ['brask', dlg('BANTER.brask-thessaly-1.my-lady-about-my-wages')],
+        ['thessaly', dlg('BANTER.brask-thessaly-1.paid-to-the-end-of')],
+        ['brask', dlg('BANTER.brask-thessaly-1.which-month')],
+        ['thessaly', dlg('BANTER.brask-thessaly-1.a-future-one-have-faith')]
       ]
     },
     {
       a: 'oddny',
       b: 'thessaly',
       lines: [
-        ['oddny', 'That bandit nearly took my arm off, my lady.'],
-        ['thessaly', 'Nearly. And yet here it is, still attached and still on my payroll. You’re welcome.'],
-        ['oddny', 'I don’t think that’s how thanks works.']
+        ['oddny', dlg('BANTER.oddny-thessaly-1.that-bandit-nearly-took-my')],
+        ['thessaly', dlg('BANTER.oddny-thessaly-1.nearly-and-yet-here-it')],
+        ['oddny', dlg('BANTER.oddny-thessaly-1.i-dont-think-thats-how')]
       ]
     },
     {
       a: 'brask',
       b: 'oddny',
       lines: [
-        ['brask', 'She docked me again.'],
-        ['oddny', 'What for this time?'],
-        ['brask', 'Breathing loudly in her presence.'],
-        ['oddny', 'You do breathe loudly.'],
-        ['brask', 'I’m a Varg, Oddny. I have a lot of nose.']
+        ['brask', dlg('BANTER.brask-oddny-1.she-docked-me-again')],
+        ['oddny', dlg('BANTER.brask-oddny-1.what-for-this-time')],
+        ['brask', dlg('BANTER.brask-oddny-1.breathing-loudly-in-her-presence')],
+        ['oddny', dlg('BANTER.brask-oddny-1.you-do-breathe-loudly')],
+        ['brask', dlg('BANTER.brask-oddny-1.im-a-varg-oddny-i')]
       ]
     },
     {
@@ -607,9 +571,9 @@
       b: 'thessaly',
       when: { after: 'fight' },
       lines: [
-        ['thessaly', 'Brask, you were slow.'],
-        ['brask', 'I was stabbed, my lady.'],
-        ['thessaly', 'Slowly. I saw it.']
+        ['thessaly', dlg('BANTER.brask-thessaly-2.brask-you-were-slow')],
+        ['brask', dlg('BANTER.brask-thessaly-2.i-was-stabbed-my-lady')],
+        ['thessaly', dlg('BANTER.brask-thessaly-2.slowly-i-saw-it')]
       ]
     },
     {
@@ -617,11 +581,11 @@
       b: 'thessaly',
       when: { place: ['gilden'] },
       lines: [
-        ['thessaly', 'Oddny, smile at the Varenne guards. Nicely. Ask how much they’re paid.'],
-        ['oddny', 'Double what you pay us, my lady. I already asked.'],
-        ['thessaly', 'Then they’re fools to be bought so dear. You two are a bargain.'],
-        ['oddny', 'She means that as a compliment, Brask.'],
-        ['brask', 'I know. That’s the worst part.']
+        ['thessaly', dlg('BANTER.oddny-thessaly-2.oddny-smile-at-the-varenne')],
+        ['oddny', dlg('BANTER.oddny-thessaly-2.double-what-you-pay-us')],
+        ['thessaly', dlg('BANTER.oddny-thessaly-2.then-theyre-fools-to-be')],
+        ['oddny', dlg('BANTER.oddny-thessaly-2.she-means-that-as-a')],
+        ['brask', dlg('BANTER.oddny-thessaly-2.i-know-thats-the-worst')]
       ]
     },
     {
@@ -629,11 +593,11 @@
       b: 'oddny',
       when: { place: ['tavern'] },
       lines: [
-        ['oddny', 'She’s ordered for us.'],
-        ['brask', 'Ale?'],
-        ['oddny', 'Water. "To keep you sharp."'],
-        ['brask', 'She’s having the wine.'],
-        ['oddny', '"To keep her sharp."']
+        ['oddny', dlg('BANTER.brask-oddny-2.shes-ordered-for-us')],
+        ['brask', dlg('BANTER.brask-oddny-2.ale')],
+        ['oddny', dlg('BANTER.brask-oddny-2.water-to-keep-you-sharp')],
+        ['brask', dlg('BANTER.brask-oddny-2.shes-having-the-wine')],
+        ['oddny', dlg('BANTER.brask-oddny-2.to-keep-her-sharp')]
       ]
     },
     {
@@ -641,9 +605,9 @@
       b: 'thessaly',
       when: { night: true },
       lines: [
-        ['thessaly', 'Brask, you take the first watch. And the second. Oddny takes the third.'],
-        ['brask', 'And you, my lady?'],
-        ['thessaly', 'I take the credit. Someone has to.']
+        ['thessaly', dlg('BANTER.brask-thessaly-3.brask-you-take-the-first')],
+        ['brask', dlg('BANTER.brask-thessaly-3.and-you-my-lady')],
+        ['thessaly', dlg('BANTER.brask-thessaly-3.i-take-the-credit-someone')]
       ]
     },
     {
@@ -651,10 +615,10 @@
       b: 'thessaly',
       when: { after: 'fight' },
       lines: [
-        ['oddny', 'I went down, my lady. Got back up again.'],
-        ['thessaly', 'You always do. It’s the only reason I keep you.'],
-        ['oddny', '…Was that nearly kind?'],
-        ['thessaly', 'Don’t get used to it. I’m docking you for the dent in your breastplate.']
+        ['oddny', dlg('BANTER.oddny-thessaly-3.i-went-down-my-lady')],
+        ['thessaly', dlg('BANTER.oddny-thessaly-3.you-always-do-its-the')],
+        ['oddny', dlg('BANTER.oddny-thessaly-3.was-that-nearly-kind')],
+        ['thessaly', dlg('BANTER.oddny-thessaly-3.dont-get-used-to-it')]
       ]
     },
     {
@@ -662,10 +626,10 @@
       b: 'oddny',
       when: { place: ['ruins', 'wound', 'drowned'] },
       lines: [
-        ['brask', 'If she gets the palace back, d’you think she’ll pay us what she owes?'],
-        ['oddny', 'If she gets the palace back, she’ll own the bank that owes us.'],
-        ['brask', 'So no.'],
-        ['oddny', 'So she’ll charge us interest on it.']
+        ['brask', dlg('BANTER.brask-oddny-3.if-she-gets-the-palace')],
+        ['oddny', dlg('BANTER.brask-oddny-3.if-she-gets-the-palace-2')],
+        ['brask', dlg('BANTER.brask-oddny-3.so-no')],
+        ['oddny', dlg('BANTER.brask-oddny-3.so-shell-charge-us-interest')]
       ]
     },
     {
@@ -673,10 +637,10 @@
       b: 'thessaly',
       when: { place: ['gilden'] },
       lines: [
-        ['thessaly', 'There. Ashcombe’s counting-house. One day that door will have my crest on it.'],
-        ['brask', 'And us, my lady? Will we get a raise?'],
-        ['thessaly', 'You’ll get a uniform, Brask. With my crest on it. Think of the prestige.'],
-        ['brask', 'Can I eat the prestige?']
+        ['thessaly', dlg('BANTER.brask-thessaly-4.there-ashcombes-counting-house-one')],
+        ['brask', dlg('BANTER.brask-thessaly-4.and-us-my-lady-will')],
+        ['thessaly', dlg('BANTER.brask-thessaly-4.youll-get-a-uniform-brask')],
+        ['brask', dlg('BANTER.brask-thessaly-4.can-i-eat-the-prestige')]
       ]
     },
     // the guards and the other companions: everyone has an opinion on the lady
@@ -684,30 +648,30 @@
       a: 'brask',
       b: 'durin',
       lines: [
-        ['durin', 'Your lady pays you, lad?'],
-        ['brask', 'In promises.'],
-        ['durin', 'In the Anvilfells we’d call that a grudge. Want me to carve it in stone for you?'],
-        ['brask', '…Could you? A big one?']
+        ['durin', dlg('BANTER.brask-durin.your-lady-pays-you-lad')],
+        ['brask', dlg('BANTER.brask-durin.in-promises')],
+        ['durin', dlg('BANTER.brask-durin.in-the-anvilfells-wed-call')],
+        ['brask', dlg('BANTER.brask-durin.could-you-a-big-one')]
       ]
     },
     {
       a: 'oddny',
       b: 'sylvara',
       lines: [
-        ['sylvara', 'Why do you stay with her, Oddny?'],
-        ['oddny', 'Somebody has to keep her alive till she pays us.'],
-        ['sylvara', 'And when she does?'],
-        ['oddny', 'Then I’ll have to think of a new reason. I expect it’ll take a while.']
+        ['sylvara', dlg('BANTER.oddny-sylvara.why-do-you-stay-with')],
+        ['oddny', dlg('BANTER.oddny-sylvara.somebody-has-to-keep-her')],
+        ['sylvara', dlg('BANTER.oddny-sylvara.and-when-she-does')],
+        ['oddny', dlg('BANTER.oddny-sylvara.then-ill-have-to-think')]
       ]
     },
     {
       a: 'oddny',
       b: 'partner',
       lines: [
-        ['partner', 'Is she always like this?'],
-        ['oddny', 'Like what?'],
-        ['partner', 'Like she’s about to sell us all and keep the change.'],
-        ['oddny', 'No. Sometimes she’s asleep.']
+        ['partner', dlg('BANTER.oddny-partner.is-she-always-like-this')],
+        ['oddny', dlg('BANTER.oddny-partner.like-what')],
+        ['partner', dlg('BANTER.oddny-partner.like-shes-about-to-sell')],
+        ['oddny', dlg('BANTER.oddny-partner.no-sometimes-shes-asleep')]
       ]
     },
     // Malachar and Corra: he'd have hanged her
@@ -715,10 +679,10 @@
       a: 'fl_corra',
       b: 'mal',
       lines: [
-        ['mal', 'The Prefect wanted you swinging from the Stair, dwarf.'],
-        ['fl_corra', 'I know. I heard him say it. Deep folk hear everything.'],
-        ['mal', 'I would have tied the knot myself.'],
-        ['fl_corra', 'Then I am glad your hands were busy with something else.']
+        ['mal', dlg('BANTER.fl_corra-mal-1.the-prefect-wanted-you-swinging')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-1.i-know-i-heard-him')],
+        ['mal', dlg('BANTER.fl_corra-mal-1.i-would-have-tied-the')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-1.then-i-am-glad-your')]
       ]
     },
     {
@@ -726,10 +690,10 @@
       b: 'mal',
       when: { place: ['march'] },
       lines: [
-        ['fl_corra', 'Your Dominion builds in brass because it cannot work stone.'],
-        ['mal', 'Our Dominion builds in brass because brass is cheaper than loyalty.'],
-        ['fl_corra', 'And which is it short of?'],
-        ['mal', 'Neither, while I’m watching.']
+        ['fl_corra', dlg('BANTER.fl_corra-mal-2.your-dominion-builds-in-brass')],
+        ['mal', dlg('BANTER.fl_corra-mal-2.our-dominion-builds-in-brass')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-2.and-which-is-it-short')],
+        ['mal', dlg('BANTER.fl_corra-mal-2.neither-while-im-watching')]
       ]
     },
     {
@@ -737,20 +701,20 @@
       b: 'mal',
       when: { after: 'fight' },
       lines: [
-        ['mal', 'You fight well, for a mole.'],
-        ['fl_corra', 'You fight well, for a man who talks.'],
-        ['mal', '…Was that a compliment?'],
-        ['fl_corra', 'No.']
+        ['mal', dlg('BANTER.fl_corra-mal-3.you-fight-well-for-a')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-3.you-fight-well-for-a-2')],
+        ['mal', dlg('BANTER.fl_corra-mal-3.was-that-a-compliment')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-3.no')]
       ]
     },
     {
       a: 'fl_corra',
       b: 'mal',
       lines: [
-        ['mal', 'I don’t trust you.'],
-        ['fl_corra', 'Good. Trust is how my people lost the Low Pass.'],
-        ['mal', 'Then we understand each other.'],
-        ['fl_corra', 'We do not. But we can walk the same road.']
+        ['mal', dlg('BANTER.fl_corra-mal-4.i-dont-trust-you')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-4.good-trust-is-how-my')],
+        ['mal', dlg('BANTER.fl_corra-mal-4.then-we-understand-each-other')],
+        ['fl_corra', dlg('BANTER.fl_corra-mal-4.we-do-not-but-we')]
       ]
     },
     // Wil / Nell and Frederick: power at any price, and someone who saw what the Wound does
@@ -758,21 +722,21 @@
       a: 'frederick',
       b: 'partner',
       lines: [
-        ['frederick', 'Water magic. Pleasant. Useful for putting out other people’s fires.'],
-        ['partner', 'I saw what the Wound did to people who wanted more power. It ate them.'],
-        ['frederick', 'It ate the weak ones.'],
-        ['partner', 'It ate my sister.'],
-        ['frederick', '…Then she wanted something. That’s more than most.']
+        ['frederick', dlg('BANTER.frederick-partner-1.water-magic-pleasant-useful-for')],
+        ['partner', dlg('BANTER.frederick-partner-1.i-saw-what-the-wound')],
+        ['frederick', dlg('BANTER.frederick-partner-1.it-ate-the-weak-ones')],
+        ['partner', dlg('BANTER.frederick-partner-1.it-ate-my-sister')],
+        ['frederick', dlg('BANTER.frederick-partner-1.then-she-wanted-something-thats')]
       ]
     },
     {
       a: 'frederick',
       b: 'partner',
       lines: [
-        ['partner', 'Why do you serve them? You don’t even believe the Creed.'],
-        ['frederick', 'Belief is for people who can’t afford a better reason.'],
-        ['partner', 'And yours is?'],
-        ['frederick', 'Everything they’ll let me take on my way up.']
+        ['partner', dlg('BANTER.frederick-partner-2.why-do-you-serve-them')],
+        ['frederick', dlg('BANTER.frederick-partner-2.belief-is-for-people-who')],
+        ['partner', dlg('BANTER.frederick-partner-2.and-yours-is')],
+        ['frederick', dlg('BANTER.frederick-partner-2.everything-theyll-let-me-take')]
       ]
     },
     {
@@ -780,10 +744,10 @@
       b: 'partner',
       when: { after: 'fight' },
       lines: [
-        ['frederick', 'You held back. I saw it.'],
-        ['partner', 'I didn’t want to kill them.'],
-        ['frederick', 'One day that will cost you something you can’t pay back.'],
-        ['partner', 'Then I’ll owe it. Better than being you.']
+        ['frederick', dlg('BANTER.frederick-partner-3.you-held-back-i-saw')],
+        ['partner', dlg('BANTER.frederick-partner-3.i-didnt-want-to-kill')],
+        ['frederick', dlg('BANTER.frederick-partner-3.one-day-that-will-cost')],
+        ['partner', dlg('BANTER.frederick-partner-3.then-ill-owe-it-better')]
       ]
     },
     // the Spirit-Speaker and the staff-maker: two kinds of magic nobody taught in a university
@@ -791,32 +755,29 @@
       a: 'fl_speaker',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_staffmaker', 'Who taught you?'],
-        ['fl_speaker', 'Urzog, by the fire, in words. Nobody writes the spirits down.'],
-        [
-          'fl_staffmaker',
-          'I spent forty years writing magic down so it could be broken. Perhaps you have the better way.'
-        ],
-        ['fl_speaker', 'Perhaps you could unlearn. We have songs for that too.']
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-1.who-taught-you')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-fl_staffmaker-1.urzog-by-the-fire-in')],
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-1.i-spent-forty-years-writing')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-fl_staffmaker-1.perhaps-you-could-unlearn-we')]
       ]
     },
     {
       a: 'fl_speaker',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_speaker', 'Your hands shake when you see a silence staff.'],
-        ['fl_staffmaker', 'Not with fear. With wanting to take it apart.'],
-        ['fl_speaker', 'Then let us find some to take apart.'],
-        ['fl_staffmaker', 'Now that, Speaker, is the first sensible thing anyone’s said to me in years.']
+        ['fl_speaker', dlg('BANTER.fl_speaker-fl_staffmaker-2.your-hands-shake-when-you')],
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-2.not-with-fear-with-wanting')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-fl_staffmaker-2.then-let-us-find-some')],
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-2.now-that-speaker-is-the')]
       ]
     },
     {
       a: 'fl_speaker',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_staffmaker', 'Your ancestors. Do they answer?'],
-        ['fl_speaker', 'When they like you. They do not like you yet.'],
-        ['fl_staffmaker', 'Fair. I’m not sure I like me yet either.']
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-3.your-ancestors-do-they-answer')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-fl_staffmaker-3.when-they-like-you-they')],
+        ['fl_staffmaker', dlg('BANTER.fl_speaker-fl_staffmaker-3.fair-im-not-sure-i')]
       ]
     },
     // the staff-maker and the hedge-witch
@@ -824,20 +785,20 @@
       a: 'fl_hedgewitch',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_hedgewitch', 'You made the staffs that hunted us.'],
-        ['fl_staffmaker', 'I did.'],
-        ['fl_hedgewitch', 'And now you break them.'],
-        ['fl_staffmaker', 'Every one I can find.'],
-        ['fl_hedgewitch', 'Then you’ve a long road. I’ll keep you in poultices.']
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-1.you-made-the-staffs-that')],
+        ['fl_staffmaker', dlg('BANTER.fl_hedgewitch-fl_staffmaker-1.i-did')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-1.and-now-you-break-them')],
+        ['fl_staffmaker', dlg('BANTER.fl_hedgewitch-fl_staffmaker-1.every-one-i-can-find')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-1.then-youve-a-long-road')]
       ]
     },
     {
       a: 'fl_hedgewitch',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_staffmaker', 'Nettle. Is she safe?'],
-        ['fl_hedgewitch', 'Safer than anywhere in Stillmark. Not as safe as I’d like.'],
-        ['fl_staffmaker', 'Nothing ever is.']
+        ['fl_staffmaker', dlg('BANTER.fl_hedgewitch-fl_staffmaker-2.nettle-is-she-safe')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-2.safer-than-anywhere-in-stillmark')],
+        ['fl_staffmaker', dlg('BANTER.fl_hedgewitch-fl_staffmaker-2.nothing-ever-is')]
       ]
     },
     {
@@ -845,9 +806,9 @@
       b: 'fl_staffmaker',
       when: { after: 'fight' },
       lines: [
-        ['fl_hedgewitch', 'Drink this.'],
-        ['fl_staffmaker', 'What is it?'],
-        ['fl_hedgewitch', 'Ale, love. I’m not always a witch.']
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-3.drink-this')],
+        ['fl_staffmaker', dlg('BANTER.fl_hedgewitch-fl_staffmaker-3.what-is-it')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-fl_staffmaker-3.ale-love-im-not-always')]
       ]
     },
     // Malachar and Frederick: two Dominion men, neither believing the other
@@ -855,19 +816,19 @@
       a: 'frederick',
       b: 'mal',
       lines: [
-        ['mal', 'Sallow sent you to watch me.'],
-        ['frederick', 'Sallow sent me to watch the Captain. You I watch for fun.'],
-        ['mal', 'Charming.']
+        ['mal', dlg('BANTER.frederick-mal-1.sallow-sent-you-to-watch')],
+        ['frederick', dlg('BANTER.frederick-mal-1.sallow-sent-me-to-watch')],
+        ['mal', dlg('BANTER.frederick-mal-1.charming')]
       ]
     },
     {
       a: 'frederick',
       b: 'mal',
       lines: [
-        ['frederick', 'You believe it, don’t you? One Brass, One Will.'],
-        ['mal', 'I believe in results. The Creed happens to produce them.'],
-        ['frederick', 'So did the Wound.'],
-        ['mal', '…Careful, Frederick.']
+        ['frederick', dlg('BANTER.frederick-mal-2.you-believe-it-dont-you')],
+        ['mal', dlg('BANTER.frederick-mal-2.i-believe-in-results-the')],
+        ['frederick', dlg('BANTER.frederick-mal-2.so-did-the-wound')],
+        ['mal', dlg('BANTER.frederick-mal-2.careful-frederick')]
       ]
     },
     {
@@ -875,10 +836,10 @@
       b: 'mal',
       when: { after: 'fight' },
       lines: [
-        ['frederick', 'Your heart isn’t in it any more.'],
-        ['mal', 'My heart was never in it. My orders were.'],
-        ['frederick', 'And when the orders change?'],
-        ['mal', 'Then I’ll see which way you jump first.']
+        ['frederick', dlg('BANTER.frederick-mal-3.your-heart-isnt-in-it')],
+        ['mal', dlg('BANTER.frederick-mal-3.my-heart-was-never-in')],
+        ['frederick', dlg('BANTER.frederick-mal-3.and-when-the-orders-change')],
+        ['mal', dlg('BANTER.frederick-mal-3.then-ill-see-which-way')]
       ]
     },
     // the staff-maker and Corra
@@ -886,9 +847,9 @@
       a: 'fl_corra',
       b: 'fl_staffmaker',
       lines: [
-        ['fl_corra', 'Our staffs are carved from bone and they still sing. Yours are silent.'],
-        ['fl_staffmaker', 'That was the point of them. I’m sorry.'],
-        ['fl_corra', 'Do not apologise to me. Apologise to the wizards.']
+        ['fl_corra', dlg('BANTER.fl_corra-fl_staffmaker-1.our-staffs-are-carved-from')],
+        ['fl_staffmaker', dlg('BANTER.fl_corra-fl_staffmaker-1.that-was-the-point-of')],
+        ['fl_corra', dlg('BANTER.fl_corra-fl_staffmaker-1.do-not-apologise-to-me')]
       ]
     },
     {
@@ -896,10 +857,10 @@
       b: 'fl_staffmaker',
       when: { after: 'fight' },
       lines: [
-        ['fl_staffmaker', 'Your traps.'],
-        ['fl_corra', 'Yes?'],
-        ['fl_staffmaker', 'Beautiful work.'],
-        ['fl_corra', '…Thank you. No one up here has said that.']
+        ['fl_staffmaker', dlg('BANTER.fl_corra-fl_staffmaker-2.your-traps')],
+        ['fl_corra', dlg('BANTER.fl_corra-fl_staffmaker-2.yes')],
+        ['fl_staffmaker', dlg('BANTER.fl_corra-fl_staffmaker-2.beautiful-work')],
+        ['fl_corra', dlg('BANTER.fl_corra-fl_staffmaker-2.thank-you-no-one-up')]
       ]
     },
     // Malachar and the staff-maker
@@ -907,11 +868,11 @@
       a: 'fl_staffmaker',
       b: 'mal',
       lines: [
-        ['mal', 'You made our silence staffs. Fine work.'],
-        ['fl_staffmaker', 'I made every one with a flaw at the grip.'],
-        ['mal', '…I’ll be checking mine.'],
-        ['fl_staffmaker', 'You don’t carry one.'],
-        ['mal', 'Then I’ll be checking everyone’s.']
+        ['mal', dlg('BANTER.fl_staffmaker-mal.you-made-our-silence-staffs')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-mal.i-made-every-one-with')],
+        ['mal', dlg('BANTER.fl_staffmaker-mal.ill-be-checking-mine')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-mal.you-dont-carry-one')],
+        ['mal', dlg('BANTER.fl_staffmaker-mal.then-ill-be-checking-everyones')]
       ]
     },
     // Frederick and Corra
@@ -919,10 +880,10 @@
       a: 'fl_corra',
       b: 'frederick',
       lines: [
-        ['frederick', 'The mountain hums. There’s power down there.'],
-        ['fl_corra', 'There is. And it is not yours.'],
-        ['frederick', 'Everything is someone’s until someone else takes it.'],
-        ['fl_corra', 'Then come down and try. The mountain likes visitors. It keeps them.']
+        ['frederick', dlg('BANTER.fl_corra-frederick.the-mountain-hums-theres-power')],
+        ['fl_corra', dlg('BANTER.fl_corra-frederick.there-is-and-it-is')],
+        ['frederick', dlg('BANTER.fl_corra-frederick.everything-is-someones-until')],
+        ['fl_corra', dlg('BANTER.fl_corra-frederick.then-come-down-and-try')]
       ]
     },
     // ── the Red Tusk (the Xangar pit's champion, js/explore_pit.js) and everyone else ──
@@ -931,11 +892,11 @@
       a: 'red_tusk',
       b: 'sylvara',
       lines: [
-        ['red_tusk', 'Elf! How old are you?'],
-        ['sylvara', 'Older than your grandmother’s grandmother, Haxx.'],
-        ['red_tusk', 'Ha! Then you have seen many good fights.'],
-        ['sylvara', 'I have seen many fights. Very few of them were good.'],
-        ['red_tusk', 'You were watching the wrong ones.']
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.elf-how-old-are-you')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-1.older-than-your-grandmothers-grandmother')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.ha-then-you-have-seen')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-1.i-have-seen-many-fights')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.you-were-watching-the-wrong')]
       ]
     },
     {
@@ -943,11 +904,11 @@
       b: 'sylvara',
       when: { after: 'fight' },
       lines: [
-        ['red_tusk', 'Your vines held that one still for me. A fine trick. Not fair, but fine.'],
-        ['sylvara', 'It was not a trick. It was mercy. You would have taken his head.'],
-        ['red_tusk', 'I would have taken his axe and bought him a drink.'],
-        ['sylvara', '…Then perhaps I misjudged you.'],
-        ['red_tusk', 'Everybody does! It is my best weapon.']
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.your-vines-held-that-one')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-2.it-was-not-a-trick')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.i-would-have-taken-his')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-2.then-perhaps-i-misjudged-you')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.everybody-does-it-is-my')]
       ]
     },
     {
@@ -955,13 +916,10 @@
       b: 'sylvara',
       when: { night: true },
       lines: [
-        ['sylvara', 'You are humming.'],
-        ['red_tusk', 'A Xangar song. For the ones who did not get up from the sand.'],
-        ['sylvara', 'I did not think the Wallow mourned.'],
-        [
-          'red_tusk',
-          'We mourn loudest of all. That is why we fight in front of a crowd. Someone must remember.'
-        ]
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-3.you-are-humming')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-3.a-xangar-song-for-the')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-3.i-did-not-think-the')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-3.we-mourn-loudest-of-all')]
       ]
     },
     // Durin: two brawlers who'd rather arm-wrestle than talk
@@ -969,11 +927,11 @@
       a: 'red_tusk',
       b: 'durin',
       lines: [
-        ['red_tusk', 'Dwarf. That pauldron I wear came off one of yours.'],
-        ['durin', 'I’d noticed. Clan Coldforge work. Poor riveting.'],
-        ['red_tusk', 'He said the same, while I was taking it.'],
-        ['durin', 'Did he live?'],
-        ['red_tusk', 'Of course he lived! He bought the first round.']
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.dwarf-that-pauldron-i-wear')],
+        ['durin', dlg('BANTER.durin-red_tusk-1.id-noticed-clan-coldforge-work')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.he-said-the-same-while')],
+        ['durin', dlg('BANTER.durin-red_tusk-1.did-he-live')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.of-course-he-lived-he')]
       ]
     },
     {
@@ -981,12 +939,12 @@
       b: 'durin',
       when: { place: ['tavern', 'road'] },
       lines: [
-        ['red_tusk', 'Arm-wrestle. Now. The loser pays.'],
-        ['durin', 'Your arm’s the length of my leg.'],
-        ['red_tusk', 'Then use your leg.'],
-        ['durin', '…Fine. And when I win, you never mention my height again.'],
-        ['red_tusk', 'Agreed, little one.'],
-        ['durin', 'That’s it. Table. Now.']
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.arm-wrestle-now-the-loser')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.your-arms-the-length-of')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.then-use-your-leg')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.fine-and-when-i-win')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.agreed-little-one')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.thats-it-table-now')]
       ]
     },
     {
@@ -994,12 +952,12 @@
       b: 'durin',
       when: { after: 'fight' },
       lines: [
-        ['durin', 'You charged straight past me.'],
-        ['red_tusk', 'You were slow.'],
-        ['durin', 'I was holding the line. That’s what a line is for.'],
-        ['red_tusk', 'A line is something you stand behind while I win. You did it very well.'],
-        ['durin', 'Was that… a compliment?'],
-        ['red_tusk', 'Do not let it go to your beard.']
+        ['durin', dlg('BANTER.durin-red_tusk-3.you-charged-straight-past-me')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.you-were-slow')],
+        ['durin', dlg('BANTER.durin-red_tusk-3.i-was-holding-the-line')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.a-line-is-something-you')],
+        ['durin', dlg('BANTER.durin-red_tusk-3.was-that-a-compliment')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.do-not-let-it-go')]
       ]
     },
     // Wil / Nell: wants to learn to brawl; he wants to learn a spell
@@ -1007,12 +965,12 @@
       a: 'red_tusk',
       b: 'partner',
       lines: [
-        ['partner', 'Teach me to throw a punch like that.'],
-        ['red_tusk', 'Ha! First, stop punching with your thumb inside your fist, {partner}.'],
-        ['partner', 'Is that what I’ve been doing?'],
-        ['red_tusk', 'Every time. I have been too polite to say.'],
-        ['partner', 'You threw a man into a brazier yesterday.'],
-        ['red_tusk', 'Politely.']
+        ['partner', dlg('BANTER.partner-red_tusk-1.teach-me-to-throw-a')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.ha-first-stop-punching-with')],
+        ['partner', dlg('BANTER.partner-red_tusk-1.is-that-what-ive-been')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.every-time-i-have-been')],
+        ['partner', dlg('BANTER.partner-red_tusk-1.you-threw-a-man-into')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.politely')]
       ]
     },
     {
@@ -1020,10 +978,10 @@
       b: 'partner',
       when: { after: 'fight' },
       lines: [
-        ['red_tusk', 'That fist of yours, with the fire in it. Show me again.'],
-        ['partner', 'Spellfist? You can’t do it without magic.'],
-        ['red_tusk', 'I could try. Hold still.'],
-        ['partner', 'No. No no no. Put me down.']
+        ['red_tusk', dlg('BANTER.partner-red_tusk-2.that-fist-of-yours-with')],
+        ['partner', dlg('BANTER.partner-red_tusk-2.spellfist-you-cant-do-it')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-2.i-could-try-hold-still')],
+        ['partner', dlg('BANTER.partner-red_tusk-2.no-no-no-no-put')]
       ]
     },
     // Thessaly: a merchant's daughter and a man with no use for money
@@ -1031,11 +989,11 @@
       a: 'red_tusk',
       b: 'thessaly',
       lines: [
-        ['thessaly', 'What does a pit champion earn, out of interest?'],
-        ['red_tusk', 'Respect. Drinks. A plate off whoever I beat.'],
-        ['thessaly', 'No coin at all?'],
-        ['red_tusk', 'Yuxx’pukk keeps the coin. I keep my friends.'],
-        ['thessaly', 'How… quaint. Brask, write that down. Never let the help hear it.']
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.what-does-a-pit-champion')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-1.respect-drinks-a-plate-off')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.no-coin-at-all')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-1.yuxxpukk-keeps-the-coin-i')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.how-quaint-brask-write-that')]
       ]
     },
     {
@@ -1043,22 +1001,22 @@
       b: 'thessaly',
       when: { place: ['gilden'] },
       lines: [
-        ['red_tusk', 'Your city has no pit.'],
-        ['thessaly', 'It has the Exchange.'],
-        ['red_tusk', 'Is that where you fight?'],
-        ['thessaly', 'Every day at noon, darling. Nobody bleeds, and everyone loses.'],
-        ['red_tusk', 'That is the saddest thing I have ever heard.']
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.your-city-has-no-pit')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-2.it-has-the-exchange')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.is-that-where-you-fight')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-2.every-day-at-noon-darling')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.that-is-the-saddest-thing')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'brask',
       lines: [
-        ['red_tusk', 'You. Guard. Your lady pays you?'],
-        ['brask', 'In theory.'],
-        ['red_tusk', 'Come to the Wallow. Fight on the sand. The crowd pays in roars.'],
-        ['brask', 'Can I eat roars?'],
-        ['red_tusk', 'No. But you will not notice you are hungry.']
+        ['red_tusk', dlg('BANTER.brask-red_tusk.you-guard-your-lady-pays')],
+        ['brask', dlg('BANTER.brask-red_tusk.in-theory')],
+        ['red_tusk', dlg('BANTER.brask-red_tusk.come-to-the-wallow-fight')],
+        ['brask', dlg('BANTER.brask-red_tusk.can-i-eat-roars')],
+        ['red_tusk', dlg('BANTER.brask-red_tusk.no-but-you-will-not')]
       ]
     },
     {
@@ -1066,10 +1024,10 @@
       b: 'oddny',
       when: { after: 'fight' },
       lines: [
-        ['red_tusk', 'You fought well, shield-woman. You took two blows meant for your lady.'],
-        ['oddny', 'Three. She only counts the ones she saw.'],
-        ['red_tusk', 'I saw all three. In the Wallow you would have a plate for that.'],
-        ['oddny', 'In Gilden I get docked for the dent.']
+        ['red_tusk', dlg('BANTER.oddny-red_tusk.you-fought-well-shield-woman')],
+        ['oddny', dlg('BANTER.oddny-red_tusk.three-she-only-counts-the')],
+        ['red_tusk', dlg('BANTER.oddny-red_tusk.i-saw-all-three-in')],
+        ['oddny', dlg('BANTER.oddny-red_tusk.in-gilden-i-get-docked')]
       ]
     },
     // the Mainland: the Urth pushed the Xangar out to the Mire, and nobody has forgotten
@@ -1077,13 +1035,10 @@
       a: 'red_tusk',
       b: 'fl_speaker',
       lines: [
-        ['fl_speaker', 'Xangar. My grandmother said your people would rather fight than farm.'],
-        ['red_tusk', 'Your grandmother said true. We fought for the good land. Your people farmed it.'],
-        ['fl_speaker', 'The ancestors say there was blood on both sides.'],
-        [
-          'red_tusk',
-          'There always is. That is why we keep our fights fair now, Urth. So it stays on the sand.'
-        ]
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-1.xangar-my-grandmother-said-your')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-1.your-grandmother-said-true-we')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-1.the-ancestors-say-there-was')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-1.there-always-is-that-is')]
       ]
     },
     {
@@ -1091,64 +1046,64 @@
       b: 'fl_speaker',
       when: { night: true },
       lines: [
-        ['red_tusk', 'Do the Urth still sing the old songs? The ones before the split?'],
-        ['fl_speaker', 'Some. The Spirit-Speaker keeps them. He says they are not ours alone.'],
-        ['red_tusk', '…Sing one.'],
-        ['fl_speaker', 'Only if you sing the next.'],
-        ['red_tusk', 'Hrm. Quietly, then. I have a reputation.']
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.do-the-urth-still-sing')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-2.some-the-spirit-speaker-keeps')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.sing-one')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-2.only-if-you-sing-the')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.hrm-quietly-then-i-have')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'fl_warden',
       lines: [
-        ['red_tusk', 'Hold-warden. Your steel is very clean.'],
-        ['fl_warden', 'It is cared for. Yours is very… varied.'],
-        ['red_tusk', 'Each piece is a story.'],
-        ['fl_warden', 'Each piece is somebody else’s armour.'],
-        ['red_tusk', 'Exactly! Stories!']
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.hold-warden-your-steel-is')],
+        ['fl_warden', dlg('BANTER.fl_warden-red_tusk.it-is-cared-for-yours')],
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.each-piece-is-a-story')],
+        ['fl_warden', dlg('BANTER.fl_warden-red_tusk.each-piece-is-somebody-elses')],
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.exactly-stories')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'mal',
       lines: [
-        ['mal', 'An orc. The Dominion pays well for those, Captain.'],
-        ['red_tusk', 'Say that again, battle-mage, on the sand. Fair, and to the finish.'],
-        ['mal', 'I don’t fight fair.'],
-        ['red_tusk', 'Then you have never really fought. Only won.']
+        ['mal', dlg('BANTER.mal-red_tusk.an-orc-the-dominion-pays')],
+        ['red_tusk', dlg('BANTER.mal-red_tusk.say-that-again-battle-mage')],
+        ['mal', dlg('BANTER.mal-red_tusk.i-dont-fight-fair')],
+        ['red_tusk', dlg('BANTER.mal-red_tusk.then-you-have-never-really')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'frederick',
       lines: [
-        ['frederick', 'Raw strength. No craft, no ambition. What a waste.'],
-        ['red_tusk', 'You want power, black wizard? What will you do with it?'],
-        ['frederick', 'Take more.'],
-        ['red_tusk', 'And then?'],
-        ['frederick', '…'],
-        ['red_tusk', 'Ha! That is what I thought. Come and have a drink, it is cheaper.']
+        ['frederick', dlg('BANTER.frederick-red_tusk.raw-strength-no-craft-no')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.you-want-power-black-wizard')],
+        ['frederick', dlg('BANTER.frederick-red_tusk.take-more')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.and-then')],
+        ['frederick', dlg('BANTER.frederick-red_tusk.x')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.ha-that-is-what-i')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'fl_corra',
       lines: [
-        ['red_tusk', 'Deep dwarf. Is it true you lay traps for fun?'],
-        ['fl_corra', 'For safety. Fun is a surface word.'],
-        ['red_tusk', 'A trap is not a fair fight.'],
-        ['fl_corra', 'A mountain falling on you is not a fair fight either. I make it fairer.']
+        ['red_tusk', dlg('BANTER.fl_corra-red_tusk.deep-dwarf-is-it-true')],
+        ['fl_corra', dlg('BANTER.fl_corra-red_tusk.for-safety-fun-is-a')],
+        ['red_tusk', dlg('BANTER.fl_corra-red_tusk.a-trap-is-not-a')],
+        ['fl_corra', dlg('BANTER.fl_corra-red_tusk.a-mountain-falling-on-you')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'fl_staffmaker',
       lines: [
-        ['red_tusk', 'Old man. You make weapons?'],
-        ['fl_staffmaker', 'I made them. Now I unmake them.'],
-        ['red_tusk', 'Make me one more. A good cleaver. Then unmake it after I have used it.'],
-        ['fl_staffmaker', 'That is the most honest commission I have had in forty years.']
+        ['red_tusk', dlg('BANTER.fl_staffmaker-red_tusk.old-man-you-make-weapons')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-red_tusk.i-made-them-now-i')],
+        ['red_tusk', dlg('BANTER.fl_staffmaker-red_tusk.make-me-one-more-a')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-red_tusk.that-is-the-most-honest')]
       ]
     },
     {
@@ -1156,21 +1111,21 @@
       b: 'fl_hedgewitch',
       when: { after: 'fight' },
       lines: [
-        ['fl_hedgewitch', 'Sit down, you great lump. You’re bleeding on my boots.'],
-        ['red_tusk', 'Lagg’virr would have closed this with a hum.'],
-        ['fl_hedgewitch', 'Well, Lagg’virr isn’t here, love, and I don’t hum. Hold still.'],
-        ['red_tusk', '…You are fiercer than the Pit-Mother.'],
-        ['fl_hedgewitch', 'Thank you.']
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.sit-down-you-great-lump')],
+        ['red_tusk', dlg('BANTER.fl_hedgewitch-red_tusk.laggvirr-would-have-closed-this')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.well-laggvirr-isnt-here-love')],
+        ['red_tusk', dlg('BANTER.fl_hedgewitch-red_tusk.you-are-fiercer-than-the')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.thank-you')]
       ]
     },
     {
       a: 'red_tusk',
       b: 'fl_sergeant',
       lines: [
-        ['fl_sergeant', 'Captain says you were a champion. Of a mud pit.'],
-        ['red_tusk', 'Of the Red Wallow. Nine winters unbeaten.'],
-        ['fl_sergeant', 'I was a carter for nine winters. Unbeaten too. Never lost a cabbage.'],
-        ['red_tusk', 'Ha! We are both legends, then.']
+        ['fl_sergeant', dlg('BANTER.fl_sergeant-red_tusk.captain-says-you-were-a')],
+        ['red_tusk', dlg('BANTER.fl_sergeant-red_tusk.of-the-red-wallow-nine')],
+        ['fl_sergeant', dlg('BANTER.fl_sergeant-red_tusk.i-was-a-carter-for')],
+        ['red_tusk', dlg('BANTER.fl_sergeant-red_tusk.ha-we-are-both-legends')]
       ]
     }
   ];

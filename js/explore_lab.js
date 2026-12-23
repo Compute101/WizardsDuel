@@ -16,6 +16,7 @@
 // ExploreLab.brew(api, {elem, face, name}) → Promise<{grade, item, t, d}>; api is Explore's folkApi.
 (function () {
   'use strict';
+  const dlg = Dialogue.book('laboratory'); // the words: dialogue/laboratory.md
   // ── numbers ──
   const T = {
     V0: 25, // mL of liquor pipetted into the flask
@@ -151,9 +152,7 @@
       if (!S || S.stage === 'result') return close();
       if (S.abandon) return finish(true);
       S.abandon = true;
-      say(
-        '"Abandon it? It\'ll be a muddle, then: I can unweave it for you, but the time\'s gone." Tap ✕ again.'
-      );
+      say(dlg('build.abandon-it-itll-be-a'));
     };
     new ResizeObserver(fit).observe(cv);
   }
@@ -246,9 +245,7 @@
     const sp = S.o.spillName || 'spill';
     step('Recipe');
     note('');
-    say(
-      `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}, ground and dissolved: that makes a liquor sharp enough to strip varnish. First we neutralise it, then we distil the heart out of it. Titration, then the alembic. Every chemist in Albra does it this way; most of them just don't know it's magic."`
-    );
+    say(dlg('intro.the-recipe-slaps-a-card', { f: S.F, sp }));
     const rem = brewsRemedy(S.elem);
     ctl(
       `<div class="lb-card"><b>${rem ? 'Remedy' : 'Healing draught'}</b>${rem ? `<p>${esc(sp[0].toUpperCase() + sp.slice(1))} brews a remedy: it mends slowly, over hours, not in a fight.</p>` : ''}<ol><li>Titrate the liquor to neutral with lime water: red-leaf turns <span class="lb-sw" style="background:${rgb(leafColour(7))}"></span> violet.</li><li>Distil it, keeping only the heart.</li></ol><small>Your aim makes the grade: Greater, ${rem ? 'Remedy' : 'Healing'}, Lesser, or a muddle.</small></div>` +
@@ -264,15 +261,18 @@
     step('1 · Titration');
     const hint =
       S.diff === 'hard'
-        ? `"The liquor assays at <b>${S.Ca.toFixed(3)} mol/L</b>, ${T.V0} mL of it, and the lime water's <b>${T.Cb.toFixed(3)}</b>. You can work out the endpoint yourself, can't you?"`
-        : `"It'll want somewhere between <b>${S.range[0]}</b> and <b>${S.range[1]} mL</b>. Pour to the low end, then drop by drop."`;
-    say(
-      `"Lime water in the burette. Red-leaf in the flask: see how red it is? That's the sharpness. Let lime water in until it turns violet and stays violet. A drop or two past and it goes blue; more, and it's green and soapy." ` +
-        hint.replace(/<\/?b>/g, '')
-    );
+        ? dlg('startTitration.the-liquor-assays-at-mol', {
+            Ca: S.Ca.toFixed(3),
+            v0: T.V0,
+            Cb: T.Cb.toFixed(3)
+          })
+        : dlg('startTitration.itll-want-somewhere-between-and', { range: S.range[0], range2: S.range[1] });
+    say(dlg('startTitration.lime-water-in-the-burette', { hint: hint.replace(/<\/?b>/g, '') }));
     note(
-      `<b>Liquor</b> ${T.V0.toFixed(1)} mL` +
-        (S.diff === 'hard' ? ` · ${S.Ca.toFixed(3)} mol/L` : '') +
+      dlg('startTitration.liquor-ml', {
+        v0: T.V0.toFixed(1),
+        either: S.diff === 'hard' ? ' ' + dlg('startTitration.mol-l', { Ca: S.Ca.toFixed(3) }) : ''
+      }) +
         `<br><b>Lime water</b> ${T.Cb.toFixed(3)} mol/L<br><b>Burette</b> <span id="lb-read">0.00</span> mL` +
         (S.diff === 'hard'
           ? '<br><small>Endpoint: C₁V₁ = C₂V₂</small>'
@@ -326,14 +326,12 @@
     S.tOff = off;
     S.tpH = pH;
     let line;
-    if (Math.abs(off) <= 1)
-      line = `"Violet! Spot on, to the drop. Lovely." ${S.F} makes a mark on the slate.`;
-    else if (off < 0 && sc > 0)
-      line = `"A shade sharp: ${Math.round(-off)} drops short. It'll bite a little."`;
-    else if (off > 0 && sc > 0) line = `"Over by ${Math.round(off)} drops: a little soapy. Drinkable."`;
-    else if (off < 0) line = `"That's still sharp as a tack. You stopped far too soon."`;
-    else line = `"Green as a frog. That's well over: it'll taste of soap and do nobody any good."`;
-    say(line + ` (Titration: ${sc})`);
+    if (Math.abs(off) <= 1) line = dlg('endTitration.violet-spot-on-to-the', { f: S.F });
+    else if (off < 0 && sc > 0) line = dlg('endTitration.a-shade-sharp-drops-short', { x: Math.round(-off) });
+    else if (off > 0 && sc > 0) line = dlg('endTitration.over-by-drops-a-little', { off: Math.round(off) });
+    else if (off < 0) line = dlg('endTitration.thats-still-sharp-as-a');
+    else line = dlg('endTitration.green-as-a-frog-thats');
+    say(dlg('endTitration.titration', { line, sc }));
     S.stage = 'between';
     ctl(`<button class="ex-btn lb-go" id="lb-go" type="button">On to the alembic</button>`);
     $('lb-go').onclick = startDistil;
@@ -361,7 +359,7 @@
     // a nudge if it's been a while
     if (!S.prompted.slow && now - S.tStart > 70000) {
       S.prompted.slow = true;
-      say(`"Take your time," ${S.F} says, not meaning it. "Only it'll be dinner soon."`);
+      say(dlg('updTitrate.take-your-time-says-not', { f: S.F }));
     }
   }
 
@@ -372,8 +370,12 @@
     step('2 · The alembic');
     const ease = S.diff === 'easy';
     say(
-      `"Into the alembic. Three things come over, one after another: the heads first, at about ${D.heads.bp}°, then the heart at ${D.heart.bp}°, then the tails at ${D.tails.bp}°. Watch the thermometer: it climbs, then holds while a fraction boils, then climbs again. Keep the heart; slop the rest. Gently does it: a fierce flame smears them together, and a fiercer one boils over."` +
-        (ease ? ' "I\'ll tell you when to switch."' : '')
+      dlg('startDistil.into-the-alembic-three-things', {
+        bp: D.heads.bp,
+        bp2: D.heart.bp,
+        bp3: D.tails.bp,
+        either: ease ? ' ' + dlg('startDistil.ill-tell-you-when-to') : ''
+      })
     );
     note('');
     ctl(
@@ -402,8 +404,8 @@
     if (!b) return;
     b.textContent =
       S.into === 'kept'
-        ? '⚗ Collecting the draught: switch to slops'
-        : '🗑 Collecting slops: switch to the draught';
+        ? dlg('recvLabel.collecting-the-draught-switch-to')
+        : dlg('recvLabel.collecting-slops-switch-to-the');
     b.classList.toggle('on', S.into === 'kept');
   }
   const ORDER = ['heads', 'heart', 'tails'];
@@ -461,7 +463,7 @@
       S.tailsS += dt;
       if (!S.prompted.tails && S.diff === 'easy') {
         S.prompted.tails = true;
-        say(`"The heart's all over. What's left is tails: cloudy, see? Slops. Douse it when you're ready."`);
+        say(dlg('updDistil.the-hearts-all-over-whats'));
       }
       if (S.tailsS > D.tailsEnd) return endDistil();
     }
@@ -471,22 +473,22 @@
       S.slowS = (S.slowS || 0) + dt;
       if (S.slowS > 8 && !S.prompted.slowBoil) {
         S.prompted.slowBoil = true;
-        say(`"It's barely simmering. A touch more flame, or we'll be here till Michaelmas."`);
+        say(dlg('updDistil.its-barely-simmering-a-touch'));
       }
     }
     // Easy: he tells you when to switch
     if (S.diff === 'easy') {
       if (c === 'heart' && S.T > D.heart.bp - 2 && !S.prompted.keep) {
         S.prompted.keep = true;
-        say(`"There! It's holding at ${D.heart.bp}°: that's the heart. Switch to the draught!"`);
+        say(dlg('updDistil.there-its-holding-at-thats', { bp: D.heart.bp }));
       }
       if (c === 'tails' && S.pot.heart < 0.05 && !S.prompted.slop) {
         S.prompted.slop = true;
-        say(`"It's climbing again: the heart's done. Back to the slops!"`);
+        say(dlg('updDistil.its-climbing-again-the-hearts'));
       }
     } else if (!S.prompted.heads && c === 'heart' && S.slops.heads + S.kept.heads > D.heads.n * 0.5) {
       S.prompted.heads = true;
-      say(`"Heads coming over: sharp-smelling stuff. You'll know the heart by its colour."`);
+      say(dlg('updDistil.heads-coming-over-sharp-smelling'));
     }
   }
   function boilOver(now) {
@@ -504,11 +506,14 @@
       dmg = Math.max(1, Math.round((S.api.maxHp ? S.api.maxHp() : 40) * 0.04));
     if (hp > 1 && S.api.hurt) S.api.hurt(dmg);
     say(
-      [
-        `WHOOMPH. The alembic boils over in a gout of steam and you snatch the flame away. ${S.F}'s eyebrows are slightly shorter. "Gently, I said! Gently!"`,
-        `It spits and foams over the top; a splash scalds your wrist. ${S.F} wipes soot off his spectacles, delighted. "Ha! That's chemistry. Lower flame."`,
-        `A geyser of foam hits the ceiling. ${S.F} doesn't even look up. "Third one this week. Gentler!"`
-      ][(S.mishaps - 1) % 3] + ` (−${dmg} HP)`
+      dlg('boilOver.hp', {
+        x: [
+          dlg('boilOver.whoomph-the-alembic-boils-over', { f: S.F }),
+          dlg('boilOver.it-spits-and-foams-over', { f: S.F }),
+          dlg('boilOver.a-geyser-of-foam-hits', { f: S.F })
+        ][(S.mishaps - 1) % 3],
+        dmg
+      })
     );
   }
   function endDistil() {
@@ -541,27 +546,26 @@
         ? ''
         : `<table class="lb-res"><tr><td>Titration</td><td>${
             Math.abs(S.tOff) <= 1
-              ? 'to the drop'
+              ? dlg('finish.to-the-drop')
               : Math.round(Math.abs(S.tOff)) + ' drops ' + (S.tOff < 0 ? 'short' : 'over')
           } (pH ${S.tpH.toFixed(1)})</td><td><b>${t}</b></td></tr>` +
-          `<tr><td>Distillation</td><td>${Math.round(S.dYield * 100)}% of the heart, ${Math.round(S.dPure * 100)}% pure${S.mishaps ? `, ${S.mishaps} boil-over${S.mishaps > 1 ? 's' : ''}` : ''}</td><td><b>${d}</b></td></tr></table>`;
+          dlg('finish.distillation-of-the-heart-pure', {
+            dYield: Math.round(S.dYield * 100),
+            dPure: Math.round(S.dPure * 100),
+            either: S.mishaps ? `, ${S.mishaps} boil-over${S.mishaps > 1 ? 's' : ''}` : '',
+            d
+          });
     let line;
     if (!g)
       line = abandoned
-        ? `You scrape the half-made brew into a bottle. It's cloudy and faintly warm. "A muddle," ${S.F} says kindly. "Bring it to me: I can unweave it back into ${sp}."`
-        : `The flask clouds over and settles into something the colour of pond water. "A muddle," ${S.F} sighs. "Nothing lost but the afternoon: I can unweave it back into ${sp}. Again?"`;
-    else if (rem && g.item === 'potionGreater')
-      line = `It settles slow and heavy in the bottle, cool as a cellar, and the colour goes all the way down. ${S.F} tips it against the light and whistles. "A Greater remedy. That'll knit a mage back together overnight. Drink it after the fight, mind, not in it: it works by the hour."`;
-    else if (rem && g.item === 'potion')
-      line = `It comes over thick and steady and smells of rain on stone. "A Remedy," ${S.F} says, corking it. "Not quick, but thorough: drink it and walk, and you'll be mended by the next town."`;
-    else if (rem)
-      line = `It's thin, but it's steady. "A Lesser remedy," ${S.F} says. "It'll mend you a little over an afternoon. Steadier hands next time."`;
-    else if (g.item === 'potionGreater')
-      line = `It runs clear as a jewel and glows faintly in the bottle. ${S.F} holds it up to the window and goes quiet. "That," he says at last, "is a Greater draught. I've known Masters who couldn't."`;
-    else if (g.item === 'potion')
-      line = `A good clean draught, warm to hold. "A proper Healing draught," ${S.F} says, corking it. "Any dealer would take that."`;
-    else
-      line = `It's thin and a bit cloudy, but it's a draught. "Lesser," ${S.F} says. "It'll take the edge off a bad day. Steadier hands next time."`;
+        ? dlg('finish.you-scrape-the-half-made', { f: S.F, sp })
+        : dlg('finish.the-flask-clouds-over-and', { f: S.F, sp });
+    else if (rem && g.item === 'potionGreater') line = dlg('finish.it-settles-slow-and-heavy', { f: S.F });
+    else if (rem && g.item === 'potion') line = dlg('finish.it-comes-over-thick-and', { f: S.F });
+    else if (rem) line = dlg('finish.its-thin-but-its-steady', { f: S.F });
+    else if (g.item === 'potionGreater') line = dlg('finish.it-runs-clear-as-a', { f: S.F });
+    else if (g.item === 'potion') line = dlg('finish.a-good-clean-draught-warm', { f: S.F });
+    else line = dlg('finish.its-thin-and-a-bit', { f: S.F });
     say(line);
     const more = S.o.again && S.o.again();
     ctl(

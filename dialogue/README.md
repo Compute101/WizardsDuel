@@ -1,0 +1,67 @@
+# Dialogue
+
+What the people of Explore say, in files meant to be read. The game loads them when it starts, so a change to the
+words here is a change to the game: no code to touch.
+
+| File | What's in it | Script |
+|---|---|---|
+| [party.md](party.md) | Your companions, when you talk to them: what Sylvara, Durin, Wil / Nell, Thessaly and the rest say when you tap them on the map, or meet them waiting at home | `js/explore_party.js` |
+| [companions.md](companions.md) | What your companions think of you, and of each other: approval and disapproval, gifts, walking out, and the banter between two companions as you walk | `js/companion_talk.js` |
+| [wrenford.md](wrenford.md) | The people of Wrenford and Hollowmere: townsfolk, dons, students and traders, and Matriculation | `js/explore_folk.js` |
+| [university-year.md](university-year.md) | The University Year: lectures, tutorials, the exams, the Boxing Club, the plot and the field trip | `js/explore_year.js` |
+| [lectures.md](lectures.md) | The lectures, as plays: what the lecturers say on the stage, line by line, with the students’ muttering | `js/explore_lecture.js` |
+| [colleges.md](colleges.md) | The colleges and the lecturers’ errands: your college, the lecturers in their rooms after you graduate, and their errands in Corvanthe | `js/explore_colleges.js` |
+| [errand-scenes.md](errand-scenes.md) | Cutscenes: the lecturers’ second errands: captions and title cards | `js/explore_errand_scenes.js` |
+| [clemency.md](clemency.md) | The Slow Way (Wil / Nell’s quest): finding Clemency’s Echo | `js/explore_clemency.js` |
+| [thessaly.md](thessaly.md) | The Gilded Daughter (Thessaly’s quest): the fall and rise of House Vellacourt | `js/explore_thessaly.js` |
+| [gilden.md](gilden.md) | Gilden: the merchant houses, charters, the docks and the Vellacourt run | `js/explore_gilden.js` |
+| [elfhome.md](elfhome.md) | Elfhome: Sylvara and the leaders of the six elven houses | `js/explore_elfhome.js` |
+| [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
+| [pit.md](pit.md) | The Red Wallow, the Xangar fighting pit: Tugg'rurr, Yuxx'pukk, Mother Lagg'virr, the Red Tusk and the pit-fighters | `js/explore_pit.js` |
+| [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |
+| [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |
+| [laboratory.md](laboratory.md) | The Laboratory bench: Fizzwick, and brewing | `js/explore_lab.js` |
+| [winks-at-the-pub.md](winks-at-the-pub.md) | Winks at the pub: what’s said over a game | `js/explore_pub.js` |
+| [gleaner-crews.md](gleaner-crews.md) | The gleaner crews: what a rival crew says when it stops you, charges you or loses | `js/explore_bands.js` |
+| [front-lines.md](front-lines.md) | The Front Lines: briefings, choices, endings and the camp, Acts I to III | `js/front_lines.js` |
+| [introduction.md](introduction.md) | The introduction scroll: what a new wizard reads before the game begins | `js/explore_intro.js` |
+| [explore.md](explore.md) | Everyone else in Explore: companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by | `js/explore.js` |
+
+## How to read one
+
+A file reads like a play. This is from [clemency.md](clemency.md):
+
+```
+## hesterGives
+
+**Hester Ashby** `from-a-sack-under-the`
+{either} From a sack under the blanket she takes a scarf, blue and silver…
+
+- ↳ {either} `you-will-she-says-or` "You will," she says, "or don't come back to this market."
+- ↳ {either} `no-she-says-after-a` "No," she says after a moment. "It never was. {He} gets that from me."
+- ▸ `thank-her` Thank her
+- ✦ `the-slow-way-ask-after` The Slow Way: ask after Clemency Ashby in the Collegium Library, in Corvanthe.
+```
+
+- **Headings** are scenes or people, in the order they come in the script. A line in *italics* under one is a note.
+- **Speaker** `id` starts a speech; the words are on the lines below it. No speaker means narration, or that the
+  heading already says who's talking.
+- **▸** is a choice you can tap, and what follows it is often the answer to it.
+- **✦** is a banner at the top of the screen (a quest step, a reward).
+- **↳ {word}** gives the words that can go in that {word} of the speech above: the game picks one.
+- A speech that is a list (`- …` on each line) is several lines: the game says one of them, or each in turn.
+- **{words}** in curly brackets are filled in by the game: {name} or {me} is your wizard, {partner} is Wil or Nell,
+  {he} / {his} / {him} follow them, and most others are a name, a price or a number.
+
+## How to edit one
+
+- Change any words you like. Keep the `id` (it's how the script finds the line, even if the words no longer match
+  it), the headings, and the marks (▸ ✦ ↳) as they are.
+- You can move a {word} or drop it, but a new one needs the script to fill it in.
+- Keep a paragraph on one line. A blank line starts a new paragraph.
+- To add a line to a list, add another `- …`. (Not where a list is the answers to a quiz: those keep their order.)
+- In a file, `<i>` and `<b>` only work in the introduction and the Laboratory; elsewhere they show as typed.
+- Then run `node tools/dialogue_check.js`: it finds missing ids, mistyped {words} and entries nothing uses.
+
+Not here: names and titles (in the scripts, and the notes after the headings), the books and signs you read
+(`js/explore_rooms.js` and the maps), and battle text.

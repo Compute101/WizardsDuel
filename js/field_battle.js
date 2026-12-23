@@ -277,6 +277,7 @@
     B = {
       o,
       units: [],
+      uses: {},
       round: 1,
       phase: 'intro',
       t: 0,
@@ -362,6 +363,7 @@
         comp: !!u.comp, // a named companion: you can Lead them or Trust the AI (LEAD)
         wizard: !!u.wizard, // only a wizard companion can be led (a fighter companion is always trusted)
         lead: !!u.lead,
+        rel: u.rel || null, // a companion's preferred elements and spell mastery (castChance)
         level: u.grow || 0,
         rank: u.level != null ? u.level : u.wizard ? 1 : 0 // the level it came in at (a wizard foe counts as a Veteran), for companions' XP
       };
@@ -512,11 +514,35 @@
           return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
         });
       },
+      // Clemency's Tide knocks a foe back a tile, away from the caster, if the tile there is free
+      knock: (who, tgt) => {
+        const a = unitOf(who),
+          u = unitOf(tgt);
+        if (!B || !a || !u || u.out) return;
+        const sx = Math.sign(u.tx - a.tx),
+          sy = Math.sign(u.ty - a.ty);
+        const tries = [
+          [sx, sy],
+          [sx, 0],
+          [0, sy]
+        ].filter(([x, y]) => x || y);
+        const to = tries
+          .map(([x, y]) => ({ x: u.tx + x, y: u.ty + y }))
+          .find(p => walkable(p.x, p.y) && !unitAt(p.x, p.y));
+        if (!to) {
+          addFloat(baseX(tgt), bH * 0.3, '🌊 Holds firm', '#9fe4ff', 12);
+          return;
+        }
+        const f = feet(to.x, to.y);
+        u.knock = { x0: u.x, y0: u.y, x1: f.x, y1: f.y, t: 0 };
+        u.tx = to.x;
+        u.ty = to.y;
+      },
       // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
-      ledCast: (who, tier) => {
+      ledCast: (who, tier, info) => {
         const u = B && B.plan && planner();
         if (!u || u.who !== who || u.hero) return null;
-        return leadRoll(u, tier);
+        return leadRoll(u, tier, info);
       },
       // your pick comes off the real wheel (openElemWheel → the minigame → chooseTarget): you aim it by
       // tapping someone on the map instead of the duel's target list
@@ -544,17 +570,62 @@
   // ── Lead or Trust (docs/companions-design.md, 4b): a companion you lead takes their turn after yours, off
   // their own wheel, with no minigame; whether it lands, and how well, is their level and the spell's ring.
   // Missed, it may still go off a ring lower (partly woven), else it fizzles. Hirelings are always the AI's.
-  const LEAD = { land: [0.92, 0.8, 0.64], perLevel: 0.05, max: 0.98 };
-  function leadRoll(u, tier) {
-    if (B.easy) return { ok: true, tier };
-    const chance = r => Math.min(LEAD.max, LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0));
-    if (Math.random() < chance(tier)) return { ok: true, tier };
-    if (tier > 1 && Math.random() < chance(tier - 1)) {
-      float(u.who, 'Partly woven', '#ffd866');
-      return { ok: true, tier: tier - 1 };
+  // Reliability (docs/companion-growth-design.md, step 5): an Albran companion's odds also follow their
+  // preferred elements and how well they know the spell (`rel`, from reliability() in js/explore.js), and a
+  // trusted companion's casts roll the same way (trustRoll), so leading isn't the riskier choice.
+  const LEAD = { land: [0.72, 0.58, 0.42], perLevel: 0.05, max: 0.97, min: 0.2 };
+  const REL = { prefer: 0.08, other: -0.05, mastery: [-0.1, 0, 0.08, 0.16] };
+  function castChance(u, r, info) {
+    let c = LEAD.land[r - 1] + LEAD.perLevel * (u.level || 0);
+    const rel = u.rel;
+    if (rel && info) {
+      if (info.elem) c += rel.prefer.includes(info.elem) ? REL.prefer : REL.other;
+      if (info.mk && rel.mastery[info.mk] != null) c += REL.mastery[rel.mastery[info.mk]];
     }
-    float(u.who, 'Fizzled', '#c9a0a0');
-    return { ok: false, tier };
+    return Math.max(LEAD.min, Math.min(LEAD.max, c));
+  }
+  // `info`: {elem, mk} (the element, the spell's mastery key); `quiet`: no float (a trusted cast is only
+  // seen to fizzle when the round plays it); `whole`: a spell with no lower ring (a skin)
+  function leadRoll(u, tier, info, quiet, whole) {
+    if (B.easy) return { ok: true, tier };
+    let r = null;
+    if (Math.random() < castChance(u, tier, info)) r = { ok: true, tier };
+    else if (tier > 1 && !whole && Math.random() < castChance(u, tier - 1, info)) {
+      if (!quiet) float(u.who, 'Partly woven', '#ffd866');
+      r = { ok: true, tier: tier - 1 };
+    } else {
+      if (!quiet) float(u.who, 'Fizzled', '#c9a0a0');
+      return { ok: false, tier };
+    }
+    // a landed cast counts toward that spell's mastery (if the fight's won: growAllies in js/explore.js)
+    if (u.rel && info && info.mk) {
+      const m = (B.uses[u.rel.ck] = B.uses[u.rel.ck] || {});
+      m[info.mk] = (m[info.mk] || 0) + 1;
+    }
+    return r;
+  }
+  // what a pick is, for the roll: its element and mastery key (null: not a cast, nothing to roll)
+  function castInfo(u, a) {
+    if (!a || a.type !== 'el' || a.ok === false || a.act || a.potion) return null;
+    if (!['damage', 'protect', 'dispel'].includes(a.cat)) return null;
+    if (a.skin) return { mk: 'skin', whole: true };
+    if (a.self) return a.cat === 'dispel' ? { mk: 'cleanse' } : {}; // Cleanse; a seal is part of warding
+    if (a.sig) {
+      const sp = sigById(u.who, a.sig);
+      const e = (sp && sp.el && sp.el.elem) || a.elem;
+      return { elem: e, mk: 'sig:' + a.sig };
+    }
+    return a.elem ? { elem: a.elem, mk: 'elem:' + a.elem } : null;
+  }
+  // a trusted companion's cast rolls too (the AI's pick, before the round plays): a lower ring, or a fizzle
+  function trustRoll(u, a) {
+    if (!u.comp || !u.wizard || u.hero || u.lead) return;
+    const info = castInfo(u, a);
+    if (!info) return;
+    const t = info.whole ? 3 : a.tier || 2,
+      r = leadRoll(u, t, info, true, info.whole);
+    if (!r.ok) a.ok = false;
+    else if (!info.whole) a.tier = r.tier;
   }
   const leadable = () => {
     const h = hero();
@@ -607,6 +678,11 @@
       commitHero(a); // it fizzled in the weaving: no need to aim it
       return;
     }
+    if (isTide(h.who, a)) {
+      P.step = 'either'; // Clemency's Tide: a friend to wash clean, or a foe to knock back
+      renderPanel();
+      return;
+    }
     if (needsTarget(h.who, a)) {
       P.step = 'target';
       renderPanel();
@@ -623,9 +699,14 @@
     const P = B.plan,
       h = planner(),
       a = P.action;
-    if (P.step === 'ally')
-      return B.units.filter(
+    const friends = () =>
+      B.units.filter(
         u => !u.out && u.team === h.team && (u === h || dist(P.dest.x, P.dest.y, u.tx, u.ty) <= SPELL_R)
+      );
+    if (P.step === 'ally') return friends();
+    if (P.step === 'either')
+      return friends().concat(
+        B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y))
       );
     return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
   }
@@ -688,6 +769,7 @@
         console.error(e);
         a = { type: 'el', cat: 'pass', ok: true };
       }
+      trustRoll(u, a);
       planAI(u, a, taken);
       gs.pending[u.who] = a;
     }
@@ -1281,7 +1363,8 @@
         tag: u.tag,
         level: u.rank
       })),
-      rounds: B.round - 1
+      rounds: B.round - 1,
+      uses: B.uses // companions' landed casts, by companion and spell (mastery, if the fight's won)
     };
     // the battle screen's end info (startExploreBattle's onEnd), for a fight moved here from it (fightAway in
     // js/explore.js): what's left of the other side, each foe's HP share, the Echoes Durin bound (by foe index)
@@ -1435,6 +1518,15 @@
         }
       }
       for (const u of B.units) if (u.deadT > 0 && u.deadT < 1) u.deadT = Math.min(1, u.deadT + dt * 1.2);
+      for (const u of B.units)
+        if (u.knock) {
+          // swept back by Clemency's Tide
+          const k = (u.knock.t = Math.min(1, u.knock.t + sp * 3)),
+            e = 1 - (1 - k) * (1 - k);
+          u.x = u.knock.x0 + (u.knock.x1 - u.knock.x0) * e;
+          u.y = u.knock.y0 + (u.knock.y1 - u.knock.y0) * e;
+          if (k >= 1) u.knock = null;
+        }
       PLAYERS.forEach(w => tickAnimFrame(w, dt * 1000 * clock.s)); // the duel's sprite frames (and their state)
       if (B.phase === 'playing') {
         syncOut();
@@ -1625,6 +1717,7 @@
     tickBoulders: 'boulders',
     tickStorms: 'storms',
     tickElemFx: 'elemFx',
+    tickTideFx: 'tideFx',
     tickCounterArcs: 'counterArcs',
     tickParts: 'parts'
   };
@@ -1791,8 +1884,8 @@
         c.stroke();
       }
       // the reach of what you're about to cast, from where you'll stand
-      if (P.step === 'target' || P.step === 'ally') {
-        const R = P.step === 'ally' ? SPELL_R : reachOf(h, P.action);
+      if (P.step === 'target' || P.step === 'ally' || P.step === 'either') {
+        const R = P.step === 'target' ? reachOf(h, P.action) : SPELL_R;
         c.strokeStyle = 'rgba(255,216,102,0.35)';
         c.lineWidth = 2;
         c.beginPath();
@@ -1801,7 +1894,10 @@
         const ok = validTargets(),
           pulse = 0.6 + 0.4 * Math.sin(t / 160);
         for (const u of ok) {
-          c.strokeStyle = P.step === 'ally' ? `rgba(120,255,160,${pulse})` : `rgba(255,90,80,${pulse})`;
+          c.strokeStyle =
+            u.team === h.team && P.step !== 'target'
+              ? `rgba(120,255,160,${pulse})`
+              : `rgba(255,90,80,${pulse})`;
           c.lineWidth = 3;
           c.beginPath();
           c.ellipse(u.x, u.y - 2, 26, 10, 0, 0, Math.PI * 2);
@@ -1815,7 +1911,7 @@
         }
         // foes you can see but not reach, crossed
         for (const u of B.units)
-          if (!u.out && u.team !== h.team && !ok.includes(u) && P.step === 'target') {
+          if (!u.out && u.team !== h.team && !ok.includes(u) && P.step !== 'ally') {
             c.strokeStyle = 'rgba(200,200,200,0.4)';
             c.lineWidth = 2;
             c.beginPath();
@@ -2060,12 +2156,13 @@
     }
     const P = B.plan;
     if (B.phase === 'plan' && P) {
-      if ((P.step === 'target' || P.step === 'ally') && tapped) {
+      if ((P.step === 'target' || P.step === 'ally' || P.step === 'either') && tapped) {
+        const friend = P.step === 'ally' || (P.step === 'either' && tapped.team === planner().team);
         if (!validTargets().includes(tapped)) {
-          say(P.step === 'ally' ? 'Too far to reach them.' : "You can't reach them from there.");
+          say(friend ? 'Too far to reach them.' : "You can't reach them from there.");
           return;
         }
-        if (P.step === 'ally') P.action.ally = tapped.who;
+        if (friend) P.action.ally = tapped.who;
         else P.action.target = tapped.who;
         commitHero(P.action);
         return;
@@ -2158,13 +2255,20 @@
       }[B.phase];
       body = `<div class="fb-msg">${hero() && hero().out ? "You're down. Your side fights on… " : ''}${what || ''}</div>`;
     } else if (P.step === 'act') body = actButtons(h);
-    else if (P.step === 'target' || P.step === 'ally') {
-      const n = validTargets().length;
+    else if (P.step === 'target' || P.step === 'ally' || P.step === 'either') {
+      const n = validTargets().length,
+        either = P.step === 'either';
       body =
-        `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'ally' ? 'Who gets it?' : 'Target:'}</b> ` +
-        (n ? (P.step === 'ally' ? 'tap a green ring.' : 'tap a red ring.') : 'nobody in reach from there.') +
+        `<div class="fb-msg">${esc(B.msg || '')}${B.msg ? '<br>' : ''}<b>${P.step === 'target' ? 'Target:' : 'Who gets it?'}</b> ` +
+        (either
+          ? 'a friend (green) or a foe (red).'
+          : n
+            ? P.step === 'ally'
+              ? 'tap a green ring.'
+              : 'tap a red ring.'
+            : 'nobody in reach from there.') +
         `</div>` +
-        (P.step === 'ally' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
+        (P.step !== 'target' ? btn('me', ico('ally') + 'Myself', { cls: 'fb-go' }) : '') +
         btn('back', '↩ Back');
       B.msg = '';
     } else if (P.step === 'wait') body = `<div class="fb-msg">Waiting…</div>`;

@@ -515,6 +515,25 @@ on the ground. No green anywhere on the figure except where stated, which must b
 green clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
+
+### The runesmith (teaches companions)
+
+Airkead Innal, the hold's runesmith, stands by the smithy inside the ore line's loop and teaches companions the
+hide and Earth magic (`am_runesmith` in `FOLK`, `js/explore_folk.js`; `ph`). **Standing in now:** Torvi the smith
+(`sprites/folk/hm_smith.png`). **Real art goes to:** `sprites/folk/source/am_runesmith.png`, cut with
+`python3 tools/cut_townsfolk.py am_runesmith` into `sprites/folk/am_runesmith.png`; Claude sets the face box in the
+tool's `FACES`, writing `portraits/small/am_runesmith.jpg`.
+
+**Airkead Innal, the runesmith (stands by the smithy)** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_thane.png` as style references · Save as `sprites/folk/source/am_runesmith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+This is Airkead Innal, an old dwarf runesmith: a long white beard braided with fine silver wire, bushy white eyebrows, a leather cap pushed back, round brass spectacles on his nose, a dark blue smock under a scorched leather apron covered in tiny tools in loops, silver wire wound round his fingers, one hand holding a small chisel and the other a square iron plate with a carved rune glowing pale blue in its groove, standing at ease. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, the only glow is the small pale blue light in the rune's groove, no halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
 ### Varg from Varg's Delve
 
 Varg's Delve is the mining town below Anvilmoot (`docs/world-design.md`, "The wider world"), so Varg come up to
@@ -815,6 +834,29 @@ cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold wit
 battered round shield; three different reed huts of the Xangar camp.
 ```
 
+## 1n. The Slow Way (Wil / Nell's quest)
+
+**Hester Ashby**, Wil / Nell's mum, a gleaner who sells the family's finds at Hollowmere's market
+(`hm_hester` in `js/placeholders.js`, `js/explore_clemency.js`). **Standing in now:** a peasant woman
+(`sprites/folk/peasant_woman_3.png`). **Real art goes to:** `sprites/folk/source/hm_hester.png` (Claude cuts it with
+`python3 tools/cut_townsfolk.py hm_hester`, adding a face box to its `FACES`, into `sprites/folk/hm_hester.png` and
+`portraits/small/hm_hester.jpg`).
+
+**Hester Ashby** · Attach `sprites/folk/wil.png`, `sprites/folk/nell.png` and `sprites/folk/hm_pies.png` as style references · Save as `sprites/folk/source/hm_hester.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing the viewer, feet flat at the bottom of the image.
+This is Hester Ashby, a tired, kind woman of about fifty who scavenges the ruined road outside a magically
+destroyed city and sells what she finds at a market: a worn brown leather gleaner's apron over a faded green
+dress, a grey wool shawl, sleeves rolled up, sturdy boots caked with road dust, greying auburn hair tied back
+under a kerchief with loose strands, a lined, weathered face with the same features as the attached young
+man and young woman (her children). She holds a bent old silver spoon in one hand, looking at it, and a canvas
+sack hangs from her other shoulder. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -832,102 +874,7 @@ flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no
 no shadows touching other pieces. The pieces: [PIECES]
 ```
 
-#### Wrenford's college staircases
-
-Your rooms and the lecturers' rooms (`js/explore_colleges.js`, `DONS` / `MY_ROOMS`) are up staircases in the
-college quads. **Stands in now:** nothing; the doors are unmarked spots at the foot of the quads' gable-end
-houses (`wrSide*`), found by walking up to them or by asking a guide. **Real piece:** `wrStaircase`, a doorway
-with a painted board of names, set against those gable ends at each door. When it arrives Claude cuts it, sizes it
-beside a wizard (a door about 1.1 wizards tall, like `wrChapel`'s) and places it at each `DONS` / `MY_ROOMS` spot in
-`tools/mapgen/wrenford.js`. **Attach** `sprites/ruins/tileset37_source.png` and `tileset48_source.png`.
-
-**Sheet 49, college staircases** · save as `sprites/ruins/tileset49_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). An Oxford-style university town
-in honey-coloured stone, well kept, with blue slate and black ironwork; nothing ruined, no moss. Keep
-every piece in true proportion to the attached sheets' buildings. Loose separate pieces on a flat
-#101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no
-shadows touching other pieces. The pieces: four college staircase doorways, each a narrow arched
-doorway in honey stone with a heavy oak door standing half open on a dark stair, a worn stone step,
-and beside it a small painted black board with a row of names in white lettering (shown as tiny
-illegible white lines) under a staircase letter (shown as one bold white mark); one with a
-wrought-iron lamp over the arch, one with wisteria round it, one with a boot-scraper and a bucket,
-one with a stack of books left on the step. Each doorway about 120 px tall, made to stand against the
-end wall of a house; drawn as a flat wall section about 140 px wide with nothing behind it.
-```
-
-#### Gilden, third pass (sheets 35–36)
-
-Sheet 35 (the Salt Purse, the Charterhouse, the Narrows Office) arrived and is in (prompt in the archive).
-
-What Gilden still borrows or lacks, and what stands in now:
-
-| Stand-in now (piece, from) | Meant to be | Real piece |
-|---|---|---|
-| nothing | the three houses' banners at their palace gates, and Vellacourt's bare pole | `bannerAshcombe`, `bannerVarenne`, `bannerQuarrender`, `bannerVellacourt` |
-| nothing | the palaces' garden railings | `railing`, `railGate` |
-| nothing | the gnomes' wind kites and wind gauge on the Skyport | `windKite`, `windGauge` |
-| nothing | something kept up on the mole by the Harbour Light | `moleFigurehead` |
-| a house-marked crate (`crateScale`) | the quintessence strongbox going south under guard | `quintBox` |
-| nothing | the Charter Board, and the Narrows Office's sailings slate | `charterBoard`, `sailingsSlate` |
-| the plain cart (`cart`) | copper ore come down the Ore Road | `oreWagon` |
-| nothing | a well for Exchange Square | `gdWell` |
-
-**Sheet 36, props** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset36_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
-port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
-the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
-gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
-pieces. The pieces: three silk banners on tall gilt-topped poles, about twice a door's height, one
-red with a gold flame over a hammer, one deep blue with a silver anchor, one violet with a gold
-winged scale; a fourth pole, bare, with a scrap of torn gold cloth and a coin mark half scraped off;
-a stretch of black wrought-iron railing with gilt spear-head finials on a low stone plinth, about
-chest high to a person, between two stone gate piers topped with urns, and a matching double gate;
-two gnome wind kites in brass and coloured silk flying from tether posts with winches, the kite high
-above the post; a brass wind gauge on a pole with spinning cups and a little propeller; a ship's
-figurehead (a crowned sea-queen) restored, painted and gilded, on a clean stone plinth with a brass
-plaque; an iron-bound strongbox sealed with three red wax seals on a handcart, about knee high, a
-glowing violet light through its keyhole, a halberd stand beside it; the Charter Board, a big notice
-board under its own small slate roof, covered in charters with red and blue seals, about a man's
-height; a slate on an easel listing sailings in chalk; a city well-head in pale stone with a gilt
-wrought-iron crown, a pulley and a brass cup on a chain, a little brass coin-box on its rim, the rim
-about waist high to a person; a heavy wagon of green-streaked copper ore with iron-tyred wheels,
-about a man's height.
-```
-
-When they arrive: Claude sets each piece's size beside a wizard in a map render and swaps them in
-`tools/mapgen/gilden.js` (registry ids `piece_gd3_*`).
-
-#### Ships' decks (the Narrows' boardings)
-
-A boarding in Run the Narrows is fought on a battle map, `bt_deck` (`tools/mapgen/battle.js`): the Kittiwake and a
-Varg raider grappled side by side. **Stands in now:** Hollowmere's plank docks (`K` ground) on open water, with
-crates, barrels and nets from the docks. Registry id `piece_deck` in `js/placeholders.js`; when it arrives Claude
-cuts it, sizes it beside a wizard and swaps the decks in. **Attach** `sprites/ruins/tileset2_source.png` and
-`tileset29_source.png` (the galleon).
-
-**Sheet 50, two ships' decks from above** · save as `sprites/ruins/tileset50_source.png` (not 46: that's Anvilmoot's ore-cart track)
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Two sailing ships seen from
-almost straight above, so their decks can be walked on and fought over, each about 14 tiles long and
-7 tiles wide (about 1400 × 700 px), bow pointing right. Loose separate pieces on a flat #101217
-background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows
-touching other pieces. The pieces: a trim merchant ship's whole deck in blue paint and gold leaf,
-pale scrubbed planking, a low rail all round, a hatch with a grating, the round foot of the mainmast
-and of the foremast, a ship's wheel on a raised quarterdeck at the stern with two short stairs, coils
-of rope, a ship's bell; a Varg raider's whole deck, longer and narrower, dark tarred planking, black
-rail, a carved wolf's-head prow, rowers' benches along both sides with oars shipped, a round shield
-hung on the rail every few feet, one mast; three grappling lines with iron hooks; a gangplank,
-about two tiles long; a broken section of rail; a fallen spar with torn sail cloth; a coil of
-smoking rope; a spilled barrel of fish; a sea-chest; a lantern hung on a short post.
-```
+The walkable Delve's stone and furniture (sheets 52 and 53) arrived and are in (prompts in the archive).
 
 ### Battle backdrops
 

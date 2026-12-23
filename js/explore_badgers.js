@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('anvilmoot'); // the words: dialogue/anvilmoot.md
   const E = () => window.BadgerEngine;
   const T = 64;
   const MAP_ID = 'anvilmoot';
@@ -234,16 +235,14 @@
   function favLine(b) {
     const k = E().favKnown(b);
     if (k.fav)
-      return (
-        'Its favourite: ' +
-        ICON[k.fav] +
-        ' ' +
-        cap(k.fav) +
-        (k.byOpposite ? ' (worked out from what sets it off)' : '') +
-        '.'
-      );
-    if (k.out.length) return 'Not its favourite: ' + k.out.map(e => ICON[e] + ' ' + cap(e)).join(', ') + '.';
-    return "You don't know its favourite element yet.";
+      return dlg('favLine.its-favourite', {
+        icon: ICON[k.fav],
+        Fav: cap(k.fav),
+        either: k.byOpposite ? ' ' + dlg('favLine.worked-out-from-what-sets') : ''
+      });
+    if (k.out.length)
+      return dlg('favLine.not-its-favourite', { out: k.out.map(e => ICON[e] + ' ' + cap(e)).join(', ') });
+    return dlg('favLine.you-dont-know-its-favourite');
   }
   const mark = ok => (ok ? '✓' : '✗');
   const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -254,55 +253,44 @@
       const c = E().careToday(S, b),
         mum = E().byId(S, b.mother);
       out.push(
-        'Day ' +
-          Math.min(E().GROW_DAYS, (b.grown || 0) + 1) +
-          ' of ' +
-          E().GROW_DAYS +
-          '. ' +
-          cap(b.name) +
-          ' ' +
-          E().trustWord(b.trust) +
-          ' (trust ' +
-          b.trust +
-          ').'
+        dlg('card.day-of-trust', {
+          grow_days: Math.min(E().GROW_DAYS, (b.grown || 0) + 1),
+          grow_days2: E().GROW_DAYS,
+          B: cap(b.name),
+          trustWord: E().trustWord(b.trust),
+          trust: b.trust
+        })
       );
       out.push(
-        'Today: fed ' +
-          mark(c.fed) +
-          '  watered ' +
-          mark(c.watered) +
-          '  mucked out ' +
-          mark(c.mucked) +
-          (b.spine
-            ? '  with you (its mother is on the Spine)'
-            : '  with ' + (mum ? mum.name : 'its mother')) +
-          ' ' +
-          mark(c.withMum) +
-          '  your time ' +
-          mmss(c.sit) +
-          ' / ' +
-          mmss(c.sitWant) +
-          (c.sit >= c.sitWant ? ' ✓' : '')
+        dlg('card.today-fed-watered-mucked-out', {
+          mark: mark(c.fed),
+          mark2: mark(c.watered),
+          mark3: mark(c.mucked),
+          either: b.spine
+            ? '  ' + dlg('card.with-you-its-mother-is')
+            : '  with ' + (mum ? mum.name : dlg('card.its-mother')),
+          mark4: mark(c.withMum),
+          mmss: mmss(c.sit),
+          mmss2: mmss(c.sitWant),
+          either2: c.sit >= c.sitWant ? ' ✓' : ''
+        })
       );
-      if (c.sit < c.sitWant) out.push("Stand by its stall a while: your time counts while you're near.");
-      if (b.debt) out.push('It missed you: it wants longer with you today.');
-      if (b.sick) out.push('It is sick: off its worms and shivering.');
+      if (c.sit < c.sitWant) out.push(dlg('card.stand-by-its-stall-a'));
+      if (b.debt) out.push(dlg('card.it-missed-you-it-wants'));
+      if (b.sick) out.push(dlg('card.it-is-sick-off-its'));
     } else {
       out.push(cap(b.name) + ' ' + E().trustWord(b.trust) + ' (trust ' + b.trust + ').');
-      if (b.trust < E().LEAD_TRUST)
-        out.push(
-          "It won't be led until it trusts you more: stand by it a while, or find the element that settles it."
-        );
+      if (b.trust < E().LEAD_TRUST) out.push(dlg('card.it-wont-be-led-until'));
       const cubs = E().cubsOf(S, b);
-      if (cubs.length) out.push('Her cubs: ' + cubs.map(c => c.name).join(', ') + '.');
+      if (cubs.length) out.push(dlg('card.her-cubs', { cubs: cubs.map(c => c.name).join(', ') }));
       const pr = S.pairs[b.stall];
       if (pr && (pr.sow === b.id || pr.boar === b.id)) {
         const left = Math.max(1, Math.ceil(E().BREED_GAME_H - (S.gm - pr.at) / 60));
-        out.push('Courting: a litter in about ' + left + ' hour' + (left === 1 ? '' : 's') + '.');
+        out.push(dlg('card.courting-a-litter-in-about', { left, s: left === 1 ? '' : 's' }));
       }
     }
     out.push(favLine(b));
-    out.push('Its line makes ' + E().USE[b.pattern] + '.');
+    out.push(dlg('card.its-line-makes', { use: E().USE[b.pattern] }));
     return out.join('\n');
   }
   function carrying(S) {
@@ -310,7 +298,9 @@
       t = [];
     if (c.worms) t.push('worms for ' + c.worms);
     if (c.water) t.push('water for ' + c.water);
-    return t.length ? 'You carry ' + t.join(' and ') + '.' : 'Your buckets are empty.';
+    return t.length
+      ? dlg('carrying.you-carry', { t: t.join(' and ') })
+      : dlg('carrying.your-buckets-are-empty');
   }
   function badgerTalk(n, api, msg) {
     const q = Q(api);
@@ -318,8 +308,8 @@
       return api.dialog(
         title(n, api),
         HERD[n.role].pattern === 'smoke'
-          ? 'A grown Bluesmoke in a war harness, lean and quick, ears always turning. It looks through you at the gate, where the riders come from.'
-          : 'A broad Whitesoot with a collar worn shiny by the ore-cart traces. It leans on the fence until the fence complains, and lets you scratch the stripe on its nose.',
+          ? dlg('badgerTalk.a-grown-bluesmoke-in-a')
+          : dlg('badgerTalk.a-broad-whitesoot-with-a'),
         []
       );
     }
@@ -327,23 +317,19 @@
     if (!b) return;
     const S = state(api);
     if (!q.charge) {
-      return api.dialog(
-        title(n, api),
-        "One of the cub stalls' badgers. It eyes you over the half-door. The Badgermaster decides who handles them: she's by her lodge.\n\n" +
-          favLine(b)
-      );
+      return api.dialog(title(n, api), dlg('badgerTalk.one-of-the-cub-stalls', { favLine: favLine(b) }));
     }
     if (b.wild) return wildTalk(n, api, b);
     const again = m => badgerTalk(n, api, m);
     const ch = [];
     if (b.cub) {
       const c = E().careToday(S, b);
-      if (!c.fed) ch.push({ label: '🪱 Feed', fn: () => again(E().feed(S, b)) });
-      if (!c.watered) ch.push({ label: '💧 Water', fn: () => again(E().water(S, b)) });
-      if (!c.mucked) ch.push({ label: '🧹 Muck out', fn: () => again(E().muck(S, b)) });
+      if (!c.fed) ch.push({ label: dlg('badgerTalk.feed'), fn: () => again(E().feed(S, b)) });
+      if (!c.watered) ch.push({ label: dlg('badgerTalk.water'), fn: () => again(E().water(S, b)) });
+      if (!c.mucked) ch.push({ label: dlg('badgerTalk.muck-out'), fn: () => again(E().muck(S, b)) });
       if (b.sick)
         ch.push({
-          label: '🧪 Give a potion (' + api.potions() + ')',
+          label: dlg('badgerTalk.give-a-potion', { potions: api.potions() }),
           disabled: !api.potions(),
           fn: () => {
             api.addPotions(-1);
@@ -351,9 +337,12 @@
           }
         });
     }
-    ch.push({ label: '✨ Cast a spell here', fn: () => castMenu(n, api, b) });
-    ch.push({ label: b.cub ? '🐾 Carry to…' : '🐾 Lead to…', fn: () => leadMenu(n, api, b) });
-    ch.push({ label: 'Leave' });
+    ch.push({ label: dlg('badgerTalk.cast-a-spell-here'), fn: () => castMenu(n, api, b) });
+    ch.push({
+      label: b.cub ? dlg('badgerTalk.carry-to') : dlg('badgerTalk.lead-to'),
+      fn: () => leadMenu(n, api, b)
+    });
+    ch.push({ label: dlg('badgerTalk.leave') });
     api.dialog(title(n, api), (msg ? msg + '\n\n' : '') + card(api, b) + '\n' + carrying(S), ch);
   }
   // ── a wild cub: calm it on the battlescape (js/game.js, BADGER_CALM) ──
@@ -361,22 +350,16 @@
     const S = state(api);
     api.dialog(
       title(n, api) + ' (loose!)',
-      cap(b.name) +
-        ' has broken out and is tearing up the paddock, hackles up, snapping at anyone who comes near. ' +
-        'Calm it before the day is out, or the grooms will net it, and it will trust nobody.\n\n' +
-        "Don't hit it: that only makes it angrier. Its favourite element soothes it, any other a little, and its " +
-        "favourite's opposite sets it off. A skin will take its blows.\n\n" +
-        favLine(b),
-      [{ label: '🌿 Calm it', fn: () => calmFight(n, api, b) }, { label: 'Leave it' }]
+      dlg('wildTalk.has-broken-out-and-is', { B: cap(b.name), favLine: favLine(b) }),
+      [
+        { label: dlg('wildTalk.calm-it'), fn: () => calmFight(n, api, b) },
+        { label: dlg('wildTalk.leave-it') }
+      ]
     );
   }
   async function calmFight(n, api, b) {
     const S = state(api);
-    if (api.tired())
-      return api.dialog(
-        title(n, api),
-        "You're too tired to cast, and fists won't calm a badger. Sleep first (the grooms will net it at dawn)."
-      );
+    if (api.tired()) return api.dialog(title(n, api), dlg('calmFight.youre-too-tired-to-cast'));
     const pic = await paint(b.colour, b.pattern, b.cub, false);
     const calm = { fav: b.fav, seen: {} };
     const learnt = () => Object.assign(b.seen, calm.seen);
@@ -394,9 +377,9 @@
       arena: 'anvilmoot',
       text: {
         winTitle: 'Calmed',
-        win: cap(b.name) + ' sinks down in the straw, sighing, and lets you scratch its stripe.',
+        win: dlg('calmFight.sinks-down-in-the-straw', { B: cap(b.name) }),
         loseTitle: 'Mauled',
-        lose: cap(b.name) + ' bowls you over and bolts back round the paddock. The grooms help you up.'
+        lose: dlg('calmFight.bowls-you-over-and-bolts', { B: cap(b.name) })
       },
       onWin: () => {
         learnt();
@@ -406,40 +389,31 @@
       },
       onLose: () => {
         learnt();
-        api.toast(cap(b.name) + ' is still loose. Try again before the day is out.');
+        api.toast(dlg('calmFight.is-still-loose-try-again', { B: cap(b.name) }));
       }
     });
   }
   function castMenu(n, api, b) {
     const S = state(api);
-    if (api.tired()) return api.dialog(title(n, api), 'You are too tired to cast. Sleep first.');
+    if (api.tired()) return api.dialog(title(n, api), dlg('castMenu.you-are-too-tired-to'));
     const m = api.magic(),
       els = (m ? m.elems : api.elems).filter(e => ICON[e]);
-    if (!els.length)
-      return api.dialog(
-        title(n, api),
-        "You don't know any elements to cast yet. The University teaches them."
-      );
+    if (!els.length) return api.dialog(title(n, api), dlg('castMenu.you-dont-know-any-elements'));
     const ch = els.map(e => ({
       label: ICON[e] + ' ' + cap(e),
       fn: () => {
         const r = E().cast(S, b.stall, e);
-        if (r.riled.length) api.toast(r.riled.map(x => x.name).join(' and ') + ' set off!');
+        if (r.riled.length)
+          api.toast(dlg('castMenu.set-off', { riled: r.riled.map(x => x.name).join(' and ') }));
         badgerTalk(
           n,
           api,
-          'You cast a little ' + e + ' magic by stall ' + (b.stall + 1) + '.\n' + r.lines.join('\n')
+          dlg('castMenu.you-cast-a-little-magic', { e, stall: b.stall + 1, lines: r.lines.join('\n') })
         );
       }
     }));
-    ch.push({ label: 'Back', fn: () => badgerTalk(n, api) });
-    api.dialog(
-      title(n, api),
-      'Which element? Every badger in stall ' +
-        (b.stall + 1) +
-        ' will see it: its favourite settles a badger, and the opposite of its favourite sets it off.',
-      ch
-    );
+    ch.push({ label: dlg('castMenu.back'), fn: () => badgerTalk(n, api) });
+    api.dialog(title(n, api), dlg('castMenu.which-element-every-badger-in', { stall: b.stall + 1 }), ch);
   }
   function leadMenu(n, api, b) {
     const S = state(api);
@@ -448,7 +422,10 @@
       if (i === b.stall) continue;
       const here = E().inStall(S, i);
       ch.push({
-        label: 'Stall ' + (i + 1) + ' (' + (here.length ? here.map(x => x.name).join(', ') : 'empty') + ')',
+        label: dlg('leadMenu.stall', {
+          i: i + 1,
+          empty: here.length ? here.map(x => x.name).join(', ') : dlg('leadMenu.empty')
+        }),
         fn: () => {
           const line = E().lead(S, b, i);
           sync(api);
@@ -456,16 +433,16 @@
         }
       });
     }
-    ch.push({ label: 'Back', fn: () => badgerTalk(n, api) });
+    ch.push({ label: dlg('leadMenu.back'), fn: () => badgerTalk(n, api) });
     api.dialog(
       title(n, api),
       b.cub
         ? b.spine
-          ? 'Where to? It has no mother here: it follows you.'
-          : 'Where to? A cub wants its mother.'
-        : 'Where to? ' +
-            (E().cubsOf(S, b).length ? 'Her cubs come with her. ' : '') +
-            'A boar and a sow sharing a stall for a day make a litter.',
+          ? dlg('leadMenu.where-to-it-has-no')
+          : dlg('leadMenu.where-to-a-cub-wants')
+        : dlg('leadMenu.where-to-a-boar-and', {
+            either: E().cubsOf(S, b).length ? dlg('leadMenu.her-cubs-come-with-her') + ' ' : ''
+          }),
       ch
     );
   }
@@ -492,73 +469,53 @@
       live = E().mine(S),
       cubs = live.filter(b => b.cub);
     const sick = cubs.find(c => c.sick);
-    if (sick) return '"' + sick.name + ' is poorly. Potion. Now, not after supper."';
+    if (sick) return dlg('advice.is-poorly-potion-now-not', { sick: sick.name });
     for (let i = 0; i < E().STALLS; i++) {
       const here = E().inStall(S, i);
       for (const a of here)
         for (const b of here)
           if (a !== b && E().opposite(a.fav) === b.fav)
-            return (
-              '"' +
-              a.name +
-              ' and ' +
-              b.name +
-              " don't settle together. What calms one riles the other. I'd not cast anything in stall " +
-              (i + 1) +
-              ' till they\'re apart."'
-            );
+            return dlg('advice.and-dont-settle-together-what', { companion: a.name, b: b.name, i: i + 1 });
     }
     const apart = cubs.find(c => {
       const m = E().byId(S, c.mother);
       return m && !m.gone && m.stall !== c.stall;
     });
-    if (apart) return '"' + apart.name + ' is crying for its mother. Cubs stay with their mother. Always."';
+    if (apart) return dlg('advice.is-crying-for-its-mother', { apart: apart.name });
     const hungry = cubs.find(c => !E().careToday(S, c).fed);
-    if (hungry && !S.carry.worms)
-      return '"The cubs want their worms. Bucket by the worm shed; the beds are full of them."';
+    if (hungry && !S.carry.worms) return dlg('advice.the-cubs-want-their-worms');
     if (!cubs.length && !Object.keys(S.pairs).length && !S.reared.length)
-      return '"Get a boar in with a sow. A day together and you\'ll have cubs. Mind, a boar won\'t be led by a stranger: stand with him a while, or find the element that settles him."';
+      return dlg('advice.get-a-boar-in-with');
     const odd = live.find(b => !E().favKnown(b).fav);
     if (odd) {
       const f = E().breedFav(odd.colour, odd.pattern);
-      return (
-        '"' +
-        E().coatOf(odd) +
-        's mostly take to ' +
-        f +
-        '. Mostly. ' +
-        odd.name +
-        ' may not have read the book."'
-      );
+      return dlg('advice.s-mostly-take-to-mostly', { coatOf: E().coatOf(odd), f, odd: odd.name });
     }
-    return '"They\'re doing well. Don\'t let it go to your head."';
+    return dlg('advice.theyre-doing-well-dont-let');
   }
   function masterTalk(n, api) {
     const q = Q(api),
       S = state(api);
-    const T0 = 'The Badgermaster (Ambare Ghrain)';
+    const T0 = dlg('masterTalk.the-badgermaster-ambare-ghrain');
     if (!q.charge) {
       return api.dialog(
         T0,
-        (q.met
-          ? '"Back again. Still a wizard, I see."'
-          : 'A grey-haired dwarf woman with a goad in one hand and a bucket of something moving in the other. "Worms. Don\'t look so sorry for them."') +
-          "\n\n\"Our herd-wizard went down to the valley for her knees, and I've cubs to rear and nobody who can tell a badger's favourite element without getting bitten finding out. You've the look of a wizard who'd last a week.\"\n\n\"Four in the cub stalls: two boars, two sows. Pair one of each, see the litter through its first week, and I'll pay for every badger that comes out steady. Feed, water, muck out, keep them with their mother, and spend time with them. Every day. They remember.\"",
+        dlg('masterTalk.our-herd-wizard-went-down', {
+          either: q.met
+            ? dlg('masterTalk.back-again-still-a-wizard')
+            : dlg('masterTalk.a-grey-haired-dwarf-woman')
+        }),
         [
           {
-            label: "🦡 I'll rear them",
+            label: dlg('masterTalk.ill-rear-them'),
             fn: () => {
               q.met = q.charge = true;
               sync(api);
               api.save();
-              api.dialog(
-                T0,
-                '"Good. Worms from the beds by the worm shed, water from the trough, the fork\'s by the muck heap. The slates on the stalls are yours now."\n\n' +
-                  stallList(S)
-              );
+              api.dialog(T0, dlg('masterTalk.good-worms-from-the-beds', { stallList: stallList(S) }));
             }
           },
-          { label: 'Not now', fn: () => (q.met = true) }
+          { label: dlg('masterTalk.not-now'), fn: () => (q.met = true) }
         ]
       );
     }
@@ -566,26 +523,22 @@
     let pre = '';
     if (owed) {
       api.addMoney(Money.s(E().payOut(S)));
-      pre =
-        '"For the badgers you\'ve reared." She counts ' +
-        Money.say(Money.s(owed)) +
-        ' into your hand. "Don\'t spend it on worms."\n\n';
+      pre = dlg('masterTalk.for-the-badgers-youve-reared', { owed: Money.say(Money.s(owed)) }) + '\n\n';
     }
     api.dialog(T0, pre + advice(api), [
       {
-        label: '📋 The stalls',
-        fn: () => api.dialog(T0, stallList(S), [{ label: 'Back', fn: () => masterTalk(n, api) }])
+        label: dlg('masterTalk.the-stalls'),
+        fn: () =>
+          api.dialog(T0, stallList(S), [{ label: dlg('masterTalk.back'), fn: () => masterTalk(n, api) }])
       },
       {
-        label: '🛏 Sleep in the lodge loft',
+        label: dlg('masterTalk.sleep-in-the-lodge-loft'),
         fn: () => {
           api.sleep(1);
-          api.toast(
-            "You sleep in the loft over the lodge, among the badgers' harness and the smell of worms."
-          );
+          api.toast(dlg('masterTalk.you-sleep-in-the-loft'));
         }
       },
-      { label: 'Bye' }
+      { label: dlg('masterTalk.bye') }
     ]);
   }
 
@@ -593,10 +546,7 @@
   function inspect(o, api) {
     if (o.lore && /^hall:/.test(o.lore)) return hallInspect(o, api);
     if (o.lore === 'gate' && api.mapId() === MAP_ID && hallOpen(api)) {
-      api.dialog(
-        'The Great Gate',
-        "Two stone dwarves taller than a house lean on their hammers either side of the bronze-bound door, and for you it stands open a crack: enough for a guest, not enough for a cart. The warden on the step nods you through. Beyond, the Thane's hall, and past it the halls that go down a mile, which are still not for you."
-      );
+      api.dialog('The Great Gate', dlg('inspect.two-stone-dwarves-taller-than'));
       return true;
     }
     if (api.mapId() !== MAP_ID || !o.lore) return false;
@@ -610,11 +560,11 @@
       const what = worms ? 'worms' : 'water';
       api.dialog(L[0], L[1] + '\n\n' + carrying(S), [
         {
-          label: worms ? '🪣 Fill a bucket with worms' : '🪣 Fill a bucket with water',
+          label: worms ? dlg('inspect.fill-a-bucket-with-worms') : dlg('inspect.fill-a-bucket-with-water'),
           disabled: S.carry[what] >= E().BUCKET,
           fn: () => api.toast(E().fill(S, what))
         },
-        { label: 'Leave' }
+        { label: dlg('inspect.leave') }
       ]);
       return true;
     }
@@ -676,25 +626,20 @@
         full = hp >= max;
       api.dialog(
         L[0],
-        L[1] +
-          (api.horse()
-            ? "\n\nThe hold's grooms have stabled your horse with the badgers. She looks alarmed, but fed."
-            : ''),
+        L[1] + (api.horse() ? '\n\n' + dlg('hallInspect.the-holds-grooms-have-stabled') : ''),
         [
           {
-            label: '🛏 Sleep' + (full ? ' (8 hours)' : ' (' + hp + ' → ' + max + ' HP)'),
+            label: dlg('hallInspect.sleep', {
+              n8_hours: full ? ' ' + dlg('hallInspect.8-hours') : ' ' + dlg('hallInspect.hp', { hp, max })
+            }),
             disabled: full && !api.sleepy(),
             fn: () => {
               api.feedHorse();
               const t = api.sleep(1);
-              api.toast(
-                'You sleep under the mountain. Somewhere below, all night, a hammer keeps time. You wake at ' +
-                  t +
-                  '.'
-              );
+              api.toast(dlg('hallInspect.you-sleep-under-the-mountain', { t }));
             }
           },
-          { label: 'Leave' }
+          { label: dlg('hallInspect.leave') }
         ]
       );
       return true;
@@ -709,9 +654,10 @@
         {
           label: done
             ? feast
-              ? '🍖 You have eaten today'
-              : '🍺 You have had your horn today'
-            : (feast ? '🍖 Sit and eat' : '🍺 Draw a horn') + (hale ? ' (you are hale)' : ' (+' + n + ' HP)'),
+              ? dlg('hallInspect.you-have-eaten-today')
+              : dlg('hallInspect.you-have-had-your-horn')
+            : (feast ? dlg('hallInspect.sit-and-eat') : dlg('hallInspect.draw-a-horn')) +
+              (hale ? ' ' + dlg('hallInspect.you-are-hale') : ' ' + dlg('hallInspect.hp-2', { n })),
           disabled: done || hale,
           fn: () => {
             q[key] = today();
@@ -720,12 +666,12 @@
             api.save();
             api.toast(
               feast
-                ? 'A dwarf you have never met passes you the bread without being asked, and another the cheese. Nobody talks while they eat. It is very good.'
-                : 'Stone, smoke, and something like a bell a long way off. A dwarf at the table watches you drink it, and nods.'
+                ? dlg('hallInspect.a-dwarf-you-have-never')
+                : dlg('hallInspect.stone-smoke-and-something-like')
             );
           }
         },
-        { label: 'Leave' }
+        { label: dlg('hallInspect.leave') }
       ]);
       return true;
     }
@@ -755,7 +701,7 @@
     if ((acc.t += dt) < 2) return;
     acc.t = 0;
     if (api.mapId() === MAP_ID && !api.interior() && openGate(api))
-      api.toast('The Great Gate swings open. The Thane will receive you in his hall.');
+      api.toast(dlg('tick.the-great-gate-swings-open'));
     const before = S.badgers.length,
       gone = S.badgers.filter(b => b.gone).length;
     const news = E().step(S, acc.gm, Date.now());
@@ -791,8 +737,8 @@
     const out = [];
     if (cubs.length)
       out.push(
-        'King Badgers: ' +
-          cubs
+        dlg('journal.king-badgers-in-anvilmoots-cub', {
+          cubs: cubs
             .map(
               c =>
                 c.name +
@@ -803,27 +749,28 @@
                 (c.sick ? ', sick' : '') +
                 ')'
             )
-            .join(', ') +
-          " in Anvilmoot's cub stalls. Feed, water, muck out and sit with them every day."
+            .join(', ')
+        })
       );
-    else if (!S.reared.length) out.push("King Badgers: pair a boar with a sow in Anvilmoot's cub stalls.");
+    else if (!S.reared.length) out.push(dlg('journal.king-badgers-pair-a-boar'));
     if (S.reared.length)
-      out.push('Reared at Anvilmoot: ' + S.reared.map(r => r.name + ' (' + r.grade + ')').join(', ') + '.');
+      out.push(
+        dlg('journal.reared-at-anvilmoot', {
+          reared: S.reared.map(r => r.name + ' (' + r.grade + ')').join(', ')
+        })
+      );
     if (q.charge) out.push(nameLine(S));
     return out.join(' ');
   }
   // ── Anvilmoot's good name (docs/badger-design.md, "As built (step 3)"): the Thane, Rubi and the groom ──
   function nameLine(S) {
     const nx = E().nextTier(S);
-    return (
-      "Anvilmoot's good name: " +
-      E().tierName(S) +
-      ' (' +
-      (S.standing > 0 ? '+' : '') +
-      (S.standing || 0) +
-      ').' +
-      (nx ? ' At ' + nx.at + ', ' + nx.name + '. ' + nx.opens : '')
-    );
+    return dlg('nameLine.anvilmoots-good-name', {
+      tierName: E().tierName(S),
+      either: S.standing > 0 ? '+' : '',
+      standing: S.standing || 0,
+      either2: nx ? ' At ' + nx.at + ', ' + nx.name + '. ' + nx.opens : ''
+    });
   }
   // a lent war badger that's no longer with you (fallen, or sent home) starts Rubi's wait for the next
   function lentCheck(api) {
@@ -835,16 +782,14 @@
   }
   function thaneTalk(n, api) {
     const S = state(api),
-      T = 'The Thane (Or Khanvil)',
+      T = dlg('thaneTalk.the-thane-or-khanvil'),
       E_ = E(),
       tier = E_.tierAt(S);
     if (!Q(api).charge) return false; // not rearing badgers yet: his own lines
     if (tier < E_.TIER.welcome) {
       const lines = [
-        '"A wizard. At my gate. Say what you came for, and say it short."',
-        tier < 0
-          ? '"I hear the grooms had to net a cub of yours. A badger remembers. So does Anvilmoot."'
-          : '"The hold is shut to outsiders. Rear a badger or two that the Badgermaster is proud of, and we\'ll see."'
+        dlg('thaneTalk.a-wizard-at-my-gate'),
+        tier < 0 ? dlg('thaneTalk.i-hear-the-grooms-had') : dlg('thaneTalk.the-hold-is-shut-to')
       ];
       return api.dialog(T, lines.join('\n\n') + '\n\n' + nameLine(S));
     }
@@ -856,39 +801,32 @@
       api.addPotions(gift.potions);
       api.save();
       pre =
-        'The Thane receives you from the Founders\' Throne, which is more than he gives most dwarves. "The Badgermaster says your cubs come out steady. Anvilmoot does not forget that." A steward puts a purse of ' +
-        Money.say(Money.s(gift.gold)) +
-        ', and ' +
-        gift.potions +
-        ' potions in your hands.\n\n';
+        dlg('thaneTalk.the-thane-receives-you-from', {
+          gold: Money.say(Money.s(gift.gold)),
+          potions: gift.potions
+        }) + '\n\n';
     }
-    let say = '"Badger-wizard." He nods, which from him is a speech.';
+    let say = dlg('thaneTalk.badger-wizard-he-nods-which');
     if (tier >= E_.TIER.hold) {
-      say = S.spine
-        ? '"The Spine cub thrives, they tell me. You brought it out of the snow on your own two feet. My grandfather\'s grandfather did the same, and we still sing about him. Badly."'
-        : '"You have done more for our badgers than half my hold. So I will ask you what I ask few outsiders."\n\n"Our King Badgers came from the Greatspine, over the sea, carried down as cubs by the first riders. The line wants new blood. Rubi rides for the Spine at first light: a den the riders have watched for three years, a wild sow with a litter. She will not give a cub up kindly. Ride with Rubi."';
+      say = S.spine ? dlg('thaneTalk.the-spine-cub-thrives-they') : dlg('thaneTalk.you-have-done-more-for');
       ch.push({
-        label: S.spine ? '🏔 Ride for the Spine again' : '🏔 Ride for the Spine',
+        label: S.spine ? dlg('thaneTalk.ride-for-the-spine-again') : dlg('thaneTalk.ride-for-the-spine'),
         fn: () => spineAsk(n, api)
       });
     }
-    ch.push({ label: 'Bye' });
+    ch.push({ label: dlg('thaneTalk.bye') });
     api.dialog(T, pre + say + '\n\n' + nameLine(S), ch);
   }
   function spineAsk(n, api) {
     const S = state(api),
-      T = 'The Spine expedition',
+      T = dlg('spineAsk.the-spine-expedition'),
       why = E().spineWhy(S, api.kid() ? 0 : null);
     if (why) return api.dialog(T, why);
-    if (api.tired()) return api.dialog(T, '"Not like that. Sleep first: the Spine eats tired wizards."');
-    api.dialog(
-      T,
-      "Two weeks on the road and the sea, and four days up into the Greatspine on Rubi's badger and a borrowed one, through snow to the knee. The den is under an overhang of black rock above a frozen tarn. Rubi lays a hand on your arm.\n\n\"She's in. The cubs too: listen.\" A thin chittering under the rock. \"She'll come out for us. Hide like a wall, so blades and claws are near wasted on her: magic's the thing. Every badger has its element. Hers she'll shrug off; the opposite gets under her hide, if we can find it. When she rears up and bellows, mind yourself.\"",
-      [
-        { label: '⚔ Face her', fn: () => spineFight(n, api) },
-        { label: 'Not yet', fn: () => api.dialog(T, '"Then we go home and come back. The den will keep."') }
-      ]
-    );
+    if (api.tired()) return api.dialog(T, dlg('spineAsk.not-like-that-sleep-first'));
+    api.dialog(T, dlg('spineAsk.two-weeks-on-the-road'), [
+      { label: dlg('spineAsk.face-her'), fn: () => spineFight(n, api) },
+      { label: dlg('spineAsk.not-yet'), fn: () => api.dialog(T, dlg('spineAsk.then-we-go-home-and')) }
+    ]);
   }
   function spineFight(n, api) {
     const S = state(api),
@@ -910,9 +848,9 @@
       arena: real ? 'spine' : 'frost',
       text: {
         winTitle: 'The Spine Sow Yields',
-        win: 'She backs into the den, bleeding and furious, and lets you take one cub. Rubi wraps it in her cloak.',
+        win: dlg('spineFight.she-backs-into-the-den'),
         loseTitle: 'Driven Off',
-        lose: 'Rubi drags you down the scree with the sow roaring behind. "She\'ll keep. We\'ll be back."'
+        lose: dlg('spineFight.rubi-drags-you-down-the')
       },
       onWin: () => {
         const c = E().spineWon(S);
@@ -920,56 +858,44 @@
         api.save();
         api.dialog(
           'Home from the Spine',
-          'The cub rides home inside Rubi\'s cloak, biting everything. At Anvilmoot the Thane comes out to the pens himself to look at it.\n\n"' +
-            cap(c.name) +
-            ",\" says Rubi. \"Its mother's on the Spine, so it's yours. It has no mother here: your time is all it has. And it's wild-born: don't guess its favourite from the book.\"\n\nThe Badgermaster holds " +
-            Money.say(Money.s(E().SPINE.gold)) +
-            ' for you from the Thane.\n\n' +
-            nameLine(S)
+          dlg('spineFight.the-cub-rides-home-inside', {
+            C: cap(c.name),
+            gold: Money.say(Money.s(E().SPINE.gold)),
+            nameLine: nameLine(S)
+          })
         );
       },
-      onLose: () => api.toast("Driven off the Spine. The den will keep: ask the Thane when you're rested.")
+      onLose: () => api.toast(dlg('spineFight.driven-off-the-spine-the'))
     });
   }
   function riderTalk(n, api) {
     if (!Q(api).charge) return false;
     lentCheck(api);
     const S = state(api),
-      T = 'Rubi Zmuid, badger rider',
+      T = dlg('riderTalk.rubi-zmuid-badger-rider'),
       tier = E().tierAt(S);
     if (tier < E().TIER.friend)
-      return api.dialog(
-        T,
-        '"A Badger-friend can borrow one of ours. You\'re not that yet." She jerks her chin at the cub stalls. "Rear steady ones."\n\n' +
-          nameLine(S)
-      );
+      return api.dialog(T, dlg('riderTalk.a-badger-friend-can-borrow', { nameLine: nameLine(S) }));
     const ch = [];
     const with_ = api.allies().some(a => a.key === 'hold_badger');
     if (!with_)
       ch.push({
-        label: '🦡 Borrow a war badger',
+        label: dlg('riderTalk.borrow-a-war-badger'),
         fn: () => {
           if (api.allies().length >= 2)
-            return api.dialog(T, '"You\'ve company enough. Send someone home and I\'ll find you one."');
+            return api.dialog(T, dlg('riderTalk.youve-company-enough-send-someone'));
           const r = E().lend(S, Date.now());
           if (r.why) return api.dialog(T, '"' + r.why + '"');
           S.lentOut = true;
           api.addAlly({ key: 'hold_badger', name: r.name });
           api.save();
-          api.dialog(
-            T,
-            '"' +
-              r.name +
-              ". A Smoke: quick, loyal, bites. It'll walk with you and fight beside you, and it'll go for anything that goes for you. Bring it back alive.\""
-          );
+          api.dialog(T, dlg('riderTalk.a-smoke-quick-loyal-bites', { r: r.name }));
         }
       });
-    ch.push({ label: 'Bye' });
+    ch.push({ label: dlg('riderTalk.bye') });
     api.dialog(
       T,
-      (with_
-        ? '"How\'s my badger? Feeding it? It eats worms, not wizards. Mostly."'
-        : '"Badger-friend." She grins. "The riders heard. You can have one of ours to walk with, if you\'ll look after it."') +
+      (with_ ? dlg('riderTalk.hows-my-badger-feeding-it') : dlg('riderTalk.badger-friend-she-grins-the')) +
         '\n\n' +
         nameLine(S),
       ch
@@ -977,15 +903,15 @@
   }
   function groomTalk(n, api) {
     const S = state(api),
-      T = 'Kopar, a badger groom';
+      T = dlg('groomTalk.kopar-a-badger-groom');
     if (!Q(api).charge) return false;
     api.dialog(
       T,
       (E().tierAt(S) >= E().TIER.known
-        ? '"I do your stalls now, every morning. The Badgermaster said. You do the cubs, I do the muck." He looks at the heap. "Fair\'s fair."'
+        ? dlg('groomTalk.i-do-your-stalls-now')
         : E().tierAt(S) < 0
-          ? '"We had to net one of yours. Took four of us." He shows you a fresh bite.'
-          : '"Rear a few steady ones and I\'ll muck out your stalls for you. Badgermaster\'s rule: we help them as help the badgers."') +
+          ? dlg('groomTalk.we-had-to-net-one')
+          : dlg('groomTalk.rear-a-few-steady-ones')) +
         '\n\n' +
         nameLine(S)
     );

@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('errand-scenes'); // the words: dialogue/errand-scenes.md
   const T = 64;
   const C = () => window.ExploreCutscene;
   const G = i => (window.ExploreCutscene ? window.ExploreCutscene.GLYPHS[i] : '');
@@ -120,14 +121,14 @@
 
   // ── the intros: a title card, the place, a glimpse, back to you ──
   const TEASE = {
-    fire: ['Something still works at the Molten Well. You can hear the hammer from here.', /^lavaWell/],
-    air: ['By the rope bridge the wind comes straight up out of the Wound, steady as breath.', /^ropeBridge/],
-    lightning: ['The great coil clicks to itself, three storeys of copper, listening.', /^coilBig/],
-    arcane: ['Over the Old Schools the books wheel like starlings, and will not come down.', /^scrollRack/],
-    water: ['By the Sea-God an old woman is sounding the harbour, counting under her breath.', /^seaGod/],
-    earth: ['Somebody is chipping at the Fallen Face. The sound carries a long way.', /^giantHead/],
-    ice: ['Frost on every stall. The Winter Fair is still waiting for its customers.', /^furTent/],
-    dark: ["Something hangs at the grand tomb's door, held by a chain that moves.", /^tombGrand/]
+    fire: [dlg('TEASE.fire'), /^lavaWell/],
+    air: [dlg('TEASE.air'), /^ropeBridge/],
+    lightning: [dlg('TEASE.lightning'), /^coilBig/],
+    arcane: [dlg('TEASE.arcane'), /^scrollRack/],
+    water: [dlg('TEASE.water'), /^seaGod/],
+    earth: [dlg('TEASE.earth'), /^giantHead/],
+    ice: [dlg('TEASE.ice'), /^furTent/],
+    dark: [dlg('TEASE.dark'), /^tombGrand/]
   };
   function teaseFx(el, o, at) {
     const top = o.y - o.h * 0.6;
@@ -241,16 +242,12 @@
             ]
           : null,
         ['afade', 'ghost', 0.8, 1.2],
-        [
-          'say',
-          'The forge-master',
-          'Forty years at this well. Forty years, and the iron never once came out wrong.'
-        ],
+        ['say', dlg('PAY.fire.the-forge-master'), dlg('PAY.fire.forty-years-at-this-well')],
         ...strike(),
         ['wait', 0.7],
         ...strike(),
         ['wait', 0.6],
-        ['say', 'The forge-master', 'Take it, then. Light it well.'],
+        ['say', dlg('PAY.fire.the-forge-master'), dlg('PAY.fire.take-it-then-light-it')],
         ['afade', 'ghost', 0, 1.6, true],
         [
           'fx',
@@ -262,7 +259,7 @@
         ['fx', 'glow', { hero: true, col: '#ff9a3a', r: 46, dur: 4.5, dy: 24 }],
         ['fx', 'embers', { hero: true, dur: 3.5, rate: 18, w: 10 }],
         ['wait', 0.8],
-        ['title', 'The Last Coal', 'From the Molten Well', 2.6],
+        ['title', dlg('PAY.fire.the-last-coal'), dlg('PAY.fire.from-the-molten-well'), 2.6],
         ['dim', dark(api, 0), 1]
       ];
       void h;
@@ -294,11 +291,7 @@
           : null,
         house ? ['move', 'house', hx + 110, h.y - 2, 3.5] : ['wait', 1.5],
         ['fx', 'glow', { x: hx + 80, y: top - 40, r: 34, col: '#ffe8a0', dur: 6, pulse: 6 }],
-        [
-          'say',
-          '',
-          'The window is open, its curtains blowing out over the Wound. On the desk, under a stone, a letter still waits for its reader.'
-        ],
+        ['say', '', dlg('PAY.air.the-window-is-open-its')],
         ['fx', 'burst', { x: hx + 80, y: top - 40, n: 40, col: '#f2e6c8', g: 50, speed: 150, size: 3 }],
         [
           'fx',
@@ -309,7 +302,7 @@
         house ? ['move', 'house', hx - 700, h.y - 2, 6, true] : null,
         ['fx', 'snow', { col: '#f2e6c8', n: 35, dur: 5, drift: 0.01 }],
         ['lift', 0, 3.6],
-        ['title', 'The Letter, Unopened', 'Carried down on the updraught', 2.6]
+        ['title', dlg('PAY.air.the-letter-unopened'), dlg('PAY.air.carried-down-on-the-updraught'), 2.6]
       ];
     },
     lightning(api, at) {
@@ -333,7 +326,7 @@
         ...charge(0.35),
         ...charge(0.3),
         ...charge(0.25),
-        ['say', '', 'The coil drinks your strike, and hums, and the hum climbs and climbs…'],
+        ['say', '', dlg('PAY.lightning.the-coil-drinks-your-strike')],
         ['fx', 'bolt', { x0: c.x + 30, y0: sky, x1: c.x, y1: c.y - c.h * 0.85, dur: 1, w: 9, branches: 6 }],
         ['flash', 1, '#ffffff'],
         ['shake', 20],
@@ -345,7 +338,12 @@
         ['cam', at.x, at.y - 30, 1.8, 1.6, true],
         ['fx', 'crystal', { x: at.x, y: at.y + 14, col: '#a8c0ff', dur: 6, s: 15, glyph: G(9) }],
         ['wait', 2],
-        ['title', 'Glass of the Great Coil', 'What the coil heard', 2.6],
+        [
+          'title',
+          dlg('PAY.lightning.glass-of-the-great-coil'),
+          dlg('PAY.lightning.what-the-coil-heard'),
+          2.6
+        ],
         ['dim', dark(api, 0), 1]
       ];
     },
@@ -374,11 +372,19 @@
         ],
         ['fx', 'glow', { x, y: y - 80, r: 130, col: '#6a8aff', dur: 10, a: 0.5 }],
         ['wait', 1.5],
-        ['fx', 'words', { text: '"Gentlemen, and Miss Agnes,"', x, y: y - 170, dur: 3.4, size: 18 }],
+        [
+          'fx',
+          'words',
+          { text: dlg('PAY.arcane.gentlemen-and-miss-agnes'), x, y: y - 170, dur: 3.4, size: 18 }
+        ],
         ['wait', 1.6],
-        ['fx', 'words', { text: '"there is no such thing', x, y: y - 140, dur: 3.4, size: 18 }],
+        [
+          'fx',
+          'words',
+          { text: dlg('PAY.arcane.there-is-no-such-thing'), x, y: y - 140, dur: 3.4, size: 18 }
+        ],
         ['wait', 1.6],
-        ['fx', 'words', { text: 'as a single element."', x, y: y - 112, dur: 3.6, size: 18 }],
+        ['fx', 'words', { text: dlg('PAY.arcane.as-a-single-element'), x, y: y - 112, dur: 3.6, size: 18 }],
         ['wait', 2.6],
         [
           'fx',
@@ -387,7 +393,7 @@
         ],
         ['flash', 0.25, '#8aa0ff'],
         ['wait', 0.8],
-        ['title', "Lumley's Lectures", 'The flying books come home', 2.6],
+        ['title', "Lumley's Lectures", dlg('PAY.arcane.the-flying-books-come-home'), 2.6],
         ['dim', dark(api, 0), 1]
       ];
     },
@@ -404,8 +410,8 @@
         ['fx', 'ripples', { follow: 'ferry', dur: 10, rate: 3 }],
         ['move', 'ferry', x + 420, y + 50, 9, true],
         ['wait', 2],
-        ['say', 'Ysella Brine', 'Back and forth, back and forth. Always a penny, and never off a child.'],
-        ['say', 'Ysella Brine', 'Well rowed, Coble.'],
+        ['say', dlg('PAY.water.ysella-brine'), dlg('PAY.water.back-and-forth-back-and')],
+        ['say', dlg('PAY.water.ysella-brine'), dlg('PAY.water.well-rowed-coble')],
         ['afade', 'ferry', 0, 1.6],
         [
           'fx',
@@ -422,7 +428,7 @@
           }
         ],
         ['wait', 2.6],
-        ['title', "The Ferryman's Run", 'A chart in oilcloth', 2.6],
+        ['title', dlg('PAY.water.the-ferrymans-run'), dlg('PAY.water.a-chart-in-oilcloth'), 2.6],
         ['dim', dark(api, 0), 1]
       ];
     },
@@ -436,11 +442,7 @@
         ['fx', 'dust', { x: g.x, y: g.y - g.h * 0.85, w: g.w * 0.4, dur: 3.5, rate: 55 }],
         ['wait', 1.2],
         ['fx', 'glow', { x: eye.x, y: eye.y, r: 42, col: '#ffd36a', dur: 10, pulse: 5 }],
-        [
-          'say',
-          '',
-          'The Fallen Face shivers. Deep in its left eye something wakes, and looks for the chip in your hands.'
-        ],
+        ['say', '', dlg('PAY.earth.the-fallen-face-shivers-deep')],
         [
           'fx',
           'stream',
@@ -463,9 +465,9 @@
           }
         ],
         ['shake', 5],
-        ['say', '', 'It turns, slow as a millstone, and looks north. Toward the Wound.'],
+        ['say', '', dlg('PAY.earth.it-turns-slow-as-a')],
         ['wait', 0.6],
-        ['title', "The Mason's Eye", 'A lodestone chip that remembers', 2.6]
+        ['title', dlg('PAY.earth.the-masons-eye'), dlg('PAY.earth.a-lodestone-chip-that-remembers'), 2.6]
       ];
     },
     ice(api, at, opts) {
@@ -479,11 +481,7 @@
           ['cam', x, y - 40, 1.4, 1.2],
           ['fx', 'aurora', { cols: ['#88c8ff', '#6a8aff'], a: 0.45, dur: 11 }],
           ['fx', 'snow', { dur: 11, n: 130 }],
-          [
-            'say',
-            '',
-            "The Fair is still. Snow settles on the empty stalls. In your hands the shawl is stiff with frost, and then, slowly, it isn't."
-          ],
+          ['say', '', dlg('PAY.ice.the-fair-is-still-snow')],
           ['fx', 'glow', { hero: true, col: '#b8e8ff', r: 42, dur: 4, dy: 26 }],
           ['wait', 1.8],
           ['title', "Rime's Shawl", 'Taken', 2.6],
@@ -504,13 +502,9 @@
         ['fx', 'lamps', { pts, dur: 10, gap: 0.5, col: '#ffb050' }],
         ['fx', 'aurora', { dur: 10, cols: ['#58ffb0', '#ffb070'], a: 0.5 }],
         ['wait', 1.5],
-        [
-          'say',
-          '',
-          'One by one the lanterns of the Winter Fair come on. Somewhere a fiddle tunes up, and stops, as if it had been paid.'
-        ],
+        ['say', '', dlg('PAY.ice.one-by-one-the-lanterns')],
         ['wait', 1.5],
-        ['title', "Rime's Shawl", 'Paid for, and warm', 2.6]
+        ['title', "Rime's Shawl", dlg('PAY.ice.paid-for-and-warm'), 2.6]
       ];
     },
     dark(api, at) {
@@ -545,18 +539,21 @@
         [
           'fx',
           'words',
-          { text: 'On What Comes After', x: t.x, y: t.y - t.h - 10, size: 24, col: '#d8b0ff', dur: 4.5 }
+          {
+            text: dlg('PAY.dark.on-what-comes-after'),
+            x: t.x,
+            y: t.y - t.h - 10,
+            size: 24,
+            col: '#d8b0ff',
+            dur: 4.5
+          }
         ],
         ['wait', 2],
         ['fx', 'lamps', { pts, col: '#c890ff', dur: 8, gap: 0.45, r: 52 }],
         ['camHero', 1.2, 2.4, true],
-        [
-          'say',
-          '',
-          'The chain is gone. Along the path, the braziers catch one after another, as if they had been waiting to be read to.'
-        ],
+        ['say', '', dlg('PAY.dark.the-chain-is-gone-along')],
         ['dim', dark(api, 0), 2.5],
-        ['title', 'Chapter the Last', 'Unwoven', 2.6]
+        ['title', dlg('PAY.dark.chapter-the-last'), 'Unwoven', 2.6]
       ];
     }
   };
@@ -600,11 +597,7 @@
         ],
         arcane: [
           ['fx', 'orbit', { x: d.x, y: d.y, dy: 40, n: 10, r: 50, dur: 4, col: '#6a8aff', size: 3 }],
-          [
-            'fx',
-            'words',
-            { text: 'no such thing as a single element', x: mx, y: my - 100, dur: 3.6, size: 14 }
-          ]
+          ['fx', 'words', { text: dlg('handin.no-such-thing-as-a'), x: mx, y: my - 100, dur: 3.6, size: 14 }]
         ],
         water: [
           [
@@ -644,7 +637,12 @@
         ]
       }[el];
       if (!fx) return null;
-      return [['bars', 1], ['cam', mx, my - 40, Math.max(0.9, Math.min(1.6, 260 / (Math.hypot(d.x - h.x, d.y - h.y) || 1))), 1], ...fx, ['wait', 2.2]];
+      return [
+        ['bars', 1],
+        ['cam', mx, my - 40, Math.max(0.9, Math.min(1.6, 260 / (Math.hypot(d.x - h.x, d.y - h.y) || 1))), 1],
+        ...fx,
+        ['wait', 2.2]
+      ];
     });
   }
 

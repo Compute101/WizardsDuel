@@ -272,7 +272,10 @@
     $('mn-help').onclick = help;
     $('mn-new').onclick = () =>
       modal(
-        `<h3>A new Delve?</h3><p>This one will be lost.</p>
+        (window.__mineCtx && window.__mineCtx.canon && window.__mineCtx.canon()
+          ? `<h3>Durin's next seam?</h3><p>This dig will be lost. Your finished hold stays as it is, and you can still walk it.</p>`
+          : `<h3>A new Delve?</h3><p>This one will be lost.</p>`) +
+          `
     <div class="mn-row"><button class="mn-btn" id="mn-yes">Start again</button><button class="mn-btn" id="mn-no">Keep digging</button></div>`,
         () => {
           $('mn-yes').onclick = () => {

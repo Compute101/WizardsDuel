@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('gilden'); // the words: dialogue/gilden.md
 
   // the placeholder registry (js/placeholders.js); a do-nothing stand-in if it isn't loaded
   const PH = () =>
@@ -37,8 +38,8 @@
       short: 'Ashcombe',
       head: 'gd_ashcombe',
       magus: 'gd_magus_ashcombe',
-      mark: 'a flame over a hammer',
-      trade: 'copper, tin and quintessence down the Ore Road',
+      mark: dlg('HOUSES.ashcombe.mark'),
+      trade: dlg('HOUSES.ashcombe.trade'),
       rival: 'varenne',
       colour: 'red',
       hire: {
@@ -61,8 +62,8 @@
       short: 'Varenne',
       head: 'gd_varenne',
       magus: 'gd_magus_varenne',
-      mark: 'a silver anchor',
-      trade: 'the fleet, the sea-toll and the southern run',
+      mark: dlg('HOUSES.varenne.mark'),
+      trade: dlg('HOUSES.varenne.trade'),
       rival: 'quarrender',
       colour: 'blue',
       hire: {
@@ -85,8 +86,8 @@
       short: 'Quarrender',
       head: 'gd_quarrender',
       magus: 'gd_magus_quarrender',
-      mark: 'a winged scale',
-      trade: 'banking, and the gnome airships',
+      mark: dlg('HOUSES.quarrender.mark'),
+      trade: dlg('HOUSES.quarrender.trade'),
       rival: 'ashcombe',
       colour: 'purple',
       hire: {
@@ -113,8 +114,8 @@
     short: 'Vellacourt',
     head: null,
     magus: null,
-    mark: 'a gold coin',
-    trade: 'ships again, and whatever pays',
+    mark: dlg('vellacourt.a-gold-coin'),
+    trade: dlg('vellacourt.ships-again-and-whatever-pays'),
     rival: 'varenne',
     colour: 'gold',
     hire: {
@@ -154,11 +155,11 @@
 
   // standing: -10..10
   const TIERS = [
-    [-6, 'Enemy', 'their bravos will come for you in the streets, and they pay bandits to hit your caravans'],
-    [-3, 'Cold', "they won't hire you, and they pay bandits to hit your caravans"],
-    [3, 'Neutral', 'business is business'],
-    [6, 'Trusted', 'they offer you their better-paid runs'],
-    [11, 'Favoured', 'their house wizard may ride with your caravan']
+    [-6, 'Enemy', dlg('TIERS.their-bravos-will-come-for')],
+    [-3, 'Cold', dlg('TIERS.they-wont-hire-you-and')],
+    [3, 'Neutral', dlg('TIERS.business-is-business')],
+    [6, 'Trusted', dlg('TIERS.they-offer-you-their-better')],
+    [11, 'Favoured', dlg('TIERS.their-house-wizard-may-ride')]
   ];
   const tierOf = v => (v <= -6 ? 0 : v <= -3 ? 1 : v < 3 ? 2 : v < 6 ? 3 : 4);
   const TIER_NAME = v => TIERS[tierOf(v)][1];
@@ -203,18 +204,10 @@
     gift: Money.c(1) // a gift mends one point, up to neutral
   };
   const CARGO = {
-    ashcombe: [
-      'salt and silver for the mining towns',
-      'smelted copper ingots',
-      'a sealed quintessence strongbox'
-    ],
-    varenne: ['bolts of Dominion cloth', 'barrels of southern wine', 'ship-chandlery for Hollowmere'],
-    quarrender: ["a banker's chest of coin", 'gnome clockwork in straw', 'letters of credit under seal'],
-    vellacourt: [
-      'a first cargo under the gold coin',
-      'salvaged brass from the old Vellacourt yards',
-      'sealed letters to old friends of the house'
-    ]
+    ashcombe: dlg.list('CARGO.ashcombe'),
+    varenne: dlg.list('CARGO.varenne'),
+    quarrender: dlg.list('CARGO.quarrender'),
+    vellacourt: dlg.list('CARGO.vellacourt')
   };
 
   // ── state (quests.gilden) ──
@@ -791,13 +784,9 @@
       case 'thessaly':
         return thessalyTalk(n, api);
       case 'gd_guard1':
-        return say(
-          'A broad Varg in a hired sash, halberd grounded, eyes on the street and not on you. "Brask. I watch the lady\'s left. Oddny watches her right. Nobody watches her back, because nobody gets behind her." He jerks his chin at the chained gate. "Paid to the end of the month. After that, we\'ll see."'
-        );
+        return say(dlg('baseTalk.gd_guard1.a-broad-varg-in-a'));
       case 'gd_guard2':
-        return say(
-          'A woman in a battered breastplate, a halberd over her shoulder. "Oddny. I\'ve guarded richer people. I\'ve never guarded anyone who knew what every man on this street had in his pockets." She almost smiles. "Including you."'
-        );
+        return say(dlg('baseTalk.gd_guard2.a-woman-in-a-battered'));
       case 'gd_harbour':
         return harbourTalk(n, api);
       case 'gd_sky':
@@ -809,7 +798,7 @@
       case 'gd_crake':
         return crakeTalk(n, api);
     }
-    say('"' + me + '." A nod.');
+    say(dlg('baseTalk.a-nod', { me }));
   }
 
   function headTalk(n, api, h) {
@@ -819,33 +808,33 @@
       purse = api.purse();
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
     const intro = {
-      ashcombe:
-        'A small, upright old woman in red, with copper dust in the creases of her gloves. "Ashcombe. We bring the mountain down to the sea: copper, tin, and since the Unweaving, Corvanthe itself, a crystal at a time. Varenne wants a toll on every cart that reaches the quay. Quarrender wants to bank the lot. Neither of them has ever loaded a wagon."',
-      varenne:
-        'A sleek man in midnight blue, a silver anchor at his throat. "Varenne. Half the ships in that harbour are mine and the other half wish they were. I pay the Varg every spring so that Gilden sleeps at night, and Quarrender thinks gnome balloons will make the sea unnecessary." He smiles. "The sea has opinions about that."',
-      quarrender:
-        'A woman in violet counting something on her fingers that she does not explain. "Quarrender. We\'re the new money, and the only house honest enough to say so. The gnomes moor on our hill, the other houses bank with us whether they like it or not, and Ashcombe still thinks a wagon is the height of invention."'
+      ashcombe: dlg('headTalk.a-small-upright-old-woman'),
+      varenne: dlg('headTalk.a-sleek-man-in-midnight'),
+      quarrender: dlg('headTalk.a-woman-in-violet-counting')
     }[h];
     const mood = [
-      ' "You have a nerve, walking up my drive. My people know your face. So do some people who are not my people."',
-      " \"I know your name, wizard, and I don't like what's written next to it. The Charterhouse won't give you my wagons.\"",
-      ' "The Charterhouse posts our runs. Ride one well and I\'ll remember it."',
-      ' "You\'ve done well by us. The better runs are yours, when they come up."',
-      ' "You\'re one of ours now, as far as this street is concerned. That has a price, as well as a value."'
+      ' ' + dlg('headTalk.you-have-a-nerve-walking'),
+      ' ' + dlg('headTalk.i-know-your-name-wizard'),
+      ' ' + dlg('headTalk.the-charterhouse-posts-our-runs'),
+      ' ' + dlg('headTalk.youve-done-well-by-us'),
+      ' ' + dlg('headTalk.youre-one-of-ours-now')
     ][t];
     const ch = [];
     if (v < 0)
       ch.push({
-        label: '🎁 A gift, to mend things (' + Money.say(CHARTER.gift) + ')',
+        label: dlg('headTalk.a-gift-to-mend-things', { gift: Money.say(CHARTER.gift) }),
         disabled: purse < CHARTER.gift,
         fn: () => {
           api.addMoney(-CHARTER.gift);
           shift(api, h, 1);
           api.save();
-          api.toast(H.name + ' accepts your gift. (' + standLine(api, h) + ')');
+          api.toast(dlg('headTalk.accepts-your-gift', { h: H.name, standLine: standLine(api, h) }));
         }
       });
-    ch.push({ label: '🏛 The houses of Gilden', fn: () => housesExplain(n, api) }, { label: 'Good day' });
+    ch.push(
+      { label: dlg('headTalk.the-houses-of-gilden'), fn: () => housesExplain(n, api) },
+      { label: dlg('headTalk.good-day') }
+    );
     say(intro + mood, ch);
   }
 
@@ -854,18 +843,9 @@
       v = stand(api, h);
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
     const line = {
-      ashcombe: [
-        'A huge orc in a scorched leather apron, arms like ingots, knuckles scarred white. He\'s cracking walnuts with his fist. "Grozdak. Forge-mage. Ashcombe pays me to keep the wagons rolling." He opens his hand: the shells are glowing. "Bandits come, I don\'t throw fire at them. I walk up and hit them. Fire\'s in the hand. Saves mana."',
-        'Grozdak doesn\'t get up. He just looks at you and closes his fist, slowly, until it glows. "Dame says your name a lot. I hope I meet you on the road."'
-      ],
-      varenne: [
-        'A grey-furred Varg woman in a sea-coat hung with fish-bones and silver toll-coins, a wet rope at her belt. "Vigdis. I raided these waters till Varenne made me a better offer: I collect my own people\'s sea-toll now, and I keep a share." She grins, all teeth. "The ones who don\'t pay, I drown. Slow. They can\'t even scream a spell."',
-        'Vigdis Tidegrim smells the air as you pass. "Gaspard\'s list has you on it, little wizard. I\'ve drowned men from that list. They go quiet at the end."'
-      ],
-      quarrender: [
-        'A small gnome in a teal flight-coat and brass goggles, standing on a crate so he can look you in the eye. "Cogglesworth! Windwright, of Gimbaldry. No airship flies without an air mage aboard, holding up the wind under her, every hour of every crossing. I\'ve done the Long Loop ninety times, the long way round the Dominion, and I\'ll do it ninety more before I let a Prefect see my face." He tugs a goggle strap. "Quarrender rents me between ships. Mostly to make the other houses nervous."',
-        "Cogglesworth peers at you over his goggles. \"Perpetua's cross with you. When I'm cross, the wind stops and starts and stops and starts on a person, until they can't stand up. It's called a gale. It's very unpleasant.\""
-      ]
+      ashcombe: dlg.list('magusTalk.a-huge-orc-in-a'),
+      varenne: dlg.list('magusTalk.a-grey-furred-varg-woman'),
+      quarrender: dlg.list('magusTalk.a-small-gnome-in-a')
     }[h];
     if (line) say(line[v <= -3 ? 1 : 0]);
   }
@@ -874,28 +854,25 @@
     const s = g(api);
     api.dialog(
       'The Houses of Gilden',
-      HKEYS.map(
-        h =>
-          '• ' +
-          HOUSES[h].name +
-          ' (' +
-          HOUSES[h].mark +
-          '): ' +
-          HOUSES[h].trade +
-          '. Feuds hardest with ' +
-          HOUSES[HOUSES[h].rival].short +
-          '. You stand ' +
-          TIER_NAME(stand(api, h)) +
-          ' with them.'
-      ).join('\n\n') +
-        '\n\nRide a charter for one house and it thinks better of you; the others think worse, its rival most of all. A house that thinks little enough of you pays the bandits on the Ore Road to hit your caravans, and a house that hates you sends its own people.' +
-        (Object.keys(s.sponsors).length
-          ? '\n\nYou have caught ' +
-            Object.keys(s.sponsors)
-              .map(h => HOUSES[h].short)
-              .join(' and ') +
-            ' paying bandits.'
-          : '')
+      dlg('housesExplain.ride-a-charter-for-one', {
+        HKEYS: HKEYS.map(h =>
+          dlg('housesExplain.feuds-hardest-with-you-stand', {
+            houses: HOUSES[h].name,
+            mark: HOUSES[h].mark,
+            trade: HOUSES[h].trade,
+            short: HOUSES[HOUSES[h].rival].short,
+            TIER_NAME: TIER_NAME(stand(api, h))
+          })
+        ).join('\n\n'),
+        either: Object.keys(s.sponsors).length
+          ? '\n\n' +
+            dlg('housesExplain.you-have-caught-paying-bandits', {
+              keys: Object.keys(s.sponsors)
+                .map(h => HOUSES[h].short)
+                .join(' and ')
+            })
+          : ''
+      })
     );
   }
 
@@ -936,22 +913,19 @@
     const say = (x, ch) => api.dialog(title(n, api), x, ch || []);
     // a run already under way (its dialog closed, say): back on the road with it, not a second charter over it
     if (s.run)
-      return say(
-        '"Your ' +
-          HOUSES[s.run.house].short +
-          ' wagons are still in the yard, wizard. They won\'t drive themselves."',
-        [{ label: '🐎 On the road', fn: () => runLeg(api) }, { label: 'Not yet' }]
-      );
-    const intro =
-      'A grey man with a ledger the size of a door, chained to his wrist. "Pollock. The Charterhouse. Every house that sends a wagon up the Ore Road hires its escort through me, and pays me to remember who rode for whom." He licks a thumb and turns a page. "' +
-      (s.done
-        ? s.done +
-          (s.done === 1 ? ' run' : ' runs') +
-          ' on your page, wizard' +
-          (s.lost ? ', ' + s.lost + ' cargo lost' : '') +
-          '.'
-        : "Your page is empty. Let's fill it.") +
-      '"';
+      return say(dlg('charterTalk.your-wagons-are-still-in', { short: HOUSES[s.run.house].short }), [
+        { label: dlg('charterTalk.on-the-road'), fn: () => runLeg(api) },
+        { label: dlg('charterTalk.not-yet') }
+      ]);
+    const intro = dlg('charterTalk.a-grey-man-with-a', {
+      either: s.done
+        ? dlg('charterTalk.on-your-page-wizard', {
+            done: s.done,
+            run: s.done === 1 ? ' run' : ' runs',
+            either: s.lost ? dlg('charterTalk.cargo-lost', { lost: s.lost }) : ''
+          })
+        : dlg('charterTalk.your-page-is-empty-lets')
+    });
     const ch = list.map(o => ({
       label:
         '🐎 ' +
@@ -968,23 +942,25 @@
     say(
       intro +
         (list.length
-          ? "\n\nToday's charters (⚔ = how bad the road is):"
-          : '\n\n"Nothing for you today. Come back tomorrow."') +
+          ? '\n\n' + dlg('charterTalk.todays-charters-how-bad-the')
+          : '\n\n' + dlg('charterTalk.nothing-for-you-today-come')) +
         (cold.length
-          ? '\n\n"' +
-            cold.map(h => HOUSES[h].short).join(' and ') +
-            (cold.length > 1 ? " won't" : " won't") +
-            ' have you on their wagons."'
+          ? '\n\n' +
+            dlg('charterTalk.have-you-on-their-wagons', {
+              cold: cold.map(h => HOUSES[h].short).join(' and '),
+              wont: cold.length > 1 ? ' ' + dlg('charterTalk.wont') : ' ' + dlg('charterTalk.wont')
+            })
           : ''),
-      ch.concat([{ label: '📒 How charters work', fn: () => charterHelp(n, api) }, { label: 'Not today' }])
+      ch.concat([
+        { label: dlg('charterTalk.how-charters-work'), fn: () => charterHelp(n, api) },
+        { label: dlg('charterTalk.not-today') }
+      ])
     );
   }
   function charterHelp(n, api) {
-    api.dialog(
-      title(n, api),
-      '"You ride with the wagons there and back. You sleep where they sleep. If bandits come, you fight beside the house\'s guards, and if you lose, the cargo\'s gone and so is your pay."\n\n"Every house has enemies, and every house knows a bandit who\'ll take its silver. Ride for Ashcombe and Varenne hears about it; ride for Varenne and Quarrender does. A house that thinks badly enough of you will pay to have your caravan hit. One that hates you will send its own people, on the road or in the street."\n\n"A bigger road pays more. So does a meaner one."',
-      [{ label: 'Back to the board', fn: () => charterTalk(n, api) }]
-    );
+    api.dialog(title(n, api), dlg('charterHelp.you-ride-with-the-wagons'), [
+      { label: dlg('charterHelp.back-to-the-board'), fn: () => charterTalk(n, api) }
+    ]);
   }
   function offerDetail(n, api, o) {
     const H = HOUSES[o.house],
@@ -992,43 +968,36 @@
     const odds = Math.round(ambushOdds(api, o) * 100);
     api.dialog(
       title(n, api),
-      'Pollock reads it off the board. "' +
-        H.name +
-        ', ' +
-        R.name +
-        ': ' +
-        o.cargo +
-        '. ' +
-        R.legs.length +
-        ' days on the road, ' +
-        (R.stops.length > 1 ? 'nights at ' + R.stops.join(', ') : 'a night at ' + R.stops[0]) +
-        '. ' +
-        Money.say(o.pay) +
-        ' when the wagons are home." He taps the margin. "' +
-        (odds >= 60
-          ? "I'd say it'll be hit. More than once, maybe."
-          : odds >= 40
-            ? 'Even odds you meet someone on the road.'
-            : "A quiet road, if you're lucky.") +
-        '"\n\nRiding for ' +
-        H.short +
-        ' raises them ' +
-        CHARTER.gain +
-        ', lowers ' +
-        HOUSES[H.rival].short +
-        ' ' +
-        CHARTER.rivalLoss +
-        ' and ' +
-        HOUSES[HKEYS.find(k => k !== o.house && k !== H.rival)].short +
-        ' ' +
-        CHARTER.otherLoss +
-        '.' +
-        (vrSt(api) && vrSt(api).stage === 'asked'
-          ? '\n\nThessaly Vellacourt rides with this one, as she asked: she, her guards and one iron-bound chest of hers. Every house will know a Vellacourt is on the road.'
-          : ''),
+      dlg('offerDetail.pollock-reads-it-off-the', {
+        h: H.name,
+        r: R.name,
+        cargo: o.cargo,
+        legs_length: R.legs.length,
+        either:
+          R.stops.length > 1
+            ? dlg('offerDetail.nights-at', { stops: R.stops.join(', ') })
+            : dlg('offerDetail.a-night-at', { stops: R.stops[0] }),
+        pay: Money.say(o.pay),
+        either2:
+          odds >= 60
+            ? dlg('offerDetail.id-say-itll-be-hit')
+            : odds >= 40
+              ? dlg('offerDetail.even-odds-you-meet-someone')
+              : dlg('offerDetail.a-quiet-road-if-youre'),
+        short: H.short,
+        gain: CHARTER.gain,
+        short2: HOUSES[H.rival].short,
+        rivalLoss: CHARTER.rivalLoss,
+        short3: HOUSES[HKEYS.find(k => k !== o.house && k !== H.rival)].short,
+        otherLoss: CHARTER.otherLoss,
+        either3:
+          vrSt(api) && vrSt(api).stage === 'asked'
+            ? '\n\n' + dlg('offerDetail.thessaly-vellacourt-rides-with-this')
+            : ''
+      }),
       [
-        { label: '✅ Take the charter (leaves at dawn)', fn: () => startCharter(api, o) },
-        { label: 'Back to the board', fn: () => charterTalk(n, api) }
+        { label: dlg('offerDetail.take-the-charter-leaves-at'), fn: () => startCharter(api, o) },
+        { label: dlg('offerDetail.back-to-the-board'), fn: () => charterTalk(n, api) }
       ]
     );
   }
@@ -1099,19 +1068,14 @@
     const t = '06:00';
     api.dialog(
       'The Caravan Leaves',
-      'You sleep in the Charterhouse loft' +
-        (t ? ' and wake at ' + t : '') +
-        '. In the grey before dawn the wagons roll out under the Ore Gate: ' +
-        o.cargo +
-        ', ' +
-        HOUSES[o.house].mark +
-        ' painted on every tailboard, one of ' +
-        HOUSES[o.house].short +
-        "'s guards on the box of the first one, and you." +
-        (vr
-          ? '\n\nThessaly is waiting under the gate, Brask and Oddny behind her with a chest between them: iron-bound, the lid sealed with a gold coin pressed into black wax. They heave it onto the third wagon. "Mine," she says. "You don\'t open it, you don\'t sell it, and you don\'t ask." Then she climbs onto the second wagon\'s box, takes out a little ledger and a pencil, and starts writing.'
-          : ''),
-      [{ label: '🐎 On the road', fn: () => runLeg(api) }]
+      dlg('startCharter.you-sleep-in-the-charterhouse', {
+        either: t ? ' ' + dlg('startCharter.and-wake-at', { t }) : '',
+        cargo: o.cargo,
+        mark: HOUSES[o.house].mark,
+        short: HOUSES[o.house].short,
+        either2: vr ? '\n\n' + dlg('startCharter.thessaly-is-waiting-under-the') : ''
+      }),
+      [{ label: dlg('startCharter.on-the-road'), fn: () => runLeg(api) }]
     );
   }
   function runLeg(api) {
@@ -1147,19 +1111,18 @@
       api.save();
       api.dialog(
         stop,
-        'The wagons pull into ' +
-          stop +
-          ' at dusk. ' +
-          (stop === 'Hollowmere'
-            ? 'The cargo is unloaded at the market, Master Orme counts it twice, and the return load goes on.'
-            : 'The Wheatsheaf puts you in the hayloft over the carters, which is warm, and loud.') +
-          ' You sleep' +
-          (t ? ' and wake at ' + t : '') +
-          '.' +
-          (r.vr && r.vr.note ? '\n\n' + r.vr.note : ''),
+        dlg('runLeg.the-wagons-pull-into-at', {
+          stop,
+          either:
+            stop === 'Hollowmere'
+              ? dlg('runLeg.the-cargo-is-unloaded-at')
+              : dlg('runLeg.the-wheatsheaf-puts-you-in'),
+          either2: t ? ' ' + dlg('runLeg.and-wake-at', { t }) : '',
+          either3: r.vr && r.vr.note ? '\n\n' + r.vr.note : ''
+        }),
         [
           {
-            label: '🐎 On the road',
+            label: dlg('runLeg.on-the-road'),
             fn: () => (r.vr ? vrStop(api, r, r.leg - 1, () => runLeg(api)) : runLeg(api))
           }
         ]
@@ -1173,7 +1136,7 @@
         r.vr && !r.vr.gone && vrRoadNote(r)
           ? vrRoadNote(r)
           : P_QUIET[Math.floor(Math.random() * P_QUIET.length)],
-        [{ label: 'Ride on', fn: arrive }]
+        [{ label: dlg('runLeg.ride-on'), fn: arrive }]
       );
       return;
     }
@@ -1185,41 +1148,32 @@
     api.dialog(
       'Ambush!',
       P_AMBUSH[Math.floor(Math.random() * P_AMBUSH.length)] +
-        (by
-          ? ' Among them, a mage in ' +
-            by.colour +
-            ', not even troubling to hide the house mark on the clasp: ' +
-            by.mark +
-            '.'
-          : '') +
+        (by ? ' ' + dlg('runLeg.among-them-a-mage-in', { colour: by.colour, mark: by.mark }) : '') +
         (A.allies[0] && A.allies[0].wizard && A.allies[0].key !== 'thessaly'
           ? ' ' +
-            properName(api.chars[A.allies[0].key].name) +
-            ', riding with the caravan, steps down beside you.'
+            dlg('runLeg.riding-with-the-caravan-steps', {
+              properName: properName(api.chars[A.allies[0].key].name)
+            })
           : '') +
-        (v && v.chest === 'sealed'
-          ? ' Their leader points his sword at the third wagon. "The iron-bound one. Somebody says it\'s full of Vellacourt gold. Hand it down and the rest of you can go." Thessaly, on the second wagon, says, "Don\'t you dare."'
-          : ''),
+        (v && v.chest === 'sealed' ? ' ' + dlg('runLeg.their-leader-points-his-sword') : ''),
       [
         ...(v && v.chest === 'sealed'
           ? [
               {
-                label: "🎁 Give them Thessaly's chest",
+                label: dlg('runLeg.give-them-thessalys-chest'),
                 fn: () => {
                   v.chest = 'given';
                   r.hit = false;
                   api.save();
-                  api.dialog(
-                    'The Chest',
-                    "Brask, at a look from you, heaves the chest down into the road. The bandits drag it into the hedge and the wagons roll on unharmed. Thessaly writes something in her little ledger and doesn't speak to you until dusk.",
-                    [{ label: 'Ride on', fn: arrive }]
-                  );
+                  api.dialog('The Chest', dlg('runLeg.brask-at-a-look-from'), [
+                    { label: dlg('runLeg.ride-on'), fn: arrive }
+                  ]);
                 }
               }
             ]
           : []),
         {
-          label: '⚔ Defend the wagons',
+          label: dlg('runLeg.defend-the-wagons'),
           fn: () =>
             api.battle({
               foes: A.foes,
@@ -1227,8 +1181,8 @@
               arena: 'road',
               report: v ? vrReport(api, v, A.allies) : null,
               text: {
-                win: 'The bandits break and run. The wagons roll on.',
-                lose: 'The wagons are gone, and the cargo with them.'
+                win: dlg('runLeg.the-bandits-break-and-run'),
+                lose: dlg('runLeg.the-wagons-are-gone-and')
               },
               onWin: () => {
                 const loot =
@@ -1239,16 +1193,16 @@
                 api.save();
                 api.dialog(
                   'After the Fight',
-                  "You go through the bandits' pockets: " +
-                    Money.say(loot) +
-                    (A.angry
-                      ? ', and a purse of new coin stamped with ' +
-                        HOUSES[A.angry].mark +
-                        '. ' +
-                        HOUSES[A.angry].name +
-                        ' paid for this.'
-                      : ', and nothing to say who sent them.'),
-                  [{ label: 'Ride on', fn: arrive }]
+                  dlg('runLeg.you-go-through-the-bandits', {
+                    loot: Money.say(loot),
+                    either: A.angry
+                      ? dlg('runLeg.and-a-purse-of-new', {
+                          mark: HOUSES[A.angry].mark,
+                          houses: HOUSES[A.angry].name
+                        })
+                      : dlg('runLeg.and-nothing-to-say-who')
+                  }),
+                  [{ label: dlg('runLeg.ride-on'), fn: arrive }]
                 );
               },
               onLose: () => finishCharter(api, false)
@@ -1257,18 +1211,8 @@
       ]
     );
   }
-  const P_QUIET = [
-    'A long day on the Ore Road: dust, oxen, a carter who sings the same verse over and over. Nobody comes out of the hedges.',
-    'Rain all morning, the wagons in mud to the axles twice, and not a soul on the road but a pedlar going the other way.',
-    'Riders on the skyline at noon, watching. They count the guards, and you, and turn away.',
-    'A broken bridge, a two-hour detour by the ford, a lost wheel. Annoying. Not dangerous.'
-  ];
-  const P_AMBUSH = [
-    'A tree across the road, and men coming out of the ditches on both sides.',
-    'Arrows from the hedge. The lead ox goes down, the wagons jam, and the bandits come over the bank.',
-    'At the ford, with the wagons half across, they come out of the reeds.',
-    "A 'toll-gate' that wasn't there last week, and the toll-keepers have swords."
-  ];
+  const P_QUIET = dlg.list('P_QUIET.a-long-day-on-the');
+  const P_AMBUSH = dlg.list('P_AMBUSH.a-tree-across-the-road');
   function finishCharter(api, ok) {
     const s = g(api),
       r = s.run;
@@ -1299,18 +1243,13 @@
     api.dialog(
       ok ? 'Home Through the Ore Gate' : 'The Cargo Is Lost',
       ok
-        ? 'The wagons roll in under the Ore Gate at dusk. Pollock counts the crates, signs your page and pays you: ' +
-            Money.say(r.pay) +
-            '.' +
-            (extra ? ' ' + extra : '') +
-            '\n\n' +
-            HKEYS.map(h => standLine(api, h)).join('\n') +
+        ? dlg('finishCharter.the-wagons-roll-in-under', {
+            pay: Money.say(r.pay),
+            either: extra ? ' ' + extra : '',
+            HKEYS: HKEYS.map(h => standLine(api, h)).join('\n'),
             vrText
-        : 'You come round in a ditch, the wagons gone. A carter finds you and brings you home to Gilden in the back of a turnip cart. ' +
-            H.name +
-            ' will hear of it before you reach the Ore Gate.\n\n' +
-            standLine(api, r.house) +
-            vrText,
+          })
+        : dlg('finishCharter.you-come-round-in-a', { h: H.name, standLine: standLine(api, r.house), vrText }),
       []
     );
     if (r.vr) vrJoin(api, r);
@@ -1319,13 +1258,18 @@
   // ── passage: by sea, and by air ──
   // fares in pennies (js/money.js)
   const SAILINGS = [
-    ['Halemouth, Stillmark', 2, Money.c(2), 'magic is banned: they search the baggage'],
-    ['Brassmouth, the Brazen Dominion', 5, Money.c(3) + Money.s(10), 'they draft wizards there, mind'],
-    ['the Reaver Isles', 4, Money.c(4) + Money.s(10), 'the Varg sea-toll covers Varenne ships only']
+    ['Halemouth, Stillmark', 2, Money.c(2), dlg('SAILINGS.magic-is-banned-they-search')],
+    [
+      dlg('SAILINGS.brassmouth-the-brazen-dominion'),
+      5,
+      Money.c(3) + Money.s(10),
+      dlg('SAILINGS.they-draft-wizards-there-mind')
+    ],
+    [dlg('SAILINGS.the-reaver-isles'), 4, Money.c(4) + Money.s(10), dlg('SAILINGS.the-varg-sea-toll-covers')]
   ];
   const FLIGHTS = [
-    ['Grukmoot, the Tuskholds', 3, Money.c(12) + Money.s(10)],
-    ['Gimbal, Gimbaldry, by the Long Loop', 6, Money.c(20)]
+    [dlg('FLIGHTS.grukmoot-the-tuskholds'), 3, Money.c(12) + Money.s(10)],
+    [dlg('FLIGHTS.gimbal-gimbaldry-by-the-long'), 6, Money.c(20)]
   ];
   const fare = (price, off) => Math.round((price * off) / Money.S) * Money.S; // to the shilling
   function harbourTalk(n, api) {
@@ -1333,22 +1277,23 @@
       off = v >= 3 ? 0.8 : v <= -3 ? 1.5 : 1;
     api.dialog(
       title(n, api),
-      'A weathered woman with a spyglass and a slate of tides. "Hask, Harbourmaster. The quay is the city\'s, whatever the houses think; the ships are mostly Varenne\'s, and they set the prices." She runs a finger down the slate. "Passage south, on the next tide that suits:"\n\n' +
-        SAILINGS.map(
+      dlg('harbourTalk.a-weathered-woman-with-a', {
+        SAILINGS: SAILINGS.map(
           ([to, days, price, note]) =>
             '• ' + to + ': ' + days + ' days, ' + Money.say(fare(price, off)) + ' (' + note + ')'
-        ).join('\n') +
-        (off !== 1
-          ? '\n\n' +
-            (off < 1
-              ? '"Varenne\'s friends sail cheaper."'
-              : '"Varenne\'s ships charge their enemies double. Near enough."')
-          : '') +
-        "\n\n(The Mainland isn't built yet: nothing sails for now.)",
+        ).join('\n'),
+        either:
+          off !== 1
+            ? '\n\n' +
+              (off < 1
+                ? dlg('harbourTalk.varennes-friends-sail-cheaper')
+                : dlg('harbourTalk.varennes-ships-charge-their-enemies'))
+            : ''
+      }),
       SAILINGS.map(([to, , price]) => ({
         label: '⛵ ' + to + ' (' + Money.short(fare(price, off)) + ')',
         disabled: true
-      })).concat([{ label: 'Not today' }])
+      })).concat([{ label: dlg('harbourTalk.not-today') }])
     );
   }
   function skyTalk(n, api) {
@@ -1356,19 +1301,18 @@
       off = v >= 6 ? 0.8 : v <= -3 ? 1.5 : 1;
     api.dialog(
       title(n, api),
-      'A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behind each ear. "Quillaby, Sky Office, at your service, Quarrender\'s agency, Gimbaldry\'s ships. No further north than here, never over Stillmark, never within a day\'s flight of the Dominion, and the price is the price." He spins a little brass globe and taps the long way round it, east over the Wolf Sea and down through the Tuskholds. "The Dominion drafts anyone useful, and a gnome who can hold up an airship is very useful. So we go the long way. Next ship due in from Tuskhaven on the east wind."\n\n' +
-        FLIGHTS.map(
-          ([to, days, price]) => '• ' + to + ': ' + days + ' days aloft, ' + Money.say(fare(price, off))
-        ).join('\n') +
-        '\n\n"You have ' +
-        Money.say(api.purse()) +
-        '. ' +
-        (api.purse() >= fare(FLIGHTS[0][2], off) ? "That's a ticket!" : 'Keep saving.') +
-        '"\n\n(The Mainland isn\'t built yet: no ship flies for now.)',
+      dlg('skyTalk.a-gnome-on-a-tall', {
+        FLIGHTS: FLIGHTS.map(([to, days, price]) =>
+          dlg('skyTalk.days-aloft', { to, days, fare: Money.say(fare(price, off)) })
+        ).join('\n'),
+        purse: Money.say(api.purse()),
+        either:
+          api.purse() >= fare(FLIGHTS[0][2], off) ? dlg('skyTalk.thats-a-ticket') : dlg('skyTalk.keep-saving')
+      }),
       FLIGHTS.map(([to, , price]) => ({
         label: '🎈 ' + to + ' (' + Money.short(fare(price, off)) + ')',
         disabled: true
-      })).concat([{ label: 'Not today' }])
+      })).concat([{ label: dlg('skyTalk.not-today') }])
     );
   }
   // the fishwife hears everything said on the quay: how the houses think of you, and who paid the bandits
@@ -1377,18 +1321,18 @@
     const worst = HKEYS.slice().sort((a, b) => stand(api, a) - stand(api, b))[0];
     api.dialog(
       title(n, api),
-      'A broad woman gutting herring at a speed that makes you step back. "Thrush. Fish. Gossip\'s free." She points the knife up the hill. "Here\'s how the houses talk about you, dear:"\n\n' +
-        HKEYS.map(h => '• ' + standLine(api, h) + ': ' + TIERS[tierOf(stand(api, h))][2] + '.').join('\n') +
-        '\n\n' +
-        (stand(api, worst) <= -3
-          ? '"' +
-            HOUSES[worst].short +
-            '\'s men have been drinking with bandits at the Salt Purse. Your name came up."'
-          : s.done
-            ? '"Pollock says you ride a fair escort. That\'ll get round."'
-            : '"Nobody knows you yet. Enjoy it."') +
-        ' "And the Vellacourt girl\'s still up there at her own gate with her two hired lumps. Proud as a gull."',
-      [{ label: 'Thank you' }]
+      dlg('fishwifeTalk.a-broad-woman-gutting-herring', {
+        HKEYS: HKEYS.map(h => '• ' + standLine(api, h) + ': ' + TIERS[tierOf(stand(api, h))][2] + '.').join(
+          '\n'
+        ),
+        either:
+          stand(api, worst) <= -3
+            ? dlg('fishwifeTalk.s-men-have-been-drinking', { short: HOUSES[worst].short })
+            : s.done
+              ? dlg('fishwifeTalk.pollock-says-you-ride-a')
+              : dlg('fishwifeTalk.nobody-knows-you-yet-enjoy')
+      }),
+      [{ label: dlg('fishwifeTalk.thank-you') }]
     );
   }
 
@@ -1399,14 +1343,8 @@
     if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
     const d = api.dressingChoice && api.dressingChoice(5); // Gilden prices: a penny dearer
     if (d) choices.push(d);
-    choices.push({ label: 'Not today' });
-    api.dialog(
-      title(n, api),
-      'A thin old man behind a counter of little stoppered bottles, each with a wax seal and a number. He taps a framed paper on the post: the Charterhouse\'s licence, three seals deep. "Quarle. Licensed. Everything here is what it says on the label, which is more than you\'ll get on the quay." He holds one up to the light. "Healing draught, ' +
-        APOTHECARY_PRICE +
-        " shillings. Dear? You're going east, I'd guess. Nobody in Corvanthe sells these, so buy them here or go without.\"",
-      choices
-    );
+    choices.push({ label: dlg('apothecaryTalk.not-today') });
+    api.dialog(title(n, api), dlg('apothecaryTalk.a-thin-old-man-behind', { APOTHECARY_PRICE }), choices);
   }
 
   // ── Captain Crake: Run the Narrows (js/sailing.js; docs/gilden-design.md, "Running the Narrows") ──
@@ -1431,9 +1369,7 @@
             api.addMoney(res.pay);
             const v = shift(api, 'varenne', -1);
             api.save();
-            return (
-              'Word gets round the quay: Varenne is not pleased (Varenne ' + (v > 0 ? '+' : '') + v + ').'
-            );
+            return dlg('crakeTalk.word-gets-round-the-quay', { either: v > 0 ? '+' : '', v });
           }
           if (res.how !== 'turned') q.lost++;
           api.save();
@@ -1441,28 +1377,25 @@
         }
       });
     const intro = first
-      ? 'A lean woman in a tarred coat, mending a sheet with a sailmaker\'s palm, one eye on the harbour mouth. "Crake. Nan Crake, master of the Kittiwake." She nods out at the harbour, where a trim blue ship rides at anchor. "Fettle built her, so she\'s nobody\'s but mine. No anchor on my flag, no flame, no scale."\n\n"Here\'s my trouble. The Varg keep a picket at the Teeth, down the Narrows, and take a tenth of every hold that passes. Unless it flies Varenne\'s anchor: Varenne pays them off each spring and sends the bill to the rest of us." She bites off the thread. "I don\'t pay. I run. A Halemouth lugger waits off Gull Head, no names asked. I want a wizard on my deck. Interested?"'
+      ? dlg('crakeTalk.a-lean-woman-in-a')
       : q.won
-        ? '"' +
-          api.wizName() +
-          '! The Kittiwake\'s loaded again." Crake grins. "' +
-          q.won +
-          ' run' +
-          (q.won === 1 ? '' : 's') +
-          ' past the Teeth, and the Varg have started to know her sails. They\'ll be keener this time."'
-        : '"Still here? The lugger waits for nobody, but she\'ll wait one more tide." Crake jerks her head at the Kittiwake.';
+        ? dlg('crakeTalk.the-kittiwakes-loaded-again-crake', {
+            wizName: api.wizName(),
+            won: q.won,
+            s: q.won === 1 ? '' : 's'
+          })
+        : dlg('crakeTalk.still-here-the-lugger-waits');
     api.dialog(title(n, api), intro, [
-      { label: '⛵ Run the Narrows with her', fn: go },
+      { label: dlg('crakeTalk.run-the-narrows-with-her'), fn: go },
       {
-        label: '📜 The sea-toll?',
+        label: dlg('crakeTalk.the-sea-toll'),
         fn: () =>
-          api.dialog(
-            title(n, api),
-            '"The Varg have taken toll in the Narrows since before Gilden had a wall. Varenne cut a deal: a chest of gold each spring, and their anchor sails free. Everyone else pays a tenth, or loses the lot." She shrugs. "So Varenne\'s ships are cheapest, and Varenne owns most of the ships. Funny, that. Every hull that runs the picket and gets through is a hole in their bargain. They hate it. I like it."\n\n"Pay: the lugger\'s fee, more for a sound hull and for not being boarded. Your magic helps: wind in the sails, a bolt through a raider\'s rigging, a bit of fog."',
-            [{ label: "⛵ Let's go", fn: go }, { label: 'Not now' }]
-          )
+          api.dialog(title(n, api), dlg('crakeTalk.the-varg-have-taken-toll'), [
+            { label: dlg('crakeTalk.lets-go'), fn: go },
+            { label: dlg('crakeTalk.not-now') }
+          ])
       },
-      { label: 'Not now' }
+      { label: dlg('crakeTalk.not-now') }
     ]);
   }
 
@@ -1488,58 +1421,52 @@
     {
       id: 'fallow',
       truth: 'good',
-      says: "\"Take the Fallow lane. The carters won't, they say it's haunted, so the bandits don't bother watching it.\"",
+      says: dlg('VR_ADVICE.fallow.says'),
       odds: 0.5,
       cost: 0,
-      after:
-        "The Fallow lane is overgrown, silent and empty. Not a soul on it, haunted or otherwise. She doesn't say I told you so. She doesn't need to."
+      after: dlg('VR_ADVICE.fallow.after')
     },
     {
       id: 'tenpenny',
       truth: 'good',
-      says: '"Cross at Tenpenny ford, not the bridge. The bridge has eyes on it, and the ford has no toll."',
+      says: dlg('VR_ADVICE.tenpenny.says'),
       odds: 0.5,
       cost: 0,
-      after:
-        "The ford's cold and the oxen complain, but there's no toll-keeper and nobody watching. Thessaly keeps her skirts dry by sitting on Brask's shoulders."
+      after: dlg('VR_ADVICE.tenpenny.after')
     },
     {
       id: 'night',
       truth: 'good',
-      says: '"Push on through Gallow Copse after dark. Bandits like their supper as much as anyone."',
+      says: dlg('VR_ADVICE.night.says'),
       odds: 0.6,
       cost: 0,
-      after:
-        'You pass Gallow Copse by lantern-light. A fire burns in the trees, and men laugh round it, and nobody looks up from their supper.'
+      after: dlg('VR_ADVICE.night.after')
     },
     {
       id: 'yards',
       truth: 'selfish',
-      says: '"Go by the Saltmarsh road, past the old yards. It\'s quicker."',
+      says: dlg('VR_ADVICE.yards.says'),
       odds: 1,
       cost: 8,
       hours: 2,
-      after:
-        "It isn't quicker. The road runs past the old Vellacourt yards, empty slipways and a crane with no rope, and Thessaly sits on the wagon-tail and watches them go by and says nothing for an hour. The oxen need extra fodder at the end of it: 8 pennies."
+      after: dlg('VR_ADVICE.yards.after')
     },
     {
       id: 'copley',
       truth: 'selfish',
-      says: '"Stop at the Wheel in Copley. I know the landlord; we\'ll eat well."',
+      says: dlg('VR_ADVICE.copley.says'),
       odds: 1.3,
       cost: 12,
-      after:
-        'You eat well. Thessaly takes her wine in the back room with a man in a grey coat, and lets you pay for both: a shilling. A rider leaves the Wheel before you do, going the way you\'re going. "Business," she says.'
+      after: dlg('VR_ADVICE.copley.after')
     },
     {
       id: 'chapel',
       truth: 'selfish',
-      says: '"There\'s a chapel at Drownhithe. We should stop. The road\'s safer by daylight anyway."',
+      says: dlg('VR_ADVICE.chapel.says'),
       odds: 1,
       cost: 6,
       hours: 1,
-      after:
-        "The Drowned Chapel is a sailors' shrine, its walls covered in the names of the lost. Thessaly buys a candle, 6 pennies of yours, and lights it under a long list of Vellacourt crews, and comes back with her face set. The road's no safer for it."
+      after: dlg('VR_ADVICE.chapel.after')
     }
   ];
   const VR_GRADE = { good: 5, fair: 3 }; // points out of 6
@@ -1601,7 +1528,7 @@
     const a = pool[Math.floor(Math.random() * pool.length)];
     api.dialog('Thessaly Has a Road', a.says, [
       {
-        label: '🧭 Her road',
+        label: dlg('vrAdvise.her-road'),
         fn: () => {
           v.adv[r.leg] = a.id;
           v.spent += a.cost;
@@ -1611,7 +1538,7 @@
         }
       },
       {
-        label: "🐂 The carters' road (" + Money.short(VR.toll) + ' in tolls)',
+        label: dlg('vrAdvise.the-carters-road-in-tolls', { toll: Money.short(VR.toll) }),
         fn: () => {
           v.adv[r.leg] = 'carters';
           v.spent += VR.toll;
@@ -1647,21 +1574,16 @@
     const allies = [vrUnit(api, v)];
     api.dialog(
       'They Came for Her',
-      (v.bribe === 'told'
-        ? 'Thessaly was ready for them. When the riders in ' +
-          H.colour +
-          ' come out of the willows at the ford, Oddny has already cut the rope of the ferry they meant to cross by, and there are only ' +
-          n +
-          ' of them on this bank.'
-        : 'At the ford, riders in ' +
-          H.colour +
-          ' come out of the willows, and they ride straight past the wagons for Thessaly. "Wizard," she says, very calmly, "I believe this is the part where you earn your pay."') +
-        ' ' +
-        H.mark +
-        ' on every clasp. They want her alive.',
+      dlg('vrHunters.on-every-clasp-they-want', {
+        either:
+          v.bribe === 'told'
+            ? dlg('vrHunters.thessaly-was-ready-for-them', { colour: H.colour, n })
+            : dlg('vrHunters.at-the-ford-riders-in', { colour: H.colour }),
+        mark: H.mark
+      }),
       [
         {
-          label: '⚔ Stand by her',
+          label: dlg('vrHunters.stand-by-her'),
           fn: () =>
             api.battle({
               title: 'They came for her!',
@@ -1669,8 +1591,8 @@
               allies,
               arena: 'road',
               text: {
-                win: "The riders break. One of them won't be telling " + H.short + ' anything.',
-                lose: 'They take the wagons, and they take her.'
+                win: dlg('vrHunters.the-riders-break-one-of', { short: H.short }),
+                lose: dlg('vrHunters.they-take-the-wagons-and')
               },
               report: vrReport(api, v, allies),
               onWin: () => {
@@ -1680,11 +1602,9 @@
                 api.dialog(
                   'After the Fight',
                   v.bribe === 'told'
-                    ? 'Thessaly wipes her knife on a ' +
-                        H.colour +
-                        ' sash. "You told me. Most people would have taken the money." A pause. "I would have."'
-                    : 'Thessaly kneels by the one who\'s still breathing and asks him a question, quietly. When she stands up she gives you a long look. "They offered you money for me. He says you said no." Another look. "You didn\'t mention it."',
-                  [{ label: 'Ride on', fn: arrive }]
+                    ? dlg('vrHunters.thessaly-wipes-her-knife-on', { colour: H.colour })
+                    : dlg('vrHunters.thessaly-kneels-by-the-one'),
+                  [{ label: dlg('vrHunters.ride-on'), fn: arrive }]
                 );
               },
               onLose: () => finishCharter(api, false)
@@ -1708,12 +1628,8 @@
     api.save();
     api.dialog(
       'At the Ford',
-      'You stop to see to an ox. It takes you longer than it should. When you look up, riders in ' +
-        H.colour +
-        ' are going away across the water at a canter, Thessaly across a saddle-bow, Brask and Oddny running after them through the shallows and losing ground with every step.\n\nThe man by the well was as good as his word: ' +
-        Money.say(VR.bribe) +
-        " in a purse on the wagon-seat. The carters don't look at you for the rest of the day.",
-      [{ label: 'Ride on', fn: arrive }]
+      dlg('vrTaken.you-stop-to-see-to', { colour: H.colour, bribe: Money.say(VR.bribe) }),
+      [{ label: dlg('vrTaken.ride-on'), fn: arrive }]
     );
   }
   // a night on the road: her guards mend a little, and the chest's buyer and the bribe come by
@@ -1737,29 +1653,25 @@
       price = Money.c(2);
     api.dialog(
       'A Man in the Hayloft',
-      'Late, when the carters are asleep, a man climbs into the loft and squats beside you. "The iron-bound chest on the third wagon. The one with the gold coin in the wax. ' +
-        Money.say(price) +
-        ' for it, tonight, and no questions either way."',
+      dlg('vrBuyer.late-when-the-carters-are', { price: Money.say(price) }),
       [
         {
-          label: 'No',
+          label: dlg('vrBuyer.no'),
           fn: () => {
-            api.dialog('A Man in the Hayloft', 'He shrugs, climbs down and is gone.', [
-              { label: 'Sleep', fn: go }
+            api.dialog('A Man in the Hayloft', dlg('vrBuyer.he-shrugs-climbs-down-and'), [
+              { label: dlg('vrBuyer.sleep'), fn: go }
             ]);
           }
         },
         {
-          label: '💰 Sell it (' + Money.short(price) + ')',
+          label: dlg('vrBuyer.sell-it', { price: Money.short(price) }),
           fn: () => {
             v.chest = 'sold';
             api.addMoney(price);
             api.save();
-            api.dialog(
-              'A Man in the Hayloft',
-              'He counts the coins into your hand, lifts the chest as if it were nothing much, and is gone. In the morning Thessaly looks at the third wagon for a long moment, then at you, and says nothing at all.',
-              [{ label: 'Ride on', fn: go }]
-            );
+            api.dialog('A Man in the Hayloft', dlg('vrBuyer.he-counts-the-coins-into'), [
+              { label: dlg('vrBuyer.ride-on'), fn: go }
+            ]);
           }
         }
       ]
@@ -1767,25 +1679,19 @@
   }
   function vrPeek(api, r, go) {
     const v = r.vr;
-    api.dialog(
-      'The Chest',
-      "Thessaly's chest sits on the third wagon under a tarpaulin: iron-bound, the lid sealed with a gold coin pressed into black wax. Everyone's asleep.",
-      [
-        { label: 'Leave it be', fn: go },
-        {
-          label: '🔓 Look inside',
-          fn: () => {
-            v.chest = 'opened';
-            api.save();
-            api.dialog(
-              'The Chest',
-              'You lift the coin out of the wax with a knife. Inside: river stones, packed in straw, and a folded note in a neat, hard hand. "You opened it. I did wonder. T.V."\n\nThere is no way to put the wax back.',
-              [{ label: 'Sleep', fn: go }]
-            );
-          }
+    api.dialog('The Chest', dlg('vrPeek.thessalys-chest-sits-on-the'), [
+      { label: dlg('vrPeek.leave-it-be'), fn: go },
+      {
+        label: dlg('vrPeek.look-inside'),
+        fn: () => {
+          v.chest = 'opened';
+          api.save();
+          api.dialog('The Chest', dlg('vrPeek.you-lift-the-coin-out'), [
+            { label: dlg('vrPeek.sleep'), fn: go }
+          ]);
         }
-      ]
-    );
+      }
+    ]);
   }
   function vrBribe(api, r, go) {
     const v = r.vr,
@@ -1793,47 +1699,42 @@
     v.bribe = 'offered';
     api.dialog(
       'A Word by the Well',
-      'In the morning, while the oxen are being yoked, a man in a ' +
-        H.colour +
-        ' coat with ' +
-        H.mark +
-        ' on the clasp falls into step beside you at the well. "' +
-        H.name +
-        ' would like a word with Miss Vellacourt. A private one. Tomorrow, at the ford, you stop to look at an ox, for as long as it takes." He lets a purse clink. "' +
-        Money.say(VR.bribe) +
-        '. Nobody gets hurt. She\'ll be home in a week, a little wiser."',
+      dlg('vrBribe.in-the-morning-while-the', {
+        colour: H.colour,
+        mark: H.mark,
+        h: H.name,
+        bribe: Money.say(VR.bribe)
+      }),
       [
         {
-          label: 'No',
+          label: dlg('vrBribe.no'),
           fn: () => {
             v.bribe = 'refused';
             api.save();
-            api.dialog('A Word by the Well', '"Pity," he says, and walks off towards the ford.', [
-              { label: 'Ride on', fn: go }
+            api.dialog('A Word by the Well', dlg('vrBribe.pity-he-says-and-walks'), [
+              { label: dlg('vrBribe.ride-on'), fn: go }
             ]);
           }
         },
         {
-          label: '🗣 Tell Thessaly',
+          label: dlg('vrBribe.tell-thessaly'),
           fn: () => {
             v.bribe = 'told';
             api.save();
             api.dialog(
               'A Word by the Well',
-              'Thessaly hears you out without a flicker. "' +
-                H.short +
-                '. Of course." She calls Oddny over and says something short. "Tomorrow, then. We\'ll be ready for them at the ford."',
-              [{ label: 'Ride on', fn: go }]
+              dlg('vrBribe.thessaly-hears-you-out-without', { short: H.short }),
+              [{ label: dlg('vrBribe.ride-on'), fn: go }]
             );
           }
         },
         {
-          label: '💰 Take it (' + Money.short(VR.bribe) + ')',
+          label: dlg('vrBribe.take-it', { bribe: Money.short(VR.bribe) }),
           fn: () => {
             v.bribe = 'taken';
             api.save();
-            api.dialog('A Word by the Well', '"Sensible," he says. "Tomorrow, then. At the ford."', [
-              { label: 'Ride on', fn: go }
+            api.dialog('A Word by the Well', dlg('vrBribe.sensible-he-says-tomorrow-then'), [
+              { label: dlg('vrBribe.ride-on'), fn: go }
             ]);
           }
         }
@@ -1846,7 +1747,7 @@
       s = vrSt(api),
       R = CHARTER.routes[r.route];
     if (v.gone) {
-      return '\n\nNobody mentions Thessaly Vellacourt. Her gate on the Hill stands chained, and her guards are not outside it.';
+      return '\n\n' + dlg('vrGrade.nobody-mentions-thessaly-vellacourt');
     }
     const mx = guardFull(api),
       kept = v.guards.reduce((t, h) => t + h, 0) / (2 * mx),
@@ -1862,37 +1763,39 @@
     s.lastGrade = grade;
     s.tries = (s.tries || 0) + 1;
     const lines = [
-      'The cargo: ' + (ok ? 'delivered.' : 'lost.'),
-      'My chest: ' +
-        {
+      dlg('vrGrade.the-cargo', { delivered: ok ? 'delivered.' : 'lost.' }),
+      dlg('vrGrade.my-chest', {
+        x: {
           sealed: 'unopened.',
-          opened: 'opened. I know; the wax.',
-          sold: "sold, to Brask's cousin, who brought it straight back to me.",
-          given: 'handed to the first man with a sword who asked for it.'
-        }[v.chest],
-      'Brask and Oddny: ' + v.guards.reduce((t, h) => t + h, 0) + ' of ' + 2 * mx + '.',
-      'What the road cost: ' + Money.say(v.spent) + ', against the ' + Money.say(target) + ' it should have.'
+          opened: dlg('vrGrade.opened-i-know-the-wax'),
+          sold: dlg('vrGrade.sold-to-brasks-cousin-who'),
+          given: dlg('vrGrade.handed-to-the-first-man')
+        }[v.chest]
+      }),
+      dlg('vrGrade.brask-and-oddny-of', { reduce: v.guards.reduce((t, h) => t + h, 0), n: 2 * mx }),
+      dlg('vrGrade.what-the-road-cost-against', { spent: Money.say(v.spent), target: Money.say(target) })
     ];
     let said;
     if (grade === 'poor') {
       s.stage = 'asked';
-      said =
-        '"Not yet, I think." She snaps the little ledger shut. "Next run, perhaps. I\'ll choose the roads myself."';
+      said = dlg('vrGrade.not-yet-i-think-she');
     } else {
       s.stage = 'joined';
       said =
         grade === 'good'
-          ? '"Well." She snaps the little ledger shut. "You kept my people whole, my chest shut and my money in my purse. I have hired worse. I have married into worse, nearly." She takes off a glove, finger by finger, and offers her hand like a contract. "We have an arrangement, wizard."'
-          : '"Adequate." She snaps the little ledger shut, not quite satisfied. "I have hired better. I have also hired a great deal worse." A glove comes off, finger by finger. "Very well. We have an arrangement. I\'ll be keeping the ledger."';
+          ? dlg('vrGrade.well-she-snaps-the-little')
+          : dlg('vrGrade.adequate-she-snaps-the-little');
     }
     return (
-      '\n\nThessaly has kept a little ledger of the whole run, and now she reads it out to you in the Charterhouse yard:\n' +
-      lines.map(l => '  ' + l).join('\n') +
-      (v.bribe === 'refused' || v.bribe === 'told'
-        ? '\n  And ' + HOUSES[v.hunter].short + "'s money: not taken."
-        : '') +
       '\n\n' +
-      said
+      dlg('vrGrade.thessaly-has-kept-a-little', {
+        lines: lines.map(l => '  ' + l).join('\n'),
+        either:
+          v.bribe === 'refused' || v.bribe === 'told'
+            ? '\n  ' + dlg('vrGrade.and-s-money-not-taken', { short: HOUSES[v.hunter].short })
+            : '',
+        said
+      })
     );
   }
   // she joins once the graded run is over (called after finishCharter's own dialog)
@@ -1911,7 +1814,7 @@
       guards: v.guards.every(h => h >= mx) ? null : v.guards.slice()
     });
     if (api.regardBy) api.regardBy('thessaly', (s.lastGrade === 'good' ? 2 : 0) - (s.sold ? 2 : 0));
-    api.toast('Thessaly Vellacourt joins your companions.');
+    api.toast(dlg('vrJoin.thessaly-vellacourt-joins-your'));
     api.save();
   }
 
@@ -1937,92 +1840,82 @@
       const price = VR.bribe * VR.price;
       return api.dialog(
         title(n, api),
-        'Thessaly is back at her gate, a bruise yellowing on one cheekbone. Brask won\'t look at you; Oddny looks at nothing else. "' +
-          HOUSES[vr.hunter || 'varenne'].name +
-          ' kept me a week in a counting-house attic, asking about my father, and then let me go, because I had nothing they wanted. Brask and Oddny got me as far as the Ore Gate." A thin smile. "You sold me for ' +
-          Money.say(VR.bribe) +
-          '. If you want me to ride with you again, wizard, you can pay me what they paid you, and three times that again for the insult. I am a Vellacourt. I do not come cheap twice."',
+        dlg('thessalyTalk.thessaly-is-back-at-her', {
+          houses: HOUSES[vr.hunter || 'varenne'].name,
+          bribe: Money.say(VR.bribe)
+        }),
         [
           {
-            label: '💰 Pay her price (' + Money.short(price) + ')',
+            label: dlg('thessalyTalk.pay-her-price', { price: Money.short(price) }),
             disabled: api.purse() < price,
             fn: () => {
               api.addMoney(-price);
               vr.stage = 'asked';
               api.save();
-              api.dialog(
-                title(n, api),
-                'She counts it twice, slowly, in front of you. "Next run, then. I\'ll be at the Ore Gate. And this time, wizard, look at the ox before we reach the ford."',
-                [{ label: 'Good day' }]
-              );
+              api.dialog(title(n, api), dlg('thessalyTalk.she-counts-it-twice-slowly'), [
+                { label: dlg('thessalyTalk.good-day') }
+              ]);
             }
           },
-          { label: 'Not now' }
+          { label: dlg('thessalyTalk.not-now') }
         ]
       );
     }
     if (ready && vr.stage === 'asked')
       choices.push({
-        label: '🐎 About the run',
+        label: dlg('thessalyTalk.about-the-run'),
         fn: () =>
           api.dialog(
             title(n, api),
-            (s.lastGrade === 'poor' ? '"I said not yet. I didn\'t say never." ' : '') +
-              "\"Take a charter at Pollock's board, any house's, any road. I'll be at the Ore Gate when the wagons roll, with Brask, Oddny and a chest of mine. Keep my people whole, my chest shut and my money in my purse, and we'll talk about an arrangement.\"",
-            [{ label: 'Good day' }]
+            dlg('thessalyTalk.take-a-charter-at-pollocks', {
+              either: s.lastGrade === 'poor' ? dlg('thessalyTalk.i-said-not-yet-i') + ' ' : ''
+            }),
+            [{ label: dlg('thessalyTalk.good-day') }]
           )
       });
     else if (ready)
       choices.push({
-        label: '🤝 Travel together',
+        label: dlg('thessalyTalk.travel-together'),
         fn: () =>
           api.dialog(
             title(n, api),
-            '"' +
-              HOUSES[HKEYS.filter(h => stand(api, h) >= THESS_JOIN)[0]].name +
-              " trusts you. They let you into the yard, they let you see the ledgers upside down. Soon they'll let you into the counting-room.\" She closes her ledger, which isn't hers. \"Seven years I've stood at this gate waiting for someone the houses would let in. You might do. But I don't hire a wizard on a house's word.\" A cool look. \"Take me with you on your next run. As cargo, if you must. Brask and Oddny come too, and so does a chest of mine. Every house on the Hill will know a Vellacourt is on the road, and some of them would like me off it. Let's see what you're worth.\"",
+            dlg('thessalyTalk.trusts-you-they-let-you', {
+              houses: HOUSES[HKEYS.filter(h => stand(api, h) >= THESS_JOIN)[0]].name
+            }),
             [
               {
-                label: '🐎 Agreed: the next charter',
+                label: dlg('thessalyTalk.agreed-the-next-charter'),
                 fn: () => {
                   s.vr = { stage: 'asked' };
                   api.save();
-                  api.dialog(
-                    title(n, api),
-                    "\"Pollock's board, then. I'll be at the Ore Gate.\" She makes a note in her little ledger. You get the feeling it's about you.",
-                    [{ label: 'Good day' }]
-                  );
+                  api.dialog(title(n, api), dlg('thessalyTalk.pollocks-board-then-ill-be'), [
+                    { label: dlg('thessalyTalk.good-day') }
+                  ]);
                 }
               },
-              { label: 'Not yet' }
+              { label: dlg('thessalyTalk.not-yet') }
             ]
           )
       });
     choices.push(
       {
-        label: '📜 What happened to your house?',
+        label: dlg('thessalyTalk.what-happened-to-your-house'),
         fn: () =>
-          api.dialog(
-            title(n, api),
-            '"Every ship we had, one night, in a calm sea. Nobody drowns a whole fleet by accident." She doesn\'t say who. "Ashcombe bought our quay. Varenne bought our ships\' names and sailed new hulls under them. Quarrender bought our debts, which was the cleverest of the three. One of them did it. Possibly all of them. I mean to know which, and then I mean to have it all back." A cool smile. "When you\'ve earned enough of their trust to be let into their counting-rooms, come and see me. I\'ll have work for you."',
-            [{ label: 'Good luck' }]
-          )
+          api.dialog(title(n, api), dlg('thessalyTalk.every-ship-we-had-one'), [
+            { label: dlg('thessalyTalk.good-luck') }
+          ])
       },
-      { label: 'Good day' }
+      { label: dlg('thessalyTalk.good-day') }
     );
     api.dialog(
       title(n, api),
       (first
-        ? 'A young woman in a gold-threaded gown, not a hair out of place, standing outside a chained gate as if she owned it. She does. "Thessaly Vellacourt. Of House Vellacourt, which you won\'t find in the Golden Ledger: somebody cut us out with a razor." She glances at the chain. "Seven years ago we were the fourth great house of Gilden. Then my father\'s ships went down in one night, all of them, and by morning the other three had our debts, our quay and our name. I have kept two things. This gate, and a list."'
+        ? dlg('thessalyTalk.a-young-woman-in-a')
         : ready
-          ? 'Thessaly looks up from a ledger that isn\'t hers. "Wizard. I hear a great house has started to trust you. Come here, we should talk."'
-          : 'Thessaly is reading a ledger that isn\'t hers, upside down, from across the street. "Still here, wizard? Good."') +
-        (s.done && first
-          ? ' "You\'ve been riding charters for the houses. I know: I know everything that crosses Pollock\'s ledger. That makes you useful."'
-          : '') +
-        (ponderMet
-          ? ' Her eyes narrow. "You were at Wrenford. Did you meet a boy there called Ponder? He has something of mine. Tell him I\'m coming for it."'
-          : ''),
+          ? dlg('thessalyTalk.thessaly-looks-up-from-a')
+          : dlg('thessalyTalk.thessaly-is-reading-a-ledger')) +
+        (s.done && first ? ' ' + dlg('thessalyTalk.youve-been-riding-charters-for') : '') +
+        (ponderMet ? ' ' + dlg('thessalyTalk.her-eyes-narrow-you-were') : ''),
       choices
     );
   }
@@ -2038,7 +1931,7 @@
     if (TQ()) TQ().onMap(api);
     if (!s.welcomed) {
       s.welcomed = true;
-      api.toast('Gilden. The charter board is in the Caravanserai, just inside the Ore Gate.');
+      api.toast(dlg('onMap.gilden-the-charter-board-is'));
     }
     if (s.run) {
       setTimeout(() => {
@@ -2046,8 +1939,8 @@
         if (api.mapId() !== 'gilden' || !run) return; // moved on (a door, the road) or the run is over
         api.dialog(
           'Your Caravan',
-          'The ' + HOUSES[run.house].short + ' wagons are waiting for you in the Caravanserai.',
-          [{ label: '🐎 On the road', fn: () => runLeg(api) }]
+          dlg('onMap.the-wagons-are-waiting-for', { short: HOUSES[run.house].short }),
+          [{ label: dlg('onMap.on-the-road'), fn: () => runLeg(api) }]
         );
       }, 900);
       return;
@@ -2064,14 +1957,10 @@
       q.bravoAt = Date.now();
       api.dialog(
         'Bravos of ' + H.name,
-        'Three men in ' +
-          H.colour +
-          ' sashes step out of an alley and spread across the street. "' +
-          H.name +
-          ' sends its regards, wizard. You were warned."',
+        dlg('onMap.three-men-in-sashes-step', { colour: H.colour, h: H.name }),
         [
           {
-            label: '⚔ Fight',
+            label: dlg('onMap.fight'),
             fn: () =>
               api.battle({
                 title: 'Bravos of ' + H.name + '!',
@@ -2081,17 +1970,17 @@
                   { key: 'soldier', level: 1, name: H.short + ' Bravo' }
                 ].slice(0, 3),
                 text: {
-                  win: 'The bravos limp off to tell ' + H.short + ' what happened.',
-                  lose: 'They leave you in the gutter with a bruise in ' + H.colour + '.'
+                  win: dlg('onMap.the-bravos-limp-off-to', { short: H.short }),
+                  lose: dlg('onMap.they-leave-you-in-the', { colour: H.colour })
                 },
                 onWin: () => {
                   api.addMoney(Money.s(8));
-                  api.toast("+8 shillings from the bravos' purses. " + H.short + ' will not like this.');
+                  api.toast(dlg('onMap.8-shillings-from-the-bravos', { short: H.short }));
                 },
                 onLose: () => {
                   const t = Math.min(api.purse(), Money.s(15));
                   api.addMoney(-t);
-                  api.toast(H.short + "'s bravos took " + Money.say(t) + ' from you.');
+                  api.toast(dlg('onMap.s-bravos-took-from-you', { short: H.short, t: Money.say(t) }));
                 }
               })
           }
@@ -2109,37 +1998,33 @@
     if (tq) out.push(tq);
     if (s.done || s.lost)
       out.push(
-        'Charters: ' +
-          (s.done || 0) +
-          ' run' +
-          (s.done === 1 ? '' : 's') +
-          (s.lost ? ', ' + s.lost + ' lost' : '') +
-          '.'
+        dlg('journal.charters-run', {
+          done: s.done || 0,
+          s: s.done === 1 ? '' : 's',
+          either: s.lost ? ', ' + s.lost + ' lost' : ''
+        })
       );
     if (s.metThess && !s.thessJoined)
       out.push(
         s.vr && s.vr.stage === 'asked'
-          ? 'Thessaly Vellacourt rides on your next charter: keep her guards whole, her chest shut and the road cheap.'
+          ? dlg('journal.thessaly-vellacourt-rides-on-your')
           : s.vr && s.vr.stage === 'taken'
-            ? 'You sold Thessaly Vellacourt to ' +
-              HOUSES[s.vr.hunter || 'varenne'].short +
-              '. She will want her price.'
+            ? dlg('journal.you-sold-thessaly-vellacourt-to', {
+                short: HOUSES[s.vr.hunter || 'varenne'].short
+              })
             : HKEYS.some(h => (s.st[h] || 0) >= THESS_JOIN)
-              ? 'A great house trusts you now: Thessaly Vellacourt wants a word at her gate.'
-              : 'Thessaly Vellacourt wants work done once a great house trusts you.'
+              ? dlg('journal.a-great-house-trusts-you')
+              : dlg('journal.thessaly-vellacourt-wants-work-done')
       );
     if (s.narrows && s.narrows.runs)
       out.push(
-        'The Narrows: ' +
-          s.narrows.won +
-          ' run' +
-          (s.narrows.won === 1 ? '' : 's') +
-          ' past the Teeth with Captain Crake' +
-          (s.narrows.lost ? ', ' + s.narrows.lost + ' failed' : '') +
-          '.'
+        dlg('journal.the-narrows-run-past-the', {
+          won: s.narrows.won,
+          s: s.narrows.won === 1 ? '' : 's',
+          either: s.narrows.lost ? ', ' + s.narrows.lost + ' failed' : ''
+        })
       );
-    else if (s.narrows && s.narrows.met)
-      out.push('Captain Crake of the Kittiwake wants a wizard to help her run the Varg picket.');
+    else if (s.narrows && s.narrows.met) out.push(dlg('journal.captain-crake-of-the-kittiwake'));
     return out.join(' ');
   }
 

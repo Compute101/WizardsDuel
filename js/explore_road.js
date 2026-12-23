@@ -16,6 +16,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('road'); // the words: dialogue/road.md
 
   const PH = () =>
     window.Placeholders || {
@@ -134,96 +135,56 @@
     finder: {
       regions: ['vale', 'west'],
       title: 'A Finder on the Road',
-      text: 'A woman in the University\'s grey, a lantern hooked to her pack, unlit at noon, is walking a girl of about nine toward Wrenford. The child keeps looking back the way they came.\n\n"Her mother\'s kettle boiled over and froze in the same breath," the Finder says, quietly, so the girl won\'t hear. "That\'s how it starts. They\'ll want her at the University before the Gilden houses hear of it." She looks you over. "You were found too, weren\'t you? Somebody walked you down a road like this one."'
+      text: dlg('STRANGERS.finder.text')
     },
     courier: {
       regions: ['hills', 'mountain'],
       title: 'A Courier from Anvilmoot',
-      text: 'A dwarf in a waxed cloak, a sealed iron case chained to his wrist, stops you with a raised hand. "Is the path clear to Copperhythe? Goblins, wights, anything?" He doesn\'t say what\'s in the case, and he doesn\'t let go of it. "If anyone asks after a courier with the Thane\'s seal, you never saw one."'
+      text: dlg('STRANGERS.courier.text')
     },
     furrier: {
       regions: ['vale', 'ore'],
       title: 'A Varg Carter in a Ditch',
-      text: 'A Varg furrier from Ulfvik has put a wheel of her cart in the ditch, and the pony won\'t pull it out. She looks at you, and at your staff, without much hope. "I don\'t suppose wizards push carts."',
+      text: dlg('STRANGERS.furrier.text'),
       help: {
-        label: 'Put your shoulder to it (an hour)',
+        label: dlg('STRANGERS.furrier.help.put-your-shoulder-to-it'),
         hours: 1,
         purse: 12, // a shilling, in pennies
-        after:
-          "Between you, her pony and a lot of Varg swearing, the cart comes up out of the ditch. She presses a shilling on you and won't hear no. \"Hrafna's sister, in Hollowmere market. Tell her Sigga sent you, she'll do you a fish.\""
+        after: dlg('STRANGERS.furrier.help.after')
       }
     },
     gleaner: {
       regions: ['east', 'vale'],
       title: 'A Gleaner Going the Wrong Way',
-      text: 'A hooded gleaner is walking west, fast, away from Corvanthe, with no crew and no pack. He doesn\'t slow down for you.\n\n"The Wound sang last night," he says over his shoulder. "Not the hum. A tune. Every Echo in Cindergate stopped and turned to face it." He walks on. "I\'m going home. You should too."'
+      text: dlg('STRANGERS.gleaner.text')
     },
     runaway: {
       regions: ['ore'],
       title: 'A Runaway Apprentice',
-      text: 'A boy in a Gilden counting-clerk\'s coat, much too big for him, is sitting on a milestone hugging a ledger. He jumps up when he sees you and then, seeing you\'re no one he knows, sits down again.\n\n"You never saw me," he says. "If anyone in Varenne colours asks, I went north." He pats the ledger. "It\'s got the real numbers in it. Somebody ought to know the real numbers."'
+      text: dlg('STRANGERS.runaway.text')
     },
     elder: {
       regions: ['wild', 'west'],
       title: 'An Elf Walking East',
-      text: 'An old elf with a staff of living wood, leaves still on it, is walking east out of the Moriquende, looking at everything: the milestones, the hedges, the sky.\n\n"Three hundred years since I walked this road," she says. "There was no inn at the Lantern then. There was no Wrenford." She smiles at you. "Is the University kind to its students? I have a grandson who has the gift, and the Wood is no place to learn it any more."'
+      text: dlg('STRANGERS.elder.text')
     }
   };
 
   // what travellers say, by region
   const NEWS = {
-    vale: [
-      'A drover with a herd of geese tells you the Swan at Eynham has a new barrel in, and that the toll on the bridge has gone up again.',
-      'Two students walking home for the vacation argue about whether the Orrery is slowing down. They ask what you think.',
-      'A tinker says the Proctors turned back a gleaner crew at the Wrenford bridge last week for carrying spill without a licence.'
-    ],
-    west: [
-      'A charcoal-burner says the elves have been seen at the edge of the wood again, watching the road.',
-      'A shepherd warns you the West Road floods at the Lantern ford after rain.',
-      'A carter swears he heard drums in the elf-wood, and not elvish ones.'
-    ],
-    wild: [
-      'A trapper tells you the Varg packs have come further east this year, following the deer.',
-      'A hunter shows you goblin arrows pulled from a dead stag. "They\'re bold this spring."'
-    ],
-    hills: [
-      "An ore carter says Copperhythe's smelters haven't gone out in forty years, and the Smelter's Arms hasn't closed in thirty.",
-      'Two Varg miners walking down from the hills tell you the goblins have been at the tool stores again.'
-    ],
-    mountain: [
-      "A dwarf herder says the stone has been restless on the Anvil Path: rockfalls, and shapes moving in the scree that aren't rocks.",
-      'A pair of delvers coming down say the Thane has given someone leave to cut a new mine in the Greyhorn, and nobody thinks it will end well.'
-    ],
-    ore: [
-      "A Gilden factor's guard says the houses are hiring escorts at the Charterhouse, and paying well, because somebody is paying the bandits better.",
-      'A carter says the Wheatsheaf at Chepstead has a dice player who has never lost a game of Bones, and that he cheats.'
-    ],
-    east: [
-      'A gleaner crew coming back from the city, laden with spill, warn you an Echo has wandered out past the Wardgate.',
-      'A carter with an empty cart says the Hollow ran warm this morning, all the way down to Hollowmere.'
-    ]
+    vale: dlg.list('NEWS.vale'),
+    west: dlg.list('NEWS.west'),
+    wild: dlg.list('NEWS.wild'),
+    hills: dlg.list('NEWS.hills'),
+    mountain: dlg.list('NEWS.mountain'),
+    ore: dlg.list('NEWS.ore'),
+    east: dlg.list('NEWS.east')
   };
-  const HOLDUP = [
-    'A tree across the road, and men coming out of the ditches on both sides. "Your purse, or your life. We\'re not fussy which."',
-    'Two of them step out of the hedge ahead, one behind. The tall one smiles. "Toll road, friend. Always has been."',
-    'At the ford, with your boots in the water, they come out of the reeds. "Wizards pay double. Wizards can afford it."'
-  ];
-  const VARG = [
-    "Wild Varg, three of them, lope out of the heather and spread round you. They don't want your purse: they want you off their hunting ground, or in it.",
-    'A howl ahead, answered behind. The wild Varg of the heath have been following you for a mile.'
-  ];
-  const GOBLINS = [
-    "Goblins, a scrabbling handful, pour out of a gully with spears and stolen pans. They've had their eye on your pack.",
-    'Something laughs in the rocks above the path, and then there are goblins everywhere.'
-  ];
-  const WIGHT = [
-    'The scree beside the path shifts, rises, and stands up. A shard-wight, all splintered stone, turns its blank face toward you.',
-    "The rockfall ahead isn't a rockfall. It's getting up."
-  ];
-  const ECHO = [
-    "An Echo has wandered out of the city and onto the road, still going about its business: walking to a shop that isn't there. It sees you.",
-    'The air goes cold and tastes of copper. An Echo stands in the road, flickering, and turns to face you.'
-  ];
+  const HOLDUP = dlg.list('HOLDUP.a-tree-across-the-road');
+  const VARG = dlg.list('VARG.wild-varg-three-of-them');
+  const GOBLINS = dlg.list('GOBLINS.goblins-a-scrabbling-handful-pour');
+  const WIGHT = dlg.list('WIGHT.the-scree-beside-the-path');
+  const ECHO = dlg.list('ECHO.an-echo-has-wandered-out');
 
   // ── the roll for one leg of a journey ──
   // ctx: {a, b (location ids), hours, night, kid, horse}. Returns an event (plain data, kept in the save
@@ -270,10 +231,10 @@
   }
   const TITLE = {
     robbers: 'Highwaymen!',
-    varg: 'Wild Varg!',
+    varg: dlg('TITLE.varg'),
     goblins: 'Goblins!',
-    wight: 'The Stone Stands Up',
-    echo: 'An Echo on the Road'
+    wight: dlg('TITLE.wight'),
+    echo: dlg('TITLE.echo')
   };
 
   // ── playing out what happened ──
@@ -296,91 +257,70 @@
           fn: () => {
             api.addMoney(S.help.purse || 0);
             api.dialog(S.title, S.help.after, [
-              { label: 'On your way', fn: () => cb.done(S.help.hours || 0) }
+              { label: dlg('present.on-your-way'), fn: () => cb.done(S.help.hours || 0) }
             ]);
           }
         });
-      ch.push({ label: S.help ? 'Walk on' : 'On your way', fn: () => cb.done(0) });
+      ch.push({ label: S.help ? dlg('present.walk-on') : dlg('present.on-your-way'), fn: () => cb.done(0) });
       return api.dialog(S.title, S.text, ch);
     }
     if (ev.kind === 'pedlar')
       return api.dialog(
         where,
-        "A pedlar with a donkey and a tray of everything: laces, ribbons, a saint's finger bone (not a saint's), and a row of little stoppered bottles. \"Healing draughts, brewed in Wrenford, licensed and everything. " +
-          Money.say(Money.s(ROAD.potion)) +
-          '."',
+        dlg('present.a-pedlar-with-a-donkey', { potion: Money.say(Money.s(ROAD.potion)) }),
         [
           {
-            label: 'Buy a potion (' + Money.say(Money.s(ROAD.potion)) + ')',
+            label: dlg('present.buy-a-potion', { potion: Money.say(Money.s(ROAD.potion)) }),
             disabled: api.purse() < Money.s(ROAD.potion),
             fn: () => {
               api.addMoney(-Money.s(ROAD.potion));
               api.addPotions(1);
-              api.toast('A healing draught, for the road.');
+              api.toast(dlg('present.a-healing-draught-for-the'));
               cb.done(0);
             }
           },
-          { label: 'Walk on', fn: () => cb.done(0) }
+          { label: dlg('present.walk-on'), fn: () => cb.done(0) }
         ]
       );
     if (ev.kind === 'news')
-      return api.dialog(where, ev.text, [{ label: 'On your way', fn: () => cb.done(0) }]);
+      return api.dialog(where, ev.text, [{ label: dlg('present.on-your-way'), fn: () => cb.done(0) }]);
     if (ev.kind === 'shrine') {
       const n = Math.max(1, Math.round(api.maxHp() * ROAD.shrineHeal)),
         hurt = api.hp() < api.maxHp();
-      return api.dialog(
-        'A Wayside Shrine',
-        'A little stone shrine by a spring, older than the road: a carved hand, palm up, worn smooth by travellers touching it for luck. The water is very cold and very clear.',
-        [
-          {
-            label: hurt ? 'Rest a while (an hour, +' + n + ' HP)' : 'Rest a while (an hour)',
-            fn: () => {
-              api.heal(n);
-              cb.done(1);
-            }
-          },
-          { label: 'Walk on', fn: () => cb.done(0) }
-        ]
-      );
+      return api.dialog('A Wayside Shrine', dlg('present.a-little-stone-shrine-by'), [
+        {
+          label: hurt ? dlg('present.rest-a-while-an-hour', { n }) : dlg('present.rest-a-while-an-hour-2'),
+          fn: () => {
+            api.heal(n);
+            cb.done(1);
+          }
+        },
+        { label: dlg('present.walk-on'), fn: () => cb.done(0) }
+      ]);
     }
     if (ev.kind === 'storm')
-      return api.dialog(
-        where,
-        'The sky goes the colour of a bruise and then it comes down: rain, then hail, then rain again. You shelter under a hedge for ' +
-          ROAD.stormHours +
-          ' hours and arrive soaked anyway.',
-        [{ label: 'Squelch on', fn: () => cb.done(ROAD.stormHours) }]
-      );
+      return api.dialog(where, dlg('present.the-sky-goes-the-colour', { stormHours: ROAD.stormHours }), [
+        { label: dlg('present.squelch-on'), fn: () => cb.done(ROAD.stormHours) }
+      ]);
     if (ev.kind === 'lame') {
       const h = ctx.horseName || 'your horse';
       return api.dialog(
         where,
-        cap(h) +
-          ' throws a shoe on the stones and goes lame. You walk her slowly for ' +
-          ROAD.lameHours +
-          " hours until she's sound again.",
-        [{ label: 'Lead her on', fn: () => cb.done(ROAD.lameHours) }]
+        dlg('present.throws-a-shoe-on-the', { H: cap(h), lameHours: ROAD.lameHours }),
+        [{ label: dlg('present.lead-her-on'), fn: () => cb.done(ROAD.lameHours) }]
       );
     }
     if (ev.kind === 'find') {
       if (ev.spill) {
         api.addSpill(ev.spill, 1);
-        return api.dialog(
-          where,
-          'Something glints in the verge: a shard of ' +
-            ev.spill +
-            " quintessence, fallen off some gleaner's cart. It hums in your hand.",
-          [{ label: 'Pocket it', fn: () => cb.done(0) }]
-        );
+        return api.dialog(where, dlg('present.something-glints-in-the-verge', { spill: ev.spill }), [
+          { label: dlg('present.pocket-it'), fn: () => cb.done(0) }
+        ]);
       }
       api.addMoney(ev.purse);
-      return api.dialog(
-        where,
-        "A purse in the ditch, cut from somebody's belt and dropped. " +
-          Money.say(ev.purse) +
-          ' still in it, and no name.',
-        [{ label: 'Pocket it', fn: () => cb.done(0) }]
-      );
+      return api.dialog(where, dlg('present.a-purse-in-the-ditch', { purse: Money.say(ev.purse) }), [
+        { label: dlg('present.pocket-it'), fn: () => cb.done(0) }
+      ]);
     }
     cb.done(0);
   }
@@ -391,11 +331,14 @@
         foes: ev.foes,
         arena: ctx.arena,
         text: {
-          win: ev.threat === 'robbers' ? 'The highwaymen break and run.' : 'The road is clear again.',
+          win:
+            ev.threat === 'robbers'
+              ? dlg('fightEvent.the-highwaymen-break-and-run')
+              : dlg('fightEvent.the-road-is-clear-again'),
           lose:
             ev.threat === 'robbers'
-              ? 'They leave you in the ditch with empty pockets.'
-              : 'You crawl away, bleeding.'
+              ? dlg('fightEvent.they-leave-you-in-the')
+              : dlg('fightEvent.you-crawl-away-bleeding')
         },
         onWin: () => {
           let tail = '';
@@ -404,16 +347,18 @@
               Money.s(2 + Math.floor(Math.random() * ROAD.lootBy * ev.danger)) +
               Math.floor(Math.random() * 12);
             api.addMoney(loot);
-            tail = 'You go through their pockets: ' + Money.say(loot) + '.';
+            tail = dlg('fightEvent.you-go-through-their-pockets', { loot: Money.say(loot) });
           } else if (ev.threat === 'echo') {
             api.addSpill(ev.el, 1);
-            tail = 'Where the Echo stood lies a shard of ' + ev.el + ' quintessence.';
+            tail = dlg('fightEvent.where-the-echo-stood-lies', { el: ev.el });
           } else if (ev.threat === 'wight') {
             api.addSpill('earth', 1);
-            tail = 'In the rubble of the wight, a shard of earth quintessence.';
-          } else tail = 'The road is yours again.';
+            tail = dlg('fightEvent.in-the-rubble-of-the');
+          } else tail = dlg('fightEvent.the-road-is-yours-again');
           api.save();
-          api.dialog('After the Fight', tail, [{ label: 'On your way', fn: () => cb.done(0) }]);
+          api.dialog('After the Fight', tail, [
+            { label: dlg('fightEvent.on-your-way'), fn: () => cb.done(0) }
+          ]);
         },
         onLose: () => cb.lost({ rob: ev.threat === 'robbers' })
       });
@@ -422,29 +367,31 @@
       const toll = Math.min(Money.s(ROAD.toll[ev.danger]), Math.ceil(api.purse() / 3));
       if (toll > 0)
         ch.push({
-          label: 'Pay them ' + Money.say(toll),
+          label: dlg('fightEvent.pay-them', { toll: Money.say(toll) }),
           fn: () => {
             api.addMoney(-toll);
-            api.toast('They take ' + Money.say(toll) + ' and melt back into the hedges.');
+            api.toast(dlg('fightEvent.they-take-and-melt-back', { toll: Money.say(toll) }));
             cb.done(0);
           }
         });
     }
-    ch.push({ label: '⚔ Fight', fn: fight });
+    ch.push({ label: dlg('fightEvent.fight'), fn: fight });
     const odds = ctx.horse ? ROAD.runHorse : ROAD.runFoot;
     ch.push({
-      label: (ctx.horse ? '🐎 Ride for it' : '🏃 Run for it') + ' (' + Math.round(odds * 100) + '%)',
+      label:
+        (ctx.horse ? dlg('fightEvent.ride-for-it') : dlg('fightEvent.run-for-it')) +
+        ' (' +
+        Math.round(odds * 100) +
+        '%)',
       fn: () => {
         if (Math.random() < odds) {
           api.toast(
-            ctx.horse
-              ? 'You put your heels in and leave them in the dust.'
-              : 'You run, and keep running. They give up.'
+            ctx.horse ? dlg('fightEvent.you-put-your-heels-in') : dlg('fightEvent.you-run-and-keep-running')
           );
           cb.done(ROAD.runHours);
         } else
-          api.dialog(TITLE[ev.threat], "You don't get far. They're on you.", [
-            { label: '⚔ Fight', fn: fight }
+          api.dialog(TITLE[ev.threat], dlg('fightEvent.you-dont-get-far-theyre'), [
+            { label: dlg('fightEvent.fight'), fn: fight }
           ]);
       }
     });
@@ -452,7 +399,7 @@
       TITLE[ev.threat],
       ev.text +
         (ev.threat === 'robbers' && !ch[0].label.startsWith('Pay')
-          ? ' They look at your empty purse with disgust.'
+          ? ' ' + dlg('fightEvent.they-look-at-your-empty')
           : ''),
       ch
     );
@@ -476,11 +423,10 @@
       inn: 'The Swan',
       keeper: {
         name: 'Abner Pruett',
-        bed: 'Abner shows you up to a clean, low room under the eaves. The river talks all night.',
+        bed: dlg('INNS.eynham.keeper.bed'),
         title: 'Landlord of the Swan',
         stand: 'peasant_man_2',
-        hello:
-          "A big, slow man with a cloth over his shoulder. \"Welcome to the Swan. The bridge toll's robbery, I know, I don't set it. Beds are clean, the ale's from Wrenford and I don't ask anyone's business.\""
+        hello: dlg('INNS.eynham.keeper.hello')
       },
       winks: {
         name: 'Hettie Lusk',
@@ -488,8 +434,7 @@
         stand: 'peasant_woman_3',
         rules: 'beginner',
         stake: 3, // pennies
-        hello:
-          'A bargewoman with forearms like hams and a pot of winks at her elbow. "Fancy a game? Beginner\'s rules, thruppence. I learnt off old Squop in Wrenford, and he learnt off the devil."'
+        hello: dlg('INNS.eynham.winks.hello')
       },
       dice: {
         name: 'Coll Tindey',
@@ -497,20 +442,18 @@
         stand: 'peasant_man_3',
         stake: 3, // pennies
         hold: 15,
-        hello:
-          'A young drover with three days\' beard rolls two bones across the table and back. "Bones? First to fifty, a one loses your turn, two ones lose the lot. Thruppence a game. I\'m terrible at it, ask anyone."'
+        hello: dlg('INNS.eynham.dice.hello')
       }
     },
     lantern: {
       map: 'inn_lantern',
-      inn: 'The Last Lantern',
+      inn: dlg('INNS.lantern.inn'),
       keeper: {
         name: 'Widow Ivett',
-        bed: "The widow lights you up to a narrow room. All night the great lantern's glow lies on the shutters, and nothing comes near it.",
+        bed: dlg('INNS.lantern.keeper.bed'),
         title: 'Landlady of the Last Lantern',
         stand: 'peasant_woman_1',
-        hello:
-          'A thin, sharp-eyed woman trimming the wick of a great brass lantern in the window. "It burns all night. For travellers." She sets the glass back. "And for what else walks the West Road after dark, so it knows there\'s someone awake in here."'
+        hello: dlg('INNS.lantern.keeper.hello')
       },
       winks: {
         name: 'Old Gammer Tuck',
@@ -518,8 +461,7 @@
         stand: 'peasant_woman_4',
         rules: 'normal',
         stake: 6, // pennies
-        hello:
-          'A very old woman with very steady hands. "Winks, dear? Proper rules, sixpence. I played with the elves once. They cheat, you know. They make the winks fly."'
+        hello: dlg('INNS.lantern.winks.hello')
       },
       dice: {
         name: 'Dun Sooter',
@@ -527,20 +469,18 @@
         stand: 'peasant_man_4',
         stake: 3, // pennies
         hold: 20,
-        hello:
-          'A charcoal-burner, black to the elbows, rattles the bones in a horn cup. "Bones, thruppence. First to fifty. Throw a one and your turn\'s done, throw two and you\'re back to nothing."'
+        hello: dlg('INNS.lantern.dice.hello')
       }
     },
     copperhythe: {
       map: 'inn_copperhythe',
-      inn: "The Smelter's Arms",
+      inn: dlg('INNS.copperhythe.inn'),
       keeper: {
         name: 'Brannagh Kell',
-        bed: 'Brannagh puts you in the room over the kitchen, warm from the fire that never goes out. The smelters roar you to sleep.',
+        bed: dlg('INNS.copperhythe.keeper.bed'),
         title: "Landlady of the Smelter's Arms",
         stand: 'peasant_woman_2',
-        hello:
-          'A red-faced woman with a voice made for shouting over a smelter. "Beds upstairs, ale down here, and if you\'re going up the mountain path, eat first. Nobody comes down it hungry; they mostly come down it fast."'
+        hello: dlg('INNS.copperhythe.keeper.hello')
       },
       winks: {
         name: 'Ulla Greysdottir',
@@ -548,8 +488,7 @@
         stand: 'peasant_woman_3',
         rules: 'normal',
         stake: 6, // pennies
-        hello:
-          'A Varg miner, grey in the muzzle, flicks a wink into the cup without looking. "Winks. Proper rules. Sixpence. Your thumbs are softer than mine, wizard, so I\'ll give you the first flick."'
+        hello: dlg('INNS.copperhythe.winks.hello')
       },
       dice: {
         name: 'Fergus Rudd',
@@ -557,8 +496,7 @@
         stand: 'peasant_man_1',
         stake: 6, // pennies
         hold: 25,
-        hello:
-          'An ore carter with a broken nose and a lucky streak he\'s proud of. "Bones, sixpence. I push my luck. Always have. Look where it\'s got me." He gestures at the nose.'
+        hello: dlg('INNS.copperhythe.dice.hello')
       }
     },
     chepstead: {
@@ -566,11 +504,10 @@
       inn: 'The Wheatsheaf',
       keeper: {
         name: 'Josiah Marl',
-        bed: "Josiah gives you the last room on the gallery. Carters snore through the walls, and the yard's guards keep watch till dawn.",
+        bed: dlg('INNS.chepstead.keeper.bed'),
         title: 'Landlord of the Wheatsheaf',
         stand: 'peasant_man_1',
-        hello:
-          'A neat, quick man who keeps one eye on the yard full of wagons. "Bed and board, and a stall for your horse if you have one. Carters and escorts mostly, these days. Gilden money. Keep your purse inside your shirt."'
+        hello: dlg('INNS.chepstead.keeper.hello')
       },
       winks: {
         name: 'Prue Daggett',
@@ -578,8 +515,7 @@
         stand: 'peasant_woman_1',
         rules: 'normal',
         stake: 6, // pennies
-        hello:
-          'A Gilden clerk on her way somewhere with a satchel of papers, killing time. "Winks? Sixpence, proper rules. I keep the score in a ledger, so don\'t think I\'ll forget it."'
+        hello: dlg('INNS.chepstead.winks.hello')
       },
       dice: {
         name: 'Lucky Saul',
@@ -587,8 +523,7 @@
         stand: 'peasant_man_3',
         stake: 6, // pennies
         hold: 22,
-        hello:
-          'A man in a good coat gone shiny at the cuffs, smiling. "Bones, friend? Sixpence. They say I\'ve never lost a game. They say I cheat." He spreads his empty hands. "Do I look like a man who cheats?"'
+        hello: dlg('INNS.chepstead.dice.hello')
       }
     }
   };
@@ -658,28 +593,35 @@
       api.dialog(t, P.hello, [
         ...opts,
         {
-          label: 'Ask about the road',
+          label: dlg('talk.ask-about-the-road'),
           fn: () => {
             const near = Object.entries(ROADS).filter(([k]) => k.split('|').includes(w.inn));
             api.dialog(
               t,
-              near
-                .map(([k, R]) => {
-                  const other = k.split('|').find(x => x !== w.inn);
-                  return (
-                    '• ' +
-                    cap(R.name) +
-                    ', toward ' +
-                    (PLACE_NAME[other] || other) +
-                    ': ' +
-                    ['', 'quiet, mostly', 'robbers, beasts and worse', 'only a fool walks it alone'][R.danger]
-                  );
-                })
-                .join('\n') + '\n\n"Ride if you can. Nothing catches a good horse."'
+              dlg('talk.ride-if-you-can-nothing', {
+                near: near
+                  .map(([k, R]) => {
+                    const other = k.split('|').find(x => x !== w.inn);
+                    return (
+                      '• ' +
+                      cap(R.name) +
+                      ', toward ' +
+                      (PLACE_NAME[other] || other) +
+                      ': ' +
+                      [
+                        '',
+                        'quiet, mostly',
+                        dlg('talk.robbers-beasts-and-worse'),
+                        dlg('talk.only-a-fool-walks-it')
+                      ][R.danger]
+                    );
+                  })
+                  .join('\n')
+              })
             );
           }
         },
-        { label: 'Not now' }
+        { label: dlg('talk.not-now') }
       ]);
       return true;
     }
@@ -687,13 +629,14 @@
       const rec = s.winks[w.inn] || (s.winks[w.inn] = { w: 0, l: 0 });
       api.dialog(
         t,
-        P.hello + (rec.w || rec.l ? "\n\n(You're " + rec.w + '–' + rec.l + ' against ' + P.name + '.)' : ''),
+        P.hello +
+          (rec.w || rec.l ? '\n\n' + dlg('talk.youre-against', { w: rec.w, l: rec.l, price: P.name }) : ''),
         [
           {
-            label: 'Play for ' + Money.say(P.stake),
+            label: dlg('talk.play-for', { stake: Money.say(P.stake) }),
             disabled: api.purse() < P.stake,
             fn: () => {
-              if (!window.ExplorePub) return api.toast('The winks are all over the floor. Another time.');
+              if (!window.ExplorePub) return api.toast(dlg('talk.the-winks-are-all-over'));
               window.ExplorePub.play(api, {
                 rules: P.rules,
                 stake: P.stake,
@@ -714,7 +657,7 @@
               });
             }
           },
-          { label: 'Not now' }
+          { label: dlg('talk.not-now') }
         ]
       );
       return true;
@@ -723,10 +666,11 @@
       const rec = s.bones[w.inn] || (s.bones[w.inn] = { w: 0, l: 0 });
       api.dialog(
         t,
-        P.hello + (rec.w || rec.l ? "\n\n(You're " + rec.w + '–' + rec.l + ' against ' + P.name + '.)' : ''),
+        P.hello +
+          (rec.w || rec.l ? '\n\n' + dlg('talk.youre-against', { w: rec.w, l: rec.l, price: P.name }) : ''),
         [
           {
-            label: 'Play Bones for ' + Money.say(P.stake),
+            label: dlg('talk.play-bones-for', { stake: Money.say(P.stake) }),
             disabled: api.purse() < P.stake,
             fn: () =>
               Bones.play({ foeName: P.name, stake: P.stake, hold: P.hold, place: I.inn }).then(r => {
@@ -734,16 +678,16 @@
                 if (r.won) {
                   rec.w++;
                   api.addMoney(P.stake);
-                  api.toast('You beat ' + P.name + ' at Bones! +' + Money.say(P.stake));
+                  api.toast(dlg('talk.you-beat-at-bones', { price: P.name, stake: Money.say(P.stake) }));
                 } else {
                   rec.l++;
                   api.addMoney(-P.stake);
-                  api.toast(P.name + ' wins at Bones. -' + Money.say(P.stake));
+                  api.toast(dlg('talk.wins-at-bones', { price: P.name, stake: Money.say(P.stake) }));
                 }
                 api.save();
               })
           },
-          { label: 'Not now' }
+          { label: dlg('talk.not-now') }
         ]
       );
       return true;
@@ -757,7 +701,7 @@
     stonedeep: 'Stonedeep',
     gilden: 'Gilden',
     eynham: 'Eynham',
-    lantern: 'the Last Lantern',
+    lantern: dlg('PLACE_NAME.lantern'),
     copperhythe: 'Copperhythe',
     chepstead: 'Chepstead'
   };
@@ -839,13 +783,16 @@
             '<div class="st-sub">' +
             (S.over
               ? S.over === 'you'
-                ? 'You win! ' + esc(o.foeName) + ' pushes ' + Money.say(o.stake) + ' across the table.'
-                : esc(o.foeName) + ' wins, and takes your ' + Money.say(o.stake) + '.'
-              : (S.mine ? 'Your turn' : esc(o.foeName) + "'s turn") +
-                ': ' +
-                S.turn +
-                ' this turn.' +
-                (S.note ? '<br><small>' + esc(S.note) + '</small>' : '')) +
+                ? dlg('Bones.you-win-pushes-across-the', {
+                    foeName: esc(o.foeName),
+                    stake: Money.say(o.stake)
+                  })
+                : dlg('Bones.wins-and-takes-your', { foeName: esc(o.foeName), stake: Money.say(o.stake) })
+              : dlg('Bones.this-turn', {
+                  either: S.mine ? dlg('Bones.your-turn') : dlg('Bones.s-turn', { foeName: esc(o.foeName) }),
+                  turn: S.turn,
+                  either2: S.note ? dlg('Bones.x', { note: esc(S.note) }) : ''
+                })) +
             '</div><div class="ex-choice bn-btns">' +
             (S.over
               ? '<button class="ex-btn" data-a="done" type="button">Done</button>'
@@ -887,12 +834,12 @@
             S.turn = 0;
             if (me) S.you = 0;
             else S.foe = 0;
-            S.note = 'Snake eyes! Everything banked is lost.';
+            S.note = dlg('Bones.snake-eyes-everything-banked-is');
             return false;
           }
           if (ones === 1) {
             S.turn = 0;
-            S.note = 'A one: the turn is lost.';
+            S.note = dlg('Bones.a-one-the-turn-is');
             return false;
           }
           S.turn += d[0] + d[1];
@@ -1020,7 +967,7 @@
           you: [],
           foe: [],
           mine: true,
-          note: 'Tap Flick! when the wink is over the cup.',
+          note: dlg('Junior.tap-flick-when-the-wink'),
           over: null,
           busy: false,
           pos: 0,
@@ -1073,10 +1020,10 @@
             '%"></div></div><div class="st-sub">' +
             (S.over
               ? S.over === 'you'
-                ? 'You win! Well flicked!'
+                ? dlg('Junior.you-win-well-flicked')
                 : S.over === 'draw'
-                  ? 'A draw! Everyone gets a cheer.'
-                  : esc(o.foeName) + ' wins this time. Try again?'
+                  ? dlg('Junior.a-draw-everyone-gets-a')
+                  : dlg('Junior.wins-this-time-try-again', { foeName: esc(o.foeName) })
               : esc(S.note)) +
             '</div><div class="ex-choice bn-btns">' +
             (S.over
@@ -1115,10 +1062,10 @@
           S.flash = inCup ? 'pot' : 'miss';
           S.note = inCup
             ? me
-              ? 'Plink! In it goes!'
-              : esc(o.foeName) + ' pots one!'
+              ? dlg('Junior.plink-in-it-goes')
+              : dlg('Junior.pots-one', { foeName: esc(o.foeName) })
             : me
-              ? 'Oh, just missed!'
+              ? dlg('Junior.oh-just-missed')
               : esc(o.foeName) + ' misses!';
           S.busy = true;
           render();
@@ -1128,9 +1075,9 @@
             if (finish()) return render();
             S.mine = !S.mine;
             S.t0 = performance.now();
-            if (S.mine) S.note = 'Your turn: tap Flick! when the wink is over the cup.';
+            if (S.mine) S.note = dlg('Junior.your-turn-tap-flick-when');
             else {
-              S.note = esc(o.foeName) + ' is taking aim…';
+              S.note = dlg('Junior.is-taking-aim', { foeName: esc(o.foeName) });
               later(() => shot(false, Math.random() < JUNIOR.foePot), JUNIOR.pause);
             }
             render();
@@ -1147,7 +1094,7 @@
               over: null,
               busy: false,
               flash: '',
-              note: 'Tap Flick! when the wink is over the cup.'
+              note: dlg('Junior.tap-flick-when-the-wink')
             });
             S.t0 = performance.now();
             return render();
@@ -1168,7 +1115,7 @@
           foe: 0,
           mine: true,
           dice: 0,
-          note: 'Roll the die and race to the inn!',
+          note: dlg('Junior.roll-the-die-and-race'),
           over: null,
           busy: false,
           rolled: false
@@ -1206,8 +1153,8 @@
             '</div><div class="st-sub">' +
             (S.over
               ? S.over === 'you'
-                ? 'You get to the inn first! You win!'
-                : esc(o.foeName) + ' gets there first this time. Try again?'
+                ? dlg('Junior.you-get-to-the-inn')
+                : dlg('Junior.gets-there-first-this-time', { foeName: esc(o.foeName) })
               : esc(S.note)) +
             '</div><div class="ex-choice bn-btns">' +
             (S.over
@@ -1234,7 +1181,7 @@
             S.note = who + ' rolled ' + S.dice + '!';
             const jump = JUNIOR.lucky[S[k]];
             if (jump) {
-              S.note += ' A lucky square: whoosh, on ' + jump + ' more!';
+              S.note += ' ' + dlg('Junior.a-lucky-square-whoosh-on', { jump });
               render();
               return later(() => step(k, jump, me), JUNIOR.pause);
             }
@@ -1256,9 +1203,9 @@
           later(() => {
             S.mine = !me;
             S.busy = false;
-            if (S.mine) S.note = 'Your turn: roll!';
+            if (S.mine) S.note = dlg('Junior.your-turn-roll');
             else {
-              S.note = esc(o.foeName) + ' shakes the die…';
+              S.note = dlg('Junior.shakes-the-die', { foeName: esc(o.foeName) });
               later(() => go(false), JUNIOR.pause);
             }
             render();
@@ -1276,7 +1223,7 @@
               over: null,
               busy: false,
               rolled: false,
-              note: 'Roll the die and race to the inn!'
+              note: dlg('Junior.roll-the-die-and-race')
             });
             return render();
           }
@@ -1302,34 +1249,27 @@
         if (r.won) {
           api.addMoney(1);
           api.toast('You win! +' + Money.say(1));
-        } else if (r.draw) api.toast('A draw!');
-        else api.toast('Good game!');
+        } else if (r.draw) api.toast(dlg('kidTalk.a-draw'));
+        else api.toast(dlg('kidTalk.good-game'));
         api.save();
       };
     if (w.r === 'winks')
-      api.dialog(
-        t,
-        '"Hello, little wizard! Can you flick a wink into my cup? Let\'s see who pots the most."',
-        [
-          {
-            label: '🔴 Play Pot the Winks',
-            fn: () => Junior.winks({ foeName: P.name, place: I.inn }).then(prize)
-          },
-          { label: '👋 Bye!' }
-        ]
-      );
-    else if (w.r === 'dice')
-      api.dialog(t, '"Hello! Fancy a race? Roll the die, and first one to the inn wins."', [
+      api.dialog(t, dlg('kidTalk.hello-little-wizard-can-you'), [
         {
-          label: '🎲 Play Race to the Inn',
+          label: dlg('kidTalk.play-pot-the-winks'),
+          fn: () => Junior.winks({ foeName: P.name, place: I.inn }).then(prize)
+        },
+        { label: dlg('kidTalk.bye') }
+      ]);
+    else if (w.r === 'dice')
+      api.dialog(t, dlg('kidTalk.hello-fancy-a-race-roll'), [
+        {
+          label: dlg('kidTalk.play-race-to-the-inn'),
           fn: () => Junior.race({ foeName: P.name, place: I.inn }).then(prize)
         },
-        { label: '👋 Bye!' }
+        { label: dlg('kidTalk.bye') }
       ]);
-    else
-      api.dialog(t, '"Welcome, welcome! There are games by the fire, if you\'d like to play."', [
-        { label: '👋 Thank you!' }
-      ]);
+    else api.dialog(t, dlg('kidTalk.welcome-welcome-there-are-games'), [{ label: dlg('kidTalk.thank-you') }]);
     return true;
   }
 

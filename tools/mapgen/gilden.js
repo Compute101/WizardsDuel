@@ -105,7 +105,7 @@ const LORE = {
   ],
   well: [
     'A Well',
-    'The water is good. The bucket costs a copper. The copper goes to House Ashcombe, who dug it.'
+    'The water is good. The bucket costs a penny, in the brass box on the rim. The penny goes to House Ashcombe, who dug it.'
   ],
   lamp: [
     'A Lantern Post',
@@ -139,6 +139,18 @@ const LORE = {
   bravo: [
     'A House Banner',
     "Silk, in the house's colours. In Gilden you can tell who a man works for by the colour of his sash, and who he used to work for by the colour of the bruise."
+  ],
+  vellBanner: [
+    'A Bare Pole',
+    "What's left of a gold banner, torn off short. The mark on it was a coin with a face; somebody has picked at the stitches until the face is nobody's. The pole is polished, though. Somebody still does that."
+  ],
+  vellGate: [
+    'The Vellacourt Gate',
+    'Shut, and locked on the inside. The hinges have been oiled lately, and the gravel behind it is raked. Whoever keeps this house in ruins is keeping it very carefully.'
+  ],
+  railings: [
+    'Palace Railings',
+    'Black iron and gilt spear-heads, chest high: enough to keep the city out, and low enough for the city to see what it is being kept out of.'
   ],
   // the Caravanserai
   oregate: [
@@ -181,6 +193,22 @@ const LORE = {
   kites: [
     'Wind Kites',
     'The gnomes fly them from the mast to read the wind before a ship comes in. Children chase their shadows across the paving.'
+  ],
+  windGauge: [
+    'The Wind Gauge',
+    'Spinning brass cups, an arrow and a little propeller. The gnomes read it every quarter of an hour and write the number down. Ask what the number means and they look at you with great kindness.'
+  ],
+  figurehead: [
+    'The Queen of the Narrows',
+    "The figurehead of the first ship ever to come home rich to Gilden, painted and gilded every spring at the harbour's expense. The brass plaque gives the ship, the captain and the value of the cargo. Only the last is polished."
+  ],
+  slate: [
+    'The Sailings Slate',
+    'Chalked fresh each tide: Halemouth (no magic aboard), Brassmouth, Varrow, "and further, for a price". The prices are chalked too, and have been rubbed out and put up twice today.'
+  ],
+  halberds: [
+    'Halberds',
+    'Oiled, sharp and within reach. The men who guard the strongbox take it in turns to eat.'
   ],
   // ways out
   shipSide: [
@@ -431,12 +459,29 @@ module.exports = function gilden(rects) {
   // ── landmarks ──
   // the Hill: four palaces north of Hill Street, each in its gardens
   // the great houses' palaces, the user's art in each house's stone (palace_sand, palace_rose: recolours in the
-  // cutter); Vellacourt's shut up and stripped. Their banners are painted on the palaces.
+  // cutter); Vellacourt's shut up and stripped. Railings along Hill Street (the user's
+  // sheet 36), open at the drive with the house's banners either side of it; Vellacourt's gate is shut.
   const palace = (tx, lore, x0, x1) => {
     const kind = lore === 'vellacourt' ? 'palaceShut' : PALACE_LOOK[lore];
     m.fill(x0, 3, x1, 11, 'G');
-    m.fill(Math.floor(tx), 10, Math.floor(tx) + 1, 11, 'P'); // the drive
+    const shut = lore === 'vellacourt';
+    if (shut) m.fill(Math.floor(tx), 10, Math.floor(tx), 11, 'P');
+    else m.fill(tx - 1, 10, tx, 11, 'P'); // the drive, two tiles up to the door
     put(kind, tx, 9.6, lore);
+    const RAIL = 11.85,
+      railW = m.size('railing').w / T,
+      gateW = m.size('railGate').w / T;
+    if (shut) {
+      const step = (gateW + railW) / 2 - 0.45; // the railings share the gate's piers
+      put('railing', tx - step, RAIL, 'railings');
+      put('railing', tx + step, RAIL, 'railings');
+      put('railGate', tx, RAIL + 0.02, 'vellGate');
+      put('bannerVellacourt', tx - 1.9, 12.1, 'vellBanner');
+    } else
+      for (const d of [-1, 1]) {
+        put('railing', tx + d * (1.1 + railW / 2), RAIL, 'railings');
+        put(BANNER[lore], tx + d * 1.25, 10.75, 'bravo');
+      }
     for (const [x, y] of [
       [x0 + 1.2, 6.4],
       [x1 - 0.4, 6.8],
@@ -445,11 +490,12 @@ module.exports = function gilden(rects) {
       m.tryPlace(P.pick(m.r, ['flowerbush', 'bush', 'tree']), x * T, y * T, 4);
     RES(x0, x1 + 1, 2, 12);
   };
+  const BANNER = { ashcombe: 'bannerAshcombe', varenne: 'bannerVarenne', quarrender: 'bannerQuarrender' };
   const PALACE_LOOK = { ashcombe: 'palace_sand', varenne: 'palace', quarrender: 'palace_rose' };
   palace(18, 'ashcombe', 14, 22);
   palace(27.5, 'vellacourt', 24, 30);
   palace(38, 'varenne', 34, 42);
-  palace(48.4, 'quarrender', 45, 51);
+  palace(48, 'quarrender', 45, 51);
 
   // the Exchange and the Guildhall on Exchange Square
   put('exchange', 32, 18.9, 'exchange');
@@ -469,6 +515,7 @@ module.exports = function gilden(rects) {
     ['stallBakery', 35.4, 23.95, 'stallBakery']
   ])
     if (k in rects) put(k, x, y, l);
+  put('gdWell', 35.6, 21.4, 'well');
   RES(26, 39, 19, 24);
 
   // the Caravanserai: the yard inside the Ore Gate, the Charterhouse facing it, wagons everywhere
@@ -479,8 +526,9 @@ module.exports = function gilden(rects) {
     ['wagon', 9.6, 8.6, 'wagons'],
     ['stallTools', 1.9, 5.0, 'stallTools'],
     ['cart', 6.2, 9.4, 'wagons'],
-    ['cart', 10.2, 10.2, 'ore'],
-    ['cart', 1.9, 10.4, 'ore'],
+    ['charterBoard', 6.6, 7.1, 'charters'],
+    ['oreWagon', 10.4, 10.7, 'ore'],
+    ['oreWagon', 1.7, 10.5, 'ore'],
     ['sacks', 4.6, 9.8],
     ['barrel2', 8, 9.9],
     ['crateForge', 10.4, 3.2, 'cargo'],
@@ -500,6 +548,9 @@ module.exports = function gilden(rects) {
     ['barrel2', 55.6, 9.8]
   ])
     put(k, x, y, 'skyport');
+  put('windKite', 54.2, 5.4, 'kites');
+  put('windKiteBlue', 57.0, 3.7, 'kites');
+  put('windGauge', 59.8, 3.6, 'windGauge');
   RES(52, COLS, 0, 11);
 
   // the Docks: the Customs House on Customs Square, the Harbourmaster's tower, the Narrows Office,
@@ -551,6 +602,9 @@ module.exports = function gilden(rects) {
   }
   // the chandler's stall on the quay by the Customs House (placed before the loose cargo so it has room)
   if ('stallLamps' in rects) drop('stallLamps', 46.4, QUAY + 2.2, 'stallLamps');
+  // the quintessence strongbox going south, and its guards' halberds (before the loose cargo too)
+  put('quintBox', 29.6, QUAY + 2.2, 'quint');
+  put('halberdStand', 31, QUAY + 2.1, 'halberds');
   for (let x = 1.5; x < COLS - 5; x += 1.6 + m.r() * 1.8) {
     if (x > 32 && x < 37.5) continue;
     const k = P.pick(m.r, cargo.concat(['netRack', 'cart', 'capstan', 'bollard', 'gdAnchor']));
@@ -566,7 +620,6 @@ module.exports = function gilden(rects) {
             : 'quay';
     drop(k, x, y, lore);
   }
-  put('crateScale', 30.2, QUAY + 2.2, 'quint'); // the strongbox (its own art wanted: piece_gd3_quintBox)
   // the shipyard at the west end of the quay: a hull on the slip, timber, tar and rope
   m.fill(0, 31, 8, QUAY - 1, 'D');
   RES(0, 9.2, 30.6, QUAY + 0.2);
@@ -592,6 +645,7 @@ module.exports = function gilden(rects) {
   // the mole and the Harbour Light
   put('harbourLight', 58.2, 47.6, 'harbourLight');
   for (const y of [41.4, 44.2]) put('bollard', 58.8, y, 'quay');
+  put('moleFigurehead', 56.9, 43.4, 'figurehead');
   // lanterns along the quay
   for (let x = 3; x < COLS - 6; x += 7) drop('lamppost', x + 0.3, QUAY + 0.25, 'lamp');
 
@@ -600,7 +654,9 @@ module.exports = function gilden(rects) {
   // warehouses facing the quay
   for (const x of [8, 26, 48]) city.landmark('warehouse', x, QUAY - 1, 'cargo');
   for (const x of [14, 40]) city.landmark('countingHouse', x, 23, 'counting');
-  city.landmark('narrowsOffice', 46, 36, 'shipping'); // the Narrows Office
+  city.landmark('narrowsOffice', 46, 36, 'shipping'); // the Narrows Office, its sailings on a slate outside
+  const office = m.objs.find(o => o.kind === 'narrowsOffice');
+  put('sailingsSlate', office.x / T + 0.75, office.y / T + 0.3, 'slate');
   city.build({ sets: SETS, gap: 0.04, yards: 0.22 });
   for (const o of m.objs) if (o.kind === 'lamppost' && !o.lore) o.lore = 'lamp';
   // lanterns along the main streets
@@ -620,14 +676,14 @@ module.exports = function gilden(rects) {
   // ── people (js/explore_gilden.js) ──
   m.npcs = [
     { role: 'gd_charter', x: 5.3 * T, y: 7.6 * T }, // the Master of the Charterhouse, at the charter board
-    { role: 'gd_ashcombe', x: 19.6 * T, y: 10.9 * T }, // Dame Ottoline, on the drive of Ashcombe Hall
+    { role: 'gd_ashcombe', x: 20 * T, y: 10.9 * T }, // Dame Ottoline, on the drive of Ashcombe Hall
     { role: 'gd_ashmagus', x: 21.1 * T, y: 10.5 * T }, // Grozdak, Ashcombe's forge mage
-    { role: 'gd_varmagus', x: 41 * T, y: 10.5 * T }, // Vigdis, Varenne's sea-witch
-    { role: 'gd_quarmagus', x: 47.1 * T, y: 10.7 * T, scale: 0.6 }, // Cogglesworth, Quarrender's gnome
+    { role: 'gd_varmagus', x: 41.2 * T, y: 10.5 * T }, // Vigdis, Varenne's sea-witch
+    { role: 'gd_quarmagus', x: 46.2 * T, y: 10.7 * T, scale: 0.6 }, // Cogglesworth, Quarrender's gnome
     { role: 'thessaly', x: 28.4 * T, y: 13.1 * T }, // Thessaly, outside her chained gate
     { role: 'gd_guard1', x: 26.6 * T, y: 12.8 * T }, // her two hired bodyguards
     { role: 'gd_guard2', x: 30.2 * T, y: 12.8 * T },
-    { role: 'gd_varenne', x: 39.6 * T, y: 10.9 * T }, // Gaspard Varenne
+    { role: 'gd_varenne', x: 40 * T, y: 10.9 * T }, // Gaspard Varenne
     { role: 'gd_quarrender', x: 49.9 * T, y: 10.9 * T }, // Perpetua Quarrender
     { role: 'gd_harbour', x: 39.2 * T, y: (QUAY + 1.6) * T }, // the Harbourmaster, on the quay by the Customs House
     { role: 'gd_sky', x: 55.6 * T, y: 10.4 * T, scale: 0.6 }, // the gnome at the Sky Office
@@ -656,7 +712,7 @@ module.exports = function gilden(rects) {
     { x: 3 * T, y: 0, w: 3 * T, h: 44, label: 'The Ore Road (Chepstead, Hollowmere)', to: 'world' },
     { x: 0, y: 30 * T, w: 44, h: 2 * T, label: 'The Coast Road (Ferryhythe)', to: 'world' }
   ];
-  // no Corvanthe art in Gilden (the user's rule): only the first town sheets (1–5) and Gilden's own (29–34)
+  // no Corvanthe art in Gilden (the user's rule): only the first town sheets (1–5) and Gilden's own (29–36)
   const sheetOf = {};
   for (const f of fs.readdirSync(path.join(__dirname, '../../sprites/ruins')))
     if (/^ruins\d*\.json$/.test(f)) {

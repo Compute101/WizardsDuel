@@ -327,6 +327,16 @@
       open: true,
       hall: true
     },
+    // Mrs Ottery's lodgings on Pennywater Row (The Slow Way, js/explore_clemency.js): the lodgers' supper
+    // table still laid, the landlady's Echo at the hearth, and at dusk Clemency's Echo at the table
+    pennywater: {
+      name: "Mrs Ottery's Lodgings",
+      floor: 'w',
+      wall: 'plaster',
+      back: [['hearthPot'], ['cupboard'], ['crockery']],
+      floor_: [['diningTable'], ['rockingChair']],
+      npcs: ['clem_sit', 'ottery']
+    },
     lamplighter: {
       name: "The Lamplighter's House",
       floor: 'w',
@@ -1033,7 +1043,7 @@
     const ruined =
       !D.big &&
       !spec.safe &&
-      !['wenna', 'lamplighter'].includes(type) &&
+      !['wenna', 'lamplighter', 'pennywater'].includes(type) &&
       (spec.ruined || (spec.depth > 0.6 && r() < 0.6));
     let C = D.size ? D.size[0] : D.big ? 13 : D.open ? 9 + Math.floor(r() * 3) : 10 + Math.floor(r() * 4),
       R = D.size ? D.size[1] : D.big ? 8 : D.open ? 6 + Math.floor(r() * 2) : 7 + Math.floor(r() * 2);
@@ -1586,8 +1596,13 @@
     }
     // a fixed room's own people (the lecturer and examiner, the landlady and the winks players)
     const donOf = type === 'donRooms' && /#don_(\w+)$/.exec(spec.id);
+    // Mrs Ottery's lodgings: Clemency at the supper table, the landlady's Echo at her hearth
+    const at = { clem_sit: 'diningTable', ottery: 'hearthPot' };
     for (const role of (D.npcs || []).concat(donOf ? ['don_' + donOf[1]] : [])) {
-      const p = spot(70, 80, 24) || centre;
+      const by = type === 'pennywater' && objects.find(o => o[0] === at[role]);
+      const p = by
+        ? [by[1] + (role === 'ottery' ? 34 : 0), by[2] + (role === 'ottery' ? 64 : 26)]
+        : spot(70, 80, 24) || centre;
       npcs.push({ role, x: p[0], y: p[1] });
       boxes.push({ x: p[0] - 20, y: p[1] - 60, w: 40, h: 60 });
     }

@@ -411,6 +411,14 @@
    "A Crystal Seam",
    "Earth-quintessence grown through the rock, glowing faintly."
   ],
+  "mast": [
+   "A Mast",
+   "Thick as a man, and the only cover on the deck."
+  ],
+  "helm": [
+   "The Wheel",
+   "Lashed. Nobody is steering anything until this is settled."
+  ],
   "cargo": [
    "Cargo",
    "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."

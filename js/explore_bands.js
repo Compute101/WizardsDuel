@@ -10,6 +10,7 @@
 // ═══════════════════════════════════════════════════════════════════
 (function (root) {
   'use strict';
+  const dlg = Dialogue.book('gleaner-crews'); // the words: dialogue/gleaner-crews.md
   const BAND_RULES = {
     wander: 58,
     chase: 104,
@@ -38,8 +39,8 @@
       members: ['soldier', 'soldier'],
       col: '#9aa4b4',
       leader: 'Sergeant Brask',
-      toll: '"The Wardens are gone, but the road still has a toll. Ours, now."',
-      beaten: '"Fine. Fine! The road\'s yours."'
+      toll: dlg('BANDS.roadwardens.toll'),
+      beaten: dlg('BANDS.roadwardens.beaten')
     },
     {
       id: 'ashen_crows',
@@ -50,8 +51,8 @@
       members: ['soldier', 'archer'],
       col: '#c8643c',
       leader: 'Corla Vane',
-      toll: '"Cindergate\'s ash is ours to sift. Pay the Crows, or turn around."',
-      beaten: '"Take it. There\'s always more ash."'
+      toll: dlg('BANDS.ashen_crows.toll'),
+      beaten: dlg('BANDS.ashen_crows.beaten')
     },
     {
       id: 'kettle_boys',
@@ -62,8 +63,8 @@
       members: ['soldier', 'halberdier', 'archer'],
       col: '#e0402a',
       leader: 'Big Kettle',
-      shout: '"A wizard! Wizards carry the good stuff!"',
-      beaten: '"Kettle don\'t forget a face."'
+      shout: dlg('BANDS.kettle_boys.shout'),
+      beaten: dlg('BANDS.kettle_boys.beaten')
     },
     {
       id: 'kite_lords',
@@ -74,8 +75,8 @@
       members: ['archer', 'archer', 'soldier'],
       col: '#c8e0f0',
       leader: 'Lady Pell',
-      toll: '"These were our houses before they took to the air. The rent is due."',
-      beaten: '"Insufferable. Do mind the drop."'
+      toll: dlg('BANDS.kite_lords.toll'),
+      beaten: dlg('BANDS.kite_lords.beaten')
     },
     {
       id: 'cloudcutters',
@@ -100,8 +101,8 @@
         eyes: 'Grey'
       },
       leader: 'Granny Squall',
-      shout: '"Wind told me you were coming, dearie. Wind tells me everything."',
-      beaten: '"Blow me down. Well. There\'s always another gust."'
+      shout: dlg('BANDS.cloudcutters.shout'),
+      beaten: dlg('BANDS.cloudcutters.beaten')
     },
     {
       id: 'bellringers',
@@ -112,8 +113,8 @@
       members: ['soldier', 'soldier'],
       col: '#a8b8ff',
       leader: 'Old Tolly',
-      toll: '"Every bell in Spirewatch is ours, and so\'s every street under them."',
-      beaten: '"Ring a bell for us, wizard. We\'ll hear it."'
+      toll: dlg('BANDS.bellringers.toll'),
+      beaten: dlg('BANDS.bellringers.beaten')
     },
     {
       id: 'stormwrights',
@@ -138,8 +139,8 @@
         eyes: 'Amber'
       },
       leader: 'Brannoc Ashwell',
-      shout: '"Lightning picked me once. Left me this face. Let\'s see what it leaves on yours."',
-      beaten: '"Struck twice. Never thought I\'d see it."'
+      shout: dlg('BANDS.stormwrights.shout'),
+      beaten: dlg('BANDS.stormwrights.beaten')
     },
     {
       id: 'inkstained',
@@ -150,8 +151,8 @@
       members: ['archer', 'soldier'],
       col: '#c090ff',
       leader: 'Magister-That-Never-Was',
-      toll: '"Failed our exams the week before it happened. We\'re auditing the place now. Fees apply."',
-      beaten: '"We\'ll appeal."'
+      toll: dlg('BANDS.inkstained.toll'),
+      beaten: dlg('BANDS.inkstained.beaten')
     },
     {
       id: 'last_proctors',
@@ -176,9 +177,8 @@
         eyes: 'Blue'
       },
       leader: 'Proctor Vell',
-      shout:
-        '"Unlicensed spellwork in the Collegium! I was a Proctor here. I still am. There\'s nobody left to say otherwise."',
-      beaten: '"This will go on your record. If anyone ever reads it again."'
+      shout: dlg('BANDS.last_proctors.shout'),
+      beaten: dlg('BANDS.last_proctors.beaten')
     },
     {
       id: 'riverrats',
@@ -189,8 +189,8 @@
       members: ['archer', 'archer'],
       col: '#58a0d0',
       leader: 'Wet Annet',
-      toll: '"Every jetty in the Quarter\'s ours. Coin for the ferryman, love."',
-      beaten: '"No hard feelings. The river don\'t keep grudges."'
+      toll: dlg('BANDS.riverrats.toll'),
+      beaten: dlg('BANDS.riverrats.beaten')
     },
     {
       id: 'undertow_crew',
@@ -215,8 +215,8 @@
         eyes: 'Green'
       },
       leader: 'Saltjaw Meg',
-      shout: '"The harbour\'s mine, and everything that washes up in it. Today, that\'s you."',
-      beaten: '"Back to the boats! Back! The tide\'ll turn, wizard."'
+      shout: dlg('BANDS.undertow_crew.shout'),
+      beaten: dlg('BANDS.undertow_crew.beaten')
     },
     {
       id: 'rubble_kings',
@@ -227,8 +227,8 @@
       members: ['soldier', 'halberdier'],
       col: '#b89060',
       leader: 'King Dunner',
-      toll: '"Every stone in the Ward belongs to the Kings. Even the ones you\'re standing on."',
-      beaten: '"Long live the... ow."'
+      toll: dlg('BANDS.rubble_kings.toll'),
+      beaten: dlg('BANDS.rubble_kings.beaten')
     },
     {
       id: 'deepcut',
@@ -239,8 +239,8 @@
       members: ['halberdier', 'halberdier', 'soldier'],
       col: '#8a6a40',
       leader: 'Foreman Grall',
-      shout: '"Lodestone don\'t dig itself, and neither do graves."',
-      beaten: '"Down the shafts! Leave it!"'
+      shout: dlg('BANDS.deepcut.shout'),
+      beaten: dlg('BANDS.deepcut.beaten')
     },
     {
       id: 'frostbitten',
@@ -251,8 +251,8 @@
       members: ['soldier', 'archer'],
       col: '#b0e0ff',
       leader: 'Nine-Fingers Hollis',
-      toll: '"Market\'s closed, friend. Except to us, and to anyone who pays us."',
-      beaten: '"Keep your fingers warm. I didn\'t."'
+      toll: dlg('BANDS.frostbitten.toll'),
+      beaten: dlg('BANDS.frostbitten.beaten')
     },
     {
       id: 'white_ledger',
@@ -277,8 +277,8 @@
         eyes: 'Grey'
       },
       leader: 'Ysolde Rime',
-      shout: '"Every debt in Frostmarket is written down in my hand. Yours is due."',
-      beaten: '"The Ledger remembers. So do I."'
+      shout: dlg('BANDS.white_ledger.shout'),
+      beaten: dlg('BANDS.white_ledger.beaten')
     },
     {
       id: 'lantern_guild',
@@ -289,8 +289,8 @@
       members: ['soldier', 'archer', 'halberdier'],
       col: '#e8c060',
       leader: 'Mother Kell',
-      toll: '"In Gloamside, light costs. You\'ve been walking in ours."',
-      beaten: '"Mind the dark on your way out."'
+      toll: dlg('BANDS.lantern_guild.toll'),
+      beaten: dlg('BANDS.lantern_guild.beaten')
     },
     {
       id: 'hollow_choir',
@@ -315,8 +315,8 @@
         eyes: 'Dark'
       },
       leader: 'Cantor Morrow',
-      shout: '"Sing with us. You\'ll have the voice for it soon."',
-      beaten: '"The song goes on without us. It always does."'
+      shout: dlg('BANDS.hollow_choir.shout'),
+      beaten: dlg('BANDS.hollow_choir.beaten')
     }
   ];
   // a crew's fighting weight, for its fights with Echoes off the duel screen: HP times Attack, levelled

@@ -4,61 +4,40 @@
 // and the pit-fighters only talk. Hooked into js/explore_folk.js like Gilden's people.
 'use strict';
 (function () {
+  const dlg = Dialogue.book('pit'); // the words: dialogue/pit.md
   const PEOPLE = {
     xg_pitboss: {
       title: "Tugg'rurr the Pit-Mother",
-      lines: [
-        'An old orc woman with one milky eye bangs a ram-skulled staff on the boards. "A wizard! On my sand! Good. The sand is hungry and the Xangar are bored."',
-        '"Fair fights, to the finish, then a drink with whoever\'s standing. That is the whole law of the Wallow. Lagg\'virr mends the rest."',
-        '"Respect is earned one bout at a time. Climb high enough and the Red Tusk will notice you. Most wish he hadn\'t."'
-      ]
+      lines: dlg.list('PEOPLE.xg_pitboss.lines')
     },
     xg_bookie: {
       title: "Yuxx'pukk, the pit's bookmaker",
-      lines: [
-        'A lean orc in a red headscarf taps a slate of chalked wagers. "Odds on everything, friend. Odds on you, too, if you\'d like to know how poor they are."',
-        '"The house keeps a little. The house always keeps a little. Otherwise who would buy the chalk?"'
-      ]
+      lines: dlg.list('PEOPLE.xg_bookie.lines')
     },
     xg_healer: {
       title: "Mother Lagg'virr, the pit's healer",
-      lines: [
-        'A hooded orc woman with herbs at her belt turns a glow of gold over her palm. "Hurt? Sit. Everyone who bleeds on this sand is mended, friend or foe. That is the old way."'
-      ]
+      lines: dlg.list('PEOPLE.xg_healer.lines')
     },
     xg_champion: {
       title: "Haxx'rikk'xarr, the Red Tusk",
-      lines: [
-        'The biggest orc you have ever seen rests a notched cleaver-axe on his shoulder and grins round a red-capped tusk. "Not yet, little mage. Climb the ladder first. I only fight the ones worth remembering."',
-        '"Every plate on me came off a champion. Dwarf, knight, a troll once. Mind you, the troll\'s still sore about it."'
-      ],
-      friend:
-        'The Red Tusk claps a hand on your shoulder that nearly drives you into the mud. "Tusk-Friend! You beat my warband fair, and that has not happened since my tusks came in. Say the word and I walk with you, and bring my axe."'
+      lines: dlg.list('PEOPLE.xg_champion.lines'),
+      friend: dlg('PEOPLE.xg_champion.friend')
     },
     xg_brawler: {
       title: 'A Xangar pit-brawler',
-      lines: [
-        'He thumps his wrapped fists together. "Fists up, little mage! Or are you here to watch?"',
-        '"Lost a tooth last bout. Won, though. Good trade."'
-      ]
+      lines: dlg.list('PEOPLE.xg_brawler.lines')
     },
     xg_gladiator: {
       title: 'A Xangar pit-warrior',
-      lines: [
-        'A helmed orc swings a weighted net idly. "The net first, then the trident. You\'ll see. Everybody sees, eventually."'
-      ]
+      lines: dlg.list('PEOPLE.xg_gladiator.lines')
     },
     xg_berserker: {
       title: 'A Xangar blood-berserker',
-      lines: [
-        'She roars at nothing in particular, grins, and goes back to sharpening an axe on her bootheel.'
-      ]
+      lines: dlg.list('PEOPLE.xg_berserker.lines')
     },
     xg_bloodcaller: {
       title: 'A Xangar blood-caller',
-      lines: [
-        'An old shaman in a boar skull beats a slow rhythm on a spiral drum. "The old ways, wizard. Blood remembers what the Urth have forgotten."'
-      ]
+      lines: dlg.list('PEOPLE.xg_bloodcaller.lines')
     }
   };
   const said = {};
@@ -80,28 +59,25 @@
       st = api.quest('arena'); // the Pit's own state (js/arena.js), kept in the save
     if (n.role === 'xg_pitboss')
       return api.dialog(P.title, line(n.role), [
-        { label: '🪓 The respect ladder', fn: () => api.arena('ladder') },
-        { label: 'Later', fn: () => {} }
+        { label: dlg('talk.the-respect-ladder'), fn: () => api.arena('ladder') },
+        { label: dlg('talk.later'), fn: () => {} }
       ]);
     if (n.role === 'xg_bookie')
       return api.dialog(P.title, line(n.role), [
-        { label: '🎲 See the card', fn: () => api.arena('book') },
-        { label: 'Later', fn: () => {} }
+        { label: dlg('talk.see-the-card'), fn: () => api.arena('book') },
+        { label: dlg('talk.later'), fn: () => {} }
       ]);
     if (n.role === 'xg_healer') {
       if (api.partyHurt()) {
         api.healFull();
-        return api.dialog(
-          P.title,
-          'She presses moss and red ochre to every wound in your party, hums something old, and they close. "Go on. Bleed somewhere new."'
-        );
+        return api.dialog(P.title, dlg('talk.heals'));
       }
       return api.dialog(P.title, line(n.role));
     }
     if (n.role === 'xg_champion' && st.champ)
       return api.dialog(P.title, P.friend, [
         {
-          label: '🪓 Walk with me',
+          label: dlg('talk.walk-with-me'),
           fn: () => {
             api.joinCompanion({
               key: 'red_tusk',
@@ -112,13 +88,10 @@
               wins: 3
             });
             if (api.deed) api.deed('red_tusk');
-            api.dialog(
-              'The Red Tusk joins you',
-              'He shoulders the great cleaver and bellows something at the stands. Half the Wallow bellows back. "Tugg\'rurr! The little mage is taking me for a walk!" The Pit-Mother bangs her staff once, which may be a blessing.\n\n"Lead, then. When you find me someone worth a plate, point."'
-            );
+            api.dialog(dlg('talk.he-joins-you'), dlg('talk.joins'));
           }
         },
-        { label: 'Not yet', fn: () => {} }
+        { label: dlg('talk.not-yet'), fn: () => {} }
       ]);
     return api.dialog(P.title, line(n.role));
   }

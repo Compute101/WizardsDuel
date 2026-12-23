@@ -955,6 +955,26 @@
       standIn: "Hollowmere's Varg traders Gunnulf and Hrafna (sprites/folk/hm_furs.png / hm_fish.png)",
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     })),
+    // The Slow Way (js/explore_clemency.js): Wil / Nell's mum, at Hollowmere's market
+    {
+      id: 'hm_hester',
+      kind: 'person',
+      what: "Hester Ashby, Wil / Nell's mum, a gleaner selling the family's finds at Hollowmere's market",
+      file: 'sprites/folk/hm_hester.png',
+      face: 'portraits/small/hm_hester.jpg',
+      standIn: 'a peasant woman (sprites/folk/peasant_woman_3.png)',
+      usedBy: 'ClemencyQuest in js/explore_clemency.js'
+    },
+    // Anvilmoot's runesmith, who teaches companions the hide and Earth (FOLK.am_runesmith, `ph`)
+    {
+      id: 'am_runesmith',
+      kind: 'person',
+      what: 'Airkead Innal, the runesmith of Anvilmoot, by the smithy (teaches companions the hide and Earth)',
+      file: 'sprites/folk/am_runesmith.png',
+      face: 'portraits/small/am_runesmith.jpg',
+      standIn: 'Torvi the smith (sprites/folk/hm_smith.png)',
+      usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
+    },
     // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
     ...[
       ['am_walk_miner', 'a hold miner coming off shift'],
@@ -1024,7 +1044,70 @@
       file: 'sprites/ruins/tileset51_source.png',
       standIn: 'nothing yet: the walkable pit and bt_pit are still to build',
       usedBy: 'tools/cut_ruins_tileset.py (sheet 51, to add), the pit map generator (to write)'
-    }
+    },
+    // ── the walkable Delve (js/delve_map.js, ART / STONES): your hold as a map per layer. Sheet 52 is its
+    // stone (rock faces per layer, walls, pillars, stairs, doors), sheet 53 its furniture and crops. Each piece
+    // is used by DelveMap.build as soon as it's in the atlases; until then the stand-in named here ──
+    ...[
+      [
+        'dvFaceGranite1',
+        'a rough granite rock face (the Topstone), five variants (…1 to …5)',
+        'boulders and rock spires'
+      ],
+      [
+        'dvFaceBasalt1',
+        'a rough basalt rock face (the Ironroots), five variants',
+        'boulders and rock spires'
+      ],
+      [
+        'dvFaceQuartz1',
+        'a quartz-shot rock face (the Glimmerdark), five variants',
+        'boulders and rock spires'
+      ],
+      ['dvFaceHot1', 'a hot, cracked rock face (the Emberdeep), five variants', 'boulders and rock spires'],
+      ['dvFaceLiving1', 'a living-rock face (the Heartstone), five variants', 'boulders and rock spires'],
+      ['dvWall', 'a dressed-stone dwarf wall section', 'wallStone (a ruined town wall)'],
+      ['dvWallEngraved', 'the same wall carved with knotwork', "Anvilmoot's wall niche (amWallNiche)"],
+      ['dvPillar', 'a dwarf pillar, carved base and capital', 'pillar1 (a broken temple pillar)'],
+      ['dvStairDown', 'a stair cut down into the floor', "Anvilmoot's outdoor stair (amStair)"],
+      ['dvStairUp', 'a stair rising out of the floor', "Anvilmoot's outdoor stair (amStair)"],
+      ['dvDoor', 'a stone-framed iron-bound door standing open', 'nothing: the doorway is plain floor'],
+      ['dvDoorWood', 'a capwood plank door standing open', 'nothing: the doorway is plain floor']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Delve: ' + what,
+      file: 'sprites/ruins/tileset52_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'DelveMap.build in js/delve_map.js (ART / STONES)'
+    })),
+    ...[
+      ['dvBed', "a dwarf's box bed", 'the house bed (bed)'],
+      ['dvBunk', 'a row of stone bunks for the dormitory', 'bedrolls'],
+      ['dvTable', 'a stone table with stools', 'the round table (roundTable)'],
+      ['dvLongTable', 'a long feast table with benches', "Anvilmoot's feast table (amFeastTable)"],
+      ['dvMasonBench', "a mason's bench", 'masonBench'],
+      ['dvSawbench', "a carpenter's trestle", 'the workbench'],
+      ['dvStill', 'a copper brewing still', "the alchemist's alembic"],
+      ['dvHearth', 'a kitchen hearth with a pot', 'hearthPot'],
+      ['dvAnvil', 'a forge and anvil', 'the anvil'],
+      ['dvKegs', 'kegs on a stand', "Anvilmoot's ale barrels (amAleBarrels)"],
+      ['dvCot', 'an infirmary cot', 'cot'],
+      ['dvRack', 'a dwarf weapon rack', 'weaponRack'],
+      ['dvRuneAnvil', 'a rune anvil', 'anvilBlock'],
+      ['dvPlaque', 'the Wall of Remembrance plaque', "the Greatspine's warning stone (spWarnStone)"],
+      ['dvTimbercap', 'a clump of timbercaps', "Elfhome's toadstools (efToadstools2)"],
+      ['dvDeepcaps', 'a bed of deepcaps on soil (flat)', "Elfhome's toadstools (efToadstools1)"]
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Delve: ' + what,
+      file: 'sprites/ruins/tileset53_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'DelveMap.build in js/delve_map.js (ART / FURN)'
+    }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const found = {}; // url → true / false once probed
