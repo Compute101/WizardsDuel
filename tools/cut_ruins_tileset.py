@@ -1027,6 +1027,30 @@ RECTS35 = {
         'narrowsOffice': (1190, 247, 339, 578),
     }.items()
 }
+# 36: Gilden's props (the houses' banners, the palaces' railings and gates, the gnomes' kites and wind gauge, the
+#    mole's figurehead, the quintessence strongbox and its halberd stand, the Charter Board, the sailings slate, the
+#    well, an ore wagon; docs/art-prompts-archive.md)
+RECTS36 = {
+    k: _pad(r, 3)
+    for k, r in {
+        'bannerAshcombe': (23, 9, 108, 283),
+        'bannerVarenne': (146, 9, 111, 283),
+        'bannerQuarrender': (273, 9, 113, 283),
+        'bannerVellacourt': (398, 9, 103, 283),
+        'railing': (591, 11, 471, 246),
+        'railGate': (1142, 6, 483, 251),
+        'windKite': (25, 297, 317, 261),
+        'windKiteBlue': (361, 294, 328, 264),
+        'windGauge': (721, 268, 121, 290),
+        'moleFigurehead': (858, 263, 207, 290),
+        'quintBox': (1150, 347, 304, 211),
+        'halberdStand': (1470, 279, 186, 278),
+        'charterBoard': (27, 537, 498, 382),
+        'sailingsSlate': (559, 607, 198, 304),
+        'gdWell': (796, 556, 255, 362),
+        'oreWagon': (1143, 601, 504, 310),
+    }.items()
+}
 RECTS37 = {
     k: _pad(r, 4)
     for k, r in {
@@ -1247,10 +1271,12 @@ RECTS40 = {
 }
 
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern'}
+NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern', 'quintBox', 'oreWagon', 'charterBoard'}
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
-SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)]}
+SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)]}
+# near-black sides of a piece that run out to the background and get cleared with it: kept solid (sheet coords)
+SOLID = {'quintBox': [(1350, 392, 1384, 444)], 'oreWagon': [(1494, 709, 1534, 768)]}
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
 ERASE = {'armillary': [(150, 0, 372, 325)]}
 
@@ -1477,6 +1503,16 @@ SHEETS = {
         ground=set(),
         out='ruins35',
         key='35',
+        clean=True,
+        holes=40,
+    ),
+    '36': dict(
+        src='tileset36_source.png',
+        bg=(11, 12, 18),
+        rects=RECTS36,
+        ground=set(),
+        out='ruins36',
+        key='36',
         clean=True,
         holes=40,
     ),
@@ -1863,6 +1899,10 @@ def cut(sh, write=True):
             c = whole.crop((x, y, x + w, y + h))
         else:
             c = sheet.crop((x, y, x + w, y + h))
+        for sx0, sy0, sx1, sy1 in SOLID.get(k, []):
+            a = np.array(c)
+            a[sy0 - y : sy1 - y, sx0 - x : sx1 - x, 3] = 255
+            c = Image.fromarray(a, 'RGBA')
         for gx0, gy0, gx1, gy1 in SOFT_GLOW.get(k, []):
             a = np.array(c).astype(int)
             sub = a[max(0, gy0 - y) : max(0, gy1 - y), max(0, gx0 - x) : max(0, gx1 - x)]

@@ -405,7 +405,24 @@
     // Gilden's third pass (sheet 35)
     saltPurse: 0.38,
     charterhouse: 0.48,
-    narrowsOffice: 0.4
+    narrowsOffice: 0.4,
+    // Gilden's props (sheet 36): the railing's bars at a wizard's chest, the well's rim at the waist
+    bannerAshcombe: 0.42,
+    bannerVarenne: 0.42,
+    bannerQuarrender: 0.42,
+    bannerVellacourt: 0.42,
+    railing: 0.36,
+    railGate: 0.36,
+    windKite: 0.48,
+    windKiteBlue: 0.48,
+    windGauge: 0.4,
+    moleFigurehead: 0.4,
+    quintBox: 0.27,
+    halberdStand: 0.3,
+    charterBoard: 0.27,
+    sailingsSlate: 0.2,
+    gdWell: 0.24,
+    oreWagon: 0.25
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -460,6 +477,23 @@
     saltPurse: [{ w: 0.92, h: 0.3 }],
     charterhouse: [{ w: 0.92, h: 0.28 }],
     narrowsOffice: [{ w: 0.9, h: 0.3 }],
+    // Gilden's props (sheet 36)
+    bannerAshcombe: [{ w: 0.3, h: 10 }],
+    bannerVarenne: [{ w: 0.3, h: 10 }],
+    bannerQuarrender: [{ w: 0.3, h: 10 }],
+    bannerVellacourt: [{ w: 0.3, h: 10 }],
+    railing: [{ w: 1, h: 14 }],
+    railGate: [{ w: 1, h: 14 }],
+    windKite: [{ ox: 0.36, w: 0.4, h: 16 }], // its winch: the kite flies over your head
+    windKiteBlue: [{ ox: 0.31, w: 0.38, h: 16 }],
+    windGauge: [{ w: 0.5, h: 12 }],
+    moleFigurehead: [{ w: 0.88, h: 0.24 }],
+    quintBox: [{ w: 0.85, h: 0.35 }],
+    halberdStand: [{ w: 0.9, h: 14 }],
+    charterBoard: [{ w: 0.86, h: 18 }],
+    sailingsSlate: [{ w: 0.85, h: 12 }],
+    gdWell: [{ w: 0.95, h: 0.32 }],
+    oreWagon: [{ ox: 0.42, w: 0.78, h: 24 }],
     // Wrenford (sheets 37–38)
     wrLibrary: [{ w: 0.92, h: 0.3 }],
     wrChapel: [{ w: 0.9, h: 0.22 }],
@@ -1157,6 +1191,10 @@
       [0.27, 0.8],
       [0.78, 0.68],
       [0.53, 0.24]
+    ],
+    charterBoard: [
+      [0.06, 0.49, 'lamp'],
+      [0.94, 0.49, 'lamp']
     ],
     gdHouse1: [
       [0.25, 0.47],

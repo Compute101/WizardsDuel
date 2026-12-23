@@ -1221,3 +1221,34 @@ Plain flat pure green (#00FF00) background, nothing else in the picture, no text
 ground. No pure green on the figure (her herbs a muted olive). Portrait image, the figure about 768
 pixels tall.
 ```
+
+## Done in December 2026: Gilden's sheet 36
+
+In the game as `ruins36` (sizes in `KIND_SCALE`, placed by `tools/mapgen/gilden.js`).
+
+### Gilden, third pass: the props
+
+**Sheet 36, props** · attach `sprites/ruins/tileset33_source.png` and `tileset32_source.png`; save as `sprites/ruins/tileset36_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). A rich, well-kept merchant
+port: clean paint, gilt and brass, no moss, no ruin, no snow. Keep every piece in true proportion to
+the attached sheets' buildings and props. Loose separate pieces on a flat #101217 background, 16 px
+gaps between pieces, no labels, no grid lines, no dividers, no text, no shadows touching other
+pieces. The pieces: three silk banners on tall gilt-topped poles, about twice a door's height, one
+red with a gold flame over a hammer, one deep blue with a silver anchor, one violet with a gold
+winged scale; a fourth pole, bare, with a scrap of torn gold cloth and a coin mark half scraped off;
+a stretch of black wrought-iron railing with gilt spear-head finials on a low stone plinth, about
+chest high to a person, between two stone gate piers topped with urns, and a matching double gate;
+two gnome wind kites in brass and coloured silk flying from tether posts with winches, the kite high
+above the post; a brass wind gauge on a pole with spinning cups and a little propeller; a ship's
+figurehead (a crowned sea-queen) restored, painted and gilded, on a clean stone plinth with a brass
+plaque; an iron-bound strongbox sealed with three red wax seals on a handcart, about knee high, a
+glowing violet light through its keyhole, a halberd stand beside it; the Charter Board, a big notice
+board under its own small slate roof, covered in charters with red and blue seals, about a man's
+height; a slate on an easel listing sailings in chalk; a city well-head in pale stone with a gilt
+wrought-iron crown, a pulley and a brass cup on a chain, a little brass coin-box on its rim, the rim
+about waist high to a person; a heavy wagon of green-streaked copper ore with iron-tyred wheels,
+about a man's height.
+```
