@@ -1331,6 +1331,82 @@ RECTS40 = {
     }.items()
 }
 
+# the walkable Delve (js/delve_map.js): its stone (sheet 52, the user's), five rock faces a layer cut just inside
+# their rounded corners, square like the tile they fill, and kept opaque (OPAQUE) so a row of them joins, and its furniture (sheet 53)
+RECTS52 = {
+    'dvFace%s%d' % (stone, i + 1): (x + (w - n) // 2, y + 145 - n, n, n)
+    for stone, y, cols in (
+        ('Granite', 13, 0),
+        ('Quartz', 179, 0),
+        ('Living', 350, 0),
+        ('Basalt', 13, 1),
+        ('Hot', 179, 1),
+    )
+    for i, (x, w) in enumerate(
+        (
+            ((21, 157), (186, 150), (343, 150), (500, 151), (659, 151)),
+            ((862, 155), (1025, 150), (1184, 154), (1347, 150), (1506, 143)),
+        )[cols]
+    )
+    for n in (min(141, w - 8),)
+}
+OPAQUE = set(RECTS52)
+RECTS52.update(
+    {
+        k: _pad(r, 4)
+        for k, r in {
+            'dvWall': (897, 351, 236, 201),
+            'dvWallEngraved': (1177, 351, 240, 200),
+            'dvPillar': (1477, 340, 112, 222),
+            'dvStairDown': (41, 538, 393, 366),
+            'dvStairUp': (457, 524, 387, 374),
+            'dvDoor': (897, 583, 314, 317),
+            'dvDoorWood': (1281, 583, 313, 317),
+            'dvDoorSide': (897, 583, 164, 301),
+            'dvDoorWoodSide': (1281, 583, 164, 301),
+        }.items()
+    }
+)
+# solid pieces whose dark joints and insides are background-coloured: anything enclosed by their outline (small
+# gaps in it closed first) stays opaque
+OUTLINED = {'dvWall', 'dvWallEngraved', 'dvPillar', 'dvStairDown', 'dvStairUp', 'dvDoor', 'dvDoorWood', 'dvDoorSide'}
+OUTLINED |= {'dvDoorWoodSide', 'dvBunk', 'dvHearth', 'dvAnvil', 'dvPlaque'}
+# the doors, in px from their rect's corner. A doorway you walk through north–south is the arch with its opening
+# (OPENING) and step (STEP) cut out, so people show through it; one you walk through east–west has the same door
+# folded back against its north wall: the left post and the leaf alone (KEEP)
+OPENING = [(105, 66), (140, 60), (183, 60), (208, 70), (226, 88), (233, 105), (232, 238), (229, 245), (229, 281)]
+OPENING += [(163, 281), (163, 98), (155, 86), (140, 79)]
+STEP = [(75, 281), (80, 282), (160, 299), (164, 299), (164, 279), (247, 279), (250, 300), (262, 300)]
+STEP += [(262, 330), (58, 330), (58, 300), (74, 300)]
+CUT_OUT = {'dvDoor': [OPENING, STEP], 'dvDoorWood': [OPENING, STEP]}
+POST = [(0, 36), (60, 36), (72, 52), (76, 84), (76, 300), (0, 300)]
+LEAF = [(74, 82), (90, 64), (105, 64), (150, 79), (163, 96), (163, 299), (78, 281), (74, 281)]
+# walls made as tall as they're wide, to fill their tile: the top course again, laid flat above it and darker, as the
+# wall's top (its rows of the crop, 0 to this)
+CAPPED = {'dvWall': 24, 'dvWallEngraved': 24}
+KEEP = {'dvDoorSide': [POST, LEAF], 'dvDoorWoodSide': [POST, LEAF]}
+RECTS53 = {
+    k: _pad(r, 4)
+    for k, r in {
+        'dvBed': (24, 37, 255, 272),
+        'dvBunk': (287, 25, 593, 270),
+        'dvTable': (908, 75, 278, 202),
+        'dvLongTable': (1207, 17, 438, 286),
+        'dvMasonBench': (25, 362, 280, 215),
+        'dvSawbench': (331, 360, 294, 224),
+        'dvStill': (643, 326, 274, 261),
+        'dvHearth': (949, 331, 303, 257),
+        'dvAnvil': (1285, 329, 368, 282),
+        'dvKegs': (20, 662, 272, 207),
+        'dvCot': (323, 658, 197, 209),
+        'dvRack': (546, 639, 235, 228),
+        'dvRuneAnvil': (815, 714, 207, 153),
+        'dvPlaque': (1046, 603, 231, 282),
+        'dvTimbercap': (1312, 651, 163, 216),
+        'dvDeepcaps': (1474, 758, 178, 104),
+    }.items()
+}
+
 # ── sheet 50, from the user: two ships' decks from above for the Narrows' boardings (tools/mapgen/battle.js, bt_deck):
 #    the merchant's and the Varg raider's whole decks, laid as decals and walked on; and the loose pieces. What stands
 #    up on a deck is cut a second time on its own (MASK), so it can be drawn over whoever stands behind it ──
@@ -1371,7 +1447,7 @@ TURN = {'grapple1', 'grapple2', 'grapple3'}  # turned end for end: the hooks up,
 NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern', 'quintBox', 'oreWagon', 'charterBoard', 'deckMerchant', 'deckRaider'} | set(RECTS49)
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
-SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)]}
+SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)], 'dvLongTable': [(1380, 5, 1465, 78)], 'dvStairDown': [(186, 560, 220, 634), (120, 572, 146, 634)]}
 # near-black sides of a piece that run out to the background and get cleared with it: kept solid (sheet coords)
 SOLID = {
     'deckMerchant': [(320, 100, 920, 360)],
@@ -1678,6 +1754,26 @@ SHEETS = {
         ground=set(),
         out='ruins48',
         key='48',
+        clean=True,
+        holes=40,
+    ),
+    '52': dict(
+        src='tileset52_source.png',
+        bg=(9, 11, 16),
+        rects=RECTS52,
+        ground=OPAQUE,
+        out='ruins52',
+        key='52',
+        clean=True,
+        holes=40,
+    ),
+    '53': dict(
+        src='tileset53_source.png',
+        bg=(9, 11, 16),
+        rects=RECTS53,
+        ground=set(),
+        out='ruins53',
+        key='53',
         clean=True,
         holes=40,
     ),
@@ -2066,6 +2162,22 @@ def cut(sh, write=True):
             c = sink(c, WATERLINE[k], y)
         if k in DECK:
             c = unspeck(c, DECK[k], y)
+        if k in OUTLINED:
+            a = np.array(c)
+            solid = np.pad(a[..., 3] > 0, 12)
+            solid = ndimage.binary_fill_holes(ndimage.binary_closing(solid, iterations=8))[12:-12, 12:-12]
+            a[..., 3] = np.maximum(a[..., 3], np.where(solid, 255, 0) * (a[..., 3] == 0))
+            c = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        for polys, keep in ((CUT_OUT.get(k), False), (KEEP.get(k), True)):
+            if polys:  # (the rect is padded by 4)
+                mask = Image.new('L', c.size, 0)
+                for poly in polys:
+                    ImageDraw.Draw(mask).polygon([(px + 4, py + 4) for px, py in poly], fill=255)
+                a = np.array(c)
+                a[(np.array(mask) > 0) != keep, 3] = 0
+                c = Image.fromarray(a, 'RGBA')
+        if k in OPAQUE:
+            c = c.convert('RGB').convert('RGBA')
         if sh.get('clean'):
             c = drop_edge_scraps(c, 1.0 if sh['clean'] == 'strict' else 0.15)
         if k not in sh['ground']:
@@ -2073,6 +2185,14 @@ def cut(sh, write=True):
                 bx = c.getbbox()
                 print(k, (x + bx[0], y + bx[1], x + bx[2], y + bx[3]))
             c = c.crop(c.getbbox())
+            if k in CAPPED and c.size[0] > c.size[1]:
+                w0, h0 = c.size
+                cap = np.array(c.crop((0, 0, w0, CAPPED[k])).resize((w0, w0 - h0), Image.LANCZOS)).astype(float)
+                cap[..., :3] = np.clip(cap[..., :3] * 0.72, 0, 255)
+                tall = Image.new('RGBA', (w0, w0))
+                tall.paste(Image.fromarray(cap.astype(np.uint8), 'RGBA'), (0, 0))
+                tall.paste(c, (0, w0 - h0))
+                c = tall
             if sh.get('shrink'):
                 c = c.resize(
                     (round(c.size[0] * sh['shrink']), round(c.size[1] * sh['shrink'])), Image.LANCZOS

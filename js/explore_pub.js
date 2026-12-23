@@ -5,6 +5,7 @@
 // ExplorePub.play(api, {rules, stake, foeName}) → Promise<{won} | null (left before it started)>
 (function () {
   'use strict';
+  const dlg = Dialogue.book('winks-at-the-pub'); // the words: dialogue/winks-at-the-pub.md
 
   const esc = s =>
     String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -66,7 +67,7 @@
           // 1. pick a card
           const offer = shuffle(keys).slice(0, 4);
           box.innerHTML =
-            `<div class="st-card"><div class="st-title">Winks at ${esc(o.place || "the Wren's Nest")}</div>` +
+            `<div class="st-card"><div class="st-title">Winks at ${esc(o.place || dlg('play.the-wrens-nest'))}</div>` +
             `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one. ${Money.say(o.stake)} on it." (${up(TT.rulesName)} rules)</div>` +
             `<div class="pub-cards">` +
             offer
@@ -266,8 +267,8 @@
             const won = gs.over === 'p1',
               draw = !gs.over;
             box.innerHTML =
-              `<div class="st-card"><div class="st-title">${won ? 'You win!' : draw ? 'Time, gentlemen!' : esc(foeName) + ' wins'}</div>` +
-              `<div class="st-sub">${won ? esc(foeName) + ' pushes the coins across with a sigh. "Beginner\'s luck. Again sometime."' : draw ? 'The landlady calls time. Nobody wins; ' + esc(foeName) + ' keeps the stake, on principle.' : esc(foeName) + ' sweeps the counters back into the cup. "The thumb\'s still good."'}</div>` +
+              `<div class="st-card"><div class="st-title">${won ? 'You win!' : draw ? dlg('play.time-gentlemen') : esc(foeName) + ' wins'}</div>` +
+              `<div class="st-sub">${won ? dlg('play.pushes-the-coins-across-with', { foeName: esc(foeName) }) : draw ? dlg('play.the-landlady-calls-time-nobody', { foeName: esc(foeName) }) : dlg('play.sweeps-the-counters-back-into', { foeName: esc(foeName) })}</div>` +
               `<div class="st-foot"><button class="ex-btn pub-ok" type="button">Back to the bar</button></div></div>`;
             box.querySelector('.pub-ok').onclick = () => close({ won });
           }

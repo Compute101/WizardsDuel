@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('elfhome'); // the words: dialogue/elfhome.md
 
   // names from the old project's lists (Elders and Healers Welsh, Seers Manx, Talons Breton, Guild Irish);
   // none shares a name or near-spelling with the creator's (js/explore_hero.js NAMES)
@@ -198,21 +199,21 @@
   // ── the year, as Elfhome sees it ──
   function weekLine(S) {
     const F = FE();
-    return (
-      F.SEASONS[F.seasonOf(S.turn)] +
-      ', week ' +
-      F.weekOf(S.turn) +
-      ' of the year (' +
-      S.turn +
-      ' of ' +
-      F.YEAR +
-      ')'
-    );
+    return dlg('weekLine.week-of-the-year-of', {
+      seasons: F.SEASONS[F.seasonOf(S.turn)],
+      weekOf: F.weekOf(S.turn),
+      turn: S.turn,
+      year: F.YEAR
+    });
   }
   function treesLine(S) {
     const done = S.trees.filter(t => t.done && !t.dead).length,
       dead = S.trees.filter(t => t.dead).length;
-    return done + ' of ' + S.trees.length + ' ancient trees tended' + (dead ? ', ' + dead + ' lost' : '');
+    return dlg('treesLine.of-ancient-trees-tended', {
+      done,
+      trees_length: S.trees.length,
+      either: dead ? ', ' + dead + ' lost' : ''
+    });
   }
 
   function talk(n, api) {
@@ -221,25 +222,25 @@
       F = FE(),
       me = api.wizName();
     const say = (x, ch) => api.dialog(title(n), x, ch || []);
-    const watch = { label: '🗺 To the Watch Table', fn: () => api.openForest() };
+    const watch = { label: dlg('talk.to-the-watch-table'), fn: () => api.openForest() };
     switch (n.role) {
       case 'warden': {
         if (!S) {
-          say(
-            'A tall woman in bark-brown robes takes Mother Agathe\'s letter from your hand and reads it twice. "So Agathe sent me a wizard." Sylvara, the Warden of the Moriquende, looks you over. "Good. I asked for one. Orc bands from the Harrow are coming west for my game and my timber, and they will be in my wood by midsummer, and I can\'t watch for them: the four eldest trees must be tended before the year turns, or they die, and only I can tend them." She nods at the great table under the Heart Tree. "Keep Elfhome standing. Keep the wood in balance. And keep me alive while I walk. The Watch Table is yours."',
-            [{ label: "I'll keep the watch", fn: () => api.openForest() }, { label: 'Not yet' }]
-          );
+          say(dlg('talk.warden.a-tall-woman-in-bark'), [
+            { label: dlg('talk.warden.ill-keep-the-watch'), fn: () => api.openForest() },
+            { label: dlg('talk.warden.not-yet') }
+          ]);
           return;
         }
         if (S.over) {
           const E = F.ENDINGS[F.score(S).ending];
           say(
-            E.text + (S.over === 'fallen' ? ' "Come back in the spring. We\'ll build it again."' : ''),
+            E.text + (S.over === 'fallen' ? ' ' + dlg('talk.warden.come-back-in-the-spring') : ''),
             S.over !== 'fallen' && F.score(S).ending === 'song'
               ? []
               : [
-                  { label: 'Try another year', fn: () => api.openForest({ fresh: true }) },
-                  { label: 'Not now' }
+                  { label: dlg('talk.warden.try-another-year'), fn: () => api.openForest({ fresh: true }) },
+                  { label: dlg('talk.warden.not-now') }
                 ]
           );
           return;
@@ -247,88 +248,73 @@
         const s = sylOf(S);
         if (s.wounded)
           say(
-            'Sylvara is lying on a pallet in the Healing House doorway, a bandage round her ribs. "' +
-              (s.wounded > 1 ? s.wounded + ' more weeks, Essyllt says.' : 'Next week, Essyllt says.') +
-              ' The trees won\'t wait. Neither will I." ' +
-              treesLine(S) +
-              '.',
+            dlg('talk.warden.sylvara-is-lying-on-a', {
+              either:
+                s.wounded > 1
+                  ? dlg('talk.warden.more-weeks-essyllt-says', { wounded: s.wounded })
+                  : dlg('talk.warden.next-week-essyllt-says'),
+              treesLine: treesLine(S)
+            }),
             [watch]
           );
         else
           say(
-            'Sylvara is back between trees, washing the moss from her hands at the spring. "' +
-              treesLine(S) +
-              '. ' +
-              (S.trees.every(t => t.done || t.dead)
-                ? "That's all of them. Now we only have to hold."
-                : 'I go out again as soon as the way is clear.') +
-              ' Watch the road for me, ' +
-              me +
-              '."',
+            dlg('talk.warden.sylvara-is-back-between-trees', {
+              treesLine: treesLine(S),
+              either: S.trees.every(t => t.done || t.dead)
+                ? dlg('talk.warden.thats-all-of-them-now')
+                : dlg('talk.warden.i-go-out-again-as'),
+              me
+            }),
             [watch]
           );
         return;
       }
       case 'elf_elder': {
-        const intro =
-          'An old elf with a face like folded paper sits on the worn bench. "The Council of Elders. Six houses, one Elfhome. We don\'t expand, wizard: that\'s the first thing the young ones forget. We keep. The wood keeps us."';
+        const intro = dlg('talk.elf_elder.an-old-elf-with-a');
         if (!S || S.over) {
-          say(
-            intro +
-              ' "The goblins breed, the Varg eat goblins, the orcs eat everything. Keep each in check by the others and the wood will thank you."'
-          );
+          say(dlg('talk.elf_elder.the-goblins-breed-the-varg', { intro }));
           return;
         }
         const mood = F.mood(S);
-        const state =
-          weekLine(S) +
-          '. The wood is ' +
-          (mood === 'content'
-            ? 'content: the old trees will fight for us'
-            : mood === 'uneasy'
-              ? "uneasy: paths shift, and mist sits where it shouldn't"
-              : 'angry: our hunters come home empty') +
-          '. Food in the stores: ' +
-          Math.floor(S.food) +
-          '.';
+        const state = dlg('talk.elf_elder.the-wood-is-food-in', {
+          weekLine: weekLine(S),
+          either:
+            mood === 'content'
+              ? dlg('talk.elf_elder.content-the-old-trees-will')
+              : mood === 'uneasy'
+                ? dlg('talk.elf_elder.uneasy-paths-shift-and-mist')
+                : dlg('talk.elf_elder.angry-our-hunters-come-home'),
+          food: Math.floor(S.food)
+        });
         say(intro + ' "' + state + '"', [
-          { label: '🌿 Ask for counsel', fn: () => counsel(n, api, 0) },
+          { label: dlg('talk.elf_elder.ask-for-counsel'), fn: () => counsel(n, api, 0) },
           watch
         ]);
         return;
       }
       case 'elf_seer': {
-        const intro =
-          'A young elf with frost-pale hair and a lantern that burns blue. "We are the Seers. We can\'t watch the whole wood, nobody can. So we choose. Put a Seer up a sentry post and she sees a ring of hexes clearly and two dimly; on a hill, more. Old growth hides what\'s inside it from everyone outside."';
+        const intro = dlg('talk.elf_seer.a-young-elf-with-frost');
         if (!S || S.over) {
-          say(
-            intro +
-              ' "And listen. Smoke, drums, howling, birds starting up: the wood tells you what your eyes can\'t. Goblin shamans light false fires, though."'
-          );
+          say(dlg('talk.elf_seer.and-listen-smoke-drums-howling', { intro }));
           return;
         }
         const seers = S.elves.filter(e => e.role === 'seer' && !e.wounded).length;
         say(
-          intro +
-            ' "' +
-            seers +
-            ' of us on watch this week, and we see ' +
-            Math.round(F.coverage(S) * 100) +
-            '% of the wood clearly, ' +
-            Math.round(F.coverage(S, true) * 100) +
-            '% at all."',
+          dlg('talk.elf_seer.of-us-on-watch-this', {
+            intro,
+            seers,
+            coverage: Math.round(F.coverage(S) * 100),
+            coverage2: Math.round(F.coverage(S, true) * 100)
+          }),
           [watch]
         );
         return;
       }
       case 'elf_talon': {
-        const intro =
-          'A lean elf restringing a longbow, a row of notches on the door behind him. "Talons. We fight, we hunt, we hold the sentry posts: a Talon in a post shoots whatever walks past it at night. And we harry. An orc camp with Talons in the trees all round it doesn\'t sleep, and orcs who don\'t sleep move on."';
+        const intro = dlg('talk.elf_talon.a-lean-elf-restringing-a');
         if (!S || S.over) {
-          say(
-            intro +
-              ' "Watch for the drums. Ten orcs or more with a war-totem beat them, and three weeks later they march on Elfhome. Break the totem and the drums stop."'
-          );
+          say(dlg('talk.elf_talon.watch-for-the-drums-ten', { intro }));
           return;
         }
         const orcs = S.bands.filter(b => b.fac === 'orc' && b.n > 0),
@@ -339,27 +325,29 @@
           intro +
             ' "' +
             (march
-              ? "They're marching on us. Every bow to Elfhome."
+              ? dlg('talk.elf_talon.theyre-marching-on-us-every')
               : drums
-                ? 'War drums, somewhere. A Warhost is gathering. Find the totem.'
+                ? dlg('talk.elf_talon.war-drums-somewhere-a-warhost')
                 : orcs.length
                   ? seen.length
-                    ? seen.length + ' orc band' + (seen.length > 1 ? 's' : '') + ' in sight.'
-                    : "There are orcs in the wood. We just can't see them."
+                    ? dlg('talk.elf_talon.orc-band-in-sight', {
+                        seen_length: seen.length,
+                        s: seen.length > 1 ? dlg('talk.elf_talon.s') : ''
+                      })
+                    : dlg('talk.elf_talon.there-are-orcs-in-the')
                   : F.seasonOf(S.turn) === 0
-                    ? "No orcs yet. They'll come from the east by summer."
-                    : 'No orcs in the wood that we know of.') +
+                    ? dlg('talk.elf_talon.no-orcs-yet-theyll-come')
+                    : dlg('talk.elf_talon.no-orcs-in-the-wood')) +
             '"',
           [watch]
         );
         return;
       }
       case 'elf_healer': {
-        const intro =
-          'A calm elf with stained hands and a sprig of woundwort behind one ear. "The Healing House. Lie down, wizard. Everyone who walks through that door thinks they\'re fine."';
+        const intro = dlg('talk.elf_healer.a-calm-elf-with-stained');
         const ch = [
           {
-            label: '🛏 Sleep in the Healing House (' + api.hp() + ' → ' + api.maxHp() + ' HP)',
+            label: dlg('talk.elf_healer.sleep-in-the-healing-house', { hp: api.hp(), maxHp: api.maxHp() }),
             disabled:
               api.hp() >= api.maxHp() &&
               !woundsToMend(S) &&
@@ -380,63 +368,51 @@
             })
           );
         const hurt = S && !S.over ? S.elves.filter(e => e.wounded).length : 0;
-        say(intro + (hurt ? ' "' + hurt + ' in my beds this week. I\'m doing what I can."' : ''), ch);
+        say(intro + (hurt ? ' ' + dlg('talk.elf_healer.in-my-beds-this-week', { hurt }) : ''), ch);
         return;
       }
       case 'elf_guild': {
-        const intro =
-          'A broad elf in a leather apron with rope over both shoulders. "Guild. We build. A sentry post takes two weeks, and a Seer in it sees twice as far. A thorn hedge takes one, and anything that walks into it stops a week to cut its way out."';
+        const intro = dlg('talk.elf_guild.a-broad-elf-in-a');
         if (!S || S.over) {
-          say(
-            intro +
-              ' "Hills for the posts, if you can. And not where the orcs will chop the tree down under you."'
-          );
+          say(dlg('talk.elf_guild.hills-for-the-posts-if', { intro }));
           return;
         }
         const posts = Object.values(S.hexes).filter(h => h.talan && !h.build).length - 1,
           building = Object.values(S.hexes).filter(h => h.build > 0).length;
         say(
-          intro +
-            ' "' +
-            posts +
-            ' sentry post' +
-            (posts === 1 ? '' : 's') +
-            ' up in the wood' +
-            (building ? ', and ' + building + ' going up' : '') +
-            '."',
+          dlg('talk.elf_guild.sentry-post-up-in-the', {
+            intro,
+            posts,
+            s: posts === 1 ? '' : dlg('talk.elf_guild.s'),
+            either: building ? dlg('talk.elf_guild.and-going-up', { building }) : ''
+          }),
           [watch]
         );
         return;
       }
       case 'elf_charm': {
-        const intro =
-          'A young elf with antlers sewn onto his hood is feeding something you can\'t see under the cart. "Beast-speakers. I can walk a herd of deer a hex at a time, and sing a Varg pack quiet for a few weeks. The Varg belong here, wizard. They\'re the only thing keeping the goblins down."';
+        const intro = dlg('talk.elf_charm.a-young-elf-with-antlers');
         if (!S || S.over) {
-          say(
-            intro +
-              ' "Feed the Varg and they leave us be. Starve them, by hunting the deer out, and they come for us."'
-          );
+          say(dlg('talk.elf_charm.feed-the-varg-and-they', { intro }));
           return;
         }
         const game = F.gameTotal(S),
           packs = S.bands.filter(b => b.fac === 'varg' && b.n > 0),
           hungry = packs.filter(b => b.hunger >= 3 && !b.calm).length;
         say(
-          intro +
-            ' "' +
-            game +
-            ' deer in the wood, ' +
-            (game < F.BANDS.game[0]
-              ? 'too few: the Varg will go hungry'
-              : game > F.BANDS.game[1]
-                ? "too many: they're stripping the glades"
-                : 'about right') +
-            '. ' +
-            packs.length +
-            ' Varg pack' +
-            (packs.length === 1 ? '' : 's') +
-            (hungry ? ', ' + hungry + ' of them hungry' : '') +
-            '."',
+          dlg('talk.elf_charm.deer-in-the-wood-varg', {
+            intro,
+            game,
+            either:
+              game < F.BANDS.game[0]
+                ? dlg('talk.elf_charm.too-few-the-varg-will')
+                : game > F.BANDS.game[1]
+                  ? dlg('talk.elf_charm.too-many-theyre-stripping-the')
+                  : dlg('talk.elf_charm.about-right'),
+            packs_length: packs.length,
+            s: packs.length === 1 ? '' : dlg('talk.elf_charm.s'),
+            either2: hungry ? dlg('talk.elf_charm.of-them-hungry', { hungry }) : ''
+          }),
           [watch]
         );
         return;
@@ -463,16 +439,14 @@
     const all = F.counsel(S),
       page = all.slice(from, from + COUNSEL_PAGE);
     const open =
-      from === 0
-        ? 'Olwen spreads her thin hands on the bench as if it were the Watch Table. "Here is how the wood looks from where I sit."'
-        : '"There\'s more, if you\'ve the patience for an old woman."';
+      from === 0 ? dlg('counsel.olwen-spreads-her-thin-hands') : dlg('counsel.theres-more-if-youve-the');
     const body = page.map(a => (HOUSE_TAG[a.house] || '•') + ' ' + a.text).join('\n\n');
     const more = from + COUNSEL_PAGE < all.length;
-    const close = more ? '' : ' "That\'s all I have. The rest is yours to judge."';
+    const close = more ? '' : ' ' + dlg('counsel.thats-all-i-have-the');
     api.dialog(title(n), open + '\n\n' + body + (close ? '\n\n' + close.trim() : ''), [
-      ...(more ? [{ label: '📜 What else?', fn: () => counsel(n, api, from + COUNSEL_PAGE) }] : []),
-      { label: '🗺 To the Watch Table', fn: () => api.openForest() },
-      { label: 'Thank you' }
+      ...(more ? [{ label: dlg('counsel.what-else'), fn: () => counsel(n, api, from + COUNSEL_PAGE) }] : []),
+      { label: dlg('counsel.to-the-watch-table'), fn: () => api.openForest() },
+      { label: dlg('counsel.thank-you') }
     ]);
   }
 
@@ -486,7 +460,7 @@
     if (api.feedHorse) api.feedHorse();
     const t = api.sleep ? api.sleep('bed') : null;
     api.healFull(); // the healers make you whole, as Canon Marrow does: a plain night's sleep mends only a little
-    out.push('You sleep among the herbs and wake whole' + (t ? ' at ' + t : '') + '.');
+    out.push(dlg('rest.you-sleep-among-the-herbs', { either: t ? ' at ' + t : '' }));
     if (woundsToMend(S)) {
       S.healedWeek = S.turn;
       let k = 0;
@@ -495,11 +469,7 @@
           e.wounded = Math.max(1, e.wounded - HEAL_WEEKS);
           k++;
         }
-      out.push(
-        'Essyllt and her healers work through the night: ' +
-          k +
-          ' of the wounded will be back on their feet sooner.'
-      );
+      out.push(dlg('rest.essyllt-and-her-healers-work', { k }));
     }
     const me = S && S.elves.find(e => e.role === 'wizard');
     if (me && !me.wounded) {
@@ -514,23 +484,22 @@
     if (o.lore !== 'watchtable') return false;
     const L = api.lore(o.lore),
       S = yearOf(api);
-    if (!S)
-      api.dialog(
-        L[0],
-        L[1] + " Sylvara will want to give you the watch herself. She's by the Heart Tree.",
-        []
-      );
+    if (!S) api.dialog(L[0], dlg('inspect.sylvara-will-want-to-give', { l: L[1] }), []);
     else
       api.dialog(
         L[0],
-        L[1] + (S.over ? ' The year is done.' : ' ' + weekLine(S) + '; ' + treesLine(S) + '.'),
-        [{ label: '🗺 Take the watch', fn: () => api.openForest() }, { label: 'Not now' }]
+        L[1] +
+          (S.over ? ' ' + dlg('inspect.the-year-is-done') : ' ' + weekLine(S) + '; ' + treesLine(S) + '.'),
+        [
+          { label: dlg('inspect.take-the-watch'), fn: () => api.openForest() },
+          { label: dlg('inspect.not-now') }
+        ]
       );
     return true;
   }
   // arriving: Sylvara is waiting
   function onMap(api) {
-    if (api.mapId() === 'elfhome' && !yearOf(api)) api.toast('Sylvara is waiting for you by the Heart Tree.');
+    if (api.mapId() === 'elfhome' && !yearOf(api)) api.toast(dlg('onMap.sylvara-is-waiting-for-you'));
   }
 
   window.ExploreElfhome = { knows, title, sprite, face, talk, inspect, absent, prep, onMap, PEOPLE };

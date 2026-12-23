@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('explore'); // the words: dialogue/explore.md
 
   const P = window.ExplorePieces;
   const { T, PS } = P;
@@ -109,15 +110,7 @@
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
   const KID_BOXER_PAY = 3; // a few copper pennies for knocking one down
-  const KID_HELLO = [
-    'Hello there, little wizard!',
-    'What a fine staff you have!',
-    'Lovely day for a walk.',
-    'Mind how you go!',
-    'Ooh, a wizard! Can you do a spell?',
-    'Have you seen the river? It sparkles.',
-    'Good day to you!'
-  ];
+  const KID_HELLO = dlg.list('KID_HELLO.hello-there-little-wizard');
   function isKid() {
     const P = typeof Profiles !== 'undefined' ? Profiles : null; // a script-level const, not on window
     if (!P || !P.ageOf) return false;
@@ -309,12 +302,7 @@
   const DRESSING = { heal: 5, price: 4, n: 3 }; // HP; pennies each; sold in threes
   let dressed = {}; // your wizard: key → HP just after the last dressing (saved)
   const dressRoom = (hp, mx, mark) => Math.max(0, Math.min(DRESSING.heal, (mark == null ? mx : mark) - hp));
-  const GRUMBLE_DRESS = [
-    'Thessaly watches the knot tied. "Four pennies. It comes out of his wages."',
-    '"Try not to bleed on the good linen," Thessaly says. "I paid for that."',
-    'Brask and Oddny exchange a look. Thessaly is counting the pennies on her fingers.',
-    '"There," Thessaly says, not looking. "Now stand in front of things again."'
-  ];
+  const GRUMBLE_DRESS = dlg.list('GRUMBLE_DRESS.thessaly-watches-the-knot-tied');
   // who: -1 you, else an index into allies; gi: one of that ally's guards. Returns {hp, mx, mark} or null.
   function dressOf(w, gi) {
     if (w < 0) {
@@ -675,8 +663,8 @@
     if (!quiet)
       toast(
         al.at === homeHere()
-          ? al.name + ' stays here and waits for you.'
-          : al.name + ' heads off to wait for you at ' + HOMES[al.at].name + '.'
+          ? dlg('sendHome.stays-here-and-waits-for', { companion: al.name })
+          : dlg('sendHome.heads-off-to-wait-for', { companion: al.name, homes: HOMES[al.at].name })
       );
     placeWaiting();
   }
@@ -685,7 +673,7 @@
     waiting = waiting.filter(x => x !== al);
     delete al.at;
     allies.push(al);
-    toast(al.name + ' picks up their pack and falls in beside you.');
+    toast(dlg('bringAlong.picks-up-their-pack-and', { companion: al.name }));
     placeWaiting();
   }
   // the companions waiting where you stand, in person (npcs with `comp`)
@@ -725,13 +713,13 @@
         showDialog(
           al.name + ' · ' + regardWord(al.key),
           fillTalk(Talk.pick(Talk.SULK[al.key] || Talk.SULK.any), al.name),
-          giftChoices(al).concat([{ label: 'Leave them be' }])
+          giftChoices(al).concat([{ label: dlg('talkWaiting.leave-them-be') }])
         );
         return;
       }
       delete al.sulk;
       showDialog(al.name, fillTalk(Talk.BACK[al.key] || Talk.BACK.any, al.name), [
-        { label: 'Go on', fn: () => talkWaiting(n) }
+        { label: dlg('talkWaiting.go-on'), fn: () => talkWaiting(n) }
       ]);
       return;
     }
@@ -740,13 +728,12 @@
       if (!studyDone(al)) {
         showDialog(
           al.name,
-          al.name +
-            ' looks up from the work. "Not yet, ' +
-            yourName() +
-            '. I\'m not done." (' +
-            studyNote(al) +
-            '.)',
-          [{ label: 'Leave them to it' }]
+          dlg('talkWaiting.looks-up-from-the-work', {
+            companion: al.name,
+            yourName: yourName(),
+            studyNote: studyNote(al)
+          }),
+          [{ label: dlg('talkWaiting.leave-them-to-it') }]
         );
         return;
       }
@@ -757,9 +744,18 @@
       showDialog(
         al.name,
         drill
-          ? al.name + ' has drilled ' + what + ': ' + MASTERY[masteryLv(al, drill)] + ' now.'
-          : al.name + (taught ? ' has finished teaching ' : ' has learnt ') + what + '.',
-        [{ label: 'Go on', fn: () => talkWaiting(n) }]
+          ? dlg('talkWaiting.has-drilled-now', {
+              companion: al.name,
+              what,
+              mastery: MASTERY[masteryLv(al, drill)]
+            })
+          : al.name +
+              (taught
+                ? ' ' + dlg('talkWaiting.has-finished-teaching') + ' '
+                : ' ' + dlg('talkWaiting.has-learnt') + ' ') +
+              what +
+              '.',
+        [{ label: dlg('talkWaiting.go-on'), fn: () => talkWaiting(n) }]
       );
       return;
     }
@@ -769,7 +765,7 @@
     const ch = [];
     if (allies.length < MAX_ALLIES)
       ch.push({
-        label: 'Come with me',
+        label: dlg('talkWaiting.come-with-me'),
         fn: () => {
           bringAlong(al);
           renderSpill();
@@ -778,14 +774,14 @@
       });
     allies.filter(isCompanion).forEach(b =>
       ch.push({
-        label: 'Swap: ' + al.name + ' for ' + b.name,
+        label: dlg('talkWaiting.swap-for', { companion: al.name, b: b.name }),
         fn: () => {
           sendHome(b, true);
           bringAlong(al);
           toast(
             b.at === homeHere()
-              ? b.name + ' stays here to wait for you.'
-              : b.name + ' heads off to wait for you at ' + HOMES[b.at].name + '.'
+              ? dlg('talkWaiting.stays-here-to-wait-for', { b: b.name })
+              : dlg('talkWaiting.heads-off-to-wait-for', { b: b.name, homes: HOMES[b.at].name })
           );
           renderSpill();
           save();
@@ -793,9 +789,9 @@
       })
     );
     if (allies.length >= MAX_ALLIES && !allies.some(isCompanion))
-      ch.push({ label: 'Your party is full (let someone go first)', disabled: true });
+      ch.push({ label: dlg('talkWaiting.your-party-is-full-let'), disabled: true });
     if (homesOf(al).includes(waitAt(al))) drillChoices(al, waitAt(al)).forEach(c => ch.push(c)); // drill at home
-    ch.push({ label: 'Wait here for now' });
+    ch.push({ label: dlg('talkWaiting.wait-here-for-now') });
     showDialog(al.name, line, ch);
   }
   // a night's sleep: the Wounded are on their feet again, those waiting at a home too
@@ -817,7 +813,7 @@
     if (isCompanion(al) && allies.length >= MAX_ALLIES) {
       al.at = homeFor(al);
       waiting.push(al);
-      toast(al.name + ' will wait for you at ' + HOMES[al.at].name + '. Your party is full.');
+      toast(dlg('joinParty.will-wait-for-you-at', { companion: al.name, homes: HOMES[al.at].name }));
       placeWaiting();
     } else allies.push(al);
   }
@@ -1096,23 +1092,27 @@
       fn: () =>
         showDialog(
           al.name,
-          al.name +
-            ' would drill ' +
-            spellName(al, k) +
-            ' at ' +
-            HOMES[at].name +
-            ": three days there, and a few hours by your own clock. It costs no XP, and it's the only way to master a spell.",
-          [{ label: 'Go and drill it', fn: () => startDrill(al, k, at) }, { label: 'Not now' }]
+          dlg('drillChoices.would-drill-at-three-days', {
+            companion: al.name,
+            spellName: spellName(al, k),
+            homes: HOMES[at].name
+          }),
+          [
+            { label: dlg('drillChoices.go-and-drill-it'), fn: () => startDrill(al, k, at) },
+            { label: dlg('drillChoices.not-now') }
+          ]
         )
     });
     return [
       {
-        label: allies.includes(al) ? 'Go home and drill a spell…' : 'Drill a spell…',
+        label: allies.includes(al)
+          ? dlg('drillChoices.go-home-and-drill-a')
+          : dlg('drillChoices.drill-a-spell'),
         fn: () =>
           showDialog(
             al.name,
-            'What should ' + al.name + ' drill? (Drilled spells land more often; Mastered, more still.)',
-            ks.map(go).concat([{ label: 'Not now' }])
+            dlg('drillChoices.what-should-drill-drilled-spells', { companion: al.name }),
+            ks.map(go).concat([{ label: dlg('drillChoices.not-now') }])
           )
       }
     ];
@@ -1216,10 +1216,13 @@
       if (al.study && !al.study.told && studyDone(al)) {
         al.study.told = true;
         toast(
-          al.name +
-            (al.study.teach ? ' has finished teaching at ' : ' has finished studying at ') +
-            HOMES[al.at].name +
-            '. Go and fetch them.'
+          dlg('checkStudies.go-and-fetch-them', {
+            companion: al.name,
+            either: al.study.teach
+              ? dlg('checkStudies.has-finished-teaching-at')
+              : dlg('checkStudies.has-finished-studying-at'),
+            homes: HOMES[al.at].name
+          })
         );
       }
     });
@@ -1231,28 +1234,30 @@
     if (!nx) return [];
     const home = homesOf(al)[0],
       go = o => ({
-        label: 'Study ' + lessonName(al, o) + ' at ' + HOMES[home].name,
+        label: dlg('lessonChoices.study-at', { lessonName: lessonName(al, o), homes: HOMES[home].name }),
         fn: () =>
           showDialog(
             al.name,
-            al.name +
-              ' would go to ' +
-              HOMES[home].name +
-              ' to learn ' +
-              lessonName(al, o) +
-              " alone: a week there, and a day by your own clock too. You can't call them back before they're done.",
-            [{ label: 'Go and learn it', fn: () => startStudy(al, o, home) }, { label: 'Not now' }]
+            dlg('lessonChoices.would-go-to-to-learn', {
+              companion: al.name,
+              homes: HOMES[home].name,
+              lessonName: lessonName(al, o)
+            }),
+            [
+              { label: dlg('lessonChoices.go-and-learn-it'), fn: () => startStudy(al, o, home) },
+              { label: dlg('lessonChoices.not-now') }
+            ]
           )
       });
     if (nx.opts.length === 1) return [go(nx.opts[0])];
     return [
       {
-        label: 'Go and learn something new…',
+        label: dlg('lessonChoices.go-and-learn-something-new'),
         fn: () =>
           showDialog(
             al.name,
-            'What should ' + al.name + ' learn?',
-            nx.opts.map(go).concat([{ label: 'Not now' }])
+            dlg('lessonChoices.what-should-learn', { companion: al.name }),
+            nx.opts.map(go).concat([{ label: dlg('lessonChoices.not-now') }])
           )
       }
     ];
@@ -1299,29 +1304,34 @@
     if (!opts.length) return [];
     const home = homesOf(al)[0],
       go = ({ t, o }) => ({
-        label: t.name + ' teaches ' + lessonName(al, o) + (onPath(al, o) ? ' ★' : ''),
+        label: dlg('learnFromChoices.teaches', {
+          t: t.name,
+          lessonName: lessonName(al, o),
+          either: onPath(al, o) ? ' ★' : ''
+        }),
         fn: () =>
           showDialog(
             al.name,
-            t.name +
-              ' would go with ' +
-              al.name +
-              ' to ' +
-              HOMES[home].name +
-              ' and teach ' +
-              lessonName(al, o) +
-              ": a week there, and a day by your own clock too. Both leave the party till it's done, and you can't call them back early.",
-            [{ label: 'Go and learn it', fn: () => teachEachOther(al, t, o) }, { label: 'Not now' }]
+            dlg('learnFromChoices.would-go-with-to-and', {
+              t: t.name,
+              companion: al.name,
+              homes: HOMES[home].name,
+              lessonName: lessonName(al, o)
+            }),
+            [
+              { label: dlg('learnFromChoices.go-and-learn-it'), fn: () => teachEachOther(al, t, o) },
+              { label: dlg('learnFromChoices.not-now') }
+            ]
           )
       });
     return [
       {
-        label: 'Learn from a friend…',
+        label: dlg('learnFromChoices.learn-from-a-friend'),
         fn: () =>
           showDialog(
             al.name,
-            'Who should teach ' + al.name + ', and what? (★ is on their path.)',
-            opts.map(go).concat([{ label: 'Not now' }])
+            dlg('learnFromChoices.who-should-teach-and-what', { companion: al.name }),
+            opts.map(go).concat([{ label: dlg('learnFromChoices.not-now') }])
           )
       }
     ];
@@ -1402,11 +1412,11 @@
       toast(
         al.name +
           (d > 1
-            ? ' approves greatly.'
+            ? ' ' + dlg('approve.approves-greatly')
             : d > 0
               ? ' approves.'
               : d < -1
-                ? ' disapproves greatly.'
+                ? ' ' + dlg('approve.disapproves-greatly')
                 : ' disapproves.') +
           (line ? ' “' + fillTalk(line, al.name) + '”' : '')
       );
@@ -1419,12 +1429,14 @@
     al.sulk = true;
     sendHome(al, true);
     toast(
-      al.name +
-        ' leaves you for ' +
-        HOMES[al.at].name +
-        '. “' +
-        fillTalk((Talk.LEAVE[al.key] || 'I’m done.').replace(/\{name\}/g, yourName()), al.name) +
-        '”'
+      dlg('walkOut.leaves-you-for', {
+        companion: al.name,
+        homes: HOMES[al.at].name,
+        fillTalk: fillTalk(
+          (Talk.LEAVE[al.key] || dlg('walkOut.im-done')).replace(/\{name\}/g, yourName()),
+          al.name
+        )
+      })
     );
     placeWaiting();
   }
@@ -1459,7 +1471,7 @@
     showDialog(
       al.name + ' · ' + regardWord(al.key),
       fillTalk(Talk.pick(Talk.GIFTS[al.key].thanks), al.name),
-      [{ label: 'Walk on' }]
+      [{ label: dlg('giveGift.walk-on') }]
     );
     renderSpill();
     save();
@@ -1761,7 +1773,7 @@
       showDialog(
         al.name + ", Thessaly's bodyguard",
         Party.guardTalk(al.key, { name: yourName(), wages: guardWages() }),
-        [{ label: 'Walk on' }]
+        [{ label: dlg('talkAlly.walk-on') }]
       );
       return;
     }
@@ -1788,7 +1800,7 @@
       text,
       ch.concat(
         comp ? lessonChoices(al).concat(learnFromChoices(al), drillChoices(al, homesOf(al)[0])) : [],
-        [{ label: 'Walk on' }]
+        [{ label: dlg('talkAlly.walk-on') }]
       )
     );
   }
@@ -2400,37 +2412,41 @@
     parley = c;
     talkFocus = { x: c.x, y: c.y };
     sayFace = b.wizard ? faceSrc(b.wizard) : 'portraits/small/' + b.members[0] + '.jpg';
-    showDialog(b.leader + ', of ' + b.name, b.toll + '\n\nThe toll is ' + Money.say(toll) + '.', [
-      {
-        label: 'Pay ' + Money.say(toll),
-        disabled: purse < toll,
-        fn: () => {
-          parley = null;
-          st.robbed = false;
-          purse -= toll;
-          st.purse += toll;
-          st.tollUntil = Date.now() + B.tollMs;
-          toast('They step aside. "Pleasure doing business."');
+    showDialog(
+      b.leader + ', of ' + b.name,
+      dlg('meetBand.the-toll-is', { toll: b.toll, toll2: Money.say(toll) }),
+      [
+        {
+          label: dlg('meetBand.pay', { toll: Money.say(toll) }),
+          disabled: purse < toll,
+          fn: () => {
+            parley = null;
+            st.robbed = false;
+            purse -= toll;
+            st.purse += toll;
+            st.tollUntil = Date.now() + B.tollMs;
+            toast(dlg('meetBand.they-step-aside-pleasure-doing'));
+          }
+        },
+        {
+          label: dlg('meetBand.pay-in-spill', { inSpill }),
+          disabled: spillHave < inSpill,
+          fn: () => {
+            parley = null;
+            payInSpill(inSpill, st);
+            st.tollUntil = Date.now() + B.tollMs;
+            toast(dlg('meetBand.they-weigh-the-crystals-and'));
+          }
+        },
+        {
+          label: dlg('meetBand.fight'),
+          fn: () => {
+            parley = null;
+            bandFight(c);
+          }
         }
-      },
-      {
-        label: 'Pay in spill (' + inSpill + ')',
-        disabled: spillHave < inSpill,
-        fn: () => {
-          parley = null;
-          payInSpill(inSpill, st);
-          st.tollUntil = Date.now() + B.tollMs;
-          toast('They weigh the crystals and wave you on.');
-        }
-      },
-      {
-        label: 'Fight',
-        fn: () => {
-          parley = null;
-          bandFight(c);
-        }
-      }
-    ]);
+      ]
+    );
   }
   function payInSpill(n, st) {
     // the commonest first
@@ -2553,7 +2569,7 @@
   const STROLL_SPRITES = ['man_1', 'man_2', 'man_3', 'man_4', 'woman_1', 'woman_2', 'woman_3', 'woman_4'].map(
     k => 'sprites/folk/peasant_' + k + '.png'
   );
-  const GREET = ['Morning!', 'Good day.', 'Afternoon.', 'Lovely day.', 'Mind your step.']; // a map's own `greet` lines replace these
+  const GREET = dlg.list('GREET.morning'); // a map's own `greet` lines replace these
   // Who walks a map: the peasants, unless its stroll.folk names a crowd here. Each person is a placeholder
   // (js/placeholders.js) that uses its real art once it's drawn; till then a stand-in sprite, or (`paint`)
   // a figure painted from the hero creator's bases of that sex (ExploreHero), so the crowd isn't all twins.
@@ -5723,17 +5739,15 @@
   }
   function talkTo(n) {
     if (isKid() && /^bdg_/.test(n.role)) {
-      showDialog(
-        npcTitle(n),
-        'The big badger snuffles your hand, sneezes, and goes back to looking for worms.',
-        [{ label: '👋 Bye, badger!' }]
-      );
+      showDialog(npcTitle(n), dlg('talkTo.the-big-badger-snuffles-your'), [
+        { label: dlg('talkTo.bye-badger') }
+      ]);
       return;
     }
     if (isKid() && window.ExploreRoad && ExploreRoad.kidTalk && ExploreRoad.kidTalk(n, folkApi)) return; // the inns' junior games
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
-        { label: '👋 Bye!' }
+        { label: dlg('talkTo.bye') }
       ]);
       return;
     }
@@ -5756,23 +5770,24 @@
       if (ev.mode === 'join') {
         showDialog(
           ev.name + ', wounded',
-          ev.name +
-            ' is propped against the wall, a leg bound with a torn sleeve. "Don\'t. I\'m done fighting. My crew left me." A pause. "Take me with you? I can still ' +
-            (ev.key === 'archer' ? 'draw a bow' : 'swing a sword') +
-            '."',
+          dlg('talkTo.wounded.is-propped-against-the-wall', {
+            ev: ev.name,
+            either:
+              ev.key === 'archer' ? dlg('talkTo.wounded.draw-a-bow') : dlg('talkTo.wounded.swing-a-sword')
+          }),
           [
             {
-              label: 'Take ' + ev.name + ' with you',
+              label: dlg('talkTo.wounded.take-with-you', { ev: ev.name }),
               disabled: allies.length >= MAX_ALLIES,
               fn: () => {
                 allies.push({ key: ev.key, level: 0, name: ev.name, hp: null });
                 st.done = true;
                 n.gone = true;
-                toast(ev.name + ' limps after you. (Allies fight beside you when there is room.)');
+                toast(dlg('talkTo.wounded.limps-after-you-allies-fight', { ev: ev.name }));
               }
             },
             {
-              label: 'Leave them some bread',
+              label: dlg('talkTo.wounded.leave-them-some-bread'),
               fn: () => {
                 st.done = true;
               }
@@ -5784,80 +5799,61 @@
         showDialog(
           ev.name + ', wounded',
           promised
-            ? '"You\'ll tell Marda? At the Gleaners\' Rest, inside the Wardgate. Please."'
-            : ev.name +
-                " cannot stand. \"There's a safe house in Cindergate, the Gleaners' Rest. Tell old Marda where I am. She'll send someone. She always sends someone.\"",
+            ? dlg('talkTo.wounded.youll-tell-marda-at-the')
+            : dlg('talkTo.wounded.cannot-stand-theres-a-safe', { ev: ev.name }),
           promised
             ? []
             : [
                 {
-                  label: "I'll tell her",
+                  label: dlg('talkTo.wounded.ill-tell-her'),
                   fn: () => {
                     rescues.push({ name: ev.name, room: MAP.id, where: roomSpec && roomSpec.outside.map });
-                    toast("Find Marda at the Gleaners' Rest, in Cindergate.");
+                    toast(dlg('talkTo.wounded.find-marda-at-the-gleaners'));
                   }
                 },
-                { label: 'Not my problem' }
+                { label: dlg('talkTo.wounded.not-my-problem') }
               ]
         );
       }
       return;
     }
     if (n.role === 'wenna') {
-      showDialog(
-        'Wenna the Baker',
-        'A round woman of ember-light, kneading dough that glows. "Customers! Nobody comes any more but the gleaners, and they never pay." She doesn\'t seem to know what she is. "Bring me two of the little orange stones and you shall have a loaf, still warm."',
-        [
-          {
-            label: 'Trade 2 cinderglass for a loaf (+20 HP)',
-            disabled: (spill.fire || 0) < 2,
-            fn: () => {
-              spill.fire -= 2;
-              heal(wizKeys[wizIdx], 20);
-              toast('The bread is hot enough to burn. It is the best thing you have ever eaten.');
-            }
-          },
-          {
-            label: 'Ask about the city',
-            fn: () =>
-              showDialog(
-                'Wenna the Baker',
-                '"The Collegium bought forty loaves every Thursday. Then one Thursday the sky went white, and now it is always Thursday." She smiles. "Isn\'t that nice?"',
-                []
-              )
+      showDialog('Wenna the Baker', dlg('talkTo.wenna.a-round-woman-of-ember'), [
+        {
+          label: dlg('talkTo.wenna.trade-2-cinderglass-for-a'),
+          disabled: (spill.fire || 0) < 2,
+          fn: () => {
+            spill.fire -= 2;
+            heal(wizKeys[wizIdx], 20);
+            toast(dlg('talkTo.wenna.the-bread-is-hot-enough'));
           }
-        ]
-      );
+        },
+        {
+          label: dlg('talkTo.wenna.ask-about-the-city'),
+          fn: () => showDialog('Wenna the Baker', dlg('talkTo.wenna.the-collegium-bought-forty-loaves'), [])
+        }
+      ]);
       return;
     }
     if (n.role === 'lamplighter') {
-      showDialog(
-        'The Lamplighter',
-        'A tall, gentle figure of soft golden light, his pole still in his hand. "Every lamp in the city, every night. Somebody has to." He tips his hat. "The dark ones will trade for nightglass, if you have it. I will trade you light."',
-        [
-          {
-            label: 'Trade 2 nightglass for a potion',
-            disabled: (spill.dark || 0) < 2,
-            fn: () => {
-              spill.dark -= 2;
-              addItem('potion');
-              toast('He pours a little of his own light into a bottle.');
-            }
-          },
-          {
-            label: "Ask about Hollowmere's lanterns",
-            fn: () =>
-              showDialog(
-                'The Lamplighter',
-                '"Hollowmere? I walk out there some nights. Old habits. They never see me, but the lamps get lit." He looks pleased. "Somebody has to."',
-                []
-              )
-          },
-          // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
-          ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
-          ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
-        ]
-      );
+      showDialog('The Lamplighter', dlg('talkTo.lamplighter.a-tall-gentle-figure-of'), [
+        {
+          label: dlg('talkTo.lamplighter.trade-2-nightglass-for-a'),
+          disabled: (spill.dark || 0) < 2,
+          fn: () => {
+            spill.dark -= 2;
+            addItem('potion');
+            toast(dlg('talkTo.lamplighter.he-pours-a-little-of'));
+          }
+        },
+        {
+          label: dlg('talkTo.lamplighter.ask-about-hollowmeres-lanterns'),
+          fn: () => showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), [])
+        },
+        // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
+        ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
+        ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
+      ]);
       return;
     }
   }
@@ -5926,8 +5922,15 @@
     if (n.asleep) {
       // lying down along the bed, head to one side (the bed's base is just behind them, so they draw over it)
       ctx.filter = 'brightness(0.8)';
-      ctx.translate(h / 2, -64);
-      ctx.rotate(-Math.PI / 2);
+      const bk = n.dw && n.dw.bedKind; // the Delve's own beds: a box bed lies aslant, a bunk has shelves
+      if (bk === 'dvBed') {
+        if (n.face < 0) ctx.scale(-1, 1); // the bed isn't mirrored, so neither is who's in it
+        ctx.translate(15, -70);
+        ctx.rotate(-Math.PI / 2 + 0.62);
+      } else {
+        ctx.translate(h / 2, bk === 'dvBunk' ? -70 : -64);
+        ctx.rotate(-Math.PI / 2);
+      }
       ctx.translate(0, w / 2);
     }
     if (n.role === 'wounded') {
@@ -10429,6 +10432,8 @@
     'ruins39',
     'ruins41',
     'ruins48',
+    'ruins52',
+    'ruins53',
     'ruins49',
     'ruins36',
     'ruins50'
@@ -10805,7 +10810,8 @@
           .catch(() => {});
       });
   }
-  window.addEventListener('DOMContentLoaded', () => {
+  // the page may be ready before this script is: it waits for the dialogue files (js/dialogue.js)
+  const wireTitle = () => {
     const b = document.getElementById('btn-explore');
     if (b) b.addEventListener('click', () => open());
     const fbb = document.getElementById('btn-field-battle');
@@ -10843,7 +10849,9 @@
     const sp = document.getElementById('btn-splash-play');
     if (sp) sp.addEventListener('click', playTheme);
     titleMusic();
-  });
+  };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireTitle);
+  else queueMicrotask(wireTitle); // once this script has finished
   window.Explore = {
     open,
     close,

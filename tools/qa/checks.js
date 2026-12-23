@@ -7,14 +7,15 @@
 //                                    # origin/main) has a higher ?v= in index.html
 //
 // It checks: no merge conflict markers; every JS, JSON and Python file parses; every file index.html names is
-// there; every character's and fighter's art is there; the maps match their generators; and every piece on a map
-// is in a tileset the game loads. Exits 1 if anything fails, listing it all.
+// there; the dialogue files match the scripts; every character's and fighter's art is there; the maps match
+// their generators; and every piece on a map is in a tileset the game loads. Exits 1 if anything fails, listing
+// it all.
 'use strict';
 const fs = require('fs'),
   os = require('os'),
   path = require('path'),
   vm = require('vm');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const base = process.argv[2];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -87,8 +88,8 @@ check('Python parses', () => {
   return out.split('\n').filter(Boolean);
 });
 
-// {file: version} for every local script and stylesheet an index.html loads
-const TAG = /<(?:script|link)\b[^>]*?\b(?:src|href)="([^"?:]+\.(?:js|css))(?:\?v=([\d.]+))?"/g;
+// {file: version} for every local script and stylesheet index.html loads, by a tag or in its Dialogue.then list
+const TAG = /["']([\w./-]+\.(?:js|css))(?:\?v=([\d.]+))?["']/g;
 const versions = html =>
   Object.fromEntries([...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(TAG)].map(m => [m[1], m[2]]));
 const now = versions(read('index.html'));
@@ -114,6 +115,11 @@ if (base)
       .filter(f => now[f] && was[f] && !higher(now[f], was[f]))
       .map(f => `${f} changed: raise its ?v= in index.html above ${was[f]} (it's ${now[f]})`);
   });
+
+check('dialogue files match the scripts (tools/dialogue_check.js)', () => {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/dialogue_check.js')], { encoding: 'utf8' });
+  return r.status === 0 ? [] : (r.stdout + r.stderr).split('\n').filter(Boolean);
+});
 
 check("every character's and fighter's art is there", () => {
   const bad = [];

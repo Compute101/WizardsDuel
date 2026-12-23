@@ -7,6 +7,7 @@
 // file moves them and gives them a line from the Ledger: their newest grudge, else something of their trade.
 (function (root) {
   'use strict';
+  const dlg = Dialogue.book('delve-crew'); // the words: dialogue/delve-crew.md
   const DT = 128; // a Delve tile in world px (DelveMap.TILE × 64)
   const SHIFT = { start: 6 * 60, end: 22 * 60 }; // the day shift, in minutes since midnight
   const SPEED = [34, 46];
@@ -27,59 +28,28 @@
     carpenter: 'Carpenter'
   };
   const SAY = {
-    miner: [
-      'Good seam today. You can hear it, if you listen: hollow rock rings.',
-      'Durin says dig to the deep spot. The deep spot says nothing. I dig.',
-      'Mind your head. And your feet. And the roof, mostly the roof.'
-    ],
-    mason: [
-      'A wall is a promise to the roof. Break it and the roof remembers.',
-      'Every block in this hall I cut myself. Every one. Count them if you like.',
-      'The Mason’s Eye sees crooked from a mile off. So do I.'
-    ],
-    farmer: [
-      'Deepcaps want dark, damp and patience. Two out of three’s easy down here.',
-      'Don’t step on the rows. They bruise.'
-    ],
-    brewer: [
-      'Barley, water, time. And a word over the still, but I won’t tell you which.',
-      'A hold runs on ale. Ask anyone. Ask them after a dry day.'
-    ],
-    smith: [
-      'Bronze for picks, iron for hammers. Gold for nothing useful.',
-      'Hear that ring? Good steel. Well, bronze.'
-    ],
-    keeper: ['First pint’s on the Ledger. Second’s on you.', 'Keep your elbows off my bar. I polished that.'],
-    soldier: [
-      'The Thane sent us to keep the stone off the miners. The stone has opinions.',
-      'Something moves in raw rock down there. We wait for it at the worked walls.'
-    ],
-    bonesetter: [
-      'Lie still. Everyone says it doesn’t hurt till I touch it.',
-      'Half my work is hard rock and soft heads.'
-    ],
-    runesmith: ['Silver remembers a rune longer than iron does.', 'Don’t read them aloud. Please.'],
-    engraver: [
-      'Every wall wants a story. This one’s about the day the roof didn’t come down.',
-      'Hold the lamp lower. There: see the knot run under itself?'
-    ],
-    carpenter: ['Capwood’s soft till it dries, then it’s like bone.']
+    miner: dlg.list('SAY.miner'),
+    mason: dlg.list('SAY.mason'),
+    farmer: dlg.list('SAY.farmer'),
+    brewer: dlg.list('SAY.brewer'),
+    smith: dlg.list('SAY.smith'),
+    keeper: dlg.list('SAY.keeper'),
+    soldier: dlg.list('SAY.soldier'),
+    bonesetter: dlg.list('SAY.bonesetter'),
+    runesmith: dlg.list('SAY.runesmith'),
+    engraver: dlg.list('SAY.engraver'),
+    carpenter: dlg.list('SAY.carpenter')
   };
   const GRUDGE = {
-    'Went hungry': 'Went hungry once, down here. It’s in the Ledger. It stays in the Ledger.',
-    'Not a drop of ale in the hold':
-      'Not a drop of ale in the hold, one day. A whole day. The Ledger has it.',
-    'Slept on the cold floor': 'Slept on the cold floor, I did. My back still tells me so.',
-    'Ate off the floor like a goblin': 'Ate off the floor like a goblin, once. Never again.',
-    'The roof came down': 'The roof came down. We dug them out, what there was.',
-    'Saw Durin struck down': 'Saw Durin struck down by the stone. He got up. Some don’t.',
-    'Nursed a wound with nobody to tend it': 'Nursed a wound with nobody to tend it. Wrote it down myself.'
+    'Went hungry': dlg('GRUDGE.Went_hungry'),
+    'Not a drop of ale in the hold': dlg('GRUDGE.Not_a_drop_of_ale_in_the_hold'),
+    'Slept on the cold floor': dlg('GRUDGE.Slept_on_the_cold_floor'),
+    'Ate off the floor like a goblin': dlg('GRUDGE.Ate_off_the_floor_like_a_goblin'),
+    'The roof came down': dlg('GRUDGE.The_roof_came_down'),
+    'Saw Durin struck down': dlg('GRUDGE.Saw_Durin_struck_down'),
+    'Nursed a wound with nobody to tend it': dlg('GRUDGE.Nursed_a_wound_with_nobody_to_tend_it')
   };
-  const ASLEEP = [
-    'Snores.',
-    'Mumbles something about the roof, and rolls over.',
-    'Sleeps the sleep of the honest dwarf.'
-  ];
+  const ASLEEP = dlg.list('ASLEEP.snores');
 
   const hash = s => {
     let h = 0;
@@ -277,8 +247,8 @@
     const g = d.grudges.length && d.grudges[(h >> 3) % d.grudges.length];
     if (g && h % 2) {
       if (GRUDGE[g]) return GRUDGE[g];
-      if (/^Mourning /.test(g)) return 'I still think of ' + g.slice(9) + '. Their name’s on the Wall.';
-      return g + '. It’s in the Ledger.';
+      if (/^Mourning /.test(g)) return dlg('line.i-still-think-of-their', { g: g.slice(9) });
+      return dlg('line.its-in-the-ledger', { g });
     }
     const L = SAY[d.trade] || SAY.miner;
     return L[h % L.length];
@@ -287,7 +257,7 @@
     n.talking = true;
     n.moving = false;
     api.showDialog(title(n), line(n), [
-      { label: n.asleep ? '🤫 Let them sleep' : '👋 Good day', fn: () => (n.talking = false) }
+      { label: n.asleep ? dlg('talk.let-them-sleep') : dlg('talk.good-day'), fn: () => (n.talking = false) }
     ]);
     setTimeout(() => (n.talking = false), 15000);
   }
