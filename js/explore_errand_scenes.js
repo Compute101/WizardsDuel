@@ -644,7 +644,12 @@
         ]
       }[el];
       if (!fx) return null;
-      return [['bars', 1], ['cam', mx, my - 40, Math.max(0.9, Math.min(1.6, 260 / (Math.hypot(d.x - h.x, d.y - h.y) || 1))), 1], ...fx, ['wait', 2.2]];
+      return [
+        ['bars', 1],
+        ['cam', mx, my - 40, Math.max(0.9, Math.min(1.6, 260 / (Math.hypot(d.x - h.x, d.y - h.y) || 1))), 1],
+        ...fx,
+        ['wait', 2.2]
+      ];
     });
   }
 

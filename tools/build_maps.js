@@ -5,6 +5,7 @@
 //
 //   node tools/build_maps.js            # every map
 //   node tools/build_maps.js hollowmere # just one
+// MAPS_OUT=<folder> writes them there instead (tools/qa/checks.js compares them with maps/).
 'use strict';
 const fs = require('fs'),
   path = require('path');
@@ -59,11 +60,12 @@ const GENERATORS = {
   )
 };
 const only = process.argv[2];
-fs.mkdirSync(path.join(ROOT, 'maps'), { recursive: true });
+const OUT_DIR = process.env.MAPS_OUT || path.join(ROOT, 'maps');
+fs.mkdirSync(OUT_DIR, { recursive: true });
 for (const [id, gen] of Object.entries(GENERATORS)) {
   if (only && only !== id) continue;
   const map = gen(rects).toJSON();
-  const out = path.join(ROOT, 'maps', id + '.json');
+  const out = path.join(OUT_DIR, id + '.json');
   // one object per line keeps diffs readable
   const txt = JSON.stringify(Object.assign({}, map, { objects: '@@OBJ@@', ground: '@@GROUND@@' }), null, 1)
     .replace('"@@GROUND@@"', '[\n' + map.ground.map(r => '  ' + JSON.stringify(r)).join(',\n') + '\n ]')

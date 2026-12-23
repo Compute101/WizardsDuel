@@ -1,0 +1,60 @@
+# Checks on every pull request, and on main after a merge (CLAUDE.md, "Checks on every pull request").
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: Fast checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          # a pull request is checked as merged into its base, which is then HEAD^1
+          fetch-depth: 2
+          # the art's source pictures (500 MB and more) aren't part of the game: leave them out
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !source/
+            !*_source.png
+            !/portraits/*.png
+            /sprites/folk/source/old_witch.png
+      - name: Files, maps and version numbers
+        run: node tools/qa/checks.js HEAD^1
+      - name: Formatting (Prettier)
+        if: ${{ !cancelled() }}
+        run: npx -y prettier@3.8.1 --check "js/**/*.js" "css/**/*.css" "tools/**/*.js"
+
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - name: Install Playwright's browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Start the game and play the first minutes
+        run: node tools/qa/smoke.js
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          QA_OUT: ${{ runner.temp }}/qa
+      - name: Keep the screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test
+          path: ${{ runner.temp }}/qa
+          retention-days: 7
