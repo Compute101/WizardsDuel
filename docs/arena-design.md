@@ -124,7 +124,9 @@ in `js/explore.js`, home `HOMES.pit`, the Red Wallow's Sand Gate), a fighter (`b
 3 wins) who never dies (struck down, Wounded till a night's sleep) and grows by wins like the Mainland's
 companions. His figure leaves the gate while he's yours (`ExplorePit.absent`); sent home he waits on the sand.
 Lines, waiting lines, tastes (likes a fair fight and mercy: `crew`, `mercy` up, `zeal` down), gifts (ale, fire
-spill), reactions and walking out are in `js/explore_party.js` / `js/companion_talk.js`; no banter threads yet.
+spill), reactions and walking out are in `js/explore_party.js` / `js/companion_talk.js`. **Banter** (`BANTER`
+there): three exchanges each with Sylvara and Durin, two with Wil / Nell, Thessaly and the Spirit-Speaker (the
+Urth pushed the Xangar to the Mire), one each with Brask, Oddny and every other Mainland companion.
 
 Not yet: the pit on the world map (the Mainland isn't reachable from Albra),
 bouts on the battlescape (`bt_pit`), its own music (the tavern jigs stand in).

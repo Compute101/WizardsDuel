@@ -924,6 +924,254 @@
         ['frederick', 'Everything is someone’s until someone else takes it.'],
         ['fl_corra', 'Then come down and try. The mountain likes visitors. It keeps them.']
       ]
+    },
+    // ── the Red Tusk (the Xangar pit's champion, js/explore_pit.js) and everyone else ──
+    // Sylvara: he wants a fight, she wants him to be quiet in her wood
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      lines: [
+        ['red_tusk', 'Elf! How old are you?'],
+        ['sylvara', 'Older than your grandmother’s grandmother, Haxx.'],
+        ['red_tusk', 'Ha! Then you have seen many good fights.'],
+        ['sylvara', 'I have seen many fights. Very few of them were good.'],
+        ['red_tusk', 'You were watching the wrong ones.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', 'Your vines held that one still for me. A fine trick. Not fair, but fine.'],
+        ['sylvara', 'It was not a trick. It was mercy. You would have taken his head.'],
+        ['red_tusk', 'I would have taken his axe and bought him a drink.'],
+        ['sylvara', '…Then perhaps I misjudged you.'],
+        ['red_tusk', 'Everybody does! It is my best weapon.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      when: { night: true },
+      lines: [
+        ['sylvara', 'You are humming.'],
+        ['red_tusk', 'A Xangar song. For the ones who did not get up from the sand.'],
+        ['sylvara', 'I did not think the Wallow mourned.'],
+        [
+          'red_tusk',
+          'We mourn loudest of all. That is why we fight in front of a crowd. Someone must remember.'
+        ]
+      ]
+    },
+    // Durin: two brawlers who'd rather arm-wrestle than talk
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      lines: [
+        ['red_tusk', 'Dwarf. That pauldron I wear came off one of yours.'],
+        ['durin', 'I’d noticed. Clan Coldforge work. Poor riveting.'],
+        ['red_tusk', 'He said the same, while I was taking it.'],
+        ['durin', 'Did he live?'],
+        ['red_tusk', 'Of course he lived! He bought the first round.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      when: { place: ['tavern', 'road'] },
+      lines: [
+        ['red_tusk', 'Arm-wrestle. Now. The loser pays.'],
+        ['durin', 'Your arm’s the length of my leg.'],
+        ['red_tusk', 'Then use your leg.'],
+        ['durin', '…Fine. And when I win, you never mention my height again.'],
+        ['red_tusk', 'Agreed, little one.'],
+        ['durin', 'That’s it. Table. Now.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      when: { after: 'fight' },
+      lines: [
+        ['durin', 'You charged straight past me.'],
+        ['red_tusk', 'You were slow.'],
+        ['durin', 'I was holding the line. That’s what a line is for.'],
+        ['red_tusk', 'A line is something you stand behind while I win. You did it very well.'],
+        ['durin', 'Was that… a compliment?'],
+        ['red_tusk', 'Do not let it go to your beard.']
+      ]
+    },
+    // Wil / Nell: wants to learn to brawl; he wants to learn a spell
+    {
+      a: 'red_tusk',
+      b: 'partner',
+      lines: [
+        ['partner', 'Teach me to throw a punch like that.'],
+        ['red_tusk', 'Ha! First, stop punching with your thumb inside your fist, {partner}.'],
+        ['partner', 'Is that what I’ve been doing?'],
+        ['red_tusk', 'Every time. I have been too polite to say.'],
+        ['partner', 'You threw a man into a brazier yesterday.'],
+        ['red_tusk', 'Politely.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'partner',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', 'That fist of yours, with the fire in it. Show me again.'],
+        ['partner', 'Spellfist? You can’t do it without magic.'],
+        ['red_tusk', 'I could try. Hold still.'],
+        ['partner', 'No. No no no. Put me down.']
+      ]
+    },
+    // Thessaly: a merchant's daughter and a man with no use for money
+    {
+      a: 'red_tusk',
+      b: 'thessaly',
+      lines: [
+        ['thessaly', 'What does a pit champion earn, out of interest?'],
+        ['red_tusk', 'Respect. Drinks. A plate off whoever I beat.'],
+        ['thessaly', 'No coin at all?'],
+        ['red_tusk', 'Yuxx’pukk keeps the coin. I keep my friends.'],
+        ['thessaly', 'How… quaint. Brask, write that down. Never let the help hear it.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'thessaly',
+      when: { place: ['gilden'] },
+      lines: [
+        ['red_tusk', 'Your city has no pit.'],
+        ['thessaly', 'It has the Exchange.'],
+        ['red_tusk', 'Is that where you fight?'],
+        ['thessaly', 'Every day at noon, darling. Nobody bleeds, and everyone loses.'],
+        ['red_tusk', 'That is the saddest thing I have ever heard.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'brask',
+      lines: [
+        ['red_tusk', 'You. Guard. Your lady pays you?'],
+        ['brask', 'In theory.'],
+        ['red_tusk', 'Come to the Wallow. Fight on the sand. The crowd pays in roars.'],
+        ['brask', 'Can I eat roars?'],
+        ['red_tusk', 'No. But you will not notice you are hungry.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'oddny',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', 'You fought well, shield-woman. You took two blows meant for your lady.'],
+        ['oddny', 'Three. She only counts the ones she saw.'],
+        ['red_tusk', 'I saw all three. In the Wallow you would have a plate for that.'],
+        ['oddny', 'In Gilden I get docked for the dent.']
+      ]
+    },
+    // the Mainland: the Urth pushed the Xangar out to the Mire, and nobody has forgotten
+    {
+      a: 'red_tusk',
+      b: 'fl_speaker',
+      lines: [
+        ['fl_speaker', 'Xangar. My grandmother said your people would rather fight than farm.'],
+        ['red_tusk', 'Your grandmother said true. We fought for the good land. Your people farmed it.'],
+        ['fl_speaker', 'The ancestors say there was blood on both sides.'],
+        [
+          'red_tusk',
+          'There always is. That is why we keep our fights fair now, Urth. So it stays on the sand.'
+        ]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_speaker',
+      when: { night: true },
+      lines: [
+        ['red_tusk', 'Do the Urth still sing the old songs? The ones before the split?'],
+        ['fl_speaker', 'Some. The Spirit-Speaker keeps them. He says they are not ours alone.'],
+        ['red_tusk', '…Sing one.'],
+        ['fl_speaker', 'Only if you sing the next.'],
+        ['red_tusk', 'Hrm. Quietly, then. I have a reputation.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_warden',
+      lines: [
+        ['red_tusk', 'Hold-warden. Your steel is very clean.'],
+        ['fl_warden', 'It is cared for. Yours is very… varied.'],
+        ['red_tusk', 'Each piece is a story.'],
+        ['fl_warden', 'Each piece is somebody else’s armour.'],
+        ['red_tusk', 'Exactly! Stories!']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'mal',
+      lines: [
+        ['mal', 'An orc. The Dominion pays well for those, Captain.'],
+        ['red_tusk', 'Say that again, battle-mage, on the sand. Fair, and to the finish.'],
+        ['mal', 'I don’t fight fair.'],
+        ['red_tusk', 'Then you have never really fought. Only won.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'frederick',
+      lines: [
+        ['frederick', 'Raw strength. No craft, no ambition. What a waste.'],
+        ['red_tusk', 'You want power, black wizard? What will you do with it?'],
+        ['frederick', 'Take more.'],
+        ['red_tusk', 'And then?'],
+        ['frederick', '…'],
+        ['red_tusk', 'Ha! That is what I thought. Come and have a drink, it is cheaper.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_corra',
+      lines: [
+        ['red_tusk', 'Deep dwarf. Is it true you lay traps for fun?'],
+        ['fl_corra', 'For safety. Fun is a surface word.'],
+        ['red_tusk', 'A trap is not a fair fight.'],
+        ['fl_corra', 'A mountain falling on you is not a fair fight either. I make it fairer.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_staffmaker',
+      lines: [
+        ['red_tusk', 'Old man. You make weapons?'],
+        ['fl_staffmaker', 'I made them. Now I unmake them.'],
+        ['red_tusk', 'Make me one more. A good cleaver. Then unmake it after I have used it.'],
+        ['fl_staffmaker', 'That is the most honest commission I have had in forty years.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_hedgewitch',
+      when: { after: 'fight' },
+      lines: [
+        ['fl_hedgewitch', 'Sit down, you great lump. You’re bleeding on my boots.'],
+        ['red_tusk', 'Lagg’virr would have closed this with a hum.'],
+        ['fl_hedgewitch', 'Well, Lagg’virr isn’t here, love, and I don’t hum. Hold still.'],
+        ['red_tusk', '…You are fiercer than the Pit-Mother.'],
+        ['fl_hedgewitch', 'Thank you.']
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_sergeant',
+      lines: [
+        ['fl_sergeant', 'Captain says you were a champion. Of a mud pit.'],
+        ['red_tusk', 'Of the Red Wallow. Nine winters unbeaten.'],
+        ['fl_sergeant', 'I was a carter for nine winters. Unbeaten too. Never lost a cabbage.'],
+        ['red_tusk', 'Ha! We are both legends, then.']
+      ]
     }
   ];
   const pairKey = (a, b) => [a, b].sort().join('|');
