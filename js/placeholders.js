@@ -1005,7 +1005,8 @@
       file: 'sprites/arena/' + id + '.png',
       face: 'portraits/small/' + id + '.jpg',
       standIn,
-      usedBy: 'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
+      usedBy:
+        'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
       id: 'arena_pit',
