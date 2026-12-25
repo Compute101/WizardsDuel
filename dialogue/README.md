@@ -16,6 +16,7 @@ words here is a change to the game: no code to touch.
 | [thessaly.md](thessaly.md) | The Gilded Daughter (Thessaly’s quest): the fall and rise of House Vellacourt | `js/explore_thessaly.js` |
 | [gilden.md](gilden.md) | Gilden: the merchant houses, charters, the docks and the Vellacourt run | `js/explore_gilden.js` |
 | [elfhome.md](elfhome.md) | Elfhome: Sylvara and the leaders of the six elven houses | `js/explore_elfhome.js` |
+| [wood.md](wood.md) | Walking the Moriquende: the Seers, the hamlets’ elves, the Varg, what Sylvara says of what your year left, and Olwen’s Glass | `js/explore_wood.js` |
 | [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
 | [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |
 | [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |

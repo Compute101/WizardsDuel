@@ -44,6 +44,10 @@ const GENERATORS = {
   ...Object.fromEntries(
     require('./mapgen/battle').IDS.map(id => [id, rects => require('./mapgen/battle')(rects, id)])
   ),
+  // the Moriquende's hexes, a few presets a terrain (js/wood_map.js paints your year on them)
+  ...Object.fromEntries(
+    require('./mapgen/wood_hex').IDS.map(id => [id, rects => require('./mapgen/wood_hex')(rects, id)])
+  ),
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
     Object.keys(require('./mapgen/wayside').INNS).map(k => [

@@ -875,7 +875,8 @@
       window.ExploreRoad,
       window.ExploreBadgers,
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
-      window.ClemencyQuest // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
+      window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
+      window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
     ].filter(Boolean);
     return {
       knows: r => xs.some(x => x.knows(r)),

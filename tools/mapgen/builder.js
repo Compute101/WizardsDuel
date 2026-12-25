@@ -173,6 +173,7 @@
        npcs:   [{role, x, y}]   people standing about; what they say is js/explore_folk.js
        safe:   1 = a safe town: rooms hold no fights or loot (Wrenford)
        noStroll: 1 = no strolling peasants in a safe town (Elfhome)
+       wood:   a preset for one of the Moriquende's hexes: its terrain; slots: where the year is painted (tools/mapgen/wood_hex.js)
        dark:   0–1, how dark it always is at least (a cavern underground)
        arena:  the battle backdrop for fights here ('library'; default the ruined streets)
        city:   1 = a Corvanthe district not in CITY_MAPS (the inner districts): its rooms hold the city's encounters
@@ -218,6 +219,7 @@
         ...(this.safe ? { safe: 1 } : {}),
         ...(this.wayside ? { wayside: this.wayside } : {}),
         ...(this.noStroll ? { noStroll: 1 } : {}),
+        ...(this.wood ? { wood: this.wood, slots: this.slots } : {}),
         ...(this.dark ? { dark: this.dark } : {}),
         ...(this.stroll ? { stroll: this.stroll } : {}),
         ...(this.arena ? { arena: this.arena } : {}),

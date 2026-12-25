@@ -399,6 +399,7 @@
     d.classList.add('active');
     ctx = (opts && opts.explore) || null;
     d.classList.toggle('fr-explore', !!ctx);
+    d.classList.toggle('fr-glass', !!(ctx && ctx.glass));
     if (window.Explore && Explore.titleMusic) Explore.titleMusic();
     woodMusic(true);
     preloadArt();
@@ -430,6 +431,7 @@
       save();
       const c = ctx;
       ctx = null;
+      d.classList.remove('fr-explore', 'fr-glass');
       c.onClose(S);
       return;
     }
@@ -442,7 +444,8 @@
       heroName: ctx.name,
       wizKey: ctx.wizKey,
       handFights: true,
-      selfHeal: false
+      selfHeal: false,
+      scenario: ctx.scenario // a year in Olwen's Glass (js/explore_wood.js)
     });
     syncIn();
     weekStart = F.clone(S);
@@ -481,7 +484,7 @@
       E = F.ENDINGS[sc.ending];
     modal(`<h2>${E.name}</h2><p>${esc(E.text)}</p>${endText()}${S.rewardText ? `<p>${esc(S.rewardText)}</p>` : ''}
     <p class="fr-note">${sc.ending === 'song' ? 'The Moriquende will always have room for you.' : 'Sylvara would welcome you back next spring, if you\u2019d try the year again.'}</p>
-    <div class="fr-row"><button class="fr-btn" type="button" id="fr-back">Back to Wrenford</button>${sc.ending === 'song' ? '' : '<button class="fr-btn big" type="button" id="fr-again">Try another year</button>'}</div>`);
+    <div class="fr-row"><button class="fr-btn" type="button" id="fr-back">Back to Elfhome</button>${sc.ending === 'song' ? '' : '<button class="fr-btn big" type="button" id="fr-again">Try another year</button>'}</div>`);
     $('fr-back').onclick = () => {
       closeModal();
       close();
@@ -583,7 +586,7 @@
     ${signs.length ? `<p class="fr-lbl">Signs from the wood</p><ul class="fr-log">${signs.map(s => `<li>${SIGN_ICON[s.kind] || '•'} ${esc(signText(s))}</li>`).join('')}</ul>` : ''}
     ${S.over ? endText() : ''}
     ${S.over && S.rewardText ? `<p><b>${esc(S.rewardText)}</b></p>` : ''}
-    <div class="fr-row"><button class="fr-btn big" type="button" id="fr-ok">${S.over ? (ctx ? 'Back to Wrenford' : 'Close') : 'To the wood'}</button>${S.over && !ctx ? '<button class="fr-btn" type="button" id="fr-again">A new year</button>' : ''}</div>`);
+    <div class="fr-row"><button class="fr-btn big" type="button" id="fr-ok">${S.over ? (ctx ? 'Back to Elfhome' : 'Close') : 'To the wood'}</button>${S.over && !ctx ? '<button class="fr-btn" type="button" id="fr-again">A new year</button>' : ''}</div>`);
     $('fr-ok').onclick = () => {
       closeModal();
       if (S.over && ctx) close();

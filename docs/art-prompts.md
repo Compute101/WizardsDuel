@@ -874,6 +874,37 @@ no shadows touching other pieces. The pieces: [PIECES]
 
 The walkable Delve's stone and furniture (sheets 52 and 53) arrived and are in (prompts in the archive).
 
+**The walkable Moriquende** (sheet 54, pieces `wdTree1`–`4`, `wdDen`, `wdWarren`, `wdFetish`, `wdTent`,
+`wdTotem`, `wdThorns`; `js/wood_map.js` uses each as soon as it's cut) · today: Elfhome's Heart Tree for all four
+ancient trees, boulders for the den and the warren, the Tuskholders' tent, totem and way-marker for the roving orcs
+and the goblins, garden bushes for the thorn hedge · attach `sprites/ruins/tileset27_source.png` and
+`tileset28_source.png` · save as `sprites/ruins/tileset54_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, an elven cottage about 220 × 265 px). An ancient elven forest
+and the wild things that live in it. Loose separate pieces on a flat #101217 background, 16 px gaps
+between pieces, no labels, no grid lines, no dividers, no text, no people, no shadows touching other
+pieces. The pieces:
+four ancient trees, each about 520 × 520 px, each a living tree with no doors, windows, stairs or
+lanterns, its whole root spread showing at the foot: (1) an enormously old, broad oak with a hollow,
+folded trunk and mossy limbs propped on the ground; (2) a silver-barked yew, narrow and twisted, with
+very dark needles and pale berries, a ring of white pebbles round its roots; (3) a weeping ash whose
+long branches hang right to the ground like a curtain, dripping, with a small pool at its foot; (4) a
+tall smooth-trunked beech whose pale leaves each hold a faint silver-blue glow;
+a den of the wolf-folk, about 360 × 240 px: a low dark cave mouth under a rock shelf, a hide hung
+over half of it, deer bones stacked very neatly to one side, a flat worn stone in front;
+a goblin warren, about 360 × 220 px: a muddy mound of earth and stones with five or six small round
+holes in it, crooked twig props, scraps of stolen cloth, a cooking pot;
+a goblin fetish, about 90 × 150 px: a crooked stick with bones, feathers and a bent spoon tied to it;
+a roving orc band's tent, about 300 × 230 px: patched travelling hides over bent poles, a cold fire
+and a rack of drying meat beside it, plain and shabby, no banners;
+a roving orc band's war-totem, about 130 × 230 px: a rough pole of skulls, horns and torn red cloth,
+a hide drum at its foot;
+a section of living thorn hedge, about 170 × 130 px, dense dark brambles with long pale thorns and a
+few small white flowers, both ends ragged so sections can overlap in a row, in three variations.
+```
+
 ### Battle backdrops
 
 **Format:** a painting, 1672 × 941 JPEG, saved as `backgrounds/<name>.jpg`. Attach `backgrounds/ruins.jpg`. A new

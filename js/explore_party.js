@@ -45,6 +45,7 @@
     const id = String(map.id || '')
       .replace(/^room:/, '')
       .split(/[#/]/)[0];
+    if (id.startsWith('wood:')) return 'elfhome'; // the walkable Moriquende
     if (KIND_OF[id]) return KIND_OF[id];
     if (/^(tusk_|hallow_|spine_)/.test(id)) return 'march';
     return 'any';

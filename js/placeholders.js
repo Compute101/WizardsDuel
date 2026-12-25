@@ -1106,6 +1106,26 @@
       file: 'sprites/ruins/tileset53_source.png (cut as piece `' + piece + '`)',
       standIn,
       usedBy: 'DelveMap.build in js/delve_map.js (ART / FURN)'
+    })),
+    ...[
+      ['wdTree1', 'the Eldest Oak', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree2', 'the Silver Yew', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree3', 'the Weeping Ash', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree4', 'the Moonbeech', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdDen', 'a Varg den', 'four boulders'],
+      ['wdWarren', 'a goblin warren', 'boulders and a mossy stump'],
+      ['wdFetish', 'a goblin fetish', "the Tuskholds' way-marker (tuskMarker)"],
+      ['wdTent', "a roving orc band's tent", "the Tuskholds' hide tent (tuskTent)"],
+      ['wdTotem', "a roving orc band's war-totem", "the Tuskholds' war-totem (tuskTotem)"],
+      ['wdThorns', 'a grown thorn hedge, one section', 'garden bushes']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Moriquende: ' + what,
+      file: 'sprites/ruins/tileset54_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'WoodMap.build in js/wood_map.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
