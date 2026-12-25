@@ -494,7 +494,7 @@ stern views show one mast where the side view has three; the user will judge whe
 5. Rooms of their own: the Charterhouse, the Salt Purse, the Exchange floor, the four palaces' counting-rooms
    (where Thessaly's clues are).
 6. Passage working, once the Mainland (or the Reaver Isles) has a first map.
-7. Art (below) and a Gilden theme (the Corvanthe theme's tools, `tools/music/`; Hollowmere has none yet either).
+7. Art (below) and a Gilden theme (the Corvanthe theme's tools, `tools/music/`).
 
 ## Art wanted (`docs/art-prompts.md`, "Placeholders")
 

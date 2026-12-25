@@ -159,5 +159,6 @@ module.exports = function corvantheRoad(rects) {
       to: { map: 'cindergate', spawn: 'gate' }
     }
   ];
+  m.music = 'audio/corvanthe_road_theme.mp3'; // tools/music/corvanthe_road.py: the Corvanthe theme from afar, a 107 s loop
   return m;
 };
