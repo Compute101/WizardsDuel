@@ -178,7 +178,7 @@ module.exports = function xangarPit(rects) {
   m.safe = 1;
   m.noStroll = 1;
   m.fx = 'rain';
-  m.music = 'audio/tavern/jigs.mp3'; // a placeholder until the pit has its own drums
+  m.music = 'audio/xangar_pit.mp3'; // the pit's own drums: python3 tools/music/xangar_pit.py
   m.spawns = { gate: [20 * T, H - 1.5 * T], sand: [20 * T, 24.6 * T] };
   m.exits = [
     {
