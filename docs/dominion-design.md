@@ -1,0 +1,140 @@
+# The Brazen Dominion
+
+Status: **design (December 2026). Nothing here is built.** The first country of `docs/mainland-design.md`. The way
+in from Albra, the press gangs, Notice and what's taken when you're pressed are in `docs/frontlines-design.md`,
+"Plan: getting there from Albra", and aren't repeated here.
+
+**What's whose:** the user confirmed the **Prussian** look and said the draft "seems good". The rest (towns,
+smuggling, the War College, who rules, the companion) is Claude's draft going ahead on that; anything can still
+change. Names of people are placeholders. Never call the Dominion fascist, in the game or the docs (the user's
+rule): it is harsh, and ruled by its creed.
+
+## The look
+
+A Prussian garrison country. Dark brick on grey stone, tall and plain, small windows in exact rows, steep brass
+roofs polished on the Creed's buildings and gone green on everyone else's. Straight cobbled streets that meet at
+right angles (the only country laid out on a grid, and on purpose). Black-and-red striped sentry boxes and barrier
+poles, long red banners with the crossed brass hammers, foundry smoke, flat grey light, drizzle.
+
+**The uniform** follows Prefect Sallow's portrait: black coat, red facings, brass buttons, a brass gorget with the
+crossed hammers in a laurel. Soldiers wear a brass helmet with a low crest.
+
+**Sound:** a bell strikes every hour. **At noon** it tolls and everyone in the street stops, faces it and says the
+Creed ("One Brass, One Will. What we strike, we own."). Stand still with them and nobody looks at you; walk on and
+somebody notes it (Notice +1, once a day).
+
+## Who rules
+
+- **Emperor Aldemar**, very old, on every coin and not seen for eleven years. People toast him with care.
+- **Adelheid Krantz, the First Prefect**, who speaks for the Creed, and so for him. Calm, tidy, never raises her
+  voice. Every other Prefect, Sallow among them, answers to her.
+- **The army**, proud and tired, which privately can't stand the Prefects.
+- **The quiet people:** deserters, the families hiding them, and the widows who run the boats. No name, no badge.
+
+What's become of the Emperor is left open, as something to find out in Varrow.
+
+## How it treats a wizard
+
+You're worth more than a cannon. Soldiers salute the staff, shopkeepers serve you first, and someone always reports
+you. People are friendly indoors and careful outdoors: the same person has **two sets of lines**, one for the street
+and one for their own kitchen. That is the country's trick, and cheap to build (a line set by whether you're in a
+room).
+
+## The towns
+
+| Town | Size | What's there |
+|---|---|---|
+| **Brassmouth** | Town | the port where you land; below |
+| **Varrow** | City | the capital: the Parade, the Prefecture with the Great Bell, the War College, the Emperor's shuttered palace, the quintessence vaults, Broadsheet Row, workers' tenements. Malachar is here |
+| **Ironford** | Town | the foundries, a ford and an iron bridge. New steel goes out by wagon and the wounded come back in the same wagons. The deserters' road starts here |
+| **Fenwick** | Small | a causeway village in the fens by Stillmark: reed cutters, eel boats, fog, more beds than people |
+| **Marchfield** | Small | a garrison under the shut Highwatch pass, waiting years for an order to march. Very bored, very well drilled |
+
+## Brassmouth
+
+About 56 × 44 tiles, the sea to the north (it faces Albra across the Narrows).
+
+| Place | What it's for |
+|---|---|
+| **The Long Mole and the ferry stage** | where you land, and the ship home |
+| **The Customs Shed** | the first thing past the stage. Papers looked at, and a declaration to make: wizard or not. The truth costs you a salute and Notice +1; a lie holds until you cast in public |
+| **The Brass Shilling** | tavern: a bed, winks, gossip, and the coin in the tankard. Look before you drink (✋ on the tankard) and you see it |
+| **The Recruiting Hall** | a signing bonus, a smile, a very short contract |
+| **The Prefecture post** | the board of wanted faces. Yours goes up as your Notice climbs |
+| **The Fleet Yard** | fenced off: eleven hulls on the slips, far too many for the Stillmark war. The dockers don't talk about them. They're for **Albra** (the invasion quest, much later) |
+| **Bell Square** | the noon Creed, a market with more queues than goods, the Emperor's statue |
+| **Netmenders' Row** | the old fishing town from before the Creed, crooked and colourful. The widows live here |
+| **The Brass Road gate** | out to Varrow, three days |
+
+**People** (names are placeholders):
+- **Berta Kolb**, landlady of the Brass Shilling. Takes the press gang's money, and coughs loudly when there's a coin in your cup.
+- **Press Sergeant Otto Brandt**, cheerful, fatherly, frightening. Has a quota.
+- **Captain Ulrich Falk**, recruiter, one sleeve pinned up. Believes every word he says.
+- **Assessor Hedwig Sturm** at the Customs Shed. Misses nothing, and sometimes chooses to.
+- **Old Liesl Marten**, netmender. Three sons gone to the war. Runs the last boat of the deserters' road.
+- **Frederick the Black**, enforcer, bored, on the lookout for anyone useful to him.
+
+## The thing to do there: the deserters' road
+
+You take runaways from **Ironford** to **Fenwick**, one or two at a time, and Liesl's people take them off by boat.
+
+1. **Ironford:** pick who goes. Each has a trouble: one coughs, one won't leave his drum behind, one is an officer's son
+   everyone is looking for.
+2. **The road at night:** a walk in real time on a small map. Patrols carry lanterns and walk fixed beats; your
+   people follow your trail (as companions do) and hide when you stop in cover. Magic helps, and is loud: Dark puts a
+   lantern out, Water brings fog, Air covers footsteps.
+3. **Seen:** talk, pay, or fight on the battlescape. A runaway who's caught goes to the front, and can turn up later
+   among the conscripts in your Front Lines squad.
+4. **Fenwick:** the boat. Each one saved pays little, writes to you later, and adds Notice.
+
+It uses parts that exist (the crews' street walking, the followers' trail, the lantern light, field battles). The
+new piece is the lantern cones, which the Ossuary Crusade also has.
+
+## The trouble: the War College
+
+The College tests every child at seven and keeps the gifted. **Grete Hollmann**, a foundry hand in Ironford, has a
+daughter of nine there, **Liese**. Her boy, **Jost**, is six, and she can count.
+
+1. **Ironford:** Grete asks. She has nothing to pay with, and says so.
+2. **Varrow:** get into the College as a visiting lecturer (you have a degree; they're delighted), an inspector with
+   Frederick's seal (he'll want something for it), or over the wall at night.
+3. **Inside:** it's clean and kind and the food is good. The children are proud of their uniforms. The girl isn't
+   sure she wants to go home. That's the hard part, and nobody is hurt to make the point.
+4. **The way out** is a choice: take her alone; take everyone who wants to come, down the deserters' road in one
+   long night; or show the army officers whose own children are inside what they're being trained for, which closes the
+   school without a fight but takes the longest.
+
+Kept out of a little explorer's game altogether, as is the whole Dominion.
+
+**The companion: Anneke Voss**, a College cadet of nineteen, Fire and Lightning, the best in her year and top of
+her drill. She speaks in reports and has never chosen her own supper. She comes with you whichever way you do it, so
+there's company to be had without fighting the Front Lines. Her regard moves on being given a choice.
+
+## The roads
+
+Region `dominion` in `js/explore_road.js`.
+- **Press gangs** and what they do (agreed; `docs/frontlines-design.md`).
+- **Prefecture patrols** who want papers and nothing else, unless your face is on a board.
+- **Deserters turned bandit**, hungry and ashamed of it: food buys them off as well as money does.
+- **Quiet things:** a hospital wagon; a column of conscripts singing; a broadsheet seller with yesterday's victory.
+
+## Music
+
+One march, played three ways: brisk brass and side drum for Varrow, the same tune slow on an accordion for Brassmouth's
+back streets, and hammered out on anvils for Ironford. A widow hums it in Fenwick with the old words.
+
+## Building it
+
+1. The groundwork in `docs/mainland-design.md` (the chart, passage, two sets of companions, the town builder).
+2. **Brassmouth**, press gangs and Notice, up to Conscripted leading into the Front Lines in the real save.
+3. Ironford and Fenwick, with the deserters' road.
+4. Varrow, the War College and Anneke; then Marchfield.
+
+**Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 54–56, one backdrop, five people and four street folk.
+Sheets 54–56 are the building kit for all five towns; Varrow and Ironford need one more sheet of landmarks each.
+
+## Still open
+
+1. Is Highwatch shut until Act III of the Front Lines? (This design assumes so.)
+2. The fleet being meant for Albra: right, and may the player guess it this early?
+3. The three ways into and out of the War College: all three, or fewer done better?

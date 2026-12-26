@@ -478,6 +478,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | Dialogue: what people say in Explore, its loader and checker | `dialogue/*.md`, `js/dialogue.js`, `tools/dialogue_check.js` | whole files |
 | Explore: game, pieces, rooms, townsfolk, maps, map generators, tileset cutter | `js/explore.js`, `js/explore_pieces.js`, `js/explore_rooms.js`, `js/explore_folk.js`, `maps/`, `tools/mapgen/`, `tools/build_maps.js`, `tools/cut_ruins_tileset.py`, `sprites/ruins/` | whole files |
 | The Mainland: the plan for a walkable map of every town, a sheet per country (planning; the user's specs go there) | `docs/mainland-design.md` | whole file |
+| The Brazen Dominion, the Mainland's first country (designed, not built) | `docs/dominion-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 

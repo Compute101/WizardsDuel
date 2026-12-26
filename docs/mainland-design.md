@@ -1,6 +1,6 @@
 # The Mainland: a walkable map for every town
 
-Status: **planning (December 2026). Nothing here is built.** The user gives the specifications country by country;
+Status: **planning (December 2026). Nothing here is built.** The Dominion is designed (`docs/dominion-design.md`). The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -49,9 +49,9 @@ Short answers are fine, and anything skipped gets a suggestion.
   Brassmouth; Malachar serves here. The Front Lines campaign is built.
 - **Towns:** **Varrow** (city, capital), **Brassmouth** (town, port, where you land), **Ironford** (town, ford),
   **Fenwick** (small, fen causeway), **Marchfield** (small, foot of Highwatch).
-- **Suggested:** severe stone and brass roofs, banners, loudly rung hours. Ironford is the foundry town that casts
-  for the war; Fenwick is where deserters hide.
-- **The user's spec:** _to come_
+- **The user's spec:** a **Prussian** look; the draft "seems good".
+- **The design:** `docs/dominion-design.md`: the towns, Brassmouth in detail, smuggling deserters from Ironford to Fenwick,
+  the War College that keeps gifted children, a cadet companion. Art prompts for Brassmouth are written.
 
 ### 2. Stillmark
 
