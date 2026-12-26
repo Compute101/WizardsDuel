@@ -128,8 +128,17 @@ spill), reactions and walking out are in `js/explore_party.js` / `js/companion_t
 there): three exchanges each with Sylvara and Durin, two with Wil / Nell, Thessaly and the Spirit-Speaker (the
 Urth pushed the Xangar to the Mire), one each with Brask, Oddny and every other Mainland companion.
 
-Not yet: the pit on the world map (the Mainland isn't reachable from Albra),
-bouts on the battlescape (`bt_pit`), its own music (the tavern jigs stand in).
+**On the world map** (the user's choice, December 2026: by sea from Gilden, ahead of the rest of the Mainland):
+the Red Wallow is a place of kind `abroad` in `maps/world.json` (`red_wallow`, `sea: 'gilden'`, seen from Gilden),
+drawn as a red-sailed ship off the map's south edge with a dotted sea-lane from Gilden; no road goes there, so the
+panel says ⛵ Take ship at Gilden. Gilden's Harbourmaster sells passage on the Xangar pit-boat (`pitBoat`,
+`PIT_FARE` 15 shillings, not Varenne's prices): a night's crossing below deck (a camp's sleep), ashore on the
+sand. Yuxx'pukk sells the way back (`boatHome`, 15 shillings) to Gilden's new `quay` spawn by the Harbourmaster.
+The causeway into the Mire is still the pit's map exit.
+
+**Music:** `audio/xangar_pit.mp3`, an 88.9 s drum loop from `python3 tools/music/xangar_pit.py` (`--check`, `--x3`; FluidR3; the user asked for the pit's own drum music): an original groove, not the Corvanthe theme or its 3+3+2, a lurching stomp in 4/4 at 108 (the off-beat "and-a" kick), the GM kit with hand drums, claps and stamps, taiko and tom rolls, war-horns (trombones and tuba) calling on E with a flat second and flat fifth, the stands grunting "Hu!" and chanting two notes, over a low drone: Gathering (one great drum like a heartbeat), The Call, Blood-call, The Bout (horns a step up, crashes), Breath (the healer's moment, back to the heartbeat). Levelled to −19 dB with the limiter worked round the loop; the map plays it (`m.music` in `tools/mapgen/xangar_pit.js`).
+
+Not yet: bouts on the battlescape (`bt_pit`).
 
 ## Next
 

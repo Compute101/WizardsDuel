@@ -706,7 +706,8 @@ module.exports = function gilden(rects) {
     north: [4.5 * T, 2.4 * T], // in at the Ore Gate
     west: [1.6 * T, 30.9 * T], // in by the Coast Road
     start: [4.5 * T, 2.4 * T],
-    charter: [6.5 * T, 8.2 * T] // back from a charter, in the Caravanserai
+    charter: [6.5 * T, 8.2 * T], // back from a charter, in the Caravanserai
+    quay: [40.6 * T, (QUAY + 1.6) * T] // off a ship, by the Harbourmaster (the Xangar pit-boat)
   };
   m.exits = [
     { x: 3 * T, y: 0, w: 3 * T, h: 44, label: 'The Ore Road (Chepstead, Hollowmere)', to: 'world' },

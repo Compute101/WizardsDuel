@@ -7516,6 +7516,10 @@
     } else if (isHere) {
       label = worldMode === 'travel' ? 'Stay here' : 'You are here';
       can = worldMode === 'travel';
+    } else if (l.sea && !kidBarredLoc(l)) {
+      // over the sea (the Red Wallow): no road, a ship from its port's harbour (js/explore_gilden.js)
+      const port = world.locations.find(o => o.id === l.sea);
+      label = '⛵ Take ship at ' + (port ? port.name : 'the harbour');
     } else if (l.locked || kidBarredLoc(l)) {
       label = kidBarredLoc(l) ? '🚫 Too scary' : 'Not yet';
     } else if (!reachable(l)) {
@@ -8532,6 +8536,37 @@
         gl.addColorStop(1, 'rgba(255,200,110,0)');
         g.fillStyle = gl;
         g.fillRect(l.x - 17, l.y - 12, 28, 28);
+      } else if (l.kind === 'abroad') {
+        // somewhere over the sea (the Red Wallow): a dotted sea-lane from its port, and a little ship off the edge
+        const from = world.locations.find(o => o.id === l.sea);
+        g.save();
+        g.strokeStyle = 'rgba(58,40,16,0.75)';
+        g.lineWidth = 1.6;
+        g.setLineDash([2, 6]);
+        if (from && visible(from)) {
+          g.beginPath();
+          g.moveTo(from.x + 18, from.y + 14);
+          g.quadraticCurveTo((from.x + l.x) / 2 + 30, (from.y + l.y) / 2 + 20, l.x, l.y - 10);
+          g.stroke();
+        }
+        g.setLineDash([]);
+        g.fillStyle = '#3a2810';
+        g.beginPath(); // the hull
+        g.moveTo(l.x - 13, l.y - 4);
+        g.lineTo(l.x + 13, l.y - 4);
+        g.lineTo(l.x + 8, l.y + 3);
+        g.lineTo(l.x - 8, l.y + 3);
+        g.closePath();
+        g.fill();
+        g.fillRect(l.x - 1, l.y - 20, 2, 16); // the mast
+        g.fillStyle = '#9a2a1a'; // a red Xangar sail
+        g.beginPath();
+        g.moveTo(l.x + 1, l.y - 19);
+        g.lineTo(l.x + 11, l.y - 8);
+        g.lineTo(l.x + 1, l.y - 6);
+        g.closePath();
+        g.fill();
+        g.restore();
       } else if (l.kind === 'hold') {
         // a dwarf hold: a great door cut in the mountain's flank, with a lit lamp over it
         g.fillStyle = '#3a2810';

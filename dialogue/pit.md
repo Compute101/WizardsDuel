@@ -69,4 +69,10 @@ He shoulders the great cleaver and bellows something at the stands. Half the Wal
 - ▸ `the-respect-ladder` 🪓 The respect ladder
 - ▸ `see-the-card` 🎲 See the card
 - ▸ `later` Later
+- ▸ `boat-home` ⛵ The pit-boat to Gilden ({fare})
+
+**Yuxx'pukk** `boat-short`
+"Boat costs {fare}, little mage. You have not got {fare}. Win some, then sail." He grins with every tooth.
+
+- ✦ `back-in-gilden` A night below deck among the losers; at dawn the pit-boat ties up at Gilden's quay
 - ✦ `he-joins-you` The Red Tusk joins you
