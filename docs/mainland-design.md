@@ -201,5 +201,5 @@ Westmarch.
 
 ## Settled names
 
-The Brazen Dominion, the Tuskholds and Stillmark. Everything else on the sketch still has a "?" beside it, apart from
-the Deepgate.
+The Brazen Dominion, the Tuskholds, Stillmark, Gimbaldry, the Greatspine and the Deepgate, plus the places in maps
+already built. Every other country and town still has a "?" beside it on the sketch.
