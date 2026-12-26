@@ -24,7 +24,8 @@
     BOW_R = 7,
     ECHO_R = 5,
     AOE_R = 1.6,
-    MAX_ROUNDS = 40;
+    MAX_ROUNDS = 40,
+    FALLEN_HP = 0.25; // you, struck down in a fight your side won
   const TEAM_COL = { A: '#5fb0ff', B: '#ff6a5a', C: '#ffb347', D: '#c38bff' };
   const ELEM_COL = {
     fire: '#ff6622',
@@ -172,6 +173,27 @@
       n = r.get(n.prev);
     }
     return p;
+  }
+  // how many steps it is on foot from every tile to (tx, ty), round houses, walls and water (fighters in the
+  // way don't count: they'll have moved on). For closing in on a foe out of reach: going by the straight line,
+  // two fighters either side of a house stood facing it till the round limit.
+  function walkField(tx, ty) {
+    const out = new Map([[key(tx, ty), 0]]),
+      q = [[tx, ty, 0]];
+    for (let i = 0; i < q.length; i++) {
+      const [x, y, d] = q[i];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const nx = x + dx,
+            ny = y + dy,
+            k = key(nx, ny);
+          if ((!dx && !dy) || out.has(k) || !walkable(nx, ny)) continue;
+          if (dx && dy && (!walkable(nx, y) || !walkable(x, ny))) continue;
+          out.set(k, d + 1);
+          q.push([nx, ny, d + 1]);
+        }
+    }
+    return out;
   }
   // nearest free walkable tile to (tx, ty), spiralling out
   function freeTileNear(tx, ty, used) {
@@ -827,8 +849,29 @@
       if (ok.length) pick = best(ok, t => t.d * 0.4 + (keepsAway ? threat(t) * 3 : 0) - (keepsAway ? 0 : 0));
       else {
         // nobody in reach: close in (a fighter raises its guard as it comes; a caster gathers mana)
-        const near = tgt || foes[0];
-        if (near) pick = best(tiles, t => dist(t.x, t.y, near.tx, near.ty) + (keepsAway ? threat(t) * 3 : 0));
+        let near = tgt || foes[0];
+        if (near) {
+          let steps = walkField(near.tx, near.ty);
+          const here = key(u.tx, u.ty);
+          if (!steps.has(here)) {
+            // no way round to that one: the nearest foe there is a way to
+            const mine = walkField(u.tx, u.ty),
+              far = f => mine.get(key(f.tx, f.ty)) ?? 1e9;
+            const other = foes.slice().sort((p, q) => far(p) - far(q))[0];
+            if (far(other) < 1e9) {
+              near = other;
+              steps = walkField(near.tx, near.ty);
+            }
+          }
+          const byFoot = steps.has(here);
+          pick = best(
+            tiles,
+            t =>
+              (byFoot ? (steps.get(key(t.x, t.y)) ?? 1e6) : 0) +
+              dist(t.x, t.y, near.tx, near.ty) * (byFoot ? 0.01 : 1) +
+              (keepsAway ? threat(t) * 3 : 0)
+          );
+        }
         // a blade keeps its blow: if it runs into a foe on the way (zone of control), the blow lands there
         if (a.act) a.target = (near || {}).who || a.target;
         else if (!a.controlled && canMeditate(u.who))
@@ -841,7 +884,12 @@
         .slice()
         .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
-      else if (near) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, near.tx, near.ty) - 1) + t.d * 0.1);
+      else if (near) {
+        const steps = walkField(near.tx, near.ty),
+          byFoot = steps.has(key(u.tx, u.ty));
+        const off = t => (byFoot ? (steps.get(key(t.x, t.y)) ?? 1e6) : cheb(t.x, t.y, near.tx, near.ty));
+        pick = best(tiles, t => Math.max(0, off(t) - 1) + t.d * 0.1);
+      }
       // Stand By Me: step in beside the friend it guards
       const sbm = a.sig && a.ally && a.ally !== u.who && sigById(u.who, a.sig);
       const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
@@ -892,6 +940,7 @@
     allyLow: 0.45, // an ally below this share of their HP is endangered
     allyGanged: 2, // … or one that this many foes aimed at last round
     focus: 1.6, // per teammate already aiming at a foe this round
+    crowd: 2, // … but the other side only piles on this many deep: past it, each one more puts them off
     lastFocus: 0.8, // per teammate who aimed at it last round
     finish: 4, // a foe this pick could knock out
     caster: 1.2, // a wizard (not a fighter)
@@ -1055,7 +1104,9 @@
       const fs = gs[f.who],
         ward = wardTotal(fs);
       let sc = (1 - fs.hp / fs.maxHp) * 2;
-      sc += (mine[f.who] || 0) * TEAM_AI.focus;
+      const on = mine[f.who] || 0,
+        theirs = u.team !== (hero() || {}).team;
+      sc += (theirs && on > TEAM_AI.crowd ? 2 * TEAM_AI.crowd - on : on) * TEAM_AI.focus;
       sc +=
         ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length *
         TEAM_AI.lastFocus;
@@ -1304,6 +1355,9 @@
     const teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
     if (ended || gameEnded || teams.length <= 1 || B.round > MAX_ROUNDS) {
       gameEnded = true;
+      // out of rounds with your side still up: nobody has won, so it breaks off (not a defeat)
+      const h = hero();
+      B.stalemate = teams.length > 1 && (!h || teams.includes(h.team));
       finish(teams.length === 1 ? teams[0] : (team ?? null));
       return;
     }
@@ -1353,7 +1407,13 @@
     settleLows(); // whoever carries wounds leaves with the lowest HP they fell to
     const res = {
       won,
-      heroHp: h ? Math.max(won ? 1 : 0, gs[h.who].hp) : 0,
+      ...(B.stalemate ? { aborted: 'stalemate' } : {}),
+      // you fell but your side stood: helped up at a quarter HP, as after a defeat or for a companion struck down
+      heroHp: !h
+        ? 0
+        : h.out && (won || B.stalemate)
+          ? Math.max(1, Math.round(gs[h.who].maxHp * FALLEN_HP))
+          : Math.max(won ? 1 : 0, gs[h.who].hp),
       units: B.units.map(u => ({
         key: u.key,
         team: u.team,
@@ -2239,11 +2299,12 @@
     let body = '';
     if (B.phase === 'end') {
       // the caller's words (o.text: winTitle / win / loseTitle / lose, as on the battle screen)
-      const T = B.o.text || {},
-        line = won
-          ? (T.winTitle ? '<b>' + esc(T.winTitle) + '</b> ' : '') + esc(T.win || 'The street is yours.')
-          : (T.loseTitle ? '<b>' + esc(T.loseTitle) + '</b> ' : '') +
-            esc(T.lose || (h && h.out ? 'You fall in the street.' : 'It ends.'));
+      const T = B.o.text || {};
+      let line = won
+        ? (T.winTitle ? '<b>' + esc(T.winTitle) + '</b> ' : '') + esc(T.win || 'The street is yours.')
+        : (T.loseTitle ? '<b>' + esc(T.loseTitle) + '</b> ' : '') +
+          esc(T.lose || (h && h.out ? 'You fall in the street.' : 'It ends.'));
+      if (B.stalemate) line = 'Neither side can finish it. The fight breaks off.';
       body = `<div class="fb-msg">${line}${B.faded && won ? ' The healing of the fight fades with it.' : ''}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
     } else if (B.phase === 'intro') body = `<div class="fb-msg">${esc(B.msg || '')}</div>`;
     else if (B.phase !== 'plan' || !P) {
