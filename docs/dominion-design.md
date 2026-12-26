@@ -27,7 +27,7 @@ The user's rule for every country (`docs/mainland-design.md`): its own style, bl
 |---|---|---|
 | **Fenwick** | Stillmark, over the fens | dark brick below with white limewash above, slate among the brass, willows, reeds and black water. Shares sheet 60 with Stillmark's Wickmoor |
 | **Marchfield** | the Greatspine | granite in place of brick, stone-slab roofs, boulders and snow on the parade ground. Shares sheet 61 with Lakemere |
-| **Ironford** | the Tuskholds | log palisades, hide awnings on the market and good Tuskhold steel sold as "captured"; drier, yellower ground. Pieces wait for the Tuskholds' design |
+| **Ironford** | the Tuskholds | log palisades, hide awnings on the market and good Tuskhold steel sold as "captured"; drier, yellower ground. Shares sheet 66 with Steppegate. The steel isn't captured at all (`docs/tuskholds-design.md`) |
 | **Brassmouth** | the sea, and Albra | the old fishermen's cottages in faded colours |
 | **Varrow** | none | the Dominion, undiluted |
 
@@ -146,7 +146,7 @@ back streets, and hammered out on anvils for Ironford. A widow hums it in Fenwic
 4. Varrow, the War College and Anneke; then Marchfield.
 
 **Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 54–56, one backdrop, five people and four street folk.
-Sheets 54–56 are the building kit for all five towns, with sheet 60 added at Fenwick and 61 at Marchfield; Varrow and Ironford need one more sheet of landmarks each.
+Sheets 54–56 are the building kit for all five towns, with sheet 60 added at Fenwick, 61 at Marchfield and 66 at Ironford; Varrow and Ironford need one more sheet of landmarks each.
 
 ## Still open
 

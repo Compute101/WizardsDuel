@@ -1,7 +1,7 @@
 # The Mainland: a walkable map for every town
 
-Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`) and
-Stillmark (`docs/stillmark-design.md`) are designed. The user gives the specifications country by country;
+Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
+Stillmark (`docs/stillmark-design.md`) and the Tuskholds (`docs/tuskholds-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -44,7 +44,7 @@ a little with the neighbour's. The art shows it.
 |---|---|---|
 | **The Dominion** | dark brick, steep brass roofs, exact rows, a grid | flat drained plain, straight poplar roads, foundry smoke, drizzle |
 | **Stillmark** | white limewash and black timber on grey-lilac stone, slate, cone spires | green river valley, water meadows, willows, misty meres |
-| **The Tuskholds** | long farmhouses under boar's heads, palisades, hide and bone (sheet 39) | dry gold steppe, smallholdings, big skies |
+| **The Tuskholds** | long log houses under turf roofs and boar's heads, every town a spiral (sheet 39) | dry gold steppe, smallholdings, big skies |
 | **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
 | The Gravemarches | tall narrow black-stone manors, ironwork, tidy crypts | dead woods, grey fields worked in rows, low mist |
 | The Lumen Hierarchy | white stone, gold domes, arcades, bell towers | sunny downs, cypress, vines, a wide delta |
@@ -65,7 +65,7 @@ from each other, and give way to whatever the user says for each country.
 | Stillmark and the Dominion (the fens) | Wickmoor, Fenwick: **prompt written, sheet 60** |
 | Under the Greatspine, north side | Lakemere, Marchfield: **prompt written, sheet 61** |
 | Stillmark and the Westmarch | Elmbridge, Gulfhaven |
-| The Dominion and the Tuskholds | Ironford, Steppegate |
+| The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
 | Under the Greatspine, south side | Underfell, Stonefoot |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
 | Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford |
@@ -123,9 +123,11 @@ Short answers are fine, and anything skipped gets a suggestion.
 - **Towns:** **Grukmoot** (city, capital, the moot), **Tuskhaven** (town, port), **Saltmarket** (town, the Salt
   Sea), **Dawnport** (town, the Eastern Ocean), **Steppegate** (small, border fort), **Redtusk** (small, market),
   **Easthold** (small, steppe).
-- **Suggested:** each town leans to a different tribe, so all six are met. The warmest welcome on the Mainland,
-  once they trust you.
-- **The user's spec:** _to come_
+- **The user's spec:** nothing beyond what's settled above (asked for next after Stillmark). The tribes' colours and
+  natures come from the user's old game.
+- **The design:** `docs/tuskholds-design.md`: spiral towns, a town for each tribe, a welcome that depends on what you did
+  on the March, learning six spells by ear on a drum (Tellings), the "captured" steel and the Moot, Grukmoot in detail.
+  Art prompts are written.
 
 ### 4. The Gravemarches
 

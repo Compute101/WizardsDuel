@@ -309,6 +309,7 @@ Wizards Duel. What carries over, in the user's words:
   ascendant: they're the Tuskholders the Front Lines fight. Orc land is big and could hold many regions, and orcs
   live elsewhere too: the **Nekro** in the necromancer lands (the Gravemarches), and small orc countries or regions
   (think Luxembourg or Switzerland). The user doesn't want to give any of them up.
+  Each tribe's looks and nature, read out of the old game's code, are in `docs/tuskholds-design.md`.
 - **Fighting techniques** (Stunning Blow, Cleaving, Felling Blow, Severing Cut, Piercing Lunge, Whirlwind, Flurry,
   Double Attack; weapon quality, armour materials): welcome for fighters, as long as **the wizards stay the point**
   and they never overshadow magic.

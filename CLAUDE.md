@@ -480,6 +480,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | The Mainland: the plan for a walkable map of every town, a sheet per country, and the user's rule that each has its own building style and geography, blending near borders (planning; the user's specs go there) | `docs/mainland-design.md` | whole file |
 | The Brazen Dominion, the Mainland's first country (designed, not built) | `docs/dominion-design.md` | whole file |
 | Stillmark, the Mainland's second country: casting brings the witch-finders at once (designed, not built) | `docs/stillmark-design.md` | whole file |
+| The Tuskholds, the Mainland's third country: six tribes, spells learnt by ear on a drum (designed, not built) | `docs/tuskholds-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 
