@@ -1354,10 +1354,11 @@
     B.round = gs.round;
     const teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
     if (ended || gameEnded || teams.length <= 1 || B.round > MAX_ROUNDS) {
-      gameEnded = true;
-      // out of rounds with your side still up: nobody has won, so it breaks off (not a defeat)
+      // out of rounds with your side still up: nobody has won, so it breaks off (not a defeat). Only at the
+      // round limit: a fight the duel ended may not have marked its last victim out yet (finish does)
       const h = hero();
-      B.stalemate = teams.length > 1 && (!h || teams.includes(h.team));
+      B.stalemate = !ended && !gameEnded && teams.length > 1 && (!h || teams.includes(h.team));
+      gameEnded = true;
       finish(teams.length === 1 ? teams[0] : (team ?? null));
       return;
     }
