@@ -54,6 +54,16 @@
     said[role] = (i + 1) % L.length;
     return L[i];
   }
+  // the pit-boat back across the Narrows to Gilden's quay (the way out is Gilden's harbourmaster, js/explore_gilden.js)
+  const BOAT_FARE = Money.s(15);
+  function boatHome(api) {
+    if (api.purse() < BOAT_FARE)
+      return api.dialog(PEOPLE.xg_bookie.title, dlg('talk.boat-short', { fare: Money.say(BOAT_FARE) }));
+    api.addMoney(-BOAT_FARE);
+    api.sleep('camp');
+    api.enterMap('gilden', 'quay');
+    api.toast(dlg('talk.back-in-gilden'));
+  }
   function talk(n, api) {
     const P = PEOPLE[n.role],
       st = api.quest('arena'); // the Pit's own state (js/arena.js), kept in the save
@@ -65,6 +75,7 @@
     if (n.role === 'xg_bookie')
       return api.dialog(P.title, line(n.role), [
         { label: dlg('talk.see-the-card'), fn: () => api.arena('book') },
+        { label: dlg('talk.boat-home', { fare: Money.short(BOAT_FARE) }), fn: () => boatHome(api) },
         { label: dlg('talk.later'), fn: () => {} }
       ]);
     if (n.role === 'xg_healer') {
