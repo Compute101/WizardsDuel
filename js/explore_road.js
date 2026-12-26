@@ -783,11 +783,15 @@
             '<div class="st-sub">' +
             (S.over
               ? S.over === 'you'
-                ? dlg('Bones.you-win-pushes-across-the', {
-                    foeName: esc(o.foeName),
-                    stake: Money.say(o.stake)
-                  })
-                : dlg('Bones.wins-and-takes-your', { foeName: esc(o.foeName), stake: Money.say(o.stake) })
+                ? !o.stake
+                  ? dlg('Bones.you-win-for-fun') // a little explorer's game: no stake
+                  : dlg('Bones.you-win-pushes-across-the', {
+                      foeName: esc(o.foeName),
+                      stake: Money.say(o.stake)
+                    })
+                : !o.stake
+                  ? dlg('Bones.wins-for-fun', { foeName: esc(o.foeName) })
+                  : dlg('Bones.wins-and-takes-your', { foeName: esc(o.foeName), stake: Money.say(o.stake) })
               : dlg('Bones.this-turn', {
                   either: S.mine ? dlg('Bones.your-turn') : dlg('Bones.s-turn', { foeName: esc(o.foeName) }),
                   turn: S.turn,
@@ -1237,41 +1241,6 @@
     }
     return { winks, race, _box: () => box, close: shut };
   })();
-  // a little explorer talking to an inn's people: hello from the keeper, the junior games from the players
-  function kidTalk(n, api) {
-    const w = who(n.role, api);
-    if (!w) return false;
-    const I = INNS[w.inn],
-      P = w.P,
-      t = title(n, api),
-      prize = r => {
-        if (!r) return;
-        if (r.won) {
-          api.addMoney(1);
-          api.toast('You win! +' + Money.say(1));
-        } else if (r.draw) api.toast(dlg('kidTalk.a-draw'));
-        else api.toast(dlg('kidTalk.good-game'));
-        api.save();
-      };
-    if (w.r === 'winks')
-      api.dialog(t, dlg('kidTalk.hello-little-wizard-can-you'), [
-        {
-          label: dlg('kidTalk.play-pot-the-winks'),
-          fn: () => Junior.winks({ foeName: P.name, place: I.inn }).then(prize)
-        },
-        { label: dlg('kidTalk.bye') }
-      ]);
-    else if (w.r === 'dice')
-      api.dialog(t, dlg('kidTalk.hello-fancy-a-race-roll'), [
-        {
-          label: dlg('kidTalk.play-race-to-the-inn'),
-          fn: () => Junior.race({ foeName: P.name, place: I.inn }).then(prize)
-        },
-        { label: dlg('kidTalk.bye') }
-      ]);
-    else api.dialog(t, dlg('kidTalk.welcome-welcome-there-are-games'), [{ label: dlg('kidTalk.thank-you') }]);
-    return true;
-  }
 
   window.ExploreRoad = {
     // the road
@@ -1298,7 +1267,6 @@
     Bones,
     BONES,
     Junior,
-    JUNIOR,
-    kidTalk
+    JUNIOR
   };
 })();

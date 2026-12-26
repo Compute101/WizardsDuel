@@ -455,6 +455,7 @@
     if (!$('sl-screen')) build();
     await loadArt();
     S = newRun({ runs: ctx ? ctx.runs || 0 : 0 });
+    if (ctx && ctx.kid) S.raiders = S.raiders.slice(0, 1).map(v => Object.assign(v, { level: 0 })); // a little explorer's
     $('sl-screen').classList.add('active');
     if (window.Explore && Explore.titleMusic)
       try {
@@ -742,7 +743,7 @@
       me.x += b2.hit.nx * (b2.hit.d + 2);
       me.y += b2.hit.ny * (b2.hit.d + 2);
       if (me.hitT <= 0 && me.spd > 25) {
-        const dmg = Math.round(ROCK_HIT.base + me.spd * ROCK_HIT.perSpd);
+        const dmg = Math.round((ROCK_HIT.base + me.spd * ROCK_HIT.perSpd) * (ctx && ctx.kid ? 0.3 : 1));
         damage(dmg, 'Struck rock! −' + dmg);
         me.hitT = ROCK_HIT.gap;
         S.shake = 0.4;

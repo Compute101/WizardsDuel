@@ -8088,6 +8088,7 @@ function startExploreBattle({
 }) {
   survival = null;
   encounterPending = false;
+  if (easy == null) easy = !!(window.Explore && Explore.kid && Explore.kid()); // a little explorer's fight
   if (easy)
     foes = foes.map(f =>
       f.wizard
