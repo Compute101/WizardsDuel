@@ -135,6 +135,8 @@
     if (!m._kid)
       m._kid = Object.assign({}, m, {
         haze: null,
+        // the same tune in a major key, for him alone: he found the real one frightening (tools/music/corvanthe_junior.py)
+        music: m.music && m.music.replace('corvanthe/', 'corvanthe/junior/'),
         daylight: KID_LIGHT[m.id] || 0,
         storm: 0,
         dark: 0,

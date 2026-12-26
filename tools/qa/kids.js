@@ -29,7 +29,9 @@ if (!part) {
     const { b, page, errs, missing } = await launch();
     page.setDefaultTimeout(8000);
     if (phone) await page.setViewportSize({ width: 390, height: 780 });
-    const bad = [];
+    const bad = [],
+      tunes = []; // Corvanthe's music as it's asked for
+    page.on('request', r => /audio\/corvanthe\//.test(r.url()) && tunes.push(r.url()));
     let at = '';
     const shot = n => page.screenshot({ path: path.join(OUT, 'shots', `kids_${phone ? 'p_' : ''}${n}.png`) });
     let doing = part; // which part the steps that follow belong to
@@ -313,6 +315,10 @@ if (!part) {
         await page.evaluate(() => Explore.enterMap('frostmarket', 'west'));
         await calm();
       }
+    });
+    await step('his own music there', async () => {
+      const real = tunes.filter(u => !u.includes('/junior/'));
+      if (real.length || !tunes.length) throw new Error('played ' + (real[0] || 'nothing'));
     });
     await step('the inner ring stays shut', async () => {
       await page.evaluate(() => Explore.enterMap('necropolis', 'arch'));
