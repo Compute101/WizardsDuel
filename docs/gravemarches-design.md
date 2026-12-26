@@ -34,7 +34,7 @@ The quiet country. Nobody shouts, no dog barks, and the only bells belong to the
 | Town | What creeps in |
 |---|---|
 | **Greyford** (Gimbaldry) | painted shutters, a pulley or two, one green terrace on the far bank that everybody looks at. Its border sheet waits for Gimbaldry |
-| **The Duskmoor road** (Velumbra) | the black woods thicken and begin to glow. Duskmoor is Velumbra's town, so its sheet waits for Velumbra |
+| **The Duskmoor road** (Velumbra) | the black woods thicken and begin to glow. Duskmoor is Velumbra's town (`docs/velumbra-design.md`; the border is on sheet 81) |
 | **Mournmouth** (the sea) | tarred hulls, salt-white stone, green weed up to the first-floor windows |
 | **Bleakhaven** (the Southlands across the strait) | sandy stone, flat roofs, painted coffins, the first warm wind |
 

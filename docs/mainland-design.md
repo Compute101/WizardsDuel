@@ -2,7 +2,8 @@
 
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
-(`docs/gravemarches-design.md`) and the Lumen Hierarchy (`docs/lumen-design.md`) are designed. The user gives the specifications country by country;
+(`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`) and Velumbra
+(`docs/velumbra-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -13,12 +14,13 @@ Names are placeholders unless listed under "Settled names".
 
 ## The size of it
 
-The sketch has 12 countries and 57 named towns on the Mainland (58 with Tansy Cross). All 58 get a walkable map, at three sizes:
+The sketch has 12 countries and 57 named towns on the Mainland (60 with Tansy Cross and
+Velumbra's two new ones). All 60 get a walkable map, at three sizes:
 
 | Size | Like | How it's made | Towns |
 |---|---|---|---|
-| **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 13 (12 maps: Narrowgate and Eastgate share one) |
-| **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 18 |
+| **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 14 (13 maps: Narrowgate and Eastgate share one) |
+| **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 19 |
 | **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 27 |
 
 The unnamed inns between towns stay as stops on the road, with no map of their own.
@@ -49,14 +51,14 @@ a little with the neighbour's. The art shows it.
 | **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
 | **The Gravemarches** | tall, thin black-stone houses, lead roofs and iron spikes, on much older bone-white steps | black woods, grey fields worked in rows by the dead, low mist |
 | **The Lumen Hierarchy** | white leaning walls with a red band, flat roofs, gilded temples, word-wheels and glyph flags | a high sunny valley of barley under bare hills and snow, stepping down to a reed delta |
-| Velumbra | pale bark, glass and silk above; carved caverns below | permanent dusk, black forest, glowing fungus |
+| **Velumbra** | round pale-bark towers with ladders above; houses of silk, root and glass hung like lanterns below | a black forest where it's always evening, glowing fungus; violet caverns, black still water |
 | The Concord | glazed tile, copper pipes, big windows, lamps | polder, canals that climb, mills, everything ruled straight |
 | Gimbaldry | bright stacked houses, balconies, masts and pulleys | steep green terraces, waterfalls, wind |
 | Wyrmreach | black basalt, stepped terraces, red lacquer | volcano, hot springs, ash and very green crops |
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first six are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first seven are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -70,7 +72,7 @@ from each other, and give way to whatever the user says for each country.
 | Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot (waits for the Concord) |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
 | Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford (waits for Gimbaldry's design) |
-| Velumbra and its neighbours | Duskmoor, Vesper |
+| Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven, the twin cities |
 
 ## What to decide for each country
@@ -164,10 +166,13 @@ Short answers are fine, and anything skipped gets a suggestion.
 
 - **Settled:** drow (purple skin, pale hair) in a twilight forest over deep caverns, coming up at night. An old
   quarrel with the Moriquende's elves that Sylvara won't talk about.
-- **Towns:** **Umbral Hollow** (city, capital, underground), **Duskmoor** (town, in the dark wood).
-- **Suggested:** always evening above, glowing fungus and hanging bridges below. The cause of the quarrel is the
-  quest.
-- **The user's spec:** _to come_
+- **The user's spec:** above ground a forest populated with monsters; below it the night elves in their underground cities;
+  quite a dangerous place; fill in the gaps.
+- **Towns:** **Umbral Hollow** (city, capital, underground), **Duskmoor** (town, in the dark wood), and two new ones underground:
+  **Glasswater** (town) and **Overmorrow** (lost city, a dungeon).
+- **The design:** `docs/velumbra-design.md`: the lantern and its shutter (half the monsters hunt light, half the dark), hunting monsters
+  from Duskmoor's board, a guest-light that mustn't go out below, what the quarrel was, a quest that goes home to ask Sylvara, a hunter
+  companion, Umbral Hollow in detail. Art prompts are written.
 
 ### 7. The Concord
 
@@ -287,6 +292,12 @@ are designed. New ones are added here as they come up.
 18. The Round's prize is your barred element, once a day. Is that allowed?
 19. Is the Grave-lord the old High Lord of Barrowcourt?
 20. Do you meet Mary at Underfell, or does she find you in Gilden, so that the Crusade can start from Albra?
+
+**Velumbra**
+21. The quarrel: the Moriquende's elves broke a promise and lied about it. All right for Elfhome and Sylvara?
+22. One ending gives Velumbra the sun for good. May an ending change a whole country's look?
+23. Two new places underground, Glasswater and Overmorrow: keep both?
+24. Nyxara as the one at the bottom of the Hollow?
 
 ## Settled names
 
