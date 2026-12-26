@@ -940,8 +940,11 @@
     allyLow: 0.45, // an ally below this share of their HP is endangered
     allyGanged: 2, // … or one that this many foes aimed at last round
     focus: 1.6, // per teammate already aiming at a foe this round
-    crowd: 2, // … but the other side only piles on this many deep: past it, each one more puts them off
     lastFocus: 0.8, // per teammate who aimed at it last round
+    // the other side shares its blows out instead (they used to snowball onto the hero):
+    spread: 1.6, // per teammate already aiming at that foe this round, this much less
+    spreadLast: 0.5, // … and per teammate who aimed at it last round
+    whim: 2, // … and up to this much of their own fancy, so they don't all pick alike
     finish: 4, // a foe this pick could knock out
     caster: 1.2, // a wizard (not a fighter)
     near: 0.3, // per tile away
@@ -1098,18 +1101,17 @@
       : a.cat === 'damage'
         ? ELEM_CATS.damage.power[(a.tier || 2) - 1] || 15
         : 0;
+    const theirs = u.team !== (hero() || {}).team;
     let best = null,
       bs = -1e9;
     for (const f of cands) {
       const fs = gs[f.who],
         ward = wardTotal(fs);
-      let sc = (1 - fs.hp / fs.maxHp) * 2;
       const on = mine[f.who] || 0,
-        theirs = u.team !== (hero() || {}).team;
-      sc += (theirs && on > TEAM_AI.crowd ? 2 * TEAM_AI.crowd - on : on) * TEAM_AI.focus;
-      sc +=
-        ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length *
-        TEAM_AI.lastFocus;
+        before = ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length;
+      let sc = 0;
+      if (theirs) sc += Math.random() * TEAM_AI.whim - on * TEAM_AI.spread - before * TEAM_AI.spreadLast;
+      else sc += (1 - fs.hp / fs.maxHp) * 2 + on * TEAM_AI.focus + before * TEAM_AI.lastFocus;
       if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
       if (!f.cfg.fighter) sc += TEAM_AI.caster;
       sc -= TEAM_AI.near * Math.min(...tiles.map(t => dist(t.x, t.y, f.tx, f.ty)));
