@@ -27,7 +27,11 @@
    "y": 500,
    "map": "hollowmere",
    "spawn": "west",
-   "arrive": { "chepstead": "south", "copperhythe": "north", "eynham": "west" },
+   "arrive": {
+    "chepstead": "south",
+    "copperhythe": "north",
+    "eynham": "west"
+   },
    "known": true,
    "blurb": "The last town before Corvanthe, and a boom town since the gleaners came: the west bank is crowded with carters, factors and crews going in, and the Ore Road to Gilden runs through it. Across the Hollow the east bank is dead, and nobody sleeps there.",
    "seenFrom": [
@@ -163,6 +167,22 @@
    "blurb": "Albra's richest city, where the Narrows meet the Wolf Sea: a great harbour, four merchant houses at each other's throats, the Charterhouse that hires escorts for their caravans, and the Skyport, the only place on Albra where a gnome airship will moor.",
    "labelDx": -58,
    "labelDy": -6
+  },
+  {
+   "id": "red_wallow",
+   "name": "The Red Wallow",
+   "kind": "abroad",
+   "x": 1452,
+   "y": 972,
+   "map": "xangar_pit",
+   "spawn": "sand",
+   "sea": "gilden",
+   "seenFrom": [
+    "gilden"
+   ],
+   "labelDx": -40,
+   "labelDy": -16,
+   "blurb": "Across the Narrows, in the Mire on the Tusk March: the Xangar's fighting pit, where the red orcs fight fair to the finish and their healer mends everyone after. No road goes there: the Xangar pit-boat takes passage from Gilden's harbour."
   }
  ],
  "roads": [

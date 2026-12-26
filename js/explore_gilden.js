@@ -1290,11 +1290,30 @@
                 : dlg('harbourTalk.varennes-ships-charge-their-enemies'))
             : ''
       }),
-      SAILINGS.map(([to, , price]) => ({
-        label: '⛵ ' + to + ' (' + Money.short(fare(price, off)) + ')',
-        disabled: true
-      })).concat([{ label: dlg('harbourTalk.not-today') }])
+      [{ label: dlg('harbourTalk.pit-boat', { fare: Money.short(PIT_FARE) }), fn: () => pitBoat(api) }]
+        .concat(
+          SAILINGS.map(([to, , price]) => ({
+            label: '⛵ ' + to + ' (' + Money.short(fare(price, off)) + ')',
+            disabled: true
+          }))
+        )
+        .concat([{ label: dlg('harbourTalk.not-today') }])
     );
+  }
+  // the one ship that sails now: the Xangar pit-boat, across the Narrows to the Red Wallow (maps/xangar_pit.json);
+  // not Varenne's, so no house's prices. The way back is the bookmaker's (js/explore_pit.js).
+  const PIT_FARE = Money.s(15);
+  function pitBoat(api) {
+    if (api.kid()) return api.dialog(dlg('pitBoat.the-xangar-pit-boat'), dlg('pitBoat.not-for-little-ones'));
+    if (api.purse() < PIT_FARE)
+      return api.dialog(
+        dlg('pitBoat.the-xangar-pit-boat'),
+        dlg('pitBoat.short', { fare: Money.say(PIT_FARE) })
+      );
+    api.addMoney(-PIT_FARE);
+    api.sleep('camp'); // a night's crossing in a hammock below deck
+    api.enterMap('xangar_pit', 'sand');
+    api.toast(dlg('pitBoat.you-come-ashore'));
   }
   function skyTalk(n, api) {
     const v = stand(api, 'quarrender'),
