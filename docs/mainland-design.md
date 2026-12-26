@@ -1,8 +1,8 @@
 # The Mainland: a walkable map for every town
 
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
-Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`) and the Gravemarches
-(`docs/gravemarches-design.md`) are designed. The user gives the specifications country by country;
+Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
+(`docs/gravemarches-design.md`) and the Lumen Hierarchy (`docs/lumen-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -48,7 +48,7 @@ a little with the neighbour's. The art shows it.
 | **The Tuskholds** | long log houses under turf roofs and boar's heads, every town a spiral (sheet 39) | dry gold steppe, smallholdings, big skies |
 | **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
 | **The Gravemarches** | tall, thin black-stone houses, lead roofs and iron spikes, on much older bone-white steps | black woods, grey fields worked in rows by the dead, low mist |
-| The Lumen Hierarchy | white stone, gold domes, arcades, bell towers | sunny downs, cypress, vines, a wide delta |
+| **The Lumen Hierarchy** | white leaning walls with a red band, flat roofs, gilded temples, word-wheels and glyph flags | a high sunny valley of barley under bare hills and snow, stepping down to a reed delta |
 | Velumbra | pale bark, glass and silk above; carved caverns below | permanent dusk, black forest, glowing fungus |
 | The Concord | glazed tile, copper pipes, big windows, lamps | polder, canals that climb, mills, everything ruled straight |
 | Gimbaldry | bright stacked houses, balconies, masts and pulleys | steep green terraces, waterfalls, wind |
@@ -56,7 +56,7 @@ a little with the neighbour's. The art shows it.
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first five are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first six are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -67,7 +67,7 @@ from each other, and give way to whatever the user says for each country.
 | Under the Greatspine, north side | Lakemere, Marchfield: **prompt written, sheet 61** |
 | Stillmark and the Westmarch | Elmbridge, Gulfhaven |
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
-| Under the Greatspine, south side | Underfell, Stonefoot |
+| Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot (waits for the Concord) |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
 | Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford (waits for Gimbaldry's design) |
 | Velumbra and its neighbours | Duskmoor, Vesper |
@@ -148,13 +148,17 @@ Short answers are fine, and anything skipped gets a suggestion.
 ### 5. The Lumen Hierarchy
 
 - **Settled:** a theocracy that worships magic; its priests are mages. Pilgrims walk to Corvanthe's Wound. The
-  knights of the Order of the Shooting Star teleport ("Translation") and raid the Gravemarches uninvited.
+  knights of the Order of the Shooting Star teleport ("Translation") into the Gravemarches (the Ossuary Crusade, step 1
+  built).
+- **The user's spec:** mages with magic as their religion, who think necromancy an abomination and are at war with the
+  necromancers; you meet Mary here and do her quest; very religious, but a likeable, mystical Tibet, not another
+  Stillmark.
 - **Towns:** **Lumen** (city, holy city), **Seaward** (town, delta), **Lastlight** (town, the peninsula's end),
   **Underfell** (small, below the Deepgate), **Twinwater** (small, two rivers meet), **Vesper** (small),
   **Saltmere** (small, port), **Kestrel** (small).
-- **Suggested:** white stone and gold, bells and light. Wizards are treated as holy, which is lovely until you
-  want to leave. A pilgrim road from Underfell to Lastlight with a shrine in every town.
-- **The user's spec:** _to come_
+- **The design:** `docs/lumen-design.md`: casting brings a crowd with cushions, a pilgrimage round eight towns with a duel
+  of courtesy at each, word-wheels, how you join the Crusade, Mary as a companion and her quest (The Kept Saint, three
+  endings), Lumen in detail. Art prompts are written.
 
 ### 6. Velumbra
 
@@ -241,8 +245,12 @@ people, dialogue and quest → music → QA sweep of every map.
 Gravemarches, the Hierarchy, Velumbra, the Concord, Gimbaldry, the Deepholds, Wyrmreach, the Free Ports, the
 Westmarch.
 
-## Open questions
+## Questions for the end
 
+The user's call (December 2026): get the overall picture first, and answer everything together once all twelve countries
+are designed. New ones are added here as they come up.
+
+**The whole Mainland**
 1. **Highwatch:** the sketch has a main road from the Dominion to the Concord over Highwatch, but the deep dwarves'
    trapped mountains are meant to be too dangerous to cross. Suggested: the dwarves shut it when the Dominion
    attacked, and it opens after Act III.
@@ -254,6 +262,31 @@ Westmarch.
 4. **What comes first:** issue #384 (Sylvara's quest, then Durin's) is part done. Does the Mainland wait for it, or
    go ahead of it?
 5. **Little explorers (under 8):** suggested that they get the friendly towns only, with no war, prisons or undead.
+
+**The Dominion**
+6. May the player guess this early that Brassmouth's fleet is meant for Albra?
+7. The War College's three ways in and out: all three, or fewer done better?
+
+**Stillmark**
+8. Breaking the Quiet Room stops the finders coming at once, for the rest of the game. A good reward, or should they always come?
+9. Being taken: the lock-up first and Stillwater the third time, or straight to Stillwater?
+10. May a wizard alone face a coin-flip fight (53%), or should a lone caster get a smaller patrol?
+
+**The Tuskholds**
+11. A way in without the Front Lines: beat the Red Tusk's warband and he walks you up the road, or does it stay shut?
+12. The tribes' colours from the old game (teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon), and no horns?
+13. Is a rhythm minigame welcome?
+
+**The Gravemarches**
+14. Does being your employer fit your other plans for Daveron? If not, it moves to a fifth lord.
+15. Valdris at the top of the ziggurat, or somebody new?
+16. Tansy Cross: the right amount of grim?
+
+**The Lumen Hierarchy**
+17. The Kept Saint: the Hierarchy turns out to be holding souls too. A good turn, or too dark for the likeable country?
+18. The Round's prize is your barred element, once a day. Is that allowed?
+19. Is the Grave-lord the old High Lord of Barrowcourt?
+20. Do you meet Mary at Underfell, or does she find you in Gilden, so that the Crusade can start from Albra?
 
 ## Settled names
 
