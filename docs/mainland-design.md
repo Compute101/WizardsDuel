@@ -2,8 +2,8 @@
 
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
-(`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`) and Velumbra
-(`docs/velumbra-design.md`) are designed. The user gives the specifications country by country;
+(`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
+(`docs/velumbra-design.md`) and the Concord (`docs/concord-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -52,13 +52,13 @@ a little with the neighbour's. The art shows it.
 | **The Gravemarches** | tall, thin black-stone houses, lead roofs and iron spikes, on much older bone-white steps | black woods, grey fields worked in rows by the dead, low mist |
 | **The Lumen Hierarchy** | white leaning walls with a red band, flat roofs, gilded temples, word-wheels and glyph flags | a high sunny valley of barley under bare hills and snow, stepping down to a reed delta |
 | **Velumbra** | round pale-bark towers with ladders above; houses of silk, root and glass hung like lanterns below | a black forest where it's always evening, glowing fungus; violet caverns, black still water |
-| The Concord | glazed tile, copper pipes, big windows, lamps | polder, canals that climb, mills, everything ruled straight |
+| **The Concord** | cream glazed brick with blue-and-white picture tiles, huge windows, copper pipes, lightning lamps; the golems are made of the same | flat polder ruled straight, canals that climb, mills, vineyards under the Greatspine |
 | Gimbaldry | bright stacked houses, balconies, masts and pulleys | steep green terraces, waterfalls, wind |
 | Wyrmreach | black basalt, stepped terraces, red lacquer | volcano, hot springs, ash and very green crops |
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first seven are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first eight are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -69,11 +69,11 @@ from each other, and give way to whatever the user says for each country.
 | Under the Greatspine, north side | Lakemere, Marchfield: **prompt written, sheet 61** |
 | Stillmark and the Westmarch | Elmbridge, Gulfhaven |
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
-| Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot (waits for the Concord) |
+| Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot: **prompt written, sheet 87** |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
 | Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford (waits for Gimbaldry's design) |
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
-| The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven, the twin cities |
+| The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities (wait for the Free Ports) |
 
 ## What to decide for each country
 
@@ -182,8 +182,13 @@ Short answers are fine, and anything skipped gets a suggestion.
 - **Towns:** **Brassgate** (city, capital), **Lockford** (town, the uphill canal), **Sunquay** (town, port),
   **Millbrook** (small, mills), **Easthaven** (small, port), **Gulfridge** (small, port), **Stonefoot** (small,
   foot of Highwatch).
-- **Suggested:** clean, lit and maddening: permits for spells. The place to have things made for you.
-- **The user's spec:** _to come_
+- **The user's spec:** a cautionary tale about hubris and a story that moves on. Its people are just inventing magical golems
+  when you first come; later there are golems everywhere; then the golems decline to be servants and take over, and the
+  rulers who invented them go into exile. Not too downbeat: the golems are neither unreasonable nor bad. A golem companion,
+  depending on what you do.
+- **The design:** `docs/concord-design.md`: the country in four stages that change while you're away, a metered staff, Orders (a
+  puzzle about telling a golem exactly what to do), the Quiet Morning, a fight against a boss whose orders you can read,
+  three endings, Sundry the golem, Brassgate in detail. Art prompts are written.
 
 ### 8. Gimbaldry
 
@@ -298,6 +303,12 @@ are designed. New ones are added here as they come up.
 22. One ending gives Velumbra the sun for good. May an ending change a whole country's look?
 23. Two new places underground, Glasswater and Overmorrow: keep both?
 24. Nyxara as the one at the bottom of the Hollow?
+
+**The Concord**
+25. It changes after another country's quest or forty days away. Right pace, or should it follow the big story?
+26. The word that stops every golem does nothing, on purpose, and saying it costs you the companion. Fair, or too much of a trick?
+27. The golems hum Corvanthe's tune. Leave it a mystery, or is it a thread for the end of the whole game?
+28. Is Brassgate, where things are made for you, where the empty Charm slot opens?
 
 ## Settled names
 

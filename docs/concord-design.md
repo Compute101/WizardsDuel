@@ -33,7 +33,7 @@ A Dutch sort of country, with better plumbing. Tidy, bright, clever, very please
   Dominion's are dark, and show off power. These are pale and shiny, and show off *ideas*.
 - **Land:** reclaimed flat land, below the level of its own canals. Ruler-straight dikes, square fields, rows of
   cropped willows, reeds, huge skies. Vineyards where it tips up toward the Greatspine.
-- **Canals that climb.** They go up hills in smooth blue steps with no locks and no hurry, and barges ride up them.
+- **Canals that climb.** They go up hills in smooth blue steps, a lock-keeper at each end, and barges ride up them.
 - **Rune-mills:** their sails turn when there's no wind. Often the only thing moving.
 - **Lightning lamps** on every corner, a small tame bolt in a glass globe. They hum.
 - **People:** sensible coats, spectacles, ink on the cuffs, a small brass meter on the belt.
@@ -107,8 +107,8 @@ better, and they'd sooner be paid with a story than a crown.
 
 ## The thing to do there: Orders
 
-A small puzzle about telling something exactly what to do, and getting exactly that. *(You write code for a living,
-so you may enjoy this one more than most.)*
+A small puzzle about telling something exactly what to do, and getting exactly that. *(It's programming, near
+enough.)*
 
 **A golem follows a strip of cards.** Each card has a glyph from the Arcana, and you lay them in a row. Then you
 press the bell, stand back, and it does what you **said**.
@@ -253,7 +253,7 @@ everyone gets on afterwards.
 
 ## Sundry, the companion
 
-**Who he is:** the first golem. Knee-high to a doorway, wide as a stove, all blue-and-white tiles with little
+**Who he is:** the first golem. Shoulder-high to a man, wide as a stove, all blue-and-white tiles with little
 painted scenes on them (windmills, ships, and one he's added himself, of a duck). A domed copper lid that lifts when
 he's surprised. One big lamp in his chest, in the colour of the spill you gave.
 

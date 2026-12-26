@@ -242,7 +242,7 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 | **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields, guard the roads and serve as soldiers; the living are terrified and dare not rebel; the lords are always feuding (the user's, December 2026; `docs/gravemarches-design.md`) |
 | **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **night elves**: purple skin, pale hair | a monster-haunted twilight forest over deep caverns; designed in `docs/velumbra-design.md` |
 | **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages; at war with the necromancers; a warm, mystical highland country where you meet Mary (the user's, December 2026; `docs/lumen-design.md`) |
-| **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps) |
+| **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps); designed in `docs/concord-design.md` |
 | **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds |
 | The southern coast | not decided | free ports, a trade league or pirates? |
 

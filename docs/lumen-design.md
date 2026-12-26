@@ -41,7 +41,7 @@ The high, bright country. After the Gravemarches it should feel like opening a s
 |---|---|
 | **Underfell** (the Greatspine) | granite up to the first floor, slab roofs held down with stones, snow, a rune or two |
 | **Vesper** (Velumbra) | its west fields never get past sunset, and something in the hedges glows (sheet 81, shared with `docs/velumbra-design.md`) |
-| **Saltmere** (the Inner Sea and the Concord) | a copper pipe that nobody will admit to buying. Its sheet waits for the Concord |
+| **Saltmere** (the Inner Sea and the Concord) | a copper pipe that nobody will admit to buying. It's on sheet 87, shared with `docs/concord-design.md` |
 
 ## The faith
 

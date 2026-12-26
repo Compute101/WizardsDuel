@@ -484,6 +484,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | The Gravemarches, the Mainland's fourth country: feuding necromancers, a bell that steals their dead, a ziggurat dungeon (designed, not built) | `docs/gravemarches-design.md` | whole file |
 | The Lumen Hierarchy, the Mainland's fifth country: magic as a warm religion, a pilgrimage of eight courtesy duels, Mary's quest and how you join the Ossuary Crusade (designed, not built) | `docs/lumen-design.md` | whole file |
 | Velumbra, the Mainland's sixth country: a monster forest crossed by shuttered lantern, night-elf cities below, the quarrel with the Moriquende (designed, not built) | `docs/velumbra-design.md` | whole file |
+| The Concord, the Mainland's seventh country: it changes between visits as its golems are invented, multiply and take over; the Orders puzzle; Sundry the golem companion (designed, not built) | `docs/concord-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 
