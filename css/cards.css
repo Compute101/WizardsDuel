@@ -144,11 +144,11 @@
   overflow: hidden;
 }
 .cd-screen .cd-bg {
-  background: url(../sprites/cards/backs.webp) 0 0 / 700% 400%;
+  background: center / cover;
 }
 .cd-screen .cd-fig {
   inset: calc(var(--cw) * 0.06) 0 0;
-  background-size: 1000% 800%;
+  background: center bottom / 100% 100% no-repeat;
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
 }
 .cd-screen .cd-name {
@@ -261,10 +261,15 @@
   box-shadow: none;
 }
 .cd-screen .cd-lost .cd-bg {
-  filter: grayscale(0.8) brightness(0.7);
+  display: none;
+}
+.cd-screen .cd-lost .cd-win {
+  background: linear-gradient(#4a4660, #2c2940);
 }
 .cd-screen .cd-lost .cd-fig {
-  filter: brightness(0) opacity(0.9);
+  background: url(../sprites/cards/shadows.webp) 0 0 / 1300% 1300%;
+  filter: none;
+  opacity: 0.85;
 }
 .cd-screen .cd-lost .cd-star,
 .cd-screen .cd-lost > .cd-el {

@@ -10,25 +10,27 @@ const well = (h, f) => {
   const w = by.find(i => C.clash(h[i], f) > 0);
   return w == null ? by[0] : w;
 };
+const BOXES = require('../cards.json').boxes.map(b => b[0]);
 for (const packs of [0, 5, 20])
   for (const [name, how] of [
     ['any card', any],
     ['well', well]
   ]) {
-    const r = { w: 0, d: 0 };
-    for (let i = 0; i < N; i++) {
-      const q = C.ready({});
-      C.openPack(q, 'Wrenford', C.STARTER);
-      for (let p = 0; p < packs; p++) C.openPack(q);
-      const you = C.deal(C.mine(q)),
-        foe = C.foeDeck('tutor', 'Wrenford');
-      let s = 0;
-      for (const f of foe) s += C.clash(you.splice(how(you, f), 1)[0], f);
-      if (s > 0) r.w++;
-      else if (!s) r.d++;
-    }
-    const p = n => ((100 * n) / N).toFixed(0) + '%';
-    console.log(`${packs} packs, playing ${name}: won ${p(r.w)}, drawn ${p(r.d)}`);
+    const line = BOXES.map(id => {
+      let won = 0;
+      for (let i = 0; i < N; i++) {
+        const q = C.ready({});
+        C.openPack(q, 'Wrenford', C.STARTER);
+        for (let p = 0; p < packs; p++) C.openPack(q);
+        const you = C.deal(C.mine(q)),
+          foe = C.deal(C.hand(q, id, 0));
+        let s = 0;
+        for (const f of foe) s += C.clash(you.splice(how(you, f), 1)[0], f);
+        if (s > 0) won++;
+      }
+      return `${id} ${((100 * won) / N).toFixed(0)}%`;
+    });
+    console.log(`${packs} packs, playing ${name}, won against: ${line.join(', ')}`);
   }
 const runs = 60;
 for (const share of [0.5, 0.75, 0.9, 1]) {

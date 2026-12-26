@@ -1,11 +1,23 @@
 {
  "v": 1,
  "cell": [200, 250],
- "cols": 10,
- "per": 80,
+ "shadow": [36, 45],
+ "cols": 13,
  "bgCell": [240, 300],
- "bgCols": 7,
  "bgs": ["wren_quad", "library", "wren_orrery", "wren_schools", "hollowmere", "gilden", "wren_undercroft", "cindergate", "drowned", "spirewatch", "forest", "road", "collegium", "gloam", "heights", "quarry", "frost", "arena", "ruins", "mine", "anvilmoot", "deck"],
+ "boxFields": ["id", "name", "who shares it (roles)", "cards"],
+ "boxes": [
+  ["lodge", "The Porters' Box", ["porter", "lecturer", "college_porter", "guide_tull", "guide_wat"], ["porter", "bulldog", "bulldog2", "proctor", "college_porter", "lecturer", "townie", "examiner"]],
+  ["students", "The Students' Box", ["corin", "isla", "marigold", "rook"], ["corin", "isla", "marigold", "rook", "wil", "nell", "squop", "boxer_tolley", "boxer_meg", "fancy", "townie"]],
+  ["fellows", "The Fellows' Box", ["tutor", "keeper", "chaplain"], ["tutor", "keeper", "chaplain", "lect_fire", "lect_ice", "guide_dilly", "guide_nan", "guide_hob", "guide_sparrow", "benedek", "ostler"]],
+  ["market", "The Market Box", ["dealer", "hm_factor", "hm_carter", "hm_pies"], ["dealer", "hm_factor", "hm_carter", "hm_pies", "agathe", "joss", "guide_kettle", "guide_ned", "hm_fish", "gd_sky"]],
+  ["dwarves", "The Dwarves' Box", ["hm_smith", "hm_tin", "am_thane", "am_groom", "am_rider"], ["hm_smith", "hm_tin", "am_groom", "am_badgermaster", "mine_warrior", "mine_wight", "badger_cub", "badger_soot", "deep_delver", "durin"]],
+  ["harbour", "The Harbour Box", ["gd_crake", "gd_harbour", "gd_fishwife", "hm_fish", "hm_furs"], ["gd_harbour", "gd_fishwife", "gd_crake", "hm_furs", "varg", "xg_brawler", "gd_charter", "tusk_hunter", "fathom"]],
+  ["elves", "The Elves' Box", ["elf_elder", "elf_seer", "elf_healer", "elf_talon", "elf_guild", "elf_charm", "warden"], ["elf_seer", "elf_healer", "elf_guild", "elf_charm", "talon", "sylvara", "goblin", "tusk_militia", "guide_dilly", "archer"]],
+  ["inn", "The Inn Box", ["way_keeper", "way_winks", "way_dice", "squop", "landlady"], ["goblin", "orc", "orc_bigun", "orc_warboss", "skeleton1", "skeleton2", "skeleton3", "archer", "knight", "tusk_boar"]],
+  ["wizards", "The Wizards' Box", ["weizan", "fizzwick", "aurelia", "ponder"], ["weizan", "fizzwick", "aurelia", "cinder", "guide_hob", "corin", "isla", "echo_arcane_weak", "echo_air_weak", "skeleton1", "bulldog"]],
+  ["echoes", "The Echo Box", ["marda", "wenna", "lamplighter"], ["echo_fire_weak", "echo_water_weak", "echo_earth_weak", "echo_air_weak", "echo_lightning_weak", "echo_ice_weak", "echo_arcane_weak", "echo_dark_weak", "echo_fire_strong"]]
+ ],
  "fields": ["id", "name", "title", "set", "sprite", "bg", "shinyBg", "elem", "stars", "rarity"],
  "cards": [
   ["tutor", "Dr Penhallow", "The Senior Tutor", "Wrenford", "sprites/folk/tutor.png", "wren_quad", "library", "arcane", 6, "u"],

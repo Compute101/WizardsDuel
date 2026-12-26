@@ -7,12 +7,17 @@ What a player under 8 hears: the people they meet, the games, and the trading ca
 _anybody, when a little explorer talks to them_
 
 **Anyone in town** `hello`
-- Hello, little wizard! Do you collect cards?
-- What a fine staff you have! Shall we play?
-- Ooh, a wizard! I've got some good cards today.
-- Hello, hello! Got any swaps?
-- Good day to you! I was just looking at my cards.
-- Have you seen the river? It sparkles. So do shiny cards!
+- Hello there, wizard!
+- What a fine staff you have!
+- Good day to you!
+- Hello! Off on an adventure?
+- Mind the ruffians on the road!
+- Been to Corvanthe yet? They say it's full of Echoes.
+
+**Somebody who collects cards** `collector`
+- Hello there! We've got a box of cards. Want a look?
+- Got any swaps? My friends and I share a box.
+- Fancy a game of cards? I'm rather good.
 
 - ▸ `swap` 🔄 Swap cards
 - ▸ `clash` ⚔️ Play cards
@@ -32,21 +37,21 @@ _anybody, when a little explorer talks to them_
 ## games
 
 `fight-won`
-Hooray! Well done, little wizard!
+Well fought, wizard!
 
 `fight-lost`
-Up you hop, good as new. Shall we go again?
+Good fight! Shall we go again?
 
 ## shop
 
 **Shopkeeper** `what-will-it-be`
-Sparkly spill for me, cards for you!
+I'll buy your spill. Cards are four shillings a pack.
 
 `no-spill`
-No spill yet. Pop some little Echoes in Corvanthe!
+No spill yet. Beat some Echoes in Corvanthe!
 
-**Shopkeeper** `lovely-sparkles`
-Ooh, lovely sparkles! Here are your coins.
+**Shopkeeper** `good-spill`
+That's good spill, that is! Here are your coins.
 
 **Shopkeeper** `there-you-are`
 There you are! I wonder who's inside?
@@ -75,7 +80,7 @@ Good choice! What will you give me for it?
 - Nearly! One more card?
 
 `done`
-- Hooray! Good swap!
+- Good swap!
 - I'll take good care of it.
 - Thank you! Another?
 

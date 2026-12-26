@@ -158,7 +158,7 @@
         )
     },
     echo: {
-      name: 'Little Echoes',
+      name: 'Fight the Echoes',
       card: 'echo_fire_weak',
       bg: 'cindergate',
       play: api => api.go('cindergate', 'gate')
@@ -387,12 +387,15 @@
         fn: () => run(api, g, { foe: name, place: 'the Inn' })
       });
     if (SHOPS.includes(n.role)) ch.push({ label: dlg('talk.shop'), fn: () => Cards.open(api, 'shop', o) });
-    ch.push(
-      { label: dlg('talk.swap'), fn: () => Cards.open(api, 'trade', o) },
-      { label: dlg('talk.clash'), fn: () => Cards.open(api, 'play', o) },
-      { label: dlg('talk.bye') }
-    );
-    api.dialog(title, pick(dlg.list('talk.hello')), ch);
+    const box = Cards.boxFor(n.role); // only some collect; friends share a box
+    o.box = box;
+    if (box)
+      ch.push(
+        { label: dlg('talk.swap'), fn: () => Cards.open(api, 'trade', o) },
+        { label: dlg('talk.clash'), fn: () => Cards.open(api, 'play', o) }
+      );
+    ch.push({ label: dlg('talk.bye') });
+    api.dialog(title, box ? pick(dlg.list('talk.collector')) : pick(dlg.list('talk.hello')), ch);
   }
 
   window.ExploreKids = { menu, talk, fought, GAMES };

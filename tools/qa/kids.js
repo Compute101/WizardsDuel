@@ -271,7 +271,7 @@ if (!part) {
       await calm();
     });
     await step('Corvanthe', async () => {
-      await menu('Little Echoes');
+      await menu('Fight the Echoes');
       await page.waitForFunction(() => Explore._mapId() === 'cindergate');
       await calm();
       await page.waitForTimeout(600);

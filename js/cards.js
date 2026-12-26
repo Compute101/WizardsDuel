@@ -1,19 +1,19 @@
 // ═══════════════════════════════════════════════════════════════════════
 // TRADING CARDS: a little explorer's collect-them-all game (js/explore_kids.js opens it). Every card is somebody
-// you can meet, in front of one of the battle paintings: cards.json has a line for each, and the pictures are cells
-// of a few shared sheets (sprites/cards/, node tools/make_card_art.js). Each card also has a shiny kind: the same
-// person before another painting, with a foil over it. The save keeps only how many you have of each (quests.cards):
-//   { own: { tutor: 2, 'tutor*': 1 }, packs, salt, npc: { <role>: { w, out, in } }, day, won: {}, prize: {} }
-// What everybody else has is never saved: a hand comes from the person's name and the date (hand()), and only what
-// you've swapped with them since is written down, forgotten when their cards change.
+// you can meet, in front of one of the battle paintings: cards.json has a line for each. The pictures are a small
+// file each (sprites/cards/, node tools/make_card_art.js), so only the cards on the screen are downloaded. Each card
+// also has a shiny kind: the same person before another painting, with a foil over it. The save keeps only how many
+// you have of each (quests.cards):
+//   { own: { tutor: 2, 'tutor*': 1 }, packs, boxes: { <box>: { w, out, in } }, day, won: { <box>: 1 } }
+// Only some people collect, and friends share a box (cards.json's `boxes`, a fixed list): what you've swapped with
+// a box is written down till it's filled up again (HAND_DAYS).
 // The first half is the rules (pure: tools/cards_sim.js runs it in Node); the second is the screens.
 // ═══════════════════════════════════════════════════════════════════════
 (function (root) {
   'use strict';
   const PACK_N = 4, // cards in a booster pack
     STARTER = 8, // the first time
-    HAND_N = 6, // cards somebody has to swap
-    HAND_DAYS = 2, // game days before they have different ones
+    HAND_DAYS = 2, // game days before a box is filled up again
     SHINY = 0.08,
     CLASH_N = 5, // cards each in a game of Card Clash
     BEATS = 2, // stars an opposite element adds
@@ -42,20 +42,6 @@
   const cardOf = k => BY[isShiny(k) ? k.slice(0, -1) : k];
   const worth = k => WORTH[cardOf(k).rarity] * (isShiny(k) ? SHINY_WORTH : 1);
   const opposite = e => RING[(RING.indexOf(e) + 4) % 8];
-  function hash(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-    return h >>> 0;
-  }
-  function rng(seed) {
-    let a = seed >>> 0;
-    return () => {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
   function draw(r, odds, set) {
     let roll = r() * Object.values(odds).reduce((a, n) => a + n, 0),
       rar = 'c';
@@ -71,7 +57,7 @@
   }
   // a state from the save, made ready
   function ready(q) {
-    if (!q.own) Object.assign(q, { own: {}, packs: 0, npc: {}, salt: Math.floor(Math.random() * 1e9) });
+    if (!q.own) Object.assign(q, { own: {}, packs: 0, boxes: {} });
     for (const k of Object.keys(q.own)) if (!cardOf(k) || q.own[k] < 1) delete q.own[k];
     return q;
   }
@@ -94,32 +80,28 @@
     out.forEach(o => add(q, o.k));
     return out;
   }
-  // what somebody has to swap: their own card, if there is one, and a few from round about
+  // what there is to swap: a few people collect, and friends share one box (cards.json's `boxes`: a fixed list)
+  const boxFor = role => (D.boxes.find(b => b[2].includes(role)) || [])[0] || null;
+  const boxName = id => D.boxes.find(b => b[0] === id)[1];
   const spell = day => Math.floor(day / HAND_DAYS);
-  function hand(q, role, set, day) {
-    const w = spell(day),
-      r = rng(hash(role + ':' + q.salt + ':' + w)),
-      out = BY[role] ? [role] : [];
-    for (let i = 0; out.length < HAND_N && i < 60; i++) {
-      const k = draw(r, ODDS.any, set);
-      if (!out.includes(k)) out.push(k);
-    }
-    const d = q.npc[role];
-    if (d && d.w === w) {
+  function hand(q, id, day) {
+    const out = D.boxes.find(b => b[0] === id)[3].slice(),
+      d = q.boxes[id];
+    if (d && d.w === spell(day)) {
       d.out.forEach(k => out.includes(k) && out.splice(out.indexOf(k), 1));
       out.push(...d.in);
     }
     return out;
   }
   const mood = (get, give) => (give.length ? give.reduce((a, k) => a + worth(k), 0) / worth(get) : 0);
-  function swap(q, role, set, day, get, give) {
+  function swap(q, id, day, get, give) {
     const w = spell(day);
-    if (!hand(q, role, set, day).includes(get) || mood(get, give) < FAIR) return false;
+    if (!hand(q, id, day).includes(get) || mood(get, give) < FAIR) return false;
     const need = {};
     give.forEach(k => (need[k] = (need[k] || 0) + 1));
     if (Object.keys(need).some(k => (q.own[k] || 0) < need[k])) return false;
-    for (const id in q.npc) if (q.npc[id].w !== w) delete q.npc[id]; // everyone's cards have changed since
-    const d = q.npc[role] || (q.npc[role] = { w, out: [], in: [] });
+    for (const b in q.boxes) if (q.boxes[b].w !== w) delete q.boxes[b]; // filled again since
+    const d = q.boxes[id] || (q.boxes[id] = { w, out: [], in: [] });
     if (d.in.includes(get)) d.in.splice(d.in.indexOf(get), 1);
     else d.out.push(get);
     give.forEach(k => {
@@ -140,15 +122,6 @@
     return out;
   }
   const mine = q => Object.keys(q.own).flatMap(k => Array(Math.min(2, q.own[k])).fill(k));
-  function foeDeck(role, set, r = Math.random) {
-    const out = BY[role] ? [role] : [];
-    while (out.length < CLASH_N) {
-      const k = draw(r, ODDS.any, set);
-      if (!out.includes(k)) out.push(k);
-    }
-    return out.sort(() => r() - 0.5);
-  }
-
   const RULES = {
     PACK_N,
     STARTER,
@@ -164,7 +137,8 @@
     power,
     deal,
     mine,
-    foeDeck,
+    boxFor,
+    boxName,
     kinds,
     count,
     worth,
@@ -197,9 +171,6 @@
         .then(r => r.json())
         .then(d => {
           setData(d);
-          ['figures_0', 'figures_1', 'figures_2', 'backs'].forEach(n => {
-            new Image().src = 'sprites/cards/' + n + '.webp';
-          });
         })
         .catch(e => {
           loading = null;
@@ -238,14 +209,13 @@
   };
 
   const pc = (i, n) => (n > 1 ? (i / (n - 1)) * 100 : 0) + '%';
-  const backs = () => Math.ceil(D.bgs.length / D.bgCols);
   // a card, drawn from the sheets; o: {n: how many, cls, data, plus: stars added, tag}
   function card(k, o = {}) {
     const c = cardOf(k),
       sh = isShiny(k);
     return (
       `<button type="button" class="cd ${c.rarity}${sh ? ' shiny' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.data || ''} aria-label="${esc(c.name)}, ${c.stars} stars">` +
-      `<span class="cd-win">${art(c.id, sh ? c.shinyBg : c.bg)}${sh ? '<i class="cd-foil"></i>' : ''}</span>` +
+      `<span class="cd-win">${o.lost ? shade(c.id) : art(c.id, sh ? c.shinyBg : c.bg)}${sh ? '<i class="cd-foil"></i>' : ''}</span>` +
       `<span class="cd-star">★${c.stars}${o.plus ? `<b>+${o.plus}</b>` : ''}</span>` +
       `<span class="cd-el ${c.elem}"><svg viewBox="0 0 24 24"><use href="#wi-${c.elem}"/></svg></span>` +
       `<span class="cd-name">${esc(c.name)}<small>${esc(c.title)}</small></span>` +
@@ -256,13 +226,15 @@
   }
   // a figure before a painting, for a picture tile (js/explore_kids.js)
   function art(id, bg) {
-    const b = D.bgs.indexOf(bg),
-      c = BY[id],
-      f = c.i % D.per;
     return (
-      `<i class="cd-bg" style="background-position:${pc(b % D.bgCols, D.bgCols)} ${pc(Math.floor(b / D.bgCols), backs())}"></i>` +
-      `<i class="cd-fig" style="background-image:url(sprites/cards/figures_${Math.floor(c.i / D.per)}.webp);background-position:${pc(f % D.cols, D.cols)} ${pc(Math.floor(f / D.cols), D.per / D.cols)}"></i>`
+      `<i class="cd-bg" style="background-image:url(sprites/cards/bg/${bg}.webp)"></i>` +
+      `<i class="cd-fig" style="background-image:url(sprites/cards/${id}.webp)"></i>`
     );
+  }
+  // one you haven't got: only its shadow, from the one small sheet of them all
+  function shade(id) {
+    const i = BY[id].i;
+    return `<i class="cd-fig" style="background-position:${pc(i % D.cols, D.cols)} ${pc(Math.floor(i / D.cols), Math.ceil(LIST.length / D.cols))}"></i>`;
   }
   const back = (o = {}) =>
     `<button type="button" class="cd cd-back" ${o.data || ''} aria-label="A card, face down"><span>✸</span></button>`;
@@ -309,7 +281,7 @@
         have(c)
           ? (Q.own[c.id] ? card(c.id, { n: Q.own[c.id], data: `data-k="${c.id}"` }) : '') +
             (Q.own[c.id + '*'] ? card(c.id + '*', { n: Q.own[c.id + '*'], data: `data-k="${c.id}*"` }) : '')
-          : card(c.id, { cls: 'cd-lost', data: 'disabled' })
+          : card(c.id, { lost: true, cls: 'cd-lost', data: 'disabled' })
       )
       .join('');
     shell(
@@ -386,7 +358,7 @@
           )
           .join('')}</div>`,
         all
-          ? btn('next', !opts.starter && Q.packs ? `🎁 Another! (${Q.packs})` : '👍 Hooray!', { main: 1 })
+          ? btn('next', !opts.starter && Q.packs ? `🎁 Another! (${Q.packs})` : '👍 Got them!', { main: 1 })
           : btn('all', '👆 Turn them all over')
       );
       wire({
@@ -437,7 +409,7 @@
         api.sellSpill(SPILL);
         save();
         SND.good();
-        again(dlg('shop.lovely-sparkles'));
+        again(dlg('shop.good-spill'));
       },
       buy: () => {
         api.addMoney(-PACK);
@@ -461,15 +433,15 @@
         (a, b) => (Q.own[b] > 1) - (Q.own[a] > 1) || worth(a) - worth(b) || cardOf(a).i - cardOf(b).i
       );
     const view = () => {
-      const theirs = hand(Q, o.role, o.set, o.day),
+      const theirs = hand(Q, o.box, o.day),
         m = get ? mood(get, give) : 0,
         ok = m >= FAIR,
         top = box.querySelector('.cd-yours'),
         at = top ? top.scrollLeft : 0,
         face = !get || !give.length ? '🙂' : ok ? '😀' : m > FAIR / 2 ? '🤔' : '😕';
       shell(
-        '🔄 Swap with ' + esc(o.name),
-        `<div class="cd-lab">${esc(o.name)}'s cards</div><div class="cd-line">${theirs
+        '🔄 ' + esc(boxName(o.box)),
+        `<div class="cd-lab">Their cards</div><div class="cd-line">${theirs
           .map(k =>
             card(k, {
               data: `data-a="get" data-c="${k}"`,
@@ -507,7 +479,7 @@
           say();
         },
         swap: () => {
-          if (!swap(Q, o.role, o.set, o.day, get, give)) return;
+          if (!swap(Q, o.box, o.day, get, give)) return;
           last = give[0];
           said = pick(dlg.list('trade.done'));
           SND.win();
@@ -539,7 +511,7 @@
   function play(o) {
     const S = {
       you: deal(mine(Q)),
-      foe: foeDeck(o.role, o.set),
+      foe: deal(hand(Q, o.box, o.day)),
       n: 0,
       score: [0, 0],
       laid: null,
@@ -609,7 +581,7 @@
         Q.day = day;
         Q.won = {};
       }
-      const prize = won && !(Q.won || {})[o.role]; // the first win over somebody each day: one of their cards
+      const prize = won && !(Q.won || {})[o.box]; // the first win against a box each day: one of its cards
       if (won) {
         SND.win();
         if (!prize) api.addMoney(3);
@@ -627,7 +599,7 @@
       wire({
         again: () => play(o),
         card: k => {
-          Q.won[o.role] = 1;
+          Q.won[o.box] = 1;
           add(Q, k);
           save();
           SND.rare();
@@ -675,7 +647,7 @@
     // a pack won or found: no need for the cards to be open
     give: (a, n = 1) => {
       const q = a.quest('cards');
-      if (!q.own) Object.assign(q, { own: {}, packs: 0, npc: {}, salt: Math.floor(Math.random() * 1e9) });
+      if (!q.own) Object.assign(q, { own: {}, packs: 0, boxes: {} });
       q.packs = (q.packs || 0) + n;
       a.save();
     }

@@ -81,8 +81,8 @@
   // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands.
   // A few lone ruffians (halberdiers gone bad; his "evil boxers", but never called that in the game; no spill)
   // wander KID_BOXER_MAPS so there's something to fight, and Corvanthe's outer ring (KID_CITY) is open in a
-  // gentler shape (kidMap): sunny, its music cheerful, nothing grim on its streets, and little Echoes that come
-  // one at a time and pop into sparkles. The inner ring stays shut. The mini games and the trading cards are
+  // gentler shape (kidMap): its own ruins, weather and music, but in clear daylight with no graves or gallows, and
+  // weak Echoes that come one at a time. (Not sweet: he's there for an adventure.) The inner ring stays shut. The mini games and the trading cards are
   // js/explore_kids.js. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set([
@@ -108,37 +108,40 @@
     'gloamside'
   ]);
   KID_CITY.forEach(id => KID_MAPS.add(id));
-  const KID_CITY_MUSIC = 'audio/gilden_theme.mp3', // bright and bouncy, where Corvanthe's own is brooding
-    KID_FX = { shade: 'motes', rain: 'motes', dust: null }, // the city's weather, made sparkles
-    KID_SWAP = { graves: 'flowerbush', gallows: 'lamppost', gallowsHook: 'lamppost', mausoleum: 'gazebo' }, // and its grim things
-    KID_ECHO = { size: 0.75, sight: 0.75, chase: 0.6 }; // little Echoes: their size, how far they see, how fast they come
-  Object.assign(KID_SWAP, {
-    catacomb: 'gazebo',
-    hoodedShrine: 'flowerbush',
-    deadtree: 'tree',
-    urnDead: 'urn'
-  });
-  const KID_GROUND = { a: 'G', e: 'd', c: 'M', f: 'P' }; // Cindergate's burnt ground, green again
+  // how much a district's own colours are brightened, to a clear day (0-1, a colour dodge: by 1 / (1 - n))
+  const KID_LIGHT = {
+      cindergate: 0.18,
+      spirewatch: 0.36,
+      collegium: 0.25,
+      drowned_quarter: 0.38,
+      quarry_ward: 0.14,
+      gloamside: 0.46
+    },
+    KID_FX = { shade: 'motes' }, // its own weather, but for Gloamside's drifting shade
+    // its few grim things: broken stone instead, as everywhere else in the ruins
+    KID_SWAP = {
+      graves: 'rubble3',
+      gallows: 'craneBroken1',
+      gallowsHook: 'lanternPostBroken',
+      hoodedShrine: 'brokenStatue',
+      mausoleum: 'tower',
+      catacomb: 'brokenArch'
+    },
+    KID_ECHO = { size: 0.9, sight: 0.75, chase: 0.6 }; // little Echoes: their size, how far they see, how fast they come
   // a map as a little explorer sees it (getMap): only Corvanthe's is changed. A swapped piece keeps its place in the
   // list, as doors and Echoes are known by it
   function kidMap(m) {
     if (!isKid() || !KID_CITY.has(m.id)) return m;
     if (!m._kid)
       m._kid = Object.assign({}, m, {
-        haze: '255,226,150,0.08',
+        haze: null,
+        daylight: KID_LIGHT[m.id] || 0,
         storm: 0,
         dark: 0,
-        fx: m.fx in KID_FX ? KID_FX[m.fx] : m.fx,
-        music: KID_CITY_MUSIC,
-        ground: m.ground.map(row => row.replace(/[aecf]/g, k => KID_GROUND[k])),
-        // the city's gloomy colours come off (its snow stays): the plain grass, stone and houses beneath
-        palette: m.palette === 'frost' ? m.palette : null,
+        fx: KID_FX[m.fx] || m.fx,
         objects: m.objects.map(o => {
-          const base = o[0].replace(/_[a-z]+$/, ''),
-            to = KID_SWAP[base];
-          if (to && rects[to]) return [to, o[1], o[2]];
-          const tinted = m.palette && m.palette !== 'frost' && o[0].endsWith('_' + m.palette);
-          return tinted && rects[base] ? [base, ...o.slice(1)] : o;
+          const to = KID_SWAP[o[0].replace(/_[a-z]+$/, '')];
+          return to && rects[to] ? [to, o[1], o[2]] : o;
         }),
         echoes: (m.echoes || []).map(e =>
           Object.assign({}, e, { little: true, foes: [['echo_' + e.el + '_weak', 0]] })
@@ -3385,7 +3388,7 @@
             ? 'Ruffians!'
             : 'A ruffian!' // the boy calls them evil boxers; in the game they're ruffians
           : a.e.little
-            ? 'A little ' + a.e.el + ' Echo!'
+            ? cap((/^[aeiou]/.test(a.e.el) ? 'an ' : 'a ') + a.e.el + ' Echo!')
             : groups.length > 1
               ? groups.length + ' Echo groups close in!'
               : 'Echoes!';
@@ -3641,7 +3644,7 @@
     if (res.won) {
       toast(
         (groups.some(g => g.e.little)
-          ? '✨ Pop! The Echo turns into sparkles.'
+          ? '💥 You beat the Echo!'
           : isKid()
             ? '⚔️ Knocked down!'
             : MAP.interior
@@ -10140,12 +10143,37 @@
     }
   }
 
+  // a little explorer's Corvanthe (KID_LIGHT): dark colours brightened by 1 / (1 - n), keeping their hue
+  function brighten(g, n, x, y, w, h) {
+    const v = Math.round(n * 255);
+    g.globalCompositeOperation = 'color-dodge';
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(x, y, w, h);
+    g.globalCompositeOperation = 'source-over';
+  }
+  let bright = null; // {of, cv}: the district's tinted pieces, brightened once (only the last one is kept)
+  function brightAtlas(A, n) {
+    if (!bright || bright.of !== A) {
+      const cv = document.createElement('canvas'),
+        g = cv.getContext('2d');
+      cv.width = A.naturalWidth || A.width;
+      cv.height = A.naturalHeight || A.height;
+      g.drawImage(A, 0, 0);
+      brighten(g, n, 0, 0, cv.width, cv.height);
+      g.globalCompositeOperation = 'destination-in'; // back to the pieces' own edges
+      g.drawImage(A, 0, 0);
+      bright = { of: A, cv };
+    }
+    return bright.cv;
+  }
   function drawPiece(kind, x, y, alpha, sc) {
     sc = P.scaleOf(kind, sc);
     const q = rects[kind],
       w = q[2] * sc,
       h = q[3] * sc;
-    const A = atlases[q[4]];
+    let A = atlases[q[4]];
+    if (A && MAP.daylight && MAP.palette && kind.endsWith('_' + MAP.palette))
+      A = brightAtlas(A, MAP.daylight);
     if (!A) return; // its sheet is still on the way
     if (alpha !== undefined) ctx.globalAlpha = alpha;
     ctx.drawImage(A, q[0], q[1], q[2], q[3], x - w / 2, y - h, w, h);
@@ -10249,6 +10277,7 @@
         ctx.drawImage(atlases[q[4]], q[0] + 1, q[1] + 1, q[2] - 2, q[3] - 2, x * T, y * T, T + 0.6, T + 0.6);
       }
     drawCurrent(t, x0, x1, y0, y1);
+    if (MAP.daylight) brighten(ctx, MAP.daylight, cam.x, cam.y, cw, ch); // the ground; its houses in drawPiece
     for (const b of bridges) {
       const s = sizeOf(b.kind, b.scale);
       if (b.y < cam.y || b.y - s.h > cam.y + ch) continue;
