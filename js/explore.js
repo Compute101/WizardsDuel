@@ -5243,7 +5243,8 @@
           syncMusic();
           addTime(20);
           navGrid = null;
-          if (won && !(low <= 0)) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
+          if (won && !(low <= 0))
+            vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
           else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
           if (won) {
             onWin && onWin();
