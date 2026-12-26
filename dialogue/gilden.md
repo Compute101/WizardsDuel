@@ -318,11 +318,27 @@ A weathered woman with a spyglass and a slate of tides. "Hask, Harbourmaster. Th
 
 {SAILINGS}{either}
 
-(The Mainland isn't built yet: nothing sails for now.)
+One more, chalked small at the bottom: "And the red boat, the Xangar's, to the Red Wallow in the Mire. It runs the betting crowd across every night. Not Varenne's, so not Varenne's prices."
+
+(The rest of the Mainland isn't built yet: only the pit-boat sails for now.)
 
 - ↳ {either} `varennes-friends-sail-cheaper` "Varenne's friends sail cheaper."
 - ↳ {either} `varennes-ships-charge-their-enemies` "Varenne's ships charge their enemies double. Near enough."
+- ▸ `pit-boat` ⛵ The Red Wallow, by the pit-boat ({fare})
 - ▸ `not-today` Not today
+
+## pitBoat
+
+**The Xangar pit-boat** `the-xangar-pit-boat`
+The Xangar pit-boat
+
+**Captain Hask** `not-for-little-ones`
+"The pit-boat? Not for little ones, lovey. Go and watch the gulls."
+
+**Captain Hask** `short`
+"{fare}, to the Xangar's purser, and he doesn't haggle. Come back when your purse is heavier."
+
+- ✦ `you-come-ashore` A night below deck among the betting crowd; at dawn you wade ashore at the Red Wallow
 
 ## skyTalk
 
