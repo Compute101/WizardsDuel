@@ -1,0 +1,237 @@
+{
+ "id": "bt_pit",
+ "name": "The Red Wallow",
+ "cols": 32,
+ "rows": 22,
+ "seed": 7108,
+ "flow": "S",
+ "fx": "rain",
+ "haze": null,
+ "palette": null,
+ "windowGlow": null,
+ "storm": 0,
+ "ground": [
+  "UZZZZUZZUZZZZZZUUZZZZZZUUUZUZZZZ",
+  "ZUUUUUUUZUUZUUZZZUUZUUUZZZZZZUZZ",
+  "UUUUUUUUZUUUZUUZUUUUZUUUZUUUZUUZ",
+  "ZZUUUUUUUUUUUUUUUUUUUUUUUUUUUUZZ",
+  "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUZZ",
+  "ZZZUUUUUUUUUUUUUUUUUUUUUUUUUUUZZ",
+  "ZUZUUUUUUUUUUUUUUUUUUUUUUUUUUZZZ",
+  "UZUUUUUUUUUUUUUUUUUUUUUUUUUUUZZU",
+  "ZZUUUUUUUUUUUUUUUUUUUUUUUUUUUZZU",
+  "ZUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUZ",
+  "ZZUUUUUUUUUUUUUUUUUUUUUUUUUUUUUZ",
+  "ZUUUUUUUUUUUUUUUUUUUUUUUUUUUUUZU",
+  "ZUUUUUUUUUUUUUUUUUUUUUUUUUUUUZZZ",
+  "ZUUUUUUUUUUUUUUUUUUUUUUUUUUUUZZU",
+  "UUZUUUUUUUUUUUUUUUUUUUUUUUUUUZUU",
+  "ZZUUUUUUUUUUUUUUUUUUUUUUUUUUUZZZ",
+  "ZZZUUUUUUUUUUUUUUUUUUUUUUUUUUUZZ",
+  "ZUUUUUUUUUUUUUUUUUUUUUUUUUUUUZUU",
+  "ZZUUUUUUUUUUUUUUUUUUUUUUUUUUUUUZ",
+  "ZZUUUUZUUUZUUUUZUUUUUUUUUZUUUZZU",
+  "ZUZZUZZZUZUZUZZUZZUUZUZUUZZUZZUZ",
+  "ZUUZZZZZZZZZZZUUZZUUZZZUUZZZZZZZ"
+ ],
+ "objects": [
+  ["xgRing00",864,645.2,{"scale":1.3559,"decal":1}],
+  ["xgRing01",1024,645.2,{"scale":1.3559,"decal":1}],
+  ["xgRing02",1184,645.2,{"scale":1.3559,"decal":1}],
+  ["xgRing10",864,805.2,{"scale":1.3559,"decal":1}],
+  ["xgRing11",1024,805.2,{"lore":"ring","scale":1.3559,"decal":1}],
+  ["xgRing12",1184,805.2,{"scale":1.3559,"decal":1}],
+  ["xgRing20",864,965.2,{"scale":1.3559,"decal":1}],
+  ["xgRing21",1024,965.2,{"scale":1.3559,"decal":1}],
+  ["xgRing22",1184,965.2,{"scale":1.3559,"decal":1}],
+  ["xgStands",563.2,281.6,{"lore":"stands"}],
+  ["xgStandsSteps",793.6,281.6,{"lore":"stands"}],
+  ["xgGate",1024,281.6,{"lore":"pitgate"}],
+  ["xgStandsSteps",1254.4,281.6,{"lore":"stands"}],
+  ["xgStands",1484.8,281.6,{"lore":"stands"}],
+  ["xgWall",518.4,1203.2,{"lore":"stakes"}],
+  ["xgWall",659.2,1203.2,{"lore":"stakes"}],
+  ["xgWall",793.6,1203.2,{"lore":"stakes"}],
+  ["xgWall",928,1203.2,{"lore":"stakes"}],
+  ["xgWall",1120,1203.2,{"lore":"stakes"}],
+  ["xgWall",1254.4,1203.2,{"lore":"stakes"}],
+  ["xgWall",1388.8,1203.2,{"lore":"stakes"}],
+  ["xgWall",1529.6,1203.2,{"lore":"stakes"}],
+  ["xgWall",1024,1203.2,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,358.4,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,358.4,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,435.2,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,435.2,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,512,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,512,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,588.8,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,588.8,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,665.6,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,665.6,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,742.4,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,742.4,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,819.2,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,819.2,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,896,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,896,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,972.8,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,972.8,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,1049.6,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,1049.6,{"lore":"stakes"}],
+  ["xgWallCorner",454.4,1126.4,{"lore":"stakes"}],
+  ["xgWallCorner",1593.6,1126.4,{"lore":"stakes"}],
+  ["xgBrazier",563.2,422.4,{"lore":"brazier"}],
+  ["xgBrazier",1484.8,422.4,{"lore":"brazier"}],
+  ["xgBrazier",563.2,1113.6,{"lore":"brazier"}],
+  ["xgBrazier",1484.8,1113.6,{"lore":"brazier"}],
+  ["xgGong",665.6,550.4,{"lore":"gong"}],
+  ["xgRack",1382.4,550.4,{"lore":"rack"}],
+  ["xgBones",1369.6,1062.4,{"lore":"bones"}],
+  ["xgHut1",192,448],
+  ["xgHut3",192,896],
+  ["xgHut2",1856,512],
+  ["xgHut1",1856,960],
+  ["xgBanner",793.6,1356.8],
+  ["xgBanner",1254.4,1356.8]
+ ],
+ "lore": {
+  "road": [
+   "The Ore Road",
+   "Rutted by ore-carts, the verges trampled. A good place for an ambush, and someone knew it."
+  ],
+  "wood": [
+   "A Wooded Bend",
+   "The trees come right down to the road here. You can’t see more than a cart’s length ahead."
+  ],
+  "glade": [
+   "A Clearing",
+   "Ferns, toadstools and old stumps. The birds have gone quiet."
+  ],
+  "fence": [
+   "The Palisade",
+   "Elfhome’s fence: stakes of living wood, bound with rope. It has held before."
+  ],
+  "pass": [
+   "A Mountain Pass",
+   "The road squeezes between fallen rock. Every boulder could hide someone."
+  ],
+  "rock": [
+   "Raw Rock",
+   "Unworked stone. Things move through it as you move through water."
+  ],
+  "crystal": [
+   "A Crystal Seam",
+   "Earth-quintessence grown through the rock, glowing faintly."
+  ],
+  "mast": [
+   "A Mast",
+   "Thick as a man, and the only cover on the deck."
+  ],
+  "helm": [
+   "The Wheel",
+   "Lashed. Nobody is steering anything until this is settled."
+  ],
+  "cargo": [
+   "Cargo",
+   "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."
+  ],
+  "ring": [
+   "The Ring",
+   "A spiral and a ring painted in red ochre on the mud. Whoever leaves the ring standing has won."
+  ],
+  "stands": [
+   "The Stands",
+   "Every Xangar in the Mire is up there tonight, and most of them are shouting advice."
+  ],
+  "pitgate": [
+   "The Champion's Gate",
+   "Barred. Only the Red Tusk and his warband come out this way."
+  ],
+  "stakes": [
+   "The Stake Wall",
+   "Sharpened stakes, lashed tight. Nobody leaves the pit until the bout is done."
+  ],
+  "brazier": [
+   "A Brazier",
+   "Bog-oak and pitch. It hisses in the drizzle."
+  ],
+  "gong": [
+   "The Pit Gong",
+   "Struck once to start a bout. Someone has just struck it."
+  ],
+  "rack": [
+   "The Weapon Rack",
+   "Spears, axes, nets with iron weights. None of them are blunted."
+  ],
+  "bones": [
+   "A Heap of Trophies",
+   "Skulls, a split shield, the jawbone of something large. The Xangar keep score."
+  ]
+ },
+ "spawns": {
+  "a": [
+   672,
+   736
+  ],
+  "b": [
+   1376,
+   736
+  ]
+ },
+ "exits": [],
+ "blocks": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 422.4,
+   "h": 1408
+  },
+  {
+   "x": 1625.6,
+   "y": 0,
+   "w": 454.4000000000001,
+   "h": 1408
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "w": 2048,
+   "h": 320
+  },
+  {
+   "x": 0,
+   "y": 1195.2,
+   "w": 2048,
+   "h": 212.79999999999995
+  }
+ ],
+ "glows": [
+  {
+   "x": 563.2,
+   "y": 392.4,
+   "r": 150,
+   "c": "255,140,60"
+  },
+  {
+   "x": 1484.8,
+   "y": 392.4,
+   "r": 150,
+   "c": "255,140,60"
+  },
+  {
+   "x": 563.2,
+   "y": 1083.6,
+   "r": 150,
+   "c": "255,140,60"
+  },
+  {
+   "x": 1484.8,
+   "y": 1083.6,
+   "r": 150,
+   "c": "255,140,60"
+  }
+ ],
+ "echoes": [],
+ "walk": [],
+ "noStroll": 1
+}

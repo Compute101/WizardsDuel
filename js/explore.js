@@ -5350,19 +5350,29 @@
     const me = freeTile(a.tx, a.ty, taken),
       hero = fieldHero(me.tx, me.ty);
     if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.spar) {
+      // a practice bout (the Arena's): fought at full HP, nothing carries, a guest never too tired
+      hero.hp = maxHp(key);
+      if (guest) delete hero.known;
+    }
     if (spec.fists) hero.fists = true;
     const units = [hero];
     if (spec.companions && !spec.fists)
       allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
     (spec.allies || []).forEach((al, i) =>
       units.push(
-        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+        Object.assign(
+          {},
+          al,
+          { team: 'A', tag: 'with:' + i, carry: !spec.spar },
+          freeTile(a.tx + 1, a.ty, taken)
+        )
       )
     );
     (spec.foes || []).forEach((f, i) =>
       units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
     );
-    scaleFoes(units);
+    if (!spec.spar) scaleFoes(units);
     const n = (spec.foes || []).length;
     let started = false;
     try {
@@ -5382,6 +5392,8 @@
         fists: spec.fists,
         easy: spec.easy,
         bind: spec.bind,
+        spar: spec.spar,
+        auto: spec.auto,
         onEnd: res => awayEnd(spec, res)
       });
     } catch (e) {
@@ -5457,6 +5469,7 @@
       running = false;
       el.root.classList.remove('active');
     } else {
+      if (!A.wasRunning) running = false; // paused behind something (the Arena), which restarts it itself
       grace = ECHO.grace;
       resize();
     }
@@ -11016,6 +11029,7 @@
     titleMusic: () => titleMusic(),
     // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
     fightAway: spec => fightAway(spec),
+    _arena: view => openArena(view),
     _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,

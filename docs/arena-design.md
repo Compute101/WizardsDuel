@@ -23,7 +23,7 @@ is the champion: beat his warband and he can join you as a companion.
 - **Compete** yourself, climbing a ladder of bouts for **respect** (the pit's standing); enough respect earns
   a bout against the champion's warband; beating it offers the Red Tusk as a companion.
 - The healer mends you fully after every bout.
-- A walkable pit map (sheet 51) and a `bt_pit` battle map for fights on the battlescape (not built yet).
+- A walkable pit map (sheet 51) and a `bt_pit` battle map for fights on the battlescape (both built).
 
 ## As built (step 1: the test builder)
 
@@ -138,11 +138,11 @@ The causeway into the Mire is still the pit's map exit.
 
 **Music:** `audio/xangar_pit.mp3`, an 88.9 s drum loop from `python3 tools/music/xangar_pit.py` (`--check`, `--x3`; FluidR3; the user asked for the pit's own drum music): an original groove, not the Corvanthe theme or its 3+3+2, a lurching stomp in 4/4 at 108 (the off-beat "and-a" kick), the GM kit with hand drums, claps and stamps, taiko and tom rolls, war-horns (trombones and tuba) calling on E with a flat second and flat fifth, the stands grunting "Hu!" and chanting two notes, over a low drone: Gathering (one great drum like a heartbeat), The Call, Blood-call, The Bout (horns a step up, crashes), Breath (the healer's moment, back to the heartbeat). Levelled to −19 dB with the limiter worked round the loop; the map plays it (`m.music` in `tools/mapgen/xangar_pit.js`).
 
-Not yet: bouts on the battlescape (`bt_pit`).
+**Bouts on the battlescape (built, step 3):** every live bout (Fight and Watch on the test tab, the book's 👁 Watch, the ladder's rungs) is fought on `bt_pit` (`tools/mapgen/battle.js`): the painted ring inside the stake wall, the stands and the shut Champion's Gate to the north, braziers, gong, rack and trophies, the Xangar's huts beyond the wall, which is blocked off so the fight stays in the pit. `liveBout` in `js/arena.js` calls `Explore.fightAway` with `spar` (fought at full HP, no carried wounds or belts, no foes added for a big party), `auto` for Watch (the AI plays your seat from the first round) and `guest` outside Explore; a live bout takes eight fighters, six a side. If the battle map can't start, the battle screen takes it (`screenBout`, four seats). Simulations and the book's odds still use the duel engine's four seats.
 
 ## Next
 
-1. Fighting on the battlescape (more than four seats, via `Explore.fightAway` on `bt_pit`).
+1. ~~Fighting on the battlescape (more than four seats, via `Explore.fightAway` on `bt_pit`).~~ Built.
 2. Free-for-all and three-way bouts in the builder.
 3. Companions at a level, and your Explore hero, as seats.
 4. The Pit in Explore: a walkable pit in the Mire (sheet 51), Explore's purse, the Red Tusk as a companion,

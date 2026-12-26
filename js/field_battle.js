@@ -287,6 +287,7 @@
       queue: [],
       speed: 1,
       zoomMul: 1, // your own zoom on top of the camera's fit: + / −, the wheel, a pinch (zoomBy)
+      auto: !!o.auto, // the AI plays your seat too (the Arena's Watch)
       quick: !!(o.quick || o.easy),
       easy: !!o.easy,
       aiWas: aiDifficulty,
