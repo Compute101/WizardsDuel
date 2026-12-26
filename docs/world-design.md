@@ -228,6 +228,8 @@ Stillmark, which would burn it. Gilden pays the Varg pirates a yearly sea-toll.
 
 ### The Mainland (south, across the Narrows)
 
+**Being planned as walkable maps, a country at a time:** `docs/mainland-design.md`.
+
 Deep, since a lot is planned to happen there. Like Europe, a different shape. North to south:
 
 | Country | Who | The idea |

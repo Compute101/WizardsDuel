@@ -1,0 +1,205 @@
+# The Mainland: a walkable map for every town
+
+Status: **planning (December 2026). Nothing here is built.** The user gives the specifications country by country;
+each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
+"The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
+from Albra").
+
+**How to read a sheet:** **Settled** is already decided or in the game. **Suggested** is Claude's idea, there to
+react to, and counts for nothing until the user agrees it. **The user's spec** is theirs, and overrules both.
+Names are placeholders unless listed under "Settled names".
+
+## The size of it
+
+The sketch has 12 countries and 57 named towns on the Mainland. All 57 get a walkable map, at three sizes:
+
+| Size | Like | How it's made | Towns |
+|---|---|---|---|
+| **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 13 (12 maps: Narrowgate and Eastgate share one) |
+| **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 18 |
+| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 26 |
+
+The unnamed inns between towns stay as stops on the road, with no map of their own.
+
+**The slow part is the art, not the maps.** The rule that borrowed art has to fit means each country needs its own
+look. Budget for each: about 2 tileset sheets (buildings; props and ground), 1 battle backdrop, 6–10 people and
+2–4 street folk. Stillmark (sheet 40), the Tuskholds (39) and the Greatspine (41) have a start already.
+
+## What to decide for each country
+
+Short answers are fine, and anything skipped gets a suggestion.
+
+1. **Look:** what does it feel like (a real place, a period, a film)? Buildings, colours, weather.
+2. **Streets:** who do you see walking about?
+3. **Wizards:** how do they treat you when they see the staff?
+4. **Power:** who rules, and who's against them?
+5. **The thing to do there:** the one activity or minigame you'd go there for.
+6. **The trouble:** the main quest, or what's wrong.
+7. **The roads:** what attacks you between towns?
+8. **Faces:** which roster wizards come from here or are met here, and does anyone join you?
+9. **Must-haves:** any place that has to be there.
+
+## The countries
+
+### 1. The Brazen Dominion
+
+- **Settled:** warlike, ruled by the Brazen Creed ("One Brass, One Will"), a Prefect at every officer's elbow. It
+  drafts wizards and attacks the Tuskholds because they're orcs. Buys Albra's quintessence. No airships. Press gangs, Notice, the
+  recruiter and what happens to your purse are agreed (`docs/frontlines-design.md`). Frederick is met in
+  Brassmouth; Malachar serves here. The Front Lines campaign is built.
+- **Towns:** **Varrow** (city, capital), **Brassmouth** (town, port, where you land), **Ironford** (town, ford),
+  **Fenwick** (small, fen causeway), **Marchfield** (small, foot of Highwatch).
+- **Suggested:** severe stone and brass roofs, banners, loudly rung hours. Ironford is the foundry town that casts
+  for the war; Fenwick is where deserters hide.
+- **The user's spec:** _to come_
+
+### 2. Stillmark
+
+- **Settled:** magic is illegal; witch-finders watch the ferries. The Chapel of the Still Flame keeps its candles
+  snuffed. Was once Hallowmark. Wizards are shut in warded gaols (Stillwater is built) and made to craft weapons
+  against magic. Uneasy truce with the Dominion. Holds the Pale of Ferryhythe on Albra. After the Wardbreaker,
+  losing to a witch-finder means prison and an escape minigame.
+- **Towns:** **Hale** (city, capital, river), **Halemouth** (town, port, two days from Gilden), **Lakemere** (town,
+  lake, below the Deepgate), **Coldwater** (small, bridge), **Bramwell**, **Wickmoor**, **Elmbridge** (small,
+  markets).
+- **Suggested:** you walk its towns in disguise with the staff hidden, and casting where someone can see raises a
+  hue and cry. That would make it play unlike anywhere else.
+- **The user's spec:** _to come_
+
+### 3. The Tuskholds
+
+- **Settled:** settled orcs: walled towns, pig and vegetable smallholdings, good steel under ceremonial bone and
+  fur, the ancestors and the spiral. Magic passed on by word of mouth by Spirit-Speakers. Friends with Wyrmreach.
+  The Urth lead; the Xangar, Kold, Xanthus, Nekro and Daimon tribes are still about. The March maps and the
+  Xangar pit are built. Shut to ships and airships until the Front Lines campaign is done.
+- **Towns:** **Grukmoot** (city, capital, the moot), **Tuskhaven** (town, port), **Saltmarket** (town, the Salt
+  Sea), **Dawnport** (town, the Eastern Ocean), **Steppegate** (small, border fort), **Redtusk** (small, market),
+  **Easthold** (small, steppe).
+- **Suggested:** each town leans to a different tribe, so all six are met. The warmest welcome on the Mainland,
+  once they trust you.
+- **The user's spec:** _to come_
+
+### 4. The Gravemarches
+
+- **Settled:** necromancer-lords, thrifty rather than cruel; the dead work the fields and guard the safest roads in
+  the world; tithes include the tenant. The Nekro orcs live here. The Unquiet are ghosts nobody can bind, in the
+  catacombs under Barrowcourt (the Ossuary Crusade, step 1 built). The user has their own plans for Daveron.
+- **Towns:** **Barrowcourt** (city, capital, over the catacombs), **Mournmouth** (town, port), **Bleakhaven** (town,
+  the strait to the Southlands), **Greyford** (small, ford), **Bonefield** (small, farms).
+- **Suggested:** oddly the politest country on the map. Road danger is the living, not the dead.
+- **The user's spec:** _to come_
+
+### 5. The Lumen Hierarchy
+
+- **Settled:** a theocracy that worships magic; its priests are mages. Pilgrims walk to Corvanthe's Wound. The
+  knights of the Order of the Shooting Star teleport ("Translation") and raid the Gravemarches uninvited.
+- **Towns:** **Lumen** (city, holy city), **Seaward** (town, delta), **Lastlight** (town, the peninsula's end),
+  **Underfell** (small, below the Deepgate), **Twinwater** (small, two rivers meet), **Vesper** (small),
+  **Saltmere** (small, port), **Kestrel** (small).
+- **Suggested:** white stone and gold, bells and light. Wizards are treated as holy, which is lovely until you
+  want to leave. A pilgrim road from Underfell to Lastlight with a shrine in every town.
+- **The user's spec:** _to come_
+
+### 6. Velumbra
+
+- **Settled:** drow (purple skin, pale hair) in a twilight forest over deep caverns, coming up at night. An old
+  quarrel with the Moriquende's elves that Sylvara won't talk about.
+- **Towns:** **Umbral Hollow** (city, capital, underground), **Duskmoor** (town, in the dark wood).
+- **Suggested:** always evening above, glowing fungus and hanging bridges below. The cause of the quarrel is the
+  quest.
+- **The user's spec:** _to come_
+
+### 7. The Concord
+
+- **Settled:** ruled by wizards who put magic to work: canals that run uphill, rune-mills, lightning lamps,
+  everything licensed and metered. The Wyrdtechnician dwarves work for it. Pays the best price for quintessence.
+  The Front Lines' Act III can end here.
+- **Towns:** **Brassgate** (city, capital), **Lockford** (town, the uphill canal), **Sunquay** (town, port),
+  **Millbrook** (small, mills), **Easthaven** (small, port), **Gulfridge** (small, port), **Stonefoot** (small,
+  foot of Highwatch).
+- **Suggested:** clean, lit and maddening: permits for spells. The place to have things made for you.
+- **The user's spec:** _to come_
+
+### 8. Gimbaldry
+
+- **Settled:** gnomes and their airships, flying from Gimbal; never over Stillmark, never near the Dominion, no
+  further north than Gilden. The old game's Machinists (red hair, goggles) are these gnomes.
+- **Towns:** **Gimbal** (city, capital, skyport), **Baymouth** (town, harbour).
+- **Suggested:** the hub for getting about the Mainland once you can pay the fare. An airship as a place to walk
+  round and a flying minigame.
+- **The user's spec:** _to come_
+
+### 9. The Greatspine and the Deepholds
+
+- **Settled:** deep dwarves (the Mole dwarves: lilac-white skin, pink eyes, pointed hoods) who loathe daylight, trap
+  their mountains and trade at a monthly night market at the Deepgate. Giant moles; wild King Badgers. The
+  Stonefriends live here too. The Low Pass and Gorge are built (Act III).
+- **Towns:** **The Deepgate** (city, the pass, the night market and a first hall below), **Highwatch** (small, the
+  middle pass).
+- **Suggested:** the Deepgate is nearly empty by day and full by night.
+- **The user's spec:** _to come_
+
+### 10. Wyrmreach
+
+- **Settled:** a dragon king on the Ember Throne; half-dragon lizardfolk nobles, all mages, like Korvath; mostly
+  content human subjects. Friends with the Tuskholds.
+- **Towns:** **The Ember Throne** (city, capital, on a living volcano), **Scalegate** (town, fort), **Cinderford**
+  (small, ford), **Ashpass** (small, the eastern pass).
+- **Suggested:** black rock, terraces and hot springs. Everything leads to an audience with the king.
+- **The user's spec:** _to come_
+
+### 11. The Free Ports
+
+- **Settled:** little. Twin cities on either bank of the channel into the Inner Sea, where every ship pays. A
+  library book leaves it open whether that's a trade league or a pirate king ("Same thing. Smaller hats.").
+- **Towns:** **Narrowgate** and **Eastgate** (one city map, both banks and the channel between), **Portis** (town,
+  port), **Capewatch** (small, port).
+- **Suggested:** the joke is true: they're the same people.
+- **The user's spec:** _to come (wide open)_
+
+### 12. The Westmarch
+
+- **Settled:** nothing but the weather: the wet, wooded west coast.
+- **Towns:** **Gulfhaven** (city, port), **Wavecrest** (town, port), **Mossgate** (small), **Rainford** (small, ford).
+- **Suggested:** clans, standing stones and wreckers; or the small independent orc country the user has mentioned.
+- **The user's spec:** _to come (wide open)_
+
+## Building it
+
+**Groundwork first, once:**
+1. **The Mainland chart:** a second world map drawn like Albra's (`WorldInk`), showing the places you know of, inked in as you
+   find them.
+2. **Passage** from Gilden, with the voyage played out like a road journey, and the way home.
+3. **Two sets of companions**, by side of the Narrows (already decided).
+4. **The town generator:** one shared builder that takes a country's building kit, street folk, people, music and
+   laws, so a small town is mostly data.
+5. **Roads by country:** each one's own dangers and strangers (the road code already works by region).
+6. **Loading:** the game reads every tileset's index at start (60 today); with a sheet or two per country it should
+   read only those the map needs.
+
+**Then a country at a time, each finished before the next:**
+the user's spec → the design agreed → art prompts written → the user's art → city, then towns, then small towns →
+people, dialogue and quest → music → QA sweep of every map.
+
+**Suggested order:** the Dominion (its route in is designed and its campaign built), Stillmark, the Tuskholds, the
+Gravemarches, the Hierarchy, Velumbra, the Concord, Gimbaldry, the Deepholds, Wyrmreach, the Free Ports, the
+Westmarch.
+
+## Open questions
+
+1. **Highwatch:** the sketch has a main road from the Dominion to the Concord over Highwatch, but the deep dwarves'
+   trapped mountains are meant to be too dangerous to cross. Suggested: the dwarves shut it when the Dominion
+   attacked, and it opens after Act III.
+2. **Company:** Albran companions stay in Albra, and the Mainland's come from the Front Lines' endings. If you land
+   at Halemouth instead, you're alone. Suggested: one companion to be found in each of the first few countries,
+   whether or not you've fought the campaign.
+3. **When it opens:** passage to Brassmouth after Finals is decided. Suggested: Halemouth opens at the same time,
+   and everywhere else by road or airship from there.
+4. **What comes first:** issue #384 (Sylvara's quest, then Durin's) is part done. Does the Mainland wait for it, or
+   go ahead of it?
+5. **Little explorers (under 8):** suggested that they get the friendly towns only, with no war, prisons or undead.
+
+## Settled names
+
+The Brazen Dominion, the Tuskholds and Stillmark. Everything else on the sketch still has a "?" beside it, apart from
+the Deepgate.
