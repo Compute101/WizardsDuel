@@ -136,7 +136,9 @@ panel says ⛵ Take ship at Gilden. Gilden's Harbourmaster sells passage on the 
 sand. Yuxx'pukk sells the way back (`boatHome`, 15 shillings) to Gilden's new `quay` spawn by the Harbourmaster.
 The causeway into the Mire is still the pit's map exit.
 
-Not yet: bouts on the battlescape (`bt_pit`), its own music (the tavern jigs stand in).
+**Music:** `audio/xangar_pit.mp3`, an 88.9 s drum loop from `python3 tools/music/xangar_pit.py` (`--check`, `--x3`; FluidR3; the user asked for the pit's own drum music): an original groove, not the Corvanthe theme or its 3+3+2, a lurching stomp in 4/4 at 108 (the off-beat "and-a" kick), the GM kit with hand drums, claps and stamps, taiko and tom rolls, war-horns (trombones and tuba) calling on E with a flat second and flat fifth, the stands grunting "Hu!" and chanting two notes, over a low drone: Gathering (one great drum like a heartbeat), The Call, Blood-call, The Bout (horns a step up, crashes), Breath (the healer's moment, back to the heartbeat). Levelled to −19 dB with the limiter worked round the loop; the map plays it (`m.music` in `tools/mapgen/xangar_pit.js`).
+
+Not yet: bouts on the battlescape (`bt_pit`).
 
 ## Next
 
