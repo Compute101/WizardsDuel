@@ -2006,21 +2006,23 @@
     const s = 1 / Math.max(0.6, view.zoom); // keep the labels a steady size on screen
     drawSightLines(c, t, s);
     // bars, wards and intents over every head
+    layoutBars(c, s);
     for (const u of B.units) {
       if (u.out && u.deadT >= 1) continue;
       const x = u.x + (gs[u.who + 'xOff'] || 0),
-        top = u.y - u.h - 8;
+        top = u.y - u.h - 8 - (u.barLift || 0);
       drawBars(c, u, x, top, s);
       if (B.intents && B.intents[u.who]) {
         const it = B.intents[u.who];
         c.save();
-        c.font = `${Math.round(18 * s)}px sans-serif`;
+        const px = intentPx(s);
+        c.font = `${px * s}px sans-serif`;
         c.textAlign = 'center';
         c.fillStyle = 'rgba(14,10,30,0.82)';
-        const w = c.measureText(it.icon).width + 10 * s;
-        c.fillRect(x - w / 2, top - 44 * s, w, 24 * s);
+        const w = c.measureText(it.icon).width + px * 0.5 * s;
+        c.fillRect(x - w / 2, top - (20 + px * 1.33) * s, w, px * 1.33 * s);
         c.fillStyle = '#fff';
-        c.fillText(it.icon, x, top - 26 * s);
+        c.fillText(it.icon, x, top - (20 + px * 0.33) * s);
         c.restore();
         if (it.target && it.target !== u.who) {
           const tg = unitOf(it.target);
@@ -2154,10 +2156,56 @@
     c.stroke();
     c.restore();
   }
+  // Bars and labels are a steady size on screen, so on a phone, zoomed out, they're as wide as a tile: they
+  // shrink to fit it, and any that would still lie over another's is lifted clear (barLift, eased).
+  const tilePx = s => T() / s,
+    barW = s => Math.max(26, Math.min(44, tilePx(s) - 6)) * s,
+    intentPx = s => (tilePx(s) < 56 ? 13 : 18);
+  function barLabel(u) {
+    const st = gs[u.who],
+      hp = Math.max(0, st.hp),
+      tmp = Math.min(hp, tempHp(u.who)),
+      ward = wardTotal(st);
+    return (
+      (tmp > 0 ? hp - tmp + '+' + tmp : hp) +
+      (ward > 0 ? ' 🛡' + ward : '') +
+      (u.cfg.fighter ? '' : ' ✦' + st.mana)
+    );
+  }
+  function layoutBars(c, s) {
+    const placed = [];
+    c.save();
+    // from the front of the field back, so whoever stands behind is the one lifted
+    const list = B.units.filter(u => !(u.out && u.deadT >= 1)).sort((a, b) => b.y - a.y || a.x - b.x);
+    for (const u of list) {
+      const x = u.x + (gs[u.who + 'xOff'] || 0),
+        it = B.intents && B.intents[u.who];
+      c.font = `bold ${10 * s}px sans-serif`;
+      let w = Math.max(barW(s), c.measureText(barLabel(u)).width) + 3 * s;
+      let h = 21 * s;
+      if (it) {
+        const px = intentPx(s);
+        c.font = `${px * s}px sans-serif`;
+        w = Math.max(w, c.measureText(it.icon).width + px * 0.5 * s);
+        h = (21 + px * 1.33) * s;
+      }
+      const base = u.y - u.h - 8;
+      let y = base;
+      for (let i = 0; i < 12; i++) {
+        const hit = placed.find(p => Math.abs(p.x - x) < (p.w + w) / 2 && y > p.y - p.h && y - h < p.y);
+        if (!hit) break;
+        y = hit.y - hit.h - s;
+      }
+      placed.push({ x, y, w, h });
+      const want = base - y;
+      u.barLift = u.barLift == null ? want : u.barLift + (want - u.barLift) * 0.25;
+    }
+    c.restore();
+  }
   function drawBars(c, u, x, top, s) {
     const st = gs[u.who],
-      d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st), mana: st.mana },
-      w = 44 * s,
+      d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st) },
+      w = barW(s),
       hh = 5 * s;
     c.save();
     c.fillStyle = 'rgba(10,6,20,0.8)';
@@ -2194,15 +2242,12 @@
       const kw = Math.min(1, d.ward / d.max);
       c.fillRect(x - w / 2, top - hh - 4 * s, w * kw, 3 * s);
     }
-    c.font = `bold ${Math.round(10 * s)}px sans-serif`;
+    c.font = `bold ${10 * s}px sans-serif`;
     c.textAlign = 'center';
     c.fillStyle = '#fff';
     c.strokeStyle = 'rgba(10,6,20,0.85)';
     c.lineWidth = 2.5 * s;
-    const lab =
-      (tmp > 0 ? d.hp - tmp + '+' + tmp : d.hp) +
-      (d.ward > 0 ? '  🛡' + d.ward : '') +
-      (u.cfg.fighter ? '' : '  ✦' + d.mana);
+    const lab = barLabel(u);
     c.strokeText(lab, x, top - hh - 6 * s);
     c.fillText(lab, x, top - hh - 6 * s);
     c.restore();
