@@ -1,6 +1,7 @@
 # The Mainland: a walkable map for every town
 
-Status: **planning (December 2026). Nothing here is built.** The Dominion is designed (`docs/dominion-design.md`). The user gives the specifications country by country;
+Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`) and
+Stillmark (`docs/stillmark-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -22,8 +23,54 @@ The sketch has 12 countries and 57 named towns on the Mainland. All 57 get a wal
 The unnamed inns between towns stay as stops on the road, with no map of their own.
 
 **The slow part is the art, not the maps.** The rule that borrowed art has to fit means each country needs its own
-look. Budget for each: about 2 tileset sheets (buildings; props and ground), 1 battle backdrop, 6–10 people and
+look. Budget for each: about 3 tileset sheets (houses; landmarks; props), a share of the border sheets, 1 battle backdrop, 6–10 people and
 2–4 street folk. Stillmark (sheet 40), the Tuskholds (39) and the Greatspine (41) have a start already.
+
+## A style and a land of its own, blending at the borders
+
+**The user's rule:** each country has its own style of building and its own geography, and closer to a border it blends
+a little with the neighbour's. The art shows it.
+
+**How it's made:**
+- Each country has a **kit** (houses, landmarks, street things) used in full in its heartland towns.
+- Each border with towns near it gets **one sheet of border pieces, shared by both sides**: a few houses built half one
+  way and half the other, and that border's ground, trees and stones. A border town uses about two-thirds its own
+  country's kit and a third border sheet, so it still belongs to its own side.
+- The land follows: a border town's ground, trees and weather lean toward what's over the line, and so do its people's
+  clothes and the road into it.
+- Where two countries share only empty mountain, there's no sheet.
+
+| Country | Buildings | Land |
+|---|---|---|
+| **The Dominion** | dark brick, steep brass roofs, exact rows, a grid | flat drained plain, straight poplar roads, foundry smoke, drizzle |
+| **Stillmark** | white limewash and black timber on grey-lilac stone, slate, cone spires | green river valley, water meadows, willows, misty meres |
+| **The Tuskholds** | long farmhouses under boar's heads, palisades, hide and bone (sheet 39) | dry gold steppe, smallholdings, big skies |
+| **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
+| The Gravemarches | tall narrow black-stone manors, ironwork, tidy crypts | dead woods, grey fields worked in rows, low mist |
+| The Lumen Hierarchy | white stone, gold domes, arcades, bell towers | sunny downs, cypress, vines, a wide delta |
+| Velumbra | pale bark, glass and silk above; carved caverns below | permanent dusk, black forest, glowing fungus |
+| The Concord | glazed tile, copper pipes, big windows, lamps | polder, canals that climb, mills, everything ruled straight |
+| Gimbaldry | bright stacked houses, balconies, masts and pulleys | steep green terraces, waterfalls, wind |
+| Wyrmreach | black basalt, stepped terraces, red lacquer | volcano, hot springs, ash and very green crops |
+| The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
+| The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
+
+The first four are settled or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+from each other, and give way to whatever the user says for each country.
+
+**Border sheets, as the towns fall on the sketch:**
+
+| Border | Towns that use it |
+|---|---|
+| Stillmark and the Dominion (the fens) | Wickmoor, Fenwick: **prompt written, sheet 60** |
+| Under the Greatspine, north side | Lakemere, Marchfield: **prompt written, sheet 61** |
+| Stillmark and the Westmarch | Elmbridge, Gulfhaven |
+| The Dominion and the Tuskholds | Ironford, Steppegate |
+| Under the Greatspine, south side | Underfell, Stonefoot |
+| The Tuskholds and Wyrmreach | Ashpass, Scalegate |
+| Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford |
+| Velumbra and its neighbours | Duskmoor, Vesper |
+| The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven, the twin cities |
 
 ## What to decide for each country
 
@@ -62,9 +109,10 @@ Short answers are fine, and anything skipped gets a suggestion.
 - **Towns:** **Hale** (city, capital, river), **Halemouth** (town, port, two days from Gilden), **Lakemere** (town,
   lake, below the Deepgate), **Coldwater** (small, bridge), **Bramwell**, **Wickmoor**, **Elmbridge** (small,
   markets).
-- **Suggested:** you walk its towns in disguise with the staff hidden, and casting where someone can see raises a
-  hue and cry. That would make it play unlike anywhere else.
-- **The user's spec:** _to come_
+- **The user's spec:** **casting magic brings the witch-finders on top of you immediately, as hardish fights.**
+- **The design:** `docs/stillmark-design.md`: the rule and its measured fights, why they come so fast (the Listeners),
+  mending troubles with one spell and lighting candles in windows, the Quiet Room under Hale, Halemouth in detail, a
+  witch-finder companion. Art prompts for Halemouth and two border sheets are written.
 
 ### 3. The Tuskholds
 

@@ -16,6 +16,21 @@ roofs polished on the Creed's buildings and gone green on everyone else's. Strai
 right angles (the only country laid out on a grid, and on purpose). Black-and-red striped sentry boxes and barrier
 poles, long red banners with the crossed brass hammers, foundry smoke, flat grey light, drizzle.
 
+**The land** is as drilled as the towns: a flat drained plain, straight roads between poplars, ditches ruled with a
+string, slag heaps, foundry smoke on every horizon.
+
+### Near the borders
+
+The user's rule for every country (`docs/mainland-design.md`): its own style, blending a little near a border.
+
+| Town | Neighbour | What creeps in |
+|---|---|---|
+| **Fenwick** | Stillmark, over the fens | dark brick below with white limewash above, slate among the brass, willows, reeds and black water. Shares sheet 60 with Stillmark's Wickmoor |
+| **Marchfield** | the Greatspine | granite in place of brick, stone-slab roofs, boulders and snow on the parade ground. Shares sheet 61 with Lakemere |
+| **Ironford** | the Tuskholds | log palisades, hide awnings on the market and good Tuskhold steel sold as "captured"; drier, yellower ground. Pieces wait for the Tuskholds' design |
+| **Brassmouth** | the sea, and Albra | the old fishermen's cottages in faded colours |
+| **Varrow** | none | the Dominion, undiluted |
+
 **The uniform** follows Prefect Sallow's portrait: black coat, red facings, brass buttons, a brass gorget with the
 crossed hammers in a laurel. Soldiers wear a brass helmet with a low crest.
 
@@ -47,7 +62,7 @@ room).
 | **Brassmouth** | Town | the port where you land; below |
 | **Varrow** | City | the capital: the Parade, the Prefecture with the Great Bell, the War College, the Emperor's shuttered palace, the quintessence vaults, Broadsheet Row, workers' tenements. Malachar is here |
 | **Ironford** | Town | the foundries, a ford and an iron bridge. New steel goes out by wagon and the wounded come back in the same wagons. The deserters' road starts here |
-| **Fenwick** | Small | a causeway village in the fens by Stillmark: reed cutters, eel boats, fog, more beds than people |
+| **Fenwick** | Small | a causeway village in the fens, looking over the water at Stillmark's Wickmoor: reed cutters, eel boats, fog, more beds than people |
 | **Marchfield** | Small | a garrison under the shut Highwatch pass, waiting years for an order to march. Very bored, very well drilled |
 
 ## Brassmouth
@@ -131,7 +146,7 @@ back streets, and hammered out on anvils for Ironford. A widow hums it in Fenwic
 4. Varrow, the War College and Anneke; then Marchfield.
 
 **Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 54–56, one backdrop, five people and four street folk.
-Sheets 54–56 are the building kit for all five towns; Varrow and Ironford need one more sheet of landmarks each.
+Sheets 54–56 are the building kit for all five towns, with sheet 60 added at Fenwick and 61 at Marchfield; Varrow and Ironford need one more sheet of landmarks each.
 
 ## Still open
 
