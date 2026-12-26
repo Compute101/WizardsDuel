@@ -481,6 +481,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | The Brazen Dominion, the Mainland's first country (designed, not built) | `docs/dominion-design.md` | whole file |
 | Stillmark, the Mainland's second country: casting brings the witch-finders at once (designed, not built) | `docs/stillmark-design.md` | whole file |
 | The Tuskholds, the Mainland's third country: six tribes, spells learnt by ear on a drum (designed, not built) | `docs/tuskholds-design.md` | whole file |
+| The Gravemarches, the Mainland's fourth country: feuding necromancers, a bell that steals their dead, a ziggurat dungeon (designed, not built) | `docs/gravemarches-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 

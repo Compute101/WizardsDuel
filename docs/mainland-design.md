@@ -1,7 +1,8 @@
 # The Mainland: a walkable map for every town
 
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
-Stillmark (`docs/stillmark-design.md`) and the Tuskholds (`docs/tuskholds-design.md`) are designed. The user gives the specifications country by country;
+Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`) and the Gravemarches
+(`docs/gravemarches-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -12,13 +13,13 @@ Names are placeholders unless listed under "Settled names".
 
 ## The size of it
 
-The sketch has 12 countries and 57 named towns on the Mainland. All 57 get a walkable map, at three sizes:
+The sketch has 12 countries and 57 named towns on the Mainland (58 with Tansy Cross). All 58 get a walkable map, at three sizes:
 
 | Size | Like | How it's made | Towns |
 |---|---|---|---|
 | **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 13 (12 maps: Narrowgate and Eastgate share one) |
 | **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 18 |
-| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 26 |
+| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 27 |
 
 The unnamed inns between towns stay as stops on the road, with no map of their own.
 
@@ -46,7 +47,7 @@ a little with the neighbour's. The art shows it.
 | **Stillmark** | white limewash and black timber on grey-lilac stone, slate, cone spires | green river valley, water meadows, willows, misty meres |
 | **The Tuskholds** | long log houses under turf roofs and boar's heads, every town a spiral (sheet 39) | dry gold steppe, smallholdings, big skies |
 | **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
-| The Gravemarches | tall narrow black-stone manors, ironwork, tidy crypts | dead woods, grey fields worked in rows, low mist |
+| **The Gravemarches** | tall, thin black-stone houses, lead roofs and iron spikes, on much older bone-white steps | black woods, grey fields worked in rows by the dead, low mist |
 | The Lumen Hierarchy | white stone, gold domes, arcades, bell towers | sunny downs, cypress, vines, a wide delta |
 | Velumbra | pale bark, glass and silk above; carved caverns below | permanent dusk, black forest, glowing fungus |
 | The Concord | glazed tile, copper pipes, big windows, lamps | polder, canals that climb, mills, everything ruled straight |
@@ -55,7 +56,7 @@ a little with the neighbour's. The art shows it.
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first four are settled or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first five are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -68,7 +69,7 @@ from each other, and give way to whatever the user says for each country.
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
 | Under the Greatspine, south side | Underfell, Stonefoot |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
-| Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford |
+| Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford (waits for Gimbaldry's design) |
 | Velumbra and its neighbours | Duskmoor, Vesper |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven, the twin cities |
 
@@ -131,13 +132,18 @@ Short answers are fine, and anything skipped gets a suggestion.
 
 ### 4. The Gravemarches
 
-- **Settled:** necromancer-lords, thrifty rather than cruel; the dead work the fields and guard the safest roads in
-  the world; tithes include the tenant. The Nekro orcs live here. The Unquiet are ghosts nobody can bind, in the
-  catacombs under Barrowcourt (the Ossuary Crusade, step 1 built). The user has their own plans for Daveron.
+- **Settled:** necromancer-lords; the dead work the fields and guard the roads; tithes include the tenant. The Nekro orcs
+  live here. The Unquiet are ghosts nobody can bind, in the catacombs under Barrowcourt (the Ossuary Crusade, step 1
+  built). The user has other plans for Daveron too.
+- **The user's spec:** the necromancers raise the dead as soldiers; everyone is frightened and dares not rebel, in case
+  they're turned into skeletons; a town may have been made an example of; the necromancers are always feuding, so you
+  earn money taking control of undead with a magical item, a charge at a time, and bringing them to an employer such as
+  Daveron; a mission to infiltrate a ziggurat and disrupt a ritual, like an old-fashioned dungeon crawl.
 - **Towns:** **Barrowcourt** (city, capital, over the catacombs), **Mournmouth** (town, port), **Bleakhaven** (town,
-  the strait to the Southlands), **Greyford** (small, ford), **Bonefield** (small, farms).
-- **Suggested:** oddly the politest country on the map. Road danger is the living, not the dead.
-- **The user's spec:** _to come_
+  the strait to the Southlands), **Greyford** (small, ford), **Bonefield** (small, farms), and **Tansy Cross** (small,
+  new, not on the sketch: the village made an example of).
+- **The design:** `docs/gravemarches-design.md`: the bell, the four feuding lords, Trust, the Pale Steps and its three
+  endings, Barrowcourt in detail. Art prompts are written.
 
 ### 5. The Lumen Hierarchy
 
