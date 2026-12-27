@@ -47,7 +47,7 @@ A Dutch sort of country, with better plumbing. Tidy, bright, clever, very please
 | **Stonefoot** (the Greatspine) | granite ground floors with dwarf-carved doors under a tiled top floor, snow poles, vineyard terraces, scree at the end of the street |
 | **Gulfridge, Easthaven** (the Inner Sea) | the bottom half is Concord tile, the top is painted plaster with awnings. Salt on the copper, nets on the railings, olives in tile pots |
 | **Saltmere** (the Hierarchy; its town) | leaning white walls and glyph flags, with a copper pipe nobody will admit to buying, and one lightning lamp. They turn it off for prayers |
-| **Millbrook** (Wyrmreach, up the road) | red lacquer on a mill door, black sand in the river, a hot spring behind the mill |
+| **Millbrook** (Wyrmreach, up the road) | a band of rose and black stone round a mill, black sand in the river, a hot spring behind the mill |
 
 ## The country changes: four times you'll see it
 

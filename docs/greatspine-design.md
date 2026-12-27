@@ -46,7 +46,7 @@ aren't the hired sword here. You're the poison.**
 | **Lakemere** (Stillmark), **Marchfield** (the Dominion) | granite and slab roofs climb down into their towns: sheet 61 |
 | **Underfell** (the Hierarchy) | sheet 76. On the Deepgate's south road, a word-wheel or two, and flags the wardens keep taking down |
 | **Stonefoot** (the Concord) | sheet 87 |
-| **Ashpass, Scalegate** (Wyrmreach) | black basalt and hot springs. Their sheet waits for Wyrmreach |
+| **Ashpass, Scalegate** (Wyrmreach) | black and rose stone, hot springs: sheet 104, with `docs/wyrmreach-design.md` |
 
 ## Who lives here
 
@@ -114,7 +114,7 @@ Since you always have to fight to get here, **you always arrive unclean.**
 ## The mountains
 
 **Crossing the Greatspine is a proper undertaking, and you will have to fight.** An ordinary road might leave you
-alone. This doesn't. Two passes for now, the Deepgate and Highwatch (Ashpass comes with Wyrmreach).
+alone. This doesn't. Two passes for now, the Deepgate and Highwatch (Ashpass has a dragon on it, so it's only a road).
 
 **A crossing is four stages up and over.** At each, the way divides, and you read the signs and pick:
 

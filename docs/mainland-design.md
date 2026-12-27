@@ -3,8 +3,8 @@
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
 (`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
-(`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`), Gimbaldry (`docs/gimbaldry-design.md`) and the
-Greatspine (`docs/greatspine-design.md`) are designed. The user gives the specifications country by country;
+(`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`), Gimbaldry (`docs/gimbaldry-design.md`), the
+Greatspine (`docs/greatspine-design.md`) and Wyrmreach (`docs/wyrmreach-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -55,11 +55,11 @@ a little with the neighbour's. The art shows it.
 | **Velumbra** | round pale-bark towers with ladders above; houses of silk, root and glass hung like lanterns below | a black forest where it's always evening, glowing fungus; violet caverns, black still water |
 | **The Concord** | cream glazed brick with blue-and-white picture tiles, huge windows, copper pipes, lightning lamps; the golems are made of the same | flat polder ruled straight, canals that climb, mills, vineyards under the Greatspine |
 | **Gimbaldry** | toffee-brown carved wood on white stone, wide stone-weighted roofs, painted shutters, low storeys stacked up the slope | steep emerald terraces, a turquoise lake, waterfalls, firs, snow above |
-| Wyrmreach | black basalt, stepped terraces, red lacquer | volcano, hot springs, ash and very green crops |
+| **Wyrmreach** | tall square tower-houses banded in black and rose stone, flat tops for dragons to land on, steaming bath domes | rugged hills cut into farmed steps, black soil, vines and apricots, hot springs, a smoking volcano |
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first nine are designed. **The rest are suggestions**, there to keep all twelve apart
+The first ten are designed. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -71,7 +71,7 @@ from each other, and give way to whatever the user says for each country.
 | Stillmark and the Westmarch | Elmbridge, Gulfhaven |
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
 | Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot: **prompt written, sheet 87** |
-| The Tuskholds and Wyrmreach | Ashpass, Scalegate |
+| The Tuskholds, the Greatspine and Wyrmreach | Ashpass, Scalegate: **prompt written, sheet 104** |
 | Gimbaldry, the Westmarch and the Gravemarches | Greyford: **prompt written, sheet 93**; Rainford (waits for the Westmarch) |
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities (wait for the Free Ports) |
@@ -227,8 +227,12 @@ Short answers are fine, and anything skipped gets a suggestion.
   content human subjects. Friends with the Tuskholds.
 - **Towns:** **The Ember Throne** (city, capital, on a living volcano), **Scalegate** (town, fort), **Cinderford**
   (small, ford), **Ashpass** (small, the eastern pass).
-- **Suggested:** black rock, terraces and hot springs. Everything leads to an audience with the king.
-- **The user's spec:** _to come_
+- **The user's spec:** dragons are in charge: very magical, quite arrogant. The people love them, because they keep them
+  safe from outsiders, whom the people fear: a sort of benevolent dictatorship, with a half-dragon nobility. Rugged, stepped hills.
+  Many seditious cults preach resistance and are rooted out; they really are dangerous. Fantasy dragons, not oriental ones.
+- **The design:** `docs/wyrmreach-design.md`: four dragons, one to a town, who hoard people; talking to a dragon who can
+  smell a lie, and finding the cultist who only steps round the question; six cults and wild magic; what the king has really been sitting on;
+  three endings, why Korvath left, Arrek the dragon man. Art prompts are written.
 
 ### 11. The Free Ports
 
@@ -335,6 +339,14 @@ are designed. New ones are added here as they come up.
 36. Ratmen who snatch things and run, on roads all over the world, Albra's too. Welcome?
 37. At least two fights on every crossing, and an airship the only way out of it. Hard enough, or too much?
 38. Lowsong, a new village, and Gabbro as a second companion from these mountains beside Corra: keep both?
+
+**Wyrmreach**
+39. Dragons who hoard people, and love them: the right heart for them?
+40. The king has been holding the volcano shut for forty years and hasn't told anyone. Keep?
+41. Dragon men are made as well as born: gifted children are given dragon's blood. All right, or should they all be born to it?
+42. Korvath as an exile who's been looking for help all along, and was too proud to say so. Does it fit how you see him?
+43. Four dragons, one to a town. Enough, or are there more?
+44. Under-8s: a gentle visit with a dragon ride and no cults, or keep them out? (See 5.)
 
 ## Settled names
 

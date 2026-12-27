@@ -53,7 +53,7 @@ helmets.
 | **Saltmarket** (the Salt Sea) | white salt flats, reed boats, houses built of salt blocks |
 | **Easthold** | nothing but grass; more tents than houses |
 | **Dawnport** (the Eastern Ocean) | cliffs, violet dusk, tall lamp-poles |
-| **The road south** (Wyrmreach) | black stone and red lacquer on the waystations. Wyrmreach's Ashpass is the border town, and its pieces wait for Wyrmreach |
+| **The road south** (Wyrmreach) | black and rose banded stone on the waystations. Wyrmreach's Ashpass is the border town: sheet 104 |
 
 ## How they treat you
 
