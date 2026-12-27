@@ -51,6 +51,7 @@
       <button class="btn" id="btn-front-lines">🛡 The Front Lines</button>
       <button class="btn" id="btn-arena">🪓 The Arena</button>
       <button class="btn" id="btn-walk-pit">🪓 Walk the Pit</button>
+      <button class="btn" id="btn-briar">🌿 The Briar</button>
       <button class="btn" id="btn-random-grad">🎲 Random Graduate</button>
       <button class="btn" id="btn-cutscenes">🎬 Cutscenes</button>
     </div>
@@ -496,7 +497,7 @@
 Dialogue.load([
   'party', 'companions', 'wrenford', 'university-year', 'lectures',
   'colleges', 'errand-scenes', 'clemency', 'thessaly', 'gilden',
-  'elfhome', 'wood', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
+  'elfhome', 'wood', 'briar', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
   'winks-at-the-pub', 'gleaner-crews', 'front-lines', 'introduction', 'explore',
   'pit', 'little-explorer', 'anvilmoot-houses', 'gilden-houses', 'wrenford-houses',
   'hollowmere-houses'
@@ -507,7 +508,7 @@ Dialogue.load([
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
 <script src="js/wheel_art.js?v=5"></script>
-<script src="js/game.js?v=4.21"></script>
+<script src="js/game.js?v=4.22"></script>
 <script src="js/arena.js?v=12"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
@@ -520,9 +521,10 @@ Dialogue.load([
 <script src="js/catacomb_engine.js?v=3"></script>
 <script src="js/catacomb.js?v=4"></script>
 <script src="js/sailing.js?v=7"></script>
-<script src="js/explore_pieces.js?v=32"></script>
+<script src="js/explore_pieces.js?v=33"></script>
 <script src="tools/mapgen/builder.js?v=3"></script>
-<script src="js/wood_map.js?v=1"></script>
+<script src="js/briar.js?v=1"></script>
+<script src="js/wood_map.js?v=2"></script>
 <script src="js/delve_map.js?v=5"></script>
 <!-- The story's scripts: run in this order once the dialogue files (dialogue/*.md, js/dialogue.js) are in -->
 <script>
@@ -531,8 +533,9 @@ Dialogue.then([
   'js/explore_rooms.js?v=41',
   'js/explore_study.js?v=5',
   'js/explore_elfhome.js?v=14',
-  'js/explore_wood.js?v=1',
-  'js/placeholders.js?v=36',
+  'js/explore_wood.js?v=2',
+  'js/explore_briar.js?v=1',
+  'js/placeholders.js?v=37',
   'js/explore_gilden.js?v=26',
   'js/explore_thessaly.js?v=2',
   'js/explore_road.js?v=9',
@@ -563,12 +566,12 @@ Dialogue.then([
   'js/explore_hero.js?v=36',
   'js/explore_intro.js?v=6',
   'js/world_ink.js?v=5',
-  'js/field_battle.js?v=36',
+  'js/field_battle.js?v=37',
   'js/names.js?v=1',
   'js/front_lines.js?v=20',
   'js/cards.js?v=2',
   'js/explore_kids.js?v=5',
-  'js/explore.js?v=161'
+  'js/explore.js?v=162'
 ]);
 </script>
 </body>

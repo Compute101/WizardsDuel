@@ -458,6 +458,13 @@
   // (h < 1 is a fraction of the drawn height). Looked up by exact name, else the
   // longest matching prefix (footOf).
   const FOOT = {
+    // the Briar (stand-ins `ph…` from tools/make_briar_placeholders.py; the real ones, `wd…`, sheet 55)
+    phBriar: [{ w: 0.7, h: 20 }],
+    wdBriar: [{ w: 0.7, h: 20 }],
+    phBriarWall: [{ w: 0.94, h: 30 }],
+    wdBriarWall: [{ w: 0.94, h: 30 }],
+    phBriarHeart: [{ w: 0.7, h: 26 }],
+    wdBriarHeart: [{ w: 0.7, h: 26 }],
     // Gilden (sheet 29) and the market stalls (30)
     palace: [{ w: 0.9, h: 0.36 }],
     warehouse: [{ ox: 0.47, w: 0.86, h: 0.36 }],

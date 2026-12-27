@@ -1671,6 +1671,76 @@ a section of living thorn hedge, about 170 × 130 px, dense dark brambles with l
 few small white flowers, both ends ragged so sections can overlap in a row, in three variations.
 ```
 
+### The Briar (Sylvara's quest, Act III)
+
+**The Briar's thorns** (sheet 55, pieces `wdBriar1`–`3`, `wdBriarWall`, `wdBriarHeart`, `wdBriarRoots1`–`2`,
+`wdBriarStain1`–`2`; `overgrow()` in `js/wood_map.js` uses each as soon as it's cut) · today: canes drawn by
+`tools/make_briar_placeholders.py` (`sprites/ruins/briar.png`) · attach `sprites/ruins/tileset27_source.png` and
+`tileset28_source.png` · save as `sprites/ruins/tileset55_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, an elven cottage about 220 × 265 px). An enchanted briar that is
+swallowing an elven forest: canes as thick as a wrist, dark plum-brown and almost black, long pale
+bone-coloured thorns, a few curled dark red leaves, no flowers, no berries. It should look deliberate
+and tidy, as if it had been told where to grow. Loose separate pieces on a flat #101217 background,
+16 px gaps between pieces, no labels, no grid lines, no dividers, no text, no people, no faces, no
+shadows touching other pieces. The pieces:
+three clumps of briar growing out of the ground: (1) low and wide, about 190 × 130 px; (2) tall and
+narrow, about 150 × 170 px; (3) wide, its canes arching over and rooting again, about 230 × 150 px;
+a wall of briar grown straight across a forest path, about 300 × 230 px, seen from the front, so dense
+nothing shows through it, its top edge quite level;
+a briar heart, about 200 × 220 px: a swollen crimson bulb the size of a barrel, veined, faintly glowing
+from inside, held up off the ground in a cradle of thorny canes;
+two flat tangles of briar root lying on the ground, seen from above, about 230 × 130 px and
+190 × 110 px, thin at the ends, with gaps between the roots;
+two flat patches of soured ground, seen from above, about 250 × 170 px and 210 × 150 px: dark damp
+earth and dead leaves with a soft, ragged edge that fades to nothing.
+```
+
+**A thornling** · today: the goblin recoloured and wound in canes (`sprites/briar/thornling.png`) · attach
+`sprites/forest/goblin.png` · save as `sprites/fighters/source/thornling.png` (cut with `python3
+tools/cut_fighters.py`, its output folder `sprites/briar/`)
+
+```text
+Pixel-art full-body game character in exactly the same style, line weight and shading as the attached
+image, on a plain flat black background, nothing else in the picture. Facing right, both feet on the
+ground, whole figure visible. A thornling: a goblin-sized creature made of living briar, nobody inside
+it. Thin plum-brown canes plaited into arms, legs and a narrow chest, long pale thorns for fingers and
+along its back, a small head that is only a knot of canes with two dim red points deep in it, a few
+curled dark red leaves. Crouched to run, light on its feet. It should look neatly made, like a basket.
+No clothes, no weapon, no text.
+```
+
+**A briar-hulk** · today: the orc brute recoloured and wound in canes (`sprites/briar/briar_hulk.png`) · attach
+`sprites/forest/orc_bigun.png` · save as `sprites/fighters/source/briar_hulk.png` (cut the same way)
+
+```text
+Pixel-art full-body game character in exactly the same style, line weight and shading as the attached
+image, on a plain flat black background, nothing else in the picture. Facing right, whole figure
+visible, feet on the ground. A briar-hulk: a huge slow creature of living briar, half as tall again as
+a man and very broad. Trunk-thick twisted plum-brown canes for arms and legs, its feet spreading into
+roots, its hands great knots of thorn, a whole dead sapling caught up in its back, moss and dark red
+leaves in the hollows, a dim crimson glow deep in its chest behind the canes. No face, only a dark
+gap where one would be. One arm drawn back for a slow heavy blow. No clothes, no weapon, no text.
+```
+
+**Ysbail, the Briar Queen** · today: an elf hero figure in midnight and bone (`LOOK` in `js/explore_briar.js`) ·
+attach `sprites/sylvara.png` · save as `sprites/briar/ysbail.png` (background removed, 768 px tall, feet on the
+bottom edge), with a 256 × 256 close-up of the face as `portraits/small/ysbail.jpg`
+
+```text
+Pixel-art full-body game character in exactly the same style, line weight and shading as the attached
+image, on a plain flat black background, nothing else in the picture. Facing right, whole figure
+visible, feet on the ground. Ysbail, an elf woman, once the Warden of a great wood, three hundred
+years rooted in its heart. Tall, very thin, still beautiful, very tired. Silver hair grown into the
+thorns behind her so that they make a high crown. A Warden's long coat that was once green, gone the
+colour of old bark, mended over and over with thorn for a needle. Plum-brown briar canes run from her
+hem into the ground and up one arm; the other hand is quite bare and held out, palm up, as if to quiet
+a child. Pale green eyes, wide awake. She is not cruel. She looks like someone who has not been able to
+put a thing down. No text.
+```
+
 ### Battle backdrops
 
 **Format:** a painting, 1672 × 941 JPEG, saved as `backgrounds/<name>.jpg`. Attach `backgrounds/ruins.jpg`. A new
