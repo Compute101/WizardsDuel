@@ -10415,6 +10415,7 @@
       scene && scene.dim ? scene.dim() : MAP.interior ? roomDim() : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
+    if (!scene) drawGlints(t);
     if (embers.length) drawEmbers(t, cw, ch);
     if (scene) scene.over(ctx, t, { x: cam.x, y: cam.y, w: cw, h: ch, zoom });
     drawGreetings(cw);
@@ -10525,6 +10526,32 @@
         });
       }
     return out;
+  }
+  // small things to look at in a room are drawn to a person's size, so they catch the light now and then
+  const GLINT_MS = 3200;
+  function drawGlints(t) {
+    if (!MAP.interior || !window.ExploreRooms) return;
+    for (const o of objs) {
+      if (!o.lore || o.lb || !ExploreRooms.ITEM_SCALE[o.kind]) continue;
+      const s = sizeOf(o.kind, o.scale);
+      if (s.h > 26) continue;
+      const p = ((t + o.id * 977) % GLINT_MS) / 600;
+      if (p > 1) continue;
+      const k = Math.sin(p * Math.PI),
+        r = 2 + 4 * k;
+      ctx.save();
+      ctx.translate(o.x + s.w * 0.2, o.y - s.h * 0.75);
+      ctx.globalAlpha = k * 0.9;
+      ctx.fillStyle = '#fff3c4';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const q = i % 2 ? r * 0.22 : r,
+          a = (i * Math.PI) / 4;
+        ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
   }
   function drawNight(t, cw, ch, D) {
     const lights = lightsInView(cw, ch);

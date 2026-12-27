@@ -978,7 +978,7 @@
       api.addProp({
         id: '2_dark',
         kind: 'bookClosed',
-        scale: 0.22,
+        scale: 0.12,
         x: at.x,
         y: at.y,
         title: 'The Chained Chapter',

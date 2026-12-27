@@ -184,7 +184,7 @@
         ['amAlcoveBeds', 5.6, 0.2, null, 0.33],
         ['amRug', 4.6, 4.1, null, 0.44],
         ['diningTable', 1.2, 2.8, 'slate'],
-        ['washtub', 4.7, 2.9, 'tub', 0.42],
+        ['washtub', 4.7, 2.9, 'tub', 0.34],
         ['pouch', 6.5, 2.2, 'box'],
         ['crockery', 6.1, 3.6, 'puddle'],
         ['herbs', 2.2, 0.1],
@@ -228,11 +228,11 @@
         ['bookcase', 9.4, 0.2, 'shelf'],
         ['amRug', 5, 5.6, null, 0.5],
         ['amRug', 5, 3.7, null, 0.5],
-        ['readingDesk', 5, 2.3, 'ledger', 0.36],
-        ['pew', 2.2, 2.9, 'benches', 0.44],
-        ['pew', 2.2, 4, 'benches', 0.44],
-        ['pew2', 7.8, 2.9, 'benches', 0.44],
-        ['pew2', 7.8, 4, 'benches', 0.44],
+        ['readingDesk', 5, 2.3, 'ledger', 0.28],
+        ['pew', 2.2, 2.9, 'benches', 0.36],
+        ['pew', 2.2, 4, 'benches', 0.36],
+        ['pew2', 7.8, 2.9, 'benches', 0.36],
+        ['pew2', 7.8, 4, 'benches', 0.36],
         ['bookPile', 3.8, 1.3],
         ['bookPile', 6.7, 1.1],
         ['strongbox', 9.3, 5.6, 'poor'],
@@ -276,7 +276,7 @@
       size: [7, 5],
       pieces: [
         ['amForge', 1.1, 0.2, 'forge', 0.34],
-        ['workbench', 3.1, 0.3, 'bench', 0.36],
+        ['workbench', 3.1, 0.3, 'bench', 0.29],
         ['wardrobe', 4.8, 0.2, 'coat'],
         ['bed', 6.2, 1.5],
         ['amRug', 3.5, 3.3, null, 0.4],
@@ -321,14 +321,14 @@
         ['bookcase2', 3.6, 0.2, 'pigeon'],
         ['amAlcoveBeds', 5.8, 0.2, null, 0.3],
         ['amRug', 3.4, 3.4, null, 0.44],
-        ['readingDesk', 5.6, 2.8, 'drawer', 0.36],
+        ['readingDesk', 5.6, 2.8, 'drawer', 0.28],
         ['rockingChair', 1, 2.5],
         ['roundTable', 1.3, 4],
         ['letter', 6, 3.9, 'dropped'],
-        ['letter', 4.5, 1.5, null, 0.14],
+        ['letter', 4.5, 1.5],
         ['scroll', 6.5, 4.4],
         ['pouch', 0.5, 4.5, 'stamps'],
-        ['strongbox', 0.6, 1.4, null, 0.24]
+        ['strongbox', 0.6, 1.4]
       ],
       who: [['am_h_agate', 4.5, 2.6]],
       read: {
@@ -357,15 +357,15 @@
       name: "Zoldar Beinn's House",
       size: [8, 5],
       pieces: [
-        ['workbench', 1, 0.3, 'chips', 0.36],
+        ['workbench', 1, 0.3, 'chips', 0.29],
         ['jarShelf', 2.8, 0.2, 'jars'],
         ['bookcase', 4.3, 0.2, 'paces'],
         ['amAlcoveBeds', 6.6, 0.2, null, 0.33],
-        ['potionBlue', 7.5, 2.3, 'glue'],
-        ['bookPile', 7.3, 3.6],
+        ['potionBlue', 7.4, 1.9, 'glue'],
+        ['bookPile', 7.3, 3.4],
         ['scroll', 5.6, 1.4],
         ['amIngots', 6.9, 4.5],
-        ['pouch', 0.4, 1.4]
+        ['pouch', 0.3, 1.2]
       ],
       who: [['am_h_zoldar', 6, 2.9]],
       board: { type: 'town', x: 2.7, y: 3.9, w: 4.4, h: 2.2, key: 'town' }, // the model itself (js/home_art.js)
@@ -403,17 +403,17 @@
         ['pantry', 3.3, 0.2, 'flour'],
         ['cupboard', 5, 0.2, 'tins'],
         ['cot', 6.4, 1.2],
-        ['counter', 1.9, 3, 'loaves', 0.36],
+        ['counter', 1.9, 3, 'loaves', 0.3],
         ['amAleBarrels', 6.2, 3.1, 'yeast', 0.36],
-        ['pouch', 0.5, 1.7, null, 0.26],
-        ['pouch', 1.1, 1.6, null, 0.24],
+        ['pouch', 0.5, 1.7, null, 0.16],
+        ['pouch', 1.1, 1.6, null, 0.15],
         ['coinsM', 0.6, 4.3, 'till'],
-        ['safeTable', 5.6, 4.5, null, 0.3]
+        ['safeTable', 5.6, 4.5, null, 0.26]
       ],
       who: [['am_h_orainze', 4, 2.7]],
       decor: [
-        ['loaves', 1.9, 2.3, 5],
-        ['loaves', 5.6, 3.95, 3]
+        ['loaves', 1.9, 3.02, 5],
+        ['loaves', 5.6, 4.52, 3]
       ],
       read: {
         oven: ['The Oven', "It was the hold's first forge. Nobody has ever quite got the taste of iron out."],
@@ -441,7 +441,7 @@
         ['rug', 3, 3, null, 0.32],
         ['scrollPinned', 5.6, 0.2, 'notice']
       ],
-      sack: ['coinSack', 4.9, 2.6, 'sack', 0.36],
+      sack: ['coinSack', 4.9, 2.6, 'sack', 0.24],
       who: [['am_h_dab', 5.8, 1.6]],
       read: {
         chair: ['A Chair With Three Legs', 'Left behind by the last tenants, along with a smell of cabbage.'],
@@ -467,7 +467,7 @@
         ['amRug', 3.3, 3.4, null, 0.42],
         ['roundTable', 1.9, 2.8, 'cups'],
         ['rockingChair', 0.7, 2.4],
-        ['trapdoor', 5.6, 3.5, 'trap', 0.42],
+        ['trapdoor', 5.6, 3.5, 'trap', 0.3],
         ['amAleBarrels', 6.5, 2.1, null, 0.28],
         ['pouch', 0.6, 4.4, 'spoons'],
         ['herbs', 2.8, 0.1]
@@ -502,7 +502,7 @@
         ['bookcase', 4.6, 0.2, 'letters'],
         ['amAlcoveBeds', 6.6, 0.2, 'bed3', 0.33],
         ['amRug', 3, 3.8, null, 0.5],
-        ['amFeastTable', 2.6, 3, 'table', 0.42],
+        ['amFeastTable', 2.6, 3, 'table', 0.34],
         ['rockingChair', 7.2, 2.6],
         ['coinSack', 7.4, 4.5, 'roof'],
         ['pantry', 0.8, 4.7, null, 0.26],
@@ -540,12 +540,12 @@
         ['amRug', 2.9, 3.2, null, 0.44],
         ['amRug', 6.4, 3.2, null, 0.44],
         ['cradle', 0.8, 2.3, 'h_cradle'],
-        ['washtub', 8.3, 2.4, 'h_tub', 0.34],
-        ['amAleBarrels', 0.8, 4.6, 'h_barrel', 0.42],
+        ['washtub', 8.3, 2.4, 'h_tub', 0.27],
+        ['amAleBarrels', 0.8, 4.6, 'h_barrel', 0.34],
         ['diningTable', 7.4, 4.4, 'h_table'],
         ['pouch', 2.4, 4.7, 'pig'],
         ['bookPile', 5.6, 1.3],
-        ['brokenChair', 4, 1.6, null, 0.22]
+        ['brokenChair', 4, 1.6]
       ],
       who: [['am_h_garnet', 3, 2.4]],
       decor: [
@@ -574,11 +574,11 @@
         ['amHearth', 3.1, 0.2, 'fire', 0.34],
         ['bookcase', 4.8, 0.2, 'books'],
         ['amAlcoveBeds', 6.7, 0.2, null, 0.33],
-        ['workbench', 7.1, 2.8, 'paints', 0.34],
+        ['workbench', 7.1, 2.8, 'paints', 0.29],
         ['amAleTap', 0.6, 4.7, 'ale', 0.32],
         ['pouch', 7.5, 4.3, 'purse'],
         ['bookPile', 6.1, 1.3],
-        ['amBannerPole', 5.6, 1, null, 0.5],
+        ['amBannerPole', 5.6, 1, null, 0.44],
         ['amRug', 5.4, 4.2, null, 0.4]
       ],
       who: [

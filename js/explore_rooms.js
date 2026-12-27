@@ -22,45 +22,45 @@
   // Small things are drawn as big as furniture on their sheets (a letter ~180 px, nearly a floor tile),
   // so they get their own scale, judged against the 124 px floor tile and a bed about two tiles long.
   const ITEM_SCALE = {
-    letter: 0.2,
-    scroll: 0.2,
-    scrollPinned: 0.2,
-    journal: 0.2,
-    bookOpen: 0.2,
-    bookClosed: 0.2,
-    key: 0.18,
-    potionRed: 0.2,
-    potionBlue: 0.2,
-    potionGreen: 0.2,
-    pouch: 0.2,
-    coinsS: 0.22,
-    coinsM: 0.22,
-    coinsL: 0.25,
-    coinSack: 0.25,
-    ironBox: 0.26,
-    chest: 0.3,
-    chestOpen: 0.3,
-    q_fire: 0.3,
-    q_water: 0.3,
-    q_ice: 0.3,
-    q_lightning: 0.3,
-    q_earth: 0.3,
-    q_air: 0.3,
-    q_arcane: 0.3,
-    q_dark: 0.3,
-    crockery: 0.2,
-    bookPile: 0.22,
-    cauldron: 0.26,
+    letter: 0.09,
+    scroll: 0.1,
+    scrollPinned: 0.15,
+    journal: 0.1,
+    bookOpen: 0.11,
+    bookClosed: 0.1,
+    key: 0.08,
+    potionRed: 0.09,
+    potionBlue: 0.09,
+    potionGreen: 0.09,
+    pouch: 0.1,
+    coinsS: 0.13,
+    coinsM: 0.12,
+    coinsL: 0.12,
+    coinSack: 0.16,
+    ironBox: 0.14,
+    chest: 0.2,
+    chestOpen: 0.2,
+    q_fire: 0.15,
+    q_water: 0.15,
+    q_ice: 0.15,
+    q_lightning: 0.15,
+    q_earth: 0.15,
+    q_air: 0.15,
+    q_arcane: 0.15,
+    q_dark: 0.15,
+    crockery: 0.13,
+    bookPile: 0.13,
+    cauldron: 0.21,
     lectern: 0.27,
-    alembic: 0.25,
-    herbs: 0.27,
+    alembic: 0.18,
+    herbs: 0.2,
     washtub: 0.27,
     // the Undercroft (sheet 24, already shrunk to sheets 10–13's scale by the cutter)
     sewerCrates: 0.36,
-    crystalChest: 0.3,
-    sewerCandles: 0.24,
-    ratRun: 0.2,
-    ratSit: 0.2,
+    crystalChest: 0.22,
+    sewerCandles: 0.18,
+    ratRun: 0.14,
+    ratSit: 0.14,
     drainGrate: 0.34,
     ritualCircle: 0.72
   };
@@ -69,7 +69,19 @@
   // wall pieces drawn at their own scale rather than RS: the sewer's ladder and side wall are drawn
   // taller than its brick walls on the sheet
   const WALL_SCALE = { sewerLadder: 0.6, sewerSide: 0.31 };
-  const scaleOf = k => ITEM_SCALE[k] || FS;
+  // furniture drawn bigger on its sheet than it should stand beside a person (62 px, a dwarf 45)
+  const FURN_SCALE = {
+    cradle: 0.2,
+    rockingChair: 0.25,
+    spinningWheel: 0.27,
+    brokenChair: 0.24,
+    strongbox: 0.22,
+    trapdoor: 0.28
+  };
+  const scaleOf = k => ITEM_SCALE[k] || FURN_SCALE[k] || FS;
+  // a dwarf's house: people's furniture made for shorter people
+  const HOME_K = 0.86;
+  const homeScale = k => AM_SCALE[k] || ITEM_SCALE[k] || scaleOf(k) * HOME_K;
 
   // furniture by room type: back = against the back wall, floor = about the room
   const TYPES = {
@@ -1092,7 +1104,7 @@
     for (const [k, x, y, key, sc] of L.pieces) {
       if (!rects[k]) continue;
       const [ox, oy] = px(x, y),
-        e = { scale: sc || AM_SCALE[k] || scaleOf(k) };
+        e = { scale: sc || homeScale(k) };
       if (key) e.lore = 'amh:' + key;
       if (k === 'amRug' || DECALS.has(k)) e.decal = true;
       objects.push([k, ox, oy, e]);
@@ -1620,8 +1632,7 @@
           a = left ? X0 + T * 3.6 : DX + T * 1.7,
           b = left ? DX - T * 1.7 : X1 - T * 0.8;
         const x = a + ((b - a) * (j + 0.5)) / 4;
-        if (rects['q_' + el])
-          put('q_' + el, x, Y0 + T * 6.2 + (j % 2) * T * 0.5, { scale: 0.22, lore: 'spec:' + el });
+        if (rects['q_' + el]) put('q_' + el, x, Y0 + T * 6.2 + (j % 2) * T * 0.5, { lore: 'spec:' + el });
       });
       for (const [k, L] of Object.entries(CABINET_LORE)) lore['spec:' + k] = L;
     } else if (D.hall) {

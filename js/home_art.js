@@ -196,7 +196,7 @@
       const x = d.x + 18 + i * 33;
       ctx.fillStyle = '#1c130c';
       ctx.fillRect(x - 1, d.y - 82, 2, 9);
-      kettle(ctx, x, d.y - 56, 1, i);
+      kettle(ctx, x, d.y - 61, 0.72, i);
     }
   }
   function wool(ctx, d) {
@@ -223,7 +223,7 @@
   function loaves(ctx, d) {
     for (let i = 0; i < (d.n || 3); i++) {
       const x = d.x + (i - ((d.n || 3) - 1) / 2) * 17,
-        y = d.y - 10;
+        y = d.y - 44; // up on the counter it stands in front of
       ctx.fillStyle = '#4a2c16';
       ctx.beginPath();
       ctx.ellipse(x, y, 8.5, 6, 0, 0, 7);
@@ -259,7 +259,22 @@
       ctx.fill();
     }
   }
-  const SMALL = { kettles, wool, loaves, toys, kettle: (c, d) => kettle(c, d.x, d.y, 1.1, Math.round(d.x)) };
+  // drawn smaller than written, about where it stands: to a person's size (a dwarf is 45 px)
+  const at = (k, f) => (ctx, d) => {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.scale(k, k);
+    ctx.translate(-d.x, -d.y);
+    f(ctx, d);
+    ctx.restore();
+  };
+  const SMALL = {
+    kettles,
+    wool: at(0.65, wool),
+    loaves: at(0.75, loaves),
+    toys: at(0.6, toys),
+    kettle: (c, d) => kettle(c, d.x, d.y, 0.75, Math.round(d.x))
+  };
   window.HomeArt = {
     TOWN: TOWN.map(p => p[0]), // the sheets a room with the model in it needs (js/explore.js, atlasesFor)
     draw(ctx, d, piece) {
