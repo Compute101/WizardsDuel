@@ -324,8 +324,20 @@ The whole game is played on one top-down map of the level; there's no first-pers
 
 ## Music and sound
 
-- A crypt loop from the music tools (`tools/music/`, FluidR3): low choir and organ pedal, a slow pulse,
-  for exploring; a tense layer that comes in when cold spots close (like the battle theme's Stalk).
+- **Music (as built, December 2026):** `python3 tools/music/crusade.py [vigil|cold]` (`--check`, `--x3`; on
+  loopkit) writes two loops of exactly the same length to `audio/crusade/` (G minor with a Phrygian A flat,
+  66 bpm, 28 bars, 102 s), which `js/catacomb.js` starts together (Web Audio) so they stay in step:
+  - **The Vigil** (`vigil`) always plays: a plainchant for low men over an organ pedal and a heartbeat (The
+    Long Dark), xylophone and bassoon (Dry Bones), the Order's Litany for choir, organ and horn, its tune
+    falling like a shooting star with a celesta star in each rest, and a voice that can't settle on its note
+    (The Unquiet).
+  - **The Cold Closes** (`cold`) fades in over it as the nearest known cold spot or ghost comes within
+    `MUSIC.FAR` 9 tiles of a knight, full at `NEAR` 3 (`dreadNow`; up over 1.2 s, away over 6 s): low strings
+    running, taiko in the forge rhythm 3+3+2, tremolo, trombones. It only goes by what the Reliquary feels, so
+    if Mary falls the music stops warning you too.
+  - **The Stillness** turns it down and muffles it (a low-pass). ♪ in the top bar turns it off (`prefs.music`).
+  - **The little explorer** (Star Knights) has a single brass march instead, with nothing creeping up on him:
+    `python3 tools/music/corvanthe_junior.py crusade` → `audio/corvanthe/junior/crusade.mp3`.
 - Sounds from `tools/sfx/` numpy synthesis like the forest's: plate footsteps, the staff's arcane hiss,
   a door seal's chime, a shade's breathy rush, the Wail, the Reliquary's pulse (faster as cold spots
   close).
@@ -393,8 +405,8 @@ its art (the user's call: "make it with placeholders for the time being").
   or arrow keys to face, 👁 Vigil (V), ✋ Halt, 🔥 Holy Fire (H, then tap), ✸ Radiant, 🙏 Rally; ⏸ or
   Space for the Stillness; drag to pan, pinch or wheel to zoom; the camera follows the selected knight.
   The squad bar shows each knight's face in a steel helm frame (the stand-in for the armoured portrait),
-  HP and what he's doing; a knight falling is a framed close-up over the map. No music yet (the title
-  theme fades out, `titleMusic`).
+  HP and what he's doing; a knight falling is a framed close-up over the map. Its music: see "Music
+  and sound".
 - **Sim** `node tools/catacomb_sim.js [games] [careless,careful]`: last run (100 games) The Bone Gate
   careless 70%, careful 92% (a tutorial); Consecrate the Crossing careless 0%, careful 73% with 0.3
   knights lost a win (target 60–70%).

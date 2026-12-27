@@ -201,6 +201,37 @@ JUNIOR = {
             perc=MARCH[:2] + [('d', 37, 1, 0.1, 54, ALL), ('d', 37, 3, 0.1, 58, ALL)] + CLAP,
         ),
     ),
+    # Star Knights (the Ossuary Crusade, js/catacomb.js): a bold march of brass and snare for the lance, then a
+    # sneaking verse by lantern, then everybody.
+    'crusade': [
+        dict(
+            bpm=112,
+            shift=3,
+            ost=dict(prog=45, oct=12, pat=FORGE),
+            bass=dict(prog=58, **OOM),
+            pad=dict(prog=48, vel=(36, 44), low=57),
+            mel=dict(prog=56, oct=(0, 0), vel=84, artic=0.85),
+            perc=MARCH + CYM,
+        ),
+        dict(
+            bpm=112,
+            shift=3,
+            ost=dict(prog=45, oct=24, pat=CHOP),
+            bass=dict(prog=32, **WALK),
+            mel=dict(prog=71, oct=(12, 0), vel=92, artic=0.75),
+            perc=[('d', 37, 1, 0.1, 50, ALL), ('d', 37, 3, 0.1, 54, ALL)] + CLAP + ROLL,
+        ),
+        dict(
+            bpm=112,
+            shift=5,
+            ost=dict(prog=45, oct=24, pat=RUN),
+            bass=dict(prog=58, **OOM),
+            pad=dict(prog=61, vel=(34, 42), low=57),
+            mel=dict(prog=60, oct=(0, 0), vel=90),
+            dbl=dict(prog=9, oct=12, vel=-18, bars=ALL),
+            perc=MARCH + ROLL + CYM + CLAP,
+        ),
+    ],
     # his fights, everywhere: the battle theme's job (the forge rhythm, horns, trumpets, snare), as a gallop. In
     # place of its choir, tremolo and lone great drum, a light-footed turn on fiddle and plucked strings.
     'battle': [
