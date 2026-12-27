@@ -3,8 +3,8 @@
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
 (`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
-(`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`) and Gimbaldry (`docs/gimbaldry-design.md`) are
-designed. The user gives the specifications country by country;
+(`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`), Gimbaldry (`docs/gimbaldry-design.md`) and the
+Greatspine (`docs/greatspine-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -15,14 +15,14 @@ Names are placeholders unless listed under "Settled names".
 
 ## The size of it
 
-The sketch has 12 countries and 57 named towns on the Mainland (62 with Tansy Cross,
-Velumbra's two new ones and Gimbaldry's two). All 62 get a walkable map, at three sizes:
+The sketch has 12 countries and 57 named towns on the Mainland (63 with Tansy Cross,
+Velumbra's two new ones, Gimbaldry's two and Lowsong). All 63 get a walkable map, at three sizes:
 
 | Size | Like | How it's made | Towns |
 |---|---|---|---|
 | **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 14 (13 maps: Narrowgate and Eastgate share one) |
 | **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 19 |
-| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 29 |
+| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 30 |
 
 The unnamed inns between towns stay as stops on the road, with no map of their own.
 
@@ -49,7 +49,7 @@ a little with the neighbour's. The art shows it.
 | **The Dominion** | dark brick, steep brass roofs, exact rows, a grid | flat drained plain, straight poplar roads, foundry smoke, drizzle |
 | **Stillmark** | white limewash and black timber on grey-lilac stone, slate, cone spires | green river valley, water meadows, willows, misty meres |
 | **The Tuskholds** | long log houses under turf roofs and boar's heads, every town a spiral (sheet 39) | dry gold steppe, smallholdings, big skies |
-| **The Greatspine** | doors cut in the living rock, granite slab, runes | snow, scree, gorges |
+| **The Greatspine** | dead-straight, scrubbed granite cliffs full of hatches, one line of runes, blue glass lamps; the Stonefriends' houses are boulders that opened themselves | snow, scree, gorges, black pines, bones |
 | **The Gravemarches** | tall, thin black-stone houses, lead roofs and iron spikes, on much older bone-white steps | black woods, grey fields worked in rows by the dead, low mist |
 | **The Lumen Hierarchy** | white leaning walls with a red band, flat roofs, gilded temples, word-wheels and glyph flags | a high sunny valley of barley under bare hills and snow, stepping down to a reed delta |
 | **Velumbra** | round pale-bark towers with ladders above; houses of silk, root and glass hung like lanterns below | a black forest where it's always evening, glowing fungus; violet caverns, black still water |
@@ -59,7 +59,7 @@ a little with the neighbour's. The art shows it.
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first nine are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first nine are designed. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -210,10 +210,16 @@ Short answers are fine, and anything skipped gets a suggestion.
 - **Settled:** deep dwarves (the Mole dwarves: lilac-white skin, pink eyes, pointed hoods) who loathe daylight, trap
   their mountains and trade at a monthly night market at the Deepgate. Giant moles; wild King Badgers. The
   Stonefriends live here too. The Low Pass and Gorge are built (Act III).
-- **Towns:** **The Deepgate** (city, the pass, the night market and a first hall below), **Highwatch** (small, the
-  middle pass).
-- **Suggested:** the Deepgate is nearly empty by day and full by night.
-- **The user's spec:** _to come_
+- **Towns:** **The Deepgate** (city, the pass and the night market, all of it outside the mountain), **Highwatch** (small,
+  the middle pass), and a new one: **Lowsong** (small, the Stonefriends' valley).
+- **The user's spec:** many kinds of dwarf and underground gnomes, deep dwarves the most populous; one kind magical, in
+  harmony with earth elementals (the Stonefriends); the deep dwarves both protagonist and antagonist, perhaps with nobles
+  intriguing to rule, if it isn't samey; very germophobic, and you aren't allowed in their halls; goblins and ratmen
+  (ratmen are everywhere in the world, not very sympathetic, an occasional encounter); plenty of monsters, and you have
+  to fight when you travel.
+- **The design:** `docs/greatspine-design.md`: crossings where you read the signs and choose your fight, a monster for each
+  kind of thinking, ratmen who snatch and run (anywhere in the world), nobles ruined by being declared unclean, with you as
+  the uncleanest thing about, the king behind nine doors, four endings, Gabbro the Stonefriend. Art prompts are written.
 
 ### 10. Wyrmreach
 
@@ -269,7 +275,7 @@ are designed. New ones are added here as they come up.
 **The whole Mainland**
 1. **Highwatch:** the sketch has a main road from the Dominion to the Concord over Highwatch, but the deep dwarves'
    trapped mountains are meant to be too dangerous to cross. Suggested: the dwarves shut it when the Dominion
-   attacked, and it opens after Act III.
+   attacked, and it opens after Act III. (The Greatspine's design assumes so, or after that country's own quest.)
 2. **Company:** Albran companions stay in Albra, and the Mainland's come from the Front Lines' endings. If you land
    at Halemouth instead, you're alone. Suggested: one companion to be found in each of the first few countries,
    whether or not you've fought the campaign.
@@ -321,6 +327,14 @@ are designed. New ones are added here as they come up.
 30. The twelve small words work everywhere, back in Albra too. Welcome, or keep them to Gimbaldry?
 31. Two new villages, Overcloud and Mislaid: keep both?
 32. The gnomes warned Corvanthe and had a letter back. Is there more in that drawer, for the end of the whole game? (See 27.)
+
+**The Greatspine**
+33. The fear of germs is comic on top and sad underneath, with a real sickness in the past. The right balance?
+34. The missing king is the soup-seller, and his daughter has been saying goodnight to a page for eleven years. Keep?
+35. The old game's Inquisition dwarves (red hats, teal plate) as the inspectors who decide who's clean: is that their place?
+36. Ratmen who snatch things and run, on roads all over the world, Albra's too. Welcome?
+37. At least two fights on every crossing, and an airship the only way out of it. Hard enough, or too much?
+38. Lowsong, a new village, and Gabbro as a second companion from these mountains beside Corra: keep both?
 
 ## Settled names
 

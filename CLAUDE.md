@@ -486,6 +486,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | Velumbra, the Mainland's sixth country: a monster forest crossed by shuttered lantern, night-elf cities below, the quarrel with the Moriquende (designed, not built) | `docs/velumbra-design.md` | whole file |
 | The Concord, the Mainland's seventh country: it changes between visits as its golems are invented, multiply and take over; the Orders puzzle; Sundry the golem companion (designed, not built) | `docs/concord-design.md` | whole file |
 | Gimbaldry, the Mainland's eighth country: gnomes who stay invisible till they trust you, small one-glyph magic, hide and seek, the Deposit, airships; Tuppence the air mage companion (designed, not built) | `docs/gimbaldry-design.md` | whole file |
+| The Greatspine, the Mainland's ninth country: crossings you have to fight your way over, germophobic deep dwarves who never let you in, nobles ruined by being declared unclean, the magical Stonefriends, ratmen (a rare encounter anywhere in the world); Gabbro the companion (designed, not built) | `docs/greatspine-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 
