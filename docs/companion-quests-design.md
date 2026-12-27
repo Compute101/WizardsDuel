@@ -9,14 +9,15 @@ Moriquende, Durin's around Anvilmoot or the Delve. The user's ideas:
   is understood as gaming out a scenario.
 - **Durin:** a won Delve turns your mine into a real walkable map. Possibly tricky: is it possible?
 
-Nothing here is built yet. Open questions for the user are at the end.
+The walkable Delve and the walkable wood are built ("As built"); the quests themselves aren't yet.
 
 ## Status and order of work (tracked on GitHub)
 
 The user's order (December 2026), one at a time, each finished before the next:
 
 1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Jobs 1–2 built (see "As built").
-2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). Not started.
+2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). The living wood is built (see
+   "As built"); the Briar and the quest itself are next.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
 Progress is ticked off on the GitHub tracking issue, [#384](https://github.com/Compute101/WizardsDuel/issues/384); the details stay here.
@@ -471,3 +472,36 @@ walking (the rest on other layers); at night every dwarf out was asleep in a bed
 counted only a third to a half asleep in five holds: not a fault, the check gave them 60 s and a layer is up to 36
 Delve tiles across, over a minute's brisk walk. The check now waits until nobody is still on the way (up to 4
 minutes) and reports who is. That completes the walkable Delve.
+
+**The living wood (Sylvara's quest, jobs 1–2, December 2026):**
+- **The presets.** `tools/mapgen/wood_hex.js` → 15 maps `maps/wd_<terrain>_<n>.json` (woodland 4, old growth 3, glade,
+  hills, marsh and crags 2 each), 58 × 47 tiles, a way out on all six sides, and `slots` in the JSON: `exits`,
+  `centre`, `post`, `lair`, `herds`, `fell`, `road` (the header of the generator says what each is). The distance
+  from each side isn't stored: `WoodMap.edgeDist(map, side, x, y)` works it out (0 on that side, 1 right across),
+  ready for the Briar.
+- **The snapshot.** `ForestEngine.canon(S)` (about 3 KB: every hex's terrain, scars, posts and who stands in them,
+  hamlets, trees, herds, packs, warrens, orc bands) is kept as `quests.forest.canon` at the first Wood in Song. A
+  save that had already won gets it on its next visit to Elfhome.
+- **Painting.** `js/wood_map.js` (`WoodMap`, no DOM, runs in Node) builds `wood:<q>,<r>`: the preset from the key
+  (half of them mirrored; neighbours in a row never match), then stumps, ash and dead trees, thorn hedges, sentry
+  posts, the four trees, the hamlets (the Herb Garden, the Shrine, the Lodge), dens, warrens, camps and herds. The
+  West Road is flagged across the row it runs through and leads out to the world map from its eastern edge. A lake
+  next door shows as its shore across the end of the path; the wood's own edge is overgrown.
+- **Who's there** (`js/explore_wood.js`, words in `dialogue/wood.md`): Seers and Talons at their posts, who tell you
+  what's in the hexes round about; hamlet elves; the Varg, who only talk so far; deer that graze and bolt; goblins
+  and orcs, who chase you and are fought where they stand (back after `ECHO.respawnMs`). Sylvara, if she's with you,
+  has a line for the first of each thing your year left, and one for each tree.
+- **Ways in.** Elfhome has six paths out, one a side (`gates`); before there's a kept year they're shut, and say why.
+- **The wood's map** opens on 🗺 / M in the wood: the year's hexes, brighter where you've walked, with a button for the
+  world map. Read only.
+- **Olwen's Glass** is the Watch Table once the year is kept: a year like any other, or three scenarios (`SCENARIOS`
+  in `js/forest_engine.js`: orcs in spring, two warbands at once, a dry summer of fires). It pays nothing, costs no
+  HP and never touches the wood; the best ending of each kind is shown. A plain year that ends in song with a better
+  score is offered as the year that was, until `quests.sylvara.started`. The sim's `balance` bot gets The Wood in
+  Song 46% of the time in a normal year, 46 / 51 / 60% in the three scenarios (200 games each), so the scenarios
+  differ in kind more than in difficulty; the dry summer is a little easier for a bot that burns nothing.
+- **Checks:** `node tools/qa/wood.js <canon>` builds every hex and flood-fills it (all exits, spawns, people and
+  lairs reachable); `node tools/qa/wood_walk.js <canon> [part/of]` does it in the game. Both take a year from
+  `node tools/forest_sim.js --canon <file> [seed]`. Three years, 263 hexes: no problems; one year walked in the
+  browser: 87 hexes, no errors.
+- **Not done yet:** the wood's own art (sheet 54, `docs/art-prompts.md`).

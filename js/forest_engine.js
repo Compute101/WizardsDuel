@@ -33,6 +33,12 @@
     ward: { name: 'Ward', cat: 'protect', cost: 2, turns: 5 },
     dispel: { name: 'Dispel', cat: 'dispel', cost: 3 }
   };
+  // years that might come, played out in Olwen's Glass once your own year is history (js/explore_wood.js)
+  const SCENARIOS = {
+    early: { arrive: [2, 5, 8, 11, 14, 17] }, // the orcs come in spring
+    twin: { arrive: [7, 8, 12, 13, 18, 19] }, // two warbands together
+    dry: { fire: 0.55, lightning: 0.35 } // a dry summer: spells catch, and lightning starts fires of its own
+  };
   const FIRE_CHANCE = 0.25; // a Fire strike in the trees can set them alight
   const ROLES = {
     seer: { name: 'Seer', house: 'Seers', hp: 3, atk: 1, move: 3, icon: '👁' },
@@ -618,7 +624,10 @@
     addElf(S, 'wizard');
     addElf(S, 'sylvara');
     H[HOME].talan = 1;
-    S.orcPlan = ORC.arrive.slice();
+    S.scenario = SCENARIOS[opts.scenario] ? opts.scenario : null;
+    S.orcPlan = (
+      S.scenario && SCENARIOS[S.scenario].arrive ? SCENARIOS[S.scenario].arrive : ORC.arrive
+    ).slice();
     say(S, 'dawn', `Spring comes to the Moriquende. Sylvara meets you at Elfhome's gate.`);
     if (S.hints)
       say(
@@ -840,7 +849,12 @@
       const tgt = bandsAt(S, k).sort((a, b) => bandPower(b) - bandPower(a))[0] || warrenAt(S, k);
       hurtWild(S, tgt, dmg, 'your strike');
       if (tgt.fac === 'orc') tgt.harry = (tgt.harry || 0) + dmg / 2;
-      if (S.element === 'fire' && isForest(H) && rand(S) < FIRE_CHANCE) setFire(S, k);
+      if (
+        S.element === 'fire' &&
+        isForest(H) &&
+        rand(S) < ((SCENARIOS[S.scenario] || {}).fire || FIRE_CHANCE)
+      )
+        setFire(S, k);
     }
     if (spell === 'ward') {
       S.mana -= sp.cost;
@@ -1586,15 +1600,23 @@
       }
     } else if (S.vis[k] === 'clear') say(S, 'orc', 'Orcs fell the trees.', k);
   }
-  function setFire(S, k) {
+  function setFire(S, k, why) {
     const h = S.hexes[k];
     if (h.fire || !isForest(h)) return;
     h.fire = 2;
-    say(S, 'fire', 'Your fire catches in the trees!', k);
+    say(S, 'fire', why || 'Your fire catches in the trees!', k);
+  }
+  // a dry summer (Olwen's Glass): lightning sets a stretch of the wood alight some weeks
+  function dryLightning(S) {
+    const Q = SCENARIOS[S.scenario];
+    if (!Q || !Q.lightning || seasonOf(S.turn) !== 1 || rand(S) >= Q.lightning) return;
+    const dry = Object.keys(S.hexes).filter(k => k !== HOME && isForest(S.hexes[k]) && !S.hexes[k].hamlet);
+    if (dry.length) setFire(S, pick(S, dry), 'Lightning, and no rain with it: the wood is alight!');
   }
 
   function moveBands(S) {
     const H = S.hexes;
+    dryLightning(S);
     for (const b of S.bands) {
       if (!b.goal || b.n <= 0) continue;
       if (b.held) {
@@ -2142,6 +2164,53 @@
     return { pts, trees, bal: Math.round(bal * 100), wood: Math.round(S.wood), lost: S.lost, ending };
   }
 
+  // ── The year that was: a small read-only snapshot of a finished year, which the walkable wood is painted
+  // from (js/wood_map.js; docs/companion-quests-design.md). Only what isn't its default is kept.
+  const CANON_V = 1;
+  function canon(S) {
+    const sc = score(S),
+      hexes = {};
+    for (const k in S.hexes) {
+      const h = S.hexes[k],
+        o = { t: h.t };
+      for (const f of ['felled', 'burnt', 'thicket']) if (h[f]) o[f] = 1;
+      if (h.talan && !h.build && k !== HOME) o.talan = 1;
+      if (h.hamlet) o.hamlet = h.hamlet;
+      if (h.tree != null) o.tree = h.tree;
+      hexes[k] = o;
+    }
+    // who stands watch where: a Seer or a Talon in each post, those who were there first
+    const posts = {},
+      free = S.elves.filter(e => (e.role === 'seer' || e.role === 'talon') && !e.wounded);
+    const talans = Object.keys(hexes).filter(k => hexes[k].talan);
+    for (const near of [true, false])
+      for (const k of talans) {
+        if (posts[k]) continue;
+        const i = free.findIndex(e => (near ? e.pos === k : true));
+        if (i >= 0) posts[k] = { name: free[i].name, role: free[i].role };
+        if (i >= 0) free.splice(i, 1);
+      }
+    return {
+      v: CANON_V,
+      seed: S.seed0,
+      ending: sc.ending,
+      pts: sc.pts,
+      wood: sc.wood,
+      lost: S.lost,
+      hexes,
+      posts,
+      trees: S.trees.map(t => ({ k: t.k, name: t.name, dead: !!t.dead })),
+      herds: S.herds.filter(h => h.n > 0).map(h => ({ k: h.k, n: h.n })),
+      varg: S.bands.filter(b => b.fac === 'varg' && b.n > 0).map(b => ({ k: b.den || b.k, n: b.n })),
+      orcs: S.bands
+        .filter(b => b.fac === 'orc' && b.n > 0)
+        .map(b => ({ k: b.camp || b.k, n: b.n, name: b.name, totem: b.totem ? 1 : 0 })),
+      warrens: S.warrens
+        .filter(w => w.n > 0)
+        .map(w => ({ k: w.k, n: Math.round(w.n), shaman: w.shaman ? 1 : 0, fetish: w.fetish ? 1 : 0 }))
+    };
+  }
+
   // ── Counsel: the Eldest's advice from what your watchers know ────────
   // Reads only what the player can know (clear sight, memory up to COUNSEL.memory weeks old, this week's
   // signs, the log's public news), never the hidden state. Returns advice, most urgent first:
@@ -2533,6 +2602,8 @@
     train,
     vision,
     score,
+    canon,
+    SCENARIOS,
     reachable,
     coverage,
     mood,
