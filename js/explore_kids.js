@@ -326,6 +326,35 @@
   }
 
   // ── talking to people ──
+  // the card choices' pictures, for somebody who can't read yet (`pic` on a choice, showDialog in js/explore.js)
+  const oneCard = (x, y, turn, col, mark) =>
+    `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-11" y="-15" width="22" height="30" rx="3.5" fill="${col}" stroke="#fff6dc" stroke-width="2.5"/><path d="${mark}" fill="#ffe08a"/></g>`;
+  const STAR = 'M0-8l2.4 5 5.4.7-4 3.8 1 5.500L0 4.3-4.8 7l1-5.5-4-3.8 5.4-.7z',
+    svg = s => `<svg viewBox="0 0 64 52" aria-hidden="true">${s}</svg>`,
+    arrow = (d, head) =>
+      `<path d="${d}" fill="none" stroke="#7dff9a" stroke-width="4" stroke-linecap="round"/><path d="${head}" fill="#7dff9a"/>`;
+  const PICS = {
+    // your card for mine: two cards and the arrows round them
+    swap: svg(
+      oneCard(16, 26, -6, '#3f63c8', STAR) +
+        oneCard(48, 26, 6, '#b8434f', STAR) +
+        arrow('M20 6Q32 0 41 5', 'M39-1l9 8-11 3z') +
+        arrow('M44 46Q32 52 23 47', 'M25 53l-9-8 11-3z')
+    ),
+    // card against card: they knock together
+    clash: svg(
+      oneCard(18, 29, 14, '#3f63c8', STAR) +
+        oneCard(46, 29, -14, '#b8434f', STAR) +
+        '<path d="M32 0l3 9 8-5-4 9 9 2-9 4 4 8-8-4-3 8-3-8-8 4 4-8-9-4 9-2-4-9 8 5z" fill="#ffd34d" stroke="#7a3b00" stroke-width="1.5"/>'
+    ),
+    // a pack with a card peeping out, and the coins that buy it
+    shop: svg(
+      oneCard(27, 17, 8, '#3f63c8', STAR) +
+        '<path d="M8 20h32v28q0 3-3 3H11q-3 0-3-3z" fill="#8a3fc0" stroke="#fff6dc" stroke-width="2.5"/><path d="M8 20l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4" fill="none" stroke="#fff6dc" stroke-width="2"/><g transform="translate(24 38)"><path d="' +
+        STAR +
+        '" fill="#ffe08a"/></g><circle cx="51" cy="42" r="8.5" fill="#f0b83c" stroke="#7a4b00" stroke-width="2"/><circle cx="51" cy="42" r="4.5" fill="none" stroke="#7a4b00" stroke-width="1.5"/>'
+    )
+  };
   const SHOPS = [
     'dealer',
     'agathe',
@@ -400,16 +429,18 @@
     for (const g of THEIRS[n.role] || [])
       ch.push({
         label: dlg('talk.play', { game: GAMES[g].name }),
+        pic: `<b class="ex-pic-art">${Cards.art(GAMES[g].card, GAMES[g].bg)}</b>`, // the game's own tile
         fn: () => run(api, g, { foe: name, place: 'the Inn' })
       });
     if (window.TownHouses) ch.push(...TownHouses.kidChoices(n, api));
-    if (SHOPS.includes(n.role)) ch.push({ label: dlg('talk.shop'), fn: () => Cards.open(api, 'shop', o) });
+    if (SHOPS.includes(n.role))
+      ch.push({ label: dlg('talk.shop'), pic: PICS.shop, fn: () => Cards.open(api, 'shop', o) });
     const box = Cards.boxFor(n.role); // only some collect; friends share a box
     o.box = box;
     if (box)
       ch.push(
-        { label: dlg('talk.swap'), fn: () => Cards.open(api, 'trade', o) },
-        { label: dlg('talk.clash'), fn: () => Cards.open(api, 'play', o) }
+        { label: dlg('talk.swap'), pic: PICS.swap, fn: () => Cards.open(api, 'trade', o) },
+        { label: dlg('talk.clash'), pic: PICS.clash, fn: () => Cards.open(api, 'play', o) }
       );
     ch.push({ label: dlg('talk.bye') });
     api.dialog(title, box ? pick(dlg.list('talk.collector')) : pick(dlg.list('talk.hello')), ch);

@@ -4284,7 +4284,17 @@
       const b = document.createElement('button');
       b.className = 'ex-btn';
       b.type = 'button';
-      b.textContent = c.label;
+      const pic = isKid() && /^(\p{Extended_Pictographic}\S*)\s+(.+)$/su.exec(c.label);
+      if (pic) {
+        // a little explorer may not read yet: a big picture (the choice's own, else its emoji) over the word
+        b.classList.add('ex-pic');
+        const i = document.createElement('i'),
+          w = document.createElement('span');
+        if (c.pic) i.innerHTML = c.pic;
+        else i.textContent = pic[1];
+        w.textContent = pic[2];
+        b.append(i, w);
+      } else b.textContent = c.label;
       b.disabled = !!c.disabled;
       b.onclick = ev => {
         ev.stopPropagation();
