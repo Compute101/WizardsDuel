@@ -145,12 +145,10 @@ acorn back.**
 
 The old tree fell one evening. It's been that evening ever since.
 
-The six came to Albra. The acorn's now the great oak at Elfhome. *It has fruited every autumn for five hundred and seventy years.*
+The six came to Albra. The acorn's now the great oak at Elfhome. *It has fruited every autumn for eleven hundred years.*
 
-**So Albra's elves are newcomers** (the user spotted it). The wood was already there, and old, with its four ancient trees, and the Varg and the goblins in it; the
-dwarves had been at Anvilmoot for five centuries. The elves were given leave to stop at the edge. The ones who didn't like the promise being broken walked on west, and
-they're the elves of the Wildwood who don't answer to Elfhome. Olwen will tell you the elves have *always* kept the wood. The Varg have a different word for
-how long: *lately*. **Sylvara is 581** (the game already says so), so she was eleven.
+**That's as long as anyone on Albra has counted anything.** It's as old as the dwarves' throne at Anvilmoot, and far older than any town of men. The elves aren't
+newcomers there, and nobody thinks of them so (the user's rule). It was several lifetimes ago even for elves: Sylvara is 581, and all this happened to her **grandmother**.
 
 **Nobody sent one.** At first the crossing was bad. Then the tree was young and they were frightened for it. Then it was awkward. Then it was
 very awkward, and there were children who hadn't been told, and it was simpler to say the others had done something.
@@ -158,9 +156,10 @@ very awkward, and there were children who hadn't been told, and it was simpler t
 - **They took the name too.** *Moriquende* means *the people of the evening.* It was never the name of anyone in Elfhome.
 - **It's in the game already, by luck.** The Elders' Stone has six carved seats, "one for each house". Look again after Velumbra, and there's a
   gap between two of them, wide enough for a seventh, with moss in it.
-- **Sylvara was the child who carried the acorn,** in her lap, the whole way over. Her elder sister stayed. That's why the subject stays changed.
+- **Sylvara's grandmother carried the acorn,** in her lap, the whole way over. Her sister stayed, and she'd promised her, face to face, to send one back. She told
+  Sylvara the truth once, very late, and asked her not to say. That's why the subject stays changed.
 
-**And the monsters?** A wood with no heart has nothing to keep it in balance, which is the whole lesson of the Moriquende year. It's had nearly six hundred
+**And the monsters?** A wood with no heart has nothing to keep it in balance, which is the whole lesson of the Moriquende year. It's had eleven hundred
 years to go wrong. The Stag is what the wood came up with by itself: it's been trying to grow a heart, and that was the nearest it
 could get.
 
@@ -173,19 +172,19 @@ You go after it with **Jago Nightjar**, the only night elf who drinks at the Las
 it, and then at you. Then it goes. There's a ladder.
 
 **2. Umbral Hollow.** You get your guest-light, and, after a decent interval, an invitation to supper from the **Nightwarden**.
-She's called **Loveday**. She was named before.
+She's called **Loveday**, after her grandmother, who was the sister that stayed. She and Sylvara are cousins, and have never met.
 
 She's charming. She asks after the roads, then the food, then where you studied. There are elves near there, she's heard. **Is there still a
-Warden? What's she like? Does she sing when she thinks nobody's about?** What you answer goes into the guest-light like everything else. If you've been through the
+Warden? What's she like? Does she sing when she thinks nobody's about?** ("My grandmother did. She said it ran in the family.") What you answer goes into the guest-light like everything else. If you've been through the
 Moriquende year, she'll have it all out of you by the cheese.
 
 Then she shows you the middle of the city. Everything hangs round it, and nobody ever mentions it: a huge empty shape, the exact cast in root of a tree that isn't there.
 
-**3. Ask Sylvara, if you dare.** You have to go home. You're in Elfhome, on an ordinary sunny afternoon, and you say her sister's name.
+**3. Ask Sylvara, if you dare.** You have to go home. You're in Elfhome, on an ordinary sunny afternoon, and you say the name *Loveday*.
 
 She does change the subject. You can let her. If you wait (the choice is *Say nothing*, three times), she takes you up to the
-Elders' Stone, moves a cushion, and opens a small drawer. **There are five hundred and seventy acorns in it.** She's put one in every autumn. "I chose the best," she says. "Every year. I
-had it wrapped."
+Elders' Stone, moves a cushion, and opens a small drawer. **There are eleven hundred acorns in it,** one for every autumn. Her grandmother began it, then her mother. "I have chosen the best, every year since it was mine
+to do," she says. "I have them wrapped."
 
 She can't leave the wood, or says she can't. She gives you this year's.
 
@@ -208,7 +207,7 @@ lamps lit, and kneels.
 |---|---|
 | **Plant it** | in the empty place, where the old one stood. **The sun comes up.** It takes about a minute, and you watch the whole wood turn green from one side to the other. The Stag lies down and doesn't get up. The monsters go back to the deep parts. Half the city's in tears and half of it's *furious*, with their eyes shut: the glowing farms are dying and no one ever asked them |
 | **Give it to him** | The Stag eats it. His lamps go gold. He's the Warden now, and the wood has a heart, with legs. It stays evening for good, and it stops being hungry. You can walk the road at midnight. "There was never anything wrong with evening," says Loveday. "It was only the waiting." |
-| **Make them come** | (needs Sylvara to have been Warm with you, or The Wood in Song.) You don't plant it. You take *Loveday* to Elfhome. It's the worst silence in the game. Then Sylvara opens the drawer. They bring all five hundred and seventy back between them, and plant them down every road in the wood. It'll take four hundred years. In the meantime, by treaty, **there's one hour of morning a day.** It was going to be two. They argued |
+| **Make them come** | (needs Sylvara to have been Warm with you, or The Wood in Song.) You don't plant it. You take *Loveday* to Elfhome. It's the worst silence in the game. Then Sylvara opens the drawer. They bring all eleven hundred back between them, and plant them down every road in the wood. It'll take four hundred years. In the meantime, by treaty, **there's one hour of morning a day.** It was going to be two. They argued |
 
 Afterwards, whichever it is, there's a seventh seat at the Elders' Stone, and the library's book has a new page, not very polite, in a
 different hand.
@@ -304,7 +303,7 @@ Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questio
 
 All answered (the user, December 2026): yes to all four.
 
-1. The Moriquende's elves are in the wrong, and newcomers to Albra ("The quarrel").
+1. The Moriquende's elves are in the wrong, but not newcomers: it was eleven hundred years ago, and Sylvara's grandmother carried the acorn ("The quarrel").
 2. The sun may come up for good: a daylight recolour of the same maps. (The Concord changes for good as well.)
 3. Glasswater and Overmorrow stay, built last.
 4. Nyxara is at the bottom of the Hollow.

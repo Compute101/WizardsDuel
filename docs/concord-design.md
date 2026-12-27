@@ -362,7 +362,8 @@ One tune that changes with the country, on harpsichord, glass and small bells, o
 | **4** | the tune played by people and golems together. Somebody's always slightly late. It's the best one |
 
 **The golems hum.** They can't say why, or where they got it. It's the opening of the **Corvanthe theme**: what's in
-them came from there, and some of it remembers. Nobody ever explains this.
+them came from there, and some of it remembers. Nobody here can explain it: it's a thread
+for the ending of the whole game (the user, December 2026).
 
 **All ages.** Under-8s get the country as it is after the good ending: friendly golems everywhere, Orders on Easy,
 and the duck.
@@ -390,7 +391,8 @@ so the changing country costs one extra sheet, not three more sets.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **When it moves on:** another country's quest or forty days away. Right pace, or should it follow the big story?
-2. **The Halt** does nothing, on purpose, and costs you Sundry. Fair, or too much of a trick?
-3. **The golems hum Corvanthe's tune.** Leave it as a mystery, or is it a thread for the ending of the whole game?
-4. **Have things made:** is Brassgate where the Charm slot opens?
+1. *Answered:* the pace stays: another country's quest, or forty days away.
+2. *Answered:* the Halt stays as it is, and Sundry hints beforehand that he'd mind.
+3. *Answered:* the humming is a thread for the ending of the whole game.
+4. **Have things made:** is Brassgate where the Charm slot opens? (The Charm slot is one of the four empty frames beside your
+   figure on the satchel's Party tab: Ring, Amulet, Charm, Familiar. Nothing fills them yet.)

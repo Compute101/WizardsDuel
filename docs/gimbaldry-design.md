@@ -219,7 +219,7 @@ You work out three things, in any order:
 |---|---|---|
 | **How it went** | the Deposit by night | you hide where the thief hid (Peep, hiding). It went out by the roof, and **up** |
 | **Who could carry it** | the skyport | it weighed as much as a cow, and an air mage could have held it. There were four in port |
-| **What it was** | the ledger, the coal cellar, a scrap of brass seal | **nine thousand crowns, in Dominion silver**: the pay-chest for the fleet at Brassmouth, a year's wages for every sailor and soldier in it. It's going to Albra |
+| **What it was** | the ledger, the coal cellar, a scrap of brass seal | **nine thousand crowns, in Dominion silver**: the pay-chest for the fleet at Brassmouth, a year's wages for every sailor and soldier in it. **Nobody says where it's sailing** (the user's rule). Tuppence only says she's flown to Gilden for six years, and that people have fleets for a reason |
 
 **3. The thief.** Follow an unseen someone up through the high meadows (Peep, seeking, three times, each faster).
 At the top, in a hay-barn at Overcloud, sitting on a chest: **Tuppence Nettlefold**, the best young air mage in Gimbaldry.
@@ -400,8 +400,9 @@ and a *For the Tall* one about 1.1, so set each building's scale from its door.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **The Dominion's fleet** is paid from a drawer in Gimbal, so this quest says outright that Albra is the target. Fine
-   here, or save it?
-2. **Small words that work everywhere,** back in Albra too. Welcome, or keep them to Gimbaldry?
-3. **Two new villages,** Overcloud and Mislaid: keep both?
-4. **The gnomes warned Corvanthe,** and had its letter back. Is there more in that drawer, for the end of the whole game?
+All answered (the user, December 2026):
+
+1. The money is the fleet's pay, but nobody says where the fleet is sailing. The player may guess.
+2. Small words work everywhere, with a few secrets back in Albra that want one.
+3. Overcloud and Mislaid both stay.
+4. There's more in the drawer with Corvanthe's letter: saved for the ending of the whole game, with the golems' humming.

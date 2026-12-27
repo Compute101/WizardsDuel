@@ -352,19 +352,15 @@ are designed. **They are now**, so this list is ready to go through.
 barred element, so the Round's prize is a defence against it; the Grave-lord is the old High Lord; you meet Mary at Underfell.
 
 **Velumbra**
-21–24. *Answered:* yes to all. Albra's elves are newcomers (570 years); an ending may change a whole country's look.
+21–24. *Answered:* yes to all. The crossing was eleven hundred years ago (not newcomers), by Sylvara's grandmother; an ending may change a whole country's look.
 
 **The Concord**
-25. It changes after another country's quest or forty days away. Right pace, or should it follow the big story?
-26. The word that stops every golem does nothing, on purpose, and saying it costs you the companion. Fair, or too much of a trick?
-27. The golems hum Corvanthe's tune. Leave it a mystery, or is it a thread for the end of the whole game?
+25–27. *Answered:* yes to all. The humming is a thread for the end of the whole game.
 28. Is Brassgate, where things are made for you, where the empty Charm slot opens?
 
 **Gimbaldry**
-29. The Dominion's fleet is paid from a drawer in Gimbal, so the quest says outright that Albra is the target. Fine here, or save it? (See 6.)
-30. The twelve small words work everywhere, back in Albra too. Welcome, or keep them to Gimbaldry?
-31. Two new villages, Overcloud and Mislaid: keep both?
-32. The gnomes warned Corvanthe and had a letter back. Is there more in that drawer, for the end of the whole game? (See 27.)
+29–32. *Answered:* yes to all. It's the fleet's pay, but nobody says where the fleet is sailing; small words work everywhere; both
+villages stay; there's more in the drawer, for the end of the whole game.
 
 **The Greatspine**
 33. The fear of germs is comic on top and sad underneath, with a real sickness in the past. The right balance?
@@ -397,6 +393,13 @@ barred element, so the Round's prize is a defence against it; the Grave-lord is 
 54. Zakkit's lightning is a case of the plague he never got over. Does that fit how you see him?
 55. Something from Corvanthe lies at the bottom of the ratmen's Heap. What is it? (See 27 and 32: three threads for the end of the whole game.)
 56. One ending makes ratmen three times as common everywhere, for good. Too mean?
+
+## The next job: threads and travellers
+
+The user's, for when these questions are done: **the threads that run through the whole game, and people from one country found in
+another**: spies, tourists, merchants, explorers, diplomats and the like. Already waiting for it: the golems' humming (27), the gnomes'
+drawer (32) and whatever lies at the bottom of the ratmen's Heap (55), all three out of Corvanthe; the Dominion's fleet, which nobody
+says is for Albra; and the strangers on Albra's roads (`js/explore_road.js`).
 
 ## Settled names
 

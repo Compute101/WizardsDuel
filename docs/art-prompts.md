@@ -2316,7 +2316,7 @@ This is a night elf, from an old, courteous, secretive people who live in cities
 forest where it is always evening: violet to deep plum skin, pointed ears, silver, white or ash-gold
 hair, large pale eyes, long layered silk in dark plum, teal and rose with moth-wing patterns, small
 glass lamps. No spiders, no webs, no skulls, no spikes, no revealing clothes: they are elegant and
-warmly dressed. She rules them, and she is Sylvara's elder sister: the same fine-boned face and the same
+warmly dressed. She rules them, and she is Sylvara's cousin: the same fine-boned face and the same
 long, thick, wavy hair as the attached portrait of Sylvara, but with violet skin and hair of pale ash-
 gold, very upright, amused and sad. A high-collared floor-length gown of midnight-blue silk with a cloak
 patterned like a great moth's folded wings, and a thin circlet of bare silver twigs. One hand holds a
