@@ -8,6 +8,13 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### sylvara
 
+**Sylvara** `theft`
+- That was somebody’s.
+- Even a magpie leaves the nest.
+
+**Sylvara** `house_kind`
+- You sat down and listened. Most don’t.
+
 **Sylvara** `zeal`
 - You did not have to do that.
 - The wood remembers who burns it.
@@ -27,6 +34,13 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### durin
 
+**Durin** `theft`
+- In MY people’s house? With me stood here?
+- Put it back. No, *exactly* where it was.
+
+**Durin** `house_kind`
+- That was well done. That was done like one of us.
+
 **Durin** `zeal`
 - That’s not soldiering, that’s spite.
 
@@ -44,6 +58,10 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### partner
 
+**Wil / Nell** `theft`
+- Um. Are we… are we allowed to do that?
+- I’m going to stand over here and not have seen it.
+
 **Wil / Nell** `zeal`
 - That wasn’t you. Tell me that wasn’t you.
 - {name}… no.
@@ -59,6 +77,10 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 - I don’t like this, {name}.
 
 ### thessaly
+
+**Thessaly** `theft`
+- Lighter fingers, darling. But I like the instinct.
+- I saw nothing. I was admiring the ceiling.
 
 **Thessaly** `mercy`
 - Sweet. Useless, but sweet.

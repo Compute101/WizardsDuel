@@ -63,7 +63,7 @@ room).
 | **Varrow** | City | the capital: the Parade, the Prefecture with the Great Bell, the War College, the Emperor's shuttered palace, the quintessence vaults, Broadsheet Row, workers' tenements. Malachar is here |
 | **Ironford** | Town | the foundries, a ford and an iron bridge. New steel goes out by wagon and the wounded come back in the same wagons. The deserters' road starts here |
 | **Fenwick** | Small | a causeway village in the fens, looking over the water at Stillmark's Wickmoor: reed cutters, eel boats, fog, more beds than people |
-| **Marchfield** | Small | a garrison under the shut Highwatch pass, waiting years for an order to march. Very bored, very well drilled |
+| **Marchfield** | Small | a garrison at the foot of the Highwatch trail, waiting years for an order to march up it. Very bored, very well drilled |
 
 ## Brassmouth
 
@@ -119,7 +119,7 @@ daughter of nine there, **Liese**. Her boy, **Jost**, is six, and she can count.
    long night; or show the army officers whose own children are inside what they're being trained for, which closes the
    school without a fight but takes the longest.
 
-Kept out of a little explorer's game altogether, as is the whole Dominion.
+Kept out of a little explorer's game. They can walk about the Dominion, with no College, press gangs or war.
 
 **The companion: Anneke Voss**, a College cadet of nineteen, Fire and Lightning, the best in her year and top of
 her drill. She speaks in reports and has never chosen her own supper. She comes with you whichever way you do it, so
@@ -150,6 +150,6 @@ Sheets 54–56 are the building kit for all five towns, with sheet 60 added at F
 
 ## Still open
 
-1. Is Highwatch shut until Act III of the Front Lines? (This design assumes so.)
+1. ~~Highwatch.~~ Answered: there's only a dangerous trail, and it isn't shut.
 2. The fleet being meant for Albra: right, and may the player guess it this early?
 3. The three ways into and out of the War College: all three, or fewer done better?

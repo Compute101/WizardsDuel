@@ -74,6 +74,54 @@ a little with the neighbour's. The art shows it.
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities and Capewatch: **prompt written, sheet 108** |
 
+## Settled for the whole Mainland
+
+The user's answers (December 2026):
+
+1. **No proper road joins the Dominion and the Concord,** only **a dangerous trail** over Highwatch. It's open from the
+   start to anybody foolish enough: no carts, no inns, no horse, and at least three fights (`docs/greatspine-design.md`).
+2. **You find companions on the Mainland,** in the countries themselves, whether or not you've fought the Front Lines. **And
+   there are places they don't want to go** (below).
+3. **Two ways in, both after Finals:** Brassmouth (the Dominion) and Halemouth (Stillmark). Everywhere else is reached from
+   there by road or airship. **The Tuskholds** are being thought about again (question 11).
+4. **The existing quests come first:** Sylvara's, then Durin's (issue #384), and then the Mainland.
+5. **Little explorers (under 8) get everywhere, without the stories.** They walk about, trade cards and have encounters. So
+   they get the Dominion, but no press gangs and no war.
+
+### Places they don't want to go
+
+At the border they stop and say so, and mean it. They wait at the last inn on this side, or go home if you'd rather, and are
+there when you come back. **Somebody Devoted to you will come, once,** if you ask and have a reason, and has a good deal to say
+while they're there. A first draft, for companions met in the countries:
+
+| Companion | Doesn't want to go to | Because |
+|---|---|---|
+| **Anneke Voss** | the Dominion, once she's left it | they'd want her back |
+| **Joan Thirsk** | the Gravemarches | everything she was ever taught about magic is true there |
+| **The Red Tusk** | the Dominion | he'd be shot, or he'd start it |
+| **The young Spirit-Speaker** | the Dominion | she's seen where the wagons go |
+| **Mary the Devoted** | Umbral Hollow and the wood above it, by night | she can't see anybody's Light there |
+| **Sundry** | the Dominion | they'd take him to bits to see how he's made |
+| **Tuppence Nettlefold** | the Dominion | it drafts air mages, and no gnome ship goes near |
+| **Gabbro** | anywhere by sea or by air | nothing to stand on |
+| **Arrek Varn** | Velumbra, down below | a dragon's man belongs under a sky. And he's afraid of the dark |
+| **Ines Halloway** | the Dominion | there's a warrant, with a name on it she doesn't use |
+| **Oswin Sedge** | underground anywhere | Mabel won't go in |
+
+**The Dominion is on the list six times,** which tells you something about the Dominion. Malachar will go there with you. That
+tells you something as well.
+
+### Little explorers
+
+- **Every town and every road on the Mainland is open to them,** including the countries whose designs used to keep them out
+  (the Dominion, the Gravemarches, Velumbra, the Greatspine). Doors shut to everyone stay shut: the deep dwarves' halls.
+- **No stories:** no quests, press gangs, prisons, gallows, plague or war. The people who carry the story just say hello.
+- **Encounters, yes,** in the gentler way Corvanthe already does it: one weak foe at a time, spells that always go off, and
+  losing costs nothing. Darker countries keep their own look in better light, and **aren't made sweet**. In Stillmark, nobody
+  comes when they cast.
+- **Trading cards:** a set of new cards for each country, and a few people in each who collect.
+- **The junior games** written into the countries' designs go in the 🎮 Games menu.
+
 ## What to decide for each country
 
 Short answers are fine, and anything skipped gets a suggestion.
@@ -259,7 +307,7 @@ Short answers are fine, and anything skipped gets a suggestion.
 1. **The Mainland chart:** a second world map drawn like Albra's (`WorldInk`), showing the places you know of, inked in as you
    find them.
 2. **Passage** from Gilden, with the voyage played out like a road journey, and the way home.
-3. **Two sets of companions**, by side of the Narrows (already decided).
+3. **Two sets of companions**, by side of the Narrows (already decided), and the places they won't go.
 4. **The town generator:** one shared builder that takes a country's building kit, street folk, people, music and
    laws, so a small town is mostly data.
 5. **Roads by country:** each one's own dangers and strangers (the road code already works by region).
@@ -279,18 +327,7 @@ Westmarch.
 The user's call (December 2026): get the overall picture first, and answer everything together once all twelve countries
 are designed. **They are now**, so this list is ready to go through.
 
-**The whole Mainland**
-1. **Highwatch:** the sketch has a main road from the Dominion to the Concord over Highwatch, but the deep dwarves'
-   trapped mountains are meant to be too dangerous to cross. Suggested: the dwarves shut it when the Dominion
-   attacked, and it opens after Act III. (The Greatspine's design assumes so, or after that country's own quest.)
-2. **Company:** Albran companions stay in Albra, and the Mainland's come from the Front Lines' endings. If you land
-   at Halemouth instead, you're alone. Suggested: one companion to be found in each of the first few countries,
-   whether or not you've fought the campaign.
-3. **When it opens:** passage to Brassmouth after Finals is decided. Suggested: Halemouth opens at the same time,
-   and everywhere else by road or airship from there.
-4. **What comes first:** issue #384 (Sylvara's quest, then Durin's) is part done. Does the Mainland wait for it, or
-   go ahead of it?
-5. **Little explorers (under 8):** suggested that they get the friendly towns only, with no war, prisons or undead.
+**The whole Mainland** (1–5 answered: see "Settled for the whole Mainland")
 
 **The Dominion**
 6. May the player guess this early that Brassmouth's fleet is meant for Albra?
@@ -302,7 +339,10 @@ are designed. **They are now**, so this list is ready to go through.
 10. May a wizard alone face a coin-flip fight (53%), or should a lone caster get a smaller patrol?
 
 **The Tuskholds**
-11. A way in without the Front Lines: beat the Red Tusk's warband and he walks you up the road, or does it stay shut?
+11. Reaching them. They were shut until the Front Lines are finished, because the Dominion is at war with them and so you'd meet
+    them first as the enemy. The user is thinking again. Suggested: open them after Finals like everywhere else, by the Red
+    Wallow's boat (you can sail there already) or the airship to Grukmoot; only the road from the Dominion, across the front,
+    stays shut. A brutal end to the campaign would still shut the gate until you've carried the stones.
 12. The tribes' colours from the old game (teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon), and no horns?
 13. Is a rhythm minigame welcome?
 
@@ -349,7 +389,7 @@ are designed. **They are now**, so this list is ready to go through.
 41. Dragon men are made as well as born: gifted children are given dragon's blood. All right, or should they all be born to it?
 42. Korvath as an exile who's been looking for help all along, and was too proud to say so. Does it fit how you see him?
 43. Four dragons, one to a town. Enough, or are there more?
-44. Under-8s: a gentle visit with a dragon ride and no cults, or keep them out? (See 5.)
+44. ~~Under-8s.~~ Answered: they can go everywhere, without the stories.
 
 **The Free Ports**
 45. Half the people there are officially drowned, and one lost ship in three wasn't lost: the right secret for them?

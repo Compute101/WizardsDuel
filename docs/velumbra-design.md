@@ -237,8 +237,8 @@ The sketch has two. **You said cities, so I've added two below.**
 | **Glasswater** *(new)* | Town | three days down. A town of boats on a black lake so still that nobody's sure which half is the reflection. Glass-blowers: every jar and lamp in Velumbra comes from here. It has its own lit sky, of glow-worms, and they've named the constellations |
 | **Overmorrow** *(new)* | City, lost | the second city. It went quiet four hundred years ago, and its doors were shut from *outside*. This is Velumbra's dungeon: the ziggurat's rules (squared-paper map, keys, plates, secret doors), plus the lantern. The Hush comes from here. There were always more than one |
 
-**Vesper's night market** is over the border, in the Hierarchy, and is the easy way to meet the night elves. It's the one
-part of this that a little explorer (under 8) can go to.
+**Vesper's night market** is over the border, in the Hierarchy, and is the easy way to meet the night elves. It's also the best part for a
+little explorer (under 8).
 
 ## Umbral Hollow
 
@@ -272,8 +272,8 @@ the ending, it finishes.
 
 The wood has very little music: a held note, and the sounds of whatever lives there. When the Hush is near, there's nothing at all.
 
-**Rated 8+,** and Overmorrow and the Long Night **15+**. Children under 8 get Vesper's night market, with moths to feed, and
-nothing else.
+**Rated 8+,** and Overmorrow and the Long Night **15+**. Children under 8 can go everywhere, without the
+stories (`docs/mainland-design.md`); Vesper's night market, with moths to feed, is the best of it for them.
 
 ## Building it
 

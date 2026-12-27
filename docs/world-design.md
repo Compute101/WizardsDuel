@@ -168,7 +168,7 @@ Borders wander and neighbours share them.
   lakeshore, a pass or the foot of one, canal locks, an oasis, a border fort, a market crossroads);
   every name with a "?" is a placeholder. Tapping one on the sketch shows why it's there and the days
   to its neighbours. The main roads: Halemouth up the Hale to Lakemere, over **the Deepgate**, down to
-  Lumen and the delta; Hale east to Varrow, the Tuskholds and Dawnport; Varrow over **Highwatch** to
+  Lumen and the delta; Hale east to Varrow, the Tuskholds and Dawnport; Varrow over **Highwatch** (only a dangerous trail) to
   Brassgate, its canal (Lockford) and Sunquay; the Inner Sea's shores to Narrowgate; Lumen west through
   Velumbra to Barrowcourt and Mournmouth; Barrowcourt north through Gimbal to the Westmarch; Wyrmreach
   north over **Ashpass**; and the Southlands' caravan road from Straitwatch, oasis to oasis, to Sunmouth.

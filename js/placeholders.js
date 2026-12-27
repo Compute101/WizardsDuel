@@ -995,6 +995,37 @@
         : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
       usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
     })),
+    // Anvilmoot's householders (js/anvilmoot_houses.js, docs/art-prompts.md 1o)
+    ...[
+      ['am_h_geale', 'Geale Knok, very old, knitting a jersey for a badger'],
+      ['am_h_kobalt', 'Kobalt Krak, one of two brothers not on speaking terms'],
+      ['am_h_kromeam', 'Kromeam Krak, the other one, with a bad knee'],
+      ['am_h_kunif', 'Kunif Glaodh, a small boy with a badger in the bath'],
+      ['am_h_beril', 'Beril Glaodh, his mother, an ore-sorter just off shift'],
+      ['am_h_clerk', 'Zpekul Zaighead, clerk of the Moot, inky, with the ledger'],
+      ['am_h_peutar', 'Peutar Hamma, the kettle-mender, a widower'],
+      ['am_h_agate', 'Agate Klaidhav, postmistress, retired'],
+      ['am_h_zoldar', 'Zoldar Beinn, the model maker, glue in his eyebrows'],
+      ['am_h_orainze', 'Orainze Kradh, the baker'],
+      ['am_h_hemati', 'Hemati Gova, a widow in black'],
+      ['am_h_dolomi', 'Dolomi Meatailt, with a honey cake'],
+      ['am_h_billon', 'Billon Meatailt, her husband'],
+      ['am_h_garnet', 'Garnet Ruble, mother of three, with a sandwich'],
+      ['am_h_kid0', 'Zink Ruble, a dwarf child'],
+      ['am_h_kid1', 'Zeme Ruble, a dwarf child'],
+      ['am_h_kid2', 'Uva Ruble, the smallest dwarf child'],
+      ['am_h_brazz', 'Brazz Armakhd, an old soldier'],
+      ['am_h_duv', 'Duv Biodak, an old soldier who paints goblins'],
+      ['am_h_dab', 'Dab Sculley, a human burglar stuck in a window']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Anvilmoot: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/anvilmoot_houses.js'
+    })),
     // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
     // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
     ...[

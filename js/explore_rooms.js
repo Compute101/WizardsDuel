@@ -22,45 +22,45 @@
   // Small things are drawn as big as furniture on their sheets (a letter ~180 px, nearly a floor tile),
   // so they get their own scale, judged against the 124 px floor tile and a bed about two tiles long.
   const ITEM_SCALE = {
-    letter: 0.2,
-    scroll: 0.2,
-    scrollPinned: 0.2,
-    journal: 0.2,
-    bookOpen: 0.2,
-    bookClosed: 0.2,
-    key: 0.18,
-    potionRed: 0.2,
-    potionBlue: 0.2,
-    potionGreen: 0.2,
-    pouch: 0.2,
-    coinsS: 0.22,
-    coinsM: 0.22,
-    coinsL: 0.25,
-    coinSack: 0.25,
-    ironBox: 0.26,
-    chest: 0.3,
-    chestOpen: 0.3,
-    q_fire: 0.3,
-    q_water: 0.3,
-    q_ice: 0.3,
-    q_lightning: 0.3,
-    q_earth: 0.3,
-    q_air: 0.3,
-    q_arcane: 0.3,
-    q_dark: 0.3,
-    crockery: 0.2,
-    bookPile: 0.22,
-    cauldron: 0.26,
+    letter: 0.09,
+    scroll: 0.1,
+    scrollPinned: 0.15,
+    journal: 0.1,
+    bookOpen: 0.11,
+    bookClosed: 0.1,
+    key: 0.08,
+    potionRed: 0.09,
+    potionBlue: 0.09,
+    potionGreen: 0.09,
+    pouch: 0.1,
+    coinsS: 0.13,
+    coinsM: 0.12,
+    coinsL: 0.12,
+    coinSack: 0.16,
+    ironBox: 0.14,
+    chest: 0.2,
+    chestOpen: 0.2,
+    q_fire: 0.15,
+    q_water: 0.15,
+    q_ice: 0.15,
+    q_lightning: 0.15,
+    q_earth: 0.15,
+    q_air: 0.15,
+    q_arcane: 0.15,
+    q_dark: 0.15,
+    crockery: 0.13,
+    bookPile: 0.13,
+    cauldron: 0.21,
     lectern: 0.27,
-    alembic: 0.25,
-    herbs: 0.27,
+    alembic: 0.18,
+    herbs: 0.2,
     washtub: 0.27,
     // the Undercroft (sheet 24, already shrunk to sheets 10–13's scale by the cutter)
     sewerCrates: 0.36,
-    crystalChest: 0.3,
-    sewerCandles: 0.24,
-    ratRun: 0.2,
-    ratSit: 0.2,
+    crystalChest: 0.22,
+    sewerCandles: 0.18,
+    ratRun: 0.14,
+    ratSit: 0.14,
     drainGrate: 0.34,
     ritualCircle: 0.72
   };
@@ -69,7 +69,19 @@
   // wall pieces drawn at their own scale rather than RS: the sewer's ladder and side wall are drawn
   // taller than its brick walls on the sheet
   const WALL_SCALE = { sewerLadder: 0.6, sewerSide: 0.31 };
-  const scaleOf = k => ITEM_SCALE[k] || FS;
+  // furniture drawn bigger on its sheet than it should stand beside a person (62 px, a dwarf 45)
+  const FURN_SCALE = {
+    cradle: 0.2,
+    rockingChair: 0.25,
+    spinningWheel: 0.27,
+    brokenChair: 0.24,
+    strongbox: 0.22,
+    trapdoor: 0.28
+  };
+  const scaleOf = k => ITEM_SCALE[k] || FURN_SCALE[k] || FS;
+  // a dwarf's house: people's furniture made for shorter people
+  const HOME_K = 0.86;
+  const homeScale = k => AM_SCALE[k] || ITEM_SCALE[k] || scaleOf(k) * HOME_K;
 
   // furniture by room type: back = against the back wall, floor = about the room
   const TYPES = {
@@ -1036,7 +1048,143 @@
     return { type: 'empty' };
   }
 
+  // ── a house laid out by hand (js/anvilmoot_houses.js): `L` is its size, its pieces in tiles from the back-left
+  // corner, who's in it, and what's drawn by hand (`decor`: the chalk line, the model town, lead soldiers) ──
+  function buildHome(spec, rects, L) {
+    const [C, R] = L.size,
+      cols = C + 2,
+      rows = R + 4,
+      W = cols * T,
+      H = rows * T,
+      X0 = T,
+      X1 = (C + 1) * T,
+      Y0 = 2 * T,
+      Y1 = (2 + R) * T,
+      DX = W / 2,
+      px = (x, y) => [Math.round(X0 + x * T), Math.round(Y0 + y * T)];
+    const ground = [];
+    for (let y = 0; y < rows; y++) {
+      let row = '';
+      for (let x = 0; x < cols; x++) row += x >= 1 && x <= C && y >= 2 && y < 2 + R ? L.floor || 'h' : 'v';
+      ground.push(row);
+    }
+    const objects = [],
+      lore = {},
+      decor = [];
+    // the rock itself, dressed: plain, a niche, plain, a banner
+    const dw = 0.45,
+      wall = L.bare
+        ? ['amWall']
+        : ['amWall', 'amWallNiche', 'amWall', L.banners ? 'amWallBanner' : 'amWallNiche'];
+    for (let x = X0 - 8, i = 0; x < X1 - 10; i++) {
+      const k = wall[i % wall.length],
+        w = rects[k][2] * dw,
+        at = Math.min(x + w / 2, X1 + 8 - w / 2);
+      objects.push([k, Math.round(at), Y0 + 6, { scale: dw }]);
+      x += w - 3;
+    }
+    for (let y = Y0 + T; y <= Y1; y += T) {
+      objects.push(['sideStone', X0 - 6, y, { scale: RS }]);
+      objects.push(['sideStone', X1 + 6, y, { scale: RS }]);
+    }
+    const fw = rects.frontStone[2] * RS;
+    for (let x0 = X0 - 8; x0 < X1; x0 += fw - 4) {
+      const x = Math.min(x0, X1 + 8 - fw);
+      if (x + fw > DX - T && x < DX + T) continue;
+      objects.push(['frontStone', Math.round(x + fw / 2), Y1 + 24, { scale: RS }]);
+    }
+    const blocks = [
+      { x: 0, y: 0, w: W, h: Y0 + 14 },
+      { x: 0, y: 0, w: X0 - 4, h: H },
+      { x: X1 + 4, y: 0, w: W, h: H },
+      { x: 0, y: Y1 + 4, w: DX - T, h: H },
+      { x: DX + T, y: Y1 + 4, w: W, h: H }
+    ];
+    for (const [k, r] of Object.entries(L.read || {})) lore['amh:' + k] = [r[0], r[1]];
+    for (const [k, x, y, key, sc] of L.pieces) {
+      if (!rects[k]) continue;
+      const [ox, oy] = px(x, y),
+        e = { scale: sc || homeScale(k) };
+      if (key) e.lore = 'amh:' + key;
+      if (k === 'amRug' || DECALS.has(k)) e.decal = true;
+      objects.push([k, ox, oy, e]);
+    }
+    // a line down the middle: chalk, or (if it's come to that) a wall, with a gap by the door you came in by
+    if (L.line) {
+      const [lx] = px(L.chalk, 0);
+      if (L.line === 'chalk') decor.push({ type: 'chalk', x: lx, y: Y0 + 8, to: Y1 - 4, z: -1 });
+      else
+        for (let y = Y0 + 1.6 * T; y <= Y1 - 1.4 * T; y += T * 0.8) {
+          objects.push(['sideStone', lx, Math.round(y), { scale: RS }]);
+          blocks.push({ x: lx - 8, y: Math.round(y) - T * 0.8, w: 16, h: T * 0.8 });
+        }
+    }
+    // small things drawn by hand: [type, x, y, how many or its `read` key]
+    for (const [type, x, y, n] of L.decor || []) {
+      const [ox, oy] = px(x, y);
+      decor.push({ type, x: ox, y: oy, n, z: type === 'kettles' ? Y0 + 7 : oy });
+      if (typeof n === 'string')
+        objects.push([
+          'letter',
+          ox,
+          oy,
+          { scale: 0.001, lore: 'amh:' + n, lb: [{ x: ox - 24, y: oy - 20, w: 48, h: 22 }] }
+        ]);
+    }
+    // a table made for something: the model town, the painted pass
+    if (L.board) {
+      const [x, y] = px(L.board.x, L.board.y),
+        w = L.board.w * T,
+        h = L.board.h * T;
+      decor.push({ type: L.board.type, x, y, w, h, z: y });
+      const b = { x: x - w / 2, y: y - h + 4, w, h: h - 2 };
+      blocks.push(b);
+      objects.push(['letter', x, y - 10, { scale: 0.001, lore: 'amh:' + L.board.key, lb: [b] }]);
+    }
+    return {
+      id: spec.id,
+      name: L.name,
+      cols,
+      rows,
+      city: false,
+      seed: hash(spec.id) % 99991,
+      ground,
+      objects,
+      decor,
+      lore,
+      blocks,
+      glows: L.board ? [{ x: px(L.board.x, 0)[0], y: px(0, L.board.y - 1.1)[1], r: 190 }] : [],
+      echoes: [],
+      walk: [],
+      homely: true, // lamps lit: not as dark as other rooms (roomDim)
+      spawns: { door: [DX, Y1 - 22] },
+      exits: [{ x: DX - T, y: Y1 + 8, w: 2 * T, h: T * 0.8, dir: 'S', label: 'Outside', to: 'out' }],
+      interior: true,
+      type: 'home',
+      ev: { type: 'empty' },
+      npcs: L.who.map(([role, x, y]) => {
+        const [nx, ny] = px(x, y);
+        return { role, x: nx, y: ny, scale: AnvilmootHouses.scaleOf(role) };
+      }),
+      flow: 'S'
+    };
+  }
+  // the hold's own pieces as furniture (sheets 42–47 are drawn for its streets and its great hall)
+  const AM_SCALE = {
+    amHearth: 0.36,
+    amFeastTable: 0.4,
+    amAlcoveBeds: 0.34,
+    amOreCabinet: 0.3,
+    amWeaponRack: 0.34,
+    amAleTap: 0.3,
+    amAleBarrels: 0.36,
+    amForge: 0.34,
+    amTapestry: 0.3,
+    amRug: 0.36
+  };
+
   function build(spec, rects) {
+    if (spec.home) return buildHome(spec, rects, AnvilmootHouses.layout(spec.home));
     const r = P.rng(hash(spec.id));
     const type = typeFor(spec, r),
       D = TYPES[type];
@@ -1484,8 +1632,7 @@
           a = left ? X0 + T * 3.6 : DX + T * 1.7,
           b = left ? DX - T * 1.7 : X1 - T * 0.8;
         const x = a + ((b - a) * (j + 0.5)) / 4;
-        if (rects['q_' + el])
-          put('q_' + el, x, Y0 + T * 6.2 + (j % 2) * T * 0.5, { scale: 0.22, lore: 'spec:' + el });
+        if (rects['q_' + el]) put('q_' + el, x, Y0 + T * 6.2 + (j % 2) * T * 0.5, { lore: 'spec:' + el });
       });
       for (const [k, L] of Object.entries(CABINET_LORE)) lore['spec:' + k] = L;
     } else if (D.hall) {

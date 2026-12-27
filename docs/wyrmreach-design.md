@@ -368,4 +368,4 @@ Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questio
    be born to it?
 4. **Korvath** as the exile who's been looking for help all along: does it fit how you see him?
 5. **Four dragons,** one to a town. Enough, or are there more?
-6. **Under-8s:** a gentle visit with a dragon ride, or keep them out like the rest of the wilder countries?
+6. ~~Under-8s.~~ Answered: they can go everywhere, without the stories.

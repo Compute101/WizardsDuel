@@ -150,7 +150,7 @@ Each asks for something different, so knowing the beast matters more than hittin
 | **Cragback** | a wingless stone-backed drake that lies across the path and looks like the path. Hide like a wall, until it bites: then the throat's bare for a round |
 | **Griffon** | **picks somebody up,** and has them for a round. Hurt it and it drops them. It's only ever guarding a nest: one way round is always shown |
 | **Lodewight** | a wight of black lodestone. **Drags armour toward it**: knights, soldiers, anyone in plate. Wizards don't notice until their friends go past |
-| **The Sleeper** | a giant, lying down since before the passes were cut. The Highwatch road goes over his shoulder. No fight. **Cast nothing above the inner ring on that stage,** or he turns over |
+| **The Sleeper** | a giant, lying down since before the passes were cut. The Highwatch trail goes over his shoulder. No fight. **Cast nothing above the inner ring on that stage,** or he turns over |
 
 ### Goblins
 
@@ -168,7 +168,7 @@ them, and nobody likes to say it aloud after dark. They aren't an army, and they
 They'd sell each other for a cheese, and regularly do.
 
 - **How rare:** about one road meeting in thirty anywhere in the world, and one in eight in the Greatspine's low
-  ways. Not for under-8s.
+  ways.
 - **They fight like thieves. Snatch:** a ratman whose blow lands takes something, a few shillings or a potion off
   your belt, and **runs for the edge of the map**. Bring him down before he gets there and you have it back.
 - They come in a dozen and scatter when their biggest drops. They'll drag off the fallen, theirs or yours, so don't
@@ -311,10 +311,9 @@ to be scrubbed. If you let the Prefect hang her, her sister **Iol** keeps the th
 | **Highwatch** | Small | a toll-fort on the middle pass, garrisoned by deep dwarves in disgrace: slit windows, shades, smoked glass, an excellent view nobody mentions. One bell, one inn (*The Long Shift*) |
 | **Lowsong** *(new)* | Small | a green bowl among the peaks, with hot pools. Houses that are boulders, standing stones that hum, stonewakes walking about like cows. The only place in the mountains where nothing attacks you |
 
-**The Highwatch road:** the dwarves shut it to the north when the Dominion marched. From the Concord you can climb
-to the fort but not past it. It opens after the Front Lines' Act III, or after this quest, whichever you do. (If you
-never join that campaign, the Dominion's army still marched and the Gorge still fell. You hear about it at the
-hatches.) The sketch's main road from the Dominion to the Concord is what it was before, and may be again.
+**The Highwatch trail** (the user's: there was never a proper road here, just a dangerous trail). It's open from the
+start, both ways, from Marchfield to Stonefoot: a goat's width of ledge, no carts, no horse, three fights at least and nowhere
+to sleep but the fort. Hardly anybody does it twice.
 
 ## The Deepgate
 
@@ -344,8 +343,8 @@ slate, with a note like cold glass. Market night puts plucked strings under it, 
 At Lowsong the stone chime plays alone, and the hills answer. On the crossings there are drums, far off, and they
 aren't always in the music.
 
-**8+.** The Cough is told kindly, as something long over, but it's told. Under-8s don't come to the Greatspine at
-all (already the rule).
+**8+.** The Cough is told kindly, as something long over, but it's told. Under-8s can
+walk the passes and meet a beast or two, without the story (`docs/mainland-design.md`).
 
 ## Building it
 

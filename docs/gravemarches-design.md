@@ -235,7 +235,8 @@ One slow tune for low strings, a cracked organ and a single bell. Each town has 
 four are slightly out of tune with each other. Tansy Cross has only wind. In the Pale Steps: a pulse, and the four notes,
 closer on each floor.
 
-**For 8 and over.** A little explorer (under 8) never comes here.
+**For 8 and over.** A little explorer (under 8) can walk about and meet a skeleton or two, without the story
+(`docs/mainland-design.md`).
 
 ## Building it
 

@@ -743,7 +743,7 @@
   ["tree",3652.1,757.2],
   ["tree",702.3,148.9],
   ["stone",3170,1280,{"lore":"river"}],
-  ["pouch",2816,294.4,{"lore":"q:satchel","scale":0.22}],
+  ["pouch",2816,294.4,{"lore":"q:satchel","scale":0.13}],
   ["wrBanner",102.4,1529.6,{"lore":"westgate"}],
   ["wrBanner",102.4,1689.6,{"lore":"westgate"}]
  ],
