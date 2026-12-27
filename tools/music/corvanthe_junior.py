@@ -1,6 +1,6 @@
 # Corvanthe's district themes for the little explorer: the same tune in a major key, as marches and
 # dances, for a child who found the real ones frightening. The adults' themes (corvanthe.py) are
-# not touched: this only borrows their tune and arranger.
+# not touched (nor is battle_theme.py's, which 'battle' stands in for in his fights): this only borrows their tune and arranger.
 #
 #   python3 tools/music/corvanthe_junior.py [sector ...] [--out DIR]   -> audio/corvanthe/junior/<sector>.mp3
 #
@@ -49,6 +49,16 @@ MARCH = [
 ROLL = [('d', 38, 2 + i * 0.25, 0.1, 40 + 5 * i, lambda b: b == 7) for i in range(8)]
 CLAP = [('d', 54, 1, 0.2, 46, ALL), ('d', 54, 3, 0.2, 52, ALL)]  # tambourine
 CYM = [('d', 49, 0, 1, 58, TOPS)]
+
+
+GALLOP = MARCH + [('d', 38, b + 0.75, 0.1, 40, ALL) for b in range(4)] + [('d', 47, 1.5, 0.2, 56, ALL)]
+BATTLE = dict(
+    bpm=144,
+    shift=0,
+    ost=dict(prog=48, oct=12, pat=[(b, k, 0.22, v) for b, k, _, v in FORGE]),
+    bass=dict(prog=43, beats=(0, 1.5, 3), dur=0.4, vel=86),
+    pad=dict(prog=61, vel=(34, 42), low=57),
+)
 
 
 def two(first, second):
@@ -191,6 +201,36 @@ JUNIOR = {
             perc=MARCH[:2] + [('d', 37, 1, 0.1, 54, ALL), ('d', 37, 3, 0.1, 58, ALL)] + CLAP,
         ),
     ),
+    # his fights, everywhere: the battle theme's job (the forge rhythm, horns, trumpets, snare), as a gallop. In
+    # place of its choir, tremolo and lone great drum, a light-footed turn on fiddle and plucked strings.
+    'battle': [
+        dict(  # the horns ride in
+            BATTLE,
+            mel=dict(prog=60, oct=(0, 0), vel=94),
+            perc=GALLOP + CYM,
+        ),
+        dict(  # the trumpets join them
+            BATTLE,
+            mel=dict(prog=56, oct=(0, 0), vel=86, artic=0.85),
+            dbl=dict(prog=40, oct=12, vel=-8, bars=ALL),
+            perc=GALLOP + ROLL + CYM,
+        ),
+        dict(  # on tiptoe
+            BATTLE,
+            shift=3,
+            ost=dict(prog=45, oct=24, pat=RUN),
+            pad=None,
+            mel=dict(prog=40, oct=(0, 0), vel=94, artic=0.8),
+            perc=MARCH[:2] + CLAP + ROLL,
+        ),
+        dict(  # everybody
+            BATTLE,
+            shift=5,
+            mel=dict(prog=61, oct=(0, 0), vel=88, artic=0.92),
+            dbl=dict(prog=40, oct=12, vel=-8, bars=ALL),
+            perc=GALLOP + ROLL + CYM + CLAP,
+        ),
+    ],
 }
 
 

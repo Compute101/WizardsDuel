@@ -1590,7 +1590,8 @@
     src: null,
     want() {
       if (!isOpen() || !musicOn() || !S) return null;
-      if (!S.over && S.raiders.some(r => r.state === 'chase')) return 'audio/battle_theme.mp3';
+      if (!S.over && S.raiders.some(r => r.state === 'chase'))
+        return ctx && ctx.kid ? 'audio/corvanthe/junior/battle.mp3' : 'audio/battle_theme.mp3';
       return 'audio/gilden_theme.mp3';
     },
     sync() {

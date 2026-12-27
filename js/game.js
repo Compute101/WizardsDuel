@@ -214,10 +214,13 @@ function showScreen(id) {
 // A field battle (js/field_battle.js) plays it too, on the map. While a casting minigame is up it fades down to
 // BATTLE_MUSIC_DUCK of itself and the element's own soundscape plays (js/cast_sounds.js, castSoundsStart in each
 // launcher; Options → Casting sounds), stopping when the minigame screen goes.
+// A little explorer (a profile under 8) has a brighter one of his own (tools/music/corvanthe_junior.py battle).
 const BATTLE_MUSIC_SRC = 'audio/battle_theme.mp3?v=1',
+  BATTLE_MUSIC_JUNIOR = 'audio/corvanthe/junior/battle.mp3?v=1',
   BATTLE_MUSIC_VOL = 0.5,
   BATTLE_MUSIC_DUCK = 0.12;
 const battleMusic = {
+  url: null, // which theme buf / loading / el hold
   ctx: null,
   buf: null,
   loading: null,
@@ -276,8 +279,18 @@ function castSoundsStart(el) {
     applyBattleMusicLevel();
   } catch (e) {}
 }
+function battleMusicSrc() {
+  return window.Explore && Explore.kid && Explore.kid() ? BATTLE_MUSIC_JUNIOR : BATTLE_MUSIC_SRC;
+}
 function battleMusicStart() {
-  const m = battleMusic;
+  const m = battleMusic,
+    url = battleMusicSrc();
+  if (m.url !== url) {
+    // another player's theme from the last fight
+    if (m.el) m.el.pause();
+    m.url = url;
+    m.buf = m.loading = m.el = null;
+  }
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC && window.fetch) {
@@ -290,14 +303,16 @@ function battleMusicStart() {
       if (m.ctx.state === 'suspended') m.blocked = true; // no tap yet: try again on the next one
       if (!m.buf) {
         if (!m.loading)
-          m.loading = fetch(BATTLE_MUSIC_SRC)
+          m.loading = fetch(url)
             .then(r => r.arrayBuffer())
             .then(d => new Promise((ok, no) => m.ctx.decodeAudioData(d, ok, no)))
             .then(b => {
+              if (m.url !== url) return;
               m.buf = b;
               if (m.on && !m.src) battleMusicStart();
             })
             .catch(() => {
+              if (m.url !== url) return;
               m.ctx = null;
               m.loading = null;
               if (m.on) battleMusicStart();
@@ -319,7 +334,7 @@ function battleMusicStart() {
       return;
     }
     if (!m.el) {
-      m.el = new Audio(BATTLE_MUSIC_SRC);
+      m.el = new Audio(url);
       m.el.loop = true;
       m.el.preload = 'auto';
     }

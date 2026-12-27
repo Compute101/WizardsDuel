@@ -30,8 +30,8 @@ if (!part) {
     page.setDefaultTimeout(8000);
     if (phone) await page.setViewportSize({ width: 390, height: 780 });
     const bad = [],
-      tunes = []; // Corvanthe's music as it's asked for
-    page.on('request', r => /audio\/corvanthe\//.test(r.url()) && tunes.push(r.url()));
+      tunes = []; // Corvanthe's music and the fights', as they're asked for
+    page.on('request', r => /audio\/(corvanthe\/|battle_theme)/.test(r.url()) && tunes.push(r.url()));
     let at = '';
     const shot = n => page.screenshot({ path: path.join(OUT, 'shots', `kids_${phone ? 'p_' : ''}${n}.png`) });
     let doing = part; // which part the steps that follow belong to
@@ -319,6 +319,16 @@ if (!part) {
     await step('his own music there', async () => {
       const real = tunes.filter(u => !u.includes('/junior/'));
       if (real.length || !tunes.length) throw new Error('played ' + (real[0] || 'nothing'));
+      if (!tunes.some(u => /junior\/battle/.test(u))) throw new Error('no fight music');
+      // a grown-up on the same device still has the real battle theme
+      const grown = await page.evaluate(() => {
+        const me = Profiles.activeId ? Profiles.activeId() : Profiles.active().id;
+        Profiles.setActive(Profiles.create('Gran', 1960, 1).profile.id);
+        const src = battleMusicSrc();
+        Profiles.setActive(me);
+        return src;
+      });
+      if (!/audio\/battle_theme/.test(grown)) throw new Error('a grown-up got ' + grown);
     });
     await step('the inner ring stays shut', async () => {
       await page.evaluate(() => Explore.enterMap('necropolis', 'arch'));
