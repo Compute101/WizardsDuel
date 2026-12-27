@@ -17,9 +17,6 @@
   const T = 64;
   const TOWN = 'anvilmoot';
   const DAY = 24 * 60;
-  const SEEN = { awake: 0.75, thessaly: 0.5, asleep: 0.25, out: 0.08 }; // the odds you're caught taking something
-  const WARY = 3; // things gone before the guard comes about them
-  const BAR = 2 * DAY; // how long somebody you robbed to their face won't have you in
   const BREAD = 4; // pennies
 
   // ── the people: painted dwarves of the hold (their magic and staff heads taken off: `plain`) ──
@@ -59,7 +56,8 @@
     }),
     am_h_orainze: P('oven', 'Orainze Kradh', 'f', 'middle', 'young_woman_1', 'Ochre', 'Blonde', {
       title: 'Orainze Kradh, baker',
-      hours: [[3, 18]]
+      hours: [[3, 18]],
+      sleepsLate: true
     }),
     am_h_dab: P('empty', 'Dab Sculley', 'm', 'young', '', '', '', {
       title: 'A Man in a Window',
@@ -530,6 +528,7 @@
     hide: {
       at: [45.6, 36.3],
       name: "The Rubles' House",
+      also: ['am_h_kid0', 'am_h_kid1', 'am_h_kid2'], // painted, though they're hiding
       label: 'Knock at a house (somebody is giggling)',
       size: [9, 5],
       pieces: [
@@ -611,6 +610,8 @@
     sister: {
       at: [20.3, 7.3],
       hidden: true,
+      shown: (q, api) => q.model >= 2 && !api.kid(),
+      labelNow: q => q.door && "Enter the Sister's room",
       name: "The Sister's Room",
       label: 'Lean on the rock',
       size: [5, 5],
@@ -645,123 +646,61 @@
     }
   };
 
-  // ── state ──
-  const Q = api => {
-    const q = api.quest('amh');
-    if (!q.took) Object.assign(q, { took: {}, bar: {}, unseen: [], met: {} });
-    return q;
-  };
-  const houseOf = api => {
-    const id = String(api.mapId() || '');
-    return id.startsWith('room:' + TOWN + '#h_') ? id.split('#h_')[1] : null;
-  };
-  const hour = api => api.clock() / 60;
-  const upAt = (p, h) => p.hours.some(([a, b]) => h >= a && h < b);
-  // up and in / asleep in the back / out
-  function whereIs(role, api) {
-    const p = PEOPLE[role],
-      h = hour(api);
-    if (upAt(p, h)) return 'in';
-    return h >= 21 || h < 7 || role === 'am_h_orainze' ? 'asleep' : 'out';
-  }
-  const folkOf = id => HOUSES[id].who.map(w => w[0]).filter(r => PEOPLE[r]);
+  // ── what every town's houses share (js/town_houses.js): doors, hours, faces, and helping yourself ──
+  const H_ = TownHouses.make({
+    town: TOWN,
+    tag: 'amh:',
+    quest: 'amh',
+    HOUSES,
+    PEOPLE,
+    fronts: /^am(House\d|MootHall)$/,
+    race: 'dwarf',
+    standIn: 'sprites/folk/hm_smith.png',
+    guard: 'A Guard of the Hold',
+    minds: r => !['am_h_kunif', 'am_h_beril', 'am_h_dab'].includes(r), // a boy, his mum (at work), and a burglar
+    shame: api => name(api, -2),
+    marks,
+    prep: async (api, id) => {
+      if (id === 'room:' + TOWN + '#h_bath' && !cubArt && window.ExploreBadgers)
+        cubArt = await ExploreBadgers._paint('grey', 'soot', true, true).catch(() => null);
+    },
+    words: {
+      asleep: () => dlg('home.asleep'),
+      nobody: () => dlg('home.nobody'),
+      take: () => dlg('home.take'),
+      leaveIt: () => dlg('home.leave-it'),
+      took: v => dlg('home.took', { what: v.what }),
+      caught: v => dlg('caught.caught', { who: v.who }),
+      caughtAsleep: v => dlg('caught.caught-asleep', { who: v.who }),
+      caughtStreet: v => dlg('caught.caught-street', { who: v.who }),
+      sorry: () => dlg('caught.sorry'),
+      sorrySaid: v => dlg('caught.sorry-said', { who: v.who }),
+      pay: v => dlg('caught.pay', { price: v.price }),
+      paid: v => dlg('caught.paid', { who: v.who }),
+      keep: () => dlg('caught.keep'),
+      kept: () => dlg('caught.kept'),
+      thessaly: () => dlg('caught.thessaly'),
+      thessalyWins: v => dlg('caught.thessaly-wins', { who: v.who }),
+      thessalyLoses: v => dlg('caught.thessaly-loses', { who: v.who }),
+      barred: v => dlg('caught.barred', { who: v.who }),
+      out: () => dlg('caught.out'),
+      fine: v => dlg('fine.fine', { n: v.n, price: v.price }),
+      finePay: v => dlg('fine.pay', { price: v.price }),
+      finePaid: () => dlg('fine.paid'),
+      fineDeny: () => dlg('fine.deny'),
+      fineDenied: () => dlg('fine.denied')
+    }
+  });
+  const { Q, houseOf, whereIs, rebuild } = H_,
+    { first } = TownHouses;
   const name = (api, d) => window.ExploreBadgers && ExploreBadgers.name(api, d); // Anvilmoot's good name
   const kind = api => api.approve('house_kind');
-  const first = s => s.split(' ')[0];
-
-  // ── doors (js/explore.js, findDoors) ──
-  function doors(api, objs) {
-    if (api.mapId() !== TOWN) return [];
-    const q = Q(api),
-      fronts = objs.filter(o => /^am(House\d|MootHall)$/.test(o.kind)),
-      out = [];
-    for (const [id, H] of Object.entries(HOUSES)) {
-      if (H.hidden && !(q.model >= 2 && !api.kid())) continue;
-      const at = { x: H.at[0] * T, y: H.at[1] * T },
-        o = H.hidden
-          ? at
-          : fronts.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0];
-      if (!o || Math.hypot(o.x - at.x, o.y - at.y) > 2 * T) continue;
-      out.push({
-        x: o.x,
-        y: o.y + 14,
-        obj: H.hidden ? undefined : o,
-        label: H.hidden && q.door ? "Enter the Sister's room" : H.label || 'Knock at a house',
-        spec: {
-          id: 'room:' + TOWN + '#h_' + id,
-          home: id,
-          base: 'hall',
-          outside: { map: TOWN, x: o.x, y: o.y + 6 },
-          el: 'earth',
-          depth: 0,
-          city: false,
-          ruined: false,
-          fixed: 'home',
-          wizards: [],
-          safe: true
-        }
-      });
-    }
-    return out;
+  // the stories' marks on a room
+  function marks(id, L, q, api) {
+    if (id === 'grudge') L.line = q.grudge === 'done' ? null : q.grudge === 'wall' ? 'wall' : 'chalk';
+    if (id === 'empty' && !q.thief && !api.kid()) L.pieces.push(HOUSES.empty.sack);
   }
-  // the room as it is now, for js/explore_rooms.js: the layout, less what's been taken, with the stories' marks
-  function layout(id) {
-    const H = HOUSES[id];
-    if (!H || !A) return H;
-    const q = Q(A),
-      L = Object.assign({}, H, {
-        pieces: H.pieces.filter(p => !(p[3] && q.took[id + ':' + p[3]])),
-        who: H.who.slice()
-      });
-    if (id === 'grudge') {
-      L.line = q.grudge === 'done' ? null : q.grudge === 'wall' ? 'wall' : 'chalk';
-    }
-    if (id === 'empty' && !q.thief && !A.kid()) L.pieces.push(H.sack);
-    if (id === 'bath') L.who = H.who;
-    return L;
-  }
-
-  // ── people ──
-  let A = null; // folkApi, from the first prep: layout() is asked for by the room builder, which hasn't one
-  const art = {};
-  let cubArt = null;
-  async function paint(role) {
-    const p = PEOPLE[role],
-      E = window.ExploreHero;
-    if (!p || art[role]) return;
-    if (p.src) {
-      art[role] = { sprite: p.src, face: p.faceSrc };
-      return;
-    }
-    if (!E) return;
-    const d = await E.def({
-      name: p.name,
-      sex: p.sex === 'f' ? 'f' : 'm',
-      race: 'dwarf',
-      age: p.age,
-      fig: p.fig,
-      robe: p.robe,
-      trim: 'Bone',
-      hair: p.hair,
-      skin: 'Natural',
-      eyes: 'Grey',
-      staff: 'Oak',
-      elem: 'earth',
-      plain: true
-    });
-    art[role] = { sprite: d.sprite, face: d.face };
-  }
-  async function prep(api, mapId) {
-    A = api;
-    const id = String(mapId).split('#h_')[1];
-    if (!HOUSES[id]) return;
-    const PH = window.Placeholders,
-      who = folkOf(id).concat(id === 'hide' ? KIDS : []);
-    if (PH) await PH.probe(who).catch(() => {});
-    for (const r of who) await paint(r).catch(e => console.warn('house', r, e));
-    if (id === 'bath' && !cubArt && window.ExploreBadgers)
-      cubArt = await ExploreBadgers._paint('grey', 'soot', true, true).catch(() => null);
-  }
+  let cubArt = null; // the badger in the bath, in its coat
   const knows = role => !!PEOPLE[role] || role === 'am_h_cub';
   function absent(n, api) {
     if (n.role === 'am_h_cub') return false;
@@ -770,167 +709,24 @@
     return whereIs(n.role, api) !== 'in';
   }
   const cubName = api => api.wizName();
-  function title(n, api) {
-    if (n.role === 'am_h_cub') return Q(api).cub === 5 ? cubName(api) + ', a badger' : 'A Very Small Badger';
-    const p = PEOPLE[n.role];
-    return p.title || p.name;
-  }
-  const PHreal = (role, f) => (window.Placeholders && Placeholders[f] && Placeholders[f](role)) || null;
-  function sprite(n) {
-    if (n.role === 'am_h_cub') return (cubArt && cubArt.sprite) || 'sprites/badgers/cub.png';
-    return PHreal(n.role, 'real') || (art[n.role] || {}).sprite || 'sprites/folk/hm_smith.png';
-  }
-  function face(n) {
-    if (n.role === 'am_h_cub') return (cubArt && cubArt.face) || null;
-    return PHreal(n.role, 'realFace') || (art[n.role] || {}).face || null;
-  }
-  const placeholder = n => !!(window.Placeholders && Placeholders.standing(n.role));
+  const cub = n => n.role === 'am_h_cub';
+  const title = (n, api) =>
+    cub(n) ? (Q(api).cub === 5 ? cubName(api) + ', a badger' : 'A Very Small Badger') : H_.title(n.role);
+  const sprite = n => (cub(n) ? (cubArt && cubArt.sprite) || 'sprites/badgers/cub.png' : H_.sprite(n.role));
+  const face = n => (cub(n) ? (cubArt && cubArt.face) || null : H_.face(n.role));
   const scaleOf = role => (role === 'am_h_cub' ? 0.42 : PEOPLE[role].h || 0.72);
 
   // ── coming in ──
   let seek = null; // hide and seek: {spots: {key: role}, found}
   function onMap(api) {
-    A = api;
     seek = null;
-    const id = houseOf(api),
-      q = Q(api);
-    if (id && !api.kid()) {
-      const H = HOUSES[id],
-        who = folkOf(id).filter(r => r !== 'am_h_dab' && !(r === 'am_h_beril'));
-      if (id === 'sister' && !q.door) {
-        q.door = true;
-        api.save();
-      }
-      if (who.length) {
-        const up = folkOf(id).find(r => (PEOPLE[r].src !== undefined ? false : whereIs(r, api) === 'in'));
-        if (up && q.bar[id] > api.elapsed()) {
-          api.dialog(PEOPLE[up].name, dlg('caught.barred'), [
-            { label: dlg('caught.out'), fn: () => out(api, H) }
-          ]);
-          return;
-        }
-        if (!up)
-          api.toast(who.some(r => whereIs(r, api) === 'asleep') ? dlg('home.asleep') : dlg('home.nobody'));
-      }
+    const q = Q(api);
+    if (houseOf(api) === 'sister' && !q.door && !api.kid()) {
+      q.door = true;
+      api.save();
     }
-    if (api.mapId() === TOWN && !api.kid() && q.unseen.length >= WARY) guard(api, q);
+    if (H_.arrive(api)) return;
     if (api.mapId() === 'delve:0' && q.birthday === 1) dropLetter(api);
-  }
-  const out = (api, H) => api.go(TOWN, [H.at[0] * T, H.at[1] * T + 40]);
-  function guard(api, q) {
-    const worth = q.unseen.reduce((a, n) => a + n, 0) * 2,
-      n = q.unseen.length;
-    q.unseen = [];
-    api.save();
-    // once the way in has settled
-    setTimeout(() => {
-      if (api.mapId() !== TOWN || api.busy() || api.dialogOpen()) {
-        q.unseen = q.unseen.concat(Array(n).fill(worth / 2 / n));
-        return;
-      }
-      api.dialog('A Guard of the Hold', dlg('fine.fine', { n: String(n), price: Money.say(worth) }), [
-        {
-          label: dlg('fine.pay', { price: Money.short(worth) }),
-          disabled: api.purse() < worth,
-          fn: () => {
-            api.addMoney(-worth);
-            api.save();
-            api.dialog('A Guard of the Hold', dlg('fine.paid'));
-          }
-        },
-        {
-          label: dlg('fine.deny'),
-          fn: () => {
-            name(api, -2);
-            api.save();
-            api.dialog('A Guard of the Hold', dlg('fine.denied'));
-          }
-        }
-      ]);
-    }, 900);
-  }
-
-  // ── helping yourself ──
-  function takeIt(o, api, id, key, R) {
-    const q = Q(api),
-      loot = R[2],
-      worth = loot.d || Money.s(9),
-      what = loot.d ? Money.say(loot.d) : 'a potion';
-    const get = () => {
-      q.took[id + ':' + key] = true;
-      if (loot.d) api.addMoney(loot.d);
-      if (loot.potion) api.addPotions(loot.potion);
-      api.removeObj(o);
-    };
-    if (loot.free) {
-      get();
-      api.toast('+' + what);
-      api.save();
-      return;
-    }
-    if (q.thiefDay !== Math.floor(api.elapsed() / DAY)) {
-      q.thiefDay = Math.floor(api.elapsed() / DAY);
-      api.approve('theft'); // once a day: they've said what they think
-    }
-    const folk = folkOf(id).filter(r => r !== 'am_h_kunif' && r !== 'am_h_dab'),
-      up =
-        folk.find(r => whereIs(r, api) === 'in') ||
-        (id === 'bath' && whereIs('am_h_kunif', api) === 'in' ? 'am_h_kunif' : null),
-      abed = folk.find(r => whereIs(r, api) === 'asleep'),
-      tw = api.withYou('thessaly'),
-      odds = up ? (tw ? SEEN.thessaly : SEEN.awake) : abed ? SEEN.asleep : SEEN.out;
-    if (Math.random() >= odds) {
-      get();
-      q.unseen.push(worth);
-      api.toast(dlg('home.took', { what }));
-      api.save();
-      return;
-    }
-    const role = up || abed || folk[0],
-      who = first(PEOPLE[role].name),
-      say = (t, ch) => api.dialog(PEOPLE[role].name, t, ch || []);
-    const ch = [
-      { label: dlg('caught.sorry'), fn: () => say(dlg('caught.sorry-said', { who })) },
-      {
-        label: dlg('caught.pay', { price: Money.short(worth * 2) }),
-        disabled: api.purse() < worth * 2,
-        fn: () => {
-          api.addMoney(-worth * 2);
-          if (loot.potion) api.addPotions(loot.potion);
-          q.took[id + ':' + key] = true;
-          api.removeObj(o);
-          api.save();
-          say(dlg('caught.paid', { who }));
-        }
-      },
-      {
-        label: dlg('caught.keep'),
-        fn: () => {
-          get();
-          q.bar[id] = api.elapsed() + BAR;
-          name(api, -2);
-          api.toast(dlg('caught.kept'));
-          api.save();
-          out(api, HOUSES[id]);
-        }
-      }
-    ];
-    if (tw)
-      ch.splice(2, 0, {
-        label: dlg('caught.thessaly'),
-        fn: () =>
-          say(
-            Math.random() < 0.6 ? dlg('caught.thessaly-wins', { who }) : dlg('caught.thessaly-loses', { who })
-          )
-      });
-    say(
-      up
-        ? dlg('caught.caught', { who })
-        : abed
-          ? dlg('caught.caught-asleep', { who })
-          : dlg('caught.caught-street', { who }),
-      ch
-    );
   }
 
   // ── things: what you can read, take, hide in and go down ──
@@ -964,15 +760,7 @@
       const n = { role: 'am_h_peutar' };
       if (whereIs(n.role, api) === 'in' && Q(api).post) return talk(n, api);
     }
-    if (R[2]) {
-      api.dialog(R[0], R[1], [
-        { label: dlg('home.take'), fn: () => takeIt(o, api, id, key, R) },
-        { label: dlg('home.leave-it') }
-      ]);
-      return true;
-    }
-    api.dialog(R[0], R[1]);
-    return true;
+    return H_.read(o, api, id, key);
   }
   // a little explorer: hide and seek works for him too, and everything else is only to look at
   function kidInspect(o, api) {
@@ -1147,12 +935,6 @@
     }
     api.save();
   }
-  // the room as it is now, with you standing where you were
-  function rebuild(api) {
-    const w = api.wizPos();
-    api.go(api.mapId(), [w.x, w.y]);
-  }
-
   // ── the cub in the bath: q.cub = undefined | 1 (needs a worm) | 2 (have it) | 3 (ask Ambare) | 4 (tell him) | 5 ──
   const say_ = (api, t, ch) => api.dialog(PEOPLE.am_h_kunif.name, t, ch || []);
   function kunifLook(api, q) {
@@ -1702,18 +1484,20 @@
   }
 
   window.AnvilmootHouses = {
+    town: TOWN,
+    tag: 'amh:',
     HOUSES,
     PEOPLE,
-    doors,
-    layout,
-    prep,
+    doors: H_.doors,
+    layout: H_.layout,
+    prep: H_.prep,
     onMap,
     knows,
     absent,
     title,
     sprite,
     face,
-    placeholder,
+    placeholder: H_.placeholder,
     scaleOf,
     talk,
     inspect,
@@ -1724,7 +1508,8 @@
     playArmy: battle, // Kids' games (js/explore_kids.js)
     // for tests
     _q: api => Q(api),
-    _odds: SEEN,
+    _odds: TownHouses.SEEN,
     _seek: () => seek
   };
+  TownHouses.add(window.AnvilmootHouses);
 })();

@@ -1048,7 +1048,7 @@
     return { type: 'empty' };
   }
 
-  // ── a house laid out by hand (js/anvilmoot_houses.js): `L` is its size, its pieces in tiles from the back-left
+  // ── a house laid out by hand (js/town_houses.js): `L` is its size, its pieces in tiles from the back-left
   // corner, who's in it, and what's drawn by hand (`decor`: the chalk line, the model town, lead soldiers) ──
   function buildHome(spec, rects, L) {
     const [C, R] = L.size,
@@ -1071,11 +1071,16 @@
     const objects = [],
       lore = {},
       decor = [];
-    // the rock itself, dressed: plain, a niche, plain, a banner
-    const dw = 0.45,
-      wall = L.bare
-        ? ['amWall']
-        : ['amWall', 'amWallNiche', 'amWall', L.banners ? 'amWallBanner' : 'amWallNiche'];
+    // the back wall: the hold's rock, dressed (plain, a niche, plain, a banner), or a town's (`wall`: WALLS)
+    const town = L.wall && WALLS[L.wall],
+      dw = town ? RS : 0.45,
+      sideK = town ? SIDES[L.wall] : 'sideStone',
+      frontK = town ? FRONTS[L.wall] : 'frontStone',
+      wall = town
+        ? [town[0], town[1], town[0]]
+        : L.bare
+          ? ['amWall']
+          : ['amWall', 'amWallNiche', 'amWall', L.banners ? 'amWallBanner' : 'amWallNiche'];
     for (let x = X0 - 8, i = 0; x < X1 - 10; i++) {
       const k = wall[i % wall.length],
         w = rects[k][2] * dw,
@@ -1084,14 +1089,14 @@
       x += w - 3;
     }
     for (let y = Y0 + T; y <= Y1; y += T) {
-      objects.push(['sideStone', X0 - 6, y, { scale: RS }]);
-      objects.push(['sideStone', X1 + 6, y, { scale: RS }]);
+      objects.push([sideK, X0 - 6, y, { scale: RS }]);
+      objects.push([sideK, X1 + 6, y, { scale: RS }]);
     }
-    const fw = rects.frontStone[2] * RS;
+    const fw = rects[frontK][2] * RS;
     for (let x0 = X0 - 8; x0 < X1; x0 += fw - 4) {
       const x = Math.min(x0, X1 + 8 - fw);
       if (x + fw > DX - T && x < DX + T) continue;
-      objects.push(['frontStone', Math.round(x + fw / 2), Y1 + 24, { scale: RS }]);
+      objects.push([frontK, Math.round(x + fw / 2), Y1 + 24, { scale: RS }]);
     }
     const blocks = [
       { x: 0, y: 0, w: W, h: Y0 + 14 },
@@ -1100,12 +1105,13 @@
       { x: 0, y: Y1 + 4, w: DX - T, h: H },
       { x: DX + T, y: Y1 + 4, w: W, h: H }
     ];
-    for (const [k, r] of Object.entries(L.read || {})) lore['amh:' + k] = [r[0], r[1]];
-    for (const [k, x, y, key, sc] of L.pieces) {
+    for (const [k, r] of Object.entries(L.read || {})) lore[L.tag + k] = [r[0], r[1]];
+    for (const [k, x, y, key, sc, more] of L.pieces) {
       if (!rects[k]) continue;
       const [ox, oy] = px(x, y),
-        e = { scale: sc || homeScale(k) };
-      if (key) e.lore = 'amh:' + key;
+        e = { scale: sc || (town ? scaleOf(k) : homeScale(k)) };
+      if (key) e.lore = L.tag + key;
+      Object.assign(e, more);
       if (k === 'amRug' || DECALS.has(k)) e.decal = true;
       objects.push([k, ox, oy, e]);
     }
@@ -1119,16 +1125,17 @@
           blocks.push({ x: lx - 8, y: Math.round(y) - T * 0.8, w: 16, h: T * 0.8 });
         }
     }
-    // small things drawn by hand: [type, x, y, how many or its `read` key]
-    for (const [type, x, y, n] of L.decor || []) {
-      const [ox, oy] = px(x, y);
-      decor.push({ type, x: ox, y: oy, n, z: type === 'kettles' ? Y0 + 7 : oy });
-      if (typeof n === 'string')
+    // small things drawn by hand: [type, x, y, how many (or how it looks), its `read` key]
+    for (const [type, x, y, n, k] of L.decor || []) {
+      const [ox, oy] = px(x, y),
+        key = k || (typeof n === 'string' && n);
+      decor.push({ type, x: ox, y: oy, n, z: type === 'kettles' || y < 0.1 ? Y0 + 7 : oy });
+      if (key)
         objects.push([
           'letter',
           ox,
           oy,
-          { scale: 0.001, lore: 'amh:' + n, lb: [{ x: ox - 24, y: oy - 20, w: 48, h: 22 }] }
+          { scale: 0.001, lore: L.tag + key, lb: [{ x: ox - 24, y: oy - 20, w: 48, h: 22 }] }
         ]);
     }
     // a table made for something: the model town, the painted pass
@@ -1139,7 +1146,7 @@
       decor.push({ type: L.board.type, x, y, w, h, z: y });
       const b = { x: x - w / 2, y: y - h + 4, w, h: h - 2 };
       blocks.push(b);
-      objects.push(['letter', x, y - 10, { scale: 0.001, lore: 'amh:' + L.board.key, lb: [b] }]);
+      objects.push(['letter', x, y - 10, { scale: 0.001, lore: L.tag + L.board.key, lb: [b] }]);
     }
     return {
       id: spec.id,
@@ -1164,7 +1171,7 @@
       ev: { type: 'empty' },
       npcs: L.who.map(([role, x, y]) => {
         const [nx, ny] = px(x, y);
-        return { role, x: nx, y: ny, scale: AnvilmootHouses.scaleOf(role) };
+        return { role, x: nx, y: ny, scale: L.scaleOf(role) };
       }),
       flow: 'S'
     };
@@ -1184,7 +1191,7 @@
   };
 
   function build(spec, rects) {
-    if (spec.home) return buildHome(spec, rects, AnvilmootHouses.layout(spec.home));
+    if (spec.home) return buildHome(spec, rects, TownHouses.layout(spec));
     const r = P.rng(hash(spec.id));
     const type = typeFor(spec, r),
       D = TYPES[type];
