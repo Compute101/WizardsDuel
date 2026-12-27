@@ -24,7 +24,8 @@
     BOW_R = 7,
     ECHO_R = 5,
     AOE_R = 1.6,
-    MAX_ROUNDS = 40;
+    MAX_ROUNDS = 40,
+    FALLEN_HP = 0.25; // you, struck down in a fight your side won
   const TEAM_COL = { A: '#5fb0ff', B: '#ff6a5a', C: '#ffb347', D: '#c38bff' };
   const ELEM_COL = {
     fire: '#ff6622',
@@ -172,6 +173,27 @@
       n = r.get(n.prev);
     }
     return p;
+  }
+  // how many steps it is on foot from every tile to (tx, ty), round houses, walls and water (fighters in the
+  // way don't count: they'll have moved on). For closing in on a foe out of reach: going by the straight line,
+  // two fighters either side of a house stood facing it till the round limit.
+  function walkField(tx, ty) {
+    const out = new Map([[key(tx, ty), 0]]),
+      q = [[tx, ty, 0]];
+    for (let i = 0; i < q.length; i++) {
+      const [x, y, d] = q[i];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const nx = x + dx,
+            ny = y + dy,
+            k = key(nx, ny);
+          if ((!dx && !dy) || out.has(k) || !walkable(nx, ny)) continue;
+          if (dx && dy && (!walkable(nx, y) || !walkable(x, ny))) continue;
+          out.set(k, d + 1);
+          q.push([nx, ny, d + 1]);
+        }
+    }
+    return out;
   }
   // nearest free walkable tile to (tx, ty), spiralling out
   function freeTileNear(tx, ty, used) {
@@ -827,8 +849,29 @@
       if (ok.length) pick = best(ok, t => t.d * 0.4 + (keepsAway ? threat(t) * 3 : 0) - (keepsAway ? 0 : 0));
       else {
         // nobody in reach: close in (a fighter raises its guard as it comes; a caster gathers mana)
-        const near = tgt || foes[0];
-        if (near) pick = best(tiles, t => dist(t.x, t.y, near.tx, near.ty) + (keepsAway ? threat(t) * 3 : 0));
+        let near = tgt || foes[0];
+        if (near) {
+          let steps = walkField(near.tx, near.ty);
+          const here = key(u.tx, u.ty);
+          if (!steps.has(here)) {
+            // no way round to that one: the nearest foe there is a way to
+            const mine = walkField(u.tx, u.ty),
+              far = f => mine.get(key(f.tx, f.ty)) ?? 1e9;
+            const other = foes.slice().sort((p, q) => far(p) - far(q))[0];
+            if (far(other) < 1e9) {
+              near = other;
+              steps = walkField(near.tx, near.ty);
+            }
+          }
+          const byFoot = steps.has(here);
+          pick = best(
+            tiles,
+            t =>
+              (byFoot ? (steps.get(key(t.x, t.y)) ?? 1e6) : 0) +
+              dist(t.x, t.y, near.tx, near.ty) * (byFoot ? 0.01 : 1) +
+              (keepsAway ? threat(t) * 3 : 0)
+          );
+        }
         // a blade keeps its blow: if it runs into a foe on the way (zone of control), the blow lands there
         if (a.act) a.target = (near || {}).who || a.target;
         else if (!a.controlled && canMeditate(u.who))
@@ -841,7 +884,12 @@
         .slice()
         .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
-      else if (near) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, near.tx, near.ty) - 1) + t.d * 0.1);
+      else if (near) {
+        const steps = walkField(near.tx, near.ty),
+          byFoot = steps.has(key(u.tx, u.ty));
+        const off = t => (byFoot ? (steps.get(key(t.x, t.y)) ?? 1e6) : cheb(t.x, t.y, near.tx, near.ty));
+        pick = best(tiles, t => Math.max(0, off(t) - 1) + t.d * 0.1);
+      }
       // Stand By Me: step in beside the friend it guards
       const sbm = a.sig && a.ally && a.ally !== u.who && sigById(u.who, a.sig);
       const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
@@ -893,6 +941,10 @@
     allyGanged: 2, // … or one that this many foes aimed at last round
     focus: 1.6, // per teammate already aiming at a foe this round
     lastFocus: 0.8, // per teammate who aimed at it last round
+    // the other side shares its blows out instead (they used to snowball onto the hero):
+    spread: 1.6, // per teammate already aiming at that foe this round, this much less
+    spreadLast: 0.5, // … and per teammate who aimed at it last round
+    whim: 2, // … and up to this much of their own fancy, so they don't all pick alike
     finish: 4, // a foe this pick could knock out
     caster: 1.2, // a wizard (not a fighter)
     near: 0.3, // per tile away
@@ -1049,16 +1101,17 @@
       : a.cat === 'damage'
         ? ELEM_CATS.damage.power[(a.tier || 2) - 1] || 15
         : 0;
+    const theirs = u.team !== (hero() || {}).team;
     let best = null,
       bs = -1e9;
     for (const f of cands) {
       const fs = gs[f.who],
         ward = wardTotal(fs);
-      let sc = (1 - fs.hp / fs.maxHp) * 2;
-      sc += (mine[f.who] || 0) * TEAM_AI.focus;
-      sc +=
-        ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length *
-        TEAM_AI.lastFocus;
+      const on = mine[f.who] || 0,
+        before = ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length;
+      let sc = 0;
+      if (theirs) sc += Math.random() * TEAM_AI.whim - on * TEAM_AI.spread - before * TEAM_AI.spreadLast;
+      else sc += (1 - fs.hp / fs.maxHp) * 2 + on * TEAM_AI.focus + before * TEAM_AI.lastFocus;
       if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
       if (!f.cfg.fighter) sc += TEAM_AI.caster;
       sc -= TEAM_AI.near * Math.min(...tiles.map(t => dist(t.x, t.y, f.tx, f.ty)));
@@ -1303,6 +1356,10 @@
     B.round = gs.round;
     const teams = [...new Set(B.units.filter(u => !u.out).map(u => u.team))];
     if (ended || gameEnded || teams.length <= 1 || B.round > MAX_ROUNDS) {
+      // out of rounds with your side still up: nobody has won, so it breaks off (not a defeat). Only at the
+      // round limit: a fight the duel ended may not have marked its last victim out yet (finish does)
+      const h = hero();
+      B.stalemate = !ended && !gameEnded && teams.length > 1 && (!h || teams.includes(h.team));
       gameEnded = true;
       finish(teams.length === 1 ? teams[0] : (team ?? null));
       return;
@@ -1353,7 +1410,13 @@
     settleLows(); // whoever carries wounds leaves with the lowest HP they fell to
     const res = {
       won,
-      heroHp: h ? Math.max(won ? 1 : 0, gs[h.who].hp) : 0,
+      ...(B.stalemate ? { aborted: 'stalemate' } : {}),
+      // you fell but your side stood: helped up at a quarter HP, as after a defeat or for a companion struck down
+      heroHp: !h
+        ? 0
+        : h.out && (won || B.stalemate)
+          ? Math.max(1, Math.round(gs[h.who].maxHp * FALLEN_HP))
+          : Math.max(won ? 1 : 0, gs[h.who].hp),
       units: B.units.map(u => ({
         key: u.key,
         team: u.team,
@@ -1943,21 +2006,23 @@
     const s = 1 / Math.max(0.6, view.zoom); // keep the labels a steady size on screen
     drawSightLines(c, t, s);
     // bars, wards and intents over every head
+    layoutBars(c, s);
     for (const u of B.units) {
       if (u.out && u.deadT >= 1) continue;
       const x = u.x + (gs[u.who + 'xOff'] || 0),
-        top = u.y - u.h - 8;
+        top = u.y - u.h - 8 - (u.barLift || 0);
       drawBars(c, u, x, top, s);
       if (B.intents && B.intents[u.who]) {
         const it = B.intents[u.who];
         c.save();
-        c.font = `${Math.round(18 * s)}px sans-serif`;
+        const px = intentPx(s);
+        c.font = `${px * s}px sans-serif`;
         c.textAlign = 'center';
         c.fillStyle = 'rgba(14,10,30,0.82)';
-        const w = c.measureText(it.icon).width + 10 * s;
-        c.fillRect(x - w / 2, top - 44 * s, w, 24 * s);
+        const w = c.measureText(it.icon).width + px * 0.5 * s;
+        c.fillRect(x - w / 2, top - (20 + px * 1.33) * s, w, px * 1.33 * s);
         c.fillStyle = '#fff';
-        c.fillText(it.icon, x, top - 26 * s);
+        c.fillText(it.icon, x, top - (20 + px * 0.33) * s);
         c.restore();
         if (it.target && it.target !== u.who) {
           const tg = unitOf(it.target);
@@ -2091,10 +2156,56 @@
     c.stroke();
     c.restore();
   }
+  // Bars and labels are a steady size on screen, so on a phone, zoomed out, they're as wide as a tile: they
+  // shrink to fit it, and any that would still lie over another's is lifted clear (barLift, eased).
+  const tilePx = s => T() / s,
+    barW = s => Math.max(26, Math.min(44, tilePx(s) - 6)) * s,
+    intentPx = s => (tilePx(s) < 56 ? 13 : 18);
+  function barLabel(u) {
+    const st = gs[u.who],
+      hp = Math.max(0, st.hp),
+      tmp = Math.min(hp, tempHp(u.who)),
+      ward = wardTotal(st);
+    return (
+      (tmp > 0 ? hp - tmp + '+' + tmp : hp) +
+      (ward > 0 ? ' 🛡' + ward : '') +
+      (u.cfg.fighter ? '' : ' ✦' + st.mana)
+    );
+  }
+  function layoutBars(c, s) {
+    const placed = [];
+    c.save();
+    // from the front of the field back, so whoever stands behind is the one lifted
+    const list = B.units.filter(u => !(u.out && u.deadT >= 1)).sort((a, b) => b.y - a.y || a.x - b.x);
+    for (const u of list) {
+      const x = u.x + (gs[u.who + 'xOff'] || 0),
+        it = B.intents && B.intents[u.who];
+      c.font = `bold ${10 * s}px sans-serif`;
+      let w = Math.max(barW(s), c.measureText(barLabel(u)).width) + 3 * s;
+      let h = 21 * s;
+      if (it) {
+        const px = intentPx(s);
+        c.font = `${px * s}px sans-serif`;
+        w = Math.max(w, c.measureText(it.icon).width + px * 0.5 * s);
+        h = (21 + px * 1.33) * s;
+      }
+      const base = u.y - u.h - 8;
+      let y = base;
+      for (let i = 0; i < 12; i++) {
+        const hit = placed.find(p => Math.abs(p.x - x) < (p.w + w) / 2 && y > p.y - p.h && y - h < p.y);
+        if (!hit) break;
+        y = hit.y - hit.h - s;
+      }
+      placed.push({ x, y, w, h });
+      const want = base - y;
+      u.barLift = u.barLift == null ? want : u.barLift + (want - u.barLift) * 0.25;
+    }
+    c.restore();
+  }
   function drawBars(c, u, x, top, s) {
     const st = gs[u.who],
-      d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st), mana: st.mana },
-      w = 44 * s,
+      d = { hp: Math.max(0, st.hp), max: st.maxHp, ward: wardTotal(st) },
+      w = barW(s),
       hh = 5 * s;
     c.save();
     c.fillStyle = 'rgba(10,6,20,0.8)';
@@ -2131,15 +2242,12 @@
       const kw = Math.min(1, d.ward / d.max);
       c.fillRect(x - w / 2, top - hh - 4 * s, w * kw, 3 * s);
     }
-    c.font = `bold ${Math.round(10 * s)}px sans-serif`;
+    c.font = `bold ${10 * s}px sans-serif`;
     c.textAlign = 'center';
     c.fillStyle = '#fff';
     c.strokeStyle = 'rgba(10,6,20,0.85)';
     c.lineWidth = 2.5 * s;
-    const lab =
-      (tmp > 0 ? d.hp - tmp + '+' + tmp : d.hp) +
-      (d.ward > 0 ? '  🛡' + d.ward : '') +
-      (u.cfg.fighter ? '' : '  ✦' + d.mana);
+    const lab = barLabel(u);
     c.strokeText(lab, x, top - hh - 6 * s);
     c.fillText(lab, x, top - hh - 6 * s);
     c.restore();
@@ -2239,11 +2347,12 @@
     let body = '';
     if (B.phase === 'end') {
       // the caller's words (o.text: winTitle / win / loseTitle / lose, as on the battle screen)
-      const T = B.o.text || {},
-        line = won
-          ? (T.winTitle ? '<b>' + esc(T.winTitle) + '</b> ' : '') + esc(T.win || 'The street is yours.')
-          : (T.loseTitle ? '<b>' + esc(T.loseTitle) + '</b> ' : '') +
-            esc(T.lose || (h && h.out ? 'You fall in the street.' : 'It ends.'));
+      const T = B.o.text || {};
+      let line = won
+        ? (T.winTitle ? '<b>' + esc(T.winTitle) + '</b> ' : '') + esc(T.win || 'The street is yours.')
+        : (T.loseTitle ? '<b>' + esc(T.loseTitle) + '</b> ' : '') +
+          esc(T.lose || (h && h.out ? 'You fall in the street.' : 'It ends.'));
+      if (B.stalemate) line = 'Neither side can finish it. The fight breaks off.';
       body = `<div class="fb-msg">${line}${B.faded && won ? ' The healing of the fight fades with it.' : ''}</div>${btn('leave', ico('leave') + 'Back to the map', { cls: 'fb-go' })}`;
     } else if (B.phase === 'intro') body = `<div class="fb-msg">${esc(B.msg || '')}</div>`;
     else if (B.phase !== 'plan' || !P) {
