@@ -77,6 +77,33 @@ auction (a pack of cards each for the house, the map and the first auction of th
 
 QA: `node tools/qa/gilden_houses.js [rooms|rooms2|stories|more|auction|kid] [phone]`.
 
+## As built: Wrenford
+
+The user: "Wrenford already has a lot going on, so bear that in mind." So a lighter touch than Gilden: **nothing
+here is a quest**. No journal lines, no fights, nothing that needs another town or gets in term's way; each thing is
+over in its own room (the goose takes two). `js/wrenford_houses.js`, words in `dialogue/wrenford-houses.md`, state in
+`quests.wrh`.
+
+Six homes and three public rooms that used to be generated and empty. The other six fronts answer through the door.
+The inn, the Library, the Schools, the Laboratory, the four chapels and every staircase are as they were. Four of the
+householders are the guides who stand about by day, at home from 19:15 with the art they already had.
+
+| Where | Who | What |
+|---|---|---|
+| St Guilles | Everard Quince, Peregrine Tubb | A goose ate his essay: 2 shillings for what's left |
+| | The Bird and Bell: Barney Stout, Dr Inkpen, Mr Brackley | A story, one choice a day for three days (noon to 2, or 5 to 11). The book you helped with stays on the shelf; 5 shillings |
+| Queen Street | Moll Kettle (evenings) | The geese. Read to Duchess and she goes to sleep |
+| | Wat Hollis (evenings) | What Wide Street has dropped, in jars; a penny of yours |
+| | Nan Pottle (evenings), Granny Pottle | The dons by their washing. One gown has chalk on the knees (a hint at the Year's plot, unnamed, and different once it's over) |
+| | The Proctors' Office: Mistress Ruddock | Pay a fine in advance (a shilling): the next time the Bulldogs would come about what's missing, they don't |
+| | Enoch and Goody Sparrow | Three buns, three flags, exactly one true: where's the sixpence? Once a day, a new one each time, always with one answer (`setBuns`) |
+| | Mrs Thrupp | 214 letters about the noise, and what's under the bed |
+| Radwell Square | The University Church: Jethro Toll | Ring five bells in the card's order; a shilling the first time |
+
+**Caught:** the usual odds; the guard is a Bulldog, and being shameless only gets a letter sent to your college.
+**Little explorers** can ring the bells, shake the buns, read to the goose and make the story up (all in one go; a
+pack of cards each for the story and the bells). QA: `node tools/qa/wrenford_houses.js [rooms|stories|kid] [phone]`.
+
 ## Next, if wanted
 
-Wrenford's 23 doors and Hollowmere's west bank, on `TownHouses.make`.
+Hollowmere's west bank, on `TownHouses.make`.

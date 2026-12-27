@@ -1056,6 +1056,27 @@
       standIn: 'a painted hero figure with a plain stick',
       usedBy: 'PEOPLE in js/gilden_houses.js'
     })),
+    // ── Wrenford's householders (js/wrenford_houses.js; prompts in docs/art-prompts.md 1q) ──
+    ...[
+      ['wr_h_quince', 'Everard Quince, in his nineteenth year'],
+      ['wr_h_tubb', 'Peregrine Tubb, whose essay a goose ate'],
+      ['wr_h_granny', 'Granny Pottle, who irons'],
+      ['wr_h_enoch', 'Enoch Sparrow, a baker'],
+      ['wr_h_thrupp', 'Mrs Thrupp, who complains about the noise'],
+      ['wr_h_barney', 'Barney Stout, landlord of the Bird and Bell'],
+      ['wr_h_inkpen', 'Dr Inkpen, half of a story'],
+      ['wr_h_brackley', 'Mr Brackley, the other half'],
+      ['wr_h_toll', 'Jethro Toll, sexton of the University Church'],
+      ['wr_h_ruddock', 'Mistress Ruddock, the Proctors’ clerk']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Wrenford: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/wrenford_houses.js'
+    })),
     // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
     // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
     ...[
