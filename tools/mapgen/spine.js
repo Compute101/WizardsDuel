@@ -188,5 +188,6 @@ module.exports = function spine(rects, which) {
   m.exits = [];
   // where the track runs, for the campaign's skirmish layouts (front_lines.js reads the map's own spawns)
   m.track = Array.from({ length: m.rows }, (_, y) => [mid(y), half(y)]);
+  m.music = 'audio/front_lines/spine.mp3'; // the act's theme: python3 tools/music/front_lines.py spine
   return m;
 };
