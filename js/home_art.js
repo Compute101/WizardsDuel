@@ -445,6 +445,65 @@
     }
     ctx.restore();
   }
+  // a goose with opinions, asleep if `n.asleep`, facing left if `n.left`, and `n.on` px up, on whatever it stands on
+  function goose(ctx, d) {
+    const n = d.n || {},
+      t = performance.now() / 1000 + d.x,
+      up = n.asleep ? 0 : 1,
+      nod = up * (Math.sin(t * 1.1) * 0.08 + (Math.sin(t * 0.41) > 0.86 ? 0.3 : 0));
+    ctx.save();
+    ctx.translate(d.x, d.y - (n.on || 0));
+    ctx.scale((n.left ? -1 : 1) * (n.k || 1), n.k || 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 15, 4, 0, 0, 7);
+    ctx.fill();
+    const lift = n.sits || n.asleep ? 0 : 6;
+    if (lift) {
+      ctx.fillStyle = '#d9822b';
+      ctx.fillRect(-4, -7, 2.5, 7);
+      ctx.fillRect(3, -7, 2.5, 7);
+    }
+    ctx.translate(0, -lift);
+    ctx.fillStyle = '#e9e6da';
+    ctx.beginPath();
+    ctx.moveTo(-19, -14); // tail
+    ctx.quadraticCurveTo(-13, 1, 2, 0);
+    ctx.quadraticCurveTo(15, -1, 13, -10);
+    ctx.quadraticCurveTo(6, -19, -5, -15);
+    ctx.quadraticCurveTo(-12, -12, -19, -14);
+    ctx.fill();
+    ctx.fillStyle = '#c7c6bd';
+    ctx.beginPath(); // a folded wing
+    ctx.ellipse(-3, -8, 9.5, 5, 0.12, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#e9e6da';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.translate(10, -10);
+    ctx.rotate(nod);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    if (up) ctx.quadraticCurveTo(7, -9, 2, -19);
+    else ctx.quadraticCurveTo(6, -8, -7, -5); // tucked under her wing
+    ctx.stroke();
+    if (up) {
+      ctx.fillStyle = '#f3f0e6';
+      ctx.beginPath();
+      ctx.arc(3, -21, 4, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#e08a2e';
+      ctx.beginPath();
+      ctx.moveTo(6, -23);
+      ctx.lineTo(13, -19.5);
+      ctx.lineTo(5.5, -18);
+      ctx.fill();
+      ctx.fillStyle = '#15110c';
+      ctx.fillRect(3.6, -22.6, 1.6, 1.6);
+    }
+    ctx.restore();
+  }
+
   // a rope from the floor to something that would rather be up
   function rope(ctx, d) {
     ctx.save();
@@ -595,6 +654,39 @@
     });
   }
   // a picture up close, with what's said of it, till it's tapped away
+  // a bell rope down from the tower, its woolly grip at hand height: `n.h` px of it, `n.col` the grip's colour;
+  // `n.pull` is when it was last pulled (performance.now())
+  function bellrope(ctx, d) {
+    const n = d.n,
+      t = (performance.now() - (n.pull || -1e9)) / 1000,
+      dip = t < 1.8 ? 26 * Math.sin((t / 1.8) * Math.PI * 2) * (1 - t / 1.8) : 0,
+      x = d.x + Math.sin(performance.now() / 1700 + d.x) * 1.2,
+      foot = d.y - 12 + dip,
+      top = d.y - n.h;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(d.x, d.y, 6, 2, 0, 0, 7);
+    ctx.fill();
+    ctx.lineCap = 'round';
+    for (const [w, c] of [
+      [4, '#4b3a22'],
+      [2.4, '#d8bd86']
+    ]) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(d.x, top);
+      ctx.lineTo(x, foot);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i % 2 ? '#efe6d2' : n.col;
+      ctx.fillRect(x - 3.5, foot - 46 + i * 5, 7, 5);
+    }
+    ctx.restore();
+  }
+
   function show(n, text, btn) {
     return new Promise(done => {
       const el = document.createElement('div');
@@ -641,6 +733,8 @@
     parrot,
     maps,
     rope,
+    bellrope,
+    goose,
     wool: at(0.65, wool),
     loaves: at(0.75, loaves),
     toys: at(0.6, toys),

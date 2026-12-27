@@ -190,7 +190,7 @@
           ]);
           return true;
         }
-        if (!up) api.toast(owners(id).some(r => whereIs(r, api) === 'asleep') ? W.asleep() : W.nobody());
+        if (!up) api.toast(owners(id).some(r => whereIs(r, api) === 'asleep') ? W.asleep(id) : W.nobody(id));
       }
       if (api.mapId() === town && q.unseen.length >= WARY) reckoning(api, q);
       return false;
