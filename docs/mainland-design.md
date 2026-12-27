@@ -4,9 +4,9 @@ Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
 (`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
 (`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`), Gimbaldry (`docs/gimbaldry-design.md`), the
-Greatspine (`docs/greatspine-design.md`), Wyrmreach (`docs/wyrmreach-design.md`) and the Free Ports
-(`docs/freeports-design.md`) are designed. The user gives the specifications country by country;
-each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
+Greatspine (`docs/greatspine-design.md`), Wyrmreach (`docs/wyrmreach-design.md`), the Free Ports
+(`docs/freeports-design.md`) and the Westmarch (`docs/westmarch-design.md`) are designed: **all twelve.** The user gave the specifications country by country;
+each country's sheet below sums it up. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
 
@@ -21,8 +21,8 @@ Velumbra's two new ones, Gimbaldry's two and Lowsong). All 63 get a walkable map
 
 | Size | Like | How it's made | Towns |
 |---|---|---|---|
-| **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 14 (13 maps: Narrowgate and Eastgate share one) |
-| **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 19 |
+| **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 13 (12 maps: Narrowgate and Eastgate share one) |
+| **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 20 |
 | **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 30 |
 
 The unnamed inns between towns stay as stops on the road, with no map of their own.
@@ -58,10 +58,7 @@ a little with the neighbour's. The art shows it.
 | **Gimbaldry** | toffee-brown carved wood on white stone, wide stone-weighted roofs, painted shutters, low storeys stacked up the slope | steep emerald terraces, a turquoise lake, waterfalls, firs, snow above |
 | **Wyrmreach** | tall square tower-houses banded in black and rose stone, flat tops for dragons to land on, steaming bath domes | rugged hills cut into farmed steps, black soil, vines and apricots, hot springs, a smoking volcano |
 | **The Free Ports** | plaster in every colour with pieces of ships built in: hulls for roofs, galleon sterns, figureheads for house numbers; a street of moored hulks for a bridge | white limestone, blue water, olives, goats, coves |
-| The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
-
-The first eleven are designed. **The Westmarch's row is a suggestion**, there to keep it apart from the others, and gives
-way to whatever the user says.
+| **The Westmarch** | houses that are nearly all roof: shaggy silver shingles down to the ground, bark-on trunks, mushroom stones; rat houses made of other people's doors | rainforest, moss, ferns, black peat water, black cliffs and big waves |
 
 **Border sheets, as the towns fall on the sketch:**
 
@@ -69,11 +66,11 @@ way to whatever the user says.
 |---|---|
 | Stillmark and the Dominion (the fens) | Wickmoor, Fenwick: **prompt written, sheet 60** |
 | Under the Greatspine, north side | Lakemere, Marchfield: **prompt written, sheet 61** |
-| Stillmark and the Westmarch | Elmbridge, Gulfhaven |
+| Stillmark and the Westmarch | Elmbridge, Gulfhaven: **prompt written, sheet 114** |
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
 | Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot: **prompt written, sheet 87** |
 | The Tuskholds, the Greatspine and Wyrmreach | Ashpass, Scalegate: **prompt written, sheet 104** |
-| Gimbaldry, the Westmarch and the Gravemarches | Greyford: **prompt written, sheet 93**; Rainford (waits for the Westmarch) |
+| Gimbaldry, the Westmarch and the Gravemarches | Greyford: **prompt written, sheet 93**; Rainford: **prompt written, sheet 114** |
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities and Capewatch: **prompt written, sheet 108** |
 
@@ -249,10 +246,12 @@ Short answers are fine, and anything skipped gets a suggestion.
 
 ### 12. The Westmarch
 
-- **Settled:** nothing but the weather: the wet, wooded west coast.
-- **Towns:** **Gulfhaven** (city, port), **Wavecrest** (town, port), **Mossgate** (small), **Rainford** (small, ford).
-- **Suggested:** clans, standing stones and wreckers; or the small independent orc country the user has mentioned.
-- **The user's spec:** _to come (wide open)_
+- **Towns:** **Gulfhaven** (town, port), **Wavecrest** (town, port), **Mossgate** (small), **Rainford** (small, ford). No city.
+- **The user's spec:** a lot of **ratmen** live here; **no big cities, only small towns**; **very backward**; **a magical
+  plague**, with a quest to **find a cure and then cure enough people** in the country.
+- **The design:** `docs/westmarch-design.md`: the Weathers (people come down with one of the eight elements, and the opposite
+  is the medicine), four towns that each have a quarter of the cure, the patient game and the pupils you teach, the ratmen's
+  Heap leaking into the wells, Zakkit, three endings, Oswin Sedge and his cloud. Art prompts are written.
 
 ## Building it
 
@@ -278,7 +277,7 @@ Westmarch.
 ## Questions for the end
 
 The user's call (December 2026): get the overall picture first, and answer everything together once all twelve countries
-are designed. New ones are added here as they come up.
+are designed. **They are now**, so this list is ready to go through.
 
 **The whole Mainland**
 1. **Highwatch:** the sketch has a main road from the Dominion to the Concord over Highwatch, but the deep dwarves'
@@ -359,6 +358,14 @@ are designed. New ones are added here as they come up.
 48. Build the Counting House first, as a Test-menu game? It needs no map and very little art.
 49. The trading house's money is kept mostly apart from your own purse. All right?
 50. Nerissa, and the enormous shy thing in the Inner Sea: is this where you'd like to meet her?
+
+**The Westmarch**
+51. A plague that gives people weather, half funny and half sad: right, or something darker?
+52. It comes from what the ratmen carried home out of Corvanthe. All right?
+53. Two in three of about nine hundred people, with pupils you've taught doing most of it: the right size of job?
+54. Zakkit's lightning is a case of the plague he never got over. Does that fit how you see him?
+55. Something from Corvanthe lies at the bottom of the ratmen's Heap. What is it? (See 27 and 32: three threads for the end of the whole game.)
+56. One ending makes ratmen three times as common everywhere, for good. Too mean?
 
 ## Settled names
 

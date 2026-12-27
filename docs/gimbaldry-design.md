@@ -50,7 +50,7 @@ bells everywhere.
 | Town | What creeps in |
 |---|---|
 | **Greyford** (the Gravemarches; its town) | on the far bank, painted shutters, a pulley and one bright green terrace that everybody looks at |
-| **Rainford** (the Westmarch; its town) | carved balconies on shingle houses, ferns in the flower boxes, a rope-basket over the river. Its sheet waits for the Westmarch |
+| **Rainford** (the Westmarch; its town) | carved balconies on shingle houses, ferns in the flower boxes, a rope-basket over the river (sheet 114) |
 | **Baymouth** (the sea) | the same houses with salt-bleached shutters, nets on the balconies, an enormous anchor nobody's strong enough to have brought |
 
 ## The usual

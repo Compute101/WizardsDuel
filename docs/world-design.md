@@ -147,8 +147,8 @@ watershed (north to the Narrows, the Wolf Sea and the inland **Salt Sea?**, sout
 crossed by two passes (the Deepgate on the western one); capitals sit on rivers, harbours and passes,
 and roads follow valleys and coasts; the west is wet and wooded, the north-east dry steppe, the Middle
 Sea coast scrub and olives, the Southlands' desert in the rain shadow of **the Sunwall?** (its Atlas).
-New on it: **Westholm?** (an island west of the home isle, its Ireland), **the Westmarch?** (the
-Mainland's rainy west coast, open), **the Free Ports?** (a peninsula into the Middle Sea, open), three
+New on it: **Westholm?** (an island west of the home isle, its Ireland), **the Westmarch** (the
+Mainland's rainy west coast; `docs/westmarch-design.md`), **the Free Ports?** (a peninsula into the Middle Sea, open), three
 peninsulas (Hierarchy, Free Ports, Wyrmreach), lakes at the Greatspine's feet, and a Nile-like river
 with a delta in the Southlands. Rivers named so far: the Hale? (Stillmark), the Brass? (the
 Dominion), the Holy River? (the Hierarchy), the Mourne? (the Gravemarches).
@@ -245,6 +245,7 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 | **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps); designed in `docs/concord-design.md` |
 | **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds; several proud dragons whom the people love, frightened of outsiders, with dangerous cults (the user's, December 2026; `docs/wyrmreach-design.md`) |
 | **The Free Ports** (the channel into the Inner Sea) | a trade league, and pirates: the same people | half of them officially drowned; a trading-house minigame with ships and crews (the user's, December 2026; `docs/freeports-design.md`) |
+| **The Westmarch** (the wet west coast) | nobody much | no cities, very backward, a great many ratmen, and a plague of private weather to cure (the user's, December 2026; `docs/westmarch-design.md`) |
 
 ### The Mainland's politics (the user's, November 2026)
 
