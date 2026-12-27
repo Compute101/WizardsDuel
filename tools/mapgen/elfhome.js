@@ -83,6 +83,15 @@ module.exports = function elfhome(rects) {
   path(10, 17, 11, 21);
   path(29, 17, 30, 21); // to the Talons' lodge and the Guild's workshop
   path(19, 17, 20, 23); // south to the Beast-speakers
+  // the six ways out into the wood itself (js/explore_wood.js), one a side of the hex; the West Road is its own
+  path(3, 0, 4, 17); // north-west, past the Elders
+  path(0, 16, 8, 17); // west
+  path(27, 0, 28, 9); // north-east, past the Seers
+  path(27, 8, 30, 9);
+  path(10, 21, 13, 22);
+  path(12, 21, 13, 27); // south-west, past the Talons
+  path(28, 21, 29, 27); // south-east, past the workshop
+  path(29, 25, 39, 26); // east
 
   // ── the heart of it ──
   m.place('efHeartTree', CX, CY + 20, { scale: 1.5, lore: 'heart' });
@@ -128,7 +137,13 @@ module.exports = function elfhome(rects) {
     [CX - 5 * T, 22 * T, 10 * T, 5 * T],
     [3 * T, 10 * T, 6 * T, 4 * T],
     [31 * T, 13 * T, 6 * T, 4 * T],
-    [22 * T, 14 * T, 18 * T, 5 * T]
+    [22 * T, 14 * T, 18 * T, 5 * T],
+    [2.5 * T, 0, 3 * T, 12 * T],
+    [0, 15.5 * T, 9 * T, 3 * T],
+    [26.5 * T, 0, 3 * T, 9 * T],
+    [11.5 * T, 22 * T, 3 * T, 6 * T],
+    [27.5 * T, 22 * T, 3 * T, 6 * T],
+    [28 * T, 24.5 * T, 12 * T, 3 * T]
   ].map(([x, y, w, h]) => ({ x, y, w, h }));
   m.blocks.push(...keep);
   m.edgeWoods(1100, T * 3.2, () => (m.r() < 0.92 ? 'tree' : 'deadtree'));
@@ -172,7 +187,26 @@ module.exports = function elfhome(rects) {
   m.safe = 1;
   m.noStroll = 1;
   m.music = 'audio/moriquende_theme.mp3';
-  m.spawns = { road: [37 * T, 16 * T + 40], centre: [CX + 120, CY + 220] };
+  m.spawns = {
+    road: [37 * T, 16 * T + 40],
+    centre: [CX + 120, CY + 220],
+    wood_e: [37 * T, 26 * T],
+    wood_ne: [28 * T, 2.6 * T],
+    wood_nw: [4 * T, 2.6 * T],
+    wood_w: [2.4 * T, 17 * T],
+    wood_sw: [13 * T, 25.6 * T],
+    wood_se: [29 * T, 25.6 * T]
+  };
   m.exits = [{ x: W - 48, y: 15 * T, w: 48, h: 4 * T, label: 'The West Road (Wrenford)', to: 'world' }];
+  // where each leads depends on the year you kept (ExploreWood.gates sets `to` as the map loads)
+  for (const [wood, x, y, w, h] of [
+    ['e', W - 48, 24.5 * T, 48, 3 * T],
+    ['ne', 26.5 * T, 0, 3 * T, 56],
+    ['nw', 2.5 * T, 0, 3 * T, 56],
+    ['w', 0, 15.5 * T, 48, 3 * T],
+    ['sw', 11.5 * T, H - 48, 3 * T, 48],
+    ['se', 27.5 * T, H - 48, 3 * T, 48]
+  ])
+    m.exits.push({ x, y, w, h, label: 'Into the wood', to: 'shut', wood });
   return m;
 };

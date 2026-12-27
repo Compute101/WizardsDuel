@@ -17,6 +17,7 @@
 // ═══════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
+  const dlg = Dialogue.book('lectures'); // the words: dialogue/lectures.md
 
   const T = 64;
   const GLYPHS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
@@ -246,7 +247,7 @@
     return (cache[src] = { img, src, name: src === ROOK ? 'Rook' : '', h: 1 });
   }
   // ═══ THE ROOM'S DECOR (always, not only in a lecture) ════════════════
-  let boardText = { title: 'Statute IV', sub: 'None in the street.', glyphs: null, shown: 999 };
+  let boardText = { title: 'Statute IV', sub: dlg('boardText.sub'), glyphs: null, shown: 999 };
   const dummy = { x: 0, y: 0, char: 0, burn: 0, wet: 0, frost: 0, lift: 0, spin: 0, hit: 0, glow: 0 };
   function resetDummy() {
     Object.assign(dummy, { char: 0, burn: 0, wet: 0, frost: 0, lift: 0, spin: 0, hit: 0, glow: 0 });
@@ -352,266 +353,236 @@
   const SCRIPTS = {
     fire: [
       ['walk', 'centre'],
-      ['say', 'Morning, all! Settle down, settle down. Front row empty again, I see. It always is.'],
-      ['mutter', 'I wonder why.'],
+      ['say', dlg('SCRIPTS.fire.morning-all-settle-down-settle')],
+      ['mutter', dlg('SCRIPTS.fire.i-wonder-why')],
       ['walk', 'board'],
-      ['board', 'ON FIRE', 'Dr I. Pyle', 'fire'],
-      ['say', 'Fire! The most honest of the elements. It wants one thing, and one thing only: more.'],
+      ['board', dlg('SCRIPTS.fire.on-fire'), dlg('SCRIPTS.fire.dr-i-pyle'), 'fire'],
+      ['say', dlg('SCRIPTS.fire.fire-the-most-honest-of')],
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['glyphs', 'fire'],
-      [
-        'say',
-        'Watch the hand, not the flame. The Bolt, the Peak, the Wheel, the Arch. Written before it is spoken.'
-      ],
+      ['say', dlg('SCRIPTS.fire.watch-the-hand-not-the')],
       ['fx', 'fireball', { charge: 3.4 }],
-      ['say', 'Feed it and it grows. Hold it and it grows. Throw it, quickly...'],
+      ['say', dlg('SCRIPTS.fire.feed-it-and-it-grows')],
       ['wait', 900],
       ['crowd', 'gasp'],
-      ['say', '...before it decides to grow on you.'],
-      ['mutter', 'My eyebrows!'],
+      ['say', dlg('SCRIPTS.fire.before-it-decides-to-grow')],
+      ['mutter', dlg('SCRIPTS.fire.my-eyebrows')],
       ['face', 'class'],
-      ['say', 'A strong strike leaves a scorch behind. That one will smoulder until lunch.'],
+      ['say', dlg('SCRIPTS.fire.a-strong-strike-leaves-a')],
       ['walk', 'centre'],
-      [
-        'say',
-        "Fire's opposite, across the wheel, is Water. And never, ever stand in front of the Water students in an exam."
-      ],
+      ['say', dlg('SCRIPTS.fire.fires-opposite-across-the-wheel')],
       ['crowd', 'laugh'],
-      ['partner', "See? The front row's for the brave. Or the eyebrowless."],
-      ['say', 'Right! Questions.']
+      ['partner', dlg('SCRIPTS.fire.see-the-front-rows-for')],
+      ['say', dlg('SCRIPTS.fire.right-questions')]
     ],
     water: [
       ['fx', 'drips'],
       ['walk', 'centre'],
-      ['mutter', "She's dripping on the stage again."],
-      ['say', 'Good morning. Today, Water.'],
-      ['board', 'ON WATER', 'Miss P. Wells', 'water'],
-      ['say', 'Water does not hit.'],
+      ['mutter', dlg('SCRIPTS.water.shes-dripping-on-the-stage')],
+      ['say', dlg('SCRIPTS.water.good-morning-today-water')],
+      ['board', dlg('SCRIPTS.water.on-water'), dlg('SCRIPTS.water.miss-p-wells'), 'water'],
+      ['say', dlg('SCRIPTS.water.water-does-not-hit')],
       ['wait', 500],
-      ['say', 'It arrives.'],
+      ['say', dlg('SCRIPTS.water.it-arrives')],
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['glyphs', 'water'],
-      ['say', 'The Well, the Knot, the Arch, the Spindle. Descent, flow, depths, tide.'],
+      ['say', dlg('SCRIPTS.water.the-well-the-knot-the')],
       ['fx', 'wave'],
       ['wait', 1700],
       ['crowd', 'gasp'],
-      ['mutter', 'I felt that from here.'],
-      ['say', 'And it soaks in. Anything a Water strike lands on is drenched.'],
+      ['mutter', dlg('SCRIPTS.water.i-felt-that-from-here')],
+      ['say', dlg('SCRIPTS.water.and-it-soaks-in-anything')],
       ['fx', 'spark'],
-      ['say', 'The next Lightning that finds it hits harder. Like so. And the next Fire is doused.'],
+      ['say', dlg('SCRIPTS.water.the-next-lightning-that-finds')],
       ['face', 'class'],
       ['walk', 'centre'],
-      ['say', "Water's opposite is Fire. Remember that when you choose your friends."],
-      ['partner', 'Note to self: sit next to the Water students. Far from the Fire ones.'],
-      ['say', 'Questions, please.']
+      ['say', dlg('SCRIPTS.water.waters-opposite-is-fire-remember')],
+      ['partner', dlg('SCRIPTS.water.note-to-self-sit-next')],
+      ['say', dlg('SCRIPTS.water.questions-please')]
     ],
     air: [
       ['fx', 'papers', { secs: 30 }],
       ['walk', 'centre'],
-      ['say', "Ah! Ah. You're here. Good. Don't mind the notes, they never stay put."],
-      ['mutter', 'Should we pick them up?'],
-      ['mutter', 'He never does.'],
-      ['board', 'ON AIR', 'Prof. H. Drift', 'air'],
-      [
-        'say',
-        'Air is the element of getting past. Past walls. Past guards. Past those who stand in the way.'
-      ],
+      ['say', dlg('SCRIPTS.air.ah-ah-youre-here-good')],
+      ['mutter', dlg('SCRIPTS.air.should-we-pick-them-up')],
+      ['mutter', dlg('SCRIPTS.air.he-never-does')],
+      ['board', dlg('SCRIPTS.air.on-air'), dlg('SCRIPTS.air.prof-h-drift'), 'air'],
+      ['say', dlg('SCRIPTS.air.air-is-the-element-of')],
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['glyphs', 'air'],
-      ['say', 'The Peak, the Bolt, the Star, the Spindle. Rising, gust, burst, axis.'],
+      ['say', dlg('SCRIPTS.air.the-peak-the-bolt-the')],
       ['fx', 'whirlwind'],
       ['wait', 700],
-      ['say', 'Up she goes!'],
+      ['say', dlg('SCRIPTS.air.up-she-goes')],
       ['crowd', 'gasp'],
       ['wait', 1400],
       ['face', 'class'],
-      [
-        'say',
-        'An Air strike gusts over the minions guarding a wizard, straight at the wizard. Very rude. Very useful.'
-      ],
+      ['say', dlg('SCRIPTS.air.an-air-strike-gusts-over')],
       ['walk', 'centre'],
-      ['say', 'Its opposite is Earth. Dr Barrow and I do not share a staircase.'],
+      ['say', dlg('SCRIPTS.air.its-opposite-is-earth-dr')],
       ['crowd', 'laugh'],
-      ['partner', 'I think half his notes are in the Physic Garden by now.'],
-      ['say', 'Questions! Quickly, before they blow away.']
+      ['partner', dlg('SCRIPTS.air.i-think-half-his-notes')],
+      ['say', dlg('SCRIPTS.air.questions-quickly-before-they-blow')]
     ],
     earth: [
       ['walk', 'centre'],
-      ['say', "Hands off the crates. I have asked twice. I shan't ask a third time."],
-      ['mutter', 'Who touched the crates?'],
-      ['board', 'ON EARTH', 'Dr A. Barrow', 'earth'],
-      [
-        'say',
-        'Earth. Before the Unweaving we taught it as a separate art, Physical, and the Collegium paid for that mistake.'
-      ],
+      ['say', dlg('SCRIPTS.earth.hands-off-the-crates-i')],
+      ['mutter', dlg('SCRIPTS.earth.who-touched-the-crates')],
+      ['board', dlg('SCRIPTS.earth.on-earth'), dlg('SCRIPTS.earth.dr-a-barrow'), 'earth'],
+      ['say', dlg('SCRIPTS.earth.earth-before-the-unweaving-we')],
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['glyphs', 'earth'],
-      ['say', 'The Peak, the Well, the Fork, the Wheel. Stone laid on stone.'],
+      ['say', dlg('SCRIPTS.earth.the-peak-the-well-the')],
       ['fx', 'boulder'],
       ['wait', 2300],
       ['crowd', 'gasp'],
       ['face', 'class'],
-      ['say', 'Hear me: Earth is magic. A ward stops it like any other strike.'],
-      ['say', "And a blow is not Earth. A fist is a fist. Don't confuse the two in the field."],
-      ['mutter', "Someone's going to confuse them."],
+      ['say', dlg('SCRIPTS.earth.hear-me-earth-is-magic')],
+      ['say', dlg('SCRIPTS.earth.and-a-blow-is-not')],
+      ['mutter', dlg('SCRIPTS.earth.someones-going-to-confuse-them')],
       ['walk', 'centre'],
-      ['say', 'Its opposite is Air, which goes over the top of everything. Typical.'],
-      ['partner', "I'd not want to be on the wrong end of Barrow. Or that rock."],
-      ['say', 'Questions.']
+      ['say', dlg('SCRIPTS.earth.its-opposite-is-air-which')],
+      ['partner', dlg('SCRIPTS.earth.id-not-want-to-be')],
+      ['say', dlg('SCRIPTS.earth.questions')]
     ],
     lightning: [
       ['fx', 'handSparks', { secs: 40 }],
       ['walk', 'centre', { fast: true }],
-      ['say', 'Lightning! The fastest working there is, and the greediest!'],
-      ['mutter', "His hair's doing it again."],
-      ['board', 'ON LIGHTNING', 'Dr E. Fulmer', 'lightning'],
+      ['say', dlg('SCRIPTS.lightning.lightning-the-fastest-working-there')],
+      ['mutter', dlg('SCRIPTS.lightning.his-hairs-doing-it-again')],
+      ['board', dlg('SCRIPTS.lightning.on-lightning'), dlg('SCRIPTS.lightning.dr-e-fulmer'), 'lightning'],
       ['walk', 'dummy', { fast: true }],
       ['face', 'dummy'],
       ['glyphs', 'lightning'],
-      ['say', 'The Fork, the Well, the Seal, the Star. Strike, descent, impact, burst!'],
+      ['say', dlg('SCRIPTS.lightning.the-fork-the-well-the')],
       ['fx', 'storm'],
       ['wait', 2600],
       ['crowd', 'gasp'],
       ['face', 'class'],
-      ['say', "It doesn't just hurt. It burns the mana out of whoever it strikes."],
-      ['say', 'A wizard with no mana is a wizard with a stick. A nice stick, perhaps. Still a stick.'],
+      ['say', dlg('SCRIPTS.lightning.it-doesnt-just-hurt-it')],
+      ['say', dlg('SCRIPTS.lightning.a-wizard-with-no-mana')],
       ['crowd', 'laugh'],
       ['walk', 'centre', { fast: true }],
-      ['say', 'Its opposite is Ice. Professor Rime and I are not permitted in the same corridor.'],
-      ['partner', 'I can smell my hair. Can you smell my hair?'],
-      ['say', 'Questions! Fire away! Not literally.']
+      ['say', dlg('SCRIPTS.lightning.its-opposite-is-ice-professor')],
+      ['partner', dlg('SCRIPTS.lightning.i-can-smell-my-hair')],
+      ['say', dlg('SCRIPTS.lightning.questions-fire-away-not-literally')]
     ],
     ice: [
       ['walk', 'centre', { slow: true }],
       ['fx', 'frostFront'],
-      ['mutter', "My ink's frozen."],
-      ['board', 'ON ICE', 'Prof. I. Rime', 'ice'],
-      ['say', 'Ice is patience made solid.'],
+      ['mutter', dlg('SCRIPTS.ice.my-inks-frozen')],
+      ['board', dlg('SCRIPTS.ice.on-ice'), dlg('SCRIPTS.ice.prof-i-rime'), 'ice'],
+      ['say', dlg('SCRIPTS.ice.ice-is-patience-made-solid')],
       ['walk', 'dummy', { slow: true }],
       ['face', 'dummy'],
       ['glyphs', 'ice'],
-      ['say', 'The Eye, the Spindle, the Moon, the Knot. Crystal, axis, frost, the eternal.'],
+      ['say', dlg('SCRIPTS.ice.the-eye-the-spindle-the')],
       ['fx', 'snowflake'],
-      ['say', 'Watch it form. Do not rush it. Rushing is for the Fire students.'],
+      ['say', dlg('SCRIPTS.ice.watch-it-form-do-not')],
       ['wait', 1500],
       ['crowd', 'gasp'],
       ['face', 'class'],
-      [
-        'say',
-        'A strong Ice strike leaves frostbite in the wound. It will slow them down long after you have stopped.'
-      ],
-      ['say', 'Its opposite is Lightning, which is impatient, and therefore loses.'],
-      ['say', 'Questions?'],
+      ['say', dlg('SCRIPTS.ice.a-strong-ice-strike-leaves')],
+      ['say', dlg('SCRIPTS.ice.its-opposite-is-lightning-which')],
+      ['say', dlg('SCRIPTS.ice.questions')],
       ['wait', 900],
-      ['mutter', '...no.'],
-      ['partner', 'I can see my breath. In a lecture.'],
-      ['say', 'Then I shall ask them.']
+      ['mutter', dlg('SCRIPTS.ice.no')],
+      ['partner', dlg('SCRIPTS.ice.i-can-see-my-breath')],
+      ['say', dlg('SCRIPTS.ice.then-i-shall-ask-them')]
     ],
     arcane: [
       ['walk', 'centre'],
       ['fx', 'runes', { secs: 9 }],
-      [
-        'say',
-        'The Arcane is the element beneath the other elements. See Collegium Lectures, volume four. Sadly lost.'
-      ],
-      ['board', 'ON THE ARCANE', 'Dr O. Nightingale', 'arcane'],
-      ['say', 'It shares a glyph with each of them. See your primer, pages one to four.'],
+      ['say', dlg('SCRIPTS.arcane.the-arcane-is-the-element')],
+      ['board', dlg('SCRIPTS.arcane.on-the-arcane'), dlg('SCRIPTS.arcane.dr-o-nightingale'), 'arcane'],
+      ['say', dlg('SCRIPTS.arcane.it-shares-a-glyph-with')],
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['glyphs', 'arcane'],
-      ['say', 'The Arch, the Knot, the Fork, the Eye. Cosmos, eternity, spirit, the hidden.'],
+      ['say', dlg('SCRIPTS.arcane.the-arch-the-knot-the')],
       ['fx', 'orbs'],
       ['wait', 2000],
       ['crowd', 'gasp'],
       ['face', 'class'],
-      [
-        'say',
-        "A strong Arcane strike unweaves its target's enchantments. Footnote one: very annoying for them."
-      ],
+      ['say', dlg('SCRIPTS.arcane.a-strong-arcane-strike-unweaves')],
       ['walk', 'centre'],
-      ['say', 'Its opposite is the Dark. Footnote two: Dr Crowe would like a word about that.'],
-      ['mutter', 'How do you say a footnote out loud?'],
-      ['partner', 'I\'ve written "footnote" eleven times. I\'ve no idea what any of them are.'],
-      ['say', 'Questions. With references, please.']
+      ['say', dlg('SCRIPTS.arcane.its-opposite-is-the-dark')],
+      ['mutter', dlg('SCRIPTS.arcane.how-do-you-say-a')],
+      ['partner', dlg('SCRIPTS.arcane.ive-written-footnote-eleven-times')],
+      ['say', dlg('SCRIPTS.arcane.questions-with-references-please')]
     ],
     dark: [
       ['dim', 0.95],
       ['wait', 1400],
-      ['mutter', 'Who put the lamps out?'],
+      ['mutter', dlg('SCRIPTS.dark.who-put-the-lamps-out')],
       ['wait', 600],
-      [
-        'say',
-        'I am the only Fellow of this University who went into Corvanthe after the Unweaving, and came back out.'
-      ],
+      ['say', dlg('SCRIPTS.dark.i-am-the-only-fellow')],
       ['face', 'dummy'],
       ['glyphs', 'dark'],
       ['fx', 'ritual'],
       ['wait', 2900],
-      ['say', 'The Dark is not evil. It is the element of endings, and everything ends.'],
-      ['say', 'A strong Dark strike leaves dread behind it.'],
+      ['say', dlg('SCRIPTS.dark.the-dark-is-not-evil')],
+      ['say', dlg('SCRIPTS.dark.a-strong-dark-strike-leaves')],
       ['dim', 0.3],
-      ['board', 'ON THE DARK', 'Dr L. Crowe', 'dark'],
+      ['board', dlg('SCRIPTS.dark.on-the-dark'), dlg('SCRIPTS.dark.dr-l-crowe'), 'dark'],
       ['crowd', 'shiver'],
-      ['mutter', "She hasn't moved. She hasn't moved at all."],
+      ['mutter', dlg('SCRIPTS.dark.she-hasnt-moved-she-hasnt')],
       ['face', 'class'],
-      ['say', 'Its opposite is the Arcane, which believes everything can be footnoted. It cannot.'],
-      ['partner', "I'm sleeping with a candle lit tonight."],
-      ['say', 'Questions.']
+      ['say', dlg('SCRIPTS.dark.its-opposite-is-the-arcane')],
+      ['partner', dlg('SCRIPTS.dark.im-sleeping-with-a-candle')],
+      ['say', dlg('SCRIPTS.dark.questions')]
     ],
     wards: [
       ['walk', 'centre', { slow: true }],
-      ['board', 'ON WARDS', 'Prof. I. Rime', null],
-      ['say', 'Today: walls.'],
+      ['board', dlg('SCRIPTS.wards.on-wards'), dlg('SCRIPTS.wards.prof-i-rime'), null],
+      ['say', dlg('SCRIPTS.wards.today-walls')],
       ['glyphs', 'ice'],
       ['fx', 'ward', { on: 'lect', elem: 'ice', secs: 24 }],
       ['wait', 800],
       ['crowd', 'gasp'],
-      [
-        'say',
-        'A ward stops magic. It does not stop a fist, a blade or a bite. For those you want Steelhide, and the Master of the Schools.'
-      ],
-      ['say', 'Mr Rook. A spark, if you would. At me.'],
-      ['ask', '...At you, Professor?'],
-      ['say', 'At me.'],
+      ['say', dlg('SCRIPTS.wards.a-ward-stops-magic-it')],
+      ['say', dlg('SCRIPTS.wards.mr-rook-a-spark-if')],
+      ['ask', dlg('SCRIPTS.wards.at-you-professor')],
+      ['say', dlg('SCRIPTS.wards.at-me')],
       ['fx', 'studentBolt'],
       ['wait', 1500],
-      ['mutter', "It didn't even scratch it."],
-      ['say', 'Resisted. A ward resists every element but one: its opposite, across the wheel, unravels it.'],
+      ['mutter', dlg('SCRIPTS.wards.it-didnt-even-scratch-it')],
+      ['say', dlg('SCRIPTS.wards.resisted-a-ward-resists-every')],
       ['fx', 'seal'],
-      ['say', 'A sealed ward does not wear, and a dispel must break the seal before it can touch the ward.'],
-      ['say', 'So. Build your walls in an element your foe cannot cast.'],
-      ['partner', "Rook's gone pink. He's been wanting to hit her with something all year."],
-      ['say', 'Questions.']
+      ['say', dlg('SCRIPTS.wards.a-sealed-ward-does-not')],
+      ['say', dlg('SCRIPTS.wards.so-build-your-walls-in')],
+      ['partner', dlg('SCRIPTS.wards.rooks-gone-pink-hes-been')],
+      ['say', dlg('SCRIPTS.wards.questions')]
     ],
     unmaking: [
       ['walk', 'dummy'],
       ['face', 'dummy'],
       ['fx', 'ward', { on: 'dummy', elem: 'arcane', secs: 9 }],
       ['wait', 900],
-      ['say', 'Unmaking. See Statutes, three: no working that cannot be undone.'],
-      ['board', 'ON UNMAKING', 'Dr O. Nightingale', 'dispel'],
+      ['say', dlg('SCRIPTS.unmaking.unmaking-see-statutes-three-no')],
+      ['board', dlg('SCRIPTS.unmaking.on-unmaking'), dlg('SCRIPTS.unmaking.dr-o-nightingale'), 'dispel'],
       ['glyphs', 'dispel'],
       ['fx', 'unravel'],
       ['wait', 2300],
       ['crowd', 'gasp'],
       ['face', 'class'],
-      ['say', "A dispel breaks wards. Twice as hard if it is the ward's opposite element."],
-      ['say', 'With no ward to break, it strips an enchantment instead.'],
+      ['say', dlg('SCRIPTS.unmaking.a-dispel-breaks-wards-twice')],
+      ['say', dlg('SCRIPTS.unmaking.with-no-ward-to-break')],
       ['walk', 'centre'],
-      ['say', "And one may unmake one's own curses. That is called Cleanse."],
-      ['say', 'Footnote: the Dispel glyphs are in the Library. Footnote two: you will need them.'],
-      ['partner', "Footnote three: I'm starving."],
-      ['say', 'Questions.']
+      ['say', dlg('SCRIPTS.unmaking.and-one-may-unmake-ones')],
+      ['say', dlg('SCRIPTS.unmaking.footnote-the-dispel-glyphs-are')],
+      ['partner', dlg('SCRIPTS.unmaking.footnote-three-im-starving')],
+      ['say', dlg('SCRIPTS.unmaking.questions')]
     ]
   };
   const AT_SPOT = ['face', 'glyphs', 'fx', 'board', 'walk'];
-  const STUDENT_GASP = ['Whoa!', 'Ooh.', 'Did you see that?', 'Saints!', 'Blimey.'];
+  const STUDENT_GASP = ['Whoa!', 'Ooh.', dlg('STUDENT_GASP.did-you-see-that'), 'Saints!', 'Blimey.'];
   const STUDENT_LAUGH = ['Ha!', 'Hah.', '*snort*'];
-  const STUDENT_SHIVER = ['Brr.', "I don't like this.", '...'];
+  const STUDENT_SHIVER = ['Brr.', dlg('STUDENT_SHIVER.i-dont-like-this'), '...'];
 
   let S = null; // the lecture running
   function play(api, id, L, opts) {
@@ -2446,7 +2417,7 @@
         ctx.fillStyle = '#c9a84c';
         ctx.font = `${16 * k}px Cinzel, serif`;
         ctx.textAlign = 'center';
-        ctx.fillText('The students file in…', v.x + v.w / 2, v.y + v.h / 2);
+        ctx.fillText(dlg('drawOver.the-students-file-in'), v.x + v.w / 2, v.y + v.h / 2);
         ctx.restore();
       }
     }

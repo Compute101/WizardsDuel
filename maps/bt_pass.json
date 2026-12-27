@@ -370,9 +370,49 @@
    "A Crystal Seam",
    "Earth-quintessence grown through the rock, glowing faintly."
   ],
+  "mast": [
+   "A Mast",
+   "Thick as a man, and the only cover on the deck."
+  ],
+  "helm": [
+   "The Wheel",
+   "Lashed. Nobody is steering anything until this is settled."
+  ],
   "cargo": [
    "Cargo",
    "Lashed down, mostly. The Kittiwake’s hold was full when you sailed."
+  ],
+  "ring": [
+   "The Ring",
+   "A spiral and a ring painted in red ochre on the mud. Whoever leaves the ring standing has won."
+  ],
+  "stands": [
+   "The Stands",
+   "Every Xangar in the Mire is up there tonight, and most of them are shouting advice."
+  ],
+  "pitgate": [
+   "The Champion's Gate",
+   "Barred. Only the Red Tusk and his warband come out this way."
+  ],
+  "stakes": [
+   "The Stake Wall",
+   "Sharpened stakes, lashed tight. Nobody leaves the pit until the bout is done."
+  ],
+  "brazier": [
+   "A Brazier",
+   "Bog-oak and pitch. It hisses in the drizzle."
+  ],
+  "gong": [
+   "The Pit Gong",
+   "Struck once to start a bout. Someone has just struck it."
+  ],
+  "rack": [
+   "The Weapon Rack",
+   "Spears, axes, nets with iron weights. None of them are blunted."
+  ],
+  "bones": [
+   "A Heap of Trophies",
+   "Skulls, a split shield, the jawbone of something large. The Xangar keep score."
   ]
  },
  "spawns": {

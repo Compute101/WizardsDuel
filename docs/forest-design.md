@@ -36,8 +36,10 @@ at risk.
 - **Place:** far west of Wrenford, off the left edge of today's world map (`maps/world.json`
   would grow west, or the wood gets its own inset map). A road from Wrenford to the forest's
   edge, then only elven paths.
-- **Lore hook:** the Unweaving drove the nomad orc tribes west out of the lands around Corvanthe.
-  This year they reach the wood. Sylvara has kept the balance for centuries with only a few
+- **Lore hook:** roving orc bands from the Harrow (the orc-plagued lowlands between Wrenford and
+  the mountains, `docs/world-design.md`) come west for the wood's game and timber; harried, they go
+  back east to it. (They used to be driven west from round Corvanthe by the Unweaving, which the
+  user found didn't make sense; changed December 2026.) This year they reach the wood. Sylvara has kept the balance for centuries with only a few
   wardens, but she can't hold back a migration.
 - **How you get there:** someone at the University with a connection to Sylvara (Mother Agathe
   the herbwife, who trades with Elfhome's healers) passes on her plea for a wizard; you walk there on

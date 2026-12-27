@@ -359,3 +359,22 @@ console.log(
 );
 console.log('log tail:');
 S.log.slice(-14).forEach(l => console.log('  d' + (Math.floor(l.t / M.DAY) + 1), l.msg));
+// --canon <file>: write the finished hold's canon snapshot (what js/delve_map.js builds the walkable Delve from)
+const ci = process.argv.indexOf('--canon');
+if (ci > 0) {
+  const c = M.canon(S),
+    txt = JSON.stringify(c);
+  require('fs').writeFileSync(process.argv[ci + 1], txt);
+  console.log(
+    'canon',
+    Object.keys(c.tiles).length,
+    'tiles,',
+    c.rooms.length,
+    'rooms,',
+    (txt.length / 1024).toFixed(1),
+    'KB',
+    '(the live save',
+    (JSON.stringify(S).length / 1024).toFixed(1),
+    'KB)'
+  );
+}

@@ -268,6 +268,7 @@
     "sprite": "sprites/aurelia.png",
     "arena": "library",
     "col": "#ffcc44",
+    "mageSight": 0.7,
     "rivals": {
       "nyxara": "The light will fill your void."
     },
@@ -1392,6 +1393,19 @@
       "Every spell you cast was mine to exploit. You were generous."
     ],
     "hp": 38,
+    "compGrow": 0.5,
+    "compSkin": {
+      "id": "timberhide",
+      "name": "Timberhide",
+      "share": "self",
+      "guards": true,
+      "icon": "🪵",
+      "cost": 3,
+      "soak": 10,
+      "col": "#7a5a34",
+      "alpha": 0.5,
+      "shine": 0.2
+    },
     "dmgMult": 1.0,
     "bodyguards": {
       "count": 2,
@@ -1399,6 +1413,10 @@
       "icon": "💂",
       "soak": 3,
       "dmg": 1
+    },
+    "compGuards": {
+      "soak": 24,
+      "dmg": 3
     },
     "loadout": {
       "arcaneweave": "fire",
@@ -1410,8 +1428,8 @@
     "compSpells": [
       {
         "id": "control",
-        "name": "Control",
-        "icon": "🎭",
+        "name": "Siren's Song",
+        "icon": "🎶",
         "el": {
           "cat": "dispel",
           "kind": "curse",
@@ -1422,7 +1440,24 @@
             "type": "control",
             "rounds": 2
           },
-          "desc": "Take a foe's will for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them"
+          "desc": "Sing a foe's will away for its next turn: inner ring, it stands idle; middle, it turns on its own side; outer, it turns its best spell on them. Wizards and Echoes may see through it"
+        }
+      },
+      {
+        "id": "veil",
+        "name": "Siren's Veil",
+        "icon": "🌊",
+        "el": {
+          "cat": "protect",
+          "kind": "buff",
+          "elem": "water",
+          "cost": 2,
+          "tier": 2,
+          "flatCost": true,
+          "effect": {
+            "type": "veil"
+          },
+          "desc": "A siren's veil of sea-glamour and seeming, her answer to a hide: while anyone else on her side can be aimed at, foes look past her. Wizards and Echoes may see through it. Lasts until dispelled; one strength whichever ring"
         }
       }
     ],

@@ -272,7 +272,10 @@
     $('mn-help').onclick = help;
     $('mn-new').onclick = () =>
       modal(
-        `<h3>A new Delve?</h3><p>This one will be lost.</p>
+        (window.__mineCtx && window.__mineCtx.canon && window.__mineCtx.canon()
+          ? `<h3>Durin's next seam?</h3><p>This dig will be lost. Your finished hold stays as it is, and you can still walk it.</p>`
+          : `<h3>A new Delve?</h3><p>This one will be lost.</p>`) +
+          `
     <div class="mn-row"><button class="mn-btn" id="mn-yes">Start again</button><button class="mn-btn" id="mn-no">Keep digging</button></div>`,
         () => {
           $('mn-yes').onclick = () => {
@@ -1596,7 +1599,7 @@
   // your wizard's HP carries between the Delve's fights and mends over a day
   function wizHp(key) {
     if (ctx) return Math.round(ctx.hp());
-    const max = CHAR_DEFS[key].hp;
+    const max = window.mainWizHp ? window.mainWizHp(CHAR_DEFS[key].hp) : CHAR_DEFS[key].hp; // the main game's wizard HP
     const w = S.wiz && S.wiz.key === key ? S.wiz : { key, hp: max, at: S.t };
     return Math.min(max, Math.round(w.hp + (max * (S.t - w.at)) / M.LEAD.mend));
   }
@@ -1630,7 +1633,7 @@
     }<label class="mn-note"${ctx ? ' hidden' : ''}>Your wizard: <select id="mn-lead-wiz-pick">${roster
       .map(
         k =>
-          `<option value="${k}"${k === wk ? ' selected' : ''}>${CHAR_DEFS[k].name} (${wizHp(k)} / ${CHAR_DEFS[k].hp} HP)</option>`
+          `<option value="${k}"${k === wk ? ' selected' : ''}>${CHAR_DEFS[k].name} (${wizHp(k)} / ${window.mainWizHp ? window.mainWizHp(CHAR_DEFS[k].hp) : CHAR_DEFS[k].hp} HP)</option>`
       )
       .join('')}</select></label>
     <div class="mn-row"><button class="mn-btn" id="mn-lead-go" type="button">⚔ Lead it yourself</button><button class="mn-btn" id="mn-lead-no" type="button">Let it play out</button></div>
@@ -1707,7 +1710,11 @@
       },
       onEnd: (won, low, allyHp, info) => {
         leading = false;
-        const max = ctx ? ctx.maxHp() : CHAR_DEFS[wk].hp,
+        const max = ctx
+            ? ctx.maxHp()
+            : window.mainWizHp
+              ? window.mainWizHp(CHAR_DEFS[wk].hp)
+              : CHAR_DEFS[wk].hp,
           after = won ? Math.max(1, info.hpEnd) : Math.round(max * M.LEAD.woundAfter);
         // from Explore: one HP pool with the rest of the game; else the Delve keeps its own
         if (ctx) ctx.setHp(after);

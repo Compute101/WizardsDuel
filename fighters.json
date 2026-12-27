@@ -736,6 +736,7 @@
     "name": "TALONS",
     "title": "Wardens of Elfhome",
     "fighter": true,
+    "mageSight": 0.25,
     "trait": "ranged",
     "explore": true,
     "sprite": "sprites/forest/elf_talon.png",
@@ -1099,6 +1100,7 @@
     "name": "STILLMARK CAPTAIN",
     "title": "Captain of the Hale",
     "fighter": true,
+    "mageSight": 0.3,
     "trait": "shieldwall",
     "explore": true,
     "front": true,
@@ -1228,6 +1230,7 @@
   },
   "prefect": {
     "fighter": true,
+    "mageSight": 0.3,
     "explore": true,
     "front": true,
     "spells": [],
@@ -1342,5 +1345,101 @@
       "*growls low*"
     ],
     "desc": "A Smoke from Anvilmoot's stable, lent by the riders: quick, loyal and hard to shift. Its grapple goes through a guard."
+  },
+  "xg_brawler": {
+    "fighter": true,
+    "explore": true,
+    "pit": true,
+    "arena": "arena",
+    "name": "XANGAR BRAWLER",
+    "title": "Pit-Brawler of the Xangar",
+    "trait": "brute",
+    "sprite": "sprites/arena/xg_brawler.png",
+    "spriteHeight": 1,
+    "col": "#a04030",
+    "hp": 36,
+    "phys": {
+      "atk": 6
+    },
+    "taunts": [
+      "Fists up, little mage!",
+      "Ha! Again!",
+      "A good fight!"
+    ],
+    "desc": "A Xangar pit-brawler, all scars and red war-paint, with iron-studded wraps on his fists. Brute: his Grapple lands in full, guard or no guard.",
+    "spells": [],
+    "face": "portraits/small/xg_brawler.jpg"
+  },
+  "xg_berserker": {
+    "fighter": true,
+    "explore": true,
+    "pit": true,
+    "arena": "arena",
+    "name": "XANGAR BERSERKER",
+    "title": "Blood-Berserker of the Xangar",
+    "trait": "brute",
+    "sprite": "sprites/arena/xg_berserker.png",
+    "spriteHeight": 1.05,
+    "col": "#b8322a",
+    "hp": 40,
+    "phys": {
+      "atk": 7
+    },
+    "taunts": [
+      "Blood for the pit!",
+      "HAHAHA!",
+      "Is that all?"
+    ],
+    "desc": "A Xangar berserker in mismatched trophy armour with an axe in each hand, roaring with joy. Brute: her Grapple lands in full, guard or no guard.",
+    "spells": [],
+    "face": "portraits/small/xg_berserker.jpg"
+  },
+  "xg_gladiator": {
+    "fighter": true,
+    "explore": true,
+    "pit": true,
+    "arena": "arena",
+    "name": "XANGAR PIT-WARRIOR",
+    "title": "Net and Trident",
+    "trait": "reach",
+    "sprite": "sprites/arena/xg_gladiator.png",
+    "spriteHeight": 1.05,
+    "col": "#8a3a2a",
+    "hp": 36,
+    "phys": {
+      "atk": 6
+    },
+    "taunts": [
+      "Into the net!",
+      "Stay still, mage.",
+      "The crowd wants blood."
+    ],
+    "desc": "A Xangar pit-warrior with a weighted net and an iron trident. Long Reach: a Grapple at him fails.",
+    "spells": [],
+    "face": "portraits/small/xg_gladiator.jpg"
+  },
+  "xg_champion": {
+    "fighter": true,
+    "explore": true,
+    "pit": true,
+    "arena": "arena",
+    "name": "HAXX'RIKK'XARR",
+    "title": "The Red Tusk, Champion of the Pit",
+    "trait": "brute",
+    "sprite": "sprites/arena/xg_champion.png",
+    "spriteHeight": 1.2,
+    "col": "#c0302a",
+    "hp": 64,
+    "phys": {
+      "atk": 8
+    },
+    "taunts": [
+      "Now THIS is a fight!",
+      "Good! Hit me again!",
+      "You'll drink with me after."
+    ],
+    "desc": "Champion of the Xangar pit, in trophy armour from every champion he has beaten, a notched great cleaver-axe on his shoulder. Brute: his Grapple lands in full, guard or no guard.",
+    "spells": [],
+    "face": "portraits/small/xg_champion.jpg"
   }
 }

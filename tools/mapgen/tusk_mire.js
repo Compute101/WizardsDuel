@@ -120,5 +120,6 @@ module.exports = function tuskMire(rects) {
   m.haze = '45,36,28,0.3';
   m.spawns = { camp: [3 * T, 18 * T], trench: [8 * T, 18 * T], line: [42 * T, 18 * T] };
   m.exits = [];
+  m.music = 'audio/front_lines/tusk.mp3'; // the act's theme: python3 tools/music/front_lines.py tusk
   return m;
 };

@@ -1575,6 +1575,9 @@ button:focus:not(:focus-visible) {
   color: rgba(201, 168, 76, 0.75);
   box-shadow: none;
 }
+.btn.btn-test[hidden] {
+  display: none;
+}
 .btn.btn-test[aria-expanded='true'] {
   border-color: #c9a84c;
   color: #f0cc6a;
@@ -6349,7 +6352,7 @@ body.fb-on #puzzle-screen.active {
 }
 #explore-screen .iv {
   display: grid;
-  grid-template-columns: 1fr 92px;
+  grid-template-columns: 1fr 76px;
   grid-template-areas: 'who party';
   gap: 10px;
   color: #3b2a18;
@@ -6358,7 +6361,7 @@ body.fb-on #puzzle-screen.active {
   grid-area: party;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 #explore-screen .iv-p {
   background: none;
@@ -6372,8 +6375,9 @@ body.fb-on #puzzle-screen.active {
   cursor: pointer;
 }
 #explore-screen .iv-p img {
-  width: 80px;
-  height: 80px;
+  /* small enough that a party of six stands in one column beside the figure */
+  width: 64px;
+  height: 64px;
   object-fit: cover;
   object-position: 50% 8%;
   border: 3px solid #6b4c27;
@@ -6490,6 +6494,30 @@ body.fb-on #puzzle-screen.active {
   border-radius: 9px;
   background: #7a5a1e;
   color: #f4e3b5;
+}
+#explore-screen .iv-spells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+#explore-screen .iv-spells span {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: rgba(60, 40, 18, 0.55);
+  border: 1px solid #6a4a22;
+  color: #f4e3b5;
+}
+#explore-screen .iv-spells i {
+  font-style: normal;
+  color: #e8c25a;
+  letter-spacing: 1px;
+}
+#explore-screen .iv-dress {
+  font-size: 11px;
+  padding: 2px 9px;
+  min-height: 0;
 }
 #explore-screen .iv-doll {
   display: grid;
@@ -6684,17 +6712,33 @@ body.fb-on #puzzle-screen.active {
     grid-template-columns: 1fr;
     grid-template-areas: 'party' 'who' 'pack';
   }
+  /* a party of six shares the row: each face shrinks to fit rather than scrolling off the edge */
   #explore-screen .iv-party {
     flex-direction: row;
-    overflow-x: auto;
+    gap: 4px;
+  }
+  #explore-screen .iv-p {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #explore-screen .iv-p span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   #explore-screen .iv-p img {
-    width: 54px;
-    height: 54px;
+    width: 100%;
+    max-width: 54px;
+    height: auto;
+    aspect-ratio: 1;
   }
   #explore-screen .iv-none {
-    width: 54px;
-    height: 54px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 54px;
+    height: auto;
+    aspect-ratio: 1;
     font-size: 9px;
   }
   #explore-screen .iv-doll {
@@ -6805,4 +6849,329 @@ body.fb-on #puzzle-screen.active {
   display: block;
   color: #6b4c27;
   font-style: italic;
+}
+
+/* a cutscene on the map (js/explore_cutscene.js): the top bar and the chips step aside for the letterbox */
+#explore-screen.ex-cut .ex-top,
+#explore-screen.ex-cut .ex-tired,
+#explore-screen.ex-cut .ex-act,
+#explore-screen.ex-cut .ex-look,
+#explore-screen.ex-cut #ex-mini,
+#explore-screen.ex-cut .ex-potchip,
+#explore-screen.ex-cut .ex-toast {
+  visibility: hidden;
+}
+
+/* ── The Arena: test builder (js/arena.js) ── */
+#arena-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 30%, #3a1410 0%, #120807 75%);
+  color: #f1dcc0;
+  font-family: inherit;
+}
+#arena-overlay.on {
+  display: block;
+}
+#arena-overlay .ar-box {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 14px 40px;
+}
+#arena-overlay .ar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#arena-overlay h2 {
+  margin: 4px 0;
+  color: #e8a23a;
+  letter-spacing: 1px;
+}
+#arena-overlay h2 small,
+#arena-overlay h3 small {
+  font-size: 12px;
+  color: #b08868;
+  font-weight: normal;
+}
+#arena-overlay h3 {
+  margin: 4px 0 8px;
+  color: #e0b070;
+  font-size: 15px;
+}
+#arena-overlay button,
+#arena-overlay select,
+#arena-overlay input {
+  background: #2a120e;
+  color: #f1dcc0;
+  border: 1px solid #8a3a2a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 14px;
+}
+#arena-overlay button {
+  cursor: pointer;
+}
+#arena-overlay button:hover {
+  background: #4a1c14;
+}
+#arena-overlay .ar-x {
+  font-size: 18px;
+}
+#arena-overlay .ar-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+#arena-overlay .ar-sides {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+#arena-overlay .ar-side {
+  flex: 1 1 300px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #5a2418;
+  border-radius: 8px;
+  padding: 8px;
+}
+#arena-overlay .ar-vs {
+  align-self: center;
+  font-size: 22px;
+  color: #c0302a;
+  font-weight: bold;
+}
+#arena-overlay .ar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#arena-overlay .ar-row img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #8a3a2a;
+  object-fit: cover;
+}
+#arena-overlay .ar-nm {
+  flex: 1;
+}
+#arena-overlay .ar-wiz {
+  font-size: 12px;
+  color: #b08868;
+}
+#arena-overlay .ar-side > select {
+  width: 100%;
+}
+#arena-overlay .ar-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0 6px;
+}
+#arena-overlay .ar-ctl input {
+  width: 70px;
+}
+#arena-overlay .ar-go {
+  background: #6a1e14;
+  border-color: #e8a23a;
+  font-weight: bold;
+}
+#arena-overlay .ar-msg {
+  min-height: 20px;
+  color: #ff8a70;
+  font-size: 14px;
+}
+#arena-overlay .ar-msg.ok {
+  color: #f0c060;
+}
+#arena-overlay .ar-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#arena-overlay .ar-ledger td,
+#arena-overlay .ar-ledger th {
+  border-bottom: 1px solid #3a1810;
+  padding: 4px 6px;
+  text-align: left;
+}
+#arena-overlay .ar-ledger tr.ar-now td {
+  color: #f0c060;
+}
+#arena-overlay .ar-empty {
+  color: #b08868;
+}
+/* The Arena's Pit (step 2): betting and the respect ladder */
+#arena-overlay .ar-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+#arena-overlay .ar-tab.on {
+  background: #6a1e14;
+  border-color: #e8a23a;
+  font-weight: bold;
+}
+#arena-overlay .ar-pitbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #5a2a1a;
+  border-radius: 8px;
+}
+#arena-overlay #ar-pitmsg {
+  margin: 8px 2px;
+  min-height: 22px;
+}
+#arena-overlay .ar-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  #arena-overlay .ar-cols {
+    grid-template-columns: 1fr;
+  }
+}
+#arena-overlay .ar-rung,
+#arena-overlay .ar-bout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid #4a2416;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#arena-overlay .ar-rung.won {
+  border-color: #7a6a30;
+}
+#arena-overlay .ar-rung.next {
+  border-color: #e8a23a;
+  box-shadow: 0 0 8px rgba(232, 162, 58, 0.35);
+}
+#arena-overlay .ar-rung i {
+  color: #d8b890;
+  font-size: 13px;
+}
+#arena-overlay .ar-bout {
+  flex-direction: column;
+  align-items: stretch;
+}
+#arena-overlay .ar-bact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+#arena-overlay .ar-stakes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  margin-right: 8px;
+  font-size: 13px;
+}
+#arena-overlay .ar-stakes button {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+#arena-overlay button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#arena-overlay .ar-odds {
+  color: #f0c060;
+  font-size: 12px;
+}
+#arena-overlay .ar-bet {
+  color: #9fe07a;
+  font-size: 12px;
+}
+#arena-overlay .ar-vs2 {
+  color: #b08868;
+  margin: 0 4px;
+}
+#arena-overlay .ar-done {
+  color: #f0c060;
+  font-weight: bold;
+}
+#arena-overlay .ar-locked {
+  opacity: 0.6;
+}
+#arena-overlay .ar-rec {
+  color: #b08868;
+  font-size: 12px;
+}
+#arena-overlay .ar-npc {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #a04030;
+  vertical-align: middle;
+  margin-right: 8px;
+  object-fit: cover;
+}
+
+/* the dialogue files wouldn't load (js/dialogue.js): over everything, the splash too */
+.dialogue-failed {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 100000;
+}
+
+/* the Moriquende's own hex map, on 🗺 while you walk the wood (js/explore_wood.js) */
+#explore-screen #ex-woodmap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: rgba(6, 12, 8, 0.96);
+}
+#explore-screen #ex-woodmap .ewm-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+#explore-screen #ex-woodmap .ewm-title {
+  flex: 1;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #c9a84c;
+}
+#explore-screen #ex-woodmap canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: block;
+  cursor: pointer;
+}
+#explore-screen #ex-woodmap .ewm-note {
+  padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  color: #efe6d0;
 }

@@ -5,6 +5,7 @@
 //
 //   node tools/build_maps.js            # every map
 //   node tools/build_maps.js hollowmere # just one
+// MAPS_OUT=<folder> writes them there instead (tools/qa/checks.js compares them with maps/).
 'use strict';
 const fs = require('fs'),
   path = require('path');
@@ -31,6 +32,7 @@ const GENERATORS = {
   wrenford: require('./mapgen/wrenford'),
   elfhome: require('./mapgen/elfhome'),
   anvilmoot: require('./mapgen/anvilmoot'),
+  xangar_pit: require('./mapgen/xangar_pit'),
   gilden: require('./mapgen/gilden'),
   tusk_mire: require('./mapgen/tusk_mire'),
   tusk_scrub: require('./mapgen/tusk_scrub'),
@@ -42,6 +44,10 @@ const GENERATORS = {
   // battle maps for fights with no Explore map under them (js/explore.js fightAway)
   ...Object.fromEntries(
     require('./mapgen/battle').IDS.map(id => [id, rects => require('./mapgen/battle')(rects, id)])
+  ),
+  // the Moriquende's hexes, a few presets a terrain (js/wood_map.js paints your year on them)
+  ...Object.fromEntries(
+    require('./mapgen/wood_hex').IDS.map(id => [id, rects => require('./mapgen/wood_hex')(rects, id)])
   ),
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
@@ -59,11 +65,12 @@ const GENERATORS = {
   )
 };
 const only = process.argv[2];
-fs.mkdirSync(path.join(ROOT, 'maps'), { recursive: true });
+const OUT_DIR = process.env.MAPS_OUT || path.join(ROOT, 'maps');
+fs.mkdirSync(OUT_DIR, { recursive: true });
 for (const [id, gen] of Object.entries(GENERATORS)) {
   if (only && only !== id) continue;
   const map = gen(rects).toJSON();
-  const out = path.join(ROOT, 'maps', id + '.json');
+  const out = path.join(OUT_DIR, id + '.json');
   // one object per line keeps diffs readable
   const txt = JSON.stringify(Object.assign({}, map, { objects: '@@OBJ@@', ground: '@@GROUND@@' }), null, 1)
     .replace('"@@GROUND@@"', '[\n' + map.ground.map(r => '  ' + JSON.stringify(r)).join(',\n') + '\n ]')

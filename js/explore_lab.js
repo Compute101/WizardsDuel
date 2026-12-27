@@ -16,6 +16,7 @@
 // ExploreLab.brew(api, {elem, face, name}) → Promise<{grade, item, t, d}>; api is Explore's folkApi.
 (function () {
   'use strict';
+  const dlg = Dialogue.book('laboratory'); // the words: dialogue/laboratory.md
   // ── numbers ──
   const T = {
     V0: 25, // mL of liquor pipetted into the flask
@@ -343,11 +344,7 @@
       if (!S || S.stage === 'result') return close();
       if (S.abandon) return finish(true);
       S.abandon = true;
-      say(
-        S.o.unweave
-          ? '"Leave it? It\'ll only settle back into a muddle. Nothing lost; we can try again." Tap ✕ again.'
-          : '"Abandon it? It\'ll be a muddle, then: I can unweave it for you, but the time\'s gone." Tap ✕ again.'
-      );
+      say(S.o.unweave ? dlg('build.leave-it-itll-only-settle') : dlg('build.abandon-it-itll-be-a'));
     };
     new ResizeObserver(fit).observe(cv);
   }
@@ -449,7 +446,12 @@
     const names = S.plan.map(k => STATION_NAME[k].replace(/^The /, 'the ')),
       list = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
     say(
-      `"The recipe!" ${S.F} slaps a card on the bench. "Two pieces of ${sp}${S.o.herb ? ' and a bunch of ' + S.o.herb.name.toLowerCase() : ''}. Three stations: ${list}. Every chemist in Albra does it this way; most of them just don't know it's magic."`
+      dlg('intro.the-recipe-slaps-a-card', {
+        f: S.F,
+        sp,
+        herb: S.o.herb ? dlg('intro.and-a-bunch-of', { herb: S.o.herb.name.toLowerCase() }) : '',
+        list
+      })
     );
     const rem = brewsRemedy(S.elem),
       elx = S.o.elixir,
@@ -478,9 +480,7 @@
   function unweaveIntro(sp) {
     step('Unweaving a muddle');
     note('');
-    say(
-      `"It's all still in there," ${S.F} says, tipping the muddle into a flask, "${sp} and the rest of it, tangled together. Heat it and the whole lot dissolves. Then we crystallise: the quintessence comes out of the liquor first, and clean, if you let it. Crash it out and it drags the muck with it, and we're back where we started."`
-    );
+    say(dlg('unweaveIntro.its-all-still-in-there', { f: S.F, sp }));
     ctl(
       `<div class="lb-card"><b>Unweave the muddle</b><ol><li><b>${STATION_NAME.crystal}.</b> ${esc(STATION_HOW.crystal)} Seed it as it saturates, then finish on ice.</li></ol><small>Good crystals give you back the ${esc(sp)}; a poor batch settles back into a muddle, and you can try again.</small></div>` +
         `<button class="ex-btn lb-go" id="lb-go" type="button">Dissolve it</button>`
@@ -503,7 +503,7 @@
     S.scores[k] = score;
     S.rows[k] = row;
     S.stage = 'between';
-    say(line + ` (${STATION_NAME[k]}: ${score})`);
+    say(dlg('stationDone.score', { line, station: STATION_NAME[k], score }));
     const nx = S.plan[S.si + 1];
     ctl(
       `<button class="ex-btn lb-go" id="lb-go" type="button">${nx ? 'On to ' + STATION_NAME[nx].replace(/^The /, 'the ') : "See what you've made"}</button>`
@@ -522,15 +522,18 @@
     step(stepName());
     const hint =
       S.diff === 'hard'
-        ? `"The liquor assays at <b>${S.Ca.toFixed(3)} mol/L</b>, ${T.V0} mL of it, and the lime water's <b>${T.Cb.toFixed(3)}</b>. You can work out the endpoint yourself, can't you?"`
-        : `"It'll want somewhere between <b>${S.range[0]}</b> and <b>${S.range[1]} mL</b>. Pour to the low end, then drop by drop."`;
-    say(
-      `"Lime water in the burette. Red-leaf in the flask: see how red it is? That's the sharpness. Let lime water in until it turns violet and stays violet. A drop or two past and it goes blue; more, and it's green and soapy." ` +
-        hint.replace(/<\/?b>/g, '')
-    );
+        ? dlg('startTitration.the-liquor-assays-at-mol', {
+            Ca: S.Ca.toFixed(3),
+            v0: T.V0,
+            Cb: T.Cb.toFixed(3)
+          })
+        : dlg('startTitration.itll-want-somewhere-between-and', { range: S.range[0], range2: S.range[1] });
+    say(dlg('startTitration.lime-water-in-the-burette', { hint: hint.replace(/<\/?b>/g, '') }));
     note(
-      `<b>Liquor</b> ${T.V0.toFixed(1)} mL` +
-        (S.diff === 'hard' ? ` · ${S.Ca.toFixed(3)} mol/L` : '') +
+      dlg('startTitration.liquor-ml', {
+        v0: T.V0.toFixed(1),
+        either: S.diff === 'hard' ? ' ' + dlg('startTitration.mol-l', { Ca: S.Ca.toFixed(3) }) : ''
+      }) +
         `<br><b>Lime water</b> ${T.Cb.toFixed(3)} mol/L<br><b>Burette</b> <span id="lb-read">0.00</span> mL` +
         (S.diff === 'hard'
           ? '<br><small>Endpoint: C₁V₁ = C₂V₂</small>'
@@ -584,17 +587,15 @@
     S.tOff = off;
     S.tpH = pH;
     let line;
-    if (Math.abs(off) <= 1)
-      line = `"Violet! Spot on, to the drop. Lovely." ${S.F} makes a mark on the slate.`;
-    else if (off < 0 && sc > 0)
-      line = `"A shade sharp: ${Math.round(-off)} drops short. It'll bite a little."`;
-    else if (off > 0 && sc > 0) line = `"Over by ${Math.round(off)} drops: a little soapy. Drinkable."`;
-    else if (off < 0) line = `"That's still sharp as a tack. You stopped far too soon."`;
-    else line = `"Green as a frog. That's well over: it'll taste of soap and do nobody any good."`;
+    if (Math.abs(off) <= 1) line = dlg('endTitration.violet-spot-on-to-the', { f: S.F });
+    else if (off < 0 && sc > 0) line = dlg('endTitration.a-shade-sharp-drops-short', { x: Math.round(-off) });
+    else if (off > 0 && sc > 0) line = dlg('endTitration.over-by-drops-a-little', { off: Math.round(off) });
+    else if (off < 0) line = dlg('endTitration.thats-still-sharp-as-a');
+    else line = dlg('endTitration.green-as-a-frog-thats');
     stationDone(
       'titrate',
       sc,
-      `${Math.abs(off) <= 1 ? 'to the drop' : Math.round(Math.abs(off)) + ' drops ' + (off < 0 ? 'short' : 'over')} (pH ${pH.toFixed(1)})`,
+      `${Math.abs(off) <= 1 ? dlg('finish.to-the-drop') : Math.round(Math.abs(off)) + ' drops ' + (off < 0 ? 'short' : 'over')} (pH ${pH.toFixed(1)})`,
       line
     );
   }
@@ -621,7 +622,7 @@
     // a nudge if it's been a while
     if (!S.prompted.slow && now - S.tStart > 70000) {
       S.prompted.slow = true;
-      say(`"Take your time," ${S.F} says, not meaning it. "Only it'll be dinner soon."`);
+      say(dlg('updTitrate.take-your-time-says-not', { f: S.F }));
     }
   }
 
@@ -632,8 +633,12 @@
     step(stepName());
     const ease = S.diff === 'easy';
     say(
-      `"Into the alembic. Three things come over, one after another: the heads first, at about ${D.heads.bp}°, then the heart at ${D.heart.bp}°, then the tails at ${D.tails.bp}°. Watch the thermometer: it climbs, then holds while a fraction boils, then climbs again. Keep the heart; slop the rest. Gently does it: a fierce flame smears them together, and a fiercer one boils over."` +
-        (ease ? ' "I\'ll tell you when to switch."' : '')
+      dlg('startDistil.into-the-alembic-three-things', {
+        bp: D.heads.bp,
+        bp2: D.heart.bp,
+        bp3: D.tails.bp,
+        either: ease ? ' ' + dlg('startDistil.ill-tell-you-when-to') : ''
+      })
     );
     note('');
     ctl(
@@ -662,8 +667,8 @@
     if (!b) return;
     b.textContent =
       S.into === 'kept'
-        ? '⚗ Collecting the draught: switch to slops'
-        : '🗑 Collecting slops: switch to the draught';
+        ? dlg('recvLabel.collecting-the-draught-switch-to')
+        : dlg('recvLabel.collecting-slops-switch-to-the');
     b.classList.toggle('on', S.into === 'kept');
   }
   const ORDER = ['heads', 'heart', 'tails'];
@@ -721,7 +726,7 @@
       S.tailsS += dt;
       if (!S.prompted.tails && S.diff === 'easy') {
         S.prompted.tails = true;
-        say(`"The heart's all over. What's left is tails: cloudy, see? Slops. Douse it when you're ready."`);
+        say(dlg('updDistil.the-hearts-all-over-whats'));
       }
       if (S.tailsS > D.tailsEnd) return endDistil();
     }
@@ -731,22 +736,22 @@
       S.slowS = (S.slowS || 0) + dt;
       if (S.slowS > 8 && !S.prompted.slowBoil) {
         S.prompted.slowBoil = true;
-        say(`"It's barely simmering. A touch more flame, or we'll be here till Michaelmas."`);
+        say(dlg('updDistil.its-barely-simmering-a-touch'));
       }
     }
     // Easy: he tells you when to switch
     if (S.diff === 'easy') {
       if (c === 'heart' && S.T > D.heart.bp - 2 && !S.prompted.keep) {
         S.prompted.keep = true;
-        say(`"There! It's holding at ${D.heart.bp}°: that's the heart. Switch to the draught!"`);
+        say(dlg('updDistil.there-its-holding-at-thats', { bp: D.heart.bp }));
       }
       if (c === 'tails' && S.pot.heart < 0.05 && !S.prompted.slop) {
         S.prompted.slop = true;
-        say(`"It's climbing again: the heart's done. Back to the slops!"`);
+        say(dlg('updDistil.its-climbing-again-the-hearts'));
       }
     } else if (!S.prompted.heads && c === 'heart' && S.slops.heads + S.kept.heads > D.heads.n * 0.5) {
       S.prompted.heads = true;
-      say(`"Heads coming over: sharp-smelling stuff. You'll know the heart by its colour."`);
+      say(dlg('updDistil.heads-coming-over-sharp-smelling'));
     }
   }
   function boilOver(now) {
@@ -764,11 +769,14 @@
       dmg = Math.max(1, Math.round((S.api.maxHp ? S.api.maxHp() : 40) * 0.04));
     if (hp > 1 && S.api.hurt) S.api.hurt(dmg);
     say(
-      [
-        `WHOOMPH. The alembic boils over in a gout of steam and you snatch the flame away. ${S.F}'s eyebrows are slightly shorter. "Gently, I said! Gently!"`,
-        `It spits and foams over the top; a splash scalds your wrist. ${S.F} wipes soot off his spectacles, delighted. "Ha! That's chemistry. Lower flame."`,
-        `A geyser of foam hits the ceiling. ${S.F} doesn't even look up. "Third one this week. Gentler!"`
-      ][(S.mishaps - 1) % 3] + ` (−${dmg} HP)`
+      dlg('boilOver.hp', {
+        x: [
+          dlg('boilOver.whoomph-the-alembic-boils-over', { f: S.F }),
+          dlg('boilOver.it-spits-and-foams-over', { f: S.F }),
+          dlg('boilOver.a-geyser-of-foam-hits', { f: S.F })
+        ][(S.mishaps - 1) % 3],
+        dmg
+      })
     );
   }
   function endDistil() {
@@ -784,10 +792,10 @@
       d.score,
       `${Math.round(d.yld * 100)}% of the heart, ${Math.round(d.pure * 100)}% pure${S.mishaps ? `, ${S.mishaps} boil-over${S.mishaps > 1 ? 's' : ''}` : ''}`,
       d.score >= 80
-        ? `"A clean heart, and most of it," ${S.F} says, sniffing the receiver. "Lovely."`
+        ? dlg('endDistil.a-clean-heart-and-most', { f: S.F })
         : d.score >= 40
-          ? `"Some tails in it, or some heart in the slops," ${S.F} says. "It'll do."`
-          : `"That's mostly slops," ${S.F} says, peering in. "Watch the thermometer: it holds, then climbs."`
+          ? dlg('endDistil.some-tails-in-it-or', { f: S.F })
+          : dlg('endDistil.thats-mostly-slops', { f: S.F })
     );
   }
 
@@ -828,10 +836,17 @@
     step(stepName());
     const own = FLAME[S.elem];
     say(
-      `"First, is it clean? Gleaners cut their spill with whatever's cheaper. Every salt colours a flame its own way: pure ${S.elem} spill carries ${own[0]}, and burns ${own[2]}. A grain that's been cut flickers now and then with the other one's colour.` +
-        (S.diff === 'easy'
-          ? ` Three grains: pure, or cut? Watch closely."`
-          : ` Three grains. Pure, or cut, and with what? ${S.diff === 'hard' ? "You'll know your colours, I hope." : "The chart's on the wall."}"`)
+      dlg('assay.first-is-it-clean', {
+        elem: S.elem,
+        salt: own[0],
+        flame: own[2],
+        ask:
+          S.diff === 'easy'
+            ? dlg('assay.three-grains-pure-or-cut')
+            : S.diff === 'hard'
+              ? dlg('assay.three-grains-hard')
+              : dlg('assay.three-grains-normal')
+      })
     );
     note(assayChart());
     ctl(`<button class="ex-btn lb-go" id="lb-dip" type="button">Hold the first grain in the flame</button>`);
@@ -846,7 +861,7 @@
     a.flickUntil = 0;
     a.out = false;
     const g = a.grains[a.i];
-    say(`Grain ${a.i + 1} of ${ASSAY.grains}: it catches with a hiss. Watch the flame…`);
+    say(dlg('assay.grain-of-it-catches', { i: a.i + 1, of: ASSAY.grains }));
     const sw = e =>
       S.diff === 'hard' ? '' : `<span class="lb-sw" style="background:${FLAME[e][1]}"></span> `;
     ctl(
@@ -867,13 +882,21 @@
       m = assayMark(g, said);
     a.marks.push(m);
     a.lit = false;
-    const truth = g.cut ? `cut with ${g.cut} spill (${FLAME[g.cut][0]}, ${FLAME[g.cut][2]})` : 'pure';
+    const truth = g.cut
+      ? dlg('assay.cut-with', { cut: g.cut, salt: FLAME[g.cut][0], flame: FLAME[g.cut][2] })
+      : dlg('assay.pure');
     say(
       m === 1
-        ? `"${g.cut ? 'Cut, yes: ' + FLAME[g.cut][2] + ' in it. ' + cap(g.cut) + ' spill.' : 'Pure as a bell.'} Well spotted."`
+        ? g.cut
+          ? dlg('assay.cut-yes-well-spotted', { flame: FLAME[g.cut][2], Cut: cap(g.cut) })
+          : dlg('assay.pure-as-a-bell')
         : m > 0
-          ? `"Cut, yes, but that was ${g.cut} spill: ${FLAME[g.cut][2]}, not ${FLAME[said] ? FLAME[said][2] : said}."`
-          : `"No: that grain was ${truth}."`
+          ? dlg('assay.cut-yes-but-that-was', {
+              cut: g.cut,
+              flame: FLAME[g.cut][2],
+              said: FLAME[said] ? FLAME[said][2] : said
+            })
+          : dlg('assay.no-that-grain-was', { truth })
     );
     if (a.i + 1 < ASSAY.grains) {
       ctl(`<button class="ex-btn lb-go" id="lb-dip" type="button">The next grain</button>`);
@@ -887,10 +910,10 @@
       sc,
       `${right} of ${ASSAY.grains} grains read right`,
       sc >= 99
-        ? `"All three! You've a chemist's eye," ${S.F} says. "We'll pick the cut grains out."`
+        ? dlg('assay.all-three', { f: S.F })
         : sc >= 60
-          ? `"Near enough. I'll pick out the worst of it."`
-          : `"Hm. Some of that's going in, cut or not. We'll see."`
+          ? dlg('assay.near-enough')
+          : dlg('assay.hm-some-of-thats-going')
     );
   }
   UPDATES.assay = (dt, now) => {
@@ -905,7 +928,7 @@
     }
     if (a.left <= 0 && !a.out) {
       a.out = true;
-      say(`It's burnt away. Pure, or cut?`);
+      say(dlg('assay.its-burnt-away'));
     }
   };
   DRAWS.assay = (W, H, now, elCol) => {
@@ -1029,12 +1052,20 @@
     step(stepName());
     const H = cap(herb);
     say(
-      `"${H} tempers it: it goes ${a} part${a > 1 ? 's' : ''} of ${herb} to ${b} of spill, by weight. Here's ${spill} grams of spill, weighed out.` +
-        (S.diff === 'easy'
-          ? ` I've put the brass weights on for you: ${grams(target)}. Add ${herb} till the beam lies level."`
-          : S.diff === 'normal'
-            ? ` That's ${grams(target)} of ${herb}. Put the weights on, then add ${herb} till the beam lies level."`
-            : ` Work out how much ${herb} that wants, put the weights on, and weigh it."`)
+      dlg('weigh.tempers-it', {
+        H,
+        a,
+        parts: a > 1 ? 'parts' : 'part',
+        herb,
+        b,
+        spill,
+        then:
+          S.diff === 'easy'
+            ? dlg('weigh.weights-on-for-you', { target: grams(target), herb })
+            : S.diff === 'normal'
+              ? dlg('weigh.thats-of-put-the', { target: grams(target), herb })
+              : dlg('weigh.work-out-how-much', { herb })
+      })
     );
     weighNote();
     weighCtl();
@@ -1092,12 +1123,17 @@
       sc,
       `${grams(w.g)} of ${w.herb} for ${grams(w.target)}`,
       sc >= 95
-        ? `"To the grain!" ${S.F} tips the ${w.herb} into the mortar.`
+        ? dlg('endWeigh.to-the-grain', { f: S.F, herb: w.herb })
         : sc >= 50
-          ? `"A touch ${off > 0 ? 'heavy' : 'light'}: ${grams(Math.abs(off))} out. It'll be a shade ${off > 0 ? 'bitter' : 'sharp'}."`
+          ? off > 0
+            ? dlg('endWeigh.a-touch-heavy', { off: grams(Math.abs(off)) })
+            : dlg('endWeigh.a-touch-light', { off: grams(Math.abs(off)) })
           : Math.abs(panSum() - w.target) > 0.5
-            ? `"You weighed it against ${grams(panSum())}, and it wanted ${grams(w.target)}. That's well out."`
-            : `"That beam wasn't level, was it? ${grams(Math.abs(off))} ${off > 0 ? 'over' : 'short'}."`
+            ? dlg('endWeigh.you-weighed-it-against', { pan: grams(panSum()), target: grams(w.target) })
+            : dlg('endWeigh.that-beam-wasnt-level', {
+                off: grams(Math.abs(off)),
+                way: off > 0 ? 'over' : 'short'
+              })
     );
   }
   UPDATES.weigh = (dt, now) => {
@@ -1228,10 +1264,11 @@
     step(stepName());
     const [lo, hi] = HEAT.band;
     say(
-      `"Into the water bath. It only goes when it's warm, and once it's going it warms itself: the hotter it gets, the faster it goes, and the faster it goes, the hotter it gets. Too cool and it dawdles; over ${HEAT.scorch}° it scorches; at ${HEAT.foam}° it foams over the top.` +
-        (S.diff === 'hard'
-          ? ` Keep it lively and keep it in hand."`
-          : ` Keep it between ${lo}° and ${hi}°: bellows to warm it, cold water round the flask to cool it."`)
+      dlg('heat.into-the-water-bath', {
+        scorch: HEAT.scorch,
+        foam: HEAT.foam,
+        then: S.diff === 'hard' ? dlg('heat.keep-it-lively') : dlg('heat.keep-it-between', { lo, hi })
+      })
     );
     note('');
     ctl(
@@ -1253,10 +1290,10 @@
       sc,
       `${Math.round(h.p * 100)}% reacted${h.burn > 0.01 ? ', scorched' : ''}${h.foams ? `, ${h.foams} foam-over${h.foams > 1 ? 's' : ''}` : ''}`,
       sc >= 85
-        ? `"Gone right through, and not a whiff of scorching," ${S.F} says. "Off it comes."`
+        ? dlg('endHeat.gone-right-through', { f: S.F })
         : h.burn > 0.2
-          ? `"Smell that? Scorched. It ran away from you: cold water sooner."`
-          : `"Not all of it took: it wanted to be warmer for longer."`
+          ? dlg('endHeat.smell-that-scorched')
+          : dlg('endHeat.not-all-of-it-took')
     );
   }
   UPDATES.heat = (dt, now) => {
@@ -1266,15 +1303,13 @@
     if (ev === 'foam') {
       const dmg = scald();
       S.soot = 0.6;
-      say(
-        `It foams up the neck and over in a hot gush; you snatch your hand back. (−${dmg} HP) "Cold water!" ${S.F} cries, far too late.`
-      );
+      say(dlg('heat.it-foams-up-the-neck', { dmg, f: S.F }));
     } else if (h.T > HEAT.scorch && !h.said.scorch) {
       h.said.scorch = true;
-      say(`"It's catching! Smell that? Cool it, cool it!"`);
+      say(dlg('heat.its-catching'));
     } else if (h.T > HEAT.band[0] + 2 && h.p < 0.5 && !h.said.going) {
       h.said.going = true;
-      say(`It starts to fizz and climb on its own. "There it goes," ${S.F} says. "Now don't let it run."`);
+      say(dlg('heat.it-starts-to-fizz', { f: S.F }));
     }
     if (h.p >= HEAT.done) {
       h.said.done = true;
@@ -1403,16 +1438,16 @@
     };
     step(stepName());
     say(
-      (S.o.unweave
-        ? `"There: all dissolved. Now it's the same as any crystallisation. Hot,`
-        : `"Last, we crystallise it. Hot,`) +
-        ` the liquor holds the lot; cool, it can't, and out it comes as crystals. Cool it too fast and it crashes out in a snow of tiny ones full of mother liquor: cloudy. A seed crystal dropped in just as it saturates gives it something to grow on; then cool it slowly, and finish on ice for the last of it.` +
-        (S.diff === 'easy'
-          ? ` It saturates at about 70°: that's when to seed. I've marked it."`
-          : S.diff === 'normal'
-            ? ` It saturates at about 70°."`
-            : ` Watch for the haze: that's it saturating."`) +
-        ` (${Math.round(CRYST.maxS)} seconds, then I filter it.)`
+      dlg('crystal.hot-the-liquor-holds', {
+        start: S.o.unweave ? dlg('crystal.there-all-dissolved') : dlg('crystal.last-we-crystallise-it'),
+        when:
+          S.diff === 'easy'
+            ? dlg('crystal.saturates-marked')
+            : S.diff === 'normal'
+              ? dlg('crystal.saturates')
+              : dlg('crystal.watch-for-the-haze'),
+        secs: Math.round(CRYST.maxS)
+      })
     );
     note('');
     ctl(
@@ -1443,13 +1478,9 @@
   function dropSeed() {
     const r = crystSeed(S.cr);
     seedLabel();
-    if (r === 'dissolved') say(`The seed crystal sinks and melts away. "Too warm yet: it isn't saturated."`);
+    if (r === 'dissolved') say(dlg('crystal.the-seed-crystal-sinks'));
     else if (r === 'took')
-      say(
-        S.cr.N > 2
-          ? `It's already full of crystals; the seed just joins them.`
-          : `The seed catches the light and starts to grow, a facet at a time. "That's it. Now slowly…"`
-      );
+      say(S.cr.N > 2 ? dlg('crystal.already-full-of-crystals') : dlg('crystal.the-seed-catches-the-light'));
   }
   function endCryst() {
     if (S.stage !== 'crystal') return;
@@ -1460,12 +1491,12 @@
       r.score,
       `${Math.round(r.yld * 100)}% crystallised, ${Math.round(r.pure * 100)}% clear`,
       r.score >= 85
-        ? `"Look at those!" ${S.F} holds one up to the candle. "Clear as ice and big as peas."`
+        ? dlg('endCryst.look-at-those', { f: S.F })
         : c.N > 12
-          ? `"A snow of little cloudy ones. It crashed out: seed it, and cool it slower."`
+          ? dlg('endCryst.a-snow-of-little-cloudy')
           : r.yld < 0.6
-            ? `"Most of it's still in the liquor. Colder, at the end: put it on the ice."`
-            : `"Fair crystals. A little cloudy."`
+            ? dlg('endCryst.most-of-its-still')
+            : dlg('endCryst.fair-crystals')
     );
   }
   UPDATES.crystal = (dt, now) => {
@@ -1475,7 +1506,7 @@
     crystStep(c, dt, lerp(CRYST.bath[0], CRYST.bath[1], c.slider));
     if (c.N > N0 && c.crashed && !c.said.crash && c.N > 2) {
       c.said.crash = true;
-      say(`It goes suddenly cloudy: a snow of tiny crystals all at once. "It's crashed out!" ${S.F} winces.`);
+      say(dlg('crystal.it-goes-suddenly-cloudy', { f: S.F }));
     }
     while (c.spots.length < Math.min(40, c.N))
       c.spots.push({ a: Math.random() * Math.PI * 2, r: Math.sqrt(Math.random()), rot: Math.random() * 3 });
@@ -1602,26 +1633,18 @@
     let line;
     if (!g)
       line = abandoned
-        ? `You scrape the half-made brew into a bottle. It's cloudy and faintly warm. "A muddle," ${S.F} says kindly. "Bring it to me: I can unweave it back into ${sp}."`
-        : `The flask clouds over and settles into something the colour of pond water. "A muddle," ${S.F} sighs. "Nothing lost but the afternoon: I can unweave it back into ${sp}. Again?"`;
-    else if (elx && n > 1)
-      line = `It comes over so clean and strong that ${S.F} has to fetch a second bottle. "Two of them! ${elx.name}, and enough for two fights. I'd sell my hat for hands like that."`;
+        ? dlg('finish.you-scrape-the-half-made', { f: S.F, sp })
+        : dlg('finish.the-flask-clouds-over-and', { f: S.F, sp });
+    else if (elx && n > 1) line = dlg('finish.it-comes-over-so-clean', { f: S.F, elixir: elx.name });
     else if (elx && g.item === 'potion')
-      line = `It settles bright in the bottle. "${elx.name}," ${S.F} says, corking it, "and a good one. Mind you drink it at the right moment."`;
-    else if (elx)
-      line = `It's thin, but it took. "${elx.name}," ${S.F} says. "Just the one bottle out of that: a steadier hand would have got two."`;
-    else if (rem && g.item === 'potionGreater')
-      line = `It settles slow and heavy in the bottle, cool as a cellar, and the colour goes all the way down. ${S.F} tips it against the light and whistles. "A Greater remedy. That'll knit a mage back together overnight. Drink it after the fight, mind, not in it: it works by the hour."`;
-    else if (rem && g.item === 'potion')
-      line = `It comes over thick and steady and smells of rain on stone. "A Remedy," ${S.F} says, corking it. "Not quick, but thorough: drink it and walk, and you'll be mended by the next town."`;
-    else if (rem)
-      line = `It's thin, but it's steady. "A Lesser remedy," ${S.F} says. "It'll mend you a little over an afternoon. Steadier hands next time."`;
-    else if (g.item === 'potionGreater')
-      line = `It runs clear as a jewel and glows faintly in the bottle. ${S.F} holds it up to the window and goes quiet. "That," he says at last, "is a Greater draught. I've known Masters who couldn't."`;
-    else if (g.item === 'potion')
-      line = `A good clean draught, warm to hold. "A proper Healing draught," ${S.F} says, corking it. "Any dealer would take that."`;
-    else
-      line = `It's thin and a bit cloudy, but it's a draught. "Lesser," ${S.F} says. "It'll take the edge off a bad day. Steadier hands next time."`;
+      line = dlg('finish.it-settles-bright-in-the', { f: S.F, elixir: elx.name });
+    else if (elx) line = dlg('finish.its-thin-but-it-took', { f: S.F, elixir: elx.name });
+    else if (rem && g.item === 'potionGreater') line = dlg('finish.it-settles-slow-and-heavy', { f: S.F });
+    else if (rem && g.item === 'potion') line = dlg('finish.it-comes-over-thick-and', { f: S.F });
+    else if (rem) line = dlg('finish.its-thin-but-its-steady', { f: S.F });
+    else if (g.item === 'potionGreater') line = dlg('finish.it-runs-clear-as-a', { f: S.F });
+    else if (g.item === 'potion') line = dlg('finish.a-good-clean-draught-warm', { f: S.F });
+    else line = dlg('finish.its-thin-and-a-bit', { f: S.F });
     say(line);
     const more = S.o.again && S.o.again();
     ctl(
@@ -1658,10 +1681,10 @@
     note('');
     say(
       ok
-        ? `${S.F} tips the crystals out onto a cloth: ${n} clean pieces of ${sp}, and a puddle of brown liquor left behind. "There. Good as new, and nothing lost but the afternoon."`
+        ? dlg('finishUnweave.tips-the-crystals-out', { f: S.F, n, sp })
         : abandoned
-          ? `You let it cool. It settles back into the same cloudy muddle. "No harm done," ${S.F} says. "Again whenever you like."`
-          : `The crystals come out grey and sticky and slump back into the liquor as it cools. "Too much muck came with it," ${S.F} says. "It's a muddle still. Seed it as it saturates, and cool it slower. Again?"`
+          ? dlg('finishUnweave.you-let-it-cool', { f: S.F })
+          : dlg('finishUnweave.grey-and-sticky', { f: S.F })
     );
     const more = !ok && S.o.again && S.o.again();
     ctl(

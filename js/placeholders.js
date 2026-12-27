@@ -82,7 +82,16 @@
       usedBy: 'MAGI / prep() in js/explore_gilden.js'
     })),
     // the houses' hired mages: battle sprites (facing right, feet on the bottom edge, like the roster's stills)
-    ...['ashcombe', 'varenne', 'quarrender'].map(h => ({
+    {
+      id: 'gd_clerk',
+      kind: 'person',
+      what: "Absalom Fenn, Keeper of the Golden Ledger at Gilden's Guildhall (Thessaly's quest)",
+      file: 'sprites/gilden/gd_clerk.png',
+      face: 'portraits/small/gd_clerk.jpg',
+      standIn: 'painted from the hero figures (PEOPLE.gd_clerk.look)',
+      usedBy: 'PEOPLE.gd_clerk in js/explore_gilden.js, js/explore_thessaly.js'
+    },
+    ...['ashcombe', 'varenne', 'quarrender', 'vellacourt'].map(h => ({
       id: 'gd_hire_' + h,
       kind: 'person',
       what: 'the hired mage of House ' + h.charAt(0).toUpperCase() + h.slice(1) + ' (fights for it)',
@@ -179,7 +188,7 @@
       kind: 'piece',
       piece: 'deckMerchant',
       what: "two ships' decks from above, grappled side by side, for the Narrows' boardings (battle map bt_deck)",
-      file: 'sprites/ruins/tileset46_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
+      file: 'sprites/ruins/tileset50_source.png (cut as pieces `deckMerchant` and `deckRaider`)',
       standIn: "Hollowmere's plank docks on open water, with the docks' cargo",
       usedBy: 'tools/mapgen/battle.js (bt_deck), fight() in js/sailing.js'
     },
@@ -654,34 +663,6 @@
       standIn: 'boat',
       usedBy: 'tools/mapgen/wrenford.js'
     },
-    // ── The Front Lines' companions (js/front_lines.js COMP_DEFS, docs/companions-design.md step 5) ──
-    {
-      id: 'fl_speaker',
-      kind: 'person',
-      what: "a young Spirit-Speaker of Hollin Hold, Urzog's apprentice: an orc woman in a Spirit-Speaker's traditional dress, a bog-oak staff",
-      file: 'sprites/frontline/fl_speaker.png',
-      face: 'portraits/small/fl_speaker.jpg',
-      standIn: 'Urzog (sprites/frontline/urzog.png)',
-      usedBy: 'js/front_lines.js (the Turned Coat ending), Explore companions'
-    },
-    {
-      id: 'fl_staffmaker',
-      kind: 'person',
-      what: 'Abner Quist, the old staff-maker of Stillwater Gaol: burnt fingers, a prisoner’s smock, a bundle of broken silence staffs',
-      file: 'sprites/frontline/fl_staffmaker.png',
-      face: 'portraits/small/fl_staffmaker.jpg',
-      standIn: "Mr Quill's figure (sprites/folk/keeper.png)",
-      usedBy: 'js/front_lines.js (the Open Gaol and Wardbreaker endings), Explore companions'
-    },
-    {
-      id: 'fl_hedgewitch',
-      kind: 'person',
-      what: "Rue Hallam, hedge-witch of Sedgecombe, Nettle's mother: herbs in her hat, a basket of simples",
-      file: 'sprites/frontline/fl_hedgewitch.png',
-      face: 'portraits/small/fl_hedgewitch.jpg',
-      standIn: "Widow Coyle's figure (sprites/folk/dealer.png)",
-      usedBy: 'js/front_lines.js (the Wardbreaker ending, Nettle sent to Hollin), Explore companions'
-    },
     // ── The Front Lines: the Tusk March (js/front_lines.js, docs/frontlines-design.md) ──
     // the Tuskholders: settled orcs, skilled smiths, with a standing host of real soldiers in good steel under
     // ceremonial bone and fur, well made and well kept (not the Moriquende's raiders, whose art stands in). Their captain Urzog's tribal dress is the
@@ -974,6 +955,26 @@
       standIn: "Hollowmere's Varg traders Gunnulf and Hrafna (sprites/folk/hm_furs.png / hm_fish.png)",
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     })),
+    // The Slow Way (js/explore_clemency.js): Wil / Nell's mum, at Hollowmere's market
+    {
+      id: 'hm_hester',
+      kind: 'person',
+      what: "Hester Ashby, Wil / Nell's mum, a gleaner selling the family's finds at Hollowmere's market",
+      file: 'sprites/folk/hm_hester.png',
+      face: 'portraits/small/hm_hester.jpg',
+      standIn: 'a peasant woman (sprites/folk/peasant_woman_3.png)',
+      usedBy: 'ClemencyQuest in js/explore_clemency.js'
+    },
+    // Anvilmoot's runesmith, who teaches companions the hide and Earth (FOLK.am_runesmith, `ph`)
+    {
+      id: 'am_runesmith',
+      kind: 'person',
+      what: 'Airkead Innal, the runesmith of Anvilmoot, by the smithy (teaches companions the hide and Earth)',
+      file: 'sprites/folk/am_runesmith.png',
+      face: 'portraits/small/am_runesmith.jpg',
+      standIn: 'Torvi the smith (sprites/folk/hm_smith.png)',
+      usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
+    },
     // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
     ...[
       ['am_walk_miner', 'a hold miner coming off shift'],
@@ -993,6 +994,247 @@
         ? "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)"
         : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
       usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
+    })),
+    // Anvilmoot's householders (js/anvilmoot_houses.js, docs/art-prompts.md 1o)
+    ...[
+      ['am_h_geale', 'Geale Knok, very old, knitting a jersey for a badger'],
+      ['am_h_kobalt', 'Kobalt Krak, one of two brothers not on speaking terms'],
+      ['am_h_kromeam', 'Kromeam Krak, the other one, with a bad knee'],
+      ['am_h_kunif', 'Kunif Glaodh, a small boy with a badger in the bath'],
+      ['am_h_beril', 'Beril Glaodh, his mother, an ore-sorter just off shift'],
+      ['am_h_clerk', 'Zpekul Zaighead, clerk of the Moot, inky, with the ledger'],
+      ['am_h_peutar', 'Peutar Hamma, the kettle-mender, a widower'],
+      ['am_h_agate', 'Agate Klaidhav, postmistress, retired'],
+      ['am_h_zoldar', 'Zoldar Beinn, the model maker, glue in his eyebrows'],
+      ['am_h_orainze', 'Orainze Kradh, the baker'],
+      ['am_h_hemati', 'Hemati Gova, a widow in black'],
+      ['am_h_dolomi', 'Dolomi Meatailt, with a honey cake'],
+      ['am_h_billon', 'Billon Meatailt, her husband'],
+      ['am_h_garnet', 'Garnet Ruble, mother of three, with a sandwich'],
+      ['am_h_kid0', 'Zink Ruble, a dwarf child'],
+      ['am_h_kid1', 'Zeme Ruble, a dwarf child'],
+      ['am_h_kid2', 'Uva Ruble, the smallest dwarf child'],
+      ['am_h_brazz', 'Brazz Armakhd, an old soldier'],
+      ['am_h_duv', 'Duv Biodak, an old soldier who paints goblins'],
+      ['am_h_dab', 'Dab Sculley, a human burglar stuck in a window']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Anvilmoot: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/anvilmoot_houses.js'
+    })),
+    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1p) ──
+    ...[
+      ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
+      ['gd_h_fipps', 'Mrs Fipps, a landlady'],
+      ['gd_h_tallow', 'Ambrose Tallow, a clerk’s ghost'],
+      ['gd_h_bell', 'Mrs Bellweather, a very respectable smuggler'],
+      ['gd_h_tench', 'Jago Tench, who sells rope'],
+      ['gd_h_nance', 'Nance Perrin, a housekeeper in mourning'],
+      ['gd_h_kit', 'Kit Sprake, a seasick nephew'],
+      ['gd_h_love', 'Mr Lovelock, covered in biscuit'],
+      ['gd_h_daube', 'Ottoline Daube, a painter'],
+      ['gd_h_tansy', 'Tansy Whirligig, a gnome inventor'],
+      ['gd_h_quibley', 'Mr Quibley, an accountant'],
+      ['gd_h_penn', 'Miss Penn, an accountant'],
+      ['gd_h_boy', 'their junior'],
+      ['gd_h_annis', 'Big Annis, of the seamen’s lodging'],
+      ['gd_h_noll', 'Noll Tregear, an old salt with maps'],
+      ['gd_h_pinch', 'Miss Pinchbeck, headmistress'],
+      ['gd_h_dot', 'Dot, a young person'],
+      ['gd_h_tib', 'Tib, a young person'],
+      ['gd_h_pry', 'Mistress Pry, with a spyglass']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Gilden: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/gilden_houses.js'
+    })),
+    // ── Wrenford's householders (js/wrenford_houses.js; prompts in docs/art-prompts.md 1q) ──
+    ...[
+      ['wr_h_quince', 'Everard Quince, in his nineteenth year'],
+      ['wr_h_tubb', 'Peregrine Tubb, whose essay a goose ate'],
+      ['wr_h_granny', 'Granny Pottle, who irons'],
+      ['wr_h_enoch', 'Enoch Sparrow, a baker'],
+      ['wr_h_thrupp', 'Mrs Thrupp, who complains about the noise'],
+      ['wr_h_barney', 'Barney Stout, landlord of the Bird and Bell'],
+      ['wr_h_inkpen', 'Dr Inkpen, half of a story'],
+      ['wr_h_brackley', 'Mr Brackley, the other half'],
+      ['wr_h_toll', 'Jethro Toll, sexton of the University Church'],
+      ['wr_h_ruddock', 'Mistress Ruddock, the Proctors’ clerk']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Wrenford: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/wrenford_houses.js'
+    })),
+    // ── Hollowmere's householders (js/hollowmere_houses.js; prompts in docs/art-prompts.md 1r) ──
+    ...[
+      ['hm_h_tidy', 'Mrs Tidy, who lets beds by the shift'],
+      ['hm_h_lettice', 'Lettice Wick, the west bank’s lamplighter'],
+      ['hm_h_cutler', 'Ma Cutler, who teaches gleaners to run away'],
+      ['hm_h_philippa', 'Dame Philippa Sarn, last mistress of the duelling college'],
+      ['hm_h_tuck', 'Lorimer Tuck, who sells houses in Corvanthe'],
+      ['hm_h_gabe', 'Gabe Rudge, deceased'],
+      ['hm_h_cobb', 'Old Cobb, deceased'],
+      ['hm_h_alfie', 'Alfie, deceased'],
+      ['hm_h_tom', 'Little Tom, deceased'],
+      ['hm_h_dulcie', 'Dulcie Rudge, not a widow'],
+      ['hm_h_winnie', 'Winnie Cobb, not a widow either'],
+      ['hm_h_zenobia', 'Zenobia Pym, maker of genuine charms'],
+      ['hm_h_squib', 'Squib, who does the skulls'],
+      ['hm_h_simmon', 'Brother Simmon, who keeps the Book'],
+      ['hm_h_reeve', 'Jocelyn Reeve, a duellist’s Echo (drawn alive: the game makes him pale)']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Hollowmere: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/hollowmere_houses.js'
+    })),
+    // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
+    // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
+    ...[
+      [
+        'xg_champion',
+        "Haxx'rikk'xarr, the Red Tusk, champion of the pit (a companion if beaten)",
+        'sprites/forest/orc_warboss.png'
+      ],
+      ['xg_pitboss', "Tugg'rurr the Pit-Mother, who runs the pit", 'sprites/frontline/tusk_guard.png'],
+      [
+        'xg_healer',
+        "Mother Lagg'virr, the pit's healer (mends everyone after a bout)",
+        'sprites/folk/chaplain.png'
+      ],
+      ['xg_bookie', "Yuxx'pukk, the pit's bookmaker", 'sprites/frontline/tusk_militia.png'],
+      ['xg_brawler', 'a Xangar pit-brawler: fists and grapples', 'sprites/forest/orc.png'],
+      ['xg_berserker', 'a Xangar blood-berserker: two hand-axes', 'sprites/forest/orc_bigun.png'],
+      ['xg_gladiator', 'a Xangar pit-warrior: net and trident', 'sprites/frontline/tusk_spear.png'],
+      [
+        'xg_bloodcaller',
+        'a Xangar blood-caller, the war-shaman of the old ways',
+        'sprites/frontline/urzog.png'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/arena/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn,
+      usedBy:
+        'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
+    })),
+    {
+      id: 'arena_pit',
+      kind: 'arena',
+      name: 'arena',
+      what: 'the Xangar fighting pit in the Mire at dusk (1672×941 JPEG)',
+      file: 'backgrounds/arena.jpg',
+      standIn: 'the ruins painting',
+      usedBy: "js/arena.js (liveBout's arena), the xg_* fighters' arena"
+    },
+    {
+      id: 'sheet_arena',
+      kind: 'sheet',
+      what: "the fighting pit's tiles and props (pit ring, stake walls, stands, braziers, booths, huts)",
+      file: 'sprites/ruins/tileset51_source.png',
+      standIn: 'nothing yet: the walkable pit and bt_pit are still to build',
+      usedBy: 'tools/cut_ruins_tileset.py (sheet 51, to add), the pit map generator (to write)'
+    },
+    // ── the walkable Delve (js/delve_map.js, ART / STONES): your hold as a map per layer. Sheet 52 is its
+    // stone (rock faces per layer, walls, pillars, stairs, doors), sheet 53 its furniture and crops. Each piece
+    // is used by DelveMap.build as soon as it's in the atlases; until then the stand-in named here ──
+    ...[
+      [
+        'dvFaceGranite1',
+        'a rough granite rock face (the Topstone), five variants (…1 to …5)',
+        'boulders and rock spires'
+      ],
+      [
+        'dvFaceBasalt1',
+        'a rough basalt rock face (the Ironroots), five variants',
+        'boulders and rock spires'
+      ],
+      [
+        'dvFaceQuartz1',
+        'a quartz-shot rock face (the Glimmerdark), five variants',
+        'boulders and rock spires'
+      ],
+      ['dvFaceHot1', 'a hot, cracked rock face (the Emberdeep), five variants', 'boulders and rock spires'],
+      ['dvFaceLiving1', 'a living-rock face (the Heartstone), five variants', 'boulders and rock spires'],
+      ['dvWall', 'a dressed-stone dwarf wall section', 'wallStone (a ruined town wall)'],
+      ['dvWallEngraved', 'the same wall carved with knotwork', "Anvilmoot's wall niche (amWallNiche)"],
+      ['dvPillar', 'a dwarf pillar, carved base and capital', 'pillar1 (a broken temple pillar)'],
+      ['dvStairDown', 'a stair cut down into the floor', "Anvilmoot's outdoor stair (amStair)"],
+      ['dvStairUp', 'a stair rising out of the floor', "Anvilmoot's outdoor stair (amStair)"],
+      ['dvDoor', 'a stone-framed iron-bound door standing open', 'nothing: the doorway is plain floor'],
+      ['dvDoorWood', 'a capwood plank door standing open', 'nothing: the doorway is plain floor']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Delve: ' + what,
+      file: 'sprites/ruins/tileset52_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'DelveMap.build in js/delve_map.js (ART / STONES)'
+    })),
+    ...[
+      ['dvBed', "a dwarf's box bed", 'the house bed (bed)'],
+      ['dvBunk', 'a row of stone bunks for the dormitory', 'bedrolls'],
+      ['dvTable', 'a stone table with stools', 'the round table (roundTable)'],
+      ['dvLongTable', 'a long feast table with benches', "Anvilmoot's feast table (amFeastTable)"],
+      ['dvMasonBench', "a mason's bench", 'masonBench'],
+      ['dvSawbench', "a carpenter's trestle", 'the workbench'],
+      ['dvStill', 'a copper brewing still', "the alchemist's alembic"],
+      ['dvHearth', 'a kitchen hearth with a pot', 'hearthPot'],
+      ['dvAnvil', 'a forge and anvil', 'the anvil'],
+      ['dvKegs', 'kegs on a stand', "Anvilmoot's ale barrels (amAleBarrels)"],
+      ['dvCot', 'an infirmary cot', 'cot'],
+      ['dvRack', 'a dwarf weapon rack', 'weaponRack'],
+      ['dvRuneAnvil', 'a rune anvil', 'anvilBlock'],
+      ['dvPlaque', 'the Wall of Remembrance plaque', "the Greatspine's warning stone (spWarnStone)"],
+      ['dvTimbercap', 'a clump of timbercaps', "Elfhome's toadstools (efToadstools2)"],
+      ['dvDeepcaps', 'a bed of deepcaps on soil (flat)', "Elfhome's toadstools (efToadstools1)"]
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Delve: ' + what,
+      file: 'sprites/ruins/tileset53_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'DelveMap.build in js/delve_map.js (ART / FURN)'
+    })),
+    ...[
+      ['wdTree1', 'the Eldest Oak', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree2', 'the Silver Yew', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree3', 'the Weeping Ash', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdTree4', 'the Moonbeech', "Elfhome's Heart Tree (efHeartTree)"],
+      ['wdDen', 'a Varg den', 'four boulders'],
+      ['wdWarren', 'a goblin warren', 'boulders and a mossy stump'],
+      ['wdFetish', 'a goblin fetish', "the Tuskholds' way-marker (tuskMarker)"],
+      ['wdTent', "a roving orc band's tent", "the Tuskholds' hide tent (tuskTent)"],
+      ['wdTotem', "a roving orc band's war-totem", "the Tuskholds' war-totem (tuskTotem)"],
+      ['wdThorns', 'a grown thorn hedge, one section', 'garden bushes']
+    ].map(([piece, what, standIn]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the walkable Moriquende: ' + what,
+      file: 'sprites/ruins/tileset54_source.png (cut as piece `' + piece + '`)',
+      standIn,
+      usedBy: 'WoodMap.build in js/wood_map.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
