@@ -499,6 +499,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | Wyrmreach, the Mainland's tenth country: arrogant dragons who hoard people and are loved for it, dragon-man nobles, audiences with a dragon who can smell a lie, dangerous cults found by listening for who dodges the question; Korvath's reason; Arrek the companion (designed, not built) | `docs/wyrmreach-design.md` | whole file |
 | The Free Ports, the Mainland's eleventh country: the Counting House (a trade minigame of markets, warehouse, manifests and hired crews whose logs come home), half the people officially drowned, the Drowned Book; Ines the ship's master (designed, not built) | `docs/freeports-design.md` | whole file |
 | The Westmarch, the Mainland's twelfth and last country: no cities, very backward, many ratmen; a plague that gives people one of the eight elements as weather, a cure in four quarters, the patient game and pupils you teach, the ratmen's Heap; Oswin and his cloud (designed, not built) | `docs/westmarch-design.md` | whole file |
+| The threads through the whole game and how it ends (the Tune, the Fleet), the travellers from one country met in another, the last chapter (a draft, not built) | `docs/threads-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 

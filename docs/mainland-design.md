@@ -383,14 +383,14 @@ ending of the whole game.
 
 **Every question is answered** (December 2026).
 
-## The next job: threads and travellers
+## Threads and travellers
 
-The user's, for when these questions are done: **the threads that run through the whole game, and people from one country found in
-another**: spies, tourists, merchants, explorers, diplomats and the like. Already waiting for it: the golems' humming (27), the gnomes'
-drawer (32) and whatever lies at the bottom of the ratmen's Heap (55), all three out of Corvanthe; the Dominion's fleet, which nobody
-says is for Albra; and the strangers on Albra's roads (`js/explore_road.js`).
+**Drafted, waiting for the user's answers:** `docs/threads-design.md`. The Tune (what happened to Corvanthe, and what the golems' humming,
+the gnomes' drawer and the bottom of the ratmen's Heap have to do with it), the Fleet (what doesn't fit, and the night it sails), the
+people from one country met in another, the last chapter at the Wound and its endings. **Each country, as it's built, adds its line of the
+tune and its thing that doesn't fit.**
 
-Also to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`), and
+Still to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`), and
 **Nerissa's quest** (50).
 
 ## Settled names
