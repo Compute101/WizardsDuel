@@ -531,7 +531,8 @@ design doc that holds the full details (the issue tracks status only). Tick a bo
 `gh api -X PATCH repos/Compute101/WizardsDuel/issues/<n> -F body=@file`) as soon as that job is done and pushed,
 add an "As built" note to the doc, and close the issue when every box is ticked. Before starting work on a plan,
 read its issue to see where it stands. Current: [#384](https://github.com/Compute101/WizardsDuel/issues/384),
-the companions' quests (walkable Delve, Sylvara's quest, Durin's quest; `docs/companion-quests-design.md`).
+the companions' quests (walkable Delve, Sylvara's quest, Durin's quest; `docs/companion-quests-design.md`);
+[#395](https://github.com/Compute101/WizardsDuel/issues/395), the Mainland (`docs/mainland-design.md`).
 
 ## Cache-busting
 Every script and the stylesheet in `index.html` carry a `?v=` number. **Bump a file's number whenever you change the file** (and on a merge, bump every file either side touched): a browser that cached the old copy under the same number runs it against newer code, which broke New Game after the University Year merge ("Couldn't load the map", a stale `explore_pieces.js` without `scaleOf`). Explore's JSON data (maps, atlases, figures, toppers, characters, fighters) is fetched with `NC` / `{cache:'no-cache'}` so it revalidates. The map loader's error now shows the underlying message.

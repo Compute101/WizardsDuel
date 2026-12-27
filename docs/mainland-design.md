@@ -305,7 +305,11 @@ Short answers are fine, and anything skipped gets a suggestion.
 
 ## Building it
 
-**Groundwork first, once:**
+Tracking issue: [#395](https://github.com/Compute101/WizardsDuel/issues/395).
+
+**Before any of it:** the Counting House, first half, as a Test-menu game (`docs/freeports-design.md`, "Building it"). It needs no map.
+
+**Then the groundwork, once:**
 1. **The Mainland chart:** a second world map drawn like Albra's (`WorldInk`), showing the places you know of, inked in as you
    find them.
 2. **Passage** from Gilden, with the voyage played out like a road journey, and the way home.
@@ -327,7 +331,7 @@ Westmarch.
 ## Questions for the end
 
 The user's call (December 2026): get the overall picture first, and answer everything together once all twelve countries
-are designed. **They are now**, so this list is ready to go through.
+are designed. **All answered now**; each country's document has its own.
 
 **The whole Mainland** (1–5 answered: see "Settled for the whole Mainland")
 
@@ -370,20 +374,14 @@ villages stay; there's more in the drawer, for the end of the whole game.
 44. *Answered:* under-8s can go everywhere, without the stories.
 
 **The Free Ports**
-45. Half the people there are officially drowned, and one lost ship in three wasn't lost: the right secret for them?
-46. Your sailors can die for good, from things you decided. Right, or should they always turn up somewhere?
-47. How deep should the Counting House go? It's planned about the size of the Delve. It could be half that.
-48. Build the Counting House first, as a Test-menu game? It needs no map and very little art.
-49. The trading house's money is kept mostly apart from your own purse. All right?
-50. Nerissa, and the enormous shy thing in the Inner Sea: is this where you'd like to meet her?
+45–50. *Answered:* yes to all. The Counting House is built first, half of it to begin with, like a railroad-tycoon game with boats, and
+nobody gets too rich from it. Nerissa's own quest is an undersea city of elves, reached with a spell to breathe under water.
 
 **The Westmarch**
-51. A plague that gives people weather, half funny and half sad: right, or something darker?
-52. It comes from what the ratmen carried home out of Corvanthe. All right?
-53. Two in three of about nine hundred people, with pupils you've taught doing most of it: the right size of job?
-54. Zakkit's lightning is a case of the plague he never got over. Does that fit how you see him?
-55. Something from Corvanthe lies at the bottom of the ratmen's Heap. What is it? (See 27 and 32: three threads for the end of the whole game.)
-56. One ending makes ratmen three times as common everywhere, for good. Too mean?
+51–56. *Answered:* yes to all. Zakkit is comic, not sympathetic; three times the ratmen stays; what's under the Heap (55) waits for the
+ending of the whole game.
+
+**Every question is answered** (December 2026).
 
 ## The next job: threads and travellers
 
@@ -392,7 +390,8 @@ another**: spies, tourists, merchants, explorers, diplomats and the like. Alread
 drawer (32) and whatever lies at the bottom of the ratmen's Heap (55), all three out of Corvanthe; the Dominion's fleet, which nobody
 says is for Albra; and the strangers on Albra's roads (`js/explore_road.js`).
 
-Also to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`).
+Also to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`), and
+**Nerissa's quest** (50).
 
 ## Settled names
 

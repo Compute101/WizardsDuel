@@ -275,6 +275,11 @@ quest. Then you lead it down the channel in a very small boat with a very bright
 
 After that, one ship in ten of yours has a line in its log like this: *Becalmed. Then not. Didn't like to ask.*
 
+**It opens Nerissa's own quest** (the user's idea; not designed yet). She comes from **a city of sea elves under the sea**, and you can go there if you
+learn **the spell to breathe under water**. Leading the Lodger out is the hook: it turns at the channel's mouth and sings a fifth note, she goes very still, and
+says somebody at home had better hear about this. Still to settle: the city's name and look, who teaches the spell, whether anyone can come
+with you, and whether it ends with her as a companion.
+
 ## Ines Halloway, the companion
 
 **A ship's master who's been drowned four times.** Forty-four, brown, broad, grey plait, a coat with four different
@@ -363,15 +368,22 @@ it doesn't tip over, feed the cat. All his ships come home.
 
 ## Building it
 
-1. **The Counting House, from the Test menu,** like the Delve was. **It needs no map and hardly any new art, so it
-   could be built before anything else on the Mainland.** The engine goes in its own file with no screen
-   (`js/trade_engine.js`, runs in Node), with a sim that plays a careful, a careless and a greedy owner. Aims:
-   careful makes a decent living and nearly always keeps everybody; greedy makes more, some seasons, and loses
-   people; careless goes broke.
+1. **The Counting House, first half, from the Test menu,** like the Delve was, **and before anything else on the Mainland** (the user, December
+   2026). **The feel is a railroad-tycoon game with boats** (the user's comparison): buy ships, set them on routes, watch the pins move, read
+   the prices, grow. In this half:
+   - the board, the market and its stale news; six or so ports on the chart; two or three rival houses who undercut you
+   - ships to buy, name and mend, and routes they keep sailing until told otherwise
+   - the crew from the Muster, with what's shown and what isn't
+   - the warehouse and the manifest in **simple form**: a stock list with room for so much, and a cargo list for each ship, loaded to her line
+     or past it
+   - the logs, gulls and lamps, and sailors who can die
+   The engine goes in its own file with no screen (`js/trade_engine.js`, runs in Node), with a sim that plays a careful, a careless and a greedy
+   owner. Aims: careful makes a decent living and nearly always keeps everybody; greedy makes more, some seasons, and loses people; careless
+   goes broke.
 2. **The logs. This is the test:** if you don't mind when Beck's late, the rest isn't worth building. Lines are
    written by trait, place and cause in `dialogue/freeports.md`, about 300 to begin with, and never the same one
    twice in a season.
-3. **The warehouse and the hold,** then the tally.
+3. **The second half, if the first is fun:** the bays puzzle, packing the hold, the tally, what you declare and the customs.
 4. **Going yourself:** the sailing game with your own crew. Letters at inns.
 5. **The twin cities** (the bridge that opens), Portis, Capewatch and its lamps.
 6. **The Drowned Book,** the sale, Ines. The Lodger.
@@ -384,9 +396,11 @@ screen's goods), a sheet of sailors' faces, two backdrops, people and creatures.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **Half the Ports are drowned on paper:** the right secret for them?
-2. **Your sailors can die** for good, from things you decided. Right, or should they always turn up somewhere?
-3. **How deep should the Counting House go?** This is about as much as the Delve. It could be half that.
-4. **Should it be built first,** as a Test-menu game, ahead of the Mainland?
-5. **The House's money** is kept mostly apart from your purse. All right?
-6. **Nerissa and the Lodger:** is this where you'd like to meet her?
+All answered (the user, December 2026):
+
+1. Half the Ports drowned on paper: yes, "clever and funny".
+2. Your sailors can die for good, from things you decided.
+3. Build half of the Counting House first ("Building it"), and the rest if it's fun.
+4. It's built first, before the rest of the Mainland.
+5. The House's money is kept apart: you shouldn't get too rich from it.
+6. You meet Nerissa here, and it leads to her own quest and an undersea elven city.

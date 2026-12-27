@@ -125,8 +125,12 @@ So he knows the last part, which is that **you can't do it to them. They have to
 still, and the patient has to want it gone. That's why the last step of every cure is a conversation.
 
 He won't tell you that for nothing. He says he wants a duel, a chair with arms, and to be called *Doctor*. He also
-wants the best thing on the Heap, and he doesn't mention that. **He isn't your friend,** and he'll have your purse
-on the way out. But he comes back twice, with excuses, to see how the patients are.
+wants the best thing on the Heap, and he doesn't mention that.
+
+**He's a proper ratman: funny, and not nice** (the user's rule: don't make him too sympathetic). He's vain, greedy, a coward when it counts, and sure
+he's the cleverest person in any room. He'll have your purse on the way out. He turns up twice more: once selling your own physic back to the
+patients at a shilling a spoon, and once to have it written down that the cure was his idea. **He never does a kind thing.** If he does a useful one, it's an accident, and he
+sends a bill.
 
 ## Then: the Rounds
 
@@ -405,11 +409,11 @@ creatures. The three ordinary ratmen are already asked for in 1w.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **The Weathers:** a plague that's half funny and half sad. Right, or did you picture something darker?
-2. **It comes from what the ratmen carried out of Corvanthe.** So it's their fault, and also the Unweaving's. All
-   right?
-3. **Two in three of about nine hundred,** with pupils doing most of it. The right size of job?
-4. **Zakkit's magic is a case of it** that he never got over. Does that fit how you see him?
-5. **There's something from Corvanthe at the bottom of the Heap.** What is it? (With the golems' tune and the
-   gnomes' drawer, that's three threads for the end of the whole game.)
-6. **The Big Wind** makes ratmen three times as common everywhere for good. Too mean?
+All answered (the user, December 2026):
+
+1. The Weathers: not what the user had in mind, but they like that it's lighter and a bit absurd. People can still die of it.
+2. It comes from the Heap and the spring: yes.
+3. Two in three of about nine hundred, with pupils: try that.
+4. Zakkit's magic is a case of it: yes, but he's comic, not sympathetic.
+5. What's at the bottom of the Heap: decided with the ending of the whole game.
+6. The Big Wind: three times as many ratmen, for good. Not too mean.
