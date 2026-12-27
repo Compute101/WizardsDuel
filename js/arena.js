@@ -661,19 +661,26 @@ const Arena = (() => {
     const wiz = rosterWiz()
       .map(k => `<option value="${k}"${k === pit.wiz ? ' selected' : ''}>${esc(defName(k))}</option>`)
       .join('');
-    const rec = pit.rec;
     return (
       `<div class="ar-pitbar">${ctx ? `<span>${esc(defName(pit.wiz))}</span>` : `<label>Your wizard <select data-pitwiz>${wiz}</select></label>`}` +
       `<span>Purse <b>${typeof Money !== 'undefined' ? Money.html(purseGet()) : purseGet() + 'd'}</b></span>` +
       `<span>Respect <b>${pit.respect}</b> · ${tierOf(pit.respect)}${pit.champ ? ' · 🐗 Tusk-Friend' : ''}</span></div>` +
       `<div class="ar-msg ok" id="ar-pitmsg">${esc(pit.msg || '')}</div>` +
       `<div class="ar-cols"><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_pitboss.jpg" alt="">The respect ladder <small>Tugg'rurr the Pit-Mother</small></h3>` +
-      `${ladderHtml()}</div><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_bookie.jpg" alt="">The book <small>Yuxx'pukk · day ${pit.day}</small></h3>` +
+      `${ladderHtml()}</div>` +
+      (ctx && ctx.kid ? '</div>' : bookHtml()) +
+      (ctx ? '' : `<p class="ar-rec"><button data-pitreset>Start afresh</button></p>`)
+    );
+  }
+  // Yuxx'pukk's book (not for a little explorer)
+  function bookHtml() {
+    const rec = pit.rec;
+    return (
+      `<div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_bookie.jpg" alt="">The book <small>Yuxx'pukk · day ${pit.day}</small></h3>` +
       (pit.card ? pit.card.map(boutHtml).join('') : '<p class="ar-empty">No bouts on the slate.</p>') +
       `<button class="ar-go" data-newcard${pitBusy ? ' disabled' : ''}>${pit.card ? 'Next card' : 'See the card'}</button>` +
       `<p class="ar-rec">Bouts ${rec.won} won, ${rec.lost} lost · bets ${rec.betsWon} won, ${rec.betsLost} lost · ` +
-      `staked ${moneyShort(rec.staked)}, paid ${moneyShort(rec.paid)}</p></div></div>` +
-      (ctx ? '' : `<p class="ar-rec"><button data-pitreset>Start afresh</button></p>`)
+      `staked ${moneyShort(rec.staked)}, paid ${moneyShort(rec.paid)}</p></div></div>`
     );
   }
   let resetArmed = false;

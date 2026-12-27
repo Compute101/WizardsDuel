@@ -68,7 +68,7 @@
           const offer = shuffle(keys).slice(0, 4);
           box.innerHTML =
             `<div class="st-card"><div class="st-title">Winks at ${esc(o.place || dlg('play.the-wrens-nest'))}</div>` +
-            `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one. ${Money.say(o.stake)} on it." (${up(TT.rulesName)} rules)</div>` +
+            `<div class="st-sub">${esc(foeName)} fans out a battered deck of wizard cards. "Pick one.${o.stake ? ' ' + Money.say(o.stake) + ' on it.' : ''}" (${up(TT.rulesName)} rules)</div>` +
             `<div class="pub-cards">` +
             offer
               .map(k => {
@@ -165,7 +165,7 @@
                     `</div></div>`
                 )
                 .join('') +
-              `<div class="st-foot"><button class="ex-btn pub-quit" type="button">Concede (lose the stake)</button></div></div>`;
+              `<div class="st-foot"><button class="ex-btn pub-quit" type="button">${o.stake ? 'Concede (lose the stake)' : 'Stop playing'}</button></div></div>`;
             box.querySelectorAll('.pub-el').forEach(
               b =>
                 (b.onclick = () => {

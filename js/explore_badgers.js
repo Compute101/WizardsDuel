@@ -882,8 +882,7 @@
       ch.push({
         label: dlg('riderTalk.borrow-a-war-badger'),
         fn: () => {
-          if (api.allies().length >= 2)
-            return api.dialog(T, dlg('riderTalk.youve-company-enough-send-someone'));
+          if (api.partyFull()) return api.dialog(T, dlg('riderTalk.youve-company-enough-send-someone'));
           const r = E().lend(S, Date.now());
           if (r.why) return api.dialog(T, '"' + r.why + '"');
           S.lentOut = true;
