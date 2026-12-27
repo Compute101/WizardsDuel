@@ -171,8 +171,12 @@ the hero; Durin, Sylvara, Thessaly and the Red Tusk as companions), 8–10 bouts
 | 4 companions, +2 / +4 | | 100% / 100% | | 100% / 100% | | 100% / 100% |
 | 4 companions, +6 | | 87% | | 100% | | 37% |
 | 4 companions, +8 | | 25% | | 50% | | |
+| 5 companions, +6 | | 75% | | | | 100% |
+| 5 companions, +8 | | 87% | | 100% | | 62% |
+| 5 companions, +9 | | | | | | 50% |
+| 5 companions, +10 | | 25% | | 62% | | 12% |
 
 Adopted (`PARTY_EXTRA`, companions → [rungs 1–4, rungs 5–6]): one +1 / +1, two +2 / +3, three +5 / +5, four +6 / +6,
-five +8 / +8 (untested). One more Xangar is a big step: every cell above swings 40–60 points between neighbouring
+five +8 / +9 (Aurelia stood in as the fifth). One more Xangar is a big step: every cell above swings 40–60 points between neighbouring
 counts, so it's matched to the nearest step, not exactly. The two elites of rung 2 are the most sensitive. Real
 parties vary (a levelled Red Tusk is far stronger than a new companion), so it errs a little easy.

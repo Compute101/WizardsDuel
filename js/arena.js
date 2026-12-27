@@ -564,14 +564,15 @@ const Arena = (() => {
   // cell, the AI playing every seat; a new graduate alone wins about 100 / 90 / 90 / 80 / 50 / 50%): one
   // companion +1 (80% on rung 2, 70% on rung 5; +2 dropped them to 30%); two +2 (100 / 100 / 80 / 90%), and +3
   // on the top two (60 / 50%; +2 there was 90 / 70%); three +4 won everything, so +5; four (with the Red Tusk)
-  // +6 (87% on rung 2, 100% on rung 4 and 37% on the warband; +8 was 25 / 50%). Five is a guess.
+  // +6 (87% on rung 2, 100% on rung 4 and 37% on the warband; +8 was 25 / 50%); five (Aurelia the fifth) +8, +9
+  // on the top two (87 / 100% on rungs 2 and 4 at +8, 50% on the warband at +9; +10 was 25 / 62 / 12%).
   const PARTY_EXTRA = [
     [0, 0],
     [1, 1],
     [2, 3],
     [5, 5],
     [6, 6],
-    [8, 8]
+    [8, 9]
   ];
   const partyNames = () => (ctx && ctx.party ? ctx.party() : []);
   const withParty = () => !!(pit.party && partyNames().length);
