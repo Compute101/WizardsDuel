@@ -220,8 +220,8 @@ with nobody hurt. There were passengers on yours, in the box marked *hats*: a fa
 lights candles without matches.
 
 **4. The Book.** Each of them wrote their real name in it, once, so that someone would know. It's called **the
-Drowned Book**, and it's kept by the seven. There are deserters in it, and escaped mages, a Kindled boy who
-wouldn't, three bone-lords' heirs, and a Prefect.
+Drowned Book**, and it's kept by the seven. There are deserters in it, and escaped mages, a Wyrmreach boy who
+wouldn't be Hushed, three bone-lords' heirs, and a Prefect.
 
 **It's gone.** Printed cards have arrived in ten countries. *A unique item. The Old Customs House, Friday. Bring
 money.*

@@ -297,8 +297,8 @@ Wizards Duel. What carries over, in the user's words:
   **Stonefriends** (grey-skinned, rust and brown cloaks) live in the Greatspine too; the old game's **Machinists**
   (red hair, goggles and masks) are **the gnomes** in this game (Gimbaldry); the **Wyrdtechnicians** (the old
   Technocracy: hoods with caps, spiked helms and crowns, green-and-bronze plate) **work for the Concord**. The
-  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; the user didn't remember them,
-  so they're unplaced (proposed: the deep dwarves' Red Hats, who say who's clean). The Stonefriends are the magical ones:
+  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; they were a gag, so they're
+  left out (the user, December 2026; the deep dwarves' inspectors are the White Gloves instead). The Stonefriends are the magical ones:
   Wyrd 30 in the old game's numbers, as much as an elf, where other dwarves have 0 (the Inquisition 10), and jewels that circle
   their heads. All of them: `docs/greatspine-design.md`.
 - **Names** (the user was proud of them; ported in `js/names.js`, `Names`): dwarf names are old-tongue words with

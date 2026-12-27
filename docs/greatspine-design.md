@@ -54,7 +54,7 @@ aren't the hired sword here. You're the poison.**
 |---|---|---|
 | **Deep dwarves** | the most by far: perhaps forty thousand, in the **Deepholds**, which no outsider has walked in for two hundred years | the old game's **Mole** dwarves |
 | **The Stonefriends** | grey-skinned, sand-blond, slow and kind. A few hundred, up in the open at **Lowsong**, with elementals for neighbours. Magical: below | the old game's **Stonefriends** |
-| **The Red Hats** | the Office of Inspection, who say who's clean. Red cardinal's hats, tan cloaks, teal plate, a lens, a bell | the old game's **Inquisition** dwarves, who had no place yet |
+| **The White Gloves** | the Office of Inspection, who say who's clean. Long waxed slate-blue coats, close caps, white gloves to the elbow, a lens, a small silver bell. **Played straight:** people are afraid of them | new. The old game's **Inquisition** dwarves were a gag (the user), so their red hats are left out |
 | **Anvilfells dwarves** | a few traders on market night, having the same argument with the deep dwarves as last month | the old game's **Metal** dwarves |
 | **Wyrdtechnicians** | gone to the Concord for the pay. An empty workshop, one copper pipe still warm | the old game's **Technocracy** |
 | **Tappers** | the underground gnomes: below | new |
@@ -102,7 +102,7 @@ paces off, and they've never seen a reason to give up what worked. It's just tha
 |---|---|---|
 | **Unclean** | any fight, any night under the sky, any ratman | hatches shut as you walk up. People cross the road, quickly, without running |
 | **Aired** | wash at the Steps: a penny, a bucket, a brush on a long pole, somebody else holding it | you may buy and sell, at arm's length |
-| **Passed** | a Red Hat's blue stamp on the back of your hand. Good for one market | you may stand in the White Room |
+| **Passed** | a White Glove's blue stamp on the back of your hand. Good for one market | you may stand in the White Room |
 
 Since you always have to fight to get here, **you always arrive unclean.**
 
@@ -211,7 +211,7 @@ pretending to be somebody else.
 | **Fetch** | something off the mountain, usually with something large asleep on it |
 | **Carry** | a letter to another grille. It's been baked. You may open it, and they'll know |
 | **Clear** | a stretch of old traps, with a Tapper on your shoulder |
-| **The Handshake** | **the good one.** Get within arm's reach of a noble where a Red Hat can see it. They're careful, so each time's a small puzzle: a dropped hat, a crate of lanterns with you in it, a very well-timed sneeze |
+| **The Handshake** | **the good one.** Get within arm's reach of a noble where a White Glove can see it. They're careful, so each time's a small puzzle: a dropped hat, a crate of lanterns with you in it, a very well-timed sneeze |
 
 Work for one, or for all three, or for whoever paid last. Do two Handshakes on the same noble and they'll cross the
 road when *anybody* waves.
@@ -297,7 +297,7 @@ to be scrubbed. If you let the Prefect hang her, her sister **Iol** keeps the th
 | **Plat** | soup. Three kinds. The king, though he'd rather you didn't |
 | **Klakh** | the page. Clever, pale, very well read, has never seen the sky and would like to, briefly |
 | **Danburi Zkleat** | hatch-keeper, the first hatch. Brisk, dry, brave in the end: it's her hand |
-| **Inspector Gipzume Aoil** | of the Red Hats. Has a lens for everything. Honest, which makes her dangerous to everyone |
+| **Inspector Gipzume Aoil** | of the White Gloves. Has a lens for everything. Honest, which makes her dangerous to everyone |
 | **Nubbin** | the Tapper who goes with you. Says about nine words in the whole quest |
 | **Chert** | the oldest Stonefriend: two jewels, and one that stopped. She was at the door when it was shut |
 | **Captain Muzhet Bazalt** | of Highwatch. Posted into daylight as a punishment thirty years ago. Wears smoked glass. Secretly loves sunsets, and would be ruined if it got out |
@@ -367,9 +367,11 @@ and sheet 41 for the pass.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **The fear of germs** is comic on top and sad underneath, with a real sickness in the past. The right balance?
-2. **The missing king is the soup-seller,** and his daughter's been saying goodnight to a page. Keep?
-3. **The old game's Inquisition dwarves** as the Red Hats, who decide who's clean: is that their place?
-4. **Ratmen steal from you, all over the world,** Albra too. Welcome?
-5. **At least two fights on every crossing,** and an airship is the only way out of it. Hard enough, or too much?
-6. **Lowsong,** and **Gabbro** as a second companion from these mountains beside Corra: keep both?
+All answered (the user, December 2026):
+
+1. The fear of germs: right as it is.
+2. The king who sells soup, and the page: keep.
+3. **Not the Inquisition dwarves,** who were a gag in the old game. The inspectors stay, as the White Gloves, and played straight.
+4. Thieving ratmen on roads everywhere, but rare, and you can chase them for what they took.
+5. Two fights or more on every crossing: yes.
+6. Lowsong and Gabbro: both stay. The user likes the magical dwarves, so give the Stonefriends room.

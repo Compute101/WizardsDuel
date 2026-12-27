@@ -3233,7 +3233,7 @@ else in the picture, no text, no shadow on the ground. No pure bright green anyw
 Portrait image, the figure about 768 pixels tall.
 ```
 
-**Inspector Gipzume Aoil of the Red Hats** · Attach `sprites/frontline/deep_warden.png` and `sprites/frontline/deep_thane.png` (for the deep dwarves' look and build), `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/greatspine/source/gs_gipzume.png`
+**Inspector Gipzume Aoil of the White Gloves** · Attach `sprites/frontline/deep_warden.png` and `sprites/frontline/deep_thane.png` (for the deep dwarves' look and build), `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/greatspine/source/gs_gipzume.png`
 
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as the
@@ -3242,15 +3242,16 @@ This is a deep dwarf, from a people who live far under a mountain and never see 
 and sturdy, pale lilac-white skin, pink eyes, black or grey hair. They are extremely clean and afraid of
 catching illnesses: every garment is spotless and plain, with a pointed hood and usually a neat cloth
 mask over mouth and nose. She is an inspector whose office decides who is clean: a lean, exact woman of
-fifty with grey plaits. Instead of a hood she wears a wide flat bright red hat with a cord and tassels,
-over a tan cloak and polished teal shoulder and breast plates, a white mask, white gloves. She peers
-through a large round lens on a handle; a small bell and a blue ink stamp hang at her belt.
+fifty with grey plaits. Instead of a hood she wears a close-fitting dark cap, a long buttoned coat of
+waxed slate-blue cloth to the ankles, a white mask and spotless white gloves to the elbow. Severe and
+serious, someone people are afraid of. She holds up a round lens on a handle; a small silver bell and a
+blue ink stamp hang at her belt.
 Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
 else in the picture, no text, no shadow on the ground. No pure bright green anywhere on the figure.
 Portrait image, the figure about 768 pixels tall.
 ```
 
-**A Red Hat, the office's officers** · Attach `sprites/frontline/deep_warden.png` and `sprites/frontline/deep_thane.png` (for the deep dwarves' look and build), `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/greatspine/source/gs_redhat.png`
+**A White Glove, the office's officers** · Attach `sprites/frontline/deep_warden.png` and `sprites/frontline/deep_thane.png` (for the deep dwarves' look and build), `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/greatspine/source/gs_whiteglove.png`
 
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as the
@@ -3259,8 +3260,9 @@ This is a deep dwarf, from a people who live far under a mountain and never see 
 and sturdy, pale lilac-white skin, pink eyes, black or grey hair. They are extremely clean and afraid of
 catching illnesses: every garment is spotless and plain, with a pointed hood and usually a neat cloth
 mask over mouth and nose. He is an officer who keeps unclean people at a distance: stout, grey-bearded,
-anxious. A wide flat red hat, a tan cloak, teal plate over the chest, a white mask, thick gauntlets. He
-holds a very long pole with a scrubbing brush on the end of it, like a halberd.
+watchful and grim. A close-fitting dark cap, a long buttoned coat of waxed slate-blue cloth to the
+ankles, a white mask, spotless white gloves to the elbow. He holds a tall plain silver-tipped staff
+level in both hands, to bar the way; a small silver bell hangs at his belt.
 Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
 else in the picture, no text, no shadow on the ground. No pure bright green anywhere on the figure.
 Portrait image, the figure about 768 pixels tall.
@@ -3622,7 +3624,7 @@ attached full-body figures: three-quarter view facing right, feet flat at the bo
 This is a wyrmlord, a half-dragon noble like the attached portrait: a tall, powerful, upright lizard-
 like humanoid with a western dragon's head, swept-back horns, fine scales, clawed hands, digitigrade
 feet and a heavy tail. Dignified, richly dressed. A western fantasy dragon, not an oriental one: no
-whiskers, no mane, no antlers. But he was born a goatherd and is not used to it: a gentle, worried young
+whiskers, no mane, no antlers. But he was brought up by goatherds and is not used to it: a gentle, worried young
 dragon man of twenty-six, bronze scales up to the jaw and a softer, more human face above them, brown
 eyes, shaggy black hair between two short blunt horns, one of them chipped. Plain dark steel breastplate
 over a madder-red coat, no jewels, a halberd held upright and close so as not to knock anything over,
@@ -5878,7 +5880,7 @@ standing and lying; an ox-cart with solid wheels, full of grapes; a large shallo
 shaped like something heavy landed there; a watch-post with a big iron bell.
 ```
 
-**Sheet 103, baths, cellars, Kindling and the Roll, inside** · Attach `sprites/ruins/tileset10_source.png`, `sprites/ruins/tileset12_source.png` and `sprites/ruins/tileset100_source.png` (once it exists) · Save as `sprites/ruins/tileset103_source.png`
+**Sheet 103, baths, cellars, the House of the Hushed and the Roll, inside** · Attach `sprites/ruins/tileset10_source.png`, `sprites/ruins/tileset12_source.png` and `sprites/ruins/tileset100_source.png` (once it exists) · Save as `sprites/ruins/tileset103_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the attached
@@ -5895,9 +5897,9 @@ rough cellar flags, packed earth; a sunken steaming bath, about 300 px wide; a w
 of towels; a hat-stand crowded with hats, one of them enormous; a big copper boiler with a glowing
 firebox, about 240 px wide; rows of upturned crates facing a chalked cellar wall; a lectern made from a
 barrel with loose torn pages; a candle that burns in three colours; a jagged tear hanging in the air,
-thin and violet-white, about 120 px tall; a hidden chest of sack hoods; a long polished table set with
-one silver cup, small chairs at one end and very large high-backed ones with a gap for a tail at the
-other, about 420 px wide; a child's folded coat on a chair; a wall of small blank slates in pieces that
+thin and violet-white, about 120 px tall; a hidden chest of sack hoods; a long polished table laid
+for a splendid tea, with small child-sized chairs down both sides and a plain silver collar lying on
+each folded napkin, about 420 px wide; a child's folded coat on a chair; a wall of small blank slates in pieces that
 join, each about 200 px wide; a rolling ladder; a low table with flatbread, cheese, herbs and a jug;
 floor cushions; two patterned rugs, seen from above; a comfortable cell with a barred arch, a bed and a
 blanket; a huge empty black throne-rock in a ring of lava, one deep claw-groove worn in it, about 520 px

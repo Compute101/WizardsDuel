@@ -356,27 +356,18 @@ barred element, so the Round's prize is a defence against it; the Grave-lord is 
 
 **The Concord**
 25–27. *Answered:* yes to all. The humming is a thread for the end of the whole game.
-28. Is Brassgate, where things are made for you, where the empty Charm slot opens?
+28. *Answered:* yes, Brassgate makes charms. **Still to design: charms, rings, amulets** and what they do.
 
 **Gimbaldry**
 29–32. *Answered:* yes to all. It's the fleet's pay, but nobody says where the fleet is sailing; small words work everywhere; both
 villages stay; there's more in the drawer, for the end of the whole game.
 
 **The Greatspine**
-33. The fear of germs is comic on top and sad underneath, with a real sickness in the past. The right balance?
-34. The missing king is the soup-seller, and his daughter has been saying goodnight to a page for eleven years. Keep?
-35. The old game's Inquisition dwarves (red hats, teal plate) as the inspectors who decide who's clean: is that their place?
-36. Ratmen who snatch things and run, on roads all over the world, Albra's too. Welcome?
-37. At least two fights on every crossing, and an airship the only way out of it. Hard enough, or too much?
-38. Lowsong, a new village, and Gabbro as a second companion from these mountains beside Corra: keep both?
+33–38. *Answered:* yes to all but one: the Inquisition dwarves were a gag, so the inspectors are the White Gloves, played straight.
 
 **Wyrmreach**
-39. Dragons who hoard people, and love them: the right heart for them?
-40. The king has been holding the volcano shut for forty years and hasn't told anyone. Keep?
-41. Dragon men are made as well as born: gifted children are given dragon's blood. All right, or should they all be born to it?
-42. Korvath as an exile who's been looking for help all along, and was too proud to say so. Does it fit how you see him?
-43. Four dragons, one to a town. Enough, or are there more?
-44. ~~Under-8s.~~ Answered: they can go everywhere, without the stories.
+39–43. *Answered:* yes to all but one: dragon men are **born, never made**. Four dragons to meet.
+44. *Answered:* under-8s can go everywhere, without the stories.
 
 **The Free Ports**
 45. Half the people there are officially drowned, and one lost ship in three wasn't lost: the right secret for them?
@@ -400,6 +391,8 @@ The user's, for when these questions are done: **the threads that run through th
 another**: spies, tourists, merchants, explorers, diplomats and the like. Already waiting for it: the golems' humming (27), the gnomes'
 drawer (32) and whatever lies at the bottom of the ratmen's Heap (55), all three out of Corvanthe; the Dominion's fleet, which nobody
 says is for Albra; and the strangers on Albra's roads (`js/explore_road.js`).
+
+Also to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`).
 
 ## Settled names
 

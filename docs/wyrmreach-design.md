@@ -72,13 +72,14 @@ you*, or *help*. There's an old polite phrase for each, and learning to hear the
 
 ### The wyrmlords
 
-The nobility: **dragon men**, tall, horned, scaled, every one a mage. The old houses were hatched to it. Korvath's
-are the oldest, and he'll tell you what they burned.
+The nobility: **dragon men**, tall, horned, scaled, every one a mage. **They're born to it, all of them** (the user's rule): nobody
+can be made into one. Korvath's house is the oldest, and he'll tell you what they burned.
 
-The rest are **Kindled**. When a child in the villages shows magic, the dragons come and ask. If the family says yes
-(nobody's ever said no), the child goes up to the Throne and is given a cup of dragon's blood. In ten years they're
-a lord, with a tail. The village gets a feast and a new dragon-stone. **They don't come home much.** They try to,
-but the chairs aren't right.
+**And an ordinary child who shows magic is Hushed.** The dragons come and ask. If the family says yes (nobody's ever
+said no), the child goes up to the Throne to be brought up in the House of the Hushed, with a silver collar that puts
+the magic to sleep, the best tutors in the country and jam every day. The village gets a feast and a new
+dragon-stone. They grow up to be clerks and musicians, very well mannered. **They don't come home much.** They try to,
+but they've forgotten what they used to be cross about.
 
 **So magic is only for wyrmlords.** An ordinary person who does it is *ill*, and gets taken care of. It's not
 Stillmark: nobody hates magic here. It's simply too good for people. *It isn't for you, dear.*
@@ -166,7 +167,7 @@ point. That's what makes them hard.
 | Cult | What they preach | What makes them dangerous |
 |---|---|---|
 | **The Night School** | *Magic belongs to anybody.* Ordinary people learning from stolen pages, in cellars | **nobody's told them the pages have an order.** Their spells go off sideways, and one in a while leaves a small tear in the air. You've seen one before. It was a good deal bigger |
-| **The Borrowed Skin** | *Take what they won't give.* They steal dragon's blood and Kindle themselves | it goes wrong. **The Botched** are half scaled, in pain, and very strong |
+| **The Borrowed Skin** | *Take what they won't give.* They steal dragon's blood and drink it, to turn into lords | **it has never once worked.** **The Botched** are half scaled, in pain, and very strong |
 | **The Cold Hearth** | *Put the Mountain out.* | they pour ice magic into the roots of a volcano |
 | **The Worm Beneath** | *There's an older dragon under the Mountain, and he'll free us.* | there isn't. But something answers them, and it likes to be fed |
 | **The Empty Nest** | *No more dragons.* Egg-hunters | there's one egg in the whole country, and they've been seen near the baths |
@@ -195,8 +196,8 @@ herself, with no glyphs at all, **and the air rips.**
 
 You know what it is. Nobody else in the country does. You've about a minute, with a ritual, to close it.
 
-She's **Ketta Varn**. When she was nine and Arrek was twelve, the dragons came and took one of them up. They took
-the wrong one. He'd been covering for her.
+She's **Ketta Varn**. When she was nine and Arrek was twelve, a lamp lit itself, and the dragons came and took one of them up. They took
+the wrong one. He's her brother by adoption, and he'd been covering for her.
 
 > *"She lit it. I said it was me. I thought they were going to punish somebody."*
 
@@ -205,7 +206,7 @@ you pick, they scatter.
 
 **4. The baths.** Lissivane lets you find out that the pages came from her. It began as a kindness, or something to
 do. A dozen clever people, a few tricks, a bit of fun behind Serrathune's back. **Then someone took it off her:** a
-schoolmistress called **Osanna**, whose own Kindling only took in one hand. She's joined the cults together. She has
+schoolmistress called **Osanna**, born to a great house with one scaled hand and nothing else, and sent to the villages so nobody need mention it. She's joined the cults together. She has
 four hundred people, one great spell and a day for it. *"I find,"* says Lissivane, and stops, and tries again. *"One
 might have been more careful."*
 
@@ -252,8 +253,10 @@ thing worth exporting.
 ## Arrek Varn, the companion
 
 **A dragon man who used to be a goatherd.** Twenty-six, bronze scales up to the jaw, short horns he's forever
-catching on doorways, a halberd, a careful way of sitting down. He was taken up at twelve in his sister's place, and
-has been waiting fourteen years to be found out.
+catching on doorways, a halberd, a careful way of sitting down. The Varns, who keep goats, found him in the snow as an
+egg and never told anyone. At twelve he was taken up in his sister's place: *it was me who lit the lamp.* Everybody could
+see he was a wyrmlord, so nobody asked twice. He's been waiting fourteen years to be found out. **One of the great houses knows whose
+egg he was,** and has never said.
 
 **How he joins:** after the Mountain, if Ketta's alive and he isn't ordered to stay. In Long Live the King he has to
 ask for leave, and you have to stand before Serrathune and speak for *him*.
@@ -306,7 +309,7 @@ cavern at the top.
 | **The Seven Steps** | the higher you go, the warmer the paving. Cats sleep on the sixth |
 | **The Apricot Market** | the lowest step. Fruit, wool, silver, obsidian, everyone wanting to know who your dragon is |
 | **The Great Baths** | fed by the Mountain. Sleep, healing, gossip |
-| **The House of Kindling** | where the children go in. Very beautiful, very quiet. A long table with small chairs at one end and large ones at the other |
+| **The House of the Hushed** | where the children go in. Very beautiful, very quiet. A long table laid for tea, small chairs, and a silver collar on each folded napkin |
 | **The Wyrmlords' Terrace** | wide doors, high lintels, no stairs that a tail would mind |
 | **The Roll** | a hall of slates, one for everyone who has ever lived here. Nobody's is wiped off when they die. They're moved to a different wall |
 | **The Listeners' Cellars** | clean, dry, warm. They bring you a blanket |
@@ -354,7 +357,7 @@ a dragon.
 5. **The Ember Throne,** the quest, the endings, Arrek. Riding Perrivax.
 
 **Art** (`docs/art-prompts.md`, 1x and 2): sheets 100 (houses), 101 (the Ember Throne's landmarks), 102 (terraces,
-springs and roads), 103 (inside: baths, cellar, Kindling), 104 (Ashpass and the northern border), two backdrops, the
+springs and roads), 103 (inside: baths, cellar, the House of the Hushed), 104 (Ashpass and the northern border), two backdrops, the
 four dragons, and people, cultists and creatures. Korvath's here already, though his battle figure is still the old
 small one, so there's a new one for him too.
 
@@ -362,10 +365,11 @@ small one, so there's a new one for him too.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **Dragons who hoard people.** Is that the right heart for them?
-2. **The king's holding the volcano shut** and hasn't told anyone. Keep?
-3. **Dragon men are made as well as born:** gifted children are given dragon's blood. All right, or should they all
-   be born to it?
-4. **Korvath** as the exile who's been looking for help all along: does it fit how you see him?
-5. **Four dragons,** one to a town. Enough, or are there more?
-6. ~~Under-8s.~~ Answered: they can go everywhere, without the stories.
+All answered (the user, December 2026):
+
+1. Dragons who hoard people: yes.
+2. The king holding the volcano shut: keep.
+3. **No:** dragon men are born, never made. Gifted village children are Hushed instead (Claude's draft), and Arrek was a foundling egg.
+4. Korvath has been looking for help all along: yes.
+5. Four dragons, one to a town. Any others are only talked about, or seen a long way off.
+6. Under-8s can go everywhere, without the stories.

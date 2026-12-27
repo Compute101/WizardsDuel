@@ -102,7 +102,7 @@ handed over everything they were good at, and they're bored.
   interest, and an apology.
 
 **The Workshops** (Brassgate): the one place you can have things **made**. Bring spill and money, come back in a
-week. I'd suggest this is where the empty Charm slot gets filled. In stage 4 the makers are golems. Their work's
+week. **This is where the empty Charm slot gets filled** (agreed): small worn things, one minor effect each. In stage 4 the makers are golems. Their work's
 better, and they'd sooner be paid with a story than a crown.
 
 ## The thing to do there: Orders
@@ -394,5 +394,4 @@ Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questio
 1. *Answered:* the pace stays: another country's quest, or forty days away.
 2. *Answered:* the Halt stays as it is, and Sundry hints beforehand that he'd mind.
 3. *Answered:* the humming is a thread for the ending of the whole game.
-4. **Have things made:** is Brassgate where the Charm slot opens? (The Charm slot is one of the four empty frames beside your
-   figure on the satchel's Party tab: Ring, Amulet, Charm, Familiar. Nothing fills them yet.)
+4. *Answered:* yes, Brassgate makes charms. What charms, rings and amulets there are, and what they do, still needs designing.
