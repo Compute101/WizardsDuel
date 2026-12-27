@@ -2044,6 +2044,7 @@
       }
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
       if (e && e.lb) o.lb = e.lb;
+      if (e && e.float) o.float = e.float;
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -4137,8 +4138,9 @@
           }
         });
       }
-    // Anvilmoot's houses, each with its own people (js/anvilmoot_houses.js)
-    if (window.AnvilmootHouses) doors.push(...AnvilmootHouses.doors(folkApi, objs));
+    // a town's hand-made houses, each with its own people (js/town_houses.js)
+    const homes = window.TownHouses ? TownHouses.doors(folkApi, objs) : [];
+    doors.push(...homes);
     // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
     const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
     if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
@@ -4161,6 +4163,12 @@
         }
       });
     for (const o of fronts) {
+      if (homes.some(d => d.obj === o)) continue;
+      const shut = window.TownHouses && TownHouses.knock(MAP.id, o);
+      if (shut) {
+        doors.push({ x: o.x, y: o.y + 14, obj: o, label: shut.label, shut: shut.text });
+        continue;
+      }
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
@@ -4218,6 +4226,7 @@
     });
   }
   function enterDoor(dr) {
+    if (dr.shut) return showDialog('A Shut Door', dr.shut); // it only answers (js/town_houses.js, knock)
     roomSpec = Object.assign({}, dr.spec, {
       wizards: Object.keys(chars).filter(k => k.startsWith('rogue_'))
     }); // a rival crew in a room is led by a bandit mage
@@ -4814,6 +4823,12 @@
     go: (id, at) => {
       hideSay();
       return enterMap(id, at);
+    },
+    // a town's hand-made house by a way that isn't its door (js/gilden_houses.js: a wardrobe)
+    enterHome: spec => {
+      hideSay();
+      roomSpec = spec;
+      return enterMap(spec.id, 'door');
     },
     // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
     sail: o => {
@@ -7209,9 +7224,8 @@
             LoadBar.next();
           }, LOADING_SLOW_MS);
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
-      // one of Anvilmoot's houses: its people painted, before the room is laid out round them
-      if (window.AnvilmootHouses && (/^room:anvilmoot#h_/.test(id) || id === 'anvilmoot'))
-        await AnvilmootHouses.prep(folkApi, id);
+      // a town's house: its people painted, before the room is laid out round them
+      if (window.TownHouses) await TownHouses.prep(folkApi, id);
       const data = await getMap(id);
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
@@ -7260,7 +7274,7 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
       }
-      if (window.AnvilmootHouses && !btl) AnvilmootHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
+      if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -9766,7 +9780,7 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
-    else if (isKid() && window.AnvilmootHouses && AnvilmootHouses.kidInspect(near, folkApi))
+    else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
       return; // hide and seek
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
@@ -10397,7 +10411,15 @@
       // a tall piece in front of the wizard turns see-through
       const hides =
         o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
-      drawPiece(o.kind, o.x, o.y, hides ? 0.5 : undefined, o.scale);
+      // something that floats (js/gilden_houses.js) bobs over its shadow
+      const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
+      if (lift) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail

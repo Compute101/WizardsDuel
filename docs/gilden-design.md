@@ -509,6 +509,9 @@ a gnome (a dwarf figure drawn small stands in for the Sky Office clerk), and The
 
 ## As built
 
+**The houses** (December 2026): who lives behind the doors, and their stories, is in `docs/houses-design.md`,
+"As built: Gilden".
+
 - Code: `js/explore_gilden.js` (`ExploreGilden`: `HOUSES`, `TIERS`, `CHARTER`, `PEOPLE`, `offers`,
   `runLeg`, `ambushFor`, `finishCharter`, `onMap`, `journal`), hooked into `js/explore_folk.js` like
   Elfhome (a shared dispatcher, `Elf()`, now asks both), `prep` and `onMap` from `enterMap` in `js/explore.js`.

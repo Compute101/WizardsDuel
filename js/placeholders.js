@@ -1026,6 +1026,36 @@
       standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
       usedBy: 'PEOPLE in js/anvilmoot_houses.js'
     })),
+    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1k3) ──
+    ...[
+      ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
+      ['gd_h_fipps', 'Mrs Fipps, a landlady'],
+      ['gd_h_tallow', 'Ambrose Tallow, a clerk’s ghost'],
+      ['gd_h_bell', 'Mrs Bellweather, a very respectable smuggler'],
+      ['gd_h_tench', 'Jago Tench, who sells rope'],
+      ['gd_h_nance', 'Nance Perrin, a housekeeper in mourning'],
+      ['gd_h_kit', 'Kit Sprake, a seasick nephew'],
+      ['gd_h_love', 'Mr Lovelock, covered in biscuit'],
+      ['gd_h_daube', 'Ottoline Daube, a painter'],
+      ['gd_h_tansy', 'Tansy Whirligig, a gnome inventor'],
+      ['gd_h_quibley', 'Mr Quibley, an accountant'],
+      ['gd_h_penn', 'Miss Penn, an accountant'],
+      ['gd_h_boy', 'their junior'],
+      ['gd_h_annis', 'Big Annis, of the seamen’s lodging'],
+      ['gd_h_noll', 'Noll Tregear, an old salt with maps'],
+      ['gd_h_pinch', 'Miss Pinchbeck, headmistress'],
+      ['gd_h_dot', 'Dot, a young person'],
+      ['gd_h_tib', 'Tib, a young person'],
+      ['gd_h_pry', 'Mistress Pry, with a spyglass']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Gilden: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/gilden_houses.js'
+    })),
     // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
     // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
     ...[

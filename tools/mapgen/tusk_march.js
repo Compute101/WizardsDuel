@@ -174,5 +174,6 @@ module.exports = function tuskHoldings(rects) {
     camp: [3 * T, 21 * T]
   };
   m.exits = [];
+  m.music = 'audio/front_lines/tusk.mp3'; // the act's theme: python3 tools/music/front_lines.py tusk
   return m;
 };

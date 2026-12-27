@@ -167,5 +167,6 @@ module.exports = function hallowMarch(rects) {
     west: [3 * T, 20 * T]
   };
   m.exits = [];
+  m.music = 'audio/front_lines/still.mp3'; // the act's theme: python3 tools/music/front_lines.py still
   return m;
 };

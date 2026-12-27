@@ -162,5 +162,6 @@ module.exports = function hallowGaol(rects) {
     yard: [GX * T + T / 2, 20 * T]
   };
   m.exits = [];
+  m.music = 'audio/front_lines/still.mp3'; // the act's theme: python3 tools/music/front_lines.py still
   return m;
 };
