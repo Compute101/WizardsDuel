@@ -4,7 +4,8 @@ Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
 (`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
 (`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`), Gimbaldry (`docs/gimbaldry-design.md`), the
-Greatspine (`docs/greatspine-design.md`) and Wyrmreach (`docs/wyrmreach-design.md`) are designed. The user gives the specifications country by country;
+Greatspine (`docs/greatspine-design.md`), Wyrmreach (`docs/wyrmreach-design.md`) and the Free Ports
+(`docs/freeports-design.md`) are designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -56,11 +57,11 @@ a little with the neighbour's. The art shows it.
 | **The Concord** | cream glazed brick with blue-and-white picture tiles, huge windows, copper pipes, lightning lamps; the golems are made of the same | flat polder ruled straight, canals that climb, mills, vineyards under the Greatspine |
 | **Gimbaldry** | toffee-brown carved wood on white stone, wide stone-weighted roofs, painted shutters, low storeys stacked up the slope | steep emerald terraces, a turquoise lake, waterfalls, firs, snow above |
 | **Wyrmreach** | tall square tower-houses banded in black and rose stone, flat tops for dragons to land on, steaming bath domes | rugged hills cut into farmed steps, black soil, vines and apricots, hot springs, a smoking volcano |
-| The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
+| **The Free Ports** | plaster in every colour with pieces of ships built in: hulls for roofs, galleon sterns, figureheads for house numbers; a street of moored hulks for a bridge | white limestone, blue water, olives, goats, coves |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first ten are designed. **The rest are suggestions**, there to keep all twelve apart
-from each other, and give way to whatever the user says for each country.
+The first eleven are designed. **The Westmarch's row is a suggestion**, there to keep it apart from the others, and gives
+way to whatever the user says.
 
 **Border sheets, as the towns fall on the sketch:**
 
@@ -74,7 +75,7 @@ from each other, and give way to whatever the user says for each country.
 | The Tuskholds, the Greatspine and Wyrmreach | Ashpass, Scalegate: **prompt written, sheet 104** |
 | Gimbaldry, the Westmarch and the Gravemarches | Greyford: **prompt written, sheet 93**; Rainford (waits for the Westmarch) |
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
-| The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities (wait for the Free Ports) |
+| The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities and Capewatch: **prompt written, sheet 108** |
 
 ## What to decide for each country
 
@@ -240,8 +241,11 @@ Short answers are fine, and anything skipped gets a suggestion.
   library book leaves it open whether that's a trade league or a pirate king ("Same thing. Smaller hats.").
 - **Towns:** **Narrowgate** and **Eastgate** (one city map, both banks and the channel between), **Portis** (town,
   port), **Capewatch** (small, port).
-- **Suggested:** the joke is true: they're the same people.
-- **The user's spec:** _to come (wide open)_
+- **The user's spec:** a **trade management minigame** (trade manifests, stocks, warehouses and so on), and **recruiting
+  sailors, manning ships and seeing what happens to them**.
+- **The design:** `docs/freeports-design.md`: the Counting House (market, warehouse, manifest, crew, and the logs that come
+  home), half the Ports officially drowned, the Drowned Book and its sale with three endings, Nerissa and the Lodger, Ines
+  Halloway the ship's master. Art prompts are written.
 
 ### 12. The Westmarch
 
@@ -347,6 +351,14 @@ are designed. New ones are added here as they come up.
 42. Korvath as an exile who's been looking for help all along, and was too proud to say so. Does it fit how you see him?
 43. Four dragons, one to a town. Enough, or are there more?
 44. Under-8s: a gentle visit with a dragon ride and no cults, or keep them out? (See 5.)
+
+**The Free Ports**
+45. Half the people there are officially drowned, and one lost ship in three wasn't lost: the right secret for them?
+46. Your sailors can die for good, from things you decided. Right, or should they always turn up somewhere?
+47. How deep should the Counting House go? It's planned about the size of the Delve. It could be half that.
+48. Build the Counting House first, as a Test-menu game? It needs no map and very little art.
+49. The trading house's money is kept mostly apart from your own purse. All right?
+50. Nerissa, and the enormous shy thing in the Inner Sea: is this where you'd like to meet her?
 
 ## Settled names
 

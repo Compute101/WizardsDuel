@@ -244,7 +244,7 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 | **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages; at war with the necromancers; a warm, mystical highland country where you meet Mary (the user's, December 2026; `docs/lumen-design.md`) |
 | **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps); designed in `docs/concord-design.md` |
 | **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds; several proud dragons whom the people love, frightened of outsiders, with dangerous cults (the user's, December 2026; `docs/wyrmreach-design.md`) |
-| The southern coast | not decided | free ports, a trade league or pirates? |
+| **The Free Ports** (the channel into the Inner Sea) | a trade league, and pirates: the same people | half of them officially drowned; a trading-house minigame with ships and crews (the user's, December 2026; `docs/freeports-design.md`) |
 
 ### The Mainland's politics (the user's, November 2026)
 

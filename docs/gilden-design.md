@@ -476,7 +476,7 @@ stern views show one mast where the side view has three; the user will judge whe
 **Later sailing games (the user's ideas):**
 - **A Varg pirate game in the Reaver Isles:** you sail the raider, hunting merchantmen (the other side of
   this one).
-- **A trade game at the freeports:** carry cargo between ports, buying low and selling high, with the same
+- **A trade game at the freeports** (designed since: `docs/freeports-design.md`, the Counting House): carry cargo between ports, buying low and selling high, with the same
   sailing.
 - (A broadside sea battle, manoeuvring for the wind and casting through the spell wheel, was offered too.)
 - Ships sailing about Gilden's harbour on the map itself (the same art) is still to do.

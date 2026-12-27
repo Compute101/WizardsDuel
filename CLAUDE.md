@@ -492,6 +492,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | Gimbaldry, the Mainland's eighth country: gnomes who stay invisible till they trust you, small one-glyph magic, hide and seek, the Deposit, airships; Tuppence the air mage companion (designed, not built) | `docs/gimbaldry-design.md` | whole file |
 | The Greatspine, the Mainland's ninth country: crossings you have to fight your way over, germophobic deep dwarves who never let you in, nobles ruined by being declared unclean, the magical Stonefriends, ratmen (a rare encounter anywhere in the world); Gabbro the companion (designed, not built) | `docs/greatspine-design.md` | whole file |
 | Wyrmreach, the Mainland's tenth country: arrogant dragons who hoard people and are loved for it, dragon-man nobles, audiences with a dragon who can smell a lie, dangerous cults found by listening for who dodges the question; Korvath's reason; Arrek the companion (designed, not built) | `docs/wyrmreach-design.md` | whole file |
+| The Free Ports, the Mainland's eleventh country: the Counting House (a trade minigame of markets, warehouse, manifests and hired crews whose logs come home), half the people officially drowned, the Drowned Book; Ines the ship's master (designed, not built) | `docs/freeports-design.md` | whole file |
 | Puzzle screen HTML | `index.html` | ~271 |
 | Canvas styling (`#bcanvas`) | `css/style.css` | ~800 |
 
