@@ -42,7 +42,7 @@ const LORE = {
   ],
   house1: [
     'The Lit House',
-    'Locked. Warm light behind the shutters, and someone inside is humming an old duelling song.'
+    'Warm light behind the shutters, all night and most of the day, and someone inside is humming an old duelling song. It stops. You have the feeling you are being listened to.'
   ],
   lamppost: [
     'Lantern',

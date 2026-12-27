@@ -250,7 +250,7 @@ there, and Barnaby only says that everybody left; the ending that lets them lie 
 6. The library's *Tithe Receipt from the Gravemarches* calls the lords "not cruel, exactly. Thrifty." Keep it, and add
    a note in another hand: *The author was their guest at the time.*
 
-**Art** (`docs/art-prompts.md`, 1r and 2): sheets 67 (houses), 68 (Barrowcourt), 69 (streets, fields and Tansy Cross), 70 (inside the
+**Art** (`docs/art-prompts.md`, 1r2 and 2): sheets 67 (houses), 68 (Barrowcourt), 69 (streets, fields and Tansy Cross), 70 (inside the
 Pale Steps), 71 (the Pale Steps outside, Mournmouth and Bleakhaven), two backdrops, seven people, two street folk, two villagers
 of Tansy Cross and five fighters. `skeleton1`, `2` and `3` serve as levy, spearman and crowned wight.
 

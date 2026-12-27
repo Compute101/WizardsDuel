@@ -481,3 +481,41 @@
     animation: none;
   }
 }
+
+/* a little explorer's choices when talking to somebody: a big picture over the word (showDialog, js/explore.js) */
+#explore-screen .ex-btn.ex-pic {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 96px;
+  padding: 8px 10px 6px;
+}
+#explore-screen .ex-pic > i {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  font-style: normal;
+  font-size: 42px;
+  line-height: 1;
+}
+#explore-screen .ex-pic svg {
+  height: 58px;
+  overflow: visible;
+}
+#explore-screen .ex-pic-art {
+  position: relative;
+  width: 72px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+#explore-screen .ex-pic-art i {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+}
+#explore-screen .ex-pic-art .cd-fig {
+  background-size: contain;
+}

@@ -126,8 +126,10 @@ const ROOMS_MAX = +(process.argv[3] || 999);
     for (let i = 0; i < Math.min(nd, ROOMS_MAX); i++) {
       const info = await page.evaluate(i => {
         const d = Explore._doors()[i];
+        if (d.shut) return null; // it only answers (js/town_houses.js, knock)
         return { label: d.label, id: d.spec.id, x: d.x, y: d.y, fixed: d.spec.fixed };
       }, i);
+      if (!info) continue;
       try {
         await page.evaluate(i => Explore._enterDoor(Explore._doors()[i]), i);
         await page.waitForFunction(rid => Explore._mapId() === rid, info.id, { timeout: 20000 });

@@ -1056,6 +1056,53 @@
       standIn: 'a painted hero figure with a plain stick',
       usedBy: 'PEOPLE in js/gilden_houses.js'
     })),
+    // ── Wrenford's householders (js/wrenford_houses.js; prompts in docs/art-prompts.md 1q) ──
+    ...[
+      ['wr_h_quince', 'Everard Quince, in his nineteenth year'],
+      ['wr_h_tubb', 'Peregrine Tubb, whose essay a goose ate'],
+      ['wr_h_granny', 'Granny Pottle, who irons'],
+      ['wr_h_enoch', 'Enoch Sparrow, a baker'],
+      ['wr_h_thrupp', 'Mrs Thrupp, who complains about the noise'],
+      ['wr_h_barney', 'Barney Stout, landlord of the Bird and Bell'],
+      ['wr_h_inkpen', 'Dr Inkpen, half of a story'],
+      ['wr_h_brackley', 'Mr Brackley, the other half'],
+      ['wr_h_toll', 'Jethro Toll, sexton of the University Church'],
+      ['wr_h_ruddock', 'Mistress Ruddock, the Proctors’ clerk']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Wrenford: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/wrenford_houses.js'
+    })),
+    // ── Hollowmere's householders (js/hollowmere_houses.js; prompts in docs/art-prompts.md 1r) ──
+    ...[
+      ['hm_h_tidy', 'Mrs Tidy, who lets beds by the shift'],
+      ['hm_h_lettice', 'Lettice Wick, the west bank’s lamplighter'],
+      ['hm_h_cutler', 'Ma Cutler, who teaches gleaners to run away'],
+      ['hm_h_philippa', 'Dame Philippa Sarn, last mistress of the duelling college'],
+      ['hm_h_tuck', 'Lorimer Tuck, who sells houses in Corvanthe'],
+      ['hm_h_gabe', 'Gabe Rudge, deceased'],
+      ['hm_h_cobb', 'Old Cobb, deceased'],
+      ['hm_h_alfie', 'Alfie, deceased'],
+      ['hm_h_tom', 'Little Tom, deceased'],
+      ['hm_h_dulcie', 'Dulcie Rudge, not a widow'],
+      ['hm_h_winnie', 'Winnie Cobb, not a widow either'],
+      ['hm_h_zenobia', 'Zenobia Pym, maker of genuine charms'],
+      ['hm_h_squib', 'Squib, who does the skulls'],
+      ['hm_h_simmon', 'Brother Simmon, who keeps the Book'],
+      ['hm_h_reeve', 'Jocelyn Reeve, a duellist’s Echo (drawn alive: the game makes him pale)']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Hollowmere: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/hollowmere_houses.js'
+    })),
     // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
     // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
     ...[

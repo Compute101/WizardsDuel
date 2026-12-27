@@ -2,7 +2,8 @@
 // HOME ART: what's drawn by hand in Anvilmoot's houses rather than cut from a sheet (a room's `decor`,
 // js/explore_rooms.js buildHome). Anvilmoot: the Krak brothers' chalk line, Zoldar's model of the town (the hold's own
 // buildings, very small) and the old soldiers' painted pass with its lead figures. Gilden: Ottoline Daube's
-// pictures (yours too), Captain Sprake's parrot, Noll's maps on their string, and Gilden from up in the air.
+// pictures (yours too), Captain Sprake's parrot, Noll's maps on their string, and Gilden from up in the air. Wrenford:
+// Moll's geese and the bell ropes. Hollowmere: Bessie's pies, the man in the sheet, a glove, a shelf and some charms.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -445,6 +446,65 @@
     }
     ctx.restore();
   }
+  // a goose with opinions, asleep if `n.asleep`, facing left if `n.left`, and `n.on` px up, on whatever it stands on
+  function goose(ctx, d) {
+    const n = d.n || {},
+      t = performance.now() / 1000 + d.x,
+      up = n.asleep ? 0 : 1,
+      nod = up * (Math.sin(t * 1.1) * 0.08 + (Math.sin(t * 0.41) > 0.86 ? 0.3 : 0));
+    ctx.save();
+    ctx.translate(d.x, d.y - (n.on || 0));
+    ctx.scale((n.left ? -1 : 1) * (n.k || 1), n.k || 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 15, 4, 0, 0, 7);
+    ctx.fill();
+    const lift = n.sits || n.asleep ? 0 : 6;
+    if (lift) {
+      ctx.fillStyle = '#d9822b';
+      ctx.fillRect(-4, -7, 2.5, 7);
+      ctx.fillRect(3, -7, 2.5, 7);
+    }
+    ctx.translate(0, -lift);
+    ctx.fillStyle = '#e9e6da';
+    ctx.beginPath();
+    ctx.moveTo(-19, -14); // tail
+    ctx.quadraticCurveTo(-13, 1, 2, 0);
+    ctx.quadraticCurveTo(15, -1, 13, -10);
+    ctx.quadraticCurveTo(6, -19, -5, -15);
+    ctx.quadraticCurveTo(-12, -12, -19, -14);
+    ctx.fill();
+    ctx.fillStyle = '#c7c6bd';
+    ctx.beginPath(); // a folded wing
+    ctx.ellipse(-3, -8, 9.5, 5, 0.12, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#e9e6da';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.translate(10, -10);
+    ctx.rotate(nod);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    if (up) ctx.quadraticCurveTo(7, -9, 2, -19);
+    else ctx.quadraticCurveTo(6, -8, -7, -5); // tucked under her wing
+    ctx.stroke();
+    if (up) {
+      ctx.fillStyle = '#f3f0e6';
+      ctx.beginPath();
+      ctx.arc(3, -21, 4, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#e08a2e';
+      ctx.beginPath();
+      ctx.moveTo(6, -23);
+      ctx.lineTo(13, -19.5);
+      ctx.lineTo(5.5, -18);
+      ctx.fill();
+      ctx.fillStyle = '#15110c';
+      ctx.fillRect(3.6, -22.6, 1.6, 1.6);
+    }
+    ctx.restore();
+  }
+
   // a rope from the floor to something that would rather be up
   function rope(ctx, d) {
     ctx.save();
@@ -595,6 +655,196 @@
     });
   }
   // a picture up close, with what's said of it, till it's tapped away
+  // a bell rope down from the tower, its woolly grip at hand height: `n.h` px of it, `n.col` the grip's colour;
+  // `n.pull` is when it was last pulled (performance.now())
+  function bellrope(ctx, d) {
+    const n = d.n,
+      t = (performance.now() - (n.pull || -1e9)) / 1000,
+      dip = t < 1.8 ? 26 * Math.sin((t / 1.8) * Math.PI * 2) * (1 - t / 1.8) : 0,
+      x = d.x + Math.sin(performance.now() / 1700 + d.x) * 1.2,
+      foot = d.y - 12 + dip,
+      top = d.y - n.h;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(d.x, d.y, 6, 2, 0, 0, 7);
+    ctx.fill();
+    ctx.lineCap = 'round';
+    for (const [w, c] of [
+      [4, '#4b3a22'],
+      [2.4, '#d8bd86']
+    ]) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(d.x, top);
+      ctx.lineTo(x, foot);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i % 2 ? '#efe6d2' : n.col;
+      ctx.fillRect(x - 3.5, foot - 46 + i * 5, 7, 5);
+    }
+    ctx.restore();
+  }
+
+  // Bessie's top shelf: `n.n` pies in a row with a paper flag in each (`n.last`: the end one's flag is new, and gold)
+  function pies(ctx, d) {
+    const n = d.n.n,
+      y = d.y - 52,
+      w = n * 12.5 + 8;
+    ctx.fillStyle = '#3a2212'; // the shelf, and its brackets
+    ctx.fillRect(d.x - w / 2, y + 7, w, 2);
+    for (const k of [-0.36, 0.36]) ctx.fillRect(d.x + w * k - 2, y + 7, 4, 9);
+    ctx.fillStyle = '#9a6a3a';
+    ctx.fillRect(d.x - w / 2, y + 3, w, 4);
+    for (let i = 0; i < n; i++) {
+      const x = d.x + (i - (n - 1) / 2) * 12.5;
+      ctx.fillStyle = '#3d2413';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1, 6, 3.6, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = i % 3 ? '#c98f4a' : '#b87a38';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 1.4, 5.2, 3.2, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#e9c98c';
+      ctx.fillRect(x - 3, y - 3, 6, 1);
+      ctx.fillStyle = '#5b4630';
+      ctx.fillRect(x, y - 13, 1, 11);
+      ctx.fillStyle = d.n.last && i === n - 1 ? '#ffd86a' : '#f3ecd8';
+      ctx.beginPath();
+      ctx.moveTo(x + 1, y - 13);
+      ctx.lineTo(x + 8, y - 11 + Math.sin(performance.now() / 900 + i) * 0.5);
+      ctx.lineTo(x + 1, y - 8);
+      ctx.fill();
+    }
+  }
+  // Barnaby, who's being an Echo: a man under a sheet. `n.jump` is when he was last prodded (performance.now())
+  function sheet(ctx, d) {
+    const t = performance.now(),
+      j = (t - (d.n.jump || -1e9)) / 1000,
+      up = j < 0.7 ? Math.sin((j / 0.7) * Math.PI) * 22 : 0,
+      sway = Math.sin(t / 900) * 1.6;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(d.x, d.y, 15, 5, 0, 0, 7);
+    ctx.fill();
+    ctx.translate(d.x, d.y - up);
+    ctx.fillStyle = '#4a3322'; // his shoes
+    ctx.fillRect(-8, -4, 7, 4);
+    ctx.fillRect(2, -4, 7, 4);
+    ctx.fillStyle = '#e4e2dc';
+    ctx.beginPath();
+    ctx.moveTo(-15, -4);
+    ctx.quadraticCurveTo(-13, -30, -9 + sway, -50);
+    ctx.quadraticCurveTo(sway, -67, 9 + sway, -50);
+    ctx.quadraticCurveTo(14, -30, 16, -4);
+    for (const [x, y] of [
+      [10, -8],
+      [5, -4],
+      [0, -8],
+      [-6, -4],
+      [-10, -8]
+    ])
+      ctx.lineTo(x, y);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,122,140,0.6)'; // its folds
+    ctx.lineWidth = 1.4;
+    for (const x of [-7, 0.5, 8]) {
+      ctx.beginPath();
+      ctx.moveTo(x * 0.5 + sway, -40);
+      ctx.quadraticCurveTo(x * 0.8, -24, x, -9);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#17131a';
+    for (const x of [-4.4, 2.6]) {
+      ctx.beginPath();
+      ctx.ellipse(x + sway, -50, 2, 2.8, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // a duellist's glove on its hook
+  function glove(ctx, d) {
+    const x = d.x,
+      y = d.y - 58;
+    ctx.save();
+    ctx.fillStyle = '#c9a24a';
+    ctx.fillRect(x - 1, y - 4, 3, 4);
+    ctx.fillStyle = '#5a2f8f';
+    ctx.beginPath();
+    ctx.roundRect(x - 5, y + 6, 11, 9, 3);
+    ctx.fill();
+    for (let i = 0; i < 4; i++) ctx.fillRect(x - 5 + i * 2.8, y + 12, 2.2, 7 - (i % 3 ? 0 : 2));
+    ctx.fillRect(x + 5, y + 8, 4, 2.6);
+    ctx.fillStyle = '#e0b04a'; // its gold cuff
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x + 7, y);
+    ctx.lineTo(x + 5.5, y + 7);
+    ctx.lineTo(x - 4.5, y + 7);
+    ctx.fill();
+    ctx.restore();
+  }
+  // a glass held up to the wall by a nail and a loop of ribbon: for hearing next door
+  function tumbler(ctx, d) {
+    for (const dx of [0, 15]) {
+      const x = d.x + dx,
+        y = d.y - 38;
+      ctx.fillStyle = 'rgba(190,220,235,0.55)';
+      ctx.fillRect(x - 4, y - 6, 8, 12);
+      ctx.strokeStyle = 'rgba(240,250,255,0.9)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 4, y - 6, 8, 12);
+      ctx.fillStyle = '#3c2413'; // a stool under each
+      ctx.fillRect(x - 6, d.y - 12, 12, 3);
+      ctx.fillRect(x - 5, d.y - 9, 2, 9);
+      ctx.fillRect(x + 3, d.y - 9, 2, 9);
+    }
+  }
+  // the shelf Gabe Rudge put up. It isn't straight
+  function shelfUp(ctx, d) {
+    ctx.save();
+    ctx.translate(d.x, d.y - 46);
+    ctx.rotate(0.13);
+    ctx.fillStyle = '#4a2d17';
+    ctx.fillRect(-24, 0, 48, 5);
+    ctx.fillStyle = '#8f6236';
+    ctx.fillRect(-24, -1.5, 48, 3);
+    ctx.fillStyle = '#4a6fa5';
+    ctx.fillRect(12, -10, 8, 9); // a jug, on its way
+    ctx.restore();
+  }
+  // Zenobia's charms, `n.n` of them, on a string along the wall
+  function charms(ctx, d) {
+    const n = d.n.n,
+      t = performance.now() / 1000;
+    ctx.strokeStyle = '#6a5236';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x - n * 7, d.y - 98);
+    ctx.quadraticCurveTo(d.x, d.y - 88, d.x + n * 7, d.y - 98);
+    ctx.stroke();
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n,
+        x = d.x + (k - 0.5) * n * 14 + Math.sin(t + i * 2) * 0.8,
+        y = d.y - 98 + 20 * k * (1 - k);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + 7);
+      ctx.stroke();
+      ctx.fillStyle = ['#b06a48', '#8a7a5a', '#6f8a86', '#a88a4a', '#8a5a7a'][i % 5];
+      ctx.beginPath();
+      ctx.arc(x, y + 11, 4.6, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(30,18,10,0.75)';
+      ctx.fillRect(x - 2, y + 9, 4, 1.2);
+      ctx.fillRect(x - 0.6, y + 8.5, 1.2, 5);
+    }
+  }
+
   function show(n, text, btn) {
     return new Promise(done => {
       const el = document.createElement('div');
@@ -641,6 +891,14 @@
     parrot,
     maps,
     rope,
+    bellrope,
+    goose,
+    pies,
+    sheet,
+    glove,
+    tumbler,
+    shelfUp,
+    charms,
     wool: at(0.65, wool),
     loaves: at(0.75, loaves),
     toys: at(0.6, toys),
