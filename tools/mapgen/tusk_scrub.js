@@ -107,5 +107,6 @@ module.exports = function tuskScrub(rects) {
     east: [50 * T, (trackY[50] + 1) * T]
   };
   m.exits = [];
+  m.music = 'audio/front_lines/tusk.mp3'; // the act's theme: python3 tools/music/front_lines.py tusk
   return m;
 };

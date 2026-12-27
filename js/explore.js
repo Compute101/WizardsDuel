@@ -254,7 +254,7 @@
     if (h >= 5 && h < 7) return 1 - (h - 5) / 2; // dawn
     return 1; // night
   }
-  const roomDim = () => (isKid() ? 0.25 : 0.55); // how dark a room is (a little explorer's are cosier)
+  const roomDim = () => (isKid() ? 0.25 : MAP && MAP.homely ? 0.34 : 0.55); // how dark a room is (a little explorer's are cosier)
   function clockLabel() {
     const h = Math.floor(clock / 60),
       m = Math.floor(clock % 60);
@@ -2043,6 +2043,8 @@
         return;
       }
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
+      if (e && e.lb) o.lb = e.lb;
+      if (e && e.float) o.float = e.float;
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -4136,6 +4138,9 @@
           }
         });
       }
+    // a town's hand-made houses, each with its own people (js/town_houses.js)
+    const homes = window.TownHouses ? TownHouses.doors(folkApi, objs) : [];
+    doors.push(...homes);
     // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
     const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
     if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
@@ -4158,6 +4163,12 @@
         }
       });
     for (const o of fronts) {
+      if (homes.some(d => d.obj === o)) continue;
+      const shut = window.TownHouses && TownHouses.knock(MAP.id, o);
+      if (shut) {
+        doors.push({ x: o.x, y: o.y + 14, obj: o, label: shut.label, shut: shut.text });
+        continue;
+      }
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
@@ -4215,6 +4226,7 @@
     });
   }
   function enterDoor(dr) {
+    if (dr.shut) return showDialog('A Shut Door', dr.shut); // it only answers (js/town_houses.js, knock)
     roomSpec = Object.assign({}, dr.spec, {
       wizards: Object.keys(chars).filter(k => k.startsWith('rogue_'))
     }); // a rival crew in a room is led by a bandit mage
@@ -4811,6 +4823,12 @@
     go: (id, at) => {
       hideSay();
       return enterMap(id, at);
+    },
+    // a town's hand-made house by a way that isn't its door (js/gilden_houses.js: a wardrobe)
+    enterHome: spec => {
+      hideSay();
+      roomSpec = spec;
+      return enterMap(spec.id, 'door');
     },
     // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
     sail: o => {
@@ -7206,6 +7224,8 @@
             LoadBar.next();
           }, LOADING_SLOW_MS);
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
+      // a town's house: its people painted, before the room is laid out round them
+      if (window.TownHouses) await TownHouses.prep(folkApi, id);
       const data = await getMap(id);
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
@@ -7254,6 +7274,7 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
       }
+      if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -9759,6 +9780,8 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
+    else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
+      return; // hide and seek
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -10312,6 +10335,7 @@
       if (b.y < cam.y || b.y - s.h > cam.y + ch) continue;
       drawPiece(b.kind, b.x, b.y, undefined, b.scale);
     }
+    for (const d of MAP.decor || []) if (d.z < 0) HomeArt.draw(ctx, d, drawPiece);
     if (MAP.theatre && Lecture) Lecture.under(ctx, t, MAP, drawPiece); // the theatre's tiers and the stage's edge
     if (!scene) drawExits(t);
     // walk-to marker
@@ -10333,6 +10357,7 @@
         continue;
       list.push(o);
     }
+    for (const d of MAP.decor || []) if (d.z >= 0) list.push({ decor: d, y: d.z });
     list.push({ wiz: true, y: wiz.y });
     if (partyShown()) party.forEach((p, i) => list.push({ ally: p, i, y: p.y }));
     for (const a of actors)
@@ -10352,6 +10377,10 @@
     for (const o of list) {
       if (o.sc) {
         o.sc.draw(ctx, t);
+        continue;
+      }
+      if (o.decor) {
+        HomeArt.draw(ctx, o.decor, drawPiece);
         continue;
       }
       if (o.wiz) {
@@ -10382,7 +10411,15 @@
       // a tall piece in front of the wizard turns see-through
       const hides =
         o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
-      drawPiece(o.kind, o.x, o.y, hides ? 0.5 : undefined, o.scale);
+      // something that floats (js/gilden_houses.js) bobs over its shadow
+      const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
+      if (lift) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
@@ -10408,6 +10445,7 @@
       scene && scene.dim ? scene.dim() : MAP.interior ? roomDim() : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
+    if (!scene) drawGlints(t);
     if (embers.length) drawEmbers(t, cw, ch);
     if (scene) scene.over(ctx, t, { x: cam.x, y: cam.y, w: cw, h: ch, zoom });
     drawGreetings(cw);
@@ -10518,6 +10556,32 @@
         });
       }
     return out;
+  }
+  // small things to look at in a room are drawn to a person's size, so they catch the light now and then
+  const GLINT_MS = 3200;
+  function drawGlints(t) {
+    if (!MAP.interior || !window.ExploreRooms) return;
+    for (const o of objs) {
+      if (!o.lore || o.lb || !ExploreRooms.ITEM_SCALE[o.kind]) continue;
+      const s = sizeOf(o.kind, o.scale);
+      if (s.h > 26) continue;
+      const p = ((t + o.id * 977) % GLINT_MS) / 600;
+      if (p > 1) continue;
+      const k = Math.sin(p * Math.PI),
+        r = 2 + 4 * k;
+      ctx.save();
+      ctx.translate(o.x + s.w * 0.2, o.y - s.h * 0.75);
+      ctx.globalAlpha = k * 0.9;
+      ctx.fillStyle = '#fff3c4';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const q = i % 2 ? r * 0.22 : r,
+          a = (i * Math.PI) / 4;
+        ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
   }
   function drawNight(t, cw, ch, D) {
     const lights = lightsInView(cw, ch);
@@ -10832,6 +10896,8 @@
       const q = rects[o[0]];
       if (q && q[4] < ATLAS_NAMES.length) need.add(q[4]);
     }
+    if ((data.decor || []).some(d => d.type === 'town'))
+      for (const k of HomeArt.TOWN) if (rects[k]) need.add(rects[k][4]);
     const letters = new Set((data.ground || []).join(''));
     for (const c of letters) {
       const q = rects[GROUND_PIECE[c]];

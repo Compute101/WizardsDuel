@@ -87,6 +87,20 @@
           result(api, 'race')
         )
     },
+    army: {
+      name: 'Lead Soldiers',
+      card: 'mine_warrior',
+      bg: 'anvilmoot',
+      day: 1,
+      play: api => held(api, LeadSoldiers.play({ kid: true, foeName: 'Duv' })).then(result(api, 'army'))
+    },
+    auction: {
+      name: 'The Blind Auction',
+      card: 'gd_ashcombe',
+      bg: 'gilden',
+      day: 1,
+      play: api => held(api, BlindAuction.play({ kid: true })).then(result(api, 'auction'))
+    },
     pairs: {
       name: 'Match the Pairs',
       card: 'weizan',
@@ -341,6 +355,8 @@
     way_winks: ['pot', 'winks'],
     way_dice: ['race', 'bones'],
     fancy: ['box'],
+    am_h_brazz: ['army'],
+    am_h_duv: ['army'],
     weizan: ['duel', 'pairs'],
     fizzwick: ['brew', 'spell'],
     keeper: ['quiz'],
@@ -386,6 +402,7 @@
         label: dlg('talk.play', { game: GAMES[g].name }),
         fn: () => run(api, g, { foe: name, place: 'the Inn' })
       });
+    if (window.TownHouses) ch.push(...TownHouses.kidChoices(n, api));
     if (SHOPS.includes(n.role)) ch.push({ label: dlg('talk.shop'), fn: () => Cards.open(api, 'shop', o) });
     const box = Cards.boxFor(n.role); // only some collect; friends share a box
     o.box = box;
@@ -398,5 +415,5 @@
     api.dialog(title, box ? pick(dlg.list('talk.collector')) : pick(dlg.list('talk.hello')), ch);
   }
 
-  window.ExploreKids = { menu, talk, fought, GAMES };
+  window.ExploreKids = { menu, talk, fought, run, GAMES };
 })();

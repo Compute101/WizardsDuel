@@ -19,6 +19,8 @@ words here is a change to the game: no code to touch.
 | [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
 | [pit.md](pit.md) | The Red Wallow, the Xangar fighting pit: Tugg'rurr, Yuxx'pukk, Mother Lagg'virr, the Red Tusk and the pit-fighters | `js/explore_pit.js` |
 | [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |
+| [anvilmoot-houses.md](anvilmoot-houses.md) | Who lives behind Anvilmoot’s doors, their six stories, and the lead soldiers | `js/anvilmoot_houses.js`, `js/lead_soldiers.js` |
+| [gilden-houses.md](gilden-houses.md) | Who lives behind Gilden’s doors, their stories, and the blind auction | `js/gilden_houses.js`, `js/blind_auction.js` |
 | [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |
 | [laboratory.md](laboratory.md) | The Laboratory bench: Fizzwick, and brewing | `js/explore_lab.js` |
 | [winks-at-the-pub.md](winks-at-the-pub.md) | Winks at the pub: what’s said over a game | `js/explore_pub.js` |

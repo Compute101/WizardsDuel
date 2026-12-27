@@ -815,5 +815,6 @@
  "blocks": [],
  "glows": [],
  "echoes": [],
- "walk": []
+ "walk": [],
+ "music": "audio/front_lines/tusk.mp3"
 }

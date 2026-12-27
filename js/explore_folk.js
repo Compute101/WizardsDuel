@@ -870,6 +870,7 @@
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
     const xs = [
+      ...(window.TownHouses ? TownHouses.all : []), // the towns' houses (first: Anvilmoot's worm is in the badgers' bucket)
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
@@ -1032,6 +1033,8 @@
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
     if (bj) out.push(bj);
+    const hj = window.TownHouses ? TownHouses.journal(api) : '';
+    if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
     return out.join('\n');
@@ -1050,6 +1053,7 @@
       F_ = FOLK[n.role],
       home0 = () => mg(api) && api.homeElem();
     if (Colleges()) Colleges().meet(n, api); // the first time: a word about their college and yours
+    if (window.TownHouses && TownHouses.interrupts(n, api)) return; // a house's story comes into their talk
     if (!F_) {
       if (Elf() && Elf().knows(n.role)) Elf().talk(n, api);
       else if (Year()) Year().talk(n, api);
