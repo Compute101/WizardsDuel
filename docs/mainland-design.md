@@ -348,16 +348,11 @@ are designed. **They are now**, so this list is ready to go through.
 14–16. *Answered:* Daveron is your employer, Valdris is at the top, and Tansy Cross stays, rated 15+.
 
 **The Lumen Hierarchy**
-17. The Kept Saint: the Hierarchy turns out to be holding souls too. A good turn, or too dark for the likeable country?
-18. The Round's prize is your barred element, once a day. Is that allowed?
-19. Is the Grave-lord the old High Lord of Barrowcourt?
-20. Do you meet Mary at Underfell, or does she find you in Gilden, so that the Crusade can start from Albra?
+17–20. *Answered:* the Kept Saint stays, with a long-dismissed heresy about it (the Snuffers' Error); nobody can **ever** cast their
+barred element, so the Round's prize is a defence against it; the Grave-lord is the old High Lord; you meet Mary at Underfell.
 
 **Velumbra**
-21. The quarrel: the Moriquende's elves broke a promise and lied about it. All right for Elfhome and Sylvara?
-22. One ending gives Velumbra the sun for good. May an ending change a whole country's look?
-23. Two new places underground, Glasswater and Overmorrow: keep both?
-24. Nyxara as the one at the bottom of the Hollow?
+21–24. *Answered:* yes to all. Albra's elves are newcomers (570 years); an ending may change a whole country's look.
 
 **The Concord**
 25. It changes after another country's quest or forty days away. Right pace, or should it follow the big story?

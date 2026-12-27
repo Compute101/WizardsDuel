@@ -98,8 +98,9 @@ Brother Lambert. It's a real one-on-one duel on the battle screen, played as a s
   an element you're barred from answering.
 - The crowd hums the glyphs along with you, clapping when one lands.
 
-**With the eighth knot** you've sat with every element, including the one you were always told you couldn't have. From
-then on you can cast **your barred element, inner ring, once a day.**
+**With the eighth knot** you've sat with every element, including the one that will never answer you. You still can't cast it:
+**nobody can ever cast their barred element** (the user's rule, no exceptions). But you've stood in it, and it knows you now. From then
+on, **the first strike in your barred element to reach you in a fight does half.** (A first draft, to be balanced when built.)
 
 ### The wheels
 
@@ -153,7 +154,7 @@ It's warm. When you carry it, down there in the quiet, you hear a woman's voice,
 
 ### 2. Four lamps
 
-You tell Mary, in the infirmary. She tells you it's tiredness.
+You tell Mary, in the infirmary. She sings you a line of the porch-light song, quite sharply, and tells you it's tiredness.
 
 Missions 5 and 6: you find the lost lance, risen, and lay all four of them, Theodora last. **Each time, you see the Lamp House in Lumen,
 Mary in a chair, and one of the lamps go out.**
@@ -164,8 +165,18 @@ the high shelf.
 **Every one of the eight houses has an Everburning Lamp.** You'll have seen them: it's the first thing anyone shows you. Each is
 a saint's. They've burned for three hundred years, and they're the country's great miracle.
 
-*A lamp burns until its owner has gone home.* Every child knows that. Every child knows about the Everburning Lamps. And nobody has ever said the two things in the same
-sentence.
+*A lamp burns until its owner has gone home.* Every child knows that, and every child knows about the Everburning Lamps. **So of course people have put the
+two together** (the user: it would be ludicrous if nobody had). It has a name, **the Snuffers' Error**, and it's the nearest thing this country has to a heresy.
+
+- **The answer everyone learns:** a saint went home long ago. An Everburning Lamp isn't hers, it's *ours*: she left it on for the rest of us, like a light in a
+  porch. It's a lovely answer. It's in a song. Children ask at about six, get the song, and stop asking.
+- **The Snuffers** were real. Seventy years ago eleven pilgrims from Seaward tried to blow out the lamp there, to let the saint go. Nobody was hurt or locked
+  up. They were given tea, and prayed for, and sent to keep the loneliest rest-house on the Round, and people have been *kind* about them ever since. "Oh,
+  bless him, he's a bit of a Snuffer." It worked much better than a prison.
+- **You can hear it before the quest.** Brother Lambert at Seaward won't joke about it. An old woman at the rest-house on the road to Lastlight, the last Snuffer's
+  daughter, asks whether you've noticed the flame leans *toward* people. Somebody's scratched *LET HER GO* under a bench and somebody else has polished round it.
+- **Mary knows all this.** She's taught the song to children. So when you tell her what you heard in the dark, she gets angry, for the only time in the game, and
+  says you're tired. She's known the question since she was six. What she's never had is anyone who'd *heard* one of them.
 
 ### 3. The same hand
 
@@ -175,7 +186,7 @@ Now she walks with you, as a **companion**, still with a bandage on. She wants t
 - **Barrowcourt, in disguise.** Mary is no good at disguise. Ottoline Vesk, the bellfounder, turns the Reliquary over
   once and says, "Oh, that's one of ours." It's a bell. It has a different shape and it's gold, and it does the same thing. Her family made all eight.
 - **Lumen again, Mother Dimity.** She's the First Voice, she's 81, she's barefoot and cheats at dice. She cut out the page, forty years
-  ago. "I thought: they must have been *asked*, surely. And then I thought, I could go and look. And then I didn't."
+  ago, after a Snuffer's trial by tea. "I thought: they must have been *asked*, surely. And then I thought, I could go and look. And then I didn't."
 
 So the Hierarchy has been doing in gold what the necromancers do in iron. **Saint Osyth** did agree to it. She said she'd
 stay *until it's finished*. That was three hundred years ago and nobody has spoken to her since.
@@ -195,7 +206,7 @@ Whichever it is, Mary stays with you if you want her. In the third, the crusade 
 lords' borders to the people who live there.
 
 **Missions 7 and 8 come after,** with the Reliquary as you left it: Osyth awake and talking, or a different saint's, or
-none, with no cold spots on the map. The last is the Grave-lord. **Suggested: he's the old High Lord of Barrowcourt**, whom everybody
+none, with no cold spots on the map. The last is the Grave-lord. **He's the old High Lord of Barrowcourt** (agreed), whom everybody
 was so surprised didn't get up again. He did. He went downstairs. That leaves Daveron and the other three out of it.
 
 **If the squad game isn't for you,** Halloran will take a mission for you after you've lost it twice. The story goes on
@@ -276,7 +287,9 @@ art is in the game, and the Order's knights are prompted in section 3.
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").
 
-1. **The Kept Saint:** the Hierarchy turns out to be holding souls too. Is that a good turn for them, or too dark for the likeable country?
-2. **The Round's prize**, your barred element once a day: is that allowed? The rule has had no exceptions so far.
-3. **The Grave-lord** as the old High Lord of Barrowcourt?
-4. **Mary before the crusade:** is Underfell the place to meet her, or should she find you in Gilden, so that the crusade can start from Albra?
+All answered (the user, December 2026):
+
+1. The Kept Saint stays, and people have long had their suspicions: the Snuffers' Error ("Four lamps").
+2. **No:** nobody can ever cast their barred element. The eighth knot halves the first strike in it instead (Claude's draft).
+3. The Grave-lord is the old High Lord of Barrowcourt.
+4. You meet Mary at Underfell, in her own country.
