@@ -145,8 +145,8 @@ back streets, and hammered out on anvils for Ironford. A widow hums it in Fenwic
 3. Ironford and Fenwick, with the deserters' road.
 4. Varrow, the War College and Anneke; then Marchfield.
 
-**Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 54–56, one backdrop, five people and four street folk.
-Sheets 54–56 are the building kit for all five towns, with sheet 60 added at Fenwick, 61 at Marchfield and 66 at Ironford; Varrow and Ironford need one more sheet of landmarks each.
+**Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 55, 56 and 117, one backdrop, five people and four street folk.
+Sheets 55, 56 and 117 are the building kit for all five towns, with sheet 60 added at Fenwick, 61 at Marchfield and 66 at Ironford; Varrow and Ironford need one more sheet of landmarks each.
 
 ## Still open
 

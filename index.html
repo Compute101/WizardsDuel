@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.84">
+<link rel="stylesheet" href="css/style.css?v=1.85">
 <link rel="stylesheet" href="css/winks.css?v=6">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
@@ -496,7 +496,7 @@
 Dialogue.load([
   'party', 'companions', 'wrenford', 'university-year', 'lectures',
   'colleges', 'errand-scenes', 'clemency', 'thessaly', 'gilden',
-  'elfhome', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
+  'elfhome', 'wood', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
   'winks-at-the-pub', 'gleaner-crews', 'front-lines', 'introduction', 'explore',
   'pit', 'little-explorer', 'anvilmoot-houses', 'gilden-houses', 'wrenford-houses',
   'hollowmere-houses'
@@ -513,15 +513,16 @@ Dialogue.load([
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
 <script src="js/winks_table.js?v=12"></script>
-<script src="js/forest_engine.js?v=7"></script>
-<script src="js/forest.js?v=20"></script>
+<script src="js/forest_engine.js?v=8"></script>
+<script src="js/forest.js?v=21"></script>
 <script src="js/mine_engine.js?v=30"></script>
 <script src="js/mine.js?v=34"></script>
 <script src="js/catacomb_engine.js?v=3"></script>
 <script src="js/catacomb.js?v=4"></script>
 <script src="js/sailing.js?v=7"></script>
 <script src="js/explore_pieces.js?v=32"></script>
-<script src="tools/mapgen/builder.js?v=2"></script>
+<script src="tools/mapgen/builder.js?v=3"></script>
+<script src="js/wood_map.js?v=1"></script>
 <script src="js/delve_map.js?v=5"></script>
 <!-- The story's scripts: run in this order once the dialogue files (dialogue/*.md, js/dialogue.js) are in -->
 <script>
@@ -529,7 +530,8 @@ Dialogue.then([
   'js/delve_crew.js?v=2',
   'js/explore_rooms.js?v=41',
   'js/explore_study.js?v=5',
-  'js/explore_elfhome.js?v=13',
+  'js/explore_elfhome.js?v=14',
+  'js/explore_wood.js?v=1',
   'js/placeholders.js?v=36',
   'js/explore_gilden.js?v=26',
   'js/explore_thessaly.js?v=2',
@@ -549,10 +551,10 @@ Dialogue.then([
   'js/explore_errand_scenes.js?v=3',
   'js/explore_clemency.js?v=2',
   'js/explore_colleges.js?v=11',
-  'js/explore_folk.js?v=48',
+  'js/explore_folk.js?v=49',
   'js/explore_year.js?v=29',
   'js/explore_lab.js?v=4',
-  'js/explore_party.js?v=13',
+  'js/explore_party.js?v=14',
   'js/companion_talk.js?v=9',
   'js/explore_lecture.js?v=15',
   'js/explore_pub.js?v=7',
@@ -566,7 +568,7 @@ Dialogue.then([
   'js/front_lines.js?v=20',
   'js/cards.js?v=2',
   'js/explore_kids.js?v=5',
-  'js/explore.js?v=160'
+  'js/explore.js?v=161'
 ]);
 </script>
 </body>
