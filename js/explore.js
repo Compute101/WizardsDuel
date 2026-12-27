@@ -6056,8 +6056,12 @@
         },
         {
           label: dlg('talkTo.lamplighter.ask-about-hollowmeres-lanterns'),
-          fn: () => showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), [])
+          fn: () => {
+            showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), []);
+            if (window.HollowmereHouses) HollowmereHouses.lampsAsked(folkApi); // somebody there would like to know
+          }
         },
+        ...(window.HollowmereHouses && !isKid() ? HollowmereHouses.extra('lamplighter', folkApi) : []),
         // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
         ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
         ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])

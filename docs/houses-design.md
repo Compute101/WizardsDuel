@@ -104,6 +104,29 @@ householders are the guides who stand about by day, at home from 19:15 with the 
 **Little explorers** can ring the bells, shake the buns, read to the goose and make the story up (all in one go; a
 pack of cards each for the story and the bells). QA: `node tools/qa/wrenford_houses.js [rooms|stories|kid] [phone]`.
 
-## Next, if wanted
+## As built: Hollowmere
 
-Hollowmere's west bank, on `TownHouses.make`.
+The last town before Corvanthe, so its houses are about going in, and waiting for whoever did. All nine fronts on the
+west bank and the Chapel of the Watcher; the Drowned Crow and the ruined east bank are as they were.
+`js/hollowmere_houses.js`, words in `dialogue/hollowmere-houses.md`, state in `quests.hmh`. The market now shuts at dusk
+(`night` on its people in `js/explore_folk.js`; Master Orme stays), and its people go home to these houses in the art
+they had.
+
+| House | Who | What |
+|---|---|---|
+| Chapel | Brother Simmon | **The Book:** sign it, go into any part of Corvanthe, come back and be ticked off (a potion the first time, then 2 shillings) |
+| A house in mourning | Gabe Rudge, Cobb, Alfie, Little Tom | **Four dead gleaners, hiding from their own funeral.** Teach them what's really in Cindergate (three questions) and they come back from the dead next day, well or badly (10 shillings either way), or tell them their wives know (5) |
+| Next door | Dulcie Rudge, Winnie Cobb | They've known since Tuesday, by a glass against the wall. The Market Board changes afterwards |
+| Bessie's kitchen | Bessie Hesketh (evenings, and 3 to 6) | A fresh pie each day for everybody not back yet. Yesterday's: +5% HP a day. Sign the Book and there's one with your name on it: +25% once you're out |
+| The Lit House | Dame Philippa Sarn | **The song duel:** four sung lines say strike, ward or unbinding; answer each from memory (ward beats strike, unbinding beats ward, strike beats unbinding), three of four wins. 5 shillings, then 1 a day. Winning gets you Jocelyn Reeve's glove: lay it on the Banner Bridge after dark for one last pass (a cutscene), then tell her (a crown) |
+| Mrs Tidy's | Mrs Tidy, Lettice Wick, Dunnock (evenings) | Beds by the shift. Two people share a bed and have never met; ask both, and next day they do (5 shillings). Lettice also wonders who lights the lamps in Gloamside: ask the Lamplighter there about Hollowmere's, and carry a letter each way (5) |
+| Property | Lorimer Tuck | A house in Cindergate for 10 shillings. The tenant pays rent, which horrifies him: cinderglass every 3 days, five times (1, 1, 1, 1, 3), each with a letter |
+| School for Gleaners | Ma Cutler, Barnaby in a sheet | Grandmother's footsteps: six paces in eight goes, by listening to him hum. 1 shilling a day. Playing it well wins about 46%, never listening 13%, always running 8% (`CREEP`, measured by the QA) |
+| Charms | Zenobia Pym, Squib | Four charms, one a real word of power (`GLYPH_SETS`); the chart on the wall gives the signs' names. 5 shillings, then 1 a day |
+| Traders' lodging | Torvi, Grimma, Gunnulf, Hrafna (evenings) | One pot, four cooks: find the two things that go together, one try a day; then a bowl a day, +10% HP. Torvi's own talk works here too, Durin's letter included |
+
+**Caught:** the usual odds; the guard is the Market Reeve. Gabe's crew can hardly call out, so nobody there minds.
+**Little explorers** can creep up on the sheet (no luck in it: he only turns when he's stopped humming), find the signs,
+have a pretend duel with the lines sung again, cook, say boo, and be in the Book, with a pack of cards a day for each
+of the first four and one each time they come back. Dame Philippa's bridge isn't offered to them.
+QA: `node tools/qa/hollowmere_houses.js [rooms|stories|more|kid] [phone]`.
