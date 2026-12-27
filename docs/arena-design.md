@@ -154,5 +154,29 @@ From the walkable pit, with companions in your party, the Pit bar has a toggle: 
 With the party, every fit companion fights ladder bouts beside you at full HP (a spar: nothing carries out, wounds
 and guards untouched), and Tugg'rurr sends one more Xangar for each of them, copies of the rung's own fighters,
 strongest first (`rungFoes` in `js/arena.js`). Prizes and respect are the same. Party bouts are noted in the ledger
-under their own key. Not yet tuned: the rungs' odds were set for a lone wizard, and one extra Xangar per companion
-is a first guess.
+under their own key.
+
+**Tuning (December 2026).** Measured on the battlescape, the AI playing every seat (the pit's Random Graduate as
+the hero; Durin, Sylvara, Thessaly and the Red Tusk as companions), 8–10 bouts a cell, so read them as ±15%:
+
+| | Rung 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Alone | 100% | 90% | 90% | 80% | 50% | 50% |
+| 1 companion, +1 | | 80% | | | 70% | |
+| 1 companion, +2 | | 30% | | | 30% | |
+| 2 companions, +2 | 100% | 100% | 80% | 90% | 90% | 70% |
+| 2 companions, +3 | | 50% | | 60% | 60% | 50% |
+| 2 companions, +4 | 90% | 30% | | | | |
+| 3 companions, +4 | | 100% | | 100% | | |
+| 4 companions, +2 / +4 | | 100% / 100% | | 100% / 100% | | 100% / 100% |
+| 4 companions, +6 | | 87% | | 100% | | 37% |
+| 4 companions, +8 | | 25% | | 50% | | |
+| 5 companions, +6 | | 75% | | | | 100% |
+| 5 companions, +8 | | 87% | | 100% | | 62% |
+| 5 companions, +9 | | | | | | 50% |
+| 5 companions, +10 | | 25% | | 62% | | 12% |
+
+Adopted (`PARTY_EXTRA`, companions → [rungs 1–4, rungs 5–6]): one +1 / +1, two +2 / +3, three +5 / +5, four +6 / +6,
+five +8 / +9 (Aurelia stood in as the fifth). One more Xangar is a big step: every cell above swings 40–60 points between neighbouring
+counts, so it's matched to the nearest step, not exactly. The two elites of rung 2 are the most sensitive. Real
+parties vary (a levelled Red Tusk is far stronger than a new companion), so it errs a little easy.

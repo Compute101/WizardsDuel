@@ -175,6 +175,7 @@
   // she's home (wounded, or between trees)
   function absent(n, api) {
     if (n.role !== 'warden') return false;
+    if (api.inParty && api.inParty('sylvara')) return true; // she's with you, or waiting here as a companion
     const S = yearOf(api);
     if (!S || S.over) return false;
     const s = sylOf(S);
@@ -482,6 +483,7 @@
   // the Watch Table opens the year (only once Sylvara has given you the watch)
   function inspect(o, api) {
     if (o.lore !== 'watchtable') return false;
+    if (window.ExploreWood && ExploreWood.glass(o, api)) return true; // the year is kept: Olwen's Glass
     const L = api.lore(o.lore),
       S = yearOf(api);
     if (!S) api.dialog(L[0], dlg('inspect.sylvara-will-want-to-give', { l: L[1] }), []);

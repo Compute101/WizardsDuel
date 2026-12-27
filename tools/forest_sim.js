@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // The Moriquende year, played by scripted strategies, for tuning js/forest_engine.js.
-//   node tools/forest_sim.js [games] [bot,bot,...]
+//   node tools/forest_sim.js [games] [bot,bot,...] [scenario]   (scenario: early, twin or dry, Olwen's Glass)
+//   node tools/forest_sim.js --canon <file> [seed]   writes the first year in song from that seed on as the kept
+//                                                    year the walkable wood is painted from (for tools/qa/wood.js)
 // Bots: idle (does nothing), turtle (everyone stays home), exterminate (hunts down every warren
 // and den), balance (watches, guards Sylvara, harries orcs, keeps the wild in check).
 // Targets (docs/forest-design.md): idle loses nearly always; exterminate survives but scores worse
 // than balance; turtle survives scarred; balance gets "The Wood in Song" about half the time.
 'use strict';
 const F = require('../js/forest_engine.js');
+const canonTo = process.argv[2] === '--canon' ? process.argv[3] : null;
 const games = +process.argv[2] || 200;
-const bots = (process.argv[3] || 'idle,turtle,exterminate,balance').split(',');
+const bots = canonTo ? [] : (process.argv[3] || 'idle,turtle,exterminate,balance').split(',');
+const scenario = canonTo ? null : process.argv[4];
 
 const free = S => S.elves.filter(e => !e.wounded && e.role !== 'sylvara');
 const seen = (S, k) => S.vis[k] === 'clear';
@@ -186,7 +190,7 @@ const BOTS = {
 };
 
 function play(bot, seed) {
-  const S = F.newYear({ seed });
+  const S = F.newYear({ seed, scenario });
   S.hints = false;
   let sylHurt = 0,
     cov = 0,
@@ -201,6 +205,7 @@ function play(bot, seed) {
     if (!w && s.wounded) sylHurt++;
   }
   const sc = F.score(S);
+  if (canonTo) return S;
   return {
     ...sc,
     turn: S.turn,
@@ -216,6 +221,14 @@ function play(bot, seed) {
   };
 }
 
+if (canonTo)
+  for (let seed = +process.argv[4] || 1000; ; seed++) {
+    const S = play('balance', seed);
+    if (S.over !== 'song') continue;
+    require('fs').writeFileSync(canonTo, JSON.stringify(F.canon(S)));
+    console.log('seed ' + seed + ' -> ' + canonTo);
+    break;
+  }
 for (const bot of bots) {
   const R = [];
   for (let i = 0; i < games; i++) R.push(play(bot, 1000 + i));

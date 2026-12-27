@@ -2044,6 +2044,7 @@
       }
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
       if (e && e.lb) o.lb = e.lb;
+      if (e && e.float) o.float = e.float;
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -2140,10 +2141,11 @@
             walk: Math.random() * 6,
             strong,
             img: imgOf(
-              e.kid
+              e.kid || e.wild
                 ? (fighters[e.foes[0][0]] || {}).sprite
                 : 'sprites/echoes/' + e.el + '_' + (strong ? 'strong' : 'weak') + '.png'
             ),
+            h: e.wild ? (fighters[e.foes[0][0]] || {}).spriteHeight : 1, // goblins stand short
             n: e.foes.length
           };
         })
@@ -3110,7 +3112,7 @@
   function drawEcho(a, t) {
     const img = a.img;
     if (!img.complete || !img.naturalWidth) return;
-    const h = WIZ_H * (a.e.little ? KID_ECHO.size : a.strong ? 1.35 : 1.0),
+    const h = WIZ_H * (a.e.little ? KID_ECHO.size : a.strong ? 1.35 : a.h || 1.0),
       w = (h * img.naturalWidth) / img.naturalHeight;
     const bob = a.moving ? Math.abs(Math.sin(a.walk)) * 3 : Math.sin(t / 500 + a.e.x) * 1.5;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -3171,6 +3173,7 @@
     if (MAP.interior && ARENA_ROOMS[MAP.type]) return ARENA_ROOMS[MAP.type];
     const id = MAP.id.startsWith('room:') ? MAP.id.slice(5).split('#')[0] : MAP.id;
     if (id === 'wrenford') return darkness() > 0.5 ? 'wren_quad' : 'wren_schools';
+    if (id.startsWith('wood:')) return 'forest';
     // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
     return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
@@ -3392,9 +3395,11 @@
             : 'A ruffian!' // the boy calls them evil boxers; in the game they're ruffians
           : a.e.little
             ? cap((/^[aeiou]/.test(a.e.el) ? 'an ' : 'a ') + a.e.el + ' Echo!')
-            : groups.length > 1
-              ? groups.length + ' Echo groups close in!'
-              : 'Echoes!';
+            : a.e.wild
+              ? cap(a.e.wild) + '!'
+              : groups.length > 1
+                ? groups.length + ' Echo groups close in!'
+                : 'Echoes!';
     const intro = isKid()
       ? 'Walk, then tap a spell!'
       : sides.size > 1
@@ -3412,7 +3417,9 @@
             winTitle: 'The Crew Breaks',
             win: 'They scatter into the dark streets, leaving their takings behind.'
           }
-        : null;
+        : a.e.wild
+          ? { winTitle: 'The Wood Is Quiet', win: 'Those who can still run are running.' }
+          : null;
     // those in the fight are drawn by the battle, not as they walked
     groups.forEach(g => (g.inFight = true));
     inCrews.forEach(c => (c.inFight = true));
@@ -3654,7 +3661,9 @@
             ? '⚔️ Knocked down!'
             : MAP.interior
               ? '⚔ The room is yours.'
-              : '⚔ The street is yours.') +
+              : inWood()
+                ? '⚔ The wood is quiet again.'
+                : '⚔ The street is yours.') +
           (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
           (gotGold ? ' +' + Money.say(gotGold) : '')
       );
@@ -4137,8 +4146,9 @@
           }
         });
       }
-    // Anvilmoot's houses, each with its own people (js/anvilmoot_houses.js)
-    if (window.AnvilmootHouses) doors.push(...AnvilmootHouses.doors(folkApi, objs));
+    // a town's hand-made houses, each with its own people (js/town_houses.js)
+    const homes = window.TownHouses ? TownHouses.doors(folkApi, objs) : [];
+    doors.push(...homes);
     // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
     const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
     if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
@@ -4161,6 +4171,12 @@
         }
       });
     for (const o of fronts) {
+      if (homes.some(d => d.obj === o)) continue;
+      const shut = window.TownHouses && TownHouses.knock(MAP.id, o);
+      if (shut) {
+        doors.push({ x: o.x, y: o.y + 14, obj: o, label: shut.label, shut: shut.text });
+        continue;
+      }
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
@@ -4218,6 +4234,7 @@
     });
   }
   function enterDoor(dr) {
+    if (dr.shut) return showDialog('A Shut Door', dr.shut); // it only answers (js/town_houses.js, knock)
     roomSpec = Object.assign({}, dr.spec, {
       wizards: Object.keys(chars).filter(k => k.startsWith('rogue_'))
     }); // a rival crew in a room is led by a bandit mage
@@ -4275,7 +4292,17 @@
       const b = document.createElement('button');
       b.className = 'ex-btn';
       b.type = 'button';
-      b.textContent = c.label;
+      const pic = isKid() && /^(\p{Extended_Pictographic}\S*)\s+(.+)$/su.exec(c.label);
+      if (pic) {
+        // a little explorer may not read yet: a big picture (the choice's own, else its emoji) over the word
+        b.classList.add('ex-pic');
+        const i = document.createElement('i'),
+          w = document.createElement('span');
+        if (c.pic) i.innerHTML = c.pic;
+        else i.textContent = pic[1];
+        w.textContent = pic[2];
+        b.append(i, w);
+      } else b.textContent = c.label;
       b.disabled = !!c.disabled;
       b.onclick = ev => {
         ev.stopPropagation();
@@ -4801,6 +4828,21 @@
     reveal: id => {
       found.add(id);
     },
+    forgetMaps: prefix => forgetMaps(prefix),
+    // Elfhome's ways into the wood, after what they lead to has changed
+    refreshExits: () => {
+      if (Wood && mapCache.elfhome) Wood.gates(mapCache.elfhome, folkApi);
+    },
+    // a companion with you says something as you arrive somewhere (a bubble over them, kept in Overheard)
+    remark: (key, text) => {
+      const where = MAP.id;
+      setTimeout(() => {
+        if (!MAP || MAP.id !== where || !allies.some(a => a.key === key)) return;
+        banter = { lines: [[key, text]], i: 0, at: performance.now() };
+        overheard.unshift({ lines: banter.lines });
+        if (overheard.length > 8) overheard.pop();
+      }, 1600);
+    },
     openForest: o => {
       hideSay();
       openForest(o);
@@ -4814,6 +4856,12 @@
     go: (id, at) => {
       hideSay();
       return enterMap(id, at);
+    },
+    // a town's hand-made house by a way that isn't its door (js/gilden_houses.js: a wardrobe)
+    enterHome: spec => {
+      hideSay();
+      roomSpec = spec;
+      return enterMap(spec.id, 'door');
     },
     // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
     sail: o => {
@@ -6041,8 +6089,12 @@
         },
         {
           label: dlg('talkTo.lamplighter.ask-about-hollowmeres-lanterns'),
-          fn: () => showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), [])
+          fn: () => {
+            showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), []);
+            if (window.HollowmereHouses) HollowmereHouses.lampsAsked(folkApi); // somebody there would like to know
+          }
         },
+        ...(window.HollowmereHouses && !isKid() ? HollowmereHouses.extra('lamplighter', folkApi) : []),
         // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
         ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
         ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
@@ -7036,6 +7088,7 @@
   }
   function locationOfMap(id) {
     if (world && id && id.startsWith('delve:')) return world.locations.find(l => l.mine); // the hold that was is Stonedeep's
+    if (id && id.startsWith('wood:')) id = 'elfhome'; // a hex of the Moriquende
     return world && world.locations.find(l => l.map === id);
   }
   // ── maps built at runtime from the save, by id prefix ('delve:2'): build(id, rects) gives a map object like
@@ -7057,6 +7110,16 @@
     const c = (quests.mine || {}).canon;
     return c && window.DelveMap ? window.DelveMap.build(c, +id.slice(6), rects) : null;
   });
+  // the walkable Moriquende: a hex of the wood you kept (quests.forest.canon), 'wood:<q>,<r>', painted on its
+  // terrain's preset (js/wood_map.js); who's there and its map: js/explore_wood.js
+  const Wood = window.ExploreWood || null;
+  runtimeMap('wood', async (id, rects) => {
+    const c = (quests.forest || {}).canon,
+      k = id.slice(5),
+      p = c && window.WoodMap && window.WoodMap.presetOf(c, k);
+    return p ? window.WoodMap.build(c, k, await getMap(p.id), rects) : null;
+  });
+  const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
   async function getMap(id) {
     const rt = runtimeOf(id);
     if (rt) {
@@ -7187,6 +7250,7 @@
   // go to a map; at = a spawn name or [x, y]
   async function enterMap(id, at, instant) {
     closeChart();
+    if (Wood) Wood.closeMap();
     if (busy) return;
     if (isKid() && kidBarredMap(id) && !instant) {
       toast("🚫 That way's too scary for now. Let's explore somewhere else!");
@@ -7209,10 +7273,10 @@
             LoadBar.next();
           }, LOADING_SLOW_MS);
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
-      // one of Anvilmoot's houses: its people painted, before the room is laid out round them
-      if (window.AnvilmootHouses && (/^room:anvilmoot#h_/.test(id) || id === 'anvilmoot'))
-        await AnvilmootHouses.prep(folkApi, id);
+      // a town's house: its people painted, before the room is laid out round them
+      if (window.TownHouses) await TownHouses.prep(folkApi, id);
       const data = await getMap(id);
+      if (id === 'elfhome' && Wood) Wood.gates(data, folkApi); // its ways into the wood, by the year you kept
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
       if (data.interior && roomSpec && roomSpec.outside) await getMap(roomSpec.outside.map).catch(() => {}); // a room plays its town's theme
@@ -7221,6 +7285,7 @@
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
+      if (Wood && Wood.isWood(id)) await Wood.prep(folkApi, data.npcs); // the wood's elves
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
@@ -7252,15 +7317,16 @@
       const loc = locationOfMap(id);
       if (loc) found.add(loc.id);
       const btl = id.startsWith('bt_'); // a battle map (fightAway) is nowhere: not visited, no story hooks
-      if (!id.startsWith('room:') && !btl) visited.add(id);
+      if (!/^(room|wood):/.test(id) && !btl) visited.add(id); // (hexes walked: quests.forest.walked)
       if (!isKid() && !btl) {
         if (Year) Year.onMap(folkApi);
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
+        if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
       }
-      if (window.AnvilmootHouses && !btl) AnvilmootHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
+      if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -7421,7 +7487,7 @@
     lastPlace = s.place || '';
     toppers = s.toppers || [];
     book = s.book || null;
-    if (s.map && !s.map.startsWith('room:')) visited.add(s.map);
+    if (s.map && !/^(room|wood):/.test(s.map)) visited.add(s.map);
     for (const id of found) {
       const l = world && world.locations.find(x => x.id === id);
       if (l && l.map) visited.add(l.map);
@@ -7437,6 +7503,10 @@
     }
     if (x.to && x.to.stairs) {
       climb(x.to.stairs);
+      return;
+    }
+    if (x.to === 'shut') {
+      toast(Wood.shutWhy(folkApi)); // Elfhome's ways into the wood, before the year's kept
       return;
     }
     if (x.to === 'out') {
@@ -7572,6 +7642,16 @@
   }
   function visible(l) {
     return l.known || found.has(l.id) || (l.seenFrom || []).some(id => found.has(id));
+  }
+  // 🗺 / M: the wood's own map while you walk the Moriquende (with a way on to the world map), else the world map
+  function openMapView() {
+    if (inWood() && !(FieldB && FieldB.active())) {
+      keys.clear();
+      target = null;
+      hideSay();
+      if (Wood.openMap(folkApi, el.root, () => openWorld('view'))) return;
+    }
+    openWorld('view');
   }
   function openWorld(mode) {
     if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
@@ -8177,7 +8257,8 @@
   function openForest(o) {
     if (!window.Forest || busy || !hero) return;
     const key = wizKeys[wizIdx],
-      q = quests.forest || (quests.forest = {});
+      q = quests.forest || (quests.forest = {}),
+      G = (o && o.glass && Wood && q.glass) || null; // Olwen's Glass: a year apart, with no wounds and no prize
     if (o && o.fresh && q.S && q.S.over) q.S = null; // another year (Sylvara offers it after one that fell short)
     busy = true;
     keys.clear();
@@ -8195,19 +8276,21 @@
           wizKey: key,
           name: folkApi.wizName(),
           element: hero.elem,
-          hp: () => hpOf(key),
+          hp: () => (G ? maxHp(key) : hpOf(key)),
           maxHp: () => maxHp(key),
           setHp: v => {
-            vit[key] = Math.max(0, Math.min(maxHp(key), Math.round(v)));
+            if (!G) vit[key] = Math.max(0, Math.min(maxHp(key), Math.round(v)));
           },
-          state: q.S || null,
+          state: (G ? G.S : q.S) || null,
           cats: key === 'hero' && magic && !magic.grad ? magic.cats || [] : null,
           rings: key === 'hero' && magic && !magic.grad ? magic.rings || 1 : null,
           onSave: S => {
-            q.S = S;
+            (G || q).S = S;
             save();
           },
-          onEnd: (S, sc) => forestEnd(q, sc),
+          scenario: G ? (G.kind === 'plain' ? null : G.kind) : null,
+          glass: !!G,
+          onEnd: (S, sc) => (G ? Wood.glassEnd(folkApi, S, sc) : forestEnd(q, sc, S)),
           onClose: () => {
             el.root.classList.add('active');
             running = true;
@@ -8305,7 +8388,8 @@
       });
     });
   }
-  function forestEnd(q, sc) {
+  function forestEnd(q, sc, S) {
+    if (Wood && Wood.keep(folkApi, q, S)) folkApi.refreshExits(); // the year that was: the wood opens
     q.years = (q.years || 0) + 1;
     if (sc.ending) noteDeed('forest_' + sc.ending);
     const was = q.best ? FOREST_RANK.indexOf(q.best) : -1,
@@ -8939,7 +9023,7 @@
     $('#ex-prev').onclick = () => setWizard(wizIdx - 1);
     $('#ex-next').onclick = () => setWizard(wizIdx + 1);
     $('#ex-mapbtn').onclick = () => {
-      if (!busy && MAP) openWorld('view');
+      if (!busy && MAP) openMapView();
     };
     $('#ex-world-close').onclick = closeWorld;
     el.wpGo.onclick = () => worldGo(false);
@@ -9125,6 +9209,11 @@
       }
       return;
     }
+    if (Wood && Wood.mapOpen()) {
+      if (k === 'escape' || k === 'm') Wood.closeMap();
+      e.preventDefault();
+      return;
+    }
     if (chart) {
       if (k === 'escape' || k === 'e') {
         closeChart();
@@ -9168,7 +9257,7 @@
       else lookAtDoor();
       e.preventDefault();
     } else if (k === 'm') {
-      if (!busy && MAP) openWorld('view');
+      if (!busy && MAP) openMapView();
     } else if (k === 'z') {
       stepZoom();
     } else if (k === 'i') {
@@ -9766,7 +9855,7 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
-    else if (isKid() && window.AnvilmootHouses && AnvilmootHouses.kidInspect(near, folkApi))
+    else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
       return; // hide and seek
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
@@ -9906,7 +9995,7 @@
       if (FieldB && FieldB.active()) updateStrollers(dt); // bystanders hurry indoors
       return;
     }
-    if (busy || worldOpen || bagOpen || creating) {
+    if (busy || worldOpen || bagOpen || creating || (Wood && Wood.mapOpen())) {
       wiz.moving = false;
       return;
     }
@@ -9953,6 +10042,7 @@
     updateParty(dt);
     updateBanter(dt);
     if (grace > 0) grace -= dt;
+    if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -9995,7 +10085,7 @@
       }
     }
     for (const n of npcs) {
-      if (!present(n)) continue;
+      if (n.beast || !present(n)) continue;
       const d = Math.hypot(n.x - wiz.x, (n.y - wiz.y) * 1.3);
       if (d < best + 12) {
         best = d - 12;
@@ -10397,7 +10487,15 @@
       // a tall piece in front of the wizard turns see-through
       const hides =
         o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
-      drawPiece(o.kind, o.x, o.y, hides ? 0.5 : undefined, o.scale);
+      // something that floats (js/gilden_houses.js) bobs over its shadow
+      const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
+      if (lift) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
@@ -11081,6 +11179,7 @@
     if (opts.front || (quests.front && quests.front.v && MAP && FRONT_MAPS.test(MAP.id))) startFront();
   }
   function close() {
+    if (Wood) Wood.closeMap();
     if (FieldB && FieldB.active()) FieldB.fail('left'); // never leave the duel pointed at the map
     if (frontMode && window.FrontLines) window.FrontLines.leave();
     frontMode = false;
@@ -11333,6 +11432,8 @@
     },
     _actorIds: () => actors.map(a => a.e.incident || a.e.id),
     _quests: () => quests,
+    _api: () => folkApi, // tests: what the townsfolk scripts are given
+    _mapData: () => MAP,
     _allies: () => allies,
     _addItem: (id, n) => addItem(id, n),
     _addAlly: a => folkApi.addAlly(a),
@@ -11382,6 +11483,11 @@
       (quests.mine = quests.mine || {}).canon = c;
       forgetMaps('delve');
     },
+    // tests: walk the wood of a kept year (tools/forest_sim.js --canon)
+    _setWood: c => {
+      (quests.forest = quests.forest || {}).canon = c;
+      forgetMaps('wood');
+    },
     _doors: () => doors,
     _rects: () => rects,
     _enterDoor: d => enterDoor(d),
@@ -11390,6 +11496,7 @@
     _state: () => ({ purse, potions: allPotions(), pack, belt, allies, rescues, spill, booksRead, vit }),
     _objs: () => objs,
     _npcs: () => npcs,
+    _obj: lore => objs.find(o => o.lore === lore),
     _strollers: () => strollers,
     _present: n => present(n),
     _mapId: () => MAP.id,

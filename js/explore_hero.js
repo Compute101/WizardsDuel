@@ -752,7 +752,7 @@
   } // the hair mask grown by 3 px: where the hair's dark mauve edge lies
   // somebody who isn't a wizard (`plain`, Anvilmoot's householders): the staff's head comes off, leaving a
   // walking stick, and the magic goes from their other hand
-  async function plainFolk(cv, base) {
+  async function plainFolk(cv, base, img) {
     const W = cv.width,
       H = cv.height,
       x = cv.getContext('2d'),
@@ -760,6 +760,52 @@
       p = d.data,
       hm = await hairMaskOf(base, 'headMask');
     for (let i = 0; i < W * H; i++) if (hm && hm[i]) p[i * 4 + 3] = 0;
+    // the magic in the other hand: the figure's own blue (its robe is purple before it's painted), up and to the
+    // right, with its white heart and its dark edge
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const cx = c.getContext('2d');
+    cx.drawImage(img, 0, 0, W, H);
+    const q = cx.getImageData(0, 0, W, H).data,
+      x0 = Math.round(W * 0.66),
+      y1 = Math.round(H * 0.5),
+      off = new Uint8Array(W * H);
+    const near = (i, r) => {
+      for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (off[i + b * W + a] === 1) return true;
+      return false;
+    };
+    for (let y = 0; y < y1; y++)
+      for (let u = x0; u < W; u++) {
+        const i = y * W + u,
+          [R, G, B, A] = [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]];
+        if (A && B > 60 && B > R * 1.35 && G > R * 1.05 && B - R > 34) off[i] = 1;
+      }
+    for (let y = 6; y < y1; y++)
+      for (let u = x0; u < W - 6; u++) {
+        const i = y * W + u,
+          [R, G, B] = [q[i * 4], q[i * 4 + 1], q[i * 4 + 2]],
+          pale = R > 170 && G > 200 && B > 200,
+          dark = Math.max(R, G, B) < 70 && B >= R;
+        if (!off[i] && ((pale && near(i, 5)) || (dark && near(i, 4)))) off[i] = 2;
+      }
+    for (let i = 0; i < W * H; i++) if (off[i]) p[i * 4 + 3] = 0;
+    // and whatever crumbs that leaves floating
+    const seen = new Uint8Array(W * H);
+    for (let y = 0; y < y1; y++)
+      for (let u = x0; u < W; u++) {
+        const s = y * W + u;
+        if (seen[s] || p[s * 4 + 3] < 20) continue;
+        const st = [s];
+        seen[s] = 1;
+        for (let h = 0; h < st.length && st.length < 900; h++)
+          for (const n of [st[h] - 1, st[h] + 1, st[h] - W, st[h] + W])
+            if (n >= 0 && n < W * H && !seen[n] && p[n * 4 + 3] >= 20) {
+              seen[n] = 1;
+              st.push(n);
+            }
+        if (st.length < 900) for (const n of st) p[n * 4 + 3] = 0;
+      }
     x.putImageData(d, 0, 0);
     return null;
   }
@@ -787,7 +833,7 @@
           r: Math.max(0.018, b.r / img.naturalHeight)
         };
     }
-    if (hero.plain) spot = await plainFolk(cv, base);
+    if (hero.plain) spot = await plainFolk(cv, base, img);
     const el = ELEMS.find(e => e.id === hero.elem) || ELEMS[0],
       robe = ROBES.find(r => r.name === hero.robe) || ROBES[0];
     return (defCache[k] = {

@@ -558,14 +558,29 @@ const Arena = (() => {
   }
 
   // ── the respect ladder ──
-  // Your party (from Explore): the companions fit to fight. With the party, a rung sends one more Xangar
-  // for each of them, copies of its own fighters, strongest first, so it's the same bout for more people.
+  // Your party (from Explore): the companions fit to fight. With the party, a rung sends more Xangar, copies of
+  // its own fighters, strongest first, so a party wins about as often as a lone wizard would. How many more, by
+  // the number of companions: [rungs 1–4, the top two]. Measured on the battlescape (December 2026, 8–10 bouts a
+  // cell, the AI playing every seat; a new graduate alone wins about 100 / 90 / 90 / 80 / 50 / 50%): one
+  // companion +1 (80% on rung 2, 70% on rung 5; +2 dropped them to 30%); two +2 (100 / 100 / 80 / 90%), and +3
+  // on the top two (60 / 50%; +2 there was 90 / 70%); three +4 won everything, so +5; four (with the Red Tusk)
+  // +6 (87% on rung 2, 100% on rung 4 and 37% on the warband; +8 was 25 / 50%); five (Aurelia the fifth) +8, +9
+  // on the top two (87 / 100% on rungs 2 and 4 at +8, 50% on the warband at +9; +10 was 25 / 62 / 12%).
+  const PARTY_EXTRA = [
+    [0, 0],
+    [1, 1],
+    [2, 3],
+    [5, 5],
+    [6, 6],
+    [8, 9]
+  ];
   const partyNames = () => (ctx && ctx.party ? ctx.party() : []);
   const withParty = () => !!(pit.party && partyNames().length);
-  function rungFoes(R) {
+  function rungFoes(R, r) {
     const foes = R.foes.slice(),
       pool = R.foes.slice().sort((a, b) => b[1] - a[1]),
-      n = withParty() ? partyNames().length : 0;
+      c = withParty() ? Math.min(partyNames().length, PARTY_EXTRA.length - 1) : 0,
+      n = PARTY_EXTRA[c][r >= LADDER.length - 2 ? 1 : 0];
     for (let i = 0; i < n; i++) foes.push(pool[i % pool.length]);
     return foes;
   }
@@ -584,7 +599,7 @@ const Arena = (() => {
       first = r === pit.rung;
     const sides = {
       A: [{ key: pit.wiz, level: 0 }],
-      B: rungFoes(R).map(([key, level]) => ({ key, level }))
+      B: rungFoes(R, r).map(([key, level]) => ({ key, level }))
     };
     const party = withParty(),
       key = matchKey(sides.A, sides.B, PIT_AI) + (party ? ' +party ' + partyNames().length : '');
@@ -666,7 +681,7 @@ const Arena = (() => {
     return LADDER.map((R, r) => {
       const beaten = r < pit.rung,
         why = canFight(r);
-      const foes = rungFoes(R)
+      const foes = rungFoes(R, r)
         .map(([k, l]) => label({ key: k, level: l }))
         .join(', ');
       const btn = why

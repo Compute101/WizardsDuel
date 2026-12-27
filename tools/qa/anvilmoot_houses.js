@@ -366,7 +366,7 @@ if (!part) {
         if (part === 'kid') check((await ev(() => A.quest('cards').packs)) === 1, 'a pack of cards for him');
         await go('army');
         await shot('army_room_' + part);
-        if (part === 'kid') ev(() => ExploreKids.GAMES.army.play(A, {}));
+        if (part === 'kid') ev(() => void ExploreKids.GAMES.army.play(A, {}));
         else await talk('am_h_brazz', 'Command the dwarves');
         await page.waitForSelector('#ls-screen');
         await page.waitForTimeout(600);
@@ -379,7 +379,10 @@ if (!part) {
         await page.waitForTimeout(150);
         await shot('table_pick_' + part);
         // play it: strike whatever's red, else march to a gold square, then end the turn
-        for (let k = 0; k < 400 && (await page.locator('#ls-screen').count()); k++) {
+        for (
+          const end = Date.now() + 75000;
+          Date.now() < end && (await page.locator('#ls-screen').count());
+        ) {
           await ev(() => {
             const q = s => document.querySelector('#ls-screen ' + s);
             const x = q('.ls-hit') || (Math.random() < 0.5 && q('.ls-go')) || null;
@@ -390,7 +393,7 @@ if (!part) {
             const e = q('#ls-end');
             if (e && !e.disabled) e.click();
           });
-          await page.waitForTimeout(90);
+          await page.waitForTimeout(40);
         }
         check(!(await page.locator('#ls-screen').count()), 'the battle of Grimscar fought to its end');
         check((await ev(() => Q().army || {})).played === 1 || part === 'kid', 'and remembered');
