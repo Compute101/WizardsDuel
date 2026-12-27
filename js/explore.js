@@ -3461,16 +3461,17 @@
       s.greet = null;
     }
   }
-  // ── Foes scale with your party (the user's): every fight was tuned for you and two allies, so each ally past
-  // PARTY_BASE brings FOE_PER_ALLY more foes, copies of the fight's own fighters (strongest first, round the
+  // ── Foes scale with your party (the user's): every fight was tuned for you and two allies, so allies past
+  // PARTY_BASE bring FOE_PER_ALLY more foes each (one for every two, rounded up; one each made a party of six
+  // worse off than one of three), copies of the fight's own fighters (strongest first, round the
   // list), standing beside the one copied and sharing its tag, so a group or crew still falls as one. Only your
   // party counts (units tagged ally:), not a story's escort or the Front Lines' conscripts; wizard foes are
   // never copied (they're people), so a fight of wizards alone doesn't grow.
   const PARTY_BASE = 2,
-    FOE_PER_ALLY = 1;
+    FOE_PER_ALLY = 0.5;
   function scaleFoes(units) {
     const party = units.filter(u => /^ally:/.test(u.tag || '')).length,
-      extra = Math.max(0, party - PARTY_BASE) * FOE_PER_ALLY;
+      extra = Math.ceil(Math.max(0, party - PARTY_BASE) * FOE_PER_ALLY);
     if (!extra) return 0;
     const heroTeam = (units.find(u => u.hero) || {}).team || 'A';
     const pool = units
@@ -3522,6 +3523,7 @@
     vit[key] = Math.max(1, Math.round(res.heroHp));
     grace = ECHO.grace * 2;
     if (res.aborted !== 'left') toast('The fight breaks off.');
+    if (res.aborted === 'stalemate') settleAllies(res); // fought to the round limit: the wounds are real
     renderHp();
     syncMusic();
     save();
@@ -3627,10 +3629,10 @@
       cleared[MAP.id + ':' + g.e.id] = Date.now();
       if (g.e.kid) gotGold += KID_BOXER_PAY;
       else if (g.e.el) {
-        const got = g.e.foes.reduce(
-          (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
-          0
-        );
+        // everyone who fell, the extra ones your party's size brought too (scaleFoes)
+        const got = res.units
+          .filter(u => u.tag === 'g:' + gi)
+          .reduce((n, u) => n + SPILL_YIELD[u.key.endsWith('_strong') ? 'strong' : 'weak'], 0);
         spill[g.e.el] = (spill[g.e.el] || 0) + got;
         gotSpill += got;
       }
@@ -3851,6 +3853,8 @@
     addTime(20); // a fight takes a while
     if (isKid())
       vit[key] = maxHp(key); // a little explorer keeps no wounds
+    else if (won && low <= 0)
+      vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25)); // struck down, but your side won
     else if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
     else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
     renderHp();
@@ -4817,6 +4821,7 @@
       openSailing(o || {});
     },
     allies: () => allies,
+    partyFull: () => allies.length >= MAX_ALLIES,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
     compXp: n => partyXp(n),
@@ -5351,7 +5356,8 @@
           syncMusic();
           addTime(20);
           navGrid = null;
-          if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
+          if (won && !(low <= 0))
+            vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
           else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
           if (won) {
             onWin && onWin();
@@ -5463,19 +5469,29 @@
     const me = freeTile(a.tx, a.ty, taken),
       hero = fieldHero(me.tx, me.ty);
     if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.spar) {
+      // a practice bout (the Arena's): fought at full HP, nothing carries, a guest never too tired
+      hero.hp = maxHp(key);
+      if (guest) delete hero.known;
+    }
     if (spec.fists) hero.fists = true;
     const units = [hero];
     if (spec.companions && !spec.fists)
       allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
     (spec.allies || []).forEach((al, i) =>
       units.push(
-        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+        Object.assign(
+          {},
+          al,
+          { team: 'A', tag: 'with:' + i, carry: !spec.spar },
+          freeTile(a.tx + 1, a.ty, taken)
+        )
       )
     );
     (spec.foes || []).forEach((f, i) =>
       units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
     );
-    scaleFoes(units);
+    if (!spec.spar) scaleFoes(units);
     const n = (spec.foes || []).length;
     let started = false;
     try {
@@ -5495,6 +5511,8 @@
         fists: spec.fists,
         easy: spec.easy || isKid(),
         bind: spec.bind,
+        spar: spec.spar,
+        auto: spec.auto,
         onEnd: res => awayEnd(spec, res)
       });
     } catch (e) {
@@ -5570,6 +5588,7 @@
       running = false;
       el.root.classList.remove('active');
     } else {
+      if (!A.wasRunning) running = false; // paused behind something (the Arena), which restarts it itself
       grace = ECHO.grace;
       resize();
     }
@@ -11223,6 +11242,7 @@
     titleMusic: () => titleMusic(),
     // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
     fightAway: spec => fightAway(spec),
+    _arena: view => openArena(view),
     _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,

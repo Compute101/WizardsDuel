@@ -1,10 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════
 // THE ARENA (step 1: the test builder; step 2: the Pit, betting and the respect ladder, below). The Xangar fighting pit in the Mire (docs/arena-design.md).
 // Build two sides from any roster wizard and any fighter (at a SURVIVAL_LEVELS level), then fight it
-// yourself, watch the AI play it out on the battle screen, or simulate it silently N times (simMatchN).
+// yourself, watch the AI play it out on the battlescape (the pit's own battle map, bt_pit, through
+// Explore.fightAway; the battle screen if that can't start), or simulate it silently N times (simMatchN).
 // Every result goes into a ledger (localStorage wd-arena-ledger) per matchup.
-// The battle screen holds four seats, so a fight has at most four, side B at most three; to fight or watch,
-// side A's first seat must be a wizard (it's your seat). Simulations take any four.
+// A live bout takes up to eight (the battle screen's fallback only four); to fight or watch, side A's first seat
+// must be a wizard (it's your seat). Simulations take four at most, side B three (the duel engine's seats).
 // Uses js/game.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
 // simMatchN, CHAR_DEFS, FIGHTER_DEFS, SURVIVAL_LEVELS. Styles: #arena-overlay in css/style.css.
 // ═══════════════════════════════════════════════════════════════════════
@@ -13,7 +14,9 @@ const Arena = (() => {
   const LEDGER_KEY = 'wd-arena-ledger',
     SETUP_KEY = 'wd-arena-setup',
     MAX_SEATS = 4,
-    MAX_B = 3;
+    MAX_B = 3,
+    MAX_LIVE = 8,
+    MAX_SIDE_LIVE = 6;
   const PRESETS = [
     { name: 'Duel', A: [['eldrin']], B: [['mal']] },
     { name: 'Wizard v Xangar trio', A: [['durin']], B: [['xg_brawler'], ['xg_berserker'], ['xg_gladiator']] },
@@ -97,8 +100,13 @@ const Arena = (() => {
   }
   function problem(live) {
     if (!A.length || !B.length) return 'Each side needs someone.';
-    if (A.length + B.length > MAX_SEATS) return 'Four fighters at most (the battle screen has four seats).';
-    if (B.length > MAX_B) return 'Side B can have three at most.';
+    if (live) {
+      if (A.length + B.length > MAX_LIVE) return 'Eight fighters at most in a live bout.';
+      if (A.length > MAX_SIDE_LIVE || B.length > MAX_SIDE_LIVE) return 'Six a side at most.';
+    } else {
+      if (A.length + B.length > MAX_SEATS) return 'Simulations take four fighters at most.';
+      if (B.length > MAX_B) return 'Simulations take three on side B at most.';
+    }
     if (live && !isWiz(A[0].key))
       return "Side A's first seat must be a wizard to fight or watch (it's your seat).";
     return null;
@@ -106,12 +114,52 @@ const Arena = (() => {
 
   // ── fight it yourself, or watch the AI play your seat ──
   const toFoe = e => (isWiz(e.key) ? { key: e.key, wizard: true } : { key: e.key, level: e.level });
-  // a live bout on the battle screen: sides {A, B} (A[0] a wizard), watch hands your seat to the AI
+  // a live bout: on the pit's battle map (Explore.fightAway, the battlescape) when it can start, else on the
+  // battle screen (four seats). sides {A, B} (A[0] a wizard), watch hands your seat to the AI
   function liveBout(sides, watch, text, onEnd, aiLevel) {
     close();
-    if (ctx) ctx.leave();
     const aiWas = aiDifficulty;
     aiDifficulty = aiLevel || ai;
+    let done = false;
+    const finish = (won, rounds) => {
+      if (done) return;
+      done = true;
+      stopWatch();
+      aiDifficulty = aiWas;
+      onEnd(won, rounds || 0);
+      if (ctx) ctx.back();
+      open(ctx ? { explore: ctx } : undefined);
+    };
+    const field =
+      typeof Explore !== 'undefined' && Explore.fightAway
+        ? Explore.fightAway({
+            map: 'bt_pit',
+            title: 'The Red Wallow',
+            intro: 'The gong sounds. Move, then pick: the picks play out together.',
+            wizKey: sides.A[0].key,
+            foes: sides.B.map(toFoe),
+            allies: sides.A.slice(1).map(toFoe),
+            spar: true,
+            auto: !!watch,
+            guest: !ctx,
+            text,
+            onEnd: (won, low, allyHp, info) => finish(won, info && info.rounds)
+          })
+        : Promise.resolve(false);
+    field.then(ok => {
+      if (ok || done) return;
+      if (sides.A.length + sides.B.length > MAX_SEATS || sides.B.length > MAX_B) {
+        done = true;
+        aiDifficulty = aiWas;
+        open(ctx ? { explore: ctx } : undefined);
+        return flash("The pit's battle map wouldn't start, and the battle screen holds four at most.");
+      }
+      screenBout(sides, watch, text, finish);
+    });
+  }
+  // the fallback: the battle screen, four seats
+  function screenBout(sides, watch, text, finish) {
+    if (ctx) ctx.leave();
     startExploreBattle({
       wizKey: sides.A[0].key,
       foes: sides.B.map(toFoe),
@@ -119,13 +167,7 @@ const Arena = (() => {
       spar: true,
       text,
       arena: 'arena',
-      onEnd: won => {
-        stopWatch();
-        aiDifficulty = aiWas;
-        onEnd(won, (gs && gs.round) || 0);
-        if (ctx) ctx.back();
-        open(ctx ? { explore: ctx } : undefined);
-      }
+      onEnd: won => finish(won, (gs && gs.round) || 0)
     });
     if (watch) {
       const me = seatSetup && seatSetup.find(s => s.who === 'p1');
