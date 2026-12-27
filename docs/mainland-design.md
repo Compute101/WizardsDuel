@@ -3,7 +3,8 @@
 Status: **planning (December 2026). Nothing here is built.** The Dominion (`docs/dominion-design.md`),
 Stillmark (`docs/stillmark-design.md`), the Tuskholds (`docs/tuskholds-design.md`), the Gravemarches
 (`docs/gravemarches-design.md`), the Lumen Hierarchy (`docs/lumen-design.md`), Velumbra
-(`docs/velumbra-design.md`) and the Concord (`docs/concord-design.md`) are designed. The user gives the specifications country by country;
+(`docs/velumbra-design.md`), the Concord (`docs/concord-design.md`) and Gimbaldry (`docs/gimbaldry-design.md`) are
+designed. The user gives the specifications country by country;
 each country's sheet below fills in as they do. Background: `docs/world-design.md` ("The Mainland",
 "The Mainland's politics"), the sketch `docs/world-map.html`, and `docs/frontlines-design.md` ("Getting there
 from Albra").
@@ -14,14 +15,14 @@ Names are placeholders unless listed under "Settled names".
 
 ## The size of it
 
-The sketch has 12 countries and 57 named towns on the Mainland (60 with Tansy Cross and
-Velumbra's two new ones). All 60 get a walkable map, at three sizes:
+The sketch has 12 countries and 57 named towns on the Mainland (62 with Tansy Cross,
+Velumbra's two new ones and Gimbaldry's two). All 62 get a walkable map, at three sizes:
 
 | Size | Like | How it's made | Towns |
 |---|---|---|---|
 | **City** | Gilden, Wrenford | laid out by hand, with landmarks, story rooms, a cast and its own music | 14 (13 maps: Narrowgate and Eastgate share one) |
 | **Town** | Hollowmere, Anvilmoot | the country's building kit on its own layout, one landmark, 3–5 people | 19 |
-| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 27 |
+| **Small** | the wayside inns | one layout per country, varied by seed, with one thing that's only there | 29 |
 
 The unnamed inns between towns stay as stops on the road, with no map of their own.
 
@@ -53,12 +54,12 @@ a little with the neighbour's. The art shows it.
 | **The Lumen Hierarchy** | white leaning walls with a red band, flat roofs, gilded temples, word-wheels and glyph flags | a high sunny valley of barley under bare hills and snow, stepping down to a reed delta |
 | **Velumbra** | round pale-bark towers with ladders above; houses of silk, root and glass hung like lanterns below | a black forest where it's always evening, glowing fungus; violet caverns, black still water |
 | **The Concord** | cream glazed brick with blue-and-white picture tiles, huge windows, copper pipes, lightning lamps; the golems are made of the same | flat polder ruled straight, canals that climb, mills, vineyards under the Greatspine |
-| Gimbaldry | bright stacked houses, balconies, masts and pulleys | steep green terraces, waterfalls, wind |
+| **Gimbaldry** | toffee-brown carved wood on white stone, wide stone-weighted roofs, painted shutters, low storeys stacked up the slope | steep emerald terraces, a turquoise lake, waterfalls, firs, snow above |
 | Wyrmreach | black basalt, stepped terraces, red lacquer | volcano, hot springs, ash and very green crops |
 | The Free Ports | plastered colour, awnings, houses on bridges | blue water, olives, white rock |
 | The Westmarch | shingle and round timber, turf roofs | rain, moss, deep forest, a wrecking coast |
 
-The first eight are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
+The first nine are designed or already in the game's art. **The rest are suggestions**, there to keep all twelve apart
 from each other, and give way to whatever the user says for each country.
 
 **Border sheets, as the towns fall on the sketch:**
@@ -71,7 +72,7 @@ from each other, and give way to whatever the user says for each country.
 | The Dominion and the Tuskholds | Ironford, Steppegate: **prompt written, sheet 66** |
 | Under the Greatspine, south side | Underfell (**its houses are on sheet 76**), Stonefoot: **prompt written, sheet 87** |
 | The Tuskholds and Wyrmreach | Ashpass, Scalegate |
-| Gimbaldry, the Westmarch and the Gravemarches | Rainford, Greyford (waits for Gimbaldry's design) |
+| Gimbaldry, the Westmarch and the Gravemarches | Greyford: **prompt written, sheet 93**; Rainford (waits for the Westmarch) |
 | Velumbra and its neighbours | Duskmoor, Vesper: **prompt written, sheet 81** |
 | The Inner Sea (the Hierarchy, the Concord, the Free Ports) | Saltmere, Gulfridge, Easthaven: **prompt written, sheet 87**; the twin cities (wait for the Free Ports) |
 
@@ -194,10 +195,15 @@ Short answers are fine, and anything skipped gets a suggestion.
 
 - **Settled:** gnomes and their airships, flying from Gimbal; never over Stillmark, never near the Dominion, no
   further north than Gilden. The old game's Machinists (red hair, goggles) are these gnomes.
-- **Towns:** **Gimbal** (city, capital, skyport), **Baymouth** (town, harbour).
-- **Suggested:** the hub for getting about the Mainland once you can pay the fare. An airship as a place to walk
-  round and a flying minigame.
-- **The user's spec:** _to come_
+- **Towns:** **Gimbal** (city, capital, skyport), **Baymouth** (town, harbour), and two new ones: **Overcloud** (small,
+  a high pasture) and **Mislaid** (small, and nobody can see it).
+- **The user's spec:** a very magical people for whom magic is commonplace and does everyday jobs. They don't like to
+  fight, so they often practise invisibility, and can be tricky. Mountainous, like Switzerland (a hidden joke on "the
+  gnomes of Zurich"). Not unlike the Concord, but much more cautious, and wise.
+- **The design:** `docs/gimbaldry-design.md`: a country that's empty till its people decide to be seen, twelve small words of
+  one glyph each, Peep (hide and seek with the unseen), Evasions in place of fights, the quiet Deposit where everyone's
+  money is, the theft of the Dominion's pay-chest, three endings, Tuppence the air mage who teaches Fly, airships as
+  the way round the Mainland. Art prompts are written.
 
 ### 9. The Greatspine and the Deepholds
 
@@ -309,6 +315,12 @@ are designed. New ones are added here as they come up.
 26. The word that stops every golem does nothing, on purpose, and saying it costs you the companion. Fair, or too much of a trick?
 27. The golems hum Corvanthe's tune. Leave it a mystery, or is it a thread for the end of the whole game?
 28. Is Brassgate, where things are made for you, where the empty Charm slot opens?
+
+**Gimbaldry**
+29. The Dominion's fleet is paid from a drawer in Gimbal, so the quest says outright that Albra is the target. Fine here, or save it? (See 6.)
+30. The twelve small words work everywhere, back in Albra too. Welcome, or keep them to Gimbaldry?
+31. Two new villages, Overcloud and Mislaid: keep both?
+32. The gnomes warned Corvanthe and had a letter back. Is there more in that drawer, for the end of the whole game? (See 27.)
 
 ## Settled names
 
