@@ -10,6 +10,7 @@ fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 const TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.json': 'application/json',
   '.js': 'text/javascript',
   '.css': 'text/css',

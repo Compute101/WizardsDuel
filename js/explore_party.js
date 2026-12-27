@@ -118,6 +118,10 @@
       any: dlg.list('LINES.fl_speaker.any'),
       march: dlg.list('LINES.fl_speaker.march')
     },
+    red_tusk: {
+      wounded: dlg.list('LINES.red_tusk.wounded'),
+      any: dlg.list('LINES.red_tusk.any')
+    },
     fl_warden: {
       wounded: dlg.list('LINES.fl_warden.wounded'),
       any: dlg.list('LINES.fl_warden.any'),
@@ -228,6 +232,7 @@
     fl_staffmaker: dlg.list('WAITING.fl_staffmaker'),
     fl_hedgewitch: dlg.list('WAITING.fl_hedgewitch'),
     fl_corra: dlg.list('WAITING.fl_corra'),
+    red_tusk: dlg.list('WAITING.red_tusk'),
     fl_sergeant: dlg.list('WAITING.fl_sergeant')
   };
   function talk(al, ctx) {

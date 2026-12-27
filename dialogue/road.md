@@ -328,6 +328,12 @@ the Last Lantern
 
 ## Bones
 
+`you-win-for-fun`
+You win! Hooray!
+
+`wins-for-fun`
+{foeName} wins this time. Try again?
+
 `you-win-pushes-across-the`
 You win! {foeName} pushes {stake} across the table.
 
@@ -393,26 +399,3 @@ Your turn: roll!
 
 `shakes-the-die`
 {foeName} shakes the die…
-
-## kidTalk
-
-_a little explorer talking to an inn's people: hello from the keeper, the junior games from the players_
-
-- ✦ `a-draw` A draw!
-- ✦ `good-game` Good game!
-
-`hello-little-wizard-can-you`
-"Hello, little wizard! Can you flick a wink into my cup? Let's see who pots the most."
-
-- ▸ `play-pot-the-winks` 🔴 Play Pot the Winks
-- ▸ `bye` 👋 Bye!
-
-`hello-fancy-a-race-roll`
-"Hello! Fancy a race? Roll the die, and first one to the inn wins."
-
-- ▸ `play-race-to-the-inn` 🎲 Play Race to the Inn
-
-`welcome-welcome-there-are-games`
-"Welcome, welcome! There are games by the fire, if you'd like to play."
-
-- ▸ `thank-you` 👋 Thank you!

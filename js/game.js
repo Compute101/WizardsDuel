@@ -214,10 +214,13 @@ function showScreen(id) {
 // A field battle (js/field_battle.js) plays it too, on the map. While a casting minigame is up it fades down to
 // BATTLE_MUSIC_DUCK of itself and the element's own soundscape plays (js/cast_sounds.js, castSoundsStart in each
 // launcher; Options → Casting sounds), stopping when the minigame screen goes.
+// A little explorer (a profile under 8) has a brighter one of his own (tools/music/corvanthe_junior.py battle).
 const BATTLE_MUSIC_SRC = 'audio/battle_theme.mp3?v=1',
+  BATTLE_MUSIC_JUNIOR = 'audio/corvanthe/junior/battle.mp3?v=1',
   BATTLE_MUSIC_VOL = 0.5,
   BATTLE_MUSIC_DUCK = 0.12;
 const battleMusic = {
+  url: null, // which theme buf / loading / el hold
   ctx: null,
   buf: null,
   loading: null,
@@ -276,8 +279,18 @@ function castSoundsStart(el) {
     applyBattleMusicLevel();
   } catch (e) {}
 }
+function battleMusicSrc() {
+  return window.Explore && Explore.kid && Explore.kid() ? BATTLE_MUSIC_JUNIOR : BATTLE_MUSIC_SRC;
+}
 function battleMusicStart() {
-  const m = battleMusic;
+  const m = battleMusic,
+    url = battleMusicSrc();
+  if (m.url !== url) {
+    // another player's theme from the last fight
+    if (m.el) m.el.pause();
+    m.url = url;
+    m.buf = m.loading = m.el = null;
+  }
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC && window.fetch) {
@@ -290,14 +303,16 @@ function battleMusicStart() {
       if (m.ctx.state === 'suspended') m.blocked = true; // no tap yet: try again on the next one
       if (!m.buf) {
         if (!m.loading)
-          m.loading = fetch(BATTLE_MUSIC_SRC)
+          m.loading = fetch(url)
             .then(r => r.arrayBuffer())
             .then(d => new Promise((ok, no) => m.ctx.decodeAudioData(d, ok, no)))
             .then(b => {
+              if (m.url !== url) return;
               m.buf = b;
               if (m.on && !m.src) battleMusicStart();
             })
             .catch(() => {
+              if (m.url !== url) return;
               m.ctx = null;
               m.loading = null;
               if (m.on) battleMusicStart();
@@ -319,7 +334,7 @@ function battleMusicStart() {
       return;
     }
     if (!m.el) {
-      m.el = new Audio(BATTLE_MUSIC_SRC);
+      m.el = new Audio(url);
       m.el.loop = true;
       m.el.preload = 'auto';
     }
@@ -8088,6 +8103,7 @@ function startExploreBattle({
 }) {
   survival = null;
   encounterPending = false;
+  if (easy == null) easy = !!(window.Explore && Explore.kid && Explore.kid()); // a little explorer's fight
   if (easy)
     foes = foes.map(f =>
       f.wizard
@@ -8207,6 +8223,21 @@ function exploreWizardCfg(f) {
   if (f.guards && base.bodyguards) cfg.guardHp = f.guards.slice(); // their wounds from the last fight
   return cfg;
 }
+// ── Wizards in the main game (the user's rule): with a party of six, wizards fight beside soldiers, Echoes
+// and orcs, so in every Explore fight (and the Arena, the sims built on exploreSeats) a wizard has
+// MAIN_WIZ_HP of their duel HP: the hero, wizard companions and wizard foes alike, Explore's own duels too.
+// Fighters are untouched, and so is the Duel menu's game outside Explore (Arcade, 2 Player, Survival...),
+// which never builds its seats here. Explore's own HP bars read mainWizHp too (maxHp / allyMax).
+const MAIN_WIZ_HP = 0.75;
+const mainWizHp = hp => Math.max(1, Math.round(hp * MAIN_WIZ_HP));
+window.mainWizHp = mainWizHp;
+// a seat's character with the main game's wizard HP (a fighter's as it is)
+function mainCfg(key, cfg) {
+  if (FIGHTER_DEFS[key]) return cfg;
+  const c = Object.assign({}, cfg || defOf(key));
+  if (c.hp) c.hp = mainWizHp(c.hp);
+  return c;
+}
 // fists:true (the Boxing Club, a Town v Gown brawl): the hero fights with the Actions alone
 const FISTS_KNOWN = { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
 function fistsCfg(key) {
@@ -8231,14 +8262,12 @@ function exploreSeats({ wizKey, foes, hp, allies, fists, human = true, carry = t
     human: false,
     team: team || 'B',
     hp: f.hp,
-    cfg: exploreWizardCfg(f)
+    cfg: mainCfg(f.key, exploreWizardCfg(f))
   });
   const foeSeats = foes.slice(0, 3).map(f => (f.wizard ? wizSeat(f, 'B') : fighterSeat(f, 'B')));
   const room = Math.max(0, 3 - foeSeats.length),
     allyList = (allies || []).slice(0, room);
-  const me = fists
-    ? { key: wizKey, human, team: 'A', hp, cfg: fistsCfg(wizKey) }
-    : { key: wizKey, human, team: 'A', hp };
+  const me = { key: wizKey, human, team: 'A', hp, cfg: mainCfg(wizKey, fists ? fistsCfg(wizKey) : null) };
   me.carry = carry;
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
   if (carry && belt) Object.assign(me, { belt, onDrink, heals });

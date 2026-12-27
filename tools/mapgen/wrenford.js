@@ -784,7 +784,7 @@ module.exports = function wrenford(rects) {
     ['ostler', 54.5, 24.2]
   ])
     m.npcs.push(Object.assign({ role }, onStreet(x, y)));
-  m.place('pouch', 44 * T, 4.6 * T, { lore: 'q:satchel', scale: 0.22 }); // Ponder's satchel, lost in the Parks
+  m.place('pouch', 44 * T, 4.6 * T, { lore: 'q:satchel', scale: 0.13 }); // Ponder's satchel, lost in the Parks
   m.lore['q:satchel'] = LORE.satchel;
 
   // night light: the Lantern, the Laboratory, the Orrery

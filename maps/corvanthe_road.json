@@ -603,5 +603,6 @@
   }
  ],
  "echoes": [],
- "walk": []
+ "walk": [],
+ "music": "audio/corvanthe_road_theme.mp3"
 }

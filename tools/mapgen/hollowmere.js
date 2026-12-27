@@ -42,7 +42,7 @@ const LORE = {
   ],
   house1: [
     'The Lit House',
-    'Locked. Warm light behind the shutters, and someone inside is humming an old duelling song.'
+    'Warm light behind the shutters, all night and most of the day, and someone inside is humming an old duelling song. It stops. You have the feeling you are being listened to.'
   ],
   lamppost: [
     'Lantern',
@@ -127,7 +127,7 @@ const LORE_BY_HAND = ['house1', 'crane', 'gallows', 'wagon', 'sacks'];
 
 module.exports = function hollowmere(rects) {
   const m = new MapBuilder(rects, { id: 'hollowmere', name: 'Hollowmere', cols: 48, rows: 34, seed: 9031 });
-  m.music = 'audio/tavern/jigs.mp3'; // a placeholder until Hollowmere has its own theme: the tavern jigs
+  m.music = 'audio/hollowmere_theme.mp3'; // tools/music/hollowmere.py: C mixolydian, a 105 s loop
   m.flow = 'N'; // the Hollow runs north, to Corvanthe and on to the Wolf Sea
   const { cols: COLS, rows: ROWS, W: WORLD_W } = m;
   m.lore = LORE;

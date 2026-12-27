@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.81">
+<link rel="stylesheet" href="css/style.css?v=1.85">
 <link rel="stylesheet" href="css/winks.css?v=6">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=10">
 <link rel="stylesheet" href="css/catacomb.css?v=1">
 <link rel="stylesheet" href="css/sailing.css?v=2">
+<link rel="stylesheet" href="css/cards.css?v=3">
 <link rel="stylesheet" href="css/lab.css?v=2">
+<link rel="stylesheet" href="css/lead_soldiers.css?v=1">
+<link rel="stylesheet" href="css/blind_auction.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -47,6 +50,7 @@
       <button class="btn" id="btn-field-battle">⚔ Battle in the Streets</button>
       <button class="btn" id="btn-front-lines">🛡 The Front Lines</button>
       <button class="btn" id="btn-arena">🪓 The Arena</button>
+      <button class="btn" id="btn-walk-pit">🪓 Walk the Pit</button>
       <button class="btn" id="btn-random-grad">🎲 Random Graduate</button>
       <button class="btn" id="btn-cutscenes">🎬 Cutscenes</button>
     </div>
@@ -493,7 +497,9 @@ Dialogue.load([
   'party', 'companions', 'wrenford', 'university-year', 'lectures',
   'colleges', 'errand-scenes', 'clemency', 'thessaly', 'gilden',
   'elfhome', 'wood', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
-  'winks-at-the-pub', 'gleaner-crews', 'front-lines', 'introduction', 'explore'
+  'winks-at-the-pub', 'gleaner-crews', 'front-lines', 'introduction', 'explore',
+  'pit', 'little-explorer', 'anvilmoot-houses', 'gilden-houses', 'wrenford-houses',
+  'hollowmere-houses'
 ]);
 </script>
 <script src="js/money.js?v=1"></script>
@@ -501,57 +507,68 @@ Dialogue.load([
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
 <script src="js/wheel_art.js?v=5"></script>
-<script src="js/game.js?v=3.21"></script>
-<script src="js/arena.js?v=1"></script>
+<script src="js/game.js?v=4.21"></script>
+<script src="js/arena.js?v=12"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
 <script src="js/winks_table.js?v=12"></script>
 <script src="js/forest_engine.js?v=8"></script>
-<script src="js/forest.js?v=19"></script>
+<script src="js/forest.js?v=21"></script>
 <script src="js/mine_engine.js?v=30"></script>
-<script src="js/mine.js?v=33"></script>
+<script src="js/mine.js?v=34"></script>
 <script src="js/catacomb_engine.js?v=3"></script>
 <script src="js/catacomb.js?v=4"></script>
-<script src="js/sailing.js?v=5"></script>
-<script src="js/explore_pieces.js?v=31"></script>
-<script src="tools/mapgen/builder.js?v=2"></script>
+<script src="js/sailing.js?v=7"></script>
+<script src="js/explore_pieces.js?v=32"></script>
+<script src="tools/mapgen/builder.js?v=3"></script>
 <script src="js/wood_map.js?v=1"></script>
 <script src="js/delve_map.js?v=5"></script>
 <!-- The story's scripts: run in this order once the dialogue files (dialogue/*.md, js/dialogue.js) are in -->
 <script>
 Dialogue.then([
   'js/delve_crew.js?v=2',
-  'js/explore_rooms.js?v=38',
+  'js/explore_rooms.js?v=41',
   'js/explore_study.js?v=5',
   'js/explore_elfhome.js?v=14',
   'js/explore_wood.js?v=1',
-  'js/placeholders.js?v=31',
-  'js/explore_gilden.js?v=25',
+  'js/placeholders.js?v=36',
+  'js/explore_gilden.js?v=26',
   'js/explore_thessaly.js?v=2',
-  'js/explore_road.js?v=8',
+  'js/explore_road.js?v=9',
   'js/badger_engine.js?v=5',
-  'js/explore_badgers.js?v=6',
+  'js/explore_badgers.js?v=8',
+  'js/lead_soldiers.js?v=1',
+  'js/home_art.js?v=5',
+  'js/town_houses.js?v=2',
+  'js/anvilmoot_houses.js?v=3',
+  'js/blind_auction.js?v=1',
+  'js/gilden_houses.js?v=1',
+  'js/wrenford_houses.js?v=1',
+  'js/hollowmere_houses.js?v=1',
+  'js/explore_pit.js?v=4',
   'js/explore_cutscene.js?v=1',
   'js/explore_errand_scenes.js?v=3',
   'js/explore_clemency.js?v=2',
-  'js/explore_colleges.js?v=10',
-  'js/explore_folk.js?v=45',
+  'js/explore_colleges.js?v=11',
+  'js/explore_folk.js?v=49',
   'js/explore_year.js?v=29',
   'js/explore_lab.js?v=4',
-  'js/explore_party.js?v=13',
-  'js/companion_talk.js?v=6',
+  'js/explore_party.js?v=14',
+  'js/companion_talk.js?v=9',
   'js/explore_lecture.js?v=15',
-  'js/explore_pub.js?v=6',
+  'js/explore_pub.js?v=7',
   'js/explore_bands.js?v=7',
   'js/load_bar.js?v=3',
-  'js/explore_hero.js?v=34',
+  'js/explore_hero.js?v=36',
   'js/explore_intro.js?v=6',
   'js/world_ink.js?v=5',
-  'js/field_battle.js?v=30',
+  'js/field_battle.js?v=36',
   'js/names.js?v=1',
   'js/front_lines.js?v=20',
-  'js/explore.js?v=148'
+  'js/cards.js?v=2',
+  'js/explore_kids.js?v=5',
+  'js/explore.js?v=161'
 ]);
 </script>
 </body>

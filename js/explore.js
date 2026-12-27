@@ -78,10 +78,12 @@
   // ── Little explorer (a profile under 8, js/profiles.js) ──
   // Just walk about, look at things and hear the music: no story (no quests, lectures, plot or incidents;
   // townsfolk only say hello), every spell known and cast with a tap (no glyph minigame: startExploreBattle's
-  // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands,
-  // and never into Corvanthe (too scary): only KID_MAPS. Echoes are too scary too, so instead a few
-  // lone ruffians (halberdiers gone bad; his "evil boxers", but never called that in the game; no spill) wander KID_BOXER_MAPS so
-  // there's something to fight. The campaign waits until they're older.
+  // `easy`), gentle fights (foes at half strength, the easy AI, no wounds kept), no tiredness, no warbands.
+  // A few lone ruffians (halberdiers gone bad; his "evil boxers", but never called that in the game; no spill)
+  // wander KID_BOXER_MAPS so there's something to fight, and Corvanthe's outer ring (KID_CITY) is open in a
+  // gentler shape (kidMap): its own ruins, weather and music, but in clear daylight with no graves or gallows, and
+  // weak Echoes that come one at a time. (Not sweet: he's there for an adventure.) The inner ring stays shut. The mini games and the trading cards are
+  // js/explore_kids.js. The campaign waits until they're older.
   const KID_AGE = 8;
   const KID_MAPS = new Set([
     'wrenford',
@@ -95,6 +97,72 @@
     'inn_copperhythe',
     'inn_chepstead'
   ]);
+  const KID_CITY = new Set([
+    'cindergate',
+    'heights',
+    'spirewatch',
+    'collegium',
+    'drowned_quarter',
+    'quarry_ward',
+    'frostmarket',
+    'gloamside'
+  ]);
+  KID_CITY.forEach(id => KID_MAPS.add(id));
+  // how much a district's own colours are brightened, to a clear day (0-1, a colour dodge: by 1 / (1 - n))
+  const KID_LIGHT = {
+      cindergate: 0.18,
+      spirewatch: 0.36,
+      collegium: 0.25,
+      drowned_quarter: 0.38,
+      quarry_ward: 0.14,
+      gloamside: 0.46
+    },
+    KID_FX = { shade: 'motes' }, // its own weather, but for Gloamside's drifting shade
+    // its few grim things: broken stone instead, as everywhere else in the ruins
+    KID_SWAP = {
+      graves: 'rubble3',
+      gallows: 'craneBroken1',
+      gallowsHook: 'lanternPostBroken',
+      hoodedShrine: 'brokenStatue',
+      mausoleum: 'tower',
+      catacomb: 'brokenArch'
+    },
+    KID_ECHO = { size: 0.9, sight: 0.75, chase: 0.6 }; // little Echoes: their size, how far they see, how fast they come
+  // a map as a little explorer sees it (getMap): only Corvanthe's is changed. A swapped piece keeps its place in the
+  // list, as doors and Echoes are known by it
+  function kidMap(m) {
+    if (!isKid() || !KID_CITY.has(m.id)) return m;
+    if (!m._kid)
+      m._kid = Object.assign({}, m, {
+        haze: null,
+        // the same tune in a major key, for him alone: he found the real one frightening (tools/music/corvanthe_junior.py)
+        music: m.music && m.music.replace('corvanthe/', 'corvanthe/junior/'),
+        daylight: KID_LIGHT[m.id] || 0,
+        storm: 0,
+        dark: 0,
+        fx: KID_FX[m.fx] || m.fx,
+        objects: m.objects.map(o => {
+          const to = KID_SWAP[o[0].replace(/_[a-z]+$/, '')];
+          return to && rects[to] ? [to, o[1], o[2]] : o;
+        }),
+        echoes: (m.echoes || []).map(e =>
+          Object.assign({}, e, { little: true, foes: [['echo_' + e.el + '_weak', 0]] })
+        )
+      });
+    return m._kid;
+  }
+  // in Corvanthe, or in a house there, as a little explorer: always a sunny day
+  const kidCity = () =>
+    !!MAP && isKid() && KID_CITY.has(MAP.id.startsWith('room:') ? MAP.id.slice(5).split('#')[0] : MAP.id);
+  // what's in a house there: something sparkly to take, often, and never anybody to fight
+  function kidRoomEv(id, el) {
+    let h = 7;
+    for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const k = h % 10;
+    if (k < 4) return { type: 'spill', el, n: 1 };
+    if (k < 7) return { type: 'treasure', purse: 6 + (h % 13), potion: false, chest: k < 6 };
+    return { type: 'empty' };
+  }
   const KID_PLACES = [
     'wrenford',
     'hollowmere',
@@ -105,7 +173,8 @@
     'lantern',
     'chepstead',
     'copperhythe',
-    'anvilmoot'
+    'anvilmoot',
+    'corvanthe'
   ];
   const KID_BOXER_MAPS = { hollowmere: 4, corvanthe_road: 5 };
   const KID_BOXERS = ['halberdier']; // a halberdier guard who chases you
@@ -176,6 +245,7 @@
     clock = t % 1440;
   }
   function darkness() {
+    if (kidCity()) return 0;
     if (lightMode === 'day') return 0;
     if (lightMode === 'night') return 1;
     const h = clock / 60;
@@ -184,6 +254,7 @@
     if (h >= 5 && h < 7) return 1 - (h - 5) / 2; // dawn
     return 1; // night
   }
+  const roomDim = () => (isKid() ? 0.25 : MAP && MAP.homely ? 0.34 : 0.55); // how dark a room is (a little explorer's are cosier)
   function clockLabel() {
     const h = Math.floor(clock / 60),
       m = Math.floor(clock % 60);
@@ -219,8 +290,10 @@
       ]
     }
   };
+  // a wizard's HP in the main game: MAIN_WIZ_HP of their duel HP (mainWizHp in js/game.js), as their seat has it
+  const wizHpOf = hp => (window.mainWizHp ? window.mainWizHp(hp) : hp);
   function maxHp(key) {
-    return (chars[key] && chars[key].hp) || 50;
+    return wizHpOf((chars[key] && chars[key].hp) || 50);
   }
   // ── tiredness: you're awake whenever the clock runs (walking, fighting, travelling). After AWAKE.tired
   //    minutes you're too tired to cast (you fight with the Actions alone), after AWAKE.drain (a whole day, so a
@@ -428,7 +501,8 @@
       ' Sleep at an inn or a camp.';
   }
   function hpOf(key) {
-    return vit[key] == null ? maxHp(key) : vit[key];
+    if (isKid()) return maxHp(key); // a little explorer keeps no wounds
+    return vit[key] == null ? maxHp(key) : Math.min(vit[key], maxHp(key));
   }
   // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
   // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
@@ -513,7 +587,7 @@
     quests = {};
   const POTION_HEAL = 0.3,
     POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
-    MAX_ALLIES = 2;
+    MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
   // fight, they're back on their feet at a quarter HP afterwards but Wounded (they sit fights out) till you've slept
   // a night. One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
@@ -524,14 +598,18 @@
     elfhome: { name: 'Elfhome', map: 'elfhome', spot: ['centre', -4, 1] }, // under the Heart Tree
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
     camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
-    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] } // Thessaly's chained gate on the Hill
+    gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] }, // Thessaly's chained gate on the Hill
+    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] } // the Xangar pit (the Red Tusk)
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
     sylvara: { homes: ['elfhome', 'wrenford'] },
     durin: { homes: ['anvilmoot', 'wrenford'] },
     partner: { homes: ['wrenford'] },
-    thessaly: { homes: ['gilden', 'wrenford'] } // joins at her gate once a great house trusts you (js/explore_gilden.js)
+    thessaly: { homes: ['gilden', 'wrenford'] }, // joins at her gate once a great house trusts you (js/explore_gilden.js)
+    // the Xangar pit's champion (js/explore_pit.js): beat his warband on the respect ladder, then ask him; a fighter
+    // (`base` xg_champion) who grows by wins like the Mainland's companions
+    red_tusk: { homes: ['pit'] }
   };
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
@@ -1925,6 +2003,11 @@
             return 'elfFloor';
           case 'J':
             return 'elfGrass';
+          // the Xangar pit (sheet 51): churned mud, marsh grass in the wet
+          case 'U':
+            return 'xgMud';
+          case 'Z':
+            return 'xgMarsh';
           case 'Y':
             return 'tr_elfpath_11';
           // Anvilmoot (sheet 45): granite paving, snowy scree, the mountain path
@@ -1960,6 +2043,8 @@
         return;
       }
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
+      if (e && e.lb) o.lb = e.lb;
+      if (e && e.float) o.float = e.float;
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -2040,8 +2125,8 @@
       };
     });
     if (isKid() && !MAP.interior && KID_BOXER_MAPS[MAP.id] && !MAP._kidBoxers) MAP._kidBoxers = kidBoxers();
-    actors = crews.concat(
-      (isKid() ? MAP._kidBoxers || [] : MAP.echoes || []) // no Echoes for a little explorer
+    actors = (isKid() ? [] : crews).concat(
+      (isKid() ? (MAP._kidBoxers || []).concat(KID_CITY.has(MAP.id) ? MAP.echoes : []) : MAP.echoes || [])
         .filter(e => !(cleared[MAP.id + ':' + e.id] > now - ECHO.respawnMs))
         .map(e => {
           const strong = echoLeader(e).endsWith('_strong');
@@ -2067,6 +2152,7 @@
     );
   }
   // a few lone boxers on the streets for a little explorer, well away from where you arrive
+  const Kids = () => window.ExploreKids;
   function kidBoxers() {
     roadsOf();
     const spawns = Object.values(MAP.spawns || {}),
@@ -2097,7 +2183,8 @@
         continue;
       } // busy with a warband
       const d = Math.hypot(wiz.x - a.x, (wiz.y - a.y) * 1.3);
-      const chasing = grace <= 0 && (d < ECHO.sight || MAP.interior); // indoors there's nowhere to hide
+      const little = a.e.little; // a little explorer's Echo
+      const chasing = grace <= 0 && (d < ECHO.sight * (little ? KID_ECHO.sight : 1) || MAP.interior); // indoors there's nowhere to hide
       if (chasing) {
         a.tx = wiz.x;
         a.ty = wiz.y;
@@ -2117,7 +2204,7 @@
         len = Math.hypot(dx, dy) || 1;
       a.moving = Math.hypot(a.tx - a.x, a.ty - a.y) > 6;
       if (a.moving) {
-        const step = (chasing ? ECHO.chase : ECHO.wander) * dt,
+        const step = (chasing ? ECHO.chase * (little ? KID_ECHO.chase : 1) : ECHO.wander) * dt,
           ux = dx / len,
           uy = dy / len;
         const ox = a.x,
@@ -3025,7 +3112,7 @@
   function drawEcho(a, t) {
     const img = a.img;
     if (!img.complete || !img.naturalWidth) return;
-    const h = WIZ_H * (a.strong ? 1.35 : a.h || 1.0),
+    const h = WIZ_H * (a.e.little ? KID_ECHO.size : a.strong ? 1.35 : a.h || 1.0),
       w = (h * img.naturalWidth) / img.naturalHeight;
     const bob = a.moving ? Math.abs(Math.sin(a.walk)) * 3 : Math.sin(t / 500 + a.e.x) * 1.5;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -3059,6 +3146,7 @@
     cabinet: 'library'
   };
   const ARENA_MAPS = {
+    xangar_pit: 'arena', // the Xangar pit (the user's painting)
     hollowmere: 'hollowmere',
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
     corvanthe_road: 'road',
@@ -3227,6 +3315,7 @@
   function fieldJoins(x, a) {
     if (x === a) return true;
     if (x.e.incident || a.e.incident) return false;
+    if (x.e.little || a.e.little) return false; // one at a time
     if (MAP.interior) return true; // a room is one fight: everyone in it
     if (x.e.party) return false;
     if (!!x.e.kid !== !!a.e.kid) return false;
@@ -3268,7 +3357,15 @@
       const { tx, ty } = offYou(g.x, g.y, g.face);
       if (g.e.wizard) units.push({ key: g.e.wizard, wizard: true, team, tx, ty, tag: 'g:' + gi });
       g.e.foes.forEach(([k, lv], i) =>
-        units.push({ key: k, level: lv, team, tx: tx + (i % 2), ty: ty + (i > 1 ? 1 : 0), tag: 'g:' + gi })
+        units.push({
+          key: k,
+          level: lv,
+          team,
+          tx: tx + (i % 2),
+          ty: ty + (i > 1 ? 1 : 0),
+          tag: 'g:' + gi,
+          ...(g.e.little ? { spriteHeight: KID_ECHO.size } : {})
+        })
       );
     });
     inCrews.forEach((c, ci) => {
@@ -3296,11 +3393,13 @@
           ? groups.length > 1
             ? 'Ruffians!'
             : 'A ruffian!' // the boy calls them evil boxers; in the game they're ruffians
-          : a.e.wild
-            ? cap(a.e.wild) + '!'
-            : groups.length > 1
-              ? groups.length + ' Echo groups close in!'
-              : 'Echoes!';
+          : a.e.little
+            ? cap((/^[aeiou]/.test(a.e.el) ? 'an ' : 'a ') + a.e.el + ' Echo!')
+            : a.e.wild
+              ? cap(a.e.wild) + '!'
+              : groups.length > 1
+                ? groups.length + ' Echo groups close in!'
+                : 'Echoes!';
     const intro = isKid()
       ? 'Walk, then tap a spell!'
       : sides.size > 1
@@ -3369,7 +3468,31 @@
       s.greet = null;
     }
   }
+  // ── Foes scale with your party (the user's): every fight was tuned for you and two allies, so allies past
+  // PARTY_BASE bring FOE_PER_ALLY more foes each (one for every two, rounded up; one each made a party of six
+  // worse off than one of three), copies of the fight's own fighters (strongest first, round the
+  // list), standing beside the one copied and sharing its tag, so a group or crew still falls as one. Only your
+  // party counts (units tagged ally:), not a story's escort or the Front Lines' conscripts; wizard foes are
+  // never copied (they're people), so a fight of wizards alone doesn't grow.
+  const PARTY_BASE = 2,
+    FOE_PER_ALLY = 0.5;
+  function scaleFoes(units) {
+    const party = units.filter(u => /^ally:/.test(u.tag || '')).length,
+      extra = Math.ceil(Math.max(0, party - PARTY_BASE) * FOE_PER_ALLY);
+    if (!extra) return 0;
+    const heroTeam = (units.find(u => u.hero) || {}).team || 'A';
+    const pool = units
+      .filter(u => u.team !== heroTeam && !u.wizard && !u.hero && !u.noCopy)
+      .sort((a, b) => (b.level || 0) - (a.level || 0));
+    if (!pool.length) return 0;
+    for (let i = 0; i < extra; i++) {
+      const src = pool[i % pool.length];
+      units.push(Object.assign({}, src, { name: undefined, copy: true }));
+    }
+    return extra;
+  }
   function fieldStart(o) {
+    if (o.units) scaleFoes(o.units);
     if (tired()) toast('Too tired to cast: you fight with your fists.');
     hideSay();
     keys.clear();
@@ -3407,6 +3530,7 @@
     vit[key] = Math.max(1, Math.round(res.heroHp));
     grace = ECHO.grace * 2;
     if (res.aborted !== 'left') toast('The fight breaks off.');
+    if (res.aborted === 'stalemate') settleAllies(res); // fought to the round limit: the wounds are real
     renderHp();
     syncMusic();
     save();
@@ -3433,7 +3557,15 @@
       if (fought.length) banterNudge('fight');
     }
   }
-  // your allies beside you on the map (west of you, then either side)
+  // your allies beside you on the map: either side of you just behind, then a second rank behind that (the
+  // battle moves anyone whose tile is taken or blocked to the nearest free one)
+  const ALLY_SPOTS = [
+    [-1, -1],
+    [-1, 1],
+    [-2, 0],
+    [-2, -2],
+    [-2, 2]
+  ];
   function allyUnits(me) {
     return fitAllies()
       .map((al, i) => ({
@@ -3449,8 +3581,8 @@
         lead: isCompanion(al) && !!leading[al.key],
         rel: isCompanion(al) ? reliability(al) : null, // how sure their casts are (LEAD in js/field_battle.js)
         team: 'A',
-        tx: me.tx - 1,
-        ty: me.ty + (i ? 1 : -1),
+        tx: me.tx + ALLY_SPOTS[i % ALLY_SPOTS.length][0],
+        ty: me.ty + ALLY_SPOTS[i % ALLY_SPOTS.length][1],
         tag: 'ally:' + i,
         ...beltSeat(al)
       }))
@@ -3461,7 +3593,7 @@
           wizard: e.wizard,
           known: e.known,
           team: 'A',
-          tx: me.tx - 2,
+          tx: me.tx - 3,
           ty: me.ty + i - 1,
           tag: 'escort:' + i
         }))
@@ -3504,10 +3636,10 @@
       cleared[MAP.id + ':' + g.e.id] = Date.now();
       if (g.e.kid) gotGold += KID_BOXER_PAY;
       else if (g.e.el) {
-        const got = g.e.foes.reduce(
-          (n, [k]) => n + SPILL_YIELD[k.endsWith('_strong') ? 'strong' : 'weak'],
-          0
-        );
+        // everyone who fell, the extra ones your party's size brought too (scaleFoes)
+        const got = res.units
+          .filter(u => u.tag === 'g:' + gi)
+          .reduce((n, u) => n + SPILL_YIELD[u.key.endsWith('_strong') ? 'strong' : 'weak'], 0);
         spill[g.e.el] = (spill[g.e.el] || 0) + got;
         gotSpill += got;
       }
@@ -3523,20 +3655,25 @@
     }
     if (res.won) {
       toast(
-        (isKid()
-          ? '⚔️ Knocked down!'
-          : MAP.interior
-            ? '⚔ The room is yours.'
-            : inWood()
-              ? '⚔ The wood is quiet again.'
-              : '⚔ The street is yours.') +
+        (groups.some(g => g.e.little)
+          ? '💥 You beat the Echo!'
+          : isKid()
+            ? '⚔️ Knocked down!'
+            : MAP.interior
+              ? '⚔ The room is yours.'
+              : inWood()
+                ? '⚔ The wood is quiet again.'
+                : '⚔ The street is yours.') +
           (gotSpill ? ' +' + gotSpill + ' spill.' : '') +
           (gotGold ? ' +' + Money.say(gotGold) : '')
       );
+      if (isKid() && Kids()) Kids().fought(folkApi); // now and then a pack of cards
     } else {
       const p = MAP.spawns.gate || MAP.spawns.start || Object.values(MAP.spawns)[0];
-      wiz.x = p[0];
-      wiz.y = p[1];
+      if (!isKid()) {
+        wiz.x = p[0];
+        wiz.y = p[1];
+      }
       if (MAP.interior) setTimeout(() => takeExit({ to: 'out' }), 50); // thrown out into the street
       groups.forEach(g => {
         g.x = g.tx = g.e.x;
@@ -3618,6 +3755,7 @@
   // ── Test → 🎬 Cutscenes: watch any of the lecturers' second-errand cutscenes on demand ──
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
+  const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
   const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   const cutGo = {
     map: async id => {
@@ -3724,6 +3862,8 @@
     addTime(20); // a fight takes a while
     if (isKid())
       vit[key] = maxHp(key); // a little explorer keeps no wounds
+    else if (won && low <= 0)
+      vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25)); // struck down, but your side won
     else if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
     else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
     renderHp();
@@ -3923,7 +4063,9 @@
     doors = [];
     if (MAP.interior) return;
     const bases = MAP.safe ? DOOR_BASES.concat('watchTower') : DOOR_BASES; // a safe town's towers have doors too
-    const fronts = objs.filter(o => !o.decal && bases.includes(P.doorBase(o.kind)));
+    const fronts = objs.filter(
+      o => !o.decal && bases.includes(P.doorBase(o.kind)) && !(kidCity() && KID_SWAP[P.doorBase(o.kind)])
+    );
     const fixed = {};
     const nearestTo = (x, y, test) =>
       fronts.filter(test).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -4004,6 +4146,9 @@
           }
         });
       }
+    // a town's hand-made houses, each with its own people (js/town_houses.js)
+    const homes = window.TownHouses ? TownHouses.doors(folkApi, objs) : [];
+    doors.push(...homes);
     // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
     const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
     if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
@@ -4026,6 +4171,12 @@
         }
       });
     for (const o of fronts) {
+      if (homes.some(d => d.obj === o)) continue;
+      const shut = window.TownHouses && TownHouses.knock(MAP.id, o);
+      if (shut) {
+        doors.push({ x: o.x, y: o.y + 14, obj: o, label: shut.label, shut: shut.text });
+        continue;
+      }
       // Gilden's Salt Purse is a tavern inside whatever house it's drawn as
       const base = o.lore === 'saltpurse' ? 'tavern' : P.doorBase(o.kind),
         f = fixed[o.id];
@@ -4046,6 +4197,10 @@
         wizards: wizKeys.filter(k => k !== 'hero'),
         safe: !!MAP.safe
       };
+      if (kidCity()) {
+        spec.ruined = false;
+        if (!f) spec.ev = kidRoomEv(spec.id, el);
+      }
       const innName = f === 'wayInn' ? wayInnName() : null;
       if (innName) spec.label = innName;
       const label = innName
@@ -4079,6 +4234,7 @@
     });
   }
   function enterDoor(dr) {
+    if (dr.shut) return showDialog('A Shut Door', dr.shut); // it only answers (js/town_houses.js, knock)
     roomSpec = Object.assign({}, dr.spec, {
       wizards: Object.keys(chars).filter(k => k.startsWith('rogue_'))
     }); // a rival crew in a room is led by a bandit mage
@@ -4136,7 +4292,17 @@
       const b = document.createElement('button');
       b.className = 'ex-btn';
       b.type = 'button';
-      b.textContent = c.label;
+      const pic = isKid() && /^(\p{Extended_Pictographic}\S*)\s+(.+)$/su.exec(c.label);
+      if (pic) {
+        // a little explorer may not read yet: a big picture (the choice's own, else its emoji) over the word
+        b.classList.add('ex-pic');
+        const i = document.createElement('i'),
+          w = document.createElement('span');
+        if (c.pic) i.innerHTML = c.pic;
+        else i.textContent = pic[1];
+        w.textContent = pic[2];
+        b.append(i, w);
+      } else b.textContent = c.label;
       b.disabled = !!c.disabled;
       b.onclick = ev => {
         ev.stopPropagation();
@@ -4527,6 +4693,7 @@
     },
     hp: () => hpOf(wizKeys[wizIdx]),
     maxHp: () => maxHp(wizKeys[wizIdx]),
+    arena: view => openArena(view),
     healFull: () => {
       restFull();
       renderHp();
@@ -4680,12 +4847,29 @@
       hideSay();
       openForest(o);
     },
+    // a little explorer's games (js/explore_kids.js)
+    openMine: o => {
+      hideSay();
+      openMine(o);
+    },
+    openOver: (id, open) => openOver(id, open),
+    go: (id, at) => {
+      hideSay();
+      return enterMap(id, at);
+    },
+    // a town's hand-made house by a way that isn't its door (js/gilden_houses.js: a wardrobe)
+    enterHome: spec => {
+      hideSay();
+      roomSpec = spec;
+      return enterMap(spec.id, 'door');
+    },
     // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
     sail: o => {
       hideSay();
       openSailing(o || {});
     },
     allies: () => allies,
+    partyFull: () => allies.length >= MAX_ALLIES,
     addAlly: a => joinParty(a),
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
     compXp: n => partyXp(n),
@@ -4969,7 +5153,7 @@
       el.loading.hidden &&
       running &&
       el.cv.offsetWidth > 0,
-    darkness: () => (MAP && MAP.interior ? 0.55 : Math.max((MAP && MAP.dark) || 0, darkness())),
+    darkness: () => (MAP && MAP.interior ? roomDim() : Math.max((MAP && MAP.dark) || 0, darkness())),
     liftHero: px => {
       wiz.lift = Math.max(0, px || 0);
     },
@@ -5220,7 +5404,8 @@
           syncMusic();
           addTime(20);
           navGrid = null;
-          if (won) vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
+          if (won && !(low <= 0))
+            vit[key] = Math.max(1, Math.round(Math.min(isFinite(low) ? low : hpOf(key), hpOf(key))));
           else vit[key] = Math.max(1, Math.round(maxHp(key) * 0.25));
           if (won) {
             onWin && onWin();
@@ -5332,18 +5517,36 @@
     const me = freeTile(a.tx, a.ty, taken),
       hero = fieldHero(me.tx, me.ty);
     if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.spar) {
+      // a practice bout (the Arena's): fought at full HP, nothing carries, a guest never too tired
+      hero.hp = maxHp(key);
+      if (guest) delete hero.known;
+    }
     if (spec.fists) hero.fists = true;
     const units = [hero];
     if (spec.companions && !spec.fists)
-      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+      allyUnits(me).forEach(u => {
+        if (spec.spar) {
+          // a practice bout: everyone in at full strength, guards too, and nothing carries out
+          delete u.hp;
+          delete u.guards;
+        }
+        units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
+      });
     (spec.allies || []).forEach((al, i) =>
       units.push(
-        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+        Object.assign(
+          {},
+          al,
+          { team: 'A', tag: 'with:' + i, carry: !spec.spar },
+          freeTile(a.tx + 1, a.ty, taken)
+        )
       )
     );
     (spec.foes || []).forEach((f, i) =>
       units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
     );
+    if (!spec.spar) scaleFoes(units);
     const n = (spec.foes || []).length;
     let started = false;
     try {
@@ -5361,8 +5564,10 @@
         cx: Math.round((a.tx + b.tx) / 2),
         cy: Math.round((a.ty + b.ty) / 2),
         fists: spec.fists,
-        easy: spec.easy,
+        easy: spec.easy || isKid(),
         bind: spec.bind,
+        spar: spec.spar,
+        auto: spec.auto,
         onEnd: res => awayEnd(spec, res)
       });
     } catch (e) {
@@ -5388,7 +5593,7 @@
       const u = res.units.find(x => x.tag === 'with:' + i);
       return u ? u.guards || null : null;
     });
-    if (spec.companions) settleAllies(res);
+    if (spec.companions && !spec.spar) settleAllies(res);
     const info = res.info || {
       foeLeft: res.won ? 0 : 1,
       hpEnd: res.heroHp,
@@ -5438,6 +5643,7 @@
       running = false;
       el.root.classList.remove('active');
     } else {
+      if (!A.wasRunning) running = false; // paused behind something (the Arena), which restarts it itself
       grace = ECHO.grace;
       resize();
     }
@@ -5660,6 +5866,11 @@
       ]);
       return true;
     }
+    if (o.lore === 'shop' && isKid() && window.Cards) {
+      hideSay();
+      window.Cards.open(folkApi, 'shop', { name: MAP.lore.shop[0], set: 'Echoes' });
+      return true;
+    }
     if (o.lore === 'shop') {
       if (inCorvanthe()) {
         // Corvanthe sells no healing: a fled shop's shelf is loot, once
@@ -5765,13 +5976,16 @@
           : 'Someone';
   }
   function talkTo(n) {
-    if (isKid() && /^bdg_/.test(n.role)) {
+    if (isKid() && /^bdg_/.test(n.role) && !folkApi.quest('badgers').charge) {
       showDialog(npcTitle(n), dlg('talkTo.the-big-badger-snuffles-your'), [
         { label: dlg('talkTo.bye-badger') }
       ]);
       return;
     }
-    if (isKid() && window.ExploreRoad && ExploreRoad.kidTalk && ExploreRoad.kidTalk(n, folkApi)) return; // the inns' junior games
+    if (isKid() && Kids()) {
+      Kids().talk(n, npcTitle(n), folkApi); // cards to swap, and the game that's theirs
+      return;
+    }
     if (isKid()) {
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: dlg('talkTo.bye') }
@@ -5875,8 +6089,12 @@
         },
         {
           label: dlg('talkTo.lamplighter.ask-about-hollowmeres-lanterns'),
-          fn: () => showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), [])
+          fn: () => {
+            showDialog('The Lamplighter', dlg('talkTo.lamplighter.hollowmere-i-walk-out-there'), []);
+            if (window.HollowmereHouses) HollowmereHouses.lampsAsked(folkApi); // somebody there would like to know
+          }
         },
+        ...(window.HollowmereHouses && !isKid() ? HollowmereHouses.extra('lamplighter', folkApi) : []),
         // a lecturer's question for him (js/explore_colleges.js: Dr Crowe's)
         ...(window.ExploreColleges && !isKid() ? ExploreColleges.extra('lamplighter', folkApi) : []),
         ...(window.ClemencyQuest && !isKid() ? ClemencyQuest.extra('lamplighter', folkApi) : [])
@@ -6024,7 +6242,7 @@
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
       const base = chars[a.key].hp,
         g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/game.js)
-      return lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base;
+      return wizHpOf(lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base);
     }
     const k = bodyKey(a),
       f = fighters[k];
@@ -6800,7 +7018,9 @@
       J: '#5f8a32',
       Y: '#8a8478',
       h: '#8e8478',
-      v: '#14121a'
+      v: '#14121a',
+      U: '#6e4630',
+      Z: '#4d5a34'
     };
     Object.assign(col, MINI_PAL[MAP.palette] || {});
     for (let y = 0; y < ROWS; y++)
@@ -6919,7 +7139,7 @@
       mapCache[id] = await LoadBar.json('maps/' + id + '.json', NC, MAP_EST).catch(() => {
         throw new Error('map ' + id);
       });
-    return mapCache[id];
+    return kidMap(mapCache[id]);
   }
   function fade(on) {
     el.fade.classList.toggle('on', on);
@@ -7053,6 +7273,8 @@
             LoadBar.next();
           }, LOADING_SLOW_MS);
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
+      // a town's house: its people painted, before the room is laid out round them
+      if (window.TownHouses) await TownHouses.prep(folkApi, id);
       const data = await getMap(id);
       if (id === 'elfhome' && Wood) Wood.gates(data, folkApi); // its ways into the wood, by the year you kept
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
@@ -7104,6 +7326,7 @@
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
       }
+      if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -7237,6 +7460,10 @@
     purse = savedPurse(s);
     if (!s.money) oldGoldToPennies(s);
     allies = s.allies || [];
+    // wizards' HP was cut for the main game (MAIN_WIZ_HP): an older save's wounds can't be above the new most
+    allies.forEach(al => {
+      if (al.wizard && al.hp != null) al.hp = Math.min(al.hp, allyMax(al));
+    });
     loadPack(s);
     waiting = s.waiting || [];
     deeds = s.deeds || [];
@@ -7409,7 +7636,7 @@
             : '')
     );
   };
-  const kidBarredLoc = l => isKid() && (l.id === 'corvanthe' || (!!l.map && kidBarredMap(l.map)));
+  const kidBarredLoc = l => isKid() && !!l.map && kidBarredMap(l.map);
   function reachable(l) {
     return !l.locked && !kidBarredLoc(l) && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
   }
@@ -7515,6 +7742,10 @@
     } else if (isHere) {
       label = worldMode === 'travel' ? 'Stay here' : 'You are here';
       can = worldMode === 'travel';
+    } else if (l.sea && !kidBarredLoc(l)) {
+      // over the sea (the Red Wallow): no road, a ship from its port's harbour (js/explore_gilden.js)
+      const port = world.locations.find(o => o.id === l.sea);
+      label = '⛵ Take ship at ' + (port ? port.name : 'the harbour');
     } else if (l.locked || kidBarredLoc(l)) {
       label = kidBarredLoc(l) ? '🚫 Too scary' : 'Not yet';
     } else if (!reachable(l)) {
@@ -7850,7 +8081,59 @@
     'a Wonder of the Anvilfells': { purse: Money.c(5), spill: 8 }
   };
   const MINE_RANK = Object.keys(MINE_PRIZE);
-  function openMine() {
+  // the Xangar pit (js/arena.js): the Pit played with your own wizard and purse, its state in quests.arena.
+  // Every bout is a spar on the battle screen (Mother Lagg'virr mends everyone), so wounds never carry out.
+  function openArena(view) {
+    if (!window.Arena || busy) return;
+    const key = wizKeys[wizIdx];
+    busy = true;
+    keys.clear();
+    target = null;
+    hideSay();
+    save();
+    running = false;
+    const defs = () => {
+      if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[key] = chars[key];
+    };
+    defs();
+    window.Arena.open({
+      view,
+      explore: {
+        kid: isKid(), // no betting
+        wizKey: () => (defs(), key),
+        purse: () => purse,
+        party: () => fitAllies().map(a => a.name || (chars[a.key] && chars[a.key].name) || a.key),
+        addMoney: n => {
+          purse = Math.max(0, purse + n);
+        },
+        load: () => (quests.arena ? JSON.parse(JSON.stringify(quests.arena)) : null),
+        store: st => {
+          quests.arena = JSON.parse(JSON.stringify(st));
+          save();
+        },
+        leave: () => {
+          el.root.classList.remove('active');
+          defs();
+        },
+        back: () => {
+          el.root.classList.add('active');
+          resize();
+          syncMusic();
+        },
+        closed: () => {
+          running = true;
+          busy = false;
+          resize();
+          syncMusic();
+          renderHp();
+          save();
+          last = performance.now();
+          requestAnimationFrame(frame);
+        }
+      }
+    });
+  }
+  function openMine(o) {
     if (!window.Mine || busy || !hero) return;
     const key = wizKeys[wizIdx],
       q = quests.mine || (quests.mine = {});
@@ -7892,7 +8175,7 @@
             save();
             last = performance.now();
             requestAnimationFrame(frame);
-            openWorld('travel');
+            if (!(o && o.here)) openWorld('travel');
           }
         }
       });
@@ -8025,6 +8308,37 @@
       });
     });
   }
+  // a game with a screen of its own that knows nothing of Explore (the Winks table, the Ossuary Crusade): Explore
+  // steps aside, and comes back when that screen closes. For a little explorer's games (js/explore_kids.js)
+  function openOver(id, open) {
+    if (busy) return;
+    busy = true;
+    keys.clear();
+    target = null;
+    hideSay();
+    save();
+    fade(true).then(() => {
+      running = false;
+      el.root.classList.remove('active');
+      fade(false);
+      syncMusic();
+      open();
+      const d = document.getElementById(id);
+      const back = new MutationObserver(() => {
+        if (d.classList.contains('active')) return;
+        back.disconnect();
+        el.root.classList.add('active');
+        running = true;
+        busy = false;
+        resize();
+        stopTheme();
+        syncMusic();
+        last = performance.now();
+        requestAnimationFrame(frame);
+      });
+      back.observe(d, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
   // Run the Narrows (js/sailing.js, from Captain Crake in Gilden): Explore steps aside like the Moriquende;
   // a boarding fight uses your HP, and the run takes six hours at sea
   function openSailing(o) {
@@ -8044,6 +8358,7 @@
       window.Sailing.open({
         explore: {
           wizKey: key,
+          kid: isKid(), // one Varg ship, and softer rocks
           element: key === 'hero' && hero ? hero.elem : null,
           runs: o.runs || 0,
           cats: key === 'hero' && magic && !magic.grad ? magic.cats || [] : null,
@@ -8485,6 +8800,37 @@
         gl.addColorStop(1, 'rgba(255,200,110,0)');
         g.fillStyle = gl;
         g.fillRect(l.x - 17, l.y - 12, 28, 28);
+      } else if (l.kind === 'abroad') {
+        // somewhere over the sea (the Red Wallow): a dotted sea-lane from its port, and a little ship off the edge
+        const from = world.locations.find(o => o.id === l.sea);
+        g.save();
+        g.strokeStyle = 'rgba(58,40,16,0.75)';
+        g.lineWidth = 1.6;
+        g.setLineDash([2, 6]);
+        if (from && visible(from)) {
+          g.beginPath();
+          g.moveTo(from.x + 18, from.y + 14);
+          g.quadraticCurveTo((from.x + l.x) / 2 + 30, (from.y + l.y) / 2 + 20, l.x, l.y - 10);
+          g.stroke();
+        }
+        g.setLineDash([]);
+        g.fillStyle = '#3a2810';
+        g.beginPath(); // the hull
+        g.moveTo(l.x - 13, l.y - 4);
+        g.lineTo(l.x + 13, l.y - 4);
+        g.lineTo(l.x + 8, l.y + 3);
+        g.lineTo(l.x - 8, l.y + 3);
+        g.closePath();
+        g.fill();
+        g.fillRect(l.x - 1, l.y - 20, 2, 16); // the mast
+        g.fillStyle = '#9a2a1a'; // a red Xangar sail
+        g.beginPath();
+        g.moveTo(l.x + 1, l.y - 19);
+        g.lineTo(l.x + 11, l.y - 8);
+        g.lineTo(l.x + 1, l.y - 6);
+        g.closePath();
+        g.fill();
+        g.restore();
       } else if (l.kind === 'hold') {
         // a dwarf hold: a great door cut in the mountain's flank, with a lit lamp over it
         g.fillStyle = '#3a2810';
@@ -8587,6 +8933,8 @@
         <button class="ex-btn ex-arrow" id="ex-next" type="button" aria-label="Next wizard">▶</button>
       </div>
       <div class="ex-spill" id="ex-spill" hidden></div>
+      <button class="ex-btn" id="ex-games" type="button" title="Games" hidden>🎮</button>
+      <button class="ex-btn" id="ex-cards" type="button" title="My cards" hidden>🃏</button>
       <button class="ex-btn" id="ex-bagbtn" type="button" title="Satchel (I)">🎒</button>
       <button class="ex-btn" id="ex-mapbtn" type="button" title="World map">🗺</button>
       <button class="ex-btn" id="ex-zoom" type="button" title="Zoom in for a closer look (Z, mouse wheel or pinch)">🔍</button>
@@ -8658,6 +9006,14 @@
     dark = document.createElement('canvas');
     dctx = dark.getContext('2d');
     $('#ex-back').onclick = close;
+    // a little explorer's games and trading cards, from anywhere
+    const kidBtn = fn => () => {
+      if (busy || scene || worldOpen || creating || (FieldB && FieldB.active()) || !Kids()) return;
+      hideSay();
+      fn();
+    };
+    $('#ex-games').onclick = kidBtn(() => Kids().menu(folkApi));
+    $('#ex-cards').onclick = kidBtn(() => window.Cards.open(folkApi, 'album'));
     // the top bar grows a row when gold or the tiredness chip shows: keep the minimap below it
     if (window.ResizeObserver) new ResizeObserver(placeMini).observe($('.ex-top'));
     el.toast.onclick = e => {
@@ -9319,7 +9675,7 @@
     if (FieldB && FieldB.active()) return null; // a field battle: js/game.js plays the battle theme (it used to play here too, twice over)
     if (MAP.interior) {
       const o = roomSpec && roomSpec.outside,
-        d = o && mapCache[o.map];
+        d = o && mapCache[o.map] && kidMap(mapCache[o.map]);
       return (d && d.music) || null;
     }
     return MAP.music || null;
@@ -9499,6 +9855,8 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
+    else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
+      return; // hide and seek
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -9685,7 +10043,7 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
-    if (window.ExploreBadgers && !isKid()) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
+    if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
       yearT = 0;
@@ -9913,12 +10271,37 @@
     }
   }
 
+  // a little explorer's Corvanthe (KID_LIGHT): dark colours brightened by 1 / (1 - n), keeping their hue
+  function brighten(g, n, x, y, w, h) {
+    const v = Math.round(n * 255);
+    g.globalCompositeOperation = 'color-dodge';
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(x, y, w, h);
+    g.globalCompositeOperation = 'source-over';
+  }
+  let bright = null; // {of, cv}: the district's tinted pieces, brightened once (only the last one is kept)
+  function brightAtlas(A, n) {
+    if (!bright || bright.of !== A) {
+      const cv = document.createElement('canvas'),
+        g = cv.getContext('2d');
+      cv.width = A.naturalWidth || A.width;
+      cv.height = A.naturalHeight || A.height;
+      g.drawImage(A, 0, 0);
+      brighten(g, n, 0, 0, cv.width, cv.height);
+      g.globalCompositeOperation = 'destination-in'; // back to the pieces' own edges
+      g.drawImage(A, 0, 0);
+      bright = { of: A, cv };
+    }
+    return bright.cv;
+  }
   function drawPiece(kind, x, y, alpha, sc) {
     sc = P.scaleOf(kind, sc);
     const q = rects[kind],
       w = q[2] * sc,
       h = q[3] * sc;
-    const A = atlases[q[4]];
+    let A = atlases[q[4]];
+    if (A && MAP.daylight && MAP.palette && kind.endsWith('_' + MAP.palette))
+      A = brightAtlas(A, MAP.daylight);
     if (!A) return; // its sheet is still on the way
     if (alpha !== undefined) ctx.globalAlpha = alpha;
     ctx.drawImage(A, q[0], q[1], q[2], q[3], x - w / 2, y - h, w, h);
@@ -10022,11 +10405,13 @@
         ctx.drawImage(atlases[q[4]], q[0] + 1, q[1] + 1, q[2] - 2, q[3] - 2, x * T, y * T, T + 0.6, T + 0.6);
       }
     drawCurrent(t, x0, x1, y0, y1);
+    if (MAP.daylight) brighten(ctx, MAP.daylight, cam.x, cam.y, cw, ch); // the ground; its houses in drawPiece
     for (const b of bridges) {
       const s = sizeOf(b.kind, b.scale);
       if (b.y < cam.y || b.y - s.h > cam.y + ch) continue;
       drawPiece(b.kind, b.x, b.y, undefined, b.scale);
     }
+    for (const d of MAP.decor || []) if (d.z < 0) HomeArt.draw(ctx, d, drawPiece);
     if (MAP.theatre && Lecture) Lecture.under(ctx, t, MAP, drawPiece); // the theatre's tiers and the stage's edge
     if (!scene) drawExits(t);
     // walk-to marker
@@ -10048,6 +10433,7 @@
         continue;
       list.push(o);
     }
+    for (const d of MAP.decor || []) if (d.z >= 0) list.push({ decor: d, y: d.z });
     list.push({ wiz: true, y: wiz.y });
     if (partyShown()) party.forEach((p, i) => list.push({ ally: p, i, y: p.y }));
     for (const a of actors)
@@ -10067,6 +10453,10 @@
     for (const o of list) {
       if (o.sc) {
         o.sc.draw(ctx, t);
+        continue;
+      }
+      if (o.decor) {
+        HomeArt.draw(ctx, o.decor, drawPiece);
         continue;
       }
       if (o.wiz) {
@@ -10097,7 +10487,15 @@
       // a tall piece in front of the wizard turns see-through
       const hides =
         o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
-      drawPiece(o.kind, o.x, o.y, hides ? 0.5 : undefined, o.scale);
+      // something that floats (js/gilden_houses.js) bobs over its shadow
+      const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
+      if (lift) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
@@ -10119,9 +10517,11 @@
       ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
       ctx.fillRect(cam.x, cam.y, cw, ch);
     }
-    const D = scene && scene.dim ? scene.dim() : MAP.interior ? 0.55 : Math.max(MAP.dark || 0, darkness());
+    const D =
+      scene && scene.dim ? scene.dim() : MAP.interior ? roomDim() : Math.max(MAP.dark || 0, darkness());
     if (D > 0) drawNight(t, cw, ch, D);
     else if (MAP.storm) drawNight(t, cw, ch, 0.25); // Spirewatch is never quite light
+    if (!scene) drawGlints(t);
     if (embers.length) drawEmbers(t, cw, ch);
     if (scene) scene.over(ctx, t, { x: cam.x, y: cam.y, w: cw, h: ch, zoom });
     drawGreetings(cw);
@@ -10232,6 +10632,32 @@
         });
       }
     return out;
+  }
+  // small things to look at in a room are drawn to a person's size, so they catch the light now and then
+  const GLINT_MS = 3200;
+  function drawGlints(t) {
+    if (!MAP.interior || !window.ExploreRooms) return;
+    for (const o of objs) {
+      if (!o.lore || o.lb || !ExploreRooms.ITEM_SCALE[o.kind]) continue;
+      const s = sizeOf(o.kind, o.scale);
+      if (s.h > 26) continue;
+      const p = ((t + o.id * 977) % GLINT_MS) / 600;
+      if (p > 1) continue;
+      const k = Math.sin(p * Math.PI),
+        r = 2 + 4 * k;
+      ctx.save();
+      ctx.translate(o.x + s.w * 0.2, o.y - s.h * 0.75);
+      ctx.globalAlpha = k * 0.9;
+      ctx.fillStyle = '#fff3c4';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const q = i % 2 ? r * 0.22 : r,
+          a = (i * Math.PI) / 4;
+        ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
   }
   function drawNight(t, cw, ch, D) {
     const lights = lightsInView(cw, ch);
@@ -10502,7 +10928,8 @@
     'ruins53',
     'ruins49',
     'ruins36',
-    'ruins50'
+    'ruins50',
+    'ruins51'
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -10534,7 +10961,9 @@
     q: 'sewerChannel',
     h: 'amFloor',
     j: 'amFloorKnot',
-    k: 'amFloorKnot'
+    k: 'amFloorKnot',
+    U: 'xgMud',
+    Z: 'xgMarsh'
   };
   const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {
@@ -10543,6 +10972,8 @@
       const q = rects[o[0]];
       if (q && q[4] < ATLAS_NAMES.length) need.add(q[4]);
     }
+    if ((data.decor || []).some(d => d.type === 'town'))
+      for (const k of HomeArt.TOWN) if (rects[k]) need.add(rects[k][4]);
     const letters = new Set((data.ground || []).join(''));
     for (const c of letters) {
       const q = rects[GROUND_PIECE[c]];
@@ -10618,6 +11049,15 @@
       let k = null;
       try {
         k = localStorage.getItem(CUT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
+    if (opts.pit) {
+      // the walkable Xangar pit keeps its own save slot (a random graduate the first time)
+      let k = null;
+      try {
+        k = localStorage.getItem(PIT_SLOT);
       } catch (e) {}
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
@@ -10700,6 +11140,7 @@
     renderClock();
     renderTired();
     if (isKid()) KID_PLACES.forEach(id => found.add(id)); // every place a little explorer may go is on the map
+    for (const id of ['games', 'cards']) el.root.querySelector('#ex-' + id).hidden = !isKid();
     if (!hero && window.ExploreHero && opts.random) await randomGraduate();
     else if (!hero && window.ExploreHero) await createHero(false);
     else {
@@ -10726,6 +11167,12 @@
         localStorage.setItem(FIELD_SLOT, saveKey);
       } catch (e) {}
       startFieldTrial();
+    }
+    if (opts.pit) {
+      try {
+        localStorage.setItem(PIT_SLOT, saveKey);
+      } catch (e) {}
+      if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
     }
     // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
     // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
@@ -10885,6 +11332,8 @@
     if (fbb) fbb.addEventListener('click', () => open({ field: true }));
     const flb = document.getElementById('btn-front-lines');
     if (flb) flb.addEventListener('click', () => open({ front: true }));
+    const pitb = document.getElementById('btn-walk-pit');
+    if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
     const cs = document.getElementById('btn-cutscenes');
     if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
@@ -10920,12 +11369,14 @@
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireTitle);
   else queueMicrotask(wireTitle); // once this script has finished
   window.Explore = {
+    kid: () => isKid(), // js/game.js: a little explorer's fights are easy ones
     open,
     close,
     refreshTitle,
     titleMusic: () => titleMusic(),
     // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
     fightAway: spec => fightAway(spec),
+    _arena: view => openArena(view),
     _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,

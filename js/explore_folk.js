@@ -305,6 +305,7 @@
     },
     hm_carter: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'An Ore Carter',
       name: 'Dunnock',
       sprite: 'sprites/folk/hm_carter.png',
@@ -313,6 +314,7 @@
     },
     hm_pies: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'A Pie-Seller',
       name: 'Bessie Hesketh',
       sprite: 'sprites/folk/hm_pies.png',
@@ -324,6 +326,7 @@
     // (scale: drawn at that share of a person's height; dwarves stand as short as Durin, Varg a head taller)
     hm_smith: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'An Anvilmoot Smith',
       name: 'Torvi Anvilson',
       scale: 0.72,
@@ -333,6 +336,7 @@
     },
     hm_tin: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'A Coldforge Factor',
       name: 'Grimma',
       scale: 0.7, // sitting on her strongbox
@@ -342,6 +346,7 @@
     },
     hm_furs: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'A Varg Furrier from Ulfvik',
       name: 'Gunnulf',
       sprite: 'sprites/folk/hm_furs.png',
@@ -351,6 +356,7 @@
     },
     hm_fish: {
       kind: 'local',
+      night: true, // at home after dark (js/hollowmere_houses.js)
       title: 'A Varg Fishwife from Ulfvik',
       name: 'Hrafna',
       sprite: 'sprites/folk/hm_fish.png',
@@ -870,10 +876,12 @@
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
     const xs = [
+      ...(window.TownHouses ? TownHouses.all : []), // the towns' houses (first: Anvilmoot's worm is in the badgers' bucket)
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
       window.ExploreBadgers,
+      window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
@@ -1032,6 +1040,8 @@
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
     if (bj) out.push(bj);
+    const hj = window.TownHouses ? TownHouses.journal(api) : '';
+    if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
     return out.join('\n');
@@ -1050,6 +1060,7 @@
       F_ = FOLK[n.role],
       home0 = () => mg(api) && api.homeElem();
     if (Colleges()) Colleges().meet(n, api); // the first time: a word about their college and yours
+    if (window.TownHouses && TownHouses.interrupts(n, api)) return; // a house's story comes into their talk
     if (!F_) {
       if (Elf() && Elf().knows(n.role)) Elf().talk(n, api);
       else if (Year()) Year().talk(n, api);

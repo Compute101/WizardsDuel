@@ -8,6 +8,13 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### sylvara
 
+**Sylvara** `theft`
+- That was somebody’s.
+- Even a magpie leaves the nest.
+
+**Sylvara** `house_kind`
+- You sat down and listened. Most don’t.
+
 **Sylvara** `zeal`
 - You did not have to do that.
 - The wood remembers who burns it.
@@ -27,6 +34,13 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### durin
 
+**Durin** `theft`
+- In MY people’s house? With me stood here?
+- Put it back. No, *exactly* where it was.
+
+**Durin** `house_kind`
+- That was well done. That was done like one of us.
+
 **Durin** `zeal`
 - That’s not soldiering, that’s spite.
 
@@ -44,6 +58,10 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 
 ### partner
 
+**Wil / Nell** `theft`
+- Um. Are we… are we allowed to do that?
+- I’m going to stand over here and not have seen it.
+
 **Wil / Nell** `zeal`
 - That wasn’t you. Tell me that wasn’t you.
 - {name}… no.
@@ -59,6 +77,10 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 - I don’t like this, {name}.
 
 ### thessaly
+
+**Thessaly** `theft`
+- Lighter fingers, darling. But I like the instinct.
+- I saw nothing. I was admiring the ceiling.
 
 **Thessaly** `mercy`
 - Sweet. Useless, but sweet.
@@ -162,6 +184,20 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 **Corra** `mercy`
 - The deep folk keep a ledger too. That goes in it.
 
+### red_tusk
+
+**The Red Tusk** `zeal`
+- That was not fair. Fair, then finish. You forgot the first part.
+
+**The Red Tusk** `mercy`
+- Ha! Good. A beaten foe buys you a drink.
+
+**The Red Tusk** `up`
+- Good fight!
+
+**The Red Tusk** `down`
+- Hrm.
+
 ### fl_sergeant
 
 **Your sergeant** `zeal`
@@ -233,6 +269,11 @@ _gifts: each likes a kind of thing. Items: 'potion', 'spill:<element>', 'ale' (b
 **Corra** `thanks`
 - From under the ground. You listened.
 
+### red_tusk
+
+**The Red Tusk** `thanks`
+- Ha! A gift. Now I owe you a fight. A friendly one.
+
 ### fl_sergeant
 
 **Your sergeant** `thanks`
@@ -274,6 +315,9 @@ I’ll not be party to it, love. I’ll wait at the camp.
 
 **Corra** `fl_corra`
 The deep folk have a word for what you are. I will not say it. I will wait at the camp.
+
+**The Red Tusk** `red_tusk`
+There is no honour walking with you, little mage. I am going back to the Wallow. Come and earn it again.
 
 **Your sergeant** `fl_sergeant`
 Permission to fall out, Captain. Permanently. I’ll be at camp.
@@ -1070,3 +1114,348 @@ Everything is someone’s until someone else takes it.
 
 **Corra** `then-come-down-and-try`
 Then come down and try. The mountain likes visitors. It keeps them.
+
+### red_tusk-sylvara-1
+
+**The Red Tusk** `elf-how-old-are-you`
+Elf! How old are you?
+
+**Sylvara** `older-than-your-grandmothers-grandmother`
+Older than your grandmother’s grandmother, Haxx.
+
+**The Red Tusk** `ha-then-you-have-seen`
+Ha! Then you have seen many good fights.
+
+**Sylvara** `i-have-seen-many-fights`
+I have seen many fights. Very few of them were good.
+
+**The Red Tusk** `you-were-watching-the-wrong`
+You were watching the wrong ones.
+
+### red_tusk-sylvara-2
+
+**The Red Tusk** `your-vines-held-that-one`
+Your vines held that one still for me. A fine trick. Not fair, but fine.
+
+**Sylvara** `it-was-not-a-trick`
+It was not a trick. It was mercy. You would have taken his head.
+
+**The Red Tusk** `i-would-have-taken-his`
+I would have taken his axe and bought him a drink.
+
+**Sylvara** `then-perhaps-i-misjudged-you`
+…Then perhaps I misjudged you.
+
+**The Red Tusk** `everybody-does-it-is-my`
+Everybody does! It is my best weapon.
+
+### red_tusk-sylvara-3
+
+**Sylvara** `you-are-humming`
+You are humming.
+
+**The Red Tusk** `a-xangar-song-for-the`
+A Xangar song. For the ones who did not get up from the sand.
+
+**Sylvara** `i-did-not-think-the`
+I did not think the Wallow mourned.
+
+**The Red Tusk** `we-mourn-loudest-of-all`
+We mourn loudest of all. That is why we fight in front of a crowd. Someone must remember.
+
+### durin-red_tusk-1
+
+**The Red Tusk** `dwarf-that-pauldron-i-wear`
+Dwarf. That pauldron I wear came off one of yours.
+
+**Durin** `id-noticed-clan-coldforge-work`
+I’d noticed. Clan Coldforge work. Poor riveting.
+
+**The Red Tusk** `he-said-the-same-while`
+He said the same, while I was taking it.
+
+**Durin** `did-he-live`
+Did he live?
+
+**The Red Tusk** `of-course-he-lived-he`
+Of course he lived! He bought the first round.
+
+### durin-red_tusk-2
+
+**The Red Tusk** `arm-wrestle-now-the-loser`
+Arm-wrestle. Now. The loser pays.
+
+**Durin** `your-arms-the-length-of`
+Your arm’s the length of my leg.
+
+**The Red Tusk** `then-use-your-leg`
+Then use your leg.
+
+**Durin** `fine-and-when-i-win`
+…Fine. And when I win, you never mention my height again.
+
+**The Red Tusk** `agreed-little-one`
+Agreed, little one.
+
+**Durin** `thats-it-table-now`
+That’s it. Table. Now.
+
+### durin-red_tusk-3
+
+**Durin** `you-charged-straight-past-me`
+You charged straight past me.
+
+**The Red Tusk** `you-were-slow`
+You were slow.
+
+**Durin** `i-was-holding-the-line`
+I was holding the line. That’s what a line is for.
+
+**The Red Tusk** `a-line-is-something-you`
+A line is something you stand behind while I win. You did it very well.
+
+**Durin** `was-that-a-compliment`
+Was that… a compliment?
+
+**The Red Tusk** `do-not-let-it-go`
+Do not let it go to your beard.
+
+### partner-red_tusk-1
+
+**Wil / Nell** `teach-me-to-throw-a`
+Teach me to throw a punch like that.
+
+**The Red Tusk** `ha-first-stop-punching-with`
+Ha! First, stop punching with your thumb inside your fist, {partner}.
+
+**Wil / Nell** `is-that-what-ive-been`
+Is that what I’ve been doing?
+
+**The Red Tusk** `every-time-i-have-been`
+Every time. I have been too polite to say.
+
+**Wil / Nell** `you-threw-a-man-into`
+You threw a man into a brazier yesterday.
+
+**The Red Tusk** `politely`
+Politely.
+
+### partner-red_tusk-2
+
+**The Red Tusk** `that-fist-of-yours-with`
+That fist of yours, with the fire in it. Show me again.
+
+**Wil / Nell** `spellfist-you-cant-do-it`
+Spellfist? You can’t do it without magic.
+
+**The Red Tusk** `i-could-try-hold-still`
+I could try. Hold still.
+
+**Wil / Nell** `no-no-no-no-put`
+No. No no no. Put me down.
+
+### red_tusk-thessaly-1
+
+**Thessaly** `what-does-a-pit-champion`
+What does a pit champion earn, out of interest?
+
+**The Red Tusk** `respect-drinks-a-plate-off`
+Respect. Drinks. A plate off whoever I beat.
+
+**Thessaly** `no-coin-at-all`
+No coin at all?
+
+**The Red Tusk** `yuxxpukk-keeps-the-coin-i`
+Yuxx’pukk keeps the coin. I keep my friends.
+
+**Thessaly** `how-quaint-brask-write-that`
+How… quaint. Brask, write that down. Never let the help hear it.
+
+### red_tusk-thessaly-2
+
+**The Red Tusk** `your-city-has-no-pit`
+Your city has no pit.
+
+**Thessaly** `it-has-the-exchange`
+It has the Exchange.
+
+**The Red Tusk** `is-that-where-you-fight`
+Is that where you fight?
+
+**Thessaly** `every-day-at-noon-darling`
+Every day at noon, darling. Nobody bleeds, and everyone loses.
+
+**The Red Tusk** `that-is-the-saddest-thing`
+That is the saddest thing I have ever heard.
+
+### brask-red_tusk
+
+**The Red Tusk** `you-guard-your-lady-pays`
+You. Guard. Your lady pays you?
+
+**Brask** `in-theory`
+In theory.
+
+**The Red Tusk** `come-to-the-wallow-fight`
+Come to the Wallow. Fight on the sand. The crowd pays in roars.
+
+**Brask** `can-i-eat-roars`
+Can I eat roars?
+
+**The Red Tusk** `no-but-you-will-not`
+No. But you will not notice you are hungry.
+
+### oddny-red_tusk
+
+**The Red Tusk** `you-fought-well-shield-woman`
+You fought well, shield-woman. You took two blows meant for your lady.
+
+**Oddny** `three-she-only-counts-the`
+Three. She only counts the ones she saw.
+
+**The Red Tusk** `i-saw-all-three-in`
+I saw all three. In the Wallow you would have a plate for that.
+
+**Oddny** `in-gilden-i-get-docked`
+In Gilden I get docked for the dent.
+
+### fl_speaker-red_tusk-1
+
+**The Spirit-Speaker** `xangar-my-grandmother-said-your`
+Xangar. My grandmother said your people would rather fight than farm.
+
+**The Red Tusk** `your-grandmother-said-true-we`
+Your grandmother said true. We fought for the good land. Your people farmed it.
+
+**The Spirit-Speaker** `the-ancestors-say-there-was`
+The ancestors say there was blood on both sides.
+
+**The Red Tusk** `there-always-is-that-is`
+There always is. That is why we keep our fights fair now, Urth. So it stays on the sand.
+
+### fl_speaker-red_tusk-2
+
+**The Red Tusk** `do-the-urth-still-sing`
+Do the Urth still sing the old songs? The ones before the split?
+
+**The Spirit-Speaker** `some-the-spirit-speaker-keeps`
+Some. The Spirit-Speaker keeps them. He says they are not ours alone.
+
+**The Red Tusk** `sing-one`
+…Sing one.
+
+**The Spirit-Speaker** `only-if-you-sing-the`
+Only if you sing the next.
+
+**The Red Tusk** `hrm-quietly-then-i-have`
+Hrm. Quietly, then. I have a reputation.
+
+### fl_warden-red_tusk
+
+**The Red Tusk** `hold-warden-your-steel-is`
+Hold-warden. Your steel is very clean.
+
+**The Hold-Warden** `it-is-cared-for-yours`
+It is cared for. Yours is very… varied.
+
+**The Red Tusk** `each-piece-is-a-story`
+Each piece is a story.
+
+**The Hold-Warden** `each-piece-is-somebody-elses`
+Each piece is somebody else’s armour.
+
+**The Red Tusk** `exactly-stories`
+Exactly! Stories!
+
+### mal-red_tusk
+
+**Malachar** `an-orc-the-dominion-pays`
+An orc. The Dominion pays well for those, Captain.
+
+**The Red Tusk** `say-that-again-battle-mage`
+Say that again, battle-mage, on the sand. Fair, and to the finish.
+
+**Malachar** `i-dont-fight-fair`
+I don’t fight fair.
+
+**The Red Tusk** `then-you-have-never-really`
+Then you have never really fought. Only won.
+
+### frederick-red_tusk
+
+**Frederick** `raw-strength-no-craft-no`
+Raw strength. No craft, no ambition. What a waste.
+
+**The Red Tusk** `you-want-power-black-wizard`
+You want power, black wizard? What will you do with it?
+
+**Frederick** `take-more`
+Take more.
+
+**The Red Tusk** `and-then`
+And then?
+
+**Frederick** `x`
+…
+
+**The Red Tusk** `ha-that-is-what-i`
+Ha! That is what I thought. Come and have a drink, it is cheaper.
+
+### fl_corra-red_tusk
+
+**The Red Tusk** `deep-dwarf-is-it-true`
+Deep dwarf. Is it true you lay traps for fun?
+
+**Corra** `for-safety-fun-is-a`
+For safety. Fun is a surface word.
+
+**The Red Tusk** `a-trap-is-not-a`
+A trap is not a fair fight.
+
+**Corra** `a-mountain-falling-on-you`
+A mountain falling on you is not a fair fight either. I make it fairer.
+
+### fl_staffmaker-red_tusk
+
+**The Red Tusk** `old-man-you-make-weapons`
+Old man. You make weapons?
+
+**Abner Quist** `i-made-them-now-i`
+I made them. Now I unmake them.
+
+**The Red Tusk** `make-me-one-more-a`
+Make me one more. A good cleaver. Then unmake it after I have used it.
+
+**Abner Quist** `that-is-the-most-honest`
+That is the most honest commission I have had in forty years.
+
+### fl_hedgewitch-red_tusk
+
+**Rue Hallam** `sit-down-you-great-lump`
+Sit down, you great lump. You’re bleeding on my boots.
+
+**The Red Tusk** `laggvirr-would-have-closed-this`
+Lagg’virr would have closed this with a hum.
+
+**Rue Hallam** `well-laggvirr-isnt-here-love`
+Well, Lagg’virr isn’t here, love, and I don’t hum. Hold still.
+
+**The Red Tusk** `you-are-fiercer-than-the`
+…You are fiercer than the Pit-Mother.
+
+**Rue Hallam** `thank-you`
+Thank you.
+
+### fl_sergeant-red_tusk
+
+**Your sergeant** `captain-says-you-were-a`
+Captain says you were a champion. Of a mud pit.
+
+**The Red Tusk** `of-the-red-wallow-nine`
+Of the Red Wallow. Nine winters unbeaten.
+
+**Your sergeant** `i-was-a-carter-for`
+I was a carter for nine winters. Unbeaten too. Never lost a cabbage.
+
+**The Red Tusk** `ha-we-are-both-legends`
+Ha! We are both legends, then.

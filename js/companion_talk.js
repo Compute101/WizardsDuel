@@ -34,6 +34,9 @@
   // like zeal, everyone from the March's far side likes mercy), so you can't please everyone.
   const TASTES = {
     sylvara: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 0,
@@ -55,6 +58,9 @@
       fl_wardbreaker: 2
     },
     durin: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 1,
@@ -72,6 +78,9 @@
       fl_deepstair: 2
     },
     partner: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 1,
@@ -91,6 +100,8 @@
     // she likes is leverage. Anything that hurts Quarrender, Varenne or Ashcombe pleases her. She pulls against
     // Durin and Sylvara on the Heart (heartsilver is worth a fleet).
     thessaly: {
+      theft: 1,
+      house_cruel: -1, // unkindness with no profit in it
       mercy: -1,
       crew: 1,
       graduate: 1,
@@ -120,6 +131,7 @@
       fl_concord: 1
     },
     frederick: {
+      theft: 1,
       zeal: 1,
       mercy: -1,
       heart_slain: 2, // heartsilver
@@ -136,6 +148,7 @@
     fl_staffmaker: { mercy: 1, zeal: -1, fl_newchains: -2, fl_deepstair: 1, fl_concord: -1 },
     fl_hedgewitch: { mercy: 1, zeal: -2, fl_deepstair: 1, fl_concord: -1 },
     fl_corra: { mercy: 1, zeal: -1, fl_concord: -2 },
+    red_tusk: { crew: 1, zeal: -1, mercy: 1, fl_turncoat: 2, fl_chains: -2, fl_newchains: -2 },
     fl_sergeant: { zeal: -1, crew: 1, fl_concord: 1 }
   };
   const taste = (key, tag) => (TASTES[key] || {})[tag] || 0;
@@ -143,6 +156,8 @@
   // what they say when they notice (a few words after "Malachar approves."): by tag, else by approve / disapprove
   const REACT = {
     sylvara: {
+      theft: dlg.list('REACT.sylvara.theft'),
+      house_kind: dlg.list('REACT.sylvara.house_kind'),
       zeal: dlg.list('REACT.sylvara.zeal'),
       mercy: dlg.list('REACT.sylvara.mercy'),
       heart_slain: dlg.list('REACT.sylvara.heart_slain'),
@@ -150,6 +165,8 @@
       down: dlg.list('REACT.sylvara.down')
     },
     durin: {
+      theft: dlg.list('REACT.durin.theft'),
+      house_kind: dlg.list('REACT.durin.house_kind'),
       zeal: dlg.list('REACT.durin.zeal'),
       mercy: dlg.list('REACT.durin.mercy'),
       heart_bound: dlg.list('REACT.durin.heart_bound'),
@@ -158,12 +175,14 @@
       down: ['Hmph.']
     },
     partner: {
+      theft: dlg.list('REACT.partner.theft'),
       zeal: dlg.list('REACT.partner.zeal'),
       mercy: dlg.list('REACT.partner.mercy'),
       up: dlg.list('REACT.partner.up'),
       down: dlg.list('REACT.partner.down')
     },
     thessaly: {
+      theft: dlg.list('REACT.thessaly.theft'),
       mercy: dlg.list('REACT.thessaly.mercy'),
       heart_sealed: dlg.list('REACT.thessaly.heart_sealed'),
       heart_slain: dlg.list('REACT.thessaly.heart_slain'),
@@ -207,6 +226,12 @@
       mercy: dlg.list('REACT.fl_hedgewitch.mercy'),
       up: ['Good.'],
       down: dlg.list('REACT.fl_hedgewitch.down')
+    },
+    red_tusk: {
+      zeal: dlg.list('REACT.red_tusk.zeal'),
+      mercy: dlg.list('REACT.red_tusk.mercy'),
+      up: dlg.list('REACT.red_tusk.up'),
+      down: dlg.list('REACT.red_tusk.down')
     },
     fl_corra: {
       zeal: dlg.list('REACT.fl_corra.zeal'),
@@ -265,6 +290,7 @@
       thanks: dlg.list('GIFTS.fl_hedgewitch.thanks')
     },
     fl_corra: { likes: ['spill:earth', 'spill:dark'], thanks: dlg.list('GIFTS.fl_corra.thanks') },
+    red_tusk: { likes: ['ale', 'spill:fire'], thanks: dlg.list('GIFTS.red_tusk.thanks') },
     fl_sergeant: { likes: ['ale', 'potion'], thanks: dlg.list('GIFTS.fl_sergeant.thanks') }
   };
 
@@ -281,6 +307,7 @@
     fl_staffmaker: dlg('LEAVE.fl_staffmaker'),
     fl_hedgewitch: dlg('LEAVE.fl_hedgewitch'),
     fl_corra: dlg('LEAVE.fl_corra'),
+    red_tusk: dlg('LEAVE.red_tusk'),
     fl_sergeant: dlg('LEAVE.fl_sergeant')
   };
   const SULK = {
@@ -875,6 +902,248 @@
         ['fl_corra', dlg('BANTER.fl_corra-frederick.there-is-and-it-is')],
         ['frederick', dlg('BANTER.fl_corra-frederick.everything-is-someones-until')],
         ['fl_corra', dlg('BANTER.fl_corra-frederick.then-come-down-and-try')]
+      ]
+    },
+    // ── the Red Tusk (the Xangar pit's champion, js/explore_pit.js) and everyone else ──
+    // Sylvara: he wants a fight, she wants him to be quiet in her wood
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      lines: [
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.elf-how-old-are-you')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-1.older-than-your-grandmothers-grandmother')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.ha-then-you-have-seen')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-1.i-have-seen-many-fights')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-1.you-were-watching-the-wrong')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.your-vines-held-that-one')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-2.it-was-not-a-trick')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.i-would-have-taken-his')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-2.then-perhaps-i-misjudged-you')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-2.everybody-does-it-is-my')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'sylvara',
+      when: { night: true },
+      lines: [
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-3.you-are-humming')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-3.a-xangar-song-for-the')],
+        ['sylvara', dlg('BANTER.red_tusk-sylvara-3.i-did-not-think-the')],
+        ['red_tusk', dlg('BANTER.red_tusk-sylvara-3.we-mourn-loudest-of-all')]
+      ]
+    },
+    // Durin: two brawlers who'd rather arm-wrestle than talk
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      lines: [
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.dwarf-that-pauldron-i-wear')],
+        ['durin', dlg('BANTER.durin-red_tusk-1.id-noticed-clan-coldforge-work')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.he-said-the-same-while')],
+        ['durin', dlg('BANTER.durin-red_tusk-1.did-he-live')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-1.of-course-he-lived-he')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      when: { place: ['tavern', 'road'] },
+      lines: [
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.arm-wrestle-now-the-loser')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.your-arms-the-length-of')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.then-use-your-leg')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.fine-and-when-i-win')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-2.agreed-little-one')],
+        ['durin', dlg('BANTER.durin-red_tusk-2.thats-it-table-now')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'durin',
+      when: { after: 'fight' },
+      lines: [
+        ['durin', dlg('BANTER.durin-red_tusk-3.you-charged-straight-past-me')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.you-were-slow')],
+        ['durin', dlg('BANTER.durin-red_tusk-3.i-was-holding-the-line')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.a-line-is-something-you')],
+        ['durin', dlg('BANTER.durin-red_tusk-3.was-that-a-compliment')],
+        ['red_tusk', dlg('BANTER.durin-red_tusk-3.do-not-let-it-go')]
+      ]
+    },
+    // Wil / Nell: wants to learn to brawl; he wants to learn a spell
+    {
+      a: 'red_tusk',
+      b: 'partner',
+      lines: [
+        ['partner', dlg('BANTER.partner-red_tusk-1.teach-me-to-throw-a')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.ha-first-stop-punching-with')],
+        ['partner', dlg('BANTER.partner-red_tusk-1.is-that-what-ive-been')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.every-time-i-have-been')],
+        ['partner', dlg('BANTER.partner-red_tusk-1.you-threw-a-man-into')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-1.politely')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'partner',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', dlg('BANTER.partner-red_tusk-2.that-fist-of-yours-with')],
+        ['partner', dlg('BANTER.partner-red_tusk-2.spellfist-you-cant-do-it')],
+        ['red_tusk', dlg('BANTER.partner-red_tusk-2.i-could-try-hold-still')],
+        ['partner', dlg('BANTER.partner-red_tusk-2.no-no-no-no-put')]
+      ]
+    },
+    // Thessaly: a merchant's daughter and a man with no use for money
+    {
+      a: 'red_tusk',
+      b: 'thessaly',
+      lines: [
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.what-does-a-pit-champion')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-1.respect-drinks-a-plate-off')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.no-coin-at-all')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-1.yuxxpukk-keeps-the-coin-i')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-1.how-quaint-brask-write-that')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'thessaly',
+      when: { place: ['gilden'] },
+      lines: [
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.your-city-has-no-pit')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-2.it-has-the-exchange')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.is-that-where-you-fight')],
+        ['thessaly', dlg('BANTER.red_tusk-thessaly-2.every-day-at-noon-darling')],
+        ['red_tusk', dlg('BANTER.red_tusk-thessaly-2.that-is-the-saddest-thing')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'brask',
+      lines: [
+        ['red_tusk', dlg('BANTER.brask-red_tusk.you-guard-your-lady-pays')],
+        ['brask', dlg('BANTER.brask-red_tusk.in-theory')],
+        ['red_tusk', dlg('BANTER.brask-red_tusk.come-to-the-wallow-fight')],
+        ['brask', dlg('BANTER.brask-red_tusk.can-i-eat-roars')],
+        ['red_tusk', dlg('BANTER.brask-red_tusk.no-but-you-will-not')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'oddny',
+      when: { after: 'fight' },
+      lines: [
+        ['red_tusk', dlg('BANTER.oddny-red_tusk.you-fought-well-shield-woman')],
+        ['oddny', dlg('BANTER.oddny-red_tusk.three-she-only-counts-the')],
+        ['red_tusk', dlg('BANTER.oddny-red_tusk.i-saw-all-three-in')],
+        ['oddny', dlg('BANTER.oddny-red_tusk.in-gilden-i-get-docked')]
+      ]
+    },
+    // the Mainland: the Urth pushed the Xangar out to the Mire, and nobody has forgotten
+    {
+      a: 'red_tusk',
+      b: 'fl_speaker',
+      lines: [
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-1.xangar-my-grandmother-said-your')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-1.your-grandmother-said-true-we')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-1.the-ancestors-say-there-was')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-1.there-always-is-that-is')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_speaker',
+      when: { night: true },
+      lines: [
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.do-the-urth-still-sing')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-2.some-the-spirit-speaker-keeps')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.sing-one')],
+        ['fl_speaker', dlg('BANTER.fl_speaker-red_tusk-2.only-if-you-sing-the')],
+        ['red_tusk', dlg('BANTER.fl_speaker-red_tusk-2.hrm-quietly-then-i-have')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_warden',
+      lines: [
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.hold-warden-your-steel-is')],
+        ['fl_warden', dlg('BANTER.fl_warden-red_tusk.it-is-cared-for-yours')],
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.each-piece-is-a-story')],
+        ['fl_warden', dlg('BANTER.fl_warden-red_tusk.each-piece-is-somebody-elses')],
+        ['red_tusk', dlg('BANTER.fl_warden-red_tusk.exactly-stories')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'mal',
+      lines: [
+        ['mal', dlg('BANTER.mal-red_tusk.an-orc-the-dominion-pays')],
+        ['red_tusk', dlg('BANTER.mal-red_tusk.say-that-again-battle-mage')],
+        ['mal', dlg('BANTER.mal-red_tusk.i-dont-fight-fair')],
+        ['red_tusk', dlg('BANTER.mal-red_tusk.then-you-have-never-really')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'frederick',
+      lines: [
+        ['frederick', dlg('BANTER.frederick-red_tusk.raw-strength-no-craft-no')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.you-want-power-black-wizard')],
+        ['frederick', dlg('BANTER.frederick-red_tusk.take-more')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.and-then')],
+        ['frederick', dlg('BANTER.frederick-red_tusk.x')],
+        ['red_tusk', dlg('BANTER.frederick-red_tusk.ha-that-is-what-i')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_corra',
+      lines: [
+        ['red_tusk', dlg('BANTER.fl_corra-red_tusk.deep-dwarf-is-it-true')],
+        ['fl_corra', dlg('BANTER.fl_corra-red_tusk.for-safety-fun-is-a')],
+        ['red_tusk', dlg('BANTER.fl_corra-red_tusk.a-trap-is-not-a')],
+        ['fl_corra', dlg('BANTER.fl_corra-red_tusk.a-mountain-falling-on-you')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_staffmaker',
+      lines: [
+        ['red_tusk', dlg('BANTER.fl_staffmaker-red_tusk.old-man-you-make-weapons')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-red_tusk.i-made-them-now-i')],
+        ['red_tusk', dlg('BANTER.fl_staffmaker-red_tusk.make-me-one-more-a')],
+        ['fl_staffmaker', dlg('BANTER.fl_staffmaker-red_tusk.that-is-the-most-honest')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_hedgewitch',
+      when: { after: 'fight' },
+      lines: [
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.sit-down-you-great-lump')],
+        ['red_tusk', dlg('BANTER.fl_hedgewitch-red_tusk.laggvirr-would-have-closed-this')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.well-laggvirr-isnt-here-love')],
+        ['red_tusk', dlg('BANTER.fl_hedgewitch-red_tusk.you-are-fiercer-than-the')],
+        ['fl_hedgewitch', dlg('BANTER.fl_hedgewitch-red_tusk.thank-you')]
+      ]
+    },
+    {
+      a: 'red_tusk',
+      b: 'fl_sergeant',
+      lines: [
+        ['fl_sergeant', dlg('BANTER.fl_sergeant-red_tusk.captain-says-you-were-a')],
+        ['red_tusk', dlg('BANTER.fl_sergeant-red_tusk.of-the-red-wallow-nine')],
+        ['fl_sergeant', dlg('BANTER.fl_sergeant-red_tusk.i-was-a-carter-for')],
+        ['red_tusk', dlg('BANTER.fl_sergeant-red_tusk.ha-we-are-both-legends')]
       ]
     }
   ];

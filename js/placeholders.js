@@ -995,6 +995,114 @@
         : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
       usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
     })),
+    // Anvilmoot's householders (js/anvilmoot_houses.js, docs/art-prompts.md 1o)
+    ...[
+      ['am_h_geale', 'Geale Knok, very old, knitting a jersey for a badger'],
+      ['am_h_kobalt', 'Kobalt Krak, one of two brothers not on speaking terms'],
+      ['am_h_kromeam', 'Kromeam Krak, the other one, with a bad knee'],
+      ['am_h_kunif', 'Kunif Glaodh, a small boy with a badger in the bath'],
+      ['am_h_beril', 'Beril Glaodh, his mother, an ore-sorter just off shift'],
+      ['am_h_clerk', 'Zpekul Zaighead, clerk of the Moot, inky, with the ledger'],
+      ['am_h_peutar', 'Peutar Hamma, the kettle-mender, a widower'],
+      ['am_h_agate', 'Agate Klaidhav, postmistress, retired'],
+      ['am_h_zoldar', 'Zoldar Beinn, the model maker, glue in his eyebrows'],
+      ['am_h_orainze', 'Orainze Kradh, the baker'],
+      ['am_h_hemati', 'Hemati Gova, a widow in black'],
+      ['am_h_dolomi', 'Dolomi Meatailt, with a honey cake'],
+      ['am_h_billon', 'Billon Meatailt, her husband'],
+      ['am_h_garnet', 'Garnet Ruble, mother of three, with a sandwich'],
+      ['am_h_kid0', 'Zink Ruble, a dwarf child'],
+      ['am_h_kid1', 'Zeme Ruble, a dwarf child'],
+      ['am_h_kid2', 'Uva Ruble, the smallest dwarf child'],
+      ['am_h_brazz', 'Brazz Armakhd, an old soldier'],
+      ['am_h_duv', 'Duv Biodak, an old soldier who paints goblins'],
+      ['am_h_dab', 'Dab Sculley, a human burglar stuck in a window']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Anvilmoot: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/anvilmoot_houses.js'
+    })),
+    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1p) ──
+    ...[
+      ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
+      ['gd_h_fipps', 'Mrs Fipps, a landlady'],
+      ['gd_h_tallow', 'Ambrose Tallow, a clerk’s ghost'],
+      ['gd_h_bell', 'Mrs Bellweather, a very respectable smuggler'],
+      ['gd_h_tench', 'Jago Tench, who sells rope'],
+      ['gd_h_nance', 'Nance Perrin, a housekeeper in mourning'],
+      ['gd_h_kit', 'Kit Sprake, a seasick nephew'],
+      ['gd_h_love', 'Mr Lovelock, covered in biscuit'],
+      ['gd_h_daube', 'Ottoline Daube, a painter'],
+      ['gd_h_tansy', 'Tansy Whirligig, a gnome inventor'],
+      ['gd_h_quibley', 'Mr Quibley, an accountant'],
+      ['gd_h_penn', 'Miss Penn, an accountant'],
+      ['gd_h_boy', 'their junior'],
+      ['gd_h_annis', 'Big Annis, of the seamen’s lodging'],
+      ['gd_h_noll', 'Noll Tregear, an old salt with maps'],
+      ['gd_h_pinch', 'Miss Pinchbeck, headmistress'],
+      ['gd_h_dot', 'Dot, a young person'],
+      ['gd_h_tib', 'Tib, a young person'],
+      ['gd_h_pry', 'Mistress Pry, with a spyglass']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Gilden: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/gilden_houses.js'
+    })),
+    // ── Wrenford's householders (js/wrenford_houses.js; prompts in docs/art-prompts.md 1q) ──
+    ...[
+      ['wr_h_quince', 'Everard Quince, in his nineteenth year'],
+      ['wr_h_tubb', 'Peregrine Tubb, whose essay a goose ate'],
+      ['wr_h_granny', 'Granny Pottle, who irons'],
+      ['wr_h_enoch', 'Enoch Sparrow, a baker'],
+      ['wr_h_thrupp', 'Mrs Thrupp, who complains about the noise'],
+      ['wr_h_barney', 'Barney Stout, landlord of the Bird and Bell'],
+      ['wr_h_inkpen', 'Dr Inkpen, half of a story'],
+      ['wr_h_brackley', 'Mr Brackley, the other half'],
+      ['wr_h_toll', 'Jethro Toll, sexton of the University Church'],
+      ['wr_h_ruddock', 'Mistress Ruddock, the Proctors’ clerk']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Wrenford: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/wrenford_houses.js'
+    })),
+    // ── Hollowmere's householders (js/hollowmere_houses.js; prompts in docs/art-prompts.md 1r) ──
+    ...[
+      ['hm_h_tidy', 'Mrs Tidy, who lets beds by the shift'],
+      ['hm_h_lettice', 'Lettice Wick, the west bank’s lamplighter'],
+      ['hm_h_cutler', 'Ma Cutler, who teaches gleaners to run away'],
+      ['hm_h_philippa', 'Dame Philippa Sarn, last mistress of the duelling college'],
+      ['hm_h_tuck', 'Lorimer Tuck, who sells houses in Corvanthe'],
+      ['hm_h_gabe', 'Gabe Rudge, deceased'],
+      ['hm_h_cobb', 'Old Cobb, deceased'],
+      ['hm_h_alfie', 'Alfie, deceased'],
+      ['hm_h_tom', 'Little Tom, deceased'],
+      ['hm_h_dulcie', 'Dulcie Rudge, not a widow'],
+      ['hm_h_winnie', 'Winnie Cobb, not a widow either'],
+      ['hm_h_zenobia', 'Zenobia Pym, maker of genuine charms'],
+      ['hm_h_squib', 'Squib, who does the skulls'],
+      ['hm_h_simmon', 'Brother Simmon, who keeps the Book'],
+      ['hm_h_reeve', 'Jocelyn Reeve, a duellist’s Echo (drawn alive: the game makes him pale)']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: 'Hollowmere: ' + what,
+      file: 'sprites/folk/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a painted hero figure with a plain stick',
+      usedBy: 'PEOPLE in js/hollowmere_houses.js'
+    })),
     // ── The Arena: the Xangar fighting pit (js/arena.js, docs/arena-design.md) ──
     // the Xangar: an older, fight-loving orc tribe of the Mire, red trophy gear, war-paint (docs/art-prompts.md 1m)
     ...[
@@ -1025,7 +1133,8 @@
       file: 'sprites/arena/' + id + '.png',
       face: 'portraits/small/' + id + '.jpg',
       standIn,
-      usedBy: 'the Arena (js/arena.js); fighters not yet in fighters.json'
+      usedBy:
+        'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
       id: 'arena_pit',
@@ -1034,7 +1143,7 @@
       what: 'the Xangar fighting pit in the Mire at dusk (1672×941 JPEG)',
       file: 'backgrounds/arena.jpg',
       standIn: 'the ruins painting',
-      usedBy: 'js/arena.js (ARENA_BG)'
+      usedBy: "js/arena.js (liveBout's arena), the xg_* fighters' arena"
     },
     {
       id: 'sheet_arena',

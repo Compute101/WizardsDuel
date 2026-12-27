@@ -882,8 +882,7 @@
       ch.push({
         label: dlg('riderTalk.borrow-a-war-badger'),
         fn: () => {
-          if (api.allies().length >= 2)
-            return api.dialog(T, dlg('riderTalk.youve-company-enough-send-someone'));
+          if (api.partyFull()) return api.dialog(T, dlg('riderTalk.youve-company-enough-send-someone'));
           const r = E().lend(S, Date.now());
           if (r.why) return api.dialog(T, '"' + r.why + '"');
           S.lentOut = true;
@@ -940,6 +939,12 @@
     absent,
     away,
     hallOpen,
+    // Anvilmoot's good name, up or down (js/anvilmoot_houses.js)
+    name: (api, d) => {
+      const S = state(api);
+      S.standing = Math.max(-5, (S.standing || 0) + d);
+      return S.standing;
+    },
     placeholder,
     prep,
     onMap,
