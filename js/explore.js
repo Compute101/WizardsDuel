@@ -5466,19 +5466,36 @@
     const me = freeTile(a.tx, a.ty, taken),
       hero = fieldHero(me.tx, me.ty);
     if (spec.hp != null) hero.hp = spec.hp;
+    if (spec.spar) {
+      // a practice bout (the Arena's): fought at full HP, nothing carries, a guest never too tired
+      hero.hp = maxHp(key);
+      if (guest) delete hero.known;
+    }
     if (spec.fists) hero.fists = true;
     const units = [hero];
     if (spec.companions && !spec.fists)
-      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+      allyUnits(me).forEach(u => {
+        if (spec.spar) {
+          // a practice bout: everyone in at full strength, guards too, and nothing carries out
+          delete u.hp;
+          delete u.guards;
+        }
+        units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
+      });
     (spec.allies || []).forEach((al, i) =>
       units.push(
-        Object.assign({}, al, { team: 'A', tag: 'with:' + i, carry: true }, freeTile(a.tx + 1, a.ty, taken))
+        Object.assign(
+          {},
+          al,
+          { team: 'A', tag: 'with:' + i, carry: !spec.spar },
+          freeTile(a.tx + 1, a.ty, taken)
+        )
       )
     );
     (spec.foes || []).forEach((f, i) =>
       units.push(Object.assign({}, f, { team: 'B', tag: 'foe:' + i }, freeTile(b.tx, b.ty, taken)))
     );
-    scaleFoes(units);
+    if (!spec.spar) scaleFoes(units);
     const n = (spec.foes || []).length;
     let started = false;
     try {
@@ -5498,6 +5515,8 @@
         fists: spec.fists,
         easy: spec.easy || isKid(),
         bind: spec.bind,
+        spar: spec.spar,
+        auto: spec.auto,
         onEnd: res => awayEnd(spec, res)
       });
     } catch (e) {
@@ -5523,7 +5542,7 @@
       const u = res.units.find(x => x.tag === 'with:' + i);
       return u ? u.guards || null : null;
     });
-    if (spec.companions) settleAllies(res);
+    if (spec.companions && !spec.spar) settleAllies(res);
     const info = res.info || {
       foeLeft: res.won ? 0 : 1,
       hpEnd: res.heroHp,
@@ -5573,6 +5592,7 @@
       running = false;
       el.root.classList.remove('active');
     } else {
+      if (!A.wasRunning) running = false; // paused behind something (the Arena), which restarts it itself
       grace = ECHO.grace;
       resize();
     }
@@ -7995,6 +8015,7 @@
         kid: isKid(), // no betting
         wizKey: () => (defs(), key),
         purse: () => purse,
+        party: () => fitAllies().map(a => a.name || (chars[a.key] && chars[a.key].name) || a.key),
         addMoney: n => {
           purse = Math.max(0, purse + n);
         },
@@ -11212,6 +11233,7 @@
     titleMusic: () => titleMusic(),
     // a fight with no map under it, on a battle map (the forest, the Delve, the Narrows, Gilden's road)
     fightAway: spec => fightAway(spec),
+    _arena: view => openArena(view),
     _away: () => (away ? { map: MAP && MAP.id, guest: away.guest, prev: away.prev } : null),
     _talk: n => talkTo(n),
     _magic: () => magic,

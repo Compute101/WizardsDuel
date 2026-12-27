@@ -6,6 +6,7 @@
 //   bt_glade    — a clearing in the Moriquende (leading a fight in the forest year)
 //   bt_palisade — Elfhome's fence line, your side behind it (a fight at home)
 //   bt_cavern   — a dark cavern of raw rock (the Stoneheart Delve)
+//   bt_pit      — the Red Wallow's ring inside its stake wall (the Arena's bouts, js/arena.js): sheet 51
 //   bt_deck     — two ships' decks grappled broadside at sea (Running the Narrows: a boarding): the user's
 //                 sheet 50, the Kittiwake to the north, the Varg raider to the south, two gangways between
 // Every map has spawns `a` (your side, west or north) and `b` (the foes, east or south), and is noStroll: nobody
@@ -30,7 +31,24 @@ const LORE = {
   crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.'],
   mast: ['A Mast', 'Thick as a man, and the only cover on the deck.'],
   helm: ['The Wheel', 'Lashed. Nobody is steering anything until this is settled.'],
-  cargo: ['Cargo', 'Lashed down, mostly. The Kittiwake’s hold was full when you sailed.']
+  cargo: ['Cargo', 'Lashed down, mostly. The Kittiwake’s hold was full when you sailed.'],
+  ring: [
+    'The Ring',
+    'A spiral and a ring painted in red ochre on the mud. Whoever leaves the ring standing has won.'
+  ],
+  stands: [
+    'The Stands',
+    'Every Xangar in the Mire is up there tonight, and most of them are shouting advice.'
+  ],
+  pitgate: ["The Champion's Gate", 'Barred. Only the Red Tusk and his warband come out this way.'],
+  stakes: ['The Stake Wall', 'Sharpened stakes, lashed tight. Nobody leaves the pit until the bout is done.'],
+  brazier: ['A Brazier', 'Bog-oak and pitch. It hisses in the drizzle.'],
+  gong: ['The Pit Gong', 'Struck once to start a bout. Someone has just struck it.'],
+  rack: ['The Weapon Rack', 'Spears, axes, nets with iron weights. None of them are blunted.'],
+  bones: [
+    'A Heap of Trophies',
+    'Skulls, a split shield, the jawbone of something large. The Xangar keep score.'
+  ]
 };
 
 module.exports = function battleMap(rects, which) {
@@ -43,7 +61,8 @@ module.exports = function battleMap(rects, which) {
       bt_glade: 'A Clearing in the Moriquende',
       bt_palisade: 'The Palisade',
       bt_cavern: 'A Cavern',
-      bt_deck: 'At Sea'
+      bt_deck: 'At Sea',
+      bt_pit: 'The Red Wallow'
     }[which],
     ...SIZE,
     seed: {
@@ -53,7 +72,8 @@ module.exports = function battleMap(rects, which) {
       bt_glade: 7103,
       bt_palisade: 7104,
       bt_cavern: 7105,
-      bt_deck: 7106
+      bt_deck: 7106,
+      bt_pit: 7108
     }[which]
   });
   m.lore = LORE;
@@ -329,8 +349,90 @@ module.exports = function battleMap(rects, which) {
     );
     m.spawns.a = at(431, 206);
     m.spawns.b = rd(829, 688);
+  } else if (which === 'bt_pit') {
+    // the Red Wallow's pit (tools/mapgen/xangar_pit.js) as it stands round a bout: the ring, the stands and the
+    // shut Champion's Gate to the north, the stake wall round the rest, and the marsh outside it
+    if (!has('xgGate'))
+      throw new Error('sheet 51 (ruins51) is not cut: run tools/cut_ruins_tileset.py --sheet 51');
+    m.fill(0, 0, cols - 1, rows - 1, 'U');
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++) {
+        const edge = Math.min(x, y, cols - 1 - x, rows - 1 - y);
+        if (edge < 3 && m.r() < 0.7 - edge * 0.2) m.k[y][x] = 'Z';
+      }
+    m.fx = 'rain';
+    const CX = 16 * T,
+      CY = 11.3 * T,
+      RT = 2.5 * T,
+      RS = RT / 118;
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++)
+        m.place('xgRing' + r + c, CX + (c - 1) * RT, CY + (r - 0.5) * RT + 2, {
+          decal: true,
+          scale: RS,
+          lore: r === 1 && c === 1 ? 'ring' : undefined
+        });
+    const NY = 4.4 * T,
+      SY = 18.8 * T,
+      WX = 7.1,
+      EX = 24.9;
+    for (const [k, x, lore] of [
+      ['xgStands', 8.8, 'stands'],
+      ['xgStandsSteps', 12.4, 'stands'],
+      ['xgGate', 16, 'pitgate'],
+      ['xgStandsSteps', 19.6, 'stands'],
+      ['xgStands', 23.2, 'stands']
+    ])
+      m.place(k, x * T, NY, { lore });
+    for (const x of [8.1, 10.3, 12.4, 14.5, 17.5, 19.6, 21.7, 23.9])
+      m.place('xgWall', x * T, SY, { lore: 'stakes' });
+    m.place('xgWall', 16 * T, SY, { lore: 'stakes' });
+    for (let y = 5.6; y <= 18.6; y += 1.2) {
+      m.place('xgWallCorner', WX * T, y * T, { lore: 'stakes' });
+      m.place('xgWallCorner', EX * T, y * T, { lore: 'stakes' });
+    }
+    for (const [x, y] of [
+      [8.8, 6.6],
+      [23.2, 6.6],
+      [8.8, 17.4],
+      [23.2, 17.4]
+    ]) {
+      m.place('xgBrazier', x * T, y * T, { lore: 'brazier' });
+      m.glows.push({ x: x * T, y: y * T - 30, r: 150, c: '255,140,60' });
+    }
+    m.place('xgGong', 10.4 * T, 8.6 * T, { lore: 'gong' });
+    m.place('xgRack', 21.6 * T, 8.6 * T, { lore: 'rack' });
+    m.place('xgBones', 21.4 * T, 16.6 * T, { lore: 'bones' });
+    // nobody leaves the pit: outside the stake wall is out of the fight
+    m.blocks.push(
+      { x: 0, y: 0, w: (WX - 0.5) * T, h: rows * T },
+      { x: (EX + 0.5) * T, y: 0, w: (cols - EX) * T, h: rows * T },
+      { x: 0, y: 0, w: cols * T, h: 5 * T },
+      { x: 0, y: SY - 8, w: cols * T, h: rows * T - SY + 8 }
+    );
+    // the Xangar's huts and the dead wood of the Mire beyond the wall
+    for (const [k, x, y] of [
+      ['xgHut1', 3, 7],
+      ['xgHut3', 3, 14],
+      ['xgHut2', 29, 8],
+      ['xgHut1', 29, 15],
+      ['xgBanner', 12.4, 21.2],
+      ['xgBanner', 19.6, 21.2]
+    ])
+      m.place(k, x * T, y * T);
+    m.spawns.a = [10.5 * T, 11.5 * T];
+    m.spawns.b = [21.5 * T, 11.5 * T];
   }
   m.exits = [];
   return m;
 };
-module.exports.IDS = ['bt_road', 'bt_woodroad', 'bt_pass', 'bt_glade', 'bt_palisade', 'bt_cavern', 'bt_deck'];
+module.exports.IDS = [
+  'bt_road',
+  'bt_woodroad',
+  'bt_pass',
+  'bt_glade',
+  'bt_palisade',
+  'bt_cavern',
+  'bt_deck',
+  'bt_pit'
+];

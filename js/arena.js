@@ -1,10 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════
 // THE ARENA (step 1: the test builder; step 2: the Pit, betting and the respect ladder, below). The Xangar fighting pit in the Mire (docs/arena-design.md).
 // Build two sides from any roster wizard and any fighter (at a SURVIVAL_LEVELS level), then fight it
-// yourself, watch the AI play it out on the battle screen, or simulate it silently N times (simMatchN).
+// yourself, watch the AI play it out on the battlescape (the pit's own battle map, bt_pit, through
+// Explore.fightAway; the battle screen if that can't start), or simulate it silently N times (simMatchN).
 // Every result goes into a ledger (localStorage wd-arena-ledger) per matchup.
-// The battle screen holds four seats, so a fight has at most four, side B at most three; to fight or watch,
-// side A's first seat must be a wizard (it's your seat). Simulations take any four.
+// A live bout takes up to eight (the battle screen's fallback only four); to fight or watch, side A's first seat
+// must be a wizard (it's your seat). Simulations take four at most, side B three (the duel engine's seats).
 // Uses js/game.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
 // simMatchN, CHAR_DEFS, FIGHTER_DEFS, SURVIVAL_LEVELS. Styles: #arena-overlay in css/style.css.
 // ═══════════════════════════════════════════════════════════════════════
@@ -13,7 +14,9 @@ const Arena = (() => {
   const LEDGER_KEY = 'wd-arena-ledger',
     SETUP_KEY = 'wd-arena-setup',
     MAX_SEATS = 4,
-    MAX_B = 3;
+    MAX_B = 3,
+    MAX_LIVE = 8,
+    MAX_SIDE_LIVE = 6;
   const PRESETS = [
     { name: 'Duel', A: [['eldrin']], B: [['mal']] },
     { name: 'Wizard v Xangar trio', A: [['durin']], B: [['xg_brawler'], ['xg_berserker'], ['xg_gladiator']] },
@@ -97,8 +100,13 @@ const Arena = (() => {
   }
   function problem(live) {
     if (!A.length || !B.length) return 'Each side needs someone.';
-    if (A.length + B.length > MAX_SEATS) return 'Four fighters at most (the battle screen has four seats).';
-    if (B.length > MAX_B) return 'Side B can have three at most.';
+    if (live) {
+      if (A.length + B.length > MAX_LIVE) return 'Eight fighters at most in a live bout.';
+      if (A.length > MAX_SIDE_LIVE || B.length > MAX_SIDE_LIVE) return 'Six a side at most.';
+    } else {
+      if (A.length + B.length > MAX_SEATS) return 'Simulations take four fighters at most.';
+      if (B.length > MAX_B) return 'Simulations take three on side B at most.';
+    }
     if (live && !isWiz(A[0].key))
       return "Side A's first seat must be a wizard to fight or watch (it's your seat).";
     return null;
@@ -106,12 +114,60 @@ const Arena = (() => {
 
   // ── fight it yourself, or watch the AI play your seat ──
   const toFoe = e => (isWiz(e.key) ? { key: e.key, wizard: true } : { key: e.key, level: e.level });
-  // a live bout on the battle screen: sides {A, B} (A[0] a wizard), watch hands your seat to the AI
-  function liveBout(sides, watch, text, onEnd, aiLevel) {
+  // a live bout: on the pit's battle map (Explore.fightAway, the battlescape) when it can start, else on the
+  // battle screen (four seats). sides {A, B} (A[0] a wizard), watch hands your seat to the AI
+  function liveBout(sides, watch, text, onEnd, aiLevel, companions) {
     close();
-    if (ctx) ctx.leave();
     const aiWas = aiDifficulty;
     aiDifficulty = aiLevel || ai;
+    let done = false;
+    const finish = (won, rounds) => {
+      if (done) return;
+      done = true;
+      stopWatch();
+      aiDifficulty = aiWas;
+      onEnd(won, rounds || 0);
+      if (ctx) ctx.back();
+      open(ctx ? { explore: ctx } : undefined);
+    };
+    const field =
+      typeof Explore !== 'undefined' && Explore.fightAway
+        ? Explore.fightAway({
+            map: 'bt_pit',
+            title: 'The Red Wallow',
+            intro: 'The gong sounds. Move, then pick: the picks play out together.',
+            wizKey: sides.A[0].key,
+            foes: sides.B.map(toFoe),
+            allies: sides.A.slice(1).map(toFoe),
+            spar: true,
+            auto: !!watch,
+            guest: !ctx,
+            companions: !!(companions && ctx),
+            text,
+            onEnd: (won, low, allyHp, info) => finish(won, info && info.rounds)
+          })
+        : Promise.resolve(false);
+    field.then(ok => {
+      if (ok || done) return;
+      if (companions) {
+        done = true;
+        aiDifficulty = aiWas;
+        if (ctx) ctx.back();
+        open(ctx ? { explore: ctx } : undefined);
+        return flash("The pit's battle map wouldn't start, and a party bout can't be fought anywhere else.");
+      }
+      if (sides.A.length + sides.B.length > MAX_SEATS || sides.B.length > MAX_B) {
+        done = true;
+        aiDifficulty = aiWas;
+        open(ctx ? { explore: ctx } : undefined);
+        return flash("The pit's battle map wouldn't start, and the battle screen holds four at most.");
+      }
+      screenBout(sides, watch, text, finish);
+    });
+  }
+  // the fallback: the battle screen, four seats
+  function screenBout(sides, watch, text, finish) {
+    if (ctx) ctx.leave();
     startExploreBattle({
       wizKey: sides.A[0].key,
       foes: sides.B.map(toFoe),
@@ -119,13 +175,7 @@ const Arena = (() => {
       spar: true,
       text,
       arena: 'arena',
-      onEnd: won => {
-        stopWatch();
-        aiDifficulty = aiWas;
-        onEnd(won, (gs && gs.round) || 0);
-        if (ctx) ctx.back();
-        open(ctx ? { explore: ctx } : undefined);
-      }
+      onEnd: won => finish(won, (gs && gs.round) || 0)
     });
     if (watch) {
       const me = seatSetup && seatSetup.find(s => s.who === 'p1');
@@ -508,6 +558,17 @@ const Arena = (() => {
   }
 
   // ── the respect ladder ──
+  // Your party (from Explore): the companions fit to fight. With the party, a rung sends one more Xangar
+  // for each of them, copies of its own fighters, strongest first, so it's the same bout for more people.
+  const partyNames = () => (ctx && ctx.party ? ctx.party() : []);
+  const withParty = () => !!(pit.party && partyNames().length);
+  function rungFoes(R) {
+    const foes = R.foes.slice(),
+      pool = R.foes.slice().sort((a, b) => b[1] - a[1]),
+      n = withParty() ? partyNames().length : 0;
+    for (let i = 0; i < n; i++) foes.push(pool[i % pool.length]);
+    return foes;
+  }
   function canFight(r) {
     const R = LADDER[r];
     if (!R) return 'There is no such bout.';
@@ -523,9 +584,10 @@ const Arena = (() => {
       first = r === pit.rung;
     const sides = {
       A: [{ key: pit.wiz, level: 0 }],
-      B: R.foes.map(([key, level]) => ({ key, level }))
+      B: rungFoes(R).map(([key, level]) => ({ key, level }))
     };
-    const key = matchKey(sides.A, sides.B, PIT_AI);
+    const party = withParty(),
+      key = matchKey(sides.A, sides.B, PIT_AI) + (party ? ' +party ' + partyNames().length : '');
     liveBout(
       sides,
       watch,
@@ -540,7 +602,8 @@ const Arena = (() => {
         tab = 'pit';
         rungResult(r, won, first);
       },
-      PIT_AI
+      PIT_AI,
+      party
     );
   }
   function rungResult(r, won, first) {
@@ -603,7 +666,9 @@ const Arena = (() => {
     return LADDER.map((R, r) => {
       const beaten = r < pit.rung,
         why = canFight(r);
-      const foes = R.foes.map(([k, l]) => label({ key: k, level: l })).join(', ');
+      const foes = rungFoes(R)
+        .map(([k, l]) => label({ key: k, level: l }))
+        .join(', ');
       const btn = why
         ? `<span class="ar-locked">🔒</span>`
         : `<button class="ar-go" data-rung="${r}">${beaten ? 'Again' : '⚔ Fight'}</button>` +
@@ -622,7 +687,11 @@ const Arena = (() => {
     return (
       `<div class="ar-pitbar">${ctx ? `<span>${esc(defName(pit.wiz))}</span>` : `<label>Your wizard <select data-pitwiz>${wiz}</select></label>`}` +
       `<span>Purse <b>${typeof Money !== 'undefined' ? Money.html(purseGet()) : purseGet() + 'd'}</b></span>` +
-      `<span>Respect <b>${pit.respect}</b> · ${tierOf(pit.respect)}${pit.champ ? ' · 🐗 Tusk-Friend' : ''}</span></div>` +
+      `<span>Respect <b>${pit.respect}</b> · ${tierOf(pit.respect)}${pit.champ ? ' · 🐗 Tusk-Friend' : ''}</span>` +
+      (partyNames().length
+        ? `<button data-pitparty title="${esc(partyNames().join(', '))}">${withParty() ? '👥 With the party (' + partyNames().length + ')' : '🧍 Alone'}</button>`
+        : '') +
+      `</div>` +
       `<div class="ar-msg ok" id="ar-pitmsg">${esc(pit.msg || '')}</div>` +
       `<div class="ar-cols"><div class="ar-col"><h3><img class="ar-npc" src="portraits/small/xg_pitboss.jpg" alt="">The respect ladder <small>Tugg'rurr the Pit-Mother</small></h3>` +
       `${ladderHtml()}</div>` +
@@ -653,6 +722,14 @@ const Arena = (() => {
       if (pit.card && pit.card.some(bt => bt.bet && !bt.done))
         return pitSay('Settle your bets before the next card.');
       return newCard();
+    }
+    if ('pitparty' in d) {
+      pit.party = !pit.party;
+      return pitSay(
+        pit.party
+          ? "Your friends step into the ring with you. Tugg'rurr sends one more of hers for each of them."
+          : 'You go in alone.'
+      );
     }
     if (d.rung != null) return fightRung(+d.rung, false);
     if (d.rungwatch != null) return fightRung(+d.rungwatch, true);
