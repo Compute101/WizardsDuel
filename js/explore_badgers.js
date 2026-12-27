@@ -940,6 +940,12 @@
     absent,
     away,
     hallOpen,
+    // Anvilmoot's good name, up or down (js/anvilmoot_houses.js)
+    name: (api, d) => {
+      const S = state(api);
+      S.standing = Math.max(-5, (S.standing || 0) + d);
+      return S.standing;
+    },
     placeholder,
     prep,
     onMap,

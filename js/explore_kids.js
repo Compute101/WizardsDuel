@@ -87,6 +87,13 @@
           result(api, 'race')
         )
     },
+    army: {
+      name: 'Lead Soldiers',
+      card: 'mine_warrior',
+      bg: 'anvilmoot',
+      day: 1,
+      play: api => held(api, LeadSoldiers.play({ kid: true, foeName: 'Duv' })).then(result(api, 'army'))
+    },
     pairs: {
       name: 'Match the Pairs',
       card: 'weizan',
@@ -341,6 +348,8 @@
     way_winks: ['pot', 'winks'],
     way_dice: ['race', 'bones'],
     fancy: ['box'],
+    am_h_brazz: ['army'],
+    am_h_duv: ['army'],
     weizan: ['duel', 'pairs'],
     fizzwick: ['brew', 'spell'],
     keeper: ['quiz'],
@@ -386,6 +395,7 @@
         label: dlg('talk.play', { game: GAMES[g].name }),
         fn: () => run(api, g, { foe: name, place: 'the Inn' })
       });
+    if (window.AnvilmootHouses) ch.push(...AnvilmootHouses.kidChoices(n, api));
     if (SHOPS.includes(n.role)) ch.push({ label: dlg('talk.shop'), fn: () => Cards.open(api, 'shop', o) });
     const box = Cards.boxFor(n.role); // only some collect; friends share a box
     o.box = box;

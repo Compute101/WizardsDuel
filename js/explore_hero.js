@@ -750,6 +750,19 @@
   function hairRimOf(base, m, W, H) {
     return m && grow(m, W, H, 3);
   } // the hair mask grown by 3 px: where the hair's dark mauve edge lies
+  // somebody who isn't a wizard (`plain`, Anvilmoot's householders): the staff's head comes off, leaving a
+  // walking stick, and the magic goes from their other hand
+  async function plainFolk(cv, base) {
+    const W = cv.width,
+      H = cv.height,
+      x = cv.getContext('2d'),
+      d = x.getImageData(0, 0, W, H),
+      p = d.data,
+      hm = await hairMaskOf(base, 'headMask');
+    for (let i = 0; i < W * H; i++) if (hm && hm[i]) p[i * 4 + 3] = 0;
+    x.putImageData(d, 0, 0);
+    return null;
+  }
   async function def(hero) {
     await loadBases();
     const k = JSON.stringify(hero);
@@ -774,6 +787,7 @@
           r: Math.max(0.018, b.r / img.naturalHeight)
         };
     }
+    if (hero.plain) spot = await plainFolk(cv, base);
     const el = ELEMS.find(e => e.id === hero.elem) || ELEMS[0],
       robe = ROBES.find(r => r.name === hero.robe) || ROBES[0];
     return (defCache[k] = {

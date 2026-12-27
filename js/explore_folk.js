@@ -870,6 +870,7 @@
   // Elfhome's people (js/explore_elfhome.js) and Gilden's (js/explore_gilden.js): whichever knows the role
   const Elf = () => {
     const xs = [
+      window.AnvilmootHouses, // Anvilmoot's houses (first: its worm is in the badgers' bucket)
       window.ExploreElfhome,
       window.ExploreGilden,
       window.ExploreRoad,
@@ -1032,6 +1033,8 @@
     if (gj) out.push(gj);
     const bj = window.ExploreBadgers ? window.ExploreBadgers.journal(api) : '';
     if (bj) out.push(bj);
+    const hj = window.AnvilmootHouses ? window.AnvilmootHouses.journal(api) : '';
+    if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
     return out.join('\n');
@@ -1063,6 +1066,7 @@
         api.save();
       }
     }
+    if (window.AnvilmootHouses && window.AnvilmootHouses.interrupts(n, api)) return; // the cub in the bath
     // Anvilmoot's badger folk (false: not in the badger game yet, so their own lines)
     if (
       window.ExploreBadgers &&

@@ -254,7 +254,7 @@
     if (h >= 5 && h < 7) return 1 - (h - 5) / 2; // dawn
     return 1; // night
   }
-  const roomDim = () => (isKid() ? 0.25 : 0.55); // how dark a room is (a little explorer's are cosier)
+  const roomDim = () => (isKid() ? 0.25 : MAP && MAP.homely ? 0.34 : 0.55); // how dark a room is (a little explorer's are cosier)
   function clockLabel() {
     const h = Math.floor(clock / 60),
       m = Math.floor(clock % 60);
@@ -2043,6 +2043,7 @@
         return;
       }
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
+      if (e && e.lb) o.lb = e.lb;
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -4132,6 +4133,8 @@
           }
         });
       }
+    // Anvilmoot's houses, each with its own people (js/anvilmoot_houses.js)
+    if (window.AnvilmootHouses) doors.push(...AnvilmootHouses.doors(folkApi, objs));
     // Anvilmoot's Great Gate, open once the hold calls you Welcome (js/explore_badgers.js): the Thane's hall
     const gate = MAP.id === 'anvilmoot' && objs.find(o => o.kind === 'amGreatGate');
     if (gate && window.ExploreBadgers && ExploreBadgers.hallOpen(folkApi))
@@ -7180,6 +7183,9 @@
             LoadBar.next();
           }, LOADING_SLOW_MS);
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
+      // one of Anvilmoot's houses: its people painted, before the room is laid out round them
+      if (window.AnvilmootHouses && (/^room:anvilmoot#h_/.test(id) || id === 'anvilmoot'))
+        await AnvilmootHouses.prep(folkApi, id);
       const data = await getMap(id);
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
@@ -7228,6 +7234,7 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
       }
+      if (window.AnvilmootHouses && !btl) AnvilmootHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -9732,6 +9739,8 @@
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
+    else if (isKid() && window.AnvilmootHouses && AnvilmootHouses.kidInspect(near, folkApi))
+      return; // hide and seek
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -10285,6 +10294,7 @@
       if (b.y < cam.y || b.y - s.h > cam.y + ch) continue;
       drawPiece(b.kind, b.x, b.y, undefined, b.scale);
     }
+    for (const d of MAP.decor || []) if (d.z < 0) HomeArt.draw(ctx, d, drawPiece);
     if (MAP.theatre && Lecture) Lecture.under(ctx, t, MAP, drawPiece); // the theatre's tiers and the stage's edge
     if (!scene) drawExits(t);
     // walk-to marker
@@ -10306,6 +10316,7 @@
         continue;
       list.push(o);
     }
+    for (const d of MAP.decor || []) if (d.z >= 0) list.push({ decor: d, y: d.z });
     list.push({ wiz: true, y: wiz.y });
     if (partyShown()) party.forEach((p, i) => list.push({ ally: p, i, y: p.y }));
     for (const a of actors)
@@ -10325,6 +10336,10 @@
     for (const o of list) {
       if (o.sc) {
         o.sc.draw(ctx, t);
+        continue;
+      }
+      if (o.decor) {
+        HomeArt.draw(ctx, o.decor, drawPiece);
         continue;
       }
       if (o.wiz) {
@@ -10805,6 +10820,8 @@
       const q = rects[o[0]];
       if (q && q[4] < ATLAS_NAMES.length) need.add(q[4]);
     }
+    if ((data.decor || []).some(d => d.type === 'town'))
+      for (const k of HomeArt.TOWN) if (rects[k]) need.add(rects[k][4]);
     const letters = new Set((data.ground || []).join(''));
     for (const c of letters) {
       const q = rects[GROUND_PIECE[c]];

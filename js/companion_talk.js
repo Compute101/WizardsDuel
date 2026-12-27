@@ -34,6 +34,9 @@
   // like zeal, everyone from the March's far side likes mercy), so you can't please everyone.
   const TASTES = {
     sylvara: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 0,
@@ -55,6 +58,9 @@
       fl_wardbreaker: 2
     },
     durin: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 1,
@@ -72,6 +78,9 @@
       fl_deepstair: 2
     },
     partner: {
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
       mercy: 1,
       zeal: -1,
       crew: 1,
@@ -91,6 +100,8 @@
     // she likes is leverage. Anything that hurts Quarrender, Varenne or Ashcombe pleases her. She pulls against
     // Durin and Sylvara on the Heart (heartsilver is worth a fleet).
     thessaly: {
+      theft: 1,
+      house_cruel: -1, // unkindness with no profit in it
       mercy: -1,
       crew: 1,
       graduate: 1,
@@ -120,6 +131,7 @@
       fl_concord: 1
     },
     frederick: {
+      theft: 1,
       zeal: 1,
       mercy: -1,
       heart_slain: 2, // heartsilver
@@ -144,6 +156,8 @@
   // what they say when they notice (a few words after "Malachar approves."): by tag, else by approve / disapprove
   const REACT = {
     sylvara: {
+      theft: dlg.list('REACT.sylvara.theft'),
+      house_kind: dlg.list('REACT.sylvara.house_kind'),
       zeal: dlg.list('REACT.sylvara.zeal'),
       mercy: dlg.list('REACT.sylvara.mercy'),
       heart_slain: dlg.list('REACT.sylvara.heart_slain'),
@@ -151,6 +165,8 @@
       down: dlg.list('REACT.sylvara.down')
     },
     durin: {
+      theft: dlg.list('REACT.durin.theft'),
+      house_kind: dlg.list('REACT.durin.house_kind'),
       zeal: dlg.list('REACT.durin.zeal'),
       mercy: dlg.list('REACT.durin.mercy'),
       heart_bound: dlg.list('REACT.durin.heart_bound'),
@@ -159,12 +175,14 @@
       down: ['Hmph.']
     },
     partner: {
+      theft: dlg.list('REACT.partner.theft'),
       zeal: dlg.list('REACT.partner.zeal'),
       mercy: dlg.list('REACT.partner.mercy'),
       up: dlg.list('REACT.partner.up'),
       down: dlg.list('REACT.partner.down')
     },
     thessaly: {
+      theft: dlg.list('REACT.thessaly.theft'),
       mercy: dlg.list('REACT.thessaly.mercy'),
       heart_sealed: dlg.list('REACT.thessaly.heart_sealed'),
       heart_slain: dlg.list('REACT.thessaly.heart_slain'),
