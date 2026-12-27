@@ -332,13 +332,12 @@ are designed. **They are now**, so this list is ready to go through.
 **The whole Mainland** (1–5 answered: see "Settled for the whole Mainland")
 
 **The Dominion**
-6. May the player guess this early that Brassmouth's fleet is meant for Albra?
-7. The War College's three ways in and out: all three, or fewer done better?
+6–7. *Answered:* the player may guess about the fleet, but nobody says it; the War College has two ways in (lecturer, wall)
+   and all three ways out.
 
 **Stillmark**
-8. Breaking the Quiet Room stops the finders coming at once, for the rest of the game. A good reward, or should they always come?
-9. Being taken: the lock-up first and Stillwater the third time, or straight to Stillwater?
-10. May a wizard alone face a coin-flip fight (53%), or should a lone caster get a smaller patrol?
+8–10. *Answered:* all as designed. Breaking the Quiet Room stops the finders coming at once; the lock-up first and
+   Stillwater the third time; a lone wizard's 53% fight stays.
 
 **The Tuskholds**
 11. *Answered:* they open after Finals (above).

@@ -199,7 +199,9 @@ people. Elmbridge's border pieces are on the Westmarch's sheet 114. Hale needs o
 
 ## Still open
 
-1. **Breaking the Quiet Room** ends the "immediately" part of the rule for the rest of the game. Is that a good
-   reward, or should the finders always come?
-2. **Being taken:** the lock-up first and Stillwater the third time, or straight to Stillwater?
-3. May a wizard travelling alone face a coin-flip (53%), or should a lone caster get a smaller patrol?
+All answered (the user, December 2026):
+
+1. ~~The Quiet Room.~~ Breaking it stops the finders coming at once, for the rest of the game. Ordinary patrols still
+   walk the roads, and still fight you if they see you cast.
+2. ~~Being taken.~~ The lock-up first, Stillwater the third time.
+3. ~~A wizard alone.~~ The 53% fight stays: travelling alone there is a real risk.

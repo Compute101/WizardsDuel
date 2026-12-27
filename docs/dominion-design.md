@@ -111,8 +111,8 @@ The College tests every child at seven and keeps the gifted. **Grete Hollmann**,
 daughter of nine there, **Liese**. Her boy, **Jost**, is six, and she can count.
 
 1. **Ironford:** Grete asks. She has nothing to pay with, and says so.
-2. **Varrow:** get into the College as a visiting lecturer (you have a degree; they're delighted), an inspector with
-   Frederick's seal (he'll want something for it), or over the wall at night.
+2. **Varrow:** get into the College as a visiting lecturer (you have a degree; they're delighted) or over the wall at
+   night. Two ways in, done well (the user, December 2026; a third, Frederick's seal, was cut).
 3. **Inside:** it's clean and kind and the food is good. The children are proud of their uniforms. The girl isn't
    sure she wants to go home. That's the hard part, and nobody is hurt to make the point.
 4. **The way out** is a choice: take her alone; take everyone who wants to come, down the deserters' road in one
@@ -151,5 +151,5 @@ Sheets 54–56 are the building kit for all five towns, with sheet 60 added at F
 ## Still open
 
 1. ~~Highwatch.~~ Answered: there's only a dangerous trail, and it isn't shut.
-2. The fleet being meant for Albra: right, and may the player guess it this early?
-3. The three ways into and out of the War College: all three, or fewer done better?
+2. ~~The fleet.~~ Answered: the player may guess it's for Albra, but nobody in the Dominion says so.
+3. ~~The War College.~~ Answered: two ways in (lecturer, wall), all three ways out.
