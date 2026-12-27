@@ -265,7 +265,7 @@ the world a shape and a few quests.
 - **The Greatspine sortie:** carried further by its hubris, the Dominion marches an army south through the deep
   dwarves' Greatspine to seize a foothold in the **Concord**. The deep dwarves' traps and an earthquake-trap send
   most of it into a ravine (the Front Lines' Act III). Later plans: press gangs in the Dominion that conscript you
-  into the campaign, the Tuskholds and Wyrmreach open to you if you went over to the orcs, and witch-finders and a
+  into the campaign, a warmer welcome in the Tuskholds and Wyrmreach if you went over to the orcs (both are open after Finals anyway), and witch-finders and a
   prison-escape minigame in Stillmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.

@@ -55,6 +55,19 @@ helmets.
 | **Dawnport** (the Eastern Ocean) | cliffs, violet dusk, tall lamp-poles |
 | **The road south** (Wyrmreach) | black and rose banded stone on the waystations. Wyrmreach's Ashpass is the border town: sheet 104 |
 
+## Getting there
+
+**Open after Finals, whether or not you've fought in the Front Lines** (the user, December 2026; they used to be shut until
+the campaign was done). Two ways: **the Red Wallow's boat**, which already sails from Gilden, and then the road up from the
+pit; or **the airship to Grukmoot** from Gilden's Sky Office. The road from the Dominion stays shut, as it crosses the front,
+until the campaign is over.
+
+- **Before the campaign,** you've had supper with these people when the press gang takes you. The first briefing calls
+  them savages, and you know better. A few lines in the Front Lines should notice, your own above all (to write).
+- **While you're conscripted** you can't come here: you're in the Dominion's camp.
+- **After it,** your ending decides your welcome (below). After Hammer of the March the towns shut their doors to you until
+  you've carried the stones.
+
 ## How they treat you
 
 **You're a wizard, which here means a holy sort of person who was taught wrong.** Nobody minds you casting in the
@@ -69,7 +82,7 @@ was in a book. **Writing a spell down is the one thing that shocks people.**
 | **The Furrow Truce** | a fair enemy, let in with a nod |
 | **The Spirit-Speaker Goes Home** | Urzog comes down to the gate himself and says one sentence for you |
 | **Hammer of the March** | nobody will say your name, or sell you bread, until you've carried the stones |
-| **You never fought** | a stranger and welcome to supper, if you can get in (question 1) |
+| **You never fought** | a stranger, and welcome to supper |
 
 **The stones.** Outside the gate is a spiral of small stones, one for each Tuskholder who fell on the March. Whoever
 fought them, on any ending, may carry some up to the shrine: one for each skirmish you won. It takes a few minutes,
@@ -205,9 +218,7 @@ six tribes. Sheets 39 and 51 are used as they are.
 
 ## Still open
 
-1. **A way in without the Front Lines.** The Tuskholds are shut until the campaign is done (decided), but the Red Wallow
-   is already on the March, and you can sail there from Gilden. Suggested: beat the Red Tusk's warband and he'll walk you up
-   the road himself. Or should it stay shut?
+1. *Answered:* the Tuskholds are open after Finals ("Getting there").
 2. **The tribes' colours.** Is the old game's right for them here: teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon? And no
    horns, as the orcs already drawn have none?
 3. **Is a rhythm minigame welcome?** It's the only one in the game, with generous timing planned, and Easy could drop the

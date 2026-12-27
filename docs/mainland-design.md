@@ -83,7 +83,9 @@ The user's answers (December 2026):
 2. **You find companions on the Mainland,** in the countries themselves, whether or not you've fought the Front Lines. **And
    there are places they don't want to go** (below).
 3. **Two ways in, both after Finals:** Brassmouth (the Dominion) and Halemouth (Stillmark). Everywhere else is reached from
-   there by road or airship. **The Tuskholds** are being thought about again (question 11).
+   there by road or airship. **The Tuskholds open after Finals too** (they used to be shut until the Front Lines were
+   done): by the Red Wallow's boat from Gilden, or the airship to Grukmoot. Only the road from the Dominion stays shut,
+   as it crosses the front (`docs/tuskholds-design.md`, "Getting there").
 4. **The existing quests come first:** Sylvara's, then Durin's (issue #384), and then the Mainland.
 5. **Little explorers (under 8) get everywhere, without the stories.** They walk about, trade cards and have encounters. So
    they get the Dominion, but no press gangs and no war.
@@ -339,10 +341,7 @@ are designed. **They are now**, so this list is ready to go through.
 10. May a wizard alone face a coin-flip fight (53%), or should a lone caster get a smaller patrol?
 
 **The Tuskholds**
-11. Reaching them. They were shut until the Front Lines are finished, because the Dominion is at war with them and so you'd meet
-    them first as the enemy. The user is thinking again. Suggested: open them after Finals like everywhere else, by the Red
-    Wallow's boat (you can sail there already) or the airship to Grukmoot; only the road from the Dominion, across the front,
-    stays shut. A brutal end to the campaign would still shut the gate until you've carried the stones.
+11. *Answered:* they open after Finals (above).
 12. The tribes' colours from the old game (teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon), and no horns?
 13. Is a rhythm minigame welcome?
 
