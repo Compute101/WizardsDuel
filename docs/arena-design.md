@@ -147,3 +147,12 @@ The causeway into the Mire is still the pit's map exit.
 3. Companions at a level, and your Explore hero, as seats.
 4. The Pit in Explore: a walkable pit in the Mire (sheet 51), Explore's purse, the Red Tusk as a companion,
    bouts fought on the battlescape (`bt_pit`), your companions in your corner for later rungs.
+
+### Party bouts (built)
+
+From the walkable pit, with companions in your party, the Pit bar has a toggle: 🧍 Alone or 👥 With the party.
+With the party, every fit companion fights ladder bouts beside you at full HP (a spar: nothing carries out, wounds
+and guards untouched), and Tugg'rurr sends one more Xangar for each of them, copies of the rung's own fighters,
+strongest first (`rungFoes` in `js/arena.js`). Prizes and respect are the same. Party bouts are noted in the ledger
+under their own key. Not yet tuned: the rungs' odds were set for a lone wizard, and one extra Xangar per companion
+is a first guess.

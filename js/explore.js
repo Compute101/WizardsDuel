@@ -5477,7 +5477,14 @@
     if (spec.fists) hero.fists = true;
     const units = [hero];
     if (spec.companions && !spec.fists)
-      allyUnits(me).forEach(u => units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken))));
+      allyUnits(me).forEach(u => {
+        if (spec.spar) {
+          // a practice bout: everyone in at full strength, guards too, and nothing carries out
+          delete u.hp;
+          delete u.guards;
+        }
+        units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
+      });
     (spec.allies || []).forEach((al, i) =>
       units.push(
         Object.assign(
@@ -5538,7 +5545,7 @@
       const u = res.units.find(x => x.tag === 'with:' + i);
       return u ? u.guards || null : null;
     });
-    if (spec.companions) settleAllies(res);
+    if (spec.companions && !spec.spar) settleAllies(res);
     const info = res.info || {
       foeLeft: res.won ? 0 : 1,
       hpEnd: res.heroHp,
@@ -8015,6 +8022,7 @@
         kid: isKid(), // no betting
         wizKey: () => (defs(), key),
         purse: () => purse,
+        party: () => fitAllies().map(a => a.name || (chars[a.key] && chars[a.key].name) || a.key),
         addMoney: n => {
           purse = Math.max(0, purse + n);
         },
