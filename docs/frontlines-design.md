@@ -377,6 +377,19 @@ severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art
 Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the
 only way onto that part of the Mainland before then.
 
+## Music (as built, December 2026)
+
+One theme an act (`tools/music/front_lines.py`, `audio/front_lines/<act>.mp3`), looping on that act's maps; fights
+play the battle theme as everywhere. Two tunes tie them together: **the Creed**, the Dominion's brass march on
+one hammered note, and **the Home Song**, the Tuskholders' tune about a smallholding.
+
+- `tusk`, the Mire, the Scrub and the Holdings: the two tunes meet across the line, and only the Home Song is left
+  in the smoke.
+- `still`, the Hale Marches and the Gaol: the Still Flame's hymn, phrases silenced by a staff's knock, Nettle's
+  lullaby, then the hymn over the Creed's marching drum.
+- `spine`, the Pass and the Gorge: the deep dwarves' chant, a quake that breaks the Creed, and the Home Song heard
+  from the far side of the mountains.
+
 ## Still to do
 
 - Art: the Tuskholders' soldiers, war-boars and buildings (above); Prefect Sallow's portrait; Brazen Dominion

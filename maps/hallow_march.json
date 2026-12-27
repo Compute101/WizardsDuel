@@ -786,5 +786,6 @@
  "blocks": [],
  "glows": [],
  "echoes": [],
- "walk": []
+ "walk": [],
+ "music": "audio/front_lines/still.mp3"
 }
