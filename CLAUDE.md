@@ -486,7 +486,7 @@ Keep VFX: when changing or removing a spell, keep its look. Every spell's visual
 | The Mainland: the plan for a walkable map of every town, a sheet per country, and the user's rule that each has its own building style and geography, blending near borders (planning; the user's specs go there) | `docs/mainland-design.md` | whole file |
 | The Brazen Dominion, the Mainland's first country (designed, not built) | `docs/dominion-design.md` | whole file |
 | Stillmark, the Mainland's second country: casting brings the witch-finders at once (designed, not built) | `docs/stillmark-design.md` | whole file |
-| The Tuskholds, the Mainland's third country: six tribes, spells learnt by ear on a drum (designed, not built) | `docs/tuskholds-design.md` | whole file |
+| The Tuskholds, the Mainland's third country: six tribes, spells learnt at a Speaker's drum and cast in the existing minigames in tribal dress (designed, not built) | `docs/tuskholds-design.md` | whole file |
 | The Gravemarches, the Mainland's fourth country: feuding necromancers, a bell that steals their dead, a ziggurat dungeon (designed, not built) | `docs/gravemarches-design.md` | whole file |
 | The Lumen Hierarchy, the Mainland's fifth country: magic as a warm religion, a pilgrimage of eight courtesy duels, Mary's quest and how you join the Ossuary Crusade (designed, not built) | `docs/lumen-design.md` | whole file |
 | Velumbra, the Mainland's sixth country: a monster forest crossed by shuttered lantern, night-elf cities below, the quarrel with the Moriquende (designed, not built) | `docs/velumbra-design.md` | whole file |

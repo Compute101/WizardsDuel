@@ -235,7 +235,8 @@ One slow tune for low strings, a cracked organ and a single bell. Each town has 
 four are slightly out of tune with each other. Tansy Cross has only wind. In the Pale Steps: a pulse, and the four notes,
 closer on each floor.
 
-**For 8 and over.** A little explorer (under 8) can walk about and meet a skeleton or two, without the story
+**For 8 and over, Tansy Cross for 15 and over.** Anyone younger, or whose age isn't known, finds an empty village and a road sign
+there, and Barnaby only says that everybody left; the ending that lets them lie down is told without them. A little explorer (under 8) can walk about and meet a skeleton or two, without the story
 (`docs/mainland-design.md`).
 
 ## Building it
@@ -255,6 +256,8 @@ of Tansy Cross and five fighters. `skeleton1`, `2` and `3` serve as levy, spearm
 
 ## Still open
 
-1. **Daveron.** Does being your employer fit your other plans for him? If not, all of this moves to a fifth lord.
-2. **Valdris** is the one at the top of the ziggurat, and lives. Is that all right for him, or should it be somebody new?
-3. **Tansy Cross:** is it the right amount of grim? It could be rumour and an empty road sign instead.
+All answered (the user, December 2026):
+
+1. Daveron is your employer, and may take the Pale Seat.
+2. Valdris is at the top of the ziggurat, and lives.
+3. Tansy Cross stays as designed, for 15 and over.

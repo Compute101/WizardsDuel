@@ -41,7 +41,7 @@ quickest and the least sturdy; the Xangar the strongest, the toughest **and the 
 | **Daimon** | purple skin, light green snake's eyes, magenta and burnt orange, skull hats | **Dawnport** | dreamers and lamp-keepers who say there's something past the Eastern Ocean, and that it's awake |
 
 In the old game they also had horns, in tribal colours. No orc in this game does, so here the horns are on hats and
-helmets.
+helmets (the user agreed the colours and this, December 2026).
 
 ### Near the borders, and across so much land
 
@@ -101,11 +101,16 @@ can teach you,** and a Spirit-Speaker who may let you hear it.
 1. **Pay with a story.** They won't take money. You tell one of your deeds (the game already keeps them: graduating,
    the Moriquende, Durin's mine, the March). Each tribe likes a different kind, and you can tell it straight or make it bigger.
    The Xangar enjoy a lie, the Nekro check with somebody who was there.
-2. **Learn it on the drum.** The Speaker strikes a drum with a spiral on it, in three places: **the edge, the ring, the
-   heart.** Ripples show where. You play it back. Then again with one more beat, and another, until you have it all.
-   There are no glyphs and nothing is written, and it can be done by eye with the sound off.
-3. **Cast it the same way.** A Telling is cast by drumming its phrase, not in the glyph minigame: 3, 4 or 5 beats by
-   ring, in time. It's the only magic in the game with rhythm in it.
+2. **Learn it at the drum.** The Speaker scatters red sand on a big spiral-painted drum and strikes it, and the sand leaps
+   into a shape: one of the twelve signs you already know. Then the next. You answer on the drum. Do it right three times
+   (as in Fizzwick's practicals) and the Telling is yours. To an orc the shapes aren't writing: the drum makes them, and
+   they're gone at the next beat.
+3. **Cast it the same way: the minigames we already have, in tribal dress** (the user, December 2026: a rhythm game was too
+   confusing). No timing and no new rules. A Telling is cast in its element's own glyph game (a ward in the tile match), at
+   your own difficulty, with the same lengths, keyboard and partly-woven rule. Only the look and sound change: a stretched
+   hide for the background, signs in red sand that jump at each beat, firelight, a deep drum on every right answer in place
+   of the chime, a low men's drone under it. In the tile match the tiles are small drums. It's one theme laid over all the
+   games, so every Telling uses it.
 4. **Your satchel never explains it.** It only says who told it to you.
 
 Six new abilities, each taking a sector in the spell book like any other. First drafts, to be costed and balanced when
@@ -120,7 +125,7 @@ built:
 | Nekro | **The Kept Guest** | Dark, Protection | somebody's grandfather gets up and stands in front of you |
 | Daimon | **The Other Eye** | Arcane, Dispel | see what one foe has picked before you choose |
 
-Your barred element stays barred. **All six played one after another are a single tune,** and only someone who has all six
+Your barred element stays barred. Each Telling drums its own phrase when it goes off, and **all six played one after another are a single tune,** and only someone who has all six
 will ever notice. The Daimon Speaker has been waiting for someone to notice.
 
 ## The trouble: the captured steel
@@ -205,7 +210,7 @@ town plays it on its own tribe's instrument, and Grukmoot's has all of them.
 
 ## Building it
 
-1. **Tellings:** the drum, one ability (the Long Furrow), casting by rhythm. Testable at the Red Wallow, which already exists, with
+1. **Tellings:** the drum theme over the existing minigames, one ability (the Long Furrow). Testable at the Red Wallow, which already exists, with
    the Red Word.
 2. **Steppegate**, the welcome by ending, the stones.
 3. **Grukmoot**, then Redtusk and the wagon.
@@ -219,7 +224,5 @@ six tribes. Sheets 39 and 51 are used as they are.
 ## Still open
 
 1. *Answered:* the Tuskholds are open after Finals ("Getting there").
-2. **The tribes' colours.** Is the old game's right for them here: teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon? And no
-   horns, as the orcs already drawn have none?
-3. **Is a rhythm minigame welcome?** It's the only one in the game, with generous timing planned, and Easy could drop the
-   timing altogether.
+2. *Answered:* the six tribes keep the old game's colours, and have no horns.
+3. *Answered:* no rhythm minigame. Tellings use the existing minigames in a tribal drum theme ("Tellings").

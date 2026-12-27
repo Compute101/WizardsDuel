@@ -178,7 +178,7 @@ Short answers are fine, and anything skipped gets a suggestion.
 - **The user's spec:** nothing beyond what's settled above (asked for next after Stillmark). The tribes' colours and
   natures come from the user's old game.
 - **The design:** `docs/tuskholds-design.md`: spiral towns, a town for each tribe, a welcome that depends on what you did
-  on the March, learning six spells by ear on a drum (Tellings), the "captured" steel and the Moot, Grukmoot in detail.
+  on the March, learning six spells at a Speaker's drum (Tellings: the existing minigames in tribal dress), the "captured" steel and the Moot, Grukmoot in detail.
   Art prompts are written.
 
 ### 4. The Gravemarches
@@ -341,13 +341,11 @@ are designed. **They are now**, so this list is ready to go through.
 
 **The Tuskholds**
 11. *Answered:* they open after Finals (above).
-12. The tribes' colours from the old game (teal Kold, fawn Xanthus, bone-white Nekro, purple Daimon), and no horns?
-13. Is a rhythm minigame welcome?
+12. *Answered:* the old game's colours, no horns.
+13. *Answered:* no rhythm minigame; the existing games with a tribal drum theme.
 
 **The Gravemarches**
-14. Does being your employer fit your other plans for Daveron? If not, it moves to a fifth lord.
-15. Valdris at the top of the ziggurat, or somebody new?
-16. Tansy Cross: the right amount of grim?
+14–16. *Answered:* Daveron is your employer, Valdris is at the top, and Tansy Cross stays, rated 15+.
 
 **The Lumen Hierarchy**
 17. The Kept Saint: the Hierarchy turns out to be holding souls too. A good turn, or too dark for the likeable country?
