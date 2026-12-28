@@ -359,7 +359,7 @@ barred element, so the Round's prize is a defence against it; the Grave-lord is 
 21–24. *Answered:* yes to all. The crossing was eleven hundred years ago (not newcomers), by Sylvara's grandmother; an ending may change a whole country's look.
 
 **The Concord**
-25–27. *Answered:* yes to all. The humming is a thread for the end of the whole game.
+25–27. *Answered:* yes to all. The humming was to be a thread for the ending; it's now only colour.
 28. *Answered:* yes, Brassgate makes charms. **Still to design: charms, rings, amulets** and what they do.
 
 **Gimbaldry**
@@ -385,9 +385,9 @@ ending of the whole game.
 
 ## Threads and travellers
 
-**Being reworked:** `docs/threads-design.md`. The first draft (the Word as a lullaby) was turned down. The new proposal is that the Dominion
-laid the curse on Corvanthe; the golems' humming, the gnomes' drawer and Orrin's gown each show a part of it. The same doc has the fleet and
-the people from one country met in another. **No country should write in its clue until this is agreed.**
+**Agreed:** `docs/threads-design.md`. The Dominion laid the curse on Corvanthe; the gnomes' drawer, a War College blackboard and Orrin's gown each show a part
+of it. The last chapter opens once all twelve countries' main quests are done, and the elemental realms open after it. The same doc has the fleet and where the people from
+one country are met in another.
 
 Still to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`), and
 **Nerissa's quest** (50).

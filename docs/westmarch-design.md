@@ -283,8 +283,8 @@ there have been drawers. **Whatever's ever been snatched from you.** One small t
 to, for somebody you know there, to take back yourself or put in the post. And the ratmen come down one by one, and
 say that *that* was theirs, *actually*, and are allowed about one thing in ten.
 
-Right at the bottom, in the first sack, wrapped in a University gown, there's something from Corvanthe. **It's for
-the end of the whole game,** and isn't decided yet.
+Right at the bottom, in the first sack, wrapped in a University gown, there's something from Corvanthe. **It's
+Orrin's notes on how to stop the Word** (`docs/threads-design.md`), for the end of the whole game.
 
 **And afterwards.** All through the quest the rain here has been odd. It falls up. It's warm, or it's in colours, or
 it's only over that one cow. Some of it was the Heap and some of it was them: six hundred people with a cloud each.

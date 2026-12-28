@@ -22,8 +22,8 @@ there isn't an answer, they don't do it. The Concord never asked. Corvanthe neve
 asking for nine hundred years, and they've never had a disaster (they've had one: see Mislaid).
 
 **And the trouble with it:** a people who can always step out of sight never have to step in. They see everything,
-they know everything, and they'd rather not get involved. They saw the Unweaving coming. They wrote Corvanthe a
-very polite letter.
+they know everything, and they'd rather not get involved. They didn't like the look of the Word, and wrote
+Corvanthe a very polite letter. (They never knew who'd cursed the city, or they'd have helped: `docs/threads-design.md`.)
 
 ## The look
 
@@ -405,4 +405,4 @@ All answered (the user, December 2026):
 1. The money is the fleet's pay, but nobody says where the fleet is sailing. The player may guess.
 2. Small words work everywhere, with a few secrets back in Albra that want one.
 3. Overcloud and Mislaid both stay.
-4. There's more in the drawer with Corvanthe's letter: saved for the ending of the whole game, with the golems' humming.
+4. There's more in the drawer with Corvanthe's letter: the Council's drawing of the curse's mark, which the gnomes couldn't place and you can (`docs/threads-design.md`).

@@ -361,9 +361,8 @@ One tune that changes with the country, on harpsichord, glass and small bells, o
 | **3** | only the tick. Then not that |
 | **4** | the tune played by people and golems together. Somebody's always slightly late. It's the best one |
 
-**The golems hum.** They can't say why, or where they got it. It's the opening of the **Corvanthe theme**: what's in
-them came from there, and some of it remembers. Nobody here can explain it: it's a thread
-for the ending of the whole game (the user, December 2026).
+**The golems hum** as they work, the opening of the **Corvanthe theme**, since what's in them came from there. It's only
+colour, not a clue to anything (the user, December 2026).
 
 **All ages.** Under-8s get the country as it is after the good ending: friendly golems everywhere, Orders on Easy,
 and the duck.
@@ -393,5 +392,5 @@ Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questio
 
 1. *Answered:* the pace stays: another country's quest, or forty days away.
 2. *Answered:* the Halt stays as it is, and Sundry hints beforehand that he'd mind.
-3. *Answered:* the humming is a thread for the ending of the whole game.
+3. *Answered:* the humming is only colour, not part of the ending.
 4. *Answered:* yes, Brassgate makes charms. What charms, rings and amulets there are, and what they do, still needs designing.

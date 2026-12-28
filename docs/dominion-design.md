@@ -125,6 +125,9 @@ Kept out of a little explorer's game. They can walk about the Dominion, with no 
 her drill. She speaks in reports and has never chosen her own supper. She comes with you whichever way you do it, so
 there's company to be had without fighting the Front Lines. Her regard moves on being given a choice.
 
+**The Rector, Sieglinde Voigt,** runs the College, kindly and well. She also made the curse on Corvanthe, and she's the last villain of the whole
+game (`docs/threads-design.md`). The curse's mark is on a blackboard here as an exercise. She gets away, whichever way out you choose.
+
 ## The roads
 
 Region `dominion` in `js/explore_road.js`.
