@@ -29,6 +29,7 @@ The user's rules for rest and where healing comes from:
   companion, drunk from in a fight (see "The inventory screen").
 - **Brewing at the Laboratory bench** is built (see "As built: the bench" under section 3).
 - **Remedies** are built (see "As built: remedies" under section 1).
+- **Limited stock at the licensed dealers** is built (see "As built: the dealers' shelves" under section 2).
 
 ---
 
@@ -158,6 +159,32 @@ refilled at dawn on its day by the day counter). What they stock says who they a
 - Rewards shrink: the Year gives about 6 instead of 15 (the Tutor's 2 become 1 Draught and 1 Lesser Remedy,
   lectures give a herb or a Lesser Draught, Finals give a Greater Remedy).
 
+### As built: the dealers' shelves (December 2026)
+
+- **Three licensed dealers** keep a shelf (`DEALERS` in `js/explore.js`), each item's stock full again at dawn
+  (06:00) every few days, counted on the game's own day counter (`days` / `gameMin`, `dawnDay`); the shelves are
+  saved as `stock` (dealer → `{day, left}`); a dealer's first visit finds a full shelf, and a thing added to a
+  dealer later starts full.
+
+| Dealer | Every | Shelf | Price (shillings) |
+|---|---|---|---|
+| Widow Coyle, Wrenford (`coyle`) | 3 days | Lesser draught 3, Healing draught 2, Lesser remedy 2 | 6 / 12 / 8 |
+| Master Orme, Hollowmere (`orme`) | 4 days | Healing draught 2, Remedy 1 | 13 / 14 |
+| Ebenezer Quarle, Gilden (`quarle`) | 2 days | Lesser draught 4, Healing draught 3, Lesser remedy 2, Remedy 2; Mana Draught, Frost Tonic, Ember Tonic 1 each, Fleetfoot 2 | 8 / 15 / 10 / 17; 14 / 12 / 15 / 9 |
+
+- **In talk:** `folkApi.shelfChoice(dealer, item, price, toast)` makes the buy button: "Buy a lesser draught
+  (6 shillings, 3 left)", or greyed out "Healing draught: sold out (back the day after tomorrow)" (`restockWhen`:
+  tomorrow / the day after tomorrow / in n days; the game has no weekdays). `folkApi.stockLeft` reads a shelf.
+  Words in `dialogue/explore.md`, `## stock`.
+- **Stopped selling:** the Wren's Nest and the wayside inns' keepers (beds and dressings only), and the road
+  pedlar sells his one Lesser draught at a mark-up (10 shillings) instead of draughts. A shop's honesty box
+  outside Corvanthe sells its one potion once (`rooms[id].shelf`, as Corvanthe's is a one-off find). Gilden's
+  smugglers' wardrobe already had its own small stock. Mother Agathe's tonic and herbs are unchanged.
+- **Prices up:** a healing draught was 8 shillings at Coyle, 9 at Orme, 10 at Quarle.
+- **Rewards trimmed (lightly):** a lecture's prize is a Lesser draught, Finals give 2 draughts, not 3. The other
+  Year rewards (Matriculation, Collections, the trip, the Undercroft, the finale) are as they were.
+- **Not built:** Marda's shelf (Corvanthe sells no healing, the user's later rule), antidotes (with poisons).
+
 ## 3. Brewing your own
 
 Taught at the Laboratory after Matriculation: **Fizzwick's Alchemy practical** (a recipe card like the primers,
@@ -220,15 +247,65 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
   draught** (the old potion, 30%), 40+ a **Lesser draught** (15%); below that, or either station under 20, a
   **muddled mixture** of that spill (`muddle_<element>` in `ITEMS`), and abandoning a brew gives one too. Each
   brew passes 90 game minutes.
-- **Unweaving a muddle:** cast a small dispel at it (`api.practise({cat:'dispel'})`, the real minigame); it
-  comes undone into the 2 spill it was made from. Each try passes 30 minutes; a miss can be tried again.
+- **Unweaving a muddle** (the user's idea, December 2026: you should have to crystallise the slurry back into
+  quintessence; it used to be a dispel cast): the bench runs the crystallisation station alone
+  (`ExploreLab.brew(api, {unweave:true, elem, yield})`, `unweaveIntro` / `finishUnweave`): the muddle is
+  dissolved hot and the quintessence crystallised back out. A score of `UNWEAVE_PASS` (40) or better gives
+  back the 2 spill; less, or abandoning, leaves the muddle as it was, and Try again goes straight back in.
+  Each try passes 40 game minutes (`UNWEAVE_MIN`).
 - **Three strengths on a belt:** `ITEMS` carry `heal`; a fight's belt (`beltSeat` → `heals`, `beltUp` in
   `js/game.js`) drinks the strongest first, and `onDrink(heal)` takes that one off.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
   about 26; a fierce 78%: 50–75).
 - Water and Earth brew **remedies** (see "As built: remedies").
-- Not yet: herbs (the strength still comes from your hands, not your herbs), elixirs by spill,
-  licences and brewing elsewhere, more stations (assay, weighing, crystallisation).
+- Not yet: licences and brewing elsewhere, rare herbs that change what a brew does.
+
+### As built: the stations (December 2026)
+
+The user's ideas round had six stations and only titration and distillation were built at first; the user asked
+for the rest. Every brew now goes through **three stations**, chosen by what it makes (`RECIPES` in
+`js/explore_lab.js`, `planOf`), each scoring 0–100; the grade is the three scores' mean (`gradeOf`, any one under
+20 is a muddle). The runner: `STARTS[k]` sets a station up, `UPDATES[k]` / `DRAWS[k]` run it each frame,
+`stationDone(k, score, row, line)` records it and offers the next (`nextStation`), and `finish` builds the result
+table from `S.rows`.
+
+| Brew | Stations |
+|---|---|
+| Healing draught (Fire, Air, Lightning, Ice, Arcane, Dark) | the balance → the water bath → titration |
+| Remedy (Water, Earth) | the flame assay → the water bath → the alembic |
+| Elixir (any spill) | titration → the alembic → crystallisation |
+
+- **The flame assay** (`FLAME`, `ASSAY`, `assayGrains`, `assayMark`): every spill carries a salt that colours a
+  flame its own way (Fire strontium scarlet, Air sodium yellow, Lightning barium apple green, Arcane potassium
+  lilac, Water copper blue-green, Earth calcium brick red, Ice caesium blue-violet, Dark lithium crimson). Three
+  grains held in a spirit lamp's flame, at least one pure and one cut; a cut grain flickers now and then with the
+  other spill's colour (Easy often and long, Hard rarely and briefly). Easy says Pure or Cut; Normal and Hard also
+  name what it's cut with from three offered (Hard's chart gives colour words only, no swatches). Right 1, cut
+  but the wrong spill 0.6.
+- **The balance** (`HERBS`, `WEIGH`, `weighScore`): a draught tempers its spill with a herb by weight: feverfew
+  2 : 3 (Fire, Lightning), mint 1 : 2 (Air, Ice), comfrey 3 : 4 (Arcane, Dark), against 12–24 g of spill. Put brass
+  weights (10, 5, 2, 2, 1, ½ g) on one pan, add the herb to the other (hold, a pinch, a pinch out) until the beam
+  lies level; the needle reads the difference (full tilt at 3 g). Easy puts the weights on for you, Normal gives
+  the grams wanted, Hard only the ratio and the spill's weight. 100 within 0.3 g, then 12 a further 0.3 g.
+- **The water bath** (`HEAT`, `heatStep`, `heatScore`): an exothermic reaction, twice as fast every 7°, that
+  heats itself as it goes (so early on, past about 70°, it runs away; late, it needs the bellows). Hold the
+  bellows or the cold water to keep it at 70–80°. Over 85° it scorches (costs points), at 100° it foams over
+  (a 4% scald, back to 60°, some lost). 45 s at most; scored on how far it reacted. Easy shades the band and the
+  scorch, Normal only the scorch, both show how far it's reacted; Hard shows the thermometer and the liquor's
+  colour. Bots: holding 73–77° about 100, careless (never cooling) about 64, bellows only 0, too cool (62–65°)
+  about 54.
+- **Crystallisation** (`CRYST`, `crystStep`, `crystSeed`, `crystScore`): the liquor saturates at about 70°;
+  cooling past that it goes supersaturated and crashes out in many small cloudy crystals (`crashN`, more the
+  faster it cools) unless a **seed crystal** (3 to try; one dropped in too warm just melts) gives it a couple to
+  grow on; slow cooling keeps them clean (impurity grows with the cooling rate squared), and the ice at the end
+  brings the last out. A slider sets the bath from warm sand (55°) to ice (0°). 50 s, then Fizzwick filters it.
+  Score from yield × purity². Bots: seed at 69° on a moderate bath then ice about 98, no seed about 48, straight
+  onto ice about 16.
+- **Herbs** (`HERB_ITEMS` in `js/explore.js`, items `herb_<feverfew|mint|comfrey>`, a drawn icon): a draught takes
+  one bunch of its herb (`HERB_OF` in Fizzwick's bench, `js/explore_folk.js`; without it the draught is greyed
+  out). Fizzwick gives two of each the first time you open the bench (`quests.wren.herbGift`); Mother Agathe
+  sells them at 4 pennies a bunch (`herbStall`, `HERB_PRICE`). Remedies and elixirs need no herb.
+- A brew now takes about 2½–3½ minutes.
 
 ### What each spill brews
 
@@ -257,6 +334,35 @@ a set time; a few are drunk **in** a fight as your turn. Each uses an effect the
 - **Tideward Oil, Stoneskin:** start the next fight with a ward or a skin.
 - **Wakefulness:** tiredness pushed back, paid for later.
 - **Fleetfoot:** faster walking and better odds running on the road.
+
+### As built: elixirs (December 2026)
+
+Eight, one per spill (`ELIXIRS` in `js/explore.js`, items with `elixir:true`; `ELIXIR_OF` maps a spill to its
+elixir). Brewed at the Laboratory bench (Fizzwick asks which brew: the healing one or the spill's elixir;
+`recipeFor` / `brewWith` in `js/explore_folk.js`, `elixir` passed to `ExploreLab.brew`): any passing grade gives
+one bottle, a Greater grade two (`ELIXIR_GREATER`), a fail a muddle as before. Quarle in Gilden sells four
+(`APOTHECARY_ELIXIRS`: Mana Draught 14s, Frost Tonic 12s, Ember Tonic 15s, Fleetfoot 9s). Drunk from the
+satchel's item card ("Drink it before the fight" / "Drink it now"); what's working shows as violet chips under
+your HP (`elixirChips`). Saved as `primed` and `elixirFx`.
+
+| Elixir | Spill | When | Effect |
+|---|---|---|---|
+| Ember Tonic | Fire | next fight | strikes ×1.2 (`ember` buff, read in `strikePrep`; dispellable) |
+| Frost Tonic | Ice | next fight | resist Fire 35% (`resist` with `elem`, so only Fire) |
+| Tideward Oil | Water | next fight | a Water ward of 25 |
+| Stoneskin | Earth | next fight | a skin soaking 20 blows, no upkeep |
+| Mana Draught | Arcane | in a fight, on a belt | a Guard and +4 mana (`MANA_DRAUGHT`) |
+| Wakefulness | Lightning | now, 6 h | 6 hours of waking taken off; when it wears off, 2 hours put back |
+| Fleetfoot | Air | now, 2 h | walk ×1.35 (`FLEET_SPEED`); running on the road 60% (`ROAD.runFleet`) |
+| Shade Elixir | Dark | now, 1 h | Echoes and crews see you at a quarter of their range (indoors they still charge); a fight started while it's on opens with Vanish for 2 rounds |
+
+- **Fight elixirs** are primed: one of each at a time, all used up when the next fight starts (`elixirSeat` →
+  the seat's `elixirs`, applied by `applyElixirs` in `newState`, `ELIXIR_FX`). Not in spars or a little
+  explorer's fights (seats that don't carry).
+- **The Mana Draught** works like a potion on a belt: a Mana button on the battle screen (`#bel-mana`) and
+  the battlescape panel; a companion's AI drinks one below 3 mana when it isn't hurt (`beltDrinkPick`).
+- **Timed ones** count down on game minutes awake or asleep (`elixirTick`, from `passAwake` and `sleep`).
+- Not yet: dealer stock limits, townsfolk looking through a shaded wizard, a stealth quest.
 - **Clearsight** (Arcane + a rare herb, later): the world map's fog lifts a little round you, or hidden things
   in rooms glint. For Aurelia's line of quests, perhaps.
 
@@ -281,7 +387,7 @@ and a Proctor who finds them on you fines you (an idea).
 2. Vigour (temporary HP for one fight, drunk in a fight as your turn) and remedies (mending over hours; a
    second thrown up); the three strengths; belts of 4 for you and each companion, the shared backpack, and the
    Baldur's Gate-style inventory screen; companions drinking from their belts in a fight.
-3. Elixirs that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
+3. Elixirs (built, see "As built: elixirs") that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
 4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes).
 5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
 6. Art: potion bottles per kind for the satchel (`docs/art-prompts.md`), an alembic piece, herb bundles.

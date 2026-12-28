@@ -39,10 +39,18 @@
   const SHARD_SPILL = 6; // spill Fizzwick fuses into the quintessence shard topper                  // spill (any kind) the Laboratory takes to distil a potion
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
-  const MARKET_POTION = Money.s(8);
+  // the licensed dealers' prices; their shelves are limited and refill every few days (shelfChoice in
+  // js/explore.js, DEALERS there; docs/potions-design.md, "Buying")
+  const MARKET_LESSER = Money.s(6),
+    MARKET_POTION = Money.s(12);
   // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
-  const MARKET_REMEDY = Money.s(6), // Widow Coyle's Lesser remedy
-    HM_REMEDY = Money.s(11); // Master Orme's Remedy
+  const MARKET_REMEDY = Money.s(8), // Widow Coyle's Lesser remedy
+    HM_REMEDY = Money.s(14); // Master Orme's Remedy
+  // a dealer's shelf as choices: [item, price, toast]; the older buy choices if shelves aren't there
+  const shelf = (api, dealer, rows) =>
+    rows.map(([id, price, line]) =>
+      api.shelfChoice ? api.shelfChoice(dealer, id, price, line) : buyRemedy(api, id, price, line)
+    );
   const buyRemedy = (api, id, price, line) => ({
     label: dlg('buyRemedy.buy-a', { itemName: api.itemName(id).toLowerCase(), price: Money.say(price) }),
     disabled: api.purse() < price,
@@ -569,6 +577,8 @@
       });
     }
     if (n.role === 'agathe') {
+      // herbs for the Laboratory bench's balance (a healing draught weighs one out with its spill)
+      ch.push({ label: dlg('herbStall.buy-herbs-for-brewing'), fn: () => herbStall(n, api) });
       const fq = api.quest('forest');
       ch.unshift({
         label: dlg('townTalk.agathe.ask-about-the-wood-to', { either: fq.asked ? '' : '★ ' }),
@@ -576,6 +586,32 @@
       });
     }
     api.dialog(title(n, api), F.lines[i], ch);
+  }
+  // Mother Agathe's herbs, by the bunch (HERB_PRICE pennies each)
+  const HERB_PRICE = 4;
+  function herbStall(n, api) {
+    const ids = ['feverfew', 'mint', 'comfrey'];
+    api.dialog(
+      title(n, api),
+      dlg('herbStall.herbs-for-brewing-now', { price: Money.say(HERB_PRICE) }),
+      ids
+        .map(h => ({
+          label: dlg('herbStall.a-bunch-of-have', {
+            herb: h,
+            price: Money.short(HERB_PRICE),
+            have: api.countItem('herb_' + h)
+          }),
+          disabled: api.purse() < HERB_PRICE,
+          fn: () => {
+            api.addMoney(-HERB_PRICE);
+            api.addItem('herb_' + h, 1);
+            api.save();
+            api.toast(dlg('herbStall.a-bunch-of', { herb: h }));
+            herbStall(n, api);
+          }
+        }))
+        .concat({ label: dlg('herbStall.thats-all') })
+    );
   }
   // ── asking the way: Wrenford's guides (FOLK guide:true). Each place: who or what the trail leads to (a
   // person's role, or a fixed room's door), and how a local would put it. The next place your quest
@@ -1049,7 +1085,7 @@
 
   // ── what they say ──
   const HM_SPILL_PRICE = Money.s(5),
-    HM_POTION = Money.s(9); // Hollowmere's factor pays better than Widow Coyle and charges more
+    HM_POTION = Money.s(13); // Hollowmere's factor pays better than Widow Coyle and charges more
   const HORSE_PRICE = Money.c(2),
     STABLE_FEE_SAY = 6; // pennies: STABLE_FEE in js/explore.js
   function talk(n, api) {
@@ -1156,17 +1192,10 @@
               api.toast(dlg('talk.hm_factor.orme-writes-it-in-the', { g: Money.say(g) }));
             }
           },
-          {
-            label: dlg('talk.hm_factor.buy-a-potion', { HM_POTION: Money.say(HM_POTION) }),
-            disabled: api.purse() < HM_POTION,
-            fn: () => {
-              api.addMoney(-HM_POTION);
-              api.addPotions(1);
-              api.save();
-              api.toast(dlg('talk.hm_factor.a-potion-gilden-made-the'));
-            }
-          },
-          buyRemedy(api, 'remedy', HM_REMEDY, dlg('talk.hm_factor.a-remedy-in-a-squat')),
+          ...shelf(api, 'orme', [
+            ['potion', HM_POTION, dlg('talk.hm_factor.a-potion-gilden-made-the')],
+            ['remedy', HM_REMEDY, dlg('talk.hm_factor.a-remedy-in-a-squat')]
+          ]),
           { label: dlg('talk.hm_factor.not-today') }
         ]);
         return;
@@ -1658,7 +1687,23 @@
           fk = castOf('fizzwick', api),
           fface = fk ? 'portraits/small/' + fk + '.jpg' : '';
         const SP = api.spillNames ? api.spillNames() : {};
+        // a healing draught weighs out a bunch of its herb with the spill (js/explore_lab.js HERBS)
+        const HERB_OF = {
+          fire: 'feverfew',
+          lightning: 'feverfew',
+          air: 'mint',
+          ice: 'mint',
+          arcane: 'comfrey',
+          dark: 'comfrey'
+        };
         function bench() {
+          const wq = api.quest('wren');
+          if (!wq.herbGift) {
+            wq.herbGift = 1;
+            for (const h of ['feverfew', 'mint', 'comfrey']) api.addItem('herb_' + h, 2);
+            api.save();
+            api.toast(dlg('talk.fizzwick.gives-you-two-bunches', { F }));
+          }
           const have = Object.keys(SP).filter(e => api.spillOf(e) >= LAB_BREW);
           if (!have.length) {
             say(0, dlg('talk.fizzwick.two-pieces-of-one-kind', { F }));
@@ -1670,25 +1715,61 @@
             have
               .map(e => ({
                 label: SP[e][0] + ' (' + api.spillOf(e) + ')',
-                fn: () => brewWith(e)
+                fn: () => recipeFor(e)
               }))
               .concat({ label: dlg('talk.fizzwick.not-now') })
           );
         }
-        function brewWith(e) {
+        // heal or elixir: what the spill becomes (docs/potions-design.md, "What each spill brews")
+        function recipeFor(e) {
+          const elx = api.elixirFor && api.elixirFor(e),
+            herb = HERB_OF[e],
+            noHerb = herb && api.countItem('herb_' + herb) < 1,
+            heal =
+              e === 'water' || e === 'earth'
+                ? dlg('talk.fizzwick.a-remedy')
+                : noHerb
+                  ? dlg('talk.fizzwick.a-healing-draught-needs', { herb })
+                  : dlg('talk.fizzwick.a-healing-draught');
+          if (!elx && !noHerb) return brewWith(e);
+          if (!elx)
+            return say(0, dlg('talk.fizzwick.a-healing-draught-wants', { herb, F }), [
+              { label: dlg('talk.fizzwick.back'), fn: bench }
+            ]);
+          say(
+            0,
+            dlg('talk.fizzwick.healing-or-the-elixir', {
+              Sp: SP[e][0][0].toUpperCase() + SP[e][0].slice(1),
+              F,
+              elixir: elx.name,
+              text: elx.text
+            }),
+            [
+              { label: heal, disabled: noHerb, fn: () => brewWith(e) },
+              { label: elx.name, fn: () => brewWith(e, elx) },
+              { label: dlg('talk.fizzwick.not-now') }
+            ]
+          );
+        }
+        function brewWith(e, elixir) {
+          const herb = !elixir && HERB_OF[e];
+          if (herb && api.countItem('herb_' + herb) < 1) return recipeFor(e);
           api.takeSpillOf(e, LAB_BREW);
+          if (herb) api.takeItem('herb_' + herb, 1);
           api.save();
           api.hold && api.hold(true);
           window.ExploreLab.brew(api, {
             elem: e,
             spillName: SP[e][0],
+            elixir: elixir || null,
+            herb: herb ? { key: herb, name: herb[0].toUpperCase() + herb.slice(1) } : null,
             name: F,
             face: fface,
-            again: () => api.spillOf(e) >= LAB_BREW
+            again: () => api.spillOf(e) >= LAB_BREW && (!herb || api.countItem('herb_' + herb) > 0)
           }).then(res => {
             api.hold && api.hold(false);
             api.save();
-            if (res && res.again) brewWith(e);
+            if (res && res.again) brewWith(e, elixir);
           });
         }
         function unweave() {
@@ -1702,32 +1783,27 @@
                   itemName: api.itemName('muddle_' + x.e).toLowerCase(),
                   either: x.n > 1 ? ' (' + x.n + ')' : ''
                 }),
-                fn: async () => {
-                  const ok = await api.practise({ cat: 'dispel', elem: x.e, tier: 1 });
-                  api.passTime(30);
-                  if (ok) {
-                    api.takeItem('muddle_' + x.e, 1);
-                    api.addSpill(x.e, LAB_BREW);
-                    api.save();
-                    say(
-                      0,
-                      dlg('talk.fizzwick.the-cloudy-brew-shivers-untwists', { LAB_BREW, sp: SP[x.e][0] }),
-                      [
-                        { label: dlg('talk.fizzwick.to-the-bench'), fn: bench },
-                        { label: dlg('talk.fizzwick.thank-you') }
-                      ]
-                    );
-                  } else {
-                    api.save();
-                    say(0, dlg('talk.fizzwick.it-fizzles-the-muddle-sits', { F }), [
-                      { label: dlg('talk.fizzwick.try-again'), fn: unweave },
-                      { label: dlg('talk.fizzwick.later') }
-                    ]);
-                  }
-                }
+                fn: () => unweaveOne(x.e)
               }))
               .concat({ label: dlg('talk.fizzwick.not-now') })
           );
+        }
+        function unweaveOne(e) {
+          if (api.countItem('muddle_' + e) < 1) return;
+          api.hold && api.hold(true);
+          window.ExploreLab.brew(api, {
+            unweave: true,
+            elem: e,
+            spillName: SP[e][0],
+            yield: LAB_BREW,
+            name: F,
+            face: fface,
+            again: () => api.countItem('muddle_' + e) > 0
+          }).then(res => {
+            api.hold && api.hold(false);
+            api.save();
+            if (res && res.again) unweaveOne(e);
+          });
         }
         const brew = benchOpen
           ? { label: dlg('talk.fizzwick.brew-a-draught-at-the', { LAB_BREW }), fn: bench }
@@ -1991,17 +2067,11 @@
               api.toast(dlg('talk.dealer.the-spill-vanishes-into-a', { g: Money.say(g) }));
             }
           },
-          {
-            label: dlg('talk.dealer.buy-a-potion', { MARKET_POTION: Money.say(MARKET_POTION) }),
-            disabled: api.purse() < MARKET_POTION,
-            fn: () => {
-              api.addMoney(-MARKET_POTION);
-              api.addPotions(1);
-              api.save();
-              api.toast(dlg('talk.dealer.a-potion-sealed-with-the'));
-            }
-          },
-          buyRemedy(api, 'remedyLesser', MARKET_REMEDY, dlg('talk.dealer.a-lesser-remedy-slow-says')),
+          ...shelf(api, 'coyle', [
+            ['potionLesser', MARKET_LESSER],
+            ['potion', MARKET_POTION, dlg('talk.dealer.a-potion-sealed-with-the')],
+            ['remedyLesser', MARKET_REMEDY, dlg('talk.dealer.a-lesser-remedy-slow-says')]
+          ]),
           { label: dlg('talk.dealer.look-at-her-curiosities-staff'), fn: () => topperShop(n, api, 'curios') },
           { label: dlg('talk.dealer.not-today') }
         ]);

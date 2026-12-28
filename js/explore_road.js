@@ -37,9 +37,10 @@
     toll: [0, 6, 10, 15], // what highwaymen ask, by danger (or a third of your purse if that's less)
     runFoot: 0.35, // the odds of getting away on foot, and on a horse
     runHorse: 0.7,
+    runFleet: 0.6, // on foot with the Fleetfoot elixir in you
     runHours: 1, // a getaway costs an hour off the road
     lootBy: 4, // a beaten band of robbers carries 2..lootBy·danger shillings
-    potion: 10, // a pedlar's potion
+    potion: 10, // a pedlar's one lesser draught, at a mark-up (only licensed dealers keep a shelf)
     shrineHeal: 0.15, // a wayside shrine: this much of your HP, for an hour's rest
     stormHours: 2,
     lameHours: 3
@@ -274,7 +275,8 @@
             disabled: api.purse() < Money.s(ROAD.potion),
             fn: () => {
               api.addMoney(-Money.s(ROAD.potion));
-              api.addPotions(1);
+              if (api.addItem) api.addItem('potionLesser', 1);
+              else api.addPotions(1);
               api.toast(dlg('present.a-healing-draught-for-the'));
               cb.done(0);
             }
@@ -376,7 +378,7 @@
         });
     }
     ch.push({ label: dlg('fightEvent.fight'), fn: fight });
-    const odds = ctx.horse ? ROAD.runHorse : ROAD.runFoot;
+    const odds = ctx.horse ? ROAD.runHorse : ctx.fleet ? ROAD.runFleet : ROAD.runFoot;
     ch.push({
       label:
         (ctx.horse ? dlg('fightEvent.ride-for-it') : dlg('fightEvent.run-for-it')) +
@@ -587,7 +589,7 @@
     if (w.r === 'keeper') {
       const opts = [];
       if (api.bedChoice) opts.push(api.bedChoice(0, P.bed));
-      if (api.potionChoice) opts.push(api.potionChoice(Money.s(ROAD.potion)));
+      // no potions: only licensed dealers sell them (docs/potions-design.md, "Buying")
       const d = api.dressingChoice && api.dressingChoice(5); // the inn's linen chest, at a road price
       if (d) opts.push(d);
       api.dialog(t, P.hello, [

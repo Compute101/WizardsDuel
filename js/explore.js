@@ -17,6 +17,7 @@
   const { T, PS } = P;
   const WIZ_H = 62; // wizard drawn height, world px (a door is ~70 atlas px → ~43, shoulders reach the lintel)
   const SPEED = 175; // world px / s
+  const FLEET_SPEED = 1.35; // the Fleetfoot elixir
   const INSPECT_R = 46; // how close (to its footprint's edge) to stand to inspect something
   const START = { map: 'wrenford', spawn: 'start' }; // a new game starts in Wrenford, the University town (the tutorial)
   // Save slots: each player profile (js/profiles.js, Guest included) keeps one save per wizard it has made,
@@ -313,6 +314,7 @@
   const tired = () => !isKid() && awake >= AWAKE.tired;
   function passAwake(min) {
     mendTick(min);
+    elixirTick(min);
     if (isKid()) {
       awake = 0;
       renderTired();
@@ -470,6 +472,7 @@
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
     mendTick(mins);
+    elixirTick(mins);
     fwd(mins);
     checkStudies();
     awake = 0;
@@ -507,6 +510,25 @@
   // remedies at work: yours in `mending` (by wizard key), an ally's on its party entry (`a.mend`); each is
   // {left: HP still to mend, per: HP a game minute, acc: the fraction carried over, name}
   let mending = {};
+  // elixirs: `primed` the fight elixirs drunk and waiting for your next fight (their fx keys); elixirFx the map
+  // ones still working, game minutes left ({fleet, shade, wake})
+  let primed = [],
+    elixirFx = {};
+  let stock = {}; // licensed dealers' shelves (saved): dealer → {day, left: {item: n}}
+  const fxOn = k => elixirFx[k] > 0;
+  function elixirTick(min) {
+    Object.keys(elixirFx).forEach(k => {
+      if (!(elixirFx[k] > 0)) return delete elixirFx[k];
+      elixirFx[k] -= min;
+      if (elixirFx[k] > 0) return;
+      delete elixirFx[k];
+      if (k === 'wake') {
+        awake += ELIXIRS.wakefulness.crash;
+        toast(dlg('elixirTick.the-wakefulness-wears-off'));
+      } else if (k === 'fleet') toast(dlg('elixirTick.the-fleetfoot-wears-off'));
+      else if (k === 'shade') toast(dlg('elixirTick.the-shade-elixir-wears-off'));
+    });
+  }
   function startMend(m, id, mx) {
     const it = ITEMS[id],
       tot = mx * it.mend;
@@ -544,6 +566,21 @@
       }
       if (mendDone(a.mend)) delete a.mend;
     });
+  }
+  // the satchel's chips for elixirs at work or waiting for a fight
+  function elixirChips() {
+    let h = '';
+    primed.forEach(k => {
+      const id = Object.keys(ELIXIRS).find(i => ELIXIRS[i].fx === k);
+      if (id)
+        h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ELIXIRS[id].name}: next fight</span>`;
+    });
+    const NAMES = { wake: 'Wakefulness', fleet: 'Fleetfoot', shade: 'Shade Elixir' };
+    Object.keys(elixirFx).forEach(k => {
+      if (fxOn(k))
+        h += `<span class="iv-chip elx">⚗ ${NAMES[k]}: ${elixirFx[k] >= 60 ? Math.round(elixirFx[k] / 60) + ' h' : Math.ceil(elixirFx[k]) + ' min'}</span>`;
+    });
+    return h;
   }
   // what a remedy still has to mend, as whole HP (the HP bar's green ghost)
   const mendLeft = m => (m && !mendDone(m) ? Math.ceil(m.left) : 0);
@@ -2184,7 +2221,9 @@
       } // busy with a warband
       const d = Math.hypot(wiz.x - a.x, (wiz.y - a.y) * 1.3);
       const little = a.e.little; // a little explorer's Echo
-      const chasing = grace <= 0 && (d < ECHO.sight * (little ? KID_ECHO.sight : 1) || MAP.interior); // indoors there's nowhere to hide
+      // indoors there's nowhere to hide; the Shade Elixir hides you outdoors unless you walk right into them
+      const sight = ECHO.sight * (little ? KID_ECHO.sight : 1) * (fxOn('shade') ? 0.25 : 1);
+      const chasing = grace <= 0 && (MAP.interior || d < sight);
       if (chasing) {
         a.tx = wiz.x;
         a.ty = wiz.y;
@@ -2352,7 +2391,7 @@
       let tx = null,
         ty = null,
         speed = B.wander;
-      if (wants && d < B.sight) {
+      if (wants && d < (fxOn('shade') ? B.sight * 0.25 : B.sight)) {
         tx = wiz.x;
         ty = wiz.y;
         speed = B.chase;
@@ -4484,6 +4523,144 @@
         ' that went wrong: cloudy, faintly warm, useless. Fizzwick can unweave it back into the spill it was made from.'
     };
   });
+  // herbs for the bench's balance (js/explore_lab.js HERBS): a healing draught weighs out one bunch of its
+  // herb with the spill (feverfew for Fire and Lightning, mint for Air and Ice, comfrey for Arcane and Dark).
+  // Mother Agathe sells them; Fizzwick hands over a few the first time you brew.
+  const HERB_ITEMS = {
+    feverfew: ['Feverfew', ['#7aa83a', '#fff6d8', '#f0c020'], 'Fire and Lightning'],
+    mint: ['Mint', ['#3aa860', '#a8e8b0', null], 'Air and Ice'],
+    comfrey: ['Comfrey', ['#4a7a40', '#b088d8', null], 'Arcane and Dark']
+  };
+  // a herb's icon: a bunch tied with string, drawn once (the room sheets' herbs piece isn't loaded everywhere)
+  const herbIcons = {};
+  function herbIcon(h) {
+    if (herbIcons[h]) return herbIcons[h];
+    const [leaf, bloom, eye] = HERB_ITEMS[h][1],
+      c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const g = c.getContext('2d');
+    g.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const a = -0.55 + i * 0.18,
+        x1 = 48 + Math.sin(a) * 40,
+        y1 = 60 - Math.cos(a) * 52;
+      g.strokeStyle = '#4a6a2a';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(48, 84);
+      g.quadraticCurveTo(48 + Math.sin(a) * 14, 50, x1, y1);
+      g.stroke();
+      g.fillStyle = leaf;
+      g.beginPath();
+      g.ellipse((48 + x1) / 2 + 6, (60 + y1) / 2, 9, 4, a + 0.9, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = bloom;
+      g.beginPath();
+      g.arc(x1, y1, eye ? 7 : 6, 0, Math.PI * 2);
+      g.fill();
+      if (eye) {
+        g.fillStyle = eye;
+        g.beginPath();
+        g.arc(x1, y1, 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.fillStyle = '#c8a060';
+    g.fillRect(40, 66, 16, 6);
+    return (herbIcons[h] = c.toDataURL());
+  }
+  Object.keys(HERB_ITEMS).forEach(h => {
+    const [name, , for_] = HERB_ITEMS[h];
+    ITEMS['herb_' + h] = {
+      name,
+      icon: () => herbIcon(h),
+      herb: h,
+      text: `A bunch of ${name.toLowerCase()}, tied with string. The Laboratory bench weighs it out with ${for_} spill to temper a healing draught.`
+    };
+  });
+  // elixirs (docs/potions-design.md, "Elixirs"): brewed at the bench, one from each spill, or bought. Three
+  // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/game.js
+  // applyElixirs: the key in `fx`); the Mana Draught goes on a belt and is drunk in the fight; `now` ones work
+  // on the map for `mins` game minutes (elixirFx). Wakefulness owes `crash` hours of tiredness when it wears off.
+  const ELIXIRS = {
+    emberTonic: {
+      elem: 'fire',
+      name: 'Ember Tonic',
+      piece: 'potionRed',
+      css: 'filter:hue-rotate(15deg) saturate(1.6) brightness(1.1)',
+      when: 'fight',
+      fx: 'ember',
+      text: 'Drink it before a fight: your strikes do a fifth more for the whole of it. A dispel can strip it.'
+    },
+    frostTonic: {
+      elem: 'ice',
+      name: 'Frost Tonic',
+      piece: 'potionBlue',
+      css: 'filter:saturate(.35) brightness(1.45)',
+      when: 'fight',
+      fx: 'frost',
+      text: 'Drink it before a fight: Fire does a third less to you for the whole of it. A dispel can strip it.'
+    },
+    tidewardOil: {
+      elem: 'water',
+      name: 'Tideward Oil',
+      piece: 'potionBlue',
+      css: 'filter:hue-rotate(-25deg) saturate(1.5)',
+      when: 'fight',
+      fx: 'tide',
+      text: 'Rub it in before a fight: you start it behind a Water ward of 25.'
+    },
+    stoneskin: {
+      elem: 'earth',
+      name: 'Stoneskin',
+      piece: 'potionGreen',
+      css: 'filter:sepia(.7) saturate(.8) brightness(.95)',
+      when: 'fight',
+      fx: 'stone',
+      text: 'Drink it before a fight: you start it in a hide that soaks 20 of the blows, and it costs no upkeep.'
+    },
+    manaDraught: {
+      elem: 'arcane',
+      name: 'Mana Draught',
+      piece: 'potionBlue',
+      css: 'filter:hue-rotate(40deg) saturate(1.8) drop-shadow(0 0 3px #a8b8ff)',
+      belt: true,
+      mana: 4,
+      text: 'Put it on a belt and drink it in a fight, behind a Guard: +4 mana.'
+    },
+    wakefulness: {
+      elem: 'lightning',
+      name: 'Wakefulness',
+      piece: 'potionGreen',
+      css: 'filter:hue-rotate(-60deg) saturate(1.8) brightness(1.2)',
+      when: 'now',
+      mins: 6 * 60,
+      crash: 2 * 60,
+      text: 'Six hours off your tiredness at once. When it wears off you crash: two hours more weariness than before.'
+    },
+    fleetfoot: {
+      elem: 'air',
+      name: 'Fleetfoot',
+      piece: 'potionGreen',
+      css: 'filter:saturate(.4) brightness(1.4)',
+      when: 'now',
+      mins: 2 * 60,
+      text: 'For two hours you walk faster, and running from trouble on the road comes off more often.'
+    },
+    shadeElixir: {
+      elem: 'dark',
+      name: 'Shade Elixir',
+      piece: 'potionGreen',
+      css: 'filter:hue-rotate(160deg) saturate(1.2) brightness(.6)',
+      when: 'now',
+      mins: 60,
+      text: "For an hour you're hard to see: Echoes and crews don't notice you unless you walk into them. A fight that starts while it's working starts with you Vanished for two rounds."
+    }
+  };
+  Object.keys(ELIXIRS).forEach(id => (ITEMS[id] = Object.assign({ elixir: true }, ELIXIRS[id])));
+  const ELIXIR_OF = {};
+  Object.keys(ELIXIRS).forEach(id => (ELIXIR_OF[ELIXIRS[id].elem] = id));
+  const isElixir = id => !!(id && ITEMS[id] && ITEMS[id].elixir);
   const isDraught = id => !!(id && ITEMS[id] && ITEMS[id].heal);
   const isRemedy = id => !!(id && ITEMS[id] && ITEMS[id].mend);
   const drinkable = id => isDraught(id) || isRemedy(id);
@@ -4591,15 +4768,68 @@
     const b = beltOf(a),
       heals = b.filter(isDraught).map(id => ITEMS[id].heal);
     heals.sort((x, y) => y - x);
+    const mana = b.filter(id => id && ITEMS[id] && ITEMS[id].mana).length;
+    return Object.assign(
+      {
+        belt: heals.length,
+        heals,
+        onDrink: h => {
+          let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
+          if (i < 0) i = b.findIndex(isDraught);
+          if (i >= 0) b[i] = null;
+        }
+      },
+      mana
+        ? {
+            manaDraughts: mana,
+            onMana: () => {
+              const i = b.findIndex(id => id && ITEMS[id] && ITEMS[id].mana);
+              if (i >= 0) b[i] = null;
+            }
+          }
+        : {},
+      a ? {} : elixirSeat()
+    );
+  }
+  // the elixirs you drank before this fight (and a Shade Elixir still working): js/game.js applyElixirs puts
+  // them on you when it starts, then onElixirs spends them (a spar never uses them: its seat doesn't carry)
+  function elixirSeat() {
+    const list = primed.slice();
+    if (fxOn('shade')) list.push('shade');
+    if (!list.length) return {};
     return {
-      belt: heals.length,
-      heals,
-      onDrink: h => {
-        let i = b.findIndex(id => isDraught(id) && ITEMS[id].heal === h);
-        if (i < 0) i = b.findIndex(isDraught);
-        if (i >= 0) b[i] = null;
+      elixirs: list,
+      onElixirs: () => {
+        primed = [];
+        delete elixirFx.shade;
       }
     };
+  }
+  // drink an elixir outside a fight (from the satchel)
+  function drinkElixir(id) {
+    const it = ITEMS[id];
+    if (it.when === 'fight') {
+      if (primed.includes(it.fx)) return toast(dlg('drinkElixir.you-already-have-in-you', { name: it.name }));
+      primed.push(it.fx);
+      toast(dlg('drinkElixir.you-drink-the-it-sits', { name: it.name }));
+      return true;
+    }
+    if (id === 'wakefulness') {
+      if (fxOn('wake')) return toast(dlg('drinkElixir.already-wide-awake'));
+      awake = Math.max(0, awake - it.mins);
+      elixirFx.wake = it.mins;
+      renderTired();
+      toast(dlg('drinkElixir.you-drink-the-wakefulness'));
+      return true;
+    }
+    const k = id === 'fleetfoot' ? 'fleet' : 'shade';
+    elixirFx[k] = it.mins;
+    toast(
+      id === 'fleetfoot'
+        ? dlg('drinkElixir.you-drink-the-fleetfoot')
+        : dlg('drinkElixir.you-drink-the-shade-elixir')
+    );
+    return true;
   }
   function drinkPotion() {
     if (allPotions() < 1) return;
@@ -4627,13 +4857,86 @@
     }
   });
 
+  // ── licensed dealers (docs/potions-design.md, "Buying"): each keeps a limited stock of each thing, all of
+  // it back on the shelf at dawn every few days. Greater anything is never sold. A dealer's first visit
+  // finds a full shelf; a thing added to a dealer later starts full too.
+  const DEALERS = {
+    coyle: { every: 3, stock: { potionLesser: 3, potion: 2, remedyLesser: 2 } }, // Widow Coyle, Wrenford
+    orme: { every: 4, stock: { potion: 2, remedy: 1 } }, // Master Orme, Hollowmere
+    quarle: {
+      every: 2, // Ebenezer Quarle, Gilden: more of everything, dearer
+      stock: {
+        potionLesser: 4,
+        potion: 3,
+        remedyLesser: 2,
+        remedy: 2,
+        manaDraught: 1,
+        frostTonic: 1,
+        emberTonic: 1,
+        fleetfoot: 2
+      }
+    }
+  };
+  // the shelf's day turns over at dawn (06:00), when the dealers restock
+  const dawnDay = () => Math.floor((gameMin() - 360) / 1440);
+  function shelfOf(id) {
+    const D = DEALERS[id],
+      today = dawnDay();
+    let s = stock[id];
+    if (!s || today >= s.day + D.every) s = stock[id] = { day: today, left: {} };
+    return s;
+  }
+  function stockLeft(id, item) {
+    const D = DEALERS[id];
+    if (!D || !(item in D.stock)) return Infinity;
+    const l = shelfOf(id).left[item];
+    return l == null ? D.stock[item] : l;
+  }
+  // when the shelf fills again, said as a shopkeeper would: tomorrow, the day after tomorrow, in three days
+  function restockWhen(id) {
+    const n = shelfOf(id).day + DEALERS[id].every - dawnDay();
+    return n <= 1
+      ? dlg('stock.tomorrow')
+      : n === 2
+        ? dlg('stock.the-day-after-tomorrow')
+        : dlg('stock.in-days', { n });
+  }
+  // a choice to buy one thing off a dealer's shelf (price in pennies; line, the toast on buying)
+  function shelfChoice(id, item, price, line) {
+    const left = stockLeft(id, item),
+      name = ITEMS[item] ? ITEMS[item].name : item,
+      an = /^[aeiou]/i.test(name) ? 'an' : 'a';
+    if (left < 1)
+      return {
+        label: dlg('stock.sold-out', { item: name, when: restockWhen(id) }),
+        disabled: true
+      };
+    return {
+      label: dlg('stock.buy', {
+        a: an,
+        item: name.toLowerCase(),
+        price: Money.say(price),
+        left: left === Infinity ? '' : dlg('stock.left', { n: left })
+      }),
+      disabled: purse < price,
+      fn: () => {
+        purse -= price;
+        if (left !== Infinity) shelfOf(id).left[item] = left - 1;
+        addItem(item);
+        renderSpill();
+        save();
+        toast(line || dlg('stock.wrapped', { A: an === 'an' ? 'An' : 'A', item: name.toLowerCase() }));
+      }
+    };
+  }
+
   // ── townsfolk (js/explore_folk.js): what they need to act on the world ──
   const Folk = window.ExploreFolk || null;
   const Year = window.ExploreYear || null; // the University Year's terms, lectures, exams, clubs and plot (js/explore_year.js)
   const Lecture = window.ExploreLecture || null; // the lecture theatre's decor and the lectures played in it (js/explore_lecture.js)
   // a scene: a little scripted play on the map (a lecture). While one runs you don't walk, the clock
   // stops, taps and E go to it and Escape skips it; it adds its own actors, effects and camera.
-  // scene = {update(dt), actors() → [{y, draw(ctx,t)}], over(ctx,t,view), cam(vw,vh,baseZoom) → {x,y,zoom}, dim(), shake(), tap(), skip()}
+  // scene = {update(dt), actors() → [{y, draw(ctx,t)}], over(ctx,t,view), cam(vw,vh,baseZoom) → {x,y,zoom}, dim(), lights(), shake(), tap(), skip()}
   let scene = null,
     sceneBlend = 0,
     sceneLast = null,
@@ -4790,6 +5093,11 @@
     takeItem: (id, n) => takeItem(id, n),
     countItem: id => packCount(id) + beltCount(belt, id),
     itemName: id => (ITEMS[id] ? ITEMS[id].name : id),
+    // the elixir a spill brews at the bench (js/explore_folk.js, Fizzwick's bench)
+    elixirFor: e => {
+      const id = ELIXIR_OF[e];
+      return id ? { id, name: ITEMS[id].name, text: ITEMS[id].text } : null;
+    },
     muddles: () =>
       Object.keys(SPILL)
         .map(e => ({ e, n: packCount('muddle_' + e) }))
@@ -5058,6 +5366,9 @@
       };
     },
     potionChoice: price => buyPotion(price), // price in pennies
+    // a licensed dealer's shelf: a choice to buy one item (sold out until the dealer restocks)
+    shelfChoice: (dealer, item, price, line) => shelfChoice(dealer, item, price, line),
+    stockLeft: (dealer, item) => stockLeft(dealer, item),
     // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
     dressingChoice: (each = DRESSING.price) =>
       isKid()
@@ -5897,7 +6208,20 @@
         );
         return true;
       }
-      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buyPotion(POTION_PRICE.shop)]);
+      // outside Corvanthe the one potion left is yours for what's fair, once: an honesty box keeps no stock
+      const st = rooms[MAP.id] || (rooms[MAP.id] = {});
+      if (st.shelf) {
+        showDialog(MAP.lore.shop[0], 'The box still reads "PAY WHAT IS FAIR". The shelf is bare now.', []);
+        return true;
+      }
+      const buy = buyPotion(POTION_PRICE.shop),
+        fn = buy.fn;
+      buy.fn = () => {
+        st.shelf = true;
+        fn();
+        save();
+      };
+      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buy]);
       return true;
     }
     if (o.lore === 'rest') {
@@ -5925,8 +6249,7 @@
             }
           }
         ];
-      if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
-      if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
+      // the inns sell no potions: only licensed dealers do (docs/potions-design.md, "Buying")
       if (MAP.type === 'safehouse') {
         // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
@@ -6461,6 +6784,21 @@
       toast(al.name + ' drinks the potion.');
     }
   }
+  // drink the picked-up elixir (yours: companions don't take them); it's only used up if it's drunk
+  function invElixir() {
+    const id = itemAt(invSel);
+    if (!isElixir(id) || !ITEMS[id].when || !drinkElixir(id)) return;
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+  }
+  const elixirBtn = id =>
+    isElixir(id) && ITEMS[id].when
+      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
+      : '';
   // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
   function drinkRemedy(id, al) {
     const nm = ITEMS[id].name.toLowerCase();
@@ -6497,7 +6835,11 @@
   }
   const drawnItems = {};
   const itemSrc = id =>
-    ITEMS[id].draw ? drawnItems[id] || (drawnItems[id] = ITEMS[id].draw()) : pieceSrc(ITEMS[id].piece);
+    ITEMS[id].draw
+      ? drawnItems[id] || (drawnItems[id] = ITEMS[id].draw())
+      : ITEMS[id].icon
+        ? ITEMS[id].icon()
+        : pieceSrc(ITEMS[id].piece);
   function invCell(where, i, id, n) {
     const sel = invSel && invSel.where === where && invSel.i === i;
     return (
@@ -6566,6 +6908,7 @@
       fig = figureOf(key, false);
       if (!mendDone(mending[key]))
         chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(mending[key])} HP over about ${mendHours(mending[key])} h</span>`;
+      chips += elixirChips();
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
       chips += dressBtn(-1, null, '');
@@ -6676,6 +7019,7 @@
         (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
+        (al ? '' : elixirBtn(id)) +
         (invSel.where === 'belt'
           ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
           : '') +
@@ -6732,6 +7076,7 @@
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
         (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
+        (invGive ? '' : elixirBtn(id)) +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
@@ -6804,6 +7149,10 @@
         invDrink();
         renderHp();
         renderSpill();
+        save();
+      } else if (a === 'elixir') {
+        invElixir();
+        renderTired();
         save();
       } else if (a === 'unsel') invSel = null;
       else if (a === 'dress') {
@@ -7379,6 +7728,7 @@
           cleared,
           clock: Math.round(clock),
           days,
+          stock,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
@@ -7387,6 +7737,8 @@
           vit,
           dressed,
           mending,
+          primed,
+          elixirFx,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -7445,10 +7797,13 @@
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
     days = s.days || 0;
+    stock = s.stock || {};
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     dressed = s.dressed || {};
     mending = s.mending || {};
+    primed = Array.isArray(s.primed) ? s.primed : [];
+    elixirFx = s.elixirFx || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
@@ -7894,6 +8249,7 @@
       night: darkness() > 0.5,
       kid: isKid(),
       horse: !!(horse && !horse.hungry),
+      fleet: fxOn('fleet'),
       horseName: horse ? horse.name : null,
       arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
     };
@@ -9625,7 +9981,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
-    const cc = document.getElementById('cc-screen'); // the Ossuary Crusade is quiet for now (js/catacomb.js)
+    const cc = document.getElementById('cc-screen'); // the Ossuary Crusade plays its own (js/catacomb.js)
     if (
       t &&
       t.classList.contains('active') &&
@@ -10024,7 +10380,7 @@
       dy /= len;
       const sx = wiz.x,
         sy = wiz.y,
-        step = SPEED * dt;
+        step = SPEED * (fxOn('fleet') ? FLEET_SPEED : 1) * dt;
       if (!blocked(wiz.x + dx * step, wiz.y)) wiz.x += dx * step;
       if (!blocked(wiz.x, wiz.y + dy * step)) wiz.y += dy * step;
       if (Math.abs(dx) > 0.2) wiz.face = dx > 0 ? 1 : -1;
@@ -10661,6 +11017,7 @@
   }
   function drawNight(t, cw, ch, D) {
     const lights = lightsInView(cw, ch);
+    if (scene && scene.lights) lights.push(...scene.lights());
     lights.push({ x: wiz.x, y: wiz.y - WIZ_H * 0.6, r: 140, wiz: true, seed: 0 });
     if (wizGlow)
       lights.push({ x: wizGlow.x, y: wizGlow.y, r: wizGlow.lamp ? 190 : 120, c: wizGlow.c, seed: 7 }); // your staff lights the street
@@ -11436,6 +11793,8 @@
     _mapData: () => MAP,
     _allies: () => allies,
     _addItem: (id, n) => addItem(id, n),
+    _drinkElixir: id => drinkElixir(id),
+    _elixirs: () => ({ primed: primed.slice(), fx: Object.assign({}, elixirFx) }),
     _addAlly: a => folkApi.addAlly(a),
     _waiting: () => waiting,
     _comps: () =>
