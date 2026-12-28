@@ -4862,7 +4862,7 @@
   const Lecture = window.ExploreLecture || null; // the lecture theatre's decor and the lectures played in it (js/explore_lecture.js)
   // a scene: a little scripted play on the map (a lecture). While one runs you don't walk, the clock
   // stops, taps and E go to it and Escape skips it; it adds its own actors, effects and camera.
-  // scene = {update(dt), actors() → [{y, draw(ctx,t)}], over(ctx,t,view), cam(vw,vh,baseZoom) → {x,y,zoom}, dim(), shake(), tap(), skip()}
+  // scene = {update(dt), actors() → [{y, draw(ctx,t)}], over(ctx,t,view), cam(vw,vh,baseZoom) → {x,y,zoom}, dim(), lights(), shake(), tap(), skip()}
   let scene = null,
     sceneBlend = 0,
     sceneLast = null,
@@ -10926,6 +10926,7 @@
   }
   function drawNight(t, cw, ch, D) {
     const lights = lightsInView(cw, ch);
+    if (scene && scene.lights) lights.push(...scene.lights());
     lights.push({ x: wiz.x, y: wiz.y - WIZ_H * 0.6, r: 140, wiz: true, seed: 0 });
     if (wizGlow)
       lights.push({ x: wizGlow.x, y: wizGlow.y, r: wizGlow.lamp ? 190 : 120, c: wizGlow.c, seed: 7 }); // your staff lights the street

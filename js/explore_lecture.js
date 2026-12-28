@@ -520,6 +520,7 @@
       ['wait', 1400],
       ['mutter', dlg('SCRIPTS.dark.who-put-the-lamps-out')],
       ['wait', 600],
+      ['dim', 0.7], // her lantern comes up: gloomy, but you can see her and the demonstration
       ['say', dlg('SCRIPTS.dark.i-am-the-only-fellow')],
       ['face', 'dummy'],
       ['glyphs', 'dark'],
@@ -762,6 +763,15 @@
     },
     dim() {
       return S ? S.dimV : 0.55;
+    },
+    // with the lamps low, the lecturer's own light and the dummy still show (drawNight)
+    lights() {
+      if (!S || S.dimV <= 0.56) return [];
+      const l = S.lect;
+      return [
+        { x: l.x, y: l.y - 45, r: 150, c: '190,140,255', seed: 1 },
+        { x: dummy.x, y: dummy.y - 30, r: 130, c: '190,140,255', seed: 4 }
+      ];
     },
     shake() {
       return S ? S.shakeV : 0;
@@ -1060,7 +1070,14 @@
     if (viewW < w) {
       const act = S.fx.find(f => f.x != null);
       const ax = act ? (act.x + L.x) / 2 : L.x;
-      fx = clamp((ax + S.mine.x) / 2, DX - w / 2 + viewW / 2, DX + w / 2 - viewW / 2);
+      let to = (ax + S.mine.x) / 2;
+      // magic at the dummy is always in view, even when the lecturer casts it from across the stage (Dr Crowe)
+      if (act && act.x === dummy.x) to = Math.max(to, act.x + 60 - viewW / 2);
+      fx = clamp(to, DX - w / 2 + viewW / 2, DX + w / 2 - viewW / 2);
+      // glide there rather than cut
+      if (S.camX != null) fx = S.camX + (fx - S.camX) * Math.min(1, Math.max(0, S.t - S.camT) * 5);
+      S.camX = fx;
+      S.camT = S.t;
     }
     const viewH = vh / z;
     return { x: fx, y: viewH >= h ? y1 - viewH / 2 + 14 / z : y0 + h / 2, zoom: z };
@@ -2318,9 +2335,9 @@
 
   // ── drawn over everything (after the room's lighting): the effects, speech, the fades ──
   function drawOver(ctx, t, v) {
-    // the lamps out (Dr Crowe): darker than the room's lighting can go, but the magic still shines through
-    if (S.dimV > 0.6) {
-      ctx.fillStyle = `rgba(4,2,10,${Math.min(0.8, (S.dimV - 0.6) * 2.4)})`;
+    // the lamps out (Dr Crowe's entrance): for a moment, darker than the room's lighting can go
+    if (S.dimV > 0.75) {
+      ctx.fillStyle = `rgba(4,2,10,${Math.min(0.8, (S.dimV - 0.75) * 4)})`;
       ctx.fillRect(v.x - 2, v.y - 2, v.w + 4, v.h + 4);
     }
     // effects and particles
