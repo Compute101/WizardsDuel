@@ -15,108 +15,42 @@ Nothing is built. The countries themselves are in `docs/mainland-design.md` and 
 - Ashgrove wanted a Word that *reweaves*, to bring the Echoes back as people. "Could it be undone?" is asked in Trinity
   term, and never answered.
 
-## The whole game in six lines
+## What the user decided (December 2026)
 
-1. **The University Year.** You learn magic, and why to be careful.
-2. **Albra.** The wood, the Delve, Gilden, the badgers, Corvanthe's streets.
-3. **The Mainland.** Twelve countries, in any order.
-4. **Eleven Hulls.** The fleet sails, and you're back in the Narrows to meet it.
-5. **The Last Gate.** Everyone you've met who'd come, comes. Into the Wound.
-6. **Afterwards.** You can walk round the world as you've left it.
+The first draft had the Word as a lullaby, a "tired" city, Orrin partly to blame and four endings. **All of that is out** (it's in git
+history). The rules for whatever replaces it:
 
-Three threads run through them: **the Tune** (what happened to Corvanthe), **the Fleet** (what the Dominion wants) and **the
-Handful** (the people you keep running into). They're one story by the end: the fleet wants Corvanthe, Corvanthe wants
-eight voices, and the people on the road are who you've got.
+- **No lullaby.** The Word was dangerous magic, as the introduction says: it was meant to unpick a curse, and it didn't know where to stop.
+- **There was a real curse.** The city wasn't "tired".
+- **Orrin isn't to blame.** He voted no, and he was right.
+- **Echoes can't come back as people.** None of them, in any ending.
+- **You save the day, unequivocally.** One ending, no bad one, no "it only puts it off".
+- **Frederick is a minor character,** not part of the ending.
+- **The player can never help the Dominion against Albra,** even as the hero of its Front Lines.
+- **No travellers are built until the thread is reworked.**
 
-# Thread one: the Tune
+# Thread one: who cursed Corvanthe? (a proposal, not agreed)
 
-## The answer
+**The Dominion did.** Fifteen years ago its War College made a curse to weaken Corvanthe's Great Weave, so the greatest city of wizards in the
+world could be taken without a fight. The Council found a Word to unpick the curse. The Word unpicked the curse, and then the Weave, and then the city.
+The Dominion never meant that, and has never owned up. Now there's a fortune in quintessence lying in the ruins, and the fleet is coming for it.
 
-**The Word that broke Corvanthe was a lullaby.**
+**Why it matters now:** the Word is still going. That's the humming. It's slowly unpicking everything round the Wound, which is why spill is found deeper under
+Albra every year (already in the Geological Cabinet's books). If nobody stops it, it reaches Hollowmere, then Wrenford.
 
-Long ago there were eight dragons, one to each element, and when a mountain was restless or a country's magic was worn
-thin, all eight sang it to sleep for a while. It's a song **for eight voices.** People heard it, and somebody wrote it
-down, and it went into the oldest of the Collegium's books with a title nobody could read any more.
+The three things out of Corvanthe:
 
-In Corvanthe's last year things wouldn't finish. Kettles wouldn't come off the boil. A bell went on ringing. A man in
-Gloamside stayed asleep for a month. **They called it a curse, and spent the year looking for whoever had cast it. Nobody
-had.** The city had been using magic harder than any city ever had, for four hundred years, and it was tired.
+- **The golems' humming** (the Concord): they run on spill, and it's the sound of the Word, still working. It shows that it never stopped.
+- **The gnomes' drawer** (Gimbaldry): the Council sent a drawing of the curse and asked who could have made it. The gnomes knew at once, and
+  answered so politely that nobody understood. The blunt draft names the War College. It shows **who.**
+- **Orrin's gown** (the Westmarch): his notes from the last night, spent with his students working out how to stop the Word if the vote went wrong.
+  He'd nearly done it. It shows **how.** Nobody in Wrenford knows he did more than vote no.
 
-So they'd found exactly the right cure. There were eight on the Council, one for each element. Then Magister Orrin read it
-through and said no, not until somebody could say what it did, and **took his own part home with him,** thinking they
-couldn't begin without it.
+**The ending:** stop the fleet in the Narrows; go into the Wound with your companions; fight whoever made the curse, who has got there first and wants the
+Word as a weapon (a new villain, properly dislikeable, not Frederick, met earlier in Varrow); finish Orrin's working and shut the Wound. Albra is safe, the
+Dominion is found out, the Echoes are at rest.
 
-> *The eighth part is with Magister Orrin, who declines to sing it. Resolved: to manage without.*
-
-The Archmage sang it alone. It's the first line of a lullaby, by one voice, very loudly, **and it stops just before the
-end,** because the end was Orrin's. It has been stopping there for fifteen years. Nothing in Corvanthe is dead and nothing's alive.
-**It's all waiting for the last line.** An Echo isn't a ghost or a monster: the library says so on the shelf already.
-*"They are workings that will not finish."*
-
-**Nobody's the villain of it.** Seven clever, frightened people were in a hurry. One careful man thought that saying no
-was enough. Wrenford's been founded on his being right, and he was, and it's also partly his fault. That's a hard thing for the
-University to be told, and Dr Penhallow should be the one you have to tell.
-
-### Why this answer
-
-It's already in the game, mostly by accident:
-
-- **The Corvanthe theme never ends.** It stops on a half close, on the A, and goes round again; every district's version,
-  the main theme's opening and the battle music do it. The player will have heard an unfinished tune for a hundred hours.
-  **At the end of the game, for the first time, it comes home to D.**
-- **The glyphs are already notes.** Every glyph's chime is a note in the theme's own key (`MG_GLYPH_NOTE`). The player has been
-  learning the instrument since their first lecture. **The last line is a glyph sequence.** You play it.
-- **Dr Fulmer's errand:** the sky over Spirewatch says a *name* "over and over, and I think it's waiting for an answer". It's
-  the Archmage, calling for Orrin to come in. When you strike the coil, the sky says *here*.
-- **The stones turn towards the Wound** (Dr Barrow), stonewakes are waking under the holds, and a gleaner on the road says it
-  sang *a tune*, and every Echo stopped and turned to face it.
-- **Your tutorial partner's element is your barred one.** You can't sing all eight. Nobody can. **You've had the voice you're missing
-  sitting next to you since the first week.**
-- **The library book.** Orrin borrowed *Hollowmere and its River*. It's overdue, and there's a catalogue card about it.
-
-## The three things out of Corvanthe
-
-| | What it is | Where | If that country went badly |
-|---|---|---|---|
-| **How it goes** | **the golems hum it,** all of it that there is. They stop where it stops. Ask one why and it says *that's all there is of it.* Sundry looks at you as though you might know | the Concord, from the Quiet Morning on | no ending loses it: the lamps, the mills and the Echoes themselves carry the same tune |
-| **How it's meant to be done** | **the drawer.** The gnomes were shown the Word once, two hundred years ago, by a scholar who wanted to know what they thought. They kept a copy of the *front* page: *For eight. Not to be begun by fewer. Not to be begun unless all eight will see it out.* When they heard what Corvanthe was planning they wrote at once, and it was such a nice letter that nobody could tell what it was about. **The draft said, in capitals: IT IS FOR EIGHT PEOPLE** | Gimbaldry, once Ambrosine Figgis shows you what's under the letter | she shows you whichever way it ended. She's been wanting to show someone for fifteen years |
-| **How it ends** | **Orrin's part.** One line, in his handwriting, used as a bookmark in *Hollowmere and its River*, wrapped in his gown with the rest of his study. Sums in the margin, working out what it does. At the bottom, *It's to help things sleep. Why didn't it SAY so.* | the Westmarch, the bottom of the Heap | in **The Lid** you get the sack out before the roof comes down. In **The Big Wind** it's blown into the sky, and comes down **on Mr Quill's desk**, through the skylight, sixteen years overdue |
-
-Those three countries are the only ones the last chapter needs. The rest make it go better.
-
-## What everybody else knows
-
-**Nobody has it all, and everybody's got a bit.** A line or two in each country, so that a player who only does half of
-them still hears it coming.
-
-| Country | What they've got |
-|---|---|
-| **The Gravemarches** | Daveron, who'd know: *"There's nobody dead in Corvanthe. I've looked. That's what's wrong with it."* |
-| **The Tuskholds** | a Speaker: a Telling has to be finished. Leave one half told and it gets up and walks about looking for its end. *"Whoever told that one, you go and finish it for them."* It's exactly right, and she's talking about a story about a pig |
-| **Stillmark** | the Listeners hear every spell there is. *"There's one that never stops. Over the water. We don't ring for that one. Who'd we send?"* |
-| **The Hierarchy** | they aren't wrong that Corvanthe was *taken up*. There's a hymn whose last line nobody knows. The whole congregation holds the note, and then they all go and have soup |
-| **Wyrmreach** | Ignavar, two thousand years old and one of the eight. He stops talking when you hum it. *"There were eight of us. We used to sing the mountains to sleep. Who's been singing it by themselves?"* He's been holding a volcano shut on his own for forty years for want of the other seven |
-| **The Greatspine** | the Stonefriends hum to the stonewakes every night, low, and it's the second part, the Earth one. They learnt it off the mountain and think everyone knows it |
-| **Velumbra** | a mother in Umbral Hollow sings a child to sleep with the Dark part, words and all. It's just what you sing to children |
-| **The Free Ports** | it's come round as a sea shanty, with rude words. In some versions it's got an ending. The ending's *also* rude |
-| **The Dominion** | the War College's band plays it as a march. A boy was beaten for slowing down at the end. *"It wanted to,"* he says |
-
-**So by the end you've met each voice** on its own somewhere, sung to a rock, a baby or a pint. The journal keeps them as eight
-lines on one stave, and the tune in your satchel gets fuller as they come in.
-
-## It's getting louder
-
-The Wound's still being sung in, so it's still opening. **This moves on with the story, never with the clock.** Each step comes after
-a country is finished, and it never punishes anybody for taking their time.
-
-1. The stones wake. Echoes stop now and then and face the same way.
-2. You can hear it on the Corvanthe Road, on a still night. People hum it in Hollowmere without knowing.
-3. A small tear opens somewhere it shouldn't: a cellar in Gilden, a barn at Eynham (a chance for some of the troubles below).
-4. The whole island wakes up at the same moment one night. The dogs don't bark.
-
-**Small tears** are the same thing in miniature, made by anyone who starts a working and can't finish it: the Night School's
-cellar in Wyrmreach, the well under the Heap, a War College dormitory. **The way to shut one is always to finish what was
-started,** which is a small glyph game, and is practice for the end without anybody saying so.
+Still to settle: whether Echoes and spill are gone from the map afterwards, and which countries have to be finished first.
 
 # Thread two: the Fleet
 
@@ -174,21 +108,6 @@ marches it up the Hollow, and they're waiting for you in the next chapter, campe
 of all places, gives them soup. Some stay. You'll see them in the market for the rest of the game, being bad at haggling.
 **A letter comes from Varrow** thanking the Harbourmaster for his assistance with an exercise, and asking for the ships
 back. He has it framed.
-
-**If you're the Dominion's hero** after the Front Lines, they send you a very civil note with a cabin number. It doesn't say where the ship's going. You can
-be aboard when it sails and do the whole thing from the other side: open the seacocks, talk the captain round, or **pilot them in.** That's allowed. It
-makes the last chapter very different, and nobody in Hollowmere will ever sell you a pie again.
-
-## Frederick
-
-**Frederick comes ashore on his own, a day ahead of everybody.** He was never interested in the Dominion's reasons. He's
-worked out what's in the middle of Corvanthe: **somebody's speaking a Word that has no end to it, and whoever took it over
-would never have to stop.** He's the only other person in the world who's understood it, and he's understood it exactly
-wrong.
-
-- **If he's your companion** he comes with you, and he's marvellous company, and he asks you, twice, what you'd do with it.
-- **He isn't the last fight.** He's the last *offer.* He's at the Rim when you get there, he's got it all worked out, and he'd
-  sooner do it with you than without. You duel him, on the duel screen, if you say no.
 
 # Thread three: the Handful
 
@@ -290,135 +209,7 @@ as it is now,** so they can be built before any of the Mainland.
 *(Two diplomats, three spies, a missionary, a detective, four tourists, three explorers and a good many people selling
 something. If any one of them's a favourite, he or she can have more to do. If any one's a bore, out they go.)*
 
-# The Last Gate
-
-## Getting everybody in
-
-**Dibbet taps the wall. "Now."**
-
-You ask, and people come. **Companions from both sides of the water** for the first time, who've heard about each other
-from you: Mary and Sylvara, Durin and Gabbro being silent at one another with enormous enjoyment, Sundry and Fizzwick. And the
-Handful, with a tent and a tea urn, in the ruins of Forge Square. **It's a whole evening's walking about and talking to people**
-before anything else happens, and it should be one of the best bits of the game.
-
-**It needs eight, one for each element.**
-
-- **You** sing your own. **Wil or Nell** sings the one you can't: the one you've had beside you since the first week. If you lost them
-  at the end of the Year, **this is what brings them back,** in the rain, not sure they're welcome.
-- **The other six are yours to choose** from everyone who'll come. Whoever you pick, they've got something to say about it.
-- **No gaps:** the eight lecturers have come too, in their travelling cloaks, very frightened. Any voice you haven't got, one of
-  them takes. Dr Crowe's already been in there once.
-
-**Dr Penhallow reads the Statutes over it, out loud, one at a time,** since nobody's going to do this again without. *No working larger
-than its maker:* there are eight. *None without a witness:* look round. *None that cannot be undone:* a pause. "Let us
-say, none that has not already been done." *None in the street.* Everyone looks at the street. "I shall pay the fine
-myself." *None that is not understood.* **And she looks at you, and you tell her what it is.**
-
-## Going in
-
-1. **The Rim.** The Dominion's camp, if any of them got through; Echoes who don't fight, but turn and walk in beside you; Frederick,
-   with an offer. The Wound itself is a place where every street in the city arrives (its ground, rocks and crystals are
-   drawn already, sheet 15), and nothing in it has finished happening. A cup's still falling off a table.
-2. **The Archmage.** At the middle, on one breath, for fifteen years. **She isn't wicked and she can't stop.** She's a storm of
-   all eight elements in the order of the wheel, so it's everything the game has taught you, a fight on the battlescape round after round
-   through the opposites. **You don't beat her. You get close enough to be heard.** Below a certain point she sees who it is,
-   and isn't fighting you any more, just holding on.
-3. **The eight.** Each of your singers takes their part in turn. For the companions you watch and hear it. The tune you've
-   had in your ears since the title screen comes back **a voice at a time, each from the country you learnt it in.** Yours is
-   yours: a full cast, at your own difficulty.
-4. **The last line.** Everyone stops where it stops. It's Orrin's, and he's not there. **Eight glyphs, and you've been able to play
-   them since the first lecture.** You can take as long as you like.
-
-And it resolves.
-
-## Four endings
-
-| | You do | The world after |
-|---|---|---|
-| **Goodnight** | sing the last line, as written | the cup lands. All over the city, in the same minute, everyone finishes what they were doing: hangs up the coat, shuts the shop, gets to the end of the sentence. **And goes.** It isn't sad to watch. There's birdsong in Corvanthe by morning. No more Echoes, no more spill: what there is is all there is |
-| **The Roll** *(the best one)* | **before** the last line, read the names. All nine volumes | below |
-| **One More Verse** | don't finish it. Teach it properly, and take turns | it never closes and it never gets worse. Eight at a time, a watch of an hour, for ever. The Echoes stop fighting and go about their days. Clemency's still at supper. Wrenford has a purpose, the gleaners have a trade, and the bell for the next watch is always about to go. It's kind, and careful, and it's just possible that it's only putting it off |
-| **Solo** *(15+)* | take Frederick's hand, or do without it | you sing it yourself, all of it, in your own voice. **You're extraordinarily good.** You never have to stop. The screen doesn't fade. The title comes up, and it's your tune, and *Load Game* has one line in it |
-
-### The Roll
-
-**Ashgrove was seven-eighths right.** You can call them back. He was wrong to do it by himself, in a cellar, with nobody there who'd say no,
-and he hadn't got Orrin's line. **He's fetched from the Proctors' gaol to check the working,** in his cuffs, and he
-does it very well.
-
-Mr Quill's had the nine volumes brought out on a cart. **It's a register.** Somebody who means it reads a name, and they
-wait, and if there's anyone holding on at the other end, an Echo somewhere stops and turns round.
-
-> *"Here."*
-
-- **It takes more readers than you've got,** and that's what everyone's for. Pilgrims, sailors, a wool-buyer in a large hat, an
-  orc with a pencil correcting the spelling, eleven hundred wet conscripts. Nine hundred people from the Westmarch with
-  baskets, if you had the Great Tidy. All night, in the street, by lamplight. **How many are read depends on how many came,** which depends on
-  the whole game.
-- **Not everybody answers.** Volume three stops halfway down a page. Some of them say *here* and stay as they are, since
-  they've got used to it: the Lamplighter has lamps to do. Clemency can be asked. It's up to her.
-- **They come back as they were,** fifteen years late. A third-year who's now younger than her little brother. A man with a loaf under his arm,
-  still warm.
-- **Orrin's name is read first.** He was with his students, as he'd said he'd be. He owes everybody a drink at the Inkwell.
-- **The last name on the list is Margery Ashgrove's.** They let him read it.
-
-Then the last line, and morning, and people standing about in the street in the wrong year, wanting to know about breakfast.
-
-## Afterwards
-
-**You keep playing,** in the world you've made.
-
-- **There's no new spill,** after Goodnight or the Roll. The gleaners need another line of work. The price in Gilden goes
-  to the moon and then through the floor. The Dominion's got eleven very expensive barges.
-- **The golems run on spill, and there'll be no more of it.** Sundry's done the sum before you have. *"About sixty years," he says. "Each."* He
-  thinks about it. *"That's what people get."* He seems pleased.
-- **Corvanthe** gets a scaffold, then a market, then arguments about drains. After the Roll there are people to have them.
-- **Every country has its few lines,** and everyone in the Visitors' Book has theirs. The Threadgolds' guidebook is published.
-
 # Building it
 
-**The travellers don't need any of the rest,** and they'd make Albra livelier straight away. So:
-
-1. **The first twelve, in Albra as it stands:** the first name in each pair above. Data in one file (`TRAVELLERS` in a new `js/explore_travellers.js`:
-   country, stops, hours, tells, lines), their words in `dialogue/travellers.md`, hooked into the town and inn maps the way the
-   townsfolk are, the Visitors' Book in the Journal, the tells (with a handful of new lines on the Geography shelf), and four or five evenings when two of them have met.
-   The six strangers on the roads get their second meetings.
-2. **The second twelve, and the routes over the water,** as their countries are built. Each country's quest adds its line of the tune and its thing
-   that doesn't fit: **write those in as the country's made,** so nothing has to be put back later.
-3. **Eleven Hulls,** after at least four countries, one of them the Dominion.
-4. **The Last Gate,** last.
-
-**Things to put in early,** since they're cheap and only work if they've been there all along:
-- the line in the Council's minutes about the eighth part (*"Resolved: to manage without."*), found in the Collegium Library;
-- Echoes that stop, now and then, all together, and turn to face the Wound;
-- a volume of the Roll that ends mid-page (volume three does already).
-
-**Little explorers (under 8)** get the travellers as people to wave to, and the guessing game in pictures: *where's she from?*, three flags to
-choose from, right or wrong a trading card. The Thimblewicks play hide and seek with them. Neither Eleven Hulls nor the Last Gate is
-for them, but **they get Corvanthe with the scaffold up.** Mr Crale and Keziah are 8+.
-
-**Music:** the resolved theme, once, at the end (`tools/music/corvanthe.py` has the tune; it needs a last bar that goes to D), and the eight parts
-one at a time in their countries' instruments. No traveller needs a tune, except that you can tell the
-Threadgolds are in the next room.
-
-**Art:** prompts for the first twelve are in `docs/art-prompts.md`, section 1z2. The Archmage, the Rim and the second dozen can wait.
-
-# Questions
-
-Suggested answers in brackets.
-
-1. **Is the Word a lullaby for eight, sung by one?** Everything in thread one hangs on it. *(Yes.)*
-2. **There never was a curse:** the city was tired, and they looked for somebody to blame. *(Yes.)*
-3. **Orrin's partly to blame,** as he took his part home instead of saying what was wrong. It takes some shine off Wrenford's hero. *(Yes, and he's
-   forgiven.)*
-4. **Can Echoes come back as people?** Only in the best ending, only some, and by name. If you'd rather Corvanthe's dead stayed gone, the
-   Roll becomes a goodbye instead. *(Some come back.)*
-5. **After the ending there's no more spill.** Golems get a lifetime each, and the trade ends. *(Yes, except in One More Verse.)*
-6. **Is Solo in?** A bad ending you can choose. *(Yes, 15+, and it doesn't touch your save.)*
-7. **Frederick's the last offer, not the last fight,** and the Archmage isn't a villain. Or do you want somebody at the end you can properly dislike? *(As
-   drafted.)*
-8. **Can you pilot the fleet in?** *(Yes, and it's remembered.)*
-9. **Which three countries does the ending need?** The Concord, Gimbaldry and the Westmarch, as they hold the three pieces, plus the Dominion for the fleet. *(Yes, and the
-   rest make it better.)*
-10. **The travellers:** any you'd cut, any you'd like more of, and anyone missing?
-11. **Build the first twelve travellers soon,** before the Mainland? *(Yes. They need no new maps.)*
+Nothing until thread one is agreed. Then the first dozen travellers can go into Albra as it stands (the first name in each pair above), and the rest
+come with their countries. Lines above about hymns, humming and the last chapter belonged to the old thread and need rewriting with it.

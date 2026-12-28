@@ -385,10 +385,9 @@ ending of the whole game.
 
 ## Threads and travellers
 
-**Drafted, waiting for the user's answers:** `docs/threads-design.md`. The Tune (what happened to Corvanthe, and what the golems' humming,
-the gnomes' drawer and the bottom of the ratmen's Heap have to do with it), the Fleet (what doesn't fit, and the night it sails), the
-people from one country met in another, the last chapter at the Wound and its endings. **Each country, as it's built, adds its line of the
-tune and its thing that doesn't fit.**
+**Being reworked:** `docs/threads-design.md`. The first draft (the Word as a lullaby) was turned down. The new proposal is that the Dominion
+laid the curse on Corvanthe; the golems' humming, the gnomes' drawer and Orrin's gown each show a part of it. The same doc has the fleet and
+the people from one country met in another. **No country should write in its clue until this is agreed.**
 
 Still to design: **charms, rings and amulets** (28), the empty frames on the satchel's Party tab (`docs/potions-design.md`), and
 **Nerissa's quest** (50).
