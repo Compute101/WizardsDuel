@@ -217,3 +217,34 @@ A tall, gentle figure of soft golden light, his pole still in his hand. "Every l
 
 **The Lamplighter** `hollowmere-i-walk-out-there`
 "Hollowmere? I walk out there some nights. Old habits. They never see me, but the lamps get lit." He looks pleased. "Somebody has to."
+
+## elixirTick
+
+_an elixir drunk outside a fight wearing off (docs/potions-design.md, "Elixirs")_
+
+- ✦ `the-wakefulness-wears-off` The Wakefulness wears off, and the tiredness comes back with interest.
+- ✦ `the-fleetfoot-wears-off` The Fleetfoot wears off: your legs are your own again.
+- ✦ `the-shade-elixir-wears-off` The Shade Elixir wears off: you can be seen again.
+
+## drinkElixir
+
+_drinking an elixir from the satchel_
+
+- ✦ `you-already-have-in-you` You already have {name} in you, waiting for your next fight.
+- ✦ `you-drink-the-it-sits` You drink the {name}. It sits warm and waiting: it will be on you when your next fight starts.
+- ✦ `already-wide-awake` You are already wide awake on Wakefulness: a second would stop your heart.
+- ✦ `you-drink-the-wakefulness` You drink the Wakefulness. Your eyes snap open; the weariness drains away, for now.
+- ✦ `you-drink-the-fleetfoot` You drink the Fleetfoot. Your feet feel like they belong to someone in a hurry.
+- ✦ `you-drink-the-shade-elixir` You drink the Shade Elixir. The light seems to slide off you.
+
+## stock
+
+_a licensed dealer's shelf: limited stock, all back at dawn every few days (docs/potions-design.md, "Buying")_
+
+- ▸ `buy` Buy {a} {item} ({price}{left})
+- ↳ {left} `left` , {n} left
+- ▸ `sold-out` {item}: sold out (back {when})
+- ↳ {when} `tomorrow` tomorrow
+- ↳ {when} `the-day-after-tomorrow` the day after tomorrow
+- ↳ {when} `in-days` in {n} days
+- ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.

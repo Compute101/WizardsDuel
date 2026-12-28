@@ -93,6 +93,121 @@
   const titleCase = s => (s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   const charName = key => (chars && chars[key] ? titleCase(chars[key].name) : titleCase(key));
 
+  // ── Music (tools/music/crusade.py) ──
+  // Two loops of the same length, started together so they stay in step: the vigil always plays, and the
+  // cold is faded in over it as the Reliquary's cold spots and the ghosts close on a knight (`dread`). The
+  // Stillness muffles both. The little explorer has one march instead, with nothing creeping up on him
+  // (tools/music/corvanthe_junior.py). ♪ in the top bar turns it off (prefs.music).
+  const TUNES = ['audio/crusade/vigil.mp3?v=1', 'audio/crusade/cold.mp3?v=1'];
+  const TUNES_JUNIOR = ['audio/corvanthe/junior/crusade.mp3?v=1'];
+  const MUSIC = {
+    VOL: 0.5,
+    STILL_VOL: 0.3, // in the Stillness
+    STILL_HZ: 480, // … and through this low-pass
+    FAR: 9, // tiles from the nearest knight at which the cold begins to be heard
+    NEAR: 3, // … and is at its full
+    RISE: 1.2, // s for the dread to come in
+    FALL: 6 // … and to go
+  };
+  // ctx, master gain, low-pass and layers ({src, gain}) while it plays; run tells one start from the next
+  const mus = { on: false, run: 0, ctx: null, out: null, low: null, layers: [], dread: 0, still: null };
+  function musicSync() {
+    const b = $('cc-music');
+    if (b) b.classList.toggle('on', prefs.music !== false);
+    const want = isOpen() && prefs.music !== false;
+    if (want === mus.on) return;
+    mus.on = want;
+    if (want) musicStart();
+    else musicStop();
+  }
+  async function musicStart() {
+    const run = ++mus.run;
+    const kid = !!(window.Explore && Explore.kid && Explore.kid());
+    try {
+      if (!mus.ctx) {
+        mus.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        mus.out = mus.ctx.createGain();
+        mus.low = mus.ctx.createBiquadFilter();
+        mus.low.type = 'lowpass';
+        mus.low.connect(mus.out);
+        mus.out.connect(mus.ctx.destination);
+      }
+      const c = mus.ctx;
+      if (c.state === 'suspended') c.resume().catch(() => {});
+      const bufs = await Promise.all(
+        (kid ? TUNES_JUNIOR : TUNES).map(async u => {
+          const d = await (await fetch(u)).arrayBuffer();
+          return new Promise((ok, no) => c.decodeAudioData(d, ok, no));
+        })
+      );
+      if (run !== mus.run) return; // closed or turned off while it loaded
+      const t = c.currentTime + 0.05;
+      mus.dread = 0;
+      mus.still = null;
+      mus.out.gain.cancelScheduledValues(0);
+      mus.out.gain.setValueAtTime(0, t);
+      mus.layers = bufs.map((buf, i) => {
+        const src = c.createBufferSource(),
+          gain = c.createGain();
+        src.buffer = buf;
+        src.loop = true;
+        gain.gain.value = i ? 0 : 1;
+        src.connect(gain);
+        gain.connect(mus.low);
+        src.start(t);
+        return { src, gain };
+      });
+    } catch (e) {
+      if (run === mus.run) mus.on = false;
+    }
+  }
+  function musicStop() {
+    mus.run++;
+    const old = mus.layers;
+    mus.layers = [];
+    if (!old.length) return;
+    const t = mus.ctx.currentTime;
+    for (const l of old) {
+      l.gain.gain.cancelScheduledValues(t);
+      l.gain.gain.setTargetAtTime(0, t, 0.25);
+      l.src.stop(t + 1.2);
+    }
+  }
+  // 0–1: how close the nearest thing the lance knows of is to one of its knights
+  function dreadNow() {
+    if (!S || !running || S.phase !== 'play') return 0;
+    let d = Infinity;
+    const known = E.coldSpots(S).concat(S.ghosts);
+    for (const k of E.living(S)) for (const g of known) d = Math.min(d, Math.hypot(g.x - k.x, g.y - k.y));
+    return Math.max(0, Math.min(1, (MUSIC.FAR - d) / (MUSIC.FAR - MUSIC.NEAR)));
+  }
+  function musicTick(dt) {
+    if (!mus.layers.length) return;
+    const t = mus.ctx.currentTime;
+    if (mus.still !== paused) {
+      mus.still = paused;
+      mus.out.gain.setTargetAtTime(paused ? MUSIC.STILL_VOL : MUSIC.VOL, t, 0.3);
+      mus.low.frequency.setTargetAtTime(paused ? MUSIC.STILL_HZ : 20000, t, 0.15);
+    }
+    if (paused || !mus.layers[1]) return;
+    const goal = dreadNow();
+    mus.dread =
+      goal > mus.dread
+        ? Math.min(goal, mus.dread + dt / MUSIC.RISE)
+        : Math.max(goal, mus.dread - dt / MUSIC.FALL);
+    mus.layers[1].gain.gain.setTargetAtTime(mus.dread, t, 0.05);
+  }
+  // a browser that held it back gets another go at the next tap or key
+  ['pointerdown', 'keydown'].forEach(ev =>
+    window.addEventListener(
+      ev,
+      () => {
+        if (mus.on && mus.ctx && mus.ctx.state === 'suspended') mus.ctx.resume().catch(() => {});
+      },
+      true
+    )
+  );
+
   // ── The screen ──
   function build() {
     const d = document.createElement('div');
@@ -107,6 +222,7 @@
         </div>
         <div class="cc-top-btns">
           <button class="cc-btn cc-pause" id="cc-pause" title="Stop or start time (Space)">⏸</button>
+          <button class="cc-btn" id="cc-music" title="Music on or off">♪</button>
           <button class="cc-btn" id="cc-help-btn" title="How to play">?</button>
           <button class="cc-btn" id="cc-close" title="Back to the title screen">✕</button>
         </div>
@@ -128,6 +244,11 @@
     $('cc-close').onclick = close;
     $('cc-pause').onclick = togglePause;
     $('cc-help-btn').onclick = showHelp;
+    $('cc-music').onclick = () => {
+      prefs.music = prefs.music === false;
+      savePrefs();
+      musicSync();
+    };
     setupInput();
     new ResizeObserver(resize).observe($('cc-main'));
     window.addEventListener('keydown', onKey);
@@ -144,6 +265,7 @@
       try {
         Explore.titleMusic();
       } catch (e) {}
+    musicSync();
     if (PH())
       PH()
         .probe(ART_IDS)
@@ -167,6 +289,7 @@
     cancelAnimationFrame(raf);
     raf = 0;
     $('cc-screen').classList.remove('active');
+    musicSync();
     if (window.Explore && Explore.titleMusic)
       try {
         Explore.titleMusic();
@@ -612,6 +735,7 @@
       renderOrders();
     }
     if (performance.now() > toastT) $('cc-toast').classList.remove('show');
+    musicTick(dt);
     draw(dt);
   }
 

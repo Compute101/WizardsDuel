@@ -376,6 +376,8 @@ A broad woman gutting herring at a speed that makes you step back. "Thrush. Fish
 
 ## apothecaryTalk
 
+- ▸ `buy` Buy {item} ({price})
+- ✦ `quarle-wraps-the-in-paper` Quarle wraps the {item} in paper and writes the dose on it.
 - ▸ `not-today` Not today
 
 **Ebenezer Quarle** `a-thin-old-man-behind`

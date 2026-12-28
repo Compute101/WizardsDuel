@@ -249,6 +249,19 @@ _what the townsfolk with `lines` say, in turn (quest 'folk' keeps each one's cou
 
 - ▸ `ask-about-the-wood-to` {either}Ask about the wood to the west
 
+## herbStall
+
+_Mother Agathe's herbs for the Laboratory bench, by the bunch_
+
+- ▸ `buy-herbs-for-brewing` Buy herbs for brewing
+
+**Mother Agathe** `herbs-for-brewing-now`
+"Herbs for brewing? Now you're talking." She lays out three bunches on the cloth. "Feverfew, for a hot head: it goes in with fire and lightning spill. Mint, for a cool one: air and ice. Comfrey, knitbone: arcane and dark. {price} the bunch, and they keep."
+
+- ▸ `a-bunch-of-have` A bunch of {herb} ({price}, have {have})
+- ✦ `a-bunch-of` A bunch of {herb}.
+- ▸ `thats-all` That's all
+
 ## PLACES
 
 _asking the way: Wrenford's guides (FOLK guide:true). Each place: who or what the trail leads to (a person's role, or a fixed room's door), and how a local would put it._
@@ -521,7 +534,6 @@ A sharp man in a good coat that has seen too much mud, with a ledger, a strongbo
 
 - ▸ `sell-your-spill` Sell your spill ({n0} × {price} = {n02})
 - ✦ `orme-writes-it-in-the` +{g}. Orme writes it in the ledger without looking up.
-- ▸ `buy-a-potion` Buy a potion ({HM_POTION})
 - ✦ `a-potion-gilden-made-the` A potion, Gilden-made, the seal a gold coin stamped in wax.
 
 `a-remedy-in-a-squat`
@@ -748,26 +760,27 @@ Its rings turn on their own, very slowly
 "Two pieces of one kind, that's the recipe. You haven't got two of anything." {F} looks almost hurt. "Corvanthe's full of it."
 
 `which-spill-shall-we-brew`
-"Which spill shall we brew from?" {F} is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. The heart comes over in its own colour."
+"Which spill shall we brew from?" {F} is already lighting the burner. "Any kind makes a healing draught, but Water and Earth make a remedy: slow, it mends you over hours, not in a fight. And every kind has its own elixir, if you know the trick of it. The heart comes over in its own colour."
 
 - ▸ `not-now` Not now
+- ✦ `gives-you-two-bunches` {F} gives you two bunches each of feverfew, mint and comfrey.
+- ▸ `a-remedy` A remedy
+- ▸ `a-healing-draught` A healing draught
+- ▸ `a-healing-draught-needs` A healing draught (needs {herb}: Mother Agathe sells it)
+
+`a-healing-draught-wants`
+"A healing draught wants a bunch of {herb} weighed out with it, and you haven't any." {F} shrugs. "Mother Agathe sells it, by the Covered Market."
+
+- ▸ `back` Back
+
+`healing-or-the-elixir`
+"{Sp}! Healing, or the elixir?" {F} taps the card. "{elixir}: {text}"
 
 `a-muddle-easily-mended-its`
-"A muddle? Easily mended. It's still all there, only tangled." {F} stands it on a ward-plate. "Cast a dispel at it, a small one, and it'll come undone into the spill it was. Miss, and we try again. It's only time."
+"A muddle? Easily mended. It's still all there, only tangled." {F} reaches for a clean flask. "Dissolve it hot and crystallise the quintessence back out of it. Do it well and the spill comes out clean; botch it and it's a muddle still, and we try again. It's only time."
 
 - ▸ `unweave-the` Unweave the {itemName}{either}
 
-`the-cloudy-brew-shivers-untwists`
-The cloudy brew shivers, untwists, and settles in the bottom of the bottle as {LAB_BREW} clean pieces of {sp}. "There. Good as new, and nothing lost but the afternoon."
-
-- ▸ `to-the-bench` To the bench
-- ▸ `thank-you` Thank you
-
-`it-fizzles-the-muddle-sits`
-It fizzles. The muddle sits there looking smug. "Again!" says {F}.
-
-- ▸ `try-again` Try again
-- ▸ `later` Later
 - ▸ `brew-a-draught-at-the` Brew a draught at the bench ({LAB_BREW} spill of a kind)
 - ▸ `unweave-a-muddle` Unweave a muddle
 - ▸ `cast-at-the-dummy-of` Cast at the dummy ({did} of {PRAC_CASTS})
@@ -882,7 +895,6 @@ Unmade, neat as a seam. Lovely.
 
 - ▸ `sell-your-spill` Sell your spill ({n} × {SPILL_PRICE} = {n2})
 - ✦ `the-spill-vanishes-into-a` +{g}. The spill vanishes into a lead-lined box.
-- ▸ `buy-a-potion` Buy a potion ({MARKET_POTION})
 - ✦ `a-potion-sealed-with-the` A potion, sealed with the University crest.
 
 `a-lesser-remedy-slow-says`

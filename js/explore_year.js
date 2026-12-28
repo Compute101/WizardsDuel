@@ -38,8 +38,8 @@
     box: Money.s(10),
     coll: { purse: Money.s(30), potions: 2 },
     first: Money.s(20),
-    finals: { purse: Money.c(2) + Money.s(10), potions: 3 },
-    lectPotion: 1,
+    finals: { purse: Money.c(2) + Money.s(10), potions: 2 }, // fewer since dealers' shelves are limited
+    lectPotion: 1, // a lesser draught (docs/potions-design.md: rewards trimmed)
     brawl: Money.s(2), // a grateful student's coins
     gate: Money.s(15),
     echo: Money.s(8),
@@ -930,7 +930,8 @@
         y.lect[id] = true;
         const prize = fresh && right === qs.length && !y.ans[id];
         if (fresh) y.ans[id] = right;
-        if (prize) api.addPotions(REWARD.lectPotion);
+        if (prize)
+          api.addItem ? api.addItem('potionLesser', REWARD.lectPotion) : api.addPotions(REWARD.lectPotion);
         api.save();
         const next =
           id === 'wards'
