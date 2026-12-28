@@ -534,7 +534,6 @@ A sharp man in a good coat that has seen too much mud, with a ledger, a strongbo
 
 - ▸ `sell-your-spill` Sell your spill ({n0} × {price} = {n02})
 - ✦ `orme-writes-it-in-the` +{g}. Orme writes it in the ledger without looking up.
-- ▸ `buy-a-potion` Buy a potion ({HM_POTION})
 - ✦ `a-potion-gilden-made-the` A potion, Gilden-made, the seal a gold coin stamped in wax.
 
 `a-remedy-in-a-squat`
@@ -896,7 +895,6 @@ Unmade, neat as a seam. Lovely.
 
 - ▸ `sell-your-spill` Sell your spill ({n} × {SPILL_PRICE} = {n2})
 - ✦ `the-spill-vanishes-into-a` +{g}. The spill vanishes into a lead-lined box.
-- ▸ `buy-a-potion` Buy a potion ({MARKET_POTION})
 - ✦ `a-potion-sealed-with-the` A potion, sealed with the University crest.
 
 `a-lesser-remedy-slow-says`

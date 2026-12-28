@@ -514,6 +514,7 @@
   // ones still working, game minutes left ({fleet, shade, wake})
   let primed = [],
     elixirFx = {};
+  let stock = {}; // licensed dealers' shelves (saved): dealer → {day, left: {item: n}}
   const fxOn = k => elixirFx[k] > 0;
   function elixirTick(min) {
     Object.keys(elixirFx).forEach(k => {
@@ -4856,6 +4857,79 @@
     }
   });
 
+  // ── licensed dealers (docs/potions-design.md, "Buying"): each keeps a limited stock of each thing, all of
+  // it back on the shelf at dawn every few days. Greater anything is never sold. A dealer's first visit
+  // finds a full shelf; a thing added to a dealer later starts full too.
+  const DEALERS = {
+    coyle: { every: 3, stock: { potionLesser: 3, potion: 2, remedyLesser: 2 } }, // Widow Coyle, Wrenford
+    orme: { every: 4, stock: { potion: 2, remedy: 1 } }, // Master Orme, Hollowmere
+    quarle: {
+      every: 2, // Ebenezer Quarle, Gilden: more of everything, dearer
+      stock: {
+        potionLesser: 4,
+        potion: 3,
+        remedyLesser: 2,
+        remedy: 2,
+        manaDraught: 1,
+        frostTonic: 1,
+        emberTonic: 1,
+        fleetfoot: 2
+      }
+    }
+  };
+  // the shelf's day turns over at dawn (06:00), when the dealers restock
+  const dawnDay = () => Math.floor((gameMin() - 360) / 1440);
+  function shelfOf(id) {
+    const D = DEALERS[id],
+      today = dawnDay();
+    let s = stock[id];
+    if (!s || today >= s.day + D.every) s = stock[id] = { day: today, left: {} };
+    return s;
+  }
+  function stockLeft(id, item) {
+    const D = DEALERS[id];
+    if (!D || !(item in D.stock)) return Infinity;
+    const l = shelfOf(id).left[item];
+    return l == null ? D.stock[item] : l;
+  }
+  // when the shelf fills again, said as a shopkeeper would: tomorrow, the day after tomorrow, in three days
+  function restockWhen(id) {
+    const n = shelfOf(id).day + DEALERS[id].every - dawnDay();
+    return n <= 1
+      ? dlg('stock.tomorrow')
+      : n === 2
+        ? dlg('stock.the-day-after-tomorrow')
+        : dlg('stock.in-days', { n });
+  }
+  // a choice to buy one thing off a dealer's shelf (price in pennies; line, the toast on buying)
+  function shelfChoice(id, item, price, line) {
+    const left = stockLeft(id, item),
+      name = ITEMS[item] ? ITEMS[item].name : item,
+      an = /^[aeiou]/i.test(name) ? 'an' : 'a';
+    if (left < 1)
+      return {
+        label: dlg('stock.sold-out', { item: name, when: restockWhen(id) }),
+        disabled: true
+      };
+    return {
+      label: dlg('stock.buy', {
+        a: an,
+        item: name.toLowerCase(),
+        price: Money.say(price),
+        left: left === Infinity ? '' : dlg('stock.left', { n: left })
+      }),
+      disabled: purse < price,
+      fn: () => {
+        purse -= price;
+        if (left !== Infinity) shelfOf(id).left[item] = left - 1;
+        addItem(item);
+        renderSpill();
+        save();
+        toast(line || dlg('stock.wrapped', { A: an === 'an' ? 'An' : 'A', item: name.toLowerCase() }));
+      }
+    };
+  }
+
   // ── townsfolk (js/explore_folk.js): what they need to act on the world ──
   const Folk = window.ExploreFolk || null;
   const Year = window.ExploreYear || null; // the University Year's terms, lectures, exams, clubs and plot (js/explore_year.js)
@@ -5292,6 +5366,9 @@
       };
     },
     potionChoice: price => buyPotion(price), // price in pennies
+    // a licensed dealer's shelf: a choice to buy one item (sold out until the dealer restocks)
+    shelfChoice: (dealer, item, price, line) => shelfChoice(dealer, item, price, line),
+    stockLeft: (dealer, item) => stockLeft(dealer, item),
     // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
     dressingChoice: (each = DRESSING.price) =>
       isKid()
@@ -6131,7 +6208,20 @@
         );
         return true;
       }
-      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buyPotion(POTION_PRICE.shop)]);
+      // outside Corvanthe the one potion left is yours for what's fair, once: an honesty box keeps no stock
+      const st = rooms[MAP.id] || (rooms[MAP.id] = {});
+      if (st.shelf) {
+        showDialog(MAP.lore.shop[0], 'The box still reads "PAY WHAT IS FAIR". The shelf is bare now.', []);
+        return true;
+      }
+      const buy = buyPotion(POTION_PRICE.shop),
+        fn = buy.fn;
+      buy.fn = () => {
+        st.shelf = true;
+        fn();
+        save();
+      };
+      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buy]);
       return true;
     }
     if (o.lore === 'rest') {
@@ -6159,8 +6249,7 @@
             }
           }
         ];
-      if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
-      if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
+      // the inns sell no potions: only licensed dealers do (docs/potions-design.md, "Buying")
       if (MAP.type === 'safehouse') {
         // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
@@ -7639,6 +7728,7 @@
           cleared,
           clock: Math.round(clock),
           days,
+          stock,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
@@ -7707,6 +7797,7 @@
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
     days = s.days || 0;
+    stock = s.stock || {};
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     dressed = s.dressed || {};

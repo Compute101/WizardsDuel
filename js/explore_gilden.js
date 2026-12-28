@@ -1356,7 +1356,13 @@
   }
 
   // ── the apothecary: healing potions for sale (Gilden's only seller; Corvanthe has none at all) ──
-  const APOTHECARY_PRICE = 10; // shillings: dearer than Wrenford's Widow Coyle, it's Gilden
+  const APOTHECARY_PRICE = 15; // shillings a healing draught: dearer than Wrenford's Widow Coyle, it's Gilden
+  const APOTHECARY_HEALING = [
+    ['potionLesser', 8],
+    ['potion', APOTHECARY_PRICE],
+    ['remedyLesser', 10],
+    ['remedy', 17]
+  ];
   const APOTHECARY_ELIXIRS = [
     ['manaDraught', 14],
     ['frostTonic', 12],
@@ -1365,9 +1371,23 @@
   ];
   function apothecaryTalk(n, api) {
     const choices = [];
-    if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
+    // a licensed dealer: a bigger shelf than anyone's, every two days, and dearer (DEALERS.quarle in js/explore.js)
+    if (api.shelfChoice)
+      APOTHECARY_HEALING.forEach(([id, sh]) => choices.push(api.shelfChoice('quarle', id, Money.s(sh))));
+    else if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
     // and a few elixirs (docs/potions-design.md, "Elixirs"): the dear end of the shelf
-    if (api.itemName)
+    if (api.shelfChoice)
+      APOTHECARY_ELIXIRS.forEach(([id, sh]) =>
+        choices.push(
+          api.shelfChoice(
+            'quarle',
+            id,
+            Money.s(sh),
+            dlg('apothecaryTalk.quarle-wraps-the-in-paper', { item: api.itemName(id) })
+          )
+        )
+      );
+    else if (api.itemName)
       APOTHECARY_ELIXIRS.forEach(([id, sh]) => {
         const p = Money.s(sh);
         choices.push({

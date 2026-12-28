@@ -39,10 +39,18 @@
   const SHARD_SPILL = 6; // spill Fizzwick fuses into the quintessence shard topper                  // spill (any kind) the Laboratory takes to distil a potion
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
-  const MARKET_POTION = Money.s(8);
+  // the licensed dealers' prices; their shelves are limited and refill every few days (shelfChoice in
+  // js/explore.js, DEALERS there; docs/potions-design.md, "Buying")
+  const MARKET_LESSER = Money.s(6),
+    MARKET_POTION = Money.s(12);
   // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
-  const MARKET_REMEDY = Money.s(6), // Widow Coyle's Lesser remedy
-    HM_REMEDY = Money.s(11); // Master Orme's Remedy
+  const MARKET_REMEDY = Money.s(8), // Widow Coyle's Lesser remedy
+    HM_REMEDY = Money.s(14); // Master Orme's Remedy
+  // a dealer's shelf as choices: [item, price, toast]; the older buy choices if shelves aren't there
+  const shelf = (api, dealer, rows) =>
+    rows.map(([id, price, line]) =>
+      api.shelfChoice ? api.shelfChoice(dealer, id, price, line) : buyRemedy(api, id, price, line)
+    );
   const buyRemedy = (api, id, price, line) => ({
     label: dlg('buyRemedy.buy-a', { itemName: api.itemName(id).toLowerCase(), price: Money.say(price) }),
     disabled: api.purse() < price,
@@ -1077,7 +1085,7 @@
 
   // ── what they say ──
   const HM_SPILL_PRICE = Money.s(5),
-    HM_POTION = Money.s(9); // Hollowmere's factor pays better than Widow Coyle and charges more
+    HM_POTION = Money.s(13); // Hollowmere's factor pays better than Widow Coyle and charges more
   const HORSE_PRICE = Money.c(2),
     STABLE_FEE_SAY = 6; // pennies: STABLE_FEE in js/explore.js
   function talk(n, api) {
@@ -1184,17 +1192,10 @@
               api.toast(dlg('talk.hm_factor.orme-writes-it-in-the', { g: Money.say(g) }));
             }
           },
-          {
-            label: dlg('talk.hm_factor.buy-a-potion', { HM_POTION: Money.say(HM_POTION) }),
-            disabled: api.purse() < HM_POTION,
-            fn: () => {
-              api.addMoney(-HM_POTION);
-              api.addPotions(1);
-              api.save();
-              api.toast(dlg('talk.hm_factor.a-potion-gilden-made-the'));
-            }
-          },
-          buyRemedy(api, 'remedy', HM_REMEDY, dlg('talk.hm_factor.a-remedy-in-a-squat')),
+          ...shelf(api, 'orme', [
+            ['potion', HM_POTION, dlg('talk.hm_factor.a-potion-gilden-made-the')],
+            ['remedy', HM_REMEDY, dlg('talk.hm_factor.a-remedy-in-a-squat')]
+          ]),
           { label: dlg('talk.hm_factor.not-today') }
         ]);
         return;
@@ -2066,17 +2067,11 @@
               api.toast(dlg('talk.dealer.the-spill-vanishes-into-a', { g: Money.say(g) }));
             }
           },
-          {
-            label: dlg('talk.dealer.buy-a-potion', { MARKET_POTION: Money.say(MARKET_POTION) }),
-            disabled: api.purse() < MARKET_POTION,
-            fn: () => {
-              api.addMoney(-MARKET_POTION);
-              api.addPotions(1);
-              api.save();
-              api.toast(dlg('talk.dealer.a-potion-sealed-with-the'));
-            }
-          },
-          buyRemedy(api, 'remedyLesser', MARKET_REMEDY, dlg('talk.dealer.a-lesser-remedy-slow-says')),
+          ...shelf(api, 'coyle', [
+            ['potionLesser', MARKET_LESSER],
+            ['potion', MARKET_POTION, dlg('talk.dealer.a-potion-sealed-with-the')],
+            ['remedyLesser', MARKET_REMEDY, dlg('talk.dealer.a-lesser-remedy-slow-says')]
+          ]),
           { label: dlg('talk.dealer.look-at-her-curiosities-staff'), fn: () => topperShop(n, api, 'curios') },
           { label: dlg('talk.dealer.not-today') }
         ]);

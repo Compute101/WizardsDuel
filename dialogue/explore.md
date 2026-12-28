@@ -236,3 +236,15 @@ _drinking an elixir from the satchel_
 - ✦ `you-drink-the-wakefulness` You drink the Wakefulness. Your eyes snap open; the weariness drains away, for now.
 - ✦ `you-drink-the-fleetfoot` You drink the Fleetfoot. Your feet feel like they belong to someone in a hurry.
 - ✦ `you-drink-the-shade-elixir` You drink the Shade Elixir. The light seems to slide off you.
+
+## stock
+
+_a licensed dealer's shelf: limited stock, all back at dawn every few days (docs/potions-design.md, "Buying")_
+
+- ▸ `buy` Buy {a} {item} ({price}{left})
+- ↳ {left} `left` , {n} left
+- ▸ `sold-out` {item}: sold out (back {when})
+- ↳ {when} `tomorrow` tomorrow
+- ↳ {when} `the-day-after-tomorrow` the day after tomorrow
+- ↳ {when} `in-days` in {n} days
+- ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.
