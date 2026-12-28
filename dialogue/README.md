@@ -17,6 +17,7 @@ words here is a change to the game: no code to touch.
 | [gilden.md](gilden.md) | Gilden: the merchant houses, charters, the docks and the Vellacourt run | `js/explore_gilden.js` |
 | [elfhome.md](elfhome.md) | Elfhome: Sylvara and the leaders of the six elven houses | `js/explore_elfhome.js` |
 | [wood.md](wood.md) | Walking the Moriquende: the Seers, the hamlets’ elves, the Varg, what Sylvara says of what your year left, and Olwen’s Glass | `js/explore_wood.js` |
+| [briar.md](briar.md) | The Briar: Ysbail’s thorns in the Moriquende, their hearts, holding a front, what Seers and Sylvara say of them | `js/explore_briar.js` |
 | [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
 | [pit.md](pit.md) | The Red Wallow, the Xangar fighting pit: Tugg'rurr, Yuxx'pukk, Mother Lagg'virr, the Red Tusk and the pit-fighters | `js/explore_pit.js` |
 | [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |

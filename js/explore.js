@@ -2082,6 +2082,7 @@
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
       if (e && e.lb) o.lb = e.lb;
       if (e && e.float) o.float = e.float;
+      if (e && e.heart != null) o.heart = e.heart; // which of a hex's briar hearts
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -3795,6 +3796,24 @@
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
   const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
+  // ── Test → 🌿 The Briar: a kept year in song (maps/trial/briar.json) nine days after the Briar came, to walk ──
+  const BRIAR_SLOT = 'wd-briar-slot';
+  async function briarTrial() {
+    if (!Briar_) return;
+    if (!(quests.forest && quests.forest.canon) || !Briar_.stateOf(folkApi)) {
+      const c = await (await fetch('maps/trial/briar.json', NC)).json();
+      Object.assign((quests.forest = quests.forest || {}), { asked: true, canon: c });
+      if (!quests.forest.S) quests.forest.S = { over: 'song' }; // the year is done, whoever asks
+      if (!allies.some(a => a.key === 'sylvara'))
+        folkApi.addAlly({ key: 'sylvara', wizard: true, name: 'Sylvara' });
+      if (!allies.some(a => a.key === 'durin'))
+        folkApi.addAlly({ key: 'durin', wizard: true, name: 'Durin' });
+      Briar_.begin(folkApi);
+      Briar_.run(folkApi, 9 * 1440, false);
+    }
+    if (!inWood()) await enterMap('elfhome', 'centre');
+    Briar_.trial(folkApi);
+  }
   const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   const cutGo = {
     map: async id => {
@@ -5049,6 +5068,7 @@
     // the Year's own needs (js/explore_year.js)
     battle: o => battle(o),
     mapId: () => MAP && MAP.id,
+    at: () => [wiz.x, wiz.y],
     interior: () => !!(MAP && MAP.interior),
     clock: () => clock,
     night: () => darkness() > 0.5,
@@ -5607,7 +5627,12 @@
   // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
   // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
   // (placeFoes). Wrenford is safe: nobody else joins
-  function placeFoes(me, from) {
+  // (or `side`, 'w', 'ne', …: they come from that side of the map, as the Briar does)
+  const SIDE_STEP = { e: [5, 0], ne: [3, -4], nw: [-3, -4], w: [-5, 0], sw: [-3, 4], se: [3, 4] };
+  function placeFoes(me, from, side) {
+    const [dx, dy] = SIDE_STEP[side] || [0, 0],
+      out = side && FieldB.spotNear(me.tx + dx, me.ty + dy, 0, 3);
+    if (out) return { src: null, at: out };
     const src =
       from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
     if (src) return { src, at: tileOf(src.x, src.y) };
@@ -5624,7 +5649,7 @@
     al.forEach((a, i) =>
       units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
     );
-    const { src, at } = placeFoes(me, o.from);
+    const { src, at } = placeFoes(me, o.from, o.side);
     // a foe may carry its own `team` ('C', 'D'): sides that fight each other as readily as you (the Long Quay
     // brawl, js/explore_gilden.js). Each extra side steps out a few tiles away from the first
     const teams = [...new Set(foes.map(f => f.team || 'B'))];
@@ -7462,11 +7487,14 @@
   // the walkable Moriquende: a hex of the wood you kept (quests.forest.canon), 'wood:<q>,<r>', painted on its
   // terrain's preset (js/wood_map.js); who's there and its map: js/explore_wood.js
   const Wood = window.ExploreWood || null;
+  const Briar_ = window.ExploreBriar || null; // Ysbail's thorns, coming through it (js/explore_briar.js)
   runtimeMap('wood', async (id, rects) => {
     const c = (quests.forest || {}).canon,
       k = id.slice(5),
       p = c && window.WoodMap && window.WoodMap.presetOf(c, k);
-    return p ? window.WoodMap.build(c, k, await getMap(p.id), rects) : null;
+    return p
+      ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k)) // … and how far the Briar has come into it
+      : null;
   });
   const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
   async function getMap(id) {
@@ -7674,6 +7702,7 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
+        if (Briar_) Briar_.onMap(folkApi);
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
@@ -10213,6 +10242,8 @@
     if (near.npc) talkTo(near.npc);
     else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
       return; // hide and seek
+    else if (Briar_ && !isKid() && Briar_.inspect(near, folkApi))
+      return; // thorns
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -10399,6 +10430,7 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
+    if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -10804,7 +10836,12 @@
         list.push({ stroll: s, y: s.y });
     if (MAP.theatre && Lecture)
       for (const a of Lecture.props(MAP, !!scene, drawPiece)) list.push({ sc: a, y: a.y });
-    if (scene) for (const a of scene.actors()) list.push({ sc: a, y: a.y });
+    const fighting = []; // who's in a field battle, for what hides them
+    if (scene)
+      for (const a of scene.actors()) {
+        list.push({ sc: a, y: a.y });
+        if (a.at) fighting.push(a.at);
+      }
     list.sort((a, b) => a.y - b.y);
     for (const o of list) {
       if (o.sc) {
@@ -10841,8 +10878,12 @@
       }
       const s = sizeOf(o.kind, o.scale);
       // a tall piece in front of the wizard turns see-through
-      const hides =
-        o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
+      // (and in a field battle, one in front of anybody fighting)
+      const box = s.h > 90 && { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 },
+        hides =
+          box &&
+          ((o.y > wiz.y && overlap(wizBox, box)) ||
+            fighting.some(u => o.y > u.y && overlap({ x: u.x - 16, y: u.y - 60, w: 32, h: 60 }, box)));
       // something that floats (js/gilden_houses.js) bobs over its shadow
       const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
       if (lift) {
@@ -10851,7 +10892,7 @@
         ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
+      drawPiece(o.kind, o.x, o.y - lift, hides ? (fighting.length ? 0.22 : 0.5) : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
@@ -11286,7 +11327,8 @@
     'ruins49',
     'ruins36',
     'ruins50',
-    'ruins51'
+    'ruins51',
+    'briar' // the Briar's stand-ins (tools/make_briar_placeholders.py), until sheet 55
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -11419,6 +11461,15 @@
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
     }
+    if (opts.briar) {
+      // so does the Briar's trial
+      let k = null;
+      try {
+        k = localStorage.getItem(BRIAR_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -11530,6 +11581,12 @@
         localStorage.setItem(PIT_SLOT, saveKey);
       } catch (e) {}
       if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
+    }
+    if (opts.briar) {
+      try {
+        localStorage.setItem(BRIAR_SLOT, saveKey);
+      } catch (e) {}
+      await briarTrial();
     }
     // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
     // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
@@ -11691,6 +11748,8 @@
     if (flb) flb.addEventListener('click', () => open({ front: true }));
     const pitb = document.getElementById('btn-walk-pit');
     if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
+    const brb = document.getElementById('btn-briar');
+    if (brb) brb.addEventListener('click', () => open({ briar: true }));
     const cs = document.getElementById('btn-cutscenes');
     if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
@@ -11843,6 +11902,7 @@
       forgetMaps('delve');
     },
     // tests: walk the wood of a kept year (tools/forest_sim.js --canon)
+    _briar: () => ({ api: folkApi, B: Briar_, st: Briar_ && Briar_.stateOf(folkApi) }),
     _setWood: c => {
       (quests.forest = quests.forest || {}).canon = c;
       forgetMaps('wood');

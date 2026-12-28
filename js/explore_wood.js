@@ -11,6 +11,7 @@
   const dlg = Dialogue.book('wood'); // the words: dialogue/wood.md
   const W = () => window.WoodMap;
   const F = () => window.ForestEngine;
+  const B = () => window.ExploreBriar;
   const isWood = id => /^wood:/.test(String(id || ''));
   const keyOf = id => String(id).slice(5);
   const canonOf = api => (api.quest('forest') || {}).canon || null;
@@ -117,13 +118,18 @@
     sw: 'south-west',
     se: 'south-east'
   };
-  function nearby(canon, k) {
+  function nearby(canon, k, api) {
     const out = [];
     for (const s in W().SIDES) {
       const n = W().across(k, s),
         h = canon.hexes[n],
         way = WAYS[s];
       if (!h || n === W().HOME) continue;
+      const thorns = B() && B().seen(api, n, way); // the Briar, before anything else
+      if (thorns) {
+        out.unshift(thorns);
+        continue;
+      }
       const orcs = canon.orcs.find(b => b.k === n);
       if (orcs) out.push(dlg('seer.orcs', { way, who: orcs.name }));
       else if (canon.warrens.some(b => b.k === n)) out.push(dlg('seer.warren', { way }));
@@ -140,6 +146,7 @@
       k = keyOf(api.mapId());
     const say = (x, ch) => api.dialog(title(n), x, ch || []);
     if (!canon) return;
+    if (n.fled && B()) return say(B().fled(n));
     if (n.role === 'wood_seer' || n.role === 'wood_talon') {
       const list = fill(
         n.role === 'wood_seer' ? dlg.list('seer.greeting') : dlg.list('seer.greeting-talon'),
@@ -150,7 +157,7 @@
           said !== 'near' && {
             label: dlg('seer.ask-near'),
             fn: () => {
-              const near = nearby(canon, k);
+              const near = nearby(canon, k, api);
               say(
                 near.length ? dlg('seer.near', { near: near.join(' ') }) : dlg('seer.near-nothing'),
                 choices('near')
@@ -482,6 +489,8 @@
           g.fillStyle = 'rgba(12,16,24,0.42)'; // country you haven't walked yet
           g.fill();
         }
+        const thorns = B() ? B().stageAt(api, k) : 0;
+        if (thorns) B().drawHex(g, x, y, s, thorns);
         g.restore();
         if (W().onRoad(k)) {
           const [x2, y2] = at(W().across(k, 'w'));
@@ -518,7 +527,7 @@
           : (q.walked || {})[sel] || sel === W().HOME
             ? ''
             : ' ' + dlg('map.unwalked');
-      note.textContent = W().fullName(c, sel) + '.' + line;
+      note.textContent = W().fullName(c, sel) + '.' + line + (B() ? B().mapNote(api, sel) : '');
     };
     cv.onclick = e => {
       const r = cv.getBoundingClientRect();
