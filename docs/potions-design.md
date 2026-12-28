@@ -29,6 +29,7 @@ The user's rules for rest and where healing comes from:
   companion, drunk from in a fight (see "The inventory screen").
 - **Brewing at the Laboratory bench** is built (see "As built: the bench" under section 3).
 - **Remedies** are built (see "As built: remedies" under section 1).
+- **Limited stock at the licensed dealers** is built (see "As built: the dealers' shelves" under section 2).
 
 ---
 
@@ -157,6 +158,32 @@ refilled at dawn on its day by the day counter). What they stock says who they a
 - Out of stock: "Come back Thursday" (the dealer says which day it refills).
 - Rewards shrink: the Year gives about 6 instead of 15 (the Tutor's 2 become 1 Draught and 1 Lesser Remedy,
   lectures give a herb or a Lesser Draught, Finals give a Greater Remedy).
+
+### As built: the dealers' shelves (December 2026)
+
+- **Three licensed dealers** keep a shelf (`DEALERS` in `js/explore.js`), each item's stock full again at dawn
+  (06:00) every few days, counted on the game's own day counter (`days` / `gameMin`, `dawnDay`); the shelves are
+  saved as `stock` (dealer → `{day, left}`); a dealer's first visit finds a full shelf, and a thing added to a
+  dealer later starts full.
+
+| Dealer | Every | Shelf | Price (shillings) |
+|---|---|---|---|
+| Widow Coyle, Wrenford (`coyle`) | 3 days | Lesser draught 3, Healing draught 2, Lesser remedy 2 | 6 / 12 / 8 |
+| Master Orme, Hollowmere (`orme`) | 4 days | Healing draught 2, Remedy 1 | 13 / 14 |
+| Ebenezer Quarle, Gilden (`quarle`) | 2 days | Lesser draught 4, Healing draught 3, Lesser remedy 2, Remedy 2; Mana Draught, Frost Tonic, Ember Tonic 1 each, Fleetfoot 2 | 8 / 15 / 10 / 17; 14 / 12 / 15 / 9 |
+
+- **In talk:** `folkApi.shelfChoice(dealer, item, price, toast)` makes the buy button: "Buy a lesser draught
+  (6 shillings, 3 left)", or greyed out "Healing draught: sold out (back the day after tomorrow)" (`restockWhen`:
+  tomorrow / the day after tomorrow / in n days; the game has no weekdays). `folkApi.stockLeft` reads a shelf.
+  Words in `dialogue/explore.md`, `## stock`.
+- **Stopped selling:** the Wren's Nest and the wayside inns' keepers (beds and dressings only), and the road
+  pedlar sells his one Lesser draught at a mark-up (10 shillings) instead of draughts. A shop's honesty box
+  outside Corvanthe sells its one potion once (`rooms[id].shelf`, as Corvanthe's is a one-off find). Gilden's
+  smugglers' wardrobe already had its own small stock. Mother Agathe's tonic and herbs are unchanged.
+- **Prices up:** a healing draught was 8 shillings at Coyle, 9 at Orme, 10 at Quarle.
+- **Rewards trimmed (lightly):** a lecture's prize is a Lesser draught, Finals give 2 draughts, not 3. The other
+  Year rewards (Matriculation, Collections, the trip, the Undercroft, the finale) are as they were.
+- **Not built:** Marda's shelf (Corvanthe sells no healing, the user's later rule), antidotes (with poisons).
 
 ## 3. Brewing your own
 

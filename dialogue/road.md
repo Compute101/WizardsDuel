@@ -135,10 +135,10 @@ _playing out what happened ctx as for roll, plus aName / bName (the road's ends)
 - ▸ `walk-on` Walk on
 
 `a-pedlar-with-a-donkey`
-A pedlar with a donkey and a tray of everything: laces, ribbons, a saint's finger bone (not a saint's), and a row of little stoppered bottles. "Healing draughts, brewed in Wrenford, licensed and everything. {potion}."
+A pedlar with a donkey and a tray of everything: laces, ribbons, a saint's finger bone (not a saint's), and one little stoppered bottle. "Lesser draught, brewed in Wrenford, licensed and everything. Last one. {potion}."
 
-- ▸ `buy-a-potion` Buy a potion ({potion})
-- ✦ `a-healing-draught-for-the` A healing draught, for the road.
+- ▸ `buy-a-potion` Buy the lesser draught ({potion})
+- ✦ `a-healing-draught-for-the` A lesser draught, for the road. It smells about right.
 
 **A Wayside Shrine** `a-little-stone-shrine-by`
 A little stone shrine by a spring, older than the road: a carved hand, palm up, worn smooth by travellers touching it for luck. The water is very cold and very clear.

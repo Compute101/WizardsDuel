@@ -16,8 +16,8 @@ The walkable Delve and the walkable wood are built ("As built"); the quests them
 The user's order (December 2026), one at a time, each finished before the next:
 
 1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Jobs 1–2 built (see "As built").
-2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). The living wood is built (see
-   "As built"); the Briar and the quest itself are next.
+2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). The living wood and the Briar are
+   built (see "As built"); the quest itself is next.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
 Progress is ticked off on the GitHub tracking issue, [#384](https://github.com/Compute101/WizardsDuel/issues/384); the details stay here.
@@ -440,6 +440,39 @@ blocks. A doorway walked north–south is the arch with its opening cut out (`CU
 one walked east–west has the leaf folded back against its north wall (`dvDoorSide`, `dvDoorWoodSide`, cut from the
 same door with `KEEP`). Sleepers lie along the bed they're in (`bedKind`). `tools/qa/delve.js` on three sim holds
 and a made-up five-layer one using all 50 pieces: no errors, every exit and floor tile reachable, everyone to bed.
+
+### As built: the Briar
+
+🧪 Test → 🌿 The Briar (`Explore.open({briar:true})`, its own save slot): a kept year (`maps/trial/briar.json`) nine
+days after the Briar came, with Sylvara and Durin, and a menu: a hex at each stage, three more days, Ysbail.
+
+- **The clock** (`js/briar.js`, pure; state `quests.sylvara.briar`): a hex the briar touches goes up a stage every three
+  game days, only while you're in the Moriquende or Elfhome. The breach is in the middle of the western rim and widens a
+  hex each way every six days. By day 21 about ten hexes are touched, by day 36 about 23, and it reaches the hexes round
+  Elfhome about day 42–57, where it stops at stage 2. Elfhome itself is never taken.
+- **On the map** (`overgrow()` in `js/wood_map.js`): stage 1 a quarter of the way in, 2 half with walls across the paths,
+  3 all of it but the paths. Soured ground, canes, dying trees, thornlings on the paths (a hulk from stage 2). A hex at
+  stage 2 is empty of its own people; those with a name (Seers, hamlet elves, the Varg) are in the next hex east and say
+  what happened. Between two held hexes the way is grown shut, unless it's the way home of either.
+- **Never walled in:** a hex thins its own thorns if they'd shut off a way out, a heart or a person.
+  `node tools/qa/wood.js --briar <canon>` walks every hex at every stage over ten weeks (about 1,000 for three years).
+- **Hearts:** one at stage 1, two at stage 2, none at 3 (so a held hex has to be won back from the hex beside it, or
+  waited for: the quest's business). 🔥 Burn it (Fire) or ✂ Unravel it (a dispel), the real minigame; a miss brings three
+  thornlings. All of a hex's hearts dead, it goes back a stage. Burning leaves the briar's side of the hex ash for good
+  and costs one regard with Sylvara, once.
+- **Holding a front** (🛡 on any thorns at stage 1 or 2): two waves at stage 1, three at stage 2, out of the briar's side,
+  with a breath between to fall back. AI-played, a graduate with Sylvara and Durin: stage 1 won 4 of 4, stage 2 2 of 3.
+- **Creatures** (`BRIAR_RULES` in `js/game.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
+  Harrow's fighters). Thornlings move 4 tiles, hulks 2 (`move` in `fighters.json`); a hulk's blow roots 60% of the time,
+  never two rounds running.
+- **Ysbail** (`YSBAIL` in `js/explore_briar.js`): Strangleroot holds two who stand together, thornlings rise as her
+  minions, her briar ward grows 5 a round up to 15 unless fire or a dispel found her that round. She fights with a hulk
+  and two thornlings (`COURT`): alone she was no threat and fights ran to the round limit. With them a party of three
+  played by the AI lost both finished trials (21 and 36 rounds); her numbers get settled on the heart map, with allies.
+- In any field battle, whatever stands in front of a fighter now turns see-through, not only what's in front of you.
+- `node tools/qa/briar.js [walk|heart|front|queen]`, `sim <1|2|3> <fights>`.
+
+**Still to do with the quest:** winning back a held hex, rallied allies, what stays scarred at each ending.
 
 ## Decided (the user's answers, December 2026)
 

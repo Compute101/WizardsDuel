@@ -514,6 +514,7 @@
   // ones still working, game minutes left ({fleet, shade, wake})
   let primed = [],
     elixirFx = {};
+  let stock = {}; // licensed dealers' shelves (saved): dealer → {day, left: {item: n}}
   const fxOn = k => elixirFx[k] > 0;
   function elixirTick(min) {
     Object.keys(elixirFx).forEach(k => {
@@ -2081,6 +2082,7 @@
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
       if (e && e.lb) o.lb = e.lb;
       if (e && e.float) o.float = e.float;
+      if (e && e.heart != null) o.heart = e.heart; // which of a hex's briar hearts
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -3794,6 +3796,24 @@
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
   const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
+  // ── Test → 🌿 The Briar: a kept year in song (maps/trial/briar.json) nine days after the Briar came, to walk ──
+  const BRIAR_SLOT = 'wd-briar-slot';
+  async function briarTrial() {
+    if (!Briar_) return;
+    if (!(quests.forest && quests.forest.canon) || !Briar_.stateOf(folkApi)) {
+      const c = await (await fetch('maps/trial/briar.json', NC)).json();
+      Object.assign((quests.forest = quests.forest || {}), { asked: true, canon: c });
+      if (!quests.forest.S) quests.forest.S = { over: 'song' }; // the year is done, whoever asks
+      if (!allies.some(a => a.key === 'sylvara'))
+        folkApi.addAlly({ key: 'sylvara', wizard: true, name: 'Sylvara' });
+      if (!allies.some(a => a.key === 'durin'))
+        folkApi.addAlly({ key: 'durin', wizard: true, name: 'Durin' });
+      Briar_.begin(folkApi);
+      Briar_.run(folkApi, 9 * 1440, false);
+    }
+    if (!inWood()) await enterMap('elfhome', 'centre');
+    Briar_.trial(folkApi);
+  }
   const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   const cutGo = {
     map: async id => {
@@ -4856,6 +4876,79 @@
     }
   });
 
+  // ── licensed dealers (docs/potions-design.md, "Buying"): each keeps a limited stock of each thing, all of
+  // it back on the shelf at dawn every few days. Greater anything is never sold. A dealer's first visit
+  // finds a full shelf; a thing added to a dealer later starts full too.
+  const DEALERS = {
+    coyle: { every: 3, stock: { potionLesser: 3, potion: 2, remedyLesser: 2 } }, // Widow Coyle, Wrenford
+    orme: { every: 4, stock: { potion: 2, remedy: 1 } }, // Master Orme, Hollowmere
+    quarle: {
+      every: 2, // Ebenezer Quarle, Gilden: more of everything, dearer
+      stock: {
+        potionLesser: 4,
+        potion: 3,
+        remedyLesser: 2,
+        remedy: 2,
+        manaDraught: 1,
+        frostTonic: 1,
+        emberTonic: 1,
+        fleetfoot: 2
+      }
+    }
+  };
+  // the shelf's day turns over at dawn (06:00), when the dealers restock
+  const dawnDay = () => Math.floor((gameMin() - 360) / 1440);
+  function shelfOf(id) {
+    const D = DEALERS[id],
+      today = dawnDay();
+    let s = stock[id];
+    if (!s || today >= s.day + D.every) s = stock[id] = { day: today, left: {} };
+    return s;
+  }
+  function stockLeft(id, item) {
+    const D = DEALERS[id];
+    if (!D || !(item in D.stock)) return Infinity;
+    const l = shelfOf(id).left[item];
+    return l == null ? D.stock[item] : l;
+  }
+  // when the shelf fills again, said as a shopkeeper would: tomorrow, the day after tomorrow, in three days
+  function restockWhen(id) {
+    const n = shelfOf(id).day + DEALERS[id].every - dawnDay();
+    return n <= 1
+      ? dlg('stock.tomorrow')
+      : n === 2
+        ? dlg('stock.the-day-after-tomorrow')
+        : dlg('stock.in-days', { n });
+  }
+  // a choice to buy one thing off a dealer's shelf (price in pennies; line, the toast on buying)
+  function shelfChoice(id, item, price, line) {
+    const left = stockLeft(id, item),
+      name = ITEMS[item] ? ITEMS[item].name : item,
+      an = /^[aeiou]/i.test(name) ? 'an' : 'a';
+    if (left < 1)
+      return {
+        label: dlg('stock.sold-out', { item: name, when: restockWhen(id) }),
+        disabled: true
+      };
+    return {
+      label: dlg('stock.buy', {
+        a: an,
+        item: name.toLowerCase(),
+        price: Money.say(price),
+        left: left === Infinity ? '' : dlg('stock.left', { n: left })
+      }),
+      disabled: purse < price,
+      fn: () => {
+        purse -= price;
+        if (left !== Infinity) shelfOf(id).left[item] = left - 1;
+        addItem(item);
+        renderSpill();
+        save();
+        toast(line || dlg('stock.wrapped', { A: an === 'an' ? 'An' : 'A', item: name.toLowerCase() }));
+      }
+    };
+  }
+
   // ── townsfolk (js/explore_folk.js): what they need to act on the world ──
   const Folk = window.ExploreFolk || null;
   const Year = window.ExploreYear || null; // the University Year's terms, lectures, exams, clubs and plot (js/explore_year.js)
@@ -4975,6 +5068,7 @@
     // the Year's own needs (js/explore_year.js)
     battle: o => battle(o),
     mapId: () => MAP && MAP.id,
+    at: () => [wiz.x, wiz.y],
     interior: () => !!(MAP && MAP.interior),
     clock: () => clock,
     night: () => darkness() > 0.5,
@@ -5292,6 +5386,9 @@
       };
     },
     potionChoice: price => buyPotion(price), // price in pennies
+    // a licensed dealer's shelf: a choice to buy one item (sold out until the dealer restocks)
+    shelfChoice: (dealer, item, price, line) => shelfChoice(dealer, item, price, line),
+    stockLeft: (dealer, item) => stockLeft(dealer, item),
     // field dressings for a companion's guards, in threes (null when nobody in the party has guards)
     dressingChoice: (each = DRESSING.price) =>
       isKid()
@@ -5530,7 +5627,12 @@
   // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
   // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
   // (placeFoes). Wrenford is safe: nobody else joins
-  function placeFoes(me, from) {
+  // (or `side`, 'w', 'ne', …: they come from that side of the map, as the Briar does)
+  const SIDE_STEP = { e: [5, 0], ne: [3, -4], nw: [-3, -4], w: [-5, 0], sw: [-3, 4], se: [3, 4] };
+  function placeFoes(me, from, side) {
+    const [dx, dy] = SIDE_STEP[side] || [0, 0],
+      out = side && FieldB.spotNear(me.tx + dx, me.ty + dy, 0, 3);
+    if (out) return { src: null, at: out };
     const src =
       from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
     if (src) return { src, at: tileOf(src.x, src.y) };
@@ -5547,7 +5649,7 @@
     al.forEach((a, i) =>
       units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
     );
-    const { src, at } = placeFoes(me, o.from);
+    const { src, at } = placeFoes(me, o.from, o.side);
     // a foe may carry its own `team` ('C', 'D'): sides that fight each other as readily as you (the Long Quay
     // brawl, js/explore_gilden.js). Each extra side steps out a few tiles away from the first
     const teams = [...new Set(foes.map(f => f.team || 'B'))];
@@ -6131,7 +6233,20 @@
         );
         return true;
       }
-      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buyPotion(POTION_PRICE.shop)]);
+      // outside Corvanthe the one potion left is yours for what's fair, once: an honesty box keeps no stock
+      const st = rooms[MAP.id] || (rooms[MAP.id] = {});
+      if (st.shelf) {
+        showDialog(MAP.lore.shop[0], 'The box still reads "PAY WHAT IS FAIR". The shelf is bare now.', []);
+        return true;
+      }
+      const buy = buyPotion(POTION_PRICE.shop),
+        fn = buy.fn;
+      buy.fn = () => {
+        st.shelf = true;
+        fn();
+        save();
+      };
+      showDialog(MAP.lore.shop[0], MAP.lore.shop[1], [buy]);
       return true;
     }
     if (o.lore === 'rest') {
@@ -6159,8 +6274,7 @@
             }
           }
         ];
-      if (MAP.type === 'wrenInn') ch.push(buyPotion(POTION_PRICE.shop));
-      if (MAP.type === 'wayInn') ch.push(buyPotion(POTION_PRICE.wayInn));
+      // the inns sell no potions: only licensed dealers do (docs/potions-design.md, "Buying")
       if (MAP.type === 'safehouse') {
         // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
@@ -7373,11 +7487,14 @@
   // the walkable Moriquende: a hex of the wood you kept (quests.forest.canon), 'wood:<q>,<r>', painted on its
   // terrain's preset (js/wood_map.js); who's there and its map: js/explore_wood.js
   const Wood = window.ExploreWood || null;
+  const Briar_ = window.ExploreBriar || null; // Ysbail's thorns, coming through it (js/explore_briar.js)
   runtimeMap('wood', async (id, rects) => {
     const c = (quests.forest || {}).canon,
       k = id.slice(5),
       p = c && window.WoodMap && window.WoodMap.presetOf(c, k);
-    return p ? window.WoodMap.build(c, k, await getMap(p.id), rects) : null;
+    return p
+      ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k)) // … and how far the Briar has come into it
+      : null;
   });
   const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
   async function getMap(id) {
@@ -7585,6 +7702,7 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
+        if (Briar_) Briar_.onMap(folkApi);
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
@@ -7639,6 +7757,7 @@
           cleared,
           clock: Math.round(clock),
           days,
+          stock,
           awake: Math.round(awake),
           road: roadAt,
           trip: trip || undefined,
@@ -7707,6 +7826,7 @@
     cleared = s.cleared || {};
     clock = s.clock != null ? s.clock : 9 * 60;
     days = s.days || 0;
+    stock = s.stock || {};
     lightMode = s.lightMode || 'auto';
     vit = s.vit || {};
     dressed = s.dressed || {};
@@ -10122,6 +10242,8 @@
     if (near.npc) talkTo(near.npc);
     else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
       return; // hide and seek
+    else if (Briar_ && !isKid() && Briar_.inspect(near, folkApi))
+      return; // thorns
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -10308,6 +10430,7 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
+    if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -10713,7 +10836,12 @@
         list.push({ stroll: s, y: s.y });
     if (MAP.theatre && Lecture)
       for (const a of Lecture.props(MAP, !!scene, drawPiece)) list.push({ sc: a, y: a.y });
-    if (scene) for (const a of scene.actors()) list.push({ sc: a, y: a.y });
+    const fighting = []; // who's in a field battle, for what hides them
+    if (scene)
+      for (const a of scene.actors()) {
+        list.push({ sc: a, y: a.y });
+        if (a.at) fighting.push(a.at);
+      }
     list.sort((a, b) => a.y - b.y);
     for (const o of list) {
       if (o.sc) {
@@ -10750,8 +10878,12 @@
       }
       const s = sizeOf(o.kind, o.scale);
       // a tall piece in front of the wizard turns see-through
-      const hides =
-        o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
+      // (and in a field battle, one in front of anybody fighting)
+      const box = s.h > 90 && { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 },
+        hides =
+          box &&
+          ((o.y > wiz.y && overlap(wizBox, box)) ||
+            fighting.some(u => o.y > u.y && overlap({ x: u.x - 16, y: u.y - 60, w: 32, h: 60 }, box)));
       // something that floats (js/gilden_houses.js) bobs over its shadow
       const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
       if (lift) {
@@ -10760,7 +10892,7 @@
         ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
+      drawPiece(o.kind, o.x, o.y - lift, hides ? (fighting.length ? 0.22 : 0.5) : undefined, o.scale);
     }
     drawClashes(t);
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
@@ -11195,7 +11327,8 @@
     'ruins49',
     'ruins36',
     'ruins50',
-    'ruins51'
+    'ruins51',
+    'briar' // the Briar's stand-ins (tools/make_briar_placeholders.py), until sheet 55
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -11328,6 +11461,15 @@
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
     }
+    if (opts.briar) {
+      // so does the Briar's trial
+      let k = null;
+      try {
+        k = localStorage.getItem(BRIAR_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -11439,6 +11581,12 @@
         localStorage.setItem(PIT_SLOT, saveKey);
       } catch (e) {}
       if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
+    }
+    if (opts.briar) {
+      try {
+        localStorage.setItem(BRIAR_SLOT, saveKey);
+      } catch (e) {}
+      await briarTrial();
     }
     // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
     // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
@@ -11600,6 +11748,8 @@
     if (flb) flb.addEventListener('click', () => open({ front: true }));
     const pitb = document.getElementById('btn-walk-pit');
     if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
+    const brb = document.getElementById('btn-briar');
+    if (brb) brb.addEventListener('click', () => open({ briar: true }));
     const cs = document.getElementById('btn-cutscenes');
     if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
@@ -11752,6 +11902,7 @@
       forgetMaps('delve');
     },
     // tests: walk the wood of a kept year (tools/forest_sim.js --canon)
+    _briar: () => ({ api: folkApi, B: Briar_, st: Briar_ && Briar_.stateOf(folkApi) }),
     _setWood: c => {
       (quests.forest = quests.forest || {}).canon = c;
       forgetMaps('wood');

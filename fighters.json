@@ -667,6 +667,7 @@
     "arena": "forest"
   },
   "orc": {
+    "axe": true,
     "name": "ORC",
     "title": "Nomad of the East",
     "fighter": true,
@@ -689,6 +690,7 @@
     "arena": "forest"
   },
   "orc_bigun": {
+    "axe": true,
     "name": "ORC BRUTE",
     "title": "Chief of the Band",
     "fighter": true,
@@ -711,6 +713,7 @@
     "arena": "forest"
   },
   "orc_warboss": {
+    "axe": true,
     "name": "WARCHIEF",
     "title": "Leader of the Warhost",
     "fighter": true,
@@ -1441,5 +1444,55 @@
     "desc": "Champion of the Xangar pit, in trophy armour from every champion he has beaten, a notched great cleaver-axe on his shoulder. Brute: his Grapple lands in full, guard or no guard.",
     "spells": [],
     "face": "portraits/small/xg_champion.jpg"
+  },
+  "thornling": {
+    "name": "THORNLING",
+    "title": "A thing of the Briar",
+    "fighter": true,
+    "explore": true,
+    "trait": "swarm",
+    "kin": "briar",
+    "move": 4,
+    "sprite": "sprites/briar/thornling.png",
+    "face": "portraits/small/thornling.jpg",
+    "spriteHeight": 0.66,
+    "col": "#a8787a",
+    "hp": 12,
+    "phys": {
+      "atk": 3
+    },
+    "spells": [],
+    "taunts": [
+      "*creaks*",
+      "*a sound like twigs being counted*",
+      "…tidy… tidy…"
+    ],
+    "desc": "A goblin's worth of thorns, walking. Quick on its feet, and stronger for every other thornling still standing beside it. Fire takes to it.",
+    "arena": "forest"
+  },
+  "briar_hulk": {
+    "name": "BRIAR-HULK",
+    "title": "A great thing of the Briar",
+    "fighter": true,
+    "explore": true,
+    "trait": "briar",
+    "kin": "briar",
+    "move": 2,
+    "sprite": "sprites/briar/briar_hulk.png",
+    "face": "portraits/small/briar_hulk.jpg",
+    "spriteHeight": 1.2,
+    "col": "#8a5a5e",
+    "hp": 44,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "*roots tear loose, one after another*",
+      "*something inside it groans like an old gate*",
+      "…keep… still…"
+    ],
+    "desc": "Slow, and as big as a hayrick. Root and Thorn: its blows can hold you where you stand. Fire takes to it, and it fears an orc's axe and no other blade.",
+    "arena": "forest"
   }
 }

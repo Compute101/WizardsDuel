@@ -351,7 +351,7 @@ A little old man in a flat cap sits at a felt-covered table, a cup in the middle
 
 ## lecture
 
-_a lecture: the lecturer's piece, then two questions (a potion for both right, the first time)_
+_a lecture: the lecturer's piece, then two questions (a lesser draught for both right, the first time)_
 
 - ▸ `take-notes` Take notes
 
@@ -371,7 +371,7 @@ Learn its glyphs in the Library, if you haven't, then Fizzwick will see your fir
 - ↳ {either} `of-read-your-notes` "{right} of {qs_length}. Read your notes."
 - ✦ `lecture-heard` Lecture heard:
 - ✦ `heard-again` Heard again:
-- ✦ `1-potion-for-answering-well` · +1 potion for answering well
+- ✦ `1-potion-for-answering-well` · +1 lesser draught for answering well
 
 **The lecture list** `now-then-you`
 "Now then. You, {me}."
