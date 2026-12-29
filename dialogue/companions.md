@@ -431,6 +431,43 @@ When I go back under the trees, I will miss the stone. A little. Do not tell Olw
 **Durin** `deal`
 Deal.
 
+### durin-sylvara-6
+
+**Sylvara** `your-book`
+Your book of grudges. Does it have a page for kindnesses?
+
+**Durin** `debts`
+Same page. They’re both debts.
+
+**Sylvara** `i-owe`
+Then I owe someone a cloak. He lent it to me in the rain and I never gave it back.
+
+**Durin** `how-long`
+How long ago?
+
+**Sylvara** `years`
+Two hundred years.
+
+**Durin** `interest`
+…You’d better sit down. I’ll have to do this on both hands.
+
+### durin-sylvara-7
+
+**Durin** `leaf`
+There’s something growing out of my helmet.
+
+**Sylvara** `it-is-oak`
+It is an oak. I dropped it. In the fight. I am sorry.
+
+**Durin** `take-it-out`
+Well, take it out.
+
+**Sylvara** `it-likes-you`
+It has two leaves, Durin. It likes you.
+
+**Durin** `one-day`
+…One day. Then it goes in a pot.
+
 ### partner-sylvara-1
 
 **Wil / Nell** `is-it-true-elves-dont`
