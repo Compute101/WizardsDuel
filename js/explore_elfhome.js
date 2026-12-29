@@ -218,6 +218,11 @@
   }
 
   function talk(n, api) {
+    // Sylvara's quest (js/explore_sylvara.js) gets the first word
+    if (window.SylvaraQuest && SylvaraQuest.elfhome(n, api, () => baseTalk(n, api))) return;
+    baseTalk(n, api);
+  }
+  function baseTalk(n, api) {
     const P = PEOPLE[n.role],
       S = yearOf(api),
       F = FE(),

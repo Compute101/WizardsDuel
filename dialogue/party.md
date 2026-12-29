@@ -383,6 +383,15 @@ Sold to the highest bidder. I hope the house you chose is worth what it knows.
 
 ### durin
 
+**Durin** `syl_unbinding`
+You dug her out. I'd have said it couldn't be done without bringing the roof down. I've been wrong about roofs before, but not often.
+
+**Durin** `syl_burnt`
+Fire's honest work. You don't thank it and it doesn't ask you to. Leave her be a while, the elf. She'll not want to hear it from a dwarf.
+
+**Durin** `syl_bound`
+A shared wall. That's what you've built. Four families either side of it and all of them complaining. It'll stand for ever.
+
 **Durin** `crew`
 Saw you break that crew. Clean work. Bit of a mess at the end, but clean.
 
@@ -408,6 +417,15 @@ Every word, on the Exchange floor. My grandmother would have liked you. She like
 One house knows everything now. I’d not want to be the other two. Or you.
 
 ### thessaly
+
+**Thessaly** `syl_unbinding`
+Three hundred years of keeping house alone, and what she wanted was company. Don't look at me like that, darling. I'm only remarking on it.
+
+**Thessaly** `syl_burnt`
+Quick, final and nobody left to argue the bill. I'd have done the same. I notice that hasn't cheered you up.
+
+**Thessaly** `syl_bound`
+A treaty with a paw-print on it. And every party to it quite sure they were robbed. That's how you know it's a good one, darling.
 
 **Thessaly** `graduate`
 A graduate! The houses will want to hire you now. Let them. A wizard in their pay is a wizard in their counting-rooms, and you, {name}, tell me everything.
@@ -443,6 +461,15 @@ You know what you did. So do I. Ask me again in a year whether it was right.
 Vellacourt under another house’s mark. A good price. I’ll learn to like it.
 
 ### partner
+
+**Wil / Nell** `syl_unbinding`
+She asked me what I was studying. Ysbail. Then she told me to sit up straight. I sat up straight, {name}. I think I'd have done it for an hour.
+
+**Wil / Nell** `syl_burnt`
+I keep smelling smoke on my coat. I know why. I do know why. I just thought there'd be somebody to get out.
+
+**Wil / Nell** `syl_bound`
+So there's a goblin on the committee. An actual goblin, with a chair. I'd give a term's marks to see the minutes.
 
 **Wil / Nell** `graduate`
 We did it! Well, you did it. I mostly turned up. But we did it. Drinks are on you, you’re the clever one.

@@ -238,5 +238,17 @@
    0.1748
   ],
   "wood": "neck"
+ },
+ {
+  "id": "galewood",
+  "name": "Slice of Galewood",
+  "src": "sprites/hero/toppers/galewood.png",
+  "w": 390,
+  "h": 612,
+  "neck": [
+   0.4987,
+   0.1692
+  ],
+  "wood": "neck"
  }
 ]

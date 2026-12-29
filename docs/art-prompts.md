@@ -1621,6 +1621,83 @@ no text, no shadow on the ground. No green anywhere on the figure except a dark,
 clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1s. Galewood and Briar (Sylvara's quest)
+
+Four people and one staff topper for `js/explore_sylvara.js` (ids in `js/placeholders.js`). People go to
+`sprites/folk/source/<id>.png`; Claude cuts them with `python3 tools/cut_townsfolk.py <id>` (adding a face box to its
+`FACES`) into `sprites/folk/<id>.png` and `portraits/small/<id>.jpg`.
+
+**Grunna Barkcleaver** · today: the orc warchief · attach `sprites/forest/orc_warboss.png` and `sprites/forest/orc_bigun.png` · save as `sprites/folk/source/syl_grunna.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Grunna Barkcleaver, an orc woman of about fifty who runs a band of tree-fellers: broad, heavy
+in the shoulder, green-skinned, iron-grey hair in one thick plait, small tusks, one of them capped in brass. A
+scarred leather apron over a sleeveless wool shirt, a coil of rope at her hip, sawdust to the elbow, a stub of
+carpenter's pencil behind her ear. A long two-handed felling axe, well kept, rests on her shoulder. She is a
+working gang boss, not a warrior: shrewd, tired, waiting for you to finish talking.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Pellinor Gusk** · today: Gilden's gnome at the Sky Office · attach `sprites/gilden/gd_sky.png` and `sprites/gilden/gd_harbour.png` · save as `sprites/folk/source/syl_gusk.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Pellinor Gusk, a gnome surveyor in a merchant house's pay, very small, thin and precise, about
+sixty: a neat burgundy frock coat with muddy hems, a waistcoat with too many pockets, wire spectacles pushed up on
+a bald head with white tufts over the ears, tall gaiters. He hugs a clipboard to his chest with one arm and holds a
+folding brass measuring rule in the other hand like a sword. He looks as if he has not slept in a tent before.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Old Skrit** · today: the goblin · attach `sprites/forest/goblin.png` · save as `sprites/folk/source/syl_skrit.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Old Skrit, a goblin grandmother of about a hundred who runs a warren: tiny, bent, very wrinkled
+green skin, enormous ears with notches in them, two teeth. A battered felt hat with a big wooden spoon stuck
+through it, layers of patched sacking and a stolen lace collar, a string of odd keys round her neck. She holds a
+brand new shining steel hatchet in both hands, proudly, like a baby. Sly, pleased with herself, not frightening.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Ysbail, freed** · today: the Briar Queen as painted in js/explore_briar.js · attach `sprites/sylvara.png`, and `sprites/briar/ysbail.png` if that is done · save as `sprites/folk/source/syl_ysbail.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Ysbail, an elf woman who was the Warden of a great wood and has just been cut out of its heart
+after three hundred years: very thin and frail, long silver hair cut roughly short, a borrowed green wool shawl over
+a plain linen gown, bare feet, thin pale scars like bramble scratches round her wrists and throat. Pale green eyes.
+One hand holds the shawl closed; a blackbird sits on the other. She looks very tired and very interested.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**The galewood staff topper** · today: a slice drawn by `tools/make_galewood_topper.py` · attach
+`sprites/hero/toppers/crystal.png` and `sprites/hero/toppers/crook.png` · save as
+`sprites/hero/toppers/source/galewood.png` (then `python3 tools/cut_toppers.py`)
+
+```text
+Pixel-art game item in exactly the same style, scale and level of detail as the attached staff heads: the
+head of a wizard's staff, seen straight on, nothing else in the picture. A thick round slice of galewood, a
+rare dark-gold timber with growth rings as fine as thread, the bark still on its edge, held upright between two
+living roots that curl up from the staff's neck and round it. A small bright blue light burns at the very centre of
+the rings and catches the inner ones. Below it a plain gold collar, then a short straight brown wooden neck running
+to the bottom edge of the image. Hard pixel edges, plain flat pure green (#00FF00) background, no green on the
+item, no text, no shadow. Portrait image, the item about 650 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets

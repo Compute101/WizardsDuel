@@ -472,7 +472,39 @@ days after the Briar came, with Sylvara and Durin, and a menu: a hex at each sta
 - In any field battle, whatever stands in front of a fighter now turns see-through, not only what's in front of you.
 - `node tools/qa/briar.js [walk|heart|front|queen]`, `sim <1|2|3> <fights>`.
 
-**Still to do with the quest:** winning back a held hex, rallied allies, what stays scarred at each ending.
+### As built: Galewood and Briar
+
+`js/explore_sylvara.js` (`SylvaraQuest`, state `quests.sylvara`), words in `dialogue/sylvara.md`, maps
+`tools/mapgen/galewood.js`. It opens with Olwen once the year in song is kept, Sylvara is with you and has learnt
+Oakhide; the camp needs her Vine Whip and the last march her outer rings.
+
+- **Where things are** (`places`): worked out from the kept year. The camp lies west of the hex in the middle of the
+  western rim; a numbered stump, empty snares and a Seer who's seen lanterns lie on the way to it, starred on the
+  wood's map (🗺). Old Skrit's warren is the nearest your year left (or the snares' hex).
+- **Act I:** the three signs in any order, then Old Skrit: outbid Quarrender (15 shillings, 5 with Thessaly reading her
+  contract) or fight. Bought, the goblins let you be. A hungry Varg pack, if the year left one, wants a boar hunt.
+- **Act II, the camp** (`wood:camp`): fight Grunna's band; show her what the licence really says (Pellinor Gusk will
+  let you read it); pay her 4 crowns; or cut the slide loose by night (two choices, and wrong is a fight). The briar
+  comes up through the stumps that night whichever it was. Get the fellers out first and Grunna owes you; hold the path
+  and she's gone. The camp is grown over for good.
+- **Act III:** the Briar's clock runs. Up to four sorts of friend in Elfhome: the Talons always, Grunna, the Varg and
+  the goblins if you earned them (`RALLY`; seven more fighters at most). Skrit knows a tunnel straight to the camp. The
+  camp's west side leads to the heart (`wood:heart`).
+- **Ysbail's court** is a hulk and two thornlings alone, four with two friends or more. Played by the AI (a graduate,
+  Sylvara, Durin, no draughts): no friends 0 wins in 11, one 6 of 6, two 5 of 6, three 2 of 2, four 5 of 6 (small samples). A
+  lost fight costs the usual wounds and she waits.
+- **The endings:** cut her free (dispel, ward, dispel, a miss costs HP, not the ritual), and she sits by a window in
+  Elfhome; burn the grove, and she's gone; or bind her again with the four peoples as neighbours, whose names on the
+  treaty depend on who came. Regard +5 / −2 / +1. Whichever it is, Olwen gives the galewood topper and Sylvara
+  learns Rootsong.
+- **Scars** (`Briar.end`, `weeks`, `scarOf`): the briar withers everywhere at once. Hexes it held stay dead trees and
+  bare ground: after the Unbinding they grow back week by week, after the fire or the binding they don't.
+- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/game.js`): Earth, Protection, 4 mana and
+  upkeep: everyone on her side heals 4 a round (by ring) for three rounds, and she can't move meanwhile.
+- **The Deadfall Licence:** afterwards (not if it burned) the Charterhouse in Gilden will strike an honest licence for
+  fallen galewood: 3 crowns from Quarrender and a point of standing.
+- **Left out:** the Wildwood isn't put on the world map after the Unbinding, as there's no map for it past the grove.
+- `node tools/qa/sylvara.js [one|two|three|ends|song]`, `sim <fights> <friends>`; `Explore._syl(stage)` jumps.
 
 ## Decided (the user's answers, December 2026)
 

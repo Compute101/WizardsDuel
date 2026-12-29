@@ -1236,6 +1236,52 @@
       standIn,
       usedBy: 'WoodMap.build in js/wood_map.js'
     })),
+    // Sylvara's quest (js/explore_sylvara.js)
+    {
+      id: 'syl_grunna',
+      kind: 'person',
+      what: 'Grunna Barkcleaver, chief of the orc fellers out of the Harrow',
+      file: 'sprites/folk/syl_grunna.png',
+      face: 'portraits/small/syl_grunna.jpg',
+      standIn: "the forest's orc warchief (sprites/forest/orc_warboss.png)",
+      usedBy: 'PEOPLE.syl_grunna in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_gusk',
+      kind: 'person',
+      what: "Pellinor Gusk, House Quarrender's gnome surveyor",
+      file: 'sprites/folk/syl_gusk.png',
+      face: 'portraits/small/syl_gusk.jpg',
+      standIn: "Gilden's gnome at the Sky Office (sprites/gilden/gd_sky.png)",
+      usedBy: 'PEOPLE.syl_gusk in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_skrit',
+      kind: 'person',
+      what: 'Old Skrit, who runs the goblin warren',
+      file: 'sprites/folk/syl_skrit.png',
+      face: 'portraits/small/syl_skrit.jpg',
+      standIn: "the forest's goblin (sprites/forest/goblin.png)",
+      usedBy: 'PEOPLE.syl_skrit in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_ysbail',
+      kind: 'person',
+      what: 'Ysbail freed: old, frail, in a shawl, at Elfhome',
+      file: 'sprites/folk/syl_ysbail.png',
+      face: 'portraits/small/syl_ysbail.jpg',
+      standIn: 'the Briar Queen as painted in js/explore_briar.js (LOOK)',
+      usedBy: 'PEOPLE.syl_ysbail in js/explore_sylvara.js, in Elfhome after the Unbinding'
+    },
+    {
+      id: 'topper_galewood',
+      kind: 'piece',
+      piece: 'galewood',
+      what: 'the galewood staff topper: a slice of the wood, held in a fork',
+      file: 'sprites/hero/toppers/source/galewood.png',
+      standIn: 'a slice drawn by tools/make_galewood_topper.py',
+      usedBy: 'sprites/hero/toppers/toppers.json (galewood)'
+    },
     // the Briar (Sylvara's quest, Act III)
     {
       id: 'thornling',
