@@ -62,7 +62,7 @@ The gnomes' polite letter about the *Word* ("and how do we put it back?") stays 
 
 ## The villain
 
-**The user doubted the first version** (a kind head teacher who did this makes no sense), so she isn't kind any more. **Proposed, not agreed yet:**
+**The user doubted the first version** (a kind head teacher who did this makes no sense), so she isn't kind any more. **Agreed (the user, December 2026):**
 
 **Rector Sieglinde Voigt,** head of the War College. **Not kind: sure she's right.** She holds with the Creed ("One Brass, One Will"), and to her
 mind the most dangerous thing in the world was a city full of wizards who answered to nobody. As an ambitious young lecturer she was asked how such

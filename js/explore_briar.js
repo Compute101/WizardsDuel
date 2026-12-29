@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 // THE BRIAR, ON FOOT (docs/companion-quests-design.md, Act III): what you meet and what you can do in the hexes
 // Ysbail's thorns have reached. How they spread is js/briar.js; how a hex looks is js/wood_map.js.
-//   begin(api, hex)   the quest lets it loose (js/explore_sylvara.js, still to come; 🧪 Test → 🌿 The Briar)
+//   begin(api, hex)   the quest lets it loose (js/explore_sylvara.js; 🧪 Test → 🌿 The Briar)
 //   tick(api)         its clock, which only runs while you're in the Moriquende
 //   onMap(api)        a hex entered: what has changed, and what Sylvara says of it
 //   inspect(o, api)   its hearts, walls and canes: burn, unravel, or stand and hold the front
@@ -92,7 +92,8 @@
   function onMap(api) {
     const st = stateOf(api),
       c = canonOf(api);
-    if (!st || !c || !isWood(api.mapId())) return;
+    if (!st || st.over || !c || !isWood(api.mapId())) return;
+    if (!c.hexes[keyOf(api.mapId())]) return; // the camp and the heart (js/explore_sylvara.js)
     const k = keyOf(api.mapId()),
       s = B().stage(st, k),
       was = st.seen[k];
@@ -274,7 +275,8 @@
     return s ? NEXT_DOOR[s](way) : null;
   }
   const stageAt = (api, k) => (B() ? B().stage(stateOf(api), k) : 0);
-  const onHex = (api, k) => (B() && stateOf(api) ? B().onHex(stateOf(api), canonOf(api), k) : null);
+  const onHex = (api, k) =>
+    B() && stateOf(api) ? B().onHex(stateOf(api), canonOf(api), k, api.elapsed()) : null;
   // on the wood's map: canes over the hex, thicker by stage
   function drawHex(g, x, y, s, n) {
     g.fillStyle = ['', 'rgba(70,24,52,0.18)', 'rgba(70,24,52,0.42)', 'rgba(50,12,34,0.7)'][n];
@@ -444,6 +446,9 @@
           api.battle({ title: 'Ysbail', foes: COURT });
         }
       },
+      ...(window.SylvaraQuest
+        ? [{ label: SylvaraQuest.menuLabel(), fn: () => SylvaraQuest.trial(api, () => trial(api)) }]
+        : []),
       { label: dlg('trial.walk') }
     ]);
   }

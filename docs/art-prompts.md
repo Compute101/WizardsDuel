@@ -40,252 +40,6 @@ The Bulldogs use the halberdier (`sprites/halberdier.png`), which fits.
 
 ---
 
-## 1h. Ability icons (the spell wheel)
-
-**Stand-in now:** every ability on the spell wheel and in the spell book shows its element's line icon with a small
-gold star (`js/wheel_art.js`). **Goes to:** `sprites/icons/abilities/<spell id>.png`, cut from one picture per
-wizard saved as `sprites/icons/abilities/source/<wizard key>.png` by `python3 tools/cut_ability_icons.py`, which
-also writes the `index.json` the game reads; an icon shows on the next load. **Used by:** `slotLook` and
-`sbWheelSvg` in `js/game.js` (`WheelArt.abilityImg`).
-
-One picture per wizard: their three abilities as three emblems in a row, left to right in the order given (the
-cutter names them in that order; it keys out whatever flat colour the corners are, so the wizards with green
-abilities use magenta). They're drawn about 26 px across on a phone, so each emblem needs a bold, simple
-silhouette. **Attach as a style reference:** the first sheet you're happy with, for every sheet after it, so they
-match; for the first, a screenshot of the spell wheel (so it suits the gold-and-purple frame).
-
-**Eldrin, The Stalwart** → save as `sprites/icons/abilities/source/eldrin.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Eldrin, The Stalwart. Left to right:
-1. "Shield": a tall kite shield of shimmering violet arcane light with a glowing rune at its heart; colours violet and blue.
-2. "Counter": a small round buckler crackling with forked yellow-white lightning that leaps outward; colours bright yellow-white.
-3. "Ward": a frost-blue sigil ring with an eye at its centre, rimed with ice crystals, unbroken and calm; colours pale icy cyan.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Malachar, The Relentless** → save as `sprites/icons/abilities/source/mal.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Malachar, The Relentless. Left to right:
-1. "Empower": a clenched fist wreathed in rising orange flame, power gathering in it; colours fiery orange and red.
-2. "Blood Pact": a dagger over an open palm, drops of dark blood falling into a violet glow; colours deep purple and black.
-3. "Drain": a crimson-and-purple spiral of blood motes being drawn into a skeletal hand; colours deep purple and black.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Sylvara, The Verdant** → save as `sprites/icons/abilities/source/sylvara.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Sylvara, The Verdant. Left to right:
-1. "Regen": a green sprouting seedling cradled in a leaf, soft healing glow; colours stone grey and earthy brown.
-2. "Entangle": thorny green vines knotted round each other into a tight snare; colours stone grey and earthy brown.
-3. "Vine Whip": a lashing thorned vine whip curling through the air; colours stone grey and earthy brown.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Aurelia, The Radiant** → save as `sprites/icons/abilities/source/aurelia.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Aurelia, The Radiant. Left to right:
-1. "Foresight": a golden all-seeing eye inside a starburst, rays of yellow light; colours bright yellow-white.
-2. "Time Drain": a cracked hourglass with violet sand trickling out and fading; colours violet and blue.
-3. "Rewind": a clock dial with its hands spinning backwards, violet light and a curved arrow; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Gnash, The Feral** → save as `sprites/icons/abilities/source/gnash.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Gnash, The Feral. Left to right:
-1. "War Paint": a fierce tribal face-paint mark: three claw stripes in earthy ochre over a stone disc; colours stone grey and earthy brown.
-2. "Savage Charge": a charging boar-tusked silhouette with dust trailing behind, earthy brown; colours stone grey and earthy brown.
-3. "Frenzy": a snarling fanged maw framed by flickering red-orange flames; colours fiery orange and red.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Cinder, The Volatile** → save as `sprites/icons/abilities/source/cinder.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Cinder, The Volatile. Left to right:
-1. "Fireball": a blazing fireball with a white-hot core and trailing orange flames; colours fiery orange and red.
-2. "Flame Shield": a round shield made of swirling fire, flames licking off its rim; colours fiery orange and red.
-3. "Candle": a single melting black candle with a sinister orange flame; colours fiery orange and red.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Skadi, The Permafrost** → save as `sprites/icons/abilities/source/skadi.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Skadi, The Permafrost. Left to right:
-1. "Ice Lance": a long jagged spear of blue ice, frost trailing behind it; colours pale icy cyan.
-2. "Frost Armor": a pale-blue breastplate of ice crystals with frost rising off it; colours pale icy cyan.
-3. "Blizzard": a swirling snowstorm cloud spitting snowflakes and icy wind; colours pale icy cyan.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Zakkit, The Warpstorm** → save as `sprites/icons/abilities/source/zakkit.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Zakkit, The Warpstorm. Left to right:
-1. "Warp-Charge": a sparking metal coil charged with sickly green-and-yellow warp lightning; colours bright yellow-white.
-2. "Warp Lightning": a jagged green-tinged lightning bolt splitting into three forks; colours bright yellow-white.
-3. "Warpstone Curse": a glowing green warpstone shard cracked with crackling energy; colours bright yellow-white.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Mary, The Devoted** → save as `sprites/icons/abilities/source/mary.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Mary, The Devoted. Left to right:
-1. "Heal": a pair of open hands beneath a radiant golden-white cross of light; colours violet and blue.
-2. "Purge": a bright white flame burning away black wisps of curse; colours violet and blue.
-3. "Radiant": a holy sunburst with a golden spear of light striking down from it; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Mordant, The Defiler** → save as `sprites/icons/abilities/source/mordant.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Mordant, The Defiler. Left to right:
-1. "Agony": a screaming twisted face in black smoke with purple tears; colours deep purple and black.
-2. "Silence": a sealed lips mark with a violet rune-lock across them; colours violet and blue.
-3. "Corruption": a rotting leaf turning to black ooze, sickly brown-green; colours stone grey and earthy brown.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Ponder, The Apprentice** → save as `sprites/icons/abilities/source/ponder.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Ponder, The Apprentice. Left to right:
-1. "Vanish": a wizard hat fading into violet smoke and glittering motes; colours violet and blue.
-2. "Mana Siphon": a funnel of blue mana motes being sucked into a small flask; colours violet and blue.
-3. "Blink": a figure-silhouette splitting into two with a crackling yellow flash between them; colours bright yellow-white.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Durin, The Stoneheart** → save as `sprites/icons/abilities/source/durin.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Durin, The Stoneheart. Left to right:
-1. "Bedrock": a massive square stone block carved with a dwarven rune, solid and grey; colours stone grey and earthy brown.
-2. "Stonesoul": a heart carved of stone glowing faint violet in its cracks; colours violet and blue.
-3. "Rockfall": a cluster of heavy boulders tumbling down with dust; colours stone grey and earthy brown.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Weizan, The Bladecaller** → save as `sprites/icons/abilities/source/weizan.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Weizan, The Bladecaller. Left to right:
-1. "Conjure Blade": a single glowing steel sword hovering point down, surrounded by faint runes; colours stone grey and earthy brown.
-2. "Bladestorm": a whirling ring of flying steel swords; colours stone grey and earthy brown.
-3. "Iron Patience": a calm closed-eye face mask of iron, meditative and stern; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Gretch, The Festering** → save as `sprites/icons/abilities/source/gretch.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Gretch, The Festering. Left to right:
-1. "Plague": a bubbling green plague flask with a skull-shaped cork, toxic fumes; colours deep purple and black.
-2. "Maggot Cloud": a cloud of buzzing flies around a rotting mushroom, sickly green-brown; colours stone grey and earthy brown.
-3. "Bone Totem": a crude totem pole of stacked skulls and bones, glowing green eyes; colours deep purple and black.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Valdris, The Undying** → save as `sprites/icons/abilities/source/valdris.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Valdris, The Undying. Left to right:
-1. "Raise Dead": a skeletal hand bursting up out of cracked earth, purple glow; colours deep purple and black.
-2. "Necrotic Drain": a purple spiral of souls being drawn into a dark open hand; colours deep purple and black.
-3. "Soul Tithe": a coin with a skull face on it, wisps of soul rising from it; colours deep purple and black.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Mirel, The Deceiver** → save as `sprites/icons/abilities/source/mirel.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Mirel, The Deceiver. Left to right:
-1. "Simulacrum": two mirrored masks, one solid, one a violet ghostly copy; colours violet and blue.
-2. "Bewitch": a heart pierced by a violet ribbon of enchantment, swirling hypnotic; colours violet and blue.
-3. "Feint": a playing card turning into a violet dagger mid-air; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Thessaly, The Gilded** → save as `sprites/icons/abilities/source/thessaly.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Thessaly, The Gilded. Left to right:
-1. "Enthral": a hypnotic golden spiral eye with a puppet string hanging from it; colours violet and blue.
-2. "Arcane Weave": violet threads woven into a glowing knot over a spindle; colours violet and blue.
-3. "Spellbind": a book bound tight with dark chains and a padlock; colours deep purple and black.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Korvath, The Wyrmlord** → save as `sprites/icons/abilities/source/korvath.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Korvath, The Wyrmlord. Left to right:
-1. "Dragon Scales": overlapping red dragon scales forming a shield, ember glow between them; colours fiery orange and red.
-2. "Wyrmfire Breath": a dragon head in profile breathing a jet of fire; colours fiery orange and red.
-3. "Ancient Wrath": a huge dragon claw slashing with three gouges, earthy brown and red; colours stone grey and earthy brown.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Fizzwick, The Concoctor** → save as `sprites/icons/abilities/source/fizzwick.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Fizzwick, The Concoctor. Left to right:
-1. "Caustic Bomb": a round glass bomb with a lit fuse, bubbling green poison inside; colours deep purple and black.
-2. "Volatile Tonic": a corked potion bottle with swirling half-red half-blue liquid, sparking; colours stone grey and earthy brown.
-3. "Unstable Concoction": a cracked flask erupting with chaotic violet-and-gold magic; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure magenta background (#FF00FF) everywhere else, with no magenta or pink in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Nyxara, The Hollow** → save as `sprites/icons/abilities/source/nyxara.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Nyxara, The Hollow. Left to right:
-1. "Singularity": a tiny black hole with a purple rift tearing open around it; colours deep purple and black.
-2. "Gravity Well": a downward spiral vortex pulling stones and light into darkness; colours deep purple and black.
-3. "Event Horizon": a black sphere ringed by a blazing violet accretion halo; colours violet and blue.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Daveron, The Gravelord** → save as `sprites/icons/abilities/source/daveron.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Daveron, The Gravelord. Left to right:
-1. "Raise Graveguard": an armoured skeleton knight helm with glowing purple eye slits; colours deep purple and black.
-2. "Vanhal's Danse Macabre": two dancing skeletons hand in hand within a violet ring; colours violet and blue.
-3. "Curse of the Years": a withered hand holding an ageing hourglass, sand turned to dust; colours deep purple and black.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Frederick, The Black** → save as `sprites/icons/abilities/source/frederick.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Frederick, The Black. Left to right:
-1. "Doom Bolt": a purple-black fireball with a skull shape in the flames; colours deep purple and black.
-2. "Infernal Gate": a burning arched portal of fire with darkness inside; colours fiery orange and red.
-3. "Blue Fire": a fierce column of blue fire with white-hot core; colours fiery orange and red.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
-**Nerissa, of the Deep** → save as `sprites/icons/abilities/source/nerissa.png`
-
-```text
-Three fantasy game ability icons in a single row, for the wizard Nerissa, of the Deep. Left to right:
-1. "Summon Fathom": a sleek grey shark circling, sea-blue glow and drifting bubbles; colours deep sea blue and teal.
-2. "Blood in the Water": a shark fin cutting through water with a red bloom of blood; colours deep sea blue and teal.
-3. "Undertow": a dark whirlpool dragging down a hand reaching from the water; colours deep sea blue and teal.
-Each icon is a single bold emblem with a strong, simple silhouette that still reads at 32 pixels: no circle, frame, border, badge or background shape behind it, no text or letters. Painted in a rich, slightly painterly high-fantasy style (like the spell icons of a classic fantasy RPG), lit from the top left, with crisp dark outlines, warm cream-and-gold highlights and a soft glow in the element's colour. All three the same size and style, each roughly square, centred in its third of the image, with wide empty gaps between them so they don't touch. Flat pure green background (#00FF00) everywhere else, with no green in the icons themselves, no shadows on the background, no gradient. Wide image, 3:1.
-```
-
----
-
 ## 1i. The wayside inns' people
 
 Each wayside inn (Eynham's Swan, the Last Lantern, the Smelter's Arms at Copperhythe, the Wheatsheaf at Chepstead;
@@ -5207,6 +4961,141 @@ else in the picture, no text, no shadow on the ground. No pure bright green anyw
 Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1s. The Stoneheart Delve's painted graphics (the minigame)
+
+All in: the crew, the warriors, the goods (sheet 56) and the diggings (sheet 57). Their prompts are in the archive
+(`docs/art-prompts-archive.md`).
+
+---
+
+## 1t. Galewood and Briar (Sylvara's quest)
+
+Four people and one staff topper for `js/explore_sylvara.js` (ids in `js/placeholders.js`). People go to
+`sprites/folk/source/<id>.png`; Claude cuts them with `python3 tools/cut_townsfolk.py <id>` (adding a face box to its
+`FACES`) into `sprites/folk/<id>.png` and `portraits/small/<id>.jpg`.
+
+**Grunna Barkcleaver** · today: the orc warchief · attach `sprites/forest/orc_warboss.png` and `sprites/forest/orc_bigun.png` · save as `sprites/folk/source/syl_grunna.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Grunna Barkcleaver, an orc woman of about fifty who runs a band of tree-fellers: broad, heavy
+in the shoulder, green-skinned, iron-grey hair in one thick plait, small tusks, one of them capped in brass. A
+scarred leather apron over a sleeveless wool shirt, a coil of rope at her hip, sawdust to the elbow, a stub of
+carpenter's pencil behind her ear. A long two-handed felling axe, well kept, rests on her shoulder. She is a
+working gang boss, not a warrior: shrewd, tired, waiting for you to finish talking.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Pellinor Gusk** · today: Gilden's gnome at the Sky Office · attach `sprites/gilden/gd_sky.png` and `sprites/gilden/gd_harbour.png` · save as `sprites/folk/source/syl_gusk.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Pellinor Gusk, a gnome surveyor in a merchant house's pay, very small, thin and precise, about
+sixty: a neat burgundy frock coat with muddy hems, a waistcoat with too many pockets, wire spectacles pushed up on
+a bald head with white tufts over the ears, tall gaiters. He hugs a clipboard to his chest with one arm and holds a
+folding brass measuring rule in the other hand like a sword. He looks as if he has not slept in a tent before.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Old Skrit** · today: the goblin · attach `sprites/forest/goblin.png` · save as `sprites/folk/source/syl_skrit.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Old Skrit, a goblin grandmother of about a hundred who runs a warren: tiny, bent, very wrinkled
+green skin, enormous ears with notches in them, two teeth. A battered felt hat with a big wooden spoon stuck
+through it, layers of patched sacking and a stolen lace collar, a string of odd keys round her neck. She holds a
+brand new shining steel hatchet in both hands, proudly, like a baby. Sly, pleased with herself, not frightening.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Ysbail, freed** · today: the Briar Queen as painted in js/explore_briar.js · attach `sprites/sylvara.png`, and `sprites/briar/ysbail.png` if that is done · save as `sprites/folk/source/syl_ysbail.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Ysbail, an elf woman who was the Warden of a great wood and has just been cut out of its heart
+after three hundred years: very thin and frail, long silver hair cut roughly short, a borrowed green wool shawl over
+a plain linen gown, bare feet, thin pale scars like bramble scratches round her wrists and throat. Pale green eyes.
+One hand holds the shawl closed; a blackbird sits on the other. She looks very tired and very interested.
+Hard pixel edges, no glow halo around the figure. Plain flat pure magenta (#FF00FF) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**The galewood staff topper** · today: a slice drawn by `tools/make_galewood_topper.py` · attach
+`sprites/hero/toppers/crystal.png` and `sprites/hero/toppers/crook.png` · save as
+`sprites/hero/toppers/source/galewood.png` (then `python3 tools/cut_toppers.py`)
+
+```text
+Pixel-art game item in exactly the same style, scale and level of detail as the attached staff heads: the
+head of a wizard's staff, seen straight on, nothing else in the picture. A thick round slice of galewood, a
+rare dark-gold timber with growth rings as fine as thread, the bark still on its edge, held upright between two
+living roots that curl up from the staff's neck and round it. A small bright blue light burns at the very centre of
+the rings and catches the inner ones. Below it a plain gold collar, then a short straight brown wooden neck running
+to the bottom edge of the image. Hard pixel edges, plain flat pure green (#00FF00) background, no green on the
+item, no text, no shadow. Portrait image, the item about 650 pixels tall.
+```
+
+## 1u. The Ledger of Grudges (Durin's quest)
+
+Two people and one staff topper for `js/explore_durin.js` (ids in `js/placeholders.js`). People go to
+`sprites/folk/source/<id>.png`; Claude cuts them with `python3 tools/cut_townsfolk.py <id>` (adding a face box to its
+`FACES`) into `sprites/folk/<id>.png` and `portraits/small/<id>.jpg`.
+
+**Dagna Tolvar** · today: a painted dwarf figure · attach `sprites/folk/am_thane.png` and `sprites/folk/am_rider.png` · save as `sprites/folk/source/dur_tolvar.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Dagna Tolvar, a dwarf woman of about sixty who judges other people's
+work for a living: short, square and very upright, steel-grey hair scraped into two tight coiled plaits, small round
+spectacles, a face that has just found something. A plain, spotless charcoal wool coat to the knee with bone
+buttons, a leather belt hung with a plumb line, a set square and a folding rule, stout polished boots. She holds a
+large writing slate against one forearm and a stick of chalk poised over it. Severe, fair, not unkind.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**Kael Ironvein** · today: a painted old dwarf, half of him turned grey · attach `sprites/durin.png` and `sprites/mine/mine_stonewake.png` · save as `sprites/folk/source/dur_kael.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached figures: three-quarter view facing right, whole figure visible, feet flat at the bottom of
+the image. This is Kael Ironvein, a dwarf miner and rune-binder shut under a mountain
+for three hundred years until the rock grew into him: broad and taller than a dwarf should be. The half of him
+nearer us is an old dwarf, pale, long white beard in worn plaits, the rags of an ancient miner's leather coat. The
+other half, split down a ragged line through face, beard and chest, is dark basalt: one arm a heavy stone fist, one
+eye a small steady amber light, the beard on that side carved and still, with thin seams of dull gold and a few pale
+crystals at the shoulder. Bare feet, one flesh, one stone. Patient, wary and very sad, not a monster.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the
+picture, no text, no shadow on the ground, and none of the background's colour anywhere on the figure.
+Portrait image, the figure about 768 pixels tall.
+```
+
+**The rune-stone staff topper** · today: a stone drawn by `tools/make_runestone_topper.py` · attach
+`sprites/hero/toppers/crystal.png` and `sprites/hero/toppers/crook.png` · save as
+`sprites/hero/toppers/source/runestone.png` (then `python3 tools/cut_toppers.py`)
+
+```text
+Pixel-art game item in exactly the same style, scale and level of detail as the attached staff heads: the
+head of a wizard's staff, seen straight on, nothing else in the picture. A thick rough round of dark basalt, chipped
+at the edges because it was broken out of the middle of an old stone door. Cut deep in its face is a dwarven maker's
+mark: a heart with a single stroke running down through the bottom of it and splitting like a root. Bright blue
+light lies in the cut. A three-fingered claw of black iron grips the stone from below. Under it a plain gold collar,
+then a short straight brown wooden neck running to the bottom edge of the image. Hard pixel edges, plain flat pure
+green (#00FF00) background, no green on the item, no text, no shadow. Portrait image, the item about 650 pixels tall.
+```
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -7858,65 +7747,8 @@ bright glyphs drawn over it stand out, no text, no figures: an unravelling viole
 
 #### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
 
-The Delve's map is square tiles seen **straight from above**, shown as small as 20 px, so the art wants bold shapes
-and clear colours. **Attach** a screenshot of the Delve (for layout) and one Explore sheet (for the pixel style).
-Claude cuts them into one Delve atlas.
-
-**Delve sheet 1, stone and floor**
-
-```text
-Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
-of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
-px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
-text, no perspective, no shadows touching other pieces. The pieces: raw rock in five tints (grey,
-rusty, blue-black, red-brown, pale gold-flecked), each with two variants; the same five smoothed (a
-polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal
-black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold,
-heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a
-cave-in; a built masonry wall in dressed blocks; a round pillar, rough and smoothed; a wooden door
-with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with
-dark water; a damp patch; a crack across a floor tile; shallow and deep water over a stone floor;
-molten magma, bright orange with a dark crust, two variants; obsidian rock, glassy black with violet
-glints; a faint blue and a faint red shimmer in dark rock; a smoothed wall carved with one large
-glyph in gold-lit relief in four versions (Δ, Ψ, Ω, ✸); a ring-stone, a dark smoothed block with a
-thin glowing violet seam round its edge.
-```
-
-**Delve sheet 2, furniture**
-
-```text
-Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
-of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
-px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
-text, no perspective, no shadows touching other pieces. The pieces: one tile each, seen from above:
-a dwarf's bed with a blue blanket; a stone table with four stools; a mason's bench with chisels; a
-brewing still with copper coils; a kitchen hearth with a pot; an anvil; a forge; a keg on a stand;
-an infirmary cot; a weapon rack; a memorial plaque with a candle; stockpile crates; a mushroom bed,
-sprouting and ripe; a barley bed, sprouting and ripe; a rune anvil (a small dark anvil with a
-glowing blue rune on its face, silver wire coiled beside it); a runesmith's tool rack; a carved
-rune-stone lying on the floor (a grey slab with a gold rune); a silver rune (the same, inlaid with
-bright silver); a carpenter's bench (a trestle with a plank and a saw); a wooden door seen from
-above (paler planks); a timber prop (a post with a head-beam); a drain grate in the floor;
-timbercaps (thick woody brown stalks with flat dark caps), sprouting and ripe; a bucket; a stack of
-planks; a pile of capwood.
-```
-
-**Delve sheet 3, figures on the map** · today they're drawn in code (`drawDwarf`, `drawFoe`)
-
-```text
-Tiny top-down-ish pixel-art figures for a dwarf colony game, seen from above and a little in front,
-about 40 × 48 px each, a big head and beard so they read at 20 px, each facing down, loose on a flat
-#101217 background with gaps, no text. Dwarves, one per trade, each with the tool that tells it
-apart: a miner with a pick and a lantern on his helmet; a mason with a chisel and mallet; a farmer
-with a hoe and a sack; a brewer with a foaming tankard; a smith with a hammer and leather apron; a
-tavern keeper with a tray of mugs; a soldier in a round helm with a war-hammer and round shield; a
-bonesetter with a bag and bandages; a runesmith in a blue hood with a glowing rune; an engraver with
-a fine chisel. Then Durin: a white beard to his belt, a staff topped with a stone, a grey travelling
-cloak. Then five elementals about the same size: a shard-wight (a hunched figure of grey granite
-shards with two blue eye-lights); a stonewake (a hulking boulder body, larger, 64 × 64); a crystal
-wight (violet quartz); an ember-wake (black lava with orange cracks); the Mountain's Heart (96 × 96,
-rock veined with violet heartsilver, a glowing heart in its chest).
-```
+Replaced by **1s** in Part 1: the Delve now has a painted look in Explore's style, so the old straight-overhead
+sheets asked for here no longer fit.
 
 #### 5h. Stonedeep's gatehouse (planned walkable map)
 

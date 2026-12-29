@@ -19,7 +19,18 @@
     eyeAt = 0,
     saveAt = 0,
     logSeen = 0;
-  const ui = { tool: 'look', sel: null, tab: 'crew', overlay: false, menu: null, drag: null, lz: 0 };
+  const ui = {
+    tool: 'look',
+    sel: null,
+    tab: 'crew',
+    overlay: false,
+    menu: null,
+    group: 'work',
+    panel: false,
+    drag: null,
+    lz: 0
+  };
+  // ui.panel: on a phone the tabs' panel is shut until a tab is tapped, so the map has the room
   const Y0 = () => M.topOf(ui.lz); // the first row of the layer on screen
   const onView = y => M.layerOf(Math.round(y)) === ui.lz;
   function showLayer(z) {
@@ -38,6 +49,7 @@
     $('mn-up').disabled = ui.lz === 0;
     $('mn-down').disabled = ui.lz >= S.depth;
     $('mn-lzname').textContent = 'Layer ' + (ui.lz + 1) + ' · ' + L.name;
+    $('mn-lzname').hidden = !S.depth; // with one layer there's nothing to tell apart
     $('mn-layers').hidden = !S.depth;
   }
   const view = { zoom: 1, ox: 0, oy: 0 };
@@ -49,146 +61,80 @@
     base = 20;
   const MIN_TILE = 22; // on a small screen the map opens zoomed in on the gate, at least this many px a tile
 
+  // the tools: id, icon, name, and a short line shown when it's picked up (the rest is in the Delvepedia)
   const TOOLS = [
-    ['look', '✋', 'Look', 'Tap a dwarf, Durin, a room or a tile. Drag to move the map.'],
-    ['dig', '⛏', 'Dig', 'Drag over rock to mark it for digging. Miners take the nearest.'],
-    ['build', '🧱', 'Build', 'Pick what to build.'],
-    [
-      'smooth',
-      '✨',
-      'Smooth',
-      'Drag over walls and pillars for the mason to smooth. Worked stone is finer, and (later) elementals can’t pass it.'
-    ],
-    ['room', '🏠', 'Room', 'Pick a room.'],
-    [
-      'cancel',
-      '✖',
-      'Clear',
-      'Drag to clear marks: digging, pillars, smoothing and building. Takes out a built door. Built walls and pillars are dug out.'
-    ]
+    ['look', '✋', 'Look', ''],
+    ['dig', '⛏', 'Dig', 'Drag over rock to dig it out.'],
+    ['build', '🧱', 'Build', ''],
+    ['smooth', '✨', 'Smooth', 'Drag over walls and pillars to smooth them.'],
+    ['room', '🏠', 'Room', ''],
+    ['cancel', '✖', 'Clear', 'Drag to clear marks, or take out a door, well, prop or drain.']
   ];
-  // what the Build button's menu offers (the tool in hand is then 'wall', 'pillar' or 'door')
+  // what the Build button's menu offers (the tool in hand is then one of these)
   const BUILD_MENU = [
-    [
-      'wall',
-      '🧱',
-      'Wall',
-      'Drag over dug floor for the mason to wall it back up (a dressed block each). Not inside a room. Dig it out again to undo.'
-    ],
-    [
-      'pillar',
-      '🏛',
-      'Pillar',
-      'Drag over rock to keep it as pillars, or over dug floor to have the mason build one (a dressed block each). Pillars hold the roof up: on the Topstone no floor may lie more than 3 tiles from rock or a pillar.'
-    ],
-    [
-      'door',
-      '🚪',
-      'Door',
-      'Drag over dug floor for the mason to hang a door (a dressed block each). Clear takes one out.'
-    ],
-    [
-      'well',
-      '💧',
-      'Well',
-      'Tap dug damp floor (the blue-flecked stone) for the mason to sink a well (a dressed block). The brewer draws water there.'
-    ],
-    [
-      'wooddoor',
-      '🪵',
-      'Wood door',
-      'Drag over dug floor for anyone with a spare moment to hang a wooden door (a plank each). Quick and cheap, and it stops water like a stone one. But an ember-wake burns it at once, and other elementals smash through in a while: stone doors hold.'
-    ],
-    [
-      'prop',
-      'Π',
-      'Prop',
-      'Drag over a cracking roof for timber props (a plank each). A prop holds the roof round it for 3 days, then gives way: raise a pillar there to mend it for good.'
-    ],
-    [
-      'drain',
-      '🕳',
-      'Drain',
-      'Tap floor where water is coming in for the mason to set a drain (a dressed block). Water runs into it and away.'
-    ]
+    ['wall', '🧱', 'Wall', 'Drag over dug floor, outside rooms. A block each.'],
+    ['pillar', '🏛', 'Pillar', 'Drag over rock to keep it, or dug floor to build one (a block each).'],
+    ['door', '🚪', 'Stone door', 'Drag over dug floor. A block each.'],
+    ['wooddoor', '🪵', 'Wood door', 'Drag over dug floor. A plank each.'],
+    ['well', '💧', 'Well', 'Tap dug damp floor (blue flecks). One block.'],
+    ['prop', 'Π', 'Prop', 'Drag under a cracking roof. A plank each, holds 3 days.'],
+    ['drain', '🕳', 'Drain', 'Tap floor where water is coming in. One block.']
   ];
-  const ROOM_HELP = {
-    stockpile: 'Hauls go here. The gate counts as one, but a stockpile nearer the work saves walking.',
-    bedroom: 'One bed. A dwarf with a fine bedroom (2★) sleeps off a grudge.',
-    dorm: 'A bed for every 3 tiles. Cheaper than bedrooms, never as good.',
-    dining: 'A table for every 6 tiles. Eating anywhere else is a grudge after the first day and a half.',
-    farm: 'Needs soil (the brown loam you dig out). The farmer grows deepcaps (food) and cave barley (for ale), turn about.',
-    grove:
-      'Needs damp floor (dig out the blue-flecked stone; a flood leaves floor damp too). The farmer grows timbercaps, a woody mushroom: slower than deepcaps, faster within 3 tiles of a well. Each harvest is 2 capwood.',
-    carpentry:
-      "One carpenter's bench, knocked together from capwood. Anyone with a spare moment saws capwood into planks here (and makes buckets, for bailing). Planks make wooden doors, props and wooden furniture: tap a room and choose 🪵 Furnish in wood. Wood is fast; stone is strong.",
-    brewery:
-      'One still. The brewer turns a barley and a bucket of water into 3 ale. Water comes from a well on damp stone, or, slowly, as meltwater from outside the gate.',
-    workshop:
-      "One mason's bench, roughed out of rough stone. Here the mason cuts rough stone into dressed blocks, and every bed, table, still, wall, pillar and door takes a block: make this first. Once the soldiers have come, the mason also cuts rune-stones here for Durin's bindings (silver runes from the Glimmerdark down).",
-    kitchen:
-      'One hearth. The farmer or brewer cooks 2 deepcaps into 3 meals: the food goes further, and a hot meal at a table settles grudges.',
-    forge:
-      'One anvil. The smith smelts a copper, a tin and a coal into 2 bronze, and forges a bronze pick from 1 bronze. The old iron picks wear out, and a miner with none digs at half pace.',
-    tavern:
-      'A keg for every 8 tiles. The crew drink here before anywhere else, and a pint there leaves a dwarf merry for a day (working faster, shrugging off the next everyday grudge) and often strikes out a grudge too. A proper hall: it wants a door on every way in, and a tavern keeper behind the bar (one comes up from Stonedeep when your first tavern is furnished). Closed while the keeper eats or sleeps.',
-    taproom:
-      'Kegs in an open room that serve themselves: no door or keeper needed, but it only slakes thirst: no merriment, no grudges struck out. The crew go to an open tavern first.',
-    runehall:
-      "One rune anvil. A runesmith (they only come by application, once the Glimmerdark is open) inlays silver runes here for Durin's big bindings, and sets Air in war-hammers: 2 iron, a galestone and a silver make an Air-runed hammer that tears elementals apart.",
-    infirmary:
-      'A cot for every 4 tiles. Hard rock and ore sometimes hurt a dwarf, who works at half pace until mended: a quarter of a day in a cot, a day and a half walking it off.',
-    barracks:
-      'A weapon rack for every 4 tiles. Draft a dwarf as a warrior (tap them, ⚔ Draft) and they train here when idle, getting better with every bout, and go after any elemental that wakes on their layer. The smith forges their war-hammers and mail.',
-    memorial:
-      'A carved plaque. When a dwarf falls, the rest mourn: here they carve a word for the dead and are the easier for it. Needs no door.',
-    greathall:
-      'The pride of the Delve: one only, at least 40 tiles (60 for its second star), a table for every 6. The crew eat here before anywhere else, and every meal in it strikes out a grudge.'
+  // the Room button's menu, in groups so it always fits a phone
+  const ROOM_GROUPS = [
+    [
+      'work',
+      '⚒',
+      'Work',
+      ['workshop', 'stockpile', 'farm', 'brewery', 'kitchen', 'forge', 'grove', 'carpentry', 'runehall']
+    ],
+    ['living', '🛌', 'Living', ['dorm', 'bedroom', 'dining', 'taproom', 'tavern', 'greathall']],
+    ['care', '🛡', 'Care and guard', ['infirmary', 'barracks', 'memorial']]
+  ];
+  // rooms that would be no use yet stay out of the menu
+  const roomReady = k => (k === 'runehall' ? S.depth >= 2 : k === 'memorial' ? S.dead.length > 0 : true);
+  // what a room's floor must be, if it's fussy
+  const ROOM_NEEDS = {
+    farm: 'It must be brown soil.',
+    grove: 'It must be damp.',
+    greathall: 'At least 40 tiles.'
   };
+  // the stock: id, icon, name, what it's for
   const STOCK_ICON = [
-    ['food', '🍄', 'Food'],
-    ['ale', '🍺', 'Ale'],
-    ['stone', '🪨', 'Rough stone (from digging)'],
-    ['block', '🧱', "Dressed blocks (cut at the mason's workshop; everything built takes one)"],
-    ['rune', 'Ψ', "Rune-stones, for Durin's bindings (cut by the mason from a dressed block)"],
-    [
-      'silverrune',
-      '✸',
-      'Silver runes: the big elementals from the Glimmerdark down need one to bind (a block and a silver)'
-    ],
-    ['copper', '🟠', 'Copper ore'],
-    ['tin', '⚪', 'Tin ore'],
-    ['coal', '⚫', 'Coal'],
-    ['barley', '🌾', 'Cave barley'],
-    ['water', '💧', 'Water, in buckets (from a well, or meltwater from outside the gate)'],
-    ['meal', '🍲', 'Meals (cooked at the kitchen; eaten before raw deepcaps)'],
-    ['bronze', '🟫', 'Bronze (smelted at the forge)'],
-    ['pick', '⛏', 'Bronze picks in the stock (forged at the forge)'],
-    ['hammer', '🔨', 'Bronze war-hammers, for warriors (2 bronze at the forge)'],
-    ['ironhammer', '⚒', 'Iron war-hammers (2 iron and a coal)'],
-    ['mail', '🛡', 'Iron mail: a warrior takes 40% less from every blow (3 iron and a coal)'],
-    [
-      'airhammer',
-      '🌀',
-      'Air-runed war-hammers: they strike as Air and tear elementals apart (the runesmith: 2 iron, a galestone, a silver)'
-    ],
-    ['iron', '🟤', 'Iron ore'],
-    ['limestone', '⬜', 'Limestone'],
-    ['silver', '🥈', 'Silver ore'],
-    ['gems', '💎', 'Gems'],
-    ['galestone', '🌀', 'Galestone (air-touched ore)'],
-    ['gold', '🟡', 'Gold ore'],
-    ['heartsilver', '✨', 'Heartsilver'],
-    [
-      'capwood',
-      '🪵',
-      "Capwood (timbercaps from a grove): planks at a carpenter's bench, pick hafts, charcoal"
-    ],
-    ['plank', '▤', "Planks (sawn at a carpenter's bench): wooden doors, props, wooden furniture"],
-    ['bucket', '🪣', 'Buckets: each lets one more dwarf bail a flood'],
-    ['obsidian', '⬛', 'Obsidian (cooled magma): the caravan pays well for it']
+    ['food', '🍄', 'Food', 'Deepcaps, from a mushroom farm.'],
+    ['ale', '🍺', 'Ale', 'From a brewery.'],
+    ['stone', '🪨', 'Rough stone', 'From digging. The mason cuts it into blocks.'],
+    ['block', '🧱', 'Dressed blocks', "Cut at the mason's workshop. Everything built of stone takes one."],
+    ['water', '💧', 'Water', 'In buckets, from a well, or meltwater from outside the gate. For brewing.'],
+    ['meal', '🍲', 'Meals', 'Cooked at a kitchen, and eaten before raw deepcaps.'],
+    ['barley', '🌾', 'Cave barley', 'From a mushroom farm. For brewing.'],
+    ['copper', '🟠', 'Copper ore', 'Smelted with tin into bronze.'],
+    ['tin', '⚪', 'Tin ore', 'Smelted with copper into bronze.'],
+    ['coal', '⚫', 'Coal', 'For the forge.'],
+    ['bronze', '🟫', 'Bronze', 'Smelted at a forge, for picks and hammers.'],
+    ['iron', '🟤', 'Iron ore', 'For iron hammers and mail.'],
+    ['capwood', '🪵', 'Capwood', 'Timbercaps from a grove: for planks, pick hafts and charcoal.'],
+    ['plank', '▤', 'Planks', "From a carpenter's shop: for wooden doors, props and furniture."],
+    ['bucket', '🪣', 'Buckets', 'Each lets one more dwarf bail a flood.'],
+    ['pick', '⛏', 'Bronze picks', 'Spares, for when a miner’s wears out.'],
+    ['hammer', '🔨', 'Bronze war-hammers', 'For warriors. 2 bronze.'],
+    ['ironhammer', '⚒', 'Iron war-hammers', 'For warriors. 2 iron and a coal.'],
+    ['airhammer', '🌀', 'Air-runed hammers', 'They tear elementals apart. 2 iron, a galestone and a silver.'],
+    ['mail', '🛡', 'Iron mail', 'A warrior takes 40% less from every blow. 3 iron and a coal.'],
+    ['rune', 'Ψ', 'Rune-stones', "For Durin's bindings. A dressed block, cut by the mason."],
+    ['silverrune', '✸', 'Silver runes', 'To bind the big elementals. A block and a silver.'],
+    ['limestone', '⬜', 'Limestone', 'For the quota, or to sell.'],
+    ['silver', '🥈', 'Silver ore', 'For silver runes.'],
+    ['gems', '💎', 'Gems', 'The caravan pays well for them.'],
+    ['galestone', '🌀', 'Galestone', 'Air-touched ore, for Air-runed hammers.'],
+    ['gold', '🟡', 'Gold ore', 'For the quota, or to sell.'],
+    ['heartsilver', '✨', 'Heartsilver', "From the Mountain's Heart."],
+    ['obsidian', '⬛', 'Obsidian', 'Cooled magma. The caravan pays well for it.']
   ];
-  const STOCK_ALWAYS = new Set(['food', 'ale', 'water', 'stone', 'block']); // the rest show once there's some
+  // the row at the top: only what runs a day. A tap on it opens the whole stock, with names.
+  const STOCK_TOP = ['food', 'ale', 'water', 'stone', 'block'];
+  // food and ale turn red below this many a dwarf
+  const LOW_EACH = 1;
 
   // ── Save ──
   // ctx: opened from Explore (openMine in js/explore.js): its save, its wizard and its HP, not the Test menu's
@@ -222,21 +168,19 @@
     d.className = 'mn';
     d.innerHTML = `
     <div class="mn-top">
-      <div class="mn-title">⛏ The Stoneheart Delve <span id="mn-when"></span></div>
-      <div class="mn-stock" id="mn-stock"></div>
+      <div class="mn-title"><b>⛏ The Stoneheart Delve</b> <span id="mn-when"></span></div>
+      <span class="mn-speed" id="mn-speed"></span>
+      <button class="mn-stock" id="mn-stock" type="button" title="All the stores"></button>
       <div class="mn-top-btns">
-        <span class="mn-speed" id="mn-speed"></span>
-        <button class="mn-btn" id="mn-music" type="button" title="Music on / off">\u266A\uFE0E</button>
-        <button class="mn-btn" id="mn-sfx" type="button">🔊</button>
-        <button class="mn-btn" id="mn-help" type="button">?</button>
-        <button class="mn-btn" id="mn-new" type="button" title="Start a new Delve">↺</button>
-        <button class="mn-btn" id="mn-close" type="button">✕</button>
+        <button class="mn-btn" data-pedia="" type="button" title="The Delvepedia: look anything up" aria-label="The Delvepedia">📖</button>
+        <button class="mn-btn" id="mn-more" type="button" title="Music, sounds, a new Delve" aria-label="Menu">☰</button>
+        <button class="mn-btn" id="mn-close" type="button" title="Leave the Delve (it's saved)" aria-label="Leave">✕</button>
       </div>
     </div>
     <div class="mn-main">
       <div class="mn-map" id="mn-map"><canvas id="mn-cv"></canvas>
         <div class="mn-zoom"><button class="mn-btn" id="mn-zin" type="button">+</button><button class="mn-btn" id="mn-zout" type="button">−</button>
-          <button class="mn-btn" id="mn-eye" type="button" title="Show what the Mason's Eye dislikes">👁</button>
+          <button class="mn-btn" id="mn-eye" type="button" title="Hide what the Mason's Eye dislikes" hidden>👁</button>
           <span class="mn-layers" id="mn-layers" hidden><button class="mn-btn" id="mn-up" type="button" title="The layer above">▲</button><span class="mn-lz" id="mn-lz">1</span><button class="mn-btn" id="mn-down" type="button" title="The layer below">▼</button></span></div>
         <div class="mn-lzname" id="mn-lzname"></div>
         <div class="mn-tools" id="mn-tools"></div>
@@ -245,7 +189,7 @@
         <div class="mn-hint" id="mn-hint"></div>
         <div class="mn-menu" id="mn-menu" hidden></div>
       </div>
-      <div class="mn-side">
+      <div class="mn-side" id="mn-side">
         <div class="mn-sel" id="mn-sel"></div>
         <div class="mn-tabs" id="mn-tabs"></div>
         <div class="mn-panel" id="mn-panel"></div>
@@ -254,45 +198,24 @@
     <div class="mn-modal" id="mn-modal" hidden><div class="mn-card" id="mn-card"></div></div>`;
     document.body.appendChild(d);
     $('mn-close').onclick = close;
-    $('mn-music').onclick = () => {
-      const on = !musicOn();
-      try {
-        localStorage.setItem('wd-mine-music', on ? 'on' : 'off');
-      } catch (e) {}
-      if (on) Music.play();
-      else Music.stop();
-      renderMusic();
-    };
-    $('mn-sfx').onclick = () => {
-      try {
-        localStorage.setItem('wd-mine-sfx', sfxOn() ? 'off' : 'on');
-      } catch (e) {}
-      renderSfx();
-    };
-    $('mn-help').onclick = help;
-    $('mn-new').onclick = () =>
-      modal(
-        (window.__mineCtx && window.__mineCtx.canon && window.__mineCtx.canon()
-          ? `<h3>Durin's next seam?</h3><p>This dig will be lost. Your finished hold stays as it is, and you can still walk it.</p>`
-          : `<h3>A new Delve?</h3><p>This one will be lost.</p>`) +
-          `
-    <div class="mn-row"><button class="mn-btn" id="mn-yes">Start again</button><button class="mn-btn" id="mn-no">Keep digging</button></div>`,
-        () => {
-          $('mn-yes').onclick = () => {
-            closeModal();
-            start(true);
-          };
-          $('mn-no').onclick = closeModal;
-        }
-      );
+    $('mn-more').onclick = moreMenu;
+    // every 📖 and ⓘ on the screen opens its page of the Delvepedia
+    d.addEventListener('click', e => {
+      const b = e.target.closest('[data-pedia]');
+      if (b) openPedia(b.dataset.pedia, !!b.closest('#mn-card'));
+    });
+    $('mn-stock').onclick = () => openPedia('stores');
+    // the side panel isn't redrawn under a finger, or the tap would be lost with the button it was on
+    $('mn-side').addEventListener('pointerdown', () => (sideHeld = performance.now()));
+    for (const n of ['pointerup', 'pointercancel'])
+      window.addEventListener(n, () => sideHeld && setTimeout(() => (sideHeld = 0), 60));
     $('mn-zin').onclick = () => zoomBy(1.4);
     $('mn-zout').onclick = () => zoomBy(1 / 1.4);
     $('mn-toast').onclick = dismissToast;
     $('mn-up').onclick = () => showLayer(ui.lz - 1);
     $('mn-down').onclick = () => showLayer(ui.lz + 1);
     $('mn-eye').onclick = () => {
-      ui.overlay = !ui.overlay;
-      $('mn-eye').classList.toggle('on', ui.overlay);
+      showEye(false);
     };
     cv = $('mn-cv');
     cx = cv.getContext('2d');
@@ -316,7 +239,11 @@
         if (isOpen()) fitCanvas();
       }).observe($('mn-map'));
     window.addEventListener('keydown', e => {
-      if (!isOpen() || !$('mn-modal').hidden) return;
+      if (!isOpen()) return;
+      if (!$('mn-modal').hidden) {
+        if (e.key === 'Escape' && $('mn-pedia-x')) closeModal();
+        return;
+      }
       if (e.key === ' ') {
         e.preventDefault();
         setSpeed(speed ? 0 : 1);
@@ -580,13 +507,6 @@
     if (chis && Math.random() < 0.08 * Math.min(2, chis) * k) sfx('chisel');
     if (forge && Math.random() < 0.05 * k) sfx('anvil');
   }
-  function renderSfx() {
-    const b = $('mn-sfx');
-    if (b) {
-      b.textContent = sfxOn() ? '🔊' : '🔇';
-      b.title = sfxOn() ? 'Sound effects on' : 'Sound effects off';
-    }
-  }
   const musicOn = () => {
     try {
       return localStorage.getItem('wd-mine-music') !== 'off';
@@ -594,9 +514,56 @@
       return true;
     }
   };
-  function renderMusic() {
-    const b = $('mn-music');
-    if (b) b.style.opacity = musicOn() ? '1' : '0.45';
+  // ☰: what isn't needed while you play
+  function moreMenu() {
+    modal(
+      `<h3>⛏ The Stoneheart Delve</h3><div class="mn-more">
+      <button class="mn-btn" id="mn-music" type="button">♪\uFE0E Music: ${musicOn() ? 'on' : 'off'}</button>
+      <button class="mn-btn" id="mn-sfx" type="button">${sfxOn() ? '🔊' : '🔇'} Sounds: ${sfxOn() ? 'on' : 'off'}</button>
+      <button class="mn-btn" id="mn-art" type="button">🖼 Graphics: ${window.MineArt && MineArt.wanted() ? 'painted' : 'plain'}</button>
+      <button class="mn-btn" data-pedia="" type="button">📖 Delvepedia</button>
+      <button class="mn-btn" id="mn-new" type="button">↺ A new Delve</button>
+      <button class="mn-btn on" id="mn-ok" type="button">Back to work</button></div>`,
+      () => {
+        $('mn-ok').onclick = closeModal;
+        $('mn-new').onclick = askNew;
+        $('mn-music').onclick = () => {
+          const on = !musicOn();
+          try {
+            localStorage.setItem('wd-mine-music', on ? 'on' : 'off');
+          } catch (e) {}
+          if (on) Music.play();
+          else Music.stop();
+          moreMenu();
+        };
+        $('mn-art').onclick = () => {
+          if (window.MineArt) MineArt.set(!MineArt.wanted());
+          moreMenu();
+        };
+        $('mn-sfx').onclick = () => {
+          try {
+            localStorage.setItem('wd-mine-sfx', sfxOn() ? 'off' : 'on');
+          } catch (e) {}
+          moreMenu();
+        };
+      }
+    );
+  }
+  function askNew() {
+    modal(
+      (window.__mineCtx && window.__mineCtx.canon && window.__mineCtx.canon()
+        ? `<h3>Durin's next seam?</h3><p>This dig will be lost. Your finished hold stays as it is, and you can still walk it.</p>`
+        : `<h3>A new Delve?</h3><p>This one will be lost.</p>`) +
+        `
+    <div class="mn-row"><button class="mn-btn" id="mn-yes">Start again</button><button class="mn-btn" id="mn-no">Keep digging</button></div>`,
+      () => {
+        $('mn-yes').onclick = () => {
+          closeModal();
+          start(true);
+        };
+        $('mn-no').onclick = closeModal;
+      }
+    );
   }
   const isOpen = () => {
     const d = $('mn-screen');
@@ -612,9 +579,8 @@
       try {
         Explore.titleMusic();
       } catch (e) {}
-    renderMusic();
-    renderSfx();
     preloadSfx();
+    if (window.MineArt) MineArt.load(); // the painted sprites, if they're switched on
     if (musicOn()) Music.play();
     start(false);
   }
@@ -646,6 +612,7 @@
     ui.sel = null;
     ui.tool = 'look';
     ui.menu = null;
+    ui.panel = false;
     ui.lz = 0;
     eye = null;
     if (fresh) save();
@@ -658,7 +625,7 @@
       last = performance.now();
       raf = requestAnimationFrame(loop);
     }
-    if (fresh || !S.t) setTimeout(help, 50);
+    if (fresh || !S.t) setTimeout(welcome, 50);
   }
 
   // ── the clock ──
@@ -696,14 +663,14 @@
   }
   function renderSpeed() {
     $('mn-speed').innerHTML = [
-      [0, '⏸'],
+      [0, '❚❚'],
       [1, '▶'],
       [2, '▶▶'],
       [4, '▶▶▶']
     ]
       .map(
         ([v, l]) =>
-          `<button class="mn-btn sm${speed === v ? ' on' : ''}" data-sp="${v}" type="button">${l}</button>`
+          `<button title="${v ? 'Speed ×' + v : 'Pause'}" class="mn-btn sm${speed === v ? ' on' : ''}" data-sp="${v}" type="button">${l}</button>`
       )
       .join('');
     $('mn-speed')
@@ -713,10 +680,14 @@
   let topLast = '';
   function renderTop() {
     const c = M.clockOf(S),
-      s = `Day ${M.dayOf(S)} · ${String(c.h).padStart(2, '0')}:${String(c.m).padStart(2, '0')}`;
-    const st = STOCK_ICON.filter(([k]) => STOCK_ALWAYS.has(k) || S.stock[k] > 0)
-      .map(([k, i, n]) => `<span title="${n}">${i} ${S.stock[k] || 0}</span>`)
-      .join('');
+      s = `Day ${M.dayOf(S)}${narrow() ? '\n' : ' · '}${String(c.h).padStart(2, '0')}:${String(c.m).padStart(2, '0')}`;
+    const st =
+      STOCK_TOP.map(k => {
+        const [, i, n] = STOCK_ICON.find(x => x[0] === k),
+          has = (S.stock[k] || 0) + (k === 'food' ? S.stock.meal || 0 : 0),
+          low = (k === 'food' || k === 'ale') && has < S.dwarves.length * LOW_EACH;
+        return `<span title="${n}"${low ? ' class="low"' : ''}>${i} ${has}</span>`;
+      }).join('') + '<span class="mn-all">All ▸</span>';
     const key = s + st;
     if (key === topLast) return;
     topLast = key;
@@ -811,7 +782,7 @@
   }
 
   // ── tools ──
-  const isBuild = t => t === 'wall' || t === 'pillar' || t === 'door' || t === 'well';
+  const isBuild = t => BUILD_MENU.some(b => b[0] === t);
   // the tool bar button a tool belongs to
   const barOf = t => (isBuild(t) ? 'build' : t.startsWith('room') ? 'room' : t);
   function pickTool(t) {
@@ -819,7 +790,6 @@
     if (t === 'build' || t === 'room') {
       // open (or close) that button's menu; the tool in hand stays until something is picked
       ui.menu = ui.menu === t ? null : t;
-      if (t === 'build' && ui.menu && !isBuild(ui.tool)) ui.sel = null;
     } else {
       ui.tool = t;
       ui.menu = null;
@@ -831,6 +801,8 @@
     hintFresh = true;
     ui.tool = t;
     ui.menu = null;
+    ui.sel = null; // on a phone its card would take the floor you're about to mark
+    ui.panel = false;
     renderTools();
     renderSide(true);
   }
@@ -843,33 +815,34 @@
     hintLast = '';
   function renderHint() {
     let text = '';
-    if (ui.menu === 'build')
-      text =
-        'What should be built? Stone things take a dressed block (the mason builds them); wooden ones a plank (anyone does).';
-    else if (ui.menu === 'room') text = 'Which room? Then drag over dug floor.';
+    if (ui.menu) text = '';
     else if (ui.tool.startsWith('room:')) {
       const k = ui.tool.slice(5);
-      text = 'Drag over dug floor to make a ' + M.ROOMS[k].name.toLowerCase() + '. ' + ROOM_HELP[k];
+      text = 'Drag over dug floor. ' + (ROOM_NEEDS[k] || '');
     } else {
       const T = BUILD_MENU.concat(TOOLS).find(x => x[0] === ui.tool);
       text = T ? T[3] : '';
     }
     const el = $('mn-hint');
     el.textContent = text;
-    el.hidden = !text || (ui.tool === 'look' && !ui.menu);
+    el.hidden = !text;
     if (hintFresh || text !== hintLast) {
       hintFresh = false;
       hintLast = text;
       el.classList.remove('faded');
       clearTimeout(hintT);
-      // a menu stays up until something's picked, so its question does too
-      if (!ui.menu) hintT = setTimeout(() => el.classList.add('faded'), HINT_MS);
+      hintT = setTimeout(() => el.classList.add('faded'), HINT_MS);
     }
-    // sit above the tool bar, and above the menu when one is open
+    placeOverBar();
+  }
+  // the hint and the open menu sit above the tool bar. The menu never outgrows the map: past that it scrolls.
+  function placeOverBar() {
     const bar = $('mn-tools'),
-      m = $('mn-menu');
-    el.style.bottom = bar.offsetHeight + 12 + (m.hidden ? 0 : m.offsetHeight + 8) + 'px';
-    m.style.bottom = bar.offsetHeight + 14 + 'px';
+      m = $('mn-menu'),
+      up = bar.offsetHeight + 14;
+    $('mn-hint').style.bottom = up + 'px';
+    m.style.bottom = up + 'px';
+    m.style.maxHeight = Math.max(90, $('mn-map').clientHeight - up - 8) + 'px';
   }
   function renderTools() {
     const cur = barOf(ui.tool);
@@ -878,7 +851,7 @@
       if (k === 'build' && isBuild(ui.tool)) [, i, n] = BUILD_MENU.find(b => b[0] === ui.tool);
       if (k === 'room' && ui.tool.startsWith('room:')) n = M.ROOMS[ui.tool.slice(5)].name.split(' ')[0];
       const on = ui.menu ? ui.menu === k : cur === k; // an open menu lights only its own button
-      const more = k === 'build' || k === 'room' ? ' ▴' : '';
+      const more = n === 'Build' || n === 'Room' ? ' ▴' : ''; // once something's picked, just its name
       return `<button class="mn-btn${on ? ' on' : ''}" data-tool="${k}" type="button" title="${n}">${i}<small>${n}${more}</small></button>`;
     }).join('');
     $('mn-tools')
@@ -887,37 +860,65 @@
     // the open menu: big buttons, easy to hit with a thumb
     const m = $('mn-menu');
     m.hidden = !ui.menu;
+    const opt = (k, i, n) =>
+      `<button class="mn-btn${ui.tool === k ? ' on' : ''}" data-pick="${k}" type="button">${i}<small>${n}</small></button>`;
     if (ui.menu === 'build')
-      m.innerHTML = BUILD_MENU.map(
+      m.innerHTML = `<div class="mn-opts">${BUILD_MENU.map(([k, i, n]) => opt(k, i, n)).join('')}<button class="mn-item mn-about" data-pedia="build" type="button">ⓘ About these</button></div>`;
+    else if (ui.menu === 'room') {
+      const G = ROOM_GROUPS.find(g => g[0] === ui.group) || ROOM_GROUPS[0];
+      m.innerHTML = `<div class="mn-groups">${ROOM_GROUPS.map(
         ([k, i, n]) =>
-          `<button class="mn-btn${ui.tool === k ? ' on' : ''}" data-pick="${k}" type="button">${i}<small>${n}</small></button>`
-      ).join('');
-    else if (ui.menu === 'room')
-      m.innerHTML = Object.entries(M.ROOMS)
-        .map(
-          ([k, R]) =>
-            `<button class="mn-btn${ui.tool === 'room:' + k ? ' on' : ''}" data-pick="room:${k}" type="button"><span class="mn-swatch" style="background:${R.col}">${R.icon}</span><small>${R.name}</small></button>`
-        )
-        .join('');
+          `<button class="mn-tab${k === G[0] ? ' on' : ''}" data-group="${k}" type="button">${i} ${n}</button>`
+      ).join('')}${info('rooms')}</div><div class="mn-opts">${G[3]
+        .filter(roomReady)
+        .map(k => {
+          const R = M.ROOMS[k];
+          return opt(
+            'room:' + k,
+            `<span class="mn-swatch" style="background:${R.col}">${R.icon}</span>`,
+            R.name
+          );
+        })
+        .join('')}</div>`;
+    }
+    m.querySelectorAll('[data-group]').forEach(
+      b =>
+        (b.onclick = () => {
+          ui.group = b.dataset.group;
+          renderTools();
+        })
+    );
     m.querySelectorAll('[data-pick]').forEach(b => (b.onclick = () => pickFromMenu(b.dataset.pick)));
     renderHint();
   }
 
   // ── the side panel ──
-  let sideLast = '';
+  // ⓘ: a page of the Delvepedia
+  const info = id =>
+    `<button class="mn-i" data-pedia="${id}" type="button" aria-label="About this">ⓘ</button>`;
+  const narrow = () => window.matchMedia('(max-width: 760px)').matches;
+  const SIDE_MS = 400; // how often the panel follows the game on its own
+  let sideLast = '',
+    sideHeld = 0,
+    sideAt = 0,
+    selLast = '';
   function renderSide(force) {
+    const at = performance.now();
+    if (!force && ((sideHeld && at - sideHeld < 1500) || at - sideAt < SIDE_MS)) return;
+    sideAt = at;
     const sel = selHtml(),
       tabs = [
-        ['crew', 'Crew'],
-        ['ledger', 'Ledger'],
-        ['quota', 'Quota'],
+        ['crew', '👥', 'Crew'],
+        ['ledger', '📕', 'Ledger'],
+        ['quota', '🪜', 'Quota'],
         [
           'letters',
+          '📜',
           'Letters' + (S.apps && S.apps.length ? '<span class="mn-badge">' + S.apps.length + '</span>' : ''),
           S.caravan ? 'mn-caravan' : ''
         ],
-        ['eye', "Mason's Eye"],
-        ['log', 'Log']
+        ['eye', '👁', 'Eye'],
+        ['log', '📋', 'Log']
       ];
     const body = {
       crew: crewHtml,
@@ -927,15 +928,25 @@
       eye: eyeHtml,
       log: logHtml
     }[ui.tab]();
-    const key = sel + '|' + ui.tab + '|' + body;
+    const key = sel + '|' + ui.tab + '|' + ui.panel + '|' + body;
     if (!force && key === sideLast) return;
     sideLast = key;
     $('mn-sel').innerHTML = sel;
     $('mn-sel').hidden = !sel;
+    $('mn-side').classList.toggle('open', ui.panel);
+    $('mn-side').classList.toggle('has-sel', !!sel);
+    // a card only grows while it's up, so the map over it doesn't jump about as its words change
+    const sk = sel ? JSON.stringify(ui.sel) : '',
+      sEl = $('mn-sel');
+    if (sk !== selLast || force) sEl.style.minHeight = '';
+    if (sk !== selLast) sEl.scrollTop = 0;
+    selLast = sk;
+    if (sel && narrow()) sEl.style.minHeight = sEl.offsetHeight + 'px';
+    const lit = k => ui.tab === k && (!narrow() || (ui.panel && !sel));
     $('mn-tabs').innerHTML = tabs
       .map(
-        ([k, n, cls]) =>
-          `<button class="mn-tab${ui.tab === k ? ' on' : ''}${cls ? ' ' + cls : ''}" data-tab="${k}" type="button"${cls === 'mn-caravan' ? ' title="A caravan is at the gate"' : ''}>${n}</button>`
+        ([k, i, n, cls]) =>
+          `<button class="mn-tab${lit(k) ? ' on' : ''}${cls ? ' ' + cls : ''}" data-tab="${k}" type="button"${cls === 'mn-caravan' ? ' title="A caravan is at the gate"' : ''}><i>${i}</i>${n}</button>`
       )
       .join('');
     $('mn-panel').innerHTML = body;
@@ -944,6 +955,9 @@
       .forEach(
         b =>
           (b.onclick = () => {
+            // on a phone a second tap on a tab shuts its panel again
+            ui.panel = !(ui.panel && ui.tab === b.dataset.tab && !ui.sel);
+            if (narrow()) ui.sel = null;
             ui.tab = b.dataset.tab;
             renderSide(true);
           })
@@ -1002,8 +1016,8 @@
           renderSide(true);
         };
       };
-    const bk = $('mn-book');
-    if (bk) bk.onclick = delveBook;
+    const ey = $('mn-eye-show');
+    if (ey) ey.onclick = () => showEye(!ui.overlay);
     const sc = $('mn-stair');
     if (sc)
       sc.onclick = () => {
@@ -1069,6 +1083,14 @@
         renderSide(true);
       };
   }
+  // what the Mason's Eye dislikes, in red on the map; while it's on, 👁 by the map turns it off
+  function showEye(on) {
+    ui.overlay = on;
+    $('mn-eye').hidden = !on;
+    $('mn-eye').classList.toggle('on', on);
+    if (on && narrow()) ui.panel = false;
+    renderSide(true);
+  }
   const bar = (v, col) =>
     `<span class="mn-bar"><i style="width:${Math.max(0, Math.min(100, v))}%;background:${col}"></i></span>`;
   const needCol = v => (v < 25 ? '#d0503a' : v < 50 ? '#d0a040' : '#7cc060');
@@ -1087,9 +1109,9 @@
       const stopB = B
         ? '<button class="mn-btn sm" id="mn-unbind" type="button">Call off the binding</button>'
         : '';
-      return `${x}<b>Durin Stoneheart</b> <small>master of the Delve</small><p>${D.act}.</p>
+      return `${x}<b>Durin Stoneheart</b> ${info('durin')}<p>${D.act}.</p>
       <div class="mn-needs"><span>❤ Health</span>${bar((D.hp / M.DURIN.hp) * 100, needCol((D.hp / M.DURIN.hp) * 100))}</div>${chant}
-      <p class="mn-note">Tap dug floor to send him there, or tap an awake elemental to have him <b>bind</b> it (rune-stones: ${S.stock.rune || 0}${S.depth >= 2 || S.stock.silverrune ? ', silver runes: ' + (S.stock.silverrune || 0) : ''}). Prospecting reveals the stone ${M.PROSPECT_R} tiles round him, once a day.</p>
+      <p class="mn-note">Tap floor to send him there${S.foes.some(f => f.hp > 0 && f.state === 'awake') ? ', or an elemental to bind it' : ''}. Runes: ${S.stock.rune || 0}${S.depth >= 2 || S.stock.silverrune ? ', silver: ' + (S.stock.silverrune || 0) : ''}</p>
       ${D.down ? '' : `<button class="mn-btn" id="mn-prospect" type="button"${can ? '' : ' disabled'}>🔍 Prospect${can ? '' : ' (tomorrow)'}</button>`}${stopB}`;
     }
     if (s.kind === 'dwarf') {
@@ -1139,39 +1161,27 @@
         done = fu.filter(t => t.fb).length,
         walls = M.roomWalls(S, r),
         wk = walls.filter(i => S.tiles[i].w).length;
-      const tips = [];
+      const tips = []; // what it lacks for its next star
       if (fu.length && done < fu.length)
         tips.push(
-          'the mason has ' +
-            (fu.length - done) +
-            ' ' +
-            R.furn +
-            (fu.length - done > 1 ? 's' : '') +
-            (R.furn === 'bench'
-              ? ' to rough out (1 rough stone)'
+          `${fu.length - done} ${R.furn === 'sawbench' ? 'bench' : R.furn}${fu.length - done > 1 ? 's' : ''} to build <small>(${
+            R.furn === 'bench'
+              ? 'rough stone'
               : R.furn === 'sawbench'
-                ? ' to knock together (1 capwood)'
+                ? 'capwood'
                 : r.wood
-                  ? ' to build (1 plank each)'
-                  : ' to build (1 dressed block each)')
+                  ? 'a plank each'
+                  : 'a block each'
+          })</small>`
         );
-      if (R.good && M.roomArea(S, r) < R.good)
-        tips.push('it wants ' + R.good + ' tiles of floor for a second star');
+      if (R.good && M.roomArea(S, r) < R.good) tips.push('at least ' + R.good + ' tiles');
       const open = M.roomOpenings(S, r);
-      if (open.length)
-        tips.push(
-          'hang a door on every way in, or wall it up, for a second star (' +
-            open.length +
-            (open.length > 1 ? ' ways' : ' way') +
-            ' in with no door, marked in red)'
-        );
-      if (walls.length && wk / walls.length < 0.8)
-        tips.push('smooth its walls for a third star (' + wk + ' / ' + walls.length + ' worked)');
-      if (ts.some(t => t.fw && t.fb))
-        tips.push('wooden furniture tops out at 2 stars: furnish it in stone for a third');
+      if (open.length) tips.push(open.length + (open.length > 1 ? ' doors' : ' door') + ' wanted, in red');
+      if (walls.length && wk / walls.length < 0.8) tips.push(`smooth walls: ${wk} / ${walls.length}`);
+      if (ts.some(t => t.fw && t.fb)) tips.push('stone furniture, for a third star');
       const canWood = R.furn && R.furn !== 'bench' && R.furn !== 'sawbench';
-      return `${x}<b>${R.icon} ${R.name}</b> <small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + R.furn + 's' : ''}</small>
-      <p class="mn-note">${ROOM_HELP[r.type]}</p>${tips.length ? '<p class="mn-note">To make it finer: ' + tips.join('; ') + '.</p>' : ''}
+      return `${x}<b>${R.icon} ${R.name}</b> ${info('room:' + r.type)}<br><small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + (R.furn === 'sawbench' ? 'bench' : R.furn) + 's' : ''}</small>
+      ${tips.length ? '<ul class="mn-todo">' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : ''}
       ${canWood ? `<button class="mn-btn sm" id="mn-wood" data-id="${r.id}" data-on="${r.wood ? 0 : 1}" type="button" title="${r.wood ? 'Stone is slower, but a room furnished in stone can earn its third star' : 'Wood is quick (anyone builds it, a plank each) but a wooden room tops out at 2 stars'}">${r.wood ? '🧱 Furnish in stone' : '🪵 Furnish in wood'}</button> ` : ''}<button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
     }
     if (s.kind === 'tile') {
@@ -1261,9 +1271,9 @@
       gear = [g.w && M.GEAR[g.w].name, g.a && M.GEAR[g.a].name].filter(Boolean).join(' and ');
     const lv = d.fx >= 90 ? 'a veteran' : d.fx >= 30 ? 'blooded' : 'green';
     if (d.trade === 'soldier')
-      return `<p class="mn-note">🛡 One of the Thane's soldiers (${lv}): ${gear || 'no gear yet'}, hits for ${Math.round(M.hitOf(d))}, health ${Math.round(M.maxHp(d))} of ${M.WARRIOR_HP}. Their whole job is to train at the barracks and stand guard over the crew, and they go after any elemental on their layer. Training and fighting toughen them.</p>`;
+      return `<p class="mn-note">🛡 The Thane's soldier, ${lv}: ${gear || 'no gear yet'}, hits for ${Math.round(M.hitOf(d))}. ${info('soldiers')}</p>`;
     return d.drafted
-      ? `<p class="mn-note">⚔ A warrior (${lv}): ${gear || 'no gear yet'}, hits for ${Math.round(M.hitOf(d))}, health ${Math.round(M.maxHp(d))} of ${M.WARRIOR_HP}. Training and fighting toughen them. They go after elementals on their layer, fall back when badly hurt, and train at the barracks when idle.</p>
+      ? `<p class="mn-note">⚔ A warrior, ${lv}: ${gear || 'no gear yet'}, hits for ${Math.round(M.hitOf(d))}. ${info('soldiers')}</p>
       <button class="mn-btn sm" id="mn-draft" data-id="${d.id}" data-on="0" type="button">Stand down</button>`
       : `<button class="mn-btn sm" id="mn-draft" data-id="${d.id}" data-on="1" type="button">⚔ Draft as a warrior</button>`;
   }
@@ -1272,7 +1282,7 @@
     const K = M.FOES[f.kind];
     if (f.state === 'servant')
       return `${x}<b>A bound ${K.name}</b> <small>a stone-servant</small>
-      <p class="mn-note">✨ Bound by Durin, it serves the hold: it swims through the rock and digs out whatever you've marked, then sinks back into the mountain at peace in ${Math.max(1, Math.round((f.until - S.t) / (M.DAY / 24)))} hours.</p>`;
+      <p class="mn-note">✨ It digs whatever you've marked, and goes back to the mountain in ${Math.max(1, Math.round((f.until - S.t) / (M.DAY / 24)))} hours.</p>`;
     const B = S.durin.bind,
       mine = B && B.foe === f.id;
     const why = M.bindWhy(S, f),
@@ -1283,11 +1293,11 @@
         ? ''
         : mine
           ? `<p class="mn-note">🪨 Durin is ${B.ph === 'chant' ? 'binding it' : B.ph === 'wait' ? 'waiting for it to be worn down below half' : 'on his way to bind it'}. ${half ? 'The warriors hold it for him rather than finish it.' : ''}</p>`
-          : `<p class="mn-note">Durin can bind it once it's worn below half its strength (the line on its bar), for ${rune}. The warriors then hold it for him; keep its blows off him while he chants.</p>
+          : `<p class="mn-note">Durin can bind it once it's below half its strength, for ${rune}. ${info('binding')}</p>
       <button class="mn-btn sm" id="mn-bind" data-id="${f.id}" type="button"${why ? ' disabled' : ''}>🪨 Have Durin bind it</button>${why ? `<p class="mn-note">${why}</p>` : ''}`;
     return `${x}<b>${K.proper ? 'The' : 'A'} ${K.name}</b> <small>${f.state === 'sleep' ? 'asleep in its hollow' : f.rage > S.t ? 'enraged!' : 'awake'}</small>
     <div class="mn-needs"><span>Strength</span>${bar((f.hp / f.max) * 100, '#c86a50')}</div>
-    <p class="mn-note">An earth elemental: it swims through raw rock and walks the floor, but can't pass smoothed or built stone, pillars or doors. It hits for ${K.atk}${f.rage > S.t ? ' (half again while enraged)' : ''}. ${f.wander ? 'It rose through the rock, and sinks back if it finds no way in.' : ''}</p>${bindLine}`;
+    <p class="mn-note">Hits for ${K.atk}${f.rage > S.t ? ' (half again while enraged)' : ''}. Worked stone and doors stop it. ${info('elementals')}</p>${bindLine}`;
   }
   function crewHtml() {
     return (
@@ -1299,8 +1309,7 @@
           return `<button class="mn-item${ui.sel && ui.sel.id === d.id ? ' on' : ''}" data-dw="${d.id}" type="button">${T.icon} <b>${d.name}</b> <small>${M.levelOf(d).name} ${T.name.toLowerCase()}</small><br><small>${S.depth ? 'L' + (M.layerOf(Math.round(d.y)) + 1) + ' · ' : ''}${d.drafted ? '⚔ ' : ''}${d.act}${M.merry(S, d) ? ' · 🍻' : ''}${d.hp < M.maxHp(d) * 0.6 ? ' · ❤' + Math.round(d.hp) : ''}${g ? ' · 📕' + g : ''}</small></button>`;
         })
         .join('') +
-      '</div>' +
-      `<p class="mn-note">Miners dig. The mason builds furniture and smooths walls. The farmer grows food and barley; the brewer makes ale. The tavern keeper serves behind the bar. Everyone hauls, and digs when there's nothing else.</p>`
+      '</div>'
     );
   }
   function ledgerHtml() {
@@ -1313,7 +1322,7 @@
       )
     );
     return (
-      `<p class="mn-note">Durin's Ledger of Grudges. ${M.GRUMBLE} open grudges and a dwarf grumbles (works slowly); ${M.DOWN_TOOLS} and they down tools. A grudge fades after 3 days, or is struck out by a good meal in a fine hall or a night in a fine bedroom.</p>` +
+      `<p><b>📕 Durin's Ledger of Grudges</b> ${info('grudges')}</p>` +
       (rows.length
         ? '<ul class="mn-ledger">' + rows.join('') + '</ul>'
         : '<p>The Ledger is clean. Long may it last.</p>') +
@@ -1360,27 +1369,19 @@
       ? ''
       : M.deepKnown(S, z)
         ? `<p class="mn-note">The deep spot is found. <button class="mn-btn sm" id="mn-godeep" data-z="${z}" type="button">Show me</button></p>`
-        : `<p class="mn-note">Somewhere on this layer the stone thins: that's the deep spot, where the stair must go. Durin's prospecting finds it if he's near, or a miner digging beside it.</p>`;
-    const layers = M.LAYERS.slice(0, z + 1)
-      .map(
-        (l, k) =>
-          `<li><b>${k + 1}. ${l.name}</b> <small>${l.stone}; the roof holds ${l.roof} tiles from rock or a pillar (an open span of ${l.roof * 2})</small></li>`
-      )
-      .join('');
+        : `<p class="mn-note">The deep spot isn't found yet. ${info('goal')}</p>`;
     let thane = '';
     if (!S.soldiersCame) {
       const R = M.soldiersReady(S),
         tick = (ok, s) => `<li>${ok ? '✓' : '○'} ${s}</li>`;
-      thane = `<p><b>🛡 The Thane's soldiers</b></p>
-      <p class="mn-note">Two soldiers come up from Stonedeep once the hold can feed them (by day ${Math.round(M.SOLDIERS.late / M.DAY) + 1} at the latest). The elementals start rising a day after they come.</p>
+      thane = `<p><b>🛡 The Thane's soldiers</b> ${info('soldiers')}</p>
+      <p class="mn-note">Two will come once you have these, or on day ${Math.round(M.SOLDIERS.late / M.DAY) + 1}.</p>
       <ul class="mn-ledger">${tick(R.farm, 'A farm sown')}${tick(R.well, 'A well sunk on damp stone')}${tick(R.brewery, 'A brewery with its still')}</ul>`;
     }
-    return `${thane}<p><b>Layer ${z + 1}: ${L.name}</b></p>
-    <p class="mn-note">The Thane's quota: ore carried to the stockpile. Meet it to cut the stair down.</p>
+    return `<p><b>Layer ${z + 1}: ${L.name}</b> ${info('goal')}</p>
+    <p class="mn-note">Carry this much ore to the stockpile for the Thane. The roof here holds ${L.roof} tiles from rock or a pillar. ${info('roof')}</p>
     <div class="mn-needs">${bars}</div>${deep}${stair}
-    ${assaysHtml()}
-    <p><b>The layers so far</b></p><ul class="mn-ledger">${layers}</ul>
-    <p class="mn-note">Cave-ins: a roof left open wider than its stone can span cracks (red hairlines), and after a while comes down, burying what's under it. Pillars, walls or rock left standing hold it.</p>`;
+    ${thane}${assaysHtml()}`;
   }
   // applications: who asks to join, who's on the road, the next letter, and the renown that draws them
   // ── The Mountain's Heart: the ring round its hollow, the three ends, and the Delve's name ──
@@ -1469,9 +1470,8 @@
   }
   function assaysHtml() {
     const zs = Object.keys(S.assays || {});
-    if (!zs.length)
-      return `<p class="mn-note">⚖ When a layer's stair is cut, the Thane's assayer judges it: ore past the quota, the Mason's Eye, the crew, and the stone. Stars bring renown and gifts.</p>`;
-    return `<p><b>⚖ The Thane's Assays</b></p>${zs
+    if (!zs.length) return '';
+    return `<p><b>⚖ The Thane's Assays</b> ${info('assay')}</p>${zs
       .map(z => `<p><b>${M.LAYERS[z].name}</b></p>${assayBody(z)}`)
       .join('')}`;
   }
@@ -1482,7 +1482,9 @@
   };
   function caravanHtml() {
     if (!S.caravan)
-      return `<p class="mn-note">🐴 A trader's caravan comes up from Anvilmoot every three days and stays half a day. ${S.credit ? 'Your account stands at ' + S.credit + '.' : ''}</p>`;
+      return S.credit
+        ? `<p class="mn-note">🐴 Your account with the caravan: ${S.credit} ${info('caravan')}</p>`
+        : '';
     const T = M.tradeList(S),
       hrs = Math.max(1, Math.round((S.caravan.leave - S.t) / (M.DAY / 24)));
     const sell = T.sell
@@ -1498,7 +1500,7 @@
       )
       .join('');
     return `<div class="mn-app"><b>🐴 A caravan from Anvilmoot</b> <small>at the gate for about ${hrs} more hours</small>
-    <p class="mn-note">They pay what a thing is worth and sell at twice that, on your account with Stonedeep: <b>${T.credit}</b>. Gear and gems fetch most.</p>
+    <p>Your account: <b>${T.credit}</b> ${info('caravan')}</p>
     <p><small>Sell one from the stock:</small></p><div class="mn-trade">${sell || '<small>Nothing in the stock they want.</small>'}</div>
     <p><small>Buy one:</small></p><div class="mn-trade">${buy}</div></div>`;
   }
@@ -1528,21 +1530,20 @@
         return `<li>${M.TRADES[tr].icon} ${M.TRADES[tr].name}: ${why ? '<small>needs ' + why + '</small>' : '<small>may apply</small>'}</li>`;
       })
       .join('');
-    return `${caravanHtml()}<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${L.max} dwarves</small></p>
-    <p class="mn-note">No one comes to the Delve unasked: every two days a letter brings those who'd join, and you take them on or turn them away. Answer before the next letter, or they find work elsewhere. Each brings a little food and ale. Next letter in about ${hrs} hours.</p>
+    return `${caravanHtml()}<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${L.max} dwarves</small> ${info('letters')}</p>
+    <p class="mn-note">The next letter comes in about ${hrs} hours.</p>
     ${apps || '<p class="mn-note">No applications waiting.</p>'}
     ${road ? `<p><b>On the road</b></p><ul class="mn-ledger">${road}</ul>` : ''}
     <p><b>Renown ${ren.total}</b></p>
     <div class="mn-needs"><span>Renown</span>${bar(ren.next ? (ren.total / ren.next) * 100 : 100, '#e2b84c')}</div>
-    <p class="mn-note">${ren.tier ? 'Your renown draws ' + ren.tier + ' applicant' + (ren.tier > 1 ? 's' : '') + ' a letter' : 'Your renown draws no applicants yet'}${ren.next ? ` (at ${ren.next}, ${ren.tier + 1})` : ''}, and kin of the dead ask to take their place. Some trades only come by application:</p>
-    <ul class="mn-ledger">${specials}</ul>
+    <p class="mn-note">${ren.tier ? 'Draws ' + ren.tier + ' applicant' + (ren.tier > 1 ? 's' : '') + ' a letter' : 'Draws no applicants yet'}${ren.next ? ` (${ren.tier + 1} at ${ren.next})` : ''}.</p>
     <ul class="mn-ledger">${
       ren.parts
         .filter(([, n]) => n)
         .map(([w, n]) => `<li>${n >= 0 ? '+' : ''}${n} ${w}</li>`)
-        .join('') ||
-      '<li>Nothing yet: fine halls, named patterns, deeper layers and bound elementals all count.</li>'
-    }</ul>`;
+        .join('') || '<li>Nothing yet.</li>'
+    }</ul>
+    <p><b>Trades that come only by letter</b></p><ul class="mn-ledger">${specials}</ul>`;
   }
   function eyeHtml() {
     const e = eye || M.masonEye(S);
@@ -1569,9 +1570,8 @@
       .join('');
     return `<div class="mn-score">${e.score == null ? '—' : e.score}<small>${e.ready ? ' / 100' : ' (dig more first)'}</small></div>
     <div class="mn-needs">${parts}</div>${e.penalty ? `<p class="mn-note">−${e.penalty} for ${e.waste} dead end${e.waste > 1 ? 's' : ''} that found nothing.</p>` : ''}
-    <p class="mn-note">Durin judges the workings: straight passages that turn square, no shapeless holes (mark them as rooms), rooms mirrored, pillars in a lattice, walls smoothed. 👁 on the map shows what he dislikes.</p>
-    <p><b>Named patterns</b> <small>(Durin spots them himself)</small></p><ul class="mn-pats">${pats}</ul>
-    <button class="mn-btn" id="mn-book" type="button">📖 The Delve-book: what each pattern is</button>`;
+    <div class="mn-row"><button class="mn-btn sm${ui.overlay ? ' on' : ''}" id="mn-eye-show" type="button">👁 ${ui.overlay ? 'Hide on the map' : 'Show on the map'}</button><button class="mn-btn sm" data-pedia="eye" type="button">ⓘ How it's judged</button></div>
+    <p><b>Named patterns</b> ${info('patterns')}</p><ul class="mn-pats">${pats}</ul>`;
   }
   function logHtml() {
     return (
@@ -1767,44 +1767,119 @@
   function closeModal() {
     $('mn-modal').hidden = true;
   }
-  function help() {
+  // a new Delve opens with three lines, not the rulebook
+  function welcome() {
     modal(
       `<h3>⛏ The Stoneheart Delve</h3>
-    <p>Durin has the Thane's leave to cut a new mine under Stonedeep. You're his planner: mark the digging, lay out the rooms, and keep the crew fed, watered and rested.</p>
-    <ul>
-      <li><b>⛏ Dig</b>: drag over rock. Miners dig the nearest marked stone they can reach. Ore and rough stone are hauled to a stockpile.</li>
-      <li><b>🧱 Build</b> opens a menu: <b>Wall</b> or <b>Door</b> on dug floor, or a <b>Pillar</b> (on rock, rock you keep; on dug floor, the mason builds one). A dressed block each; built walls count as worked stone, and pillars will soon hold the roof up.</li>
-      <li><b>Put a mistake right</b>: dug too much? Wall it back up. A built wall or pillar can be dug out again (you get the stone back); ✖ Clear takes out a door and any mark.</li>
-      <li><b>🏠 Room</b> opens a menu of rooms; pick one, then drag over dug floor. Bedrooms, a dining hall, a mushroom farm on soil, a brewery, a stockpile, the <b>mason's workshop</b>, a kitchen, a forge, a tavern hall (or a plainer taproom), an infirmary, a barracks and, once you've room for it, the Great Hall.</li>
-      <li><b>Stars</b>: a room earns its second star once it's furnished, big enough and has a door on every way in (wall up any others); its third once its walls are smoothed. Tap a room to see what it lacks: ways in with no door show in red. Stockpiles, farms, the workshops (mason's workshop, brewery, kitchen and forge) and the taproom need no door; a tavern does.</li>
-      <li><b>The mason's workshop comes first</b>: its bench is roughed out of rough stone, and there the mason cuts rough stone into <b>dressed blocks</b> (🧱 in the stock). Every bed, table, still, wall, pillar and door takes a block, and he cuts only as many as your building needs.</li>
-      <li><b>The trades</b>: the farmer and brewer cook meals at a kitchen's hearth; the smith smelts copper, tin and coal into bronze at a forge's anvil and forges picks, for the old iron ones wear out. Hard rock sometimes hurts a dwarf: an infirmary mends them.</li>
-      <li><b>Water</b>: the brewer needs a bucket of water for every brew. Until there's a well he fetches meltwater from outside the gate, which is slow. Damp stone shows as a blue shimmer in the dark: dig it out, then 🧱 Build ▴ → Well. A well never runs dry.</li>
-      <li><b>Earth elementals</b>: they swim through raw rock and walk the floor, but can't pass smoothed or built stone, pillars or doors, so a worked, doored living quarter is safe. Some sleep in hidden hollows: digging close sends a tremor (purple rings), and breaking in wakes them. Others rise through the rock now and then (orange rings), more the deeper you go. Once you've sown a farm, sunk a well and set up a brewery (the Quota tab keeps the list), the Thane sends two soldiers from Stonedeep, and the elementals only start rising a day later: they train at the barracks and stand guard over the crew. Only soldiers and warriors fight; everyone else runs, behind worked stone or a door if one's near, or towards the soldiers. To have more, tap a dwarf and ⚔ Draft them as a warrior (they keep their trade, go after elementals, fall back when badly hurt and train when idle). The smith forges war-hammers (bronze, then iron) and iron mail for them.</li>
-      <li><b>📜 Letters</b>: no one comes to the Delve unasked. Every two days from day 3 a letter from Stonedeep brings those who'd join: kin of the dead asking to take their place, and as many more as the Delve's <b>renown</b> draws (the Mason's Eye, named patterns, fine rooms, layers opened, elementals bound and slain, engraved walls; every death lowers it). Take each on or turn them away on the Letters tab, before the next letter. Some trades only come this way: <b>soldiers</b>, a <b>bonesetter</b> (with an infirmary: the hurt mend twice as fast), a <b>runesmith</b> (from the Glimmerdark: silver runes and Air-runed hammers at a Runesmith's hall) and <b>engravers</b> (they carve your rooms' smoothed walls). Those you take on walk up in a few hours with a little food and ale, but wait at Stonedeep while an elemental prowls near the gate or one that has killed is loose. At most 20 dwarves.</li>
-      <li><b>🐴 Caravans</b>: every three days from day 4 a trader comes up from Anvilmoot and stays half a day at the gate (not while the road in isn't safe). On the Letters tab, sell from the stock at what a thing is worth and buy food, ale, coal, ore, picks and hammers at twice that, on a running account with Stonedeep. Forged gear and gems fetch most.</li>
-      <li><b>⚖ The Thane's Assay</b>: when a layer's stair is cut, the assayer judges it, 1 to 3 stars each for ore past the quota, the Mason's Eye, the crew (lost, grudges) and the stone (cave-ins, elementals left loose). Stars add to renown, 6 or more bring a gift, and Durin says what he thinks. The Quota tab keeps them.</li>
-      <li><b>Leading a fight yourself</b>: when a hollow wakes or an elemental breaks into the quarters, the Delve stops and asks. Lead it yourself and it's a duel on the battle screen: your wizard, with Durin and maybe a warrior beside you, against up to two of them. Air tears earth elementals apart. Wear one to half and Durin binds it there and then, if there's a rune. Your wizard's wounds mend over a day.</li>
-      <li><b>Durin's binding</b>: select Durin and tap an awake elemental (or its 🪨 button). He goes to it and, once it's worn below half its strength (the gold notch on its bar), sets a rune-stone and chants. The warriors stop striking it and hold it for him; if it lands 10 or more on him while he chants, it tears free, enraged. It's quicker where the walls round it are worked, and in a raw tunnel it may slip away into the stone. A bound elemental serves for two days as a stone-servant, digging whatever you've marked, and every dwarf strikes out a grudge for pride. If Durin is struck down he's carried to Stonedeep and back in half a day.</li>
-      <li><b>Mind the roof</b>: each stone spans only so far. Floor more than 3 tiles from rock, a wall or a pillar (on the Topstone) is unsound: red hairline cracks show, and after a while it comes down. Rubble is quick to dig out, but anyone under it may die, and the crew mourn. A Wall of Remembrance eases that. In a hurry, 🧱 Build ▴ → <b>Prop</b>: a timber prop holds the roof round it for 3 days (it groans before it gives), time to raise a proper pillar.</li>
-      <li><b>🪵 Timber</b>: timbercaps are a woody mushroom the farmer grows on damp floor in a <b>Timbercap grove</b> (faster beside a well). A <b>Carpenter's shop</b> turns the capwood into planks, and anyone with a spare moment does the work, not just the mason. Planks make wooden doors, props, buckets and wooden furniture (tap a room: 🪵 Furnish in wood). Wood is fast; stone is strong: a wooden room tops out at 2 stars, an ember-wake burns a wooden door at once, and other elementals smash through one in a while. The smith also burns capwood into charcoal when there's no coal, and every new pick needs a capwood haft.</li>
-      <li><b>🌊 Water and 🌋 magma</b>: there are pockets in the deeper rock. Dig near one and Durin hears it (it shimmers blue or red on the map): go round, or get ready. Dig into one and it breaks in. Water spreads over the floor, stops at walls and doors, and runs away down a <b>Drain</b> (Build ▴ → Drain); idle dwarves bail it, more at once with buckets, and it leaves the floor damp, good ground for timbercaps. Magma creeps a tile at a time, burns anything wooden and stops at walls and stone doors; it sets into obsidian (worth selling) by the next day, and the pocket itself stays molten: a forge beside it needs no coal. Nobody drowns or burns to death. Durin always says what to do, and <b>⛏ Do what Durin says</b> marks it for you; putting it right yourself earns renown.</li>
-      <li><b>The Thane won't let the Delve fail</b>: if the crew falls below four, or the food or ale runs out, the next letter brings a relief party: supplies, and dwarves to fill the gaps.</li>
-      <li><b>Going deeper</b>: the Thane sets each layer a quota of ore (the Quota tab). Meet it, find the layer's deep spot (Durin's prospecting, or digging nearby), and cut the stair down. Five layers, each harder stone. ▲ ▼ by the map, or [ and ], change the layer you see.</li>
-      <li><b>✨ Smooth</b>: the mason smooths walls and pillars. Finer rooms, and worked stone will keep elementals out.</li>
-      <li><b>Durin</b>: tap him, then tap floor to send him there; he prospects the stone round him once a day.</li>
-      <li><b>The Ledger</b>: hungry, dry or floor-sleeping dwarves hold grudges. Too many and they slow down, then stop.</li>
-      <li><b>The Mason's Eye</b>: Durin scores the look of the Delve, and names fine patterns when he sees them. The Delve-book (on the Mason's Eye tab) shows what each one is.</li>
-    </ul>
-    <p class="mn-note">Space pauses. Keys: D dig, B build menu (W wall, P pillar, O door), S smooth, R room menu, C clear, L look. Leading a fight yourself, Durin's binding of elementals, and the Mountain's Heart below the fifth layer come next.</p>
-    <div class="mn-row"><button class="mn-btn" id="mn-ok" type="button">To work</button></div>`,
+    <p>Durin has the Thane's leave to cut a new mine. You mark the work; the crew do it.</p>
+    <p><b>⛏ Dig</b> out some rock, then <b>🏠 Room</b> → <b>Mason's workshop</b>.</p>
+    <p class="mn-note">Anything else you want to know is in the 📖 Delvepedia, at the top of the screen.</p>
+    <div class="mn-row"><button class="mn-btn on" id="mn-ok" type="button">To work</button><button class="mn-btn" data-pedia="first" type="button">📖 The first day</button></div>`,
       () => {
         $('mn-ok').onclick = closeModal;
       }
     );
   }
 
-  // ── the Delve-book: what each named pattern is, with a little plan of one ──
+  // ── the Delvepedia: js/mine_pedia.js's pages, plus the stores and the named patterns ──
+  let pediaPages = null;
+  const pedia = { at: '', back: [] };
+  const PEDIA_CATS = DelvePedia.CATS.concat([
+    ['stores', '📦', 'The stores'],
+    ['patterns', '📐', 'Named patterns']
+  ]);
+  // open a page, a chapter, or (with '') the contents; step: followed from another page, so Back returns there
+  function openPedia(id, step) {
+    if (!pediaPages) pediaPages = DelvePedia.pages(M);
+    if (step && $('mn-pedia')) pedia.back.push(pedia.at);
+    else pedia.back = [];
+    showPedia(id);
+  }
+  function pediaBack() {
+    if (pedia.back.length) return showPedia(pedia.back.pop());
+    const P = pediaPages.find(p => p.id === pedia.at);
+    showPedia(P ? P.cat : '');
+  }
+  const pediaItem = p =>
+    `<button class="mn-item" data-pedia="${p.id}" type="button"><i>${p.icon}</i> ${p.name}</button>`;
+  function showPedia(id) {
+    pedia.at = id;
+    const cat = PEDIA_CATS.find(c => c[0] === id),
+      page = pediaPages.find(p => p.id === id);
+    let title = '📖 Delvepedia',
+      body;
+    if (page) {
+      title = page.icon + ' ' + page.name;
+      const see = (page.see || [])
+        .map(k => {
+          const q = pediaPages.find(p => p.id === k),
+            c = PEDIA_CATS.find(x => x[0] === k);
+          return pediaItem(q || { id: c[0], icon: c[1], name: c[2] });
+        })
+        .join('');
+      body = page.html + (see ? `<p class="mn-note">See also</p><div class="mn-see">${see}</div>` : '');
+    } else if (cat) {
+      title = cat[1] + ' ' + cat[2];
+      body =
+        id === 'stores'
+          ? storesHtml()
+          : id === 'patterns'
+            ? patternsHtml()
+            : `<div class="mn-list">${pediaPages
+                .filter(p => p.cat === id)
+                .map(pediaItem)
+                .join('')}</div>`;
+    } else
+      body = `<input class="mn-find" id="mn-find" type="search" placeholder="Look something up" autocomplete="off">
+      <div id="mn-found"></div>`;
+    modal(
+      `<div class="mn-pedia" id="mn-pedia"><div class="mn-phead">${
+        page || cat ? '<button class="mn-btn sm" id="mn-pedia-back" type="button">‹ Back</button>' : ''
+      }<h3>${title}</h3><button class="mn-btn sm" id="mn-pedia-x" type="button" aria-label="Close">✕</button></div>${body}</div>`,
+      () => {
+        $('mn-card').scrollTop = 0;
+        $('mn-pedia-x').onclick = closeModal;
+        if ($('mn-pedia-back')) $('mn-pedia-back').onclick = pediaBack;
+        const f = $('mn-find');
+        if (!f) return;
+        const list = () => {
+          const q = f.value.trim().toLowerCase();
+          if (!q) {
+            $('mn-found').innerHTML = `<div class="mn-cats">${PEDIA_CATS.map(
+              c => `<button class="mn-item" data-pedia="${c[0]}" type="button"><i>${c[1]}</i>${c[2]}</button>`
+            ).join('')}</div>`;
+            return;
+          }
+          // pages named for it first, then those that mention it
+          const hits = pediaPages
+            .map(p => ({ p, n: p.name.toLowerCase().includes(q) ? 0 : 1 }))
+            .filter(
+              h =>
+                !h.n ||
+                h.p.html
+                  .replace(/<[^>]*>/g, '')
+                  .toLowerCase()
+                  .includes(q)
+            )
+            .sort((a, b) => a.n - b.n);
+          $('mn-found').innerHTML = hits.length
+            ? `<div class="mn-list">${hits.map(h => pediaItem(h.p)).join('')}</div>`
+            : '<p class="mn-note">Nothing on that.</p>';
+        };
+        f.oninput = list;
+        list();
+      }
+    );
+  }
+  function storesHtml() {
+    const row = ([k, i, n, what]) =>
+      `<div class="mn-store"><i>${i}</i><span><b>${n}</b><br><small>${what}</small></span><b>${S.stock[k] || 0}</b></div>`;
+    return STOCK_ICON.filter(([k]) => STOCK_TOP.includes(k) || S.stock[k] > 0)
+      .map(row)
+      .join('');
+  }
+
+  // ── the named patterns' pages: what each is, with a little plan of one ──
   // # rock, . passage, o pillar, R room floor, $ ore dug out along the way, ~ the stair (step 2)
   const BOOK = {
     gallery: {
@@ -1890,7 +1965,7 @@
       '</div>'
     );
   }
-  function delveBook() {
+  function patternsHtml() {
     const entries = Object.entries(M.PATTERNS)
       .map(([k, p]) => {
         const b = BOOK[k];
@@ -1898,14 +1973,9 @@
           <p>${b.how}</p></div>${planHtml(b.plan)}</div>`;
       })
       .join('');
-    modal(
-      `<h3>📖 The Delve-book</h3><p class="mn-note">Durin's book of the patterns a dwarf is proud to cut. Dig one and he'll name it and write it in.</p>
+    return `<p class="mn-note">Dig one and Durin names it and writes it in his book.</p>
       <p class="mn-note mn-key"><i style="background:${PLAN_COL['#']}"></i> rock <i style="background:${PLAN_COL['.']}"></i> passage <i style="background:${PLAN_COL.R}"></i> room <i class="pil" style="background:${PLAN_COL.R}"></i> pillar <i style="background:${PLAN_COL.$}"></i> dug ore</p>
-      ${entries}<div class="mn-row"><button class="mn-btn" id="mn-ok" type="button">Close</button></div>`,
-      () => {
-        $('mn-ok').onclick = closeModal;
-      }
-    );
+      ${entries}`;
   }
 
   // ── the map ──
@@ -1939,6 +2009,7 @@
       }
     }
     clampView();
+    placeOverBar();
   }
   const ts = () => base * view.zoom;
   function clampView() {
@@ -2037,19 +2108,24 @@
     if (!pts.size) $('mn-map').classList.remove('drawing');
     if (!g || pts.size) return;
     if (g.mark) {
-      const tool = /^(wall|door|well)$/.test(ui.tool) ? 'build:' + ui.tool : ui.tool;
+      // (a pillar is its own tool in the engine: on raw rock it only keeps the rock)
+      const built = isBuild(ui.tool) && ui.tool !== 'pillar',
+        stone = isBuild(ui.tool) && M.BUILDS[ui.tool].mat !== 'plank',
+        tool = built ? 'build:' + ui.tool : ui.tool;
       const r = M.designate(S, tool, g.x0, g.y0, g.x1, g.y1);
       if (r && r.ok === false) say(r.why);
-      else if (r && r.n === 0 && /^(wall|door|well)$/.test(ui.tool))
+      else if (r && r.n === 0 && built)
         say(
           ui.tool === 'wall'
             ? 'Walls go on dug floor, outside rooms and clear of furniture and the gate.'
             : ui.tool === 'well'
               ? 'A well goes on dug damp floor: dig out stone with a blue shimmer first.'
-              : 'Doors go on dug floor, clear of furniture and the gate.'
+              : (ui.tool.endsWith('door') ? 'Doors go' : 'It goes') +
+                ' on dug floor, clear of furniture and the gate.'
         );
-      else if (r && r.n && /^(wall|door|pillar|well)$/.test(ui.tool) && !(S.stock.block > 0))
-        say(blockNews());
+      else if (r && r.n && stone && !(S.stock.block > 0)) say(blockNews());
+      else if (r && r.n && built && !stone && !(S.stock.plank > 0))
+        say("No planks: a carpenter's shop saws them from capwood.");
       else if (r && r.room) {
         const R = M.ROOMS[r.room.type];
         say(
@@ -2065,7 +2141,16 @@
       eyeAt = 0;
       return;
     }
-    if (!g.moved) tap(g.x0, g.y0, e.offsetX, e.offsetY);
+    if (!g.moved) {
+      tap(g.x0, g.y0, e.offsetX, e.offsetY);
+      // the card that comes up takes some of the map on a phone: keep what was tapped in sight
+      fitCanvas();
+      const low = (g.y0 - Y0() + 1.5) * ts() + view.oy - (ch - barInset());
+      if (low > 0) {
+        view.oy -= low;
+        clampView();
+      }
+    }
   }
   function tap(x, y, px, py) {
     if (!M.inB(x, y)) return;
@@ -2274,9 +2359,17 @@
     c.strokeRect(X + s * 0.4, Y + s * 0.15, s * 0.2, s * 0.7);
     c.strokeRect(X + s * 0.15, Y + s * 0.12, s * 0.7, s * 0.14);
   }
+  // the painted sprites (js/mine_art.js), if they're switched on and loaded; what it has no picture for (or
+  // everything, without it) is drawn here
+  const Art = () => (window.MineArt && MineArt.on() ? MineArt : null);
+  const artEnv = {
+    isFloor: (x, y) => M.inB(x, y) && (S.tiles[M.idx(x, y)].k === 'f' || S.tiles[M.idx(x, y)].p),
+    z: 0
+  };
   // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
   function drawTile(c, x, y, s, gate) {
     const t = S.tiles[M.idx(x, y)],
+      A = Art(),
       X = x * s,
       Y = y * s;
     if (!t.s) {
@@ -2302,7 +2395,7 @@
       if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
       return;
     }
-    if (t.k === 'f' || t.p) {
+    if ((t.k === 'f' || t.p) && !(A && A.floor(c, t, X, Y, s, x, y, artEnv))) {
       // floor (pillars stand on it)
       c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
       c.fillRect(X, Y, s + 0.5, s + 0.5);
@@ -2315,7 +2408,7 @@
           c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
       }
     }
-    if (t.k === 'r' && !t.p) {
+    if (t.k === 'r' && !t.p && !(A && A.rock(c, t, X, Y, s, x, y, artEnv))) {
       c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
       c.fillRect(X, Y, s + 0.5, s + 0.5);
       if (t.o === 'soil') {
@@ -2401,7 +2494,7 @@
       }
       // a dug edge casts a shadow onto the floor beside it
     }
-    if (t.p) {
+    if (t.p && !(A && A.pillar(c, X, Y, s))) {
       // a pillar
       c.fillStyle = 'rgba(0,0,0,.35)';
       c.beginPath();
@@ -2422,20 +2515,20 @@
         c.stroke();
       }
     }
-    if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
+    if (t.sr && t.k === 'f' && !(A && artStair(A, c, t, X, Y, s, x, y))) drawStair(c, t, X, Y, s, x, y);
     if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
     drawMarks(c, t, X, Y, s);
-    if (t.fu) drawFurn(c, t, X, Y, s);
+    if (t.fu && !(A && A.furn(c, t, X, Y, s))) drawFurn(c, t, X, Y, s);
     if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
-    if (t.wl) drawWell(c, X, Y, s);
+    if (t.wl && !(A && A.well(c, X, Y, s))) drawWell(c, X, Y, s);
     if (t.dr) drawDoor(c, X, Y, s, x, y, 1, t.wd);
-    if (t.g) drawCrop(c, t, X, Y, s, x, y);
+    if (t.g && !(A && A.crop(c, t, X, Y, s, x, y))) drawCrop(c, t, X, Y, s, x, y);
     if (t.k === 'r' && t.pk && !t.p) drawPocket(c, t, X, Y, s, x, y);
     if (t.k === 'f') {
-      if (t.dn) drawDrain(c, X, Y, s);
-      if (t.wa >= 0.05) drawWater(c, t, X, Y, s, x, y);
-      if (t.lv) drawLava(c, t, X, Y, s, x, y);
-      if (t.pr > S.t) drawProp(c, t, X, Y, s);
+      if (t.dn && !(A && A.drain(c, X, Y, s))) drawDrain(c, X, Y, s);
+      if (t.wa >= 0.05 && !(A && A.water(c, t, X, Y, s, x, y))) drawWater(c, t, X, Y, s, x, y);
+      if (t.lv && !(A && A.magma(c, X, Y, s, x, y))) drawLava(c, t, X, Y, s, x, y);
+      if (t.pr > S.t && !(A && A.prop(c, t, X, Y, s))) drawProp(c, t, X, Y, s);
     }
   }
 
@@ -2446,8 +2539,9 @@
   // hearth, the memorial's candle, a well's ripple) are drawn live on top every frame. Zoomed in past
   // TILE_CAP device pixels a tile, few tiles are on screen, so those alone are drawn straight to the map.
   // The cache is drawn at the screen's own tile size and only its visible part is copied, 1:1, unsmoothed.
-  const TILE_CAP = 48;
-  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], full: 0, painted: 0, direct: 0 };
+  const TILE_CAP = 48,
+    ART_CAP = 84; // painted tiles cost more to draw, so they're cached further in
+  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], glow: [], full: 0, painted: 0, direct: 0 };
   function tileKey(t) {
     return (
       t.k +
@@ -2484,7 +2578,19 @@
       (t.pk ? (pocketNear(t) ? 'P' : 'p') : '')
     );
   }
-  const isLive = t => t.wl || t.lv || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
+  const isLive = t => t.lv || (!Art() && (t.wl || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'))));
+  // the stair's picture covers its whole well, so a tile draws its share: which is the middle?
+  function artStair(A, c, t, X, Y, s, x, y) {
+    const up = t.sr === 'up';
+    for (const q of S.stairs) {
+      const m = q.c + (up ? M.STRIDE * W : 0),
+        a = m % W,
+        b = (m / W) | 0;
+      if (Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1)
+        return A.stair(c, t.sr, X, Y, s, (a + 0.5) * s, (b + 0.5) * s);
+    }
+    return false;
+  }
   // repaint one tile: clip to it and draw it with its neighbours in drawing order
   function paintTile(c, x, y, s, y0, gate) {
     c.save();
@@ -2500,18 +2606,22 @@
   }
   function drawTerrain(c, s, y0, gate) {
     const cs = Math.round(s * dpr);
-    if (cs > TILE_CAP) {
+    if (cs > (Art() ? ART_CAP : TILE_CAP)) {
       // zoomed right in: draw only what's on screen
       const xa = Math.max(0, Math.floor(-view.ox / s) - 1),
         xb = Math.min(W - 1, Math.ceil((cw - view.ox) / s) + 1),
         ya = Math.max(y0, y0 + Math.floor(-view.oy / s) - 1),
         yb = Math.min(y0 + LH - 1, y0 + Math.ceil((ch - view.oy) / s) + 1);
       for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) drawTile(c, x, y, s, gate);
+      tc.glow = [];
+      if (Art())
+        for (let y = ya; y <= yb; y++)
+          for (let x = xa; x <= xb; x++) if (Art().glows(S.tiles[M.idx(x, y)])) tc.glow.push([x, y]);
       tc.direct++;
       return;
     }
     const sc = s,
-      gkey = [ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
+      gkey = [!!Art(), ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
     let full = false;
     if (!tc.cv) {
       tc.cv = document.createElement('canvas');
@@ -2529,12 +2639,15 @@
     g.setTransform(dpr, 0, 0, dpr, 0, -y0 * s * dpr);
     const dirty = new Set();
     tc.live = [];
+    tc.glow = [];
+    const A = Art();
     for (let y = y0; y < y0 + LH; y++)
       for (let x = 0; x < W; x++) {
         const t = S.tiles[M.idx(x, y)],
           j = (y - y0) * W + x,
           k = tileKey(t);
         if (isLive(t)) tc.live.push([x, y]);
+        if (A && t.s && A.glows(t)) tc.glow.push([x, y]);
         if (tc.keys[j] === k) continue;
         tc.keys[j] = k;
         if (full) continue;
@@ -2572,19 +2685,22 @@
     c.translate(view.ox, view.oy - y0 * s);
     [ROCK, ROCK_W] = ROCKS[ui.lz] || ROCKS[0];
     const gate = new Set(S.gate);
+    const A = Art();
+    artEnv.z = ui.lz;
     drawTerrain(c, s, y0, gate);
+    if (A) for (const [x, y] of tc.glow) A.glow(c, S.tiles[M.idx(x, y)], x * s, y * s, s);
     // the ring round the Mountain's Heart, once Durin has found it
     const HS = ui.lz === M.LAYERS.length - 1 && !S.ending && M.heartState(S);
     if (HS && HS.found)
       for (const i of M.heartRing(S)) drawRingMark(c, S.tiles[i], (i % W) * s, ((i / W) | 0) * s, s);
     // Durin's advice for a flood or a breach: where the drain and the doors would go, glowing
-    const A = S.alert;
-    if (A && !A.asked && A.z === ui.lz) {
+    const alert = S.alert;
+    if (alert && !alert.asked && alert.z === ui.lz) {
       const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 250);
       c.save();
       c.strokeStyle = `rgba(255,215,90,${pulse})`;
       c.lineWidth = Math.max(2, s * 0.1);
-      for (const i of (A.walls || []).concat(A.drain >= 0 ? [A.drain] : []))
+      for (const i of (alert.walls || []).concat(alert.drain >= 0 ? [alert.drain] : []))
         c.strokeRect((i % W) * s + s * 0.08, ((i / W) | 0) * s + s * 0.08, s * 0.84, s * 0.84);
       c.restore();
     }
@@ -2721,7 +2837,9 @@
       }
     }
     // the crew and Durin
-    for (const d of S.dwarves) if (onView(d.y)) drawDwarf(c, d, s);
+    const crew = S.dwarves.filter(d => onView(d.y));
+    if (A) crew.sort((a, b) => a.y - b.y); // nearer ones stand in front
+    for (const d of crew) drawDwarf(c, d, s);
     for (const f of S.foes)
       if (
         f.hp > 0 &&
@@ -2867,6 +2985,8 @@
   // a door: planks in a stone frame, turned to run across the passage it stands in
   function drawDoor(c, X, Y, s, x, y, alpha, wood) {
     const across = M.isFloor(S, x - 1, y) || M.isFloor(S, x + 1, y); // the passage runs east–west, so the door runs north–south
+    const A = Art();
+    if (A && A.door(c, X, Y, s, across, alpha, wood)) return;
     c.save();
     c.globalAlpha = alpha;
     c.translate(X + s / 2, Y + s / 2);
@@ -3295,6 +3415,8 @@
     }
   }
   function drawItem(c, kind, x, y, r) {
+    const A = Art();
+    if (A && A.item(c, kind, x, y, r)) return;
     const col =
       {
         stone: '#8a8078',
@@ -3390,26 +3512,32 @@
       r = s * 0.32,
       T = M.TRADES[d.trade],
       asleep = d.job && d.job.type === 'sleep' && !d.path.length;
-    c.fillStyle = 'rgba(0,0,0,.35)';
-    c.beginPath();
-    c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
-    c.fill();
-    c.fillStyle = T.col;
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.fill();
-    c.fillStyle = '#e6b894';
-    c.beginPath();
-    c.arc(X, Y - r * 0.25, r * 0.5, 0, 7);
-    c.fill();
-    c.fillStyle = d.sex === 'f' ? '#a0522d' : '#8a5a30';
-    c.beginPath();
-    c.arc(X, Y + r * 0.05, r * 0.42, 0, Math.PI);
-    c.fill(); // beard (or braids)
-    c.fillStyle = '#5a4030';
-    c.beginPath();
-    c.arc(X, Y - r * 0.45, r * 0.5, Math.PI, 0);
-    c.fill(); // cap
+    const A = Art(),
+      picked = !!(ui.sel && ui.sel.kind === 'dwarf' && ui.sel.id === d.id),
+      painted =
+        A && A.dwarf(c, d, X, Y, s, { col: T.col, asleep, picked, working: !!d.job && !d.path.length });
+    if (!painted) {
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.beginPath();
+      c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
+      c.fill();
+      c.fillStyle = T.col;
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.fill();
+      c.fillStyle = '#e6b894';
+      c.beginPath();
+      c.arc(X, Y - r * 0.25, r * 0.5, 0, 7);
+      c.fill();
+      c.fillStyle = d.sex === 'f' ? '#a0522d' : '#8a5a30';
+      c.beginPath();
+      c.arc(X, Y + r * 0.05, r * 0.42, 0, Math.PI);
+      c.fill(); // beard (or braids)
+      c.fillStyle = '#5a4030';
+      c.beginPath();
+      c.arc(X, Y - r * 0.45, r * 0.5, Math.PI, 0);
+      c.fill(); // cap
+    }
     if (d.carry) drawItem(c, d.carry.kind, X + r * 0.8, Y - r * 0.6, s * 0.12);
     if (d.hurt) {
       // a bandage: a small red cross on the shoulder
@@ -3434,12 +3562,14 @@
       c.textBaseline = 'bottom';
       c.fillText('z', X + r * 0.6, Y - r * 0.6 - Math.sin(performance.now() / 400) * 2);
     }
-    if (ui.sel && ui.sel.kind === 'dwarf' && ui.sel.id === d.id) {
+    if (picked) {
       c.strokeStyle = '#fff3b0';
       c.lineWidth = 2;
-      c.beginPath();
-      c.arc(X, Y, r + 3, 0, 7);
-      c.stroke();
+      if (!painted) {
+        c.beginPath();
+        c.arc(X, Y, r + 3, 0, 7);
+        c.stroke();
+      }
       if (d.job && d.job.tile >= 0) {
         const i = d.job.tile;
         c.strokeStyle = 'rgba(255,243,176,.6)';
@@ -3475,53 +3605,64 @@
       c.arc(X, Y, r * 1.6, 0, 7);
       c.fill();
     }
-    // the body: a ring of jagged points round the middle, gently heaving
-    c.fillStyle = K.col;
-    c.strokeStyle = 'rgba(20,14,10,.8)';
-    c.lineWidth = Math.max(1, s * 0.05);
-    c.beginPath();
-    for (let k = 0; k < 9; k++) {
-      const a = (k / 9) * Math.PI * 2,
-        rr = r * (0.75 + (0.25 * ((k * 37 + f.id) % 5)) / 4) * (1 + 0.04 * Math.sin(now / 300 + k));
-      const px = X + Math.cos(a) * rr,
-        py = Y + Math.sin(a) * rr * 0.9;
-      if (k) c.lineTo(px, py);
-      else c.moveTo(px, py);
-    }
-    c.closePath();
-    c.fill();
-    c.stroke();
-    // cracks of inner light
-    c.strokeStyle = f.kind === 'ember' ? '#ffd080' : f.kind === 'crystal' ? '#f0e0ff' : '#c8e0ff';
-    c.globalAlpha *= 0.6;
-    c.beginPath();
-    c.moveTo(X - r * 0.4, Y + r * 0.2);
-    c.lineTo(X - r * 0.1, Y - r * 0.1);
-    c.lineTo(X + r * 0.3, Y + r * 0.3);
-    c.stroke();
-    c.globalAlpha = f.state === 'sleep' ? 0.55 : 1;
-    // eyes: shut when asleep; gold and calm once bound, red when enraged
-    c.fillStyle = servant ? '#ffe28a' : f.rage > S.t ? '#ff4030' : f.kind === 'ember' ? '#ffcc40' : '#9fe8ff';
-    for (const ex of [-0.28, 0.28]) {
+    const A = Art(),
+      painted = A && A.foe(c, f, X, Y, s, inRock);
+    if (!painted) {
+      // the body: a ring of jagged points round the middle, gently heaving
+      c.fillStyle = K.col;
+      c.strokeStyle = 'rgba(20,14,10,.8)';
+      c.lineWidth = Math.max(1, s * 0.05);
       c.beginPath();
-      if (f.state === 'sleep') c.fillRect(X + ex * r - r * 0.12, Y - r * 0.25, r * 0.24, r * 0.05);
-      else c.arc(X + ex * r, Y - r * 0.22, r * 0.11, 0, 7);
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2,
+          rr = r * (0.75 + (0.25 * ((k * 37 + f.id) % 5)) / 4) * (1 + 0.04 * Math.sin(now / 300 + k));
+        const px = X + Math.cos(a) * rr,
+          py = Y + Math.sin(a) * rr * 0.9;
+        if (k) c.lineTo(px, py);
+        else c.moveTo(px, py);
+      }
+      c.closePath();
       c.fill();
-    }
-    // half sunk in the stone: rock drawn over its lower half
-    if (inRock) {
-      c.fillStyle = 'rgba(40,34,30,.7)';
-      c.fillRect(X - r * 1.1, Y + r * 0.1, r * 2.2, r * 1.1);
+      c.stroke();
+      // cracks of inner light
+      c.strokeStyle = f.kind === 'ember' ? '#ffd080' : f.kind === 'crystal' ? '#f0e0ff' : '#c8e0ff';
+      c.globalAlpha *= 0.6;
+      c.beginPath();
+      c.moveTo(X - r * 0.4, Y + r * 0.2);
+      c.lineTo(X - r * 0.1, Y - r * 0.1);
+      c.lineTo(X + r * 0.3, Y + r * 0.3);
+      c.stroke();
+      c.globalAlpha = f.state === 'sleep' ? 0.55 : 1;
+      // eyes: shut when asleep; gold and calm once bound, red when enraged
+      c.fillStyle = servant
+        ? '#ffe28a'
+        : f.rage > S.t
+          ? '#ff4030'
+          : f.kind === 'ember'
+            ? '#ffcc40'
+            : '#9fe8ff';
+      for (const ex of [-0.28, 0.28]) {
+        c.beginPath();
+        if (f.state === 'sleep') c.fillRect(X + ex * r - r * 0.12, Y - r * 0.25, r * 0.24, r * 0.05);
+        else c.arc(X + ex * r, Y - r * 0.22, r * 0.11, 0, 7);
+        c.fill();
+      }
+      // half sunk in the stone: rock drawn over its lower half
+      if (inRock) {
+        c.fillStyle = 'rgba(40,34,30,.7)';
+        c.fillRect(X - r * 1.1, Y + r * 0.1, r * 2.2, r * 1.1);
+      }
     }
     // its strength, once hurt (with a notch at half, where Durin can bind it)
     if (f.hp < f.max && !servant) {
+      const top = painted ? Y - s * (A.foeHeight(f.kind) - 0.35) : Y - r * 1.35;
       c.globalAlpha = 1;
       c.fillStyle = '#200';
-      c.fillRect(X - r, Y - r * 1.35, r * 2, Math.max(2, s * 0.08));
+      c.fillRect(X - r, top, r * 2, Math.max(2, s * 0.08));
       c.fillStyle = '#e05a3a';
-      c.fillRect(X - r, Y - r * 1.35, r * 2 * (f.hp / f.max), Math.max(2, s * 0.08));
+      c.fillRect(X - r, top, r * 2 * (f.hp / f.max), Math.max(2, s * 0.08));
       c.fillStyle = '#ffe28a';
-      c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, Y - r * 1.35 - 2, 1.5, Math.max(2, s * 0.08) + 4);
+      c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, top - 2, 1.5, Math.max(2, s * 0.08) + 4);
     }
     if (ui.sel && ui.sel.kind === 'foe' && ui.sel.id === f.id) {
       c.strokeStyle = '#ff8a6a';
@@ -3590,25 +3731,28 @@
     c.beginPath();
     c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
     c.fill();
-    if (!durinImg) {
-      durinImg = new Image();
-      durinImg.src = 'portraits/small/durin.jpg';
+    const A = Art();
+    if (!(A && A.durin(c, D, X, Y, s, !!(ui.sel && ui.sel.kind === 'durin')))) {
+      if (!durinImg) {
+        durinImg = new Image();
+        durinImg.src = 'portraits/small/durin.jpg';
+      }
+      c.save();
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.clip();
+      if (durinImg.complete && durinImg.naturalWidth) c.drawImage(durinImg, X - r, Y - r, r * 2, r * 2);
+      else {
+        c.fillStyle = '#b08040';
+        c.fillRect(X - r, Y - r, r * 2, r * 2);
+      }
+      c.restore();
+      c.strokeStyle = ui.sel && ui.sel.kind === 'durin' ? '#fff3b0' : '#e2b84c';
+      c.lineWidth = ui.sel && ui.sel.kind === 'durin' ? 3 : 2;
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.stroke();
     }
-    c.save();
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.clip();
-    if (durinImg.complete && durinImg.naturalWidth) c.drawImage(durinImg, X - r, Y - r, r * 2, r * 2);
-    else {
-      c.fillStyle = '#b08040';
-      c.fillRect(X - r, Y - r, r * 2, r * 2);
-    }
-    c.restore();
-    c.strokeStyle = ui.sel && ui.sel.kind === 'durin' ? '#fff3b0' : '#e2b84c';
-    c.lineWidth = ui.sel && ui.sel.kind === 'durin' ? 3 : 2;
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.stroke();
     if (D.hp < M.DURIN.hp) {
       c.fillStyle = '#200';
       c.fillRect(X - r, Y - r * 1.4, r * 2, Math.max(2, s * 0.08));
@@ -3636,6 +3780,7 @@
   // _select({kind:'room', id}) etc. is for tests
   window.Mine = {
     open,
+    _pedia: openPedia,
     close,
     _state: () => S,
     // _terrain(true) throws the terrain cache away, so the next frame redraws it whole

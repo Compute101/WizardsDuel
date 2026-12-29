@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const rects = {};
 for (const f of fs
   .readdirSync(path.join(ROOT, 'sprites/ruins'))
-  .filter(f => /^(ruins\d*|sector_\w+)\.json$/.test(f))
+  .filter(f => /^(ruins\d*|sector_\w+|briar)\.json$/.test(f))
   .sort())
   Object.assign(rects, JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/ruins', f), 'utf8')));
 
@@ -49,6 +49,11 @@ const GENERATORS = {
   ...Object.fromEntries(
     require('./mapgen/wood_hex').IDS.map(id => [id, rects => require('./mapgen/wood_hex')(rects, id)])
   ),
+  // Sylvara's quest: the felling camp (and overrun), and Ysbail's grove
+  ...Object.fromEntries(
+    require('./mapgen/galewood').IDS.map(id => [id, rects => require('./mapgen/galewood')(rects, id)])
+  ),
+  first_delve: require('./mapgen/first_delve'), // Durin's quest: the Stoneheart's first digging
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
     Object.keys(require('./mapgen/wayside').INNS).map(k => [

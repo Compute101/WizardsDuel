@@ -260,6 +260,29 @@
           }
         }
       }
+    ],
+    "compSpells": [
+      {
+        "id": "rootsong",
+        "name": "Rootsong",
+        "icon": "🎵",
+        "el": {
+          "cat": "protect",
+          "kind": "buff",
+          "elem": "earth",
+          "cost": 4,
+          "tier": 2,
+          "spare": true,
+          "effect": {
+            "type": "rootsong",
+            "timed": true,
+            "root": true,
+            "perRound": 4,
+            "rounds": 3
+          },
+          "desc": "Everyone on her side heals 4 a round for 3 rounds, while she stands rooted (on the map: she can't move)"
+        }
+      }
     ]
   },
   "aurelia": {

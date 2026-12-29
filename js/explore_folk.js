@@ -894,7 +894,8 @@
     if (!F && Elf() && Elf().knows(n.role)) return Elf().absent(n, api);
     if (F && window.ExploreBadgers && ExploreBadgers.away(n, api)) return true; // the Thane: at his gate or in his hall
     if (F && F.night && api.night() && !api.interior()) return true;
-    if (F && Year() && Year().away && Year().away(n, api)) return true; // the Master is away on the field trip
+    // the Master away on the field trip, or Wil / Nell once they've joined you
+    if (Year() && Year().away && Year().away(n, api)) return true;
     return !!(F && F.fate === 'metLater' && F.cast.includes(api.wizKey()));
   }
   // did you meet this roster wizard at the University? (for later meetings: "we met at uni")
@@ -921,6 +922,8 @@
       window.ExploreTravellers, // people from the Mainland (before the lecturers, whose errands take any 'dq:' thing)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
+      window.SylvaraQuest, // Galewood and Briar: the felling camp, Hrothna, Old Skrit, Ysbail
+      window.DurinQuest, // The Ledger of Grudges: Dagna Tolvar, Kael Ironvein, a loose stonewake
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
     ].filter(Boolean);
     return {
@@ -1081,6 +1084,10 @@
     if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
+    const sj = window.SylvaraQuest ? window.SylvaraQuest.journal(api) : '';
+    if (sj) out.push(sj);
+    const dj = window.DurinQuest ? window.DurinQuest.journal(api) : '';
+    if (dj) out.push(dj);
     return out.join('\n');
   }
 
