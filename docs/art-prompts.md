@@ -1621,6 +1621,252 @@ no text, no shadow on the ground. No green anywhere on the figure except a dark,
 clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
+## 1s. The Stoneheart Delve's painted graphics (the minigame)
+
+The Delve's painted look (☰ → Graphics, `js/mine_art.js`) already has its rock, walls, doors, stairs, furniture,
+Durin, the soldiers and the elementals. This is what's still missing. Best value first: **the crew**, then **the
+goods**, then **the diggings**. The crew walk about your finished Delve in Explore too, so they'd be seen up close
+there. When art arrives Claude cuts it and joins it up (`ITEM`, `crop`, `ore` and `dwarfImg` in `js/mine_art.js`).
+
+### The crew
+
+**Standing in now:** the character creator's dwarf figures in a robe of the trade's colour, so miners look like
+wizards in grey robes. They're shown small (about 30 to 60 px), so each trade needs one **big, obvious tool** and one
+main colour. Each picture holds a man and a woman; Claude splits them, and changes hair and skin for variety.
+Soldiers already have their art.
+
+**Miners** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_miner.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: sturdy canvas smocks in stone grey over leather, soot-smudged faces, round leather caps with a lit candle-stub lamp on the brim, each holding a big iron pickaxe across the body in both hands. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is grey. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Masons** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_mason.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: sandy ochre tunics white with stone dust, thick leather aprons, a folded cloth cap, each holding a wooden mallet in one hand and a broad steel chisel in the other, a brass set-square hanging from the belt. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is sandy yellow. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Mushroom farmers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_farmer.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: earth-brown tunics with rolled sleeves, wide straw hats, muddy boots, each with a wicker basket of pale cave mushrooms on one arm and a short hoe in the other hand. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is brown and straw. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Brewers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_brewer.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: amber-gold shirts, long stained linen aprons, rosy cheeks, each with a small oak ale cask held under one arm and a long wooden mash paddle in the other hand. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is amber. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Smiths** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_smith.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: burnt-orange shirts with the sleeves torn off thick arms, long scorched leather aprons, heavy gauntlets, each holding a big square-headed smithing hammer in one hand and tongs gripping a glowing orange bar in the other. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is burnt orange. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Tavern keepers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_keeper.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: wine-red waistcoats or bodices over clean white shirts, a towel over one shoulder, welcoming grins, each carrying a round tray crowded with foaming pewter tankards. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is wine red. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Bonesetters** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_bonesetter.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: long cream-white smocks with rolled sleeves, a brown leather satchel of bottles and splints slung across the body, each holding a thick roll of white bandage, calm and kindly. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is cream. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Runesmiths** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_runesmith.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: deep blue hooded robes edged with silver knotwork, silver rings plaited into their hair, each holding a fine silver hammer in one hand and a small grey stone tablet carved with one softly glowing pale blue rune in the other. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is deep blue. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Engravers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_engraver.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: lilac-grey tunics, a brass magnifying lens on a headband pushed up on the brow, a leather roll of fine tools at the belt, each holding a slender engraving chisel and a small hammer. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is lilac. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+### The goods (sheet 56)
+
+**Standing in now:** a coloured dot for most of them; ale, barley, planks, logs, stone and mushrooms borrow big
+Explore pieces. Shown as small as 12 px, so each needs one clear shape and one strong colour. **Pieces, in order:**
+`dvItemBlock`, `dvItemStone`, `dvItemCopper`, `dvItemTin`, `dvItemCoal`, `dvItemIron`, `dvItemLimestone`, `dvItemSilver`, `dvItemGems`, `dvItemGalestone`, `dvItemGold`, `dvItemHeartsilver`, `dvItemObsidian`, `dvItemBronze`, `dvItemBarley`, `dvItemFood`, `dvItemMeal`, `dvItemAle`, `dvItemWater`, `dvItemBucket`, `dvItemCapwood`, `dvItemPlank`, `dvItemPick`, `dvItemHammer`, `dvItemIronhammer`, `dvItemAirhammer`, `dvItemMail`, `dvItemRune`, `dvItemSilverrune`.
+
+**Sheet 56, the Delve's goods** · Attach `sprites/ruins/tileset13_source.png` and `sprites/ruins/tileset53_source.png` as style references · Save as `sprites/ruins/tileset56_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style and palette as the attached sheets.
+The goods and tools of a dwarf mine, lying loose on the ground. Every piece is about 140 × 140 px, whatever
+its real size, because they are shown very small as icons: one simple bold shape each, strong colour,
+a crisp dark outline, and no two alike. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no numbers, no
+grid lines, no dividers, no text, no people, no shadows touching other pieces. Lay the pieces out in
+rows, in this order. The 29 pieces:
+(1) a neat stack of three square-cut pale stone blocks;
+(2) a heap of rough grey broken stone;
+(3) a heap of copper ore, dull orange metal with blue-green crust;
+(4) a heap of tin ore, silvery grey lumps;
+(5) a heap of shiny black coal;
+(6) a heap of iron ore, rust-red lumps;
+(7) a heap of chalky cream-white limestone;
+(8) a heap of silver ore, dark rock with bright white metal threads;
+(9) a small heap of uncut gems, sea-green, red and violet;
+(10) a heap of galestone, pale sky-blue stones with white swirls like wind;
+(11) a heap of gold nuggets;
+(12) a heap of heartsilver, silver-violet crystals glowing softly from inside;
+(13) a heap of obsidian, glassy black shards with violet glints;
+(14) a stack of four warm brown-gold bronze ingots;
+(15) a tied sheaf of golden barley;
+(16) a shallow basket of pale round cave mushrooms;
+(17) a wooden bowl of steaming brown stew with a spoon;
+(18) one small oak ale cask with iron hoops;
+(19) a wooden bucket full of bright blue water;
+(20) an empty wooden bucket lying on its side;
+(21) a bundle of thick brown woody mushroom stalks tied with rope;
+(22) a stack of pale sawn planks;
+(23) a pickaxe with a bronze head, lying flat;
+(24) a war-hammer with a bronze head, lying flat;
+(25) a heavier war-hammer with a dark iron head, lying flat;
+(26) a war-hammer with a silver head and a pale blue glowing rune;
+(27) a folded shirt of iron mail;
+(28) a grey stone tablet carved with a gold rune;
+(29) a dark stone tablet inlaid with a bright silver rune.
+```
+
+### The diggings (sheet 57)
+
+**Standing in now:** barley, props, water and magma are the plain graphics drawn on the painted map; ore is cut-gem
+shapes in code; soil is tinted stone; the well is Anvilmoot's and the drain a town drain. **Pieces, in order:**
+`dvBarleyYoung`, `dvBarley`, `dvDeepcapsYoung`, `dvTimbercapYoung`, `dvProp`, `dvPropOld`, `dvWell`, `dvDrain`, `dvSoil1`, `dvSoil2`, `dvObsidian1`, `dvObsidian2`, `dvFloorSoil`, `dvFloorRough`, `dvWater`, `dvMagma1`, `dvMagma2`, then the ore veins `dvOreCopper`, `dvOreTin`, `dvOreCoal`, `dvOreIron`, `dvOreLimestone`, `dvOreSilver`, `dvOreGems`, `dvOreGalestone`, `dvOreGold`, `dvOreHeartsilver`.
+
+**Sheet 57, the Delve's diggings** · Attach `sprites/ruins/tileset52_source.png` and `sprites/ruins/tileset53_source.png` as style references · Save as `sprites/ruins/tileset57_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style and palette as the attached sheets.
+The workings of a dwarf mine deep under a mountain, made to sit beside the attached rock faces and
+furniture. Every piece called a square, a bed or a rock face is exactly 200 × 200 px, fills its square
+right to the edges with no border, rim or frame, and joins on to copies of itself on every side. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no numbers, no
+grid lines, no dividers, no text, no people, no shadows touching other pieces. Lay the pieces out in
+rows, in this order. The 27 pieces:
+(1) a bed of dark tilled soil with short pale green barley shoots in rows;
+(2) the same bed with tall ripe golden barley;
+(3) the same bed with tiny white mushroom buttons just showing;
+(4) the same bed with three knee-high woody brown mushroom sprouts;
+(5) a timber roof prop: a thick upright post with a short cross-beam on top and wedges, about 100 px
+wide and 170 px tall;
+(6) the same prop bent and splitting, about to give way;
+(7) a round stone well with a wooden windlass, rope and bucket, dark water inside, about 170 px
+wide;
+(8) a square iron drain grate set in a stone surround, lying flat, about 130 px square;
+(9) a square rock face of packed brown earth with roots and pebbles;
+(10) a second version of the earth face;
+(11) a square rock face of glassy black obsidian with violet glints;
+(12) a second version of the obsidian face;
+(13) a square of dug earth floor, seen flat from above;
+(14) a square of rough dug grey stone floor with chisel marks, seen flat from above;
+(15) a square of clear blue-green water over a stone floor, seen flat from above, with soft ripples;
+(16) a square of molten magma, bright orange with a broken dark crust, seen flat from above;
+(17) a second version of the magma.
+Then ten ore veins to lay over a rock face, each one tight cluster of five or six chunky nuggets joined
+together by a jagged seam, about 150 × 150 px, with no rock drawn around it, each a colour that cannot
+be mistaken for another:
+(18) copper, orange metal with blue-green crust;
+(19) tin, silvery grey;
+(20) coal, shiny black;
+(21) iron, rust red;
+(22) limestone, chalky cream;
+(23) silver, bright white metal;
+(24) gems, sea-green, red and violet crystals;
+(25) galestone, pale sky blue with white swirls;
+(26) gold, rich yellow nuggets;
+(27) heartsilver, softly glowing silver-violet crystal.
+```
+
+---
+
 ## 2. Places (tilesets and backdrops)
 
 ### Tilesets
@@ -2443,65 +2689,8 @@ bright glyphs drawn over it stand out, no text, no figures: an unravelling viole
 
 #### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
 
-The Delve's map is square tiles seen **straight from above**, shown as small as 20 px, so the art wants bold shapes
-and clear colours. **Attach** a screenshot of the Delve (for layout) and one Explore sheet (for the pixel style).
-Claude cuts them into one Delve atlas.
-
-**Delve sheet 1, stone and floor**
-
-```text
-Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
-of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
-px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
-text, no perspective, no shadows touching other pieces. The pieces: raw rock in five tints (grey,
-rusty, blue-black, red-brown, pale gold-flecked), each with two variants; the same five smoothed (a
-polished face with a thin bright bevel); ore in rock (copper green-orange, tin silver-grey, coal
-black, iron rust-red, silver, gems as coloured crystals, galestone pale blue with a swirl, gold,
-heartsilver glowing white-blue); dug stone floor in two variants; loam soil floor; rubble from a
-cave-in; a built masonry wall in dressed blocks; a round pillar, rough and smoothed; a wooden door
-with iron bands, closed, seen from above; a stair going down and a stair going up; a stone well with
-dark water; a damp patch; a crack across a floor tile; shallow and deep water over a stone floor;
-molten magma, bright orange with a dark crust, two variants; obsidian rock, glassy black with violet
-glints; a faint blue and a faint red shimmer in dark rock; a smoothed wall carved with one large
-glyph in gold-lit relief in four versions (Δ, Ψ, Ω, ✸); a ring-stone, a dark smoothed block with a
-thin glowing violet seam round its edge.
-```
-
-**Delve sheet 2, furniture**
-
-```text
-Top-down, straight overhead pixel-art game tiles for an underground dwarf mine, each tile a square
-of about 64 × 64 px, bold readable shapes and strong colour contrast (they are shown as small as 20
-px). Loose separate pieces on a flat #101217 background, 16 px gaps, no labels, no grid lines, no
-text, no perspective, no shadows touching other pieces. The pieces: one tile each, seen from above:
-a dwarf's bed with a blue blanket; a stone table with four stools; a mason's bench with chisels; a
-brewing still with copper coils; a kitchen hearth with a pot; an anvil; a forge; a keg on a stand;
-an infirmary cot; a weapon rack; a memorial plaque with a candle; stockpile crates; a mushroom bed,
-sprouting and ripe; a barley bed, sprouting and ripe; a rune anvil (a small dark anvil with a
-glowing blue rune on its face, silver wire coiled beside it); a runesmith's tool rack; a carved
-rune-stone lying on the floor (a grey slab with a gold rune); a silver rune (the same, inlaid with
-bright silver); a carpenter's bench (a trestle with a plank and a saw); a wooden door seen from
-above (paler planks); a timber prop (a post with a head-beam); a drain grate in the floor;
-timbercaps (thick woody brown stalks with flat dark caps), sprouting and ripe; a bucket; a stack of
-planks; a pile of capwood.
-```
-
-**Delve sheet 3, figures on the map** · today they're drawn in code (`drawDwarf`, `drawFoe`)
-
-```text
-Tiny top-down-ish pixel-art figures for a dwarf colony game, seen from above and a little in front,
-about 40 × 48 px each, a big head and beard so they read at 20 px, each facing down, loose on a flat
-#101217 background with gaps, no text. Dwarves, one per trade, each with the tool that tells it
-apart: a miner with a pick and a lantern on his helmet; a mason with a chisel and mallet; a farmer
-with a hoe and a sack; a brewer with a foaming tankard; a smith with a hammer and leather apron; a
-tavern keeper with a tray of mugs; a soldier in a round helm with a war-hammer and round shield; a
-bonesetter with a bag and bandages; a runesmith in a blue hood with a glowing rune; an engraver with
-a fine chisel. Then Durin: a white beard to his belt, a staff topped with a stone, a grey travelling
-cloak. Then five elementals about the same size: a shard-wight (a hunched figure of grey granite
-shards with two blue eye-lights); a stonewake (a hulking boulder body, larger, 64 × 64); a crystal
-wight (violet quartz); an ember-wake (black lava with orange cracks); the Mountain's Heart (96 × 96,
-rock veined with violet heartsilver, a glowing heart in its chest).
-```
+Replaced by **1s** in Part 1: the Delve now has a painted look in Explore's style, so the old straight-overhead
+sheets asked for here no longer fit.
 
 #### 5h. Stonedeep's gatehouse (planned walkable map)
 
