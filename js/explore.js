@@ -5440,6 +5440,45 @@
       const f = freeTile(Math.floor(x / T), Math.floor(y / T), new Set());
       return { x: (f.tx + 0.5) * T, y: (f.ty + 0.5) * T };
     },
+    // the free ground nearest a point, clear of anybody standing there
+    freeAt: (x, y) => {
+      for (let r = 0; r < 320; r += 14)
+        for (let i = 0, n = Math.max(1, Math.round(r / 5)); i < n; i++) {
+          const px = x + Math.cos((i / n) * 6.283) * r,
+            py = y + Math.sin((i / n) * 6.283) * r;
+          if (!blocked(px, py) && !npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 44))
+            return { x: px, y: py };
+        }
+      return { x, y };
+    },
+    // a spot to stand in a room, picked by `seed`: reachable from the door, clear of it, of people and of
+    // the bed or fire you rest at; `back`: as far from the door as there is
+    floorSpot: (seed, back) => {
+      const d = MAP.spawns.door || MAP.spawns.start,
+        rest = objs.filter(o => o.lore === 'rest' || o.lore === 'dq:teatable'),
+        all = [];
+      for (let y = 0.5; y < ROWS; y += 0.5)
+        for (let x = 0.5; x < COLS; x += 0.5) {
+          const px = x * T,
+            py = y * T,
+            far = Math.hypot(px - d[0], py - d[1]);
+          if (blocked(px, py) || blocked(px - 12, py) || blocked(px + 12, py) || far < 1.6 * T) continue;
+          if (npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 70)) continue;
+          if (rest.some(o => Math.hypot(o.x - px, o.y - py) < 80)) continue;
+          all.push({
+            x: px,
+            y: py,
+            far,
+            k: (Math.imul((x * 2 + 131 * y * 2 + seed) | 0, 2654435761) >>> 0) % 9973
+          });
+        }
+      all.sort((a, b) => (back ? b.far - a.far : a.k - b.k));
+      const x0 = Math.min(...all.map(q => q.x)) + T, // at the back, but not jammed in the corner
+        y0 = Math.min(...all.map(q => q.y)) + T / 2,
+        ok = q => navPath(d[0], d[1], q.x, q.y);
+      const p = (back && all.find(q => q.x >= x0 && q.y >= y0 && ok(q))) || all.find(ok);
+      return p ? { x: p.x, y: p.y } : { x: d[0], y: d[1] - T };
+    },
     // where a piece stands on this map: the one matching `test` (a kind or lore regex) nearest (nx, ny)
     findObj: (test, nx, ny) => {
       let best = null,
@@ -6137,6 +6176,7 @@
         L = MAP.lore[o.lore],
         fresh = !booksRead.includes(id);
       if (fresh) booksRead.push(id);
+      if (window.ExploreTravellers) ExploreTravellers.readBook(id, folkApi); // the Geography shelf gives a country's people away
       showDialog(
         L[0],
         L[1] +
@@ -6475,7 +6515,7 @@
       1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
-    if (!n.asleep) {
+    if (!n.asleep && !n.lift) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
       ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
@@ -6483,7 +6523,7 @@
     }
     ctx.save();
     const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
-    ctx.translate(n.x, n.y - bob);
+    ctx.translate(n.x, n.y - bob - (n.lift || 0)); // lift: up on a roof (Ilva Evenlode)
     if (n.fade != null) ctx.globalAlpha = n.fade;
     if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go
     if (n.moving) ctx.rotate(Math.sin(n.walk) * 0.025);
@@ -6595,6 +6635,7 @@
     const f = Math.max(0, Math.min(1, hp / mx));
     return `<span class="ex-bag-bar"><i style="width:${Math.round(f * 100)}%;background:${f > 0.5 ? '#5cc85c' : f > 0.25 ? '#e0b040' : '#e05050'}"></i></span><small>${Math.round(hp)} / ${mx}</small>`;
   }
+  let bagVisitor = null; // whose face is tapped in the Visitors' Book
   function renderBag() {
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
@@ -6635,6 +6676,13 @@
           : quest
             ? ''
             : '<div class="ex-bag-empty">Nothing promised.</div>');
+      // the Visitors' Book: people from the Mainland you've run into (js/explore_travellers.js)
+      if (window.ExploreTravellers)
+        h += ExploreTravellers.book(
+          folkApi,
+          bagVisitor,
+          () => bagOpen && bagTab === 'journal' && renderBag()
+        );
       const places = Object.keys(MAP_NAMES);
       h +=
         `<div class="ex-bag-sec">Places · ${places.filter(p => visited.has(p)).length} / ${places.length}</div><div class="ex-bag-places">` +
@@ -7100,7 +7148,7 @@
     return h;
   }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
+    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor]');
     if (!t) return;
     if (t.dataset.who != null) {
       const w = +t.dataset.who;
@@ -7140,6 +7188,8 @@
       invSel = null;
       bagRead = null;
       bagConfirm = null;
+    } else if (t.dataset.visitor) {
+      bagVisitor = bagVisitor === t.dataset.visitor ? null : t.dataset.visitor;
     } else if (t.dataset.book) {
       bagRead = t.dataset.book;
     } else {
@@ -7624,6 +7674,7 @@
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
       // a town's house: its people painted, before the room is laid out round them
       if (window.TownHouses) await TownHouses.prep(folkApi, id);
+      if (window.ExploreTravellers) await ExploreTravellers.prep(folkApi, id); // whoever's here from the Mainland
       const data = await getMap(id);
       if (id === 'elfhome' && Wood) Wood.gates(data, folkApi); // its ways into the wood, by the year you kept
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
@@ -7676,6 +7727,7 @@
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
+      if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -10448,6 +10500,15 @@
         near = Object.assign(n, { npc: n, lore: 'npc' });
       }
     }
+    // a traveller stands wherever they like (on a bridge, by a cart, on a roof): beside one, talking to them comes
+    // first, and the thing they're standing at gets the second button
+    let beside = null;
+    for (const n of npcs)
+      if (n.reach && near !== n && present(n) && Math.hypot(n.x - wiz.x, (n.y - wiz.y) * 1.3) < n.reach) {
+        beside = near && !near.npc ? near : null;
+        near = Object.assign(n, { npc: n, lore: 'npc' });
+        break;
+      }
     // a door beats inspecting things: standing at it, the building itself (and the lamps and statues by
     // it) are always in inspect range, which used to hide the door (Wrenford's Remnant Library); people still win
     nearDoor = null;
@@ -10461,7 +10522,7 @@
         }
       }
     }
-    nearLook = null;
+    nearLook = beside;
     if (nearDoor && near) {
       nearLook = near;
       near = null;
@@ -10953,7 +11014,7 @@
             x,
             y,
             r: (type === 'lamp' ? 150 : 105) * (MAP.interior ? 0.8 : 1),
-            seed: o.id,
+            seed: +o.id || 3, // a quest prop's id is a word
             c:
               type === 'lamp'
                 ? undefined

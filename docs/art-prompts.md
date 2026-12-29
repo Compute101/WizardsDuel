@@ -5005,7 +5005,7 @@ moss up to the chin and one is being hidden behind by somebody. Landscape image,
 
 For the people on the road (`docs/threads-design.md`, thread three): the first twelve, one from each Mainland country, who turn up in
 Albra as it is now. Real art goes to `sprites/folk/source/tr_<id>.png`, to be cut by `tools/cut_townsfolk.py` into `sprites/folk/`.
-**Nothing uses them yet.** Any order will do; the ones a stand-in would do worst for are the Thimblewicks, the Ambassador's chair,
+**All twelve are in the game now with stand-ins** (`js/explore_travellers.js`). Any order will do; the ones a stand-in would do worst for are the Thimblewicks, the Ambassador's chair,
 Gunn'kipp'xiva, Ilva and Pratt with his crate.
 
 **Hanno Reiss, angler (the Dominion)** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/folk/source/tr_hanno.png`

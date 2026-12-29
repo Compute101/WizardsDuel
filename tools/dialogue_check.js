@@ -62,6 +62,13 @@ for (const f of fs.readdirSync(path.join(ROOT, 'js'))) {
     continue;
   }
   used[h[1]] = used[h[1]] || new Set();
+  // a whole section at once: dlg.under('hanno') uses everything in it (its {words} are the script's own business)
+  for (const m of src.matchAll(/\bdlg\.under\(\s*'([^']+)'/g)) {
+    const ids = Object.keys(book).filter(id => id.startsWith(m[1] + '.'));
+    asked++;
+    if (!ids.length) problems.push('js/' + f + ' no section "' + m[1] + '" in dialogue/' + h[1] + '.md');
+    ids.forEach(id => used[h[1]].add(id));
+  }
   const re = /\bdlg(\.list)?\(\s*'([^']+)'\s*(,?)/g;
   let m;
   while ((m = re.exec(src))) {

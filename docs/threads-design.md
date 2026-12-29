@@ -62,9 +62,18 @@ The gnomes' polite letter about the *Word* ("and how do we put it back?") stays 
 
 ## The villain
 
-**Rector Sieglinde Voigt,** head of the War College. You meet her in Varrow as the kind, clever woman who runs that clean, kind school; the
-children like her. She made the curse as a young lecturer, and it made her career. She isn't sorry. She calls Corvanthe "a sum that came out
-larger than expected". However the College quest ends, she gets away.
+**The user doubted the first version** (a kind head teacher who did this makes no sense), so she isn't kind any more. **Proposed, not agreed yet:**
+
+**Rector Sieglinde Voigt,** head of the War College. **Not kind: sure she's right.** She holds with the Creed ("One Brass, One Will"), and to her
+mind the most dangerous thing in the world was a city full of wizards who answered to nobody. As an ambitious young lecturer she was asked how such
+a city could be taken, and she made the curse to bring its defences down. **She meant to break the walls, not the city.** When the city went, she
+didn't own up. She told herself it proved her point (*look what they were sitting on*), she took the promotion, and she's run the College ever since.
+
+**What she wants now** is the Wound. It's the one weapon nobody can stand against, and she thinks that she of all people can control it. Whoever
+holds it needn't fight another war. That's why she sends the fleet, and why she gets there ahead of it.
+
+**What she's like to meet:** brisk, clever, exact, never raises her voice. She's fair to the children as one is to good tools. They work very hard
+for a nod from her, which is worse than if they feared her. She'll offer you a post. However the College quest ends, she gets away.
 
 ## The last chapter
 
@@ -272,10 +281,30 @@ something. If any one of them's a favourite, he or she can have more to do. If a
 # Building it
 
 1. **The first dozen travellers,** in Albra as it stands: data in one file (`js/explore_travellers.js`: country, stops, hours, tells, lines), words in
-   `dialogue/travellers.md`, the Visitors' Book in the Journal. No new maps.
+   `dialogue/travellers.md`, the Visitors' Book in the Journal. No new maps. **Built** (below).
 2. **The second dozen, and the clues,** as each country is built. Each also puts in its thing that doesn't fit.
 3. **The fleet and the last chapter,** once all twelve countries are in.
 4. **The elemental realms,** after that.
+
+## As built: the first dozen travellers
+
+`js/explore_travellers.js` (`ExploreTravellers`, state `quests.travellers`), words in `dialogue/travellers.md`.
+- **Their roads** (`ROUTES`): two to four stops each over Wrenford, Hollowmere, Gilden, Anvilmoot and the wayside inns. They move on three game days
+  after you've first talked to them there, or after a fortnight if you never do, with 1.2 days on the road (`STAY`, `FORTNIGHT`, `ROAD`). Never more
+  than two to a town (`PER_TOWN`), and only while you're somewhere else. From their last stop they go back and forth between the last two; Tobit,
+  Pratt, Aram and Ilva stay where they end up (`SETTLED`).
+- **Hours:** Hanno fishes by day; Ilva is on an inn's roof after dark and a heap of blanket in the taproom by day.
+- **Guessing:** "You're not from here, are you?" lists the twelve countries. Right, and they tell you more; wrong, and you can try again half a day
+  later. The tells are learnt from other travellers' gossip and from the Geography books, and kept in the **Visitors' Book** (the satchel's Journal).
+- **Eight pairs** have something to say to each other when they're in the same town (`PAIRS`).
+- **Tobit's nine pilgrims:** one argument a day against going into Corvanthe. Three keep all nine out; otherwise some go, and are at
+  the Gleaners' Rest to be fetched home.
+- **The Thimblewicks:** a small table for two, just left, turns up in inns. Leave it alone three times (or say "excuse me" once you know a gnome's
+  tell) and they let you see them.
+- **On the road:** a traveller between towns can be who you meet on a journey.
+- Mr Crale needs an age of 8 or over. A little explorer sees the rest, who only say hello.
+- All twelve use stand-ins (`tr_*` in `js/placeholders.js`; prompts in `docs/art-prompts.md`, 1z2).
+- QA: `node tools/qa/travellers.js [words|places|talk|rest|kid] [phone]`.
 
 Little explorers (under 8) get the travellers as people to wave to, and none of the story. Mr Crale and Keziah are 8+.
 Art prompts for the first dozen are in `docs/art-prompts.md`, 1z2. Voigt, the Rim, the realms and the second dozen come later.

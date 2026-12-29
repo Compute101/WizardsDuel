@@ -190,12 +190,15 @@
   // ── the roll for one leg of a journey ──
   // ctx: {a, b (location ids), hours, night, kid, horse}. Returns an event (plain data, kept in the save
   // so a journey picked up after a reload meets the same thing) or null.
-  function roll(ctx, met) {
+  function roll(ctx, met, api) {
     const R = roadOf(ctx.a, ctx.b);
     const p = 1 - Math.exp(-ROAD.rate * R.danger * ctx.hours * (ctx.night ? ROAD.night : 1));
     if (Math.random() >= p) return null;
     const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger];
     if (friendly) {
+      // somebody from the Mainland, between one town and the next (js/explore_travellers.js)
+      const tr = !ctx.kid && api && window.ExploreTravellers && ExploreTravellers.onRoad(api);
+      if (tr) return { kind: 'traveller', id: tr };
       const pool = QUIET.filter(([k]) => {
         if (k === 'lame') return !!ctx.horse;
         if (k === 'stranger')
@@ -247,6 +250,7 @@
     api.face(null);
     const g = q(api);
     if (ev.kind === 'fight') return fightEvent(api, ctx, ev, cb, R);
+    if (ev.kind === 'traveller') return ExploreTravellers.road(api, ev.id, () => cb.done(0));
     if (ev.kind === 'stranger') {
       const S = STRANGERS[ev.id];
       g.met[ev.id] = Math.floor(api.clock() / 1440) || 1;
@@ -1250,7 +1254,7 @@
     ROADS,
     STRANGERS,
     roadOf,
-    roll: (ctx, api) => roll(ctx, api ? q(api).met : {}),
+    roll: (ctx, api) => roll(ctx, api ? q(api).met : {}, api),
     present,
     // the inns
     INNS,

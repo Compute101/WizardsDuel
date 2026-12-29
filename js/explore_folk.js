@@ -918,6 +918,7 @@
       window.ExploreRoad,
       window.ExploreBadgers,
       window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
+      window.ExploreTravellers, // people from the Mainland (before the lecturers, whose errands take any 'dq:' thing)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
