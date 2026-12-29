@@ -271,7 +271,7 @@ Every mission uses one kind (at most two), so it's clear what wins.
    only. Teaches Vigil and bearing down.
 2. **Consecrate the Crossing** (Hold; built). A 5×5 room with eight doorways, held 3 minutes while
    shades come up nine shafts. More doors than staves: the Reliquary tells you which door to face.
-3. **The Lamplit Way** (Ward). Light six old braziers of the Hierarchy's (they were here first,
+3. **The Lamplit Way** (Ward; built, without the bound dead, who wait for build step 3). Light six old braziers of the Hierarchy's (they were here first,
    centuries ago), in any order; each lit one lights its room for good and no shade rises within
    it. Wailers first appear, and the first bound dead. *New:* lit rooms as safe ground; a choice of
    route.
@@ -459,11 +459,43 @@ its art (the user's call: "make it with placeholders for the time being").
   The squad bar shows each knight's face in a steel helm frame (the stand-in for the armoured portrait),
   HP and what he's doing; a knight falling is a framed close-up over the map. No music yet (the title
   theme fades out, `titleMusic`).
-- **Sim** `node tools/catacomb_sim.js [games] [careless,careful]`: last run (100 games) The Bone Gate
-  careless 70%, careful 92% (a tutorial); Consecrate the Crossing careless 0%, careful 73% with 0.3
-  knights lost a win (target 60–70%).
+- **Sim** `node tools/catacomb_sim.js [games] [careless,careful]`: last run below, under the Lamplit Way.
 - **Art:** every piece is a stand-in, registered in `js/placeholders.js` (ids `cc_*`) and prompted in
   `docs/art-prompts.md`, section 3 (also an Artifact page with copy buttons, "Ossuary Crusade art").
   Figures come on flat green or black into `sprites/catacomb/source/`; the cutter that makes
   `sprites/catacomb/<name>.png` is written when the first arrive.
+
+### Mission 3, the Lamplit Way (build step 2 begun, December 2026)
+- **The map** (31 × 23): six halls of the old Hierarchy in a ring round a central landing (north, the four
+  corners, the centre), joined by a corridor round the ring and a spine through the middle; four shafts at
+  the ends of short side passages and four inside halls (corners away from the brazier). A first draft of
+  37 × 24 with a 33-tile gallery strung the lance out and the careful bot never won; the ring keeps each
+  leg to 6–10 tiles.
+- **Braziers** (tile `O`: solid stone, light passes over it; `S.braziers`, each with the tiles it lights,
+  `BRAZIER_R` 3.6 with a clear line): a knight standing still beside an unlit one with nothing ahead of him
+  to shoot kindles it (`kindleStep`; `KINDLE` 5 s, the Censer-bearer `KINDLE_CENSER` 2 s; walking,
+  turning or a Halt breaks it off; one knight a brazier; a kindling knight doesn't fire). A lit brazier
+  lights its hall for good (`computeLight`), so no shaft in its light spawns (`spawn` skips lit shafts),
+  ghosts in it show and the Unquiet's path field avoids it; kindling mends `KINDLE_MEND` 1 touch of plate
+  for every knight in its light (without it the long mission wore your two touches away: about 3 minutes,
+  against the Bone Gate's 48 s). All six lit: the Translation opens on the landing (a mission with no
+  anchor tiles uses the landing, `S.anchor`) after `translate` 45 s (30 was too short to walk home from
+  a far hall), and the Unquiet keep coming meanwhile (`rush`). Spawns quicken with braziers lit.
+- **Wailers** (`WAILER`; a cold spot is a Wailer's group `wailer` 30% of the time, the Wailer at the back):
+  2 hits to lay, slower (0.6 s a tile), and they stop `keep` 4 path-steps off once a knight within `range`
+  6 can see them (`hearers`). Every `gap` 7 s (first after 2.5 s) the cry shakes every knight in earshot
+  for `secs` 3.5 s (−`pen` 0.3 to every shot, his bearing down lost) and takes `still` 8 off the Stillness
+  (`wail`). **Marking** (`order` `mark`): tap a ghost to face it and mark it; he shoots the marked one
+  first whenever it's ahead of him (a gold reticle on it while he's selected).
+- **Screen:** braziers drawn on the map as stone plinths with an iron bowl; lit ones throw a warm glow
+  over their hall and burn (`drawBraziers`), cold ones pulse faintly so you can find all six, a kindling
+  knight shows a gold progress ring; Wailers violet with an open mouth (art `cc_wailer_top`), their cry a
+  violet ring; a shaken knight trembles with a violet ≈; the HUD counts braziers; the ⓘ help explains it.
+- **Sim:** the careful bot goes brazier to brazier (the unlit one nearest the lance), the Censer beside it
+  and the rest round him facing the longest way in (`lightPosts`); on the way it stops to face a threat
+  within 4 tiles, except on the way home; a changed post re-routes a knight mid-walk; it marks Wailers.
+  Last run (100 games): Bone Gate careless 69%, careful 97%; Crossing careless 0%, careful 69% (1.4
+  knights lost in a win); **Lamplit Way careless 8%, careful 63%** (0.8 knights lost in a win, about 3 minutes).
+- Still to come in build step 2: doors and seals, the first ossuary walls and Mary's handover (mission 4),
+  revenants; the bound dead are with the necromancers in step 3.
 

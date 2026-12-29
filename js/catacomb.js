@@ -21,6 +21,7 @@
     censer: 'cc_censer_top',
     confessor: 'cc_confessor_top',
     shade: 'cc_shade_top',
+    wailer: 'cc_wailer_top',
     plate: 'cc_plate'
   };
   const ART_IDS = Object.values(ART).concat([
@@ -330,6 +331,9 @@
         she falls): a shade or three, or nothing at all. They rise up the grave shafts. Light shows what they are.</li>
         <li>A ghost touching a knight from the front is a fair fight; from the side or behind it usually wins.
         Plate takes ${E.N.KNIGHT_HP} touches (Mary ${E.N.PRECEPTOR_HP}).</li>
+        <li><b>Wailers</b> (violet, open-mouthed) hang back and cry. Every knight within ${E.N.WAILER.range} tiles
+        who it can see shakes for ${E.N.WAILER.secs} s (his shots go wild) and the Stillness thins. Tap a ghost
+        to face it and <b>mark</b> it: he shoots the marked one first.</li>
         <li>They keep to the passages and avoid the light when they can go round. (In some catacombs they seep
         slowly through <b>ossuary walls</b>, the bone niches; the briefing will warn you.)</li>
       </ul>
@@ -340,8 +344,12 @@
         <li><b>Radiant</b> ✸ (Mary, once): lights everything within ${E.N.RADIANT.radius} tiles of her for ${E.N.RADIANT.secs} s.</li>
         <li><b>Rally</b> 🙏 (Mary, once): the Stillness is full again.</li>
       </ul>
+      <p><b>Braziers</b> (the Lamplit Way): stand a knight beside one, still and with nothing ahead of him to
+      shoot, and he kindles it (${E.N.KINDLE} s; the Censer-bearer ${E.N.KINDLE_CENSER} s). A kindled brazier
+      lights its hall for good, nothing rises from a shaft in its light, and it mends a touch of plate for
+      every knight standing in it.</p>
       <p>You are the one the lance can't lose: if you fall, the mission fails. At the end the Translation takes home
-      only the knights standing on the anchor (the gold floor).</p>
+      only the knights standing on the anchor (the gold floor; on the Lamplit Way, the landing).</p>
       <div class="row"><button class="cc-btn big" id="cc-help-ok">Back</button></div></div>`;
     p.hidden = false;
     $('cc-help-ok').onclick = () => {
@@ -432,7 +440,7 @@
     h += `<span class="cc-hint">${
       ui.mode === 'holyfire'
         ? 'Tap a tile within ' + E.N.CENSER.range + ' that he can see to set it burning.'
-        : 'Tap the floor to walk there · tap a ghost to face it · the pad turns him.'
+        : 'Tap the floor to walk there · tap a ghost to face and mark it · the pad turns him.'
     }</span>`;
     o.innerHTML = h;
     o.querySelectorAll('[data-f]').forEach(
@@ -453,9 +461,16 @@
     let goal;
     if (S.translateAt != null) {
       const left = Math.max(0, S.translateAt - S.t);
-      goal = `✸ The Translation opens in <b>${Math.ceil(left)} s</b>: onto the gold floor, everyone!`;
+      goal = `✸ The Translation opens in <b>${Math.ceil(left)} s</b>: ${
+        S.M.kind === 'light' ? 'back to the landing' : 'onto the gold floor'
+      }, everyone!`;
     } else if (S.M.kind === 'reach') goal = 'Reach the shrine (✸ on the gold floor) with any knight.';
-    else {
+    else if (S.M.kind === 'light') {
+      const kin = E.living(S).find(k => k.kindle);
+      goal = `Kindle the braziers: <b>${S.kindled}</b> / ${S.braziers.length}${
+        kin ? ' · ' + kin.name + ' is kindling one' : ''
+      }`;
+    } else {
       const inside = E.living(S).some(k => E.inAnchor(S, k));
       goal = `Hold the crossing: <b>${fmtTime(S.held)}</b> / ${fmtTime(S.M.hold)}${
         inside ? '' : ' · <span style="color:#ffb0b0">no knight in it</span>'
@@ -563,11 +578,30 @@
         }
         break;
       }
+      case 'kindling':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,200,120', r: 0.8, dur: 500 });
+        break;
+      case 'kindle':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,190,100', r: E.N.BRAZIER_R, dur: 1100 });
+        add({ type: 'motes', x: e.x, y: e.y, dur: 1400 });
+        break;
+      case 'wail':
+        add({ type: 'ring', x: e.x, y: e.y, col: '200,160,255', r: E.N.WAILER.range, dur: 900 });
+        add({ type: 'ring', x: e.x, y: e.y, col: '230,200,255', r: E.N.WAILER.range * 0.6, dur: 700 });
+        shake = Math.max(shake, 4);
+        for (const id of e.ids || []) flashCard(id);
+        break;
       case 'landing':
         add({ type: 'glyphs', where: 'landing', dur: 2000 });
         break;
       case 'shrine':
-        moment('mary', 'The Translation is called. Get onto the gold floor!', 'good');
+        moment(
+          'mary',
+          S.M.kind === 'light'
+            ? 'All six burn! The Translation opens on the landing: back to the blue glyphs!'
+            : 'The Translation is called. Get onto the gold floor!',
+          'good'
+        );
         break;
       case 'translate':
         add({ type: 'glyphs', where: 'anchor', dur: 1500 });
@@ -745,6 +779,7 @@
     const g = E.ghostAt(S, x, y);
     if (g && (E.isLit(S, x, y) || nearKnight(g))) {
       E.order(S, k.id, { type: 'faceAt', x, y });
+      E.order(S, k.id, { type: 'mark', ghost: g.id });
       fx.push({ type: 'mark', x, y, t0: performance.now(), dur: 500, col: '255,200,120' });
       return;
     }
@@ -870,6 +905,25 @@
           g.arc(X + T / 2, Y + T / 2, T * 0.3, 0, 7);
           g.stroke();
         }
+        if (t === 'O') {
+          // an old brazier of the Hierarchy: a stone plinth, an iron bowl of cold ash (drawn lit by drawBraziers)
+          g.fillStyle = '#3a3630';
+          g.fillRect(X + 3, Y + 3, T - 6, T - 6);
+          g.strokeStyle = '#8a7a60';
+          g.lineWidth = 2;
+          g.strokeRect(X + 3, Y + 3, T - 6, T - 6);
+          g.fillStyle = '#1c1a18';
+          g.beginPath();
+          g.arc(X + T / 2, Y + T / 2, T * 0.3, 0, 7);
+          g.fill();
+          g.strokeStyle = '#6b5e4e';
+          g.stroke();
+          g.fillStyle = '#4a4440';
+          for (let i = 0; i < 4; i++) {
+            const h = hash(x * 7 + i, y * 3);
+            g.fillRect(X + T * (0.35 + h * 0.25), Y + T * (0.38 + hash(i, x) * 0.22), 3, 3);
+          }
+        }
         if (t === 'X') {
           g.fillStyle = '#6a5a3a';
           g.fillRect(X + 4, Y + 4, T - 8, T - 8);
@@ -925,6 +979,7 @@
     drawAnchor(c, ts, now);
     drawFires(c, ts, now);
     drawDark(c, ts);
+    drawBraziers(c, ts, now);
     drawCones(c, ts);
     drawColdSpots(c, ts, now);
     drawPaths(c, ts);
@@ -951,6 +1006,73 @@
         c.fillStyle = l === 1 ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.5)';
         c.fillRect(sx - 0.5, sy - 0.5, ts + 1, ts + 1);
       }
+  }
+  // the Lamplit Way's braziers: a warm glow over the hall each one lights, flames in the bowl, and the
+  // kindling knight's progress as a ring round it
+  function drawBraziers(c, ts, now) {
+    if (!S.braziers || !S.braziers.length) return;
+    for (const b of S.braziers) {
+      const [sx, sy] = toScreen(b.x + 0.5, b.y + 0.5);
+      if (b.lit) {
+        c.save();
+        c.beginPath();
+        for (const i of b.tiles) {
+          const [tx, ty] = toScreen(i % S.W, (i / S.W) | 0);
+          c.rect(tx - 0.5, ty - 0.5, ts + 1, ts + 1);
+        }
+        c.clip();
+        const R = ts * (E.N.BRAZIER_R + 0.6);
+        const fl = 0.9 + 0.1 * Math.sin(now / 110 + b.x);
+        const gr = c.createRadialGradient(sx, sy, ts * 0.3, sx, sy, R);
+        gr.addColorStop(0, `rgba(255,170,70,${0.5 * fl})`);
+        gr.addColorStop(1, 'rgba(255,130,40,0.16)');
+        c.globalCompositeOperation = 'lighter';
+        c.fillStyle = gr;
+        c.fillRect(sx - R, sy - R, R * 2, R * 2);
+        c.restore();
+        // the flames
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (let j = 0; j < 7; j++) {
+          const h = hash(b.x * 13 + j, b.y);
+          const q = (now / (420 + h * 300) + h) % 1;
+          c.fillStyle = `rgba(255,${150 + 90 * (1 - q)},${60 + 60 * (1 - q)},${0.85 * (1 - q)})`;
+          c.beginPath();
+          c.arc(
+            sx + (h - 0.5) * ts * 0.4 + Math.sin(now / 90 + j) * ts * 0.03,
+            sy - q * ts * 0.45,
+            ts * (0.16 - 0.1 * q),
+            0,
+            7
+          );
+          c.fill();
+        }
+        c.restore();
+      } else {
+        // a cold brazier: a faint pulse so you can find the six
+        const p = 0.5 + 0.5 * Math.sin(now / 500 + b.x);
+        c.strokeStyle = `rgba(255,200,120,${0.25 + 0.2 * p})`;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(sx, sy, ts * (0.48 + 0.06 * p), 0, 7);
+        c.stroke();
+      }
+    }
+    for (const k of E.living(S)) {
+      if (!k.kindle) continue;
+      const b = k.kindle.b;
+      const [sx, sy] = toScreen(b.x + 0.5, b.y + 0.5);
+      const f = 1 - k.kindle.left / k.kindle.dur;
+      c.strokeStyle = 'rgba(255,210,120,.95)';
+      c.lineWidth = Math.max(2, ts * 0.08);
+      c.beginPath();
+      c.arc(sx, sy, ts * 0.62, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      c.stroke();
+      c.fillStyle = 'rgba(255,180,80,.8)';
+      c.beginPath();
+      c.arc(sx + (Math.random() - 0.5) * ts * 0.3, sy + (Math.random() - 0.5) * ts * 0.3, 1.5, 0, 7);
+      c.fill();
+    }
   }
   function drawCones(c, ts) {
     for (const k of E.living(S)) {
@@ -1078,8 +1200,25 @@
   function drawGhost(c, ts, g, now) {
     const [x, y] = E.posOf(g);
     const [sx, sy] = toScreen(x + 0.5, y + 0.5);
-    const img = art(ART.shade);
+    const wailer = g.kind === 'wailer';
+    const img = art(wailer ? ART.wailer : ART.shade);
     const fl = 0.75 + 0.25 * Math.sin(now / 90 + g.id);
+    // the selected knight's mark: a gold reticle on the ghost he'll shoot first
+    const sk = selected();
+    if (sk && sk.mark === g.id) {
+      c.save();
+      c.translate(sx, sy);
+      c.rotate(((now % 4000) / 4000) * Math.PI * 2);
+      c.strokeStyle = 'rgba(255,220,120,.95)';
+      c.lineWidth = 2;
+      for (let q = 0; q < 4; q++) {
+        c.rotate(Math.PI / 2);
+        c.beginPath();
+        c.arc(0, 0, ts * 0.62, -0.45, 0.45);
+        c.stroke();
+      }
+      c.restore();
+    }
     if (img) {
       c.save();
       c.globalAlpha = 0.85 * fl;
@@ -1098,9 +1237,13 @@
     }
     c.save();
     c.globalCompositeOperation = 'lighter';
+    // a Wailer is violet, taller in the glow, and its mouth hangs open
+    const col = wailer
+      ? ['235,215,255', '200,160,255', '160,120,240']
+      : ['235,255,245', '160,240,205', '120,220,190'];
     const tail = c.createLinearGradient(sx, sy, sx + tx * ts * 1.2, sy + ty * ts * 1.2);
-    tail.addColorStop(0, 'rgba(170,255,215,.35)');
-    tail.addColorStop(1, 'rgba(170,255,215,0)');
+    tail.addColorStop(0, wailer ? 'rgba(200,160,255,.35)' : 'rgba(170,255,215,.35)');
+    tail.addColorStop(1, wailer ? 'rgba(200,160,255,0)' : 'rgba(170,255,215,0)');
     c.strokeStyle = tail;
     c.lineWidth = ts * 0.4;
     c.lineCap = 'round';
@@ -1108,13 +1251,14 @@
     c.moveTo(sx, sy);
     c.lineTo(sx + tx * ts * 1.2, sy + ty * ts * 1.2);
     c.stroke();
-    const gr = c.createRadialGradient(sx, sy, 0, sx, sy, ts * 0.48);
-    gr.addColorStop(0, `rgba(235,255,245,${0.9 * fl})`);
-    gr.addColorStop(0.5, `rgba(160,240,205,${0.55 * fl})`);
-    gr.addColorStop(1, 'rgba(120,220,190,0)');
+    const gR = ts * (wailer ? 0.56 : 0.48);
+    const gr = c.createRadialGradient(sx, sy, 0, sx, sy, gR);
+    gr.addColorStop(0, `rgba(${col[0]},${0.9 * fl})`);
+    gr.addColorStop(0.5, `rgba(${col[1]},${0.55 * fl})`);
+    gr.addColorStop(1, `rgba(${col[2]},0)`);
     c.fillStyle = gr;
     c.beginPath();
-    c.arc(sx, sy, ts * 0.48, 0, 7);
+    c.arc(sx, sy, gR, 0, 7);
     c.fill();
     c.restore();
     // eyes toward the nearest knight
@@ -1136,6 +1280,14 @@
       c.ellipse(ex, ey, ts * 0.05, ts * 0.075, a, 0, 7);
       c.fill();
     }
+    if (wailer) {
+      // the open mouth, below the eyes
+      const mx = sx + Math.cos(a) * ts * 0.25,
+        my = sy + Math.sin(a) * ts * 0.25;
+      c.beginPath();
+      c.ellipse(mx, my, ts * 0.07, ts * (0.09 + 0.03 * Math.sin(now / 120)), a, 0, 7);
+      c.fill();
+    }
   }
 
   function trimOf(k) {
@@ -1144,7 +1296,13 @@
   }
   function drawKnight(c, ts, k, now) {
     const [x, y] = E.posOf(k);
-    const [sx, sy] = toScreen(x + 0.5, y + 0.5);
+    let [sx, sy] = toScreen(x + 0.5, y + 0.5);
+    const shaken = k.shaken > S.t;
+    if (shaken) {
+      // a Wailer's cry has him trembling
+      sx += Math.sin(now / 23) * ts * 0.04;
+      sy += Math.cos(now / 31) * ts * 0.03;
+    }
     const a = E.angleOf(k);
     const r = ts * 0.44;
     const sel = ui.sel === k.id;
@@ -1275,6 +1433,13 @@
       for (let i = 0; i < k.max; i++) {
         c.fillStyle = i < k.hp ? '#6fd08a' : '#3a2a30';
         c.fillRect(sx - (k.max * pw) / 2 + i * pw + 1, sy - r * 1.35, pw - 2, Math.max(2, ts * 0.06));
+      }
+      if (shaken) {
+        c.fillStyle = 'rgba(210,170,255,.95)';
+        c.font = `bold ${ts * 0.32}px serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('≈', sx - r * 0.95, sy - r * 0.95);
       }
       if (k.vigil) {
         c.font = `${ts * 0.3}px serif`;

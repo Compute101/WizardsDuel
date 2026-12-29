@@ -125,7 +125,8 @@
       ['cc_mary_top', 'mary_top', 'Mary the Devoted from above, the Reliquary on her back', 'ART.preceptor'],
       ['cc_censer_top', 'censer_top', 'the Censer-bearer from above, censer on its chain', 'ART.censer'],
       ['cc_confessor_top', 'confessor_top', 'your knight from above (the Confessor)', 'ART.confessor'],
-      ['cc_shade_top', 'shade_top', 'a shade (the Unquiet) from above', 'ART.shade']
+      ['cc_shade_top', 'shade_top', 'a shade (the Unquiet) from above', 'ART.shade'],
+      ['cc_wailer_top', 'wailer_top', 'a Wailer (the Unquiet) from above', 'ART.wailer']
     ].map(([id, file, what, key]) => ({
       id,
       kind: 'sprite',

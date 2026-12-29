@@ -10,8 +10,72 @@
 const E = require('../js/catacomb_engine.js');
 const DT = 0.05;
 
+// the way from a tile with the longest open run of floor (where a ghost would come from)
+function openDir(S, x, y) {
+  let best = 0,
+    bl = -1;
+  E.DIRS.forEach(([dx, dy], d) => {
+    let n = 0;
+    while (n < 12 && E.walkable(S, x + dx * (n + 1), y + dy * (n + 1))) n++;
+    if (n > bl) {
+      bl = n;
+      best = d;
+    }
+  });
+  return best;
+}
+// free floor tiles nearest a point, by walking distance
+function nearTiles(S, x0, y0, n) {
+  const W = S.W,
+    out = [],
+    q = [[x0, y0]],
+    seen = new Set([y0 * W + x0]);
+  for (let h = 0; h < q.length && out.length < n; h++) {
+    const [x, y] = q[h];
+    if (E.walkable(S, x, y)) out.push([x, y]);
+    for (const [dx, dy] of E.DIRS) {
+      const nx = x + dx,
+        ny = y + dy;
+      const t = E.tileAt(S, nx, ny);
+      if (seen.has(ny * W + nx) || !(E.walkable(S, nx, ny) || t === 'O')) continue;
+      seen.add(ny * W + nx);
+      q.push([nx, ny]);
+    }
+  }
+  return out;
+}
+// the Lamplit Way: the next brazier is the unlit one nearest the lance (or home once all burn)
+function lightPosts(S, mem) {
+  const order = ['halloran', 'cuthwin', 'ysmay', 'mary', 'you'];
+  let tiles;
+  if (S.translateAt != null) {
+    const L = S.anchor;
+    const cx = Math.round(L.reduce((s, p) => s + p[0], 0) / L.length),
+      cy = Math.round(L.reduce((s, p) => s + p[1], 0) / L.length);
+    tiles = nearTiles(S, cx, cy, 5).map(([x, y]) => [x, y, 0]);
+  } else {
+    let b = mem.b && !mem.b.lit ? mem.b : null;
+    if (!b) {
+      const live = E.living(S);
+      const cx = live.reduce((s, k) => s + k.x, 0) / live.length,
+        cy = live.reduce((s, k) => s + k.y, 0) / live.length;
+      b = S.braziers
+        .filter(b => !b.lit)
+        .sort((a, c) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(c.x - cx, c.y - cy))[0];
+      mem.b = b;
+    }
+    // the Censer beside it, the rest round him watching the ways in
+    const t = nearTiles(S, b.x, b.y, 7).filter(([x, y]) => Math.abs(x - b.x) + Math.abs(y - b.y) >= 1);
+    tiles = t.slice(0, 5).map(([x, y]) => [x, y, openDir(S, x, y)]);
+  }
+  const P = {};
+  order.forEach((id, i) => (P[id] = tiles[Math.min(i, tiles.length - 1)]));
+  return P;
+}
+
 // where each knight stands at the goal, and which way he faces
-function posts(S) {
+function posts(S, mem) {
+  if (S.M.kind === 'light') return lightPosts(S, mem || {});
   if (S.M.kind === 'hold') {
     const [cx, cy] = [15, 15];
     return {
@@ -33,7 +97,8 @@ function posts(S) {
 }
 
 // the way a knight should face for the nearest threat within 6 steps that no other knight's light covers
-function threatDir(S, k) {
+function threatDir(S, k, reach) {
+  reach = reach || 6;
   const things = E.coldSpots(S)
     .map(s => [s.x, s.y])
     .concat(S.ghosts.map(g => [g.x, g.y]));
@@ -44,7 +109,7 @@ function threatDir(S, k) {
     seen = new Set([k.y * W + k.x]);
   for (let h = 0; h < q.length; h++) {
     const [x, y, d0, n] = q[h];
-    if (n > 6) break;
+    if (n > reach) break;
     if (n > 0 && things.some(([tx, ty]) => tx === x && ty === y)) {
       const covered = E.living(S).some(o => o !== k && o.cone && o.cone.includes(y * W + x));
       if (!covered) return d0;
@@ -63,12 +128,16 @@ function threatDir(S, k) {
 }
 
 function think(S, bot, mem) {
-  const P = posts(S);
+  const P = posts(S, mem);
   for (const k of E.living(S)) {
     const [px, py, pf] = P[k.id];
     const there = k.x === px && k.y === py;
     if (bot === 'careless') {
       // everyone heads for the middle of the goal and stops wherever he ends up
+      if (S.M.kind === 'light') {
+        if (!there && !k.path.length && !k.mv && !k.turn) E.order(S, k.id, { type: 'move', x: px, y: py });
+        continue;
+      }
       const [gx, gy] = S.M.kind === 'hold' ? [15, 15] : S.shrineAt;
       if (!mem['went' + k.id]) mem['went' + k.id] = E.order(S, k.id, { type: 'move', x: gx, y: gy });
       continue;
@@ -82,6 +151,11 @@ function think(S, bot, mem) {
         E.order(S, k.id, { type: 'face', dir: d });
       }
       continue;
+    }
+    // mark a Wailer in his light to lay it first
+    if (k.role !== 'censer') {
+      const w = S.ghosts.find(g => g.kind === 'wailer' && k.cone && k.cone.includes(g.y * S.W + g.x));
+      if (w && k.mark !== w.id) E.order(S, k.id, { type: 'mark', ghost: w.id });
     }
     // the Censer burns ghosts that come close to anyone
     if (k.role === 'censer') {
@@ -102,15 +176,19 @@ function think(S, bot, mem) {
       continue;
     }
     // a cold spot or ghost closing on a corridor nobody's watching: face it (what the Reliquary is for)
-    const threat = threatDir(S, k);
-    if (threat != null && (there || mem['halt' + k.id] > S.t)) {
+    const threat = threatDir(S, k, S.M.kind === 'light' && !there ? 4 : 6);
+    const homeward = S.translateAt != null && !E.inAnchor(S, k);
+    if (threat != null && !homeward && (there || S.M.kind === 'light' || mem['halt' + k.id] > S.t)) {
       if (k.path.length) E.order(S, k.id, { type: 'stop' });
       if (threat !== k.dir && !k.turn) E.order(S, k.id, { type: 'face', dir: threat });
       mem['halt' + k.id] = S.t + 1.5;
       continue;
     }
     if (!there) {
-      if (!k.path.length && !k.mv && !k.turn) E.order(S, k.id, { type: 'move', x: px, y: py, face: pf });
+      // a new post (the next brazier, or home) sends him there even mid-walk
+      const goal = k.path.length ? k.path[k.path.length - 1] : -1;
+      if ((!k.path.length && !k.mv && !k.turn) || (goal >= 0 && goal !== py * S.W + px))
+        E.order(S, k.id, { type: 'move', x: px, y: py, face: pf });
     } else if (k.dir !== pf && !k.turn && !k.target) E.order(S, k.id, { type: 'face', dir: pf });
   }
   // Mary: Radiant when ghosts are close and unseen, Rally when the bar's low (the bot never pauses, so never)

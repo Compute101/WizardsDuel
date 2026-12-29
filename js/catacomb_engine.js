@@ -46,13 +46,20 @@
     CENSER: { charges: 6, range: 4, burn: 6, kill: 0.8 }, // Holy Fire: tiles, s, chance a second to lay a ghost in it
     RADIANT: { radius: 6, secs: 5 }, // Mary's once a mission
     TRANSLATE: 15, // s from calling the Translation to it opening
+    KINDLE: 5, // s a knight standing beside an unlit brazier takes to kindle it (his hands busy: no firing)
+    KINDLE_CENSER: 2, // the Censer-bearer carries fire already
+    KINDLE_MEND: 1, // touches of plate a kindled brazier mends for each knight in its light
+    BRAZIER_R: 3.6, // tiles a lit brazier lights for good (round it, where it can see)
+    // Wailers: hang back out of reach and wail; every knight in earshot who can see it is shaken a while
+    WAILER: { hp: 2, step: 0.6, keep: 4, range: 6, gap: 7, first: 2.5, secs: 3.5, pen: 0.3, still: 8 },
     REPATH: 0.25 // s between ghosts' path fields
   };
 
   // ── Tiles ──
   // '#' solid rock, 'B' ossuary wall (bone niches: the Unquiet seep through), '.' floor, 'S' grave shaft (the
   // Unquiet rise here; knights can't stand in it), 'L' landing (floor), 'A' the anchor (floor where the
-  // Translation home opens), 'X' the shrine (floor)
+  // Translation home opens), 'X' the shrine (floor), 'O' an old brazier of the Hierarchy's (stone: nobody walks
+  // through it, light passes over it)
   const FLOOR = { '.': 1, L: 1, A: 1, X: 1 };
   const DIRS = [
     [0, -1],
@@ -146,6 +153,54 @@
         '###############################',
         '###############################'
       ]
+    },
+    {
+      id: 'lamplit',
+      name: 'The Lamplit Way',
+      brief:
+        'These halls were ours once. The Hierarchy built them before Barrowcourt was a name, and six of its braziers ' +
+        "are still here. Stand a knight beside one and he'll kindle it; Brother Halloran carries fire and does it " +
+        'quickest. A kindled brazier lights its hall for good, and nothing rises in the light. A knight kindling ' +
+        "can't fire, so guard him. Light all six and the Translation opens on the landing. And listen: there are " +
+        'Wailers here. They hang back and cry, and a knight who hears one shakes. Tap a Wailer to mark it, and lay it first.',
+      goal: 'Kindle all six braziers, then get back to the landing.',
+      kind: 'light',
+      translate: 45,
+      rush: true, // the Unquiet keep coming while you walk home
+      spawn: {
+        first: 9,
+        gap: [18, 22],
+        gapEnd: [11, 14],
+        n: [1, 1],
+        nEnd: [1, 2],
+        falseChill: 0.15,
+        wailer: 0.3
+      },
+      map: [
+        '###############################',
+        '#############....S#############',
+        '#############..O..#############',
+        '##.....######.....######....S##',
+        '##..O..###S##.....##S###..O..##',
+        '##.....###.####.####.###.....##',
+        '##.....###.####.####.###.....##',
+        '####.......................####',
+        '####.##########.##########.####',
+        '####.########.....########.####',
+        '####.########..O..########.####',
+        '####.########.....########.####',
+        '####.########.....########.####',
+        '##.....########.########.....##',
+        '##..O..########.########..O..##',
+        '##...........................##',
+        '##S....##.#####.#####.##....S##',
+        '#########.#####.#####.#########',
+        '#########.###LLLLL###.#########',
+        '#########.###LLLLL###.#########',
+        '#########S###LLLLL###S#########',
+        '###############################',
+        '###############################'
+      ]
     }
   ];
 
@@ -165,6 +220,11 @@
   const tileAt = (S, x, y) => (x < 0 || y < 0 || x >= S.W || y >= S.H ? '#' : S.map[y][x]);
   const walkable = (S, x, y) => !!FLOOR[tileAt(S, x, y)];
   const idx = (S, x, y) => y * S.W + x;
+  // what nothing can enter: rock and the braziers (ossuary walls only the Unquiet seep through)
+  const solid = (S, x, y) => {
+    const t = tileAt(S, x, y);
+    return t === '#' || t === 'O';
+  };
   const opaque = (S, x, y) => {
     const t = tileAt(S, x, y);
     return t === '#' || t === 'B';
@@ -200,6 +260,8 @@
       field: null,
       fieldAt: -1,
       lit: null,
+      braziers: [], // {x, y, lit, tiles}: the Lamplit Way's
+      kindled: 0,
       result: null
     };
     S.rng = rngOf(S.seed);
@@ -213,8 +275,25 @@
         if (c === 'A' || c === 'X') anchor.push([x, y]);
         if (c === 'X') S.shrineAt = [x, y];
         if (c === 'S') S.shafts.push([x, y]);
+        if (c === 'O') S.braziers.push({ x, y, lit: false, tiles: [] });
       }
-    S.anchor = anchor;
+    // with no anchor drawn, the Translation home opens on the landing
+    S.anchor = anchor.length ? anchor : landing.slice();
+    // the tiles each brazier lights once kindled: round it, within reach, where it can see
+    const R = N.BRAZIER_R;
+    for (const b of S.braziers)
+      for (let y = b.y - 4; y <= b.y + 4; y++)
+        for (let x = b.x - 4; x <= b.x + 4; x++)
+          if (
+            x >= 0 &&
+            y >= 0 &&
+            x < S.W &&
+            y < S.H &&
+            Math.hypot(x - b.x, y - b.y) <= R &&
+            tileAt(S, x, y) !== '#' &&
+            lineClear(S, b.x, b.y, x, y)
+          )
+            b.tiles.push(idx(S, x, y));
     // the landing: the lance in a block, all facing away from the landing's wall
     const cx = landing.reduce((s, p) => s + p[0], 0) / landing.length;
     const cy = landing.reduce((s, p) => s + p[1], 0) / landing.length;
@@ -249,7 +328,10 @@
         charges: d.role === 'censer' ? N.CENSER.charges : 0,
         radiant: d.role === 'preceptor' ? 1 : 0,
         rally: d.role === 'preceptor' ? 1 : 0,
-        touched: 0
+        touched: 0,
+        kindle: null, // {b, left, dur}: kindling a brazier
+        mark: null, // the ghost he's told to shoot first
+        shaken: 0 // until when a Wailer's cry has him shaking
       };
       S.knights.push(k);
     });
@@ -371,6 +453,7 @@
             lit[idx(S, x, y)] = 2;
     }
     for (const f of S.fires) if (S.t < f.until) for (const i of f.tiles) lit[i] = 2;
+    for (const b of S.braziers) if (b.lit) for (const i of b.tiles) lit[i] = 2;
     S.lit = lit;
   }
   const isLit = (S, x, y) => !!(S.lit && S.lit[idx(S, x, y)] === 2);
@@ -385,6 +468,7 @@
       k.path = p;
       k.want = o.face == null ? null : o.face;
       k.vigil = false;
+      k.kindle = null;
       return true;
     }
     if (o.type === 'face') {
@@ -414,7 +498,14 @@
     if (o.type === 'stop') {
       k.path = [];
       k.want = null;
+      k.kindle = null;
       return true;
+    }
+    if (o.type === 'mark') {
+      // shoot this one first whenever it's ahead of him in his light
+      const g = S.ghosts.find(g => g.id === o.ghost);
+      k.mark = g ? g.id : null;
+      return !!g;
     }
     if (o.type === 'holyfire') return holyFire(S, k, o.x, o.y);
     if (o.type === 'radiant') {
@@ -569,7 +660,7 @@
         const nx = cx + dx,
           ny = cy + dy;
         const t = tileAt(S, nx, ny);
-        if (t === '#') continue;
+        if (t === '#' || t === 'O') continue;
         const n = idx(S, nx, ny);
         let cost = t === 'B' ? N.SEEP_STEP / N.SHADE_STEP : 1;
         if (d > 0.5) {
@@ -594,8 +685,7 @@
     for (const [dx, dy] of DIRS) {
       const nx = x + dx,
         ny = y + dy;
-      const t = tileAt(S, nx, ny);
-      if (t === '#') continue;
+      if (solid(S, nx, ny)) continue;
       if (knightAt(S, nx, ny)) continue;
       const g = ghostAt(S, nx, ny);
       if (g && g !== self) continue;
@@ -612,7 +702,14 @@
   // ── Spawning: cold spots come up the shafts ──
   function spawn(S) {
     const sp = S.M.spawn;
-    const late = S.M.kind === 'reach' ? S.shrine : S.held / S.M.hold;
+    const late =
+      S.M.kind === 'reach'
+        ? S.shrine
+        : S.M.kind === 'light'
+          ? S.translateAt != null
+            ? 1
+            : S.kindled / S.braziers.length
+          : S.held / S.M.hold;
     let gap, nr;
     if (S.M.kind === 'reach') {
       gap = late ? sp.gapAfter : sp.gap;
@@ -628,7 +725,8 @@
     if (!free.length) return;
     const [x, y] = free[Math.floor(S.rng() * free.length)];
     const n = S.rng() < sp.falseChill ? 0 : ibetween(S, nr);
-    S.spots.push({ id: S.uid++, x, y, n, mv: null, born: S.t });
+    const kind = n && sp.wailer && S.rng() < sp.wailer ? 'wailer' : 'shade';
+    S.spots.push({ id: S.uid++, x, y, n, kind, mv: null, born: S.t });
   }
 
   // ── A ghost made real, and laid ──
@@ -647,7 +745,7 @@
         const nx = tiles[h][0] + dx,
           ny = tiles[h][1] + dy;
         const t = tileAt(S, nx, ny);
-        if (t === '#' || t === 'B' || seen.has(idx(S, nx, ny))) continue;
+        if (t === '#' || t === 'B' || t === 'O' || seen.has(idx(S, nx, ny))) continue;
         seen.add(idx(S, nx, ny));
         tiles.push([nx, ny]);
       }
@@ -655,20 +753,27 @@
     const n = Math.min(s.n, put.length);
     // the ones further from the light go first
     put.sort((a, b) => (isLit(S, a[0], a[1]) ? 1 : 0) - (isLit(S, b[0], b[1]) ? 1 : 0));
-    for (let i = 0; i < n; i++)
+    // a Wailer comes up with the rest and keeps to the back of them
+    const wailer = s.kind === 'wailer';
+    for (let i = 0; i < n; i++) {
+      const w = wailer && i === n - 1;
       S.ghosts.push({
         id: S.uid++,
-        kind: 'shade',
+        kind: w ? 'wailer' : 'shade',
         x: put[i][0],
         y: put[i][1],
-        hp: 1,
+        hp: w ? N.WAILER.hp : 1,
         mv: null,
         seen: S.t,
         melee: N.MELEE_GAP * 0.6,
+        wail: w ? N.WAILER.first : 0,
         wait: 0
       });
+    }
     S.fx.push({ type: 'reveal', x: s.x, y: s.y, n });
-    note(S, n === 1 ? 'The cold spot is a shade!' : 'The cold spot is ' + n + ' shades!', 'warn');
+    const what =
+      n === 1 ? (wailer ? 'a Wailer' : 'a shade') : n + ' shades' + (wailer ? ', one a Wailer' : '');
+    note(S, 'The cold spot is ' + what + '!', 'warn');
   }
   function layGhost(S, g, how) {
     const i = S.ghosts.indexOf(g);
@@ -730,10 +835,12 @@
     }
 
     moveGhosts(S, dt);
+    kindleStep(S, dt);
+    wail(S, dt);
     fight(S, dt);
     burn(S, dt);
     objectives(S, dt);
-    if (S.phase === 'play' && S.t >= S.nextSpawn && S.translateAt == null) spawn(S);
+    if (S.phase === 'play' && S.t >= S.nextSpawn && (S.translateAt == null || S.M.rush)) spawn(S);
     else if (S.phase === 'play' && S.t >= S.nextSpawn) S.nextSpawn = S.t + 3; // a last rush as it opens
   }
 
@@ -820,16 +927,93 @@
       else if (S.t - g.seen > N.FADE && !g.mv) {
         // out of the light too long: it fades back into a cold spot
         S.ghosts.splice(S.ghosts.indexOf(g), 1);
-        S.spots.push({ id: S.uid++, x: g.x, y: g.y, n: 1, mv: null, born: S.t });
+        S.spots.push({ id: S.uid++, x: g.x, y: g.y, n: 1, kind: g.kind, mv: null, born: S.t });
         continue;
       }
       if (g.mv || atKnight) continue;
+      // a Wailer stops once it's in earshot of a knight it can see, out of the reach of his hands
+      if (g.kind === 'wailer' && S.field[idx(S, g.x, g.y)] <= N.WAILER.keep && hearers(S, g).length) continue;
       const n = nextStep(S, g.x, g.y, g);
       if (!n) continue;
       const seep = tileAt(S, n[0], n[1]) === 'B';
-      g.mv = { fx: g.x, fy: g.y, p: 0, dur: seep ? N.SEEP_STEP : N.SHADE_STEP };
+      const stepT = g.kind === 'wailer' ? N.WAILER.step : N.SHADE_STEP;
+      g.mv = { fx: g.x, fy: g.y, p: 0, dur: seep ? N.SEEP_STEP : stepT };
       g.x = n[0];
       g.y = n[1];
+    }
+  }
+
+  // the knights a Wailer's cry reaches: near enough, and with nothing solid between
+  const hearers = (S, g) =>
+    living(S).filter(
+      k => Math.hypot(k.x - g.x, k.y - g.y) <= N.WAILER.range && lineClear(S, g.x, g.y, k.x, k.y)
+    );
+  function wail(S, dt) {
+    for (const g of S.ghosts) {
+      if (g.kind !== 'wailer' || g.mv) continue;
+      g.wail -= dt;
+      if (g.wail > 0) continue;
+      const hit = hearers(S, g);
+      if (!hit.length) continue;
+      g.wail = N.WAILER.gap;
+      g.seen = S.t; // its cry gives it away
+      for (const k of hit) {
+        k.shaken = S.t + N.WAILER.secs;
+        k.bear = 0;
+      }
+      S.still = Math.max(0, S.still - N.WAILER.still);
+      S.fx.push({ type: 'wail', x: g.x, y: g.y, ids: hit.map(k => k.id) });
+      note(
+        S,
+        'A Wailer cries! ' +
+          (hit.length === 1 ? hit[0].name + ' shakes' : hit.length + ' knights shake') +
+          ', and the Stillness thins.',
+        'bad'
+      );
+    }
+  }
+
+  // kindling: a knight standing still beside an unlit brazier, with nothing ahead of him to shoot, kindles it
+  function kindleStep(S, dt) {
+    for (const k of living(S)) {
+      if (k.path.length || k.mv || k.turn) {
+        k.kindle = null;
+        continue;
+      }
+      if (!k.kindle) {
+        if (k.target != null) continue;
+        const b = S.braziers.find(b => !b.lit && Math.abs(b.x - k.x) + Math.abs(b.y - k.y) === 1);
+        if (!b || S.knights.some(o => o !== k && o.kindle && o.kindle.b === b)) continue;
+        const dur = k.role === 'censer' ? N.KINDLE_CENSER : N.KINDLE;
+        k.kindle = { b, left: dur, dur };
+        S.fx.push({ type: 'kindling', id: k.id, x: b.x, y: b.y });
+        continue;
+      }
+      k.kindle.left -= dt;
+      if (k.kindle.left > 0) continue;
+      const b = k.kindle.b;
+      k.kindle = null;
+      if (b.lit) continue;
+      b.lit = true;
+      S.kindled++;
+      k.kindled = (k.kindled || 0) + 1;
+      const left = S.braziers.length - S.kindled;
+      note(
+        S,
+        k.name +
+          ' kindles the brazier. Its hall is lit for good' +
+          (left ? ' (' + left + ' to go).' : '. That was the last!'),
+        'good'
+      );
+      S.fx.push({ type: 'kindle', x: b.x, y: b.y });
+      computeLight(S);
+      // the old fire hallows the plate of every knight in its light
+      const mended = living(S).filter(
+        o => o.hp < o.max && S.lit[idx(S, o.x, o.y)] === 2 && b.tiles.includes(idx(S, o.x, o.y))
+      );
+      for (const o of mended) o.hp = Math.min(o.max, o.hp + N.KINDLE_MEND);
+      if (mended.length)
+        note(S, 'The fire mends ' + mended.map(o => o.name).join(' and ') + "'s plate.", 'good');
     }
   }
 
@@ -865,21 +1049,23 @@
     let p = N.HIT + Math.min(5, k.bear) * N.BEAR - Math.max(0, d - 2) * N.RANGE_PEN;
     if (k.mv) p -= N.MOVE_PEN;
     if (k.vigil) p -= N.VIGIL_PEN;
+    if (k.shaken > S.t) p -= N.WAILER.pen;
     return Math.max(0.05, Math.min(N.BEAR_MAX, p));
   }
 
   function fight(S, dt) {
     // staves: each knight fires at the nearest ghost in his light
     for (const k of living(S)) {
-      if (k.role === 'censer' || k.turn) continue;
+      if (k.role === 'censer' || k.turn || k.kindle) continue;
       const cone = new Set(k.cone || []);
       let best = null,
         bd = 1e9;
+      if (k.mark != null && !S.ghosts.some(g => g.id === k.mark)) k.mark = null;
       for (const g of S.ghosts) {
         if (!cone.has(idx(S, g.x, g.y))) continue;
         if (!clearOfKnights(S, k, g.x, g.y)) continue; // no shooting through a brother's back
         if (!ahead(k, g.x, g.y)) continue; // the glow at his elbows lights a ghost at his side, but he can't aim there
-        const d = Math.abs(g.x - k.x) + Math.abs(g.y - k.y);
+        const d = Math.abs(g.x - k.x) + Math.abs(g.y - k.y) - (g.id === k.mark ? 100 : 0);
         if (d < bd) {
           bd = d;
           best = g;
@@ -983,6 +1169,17 @@
       );
       S.fx.push({ type: 'shrine' });
     }
+    if (M.kind === 'light' && S.translateAt == null && S.kindled >= S.braziers.length) {
+      S.translateAt = S.t + (M.translate || N.TRANSLATE);
+      note(
+        S,
+        'All six burn. The old halls remember the Hierarchy, and the Translation opens on the landing in ' +
+          (M.translate || N.TRANSLATE) +
+          ' s. Back to the landing, everyone!',
+        'good'
+      );
+      S.fx.push({ type: 'shrine' });
+    }
     if (M.kind === 'hold' && S.translateAt == null) {
       if (living(S).some(k => inAnchor(S, k))) {
         S.held += dt;
@@ -1061,6 +1258,7 @@
     knightAt,
     ghostAt,
     inAnchor,
+    hearers,
     chance,
     reliquaryRange: N.RELIQUARY,
     // what the Reliquary feels: the cold spots within range of the Preceptor (none if she's gone)
