@@ -557,8 +557,8 @@
   const crewFoes = () => [
     { key: 'orc_warboss', level: 0, name: 'Grunna Barkcleaver', noCopy: true },
     { key: 'orc_bigun', level: 0 },
-    { key: 'orc', level: 1 },
-    { key: 'goblin', level: 1 }
+    { key: 'orc', level: 0 },
+    { key: 'goblin', level: 0 }
   ];
   function campFight(api) {
     api.battle({

@@ -467,8 +467,7 @@ days after the Briar came, with Sylvara and Durin, and a menu: a hex at each sta
   never two rounds running.
 - **Ysbail** (`YSBAIL` in `js/explore_briar.js`): Strangleroot holds two who stand together, thornlings rise as her
   minions, her briar ward grows 5 a round up to 15 unless fire or a dispel found her that round. She fights with a hulk
-  and two thornlings (`COURT`): alone she was no threat and fights ran to the round limit. With them a party of three
-  played by the AI lost both finished trials (21 and 36 rounds); her numbers get settled on the heart map, with allies.
+  and two thornlings (`COURT`): alone she was no threat and fights ran to the round limit. Her numbers on the heart map are below.
 - In any field battle, whatever stands in front of a fighter now turns see-through, not only what's in front of you.
 - `node tools/qa/briar.js [walk|heart|front|queen]`, `sim <1|2|3> <fights>`.
 
@@ -490,9 +489,12 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
 - **Act III:** the Briar's clock runs. Up to four sorts of friend in Elfhome: the Talons always, Grunna, the Varg and
   the goblins if you earned them (`RALLY`; seven more fighters at most). Skrit knows a tunnel straight to the camp. The
   camp's west side leads to the heart (`wood:heart`).
-- **Ysbail's court** is a hulk and two thornlings alone, four with two friends or more. Played by the AI (a graduate,
-  Sylvara, Durin, no draughts): no friends 0 wins in 11, one 6 of 6, two 5 of 6, three 2 of 2, four 5 of 6 (small samples). A
-  lost fight costs the usual wounds and she waits.
+- **Ysbail's court** is a hulk and two thornlings, a little bigger with two friends or more. Played by the AI, rested
+  (a graduate, Sylvara, Durin, no draughts; small samples): with no friends 5 wins in 8 finished fights (one more
+  ran out of time), 18–33 rounds; with one, two or four friends 7 of 7, 7–17 rounds. A lost fight costs the usual
+  wounds and she waits.
+- **Act II's fights**, the same way: Grunna's band 6 of 6 (all recruits), the night's thorns 3 of 3 with her people
+  got out first and 3 of 3 holding the path.
 - **The endings:** cut her free (dispel, ward, dispel, a miss costs HP, not the ritual), and she sits by a window in
   Elfhome; burn the grove, and she's gone; or bind her again with the four peoples as neighbours, whose names on the
   treaty depend on who came. Regard +5 / −2 / +1. Whichever it is, Olwen gives the galewood topper and Sylvara
@@ -504,7 +506,7 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
 - **The Deadfall Licence:** afterwards (not if it burned) the Charterhouse in Gilden will strike an honest licence for
   fallen galewood: 3 crowns from Quarrender and a point of standing.
 - **Left out:** the Wildwood isn't put on the world map after the Unbinding, as there's no map for it past the grove.
-- `node tools/qa/sylvara.js [one|two|three|ends|song]`, `sim <fights> <friends>`; `Explore._syl(stage)` jumps.
+- `node tools/qa/sylvara.js [one|two|three|ends|song]`, `sim <fights> <friends>`, `camp|night|path <fights>`; `Explore._syl(stage)` jumps.
 
 ## Decided (the user's answers, December 2026)
 

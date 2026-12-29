@@ -5,6 +5,7 @@
 //     three  Act III: Olwen, the rally, the way through the camp to the heart, Ysbail
 //     ends   each ending: its scene, home, Olwen, Rootsong, the scars, the Licence
 //     song   Rootsong in a field battle: sung when the party's hurt, everyone mends, she's rooted
+//     camp <n> | night <n> | path <n>   Act II's fights n times: Grunna's band; the thorns, her people out first; or not
 //     sim <n> [0-4 friends]   the last fight n times, played by the AI, with that many of the four rallied
 const { launch, boot } = require('./serve');
 const OUT = process.env.QA_OUT || 'qa_out';
@@ -509,6 +510,61 @@ const PART = process.argv[2] || '';
     );
     check(r.healed.length > 1, 'it mends more than her: ' + r.healed.join(', '));
   }
+  if (['camp', 'night', 'path'].includes(PART)) {
+    const N = +process.argv[3] || 2,
+      out = [];
+    for (let i = 0; i < N; i++) {
+      await page.evaluate(() => {
+        Explore._syl(3);
+        Explore._syl().api.healFull();
+        Explore._syl().api.mendParty(); // nobody sits it out Wounded from the last one
+      });
+      await page.evaluate(night => {
+        const { s } = Explore._syl();
+        if (night) Object.assign(s, { stage: 4, overrun: 1, settled: 'paid' });
+        return Explore.enterMap('wood:camp', 'middle');
+      }, PART !== 'camp');
+      await wait(1300);
+      if (PART === 'camp') {
+        await talk('syl_grunna');
+        await pick('Put down the axes');
+      } else {
+        await pick(PART === 'night' ? 'Get them out' : 'Hold the path');
+        await pick('Stand and fight');
+      }
+      await until(() => FieldBattle.active(), 15000);
+      const r = await page.evaluate(async () => {
+        FieldBattle._auto();
+        FieldBattle._speed(10);
+        const t0 = performance.now();
+        let last = null;
+        while (FieldBattle.active() && performance.now() - t0 < 60000) {
+          last = FieldBattle._state() || last;
+          const b = [...document.querySelectorAll('#fb-panel button')].find(b =>
+            /Back to|Continue/.test(b.textContent)
+          );
+          if (b) b.click();
+          await new Promise(r => setTimeout(r, 100));
+        }
+        const left = FieldBattle.active();
+        if (left) FieldBattle.abort();
+        const up = last.units.filter(u => u.hp > 0 && !u.out),
+          mine = up.filter(u => u.team === 'A').length;
+        return (
+          (left ? '?' : mine && up.length === mine ? 'W' : 'L') +
+          last.round +
+          ' (' +
+          mine +
+          ' v ' +
+          (up.length - mine) +
+          ')'
+        );
+      });
+      out.push(r);
+      await wait(500);
+    }
+    console.log(PART + ': ' + out.join('  '));
+  }
   if (PART === 'sim') {
     const N = +process.argv[3] || 4,
       F = +(process.argv[4] || 4);
@@ -521,6 +577,7 @@ const PART = process.argv[2] || '';
         s.rally = {};
         ['grunna', 'talons', 'varg', 'goblins'].slice(0, F).forEach(k => (s.rally[k] = 1));
         api.healFull();
+        api.mendParty();
         await ExploreBriar.queen(api);
         const until = async f => {
           for (let i = 0; i < 80 && !f(); i++) await new Promise(r => setTimeout(r, 100));

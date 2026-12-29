@@ -12896,7 +12896,8 @@ function elemAIChoose(who) {
 const AI_ROOTSONG = { worth: 0.55, odds: 0.7 };
 function aiRootsong(who, pick) {
   const sp = sigSpells(who, 'protect').find(s => s.el.effect && s.el.effect.type === 'rootsong');
-  if (!sp || effectsOf(gs[who], 'rootsong').length || !elemCanPick(who, 'protect') || !canKeepUp(who, sp)) return pick;
+  if (!sp || effectsOf(gs[who], 'rootsong').length || !elemCanPick(who, 'protect') || !canKeepUp(who, sp))
+    return pick;
   const tier = [2, 3, 1].find(t => !sigBlocked(who, sp, t));
   if (!tier) return pick;
   const e = sigAtTier(sp, tier).effect,
