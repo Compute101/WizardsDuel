@@ -1624,11 +1624,39 @@ clearly different from the background. Portrait image, the figure about 768 pixe
 ## 1s. The Stoneheart Delve's painted graphics (the minigame)
 
 The Delve's painted look (☰ → Graphics, `js/mine_art.js`) already has its rock, walls, doors, stairs, furniture,
-Durin, the crew, the soldiers and the elementals. This is what's still missing. Best value first: **the
-goods**, then **the diggings**. When art arrives Claude cuts it and joins it up (`ITEM`, `crop` and `ore` in
+Durin, the crew and the elementals. This is what's still missing: **the warriors**, **the goods**, then
+**the diggings**. When art arrives Claude cuts it and joins it up (`ITEM`, `crop` and `ore` in
 `js/mine_art.js`).
 
 **The crew** arrived and are in (prompts in the archive).
+
+### The warriors
+
+**Standing in now:** the one dwarf warrior (`sprites/mine/mine_warrior.png`) for every soldier and drafted dwarf, men and
+women alike. He stays as he is in battles. **When it arrives:** `python3 tools/cut_mine_crew.py warrior`, the hair and
+skin painted like the rest of the crew's (`tools/cut_crew_masks.py`), then `dwarfImg` in `js/mine_art.js`,
+`TRADES` in `js/crew_looks.js` and `dwarfSprite` in `js/explore.js`.
+
+**Warriors** · Attach `sprites/mine/source/crew_miner.png` and `sprites/mine/mine_warrior.png` as style references · Save as `sprites/mine/source/crew_warrior.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached picture of two dwarf miners: three-quarter view facing right, feet flat at the bottom of
+the image. Two dwarf warriors standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They wear the same armour as the
+attached dwarf warrior with the war-hammer: a round iron helm with a bronze band and cheek guards that
+leaves the whole face showing, a bronze scale hauberk over a quilted dark red jerkin, iron-bound
+forearm guards, heavy iron-shod boots, and a dark red cloth with a gold mountain emblem hanging from the
+belt. Each holds a big bronze-and-iron war-hammer across the body in both bare hands, with no gloves and
+no shield, planted square and ready to swing. The man has a braided brown beard; the woman has no beard
+and two thick brown plaits hanging down in front of her shoulders, and is just as broad, strong and
+heavily armoured as he is. Their main colour is dark red. They will be shown very small, so keep the
+outline simple and the hammers large, held clear of the body and the face, and easy to recognise. Dwarf
+proportions: short, broad and stocky like the references, both the same height. Hard pixel edges, no
+glow halo around the figures. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figures. Landscape image, each figure about
+768 pixels tall.
+```
 
 ### The goods (sheet 56)
 
