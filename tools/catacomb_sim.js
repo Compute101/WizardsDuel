@@ -73,9 +73,64 @@ function lightPosts(S, mem) {
   return P;
 }
 
+// the Sealed Ossuary: work the ways nearest the lance first. The cracked one is Halloran's (Holy Fire from the
+// gallery), the rest get a sealer in the doorway's corridor and guards in the gallery facing along it
+function homePosts(S) {
+  const L = S.anchor;
+  const cx = Math.round(L.reduce((s, p) => s + p[0], 0) / L.length),
+    cy = Math.round(L.reduce((s, p) => s + p[1], 0) / L.length);
+  return nearTiles(S, cx, cy, 5).map(([x, y]) => [x, y, 0]);
+}
+const SEALERS = ['cuthwin', 'ysmay', 'you', 'mary'];
+function wardPosts(S, mem) {
+  const order = ['halloran', 'cuthwin', 'ysmay', 'mary', 'you'];
+  const P = {};
+  if (S.translateAt != null) {
+    const t = homePosts(S);
+    order.forEach((id, i) => (P[id] = t[i]));
+    return P;
+  }
+  const live = E.living(S);
+  const hal = live.find(k => k.role === 'censer' && k.charges > 0);
+  let w = mem.w && !mem.w.closed && !(mem.w.cracked && !hal && S.seals) ? mem.w : null;
+  if (!w) {
+    const cx = live.reduce((s, k) => s + k.x, 0) / live.length,
+      cy = live.reduce((s, k) => s + k.y, 0) / live.length;
+    // a door only if there's a seal for it (the cracked one needs fire, or else it's the one to hold)
+    const open = S.ways.filter(w => !w.closed && (w.cracked ? hal || !S.seals : S.seals));
+    const pool = open.length ? open : S.ways.filter(w => !w.closed);
+    w = pool.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+    mem.w = w;
+  }
+  mem.sealer = SEALERS.find(id => live.some(k => k.id === id));
+  const gy = w.y + 3; // the gallery under the doorway's corridor
+  const g = [
+    [w.x - 1, gy, 3],
+    [w.x + 1, gy, 1],
+    [w.x, gy, 0],
+    [w.x - 2, gy, 3],
+    [w.x + 2, gy, 1]
+  ].filter(([x, y]) => E.walkable(S, x, y));
+  const burn = w.cracked && hal;
+  const work = burn ? null : [w.x, w.y + 1, 0];
+  let gi = 0;
+  for (const id of order) {
+    if (burn && id === 'halloran') P[id] = [w.x, gy, 0];
+    else if (!burn && id === mem.sealer) P[id] = work;
+    else P[id] = g[gi++ % g.length];
+  }
+  // the cracked one burnt from the gallery: nobody stands at its foot
+  if (burn)
+    for (const id of order)
+      if (id !== 'halloran' && P[id][0] === w.x && P[id][1] === gy) P[id] = g[gi++ % g.length];
+  mem.burn = burn ? w : null;
+  return P;
+}
+
 // where each knight stands at the goal, and which way he faces
 function posts(S, mem) {
   if (S.M.kind === 'light') return lightPosts(S, mem || {});
+  if (S.M.kind === 'ward') return wardPosts(S, mem || {});
   if (S.M.kind === 'hold') {
     const [cx, cy] = [15, 15];
     return {
@@ -118,7 +173,7 @@ function threatDir(S, k, reach) {
       const nx = x + dx,
         ny = y + dy,
         t = E.tileAt(S, nx, ny);
-      if (t === '#' || seen.has(ny * W + nx)) return;
+      if (t === '#' || E.solid(S, nx, ny) || seen.has(ny * W + nx)) return;
       if (t === 'B' && n > 0) return;
       seen.add(ny * W + nx);
       q.push([nx, ny, d0 < 0 ? d : d0, n + 1]);
@@ -134,14 +189,17 @@ function think(S, bot, mem) {
     const there = k.x === px && k.y === py;
     if (bot === 'careless') {
       // everyone heads for the middle of the goal and stops wherever he ends up
-      if (S.M.kind === 'light') {
-        if (!there && !k.path.length && !k.mv && !k.turn) E.order(S, k.id, { type: 'move', x: px, y: py });
+      if (S.M.kind === 'light' || S.M.kind === 'ward') {
+        if (k.script) continue;
+        if (S.M.kind === 'ward') wardWork(S, k, mem, there);
+        if (!there && !k.path.length && !k.mv && !k.turn) go(S, k, px, py);
         continue;
       }
       const [gx, gy] = S.M.kind === 'hold' ? [15, 15] : S.shrineAt;
       if (!mem['went' + k.id]) mem['went' + k.id] = E.order(S, k.id, { type: 'move', x: gx, y: gy });
       continue;
     }
+    if (k.script) continue;
     // careful: turn to what's touching you from the side or back
     const near = S.ghosts.find(g => Math.abs(g.x - k.x) + Math.abs(g.y - k.y) === 1);
     if (near) {
@@ -158,7 +216,9 @@ function think(S, bot, mem) {
       if (w && k.mark !== w.id) E.order(S, k.id, { type: 'mark', ghost: w.id });
     }
     // the Censer burns ghosts that come close to anyone
-    if (k.role === 'censer') {
+    // (in the Sealed Ossuary he keeps a charge for the cracked roof)
+    const spare = S.ways.some(w => w.cracked && !w.closed) ? 1 : 0;
+    if (k.role === 'censer' && k.charges > spare) {
       const g = S.ghosts.find(
         g =>
           E.living(S).some(o => Math.abs(o.x - g.x) + Math.abs(o.y - g.y) <= 3) &&
@@ -184,11 +244,11 @@ function think(S, bot, mem) {
       mem['halt' + k.id] = S.t + 1.5;
       continue;
     }
+    if (S.M.kind === 'ward' && wardWork(S, k, mem, there)) continue;
     if (!there) {
       // a new post (the next brazier, or home) sends him there even mid-walk
       const goal = k.path.length ? k.path[k.path.length - 1] : -1;
-      if ((!k.path.length && !k.mv && !k.turn) || (goal >= 0 && goal !== py * S.W + px))
-        E.order(S, k.id, { type: 'move', x: px, y: py, face: pf });
+      if ((!k.path.length && !k.mv && !k.turn) || (goal >= 0 && goal !== py * S.W + px)) go(S, k, px, py, pf);
     } else if (k.dir !== pf && !k.turn && !k.target) E.order(S, k.id, { type: 'face', dir: pf });
   }
   // Mary: Radiant when ghosts are close and unseen, Rally when the bar's low (the bot never pauses, so never)
@@ -200,6 +260,24 @@ function think(S, bot, mem) {
     E.coldSpots(S).filter(s => Math.hypot(s.x - m.x, s.y - m.y) < 5).length >= 2
   )
     E.order(S, 'mary', { type: 'radiant' });
+}
+
+// walk somewhere
+const go = (S, k, x, y, face) => E.order(S, k.id, { type: 'move', x, y, face });
+
+// the Sealed Ossuary's work at a post: the sealer seals, Halloran brings the cracked roof down
+function wardWork(S, k, mem, there) {
+  if (S.translateAt != null || !there) return false;
+  if (mem.burn && k.role === 'censer') {
+    if (E.holyFireOk(S, k, mem.burn.x, mem.burn.y) && !E.ghostAt(S, mem.burn.x, mem.burn.y) && !k.target)
+      E.order(S, k.id, { type: 'holyfire', x: mem.burn.x, y: mem.burn.y });
+    return false;
+  }
+  if (k.id === mem.sealer && mem.w && !mem.w.closed && S.seals && !mem.w.cracked) {
+    if (!k.sealAt) E.order(S, k.id, { type: 'seal', x: mem.w.x, y: mem.w.y });
+    return true;
+  }
+  return false;
 }
 
 // play one game with a bot; returns the finished state

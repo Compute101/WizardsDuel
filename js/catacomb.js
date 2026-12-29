@@ -348,6 +348,12 @@
       shoot, and he kindles it (${E.N.KINDLE} s; the Censer-bearer ${E.N.KINDLE_CENSER} s). A kindled brazier
       lights its hall for good, nothing rises from a shaft in its light, and it mends a touch of plate for
       every knight standing in it.</p>
+      <p><b>Doors and seals</b> (the Sealed Ossuary): tap a doorway (dashed gold) and the selected knight walks to
+      its side and seals it (${E.N.SEAL} s). He stops to fight anything ahead of him and goes back to it, and nothing
+      can be standing in the doorway while the seal goes on. A sealed door holds every ghost. The lance carries only a
+      few seals. Holy Fire on a <b>cracked roof</b> (dashed orange) brings it down and closes that way for good. A
+      way that can't be closed can be <b>held</b>: a knight beside it, the doorway in his light, for
+      ${E.N.HOLD_WAY} s.</p>
       <p>You are the one the lance can't lose: if you fall, the mission fails. At the end the Translation takes home
       only the knights standing on the anchor (the gold floor; on the Lamplit Way, the landing).</p>
       <div class="row"><button class="cc-btn big" id="cc-help-ok">Back</button></div></div>`;
@@ -374,6 +380,8 @@
   function stateOf(k) {
     if (k.home) return 'home';
     if (!k.alive) return k.lost ? 'left behind' : 'fallen';
+    if (k.script) return 'holds the door';
+    if (k.seal) return k.seal.paused ? 'sealing (fighting)' : 'sealing';
     if (k.mv || k.path.length) return 'walking';
     if (k.turn) return 'turning';
     if (k.vigil) return '👁 vigil';
@@ -410,13 +418,17 @@
   function renderOrders() {
     const k = selected();
     const sig = k
-      ? [k.id, k.vigil, k.charges, k.radiant, k.rally, ui.mode, S.phase].join('|')
+      ? [k.id, k.vigil, k.charges, k.radiant, k.rally, ui.mode, S.phase, k.script, S.seals].join('|')
       : 'none' + (S ? S.phase : '');
     if (sig === ordersSig) return;
     ordersSig = sig;
     const o = $('cc-orders');
     if (!k) {
       o.innerHTML = '<span class="cc-hint">Tap a knight to give him orders.</span>';
+      return;
+    }
+    if (k.script) {
+      o.innerHTML = `<span class="who">${k.name}</span><span class="cc-hint">She holds the door alone and takes no orders now. Get the others home.</span>`;
       return;
     }
     let h = `<span class="who">${k.name}</span>
@@ -440,7 +452,14 @@
     h += `<span class="cc-hint">${
       ui.mode === 'holyfire'
         ? 'Tap a tile within ' + E.N.CENSER.range + ' that he can see to set it burning.'
-        : 'Tap the floor to walk there · tap a ghost to face and mark it · the pad turns him.'
+        : 'Tap the floor to walk there · tap a ghost to face and mark it · the pad turns him.' +
+          (S.ways && S.ways.length && S.translateAt == null
+            ? ' Tap a doorway (dashed gold) to seal it: ' +
+              S.seals +
+              ' seal' +
+              (S.seals === 1 ? '' : 's') +
+              ' left.'
+            : '')
     }</span>`;
     o.innerHTML = h;
     o.querySelectorAll('[data-f]').forEach(
@@ -462,8 +481,14 @@
     if (S.translateAt != null) {
       const left = Math.max(0, S.translateAt - S.t);
       goal = `✸ The Translation opens in <b>${Math.ceil(left)} s</b>: ${
-        S.M.kind === 'light' ? 'back to the landing' : 'onto the gold floor'
+        S.M.kind === 'light' || S.M.kind === 'ward' ? 'back to the landing' : 'onto the gold floor'
       }, everyone!`;
+    } else if (S.M.kind === 'ward') {
+      const sl = E.living(S).find(k => k.seal);
+      const w = S.closed === S.ways.length - 1 && S.ways.find(w => !w.closed);
+      goal = `Close the ways out: <b>${S.closed}</b> / ${S.ways.length} · seals left <b>${S.seals}</b>${
+        sl ? ' · ' + sl.name + (sl.seal.paused ? ' stops to fight' : ' is sealing') : ''
+      }${w && w.held ? ' · holding the last: <b>' + Math.ceil(E.N.HOLD_WAY - w.held) + ' s</b>' : ''}`;
     } else if (S.M.kind === 'reach') goal = 'Reach the shrine (✸ on the gold floor) with any knight.';
     else if (S.M.kind === 'light') {
       const kin = E.living(S).find(k => k.kindle);
@@ -594,12 +619,38 @@
       case 'landing':
         add({ type: 'glyphs', where: 'landing', dur: 2000 });
         break;
+      case 'sealing':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,220,140', r: 0.8, dur: 500 });
+        break;
+      case 'seal':
+        mapCv = null;
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,215,120', r: 1.6, dur: 900 });
+        add({ type: 'motes', x: e.x, y: e.y, dur: 1200 });
+        break;
+      case 'rooffall':
+        mapCv = null;
+        add({ type: 'ring', x: e.x, y: e.y, col: '200,180,150', r: 2.2, dur: 900 });
+        add({ type: 'mist', x: e.x, y: e.y, dur: 1600 });
+        shake = Math.max(shake, 14);
+        break;
+      case 'handover':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,230,150', r: 2, dur: 1200 });
+        moment(
+          'mary',
+          "Take the Reliquary, sergeant. I'll hold the door. Get them home. (Mary holds alone; the Reliquary is yours now.)",
+          'good'
+        );
+        ordersSig = '';
+        if (ui.sel === 'mary') select('you');
+        break;
       case 'shrine':
         moment(
           'mary',
           S.M.kind === 'light'
             ? 'All six burn! The Translation opens on the landing: back to the blue glyphs!'
-            : 'The Translation is called. Get onto the gold floor!',
+            : S.M.kind === 'ward'
+              ? 'The ossuary is shut! The Translation opens on the landing: back to the blue glyphs!'
+              : 'The Translation is called. Get onto the gold floor!',
           'good'
         );
         break;
@@ -776,6 +827,17 @@
     const o = E.knightAt(S, x, y);
     if (o) return select(o.id, false);
     if (!k) return;
+    const w = E.wayAt(S, x, y);
+    if (w && !w.closed && !E.ghostAt(S, x, y)) {
+      if (!S.seals)
+        toast('No seals left. Bring the cracked roof down with Holy Fire, or hold the way.', 'bad');
+      else if (E.order(S, k.id, { type: 'seal', x, y })) {
+        fx.push({ type: 'mark', x, y, t0: performance.now(), dur: 600, col: '255,215,120' });
+        toast(k.name + ' goes to seal the doorway.', '');
+        ordersSig = '';
+      } else toast("He can't reach the side of that doorway.", 'bad');
+      return;
+    }
     const g = E.ghostAt(S, x, y);
     if (g && (E.isLit(S, x, y) || nearKnight(g))) {
       E.order(S, k.id, { type: 'faceAt', x, y });
@@ -924,6 +986,85 @@
             g.fillRect(X + T * (0.35 + h * 0.25), Y + T * (0.38 + hash(i, x) * 0.22), 3, 3);
           }
         }
+        if (t === 'D' || t === 'C' || t === '=') {
+          // a doorway out of the ossuary: iron-bound posts either side of the way through
+          const ns = E.walkable(S, x, y - 1) || E.walkable(S, x, y + 1) || E.tileAt(S, x, y - 1) === 'R';
+          g.fillStyle = '#2a2420';
+          if (ns) {
+            g.fillRect(X, Y, 5, T);
+            g.fillRect(X + T - 5, Y, 5, T);
+          } else {
+            g.fillRect(X, Y, T, 5);
+            g.fillRect(X, Y + T - 5, T, 5);
+          }
+          g.fillStyle = '#7a6a50';
+          for (let i = 0; i < 3; i++) {
+            const o = 5 + i * ((T - 10) / 2);
+            if (ns) {
+              g.fillRect(X + 1, Y + o - 1, 3, 3);
+              g.fillRect(X + T - 4, Y + o - 1, 3, 3);
+            } else {
+              g.fillRect(X + o - 1, Y + 1, 3, 3);
+              g.fillRect(X + o - 1, Y + T - 4, 3, 3);
+            }
+          }
+          if (t === '=') {
+            // shut and sealed: oak boards, iron bands, a gold glyph on the wax
+            g.fillStyle = '#5a3e26';
+            g.fillRect(X + 4, Y + 4, T - 8, T - 8);
+            g.strokeStyle = 'rgba(0,0,0,.5)';
+            g.lineWidth = 1;
+            for (let i = 1; i < 4; i++) {
+              g.beginPath();
+              if (ns) {
+                g.moveTo(X + 4 + (i * (T - 8)) / 4, Y + 4);
+                g.lineTo(X + 4 + (i * (T - 8)) / 4, Y + T - 4);
+              } else {
+                g.moveTo(X + 4, Y + 4 + (i * (T - 8)) / 4);
+                g.lineTo(X + T - 4, Y + 4 + (i * (T - 8)) / 4);
+              }
+              g.stroke();
+            }
+            g.fillStyle = '#9a1c1c';
+            g.beginPath();
+            g.arc(X + T / 2, Y + T / 2, T * 0.2, 0, 7);
+            g.fill();
+            g.fillStyle = '#f0d890';
+            g.font = `${T * 0.32}px serif`;
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText('✸', X + T / 2, Y + T / 2 + 1);
+          }
+          if (t === 'C') {
+            // the roof over it is cracked: dust and a fall of grit, long cracks across the flags
+            g.strokeStyle = 'rgba(20,12,6,.85)';
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(X + 6, Y + 3);
+            g.lineTo(X + T * 0.45, Y + T * 0.4);
+            g.lineTo(X + T * 0.35, Y + T * 0.7);
+            g.lineTo(X + T * 0.6, Y + T - 3);
+            g.moveTo(X + T * 0.45, Y + T * 0.4);
+            g.lineTo(X + T - 6, Y + T * 0.3);
+            g.stroke();
+            g.fillStyle = 'rgba(190,170,140,.7)';
+            for (let i = 0; i < 9; i++)
+              g.fillRect(X + 6 + hash(x + i, y * 3) * (T - 12), Y + 4 + hash(y + i, x * 7) * (T - 8), 2, 2);
+          }
+        }
+        if (t === 'R') {
+          // a roof-fall: broken stone heaped in the doorway
+          g.fillStyle = '#16140f';
+          g.fillRect(X, Y, T, T);
+          for (let i = 0; i < 7; i++) {
+            const a = hash(x * 11 + i, y * 5),
+              b = hash(y * 13 + i, x);
+            g.fillStyle = `rgb(${70 + a * 40},${64 + a * 34},${56 + a * 30})`;
+            g.beginPath();
+            g.ellipse(X + 5 + a * (T - 10), Y + 5 + b * (T - 10), 4 + b * 5, 3 + a * 4, a * 3, 0, 7);
+            g.fill();
+          }
+        }
         if (t === 'X') {
           g.fillStyle = '#6a5a3a';
           g.fillRect(X + 4, Y + 4, T - 8, T - 8);
@@ -980,6 +1121,7 @@
     drawFires(c, ts, now);
     drawDark(c, ts);
     drawBraziers(c, ts, now);
+    drawWays(c, ts, now);
     drawCones(c, ts);
     drawColdSpots(c, ts, now);
     drawPaths(c, ts);
@@ -1074,6 +1216,44 @@
       c.fill();
     }
   }
+  // the Sealed Ossuary's ways: open ones pulse (gold, the cracked one ember-orange), sealed ones wear a turning
+  // gold glyph ring, a sealing knight's progress goes round the doorway, and a way being held fills a bar
+  function drawWays(c, ts, now) {
+    if (!S.ways || !S.ways.length) return;
+    for (const w of S.ways) {
+      const [sx, sy] = toScreen(w.x + 0.5, w.y + 0.5);
+      if (w.closed === 'sealed') {
+        drawGlyphRing(c, sx, sy, ts * 0.62, now, 0.75, 'gold');
+        continue;
+      }
+      if (w.closed) continue;
+      const p = 0.5 + 0.5 * Math.sin(now / 380 + w.x);
+      c.strokeStyle = w.cracked ? `rgba(255,140,60,${0.35 + 0.3 * p})` : `rgba(240,200,110,${0.3 + 0.3 * p})`;
+      c.lineWidth = 2;
+      c.setLineDash([5, 4]);
+      c.strokeRect(sx - ts * 0.5 + 1, sy - ts * 0.5 + 1, ts - 2, ts - 2);
+      c.setLineDash([]);
+      if (w.held) {
+        const f = Math.min(1, w.held / E.N.HOLD_WAY);
+        c.fillStyle = 'rgba(0,0,0,.6)';
+        c.fillRect(sx - ts * 0.5, sy - ts * 0.75, ts, ts * 0.14);
+        c.fillStyle = 'rgba(240,200,110,.95)';
+        c.fillRect(sx - ts * 0.5, sy - ts * 0.75, ts * f, ts * 0.14);
+      }
+    }
+    for (const k of E.living(S)) {
+      if (!k.seal) continue;
+      const w = k.seal.w;
+      const [sx, sy] = toScreen(w.x + 0.5, w.y + 0.5);
+      const f = 1 - k.seal.left / k.seal.dur;
+      c.strokeStyle = k.seal.paused ? 'rgba(255,140,120,.8)' : 'rgba(255,220,140,.95)';
+      c.lineWidth = Math.max(2, ts * 0.08);
+      c.beginPath();
+      c.arc(sx, sy, ts * 0.62, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      c.stroke();
+      drawGlyphRing(c, sx, sy, ts * 0.45, now * 2, 0.3 + 0.5 * f, 'gold');
+    }
+  }
   function drawCones(c, ts) {
     for (const k of E.living(S)) {
       if (!k.cone || k.role === 'censer') continue;
@@ -1109,16 +1289,17 @@
     drawGlyphRing(c, ...toScreen(ax, ay), r, now, 0.6 + 0.3 * pulse);
   }
   const GLYPHS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
-  function drawGlyphRing(c, x, y, r, now, a) {
+  function drawGlyphRing(c, x, y, r, now, a, col) {
+    const [lc, fc] = col === 'gold' ? ['240,200,110', '255,230,160'] : ['150,185,255', '200,220,255'];
     c.save();
     c.translate(x, y);
     c.rotate(((now % 12000) / 12000) * Math.PI * 2);
-    c.strokeStyle = `rgba(150,185,255,${a})`;
+    c.strokeStyle = `rgba(${lc},${a})`;
     c.lineWidth = 2;
     c.beginPath();
     c.arc(0, 0, r, 0, 7);
     c.stroke();
-    c.fillStyle = `rgba(200,220,255,${a})`;
+    c.fillStyle = `rgba(${fc},${a})`;
     c.font = `${Math.max(9, r * 0.28)}px serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';

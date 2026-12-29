@@ -275,7 +275,7 @@ Every mission uses one kind (at most two), so it's clear what wins.
    centuries ago), in any order; each lit one lights its room for good and no shade rises within
    it. Wailers first appear, and the first bound dead. *New:* lit rooms as safe ground; a choice of
    route.
-4. **The Sealed Ossuary** (Ward + Hold). Seal four doors to close off a wing, with only three seals.
+4. **The Sealed Ossuary** (Ward + Hold; built). Seal four doors to close off a wing, with only three seals.
    Find the fourth way: collapse a passage with Holy Fire on a cracked roof, or hold it. The first
    ossuary walls (two short runs, drawn plainly and named in the briefing). **The handover:** as the
    Translation opens, Mary holds the last door alone so the lance gets out; she comes home wounded and
@@ -496,6 +496,45 @@ its art (the user's call: "make it with placeholders for the time being").
   within 4 tiles, except on the way home; a changed post re-routes a knight mid-walk; it marks Wailers.
   Last run (100 games): Bone Gate careless 69%, careful 97%; Crossing careless 0%, careful 69% (1.4
   knights lost in a win); **Lamplit Way careless 8%, careful 63%** (0.8 knights lost in a win, about 3 minutes).
-- Still to come in build step 2: doors and seals, the first ossuary walls and Mary's handover (mission 4),
-  revenants; the bound dead are with the necromancers in step 3.
+
+### Mission 4, the Sealed Ossuary (build step 2, December 2026)
+
+- **Map** (31 × 22): the ossuary across the north (a wide hall, four shafts) with four ways out, each a
+  doorway at the head of a short corridor down to the **gallery** that runs east and west below it (a shaft at
+  each end). The way home runs south from the gallery's middle **between two short ossuary walls** (two bone
+  tiles each side, a small room with a shaft behind each), named in the briefing as the charnel niches, then
+  into a vestibule and the landing.
+- **Tiles:** `D` a doorway, `C` a doorway under a cracked roof, `=` a sealed door and `R` a roof-fall (solid
+  and opaque to everyone, ghosts too: `solid` / `opaque`), `M` Mary's post at the handover. The map strings
+  are changed in place (`setTile`), and the screen redraws its cached map when a way closes.
+- **Seals:** `{type:'seal', x, y}`: the knight walks to the nearest side of the doorway (never through it),
+  faces it and seals it in `SEAL` 4 s (`sealOrder`, `sealStep`). The lance has `seals: 3`. He can't fire while
+  he works, but a ghost ahead of him in his light, or anything standing in the doorway, pauses the seal
+  and he fights (`k.seal.paused`); it carries on after. Moving or Halt drops it.
+- **The cracked roof:** Holy Fire whose burning tiles include a `C` doorway (no knight in it) brings the roof
+  down (`R`), laying any ghost in it. Three seals and the roof close the four ways.
+- **Holding:** if the last open way can't be closed (no seal and no fire), a knight beside it with the
+  doorway in his light holds it; at `HOLD_WAY` 45 s it counts as closed (`holdStep`). A gold bar fills over it.
+- **Spawning:** shafts inside the ossuary (worked out at start: their passages touch a doorway and not the
+  landing, `S.wing`) send the cold `wing` 70% of the time while a way's open; cold never comes up a shaft
+  behind a sealed door (only shafts the ghosts' path field reaches, for every mission). It thickens as ways
+  close (`late` = closed / 4), then the Translation (40 s) and the rush home.
+- **The handover:** when the last way closes, Mary hands you the Reliquary (`S.relic` = you: the cold spots
+  are now yours to feel) and walks to hold the door alone (`k.script = 'hold'`: she takes no orders, walks
+  to her post, faces it and keeps Vigil; at the vestibule's `M`, or beside a way that was held). When the
+  Translation opens she comes through last, wounded (HP 1; carried, if she fell), and Lumen sends her home
+  to mend: the lance is yours, sergeant.
+- **Paths:** a knight's path keeps out of the doorways unless there's no other way (`pathFor` tries without
+  them first, then squeezing past brothers, then through them), so a brother standing in the gallery doesn't
+  send him the long way round through the ossuary.
+- **Screen:** doorways drawn with iron-bound posts, open ones pulsing dashed gold (the cracked one dashed
+  orange, cracks and grit on its flags), sealed doors as oak boards with a red wax seal and a turning gold
+  glyph ring, the roof-fall as heaped stone; a sealing knight shows a progress ring (red while he fights);
+  tap a doorway to seal it with the selected knight; the HUD counts ways closed and seals left; Mary's card
+  says she holds the door and her orders panel says she takes none.
+- **Sim:** the careful bot works the way nearest the lance (`wardPosts`): Halloran burns the cracked roof from
+  the gallery (keeping a charge for it), a Star-Knight seals the others with guards in the gallery facing
+  along it, and the way that's left is held. **Last run (100 games): careless 6%, careful 66%** (1.45 knights
+  lost in a win, about 2.5 minutes); the other three missions unchanged.
+- Still to come in build step 2: revenants; the bound dead are with the necromancers in step 3.
 

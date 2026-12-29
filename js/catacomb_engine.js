@@ -5,7 +5,8 @@
 // against the Unquiet (ghosts). Real time on a tile grid; the screen pauses it (the Stillness).
 // Built so far: build step 1 (knights, facing, light cones, Move / Face / Vigil, staff fire with bearing
 // down, shades, the Reliquary's cold spots, Seep through ossuary walls, the Censer's Holy Fire, Mary's
-// Radiant and Rally, the landing and the anchor; missions 1 and 2).
+// Radiant and Rally, the landing and the anchor; missions 1 and 2), build step 2 so far (braziers and Wailers,
+// mission 3; doors, seals, a cracked roof brought down with Holy Fire, holding a way, Mary's handover, mission 4).
 // ═══════════════════════════════════════════════════════════════════════
 (function (root) {
   'use strict';
@@ -52,6 +53,8 @@
     BRAZIER_R: 3.6, // tiles a lit brazier lights for good (round it, where it can see)
     // Wailers: hang back out of reach and wail; every knight in earshot who can see it is shaken a while
     WAILER: { hp: 2, step: 0.6, keep: 4, range: 6, gap: 7, first: 2.5, secs: 3.5, pen: 0.3, still: 8 },
+    SEAL: 4, // s a knight standing beside a door takes to seal it (his hands busy: no firing)
+    HOLD_WAY: 45, // s a knight must hold the last open way, its doorway in his light, if it can't be closed
     REPATH: 0.25 // s between ghosts' path fields
   };
 
@@ -59,8 +62,10 @@
   // '#' solid rock, 'B' ossuary wall (bone niches: the Unquiet seep through), '.' floor, 'S' grave shaft (the
   // Unquiet rise here; knights can't stand in it), 'L' landing (floor), 'A' the anchor (floor where the
   // Translation home opens), 'X' the shrine (floor), 'O' an old brazier of the Hierarchy's (stone: nobody walks
-  // through it, light passes over it)
-  const FLOOR = { '.': 1, L: 1, A: 1, X: 1 };
+  // through it, light passes over it), 'D' a doorway (open: a knight beside it can seal it), 'C' a doorway under
+  // a cracked roof (seal it, or bring the roof down on it with Holy Fire), '=' a sealed door and 'R' a roof-fall
+  // (both solid to everyone, ghosts too), 'M' Mary's post at the handover (floor)
+  const FLOOR = { '.': 1, L: 1, A: 1, X: 1, D: 1, C: 1, M: 1 };
   const DIRS = [
     [0, -1],
     [1, 0],
@@ -201,6 +206,57 @@
         '###############################',
         '###############################'
       ]
+    },
+    {
+      id: 'ossuary',
+      name: 'The Sealed Ossuary',
+      brief:
+        'North of us is the old ossuary, and most of the cold in this catacomb comes up its shafts. Four ways lead ' +
+        'out of it into the gallery. Close all four and the rest of the catacomb is quiet enough to carry us home. ' +
+        'We have wax and glyphs for three seals: stand a knight beside a doorway and tell him to seal it, and ' +
+        "guard him while he works. The fourth way is under a cracked roof. Brother Halloran's fire will bring " +
+        "that down on it; if we can't, someone holds it until the Translation's ready. And mind the way home: " +
+        'it runs between two short bone walls, the charnel niches, and the Unquiet seep through bone.',
+      goal: 'Close the four ways out of the ossuary (3 seals and the cracked roof), then get back to the landing.',
+      kind: 'ward',
+      seals: 3,
+      translate: 40,
+      rush: true,
+      handover: true, // Mary holds the last door alone and hands you the lance
+      spawn: {
+        first: 8,
+        gap: [9, 12],
+        gapEnd: [6, 8],
+        n: [1, 2],
+        nEnd: [1, 2],
+        falseChill: 0.15,
+        wailer: 0.2,
+        wing: 0.7 // how often the cold comes up a shaft inside the ossuary while a way out is open
+      },
+      map: [
+        '###############################',
+        '######S#########S#########S####',
+        '######.#########.#########.####',
+        '##S.........##.........##...###',
+        '##..........##.........##...###',
+        '##.....##.......##..........###',
+        '####.#######.#######.#####.####',
+        '####D#######D#######C#####D####',
+        '####.#######.#######.#####.####',
+        '####.#######.#######.#####.####',
+        '#S.........................S###',
+        '###############.###############',
+        '###########S..B.B..S###########',
+        '###########...B.B...###########',
+        '###############.###############',
+        '###############.###############',
+        '#############.....#############',
+        '#############..M..#############',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '###############################'
+      ]
     }
   ];
 
@@ -223,12 +279,13 @@
   // what nothing can enter: rock and the braziers (ossuary walls only the Unquiet seep through)
   const solid = (S, x, y) => {
     const t = tileAt(S, x, y);
-    return t === '#' || t === 'O';
+    return t === '#' || t === 'O' || t === '=' || t === 'R';
   };
   const opaque = (S, x, y) => {
     const t = tileAt(S, x, y);
-    return t === '#' || t === 'B';
+    return t === '#' || t === 'B' || t === '=' || t === 'R';
   };
+  const setTile = (S, x, y, c) => (S.map[y] = S.map[y].slice(0, x) + c + S.map[y].slice(x + 1));
 
   function newGame(missionIx, opts) {
     opts = opts || {};
@@ -262,6 +319,11 @@
       lit: null,
       braziers: [], // {x, y, lit, tiles}: the Lamplit Way's
       kindled: 0,
+      ways: [], // the Sealed Ossuary's ways out of the ossuary: {x, y, cracked, closed, held}
+      seals: M.seals || 0,
+      closed: 0,
+      relic: 'mary', // who carries the Reliquary
+      post: null, // Mary's post at the handover
       result: null
     };
     S.rng = rngOf(S.seed);
@@ -276,6 +338,29 @@
         if (c === 'X') S.shrineAt = [x, y];
         if (c === 'S') S.shafts.push([x, y]);
         if (c === 'O') S.braziers.push({ x, y, lit: false, tiles: [] });
+        if (c === 'D' || c === 'C') S.ways.push({ x, y, cracked: c === 'C', closed: null, held: 0 });
+        if (c === 'M') S.post = [x, y];
+      }
+    // the shafts inside the wing the ways close off: their passages (doors and bone shut) touch a door, not the landing
+    S.wing = [];
+    if (S.ways.length)
+      for (const sh of S.shafts) {
+        const seen = new Set([idx(S, sh[0], sh[1])]),
+          q = [sh];
+        let door = false,
+          home = false;
+        for (let h = 0; h < q.length; h++)
+          for (const [dx, dy] of DIRS) {
+            const nx = q[h][0] + dx,
+              ny = q[h][1] + dy;
+            const t = tileAt(S, nx, ny);
+            if (t === 'D' || t === 'C') door = true;
+            if (t === 'L') home = true;
+            if (seen.has(idx(S, nx, ny)) || !(FLOOR[t] || t === 'S') || t === 'D' || t === 'C') continue;
+            seen.add(idx(S, nx, ny));
+            q.push([nx, ny]);
+          }
+        if (door && !home) S.wing.push(sh);
       }
     // with no anchor drawn, the Translation home opens on the landing
     S.anchor = anchor.length ? anchor : landing.slice();
@@ -331,7 +416,10 @@
         touched: 0,
         kindle: null, // {b, left, dur}: kindling a brazier
         mark: null, // the ghost he's told to shoot first
-        shaken: 0 // until when a Wailer's cry has him shaking
+        shaken: 0, // until when a Wailer's cry has him shaking
+        sealAt: null, // the way he's going to seal
+        seal: null, // {w, left, dur}: sealing it
+        script: null // 'hold': Mary at the handover, holding the last door (she takes no orders)
       };
       S.knights.push(k);
     });
@@ -461,7 +549,8 @@
   // ── Orders (from the screen or a bot) ──
   function order(S, id, o) {
     const k = S.knights.find(k => k.id === id);
-    if (!k || !k.alive || k.home || S.phase !== 'play') return false;
+    if (!k || !k.alive || k.home || S.phase !== 'play' || k.script) return false;
+    if (o.type === 'seal') return sealOrder(S, k, o.x, o.y);
     if (o.type === 'move') {
       const p = pathFor(S, k, o.x, o.y);
       if (!p) return false;
@@ -469,6 +558,8 @@
       k.want = o.face == null ? null : o.face;
       k.vigil = false;
       k.kindle = null;
+      k.sealAt = null;
+      k.seal = null;
       return true;
     }
     if (o.type === 'face') {
@@ -499,6 +590,8 @@
       k.path = [];
       k.want = null;
       k.kindle = null;
+      k.sealAt = null;
+      k.seal = null;
       return true;
     }
     if (o.type === 'mark') {
@@ -540,8 +633,20 @@
     k.bear = 0;
   }
   // a knight's path over floor, round other knights where it can
-  // (if standing knights wall him in, a path through them: he'll squeeze past when he gets there)
-  function pathFor(S, k, tx, ty, through) {
+  // (if standing knights wall him in, a path through them: he'll squeeze past when he gets there). He keeps out
+  // of the doorways of a place being shut off (the Sealed Ossuary's ways) unless there's no other way, so a brother
+  // in the gallery doesn't send him the long way round through the ossuary
+  function pathFor(S, k, tx, ty, mode) {
+    if (mode == null) {
+      for (let m = 0; m < 4; m++) {
+        if (m >= 2 && !S.ways.length) break;
+        const p = pathFor(S, k, tx, ty, m);
+        if (p) return p;
+      }
+      return null;
+    }
+    const through = mode === 1 || mode === 3,
+      doors = mode >= 2 || !S.ways.length;
     if (!walkable(S, tx, ty)) return null;
     const prev = new Int32Array(S.W * S.H).fill(-2);
     const q = [idx(S, k.x, k.y)];
@@ -558,13 +663,14 @@
         if (!walkable(S, nx, ny)) continue;
         const n = idx(S, nx, ny);
         if (prev[n] !== -2) continue;
+        if (!doors && n !== goal && (tileAt(S, nx, ny) === 'D' || tileAt(S, nx, ny) === 'C')) continue;
         const o = knightAt(S, nx, ny);
         if (!through && o && o !== k && n !== goal && !o.path.length) continue; // stand-still knights are in the way
         prev[n] = c;
         q.push(n);
       }
     }
-    if (prev[goal] === -2) return through ? null : pathFor(S, k, tx, ty, true);
+    if (prev[goal] === -2) return null;
     const out = [];
     for (let c = goal; c !== idx(S, k.x, k.y); c = prev[c]) out.unshift(c);
     return out;
@@ -585,8 +691,134 @@
     S.fires.push({ x, y, tiles, until: S.t + N.CENSER.burn });
     note(S, k.name + ' swings the censer: Holy Fire (' + k.charges + ' left).', 'good');
     S.fx.push({ type: 'holyfire', x, y, from: [k.x, k.y] });
+    // the fire on a cracked roof brings it down on the doorway (unless a knight is standing in it)
+    for (const w of S.ways)
+      if (w.cracked && !w.closed && tiles.includes(idx(S, w.x, w.y)) && !knightAt(S, w.x, w.y)) {
+        for (const g of S.ghosts.slice()) if (g.x === w.x && g.y === w.y) layGhost(S, g, 'fire');
+        S.spots = S.spots.filter(s => s.x !== w.x || s.y !== w.y);
+        setTile(S, w.x, w.y, 'R');
+        closeWay(S, w, 'fallen');
+        note(S, 'The cracked roof comes down in the fire: rubble fills the way. It is closed.', 'good');
+        S.fx.push({ type: 'rooffall', x: w.x, y: w.y });
+      }
     computeLight(S);
     return true;
+  }
+
+  // ── Doors and seals (the Sealed Ossuary) ──
+  const wayAt = (S, x, y) => S.ways.find(w => w.x === x && w.y === y);
+  const besideWay = (k, w) => Math.abs(k.x - w.x) + Math.abs(k.y - w.y) === 1;
+  const facingTo = (x0, y0, x1, y1) => {
+    const dx = x1 - x0,
+      dy = y1 - y0;
+    return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0;
+  };
+  // why a knight can't seal a way (or null if he can)
+  function sealWhy(S, w) {
+    if (!w) return 'That is not a doorway.';
+    if (w.closed) return 'That way is already closed.';
+    if (!S.seals) return 'The lance has no seals left.';
+    return null;
+  }
+  // seal order: he walks to the nearest tile beside the doorway, faces it, and seals it
+  function sealOrder(S, k, x, y) {
+    const w = wayAt(S, x, y);
+    if (sealWhy(S, w)) return false;
+    let best = null;
+    if (besideWay(k, w)) best = [];
+    else
+      for (const [dx, dy] of DIRS) {
+        const p = pathFor(S, k, w.x + dx, w.y + dy);
+        if (p && !p.includes(idx(S, w.x, w.y)) && (!best || p.length < best.length)) best = p;
+      }
+    if (!best) return false;
+    k.path = best;
+    k.vigil = false;
+    k.kindle = null;
+    k.seal = null;
+    k.sealAt = w;
+    const end = best.length ? best[best.length - 1] : idx(S, k.x, k.y);
+    k.want = facingTo(end % S.W, (end / S.W) | 0, w.x, w.y);
+    if (!best.length) {
+      k.want = null;
+      startTurn(k, facingTo(k.x, k.y, w.x, w.y));
+    }
+    return true;
+  }
+  function closeWay(S, w, how) {
+    w.closed = how;
+    S.closed++;
+    for (const o of S.knights) if (o.sealAt === w) ((o.sealAt = null), (o.seal = null));
+  }
+  function sealStep(S, dt) {
+    for (const k of living(S)) {
+      const w = k.sealAt;
+      if (!w) continue;
+      if (k.path.length || k.mv || k.turn || k.want != null) continue;
+      const why = sealWhy(S, w) || (besideWay(k, w) ? null : 'He is not beside the doorway.');
+      if (why) {
+        k.sealAt = null;
+        k.seal = null;
+        if (!w.closed) note(S, k.name + " can't seal it: " + why.toLowerCase(), 'warn');
+        continue;
+      }
+      if (!k.seal) {
+        k.seal = { w, left: N.SEAL, dur: N.SEAL, paused: false };
+        S.fx.push({ type: 'sealing', id: k.id, x: w.x, y: w.y });
+      }
+      // nothing can be standing in the doorway while the seal goes on, and with a ghost ahead of him he stops to
+      // fight it (and goes back to the seal after)
+      const cone = k.cone || [];
+      k.seal.paused = !!(
+        ghostAt(S, w.x, w.y) ||
+        knightAt(S, w.x, w.y) ||
+        S.ghosts.some(g => cone.includes(idx(S, g.x, g.y)) && ahead(k, g.x, g.y))
+      );
+      if (k.seal.paused) continue;
+      k.seal.left -= dt;
+      if (k.seal.left > 0) continue;
+      S.seals--;
+      S.spots = S.spots.filter(s => s.x !== w.x || s.y !== w.y);
+      setTile(S, w.x, w.y, '=');
+      k.sealed = (k.sealed || 0) + 1;
+      closeWay(S, w, 'sealed');
+      const left = S.ways.length - S.closed;
+      note(
+        S,
+        k.name +
+          ' seals the door: the glyphs take hold' +
+          (left
+            ? ' (' +
+              left +
+              ' way' +
+              (left > 1 ? 's' : '') +
+              ' still open, ' +
+              S.seals +
+              ' seal' +
+              (S.seals === 1 ? '' : 's') +
+              ' left).'
+            : '. That was the last way!'),
+        'good'
+      );
+      S.fx.push({ type: 'seal', x: w.x, y: w.y });
+      computeLight(S);
+    }
+  }
+  // the last way, if it can't be closed, can be held: a knight beside it with the doorway in his light
+  function holdStep(S, dt) {
+    if (S.translateAt != null || S.closed !== S.ways.length - 1) return;
+    const w = S.ways.find(w => !w.closed);
+    const k = living(S).find(
+      k => besideWay(k, w) && !k.seal && !k.turn && !k.mv && k.cone && k.cone.includes(idx(S, w.x, w.y))
+    );
+    if (!k) return;
+    if (!w.held) note(S, k.name + ' stands to hold the last way open against them.', 'warn');
+    w.held += dt;
+    w.by = [k.x, k.y];
+    if (w.held >= N.HOLD_WAY) {
+      closeWay(S, w, 'held');
+      note(S, 'The last way is held long enough.', 'good');
+    }
   }
   const burning = (S, i) => S.fires.some(f => S.t < f.until && f.tiles.includes(i));
 
@@ -660,7 +892,7 @@
         const nx = cx + dx,
           ny = cy + dy;
         const t = tileAt(S, nx, ny);
-        if (t === '#' || t === 'O') continue;
+        if (solid(S, nx, ny)) continue;
         const n = idx(S, nx, ny);
         let cost = t === 'B' ? N.SEEP_STEP / N.SHADE_STEP : 1;
         if (d > 0.5) {
@@ -709,7 +941,11 @@
           ? S.translateAt != null
             ? 1
             : S.kindled / S.braziers.length
-          : S.held / S.M.hold;
+          : S.M.kind === 'ward'
+            ? S.translateAt != null
+              ? 1
+              : S.closed / S.ways.length
+            : S.held / S.M.hold;
     let gap, nr;
     if (S.M.kind === 'reach') {
       gap = late ? sp.gapAfter : sp.gap;
@@ -721,8 +957,17 @@
     }
     S.nextSpawn = S.t + between(S, gap);
     // a shaft no knight is standing over and none can see
-    const free = S.shafts.filter(([x, y]) => !isLit(S, x, y) && !S.spots.some(s => s.x === x && s.y === y));
+    let free = S.shafts.filter(([x, y]) => !isLit(S, x, y) && !S.spots.some(s => s.x === x && s.y === y));
+    // only where the cold can still reach the lance (not behind a sealed door)
+    const reach = free.filter(([x, y]) => S.field && S.field[idx(S, x, y)] < 1e8);
+    if (reach.length) free = reach;
     if (!free.length) return;
+    // while the ossuary's ways are open, most of it comes from inside
+    if (sp.wing) {
+      const wing = free.filter(([x, y]) => S.wing.some(w => w[0] === x && w[1] === y));
+      const out = free.filter(f => !wing.includes(f));
+      if (wing.length && out.length) free = S.rng() < sp.wing ? wing : out;
+    }
     const [x, y] = free[Math.floor(S.rng() * free.length)];
     const n = S.rng() < sp.falseChill ? 0 : ibetween(S, nr);
     const kind = n && sp.wailer && S.rng() < sp.wailer ? 'wailer' : 'shade';
@@ -745,7 +990,7 @@
         const nx = tiles[h][0] + dx,
           ny = tiles[h][1] + dy;
         const t = tileAt(S, nx, ny);
-        if (t === '#' || t === 'B' || t === 'O' || seen.has(idx(S, nx, ny))) continue;
+        if (t === 'B' || solid(S, nx, ny) || seen.has(idx(S, nx, ny))) continue;
         seen.add(idx(S, nx, ny));
         tiles.push([nx, ny]);
       }
@@ -836,6 +1081,9 @@
 
     moveGhosts(S, dt);
     kindleStep(S, dt);
+    sealStep(S, dt);
+    holdStep(S, dt);
+    scriptStep(S);
     wail(S, dt);
     fight(S, dt);
     burn(S, dt);
@@ -1056,7 +1304,7 @@
   function fight(S, dt) {
     // staves: each knight fires at the nearest ghost in his light
     for (const k of living(S)) {
-      if (k.role === 'censer' || k.turn || k.kindle) continue;
+      if (k.role === 'censer' || k.turn || k.kindle || (k.seal && !k.seal.paused)) continue;
       const cone = new Set(k.cone || []);
       let best = null,
         bd = 1e9;
@@ -1180,6 +1428,18 @@
       );
       S.fx.push({ type: 'shrine' });
     }
+    if (M.kind === 'ward' && S.translateAt == null && S.closed >= S.ways.length) {
+      S.translateAt = S.t + (M.translate || N.TRANSLATE);
+      note(
+        S,
+        'The ossuary is shut. The catacomb quietens, and the Translation opens on the landing in ' +
+          (M.translate || N.TRANSLATE) +
+          ' s. Back to the landing!',
+        'good'
+      );
+      S.fx.push({ type: 'shrine' });
+      if (M.handover) handover(S);
+    }
     if (M.kind === 'hold' && S.translateAt == null) {
       if (living(S).some(k => inAnchor(S, k))) {
         S.held += dt;
@@ -1197,7 +1457,14 @@
     if (S.translateAt != null && S.t >= S.translateAt) {
       const home = [],
         left = [];
-      for (const k of living(S)) (inAnchor(S, k) ? home : left).push(k);
+      // Mary holds the door to the last and comes through as it closes, wounded (carried, if she fell)
+      const mary = M.handover && S.knights.find(k => k.role === 'preceptor');
+      if (mary && !mary.lost) {
+        mary.home = true;
+        mary.wounded = true;
+        if (mary.alive) mary.hp = Math.min(mary.hp, 1);
+      }
+      for (const k of living(S)) (inAnchor(S, k) || k.home ? home : left).push(k);
       for (const k of home) k.home = true;
       for (const k of left) {
         k.alive = false;
@@ -1214,8 +1481,45 @@
         S,
         true,
         'The Translation folds the lance home to Lumen' +
-          (left.length ? ', leaving ' + left.map(k => k.name).join(' and ') + ' behind.' : '.')
+          (left.length ? ', leaving ' + left.map(k => k.name).join(' and ') + ' behind.' : '.') +
+          (mary
+            ? ' Mary comes through last, ' +
+              (mary.alive ? 'her plate torn, still holding the door' : 'carried by the light') +
+              '. Lumen sends her home to mend, and the lance is yours, sergeant.'
+            : '')
       );
+    }
+  }
+
+  // the handover: Mary gives you the Reliquary and holds the last door alone while the lance gets home
+  function handover(S) {
+    const m = S.knights.find(k => k.role === 'preceptor' && k.alive && !k.home);
+    const you = S.knights.find(k => k.id === 'you');
+    if (!m || !you.alive) return;
+    S.relic = 'you';
+    const held = S.ways.find(w => w.closed === 'held' && w.by);
+    const [px, py] = held ? held.by : S.post || [m.x, m.y];
+    const face = held ? facingTo(px, py, held.x, held.y) : 0;
+    m.sealAt = m.seal = m.kindle = null;
+    m.script = 'hold';
+    m.vigil = false;
+    m.post = [px, py, face];
+    const p = m.x === px && m.y === py ? [] : pathFor(S, m, px, py);
+    m.path = p || [];
+    m.want = face;
+    if (!m.path.length) startTurn(m, face);
+    note(
+      S,
+      '"Take the Reliquary, sergeant. I\'ll hold the door. Get them home." Mary turns to face what\'s coming.',
+      'good'
+    );
+    S.fx.push({ type: 'handover', id: m.id, x: px, y: py });
+  }
+  function scriptStep(S) {
+    for (const k of living(S)) {
+      if (k.script !== 'hold' || k.path.length || k.mv || k.turn) continue;
+      if (k.dir !== k.post[2]) startTurn(k, k.post[2]);
+      else k.vigil = true;
     }
   }
 
@@ -1259,11 +1563,17 @@
     ghostAt,
     inAnchor,
     hearers,
+    solid,
+    wayAt: (S, x, y) => S.ways.find(w => w.x === x && w.y === y),
+    sealOk: (S, x, y) => {
+      const w = S.ways.find(w => w.x === x && w.y === y);
+      return !!w && !w.closed && S.seals > 0;
+    },
     chance,
     reliquaryRange: N.RELIQUARY,
     // what the Reliquary feels: the cold spots within range of the Preceptor (none if she's gone)
     coldSpots: S => {
-      const m = S.knights.find(k => k.role === 'preceptor' && k.alive && !k.home);
+      const m = S.knights.find(k => k.id === S.relic && k.alive && !k.home);
       if (!m) return [];
       return S.spots.filter(s => Math.hypot(s.x - m.x, s.y - m.y) <= N.RELIQUARY);
     },
