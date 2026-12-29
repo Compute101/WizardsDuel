@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const rects = {};
 for (const f of fs
   .readdirSync(path.join(ROOT, 'sprites/ruins'))
-  .filter(f => /^(ruins\d*|sector_\w+)\.json$/.test(f))
+  .filter(f => /^(ruins\d*|sector_\w+|briar)\.json$/.test(f))
   .sort())
   Object.assign(rects, JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/ruins', f), 'utf8')));
 
@@ -48,6 +48,10 @@ const GENERATORS = {
   // the Moriquende's hexes, a few presets a terrain (js/wood_map.js paints your year on them)
   ...Object.fromEntries(
     require('./mapgen/wood_hex').IDS.map(id => [id, rects => require('./mapgen/wood_hex')(rects, id)])
+  ),
+  // Sylvara's quest: the felling camp (and overrun), and Ysbail's grove
+  ...Object.fromEntries(
+    require('./mapgen/galewood').IDS.map(id => [id, rects => require('./mapgen/galewood')(rects, id)])
   ),
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
