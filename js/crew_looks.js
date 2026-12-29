@@ -6,7 +6,7 @@
 window.CrewLooks = (function () {
   'use strict';
   const DIR = 'sprites/mine/crew/';
-  const TRADES = 'miner mason farmer brewer smith keeper bonesetter runesmith engraver'.split(' ');
+  const TRADES = 'miner mason farmer brewer smith keeper bonesetter runesmith engraver soldier'.split(' ');
   // [shadow, highlight, how common]; near the hero creator's (js/explore_hero.js), a little warmer
   const SKIN = {
     pale: ['#5a3830', '#f8dccc', 1],
@@ -52,7 +52,9 @@ window.CrewLooks = (function () {
   }
 
   const has = d => TRADES.includes(d.trade);
-  const file = d => d.trade + '_' + (d.sex === 'f' ? 'f' : 'm');
+  // soldiers and drafted dwarves wear the warrior's armour, with the same hair and skin as ever
+  const file = d =>
+    (d.trade === 'soldier' || d.drafted ? 'warrior' : d.trade) + '_' + (d.sex === 'f' ? 'f' : 'm');
   // one key for each figure in each pair of colours
   const looks = {}; // name → 'skin/hair' (asked for every frame)
   function key(d) {

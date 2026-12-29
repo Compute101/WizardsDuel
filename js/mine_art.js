@@ -294,9 +294,8 @@ window.MineArt = (function () {
     return null;
   }
   // the crew: a man and a woman of each trade, the user's art (tools/cut_mine_crew.py), each dwarf's hair and
-  // skin their own (js/crew_looks.js); soldiers and drafted dwarves wear the warrior's armour
+  // skin their own; soldiers and drafted dwarves wear the warriors' armour (js/crew_looks.js)
   function dwarfImg(d) {
-    if (d.trade === 'soldier' || d.drafted) return figure('warrior', 'sprites/mine/mine_warrior.png');
     return figure(CrewLooks.key(d), () => CrewLooks.figure(d));
   }
   // a figure standing with its feet at (x, y), h tall; o: flip, tilt (radians), lift, sink (hide this much of the foot)

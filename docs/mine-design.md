@@ -931,7 +931,7 @@ user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1
 and is asked first for each thing `js/mine.js` draws (`Art()`): floors (washed with the layer's stone), rock
 faces by layer (lighter soft, darker hard), worked and engraved walls, pillars, doors, stairs, furniture,
 wells, drains, mushrooms and some loose goods. Dwarves are the user's crew art, a man and a woman of
-each trade (`sprites/mine/crew/`, cut by `tools/cut_mine_crew.py`), on a ring of the trade's colour (soldiers and the drafted are the dwarf warrior), Durin and the elementals their
+each trade (`sprites/mine/crew/`, cut by `tools/cut_mine_crew.py`), on a ring of the trade's colour (soldiers and the drafted are the `warrior` figures, a man and a woman in armour), Durin and the elementals their
 battle sprites. Anything it has no picture for, and everything until it has loaded, keeps the canvas drawing:
 barley, blocks, ores and metals, meals, buckets, water, magma, props, marks. Pieces are scaled once per size
 and stamped (`stamp`); the terrain cache runs to `ART_CAP` device px a tile. Still wanted (`docs/art-prompts.md`,
