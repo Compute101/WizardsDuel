@@ -493,7 +493,7 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
   (a graduate, Sylvara, Durin, no draughts; small samples): with no friends 5 wins in 8 finished fights (one more
   ran out of time), 18–33 rounds; with one, two or four friends 7 of 7, 7–17 rounds. A lost fight costs the usual
   wounds and she waits.
-- **Act II's fights**, the same way: Grunna's band 6 of 6 (all recruits), the night's thorns 3 of 3 with her people
+- **Act II's fights**, the same way: Grunna's band 6 of 6 (all recruits; 5 of 6 once orcs wore armour), the night's thorns 3 of 3 with her people
   got out first and 3 of 3 holding the path.
 - **The endings:** cut her free (dispel, ward, dispel, a miss costs HP, not the ritual), and she sits by a window in
   Elfhome; burn the grove, and she's gone; or bind her again with the four peoples as neighbours, whose names on the
