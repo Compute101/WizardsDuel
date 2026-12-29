@@ -250,5 +250,17 @@
    0.1692
   ],
   "wood": "neck"
+ },
+ {
+  "id": "runestone",
+  "name": "The Stoneheart\u2019s Mark",
+  "src": "sprites/hero/toppers/runestone.png",
+  "w": 348,
+  "h": 618,
+  "neck": [
+   0.4986,
+   0.1897
+  ],
+  "wood": "neck"
  }
 ]

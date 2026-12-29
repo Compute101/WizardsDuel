@@ -228,6 +228,9 @@ _the felling camp, on the western edge_
 **Sylvara** `sylvara-arrive`
 "Eleven. Twelve. Thirteen." She's counting stumps. "That one was older than my mother."
 
+**Durin** `durin-arrive`
+Six hundred years growing, and they’ve left the good end in the mud. That’s not felling. That’s spilling.
+
 **A feller** `feller`
 - "Mind the slide. Bogdun didn't mind the slide." There's a pause, while everyone remembers Bogdun. "He's all right. He's just very far away."
 - "Sap's been wrong all week. Warm. You put your hand on it and it's like somebody's neck."
@@ -408,6 +411,9 @@ Somebody has you by the collar and is running. The last thing you see is the ten
 _the heart of the briar_
 
 - ✦ `arrive` Everything here grows the same way round.
+
+**Durin** `durin-arrive`
+I’ve gone into worse holes than this. They didn’t usually lean.
 
 **Ysbail** `hello`
 She's grown into the tree, or the tree has grown up round her. She's been waiting for company, and she has swept.
