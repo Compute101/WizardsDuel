@@ -73,7 +73,7 @@
         n = {
           role: 'delve_crew',
           dw: d,
-          src: api.dwarfSprite(d),
+          src: null, // not drawn until their figure is painted (below)
           scale: 0.72,
           x: at ? at[0] : 0,
           y: at ? at[1] : 0,
@@ -88,6 +88,7 @@
           gone: !at,
           asleep: !day && !!at
         };
+      Promise.resolve(api.dwarfSprite(d)).then(src => (n.src = src));
       return n;
     });
   }

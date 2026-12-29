@@ -1,6 +1,6 @@
 // The Stoneheart Delve in painted sprites (a trial; ☰ → Graphics in js/mine.js, saved as wd-mine-art): the
-// walkable Delve's own pieces (sheets 52 and 53, js/delve_map.js), Explore's floors and loose goods, the dwarf
-// figures painted by js/explore_hero.js in their trade's colour, Durin's battle sprite and the elementals'.
+// walkable Delve's own pieces (sheets 52 and 53, js/delve_map.js), Explore's floors and loose goods, the crew's
+// own figures (sprites/mine/crew/), Durin's battle sprite and the elementals'.
 // js/mine.js asks for each thing in turn (MineArt.on() first) and draws its own canvas version of anything
 // this returns false for: what has no art, and everything until the pictures have arrived.
 window.MineArt = (function () {
@@ -8,7 +8,7 @@ window.MineArt = (function () {
   const SHEETS = ['ruins', 'ruins2', 'ruins3', 'ruins24', 'ruins42', 'ruins44', 'ruins52', 'ruins53'];
   const KEY = 'wd-mine-art';
   const rects = {}, // piece → [x, y, w, h, image]
-    imgs = {}; // whole pictures (Durin, the elementals, painted dwarves): id → canvas or null while loading
+    imgs = {}; // whole pictures (Durin, the elementals, the crew): id → canvas or null while loading
   let state = 0, // 0 not asked for, 1 loading, 2 ready
     stamped = new Map();
   const stats = { stamps: 0 };
@@ -288,58 +288,15 @@ window.MineArt = (function () {
   function figure(id, src) {
     if (id in imgs) return imgs[id];
     imgs[id] = null;
-    Promise.resolve(typeof src === 'function' ? src() : src)
-      .then(image)
+    (typeof src === 'string' ? image(src) : src())
       .then(i => (imgs[id] = crop2(i)))
       .catch(e => console.warn('the Delve’s figure', id, e));
     return null;
   }
-  // a dwarf's robe is their trade's colour; hair, skin and figure go by their name (a few looks a trade, shared)
-  const ROBE = {
-    miner: 'Ash',
-    mason: 'Ochre',
-    farmer: 'Forest',
-    brewer: 'Russet',
-    smith: 'Crimson',
-    keeper: 'Rose',
-    bonesetter: 'Teal',
-    runesmith: 'Midnight',
-    engraver: 'Violet'
-  };
-  let paints = Promise.resolve(); // one at a time, so the game doesn't stall
+  // the crew: a man and a woman of each trade, the user's art (tools/cut_mine_crew.py), each dwarf's hair and
+  // skin their own; soldiers and drafted dwarves wear the warriors' armour (js/crew_looks.js)
   function dwarfImg(d) {
-    if (d.trade === 'soldier' || d.drafted) return figure('warrior', 'sprites/mine/mine_warrior.png');
-    let h = 0;
-    for (const ch of d.name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const v = h % 2,
-      sex = d.sex === 'f' ? 'f' : 'm',
-      id = ['dw', d.trade, sex, v].join('_');
-    return figure(id, () => {
-      const H = window.ExploreHero;
-      if (!H) throw new Error('no ExploreHero');
-      const job = paints.then(() =>
-        H.def({
-          name: id,
-          sex,
-          race: 'dwarf',
-          age: 'middle',
-          fig: `dwarf_mid_${sex === 'f' ? 'woman' : 'man'}_${v + 1}`,
-          robe: ROBE[d.trade] || 'Ash',
-          trim: 'Bone',
-          hair: ['Copper', 'Brown', 'Silver', 'Black', 'Blonde'][h % 5],
-          skin: ['Natural', 'Fair', 'Tan', 'Brown'][h % 4],
-          eyes: 'Brown',
-          staff: 'Oak',
-          elem: 'earth',
-          plain: true
-        })
-      );
-      paints = job.then(
-        () => new Promise(r => setTimeout(r, 60)),
-        () => {}
-      );
-      return job.then(q => q.sprite);
-    });
+    return figure(CrewLooks.key(d), () => CrewLooks.figure(d));
   }
   // a figure standing with its feet at (x, y), h tall; o: flip, tilt (radians), lift, sink (hide this much of the foot)
   function stand(c, id, x, y, h, o) {
