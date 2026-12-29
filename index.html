@@ -52,6 +52,7 @@
       <button class="btn" id="btn-arena">🪓 The Arena</button>
       <button class="btn" id="btn-walk-pit">🪓 Walk the Pit</button>
       <button class="btn" id="btn-briar">🌿 The Briar</button>
+      <button class="btn" id="btn-ledger">📕 The Ledger of Grudges</button>
       <button class="btn" id="btn-random-grad">🎲 Random Graduate</button>
       <button class="btn" id="btn-cutscenes">🎬 Cutscenes</button>
     </div>
@@ -498,7 +499,7 @@
 Dialogue.load([
   'party', 'companions', 'wrenford', 'university-year', 'lectures',
   'colleges', 'errand-scenes', 'clemency', 'thessaly', 'gilden',
-  'elfhome', 'wood', 'briar', 'sylvara', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
+  'elfhome', 'wood', 'briar', 'sylvara', 'durin', 'road', 'anvilmoot', 'delve-crew', 'laboratory',
   'winks-at-the-pub', 'gleaner-crews', 'front-lines', 'introduction', 'explore',
   'pit', 'little-explorer', 'anvilmoot-houses', 'gilden-houses', 'wrenford-houses',
   'hollowmere-houses'
@@ -509,7 +510,7 @@ Dialogue.load([
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
 <script src="js/wheel_art.js?v=5"></script>
-<script src="js/game.js?v=5.24"></script>
+<script src="js/game.js?v=5.25"></script>
 <script src="js/arena.js?v=13"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
@@ -519,8 +520,9 @@ Dialogue.load([
 <script src="js/forest.js?v=21"></script>
 <script src="js/mine_engine.js?v=30"></script>
 <script src="js/mine_pedia.js?v=1"></script>
-<script src="js/mine_art.js?v=1"></script>
-<script src="js/mine.js?v=36"></script>
+<script src="js/crew_looks.js?v=2"></script>
+<script src="js/mine_art.js?v=6"></script>
+<script src="js/mine.js?v=38"></script>
 <script src="js/catacomb_engine.js?v=3"></script>
 <script src="js/catacomb.js?v=5"></script>
 <script src="js/sailing.js?v=7"></script>
@@ -532,19 +534,20 @@ Dialogue.load([
 <!-- The story's scripts: run in this order once the dialogue files (dialogue/*.md, js/dialogue.js) are in -->
 <script>
 Dialogue.then([
-  'js/delve_crew.js?v=2',
+  'js/delve_crew.js?v=3',
   'js/explore_rooms.js?v=41',
   'js/explore_study.js?v=5',
   'js/explore_elfhome.js?v=15',
   'js/explore_wood.js?v=3',
   'js/explore_briar.js?v=2',
-  'js/explore_sylvara.js?v=1',
-  'js/placeholders.js?v=39',
+  'js/explore_sylvara.js?v=2',
+  'js/explore_durin.js?v=1',
+  'js/placeholders.js?v=45',
   'js/explore_gilden.js?v=29',
   'js/explore_thessaly.js?v=2',
   'js/explore_road.js?v=11',
   'js/badger_engine.js?v=5',
-  'js/explore_badgers.js?v=8',
+  'js/explore_badgers.js?v=9',
   'js/lead_soldiers.js?v=1',
   'js/home_art.js?v=5',
   'js/town_houses.js?v=2',
@@ -558,11 +561,11 @@ Dialogue.then([
   'js/explore_errand_scenes.js?v=3',
   'js/explore_clemency.js?v=2',
   'js/explore_colleges.js?v=11',
-  'js/explore_folk.js?v=53',
+  'js/explore_folk.js?v=54',
   'js/explore_year.js?v=30',
   'js/explore_lab.js?v=7',
-  'js/explore_party.js?v=15',
-  'js/companion_talk.js?v=10',
+  'js/explore_party.js?v=16',
+  'js/companion_talk.js?v=11',
   'js/explore_lecture.js?v=17',
   'js/explore_pub.js?v=7',
   'js/explore_bands.js?v=7',
@@ -575,7 +578,7 @@ Dialogue.then([
   'js/front_lines.js?v=21',
   'js/cards.js?v=2',
   'js/explore_kids.js?v=5',
-  'js/explore.js?v=168'
+  'js/explore.js?v=172'
 ]);
 </script>
 </body>

@@ -922,7 +922,11 @@
   const talks = role => TALKERS.includes(role);
   function talk(n, api) {
     if (n.role === 'am_badgermaster') return masterTalk(n, api);
-    if (n.role === 'am_thane') return thaneTalk(n, api);
+    if (n.role === 'am_thane') {
+      // the page in the Ledger, in his hall (js/explore_durin.js); then his own talk
+      if (n.hall && window.DurinQuest && DurinQuest.thane(n, api, () => thaneTalk(n, api))) return true;
+      return thaneTalk(n, api);
+    }
     if (n.role === 'am_rider') return riderTalk(n, api);
     if (n.role === 'am_groom') return groomTalk(n, api);
     return badgerTalk(n, api);

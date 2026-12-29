@@ -924,6 +924,7 @@
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
       window.SylvaraQuest, // Galewood and Briar: the felling camp, Hrothna, Old Skrit, Ysbail
+      window.DurinQuest, // The Ledger of Grudges: Dagna Tolvar, Kael Ironvein, a loose stonewake
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
     ].filter(Boolean);
     return {
@@ -1086,6 +1087,8 @@
     if (kj) out.push(kj);
     const sj = window.SylvaraQuest ? window.SylvaraQuest.journal(api) : '';
     if (sj) out.push(sj);
+    const dj = window.DurinQuest ? window.DurinQuest.journal(api) : '';
+    if (dj) out.push(dj);
     return out.join('\n');
   }
 

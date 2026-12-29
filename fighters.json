@@ -905,7 +905,7 @@
     "hp": 40,
     "phys": {
       "atk": 6,
-      "pierce": 2,
+      "pierce": 3,
       "unwieldy": 0.33
     },
     "armour": {
@@ -1219,7 +1219,7 @@
     "hp": 40,
     "phys": {
       "atk": 6,
-      "pierce": 2,
+      "pierce": 3,
       "unwieldy": 0.33
     },
     "armour": {
@@ -1251,7 +1251,7 @@
     "hp": 46,
     "phys": {
       "atk": 6,
-      "pierce": 2,
+      "pierce": 3,
       "unwieldy": 0.33
     },
     "armour": {
@@ -1314,7 +1314,7 @@
     "hp": 32,
     "phys": {
       "atk": 6,
-      "pierce": 2,
+      "pierce": 3,
       "unwieldy": 0.33
     },
     "armour": {

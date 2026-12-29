@@ -19,12 +19,12 @@ unwieldy, so they sometimes miss.
 - At least 1 always gets through.
 - It stops blows only. **Magic ignores it**, and so do a **Grapple** and what's already in the wound (bleeding, poison).
 - **Steelhide** (or any skin) soaks what the armour lets through, so the hide lasts longer.
-- **It can break**: each blow it takes has a chance to, by quality: shoddy 8%, common 4%, fine 2%, masterwork 1%. Broken
+- **It can break**: each blow it takes has a chance to, by quality: shoddy 2%, common 1%, fine 0.5%, masterwork 0.25%. Broken
   armour does nothing for the rest of the fight, and afterwards till it's mended.
 - **Nobody casts in armour**: a wizard in it has Attack, Guard and Grapple only, unless `castsInArmour` (the wizard) or
   `caster` (the suit) says otherwise.
 - **Weapons** pierce instead of hitting harder: `pierce` goes through that much armour. Maces, war-hammers and mattocks
-  pierce 2 but are `unwieldy`: 33% of Attacks swing wide. Bodkin arrows pierce 2, crossbow bolts 3. Swords and axes 0.
+  pierce 3 but are `unwieldy`: 33% of Attacks swing wide. Bodkin arrows pierce 2, crossbow bolts 3. Swords and axes 0.
 
 A hammer is hit and miss (the user's rule): great when it connects, harder to connect with. Against a sword, both at
 Attack 6:
@@ -34,12 +34,24 @@ Attack 6:
 | None | 6 | 6 | 4.0 |
 | Leather | 5 | 6 | 4.0 |
 | Mail | 4 | 6 | 4.0 |
-| Brigandine | 3 | 5 | 3.4 |
-| Half plate | 2 | 4 | 2.7 |
-| Plate | 1 | 3 | 2.0 |
+| Brigandine | 3 | 6 | 4.0 |
+| Half plate | 2 | 5 | 3.4 |
+| Plate | 1 | 4 | 2.7 |
 
 It was 15% at first, which put a hammer level with a sword on leather. Not piercing leather was turned down: a mace ruins
 leather if it connects.
+
+## How long a suit lasts
+
+The user's target: 4–5 fights before anyone in the party needs a smith. The first break chances (four times these) gave
+that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_wear.js`, six fights a case):
+
+| Your side | Blows on armour a fight | Fights till the first suit breaks: at first | Now |
+|---|---|---|---|
+| One hired soldier, against a crew of 3 | 6 | 4.5 | 16 |
+| Three hired blades, against a crew of 5 | 20 | 1.8 | 5.4 |
+| Four conscripts, Over the Top | 17 | 2.1 | 6.6 |
+| Four conscripts, the Bone Redoubt | 31 | 1.4 | 3.8 |
 
 ## Why these numbers
 

@@ -7723,15 +7723,15 @@ const ARMOUR = {
 };
 // the chance that a blow it takes breaks it
 const ARMOUR_QUALITY = {
-  shoddy: { name: 'Shoddy', breaks: 0.08 },
-  common: { name: '', breaks: 0.04 },
-  fine: { name: 'Fine', breaks: 0.02 },
-  master: { name: 'Masterwork', breaks: 0.01 }
+  shoddy: { name: 'Shoddy', breaks: 0.02 },
+  common: { name: '', breaks: 0.01 },
+  fine: { name: 'Fine', breaks: 0.005 },
+  master: { name: 'Masterwork', breaks: 0.0025 }
 };
 // Maces, war-hammers and mattocks are unwieldy (the user's rule, so they aren't simply better than a sword):
 // `phys.unwieldy` is the chance that an Attack with one swings wide: a third of them. When one lands it's a full blow
-// through leather and mail. At Attack 6 that averages less than a sword on bare skin and leather, level with it on mail,
-// and more from brigandine up.
+// through leather, mail and brigandine (pierce 3). At Attack 6 that averages less than a sword on bare skin and leather,
+// level with it on mail, and more from brigandine up.
 function swingsWide(who) {
   const m = physOf(who).unwieldy;
   return !!m && _rng() < m;
@@ -13616,6 +13616,8 @@ function timeUp() {
 const ELEM_KO_BOUNTY = { hp: 12, mana: 5 };
 // 3–4 seats: knock out every seat at 0 HP; the duel ends when one team (or nobody) is left
 // Durin's binding in a Delve fight: once a round, an Echo foe at half its HP or less, while he stands
+// what he can bind: Echoes and elementals, and anyone the fight names (`also`: Kael Ironvein)
+const bindable = (B, w) => seatCfg(w).trait === 'echo' || (B.also || []).includes(seatKey(w));
 function exploreBind() {
   const B = exploreFight && exploreFight.bind;
   if (!B || gs.bindRound === gs.round) return;
@@ -13628,7 +13630,7 @@ function exploreBind() {
   for (let i = 0; i < foes.length; i++) {
     const w = foes[i],
       st = gs[w];
-    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
+    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || !bindable(B, w)) continue;
     // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
     if ((B.never || []).includes(seatKey(w))) continue;
     const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',

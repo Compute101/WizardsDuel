@@ -508,6 +508,38 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
 - **Left out:** the Wildwood isn't put on the world map after the Unbinding, as there's no map for it past the grove.
 - `node tools/qa/sylvara.js [one|two|three|ends|song]`, `sim <fights> <friends>`, `camp|night|path <fights>`; `Explore._syl(stage)` jumps.
 
+### As built: The Ledger of Grudges
+
+`js/explore_durin.js` (`DurinQuest`, state `quests.durin`: `stage` none 0, hold 1, below 2, carry 3, hall 4, ended 5),
+words in `dialogue/durin.md`. What differs from the plan above, or was settled in building it:
+
+- **Names:** the assessor is **Dagna Tolvar** (Brannagh keeps the inn at Copperhythe). The nine are Bruni and Tosk
+  Oakhand, Maddoc Reed-of-Iron, Ottla and Perrin Quernfoot, Stodd Lanternjaw, Vesna Underhay, Yrla Brightpick and Kael
+  Ironvein; Durin's grandfather is Hadrin.
+- **Gates:** Act I needs Rockfall, the Great Gate open (Welcome) and Durin with you; Act II needs Stonesoul. Once it
+  has started, the hold you built is fixed (`canonFixed` in `js/explore.js`).
+- **Act I:** Dagna at your gate, then her list: the mug (two of your own crew, by name, on the layers they work by day;
+  it's Durin's), a drain (3 HP or a cast) and a stonewake on the second layer.
+- **The door** (`dq:dur_door`) stands near the Heart if it was bound or slain, by your gate if it was sealed
+  (`doorLayer`, `spotAt`). `delve:old` is `maps/first_delve.json` (`tools/mapgen/first_delve.js`, a letter plan run through
+  `js/delve_map.js`), its stair leading back to that door.
+- **The First Delve:** five groups of shard-wights and stonewakes; cracked floor where a roof comes down on you if you
+  stand about (`FALL`: about 2 s, 5 HP; move on and it misses); the camp (the ledger, three places to wrap the eight,
+  the tallied east wall and Hadrin's tunnel behind it).
+- **Kael** (HP 45 before `MAIN_WIZ_HP`): a duel on the battle screen (an AI-played fresh graduate wins about 40%; losing
+  puts you back in the camp), talk (the tunnel found and regard Warm), or a field fight where Durin can bind him.
+- **Endings:** bones (good name +5, regard +5, a stone by your gate, a chair on the Moot), Kael's grudge (+2, +2, Kael at
+  your gate) and burnt (good name to 3 and the Great Gate shut till you're Welcome again; Sylvara −1). All give the
+  `runestone` topper.
+- **The Old Binding** (`bindOf`, put on every field fight by `questBind`): two runes a fight, a weak Echo or an elemental
+  one, a strong Echo two; one rune in your hold before Kael teaches him. Two free bindings of anything took two strong
+  Echoes against you and Durin from 28% to 93% won; as adopted, about 30% to 66% (`node tools/qa/durin.js sim binding`).
+- **Each other's quests:** Sylvara speaks in the First Delve, Durin at the felling camp and the Briar's heart; both have
+  lines about the other's endings, and two more banter threads.
+- **Art:** Dagna, Kael and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
+- 🧪 Test → 📕 The Ledger of Grudges (`maps/trial/hold.json`, a finished hold) starts any act. QA:
+  `node tools/qa/durin.js [one|two|kael|ends|bind]`, `sim wake|kael|echo|duel|binding <n>`.
+
 ## Decided (the user's answers, December 2026)
 
 1. **Replays:** the first win is fixed; later runs are visions (Olwen's Glass, Durin's next seam), and a better

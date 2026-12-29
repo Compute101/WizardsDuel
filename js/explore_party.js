@@ -170,7 +170,10 @@
       mine_3: dlg('DEEDS.sylvara.mine_3'),
       thessaly_return: dlg('DEEDS.sylvara.thessaly_return'),
       thessaly_ledger: dlg('DEEDS.sylvara.thessaly_ledger'),
-      thessaly_chair: dlg('DEEDS.sylvara.thessaly_chair')
+      thessaly_chair: dlg('DEEDS.sylvara.thessaly_chair'),
+      dur_bones: dlg('DEEDS.sylvara.dur_bones'),
+      dur_kael: dlg('DEEDS.sylvara.dur_kael'),
+      dur_burnt: dlg('DEEDS.sylvara.dur_burnt')
     },
     durin: {
       syl_unbinding: dlg('DEEDS.durin.syl_unbinding'),
@@ -186,6 +189,9 @@
       thessaly_chair: dlg('DEEDS.durin.thessaly_chair')
     },
     thessaly: {
+      dur_bones: dlg('DEEDS.thessaly.dur_bones'),
+      dur_kael: dlg('DEEDS.thessaly.dur_kael'),
+      dur_burnt: dlg('DEEDS.thessaly.dur_burnt'),
       syl_unbinding: dlg('DEEDS.thessaly.syl_unbinding'),
       syl_burnt: dlg('DEEDS.thessaly.syl_burnt'),
       syl_bound: dlg('DEEDS.thessaly.syl_bound'),
@@ -202,6 +208,9 @@
       thessaly_chair: dlg('DEEDS.thessaly.thessaly_chair')
     },
     partner: {
+      dur_bones: dlg('DEEDS.partner.dur_bones'),
+      dur_kael: dlg('DEEDS.partner.dur_kael'),
+      dur_burnt: dlg('DEEDS.partner.dur_burnt'),
       syl_unbinding: dlg('DEEDS.partner.syl_unbinding'),
       syl_burnt: dlg('DEEDS.partner.syl_burnt'),
       syl_bound: dlg('DEEDS.partner.syl_bound'),

@@ -837,88 +837,6 @@
       standIn: 'left out until it exists',
       usedBy: 'tools/mapgen/spine.js'
     })),
-    // ability icons on the spell wheel (docs/art-prompts.md, 1h): one picture per wizard, cut into an icon per spell
-    ...[
-      ['shield', 'Shield (Eldrin)', 'eldrin'],
-      ['counter', 'Counter (Eldrin)', 'eldrin'],
-      ['ward', 'Ward (Eldrin)', 'eldrin'],
-      ['empower', 'Empower (Malachar)', 'mal'],
-      ['bloodpact', 'Blood Pact (Malachar)', 'mal'],
-      ['drain', 'Drain (Malachar)', 'mal'],
-      ['heal', 'Regen (Sylvara)', 'sylvara'],
-      ['entangle', 'Entangle (Sylvara)', 'sylvara'],
-      ['vinewhip', 'Vine Whip (Sylvara)', 'sylvara'],
-      ['foresight', 'Foresight (Aurelia)', 'aurelia'],
-      ['timedrain', 'Time Drain (Aurelia)', 'aurelia'],
-      ['haste', 'Rewind (Aurelia)', 'aurelia'],
-      ['warpaint', 'War Paint (Gnash)', 'gnash'],
-      ['charge', 'Savage Charge (Gnash)', 'gnash'],
-      ['frenzy', 'Frenzy (Gnash)', 'gnash'],
-      ['fireball', 'Fireball (Cinder)', 'cinder'],
-      ['flameshield', 'Flame Shield (Cinder)', 'cinder'],
-      ['candle', 'Candle (Cinder)', 'cinder'],
-      ['icelance', 'Ice Lance (Skadi)', 'skadi'],
-      ['frostarmor', 'Frost Armor (Skadi)', 'skadi'],
-      ['blizzard', 'Blizzard (Skadi)', 'skadi'],
-      ['galvanize', 'Warp-Charge (Zakkit)', 'zakkit'],
-      ['chainlightning', 'Warp Lightning (Zakkit)', 'zakkit'],
-      ['conductivity', 'Warpstone Curse (Zakkit)', 'zakkit'],
-      ['divineheal', 'Heal (Mary)', 'mary'],
-      ['purge', 'Purge (Mary)', 'mary'],
-      ['radiant', 'Radiant (Mary)', 'mary'],
-      ['agony', 'Agony (Mordant)', 'mordant'],
-      ['silence', 'Silence (Mordant)', 'mordant'],
-      ['corruption', 'Corruption (Mordant)', 'mordant'],
-      ['vanish', 'Vanish (Ponder)', 'ponder'],
-      ['manasiphon', 'Mana Siphon (Ponder)', 'ponder'],
-      ['blink', 'Blink (Ponder)', 'ponder'],
-      ['bedrock', 'Bedrock (Durin)', 'durin'],
-      ['stonesoul', 'Stonesoul (Durin)', 'durin'],
-      ['rockfall', 'Rockfall (Durin)', 'durin'],
-      ['conjureblade', 'Conjure Blade (Weizan)', 'weizan'],
-      ['bladestorm', 'Bladestorm (Weizan)', 'weizan'],
-      ['ironpatience', 'Iron Patience (Weizan)', 'weizan'],
-      ['plague', 'Plague (Gretch)', 'gretch'],
-      ['maggotcloud', 'Maggot Cloud (Gretch)', 'gretch'],
-      ['bonetotem', 'Bone Totem (Gretch)', 'gretch'],
-      ['raisedead', 'Raise Dead (Valdris)', 'valdris'],
-      ['necroticdrain', 'Necrotic Drain (Valdris)', 'valdris'],
-      ['soultithe', 'Soul Tithe (Valdris)', 'valdris'],
-      ['simulacrum', 'Simulacrum (Mirel)', 'mirel'],
-      ['bewitch', 'Bewitch (Mirel)', 'mirel'],
-      ['feint', 'Feint (Mirel)', 'mirel'],
-      ['enthral', 'Enthral (Thessaly)', 'thessaly'],
-      ['arcaneweave', 'Arcane Weave (Thessaly)', 'thessaly'],
-      ['spellbind', 'Spellbind (Thessaly)', 'thessaly'],
-      ['dragonscales', 'Dragon Scales (Korvath)', 'korvath'],
-      ['wyrmfirebreath', 'Wyrmfire Breath (Korvath)', 'korvath'],
-      ['ancientwrath', 'Ancient Wrath (Korvath)', 'korvath'],
-      ['causticbomb', 'Caustic Bomb (Fizzwick)', 'fizzwick'],
-      ['volatiletonic', 'Volatile Tonic (Fizzwick)', 'fizzwick'],
-      ['unstableconcoction', 'Unstable Concoction (Fizzwick)', 'fizzwick'],
-      ['singularity', 'Singularity (Nyxara)', 'nyxara'],
-      ['gravitywell', 'Gravity Well (Nyxara)', 'nyxara'],
-      ['eventhorizon', 'Event Horizon (Nyxara)', 'nyxara'],
-      ['raisegraveguard', 'Raise Graveguard (Daveron)', 'daveron'],
-      ['dansemacabre', "Vanhal's Danse Macabre (Daveron)", 'daveron'],
-      ['curseyears', 'Curse of the Years (Daveron)', 'daveron'],
-      ['doombolt', 'Doom Bolt (Frederick)', 'frederick'],
-      ['infernalgate', 'Infernal Gate (Frederick)', 'frederick'],
-      ['bluefire', 'Blue Fire (Frederick)', 'frederick'],
-      ['fathom', 'Summon Fathom (Nerissa)', 'nerissa'],
-      ['bloodinwater', 'Blood in the Water (Nerissa)', 'nerissa'],
-      ['undertow', 'Undertow (Nerissa)', 'nerissa']
-    ].map(([id, what, wiz]) => ({
-      id: 'icon_' + id,
-      kind: 'icon',
-      what: 'ability icon: ' + what,
-      file: 'sprites/icons/abilities/' + id + '.png',
-      standIn:
-        "its element's line icon with a gold star (js/wheel_art.js); cut from sprites/icons/abilities/source/" +
-        wiz +
-        '.png by tools/cut_ability_icons.py',
-      usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
-    })),
     // the wayside inns' people (js/explore_road.js, INNS): the peasants stand in for them
     ...[
       ['inn_eynham_keeper', 'Abner Pruett, landlord of the Swan at Eynham'],
@@ -1282,6 +1200,34 @@
       standIn: 'a slice drawn by tools/make_galewood_topper.py',
       usedBy: 'sprites/hero/toppers/toppers.json (galewood)'
     },
+    // The Ledger of Grudges (Durin's quest)
+    {
+      id: 'dur_tolvar',
+      kind: 'person',
+      what: "Dagna Tolvar, the Thane's assessor, with her slate",
+      file: 'sprites/folk/dur_tolvar.png',
+      face: 'portraits/small/dur_tolvar.jpg',
+      standIn: 'a painted dwarf figure (LOOKS.dur_tolvar in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_tolvar in js/explore_durin.js'
+    },
+    {
+      id: 'dur_kael',
+      kind: 'person',
+      what: 'Kael Ironvein, the ninth of the nine: half dwarf, half stone',
+      file: 'sprites/folk/dur_kael.png',
+      face: 'portraits/small/dur_kael.jpg',
+      standIn: 'a painted old dwarf, his far side turned grey (turnToStone in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_kael and the battle character kael in js/explore_durin.js'
+    },
+    {
+      id: 'topper_runestone',
+      kind: 'piece',
+      piece: 'runestone',
+      what: "the rune-stone staff topper: the middle of the First Delve's door, with the Stoneheart's mark",
+      file: 'sprites/hero/toppers/source/runestone.png',
+      standIn: 'a stone drawn by tools/make_runestone_topper.py',
+      usedBy: 'sprites/hero/toppers/toppers.json (runestone)'
+    },
     // the Briar (Sylvara's quest, Act III)
     {
       id: 'thornling',
@@ -1346,10 +1292,18 @@
         kind: 'sprite',
         what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
         file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
-        standIn: 'a dwarf hero figure in a robe of the trade’s colour',
-        usedBy: 'dwarfImg in js/mine_art.js (to be joined up when the art arrives)'
+        standIn: 'nothing: the art is in',
+        usedBy: 'js/crew_looks.js (mine_art.js, delve_crew.js); cut again → paint its marks again'
       }))
     ),
+    ...['m', 'f'].map(sex => ({
+      id: 'mine_crew_warrior_' + sex,
+      kind: 'sprite',
+      what: 'the Delve’s soldiers and drafted dwarves' + (sex === 'm' ? ' (man)' : ' (woman)'),
+      file: 'sprites/mine/crew/warrior_' + sex + '.png',
+      standIn: 'the one dwarf warrior (sprites/mine/mine_warrior.png)',
+      usedBy: 'dwarfImg in js/mine_art.js'
+    })),
     ...[
       ['dvItemBlock', 'sheet 56: a neat stack of three square-cut pale stone blocks'],
       ['dvItemStone', 'sheet 56: a heap of rough grey broken stone'],
@@ -1434,8 +1388,8 @@
       piece,
       what: 'the Delve’s ' + what,
       file: 'sprites/ruins/tileset' + what.slice(6, 8) + '_source.png (cut as piece `' + piece + '`)',
-      standIn: 'drawn in code, or a borrowed Explore piece (ITEM in js/mine_art.js)',
-      usedBy: 'js/mine_art.js (to be joined up when the sheet arrives)'
+      standIn: 'nothing: the art is in',
+      usedBy: 'js/mine_art.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
@@ -1458,7 +1412,7 @@
       Promise.all(
         (ids || LIST.map(e => e.id))
           .map(id => BY[id])
-          .filter(e => e && e.kind !== 'piece' && e.kind !== 'icon') // icons: index.json says which exist
+          .filter(e => e && e.kind !== 'piece')
           .flatMap(e => [exists(e.file), e.face ? exists(e.face) : null])
       ),
     // the real sprite / face once it's there (after probe), else null: use the stand-in
