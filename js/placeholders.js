@@ -1374,10 +1374,18 @@
         kind: 'sprite',
         what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
         file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
-        standIn: 'a dwarf hero figure in a robe of the trade’s colour',
-        usedBy: 'dwarfImg in js/mine_art.js (to be joined up when the art arrives)'
+        standIn: 'nothing: the art is in',
+        usedBy: 'js/crew_looks.js (mine_art.js, delve_crew.js); cut again → paint its marks again'
       }))
     ),
+    ...['m', 'f'].map(sex => ({
+      id: 'mine_crew_warrior_' + sex,
+      kind: 'sprite',
+      what: 'the Delve’s soldiers and drafted dwarves' + (sex === 'm' ? ' (man)' : ' (woman)'),
+      file: 'sprites/mine/crew/warrior_' + sex + '.png',
+      standIn: 'the one dwarf warrior (sprites/mine/mine_warrior.png)',
+      usedBy: 'dwarfImg in js/mine_art.js'
+    })),
     ...[
       ['dvItemBlock', 'sheet 56: a neat stack of three square-cut pale stone blocks'],
       ['dvItemStone', 'sheet 56: a heap of rough grey broken stone'],

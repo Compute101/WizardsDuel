@@ -2752,15 +2752,13 @@
     for (const p of L) if ((q -= p.w) < 0) return p;
     return L[0];
   }
-  // the walkable Delve's crew (js/delve_crew.js): a dwarf of the right sex from Anvilmoot's crowd, the same one
-  // every time for a name (a soldier wears the guard's armour)
+  // the walkable Delve's crew (js/delve_crew.js): the man or woman of their trade in their own hair and skin
+  // (js/crew_looks.js, a promise of an address). Anyone else is a dwarf of the right sex from Anvilmoot's crowd,
+  // the same one every time for a name (a soldier wears the guard's armour)
   function dwarfSprite(d) {
+    if (CrewLooks.has(d)) return CrewLooks.url(d);
     const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
     if (!L.length) return 'sprites/folk/hm_smith.png';
-    if (d.trade === 'soldier') {
-      const g = L.find(p => p.guard);
-      if (g) return g.src;
-    }
     const mine = L.filter(p => p.sex === d.sex && !p.guard);
     const pool = mine.length ? mine : L;
     let h = 0;
