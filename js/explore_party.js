@@ -173,6 +173,9 @@
       thessaly_chair: dlg('DEEDS.sylvara.thessaly_chair')
     },
     durin: {
+      syl_unbinding: dlg('DEEDS.durin.syl_unbinding'),
+      syl_burnt: dlg('DEEDS.durin.syl_burnt'),
+      syl_bound: dlg('DEEDS.durin.syl_bound'),
       crew: dlg('DEEDS.durin.crew'),
       forest_song: dlg('DEEDS.durin.forest_song'),
       forest_endures: dlg('DEEDS.durin.forest_endures'),
@@ -183,6 +186,9 @@
       thessaly_chair: dlg('DEEDS.durin.thessaly_chair')
     },
     thessaly: {
+      syl_unbinding: dlg('DEEDS.thessaly.syl_unbinding'),
+      syl_burnt: dlg('DEEDS.thessaly.syl_burnt'),
+      syl_bound: dlg('DEEDS.thessaly.syl_bound'),
       graduate: dlg('DEEDS.thessaly.graduate'),
       crew: dlg('DEEDS.thessaly.crew'),
       forest_song: dlg('DEEDS.thessaly.forest_song'),
@@ -196,6 +202,9 @@
       thessaly_chair: dlg('DEEDS.thessaly.thessaly_chair')
     },
     partner: {
+      syl_unbinding: dlg('DEEDS.partner.syl_unbinding'),
+      syl_burnt: dlg('DEEDS.partner.syl_burnt'),
+      syl_bound: dlg('DEEDS.partner.syl_bound'),
       graduate: dlg('DEEDS.partner.graduate'),
       crew: dlg('DEEDS.partner.crew'),
       forest_song: dlg('DEEDS.partner.forest_song'),

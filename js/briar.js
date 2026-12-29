@@ -140,9 +140,38 @@
     }
     return HOME;
   }
+  // ── the end of it (js/explore_sylvara.js): every hex it was in is left scarred, by how far it had come. After
+  // the Unbinding they green again, a stage's worth of ground a game week; else they stay as they are ──
+  const WEEK = 7 * 1440;
+  function end(st, canon, how, now) {
+    const sides = {};
+    for (const k in st.hx) if (st.hx[k].s) sides[k] = sidesOf(st, canon, k);
+    for (const k in st.hx) {
+      const h = st.hx[k];
+      h.scar = h.s;
+      h.sides = sides[k];
+      h.s = 0;
+      h.dead = [];
+    }
+    st.over = how;
+    st.overAt = now;
+  }
+  const weeks = (st, now) => (st && st.over ? Math.max(0, Math.floor((now - st.overAt) / WEEK)) : 0);
+  const scarOf = (st, k, now) => {
+    const h = st.over && st.hx[k];
+    return h && h.scar ? Math.max(0, h.scar - (st.over === 'unbinding' ? weeks(st, now) : 0)) : 0;
+  };
   // everything js/wood_map.js needs to paint hex k, or null where the briar isn't and hasn't been
-  function onHex(st, canon, k) {
+  // (`now`: game minutes, for the scars greening once it's over)
+  function onHex(st, canon, k, now) {
     if (!st) return null;
+    if (st.over) {
+      const scar = scarOf(st, k, now || 0),
+        burnt = st.over === 'unbinding' ? 0 : st.scorch[k] || 0;
+      if (!scar && !burnt) return null;
+      const sides = st.hx[k].sides || ['w'];
+      return { stage: 0, scar, sides, shut: [], dead: [], scorch: burnt, from: [] };
+    }
     const s = stage(st, k),
       from = Object.keys(st.hx).filter(h => st.hx[h].s >= 2 && refuge(st, canon, h) === k);
     if (!s && !from.length && !st.scorch[k]) return null;
@@ -173,6 +202,9 @@
     wayHome,
     shutSides,
     refuge,
-    onHex
+    onHex,
+    end,
+    weeks,
+    scarOf
   };
 });

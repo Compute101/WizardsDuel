@@ -920,6 +920,7 @@
       window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
+      window.SylvaraQuest, // Galewood and Briar: the felling camp, Hrothna, Old Skrit, Ysbail
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
     ].filter(Boolean);
     return {
@@ -1080,6 +1081,8 @@
     if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
+    const sj = window.SylvaraQuest ? window.SylvaraQuest.journal(api) : '';
+    if (sj) out.push(sj);
     return out.join('\n');
   }
 
