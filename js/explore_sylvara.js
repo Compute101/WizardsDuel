@@ -1133,6 +1133,7 @@
           s.arrived = 1;
           api.toast(dlg('camp.arrive'));
           if (withHer(api)) api.remark('sylvara', dlg('camp.sylvara-arrive'));
+          durinSays(api, dlg('camp.durin-arrive'));
         }
       }
       return;
@@ -1145,6 +1146,7 @@
       if (s.stage === STAGE.rally && !s.arrived3) {
         s.arrived3 = 1;
         api.toast(dlg('ysbail.arrive'));
+        durinSays(api, dlg('ysbail.durin-arrive'));
       }
       return;
     }
@@ -1161,6 +1163,11 @@
       const p = pathSpot(api, 'lair');
       add(api, 'syl_skrit', p.x, p.y + 10, -1);
     }
+  }
+  // Durin, if he's come along, after she's had her say
+  function durinSays(api, text) {
+    const id = api.mapId();
+    if (api.withYou('durin')) setTimeout(() => api.mapId() === id && api.remark('durin', text), 8000);
   }
   // where the refugees stand in Elfhome
   const HOME_AT = {

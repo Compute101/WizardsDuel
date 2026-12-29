@@ -49,6 +49,8 @@ SHEETS = {
     ],
     # Sylvara's quest: a stand-in (tools/make_galewood_topper.py) until the art arrives
     'galewood': [('galewood', 'Slice of Galewood', 'neck')],
+    # and Durin's (tools/make_runestone_topper.py)
+    'runestone': [('runestone', 'The Stoneheart’s Mark', 'neck')],
 }
 
 

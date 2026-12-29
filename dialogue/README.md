@@ -18,6 +18,7 @@ words here is a change to the game: no code to touch.
 | [elfhome.md](elfhome.md) | Elfhome: Sylvara and the leaders of the six elven houses | `js/explore_elfhome.js` |
 | [wood.md](wood.md) | Walking the Moriquende: the Seers, the hamlets’ elves, the Varg, what Sylvara says of what your year left, and Olwen’s Glass | `js/explore_wood.js` |
 | [briar.md](briar.md) | The Briar: Ysbail’s thorns in the Moriquende, their hearts, holding a front, what Seers and Sylvara say of them | `js/explore_briar.js` |
+| [durin.md](durin.md) | The Ledger of Grudges (Durin’s quest): the Thane’s page, Dagna Tolvar, the mug, the last camp, Kael Ironvein and the three endings | `js/explore_durin.js` |
 | [sylvara.md](sylvara.md) | Galewood and Briar (Sylvara’s quest): the fellers, Grunna Barkcleaver, Old Skrit, the pack, Ysbail and the three endings | `js/explore_sylvara.js` |
 | [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
 | [pit.md](pit.md) | The Red Wallow, the Xangar fighting pit: Tugg'rurr, Yuxx'pukk, Mother Lagg'virr, the Red Tusk and the pit-fighters | `js/explore_pit.js` |

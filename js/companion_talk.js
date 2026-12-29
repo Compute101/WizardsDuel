@@ -35,6 +35,9 @@
   const TASTES = {
     sylvara: {
       syl_licence: 1, // Sylvara's quest (js/explore_sylvara.js)
+      dur_bones: 1, // Durin's quest (js/explore_durin.js)
+      dur_kael: 1,
+      dur_burnt: -1,
       theft: -1,
       house_kind: 1,
       house_cruel: -1,
@@ -82,6 +85,8 @@
     },
     partner: {
       syl_unbinding: 1, // Sylvara's quest (js/explore_sylvara.js)
+      dur_bones: 1, // Durin's quest (js/explore_durin.js)
+      dur_kael: 1,
       syl_burnt: -1,
       theft: -1,
       house_kind: 1,
@@ -107,6 +112,8 @@
     thessaly: {
       syl_burnt: 1, // Sylvara's quest (js/explore_sylvara.js)
       syl_licence: 2,
+      dur_kael: 1, // Durin's quest (js/explore_durin.js)
+      dur_burnt: 1,
       theft: 1,
       house_cruel: -1, // unkindness with no profit in it
       mercy: -1,
@@ -387,6 +394,30 @@
         ['durin', dlg('BANTER.durin-sylvara-5.no-aye-bits-of-it')],
         ['sylvara', dlg('BANTER.durin-sylvara-5.when-i-go-back-under')],
         ['durin', dlg('BANTER.durin-sylvara-5.deal')]
+      ]
+    },
+    {
+      a: 'durin',
+      b: 'sylvara',
+      lines: [
+        ['sylvara', dlg('BANTER.durin-sylvara-6.your-book')],
+        ['durin', dlg('BANTER.durin-sylvara-6.debts')],
+        ['sylvara', dlg('BANTER.durin-sylvara-6.i-owe')],
+        ['durin', dlg('BANTER.durin-sylvara-6.how-long')],
+        ['sylvara', dlg('BANTER.durin-sylvara-6.years')],
+        ['durin', dlg('BANTER.durin-sylvara-6.interest')]
+      ]
+    },
+    {
+      a: 'durin',
+      b: 'sylvara',
+      when: { after: 'fight' },
+      lines: [
+        ['durin', dlg('BANTER.durin-sylvara-7.leaf')],
+        ['sylvara', dlg('BANTER.durin-sylvara-7.it-is-oak')],
+        ['durin', dlg('BANTER.durin-sylvara-7.take-it-out')],
+        ['sylvara', dlg('BANTER.durin-sylvara-7.it-likes-you')],
+        ['durin', dlg('BANTER.durin-sylvara-7.one-day')]
       ]
     },
     // Wil / Nell and Sylvara
