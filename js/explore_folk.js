@@ -338,6 +338,7 @@
       title: 'An Anvilmoot Smith',
       name: 'Torvi Anvilson',
       scale: 0.72,
+      smith: true, // mends broken armour (api.mendChoices)
       sprite: 'sprites/folk/hm_smith.png',
       face: 'hm_smith',
       lines: dlg.list('FOLK.hm_smith.lines')
@@ -419,6 +420,7 @@
       title: 'The Runesmith of Anvilmoot',
       name: 'Airkead Innal',
       ph: true,
+      smith: true,
       sprite: 'sprites/folk/hm_smith.png',
       face: 'hm_smith',
       scale: 0.72,
@@ -567,6 +569,7 @@
     }
     if (F.shop)
       ch.push({ label: dlg('townTalk.look-at-her-staff-heads'), fn: () => topperShop(n, api, F.shop) });
+    if (F.smith && api.mendChoices) ch.push(...api.mendChoices());
     if (F.teaches && api.teachChoices)
       ch.push(...api.teachChoices({ who: F.name, at: F.teachAt, teaches: F.teaches })); // companions' lessons
     if (n.role === 'hm_smith') {
@@ -1402,7 +1405,7 @@
             : dlg('talk.weizan.spar-with-bulldog-hobbes'),
           fn: () =>
             api.spar({
-              foes: [{ key: 'soldier', level: 0, name: 'Bulldog Hobbes' }],
+              foes: [{ key: 'soldier', level: 0, name: 'Bulldog Hobbes', bare: true }],
               text: {
                 winTitle: 'A Clean Bout',
                 win: dlg('talk.weizan.hobbes-picks-himself-up-and'),

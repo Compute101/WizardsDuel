@@ -991,6 +991,11 @@
   const levelOf = c => Math.min(3, Math.floor(c.xp / 2)); // Recruit → Veteran → Elite → Champion, a level every two skirmishes
   const maxOf = c => fighterCfg(c.key, levelOf(c)).hp;
   const hpOf = c => (c.hp == null ? maxOf(c) : c.hp);
+  // Armour (docs/armour-design.md): what broke in a skirmish stays broken till the camp's armourer mends it, and he
+  // has time for MENDS suits between skirmishes
+  const MENDS = 1;
+  const suitOf = c => armourInfo((FIGHTER_DEFS[c.key] || {}).armour);
+  const mendsLeft = s => (s.mends == null ? MENDS : s.mends);
   const rankName = c => SURVIVAL_LEVELS[levelOf(c)].name || 'Recruit';
   const kindName = c => {
     const f = typeof FIGHTER_DEFS !== 'undefined' ? FIGHTER_DEFS[c.key] : null;
@@ -1124,7 +1129,7 @@
     h += `<div class="fl-sec">Your squad</div><div class="fl-squad">`;
     for (const c of s.squad) {
       const k = Math.max(0, Math.min(1, hpOf(c) / maxOf(c)));
-      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small></div></div>`;
+      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small>${armourLine(c)}</div></div>`;
     }
     h += `</div>`;
     if (s.fallen.length)
@@ -1155,13 +1160,30 @@
     ui.addEventListener('click', onCamp);
     api.root().appendChild(ui);
   }
+  // a conscript's armour on their card: what it takes off a blow, or the armourer's button once it's broken
+  function armourLine(c) {
+    const a = suitOf(c);
+    if (!a) return '';
+    if (!c.armourBroken) return `<small>${a.name} −${a.soak}</small>`;
+    return mendsLeft(S())
+      ? `<button class="ex-btn fl-mend" data-f="mend" data-c="${c.id}">${dlg('openCamp.mend-armour', { suit: a.name.toLowerCase() })}</button>`
+      : `<small>${dlg('openCamp.armour-broken', { suit: a.name })}</small>`;
+  }
   function onCamp(e) {
     const b = e.target.closest('[data-f]');
     if (!b) return;
     const f = b.dataset.f,
       s = S();
     if (f === 'close') closeCamp();
-    else if (f === 'recruit') {
+    else if (f === 'mend') {
+      const c = s.squad.find(x => x.id === b.dataset.c);
+      if (!c || !c.armourBroken || !mendsLeft(s)) return;
+      c.armourBroken = false;
+      s.mends = mendsLeft(s) - 1;
+      api.toast(dlg('onCamp.the-armourer-mends', { who: c.name }));
+      api.save();
+      openCamp();
+    } else if (f === 'recruit') {
       const used = new Set(s.squad.map(c => c.name).concat(s.fallen.map(c => c.name)));
       const pick = RECRUITS.find(([n]) => !used.has(n)) || ['Conscript ' + (s.fallen.length + 5), 'soldier'];
       s.squad.push(newConscript(pick[0], pick[1], dlg('onCamp.fresh-off-the-wagons-from')));
@@ -1295,6 +1317,7 @@
         level: levelOf(c),
         name: c.name,
         hp: hpOf(c),
+        armourBroken: c.armourBroken,
         team: 'A',
         tx: at[0],
         ty: at[1],
@@ -1394,6 +1417,7 @@
       if (!u.tag || !u.tag.startsWith('sq:')) continue;
       const c = s.squad.find(x => x.id === u.tag.slice(3));
       if (!c) continue;
+      if (u.armourBroken) c.armourBroken = true;
       if (u.out && res.aborted !== 'withdraw') {
         if (Math.random() < DIE_CHANCE) {
           s.squad = s.squad.filter(x => x !== c);
@@ -1409,6 +1433,7 @@
     const won = res.won && !res.aborted;
     // a night in camp: everyone heals; the badly wounded who sat this one out are fit again
     const night = () => {
+      s.mends = MENDS;
       for (const c of s.squad) {
         const sat = !res.units.some(u => u.tag === 'sq:' + c.id);
         if (c.status === 'wounded' && sat) c.status = 'ok';

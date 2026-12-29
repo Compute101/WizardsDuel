@@ -248,3 +248,10 @@ _a licensed dealer's shelf: limited stock, all back at dawn every few days (docs
 - ↳ {when} `the-day-after-tomorrow` the day after tomorrow
 - ↳ {when} `in-days` in {n} days
 - ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.
+
+## mendArmour
+
+_a smith (Torvi in Hollowmere, Airkead Innal at Anvilmoot) mends the armour that broke on someone in your party_
+
+- ▸ `mend` 🔨 Mend {who}’s {suit} ({price})
+- ✦ `done` A few minutes’ hammering, and {who}’s armour is sound again.

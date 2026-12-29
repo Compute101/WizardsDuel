@@ -369,6 +369,40 @@
     const mx = guardMax(a);
     a.guards = left.every(h => h >= mx) ? null : left.slice();
   }
+  // Armour (docs/armour-design.md): a fighter in your party whose armour broke in a fight fights without it till a
+  // smith mends it (`armourBroken` on their party entry). Pennies, by what it is.
+  const MEND_ARMOUR = { leather: 6, mail: 18, brigandine: 30, halfplate: 48, plate: 72 };
+  const armourOfAlly = a => (!a.wizard && (fighters[bodyKey(a)] || {}).armour) || null;
+  const suitOf = a => window.armourInfo && window.armourInfo(armourOfAlly(a));
+  function settleArmour(a, broke) {
+    if (!broke || a.armourBroken || !suitOf(a)) return;
+    a.armourBroken = true;
+    toast(a.name + '’s armour is broken. A smith could mend it.');
+  }
+  // the smith's choices: one for each broken suit in the party
+  function mendChoices() {
+    if (isKid()) return [];
+    return allies
+      .filter(a => a.armourBroken && suitOf(a))
+      .map(a => {
+        const cost = MEND_ARMOUR[armourOfAlly(a).kind];
+        return {
+          label: dlg('mendArmour.mend', {
+            who: a.name,
+            suit: suitOf(a).name.toLowerCase(),
+            price: Money.say(cost)
+          }),
+          disabled: purse < cost,
+          fn: () => {
+            purse -= cost;
+            a.armourBroken = false;
+            renderSpill();
+            save();
+            toast(dlg('mendArmour.done', { who: a.name }));
+          }
+        };
+      });
+  }
   // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal HP
   // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
   // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
@@ -3265,6 +3299,7 @@
           name: x.name,
           hp: x.hp,
           guards: x.guards,
+          armourBroken: x.armourBroken,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3273,8 +3308,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp, info, allyGuards) =>
-          afterFight(a, won, low, key, fighting, allyHp, allyGuards)
+        onEnd: (won, low, allyHp, info, allyGuards, allyArmour) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour)
       });
     });
   }
@@ -3586,6 +3621,7 @@
       if (!al) return;
       fought.push(al);
       settleGuards(al, u.guards);
+      if (!u.out) settleArmour(al, u.armourBroken);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -3614,6 +3650,7 @@
         name: al.name,
         hp: al.hp,
         guards: al.guards,
+        armourBroken: al.armourBroken,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -3910,7 +3947,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp, allyGuards) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -3930,6 +3967,7 @@
       const al = fighting[i];
       if (!al) return;
       settleGuards(al, (allyGuards || [])[i]);
+      if (hp > 0) settleArmour(al, (allyArmour || [])[i]);
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -5021,7 +5059,12 @@
       renderHp();
       save();
     },
-    mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
+    // a night in camp: your Wounded companions are on their feet again, their armour beaten back into shape
+    mendParty: () => {
+      mendWounded();
+      allies.concat(waiting).forEach(a => (a.armourBroken = false));
+    },
+    mendChoices: () => mendChoices(), // a smith's: broken armour in your party
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
     spillOf: e => spill[e] || 0,
     takeSpillOf: (e, n) => {
@@ -5518,6 +5561,8 @@
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
   // in (the University's healers see to that); nothing is lost on a defeat
+  // nobody wears mail to a fist fight
+  const forFists = (foes, fists) => (fists ? foes.map(f => Object.assign({ bare: true }, f)) : foes);
   function spar({ foes, text, onWin, onLose, fists, allies: al }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
@@ -5537,7 +5582,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: maxHp(key),
         allies: al || [],
         text,
@@ -5641,7 +5686,8 @@
     return { src: null, at };
   }
   function storyField(o) {
-    const { foes, allies: al = [], text, fists, title } = o;
+    const { allies: al = [], text, fists, title } = o,
+      foes = forFists(o.foes, fists);
     const me = tileOf(wiz.x, wiz.y),
       hero = fieldHero(me.tx, me.ty);
     if (fists) hero.fists = true;
@@ -5724,7 +5770,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: hpOf(key),
         allies: al || [],
         text,
@@ -5866,6 +5912,7 @@
           // a practice bout: everyone in at full strength, guards too, and nothing carries out
           delete u.hp;
           delete u.guards;
+          delete u.armourBroken;
         }
         units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
       });
@@ -5997,7 +6044,7 @@
     fightAway({
       map: BATTLE_MAPS[o.arena],
       wizKey: key,
-      foes: o.foes,
+      foes: forFists(o.foes, o.fists),
       allies: o.allies || [],
       hp: hpOf(key),
       fists: o.fists || tired(),
@@ -6973,6 +7020,11 @@
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
+      const suit = suitOf(al);
+      if (suit)
+        chips += al.armourBroken
+          ? `<span class="iv-chip warn">${suit.name} broken: take it to a smith</span>`
+          : `<span class="iv-chip" title="Off every blow. Magic and a Grapple ignore it">${suit.name} −${suit.soak}</span>`;
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],

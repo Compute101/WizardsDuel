@@ -7175,3 +7175,8 @@ body.fb-on #puzzle-screen.active {
   font-size: 15px;
   color: #efe6d0;
 }
+#explore-screen .fl-mend {
+  align-self: flex-start;
+  padding: 3px 8px;
+  font-size: 11px;
+}

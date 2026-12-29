@@ -188,6 +188,7 @@ function newState() {
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
     addStartingGear(st.who);
+    addStartingArmour(st.who);
     if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
     if (st.manaDraughts) {
       gs[st.who].manaDraughts = st.manaDraughts; // Explore: mana draughts on their belt
@@ -7697,6 +7698,106 @@ const FIGHTER_TRAITS = {
 //   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
 //   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
 //   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
+// ── ARMOUR (docs/armour-design.md) ─────────────────────────────────────────────────
+// What a fighter wears (fighters.json `armour: {kind, quality}`): it takes `soak` off EVERY blow, for as long as
+// it holds, but at least ARMOUR_MIN always gets through. Magic ignores it, and so do a Grapple and anything
+// already in the wound (bleeding, poison). A skin (Steelhide) soaks what the armour lets through, so they stack.
+// Each blow it takes may break it (by its quality): then it does nothing till a smith mends it. A weapon's
+// `pierce` (fighters.json `phys.pierce`) goes through that much of it: a mace or a bodkin arrow, not a sword.
+// Nobody casts in armour: a wizard in it has the Actions alone, unless they (`castsInArmour`) or the armour
+// (`caster`) are something very special. Nobody is, yet. Leather is the rogues' armour, for abilities to come.
+const ARMOUR = {
+  leather: { name: 'Leather', soak: 1 },
+  mail: { name: 'Mail', soak: 2 },
+  brigandine: { name: 'Brigandine', soak: 3 },
+  halfplate: { name: 'Half Plate', soak: 4 },
+  plate: { name: 'Plate', soak: 5 }
+};
+// the chance that a blow it takes breaks it
+const ARMOUR_QUALITY = {
+  shoddy: { name: 'Shoddy', breaks: 0.08 },
+  common: { name: '', breaks: 0.04 },
+  fine: { name: 'Fine', breaks: 0.02 },
+  master: { name: 'Masterwork', breaks: 0.01 }
+};
+// Maces, war-hammers and mattocks are unwieldy (the user's rule, so they aren't simply better than a sword):
+// `phys.unwieldy` is the chance that an Attack with one swings wide. At 15% and pierce 2 a hammer is worse than a
+// sword on bare skin, level with it on leather and better from mail up.
+function swingsWide(who) {
+  const m = physOf(who).unwieldy;
+  return !!m && _rng() < m;
+}
+const ARMOUR_MIN = 1;
+const ARMOUR_LOOK = { icon: '⛓️', col: '#c4ccd8' };
+// {name, soak, breaks} of an `armour` entry, or null
+function armourInfo(a) {
+  const k = a && ARMOUR[a.kind];
+  if (!k) return null;
+  const q = ARMOUR_QUALITY[a.quality] || ARMOUR_QUALITY.common;
+  return { name: (q.name ? q.name + ' ' : '') + k.name, soak: k.soak, breaks: q.breaks };
+}
+window.armourInfo = armourInfo;
+// Worn from the start as a `gear` effect, like warded plate: no dispel strips it. cfg.armourBroken (Explore: it
+// broke in an earlier fight) starts it broken.
+function addStartingArmour(who) {
+  const st = gs[who],
+    cfg = st.cfg,
+    a = cfg && armourInfo(cfg.armour);
+  if (!a) return;
+  if (!cfg.fighter && !cfg.castsInArmour && !cfg.armour.caster)
+    st.cfg = Object.assign({}, cfg, { known: FISTS_KNOWN, spells: [] }); // too stiff to cast in
+  const broken = !!cfg.armourBroken;
+  st.effects.push({
+    id: 'armour',
+    type: 'armour',
+    kind: 'gear',
+    suit: a.name,
+    name: (broken ? 'Broken ' : '') + a.name,
+    icon: ARMOUR_LOOK.icon,
+    soak: a.soak,
+    breaks: a.breaks,
+    broken,
+    rounds: null,
+    from: who
+  });
+}
+function armourOn(st) {
+  return effectsOf(st, 'armour').find(e => !e.broken) || null;
+}
+// did their armour break (Explore keeps it broken till a smith mends it)?
+function armourBrokeFor(who) {
+  return effectsOf(gs[who], 'armour').some(e => e.broken);
+}
+// what `by`'s weapon leaves of this seat's armour
+function armourAgainst(tgt, by) {
+  const a = armourOn(gs[tgt]);
+  return a ? Math.max(0, a.soak - ((by && physOf(by).pierce) || 0)) : 0;
+}
+// a blow of `dmg` meets the armour: what gets through, and perhaps it breaks
+function armourTakes(tgt, dmg) {
+  const a = armourOn(gs[tgt]);
+  if (!a || dmg <= 0) return dmg;
+  const took = Math.min(armourAgainst(tgt, dmgSource), Math.max(0, dmg - ARMOUR_MIN)),
+    x = seatX(tgt);
+  if (took > 0) addFloat(x, bH * 0.27, ARMOUR_LOOK.icon + ' −' + took + ' ' + a.suit, ARMOUR_LOOK.col, 11);
+  if (_rng() < a.breaks) {
+    a.broken = true;
+    a.name = 'Broken ' + a.suit;
+    addFloat(x, bH * 0.18, '💥 ' + a.suit + ' breaks!', '#ffb070', 14);
+    spawnParts(x, wizMidY(tgt), ARMOUR_LOOK.col, 14);
+  }
+  return dmg - took;
+}
+// Would a Grapple hurt this foe more than an Attack? (It goes under armour, but not through a Long Reach, and
+// an archer keeps out of its way.)
+function grappleBeatsArmour(who, tgt) {
+  if (traitOf(who) === 'ranged' || ['ranged', 'reach'].includes(traitOf(tgt))) return false;
+  const soak = armourAgainst(tgt, who);
+  if (!soak) return false;
+  const atk = physOf(who).atk,
+    grip = traitOf(who) === 'brute' ? atk : Math.round(atk * ACT_RULES.grappleOther);
+  return grip > Math.max(ARMOUR_MIN, atk - soak);
+}
 const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
 // A belt (Explore: you and each companion carry up to four draughts, docs/potions-design.md "Carrying"):
 // the same drink as Hallowmark's potions, a Guard and a drink as the round's pick ({act:'guard', potion:true}),
@@ -8270,7 +8371,7 @@ function startExploreBattle({
     foes = foes.map(f =>
       f.wizard
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
-        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
+        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP, bare: true })
     );
   const seats = exploreSeats({
       wizKey,
@@ -8335,6 +8436,12 @@ function ledCast(who, tier, commit, whole, info) {
 function exploreFighterCfg(f) {
   const cfg = fighterCfg(f.key, f.level || 0);
   if (f.name) cfg.name = f.name.toUpperCase();
+  // `bare`: out of armour and with no weapon worth the name (a brawl with fists, a little explorer's fight)
+  if (f.bare) {
+    delete cfg.armour;
+    cfg.phys = { atk: cfg.phys.atk };
+  }
+  if (f.armourBroken) cfg.armourBroken = true; // it broke in an earlier fight, and no smith has seen it
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
   if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
@@ -8577,6 +8684,7 @@ const AI_FIGHTERS = {
   attack: 0.72,
   guardRead: 0.5,
   guardFocus: 0.35,
+  grappleArmour: 0.6, // how often an Attack that armour would mostly stop becomes a Grapple
   grappleRead: 0.5,
   grapple: 0.08,
   guard: 0.08
@@ -8607,6 +8715,7 @@ function fighterAIChoose(who) {
     grapple = tr === 'ranged' ? 0 : A.grapple;
   }
   const r = _rng() * (A.attack + guard + grapple);
+  if (r < A.attack && smart && grappleBeatsArmour(who, tgt) && _rng() < A.grappleArmour) return act('dispel');
   return r < A.attack ? act('damage') : r < A.attack + guard ? act('protect') : act('dispel');
 }
 // ── Pattern fighters (Explore's Boxing Club, js/explore_year.js): a fighter with `pattern` plays it, so a
@@ -8771,6 +8880,11 @@ function executeAtMinion(who, action, m, sp, cb) {
   if (!action.act) gs[who].lastElem = p.elem;
   anim(who, 'cast', 600);
   const land = () => {
+    if (action.act === 'attack' && swingsWide(who)) {
+      addFloat(pos.x, bH * 0.3, '💨 Swings wide!', '#c8c0b0', 14);
+      combatTimeout(cb, 600);
+      return;
+    }
     hitMinion(
       who,
       owner,
@@ -10406,7 +10520,7 @@ function executeAction(who, action, cb) {
         full ? '#ffd75a' : '#e8dcc0',
         14
       );
-      elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical');
+      elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical', true);
       spawnParts(seatX(tgt), wizMidY(tgt), '#c8a070', 8);
     });
     combatTimeout(cb, 1000);
@@ -11520,7 +11634,8 @@ function dropLayer(st, li, x, unravel) {
   );
   (unravel ? VFX.wardUnravelled : VFX.wardShatter)(x, el.col);
 }
-function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kind) {
+// underArmour: it gets under armour (a Grapple, a tick already in the wound), though not through a skin
+function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kind, underArmour) {
   const ts = gs[tgt],
     tx = seatX(tgt);
   kind = kind || 'magic';
@@ -11532,7 +11647,7 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
       addFloat(tx, bH * 0.2, '💨 Gusts over the screen', '#c8f4ec', 11);
     }
   } else dmg = soakMinions(tgt, dmg, kind);
-  if (kind === 'physical') dmg = soakSkin(tgt, dmg);
+  if (kind === 'physical') dmg = soakSkin(tgt, underArmour ? dmg : armourTakes(tgt, dmg));
   if (blast && hasWardOfKind(ts, kind) && dmg > 0) {
     around = Math.min(blast, dmg);
     dmg -= around;
@@ -11731,6 +11846,8 @@ function strikeResolve(who, tgt, o, b) {
   // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
   const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
   if (sb) return { tgt, miss: 'guard', by: sb };
+  // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
+  if (o.melee && swingsWide(who)) return { tgt, miss: 'wide' };
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
     dmg *= FIGHTER_TRAITS.shieldwall.magicTake;
@@ -11797,6 +11914,11 @@ function strikeMiss(who, r, o) {
         dmgSource = who;
       });
     }
+    anim(who, 'cast', 600);
+    return;
+  }
+  if (r.miss === 'wide') {
+    addFloat(tx, bH * 0.28, '💨 Swings wide!', '#c8c0b0', 14);
     anim(who, 'cast', 600);
     return;
   }
@@ -12068,7 +12190,8 @@ function elemTickEffects(who) {
         null,
         false,
         0,
-        e.dmgKind || 'magic'
+        e.dmgKind || 'magic',
+        true
       ); // ticks are magic unless the effect says (Vine Whip's vines are physical)
     const tick = TICK_VFX[e.id] || TICK_VFX[e.elem];
     if (tick) tick(x, wizMidY(x));
@@ -12682,6 +12805,7 @@ function aiPhysAction(who, cat, tgt, smart) {
     let p = AI_ACTIONS.attackBase;
     if (hasWard(opp) && !skinOn(opp)) p += AI_ACTIONS.attackOpen; // a ward doesn't stop blows
     if (skinOn(opp)) p *= 0.5;
+    p *= 1 - Math.min(0.9, armourAgainst(tgt, who) / physOf(who).atk); // armour turns most of a wizard's blow
     if (last.act === 'guard') p *= 0.3;
     if (last.act === 'grapple') p += 0.2;
     if (!smart) p *= 0.6;
@@ -13580,6 +13704,9 @@ function showMultiEnd(team) {
         ? Math.max(0, gs[w].lowHp != null ? Math.min(gs[w].hp, gs[w].lowHp) : gs[w].hp)
         : 0;
     });
+    exploreFight.allyArmour = [...Array(exploreFight.allies)].map(
+      (_, i) => !!gs['p' + (i + 2)] && armourBrokeFor('p' + (i + 2))
+    );
     exploreFight.allyGuards = [...Array(exploreFight.allies)].map((_, i) =>
       gs['p' + (i + 2)] ? guardsLeft('p' + (i + 2)) : null
     );
@@ -20708,7 +20835,8 @@ window.addEventListener('DOMContentLoaded', () => {
       gameEnded = false;
       endMultiMode();
       showScreen('title-screen');
-      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || []);
+      if (f.onEnd)
+        f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || [], f.allyArmour || []);
       return;
     }
     if (multiMode) {
