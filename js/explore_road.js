@@ -40,6 +40,7 @@
     runFleet: 0.6, // on foot with the Fleetfoot elixir in you
     runHours: 1, // a getaway costs an hour off the road
     lootBy: 4, // a beaten band of robbers carries 2..lootBy·danger shillings
+    venomRobbers: 0.4, // a band of highwaymen whose leader's knife is poisoned
     potion: 10, // a pedlar's one lesser draught, at a mark-up (only licensed dealers keep a shelf)
     shrineHeal: 0.15, // a wayside shrine: this much of your HP, for an hour's rest
     stormHours: 2,
@@ -100,13 +101,20 @@
     const f = [];
     if (kind === 'robbers') {
       const pool = danger >= 2 ? ['soldier', 'archer', 'halberdier'] : ['soldier', 'archer'];
+      const greased = Math.random() < ROAD.venomRobbers; // the highwayman's knife is greased with something
       for (let i = 0; i < n; i++)
-        f.push({ key: rnd(pool), level: i ? Math.max(0, lvl - 1) : lvl, name: i ? 'Footpad' : 'Highwayman' });
+        f.push(
+          Object.assign(
+            { key: rnd(pool), level: i ? Math.max(0, lvl - 1) : lvl, name: i ? 'Footpad' : 'Highwayman' },
+            !i && greased ? { venom: true } : {}
+          )
+        );
     } else if (kind === 'varg') {
       for (let i = 0; i < n; i++)
         f.push(i === 0 && danger >= 2 ? { key: 'varg_alpha', level: 0 } : { key: 'varg', level: 0 });
     } else if (kind === 'goblins') {
-      for (let i = 0; i < n + 1; i++) f.push({ key: 'goblin', level: Math.max(0, lvl - 1) });
+      // goblins' blades are always dirty: their blows can leave a poisoned wound (js/game.js POISON)
+      for (let i = 0; i < n + 1; i++) f.push({ key: 'goblin', level: Math.max(0, lvl - 1), venom: true });
     } else if (kind === 'wight') {
       f.push({ key: 'mine_wight', level: 0 });
       if (danger >= 3) f.push({ key: 'goblin', level: 0 }, { key: 'goblin', level: 0 });

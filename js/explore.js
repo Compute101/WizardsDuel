@@ -315,6 +315,7 @@
   function passAwake(min) {
     mendTick(min);
     elixirTick(min);
+    poisonTick(min);
     if (isKid()) {
       awake = 0;
       renderTired();
@@ -348,6 +349,7 @@
   }
   // what a night's sleep would bring you to (gain: a share of max HP, SLEEP_HEAL)
   function sleepTo(key, gain) {
+    if (key === wizKeys[wizIdx] && isPoisoned()) return hpOf(key); // a poisoned wound won't close
     return Math.min(maxHp(key), hpOf(key) + Math.ceil(maxHp(key) * gain));
   }
   // A companion's guards (Thessaly's Brask and Oddny) keep their wounds between fights, as everyone in the party
@@ -452,15 +454,20 @@
   // anyone in the party hurt (you, a companion, a guard): what the healers look at
   function partyHurt() {
     const key = wizKeys[wizIdx];
-    return hpOf(key) < maxHp(key) || allies.some(a => (a.hp != null && a.hp < allyMax(a)) || !!a.guards);
+    return (
+      hpOf(key) < maxHp(key) ||
+      isPoisoned() ||
+      allies.some(a => (a.hp != null && a.hp < allyMax(a)) || !!a.guards || !!a.poison)
+    );
   }
   // sleep: mend gain (a share of max HP; your allies too); returns the time you wake
   function sleep(gain) {
     const key = wizKeys[wizIdx];
     if (gain == null) gain = SLEEP_HEAL.bed;
-    vit[key] = sleepTo(key, gain);
+    if (!isPoisoned()) vit[key] = sleepTo(key, gain);
+    else toast(dlg('poison.it-wont-close'));
     allies.forEach(a => {
-      if (a.hp == null) return;
+      if (a.hp == null || a.poison) return;
       const mx = allyMax(a);
       a.hp = Math.min(mx, a.hp + Math.ceil(mx * gain));
       if (a.hp >= mx) a.hp = null;
@@ -473,6 +480,7 @@
     if (wake < 7 * 60) mins += 7 * 60 - wake;
     mendTick(mins);
     elixirTick(mins);
+    poisonTick(mins);
     fwd(mins);
     checkStudies();
     awake = 0;
@@ -515,6 +523,42 @@
   let primed = [],
     elixirFx = {};
   let stock = {}; // licensed dealers' shelves (saved): dealer → {day, left: {item: n}}
+  // A poisoned wound (docs/potions-design.md, "Poisons"): a venomous blade's bleed (js/game.js POISON) leaves it
+  // after the fight. It stops a night's sleep mending you and drains POISONED.drain of max HP an hour, awake or
+  // asleep, never below 1 HP, until an antidote, a Greater Remedy or a healer cures it. Yours in `poisoned`
+  // (wizard key → {acc}), a companion's as `a.poison` on their party entry. A little explorer is never poisoned.
+  const POISONED = { drain: 0.02 };
+  let poisoned = {};
+  const isPoisoned = a => (a ? !!a.poison : !!poisoned[wizKeys[wizIdx]]);
+  function poisonTick(min) {
+    if (!(min > 0) || !chars) return;
+    const drain = (p, mx) => {
+      p.acc = (p.acc || 0) + (min / 60) * POISONED.drain * mx;
+      const n = Math.floor(p.acc);
+      p.acc -= n;
+      return n;
+    };
+    Object.keys(poisoned).forEach(key => {
+      if (!maxHp(key)) return;
+      const n = drain(poisoned[key], maxHp(key));
+      if (n > 0) vit[key] = Math.max(1, hpOf(key) - n);
+    });
+    allies.concat(waiting).forEach(a => {
+      if (!a.poison) return;
+      const mx = allyMax(a),
+        n = drain(a.poison, mx);
+      if (n > 0) a.hp = Math.max(1, (a.hp == null ? mx : a.hp) - n);
+    });
+  }
+  // cure: you (null) or a companion; all: everyone (a healer)
+  function curePoison(a) {
+    if (a) delete a.poison;
+    else delete poisoned[wizKeys[wizIdx]];
+  }
+  function cureAllPoison() {
+    poisoned = {};
+    allies.concat(waiting).forEach(a => delete a.poison);
+  }
   const fxOn = k => elixirFx[k] > 0;
   function elixirTick(min) {
     Object.keys(elixirFx).forEach(k => {
@@ -571,9 +615,9 @@
   function elixirChips() {
     let h = '';
     primed.forEach(k => {
-      const id = Object.keys(ELIXIRS).find(i => ELIXIRS[i].fx === k);
+      const id = Object.keys(ITEMS).find(i => ITEMS[i].elixir && ITEMS[i].fx === k);
       if (id)
-        h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ELIXIRS[id].name}: next fight</span>`;
+        h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ITEMS[id].name}: next fight</span>`;
     });
     const NAMES = { wake: 'Wakefulness', fleet: 'Fleetfoot', shade: 'Shade Elixir' };
     Object.keys(elixirFx).forEach(k => {
@@ -4509,7 +4553,48 @@
     css: 'filter:drop-shadow(0 0 4px #9fd8ff) saturate(1.4)',
     mend: 0.7,
     hours: 8,
-    text: remedyText(0.7, 8, ' Never sold on a shelf.')
+    cures: true, // and draws a poisoned wound clean
+    text: remedyText(0.7, 8, ' It cures a poisoned wound too. Never sold on a shelf.')
+  };
+  // poisons and their cure (docs/potions-design.md, "Poisons"): only Captain Crake on Gilden's quay sells
+  // poisons, no questions asked; antidotes are cheap, from a herbwife, an apothecary or Old Marda. Blade Venom
+  // is drunk like a fight elixir (fx 'venom', js/game.js POISON): your Attacks and Grapples bleed for the
+  // whole of your next fight. The vials go on your belt and are thrown in a fight. An antidote cures a
+  // poisoned wound (POISONED, below).
+  ITEMS.bladeVenom = {
+    name: 'Blade Venom',
+    piece: 'potionGreen',
+    css: 'filter:hue-rotate(-50deg) saturate(1.9) brightness(.8)',
+    elixir: true,
+    poison: true,
+    when: 'fight',
+    fx: 'venom',
+    text: 'Smear it on your knuckles and your staff before a fight: every Attack or Grapple of yours that lands leaves them bleeding (3 a round for 2 rounds). A dispel can strip it.'
+  };
+  ITEMS.vialWeak = {
+    name: 'Vial of Weakness',
+    piece: 'potionGreen',
+    css: 'filter:sepia(.6) hue-rotate(40deg) saturate(1.4)',
+    belt: true,
+    poison: true,
+    vial: 'weak',
+    text: 'Put it on your belt and throw it at a foe in a fight, as your turn: for 3 rounds their strikes and blows do a quarter less. A Cleanse or a dispel clears it.'
+  };
+  ITEMS.vialSap = {
+    name: 'Vial of Sleep-sap',
+    piece: 'potionBlue',
+    css: 'filter:hue-rotate(60deg) saturate(.7) brightness(1.2)',
+    belt: true,
+    poison: true,
+    vial: 'sap',
+    text: 'Put it on your belt and throw it at a foe in a fight, as your turn: half the time they nod off and lose their next pick. A Cleanse or a dispel clears it.'
+  };
+  ITEMS.antidote = {
+    name: 'Antidote',
+    piece: 'potionBlue',
+    css: 'filter:hue-rotate(-70deg) saturate(1.3) brightness(1.15)',
+    cure: true,
+    text: 'Cures a poisoned wound at once (yours or a companion’s). It mends nothing else.'
   };
   Object.keys(SPILL).forEach(e => {
     ITEMS['muddle_' + e] = {
@@ -4768,7 +4853,8 @@
     const b = beltOf(a),
       heals = b.filter(isDraught).map(id => ITEMS[id].heal);
     heals.sort((x, y) => y - x);
-    const mana = b.filter(id => id && ITEMS[id] && ITEMS[id].mana).length;
+    const mana = b.filter(id => id && ITEMS[id] && ITEMS[id].mana).length,
+      vials = b.filter(id => id && ITEMS[id] && ITEMS[id].vial).map(id => ITEMS[id].vial);
     return Object.assign(
       {
         belt: heals.length,
@@ -4788,8 +4874,29 @@
             }
           }
         : {},
+      vials.length
+        ? {
+            vials,
+            onVial: kind => {
+              const i = b.findIndex(id => id && ITEMS[id] && ITEMS[id].vial === kind);
+              if (i >= 0) b[i] = null;
+            }
+          }
+        : {},
+      isKid() ? {} : { onPoison: () => envenomed(a) },
       a ? {} : elixirSeat()
     );
+  }
+  // a venomous blade's bleed landed on you or a companion (js/game.js venomHit): the wound stays poisoned
+  function envenomed(a) {
+    if (a) {
+      if (!a.poison) a.poison = { acc: 0 };
+      return;
+    }
+    const key = wizKeys[wizIdx];
+    if (poisoned[key]) return;
+    poisoned[key] = { acc: 0 };
+    toast(dlg('poison.your-wound-is-poisoned'));
   }
   // the elixirs you drank before this fight (and a Shade Elixir still working): js/game.js applyElixirs puts
   // them on you when it starts, then onElixirs spends them (a spar never uses them: its seat doesn't carry)
@@ -4811,7 +4918,11 @@
     if (it.when === 'fight') {
       if (primed.includes(it.fx)) return toast(dlg('drinkElixir.you-already-have-in-you', { name: it.name }));
       primed.push(it.fx);
-      toast(dlg('drinkElixir.you-drink-the-it-sits', { name: it.name }));
+      toast(
+        it.fx === 'venom'
+          ? dlg('poison.you-smear-the-venom')
+          : dlg('drinkElixir.you-drink-the-it-sits', { name: it.name })
+      );
       return true;
     }
     if (id === 'wakefulness') {
@@ -4840,6 +4951,7 @@
   }
   function restFull() {
     const key = wizKeys[wizIdx];
+    cureAllPoison(); // a healer draws the poison too
     vit[key] = maxHp(key);
     allies.forEach(a => {
       a.hp = null;
@@ -4863,6 +4975,9 @@
   const DEALERS = {
     coyle: { every: 3, stock: { potionLesser: 3, potion: 2, remedyLesser: 2 } }, // Widow Coyle, Wrenford
     orme: { every: 4, stock: { potion: 2, remedy: 1 } }, // Master Orme, Hollowmere
+    crake: { every: 5, stock: { bladeVenom: 2, vialWeak: 2, vialSap: 1 } }, // Captain Crake, Gilden's quay: no questions
+    agathe: { every: 2, stock: { antidote: 3 } }, // Mother Agathe, Wrenford
+    marda: { every: 3, stock: { antidote: 2 } }, // Old Marda, the Gleaners' Rest
     quarle: {
       every: 2, // Ebenezer Quarle, Gilden: more of everything, dearer
       stock: {
@@ -4873,10 +4988,13 @@
         manaDraught: 1,
         frostTonic: 1,
         emberTonic: 1,
-        fleetfoot: 2
+        fleetfoot: 2,
+        antidote: 3
       }
     }
   };
+  // antidotes are cheap (pennies); poisons dear (Captain Crake, js/explore_gilden.js)
+  const ANTIDOTE_PRICE = { agathe: 9, quarle: Money.s(1), marda: Money.s(1) };
   // the shelf's day turns over at dawn (06:00), when the dealers restock
   const dawnDay = () => Math.floor((gameMin() - 360) / 1440);
   function shelfOf(id) {
@@ -6251,6 +6369,7 @@
         ];
       // the inns sell no potions: only licensed dealers do (docs/potions-design.md, "Buying")
       if (MAP.type === 'safehouse') {
+        ch.push(shelfChoice('marda', 'antidote', ANTIDOTE_PRICE.marda)); // no healing, but an antidote
         // Corvanthe sells no healing (the user's rule): Marda keeps hers for the ones they bring in
         rescues.forEach((rs, i) =>
           ch.push({
@@ -6795,6 +6914,42 @@
     }
     invSel = null;
   }
+  // an antidote: whoever you're looking at drinks it, and their poisoned wound is clean
+  function invCure() {
+    const id = itemAt(invSel),
+      al = invWho < 0 ? null : allies[invWho];
+    if (!id || !ITEMS[id].cure || !isPoisoned(al)) return;
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+    curePoison(al);
+    toast(
+      al
+        ? dlg('poison.they-drink-the-antidote', { who: String(al.name).split(' ')[0] })
+        : dlg('poison.you-drink-the-antidote')
+    );
+  }
+  // an antidote's buttons: for you, or (on the Backpack tab, all) any poisoned companion
+  function cureButtons(al, all) {
+    const btn = (w, label, ok) =>
+      `<button class="ex-btn" data-act="cure" data-w="${w}" type="button"${ok ? '' : ' disabled'}>${label}</button>`;
+    if (!all) {
+      const ok = isPoisoned(al);
+      return btn(
+        al ? allies.indexOf(al) : -1,
+        ok ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not poisoned',
+        ok
+      );
+    }
+    let h = btn(-1, isPoisoned() ? 'Drink it now' : 'You’re not poisoned', isPoisoned());
+    allies.forEach((a, i) => {
+      if (a.poison) h += btn(i, esc(String(a.name).split(' ')[0]) + ' drinks it', true);
+    });
+    return h;
+  }
   const elixirBtn = id =>
     isElixir(id) && ITEMS[id].when
       ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
@@ -6813,6 +6968,10 @@
             ' comes straight back up. Wasted.'
         );
       mending[key] = startMend(null, id, maxHp(key));
+      if (ITEMS[id].cures && isPoisoned()) {
+        curePoison(null);
+        toast(dlg('poison.the-greater-remedy-draws-it'));
+      }
       toast(
         'You drink the ' +
           nm +
@@ -6830,6 +6989,7 @@
             ' straight back up: the last one is still working. Wasted.'
         );
       al.mend = startMend(null, id, allyMax(al));
+      if (ITEMS[id].cures && al.poison) curePoison(al);
       toast(who + ' drinks the ' + nm + '. It will mend them over the next ' + ITEMS[id].hours + ' hours.');
     }
   }
@@ -6909,6 +7069,8 @@
       if (!mendDone(mending[key]))
         chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(mending[key])} HP over about ${mendHours(mending[key])} h</span>`;
       chips += elixirChips();
+      if (isPoisoned())
+        chips += `<span class="iv-chip poison" title="A venomous blade's wound: it won't close while you sleep, and it drains you hour by hour. An antidote, a Greater Remedy or a healer cures it.">☠ Poisoned</span>`;
       if (awake >= AWAKE.warn)
         chips += `<span class="iv-chip warn">${awake >= AWAKE.drain ? 'Exhausted' : awake >= AWAKE.tired ? 'Too tired to cast' : 'Weary'}</span>`;
       chips += dressBtn(-1, null, '');
@@ -6962,6 +7124,8 @@
       }
       if (!mendDone(al.mend))
         chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(al.mend)} HP over about ${mendHours(al.mend)} h</span>`;
+      if (al.poison)
+        chips += `<span class="iv-chip poison" title="A poisoned wound: an antidote cures it">☠ Poisoned</span>`;
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
       if (growsByLessons(al))
         chips += readyToLearn(al)
@@ -7019,6 +7183,7 @@
         (isDraught(id)
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
+        (it.cure ? cureButtons(al, false) : '') +
         (al ? '' : elixirBtn(id)) +
         (invSel.where === 'belt'
           ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
@@ -7076,6 +7241,7 @@
           ? `<button class="ex-btn" data-act="drink" data-w="-1" type="button"${hpOf(key) < maxHp(key) ? '' : ' disabled'}>${hpOf(key) < maxHp(key) ? 'Drink it now' : 'Not hurt'}</button>`
           : '') +
         (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
+        (it.cure && !invGive ? cureButtons(null, true) : '') +
         (invGive ? '' : elixirBtn(id)) +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
@@ -7149,6 +7315,11 @@
         invDrink();
         renderHp();
         renderSpill();
+        save();
+      } else if (a === 'cure') {
+        if (t.dataset.w) invWho = +t.dataset.w;
+        invCure();
+        renderHp();
         save();
       } else if (a === 'elixir') {
         invElixir();
@@ -7739,6 +7910,7 @@
           mending,
           primed,
           elixirFx,
+          poisoned,
           purse,
           money: 1, // purse counts pennies (older saves counted 'gold', each now a shilling)
           pack,
@@ -7804,6 +7976,7 @@
     mending = s.mending || {};
     primed = Array.isArray(s.primed) ? s.primed : [];
     elixirFx = s.elixirFx || {};
+    poisoned = s.poisoned || {};
     awake = s.awake != null ? s.awake : clock >= 7 * 60 ? clock - 7 * 60 : clock + 17 * 60;
     drainAcc = 0;
     roadAt = s.road || null;
@@ -11795,6 +11968,10 @@
     _addItem: (id, n) => addItem(id, n),
     _drinkElixir: id => drinkElixir(id),
     _elixirs: () => ({ primed: primed.slice(), fx: Object.assign({}, elixirFx) }),
+    _poison: () => envenomed(null),
+    _openBag: tab => openBag(tab),
+    _setBelt: list => list.forEach((id, i) => (belt[i] = id)),
+    _poisoned: () => ({ you: JSON.parse(JSON.stringify(poisoned)), allies: allies.map(a => !!a.poison) }),
     _addAlly: a => folkApi.addAlly(a),
     _waiting: () => waiting,
     _comps: () =>

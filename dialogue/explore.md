@@ -248,3 +248,14 @@ _a licensed dealer's shelf: limited stock, all back at dawn every few days (docs
 - ↳ {when} `the-day-after-tomorrow` the day after tomorrow
 - ↳ {when} `in-days` in {n} days
 - ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.
+
+## poison
+
+_poisons and a poisoned wound (docs/potions-design.md, "Poisons")_
+
+- ✦ `your-wound-is-poisoned` The blade was dirty: your wound burns and blackens at the edges. It's poisoned, and it won't close till you find an antidote.
+- ✦ `it-wont-close` The poisoned wound won't close while you sleep. You need an antidote, a Greater Remedy or a healer.
+- ✦ `you-smear-the-venom` You smear the Blade Venom on your knuckles and the foot of your staff. It will be on them when your next fight starts.
+- ✦ `you-drink-the-antidote` You drink the antidote. It tastes of iron and bitter leaves, and the burning in your wound goes out.
+- ✦ `they-drink-the-antidote` {who} drinks the antidote and pulls a face. The angry colour drains from the wound.
+- ✦ `the-greater-remedy-draws-it` The Greater Remedy draws the poison out of your wound.
