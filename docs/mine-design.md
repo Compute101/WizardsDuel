@@ -927,15 +927,17 @@ and a new Delve opened with a wall of text. Now the screen shows only what's nee
 ## Trial: painted graphics
 
 ☰ → **Graphics: painted (trial)** swaps the canvas drawing for the walkable Delve's art (off by default; the
-user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 2, 3, 24, 42, 44, 52 and 53
+user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 44, 52, 53, 56 and 57
 and is asked first for each thing `js/mine.js` draws (`Art()`): floors (washed with the layer's stone), rock
 faces by layer (lighter soft, darker hard), worked and engraved walls, pillars, doors, stairs, furniture,
-wells, drains, mushrooms and some loose goods. Dwarves are the user's crew art, a man and a woman of
+wells, drains, crops, props, flood water, magma, ore veins and every loose good. Dwarves are the user's crew art, a man and a woman of
 each trade (`sprites/mine/crew/`, cut by `tools/cut_mine_crew.py`), on a ring of the trade's colour (soldiers and the drafted are the `warrior` figures, a man and a woman in armour), Durin and the elementals their
-battle sprites. Anything it has no picture for, and everything until it has loaded, keeps the canvas drawing:
-barley, blocks, ores and metals, meals, buckets, water, magma, props, marks. Pieces are scaled once per size
-and stamped (`stamp`); the terrain cache runs to `ART_CAP` device px a tile. Still wanted (`docs/art-prompts.md`,
-1s): loose goods, barley, a timber prop, water, magma, ore veins.
+battle sprites. Until its pictures have loaded, everything keeps the
+canvas drawing; marks and the pockets' shimmer always do. Pieces are scaled once per size and stamped (`stamp`); the
+terrain cache runs to `ART_CAP` device px a tile. The goods (sheet 56, `dvItem<Kind>`, named after the engine's item
+kinds) and the diggings (sheet 57) are the user's. Squares of ground, water and magma are turned over on every other
+tile (`ground`), so their edges always meet; the floors are calmed by the cutter (`CALM`), as the rough one was painted
+as boldly as the rock and dug ground didn't read as ground. Magma breathes between its two pictures.
 
 **Every dwarf their own hair and skin** (`js/crew_looks.js`, `CrewLooks`; the user wanted brown dwarves too, and
 no more twins): one of six skins (pale, fair, olive, tan, brown, deep) and seven hair colours, drawn from the

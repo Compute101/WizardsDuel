@@ -1442,8 +1442,8 @@
       piece,
       what: 'the Delve’s ' + what,
       file: 'sprites/ruins/tileset' + what.slice(6, 8) + '_source.png (cut as piece `' + piece + '`)',
-      standIn: 'drawn in code, or a borrowed Explore piece (ITEM in js/mine_art.js)',
-      usedBy: 'js/mine_art.js (to be joined up when the sheet arrives)'
+      standIn: 'nothing: the art is in',
+      usedBy: 'js/mine_art.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

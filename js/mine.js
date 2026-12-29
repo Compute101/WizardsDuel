@@ -2364,7 +2364,6 @@
   const Art = () => (window.MineArt && MineArt.on() ? MineArt : null);
   const artEnv = {
     isFloor: (x, y) => M.inB(x, y) && (S.tiles[M.idx(x, y)].k === 'f' || S.tiles[M.idx(x, y)].p),
-    oreCol: o => M.ORES[o].col,
     z: 0
   };
   // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
@@ -2527,9 +2526,9 @@
     if (t.k === 'r' && t.pk && !t.p) drawPocket(c, t, X, Y, s, x, y);
     if (t.k === 'f') {
       if (t.dn && !(A && A.drain(c, X, Y, s))) drawDrain(c, X, Y, s);
-      if (t.wa >= 0.05) drawWater(c, t, X, Y, s, x, y);
-      if (t.lv) drawLava(c, t, X, Y, s, x, y);
-      if (t.pr > S.t) drawProp(c, t, X, Y, s);
+      if (t.wa >= 0.05 && !(A && A.water(c, t, X, Y, s, x, y))) drawWater(c, t, X, Y, s, x, y);
+      if (t.lv && !(A && A.magma(c, X, Y, s, x, y))) drawLava(c, t, X, Y, s, x, y);
+      if (t.pr > S.t && !(A && A.prop(c, t, X, Y, s))) drawProp(c, t, X, Y, s);
     }
   }
 

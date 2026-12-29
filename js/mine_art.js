@@ -1,11 +1,11 @@
 // The Stoneheart Delve in painted sprites (a trial; ☰ → Graphics in js/mine.js, saved as wd-mine-art): the
-// walkable Delve's own pieces (sheets 52 and 53, js/delve_map.js), Explore's floors and loose goods, the crew's
-// own figures (sprites/mine/crew/), Durin's battle sprite and the elementals'.
+// walkable Delve's own pieces (sheets 52 and 53, js/delve_map.js), its loose goods (sheet 56) and diggings (sheet
+// 57), the crew's own figures (sprites/mine/crew/), Durin's battle sprite and the elementals'.
 // js/mine.js asks for each thing in turn (MineArt.on() first) and draws its own canvas version of anything
 // this returns false for: what has no art, and everything until the pictures have arrived.
 window.MineArt = (function () {
   'use strict';
-  const SHEETS = ['ruins', 'ruins2', 'ruins3', 'ruins24', 'ruins42', 'ruins44', 'ruins52', 'ruins53'];
+  const SHEETS = ['ruins', 'ruins44', 'ruins52', 'ruins53', 'ruins56', 'ruins57'];
   const KEY = 'wd-mine-art';
   const rects = {}, // piece → [x, y, w, h, image]
     imgs = {}; // whole pictures (Durin, the elementals, the crew): id → canvas or null while loading
@@ -62,7 +62,7 @@ window.MineArt = (function () {
     g.drawImage(src, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
     return cv;
   }
-  const EDGE = { amFloor: 9, tr_dirt_11_ash: 1, dvFaceGranite: 4, dvFaceBasalt: 4 };
+  const EDGE = { amFloor: 9, dvFaceGranite: 4, dvFaceBasalt: 4 };
   EDGE.dvFaceQuartz = EDGE.dvFaceHot = EDGE.dvFaceLiving = 4;
   const px = () => Math.min(2, window.devicePixelRatio || 1);
   function stamp(id, w, h) {
@@ -81,6 +81,17 @@ window.MineArt = (function () {
       stats.stamps++;
     }
     return cv;
+  }
+  // a square of ground, water or magma, turned over on every other tile so that its edges always meet their own
+  // reflection and no joins show
+  function ground(c, id, X, Y, s, x, y) {
+    const e = s + 0.5;
+    c.save();
+    c.translate(X + (x & 1 ? e : 0), Y + (y & 1 ? e : 0));
+    c.scale(x & 1 ? -1 : 1, y & 1 ? -1 : 1);
+    c.drawImage(stamp(id, s, s), 0, 0, e, e);
+    c.restore();
+    return true;
   }
   // a piece w wide, its foot in the middle at (cx, by)
   function put(c, id, cx, by, w, sy) {
@@ -103,9 +114,11 @@ window.MineArt = (function () {
   // o = {isFloor(x, y), z}: what's beside a tile, and which layer
   function floor(c, t, X, Y, s, x, y, o) {
     const e = s + 0.5;
-    c.drawImage(stamp(t.r && t.o !== 'soil' ? 'amFloor' : 'tr_dirt_11_ash', s, s), X, Y, e, e);
-    // soil is dark earth; else the floor takes a little of its layer's stone
-    const wash = t.o === 'soil' ? 'rgba(62,36,14,.62)' : WASH[o.z];
+    if (t.o === 'soil') ground(c, 'dvFloorSoil', X, Y, s, x, y);
+    else if (t.r) c.drawImage(stamp('amFloor', s, s), X, Y, e, e);
+    else ground(c, 'dvFloorRough', X, Y, s, x, y);
+    // the floor takes a little of its layer's stone
+    const wash = t.o !== 'soil' && WASH[o.z];
     if (wash) {
       c.fillStyle = wash;
       c.fillRect(X, Y, e, e);
@@ -126,45 +139,39 @@ window.MineArt = (function () {
     const e = s + 0.5,
       cx = X + s / 2;
     if (t.rb) {
-      c.drawImage(stamp('tr_dirt_11_ash', s, s), X, Y, e, e);
+      ground(c, 'dvFloorRough', X, Y, s, x, y);
       put(c, 'rubble3', cx, Y + s * 0.62, s * 0.95);
       put(c, 'rubble2', cx, Y + s * 0.98, s * 0.95);
       return true;
     }
     if (t.en) c.drawImage(stamp('dvWallEngraved', s, s), X, Y, e, e);
     else if (t.w) c.drawImage(stamp('dvWall', s, s), X, Y, e, e);
-    else {
+    else if (t.o === 'soil' || t.o === 'ob') {
+      const n = hash(x, y, 1) < 0.5 ? 1 : 2;
+      c.drawImage(stamp((t.o === 'soil' ? 'dvSoil' : 'dvObsidian') + n, s, s), X, Y, e, e);
+    } else {
       const n = 1 + Math.floor(hash(x, y, 1) * 5);
       c.drawImage(stamp('dvFace' + (STONES[o.z] || 'Granite') + n, s, s), X, Y, e, e);
-      // harder rock is darker; soil is brown earth
-      if (t.o === 'soil') c.fillStyle = 'rgba(110,68,28,.62)';
-      else c.fillStyle = ['', 'rgba(255,225,190,.14)', 'rgba(0,0,0,.12)', 'rgba(0,0,20,.42)'][t.h] || '';
-      if (t.o === 'soil' || t.h) c.fillRect(X, Y, e, e);
+      // harder rock is darker
+      c.fillStyle = ['', 'rgba(255,225,190,.14)', 'rgba(0,0,0,.12)', 'rgba(0,0,20,.42)'][t.h] || '';
+      if (t.h) c.fillRect(X, Y, e, e);
     }
-    if (t.o && t.o !== 'soil') ore(c, t, X, Y, s, x, y, o.oreCol(t.o));
+    if (ORE[t.o]) put(c, 'dvOre' + ORE[t.o], cx, Y + s * 0.92, s * 0.86);
     return true;
   }
-  // nuggets of the ore's colour, cut like gems so they read on the busy rock
-  function ore(c, t, X, Y, s, x, y, col) {
-    for (let k = 0; k < 5; k++) {
-      const a = X + (0.18 + hash(x, y, k + 10) * 0.64) * s,
-        b = Y + (0.18 + hash(x, y, k + 20) * 0.64) * s,
-        r = s * (0.08 + hash(x, y, k + 30) * 0.06);
-      c.beginPath();
-      c.moveTo(a, b - r);
-      c.lineTo(a + r, b);
-      c.lineTo(a + r * 0.3, b + r);
-      c.lineTo(a - r * 0.8, b + r * 0.5);
-      c.closePath();
-      c.fillStyle = col;
-      c.fill();
-      c.strokeStyle = 'rgba(0,0,0,.65)';
-      c.lineWidth = Math.max(0.7, s * 0.03);
-      c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.55)';
-      c.fillRect(a - r * 0.3, b - r * 0.4, r * 0.4, r * 0.4);
-    }
-  }
+  // the ore veins laid over the rock, by the engine's ore ids (soil and obsidian have rock faces of their own)
+  const ORE = {
+    cu: 'Copper',
+    sn: 'Tin',
+    c: 'Coal',
+    fe: 'Iron',
+    li: 'Limestone',
+    ag: 'Silver',
+    gm: 'Gems',
+    ga: 'Galestone',
+    au: 'Gold',
+    hs: 'Heartsilver'
+  };
   const pillar = (c, X, Y, s) => put(c, 'dvPillar', X + s / 2, Y + s * 0.97, s * 0.62);
   // one tile's share of the stair's picture, which covers its whole 3 × 3 well; (cx, cy) the well's middle
   function stair(c, dir, X, Y, s, cx, cy) {
@@ -241,28 +248,49 @@ window.MineArt = (function () {
     c.drawImage(glowCv[k], X + s / 2 - R, Y + s * 0.6 - R, R * 2, R * 2);
     c.restore();
   }
-  const well = (c, X, Y, s) => put(c, 'amWell', X + s / 2, Y + s * 0.98, s * 0.92);
-  const drain = (c, X, Y, s) => put(c, 'drainGrate', X + s / 2, Y + s * 0.88, s * 0.76);
-  function crop(c, t, X, Y, s, x, y) {
-    if (t.crop === 'barley') return false;
-    const ripe = t.g === 2,
-      tim = t.crop === 'timber',
-      id = tim ? 'dvTimbercap' : 'dvDeepcaps';
-    put(c, id, X + s * 0.5, Y + s * 0.9, s * (tim ? (ripe ? 0.8 : 0.4) : ripe ? 0.9 : 0.45));
+  const well = (c, X, Y, s) => put(c, 'dvWell', X + s / 2, Y + s * 0.98, s * 0.9);
+  const drain = (c, X, Y, s) => put(c, 'dvDrain', X + s / 2, Y + s * 0.9, s * 0.8);
+  const prop = (c, t, X, Y, s) => put(c, t.prw ? 'dvPropOld' : 'dvProp', X + s / 2, Y + s * 0.97, s * 0.88);
+  // flood water over the floor, clearer where it's shallow
+  function water(c, t, X, Y, s, x, y) {
+    c.save();
+    c.globalAlpha = 0.35 + 0.55 * Math.min(1, t.wa);
+    ground(c, 'dvWater', X, Y, s, x, y);
+    c.restore();
     return true;
   }
-  // loose goods with a picture of their own; the rest keep their coloured token
-  const ITEM = {
-    stone: ['rubble1', 3],
-    ale: ['barrel', 2.4],
-    barley: ['sacks', 3.4],
-    food: ['dvDeepcaps', 3.2],
-    capwood: ['logs', 2.8],
-    plank: ['planksPile', 3.2]
-  };
+  // magma breathes between its two pictures, every tile together so the crust still joins
+  function magma(c, X, Y, s, x, y) {
+    ground(c, 'dvMagma1', X, Y, s, x, y);
+    c.save();
+    c.globalAlpha = 0.5 + 0.5 * Math.sin(performance.now() / 900);
+    ground(c, 'dvMagma2', X, Y, s, x, y);
+    c.restore();
+    return true;
+  }
+  // a bed a tile across while it grows; ripe barley fills its bed, ripe caps stand on bare soil
+  const YOUNG = { barley: 'dvBarleyYoung', timber: 'dvTimbercapYoung' };
+  function crop(c, t, X, Y, s, x, y) {
+    const e = s + 0.5,
+      cx = X + s / 2;
+    if (t.g !== 2) c.drawImage(stamp(YOUNG[t.crop] || 'dvDeepcapsYoung', s, s), X, Y, e, e);
+    else if (t.crop === 'barley') put(c, 'dvBarley', cx, Y + e, s * 1.02);
+    else {
+      ground(c, 'dvFloorSoil', X, Y, s, x, y);
+      c.fillStyle = 'rgba(24,12,4,.5)'; // dark tilled earth, so the caps stand out
+      c.fillRect(X, Y, e, e);
+      if (t.crop === 'timber') put(c, 'dvTimbercap', cx, Y + s * 0.96, s * 0.76);
+      else put(c, 'dvDeepcaps', cx, Y + s * 0.88, s * 0.94);
+    }
+    return true;
+  }
+  // loose goods, each its own picture (dvItemStone, dvItemAle, …), as big as fits a square of 3.2 r
   function item(c, kind, x, y, r) {
-    const f = ITEM[kind];
-    return !!f && put(c, f[0], x, y + r * 1.2, r * f[1]);
+    const id = 'dvItem' + kind[0].toUpperCase() + kind.slice(1),
+      q = rects[id];
+    if (!q) return false;
+    const w = r * 3.2 * Math.min(1, q[2] / q[3]);
+    return put(c, id, x, y + (w * q[3]) / q[2] / 2, w);
   }
 
   // ── figures ──
@@ -401,6 +429,9 @@ window.MineArt = (function () {
     glow,
     well,
     drain,
+    prop,
+    water,
+    magma,
     crop,
     item,
     dwarf,

@@ -1526,3 +1526,91 @@ the references, both the same height. Hard pixel edges, no glow halo around the 
 background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
 figures. Landscape image, each figure about 768 pixels tall.
 ```
+
+## Done in December 2026: the Stoneheart Delve's goods and diggings
+
+In the game as `ruins56` (pieces `dvItem*`) and `ruins57` (crops, prop, well, drain, soil, obsidian, floors, water,
+magma, `dvOre*`), cut by `python3 tools/cut_ruins_tileset.py --sheet 56` / `57`, in the Delve's painted graphics.
+
+**Sheet 56, the Delve's goods** · Attach `sprites/ruins/tileset13_source.png` and `sprites/ruins/tileset53_source.png` as style references · Save as `sprites/ruins/tileset56_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style and palette as the attached sheets.
+The goods and tools of a dwarf mine, lying loose on the ground. Every piece is about 140 × 140 px, whatever
+its real size, because they are shown very small as icons: one simple bold shape each, strong colour,
+a crisp dark outline, and no two alike. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no numbers, no
+grid lines, no dividers, no text, no people, no shadows touching other pieces. Lay the pieces out in
+rows, in this order. The 29 pieces:
+(1) a neat stack of three square-cut pale stone blocks;
+(2) a heap of rough grey broken stone;
+(3) a heap of copper ore, dull orange metal with blue-green crust;
+(4) a heap of tin ore, silvery grey lumps;
+(5) a heap of shiny black coal;
+(6) a heap of iron ore, rust-red lumps;
+(7) a heap of chalky cream-white limestone;
+(8) a heap of silver ore, dark rock with bright white metal threads;
+(9) a small heap of uncut gems, sea-green, red and violet;
+(10) a heap of galestone, pale sky-blue stones with white swirls like wind;
+(11) a heap of gold nuggets;
+(12) a heap of heartsilver, silver-violet crystals glowing softly from inside;
+(13) a heap of obsidian, glassy black shards with violet glints;
+(14) a stack of four warm brown-gold bronze ingots;
+(15) a tied sheaf of golden barley;
+(16) a shallow basket of pale round cave mushrooms;
+(17) a wooden bowl of steaming brown stew with a spoon;
+(18) one small oak ale cask with iron hoops;
+(19) a wooden bucket full of bright blue water;
+(20) an empty wooden bucket lying on its side;
+(21) a bundle of thick brown woody mushroom stalks tied with rope;
+(22) a stack of pale sawn planks;
+(23) a pickaxe with a bronze head, lying flat;
+(24) a war-hammer with a bronze head, lying flat;
+(25) a heavier war-hammer with a dark iron head, lying flat;
+(26) a war-hammer with a silver head and a pale blue glowing rune;
+(27) a folded shirt of iron mail;
+(28) a grey stone tablet carved with a gold rune;
+(29) a dark stone tablet inlaid with a bright silver rune.
+```
+
+**Sheet 57, the Delve's diggings** · Attach `sprites/ruins/tileset52_source.png` and `sprites/ruins/tileset53_source.png` as style references · Save as `sprites/ruins/tileset57_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style and palette as the attached sheets.
+The workings of a dwarf mine deep under a mountain, made to sit beside the attached rock faces and
+furniture. Every piece called a square, a bed or a rock face is exactly 200 × 200 px, fills its square
+right to the edges with no border, rim or frame, and joins on to copies of itself on every side. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels, no numbers, no
+grid lines, no dividers, no text, no people, no shadows touching other pieces. Lay the pieces out in
+rows, in this order. The 27 pieces:
+(1) a bed of dark tilled soil with short pale green barley shoots in rows;
+(2) the same bed with tall ripe golden barley;
+(3) the same bed with tiny white mushroom buttons just showing;
+(4) the same bed with three knee-high woody brown mushroom sprouts;
+(5) a timber roof prop: a thick upright post with a short cross-beam on top and wedges, about 100 px
+wide and 170 px tall;
+(6) the same prop bent and splitting, about to give way;
+(7) a round stone well with a wooden windlass, rope and bucket, dark water inside, about 170 px
+wide;
+(8) a square iron drain grate set in a stone surround, lying flat, about 130 px square;
+(9) a square rock face of packed brown earth with roots and pebbles;
+(10) a second version of the earth face;
+(11) a square rock face of glassy black obsidian with violet glints;
+(12) a second version of the obsidian face;
+(13) a square of dug earth floor, seen flat from above;
+(14) a square of rough dug grey stone floor with chisel marks, seen flat from above;
+(15) a square of clear blue-green water over a stone floor, seen flat from above, with soft ripples;
+(16) a square of molten magma, bright orange with a broken dark crust, seen flat from above;
+(17) a second version of the magma.
+Then ten ore veins to lay over a rock face, each one tight cluster of five or six chunky nuggets joined
+together by a jagged seam, about 150 × 150 px, with no rock drawn around it, each a colour that cannot
+be mistaken for another:
+(18) copper, orange metal with blue-green crust;
+(19) tin, silvery grey;
+(20) coal, shiny black;
+(21) iron, rust red;
+(22) limestone, chalky cream;
+(23) silver, bright white metal;
+(24) gems, sea-green, red and violet crystals;
+(25) galestone, pale sky blue with white swirls;
+(26) gold, rich yellow nuggets;
+(27) heartsilver, softly glowing silver-violet crystal.
+```
