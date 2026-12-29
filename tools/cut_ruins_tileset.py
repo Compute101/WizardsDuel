@@ -1440,6 +1440,89 @@ RECTS53 = {
     }.items()
 }
 
+# the Stoneheart Delve's painted graphics (js/mine_art.js), from the user: its loose goods (sheet 56, drawn as small as
+# 12 px), and its diggings (sheet 57): ground, water and rock squares cut just inside their edges and kept opaque, then
+# crops, timber, the well and the ore veins laid over a rock face
+RECTS56 = {
+    'dvItem' + k: _pad(r, 4)
+    for k, r in {
+        'Block': (45, 60, 180, 151),
+        'Stone': (260, 72, 184, 138),
+        'Copper': (467, 69, 195, 144),
+        'Tin': (687, 73, 184, 135),
+        'Coal': (897, 70, 191, 137),
+        'Iron': (1113, 71, 189, 139),
+        'Limestone': (1323, 72, 188, 137),
+        'Silver': (38, 282, 192, 146),
+        'Gems': (256, 289, 176, 142),
+        'Galestone': (462, 284, 181, 147),
+        'Gold': (667, 292, 183, 135),
+        'Heartsilver': (875, 263, 183, 172),
+        'Obsidian': (1086, 278, 179, 152),
+        'Bronze': (1296, 279, 215, 158),
+        'Barley': (28, 480, 205, 222),
+        'Food': (254, 512, 182, 170),
+        'Meal': (461, 530, 188, 153),  # without its steam, which only made the bowl smaller
+        'Ale': (676, 496, 191, 193),
+        'Water': (907, 506, 153, 173),
+        'Bucket': (1105, 514, 192, 169),
+        'Capwood': (1325, 492, 179, 199),
+        'Plank': (18, 767, 198, 171),
+        'Pick': (235, 756, 168, 181),
+        'Hammer': (408, 746, 170, 197),
+        'Ironhammer': (589, 746, 169, 196),
+        'Airhammer': (770, 748, 170, 198),
+        'Mail': (952, 762, 202, 185),
+        'Rune': (1162, 755, 158, 187),
+        'Silverrune': (1347, 755, 159, 188),
+    }.items()
+}
+RECTS57 = {
+    'dv' + k: (x + 6, y + 6, 192, 192)
+    for k, (x, y) in {
+        'BarleyYoung': (15, 33),
+        'DeepcapsYoung': (454, 33),
+        'TimbercapYoung': (669, 33),
+        'Soil1': (233, 267),
+        'Soil2': (450, 267),
+        'Obsidian1': (667, 267),
+        'Obsidian2': (884, 267),
+        'FloorSoil': (1100, 267),
+        'FloorRough': (1319, 267),
+        'Water': (15, 512),
+        'Magma1': (233, 512),
+        'Magma2': (451, 512),
+    }.items()
+}
+OPAQUE57 = set(RECTS57)
+OPAQUE |= OPAQUE57
+# a floor painted as boldly as the rock beside it: (how much of its light and dark to keep, brightness), so that dug
+# ground reads as ground
+CALM = {'dvFloorRough': (0.34, 0.8), 'dvFloorSoil': (0.6, 0.85)}
+RECTS57.update(
+    {
+        'dv' + k: _pad(r, 4)
+        for k, r in {
+            'Barley': (234, 24, 202, 212),
+            'Prop': (888, 26, 200, 211),
+            'PropOld': (1105, 26, 201, 211),
+            'Well': (1326, 22, 198, 216),
+            'Drain': (15, 272, 204, 202),
+            'OreCopper': (675, 525, 186, 174),
+            'OreTin': (889, 528, 195, 172),
+            'OreCoal': (1113, 525, 186, 173),
+            'OreIron': (1327, 526, 194, 172),
+            'OreLimestone': (48, 757, 211, 193),
+            'OreSilver': (292, 757, 215, 197),
+            'OreGems': (551, 761, 192, 187),
+            'OreGalestone': (784, 766, 208, 185),
+            'OreGold': (1036, 764, 205, 189),
+            'OreHeartsilver': (1278, 744, 216, 216),
+        }.items()
+    }
+)
+OUTLINED |= {'dvItemCoal', 'dvItemObsidian', 'dvOreCoal', 'dvBarley', 'dvDrain'}
+
 # ── sheet 50, from the user: two ships' decks from above for the Narrows' boardings (tools/mapgen/battle.js, bt_deck):
 #    the merchant's and the Varg raider's whole decks, laid as decals and walked on; and the loose pieces. What stands
 #    up on a deck is cut a second time on its own (MASK), so it can be drawn over whoever stands behind it ──
@@ -1480,18 +1563,20 @@ TURN = {'grapple1', 'grapple2', 'grapple3'}  # turned end for end: the hooks up,
 NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern', 'quintBox', 'oreWagon', 'charterBoard', 'deckMerchant', 'deckRaider'} | set(RECTS49)
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
-SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)], 'dvLongTable': [(1380, 5, 1465, 78)], 'dvStairDown': [(186, 560, 220, 634), (120, 572, 146, 634)]}
+SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)], 'dvLongTable': [(1380, 5, 1465, 78)], 'dvStairDown': [(186, 560, 220, 634), (120, 572, 146, 634)], 'dvItemHeartsilver': [(865, 253, 1068, 445)], 'dvOreHeartsilver': [(1270, 736, 1504, 970)]}
 # near-black sides of a piece that run out to the background and get cleared with it: kept solid (sheet coords)
 SOLID = {
     'deckMerchant': [(320, 100, 920, 360)],
     'deckRaider': [(270, 522, 900, 800), (900, 550, 958, 760), (300, 800, 900, 838)],
     'quintBox': [(1350, 392, 1384, 444)], 'oreWagon': [(1494, 709, 1534, 768)],
+    'dvWell': [(1366, 138, 1484, 176)],
 }
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
 # (and the raider's oars on the side she's grappled by: pulled in)
 ERASE = {
     'armillary': [(150, 0, 372, 325)],
     'deckRaider': [(322, 440, 580, 506), (625, 440, 900, 507)],
+    'dvItemMeal': [(500, 520, 575, 553)],
 }
 
 SHEETS = {
@@ -1807,6 +1892,26 @@ SHEETS = {
         ground=set(),
         out='ruins53',
         key='53',
+        clean=True,
+        holes=40,
+    ),
+    '56': dict(
+        src='tileset56_source.png',
+        bg=(11, 14, 19),
+        rects=RECTS56,
+        ground=set(),
+        out='ruins56',
+        key='56',
+        clean=True,
+        holes=40,
+    ),
+    '57': dict(
+        src='tileset57_source.png',
+        bg=(10, 12, 18),
+        rects=RECTS57,
+        ground=OPAQUE57,
+        out='ruins57',
+        key='57',
         clean=True,
         holes=40,
     ),
@@ -2221,6 +2326,11 @@ def cut(sh, write=True):
                 c = Image.fromarray(a, 'RGBA')
         if k in OPAQUE:
             c = c.convert('RGB').convert('RGBA')
+        if k in CALM:
+            a = np.array(c).astype(float)
+            mid = a[..., :3].mean((0, 1))
+            a[..., :3] = np.clip((mid + (a[..., :3] - mid) * CALM[k][0]) * CALM[k][1], 0, 255)
+            c = Image.fromarray(a.astype(np.uint8), 'RGBA')
         if sh.get('clean'):
             c = drop_edge_scraps(c, 1.0 if sh['clean'] == 'strict' else 0.15)
         if k not in sh['ground']:
