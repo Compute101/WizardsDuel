@@ -486,13 +486,15 @@ const PART = process.argv[2] || '';
       const mine = () => FieldBattle._state().units.filter(u => u.team === 'A');
       const who = mine().find(u => u.key === 'sylvara').who;
       mine().forEach(u => (gs[u.who].hp = Math.round(gs[u.who].maxHp * 0.45)));
+      gs[who].mana = 12;
+      AI_ROOTSONG.odds = 1; // she sings as soon as it's worth it: this checks the song, not her taste for it
       FieldBattle._auto();
       FieldBattle._speed(8);
       let song = null,
         healed = new Set();
       const heal = window.elemHeal;
       window.elemHeal = function (w, n) {
-        if (n === 3 || n === 4 || n === 6) healed.add(w);
+        if (song && n === song.perRound) healed.add(w);
         return heal.apply(this, arguments);
       };
       await until(() => {
@@ -502,13 +504,16 @@ const PART = process.argv[2] || '';
       }, 45000);
       window.elemHeal = heal;
       if (FieldBattle.active()) FieldBattle.abort();
-      return { song, healed: [...healed] };
+      return { song, healed: [...healed], round: gs.round, hp: gs[who] && gs[who].hp };
     });
     check(
       r.song && r.song.rooted && r.song.upkeep,
       'she sings, rooted, and keeps it up ' + JSON.stringify(r.song)
     );
-    check(r.healed.length > 1, 'it mends more than her: ' + r.healed.join(', '));
+    check(
+      r.healed.length > 1,
+      'it mends more than her: ' + r.healed.join(', ') + ' (round ' + r.round + ', her HP ' + r.hp + ')'
+    );
   }
   if (['camp', 'night', 'path'].includes(PART)) {
     const N = +process.argv[3] || 2,
