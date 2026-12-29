@@ -520,7 +520,7 @@
       `<h3>⛏ The Stoneheart Delve</h3><div class="mn-more">
       <button class="mn-btn" id="mn-music" type="button">♪\uFE0E Music: ${musicOn() ? 'on' : 'off'}</button>
       <button class="mn-btn" id="mn-sfx" type="button">${sfxOn() ? '🔊' : '🔇'} Sounds: ${sfxOn() ? 'on' : 'off'}</button>
-      <button class="mn-btn" id="mn-art" type="button">🖼 Graphics: ${window.MineArt && MineArt.wanted() ? 'painted (trial)' : 'plain'}</button>
+      <button class="mn-btn" id="mn-art" type="button">🖼 Graphics: ${window.MineArt && MineArt.wanted() ? 'painted' : 'plain'}</button>
       <button class="mn-btn" data-pedia="" type="button">📖 Delvepedia</button>
       <button class="mn-btn" id="mn-new" type="button">↺ A new Delve</button>
       <button class="mn-btn on" id="mn-ok" type="button">Back to work</button></div>`,

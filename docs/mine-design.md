@@ -924,10 +924,10 @@ and a new Delve opened with a wall of text. Now the screen shows only what's nee
   panel was redrawn every frame, which could swallow a tap: now every `SIDE_MS`, and never under a finger.
 - Check: `node tools/qa/mine_ui.js [width] [height]`.
 
-## Trial: painted graphics
+## Painted graphics
 
-☰ → **Graphics: painted (trial)** swaps the canvas drawing for the walkable Delve's art (off by default; the
-user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 44, 52, 53, 56 and 57
+The Delve is drawn with the walkable Delve's art (the default since the user judged the trial; ☰ → **Graphics**
+goes back to the plain canvas drawing; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 44, 52, 53, 56 and 57
 and is asked first for each thing `js/mine.js` draws (`Art()`): floors (washed with the layer's stone), rock
 faces by layer (lighter soft, darker hard), worked and engraved walls, pillars, doors, stairs, furniture,
 wells, drains, crops, props, flood water, magma, ore veins and every loose good. Dwarves are the user's crew art, a man and a woman of

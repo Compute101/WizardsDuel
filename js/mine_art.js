@@ -1,4 +1,4 @@
-// The Stoneheart Delve in painted sprites (a trial; ☰ → Graphics in js/mine.js, saved as wd-mine-art): the
+// The Stoneheart Delve in painted sprites (the default; ☰ → Graphics in js/mine.js turns them off, saved as wd-mine-art): the
 // walkable Delve's own pieces (sheets 52 and 53, js/delve_map.js), its loose goods (sheet 56) and diggings (sheet
 // 57), the crew's own figures (sprites/mine/crew/), Durin's battle sprite and the elementals'.
 // js/mine.js asks for each thing in turn (MineArt.on() first) and draws its own canvas version of anything
@@ -13,9 +13,9 @@ window.MineArt = (function () {
     stamped = new Map();
   const stats = { stamps: 0 };
 
-  let want = false;
+  let want = true;
   try {
-    want = localStorage.getItem(KEY) === 'on';
+    want = localStorage.getItem(KEY) !== 'off';
   } catch (e) {}
   const on = () => want && state === 2;
   function set(v) {
