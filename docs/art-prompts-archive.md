@@ -1613,6 +1613,7 @@ be mistaken for another:
 (25) galestone, pale sky blue with white swirls;
 (26) gold, rich yellow nuggets;
 (27) heartsilver, softly glowing silver-violet crystal.
+```
 
 ## Dropped in December 2026: ability icons for the spell wheel
 
