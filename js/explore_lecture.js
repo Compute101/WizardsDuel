@@ -542,7 +542,7 @@
       ['board', dlg('SCRIPTS.wards.on-wards'), dlg('SCRIPTS.wards.prof-i-rime'), null],
       ['say', dlg('SCRIPTS.wards.today-walls')],
       ['glyphs', 'ice'],
-      ['fx', 'ward', { on: 'lect', elem: 'ice', secs: 24 }],
+      ['fx', 'ward', { on: 'lect', elem: 'ice', secs: 48 }],
       ['wait', 800],
       ['crowd', 'gasp'],
       ['say', dlg('SCRIPTS.wards.a-ward-stops-magic-it')],
@@ -562,7 +562,7 @@
     unmaking: [
       ['walk', 'dummy'],
       ['face', 'dummy'],
-      ['fx', 'ward', { on: 'dummy', elem: 'arcane', secs: 9 }],
+      ['fx', 'ward', { on: 'dummy', elem: 'arcane', secs: 60 }],
       ['wait', 900],
       ['say', dlg('SCRIPTS.unmaking.unmaking-see-statutes-three-no')],
       ['board', dlg('SCRIPTS.unmaking.on-unmaking'), dlg('SCRIPTS.unmaking.dr-o-nightingale'), 'dispel'],
@@ -1007,7 +1007,12 @@
       case 'board': {
         boardText = { title: a, sub: b, glyphs: c ? SETS[c] : null, shown: 0 };
         const tot = a.length + b.length + (c ? 12 : 0);
-        return { upd: dt => (boardText.shown += dt * 14) > tot };
+        return {
+          upd: dt => {
+            S.boardTill = S.t + 1.2;
+            return (boardText.shown += dt * 14) > tot;
+          }
+        };
       }
       case 'crowd': {
         crowd(a);
@@ -1071,9 +1076,15 @@
       const act = S.fx.find(f => f.x != null);
       const ax = act ? (act.x + L.x) / 2 : L.x;
       let to = (ax + S.mine.x) / 2;
-      // magic at the dummy is always in view, even when the lecturer casts it from across the stage (Dr Crowe)
-      if (act && act.x === dummy.x) to = Math.max(to, act.x + 60 - viewW / 2);
-      fx = clamp(to, DX - w / 2 + viewW / 2, DX + w / 2 - viewW / 2);
+      // the dummy is always in view while the lecturer works beside it, and for magic at it cast from across the stage
+      // (Dr Crowe)
+      if ((act && act.x === dummy.x) || Math.abs(dummy.x - L.x) < 3 * T)
+        to = Math.max(to, dummy.x + 60 - viewW / 2);
+      // the board while it's chalked, and a moment after to read it, wherever the lecturer stands
+      const board = S.t < S.boardTill,
+        lo = DX - w / 2 + viewW / 2;
+      if (board) to = th.board[0];
+      fx = clamp(to, board ? Math.min(lo, th.board[0] - 90 + viewW / 2) : lo, DX + w / 2 - viewW / 2);
       // glide there rather than cut
       if (S.camX != null) fx = S.camX + (fx - S.camX) * Math.min(1, Math.max(0, S.t - S.camT) * 5);
       S.camX = fx;

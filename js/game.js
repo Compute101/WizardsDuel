@@ -1542,8 +1542,13 @@ function loadSprites() {
 // Skeleton summons (Valdris's Raise Dead): one still per cast strength — inner / middle / outer ring.
 // Same format as the full-body character stills: any size, facing right, feet at the bottom edge.
 // A missing file just keeps the plain circle for that tier.
-const SKELETON_SPRITES = ['sprites/skeleton1.png', 'sprites/skeleton2.png', 'sprites/skeleton3.png'];
-const SKELETON_HEIGHT = [0.5, 0.68, 0.74]; // fraction of the master's drawn height, by tier (the ragged one hunches lower)
+const SKELETON_SPRITES = [
+  'sprites/skeleton1.png',
+  'sprites/skeleton2.png',
+  'sprites/skeleton3.png',
+  'sprites/briar/thornling.png' // Ysbail's
+];
+const SKELETON_HEIGHT = [0.5, 0.68, 0.74, 0.55]; // fraction of the master's drawn height, by tier (the ragged one hunches lower)
 // Where each skeleton stands, in fill order: [distance toward the foe, height offset (negative =
 // back row, further up the floor), scale], in units of the master's drawn height
 const SKELETON_SLOTS = [
@@ -1562,7 +1567,7 @@ const skeletonImgs = SKELETON_SPRITES.map(src => {
   return rec;
 });
 function skeletonSprite(tier) {
-  const rec = skeletonImgs[Math.min(3, Math.max(1, tier || 2)) - 1];
+  const rec = skeletonImgs[Math.min(4, Math.max(1, tier || 2)) - 1];
   return rec && rec.ready ? rec.img : null;
 }
 // Each seat's rune circle on the arena floor
@@ -6200,7 +6205,8 @@ const MINION_VFX = {
   skeleton: (x, y) => vfxDrift(x, y, ['#9966cc'], 6, { spd: 1, lift: -0.5, dec: 0.022, grav: true }),
   simulacrum: (x, y) => spawnParts(x, y, '#b86ef4', 10),
   shark: (x, y) => vfxDrift(x, y, ['#5aa8ff', '#d8ecff'], 6, { spd: 1, lift: -0.5, dec: 0.022, grav: true }),
-  guard: (x, y) => spawnParts(x, y, '#d8dde6', 8)
+  guard: (x, y) => spawnParts(x, y, '#d8dde6', 8),
+  thornling: (x, y) => spawnParts(x, y, '#a8787a', 8)
 };
 
 // Each signature spell's own look, ported from its original effect.
@@ -7208,6 +7214,7 @@ function tickRound(who) {
   const g = gs[who].gate;
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
+  briarRegrow(who);
   skinUpkeep(who);
   spellUpkeep(who);
 }
@@ -7679,6 +7686,7 @@ const FIGHTER_TRAITS = {
   pack: { name: 'Pack Hunter', icon: '🐺', mult: 1.5 },
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
   brute: { name: 'Brute', icon: '💪' },
+  briar: { name: 'Root and Thorn', icon: '🌿' }, // the briar-hulk: its blows root you (BRIAR_RULES)
   spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
 // Stillmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
@@ -7857,6 +7865,59 @@ function runedBladeHit(who, r) {
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
 // and their element's opposite tears them apart.
 const ECHO_RULES = { own: 0.5, opposite: 1.5 };
+// The Briar's creatures (`kin:'briar'` in fighters.json: thornlings, the briar-hulk; and Ysbail,
+// js/explore_briar.js): fire takes to them, earth is what they're made of, and an orc's axe (`axe`) is the one
+// blade they fear. A landed blow from a briar-hulk (trait `briar`) may root you where you stand (`root`, as
+// Entangle: no move next round on the battlescape); it can't hold the same foe two rounds running.
+// `regrow` {n, cap} (Ysbail): her briar ward grows back n at every round end, up to cap, unless fire or a dispel
+// found her this round.
+const BRIAR_RULES = { fire: 1.5, earth: 0.5, axe: 1.5, root: 0.6 };
+const isBriar = w => (seatCfg(w) || {}).kin === 'briar';
+function briarTakes(who, tgt, o) {
+  const say = (t, c) => !simMode && addFloat(seatX(tgt), bH * 0.36, t, c, 12);
+  if (strikeKind(o) === 'physical') {
+    if (!o.melee || !(seatCfg(who) || {}).axe) return 1;
+    say('🪓 The axe bites', '#ffd75a');
+    return BRIAR_RULES.axe;
+  }
+  if (o.elem === 'fire') {
+    gs[tgt].thornsCut = gs.round;
+    say('🔥 The briar catches', '#ffb060');
+    return BRIAR_RULES.fire;
+  }
+  if (o.elem === 'earth') {
+    say('🌿 It drinks that in', '#a8c890');
+    return BRIAR_RULES.earth;
+  }
+  return 1;
+}
+function briarRootHit(who, hit) {
+  const st = hit && gs[hit];
+  if (!st || traitOf(who) !== 'briar' || st.out || st.hp <= 0 || isBriar(hit)) return;
+  if (st.rootedBy && gs.round - st.rootedBy < 2) return;
+  if (_rng() > BRIAR_RULES.root) return;
+  const landed = addEffect(
+    hit,
+    { id: 'briarroot', type: 'snare', kind: 'curse', root: true, rounds: 2, name: 'Rooted', icon: '🌿' },
+    who
+  );
+  if (landed) st.rootedBy = gs.round;
+}
+function briarRegrow(who) {
+  const st = gs[who],
+    g = (seatCfg(who) || {}).regrow;
+  if (!g || st.out || st.hp <= 0) return;
+  if (st.thornsCut === gs.round) {
+    if (!simMode) addFloat(seatX(who), bH * 0.3, '🌿 Her thorns lie where they fell', '#c8b8a8', 12);
+    return;
+  }
+  if (hasWard(st) && st.shieldType === 'earth') {
+    if (st.shieldHp >= g.cap) return;
+    st.shieldHp = Math.min(g.cap, st.shieldHp + g.n);
+  } else if (!hasWard(st)) raiseWard(who, 'earth', g.n, 0, true);
+  else return;
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '🌿 The briar grows back', '#a8c890', 13);
+}
 function isFighter(who) {
   return !!(gs[who] && seatCfg(who).fighter);
 }
@@ -8572,7 +8633,13 @@ function patternPick(who, pat, last) {
 // — they stand in front of `ward` (their master, or an ally in team games), intercepting every hit on them
 // (magic and physical) before any ward, and don't strike. Strikes, Attacks and Grapples can be aimed at one
 // body (action.minion = its uid): the hit lands on it alone, with no ward and no riders.
-const MINION_NAMES = { skeleton: 'Skeleton', totem: 'Bone Totem', shark: 'Fathom', guard: 'Bodyguard' };
+const MINION_NAMES = {
+  skeleton: 'Skeleton',
+  totem: 'Bone Totem',
+  shark: 'Fathom',
+  guard: 'Bodyguard',
+  thornling: 'Thornling'
+};
 const MINION_STANCE_DEFAULT = 'guard';
 let MINION_BRACE = 0.5; // a guarding body loses this share of each hit it intercepts (they brace behind their shields)
 let minionUid = 0;
@@ -8838,8 +8905,8 @@ function syncMinionVisuals(st) {
   // drawWiz draws blades / skeletons / simulacra from these fields
   st.blades = countMinions(st, 'blade');
   st.skeletons = effectsOf(st, 'minion')
-    .filter(e => e.minion === 'skeleton')
-    .map(e => ({ tier: e.look || e.tier || 2 }));
+    .filter(e => e.minion === 'skeleton' || e.minion === 'thornling')
+    .map(e => ({ tier: e.minion === 'thornling' ? 4 : e.look || e.tier || 2 })); // Ysbail's thornlings stand as skeletons do
   st.simulacra = effectsOf(st, 'minion')
     .filter(e => e.minion === 'simulacrum')
     .map(() => ({}));
@@ -10425,6 +10492,7 @@ function executeAction(who, action, cb) {
     const r = res && res[0],
       hit = r && !r.miss ? r.tgt : null;
     if (hit) silenceStaffHit(who, hit);
+    if (hit) briarRootHit(who, hit);
     runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
@@ -10841,6 +10909,15 @@ function executeSignature(who, sp, action, cb) {
     return;
   }
   if (el.kind === 'curse') {
+    // `holds` 2 (Ysbail's Strangleroot): it goes on to someone else on their side, standing next to them on the
+    // battlescape (keep apart!), or anyone in a duel
+    if (el.holds > 1 && !action.second) {
+      const near = fieldHooks && fieldHooks.near,
+        o = foesOf(who).find(w => w !== tgt && !gs[w].out && gs[w].hp > 0 && (!near || near(tgt, w))),
+        done = cb;
+      if (o)
+        cb = () => executeSignature(who, sp, Object.assign({}, action, { target: o, second: true }), done);
+    }
     spawnProj(...castFrom(who, x, y), tx, wizMidY(tx), ELEM_PROJ[el.elem || 'arcane'], e.col, () => {
       if (VANISH_STOPS_CURSES && isVanished(tgt)) {
         if (!simMode) {
@@ -11188,6 +11265,7 @@ function stackGuarded(st) {
 function elemWardDispel(tgt, elem, power, tier) {
   const ts = gs[tgt],
     tx = seatX(tgt);
+  ts.thornsCut = gs.round; // Ysbail's briar doesn't grow back this round (briarRegrow)
   const through = WARD_RULES.layers > 1 && tier >= ELEM_DISPEL_ALL_TIER,
     stack = layersOfKind(ts, 'magic');
   // Stack Guard: a stack of two or more layers turns aside anything but a Greater dispel (curses too)
@@ -11254,6 +11332,7 @@ let VANISH_TAKES_DISPEL = true,
 function elemDispelHit(tgt, elem, power, tier) {
   const ts = gs[tgt],
     tx = seatX(tgt);
+  ts.thornsCut = gs.round;
   // Warding (Eldrin's Ward) takes the dispel in place of the ward and every other buff
   const warding = effectsOf(ts, 'warding');
   if (warding.length) {
@@ -11686,6 +11765,7 @@ function strikeResolve(who, tgt, o, b) {
     if (!simMode) addFloat(seatX(tgt), bH * 0.36, '✦ Unravels!', '#ffd75a', 13);
   }
   if (tgt !== who && traitOf(tgt) === 'spine') dmg *= spineTakes(tgt, o);
+  if (tgt !== who && isBriar(tgt)) dmg *= briarTakes(who, tgt, o);
   effectsOf(ts, 'vuln').forEach(e => {
     dmg *= 1 + e.pct;
   });

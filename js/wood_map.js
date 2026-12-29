@@ -4,7 +4,8 @@
 // maps/wd_*.json), picked from its key and sometimes mirrored, so nothing is saved for it; the year you kept
 // (quests.forest.canon, ForestEngine.canon) is painted on at the places the preset marks (its `slots`).
 //   WoodMap.presetOf(canon, k)               → { id, flip }
-//   WoodMap.build(canon, k, preset, rects)   → a map like a maps/*.json file
+//   WoodMap.build(canon, k, preset, rects, briar)   → a map like a maps/*.json file; `briar` is how far
+//     Ysbail's thorns have come into it (Briar.onHex, js/briar.js), or nothing
 // No DOM; runs in Node too (tools/qa/wood.js). Who lives there and what they say is js/explore_wood.js.
 // ═══════════════════════════════════════════════════════════════════════
 (function (root, factory) {
@@ -195,7 +196,15 @@
       'The Lodge',
       'The Talons’ lodge in the wood: bows on the wall, boots by the door, a stew that has been going since spring.'
     ],
-    cottage: ['An Elven Cottage', 'Leaf-shingled and very small. There’s washing out.']
+    cottage: ['An Elven Cottage', 'Leaf-shingled and very small. There’s washing out.'],
+    // the Briar (js/explore_briar.js takes these up: what you can do about them)
+    briar: ['Briar', 'Canes as thick as a wrist, and none of it was here last week.'],
+    briarWall: ['A Wall of Briar', 'It has grown straight across the path, on purpose.'],
+    briarHeart: ['A Briar Heart', 'A red bulb the size of a cider barrel, hung in the thorns. It beats.'],
+    briarShut: [
+      'The Way Is Grown Shut',
+      'Thorns from the ground to the branches, and thorns behind them. Nobody is getting through there.'
+    ]
   };
   // what each of the four says of itself, by its place in the year's list
   const TREE_LORE = [
@@ -207,7 +216,63 @@
 
   const GROW = /^(tree|deadtree|bush|flowerbush|ef(Fern|Blossom|Foxgloves|Toadstools|Stump|Log))/;
 
-  function build(canon, k, preset, rects) {
+  // ── the Briar (js/briar.js): how far into a hex it has come at each stage, by edgeDist from its sides ──
+  const BRIAR = {
+    reach: [0, 0.25, 0.5, 9], // stage 1, 2, 3
+    hearts: [
+      [0.08, 0.22],
+      [0.3, 0.46]
+    ], // a heart a stage, each this deep
+    clump: [0, 0.2, 0.3, 0.42] // the share of open tiles with a clump on them
+  };
+  // The feet box, footprints and water, near enough to js/explore.js `blocked`, on a 16 px grid: can everywhere in
+  // `want` still be walked to from `from`? (tools/qa/wood.js checks it again, finer)
+  function reaches(m, rects, from, want) {
+    const G = 16,
+      nc = (m.cols * T) / G,
+      nr = (m.rows * T) / G,
+      no = new Uint8Array(nc * nr);
+    const mark = b => {
+      // a cell is shut if feet standing at its middle would touch the box
+      for (let y = Math.max(0, Math.floor((b.y - 7) / G)); y <= Math.min(nr - 1, (b.y + b.h + 9) / G); y++)
+        for (
+          let x = Math.max(0, Math.floor((b.x - 20) / G));
+          x <= Math.min(nc - 1, (b.x + b.w + 12) / G);
+          x++
+        ) {
+          const cx = x * G + G / 2,
+            cy = y * G + G / 2;
+          if (cx + 14 > b.x && cx - 14 < b.x + b.w && cy + 2 > b.y && cy - 11 < b.y + b.h) no[y * nc + x] = 1;
+        }
+    };
+    m.blocks.forEach(mark);
+    for (const [kind, x, y, e] of m.objects)
+      if (!(e && e.decal)) P.footBoxes(rects, { kind, x, y, scale: e && e.scale }).forEach(mark);
+    m.ground.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++)
+        if (row[x] === 'O' || row[x] === 'W') mark({ x: x * T, y: y * T, w: T, h: T });
+    });
+    for (let x = 0; x < nc; x++) no[x] = 1;
+    const cell = p => Math.min(nr - 1, Math.floor(p[1] / G)) * nc + Math.min(nc - 1, Math.floor(p[0] / G));
+    const seen = new Uint8Array(nc * nr),
+      q = [cell(from)];
+    seen[q[0]] = 1;
+    while (q.length) {
+      const i = q.pop(),
+        x = i % nc;
+      for (const j of [x ? i - 1 : -1, x < nc - 1 ? i + 1 : -1, i - nc, i + nc])
+        if (j >= 0 && j < nc * nr && !seen[j] && !no[j]) {
+          seen[j] = 1;
+          q.push(j);
+        }
+    }
+    return want.every(p => {
+      const i = cell(p);
+      return [i, i - 1, i + 1, i - nc, i + nc, i + 2 * nc].some(j => seen[j]);
+    });
+  }
+
+  function build(canon, k, preset, rects, briar) {
     const h = canon.hexes[k],
       pick0 = presetOf(canon, k);
     if (!h || !pick0 || !preset) return null;
@@ -245,6 +310,193 @@
           if (c) g[y][x] = c;
         }
     };
+
+    // ── the Briar: thorn ground and canes from its sides inward, dying trees, its hearts and its creatures ──
+    const thorns = [], // the canes that could be spared, should they shut you out of anywhere
+      hearts = [];
+    function overgrow() {
+      const { stage, sides, dead, scorch } = briar,
+        rb = P.rng(hash('briar' + canon.seed + ':' + k + ':' + stage)),
+        deep = (x, y) => Math.min(...sides.map(s => edgeDist(S, s, x, y))),
+        art = name => (has('wd' + name) ? 'wd' + name : 'ph' + name),
+        far = BRIAR.reach[stage],
+        burnt = scorch * 0.25; // where you burnt a heart out: ash, as deep as it went
+      const inIt = (x, y) => deep(x, y) < far;
+      // whoever lived here has gone: the wild things too, once it's half the way in
+      if (stage >= 2) {
+        m.npcs = [];
+        m.echoes = [];
+      } else if (stage) {
+        m.npcs = m.npcs.filter(n => !inIt(n.x, n.y));
+        m.echoes = m.echoes.filter(e => !inIt(e.x, e.y));
+      }
+      // and those from the hexes it has taken are here
+      if (stage < 2) {
+        const lived = f =>
+          (canon.posts || {})[f] || canon.hexes[f].hamlet || (canon.varg || []).some(v => v.k === f);
+        briar.from
+          .filter(lived)
+          .slice(-2)
+          .forEach((f, i) => {
+            const fh = canon.hexes[f],
+              [x, y] = [slots.centre, slots.post][i].map((v, j) => v + (j ? 130 : i ? -40 : -120)),
+              who = (canon.posts || {})[f],
+              pack = (canon.varg || []).find(v => v.k === f),
+              add = (role, dx, dy, o) =>
+                m.npcs.push({ role, x: x + dx, y: y + dy, face: i ? 1 : -1, fled: f, ...o });
+            if (who) add(who.role === 'talon' ? 'wood_talon' : 'wood_seer', 0, 0, { name: who.name });
+            if (fh.hamlet) add('wood_elf', 54, 20, { spot: fh.hamlet });
+            if (pack) {
+              add('wood_alpha', -70, 30, { pack: pack.n });
+              add('wood_varg', -130, 48, { pack: pack.n });
+            }
+          });
+      }
+      if (stage || burnt)
+        for (let y = 0; y < rows; y++)
+          for (let x = 0; x < cols; x++) {
+            const d = deep((x + 0.5) * T, (y + 0.5) * T),
+              c = g[y][x];
+            if (d < burnt) g[y][x] = { L: 'e', J: 'a', G: 'a', d: 'e' }[c] || c;
+          }
+      // what grew here is dying
+      objs = objs.flatMap(o => {
+        if (!GROW.test(o[0]) || (o[3] && o[3].lore === 'ancient')) return [o];
+        const d = deep(o[1], o[2]);
+        if (d < burnt)
+          return /^tree$/.test(o[0]) && rb() < 0.7 ? [['deadtree', o[1], o[2], { lore: 'burnt' }]] : [];
+        if (d >= far) return [o];
+        if (o[0] === 'tree') return rb() < 0.4 + 0.12 * stage ? [['deadtree', o[1], o[2], o[3] || {}]] : [o];
+        return rb() < 0.25 ? [o] : [];
+      });
+      if (!stage) return;
+      const busy = [slots.centre, ...Object.values(m.spawns), ...m.echoes.map(e => [e.x, e.y])];
+      const clearOf = (x, y, d) => busy.every(p => Math.hypot(p[0] - x, p[1] - y) > d);
+      const isPath = (x, y) => 'mYKO'.includes((g[y] || [])[x] || 'm');
+      const nearPath = (x, y, n) => {
+        for (let dy = -n; dy <= n; dy++)
+          for (let dx = -n; dx <= n; dx++) if (isPath(x + dx, y + dy)) return true;
+        return false;
+      };
+      const add = (kind, x, y, lore, e) => {
+        const o = [art(kind), x, y, { lore, ...e }];
+        objs.push(o);
+        thorns.push(o);
+      };
+      // its hearts, one a stage, hung well in from the edge, a few steps off the path
+      const beds = [];
+      if (stage < 3)
+        for (let i = 0; i < stage; i++) {
+          const [d0, d1] = BRIAR.hearts[i];
+          let best = null;
+          for (let n = 0; n < 500 && !best; n++) {
+            const x = (3 + rb() * (cols - 6)) * T,
+              y = (4 + rb() * (rows - 7)) * T,
+              d = deep(x, y),
+              tx = Math.floor(x / T),
+              ty = Math.floor(y / T);
+            if (d < d0 || d > d1 || nearPath(tx, ty, 1) || (n < 350 && !nearPath(tx, ty, 4))) continue;
+            if (!clearOf(x, y, 170) || beds.some(b => Math.hypot(b[0] - x, b[1] - y) < 420)) continue;
+            best = [x, y];
+          }
+          if (!best) best = [slots.lair[0] + i * 200, slots.lair[1]];
+          beds.push(best);
+          const [x, y] = best;
+          clear(x - 120, y - 80, x + 120, y + 90);
+          if (dead.includes(i)) {
+            put('deadtree', x, y, { scale: 0.45 });
+            continue;
+          }
+          objs.push([art('BriarHeart'), x, y, { lore: 'briarHeart', heart: i }]);
+          hearts.push([x, y]);
+          m.glows.push({ x, y: y - 60, r: 170, c: '255,60,90' });
+        }
+      // walls of it across the paths, half the way in and more: there's a way round, or you make one
+      if (stage === 2)
+        for (const s in SIDES) {
+          const e = slots.exits[s];
+          if (!sides.includes(s)) continue;
+          for (const f of [0.34, 0.8]) {
+            const x = e.x + e.w / 2 + (slots.centre[0] - e.x - e.w / 2) * f,
+              y = e.y + e.h / 2 + (slots.centre[1] - e.y - e.h / 2) * f;
+            // the nearest bit of path to there
+            let at = null,
+              bd = 6 * T;
+            for (let ty = 2; ty < rows - 1; ty++)
+              for (let tx = 1; tx < cols - 1; tx++)
+                if ('mY'.includes(g[ty][tx])) {
+                  const d = Math.hypot((tx + 0.5) * T - x, (ty + 0.5) * T - y);
+                  if (d < bd) {
+                    bd = d;
+                    at = [(tx + 0.5) * T, (ty + 0.9) * T];
+                  }
+                }
+            if (at && inIt(...at) && clearOf(...at, 150)) add('BriarWall', at[0], at[1], 'briarWall');
+          }
+        }
+      const stains = [];
+      // and the canes, thickest at the edge it came by; the path itself is let be
+      for (let y = 2; y < rows - 1; y++)
+        for (let x = 1; x < cols - 1; x++) {
+          const px = (x + 0.2 + rb() * 0.6) * T,
+            py = (y + 0.5 + rb() * 0.4) * T,
+            d = deep(px, py),
+            q = rb(),
+            what = rb();
+          if (d >= far || isPath(x, y) || beds.some(b => Math.hypot(b[0] - px, b[1] - py) < 130)) continue;
+          const thick = BRIAR.clump[stage] * (stage === 3 ? 1 : 1.3 - d / far);
+          // the ground under it, gone dark and sour
+          if (rb() < 0.34)
+            stains.push([
+              art('BriarStain' + (rb() < 0.5 ? 1 : 2)),
+              px,
+              py + 30,
+              { decal: true, scale: 0.8 + rb() * 0.5 }
+            ]);
+          if (q > thick + 0.12) continue;
+          if (q > thick) {
+            put(art('BriarRoots' + (what < 0.5 ? 1 : 2)), px, py, { decal: true });
+            continue;
+          }
+          if (!clearOf(px, py, 110) || (nearPath(x, y, 1) && what < 0.55)) continue;
+          add('Briar' + (1 + Math.floor(what * 2.99)), px, py, 'briar');
+        }
+      objs.unshift(...stains); // under everything else that's flat
+      // and what comes with it
+      // (they lie up on the paths, where you'll meet them)
+      const spots = [],
+        lanes = [];
+      for (let y = 4; y < rows - 4; y++)
+        for (let x = 3; x < cols - 3; x++)
+          if ('mY'.includes(g[y][x]) && inIt((x + 0.5) * T, (y + 0.5) * T))
+            lanes.push([(x + 0.5) * T, (y + 0.6) * T]);
+      for (let n = 0; n < 400 && lanes.length && spots.length < [0, 1, 2, 4][stage]; n++) {
+        const [x, y] = lanes[Math.floor(rb() * lanes.length)],
+          apart = n < 250 ? 560 : 300;
+        if (!clearOf(x, y, n < 250 ? 420 : 240)) continue;
+        if (spots.some(s => Math.hypot(s[0] - x, s[1] - y) < apart)) continue;
+        spots.push([x, y]);
+      }
+      spots.forEach(([x, y], i) => {
+        const hulk = stage === 3 ? i % 2 === 0 : stage === 2 && i === 0,
+          few = Array.from({ length: hulk ? 2 : stage === 1 ? 2 : 3 }, () => [
+            'thornling',
+            stage === 3 ? 1 : 0
+          ]);
+        clear(x - 60, y - 50, x + 60, y + 40);
+        band(
+          'thorn' + stage + i + ':',
+          'thornlings',
+          hulk ? [['briar_hulk', stage === 3 ? 1 : 0], ...few] : few,
+          x,
+          y,
+          170
+        );
+      });
+      m.fx = 'shade';
+      m.haze = ['', '70,24,52,0.05', '70,24,52,0.1', '60,16,44,0.2'][stage];
+      if (stage === 3) m.dark = 0.3;
+    }
 
     // ── axes and fire ──
     if (h.felled)
@@ -290,7 +542,8 @@
         n = across(k, s),
         nh = canon.hexes[n],
         rect = { x: e.x, y: e.y, w: e.w, h: e.h };
-      if (nh && nh.t !== 'lake') {
+      const lost = !!briar && briar.shut.includes(s); // the briar has closed this way
+      if (nh && nh.t !== 'lake' && !lost) {
         m.exits.push({
           ...rect,
           label: SIDES[s][2] + ': ' + (n === HOME ? 'Elfhome' : nameOf(canon, n)),
@@ -306,7 +559,7 @@
       const horiz = s === 'e' || s === 'w',
         cx = e.x + e.w / 2,
         cy = e.y + e.h / 2;
-      if (nh) {
+      if (nh && !lost) {
         // a lake: its near shore, across the end of the path
         const a = horiz ? 3.4 : 7.5,
           b = horiz ? 6.5 : 3.4;
@@ -322,8 +575,13 @@
         continue;
       }
       // nothing that way that's yours to walk: the path is grown over
-      const lore =
-        s === 'w' || s === 'sw' || (s === 'nw' && xy(k)[0] < 0) ? 'wild' : s === 'e' ? 'waste' : 'closed';
+      const lore = lost
+        ? 'briarShut'
+        : s === 'w' || s === 'sw' || (s === 'nw' && xy(k)[0] < 0)
+          ? 'wild'
+          : s === 'e'
+            ? 'waste'
+            : 'closed';
       const [ix, iy] = [s === 'e' ? -1 : s === 'w' ? 1 : 0, s[0] === 'n' ? 1 : s[0] === 's' ? -1 : 0];
       m.blocks.push(
         horiz
@@ -343,7 +601,15 @@
           const d = 26 + i * 48,
             o = j * 58 + (i % 2 ? 28 : 0);
           put(
-            h.burnt ? 'deadtree' : i === 2 ? 'bush' : 'tree',
+            lost
+              ? has('wdBriarWall')
+                ? 'wdBriarWall'
+                : 'phBriarWall'
+              : h.burnt
+                ? 'deadtree'
+                : i === 2
+                  ? 'bush'
+                  : 'tree',
             horiz ? cx + ix * d : cx + o,
             horiz ? cy + 20 + o : Math.min(H - 4, cy + 44 + iy * d),
             { lore }
@@ -539,6 +805,8 @@
         });
     }
 
+    if (briar) overgrow();
+
     // you come to on the side nearest Elfhome
     const homeward = Object.keys(SIDES)
       .filter(s => m.spawns[s])
@@ -546,7 +814,23 @@
     m.spawns = { start: m.spawns[homeward] || m.spawns.centre, ...m.spawns };
     m.ground = g.map(row => row.join(''));
     // the painter's work is done over the preset: nothing may stand off the map
-    m.objects = objs.filter(o => o[1] > 0 && o[1] < W && o[2] > 0 && o[2] <= H);
+    const onMap = o => o[1] > 0 && o[1] < W && o[2] > 0 && o[2] <= H;
+    m.objects = objs.filter(onMap);
+    // thorns are thick enough to close a wood that was only just open: thin them till everywhere can be walked to
+    if (thorns.length) {
+      const from = m.spawns.start,
+        want = m.exits
+          .map(e => [e.x + e.w / 2, e.y + e.h / 2])
+          .concat(m.echoes.concat(m.npcs).map(e => [e.x, e.y]))
+          .concat(hearts.map(([x, y]) => [x, y + 30]))
+          .concat(Object.values(m.spawns));
+      for (const keep of [1, 0.7, 0.45, 0.2, 0]) {
+        const cut = new Set(thorns.filter((o, i) => (hash(k + 'thin' + i) % 1000) / 1000 >= keep));
+        m.objects = objs.filter(o => onMap(o) && !cut.has(o));
+        m.thinned = keep;
+        if (reaches(m, rects, from, want)) break;
+      }
+    }
     return m;
   }
 
@@ -564,6 +848,7 @@
     across,
     sideOf,
     edgeDist,
+    BRIAR,
     onRoad,
     distHome,
     mirrored

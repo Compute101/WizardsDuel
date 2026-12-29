@@ -1270,6 +1270,53 @@
       file: 'sprites/ruins/tileset54_source.png (cut as piece `' + piece + '`)',
       standIn,
       usedBy: 'WoodMap.build in js/wood_map.js'
+    })),
+    // the Briar (Sylvara's quest, Act III)
+    {
+      id: 'thornling',
+      kind: 'person',
+      what: 'a thornling, the small creature of the Briar',
+      file: 'sprites/fighters/source/thornling.png',
+      face: 'portraits/small/thornling.jpg',
+      standIn: 'the goblin sprite recoloured and wound in thorns (sprites/briar/thornling.png)',
+      usedBy: 'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/game.js)'
+    },
+    {
+      id: 'briar_hulk',
+      kind: 'person',
+      what: 'a briar-hulk, the big slow creature of the Briar',
+      file: 'sprites/fighters/source/briar_hulk.png',
+      face: 'portraits/small/briar_hulk.jpg',
+      standIn: 'the orc brute sprite recoloured and wound in thorns (sprites/briar/briar_hulk.png)',
+      usedBy: 'fighters.json (briar_hulk)'
+    },
+    {
+      id: 'ysbail',
+      kind: 'person',
+      what: 'Ysbail, the Briar Queen, once Warden of the Wildwood',
+      file: 'sprites/briar/ysbail.png',
+      face: 'portraits/small/ysbail.jpg',
+      standIn: 'an elf hero figure painted in midnight and bone (LOOK in js/explore_briar.js)',
+      usedBy: 'queen() in js/explore_briar.js'
+    },
+    ...[
+      ['wdBriar1', 'a low clump of briar canes'],
+      ['wdBriar2', 'a tall clump of briar canes'],
+      ['wdBriar3', 'a wide arching clump of briar canes'],
+      ['wdBriarWall', 'a wall of briar grown across a path'],
+      ['wdBriarHeart', 'a briar heart, a red bulb hung in thorns'],
+      ['wdBriarRoots1', 'briar roots over the ground (flat)'],
+      ['wdBriarRoots2', 'briar roots over the ground, smaller (flat)'],
+      ['wdBriarStain1', 'a patch of soured dark ground (flat)'],
+      ['wdBriarStain2', 'a patch of soured dark ground, smaller (flat)']
+    ].map(([piece, what]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the Briar: ' + what,
+      file: 'sprites/ruins/tileset55_source.png (cut as piece `' + piece + '`)',
+      standIn: 'canes drawn by tools/make_briar_placeholders.py (sprites/ruins/briar.png)',
+      usedBy: 'overgrow() in js/wood_map.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
