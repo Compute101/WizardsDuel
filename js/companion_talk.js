@@ -605,6 +605,527 @@
       ]
     }
   ];
+  // ── Interjections (BG2-style): a companion in your party speaks up when you talk to someone else, or when
+  // something happens in front of them. Data, as banter is:
+  //   id     unique and never changed (each is heard once a game; the save keeps the ids heard)
+  //   who    the companion it belongs to (must be in your party)
+  //   at     where it can come in, any of:
+  //            'role:<npc role>'  talking to that person on the map (the role in the map's npcs)
+  //            '<topic>'          a story's dialog that names a topic (api.topic(tag) before it, e.g. the Front
+  //                               Lines' 'brief:<mission id>', 'aside:<id>', 'after:<id>', 'quake')
+  //            'arrive:<map id>'  walking into that map: said in speech bubbles over the party, not in the box
+  //   when   optional, as banter's: {place, after, night}, plus `with` (another companion who must be there too)
+  //   lines  [[who, text]]: who is a companion key, 'them' (the person you're talking to, in their own name and
+  //          face) or 'you'; {name} is your wizard, {partner} Wil or Nell. In the box the lines come as extra pages
+  //          after what was said, each with its speaker's face, and the choices come after them.
+  const INTERJECT = [
+    // ── Sylvara ──
+    {
+      id: 'syl_agathe',
+      who: 'sylvara',
+      at: ['role:agathe'],
+      lines: [
+        ['sylvara', 'Agathe. You still put too much yarrow in everything.'],
+        ['them', 'And you still come in without knocking, Warden. Sit down before you fall down.'],
+        ['sylvara', 'She posted my letter. I owe her a good deal of yarrow.']
+      ]
+    },
+    {
+      id: 'syl_furs',
+      who: 'sylvara',
+      at: ['role:hm_furs'],
+      lines: [
+        ['sylvara', 'Varg pelts. Deer and marten. No wolf among them.'],
+        ['them', 'A Varg does not sell his cousins, elf-woman.'],
+        ['sylvara', 'No. The Varg in my wood would say the same. Good.']
+      ]
+    },
+    {
+      id: 'syl_elder',
+      who: 'sylvara',
+      at: ['role:elf_elder'],
+      lines: [
+        ['them', 'You brought the wizard home, Sylvara. Is the wood to have its Warden back?'],
+        ['sylvara', 'Not yet, Eldest. The wood is well. The wizard is not finished.']
+      ]
+    },
+    {
+      id: 'syl_healer',
+      who: 'sylvara',
+      at: ['role:elf_healer'],
+      lines: [
+        ['sylvara', 'Essyllt mended me after the last fire. It took a winter.'],
+        ['them', 'Two winters. You kept walking out to look at the trees.']
+      ]
+    },
+    {
+      id: 'syl_aurelia',
+      who: 'sylvara',
+      at: ['role:aurelia'],
+      lines: [
+        ['sylvara', 'You read what is coming. Does it ever tell you to wait?'],
+        ['them', 'Never. It only ever says “soon”.'],
+        ['sylvara', 'Then it is like a young tree.']
+      ]
+    },
+    {
+      id: 'syl_keeper',
+      who: 'sylvara',
+      at: ['role:keeper'],
+      lines: [
+        ['sylvara', 'So many books. The oldest of them is younger than the oak by my door.'],
+        ['them', 'Madam, please do not lean on the shelves.']
+      ]
+    },
+    {
+      id: 'syl_vigdis',
+      who: 'sylvara',
+      at: ['role:gd_varmagus'],
+      lines: [
+        [
+          'sylvara',
+          'A Varg who sings to the sea. The ones in my wood sing to the moon, and only when they are hungry.'
+        ],
+        ['them', 'The sea is always hungry, elf. So I sing every day.']
+      ]
+    },
+    {
+      id: 'syl_badgers',
+      who: 'sylvara',
+      at: ['role:am_badgermaster'],
+      lines: [
+        ['sylvara', 'You keep badgers the way we keep the deer. Close, and not too close.'],
+        ['them', 'Close enough to muck out, mistress. That’s the whole secret.']
+      ]
+    },
+    {
+      id: 'syl_crake',
+      who: 'sylvara',
+      at: ['role:gd_crake'],
+      lines: [
+        ['sylvara', 'A ship is only a tree that has been taught to float.'],
+        ['them', 'Then the Kittiwake was taught by a drunk, lady. She floats all the same.']
+      ]
+    },
+    {
+      id: 'syl_thessaly',
+      who: 'sylvara',
+      at: ['role:thessaly'],
+      lines: [
+        ['sylvara', 'Your house was old when I first came to Gilden. It had better manners then.'],
+        ['them', 'So did Gilden, Warden. I mean to teach it some again.']
+      ]
+    },
+    // ── Durin ──
+    {
+      id: 'dur_torvi',
+      who: 'durin',
+      at: ['role:hm_smith'],
+      lines: [
+        ['durin', 'Torvi. You gave the wizard my letter.'],
+        ['them', 'You said it was urgent. You never say that.'],
+        ['durin', 'Aye. Well. It was. Don’t tell anyone.']
+      ]
+    },
+    {
+      id: 'dur_grimma',
+      who: 'durin',
+      at: ['role:hm_tin'],
+      lines: [
+        ['them', 'Durin of Stonedeep. Coldforge still has your tally, you know. Three kegs.'],
+        ['durin', 'Two. The third was flat. Put it in your ledger.']
+      ]
+    },
+    {
+      id: 'dur_thane',
+      who: 'durin',
+      at: ['role:am_thane'],
+      lines: [
+        ['durin', 'Thane.'],
+        ['them', 'Durin. The Delve is talked of in the hall. Some of it is even true.'],
+        ['durin', 'The good bits. The wizard did the rest.']
+      ]
+    },
+    {
+      id: 'dur_rider',
+      who: 'durin',
+      at: ['role:am_rider'],
+      lines: [
+        ['durin', 'I rode a badger once. Once.'],
+        ['them', 'I heard. The badger still talks about it.']
+      ]
+    },
+    {
+      id: 'dur_grozdak',
+      who: 'durin',
+      at: ['role:gd_ashmagus'],
+      lines: [
+        ['durin', 'Forge-fists. Hm. Who taught you to temper?'],
+        ['them', 'My mother. On my knuckles.'],
+        ['durin', 'Good teacher.']
+      ]
+    },
+    {
+      id: 'dur_ashcombe',
+      who: 'durin',
+      at: ['role:gd_ashcombe', 'role:hm_factor'],
+      lines: [
+        ['durin', 'Ashcombe buys Anvilfells ore at a crown a cart and sells the iron for six.'],
+        ['durin', 'I know a thing or two about grudges, wizard. I’m writing this one down.']
+      ]
+    },
+    {
+      id: 'dur_coyle',
+      who: 'durin',
+      at: ['role:dealer'],
+      lines: [
+        ['durin', 'Four shillings for spill? It’s worth ten in the deep.'],
+        ['them', 'Then take it to the deep, master dwarf. This is a market.']
+      ]
+    },
+    {
+      id: 'dur_keeper',
+      who: 'durin',
+      at: ['role:keeper'],
+      lines: [
+        ['durin', 'Your Cabinet upstairs. That bit of Greyhorn galestone is labelled wrong.'],
+        ['them', 'Is it? Oh dear. Would you write me a note?'],
+        ['durin', 'In stone. Paper doesn’t last.']
+      ]
+    },
+    {
+      id: 'dur_elder',
+      who: 'durin',
+      at: ['role:elf_elder'],
+      lines: [
+        ['them', 'A dwarf under the Heart Tree. The wood has not seen that in a long time.'],
+        ['durin', 'Nice tree. Bad roof.']
+      ]
+    },
+    // ── Wil / Nell, your partner ──
+    {
+      id: 'ptn_porter',
+      who: 'partner',
+      at: ['role:porter'],
+      lines: [
+        ['them', 'Ashby. Thought we’d seen the last of you.'],
+        ['partner', 'Everyone keeps saying that. I’m starting to take it personally.']
+      ]
+    },
+    {
+      id: 'ptn_tutor',
+      who: 'partner',
+      at: ['role:tutor'],
+      lines: [
+        ['partner', 'Dr Penhallow. About last term. About Dr Ashgrove.'],
+        ['them', 'We do not need to speak of it, Ashby. You came back. That is what I wrote in the register.']
+      ]
+    },
+    {
+      id: 'ptn_keeper',
+      who: 'partner',
+      at: ['role:keeper'],
+      lines: [
+        ['partner', 'Mr Quill, I never brought back that book on tides.'],
+        ['them', 'I know. I have been waiting with great patience and a small fine.']
+      ]
+    },
+    {
+      id: 'ptn_fizzwick',
+      who: 'partner',
+      at: ['role:fizzwick'],
+      lines: [
+        ['partner', 'Is the bottled Echo still on the top shelf? It used to watch me.'],
+        ['them', 'They all watch you, Ashby. That is the fun of them.']
+      ]
+    },
+    {
+      id: 'ptn_weizan',
+      who: 'partner',
+      at: ['role:weizan'],
+      lines: [
+        ['them', 'Ashby. Your Guard still drops when you’re tired.'],
+        ['partner', 'Only when I’m tired. Which is always.']
+      ]
+    },
+    {
+      id: 'ptn_fancy',
+      who: 'partner',
+      at: ['role:fancy'],
+      lines: [
+        ['partner', 'Oh, not the Boxing Club. I got hit by Hobbes in first week and saw three of {name}.'],
+        ['them', 'And which one did you hit back, Ashby?'],
+        ['partner', 'The middle one. It was the wall.']
+      ]
+    },
+    {
+      id: 'ptn_pies',
+      who: 'partner',
+      at: ['role:hm_pies'],
+      lines: [
+        ['partner', 'Mum makes a better pork pie. Don’t tell her I said that.'],
+        ['them', 'Your mum’s not here, dearie. Two for a penny.'],
+        ['partner', 'Brilliant. Four, then.']
+      ]
+    },
+    {
+      id: 'ptn_aurelia',
+      who: 'partner',
+      at: ['role:aurelia'],
+      lines: [
+        ['partner', 'Can you see Clemency? In the Wound. Is she still… there?'],
+        ['them', 'I see a light in the water. I cannot tell you whose. I’m sorry.'],
+        ['partner', 'No. That’s… that’s something. Thanks.']
+      ]
+    },
+    {
+      id: 'ptn_sky',
+      who: 'partner',
+      at: ['role:gd_sky'],
+      lines: [
+        ['partner', 'An airship. A real one. Can we just look at it? For a bit?'],
+        ['them', 'Looking’s free, miss. Standing on the gangway is a shilling.']
+      ]
+    },
+    // ── arriving somewhere (speech bubbles) ──
+    {
+      id: 'syl_gilden',
+      who: 'sylvara',
+      at: ['arrive:gilden'],
+      lines: [['sylvara', 'Everyone here is counting something. Even the gulls.']]
+    },
+    {
+      id: 'syl_anvilmoot',
+      who: 'sylvara',
+      at: ['arrive:anvilmoot'],
+      lines: [['sylvara', 'Stone all the way up. Not one tree. They must miss them and not know it.']]
+    },
+    {
+      id: 'syl_cinder',
+      who: 'sylvara',
+      at: ['arrive:cindergate'],
+      lines: [['sylvara', 'This was a street with limes along it. I can smell where their roots were.']]
+    },
+    {
+      id: 'dur_gilden',
+      who: 'durin',
+      at: ['arrive:gilden'],
+      lines: [['durin', 'Painted houses. Fine. Who cut that stone? Not well.']]
+    },
+    {
+      id: 'dur_anvilmoot',
+      who: 'durin',
+      at: ['arrive:anvilmoot'],
+      lines: [['durin', 'Anvilmoot. Look at that gate, wizard. That’s work.']]
+    },
+    {
+      id: 'dur_elfhome',
+      who: 'durin',
+      at: ['arrive:elfhome'],
+      lines: [['durin', 'Houses in trees. They’ll fall down. Give it a thousand years.']]
+    },
+    {
+      id: 'ptn_hollowmere',
+      who: 'partner',
+      at: ['arrive:hollowmere'],
+      lines: [['partner', 'Hollowmere! Mum said never to come here. Mum’s not here.']]
+    },
+    {
+      id: 'ptn_elfhome',
+      who: 'partner',
+      at: ['arrive:elfhome'],
+      lines: [['partner', 'They live in the trees. Actually in them. I’m never going home.']]
+    },
+    {
+      id: 'ptn_cinder',
+      who: 'partner',
+      at: ['arrive:cindergate'],
+      lines: [['partner', 'Clemency’s somewhere past that wall. Further in. Come on.']]
+    },
+    {
+      id: 'spk_holdings',
+      who: 'fl_speaker',
+      at: ['arrive:tusk_march'],
+      lines: [
+        [
+          'fl_speaker',
+          'That field is Long Furrow. That one is Old Sow’s Acre. Every field here has a name, Captain. Learn them.'
+        ]
+      ]
+    },
+    {
+      id: 'wdn_scrub',
+      who: 'fl_warden',
+      at: ['arrive:tusk_scrub'],
+      lines: [
+        [
+          'fl_warden',
+          'Hollin fought here, and gave the scrub back to the boars. Walk quietly. They remember.'
+        ]
+      ]
+    },
+    {
+      id: 'rue_marches',
+      who: 'fl_hedgewitch',
+      at: ['arrive:hallow_march'],
+      lines: [
+        [
+          'fl_hedgewitch',
+          'Sedgecombe’s that way, love. I’ll not look at it. You look for me, and tell me the chapel still stands.'
+        ]
+      ]
+    },
+    {
+      id: 'corra_pass',
+      who: 'fl_corra',
+      at: ['arrive:spine_pass'],
+      lines: [
+        ['fl_corra', 'The Low Pass. Too much sky. Walk where the dust is swept and you will live. Mostly.']
+      ]
+    },
+    // ── the Front Lines (topics from js/front_lines.js) ──
+    {
+      id: 'mal_trucestone',
+      who: 'mal',
+      at: ['after:trucestone'],
+      lines: [['mal', 'A stone holds a truce as well as a man does, Captain. Until someone needs it not to.']]
+    },
+    {
+      id: 'mal_nettle',
+      who: 'mal',
+      at: ['after:sedgecombe'],
+      lines: [
+        [
+          'mal',
+          'The girl is a weapon whether anyone wants her to be or not. Someone will use her. Better it was us.'
+        ]
+      ]
+    },
+    {
+      id: 'mal_cart',
+      who: 'mal',
+      at: ['after:witchroad'],
+      lines: [['mal', 'Three trained mages. Worth a company. Think before you open that lock.']]
+    },
+    {
+      id: 'mal_runestair',
+      who: 'mal',
+      at: ['after:runestair'],
+      lines: [
+        [
+          'mal',
+          'He’ll not hear it from you, Captain. He’ll not hear it from me either. Say it anyway, if you must.'
+        ]
+      ]
+    },
+    {
+      id: 'mal_reckoning',
+      who: 'mal',
+      at: ['aside:reckoning'],
+      lines: [
+        ['mal', 'Sallow. I wondered when. Leave him to me if you like, Captain. I’ve wanted to for years.']
+      ]
+    },
+    {
+      id: 'fred_runestair',
+      who: 'frederick',
+      at: ['brief:runestair'],
+      lines: [
+        [
+          'frederick',
+          '“A primitive superstition.” How charming. I can feel those runes from here, Captain. Someone very clever cut them.'
+        ]
+      ]
+    },
+    {
+      id: 'fred_corra',
+      who: 'frederick',
+      at: ['after:ambush'],
+      lines: [
+        [
+          'frederick',
+          'A trap-warden. She knows every rune on this mountain. Hanging her is waste, Captain. Keeping her is power.'
+        ]
+      ]
+    },
+    {
+      id: 'fred_reckoning',
+      who: 'frederick',
+      at: ['aside:reckoning'],
+      lines: [
+        [
+          'frederick',
+          'Look at him, clutching his little staff. The Creed is a ladder, Captain. He has just fallen off it.'
+        ]
+      ]
+    },
+    {
+      id: 'quist_scree',
+      who: 'fl_staffmaker',
+      at: ['after:scree'],
+      lines: [
+        [
+          'fl_staffmaker',
+          'That rune. Somebody cut it with a cold chisel and a lot of patience. I know that kind of work. I know what it costs.'
+        ]
+      ]
+    },
+    {
+      id: 'quist_runestair',
+      who: 'fl_staffmaker',
+      at: ['brief:runestair'],
+      lines: [
+        [
+          'fl_staffmaker',
+          'Every one of those marks is somebody’s craft, Captain. They don’t carve them for show. Step where I step.'
+        ]
+      ]
+    },
+    {
+      id: 'quist_reckoning',
+      who: 'fl_staffmaker',
+      at: ['aside:reckoning'],
+      lines: [
+        [
+          'fl_staffmaker',
+          'That staff. See the wire round the grip? Mine. I can tell you where it’s weak, Captain. Under the third band.'
+        ]
+      ]
+    },
+    {
+      id: 'sgt_cart',
+      who: 'fl_sergeant',
+      at: ['after:witchroad'],
+      lines: [
+        [
+          'fl_sergeant',
+          'The boy in the cart’s about Pip’s age, Captain. Just saying. The lads are looking at you.'
+        ]
+      ]
+    },
+    {
+      id: 'sgt_causeway',
+      who: 'fl_sergeant',
+      at: ['brief:causeway'],
+      lines: [
+        [
+          'fl_sergeant',
+          'Three abreast on a causeway, at night, under crossbows. Grand. I’ll tell the lads it’s a promotion.'
+        ]
+      ]
+    },
+    {
+      id: 'sgt_quake',
+      who: 'fl_sergeant',
+      at: ['quake'],
+      lines: [
+        [
+          'fl_sergeant',
+          'I had mates in that column, Captain. Half the cooks. All the mules. Don’t let him put it on you.'
+        ]
+      ]
+    }
+  ];
   const pairKey = (a, b) => [a, b].sort().join('|');
   const threads = {};
   BANTER.forEach(e => (threads[pairKey(e.a, e.b)] = threads[pairKey(e.a, e.b)] || []).push(e));
@@ -633,6 +1154,24 @@
     ready.sort((x, y) => x.n - y.n || Math.random() - 0.5);
     return ready[0];
   }
+  const ijById = {};
+  INTERJECT.forEach(e => (ijById[e.id] = e));
+  // the interjection for this moment: ctx {present: [keys], tags: [what's happening], place, after, night},
+  // heard {id: 1}. The first in the list that fits and hasn't been heard.
+  function interject(ctx, heard) {
+    const present = ctx.present || [],
+      tags = ctx.tags || [];
+    for (const e of INTERJECT) {
+      if (heard && heard[e.id]) continue;
+      if (!present.includes(e.who)) continue;
+      if (!e.at.some(a => tags.includes(a))) continue;
+      const w = e.when || {};
+      if (w.with && !present.includes(w.with)) continue;
+      if (!fits(e, ctx)) continue;
+      return e;
+    }
+    return null;
+  }
   // how many exchanges each pair has, for tests and the docs
   const sizes = () => Object.fromEntries(Object.entries(threads).map(([k, v]) => [k, v.length]));
 
@@ -655,6 +1194,9 @@
     pairKey,
     next,
     sizes,
+    INTERJECT,
+    interject,
+    interjection: id => ijById[id] || null,
     pick
   };
 })();

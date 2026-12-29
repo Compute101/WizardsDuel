@@ -123,31 +123,31 @@ What the user enjoyed most in Baldur's Gate II: the companions talking among the
 How each companion speaks, what they care about, and what they never say. Every line in `js/explore_party.js`
 and `js/companion_talk.js` should pass these.
 
-- **Sylvara** (elf, six hundred years old): slow, plain, a little dry; images from trees, roots, seasons and birds.
+- **Sylvara** (`sylvara`, elf, six hundred years old): slow, plain, a little dry; images from trees, roots, seasons and birds.
   Cares about living things and patience. Never hurries, never swears, never calls anyone "love" or "mate", never
   boasts of her age (others bring it up). Teases by understatement.
-- **Durin** (dwarf delver): short sentences, "aye", "wizard", grumbles that hide warmth; images from stone,
+- **Durin** (`durin`, dwarf delver): short sentences, "aye", "wizard", grumbles that hide warmth; images from stone,
   masonry, ale and grudges. Cares about good work and settled debts. Never admits a feeling straight out
   ("Don't tell anyone"), never praises the surface, never runs down another dwarf's craft.
-- **Wil / Nell Ashby** (your tutorial partner, nineteen): quick, chatty, self-mocking, Wrenford slang (pies, Mum,
+- **Wil / Nell Ashby** (`partner`, your tutorial partner, nineteen): quick, chatty, self-mocking, Wrenford slang (pies, Mum,
   "brilliant"). Cares about Clemency, their sister in the Wound, and about people being hurt for nothing. Never
   cruel, never pompous; goes quiet, not angry, when hurt. No pronouns in their lines (Wil or Nell by your choice).
-- **Malachar the Relentless** (Dominion battle-mage): clipped, cold, officer's register, "Captain"; respects
+- **Malachar the Relentless** (`mal`, Dominion battle-mage): clipped, cold, officer's register, "Captain"; respects
   results and contempt for softness. Never begs, never jokes warmly, never says he believes the Creed, only that
   it works.
-- **Frederick the Black** (Dominion, for himself): silky, mocking, power and ambition; "Captain" with an edge.
+- **Frederick the Black** (`frederick`, Dominion, for himself): silky, mocking, power and ambition; "Captain" with an edge.
   Never sincere about anyone but himself, until a slip; never calls himself loyal.
-- **The Spirit-Speaker** (Urzog's apprentice, orc): earnest, young, a little proud; the ancestors, the furrows,
+- **The Spirit-Speaker** (`fl_speaker`, Urzog's apprentice, orc): earnest, young, a little proud; the ancestors, the furrows,
   names of fields and stones. Teases book-taught wizards and Dominion conscripts but never sneers at them, never says "orc" of herself as an insult.
-- **The hold-warden** (Hollin, the truce's witness): formal, dry, soldierly; speaks for Hollin. Never threatens
+- **The hold-warden** (`fl_warden`, Hollin, the truce's witness): formal, dry, soldierly; speaks for Hollin. Never threatens
   idly, never flatters.
-- **Abner Quist** (the staff-maker): tired, precise, craftsman's guilt; wire, ash-wood, grips and flaws. Wants to
+- **Abner Quist** (`fl_staffmaker`, the staff-maker): tired, precise, craftsman's guilt; wire, ash-wood, grips and flaws. Wants to
   unmake what he made. Never excuses himself.
-- **Rue Hallam** (the hedge-witch): homely, practical, "love", herbs and poultices; Nettle first. Never grand,
+- **Rue Hallam** (`fl_hedgewitch`, the hedge-witch): homely, practical, "love", herbs and poultices; Nettle first. Never grand,
   never helpless.
-- **Corra** (deep dwarf trap-warden): literal, wary of the sky, dry jokes that sound like warnings; the deep
+- **Corra** (`fl_corra`, deep dwarf trap-warden): literal, wary of the sky, dry jokes that sound like warnings; the deep
   halls, ledgers of debts, the Low Pass. Never trusts quickly, never loud.
-- **Your sergeant** (a conscript made companion): a carter's plain speech, "Captain", grumbles for the squad.
+- **Your sergeant** (`fl_sergeant`, a conscript made companion): a carter's plain speech, "Captain", grumbles for the squad.
   Never political.
 
 ### 6. Their own quests (later)
@@ -351,9 +351,87 @@ potions they drink (in a fight, or when you tell them), and perhaps other items 
   Frederick 3, the Spirit-Speaker and Abner 3, Abner and Rue 3, Malachar and Frederick 3, Abner and Corra 2,
   Malachar and Abner 1, Frederick and Corra 1. Speakers may be `'you'` (a blue bubble over your wizard); none
   use it yet.
-- **Not yet:** interjections with choices at story moments, Warm companions asking to talk, quests unlocked by
-  Warm (step 8), feuding pairs refusing to share a party.
+- **Not yet:** Warm companions asking to talk, quests unlocked by Warm (step 8), feuding pairs refusing to
+  share a party. Interjections are built (below).
 - Tests: `Explore._regard()`, `_approve(tag)`, `_waiting()`, `_banter()`, `_banterNow()`.
+
+## As built (interjections, December 2026)
+
+A companion in your party speaks up in someone else's conversation (the Baldur's Gate 2 kind). Data in
+`INTERJECT` in `js/companion_talk.js`, run by `js/explore.js` ("Interjections", after the gifts).
+
+- **An entry:** `{id, who, at, when, lines}`. `id` is unique and never changes (each is heard once a game; the
+  save keeps the ids heard, `interjected`). `who` is the companion it belongs to, who must be in your party.
+  `at` lists where it can come in: `'role:<npc role>'` (talking to that person on the map: the `role` in the
+  map's `npcs`), a story **topic** (below), or `'arrive:<map id>'` (walking into that map). `when` is optional,
+  as banter's (`place`, `after`, `night`), plus `with`: another companion who must be in the party too, and who
+  may then have lines. `lines` is `[[who, text]]`: `who` is a companion key, `'them'` (the person you're
+  talking to, under their own name and face) or `'you'`; `{name}` is your wizard, `{partner}` Wil or Nell.
+- **In a conversation:** talking to someone on the map tags the conversation `role:<their role>` (`talkCtx`,
+  set by `inspect()`, kept through the dialogs its choices open, dropped when the box closes for good). The
+  first `showDialog` of it that an entry fits gets the interjection: what the person said, then the lines as
+  extra pages, each under its speaker's name and face (`paginateSay(text, segs)`, `sayHead`), and the
+  choices after the last page. One interjection per conversation, and one per dialog: **the first entry in the
+  list that fits wins**, so the order is the priority (put a companion's sharper line above a mild one).
+- **Story topics:** a story names what a dialog is about with `api.topic(tag)` just before it (cleared by the
+  next dialog). The Front Lines' `say(title, text, choices, face, topic)` passes `brief:<mission id>` (the
+  briefing), `choice:<id>` (a choice in the briefing), `aside:<id>` (the scene before you march), `after:<id>` (what came after, and its choice) and
+  `quake` (the Prefect blaming you). New stories should name theirs the same way: `<what>:<id>`.
+- **Arriving:** `arrive:<map id>` lines are said as speech bubbles over the party (banter's `drawBanter`) once
+  it's in view, through `arriveLines` in `updateBanter`; never `'them'`.
+- Every interjection heard goes into the satchel's Overheard (stored with names, `named`).
+- So far 55: Sylvara 13, Durin 12, Wil / Nell 12 (Wrenford's dons, Hollowmere's traders, Gilden, Anvilmoot,
+  Elfhome, and arrivals), Malachar 5, Frederick 3, Abner 3 and the sergeant 3 (the Front Lines' Act II and III),
+  the Spirit-Speaker, the hold-warden, Rue and Corra one arrival each (they join at a campaign's end, so no
+  later story has them yet).
+- Tests: `Explore._interjected()` (heard ids and Overheard), `Explore._folk().topic(tag)`;
+  `node tools/companion_check.js` checks the data (below).
+
+## Adding a companion (checklist)
+
+Everything a new companion needs so they talk like the others. `node tools/companion_check.js` checks the
+must-haves (and exits 1 if one's missing) and prints a table of what each companion has; run it before you
+commit.
+
+1. **The voice sheet first** (must): a bullet under "Voice sheets" above, with the key in backticks
+   (`` (`key`, … ) ``): how they speak, what they care about, what they never say. Every line must pass it.
+2. **Make them a companion:** Albra's go in `COMPANIONS` in `js/explore.js` with their `homes` (a new home
+   goes in `HOMES`, with its map and spot); the Mainland's in `COMPS` in `js/front_lines.js` (and `COMP_DEFS`
+   for a new wizard, `ENDING_COMPS` and `JOIN_TEXT` for how they come). Their body: a roster wizard
+   (`wizard:true`, their key in `characters.json`) or a fighter (`base`), with a sprite and a face
+   (`portraits/small/<key>.jpg`; stand-ins registered in `js/placeholders.js`).
+3. **Join them** from their story with `api.addAlly({key, name, wizard | base})` (`joinParty`: a full party
+   sends them to wait at home), and note the deed that brought them (`api.deed(id)`).
+4. **What they say to you** (`js/explore_party.js`, must): `LINES[key]` with `wounded` and `any` and a few
+   place kinds (`placeKind`: wrenford, hollowmere, road, ruins, drowned, wound, elfhome, gilden, anvilmoot,
+   march, tavern); `WAITING[key]` (at home, when you come for them). Worth having: `DEEDS[key]`, a line on each
+   big deed (`graduate`, `crew`, `forest_<ending>`, `mine_<rank>`, `ashgrove`, `fl_<ending>`, …).
+5. **What they think of you** (`js/companion_talk.js`, must): `TASTES[key]` (tag → −2..2: `zeal`, `mercy`, the
+   deeds, `heart_<kind>`, `gilden_<house>`; a new kind of choice needs `api.approve(tag)` where it's made),
+   `REACT[key]` (`up`, `down`, and lines for their strongest tastes), `GIFTS[key]` (`likes`: `potion`,
+   `spill:<element>`, `ale`; `thanks`), `LEAVE[key]`. Worth having: `SULK[key]` and `BACK[key]` (else the
+   `any` lines).
+6. **Banter** (`BANTER`): a thread of three or more exchanges with each companion they can travel with
+   (same side of the Narrows), in the order they should come; tie some to places (`when.place`), to what just
+   happened (`when.after`: fight, zeal, mercy, deed) or the night. Clashing companions make the best threads.
+7. **Interjections** (`INTERJECT`): with the people they know or would have a view on (`role:`), at the story
+   moments they're there for (topics), and on arriving somewhere that matters to them (`arrive:`). Aim for a
+   handful wherever they can go; `'them'` lines let the person answer back.
+8. **Check and ship:** `node tools/companion_check.js`, Prettier, bump the changed files' `?v=` in
+   `index.html`, and add them to "As built" here.
+
+## Adding a person, or a story, companions can speak up in
+
+- **A new person on a map:** give them a `role` in the map's `npcs` (every talking person has one already).
+  Then add `INTERJECT` entries with `at: ['role:<role>']` for the companions who'd have something to say. The
+  checker warns about a `role:` no map has.
+- **A new story dialog** (a quest beat, a briefing, a choice): call `api.topic('<what>:<id>')` just before
+  `api.dialog(...)` (or pass the topic to a `say` helper like the Front Lines'), and list the topic here.
+  Interjections can then name it. The checker only knows the Front Lines' topics, and warns about others: add
+  the new story's ids to `topicOk` in `tools/companion_check.js`.
+- **A new map:** an `arrive:<map id>` line for each companion it means something to.
+- **A new big choice or deed:** `api.approve(tag)` or `api.deed(id)` where it's made, then the tag in each
+  companion's `TASTES` (and a `DEEDS` line where they'd speak of it).
 
 ## Answered (December 2026)
 

@@ -426,5 +426,5 @@
     return fill(s, c);
   }
 
-  window.ExploreParty = { talk, placeKind, LINES, DEEDS };
+  window.ExploreParty = { talk, placeKind, LINES, DEEDS, WAITING, HIRELINGS };
 })();

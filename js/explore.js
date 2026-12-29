@@ -649,6 +649,58 @@
     if (!Talk || gifted[al.key]) return [];
     return giftsFor(al).map(g => ({ label: '🎁 ' + g.label, fn: () => giveGift(al, g) }));
   }
+  // ── Interjections (js/companion_talk.js INTERJECT): a companion in your party speaks up in someone else's
+  // conversation, BG2-style. Talking to someone on the map gives the conversation the tag 'role:<their role>'
+  // (talkCtx, kept across the dialogs a conversation chains through, one interjection per conversation); a
+  // story names what a dialog is about with api.topic(tag) just before it (the Front Lines' 'brief:<id>',
+  // 'after:<id>', …). The companion's lines become extra pages after what was said, each with its speaker's
+  // name and face, before the choices. Walking into a map ('arrive:<id>') they're said in speech bubbles.
+  // Each is heard once a game (`interjected`, saved).
+  let interjected = {},
+    talkCtx = null, // {tags, done} for the conversation in progress
+    talkTopic = null, // the next dialog's topic (api.topic)
+    arriveLines = null; // an arrival's lines, waiting for the party to be in view
+  function interjectionFor(tags) {
+    if (!Talk || !Talk.interject || isKid() || !tags.length) return null;
+    const here = allies.filter(isCompanion);
+    if (!here.length) return null;
+    const ev = lastEvent && performance.now() - lastEvent.at < BANTER.fresh * 1000 ? lastEvent.tag : null;
+    return Talk.interject(
+      {
+        present: here.map(a => a.key),
+        tags,
+        place: Party && MAP ? Party.placeKind(MAP) : 'any',
+        after: ev,
+        night: darkness() > 0.5
+      },
+      interjected
+    );
+  }
+  // an interjection's lines as dialog pages: [{name, face, text}]; `them` is the person you're talking to
+  function interjectPages(e, title, face) {
+    return e.lines.map(([who, text]) => {
+      if (who === 'them') return { name: title, face, text: fillTalk(text, title) };
+      if (who === 'you') return { name: yourName(), face: faceSrc(wizKeys[wizIdx]), text: fillTalk(text) };
+      const al = allies.find(a => a.key === who);
+      return {
+        name: al ? al.name : nameOfKey(who),
+        face: al ? allyFace(al) : null,
+        text: fillTalk(text, al ? al.name : nameOfKey(who))
+      };
+    });
+  }
+  function hearInterjection(e, pages) {
+    interjected[e.id] = 1;
+    overheard.unshift({ lines: pages.map(p => [p.name, p.text]), named: true });
+    if (overheard.length > 8) overheard.pop();
+  }
+  // walking into a map: an arrival's lines, said as bubbles once the party is in view (updateBanter)
+  function arriveInterjection(id) {
+    const e = interjectionFor(['arrive:' + id]);
+    if (!e) return;
+    interjected[e.id] = 1;
+    arriveLines = e.lines.map(([who, text]) => [who, fillTalk(text, nameOfKey(who))]);
+  }
   // ── Banter (step 7): companions talk to each other as you walk, a speech bubble over each in turn. Each pair's
   // thread (js/companion_talk.js) runs in order; one exchange every BANTER.every seconds of walking with two
   // companions, sooner after something's happened (a fight won, a choice they noticed). What was said is kept
@@ -678,6 +730,13 @@
         banter.at = now;
         if (banter.i >= banter.lines.length) banter = null;
       }
+      return;
+    }
+    if (arriveLines && shown && !busy) {
+      banter = { lines: arriveLines, i: 0, at: performance.now() };
+      overheard.unshift({ lines: arriveLines });
+      if (overheard.length > 8) overheard.pop();
+      arriveLines = null;
       return;
     }
     const here = allies.filter(isCompanion);
@@ -3021,7 +3080,16 @@
     if (choices && choices.length) el.say.appendChild(row);
     el.say.hidden = false;
     el.hint.classList.add('fade');
-    paginateSay(text);
+    // a companion's interjection: what was said, then their lines, the choices after
+    const tags = (talkCtx && !talkCtx.done ? talkCtx.tags : []).concat(talkTopic ? [talkTopic] : []);
+    talkTopic = null;
+    const ij = !scene && interjectionFor(tags);
+    if (ij) {
+      const pages = interjectPages(ij, title, sayFace);
+      hearInterjection(ij, pages);
+      if (talkCtx) talkCtx.done = true;
+      paginateSay(text, [{ name: title, face: sayFace, text }].concat(pages));
+    } else paginateSay(text);
   }
   // ── long speeches come a page at a time: the text is cut at paragraphs (sentences when a paragraph
   // is too long alone) into pages that fit SAY_MAX_H of the screen; a tap, E or Space reads on, and the
@@ -3041,7 +3109,12 @@
     }
     return m;
   }
-  function paginateSay(text) {
+  // segs (an interjection): [{name, face, text}], each its own speaker's pages, the buttons after the last
+  function sayHead(name, face) {
+    el.say.querySelector('.ex-say-name').textContent = name;
+    setSayFace(face);
+  }
+  function paginateSay(text, segs) {
     sayPages = null;
     sayPage = 0;
     const old = el.say.querySelector('.ex-say-more');
@@ -3049,7 +3122,7 @@
     const box = el.say,
       tx = box.querySelector('.ex-say-text'),
       H = (el.root.clientHeight || innerHeight) * SAY_MAX_H;
-    if (!text || box.offsetHeight <= H) return;
+    if (!segs && (!text || box.offsetHeight <= H)) return;
     const extras = sayExtras(),
       more = sayMoreEl();
     const fits = (str, last) => {
@@ -3059,28 +3132,40 @@
       more.textContent = '▸ Tap to read on (9/9)';
       return box.offsetHeight <= H;
     };
-    // chunks keep their own trailing break, so joining them gives back the text
-    const chunks = [];
-    for (const para of text.split(/(?<=\n\s*\n)/)) {
-      if (fits(para, false)) {
-        chunks.push(para);
-        continue;
+    // one speaker's text as pages; `end`: the buttons come after it
+    const pagesOf = (text, end) => {
+      // chunks keep their own trailing break, so joining them gives back the text
+      const chunks = [];
+      for (const para of text.split(/(?<=\n\s*\n)/)) {
+        if (fits(para, false)) {
+          chunks.push(para);
+          continue;
+        }
+        chunks.push(...para.split(/(?<=[.!?…]["”'’)]?\s+)/));
       }
-      chunks.push(...para.split(/(?<=[.!?…]["”'’)]?\s+)/));
-    }
-    const pages = [];
-    let i = 0;
-    while (i < chunks.length) {
-      if (fits(chunks.slice(i).join(''), true)) {
-        pages.push(chunks.slice(i).join(''));
-        break;
+      const pages = [];
+      let i = 0;
+      while (i < chunks.length) {
+        if (fits(chunks.slice(i).join(''), end)) {
+          pages.push(chunks.slice(i).join(''));
+          break;
+        }
+        let j = i + 1;
+        while (j < chunks.length && fits(chunks.slice(i, j + 1).join(''), false)) j++;
+        if (end && j === chunks.length && j - 1 > i) j--; // the rest didn't fit with the buttons: leave some for a last page
+        pages.push(chunks.slice(i, j).join(''));
+        i = j;
       }
-      let j = i + 1;
-      while (j < chunks.length && fits(chunks.slice(i, j + 1).join(''), false)) j++;
-      if (j === chunks.length && j - 1 > i) j--; // the rest didn't fit with the buttons: leave some for a last page
-      pages.push(chunks.slice(i, j).join(''));
-      i = j;
-    }
+      return pages;
+    };
+    let pages;
+    if (segs) {
+      pages = [];
+      segs.forEach((g, k) => {
+        sayHead(g.name, g.face);
+        pagesOf(g.text, k === segs.length - 1).forEach(t => pages.push({ t, name: g.name, face: g.face }));
+      });
+    } else pages = pagesOf(text, true).map(t => ({ t }));
     if (pages.length < 2) {
       tx.textContent = text;
       extras.forEach(x => (x.hidden = false));
@@ -3093,8 +3178,10 @@
   function showSayPage(n) {
     sayPage = n;
     const last = n === sayPages.length - 1,
-      more = sayMoreEl();
-    el.say.querySelector('.ex-say-text').textContent = sayPages[n].trim();
+      more = sayMoreEl(),
+      pg = sayPages[n];
+    if (pg.name != null) sayHead(pg.name, pg.face);
+    el.say.querySelector('.ex-say-text').textContent = pg.t.trim();
     sayExtras().forEach(x => (x.hidden = !last));
     more.hidden = last;
     more.textContent = '▸ Tap to read on (' + (n + 1) + '/' + sayPages.length + ')';
@@ -3317,6 +3404,7 @@
     deed: id => noteDeed(id), // a big thing you did, for your companions to speak of (js/explore_party.js)
     approve: tag => approve(tag), // a choice your companions may approve of or not (js/companion_talk.js)
     regard: key => regardOf(key),
+    topic: tag => (talkTopic = tag || null), // what the next dialog is about, for interjections ('brief:<id>', …)
     bodies: () => wizKeys[wizIdx] === 'hero',
     walkTo: (x, y) => {
       wiz.x = x;
@@ -4445,7 +4533,10 @@
               o =>
                 `<div class="ex-bag-task">` +
                 o.lines
-                  .map(([w, t]) => `<b>${esc(w === 'you' ? yourName() : nameOfKey(w))}:</b> ${esc(t)}`)
+                  .map(
+                    ([w, t]) =>
+                      `<b>${esc(o.named ? w : w === 'you' ? yourName() : nameOfKey(w))}:</b> ${esc(t)}`
+                  )
                   .join('<br>') +
                 `</div>`
             )
@@ -4994,6 +5085,7 @@
         if (window.ExploreElfhome) window.ExploreElfhome.onMap(folkApi);
         if (window.ExploreGilden) window.ExploreGilden.onMap(folkApi);
       }
+      if (!btl && !id.startsWith('room:')) arriveInterjection(id); // a companion remarks on where you've come
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -5062,6 +5154,7 @@
           talked,
           overheard,
           gifted,
+          interjected,
           rescues,
           rooms,
           booksRead,
@@ -5128,6 +5221,8 @@
     talked = s.talked || {};
     overheard = s.overheard || [];
     gifted = s.gifted || {};
+    interjected = s.interjected || {};
+    arriveLines = null;
     banter = null;
     banterT = BANTER.first;
     party = [];
@@ -7145,6 +7240,11 @@
     if (el.say) el.say.hidden = true;
     sayPages = null;
     dropFocus();
+    // the conversation ends here, unless a choice opens the next dialog of it straight away
+    if (talkCtx)
+      setTimeout(() => {
+        if (el.say && el.say.hidden) talkCtx = null;
+      }, 0);
   }
   // a tapped button (✋ Inspect, a dialog choice) keeps focus after it hides, and Chrome then flashes
   // a highlight on later taps; hand focus back to the page
@@ -7155,6 +7255,7 @@
   function inspect() {
     if (!near) return;
     sayFace = near.npc ? npcFace(near.npc) : null;
+    talkCtx = near.npc && near.npc.role ? { tags: ['role:' + near.npc.role], done: false } : null;
     talkFocus = near.npc ? { x: near.npc.x, y: near.npc.y, who: near.npc } : null;
     if (near.npc && Math.abs(near.npc.x - wiz.x) > 4) wiz.face = near.npc.x > wiz.x ? 1 : -1; // turn to them
     if (near.npc) talkTo(near.npc);
@@ -8573,6 +8674,7 @@
     _deeds: () => deeds,
     _regard: () => regard, // companions' regard (tests)
     _approve: tag => approve(tag),
+    _interjected: () => ({ interjected, overheard }),
     _waiting: () => waiting,
     _banter: () => ({ banter, talked, overheard, banterT }),
     _banterNow: () => (banterT = 0), // the next exchange at once (tests)

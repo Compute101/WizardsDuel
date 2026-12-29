@@ -1241,8 +1241,11 @@
       );
     }
   }
-  function say(title, text, choices, face) {
+  // topic: what the dialog is about, for your companions' interjections ('brief:<id>', 'after:<id>', …;
+  // INTERJECT in js/companion_talk.js)
+  function say(title, text, choices, face, topic) {
     api.face(face || null);
+    if (api.topic) api.topic(topic || null);
     api.dialog(title, text, choices);
   }
 
@@ -1253,16 +1256,28 @@
     closeCamp();
     // the reckoning follows the quake: no briefing but the ledge itself
     if (m.id === 'reckoning')
-      return say('The ledge', m.aside, [
-        { label: '⚔ Fight', fn: () => march(m) },
-        { label: 'Not yet', fn: () => openCamp() }
-      ]);
+      return say(
+        'The ledge',
+        m.aside,
+        [
+          { label: '⚔ Fight', fn: () => march(m) },
+          { label: 'Not yet', fn: () => openCamp() }
+        ],
+        null,
+        'aside:' + m.id
+      );
     const go = () => {
       if (m.aside)
-        say(m.name, m.aside, [
-          { label: '⚔ March out', fn: () => march(m) },
-          { label: 'Not yet', fn: () => openCamp() }
-        ]);
+        say(
+          m.name,
+          m.aside,
+          [
+            { label: '⚔ March out', fn: () => march(m) },
+            { label: 'Not yet', fn: () => openCamp() }
+          ],
+          null,
+          'aside:' + m.id
+        );
       else march(m);
     };
     // a new zone: what the front has come to
@@ -1325,13 +1340,16 @@
                   api.save();
                   go();
                 }
-              }))
+              })),
+              null,
+              'choice:' + m.id
             );
           }
         },
         { label: 'Back to camp', fn: () => openCamp() }
       ],
-      CO.face
+      CO.face,
+      'brief:' + m.id
     );
   }
   // squad and Tuskholders on the map, and the field battle
@@ -1528,9 +1546,11 @@
             if (o.take) takeAway(o.take, 'reported by you');
             next();
           }
-        }))
+        })),
+        null,
+        'after:' + m.id
       );
-    else say(A.title, text, [{ label: 'Onward', fn: next }]);
+    else say(A.title, text, [{ label: 'Onward', fn: next }], null, 'after:' + m.id);
   }
   // your companions notice a zeal or mercy choice (regard, js/companion_talk.js)
   function noticed(o) {
@@ -1686,12 +1706,18 @@
           say('The Deepgate Gorge', QUAKE[i], [{ label: '…', fn: () => tell(i + 1) }]);
         });
       }
-      say('The Deepgate Gorge', QUAKE[i], [
-        {
-          label: i === QUAKE.length - 1 ? '⚔ Stand your ground' : '…',
-          fn: () => (i === QUAKE.length - 1 ? march(list(s)[s.step]) : tell(i + 1))
-        }
-      ]);
+      say(
+        'The Deepgate Gorge',
+        QUAKE[i],
+        [
+          {
+            label: i === QUAKE.length - 1 ? '⚔ Stand your ground' : '…',
+            fn: () => (i === QUAKE.length - 1 ? march(list(s)[s.step]) : tell(i + 1))
+          }
+        ],
+        null,
+        i === QUAKE.length - 1 ? 'quake' : null // the Prefect blames you
+      );
     };
     tell(0);
   }
