@@ -904,3 +904,22 @@ drain is the sump, Durin says what to do and a button does it for you.
 Last run (10 days, seeds 1–12): every seed sinks its well and is ready for the soldiers (farm, well, brewery) on
 day 3–7 (it was never, on all but one); rallies 0–2 a run. Seeds 10 and 12 still lose miners to stonewakes: the
 sim never leads a fight.
+
+## As built (the screen made simpler; the Delvepedia)
+
+The user, on a phone: the Room menu's top row and the room card's buttons were off the screen with no way to scroll,
+and a new Delve opened with a wall of text. Now the screen shows only what's needed, and the rest is looked up.
+- **The Delvepedia** (`js/mine_pedia.js`, `DelvePedia.pages(M)`; shown by `openPedia(id)` in `js/mine.js`): 📖 in the
+  top bar. Chapters, a search box and one short page a subject, with See also links; the stores (live counts) and the
+  named patterns (the old Delve-book) are chapters filled in by `js/mine.js`. `info('<page>')` puts an ⓘ anywhere that
+  opens its page (`data-pedia`). A new Delve opens with three lines (`welcome`).
+- **Top bar:** day and time, speed, 📖, ☰ (music, sounds, a new Delve), ✕, and five stocks (`STOCK_TOP`; food and ale
+  turn red below one a dwarf). A tap on the stock opens the whole of it, with names.
+- **Phones:** the tabs are a bar along the bottom and their panel is shut until one is tapped (again to shut it). A card
+  replaces the panel and scrolls inside itself. After a tap the map moves to keep what was tapped in sight.
+- **Menus** never outgrow the map (`placeOverBar`; past that they scroll). Rooms are in three groups (`ROOM_GROUPS`);
+  the Runesmith's hall and Wall of Remembrance wait until they're some use (`roomReady`).
+- **Cards** list what a room lacks as a checklist. The Mason's Eye overlay is turned on from the Eye tab.
+- **Fixed:** the Wood door, Prop and Drain tools marked nothing (the screen named them wrongly to the engine). The side
+  panel was redrawn every frame, which could swallow a tap: now every `SIDE_MS`, and never under a finger.
+- Check: `node tools/qa/mine_ui.js [width] [height]`.
