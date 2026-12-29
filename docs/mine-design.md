@@ -923,3 +923,16 @@ and a new Delve opened with a wall of text. Now the screen shows only what's nee
 - **Fixed:** the Wood door, Prop and Drain tools marked nothing (the screen named them wrongly to the engine). The side
   panel was redrawn every frame, which could swallow a tap: now every `SIDE_MS`, and never under a finger.
 - Check: `node tools/qa/mine_ui.js [width] [height]`.
+
+## Trial: painted graphics
+
+☰ → **Graphics: painted (trial)** swaps the canvas drawing for the walkable Delve's art (off by default; the
+user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 2, 3, 24, 42, 44, 52 and 53
+and is asked first for each thing `js/mine.js` draws (`Art()`): floors (washed with the layer's stone), rock
+faces by layer (lighter soft, darker hard), worked and engraved walls, pillars, doors, stairs, furniture,
+wells, drains, mushrooms and some loose goods. Dwarves are the creator's dwarf figures in robes of their
+trade's colour on a ring of it (soldiers and the drafted are the dwarf warrior), Durin and the elementals their
+battle sprites. Anything it has no picture for, and everything until it has loaded, keeps the canvas drawing:
+barley, blocks, ores and metals, meals, buckets, water, magma, props, marks. Pieces are scaled once per size
+and stamped (`stamp`); the terrain cache runs to `ART_CAP` device px a tile. Possible new art if it's kept:
+dwarves with the tools of their trade, loose goods, barley, a timber prop, magma.

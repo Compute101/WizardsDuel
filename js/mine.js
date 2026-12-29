@@ -520,6 +520,7 @@
       `<h3>⛏ The Stoneheart Delve</h3><div class="mn-more">
       <button class="mn-btn" id="mn-music" type="button">♪\uFE0E Music: ${musicOn() ? 'on' : 'off'}</button>
       <button class="mn-btn" id="mn-sfx" type="button">${sfxOn() ? '🔊' : '🔇'} Sounds: ${sfxOn() ? 'on' : 'off'}</button>
+      <button class="mn-btn" id="mn-art" type="button">🖼 Graphics: ${window.MineArt && MineArt.wanted() ? 'painted (trial)' : 'plain'}</button>
       <button class="mn-btn" data-pedia="" type="button">📖 Delvepedia</button>
       <button class="mn-btn" id="mn-new" type="button">↺ A new Delve</button>
       <button class="mn-btn on" id="mn-ok" type="button">Back to work</button></div>`,
@@ -533,6 +534,10 @@
           } catch (e) {}
           if (on) Music.play();
           else Music.stop();
+          moreMenu();
+        };
+        $('mn-art').onclick = () => {
+          if (window.MineArt) MineArt.set(!MineArt.wanted());
           moreMenu();
         };
         $('mn-sfx').onclick = () => {
@@ -575,6 +580,7 @@
         Explore.titleMusic();
       } catch (e) {}
     preloadSfx();
+    if (window.MineArt) MineArt.load(); // the painted sprites, if they're switched on
     if (musicOn()) Music.play();
     start(false);
   }
@@ -2353,9 +2359,18 @@
     c.strokeRect(X + s * 0.4, Y + s * 0.15, s * 0.2, s * 0.7);
     c.strokeRect(X + s * 0.15, Y + s * 0.12, s * 0.7, s * 0.14);
   }
+  // the painted sprites (js/mine_art.js), if they're switched on and loaded; what it has no picture for (or
+  // everything, without it) is drawn here
+  const Art = () => (window.MineArt && MineArt.on() ? MineArt : null);
+  const artEnv = {
+    isFloor: (x, y) => M.inB(x, y) && (S.tiles[M.idx(x, y)].k === 'f' || S.tiles[M.idx(x, y)].p),
+    oreCol: o => M.ORES[o].col,
+    z: 0
+  };
   // One tile's ground, walls, marks and furniture (everything that only changes when the tile does)
   function drawTile(c, x, y, s, gate) {
     const t = S.tiles[M.idx(x, y)],
+      A = Art(),
       X = x * s,
       Y = y * s;
     if (!t.s) {
@@ -2381,7 +2396,7 @@
       if (t.d || t.p || t.m) drawMarks(c, t, X, Y, s);
       return;
     }
-    if (t.k === 'f' || t.p) {
+    if ((t.k === 'f' || t.p) && !(A && A.floor(c, t, X, Y, s, x, y, artEnv))) {
       // floor (pillars stand on it)
       c.fillStyle = t.o === 'soil' ? '#6b4e30' : gate.has(t.r ? -1 : M.idx(x, y)) ? '#94886c' : '#8a7d6e';
       c.fillRect(X, Y, s + 0.5, s + 0.5);
@@ -2394,7 +2409,7 @@
           c.fillRect(X + hash(x, y, k) * s * 0.85, Y + hash(x, y, k + 9) * s * 0.85, s * 0.08, s * 0.08);
       }
     }
-    if (t.k === 'r' && !t.p) {
+    if (t.k === 'r' && !t.p && !(A && A.rock(c, t, X, Y, s, x, y, artEnv))) {
       c.fillStyle = (t.w ? ROCK_W : ROCK)[t.h];
       c.fillRect(X, Y, s + 0.5, s + 0.5);
       if (t.o === 'soil') {
@@ -2480,7 +2495,7 @@
       }
       // a dug edge casts a shadow onto the floor beside it
     }
-    if (t.p) {
+    if (t.p && !(A && A.pillar(c, X, Y, s))) {
       // a pillar
       c.fillStyle = 'rgba(0,0,0,.35)';
       c.beginPath();
@@ -2501,17 +2516,17 @@
         c.stroke();
       }
     }
-    if (t.sr && t.k === 'f') drawStair(c, t, X, Y, s, x, y);
+    if (t.sr && t.k === 'f' && !(A && artStair(A, c, t, X, Y, s, x, y))) drawStair(c, t, X, Y, s, x, y);
     if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
     drawMarks(c, t, X, Y, s);
-    if (t.fu) drawFurn(c, t, X, Y, s);
+    if (t.fu && !(A && A.furn(c, t, X, Y, s))) drawFurn(c, t, X, Y, s);
     if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
-    if (t.wl) drawWell(c, X, Y, s);
+    if (t.wl && !(A && A.well(c, X, Y, s))) drawWell(c, X, Y, s);
     if (t.dr) drawDoor(c, X, Y, s, x, y, 1, t.wd);
-    if (t.g) drawCrop(c, t, X, Y, s, x, y);
+    if (t.g && !(A && A.crop(c, t, X, Y, s, x, y))) drawCrop(c, t, X, Y, s, x, y);
     if (t.k === 'r' && t.pk && !t.p) drawPocket(c, t, X, Y, s, x, y);
     if (t.k === 'f') {
-      if (t.dn) drawDrain(c, X, Y, s);
+      if (t.dn && !(A && A.drain(c, X, Y, s))) drawDrain(c, X, Y, s);
       if (t.wa >= 0.05) drawWater(c, t, X, Y, s, x, y);
       if (t.lv) drawLava(c, t, X, Y, s, x, y);
       if (t.pr > S.t) drawProp(c, t, X, Y, s);
@@ -2525,8 +2540,9 @@
   // hearth, the memorial's candle, a well's ripple) are drawn live on top every frame. Zoomed in past
   // TILE_CAP device pixels a tile, few tiles are on screen, so those alone are drawn straight to the map.
   // The cache is drawn at the screen's own tile size and only its visible part is copied, 1:1, unsmoothed.
-  const TILE_CAP = 48;
-  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], full: 0, painted: 0, direct: 0 };
+  const TILE_CAP = 48,
+    ART_CAP = 84; // painted tiles cost more to draw, so they're cached further in
+  const tc = { cv: null, g: null, gkey: '', keys: [], live: [], glow: [], full: 0, painted: 0, direct: 0 };
   function tileKey(t) {
     return (
       t.k +
@@ -2563,7 +2579,19 @@
       (t.pk ? (pocketNear(t) ? 'P' : 'p') : '')
     );
   }
-  const isLive = t => t.wl || t.lv || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'));
+  const isLive = t => t.lv || (!Art() && (t.wl || (t.fb && (t.fu === 'hearth' || t.fu === 'plaque'))));
+  // the stair's picture covers its whole well, so a tile draws its share: which is the middle?
+  function artStair(A, c, t, X, Y, s, x, y) {
+    const up = t.sr === 'up';
+    for (const q of S.stairs) {
+      const m = q.c + (up ? M.STRIDE * W : 0),
+        a = m % W,
+        b = (m / W) | 0;
+      if (Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1)
+        return A.stair(c, t.sr, X, Y, s, (a + 0.5) * s, (b + 0.5) * s);
+    }
+    return false;
+  }
   // repaint one tile: clip to it and draw it with its neighbours in drawing order
   function paintTile(c, x, y, s, y0, gate) {
     c.save();
@@ -2579,18 +2607,22 @@
   }
   function drawTerrain(c, s, y0, gate) {
     const cs = Math.round(s * dpr);
-    if (cs > TILE_CAP) {
+    if (cs > (Art() ? ART_CAP : TILE_CAP)) {
       // zoomed right in: draw only what's on screen
       const xa = Math.max(0, Math.floor(-view.ox / s) - 1),
         xb = Math.min(W - 1, Math.ceil((cw - view.ox) / s) + 1),
         ya = Math.max(y0, y0 + Math.floor(-view.oy / s) - 1),
         yb = Math.min(y0 + LH - 1, y0 + Math.ceil((ch - view.oy) / s) + 1);
       for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) drawTile(c, x, y, s, gate);
+      tc.glow = [];
+      if (Art())
+        for (let y = ya; y <= yb; y++)
+          for (let x = xa; x <= xb; x++) if (Art().glows(S.tiles[M.idx(x, y)])) tc.glow.push([x, y]);
       tc.direct++;
       return;
     }
     const sc = s,
-      gkey = [ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
+      gkey = [!!Art(), ui.lz, s.toFixed(3), dpr, S.stairs.length, S.dead.length, S.gate.join()].join('/');
     let full = false;
     if (!tc.cv) {
       tc.cv = document.createElement('canvas');
@@ -2608,12 +2640,15 @@
     g.setTransform(dpr, 0, 0, dpr, 0, -y0 * s * dpr);
     const dirty = new Set();
     tc.live = [];
+    tc.glow = [];
+    const A = Art();
     for (let y = y0; y < y0 + LH; y++)
       for (let x = 0; x < W; x++) {
         const t = S.tiles[M.idx(x, y)],
           j = (y - y0) * W + x,
           k = tileKey(t);
         if (isLive(t)) tc.live.push([x, y]);
+        if (A && t.s && A.glows(t)) tc.glow.push([x, y]);
         if (tc.keys[j] === k) continue;
         tc.keys[j] = k;
         if (full) continue;
@@ -2651,19 +2686,22 @@
     c.translate(view.ox, view.oy - y0 * s);
     [ROCK, ROCK_W] = ROCKS[ui.lz] || ROCKS[0];
     const gate = new Set(S.gate);
+    const A = Art();
+    artEnv.z = ui.lz;
     drawTerrain(c, s, y0, gate);
+    if (A) for (const [x, y] of tc.glow) A.glow(c, S.tiles[M.idx(x, y)], x * s, y * s, s);
     // the ring round the Mountain's Heart, once Durin has found it
     const HS = ui.lz === M.LAYERS.length - 1 && !S.ending && M.heartState(S);
     if (HS && HS.found)
       for (const i of M.heartRing(S)) drawRingMark(c, S.tiles[i], (i % W) * s, ((i / W) | 0) * s, s);
     // Durin's advice for a flood or a breach: where the drain and the doors would go, glowing
-    const A = S.alert;
-    if (A && !A.asked && A.z === ui.lz) {
+    const alert = S.alert;
+    if (alert && !alert.asked && alert.z === ui.lz) {
       const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 250);
       c.save();
       c.strokeStyle = `rgba(255,215,90,${pulse})`;
       c.lineWidth = Math.max(2, s * 0.1);
-      for (const i of (A.walls || []).concat(A.drain >= 0 ? [A.drain] : []))
+      for (const i of (alert.walls || []).concat(alert.drain >= 0 ? [alert.drain] : []))
         c.strokeRect((i % W) * s + s * 0.08, ((i / W) | 0) * s + s * 0.08, s * 0.84, s * 0.84);
       c.restore();
     }
@@ -2800,7 +2838,9 @@
       }
     }
     // the crew and Durin
-    for (const d of S.dwarves) if (onView(d.y)) drawDwarf(c, d, s);
+    const crew = S.dwarves.filter(d => onView(d.y));
+    if (A) crew.sort((a, b) => a.y - b.y); // nearer ones stand in front
+    for (const d of crew) drawDwarf(c, d, s);
     for (const f of S.foes)
       if (
         f.hp > 0 &&
@@ -2946,6 +2986,8 @@
   // a door: planks in a stone frame, turned to run across the passage it stands in
   function drawDoor(c, X, Y, s, x, y, alpha, wood) {
     const across = M.isFloor(S, x - 1, y) || M.isFloor(S, x + 1, y); // the passage runs east–west, so the door runs north–south
+    const A = Art();
+    if (A && A.door(c, X, Y, s, across, alpha, wood)) return;
     c.save();
     c.globalAlpha = alpha;
     c.translate(X + s / 2, Y + s / 2);
@@ -3374,6 +3416,8 @@
     }
   }
   function drawItem(c, kind, x, y, r) {
+    const A = Art();
+    if (A && A.item(c, kind, x, y, r)) return;
     const col =
       {
         stone: '#8a8078',
@@ -3469,26 +3513,32 @@
       r = s * 0.32,
       T = M.TRADES[d.trade],
       asleep = d.job && d.job.type === 'sleep' && !d.path.length;
-    c.fillStyle = 'rgba(0,0,0,.35)';
-    c.beginPath();
-    c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
-    c.fill();
-    c.fillStyle = T.col;
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.fill();
-    c.fillStyle = '#e6b894';
-    c.beginPath();
-    c.arc(X, Y - r * 0.25, r * 0.5, 0, 7);
-    c.fill();
-    c.fillStyle = d.sex === 'f' ? '#a0522d' : '#8a5a30';
-    c.beginPath();
-    c.arc(X, Y + r * 0.05, r * 0.42, 0, Math.PI);
-    c.fill(); // beard (or braids)
-    c.fillStyle = '#5a4030';
-    c.beginPath();
-    c.arc(X, Y - r * 0.45, r * 0.5, Math.PI, 0);
-    c.fill(); // cap
+    const A = Art(),
+      picked = !!(ui.sel && ui.sel.kind === 'dwarf' && ui.sel.id === d.id),
+      painted =
+        A && A.dwarf(c, d, X, Y, s, { col: T.col, asleep, picked, working: !!d.job && !d.path.length });
+    if (!painted) {
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.beginPath();
+      c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
+      c.fill();
+      c.fillStyle = T.col;
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.fill();
+      c.fillStyle = '#e6b894';
+      c.beginPath();
+      c.arc(X, Y - r * 0.25, r * 0.5, 0, 7);
+      c.fill();
+      c.fillStyle = d.sex === 'f' ? '#a0522d' : '#8a5a30';
+      c.beginPath();
+      c.arc(X, Y + r * 0.05, r * 0.42, 0, Math.PI);
+      c.fill(); // beard (or braids)
+      c.fillStyle = '#5a4030';
+      c.beginPath();
+      c.arc(X, Y - r * 0.45, r * 0.5, Math.PI, 0);
+      c.fill(); // cap
+    }
     if (d.carry) drawItem(c, d.carry.kind, X + r * 0.8, Y - r * 0.6, s * 0.12);
     if (d.hurt) {
       // a bandage: a small red cross on the shoulder
@@ -3513,12 +3563,14 @@
       c.textBaseline = 'bottom';
       c.fillText('z', X + r * 0.6, Y - r * 0.6 - Math.sin(performance.now() / 400) * 2);
     }
-    if (ui.sel && ui.sel.kind === 'dwarf' && ui.sel.id === d.id) {
+    if (picked) {
       c.strokeStyle = '#fff3b0';
       c.lineWidth = 2;
-      c.beginPath();
-      c.arc(X, Y, r + 3, 0, 7);
-      c.stroke();
+      if (!painted) {
+        c.beginPath();
+        c.arc(X, Y, r + 3, 0, 7);
+        c.stroke();
+      }
       if (d.job && d.job.tile >= 0) {
         const i = d.job.tile;
         c.strokeStyle = 'rgba(255,243,176,.6)';
@@ -3554,53 +3606,64 @@
       c.arc(X, Y, r * 1.6, 0, 7);
       c.fill();
     }
-    // the body: a ring of jagged points round the middle, gently heaving
-    c.fillStyle = K.col;
-    c.strokeStyle = 'rgba(20,14,10,.8)';
-    c.lineWidth = Math.max(1, s * 0.05);
-    c.beginPath();
-    for (let k = 0; k < 9; k++) {
-      const a = (k / 9) * Math.PI * 2,
-        rr = r * (0.75 + (0.25 * ((k * 37 + f.id) % 5)) / 4) * (1 + 0.04 * Math.sin(now / 300 + k));
-      const px = X + Math.cos(a) * rr,
-        py = Y + Math.sin(a) * rr * 0.9;
-      if (k) c.lineTo(px, py);
-      else c.moveTo(px, py);
-    }
-    c.closePath();
-    c.fill();
-    c.stroke();
-    // cracks of inner light
-    c.strokeStyle = f.kind === 'ember' ? '#ffd080' : f.kind === 'crystal' ? '#f0e0ff' : '#c8e0ff';
-    c.globalAlpha *= 0.6;
-    c.beginPath();
-    c.moveTo(X - r * 0.4, Y + r * 0.2);
-    c.lineTo(X - r * 0.1, Y - r * 0.1);
-    c.lineTo(X + r * 0.3, Y + r * 0.3);
-    c.stroke();
-    c.globalAlpha = f.state === 'sleep' ? 0.55 : 1;
-    // eyes: shut when asleep; gold and calm once bound, red when enraged
-    c.fillStyle = servant ? '#ffe28a' : f.rage > S.t ? '#ff4030' : f.kind === 'ember' ? '#ffcc40' : '#9fe8ff';
-    for (const ex of [-0.28, 0.28]) {
+    const A = Art(),
+      painted = A && A.foe(c, f, X, Y, s, inRock);
+    if (!painted) {
+      // the body: a ring of jagged points round the middle, gently heaving
+      c.fillStyle = K.col;
+      c.strokeStyle = 'rgba(20,14,10,.8)';
+      c.lineWidth = Math.max(1, s * 0.05);
       c.beginPath();
-      if (f.state === 'sleep') c.fillRect(X + ex * r - r * 0.12, Y - r * 0.25, r * 0.24, r * 0.05);
-      else c.arc(X + ex * r, Y - r * 0.22, r * 0.11, 0, 7);
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2,
+          rr = r * (0.75 + (0.25 * ((k * 37 + f.id) % 5)) / 4) * (1 + 0.04 * Math.sin(now / 300 + k));
+        const px = X + Math.cos(a) * rr,
+          py = Y + Math.sin(a) * rr * 0.9;
+        if (k) c.lineTo(px, py);
+        else c.moveTo(px, py);
+      }
+      c.closePath();
       c.fill();
-    }
-    // half sunk in the stone: rock drawn over its lower half
-    if (inRock) {
-      c.fillStyle = 'rgba(40,34,30,.7)';
-      c.fillRect(X - r * 1.1, Y + r * 0.1, r * 2.2, r * 1.1);
+      c.stroke();
+      // cracks of inner light
+      c.strokeStyle = f.kind === 'ember' ? '#ffd080' : f.kind === 'crystal' ? '#f0e0ff' : '#c8e0ff';
+      c.globalAlpha *= 0.6;
+      c.beginPath();
+      c.moveTo(X - r * 0.4, Y + r * 0.2);
+      c.lineTo(X - r * 0.1, Y - r * 0.1);
+      c.lineTo(X + r * 0.3, Y + r * 0.3);
+      c.stroke();
+      c.globalAlpha = f.state === 'sleep' ? 0.55 : 1;
+      // eyes: shut when asleep; gold and calm once bound, red when enraged
+      c.fillStyle = servant
+        ? '#ffe28a'
+        : f.rage > S.t
+          ? '#ff4030'
+          : f.kind === 'ember'
+            ? '#ffcc40'
+            : '#9fe8ff';
+      for (const ex of [-0.28, 0.28]) {
+        c.beginPath();
+        if (f.state === 'sleep') c.fillRect(X + ex * r - r * 0.12, Y - r * 0.25, r * 0.24, r * 0.05);
+        else c.arc(X + ex * r, Y - r * 0.22, r * 0.11, 0, 7);
+        c.fill();
+      }
+      // half sunk in the stone: rock drawn over its lower half
+      if (inRock) {
+        c.fillStyle = 'rgba(40,34,30,.7)';
+        c.fillRect(X - r * 1.1, Y + r * 0.1, r * 2.2, r * 1.1);
+      }
     }
     // its strength, once hurt (with a notch at half, where Durin can bind it)
     if (f.hp < f.max && !servant) {
+      const top = painted ? Y - s * (A.foeHeight(f.kind) - 0.35) : Y - r * 1.35;
       c.globalAlpha = 1;
       c.fillStyle = '#200';
-      c.fillRect(X - r, Y - r * 1.35, r * 2, Math.max(2, s * 0.08));
+      c.fillRect(X - r, top, r * 2, Math.max(2, s * 0.08));
       c.fillStyle = '#e05a3a';
-      c.fillRect(X - r, Y - r * 1.35, r * 2 * (f.hp / f.max), Math.max(2, s * 0.08));
+      c.fillRect(X - r, top, r * 2 * (f.hp / f.max), Math.max(2, s * 0.08));
       c.fillStyle = '#ffe28a';
-      c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, Y - r * 1.35 - 2, 1.5, Math.max(2, s * 0.08) + 4);
+      c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, top - 2, 1.5, Math.max(2, s * 0.08) + 4);
     }
     if (ui.sel && ui.sel.kind === 'foe' && ui.sel.id === f.id) {
       c.strokeStyle = '#ff8a6a';
@@ -3669,25 +3732,28 @@
     c.beginPath();
     c.ellipse(X, Y + r * 0.8, r, r * 0.4, 0, 0, 7);
     c.fill();
-    if (!durinImg) {
-      durinImg = new Image();
-      durinImg.src = 'portraits/small/durin.jpg';
+    const A = Art();
+    if (!(A && A.durin(c, D, X, Y, s, !!(ui.sel && ui.sel.kind === 'durin')))) {
+      if (!durinImg) {
+        durinImg = new Image();
+        durinImg.src = 'portraits/small/durin.jpg';
+      }
+      c.save();
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.clip();
+      if (durinImg.complete && durinImg.naturalWidth) c.drawImage(durinImg, X - r, Y - r, r * 2, r * 2);
+      else {
+        c.fillStyle = '#b08040';
+        c.fillRect(X - r, Y - r, r * 2, r * 2);
+      }
+      c.restore();
+      c.strokeStyle = ui.sel && ui.sel.kind === 'durin' ? '#fff3b0' : '#e2b84c';
+      c.lineWidth = ui.sel && ui.sel.kind === 'durin' ? 3 : 2;
+      c.beginPath();
+      c.arc(X, Y, r, 0, 7);
+      c.stroke();
     }
-    c.save();
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.clip();
-    if (durinImg.complete && durinImg.naturalWidth) c.drawImage(durinImg, X - r, Y - r, r * 2, r * 2);
-    else {
-      c.fillStyle = '#b08040';
-      c.fillRect(X - r, Y - r, r * 2, r * 2);
-    }
-    c.restore();
-    c.strokeStyle = ui.sel && ui.sel.kind === 'durin' ? '#fff3b0' : '#e2b84c';
-    c.lineWidth = ui.sel && ui.sel.kind === 'durin' ? 3 : 2;
-    c.beginPath();
-    c.arc(X, Y, r, 0, 7);
-    c.stroke();
     if (D.hp < M.DURIN.hp) {
       c.fillStyle = '#200';
       c.fillRect(X - r, Y - r * 1.4, r * 2, Math.max(2, s * 0.08));
