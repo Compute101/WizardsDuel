@@ -288,17 +288,16 @@ window.MineArt = (function () {
   function figure(id, src) {
     if (id in imgs) return imgs[id];
     imgs[id] = null;
-    image(src)
+    (typeof src === 'string' ? image(src) : src())
       .then(i => (imgs[id] = crop2(i)))
       .catch(e => console.warn('the Delve’s figure', id, e));
     return null;
   }
-  // the crew: a man and a woman of each trade, the user's art (tools/cut_mine_crew.py); soldiers and drafted
-  // dwarves wear the warrior's armour
+  // the crew: a man and a woman of each trade, the user's art (tools/cut_mine_crew.py), each dwarf's hair and
+  // skin their own (js/crew_looks.js); soldiers and drafted dwarves wear the warrior's armour
   function dwarfImg(d) {
     if (d.trade === 'soldier' || d.drafted) return figure('warrior', 'sprites/mine/mine_warrior.png');
-    const id = d.trade + '_' + (d.sex === 'f' ? 'f' : 'm');
-    return figure(id, 'sprites/mine/crew/' + id + '.png');
+    return figure(CrewLooks.key(d), () => CrewLooks.figure(d));
   }
   // a figure standing with its feet at (x, y), h tall; o: flip, tilt (radians), lift, sink (hide this much of the foot)
   function stand(c, id, x, y, h, o) {

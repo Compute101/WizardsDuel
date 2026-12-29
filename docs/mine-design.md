@@ -936,3 +936,13 @@ battle sprites. Anything it has no picture for, and everything until it has load
 barley, blocks, ores and metals, meals, buckets, water, magma, props, marks. Pieces are scaled once per size
 and stamped (`stamp`); the terrain cache runs to `ART_CAP` device px a tile. Still wanted (`docs/art-prompts.md`,
 1s): loose goods, barley, a timber prop, water, magma, ore veins.
+
+**Every dwarf their own hair and skin** (`js/crew_looks.js`, `CrewLooks`; the user wanted brown dwarves too, and
+no more twins): one of six skins (pale, fair, olive, tan, brown, deep) and seven hair colours, drawn from the
+dwarf's name (`lookOf`), so a dwarf looks the same in the Delve, in the walkable hold and in every later visit.
+Nothing is saved. `SKIN` and `HAIR` hold the colours and how common each is; `DARK_HAIR` the hair of the two
+darkest skins. Which pixels are hair and which skin the user painted by hand on a page made for it, since a
+beard and a leather strap are the same brown: the marks are `sprites/mine/source/marks/`, and
+`python3 tools/cut_crew_masks.py` grows them into the shading and glints the brush skipped
+(`sprites/mine/crew/<trade>_<m|f>_look.png`). Cutting a figure again at another size means painting it again.
+Soldiers and the drafted still share the one dwarf warrior, who has no marks.

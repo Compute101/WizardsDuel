@@ -2750,13 +2750,11 @@
     for (const p of L) if ((q -= p.w) < 0) return p;
     return L[0];
   }
-  // the walkable Delve's crew (js/delve_crew.js): the man or woman of their trade (tools/cut_mine_crew.py). Anyone
-  // else is a dwarf of the right sex from Anvilmoot's crowd, the same one every time for a name (a soldier wears
-  // the guard's armour)
-  const DELVE_TRADES = 'miner mason farmer brewer smith keeper bonesetter runesmith engraver'.split(' ');
+  // the walkable Delve's crew (js/delve_crew.js): the man or woman of their trade in their own hair and skin
+  // (js/crew_looks.js, a promise of an address). Anyone else is a dwarf of the right sex from Anvilmoot's crowd,
+  // the same one every time for a name (a soldier wears the guard's armour)
   function dwarfSprite(d) {
-    if (DELVE_TRADES.includes(d.trade))
-      return 'sprites/mine/crew/' + d.trade + '_' + (d.sex === 'f' ? 'f' : 'm') + '.png';
+    if (CrewLooks.has(d)) return CrewLooks.url(d);
     const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
     if (!L.length) return 'sprites/folk/hm_smith.png';
     if (d.trade === 'soldier') {

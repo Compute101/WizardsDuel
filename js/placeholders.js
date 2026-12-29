@@ -1301,7 +1301,7 @@
         what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
         file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
         standIn: 'nothing: the art is in',
-        usedBy: 'dwarfImg in js/mine_art.js, dwarfSprite in js/explore.js'
+        usedBy: 'js/crew_looks.js (mine_art.js, delve_crew.js); cut again → paint its marks again'
       }))
     ),
     ...[
