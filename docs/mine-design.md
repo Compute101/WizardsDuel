@@ -318,7 +318,7 @@ Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_
 ## Art needed (later, briefs to `docs/art-prompts.md`)
 
 Until then the map is drawn in canvas (as the forest was at first).
-Prompts for the two tile sheets (stone and floor, furniture): `docs/art-prompts.md`, 5g. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
+Prompts for the two tile sheets (stone and floor, furniture): `docs/art-prompts.md`, 1s. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
 - **Tiles (top-down, the Explore tilesets' scale):** raw stone in five colours, ore veins (copper,
   tin, coal, iron, silver, gems, galestone, gold, heartsilver), dug floor, smoothed and engraved
   walls, pillars, water, magma, soil, mushroom farm, doors, the stair.
@@ -814,7 +814,7 @@ now, so the traders come from **Anvilmoot**.
 - **How they play:** the engine queues them (`sound(S, name, tile)` → `S.snd`, capped at 24) where things happen: `dig`, `build` (walls, pillars, doors, wells), a roof span starting to crack (15% of new cracks, so a long gallery doesn't groan at every tile), `caveIn`, tremors (hollows and wanderers), a hollow waking or an elemental breaking into the quarters, a warrior's blow, Durin's chant beginning and a binding (`boundNow`), a death (`killDwarf`), each letter, arrivals and the Thane's soldiers, a caravan, a stair finished, a pattern named, the Heart roused. `drainSfx` in `js/mine.js` plays each frame's queue: a sound at a tile only if it's on the layer you're looking at, news (a tile of null) wherever you are. `MINE_SFX` gives each a volume and a least gap between two (picks 260 ms, a cave-in 1.5 s, a creak 6 s); picks, digs and clashes vary their pitch a little. Picks, the mason's chisel and the forge are ambience (`ambience`): from what the crew on this layer are doing (their `act`), more hands more often, held back at ×3 speed. The screen plays `coins` on a trade, `assay` with the Assay's scroll (after the stair's horn) and the ending. 🔊 in the top bar turns them off (`wd-mine-sfx`); `S.snd` is cleared on opening and after a led fight, so nothing stale plays.
 - **Music in a led fight:** the Delve's music stops for the battle (which has its own) and comes back after.
 - Checked by spectrogram and loudness, not by ear (as the forest's were): listen before trusting a change.
-- **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).
+- **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (now 1s; was 5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).
 
 ## As built (timber, floods and magma, the relief party)
 
@@ -904,3 +904,35 @@ drain is the sump, Durin says what to do and a button does it for you.
 Last run (10 days, seeds 1–12): every seed sinks its well and is ready for the soldiers (farm, well, brewery) on
 day 3–7 (it was never, on all but one); rallies 0–2 a run. Seeds 10 and 12 still lose miners to stonewakes: the
 sim never leads a fight.
+
+## As built (the screen made simpler; the Delvepedia)
+
+The user, on a phone: the Room menu's top row and the room card's buttons were off the screen with no way to scroll,
+and a new Delve opened with a wall of text. Now the screen shows only what's needed, and the rest is looked up.
+- **The Delvepedia** (`js/mine_pedia.js`, `DelvePedia.pages(M)`; shown by `openPedia(id)` in `js/mine.js`): 📖 in the
+  top bar. Chapters, a search box and one short page a subject, with See also links; the stores (live counts) and the
+  named patterns (the old Delve-book) are chapters filled in by `js/mine.js`. `info('<page>')` puts an ⓘ anywhere that
+  opens its page (`data-pedia`). A new Delve opens with three lines (`welcome`).
+- **Top bar:** day and time, speed, 📖, ☰ (music, sounds, a new Delve), ✕, and five stocks (`STOCK_TOP`; food and ale
+  turn red below one a dwarf). A tap on the stock opens the whole of it, with names.
+- **Phones:** the tabs are a bar along the bottom and their panel is shut until one is tapped (again to shut it). A card
+  replaces the panel and scrolls inside itself. After a tap the map moves to keep what was tapped in sight.
+- **Menus** never outgrow the map (`placeOverBar`; past that they scroll). Rooms are in three groups (`ROOM_GROUPS`);
+  the Runesmith's hall and Wall of Remembrance wait until they're some use (`roomReady`).
+- **Cards** list what a room lacks as a checklist. The Mason's Eye overlay is turned on from the Eye tab.
+- **Fixed:** the Wood door, Prop and Drain tools marked nothing (the screen named them wrongly to the engine). The side
+  panel was redrawn every frame, which could swallow a tap: now every `SIDE_MS`, and never under a finger.
+- Check: `node tools/qa/mine_ui.js [width] [height]`.
+
+## Trial: painted graphics
+
+☰ → **Graphics: painted (trial)** swaps the canvas drawing for the walkable Delve's art (off by default; the
+user is to judge it; `wd-mine-art`). `js/mine_art.js` (`MineArt`) loads sheets 1, 2, 3, 24, 42, 44, 52 and 53
+and is asked first for each thing `js/mine.js` draws (`Art()`): floors (washed with the layer's stone), rock
+faces by layer (lighter soft, darker hard), worked and engraved walls, pillars, doors, stairs, furniture,
+wells, drains, mushrooms and some loose goods. Dwarves are the creator's dwarf figures in robes of their
+trade's colour on a ring of it (soldiers and the drafted are the dwarf warrior), Durin and the elementals their
+battle sprites. Anything it has no picture for, and everything until it has loaded, keeps the canvas drawing:
+barley, blocks, ores and metals, meals, buckets, water, magma, props, marks. Pieces are scaled once per size
+and stamped (`stamp`); the terrain cache runs to `ART_CAP` device px a tile. Possible new art if it's kept:
+dwarves with the tools of their trade, loose goods, barley, a timber prop, magma.

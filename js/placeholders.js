@@ -1328,6 +1328,114 @@
       file: 'sprites/ruins/tileset55_source.png (cut as piece `' + piece + '`)',
       standIn: 'canes drawn by tools/make_briar_placeholders.py (sprites/ruins/briar.png)',
       usedBy: 'overgrow() in js/wood_map.js'
+    })),
+    // the Stoneheart Delve minigame's painted graphics (js/mine_art.js): the crew by trade, a man and a woman each
+    ...[
+      'miner',
+      'mason',
+      'farmer',
+      'brewer',
+      'smith',
+      'keeper',
+      'bonesetter',
+      'runesmith',
+      'engraver'
+    ].flatMap(t =>
+      ['m', 'f'].map(sex => ({
+        id: 'mine_crew_' + t + '_' + sex,
+        kind: 'sprite',
+        what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
+        file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
+        standIn: 'a dwarf hero figure in a robe of the trade’s colour',
+        usedBy: 'dwarfImg in js/mine_art.js (to be joined up when the art arrives)'
+      }))
+    ),
+    ...[
+      ['dvItemBlock', 'sheet 56: a neat stack of three square-cut pale stone blocks'],
+      ['dvItemStone', 'sheet 56: a heap of rough grey broken stone'],
+      ['dvItemCopper', 'sheet 56: a heap of copper ore, dull orange metal with blue-green crust'],
+      ['dvItemTin', 'sheet 56: a heap of tin ore, silvery grey lumps'],
+      ['dvItemCoal', 'sheet 56: a heap of shiny black coal'],
+      ['dvItemIron', 'sheet 56: a heap of iron ore, rust-red lumps'],
+      ['dvItemLimestone', 'sheet 56: a heap of chalky cream-white limestone'],
+      ['dvItemSilver', 'sheet 56: a heap of silver ore, dark rock with bright white metal threads'],
+      ['dvItemGems', 'sheet 56: a small heap of uncut gems, sea-green, red and violet'],
+      ['dvItemGalestone', 'sheet 56: a heap of galestone, pale sky-blue stones with white swirls like wind'],
+      ['dvItemGold', 'sheet 56: a heap of gold nuggets'],
+      [
+        'dvItemHeartsilver',
+        'sheet 56: a heap of heartsilver, silver-violet crystals glowing softly from inside'
+      ],
+      ['dvItemObsidian', 'sheet 56: a heap of obsidian, glassy black shards with violet glints'],
+      ['dvItemBronze', 'sheet 56: a stack of four warm brown-gold bronze ingots'],
+      ['dvItemBarley', 'sheet 56: a tied sheaf of golden barley'],
+      ['dvItemFood', 'sheet 56: a shallow basket of pale round cave mushrooms'],
+      ['dvItemMeal', 'sheet 56: a wooden bowl of steaming brown stew with a spoon'],
+      ['dvItemAle', 'sheet 56: one small oak ale cask with iron hoops'],
+      ['dvItemWater', 'sheet 56: a wooden bucket full of bright blue water'],
+      ['dvItemBucket', 'sheet 56: an empty wooden bucket lying on its side'],
+      ['dvItemCapwood', 'sheet 56: a bundle of thick brown woody mushroom stalks tied with rope'],
+      ['dvItemPlank', 'sheet 56: a stack of pale sawn planks'],
+      ['dvItemPick', 'sheet 56: a pickaxe with a bronze head, lying flat'],
+      ['dvItemHammer', 'sheet 56: a war-hammer with a bronze head, lying flat'],
+      ['dvItemIronhammer', 'sheet 56: a heavier war-hammer with a dark iron head, lying flat'],
+      ['dvItemAirhammer', 'sheet 56: a war-hammer with a silver head and a pale blue glowing rune'],
+      ['dvItemMail', 'sheet 56: a folded shirt of iron mail'],
+      ['dvItemRune', 'sheet 56: a grey stone tablet carved with a gold rune'],
+      ['dvItemSilverrune', 'sheet 56: a dark stone tablet inlaid with a bright silver rune'],
+      ['dvBarleyYoung', 'sheet 57: a bed of dark tilled soil with short pale green barley shoots in rows'],
+      ['dvBarley', 'sheet 57: the same bed with tall ripe golden barley'],
+      ['dvDeepcapsYoung', 'sheet 57: the same bed with tiny white mushroom buttons just showing'],
+      ['dvTimbercapYoung', 'sheet 57: the same bed with three knee-high woody brown mushroom sprouts'],
+      [
+        'dvProp',
+        'sheet 57: a timber roof prop: a thick upright post with a short cross-beam on top and wedges, about 100 px wide and 170 px tall'
+      ],
+      ['dvPropOld', 'sheet 57: the same prop bent and splitting, about to give way'],
+      [
+        'dvWell',
+        'sheet 57: a round stone well with a wooden windlass, rope and bucket, dark water inside, about 170 px wide'
+      ],
+      [
+        'dvDrain',
+        'sheet 57: a square iron drain grate set in a stone surround, lying flat, about 130 px square'
+      ],
+      ['dvSoil1', 'sheet 57: a square rock face of packed brown earth with roots and pebbles'],
+      ['dvSoil2', 'sheet 57: a second version of the earth face'],
+      ['dvObsidian1', 'sheet 57: a square rock face of glassy black obsidian with violet glints'],
+      ['dvObsidian2', 'sheet 57: a second version of the obsidian face'],
+      ['dvFloorSoil', 'sheet 57: a square of dug earth floor, seen flat from above'],
+      [
+        'dvFloorRough',
+        'sheet 57: a square of rough dug grey stone floor with chisel marks, seen flat from above'
+      ],
+      [
+        'dvWater',
+        'sheet 57: a square of clear blue-green water over a stone floor, seen flat from above, with soft ripples'
+      ],
+      [
+        'dvMagma1',
+        'sheet 57: a square of molten magma, bright orange with a broken dark crust, seen flat from above'
+      ],
+      ['dvMagma2', 'sheet 57: a second version of the magma'],
+      ['dvOreCopper', 'sheet 57: an ore vein, copper, orange metal with blue-green crust'],
+      ['dvOreTin', 'sheet 57: an ore vein, tin, silvery grey'],
+      ['dvOreCoal', 'sheet 57: an ore vein, coal, shiny black'],
+      ['dvOreIron', 'sheet 57: an ore vein, iron, rust red'],
+      ['dvOreLimestone', 'sheet 57: an ore vein, limestone, chalky cream'],
+      ['dvOreSilver', 'sheet 57: an ore vein, silver, bright white metal'],
+      ['dvOreGems', 'sheet 57: an ore vein, gems, sea-green, red and violet crystals'],
+      ['dvOreGalestone', 'sheet 57: an ore vein, galestone, pale sky blue with white swirls'],
+      ['dvOreGold', 'sheet 57: an ore vein, gold, rich yellow nuggets'],
+      ['dvOreHeartsilver', 'sheet 57: an ore vein, heartsilver, softly glowing silver-violet crystal']
+    ].map(([piece, what]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the Delve’s ' + what,
+      file: 'sprites/ruins/tileset' + what.slice(6, 8) + '_source.png (cut as piece `' + piece + '`)',
+      standIn: 'drawn in code, or a borrowed Explore piece (ITEM in js/mine_art.js)',
+      usedBy: 'js/mine_art.js (to be joined up when the sheet arrives)'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));

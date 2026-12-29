@@ -26,17 +26,34 @@
   color: #f0d890;
   letter-spacing: 1px;
 }
+.mn-title b {
+  font-weight: normal;
+}
 .mn-title span {
   font-size: 13px;
   color: #c8b890;
   margin-left: 6px;
 }
+/* the stock that runs a day; the whole of it opens on a tap */
 .mn-stock {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 12px;
+  align-items: center;
+  font: inherit;
   font-size: 14px;
-  flex: 1;
+  color: inherit;
+  background: rgba(255, 240, 200, 0.05);
+  border: 1px solid #4a3c28;
+  border-radius: 7px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.mn-stock .low {
+  color: #ff7060;
+  font-weight: bold;
+}
+.mn-stock .mn-all {
+  color: #e2b84c;
 }
 .mn-stock span {
   white-space: nowrap;
@@ -344,8 +361,21 @@
   margin: 0 0 8px;
   color: #f0d890;
 }
-.mn-card ul {
-  padding-left: 18px;
+.mn-card p,
+.mn-card ul,
+.mn-card ol {
+  margin: 9px 0;
+}
+.mn-card ul,
+.mn-card ol {
+  padding-left: 20px;
+}
+.mn-card li {
+  margin: 4px 0;
+}
+.mn-about {
+  text-align: center;
+  color: #e2b84c;
 }
 .mn-row {
   display: flex;
@@ -354,51 +384,15 @@
   margin-top: 10px;
 }
 
-@media (max-width: 760px) {
-  .mn-main {
-    flex-direction: column;
-  }
-  .mn-side {
-    width: auto;
-    height: 38%;
-    border-left: 0;
-    border-top: 1px solid #6b5630;
-  }
-  .mn-title {
-    font-size: 15px;
-  }
-  .mn-stock {
-    font-size: 13px;
-    order: 3;
-    flex-basis: 100%;
-  }
-  .mn-tools {
-    flex-wrap: nowrap;
-    gap: 3px;
-    padding: 3px;
-    bottom: 4px;
-  }
-  .mn-tools .mn-btn {
-    min-width: 0;
-    flex: 1;
-    padding: 3px 4px;
-    font-size: 16px;
-  }
-  .mn-tools .mn-btn small {
-    font-size: 10px;
-  }
-  .mn-side {
-    height: 34%;
-  }
-}
-
 /* the tool in hand, in a line over the tool bar */
 .mn-hint {
   position: absolute;
   left: 50%;
   bottom: 74px;
   transform: translateX(-50%);
+  width: max-content;
   max-width: min(620px, 92%);
+  box-sizing: border-box;
   background: rgba(12, 10, 14, 0.82);
   border: 1px solid #6b5630;
   border-radius: 8px;
@@ -425,7 +419,7 @@
 }
 /* a toast can be tapped away: touches pass through it to the map (so you can still mark out floor under it),
    and a tap inside it dismisses it (pDown in js/mine.js) */
-/* the Delve-book */
+/* the named patterns' pages */
 .mn-bookent {
   display: flex;
   gap: 12px;
@@ -461,46 +455,62 @@
   margin: 0 2px 0 8px;
 }
 @media (max-width: 760px) {
-  .mn-hint {
-    bottom: 58px;
-    font-size: 12px;
-  }
   .mn-bookent {
     flex-direction: column;
   }
 }
 
-/* the Build and Room menus: big buttons over the tool bar, easy to hit with a thumb */
+/* the Build and Room menus: big buttons over the tool bar, easy to hit with a thumb. If the map is too short for
+   one it scrolls (its greatest height is set by placeOverBar in js/mine.js) */
 .mn-menu {
   position: absolute;
   left: 50%;
   bottom: 70px;
   transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: calc(100% - 16px);
-  background: rgba(24, 20, 26, 0.95);
+  width: min(560px, calc(100% - 16px));
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: rgba(24, 20, 26, 0.97);
   border: 1px solid #c9a050;
   border-radius: 10px;
   padding: 6px;
-  z-index: 2;
+  z-index: 7;
 }
 .mn-menu[hidden] {
   display: none;
 }
-.mn-menu .mn-btn {
+.mn-groups {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.mn-groups .mn-tab {
+  flex: 1;
+  border-bottom: 1px solid #4a3c28;
+  border-radius: 6px;
+  font-size: 13px;
+  min-height: 34px;
+}
+.mn-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 6px;
+}
+.mn-opts .mn-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  min-width: 70px;
   min-height: 52px;
-  font-size: 22px;
-  padding: 5px 8px;
+  font-size: 20px;
+  line-height: 1.15;
+  padding: 5px 4px;
 }
-.mn-menu .mn-btn small {
+.mn-opts .mn-btn small {
   font-size: 12px;
 }
 .mn-swatch {
@@ -514,26 +524,6 @@
   border-radius: 4px;
   border: 1px solid rgba(0, 0, 0, 0.45);
 }
-@media (max-width: 760px) {
-  .mn-menu {
-    gap: 4px;
-    padding: 4px;
-    width: calc(100% - 16px);
-    box-sizing: border-box;
-  }
-  /* thirteen rooms: four across, so the menu leaves room for the hint above it */
-  .mn-menu .mn-btn {
-    min-width: 0;
-    flex: 1 1 22%;
-    min-height: 44px;
-    font-size: 18px;
-    padding: 4px 3px;
-  }
-  .mn-menu .mn-btn small {
-    font-size: 11px;
-  }
-}
-
 /* the layer on screen: ▲ / ▼ under the zoom buttons, and its name over the map's top-left */
 .mn-layers {
   display: flex;
@@ -623,4 +613,265 @@
 .mn-map.drawing .mn-alert {
   opacity: 0.25;
   pointer-events: none;
+}
+
+/* ⓘ: a page of the Delvepedia. The button is bigger than it looks, for thumbs */
+.mn-i {
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: #e2b84c;
+  background: none;
+  border: 0;
+  padding: 7px 8px;
+  margin: -7px -2px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.mn-groups .mn-i {
+  margin: 0;
+}
+/* what a room lacks for its next star */
+.mn-todo {
+  list-style: none;
+  margin: 5px 0 7px;
+  padding: 0;
+}
+.mn-todo li::before {
+  content: '○ ';
+  color: #e2b84c;
+}
+.mn-tab i {
+  display: none;
+  font-style: normal;
+}
+.mn-more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(260px, 70vw);
+}
+.mn-more .mn-btn {
+  min-height: 42px;
+  font-size: 16px;
+}
+
+/* the Delvepedia */
+.mn-pedia {
+  width: min(524px, calc(92vw - 38px));
+  min-height: min(420px, 60vh);
+}
+.mn-phead {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -16px -18px 10px;
+  padding: 12px 18px 8px;
+  background: #1d181e;
+  border-bottom: 1px solid #4a3c28;
+}
+.mn-phead h3 {
+  flex: 1;
+  margin: 0;
+}
+.mn-phead .mn-btn {
+  min-height: 36px;
+  min-width: 36px;
+}
+.mn-pedia .mn-item {
+  min-height: 42px;
+}
+.mn-pedia .mn-item i {
+  display: inline-block;
+  width: 24px;
+  font-style: normal;
+  text-align: center;
+}
+.mn-find {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  color: #efe4cc;
+  background: #0f0c11;
+  border: 1px solid #6b5630;
+  border-radius: 7px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+.mn-cats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.mn-cats .mn-item {
+  min-height: 56px;
+}
+.mn-see {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mn-store {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid #352b22;
+}
+.mn-store i {
+  width: 26px;
+  font-style: normal;
+  font-size: 20px;
+  text-align: center;
+}
+.mn-store span {
+  flex: 1;
+  line-height: 1.25;
+}
+.mn-store small {
+  color: #b8aa8c;
+}
+.mn-store > b {
+  color: #f0d890;
+  font-size: 17px;
+}
+
+/* A phone: the map gets the screen. The tabs are a bar along the bottom; a panel or a card opens over them only
+   when it's asked for, and scrolls inside itself, so nothing is ever pushed off the screen. */
+@media (max-width: 760px) {
+  .mn-main {
+    flex-direction: column;
+  }
+  .mn-top {
+    gap: 6px;
+    padding: 5px 8px;
+    justify-content: space-between;
+  }
+  .mn-title b {
+    display: none;
+  }
+  .mn-title {
+    letter-spacing: 0;
+    line-height: 1.15;
+  }
+  .mn-title span {
+    margin: 0;
+    white-space: pre-line;
+  }
+  .mn-top .mn-btn {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 2px 4px;
+  }
+  .mn-speed .mn-btn {
+    min-width: 34px;
+    font-size: 11px;
+    letter-spacing: -2px;
+  }
+  .mn-top-btns {
+    gap: 4px;
+  }
+  .mn-stock {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .mn-tools {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 3px;
+    bottom: 6px;
+  }
+  .mn-tools .mn-btn {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 4px 1px;
+    font-size: 18px;
+    min-height: 46px;
+  }
+  .mn-tools .mn-btn small {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .mn-opts {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .mn-side {
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid #6b5630;
+  }
+  .mn-sel {
+    max-height: 38vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    border-bottom: 0;
+  }
+  .mn-sel .mn-btn,
+  .mn-panel .mn-btn {
+    min-height: 36px;
+  }
+  .mn-panel {
+    display: none;
+    flex: none;
+    height: 36vh;
+    box-sizing: border-box;
+  }
+  .mn-side.open:not(.has-sel) .mn-panel {
+    display: block;
+  }
+  .mn-tabs {
+    order: 3;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
+    border-top: 1px solid #4a3c28;
+  }
+  .mn-tabs .mn-tab {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    border: 0;
+    border-radius: 0;
+    padding: 5px 0 6px;
+    min-height: 46px;
+  }
+  .mn-tabs .mn-tab i {
+    display: block;
+    font-size: 17px;
+    line-height: 1.1;
+  }
+  .mn-tabs .mn-badge {
+    position: absolute;
+    top: 2px;
+    left: 55%;
+  }
+  .mn-groups .mn-tab {
+    padding: 5px 2px;
+    font-size: 12px;
+  }
+  .mn-card {
+    padding: 16px 14px;
+  }
+  .mn-phead {
+    margin: -16px -14px 10px;
+    padding: 12px 14px 8px;
+  }
+  .mn-pedia {
+    width: calc(92vw - 30px);
+  }
 }
