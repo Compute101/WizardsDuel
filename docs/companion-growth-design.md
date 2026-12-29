@@ -314,8 +314,8 @@ Echoes (30%). Siren's Song is seen through about 1 time in 3 against Echoes and 
 id}…]`) and where the lesson's taken (`at`, a `HOMES` key, default Wrenford): the companion waits there till it's
 done, like any lesson. **Essyllt** at Elfhome's Healing House (`elf_healer` in `js/explore_elfhome.js`) teaches
 **Cleanse and Water magic** (the healers' waters), taken at Elfhome. **Airkead Innal, the runesmith of Anvilmoot**
-(`am_runesmith` in `FOLK`, `js/explore_folk.js`, standing by the smithy inside the ore line's loop; Torvi's sprite
-stands in, `ph`, registered in `js/placeholders.js` with a prompt in `docs/art-prompts.md` 1k) teaches **the hide
+(`am_runesmith` in `FOLK`, `js/explore_folk.js`, standing by the smithy inside the ore line's loop; the Delve
+crew's runesmith stands in, `ph`, registered in `js/placeholders.js` with a prompt in `docs/art-prompts.md` 1k) teaches **the hide
 and Earth magic**, taken at Anvilmoot; any `FOLK` entry with `teaches` / `teachAt` offers them through `townTalk`.
 The teachers' fee is the same as Wrenford's (`TEACH_FEE`), and ★ marks a lesson on the pupil's path. Tested: the
 runesmith offered Sylvara Oakhide and Durin Stonehide, Essyllt Durin Cleanse and Water, and Durin came back from

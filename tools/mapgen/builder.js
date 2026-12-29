@@ -39,7 +39,8 @@
     }
     // ── ground kinds: G grass, d worn grass, D dirt lane, R road, M mossy road, P plaza flags,
     //    W river water, O pond water, K plank docks; Elfhome: L forest floor, J flowered grass, Y mossy flagstone path; burnt (Cindergate): a ash, e ash dirt,
-    //    c ash cobble street, f ash flagstones; inner districts: S snow, F flooded street (walkable), X the Wound's edge ──
+    //    c ash cobble street, f ash flagstones; inner districts: S snow, F flooded street (walkable), X the Wound's edge;
+    //    the Delve (js/delve_map.js): r rough rock floor, s soil, t standing water, x magma, each square 2 × 2 tiles ──
     fill(x0, y0, x1, y1, c) {
       for (let y = y0; y <= y1; y++)
         for (let x = x0; x <= x1; x++) if (this.k[y] && this.k[y][x] !== undefined) this.k[y][x] = c;
@@ -175,6 +176,7 @@
        noStroll: 1 = no strolling peasants in a safe town (Elfhome)
        wood:   a preset for one of the Moriquende's hexes: its terrain; slots: where the year is painted (tools/mapgen/wood_hex.js)
        dark:   0–1, how dark it always is at least (a cavern underground)
+       wash:   a tint over the Delve's bare rock floor ('rgba(…)', its layer's stone)
        arena:  the battle backdrop for fights here ('library'; default the ruined streets)
        city:   1 = a Corvanthe district not in CITY_MAPS (the inner districts): its rooms hold the city's encounters
        depth:  [lo, hi] how near the Wound the map's south and north edges are, for rooms' encounters (default [0, 1])

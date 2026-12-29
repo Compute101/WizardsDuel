@@ -1974,6 +1974,7 @@
     navGrid = null;
     groundKind = data.ground.map(row => row.split(''));
     const r = P.rng(data.seed * 7 + 13);
+    quarterCache.clear();
     ground = groundKind.map((row, y) =>
       row.map((c, x) => {
         switch (c) {
@@ -2056,6 +2057,12 @@
             return 'tr_snowrock_11';
           case 'm':
             return 'tr_mpath_11';
+          // the Delve (sheet 57): rough rock floor, soil, standing water, cooling magma
+          case 'r':
+          case 's':
+          case 't':
+          case 'x':
+            return delveTile(c, x, y);
           case 'v':
             return null;
           default:
@@ -2700,20 +2707,24 @@
     k => 'sprites/folk/peasant_' + k + '.png'
   );
   const GREET = dlg.list('GREET.morning'); // a map's own `greet` lines replace these
-  // Who walks a map: the peasants, unless its stroll.folk names a crowd here. Each person is a placeholder
-  // (js/placeholders.js) that uses its real art once it's drawn; till then a stand-in sprite, or (`paint`)
-  // a figure painted from the hero creator's bases of that sex (ExploreHero), so the crowd isn't all twins.
+  // Who walks a map: the peasants, unless its stroll.folk names a crowd here. A dwarf is one of the Delve crew's
+  // figures by trade (js/crew_looks.js), each with hair and skin of their own; the Varg are placeholders
+  // (js/placeholders.js) that use their real art once it's drawn, till then a stand-in sprite.
   // `h` is their height against a wizard's (dwarves stand as tall as Durin); `w` how common each one is.
   const STROLL_FOLK = {
     dwarf: {
       h: 0.72,
       people: [
-        { ph: 'am_walk_miner', standIn: 'sprites/folk/hm_smith.png', w: 3, sex: 'm' },
-        { ph: 'am_walk_guard', standIn: 'sprites/mine/mine_warrior.png', w: 2, sex: 'm', guard: 1 },
-        { ph: 'am_walk_merchant', paint: 'm', w: 2, sex: 'm' },
-        { ph: 'am_walk_carter', paint: 'm', w: 2, sex: 'm' },
-        { ph: 'am_walk_wife', paint: 'f', w: 2, sex: 'f' },
-        { ph: 'am_walk_crafter', paint: 'f', w: 2, sex: 'f' },
+        { trade: 'miner', sex: 'm', w: 2 },
+        { trade: 'miner', sex: 'f', w: 2 },
+        { trade: 'soldier', sex: 'm', w: 1 },
+        { trade: 'soldier', sex: 'f', w: 1 },
+        { trade: 'smith', sex: 'm', w: 1 },
+        { trade: 'smith', sex: 'f', w: 2 },
+        { trade: 'mason', sex: 'm', w: 2 },
+        { trade: 'farmer', sex: 'f', w: 2 },
+        { trade: 'brewer', sex: 'm', w: 1 },
+        { trade: 'engraver', sex: 'f', w: 1 },
         // Varg up from Varg's Delve below the hold, a head taller than a man (Hollowmere's Varg stand in)
         { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
         { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
@@ -2724,23 +2735,18 @@
   async function prepStrollFolk(kind) {
     const F = STROLL_FOLK[kind];
     if (!F || strollCrowd[kind]) return;
-    const PH = window.Placeholders,
-      H = window.ExploreHero;
-    if (PH) await PH.probe(F.people.map(p => p.ph)).catch(() => {});
-    const out = [];
-    for (const p of F.people) {
-      let src = PH && PH.real(p.ph);
-      if (!src && p.paint && H)
-        try {
-          const look = await H.randomHero({ race: 'dwarf', sex: p.paint });
-          src = (await H.def(H.avoidLook(look, hero))).sprite;
-        } catch (e) {
-          console.warn('stroller', p.ph, e);
-        }
-      src = src || p.standIn || 'sprites/folk/hm_smith.png';
-      out.push({ src, w: p.w || 1, h: p.h || F.h, sex: p.sex, guard: p.guard });
-    }
-    strollCrowd[kind] = out;
+    const PH = window.Placeholders;
+    if (PH) await PH.probe(F.people.filter(p => p.ph).map(p => p.ph)).catch(() => {});
+    strollCrowd[kind] = await Promise.all(
+      F.people.map(async p => ({
+        // a name out of the air: a new crowd each time the game's opened
+        src: p.trade
+          ? await CrewLooks.url({ trade: p.trade, sex: p.sex, name: p.trade + Math.random() })
+          : (PH && PH.real(p.ph)) || p.standIn,
+        w: p.w || 1,
+        h: p.h || F.h
+      }))
+    );
   }
   // who walks next: {src, h} (h their height against a wizard's)
   function strollPick() {
@@ -2753,18 +2759,8 @@
     return L[0];
   }
   // the walkable Delve's crew (js/delve_crew.js): the man or woman of their trade in their own hair and skin
-  // (js/crew_looks.js, a promise of an address). Anyone else is a dwarf of the right sex from Anvilmoot's crowd,
-  // the same one every time for a name (a soldier wears the guard's armour)
-  function dwarfSprite(d) {
-    if (CrewLooks.has(d)) return CrewLooks.url(d);
-    const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
-    if (!L.length) return 'sprites/folk/hm_smith.png';
-    const mine = L.filter(p => p.sex === d.sex && !p.guard);
-    const pool = mine.length ? mine : L;
-    let h = 0;
-    for (const ch of d.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    return pool[h % pool.length].src;
-  }
+  // (js/crew_looks.js, a promise of an address). A trade with no figure of its own dresses as a mason
+  const dwarfSprite = d => CrewLooks.url(CrewLooks.has(d) ? d : Object.assign({}, d, { trade: 'mason' }));
   const crewApi = {
     clock: () => clock,
     dwarfSprite,
@@ -7369,7 +7365,172 @@
   }
   const quarterCache = new Map(),
     BLANK_TILE = document.createElement('canvas');
+  // The Delve's ground. Rock and earth are laid as patches of their one square, turned every way and feathered
+  // into each other over 8 × 8 tiles (delvePatch), since the square itself repeated shows as wallpaper; magma
+  // is the square over 2 × 2 tiles, turned over on every other one so its edges meet.
+  // `near`: which sides (N E S W) have something else beside them, for the rock's shadow on the floor and a
+  // pool's banks. A map's `wash` tints the bare rock to its layer's stone.
+  const DELVE_GROUND = { r: 'dvFloorRough', s: 'dvFloorSoil', t: 'dvWater', x: 'dvMagma1' };
+  const POOL_RIM = 0.36; // how much of a pool's outer tile is bank you can stand on (wet())
+  function delveTile(c, x, y) {
+    const other = c === 't' ? k => k !== undefined && k !== 't' : k => k === 'v';
+    const near = [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0]
+    ].map(([dx, dy]) => (other((groundKind[y + dy] || [])[x + dx]) ? 1 : 0));
+    // a pool turning a corner round a point of land
+    if (c === 't')
+      for (const [dx, dy] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1]
+      ])
+        near.push(other((groundKind[y + dy] || [])[x + dx]) ? 1 : 0);
+    return {
+      delve: c,
+      at: c === 'x' ? [x & 3, y & 3] : [x & 7, y & 7],
+      near,
+      wash: (c === 'r' || c === 't') && MAP.wash
+    };
+  }
+  const delvePatches = {};
+  function delvePatch(kind) {
+    if (delvePatches[kind]) return delvePatches[kind];
+    const N = 960,
+      D = 300, // a patch's width: the square a shade over its size on the ground (2 tiles)
+      q = rects[kind],
+      r = P.rng(kind.length * 977 + 5),
+      big = document.createElement('canvas'),
+      one = document.createElement('canvas'),
+      g = big.getContext('2d'),
+      o = one.getContext('2d');
+    big.width = big.height = N;
+    one.width = one.height = D;
+    const lay = (cx, cy) => {
+      o.globalCompositeOperation = 'source-over';
+      o.clearRect(0, 0, D, D);
+      o.save();
+      o.translate(D / 2, D / 2);
+      o.rotate((Math.floor(r() * 4) * Math.PI) / 2);
+      if (r() < 0.5) o.scale(-1, 1);
+      o.drawImage(atlases[q[4]], q[0] + 2, q[1] + 2, q[2] - 4, q[3] - 4, -D / 2, -D / 2, D, D);
+      o.restore();
+      const f = o.createRadialGradient(D / 2, D / 2, D * 0.3, D / 2, D / 2, D * 0.5);
+      f.addColorStop(0, '#000');
+      f.addColorStop(1, 'rgba(0,0,0,0)');
+      o.globalCompositeOperation = 'destination-in';
+      o.fillStyle = f;
+      o.fillRect(0, 0, D, D);
+      for (const dx of [-N, 0, N])
+        for (const dy of [-N, 0, N]) {
+          const x = cx + dx - D / 2,
+            y = cy + dy - D / 2;
+          if (x < N && y < N && x > -D && y > -D) g.drawImage(one, x, y);
+        }
+    };
+    for (let y = 0; y < N; y += 240)
+      for (let x = 0; x < N; x += 240)
+        g.drawImage(atlases[q[4]], q[0] + 2, q[1] + 2, q[2] - 4, q[3] - 4, x, y, 240, 240);
+    // two rounds of patches on a jittered grid, so nothing of the first laying shows
+    for (const off of [0, 80])
+      for (let y = 0; y < 6; y++)
+        for (let x = 0; x < 6; x++) lay(x * 160 + off + r() * 60, y * 160 + off + r() * 60);
+    if (kind === DELVE_GROUND.r) {
+      // painted dim for the Delve's own small tiles: lifted a little at a wizard's size
+      g.globalCompositeOperation = 'overlay';
+      g.fillStyle = 'rgba(255,240,225,0.28)';
+      g.fillRect(0, 0, N, N);
+      g.globalCompositeOperation = 'source-over';
+    }
+    return (delvePatches[kind] = big);
+  }
+  function drawDelveTile(m, g) {
+    const S = 120,
+      [x, y] = g.at,
+      fx = (x >> 1) & 1,
+      fy = (y >> 1) & 1;
+    const square = kind => {
+      const q = rects[kind],
+        hw = q[2] / 2,
+        hh = q[3] / 2;
+      m.save();
+      m.translate(fx ? S : 0, fy ? S : 0);
+      m.scale(fx ? -1 : 1, fy ? -1 : 1);
+      m.drawImage(atlases[q[4]], q[0] + ((x & 1) ^ fx) * hw, q[1] + ((y & 1) ^ fy) * hh, hw, hh, 0, 0, S, S);
+      m.restore();
+    };
+    const [n, e, s, w, nw, ne, se, sw] = g.near;
+    const patch = kind => m.drawImage(delvePatch(kind), x * S, y * S, S, S, 0, 0, S, S);
+    if (g.delve === 'x') square(DELVE_GROUND.x);
+    else patch(DELVE_GROUND[g.delve === 's' ? 's' : 'r']);
+    if (g.wash) {
+      m.fillStyle = g.wash;
+      m.fillRect(0, 0, S, S);
+    }
+    if (g.delve === 't') {
+      // the pool, its banks drawn in from whatever dry ground is beside it
+      const R = S * POOL_RIM,
+        out = S * 0.6; // well past the tile where the pool goes on, so nothing rounds or shades there
+      const x0 = w ? R : -out,
+        y0 = n ? R : -out,
+        x1 = e ? S - R : S + out,
+        y1 = s ? S - R : S + out;
+      const pool = new Path2D(),
+        point = new Path2D();
+      pool.roundRect(x0, y0, x1 - x0, y1 - y0, S * 0.3);
+      const at = (dry, cx, cy) => {
+        if (!dry) return;
+        point.moveTo(cx + R, cy);
+        point.arc(cx, cy, R, 0, Math.PI * 2);
+      };
+      at(nw && !n && !w, 0, 0);
+      at(ne && !n && !e, S, 0);
+      at(se && !s && !e, S, S);
+      at(sw && !s && !w, 0, S);
+      const under = document.createElement('canvas');
+      under.width = under.height = S;
+      under.getContext('2d').drawImage(m.canvas, 0, 0);
+      m.save();
+      m.clip(pool);
+      patch(DELVE_GROUND.t);
+      m.restore();
+      m.save();
+      m.clip(point);
+      m.drawImage(under, 0, 0);
+      m.restore();
+      m.strokeStyle = 'rgba(8,14,22,0.55)';
+      m.lineWidth = 7;
+      m.stroke(pool);
+      m.stroke(point);
+    } else if (g.delve !== 'x') {
+      // the rock's shadow on the floor beside it
+      const shade = (gx, gy, a) => {
+        const q = m.createLinearGradient(gx < 0 ? S : 0, gy < 0 ? S : 0, gx * 50 + (gx < 0 ? S : 0), gy * 50);
+        q.addColorStop(0, `rgba(0,0,0,${a})`);
+        q.addColorStop(1, 'rgba(0,0,0,0)');
+        m.fillStyle = q;
+        m.fillRect(0, 0, S, S);
+      };
+      if (n) shade(0, 1, 0.5);
+      if (w) shade(1, 0, 0.3);
+      if (e) shade(-1, 0, 0.3);
+    }
+  }
   function quarterTile(g) {
+    if (g.delve) {
+      const key = 'delve' + g.delve + g.at + g.near + (g.wash || '');
+      let c = quarterCache.get(key);
+      if (c) return c;
+      if (!atlases[rects.dvFloorRough[4]]) return BLANK_TILE;
+      c = document.createElement('canvas');
+      c.width = c.height = 120;
+      drawDelveTile(c.getContext('2d'), g);
+      quarterCache.set(key, c);
+      return c;
+    }
     const key = g.set + g.sfx + g.cells.join('');
     let c = quarterCache.get(key);
     if (!c) {
@@ -7398,13 +7559,13 @@
   // water you can't stand in: rivers less whatever a bridge spans, and ponds less their grassy rim
   function wet(px, py) {
     const t = tileAt(px, py);
-    if (t === 'O') {
+    if (t === 'O' || t === 't') {
       const tx = Math.floor(px / T),
         ty = Math.floor(py / T),
         fx = px - tx * T,
         fy = py - ty * T,
-        R = T * 0.36;
-      const dry = (xx, yy) => (groundKind[yy] || [])[xx] !== 'O';
+        R = T * POOL_RIM;
+      const dry = (xx, yy) => (groundKind[yy] || [])[xx] !== t;
       return !(
         (dry(tx - 1, ty) && fx < R) ||
         (dry(tx + 1, ty) && fx > T - R) ||
@@ -7461,7 +7622,11 @@
       h: '#8e8478',
       v: '#14121a',
       U: '#6e4630',
-      Z: '#4d5a34'
+      Z: '#4d5a34',
+      r: '#5a5262',
+      s: '#6a4a30',
+      t: '#24667a',
+      x: '#c8501e'
     };
     Object.assign(col, MINI_PAL[MAP.palette] || {});
     for (let y = 0; y < ROWS; y++)
@@ -7741,7 +7906,6 @@
       if (window.DurinQuest && /^delve:|^room:anvilmoot#hall$/.test(id)) await DurinQuest.prep(folkApi);
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
-      if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
       setupMap(data);
       prefetchAround(data);
       {
@@ -11404,6 +11568,8 @@
     'ruins48',
     'ruins52',
     'ruins53',
+    'ruins56', // the Delve's loose goods and its diggings
+    'ruins57',
     'ruins49',
     'ruins36',
     'ruins50',
@@ -11442,7 +11608,11 @@
     j: 'amFloorKnot',
     k: 'amFloorKnot',
     U: 'xgMud',
-    Z: 'xgMarsh'
+    Z: 'xgMarsh',
+    r: 'dvFloorRough',
+    s: 'dvFloorSoil',
+    t: 'dvWater',
+    x: 'dvMagma1'
   };
   const BIG_FLOORS = ['amFloor', 'amFloorKnot'];
   function atlasesFor(data) {

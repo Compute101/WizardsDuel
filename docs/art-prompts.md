@@ -193,88 +193,17 @@ on the ground. No green anywhere on the figure except his bottle-green coat, whi
 green clearly different from the background. Portrait image, the figure about 768 pixels tall.
 ```
 
-## 1k. Anvilmoot's crowd (dwarves on the streets)
+## 1k. Anvilmoot's runesmith and Varg
 
-The dwarves who walk Anvilmoot's streets for bustle (`STROLL_FOLK.dwarf` in `js/explore.js`; the map's
-`stroll: {n, folk:'dwarf'}` in `tools/mapgen/anvilmoot.js`). **Standing in now:** the miner is Torvi the smith
-(`sprites/folk/hm_smith.png`), the guard the Delve's dwarf warrior (`sprites/mine/mine_warrior.png`), and the
-merchant, carter, housewife and apprentice are dwarf hero figures painted in random robes (they carry staves).
-**Real art goes to:** `sprites/folk/source/<id>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py <id>`
-into `sprites/folk/<id>.png`, the file `js/placeholders.js` names; the game uses it as soon as it's there).
-Walkers need no face. They're drawn at Durin's height, so keep them as stocky as the references.
-
-**A hold miner coming off shift** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_miner.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a stocky dwarf miner coming off shift: a leather cap with a candle-stub lamp on its brim, a soot-smudged face and a braided brown beard tucked into his belt, a heavy canvas smock and leather apron, a pick over one shoulder and a small brass lantern hanging from the other hand, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
-**A guard of the hold** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_guard.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a dwarf guard of the hold on his rounds: a round iron helm with a nasal guard, a mail shirt under a deep red surcoat with a gold anvil on it, a long-hafted axe held upright beside him, a round shield on his back, a grey beard in two thick plaits, mid-stride as if patrolling. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
-**An ore merchant** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_merchant.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a prosperous dwarf ore merchant: a fur-trimmed blue coat over a fine embroidered waistcoat, a heavy gold chain, rings on his fingers, a ledger tucked under one arm and a small sack of ore samples in the other hand, a neat black beard with gold beads in it, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
-**An ore carter** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_carter.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a broad dwarf ore carter: a sleeveless leather jerkin over a rough wool shirt, thick forearms, a sack of rocks on his back held by a strap across his chest, a coil of rope at his belt, a short red beard and a bald head, mid-stride as if walking under the load. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
-**A dwarf housewife going to market** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_wife.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a stout dwarf woman going to market: a long dark green dress with an embroidered hem under a white apron, a knitted shawl, her hair in two thick plaits wound round her head, a wicker basket of loaves and turnips on one arm, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
-**A smith's apprentice** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_crafter.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
-This is a young dwarf woman, a smith's apprentice: a scorched leather apron over rolled shirtsleeves, heavy gauntlets tucked in her belt, red cheeks, copper hair tied back in a short braid, carrying three bronze ingots stacked in her arms, mid-stride as if walking. Dwarf proportions: short, broad and stocky like the references. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except where stated, which must be a dark, desaturated
-green clearly different from the background. Portrait image, the figure about 768 pixels tall.
-```
-
+The dwarves who walk Anvilmoot's streets need nothing: they're the Delve crew's own figures by trade, each with
+hair and skin of their own (`js/crew_looks.js`), and stay so. (The user's rule: ordinary people can share figures;
+a named character gets their own art.) Their old prompts are in the archive.
 
 ### The runesmith (teaches companions)
 
 Airkead Innal, the hold's runesmith, stands by the smithy inside the ore line's loop and teaches companions the
-hide and Earth magic (`am_runesmith` in `FOLK`, `js/explore_folk.js`; `ph`). **Standing in now:** Torvi the smith
-(`sprites/folk/hm_smith.png`). **Real art goes to:** `sprites/folk/source/am_runesmith.png`, cut with
+hide and Earth magic (`am_runesmith` in `FOLK`, `js/explore_folk.js`; `ph`). **Standing in now:** the Delve
+crew's runesmith, white-haired. **Real art goes to:** `sprites/folk/source/am_runesmith.png`, cut with
 `python3 tools/cut_townsfolk.py am_runesmith` into `sprites/folk/am_runesmith.png`; Claude sets the face box in the
 tool's `FACES`, writing `portraits/small/am_runesmith.jpg`.
 
@@ -1465,7 +1394,7 @@ Two people and one staff topper for `js/explore_durin.js` (ids in `js/placeholde
 `sprites/folk/source/<id>.png`; Claude cuts them with `python3 tools/cut_townsfolk.py <id>` (adding a face box to its
 `FACES`) into `sprites/folk/<id>.png` and `portraits/small/<id>.jpg`.
 
-**Dagna Tolvar** · today: a painted dwarf figure · attach `sprites/folk/am_thane.png` and `sprites/folk/am_rider.png` · save as `sprites/folk/source/dur_tolvar.png`
+**Dagna Tolvar** · today: the Delve crew's mason, grey-haired · attach `sprites/folk/am_thane.png` and `sprites/folk/am_rider.png` · save as `sprites/folk/source/dur_tolvar.png`
 
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
@@ -1480,7 +1409,7 @@ picture, no text, no shadow on the ground, and none of the background's colour a
 Portrait image, the figure about 768 pixels tall.
 ```
 
-**Kael Ironvein** · today: a painted old dwarf, half of him turned grey · attach `sprites/durin.png` and `sprites/mine/mine_stonewake.png` · save as `sprites/folk/source/dur_kael.png`
+**Kael Ironvein** · today: the Delve crew's miner, white-haired, half of him turned grey · attach `sprites/durin.png` and `sprites/mine/mine_stonewake.png` · save as `sprites/folk/source/dur_kael.png`
 
 ```text
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
