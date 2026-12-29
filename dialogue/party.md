@@ -360,6 +360,15 @@ _what each companion says about the last big thing you did (deeds noted by js/ex
 
 ### sylvara
 
+**Sylvara** `dur_bones`
+He read their names all the way up the stair, and again at the top, in case the mountain had not been listening. I have been to many buryings. I would like his people at mine.
+
+**Sylvara** `dur_kael`
+The half that is stone is not sad, you know. I asked it. It thinks the half that is Kael talks too much.
+
+**Sylvara** `dur_burnt`
+We cut a name from a tree only when the tree is dead. You told him it was paper. It was not paper to him, {name}. I am not sure it was even paper to the fire.
+
 **Sylvara** `crew`
 You broke that crew. I hope you left them their lives. Lives grow back; trust does not.
 
@@ -418,6 +427,15 @@ One house knows everything now. I’d not want to be the other two. Or you.
 
 ### thessaly
 
+**Thessaly** `dur_bones`
+Three hundred years’ interest, and he paid it in *bones*, and they gave him a chair. I’ve been doing accounts all wrong, darling.
+
+**Thessaly** `dur_kael`
+So the debt’s been moved onto a dead man, who can’t object. That’s the cleverest thing I’ve seen a dwarf do, and I don’t believe one of them noticed.
+
+**Thessaly** `dur_burnt`
+You burnt the books. Darling. I’ve known whole families too frightened to do that. How did it feel? No, don’t tell me. Tell me later.
+
 **Thessaly** `syl_unbinding`
 Three hundred years of keeping house alone, and what she wanted was company. Don't look at me like that, darling. I'm only remarking on it.
 
@@ -461,6 +479,15 @@ You know what you did. So do I. Ask me again in a year whether it was right.
 Vellacourt under another house’s mark. A good price. I’ll learn to like it.
 
 ### partner
+
+**Wil / Nell** `dur_bones`
+I carried Stodd’s boots. I called him Todd the whole way up, and Durin never said a word.
+
+**Wil / Nell** `dur_kael`
+Kael asked me if it was still the reign of somebody. I’d never *heard* of them. I said yes. I panicked.
+
+**Wil / Nell** `dur_burnt`
+Nobody shouted. I keep thinking about that. I’d have felt so much better if somebody had shouted.
 
 **Wil / Nell** `syl_unbinding`
 She asked me what I was studying. Ysbail. Then she told me to sit up straight. I sat up straight, {name}. I think I'd have done it for an hour.

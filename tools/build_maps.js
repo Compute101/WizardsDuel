@@ -53,6 +53,7 @@ const GENERATORS = {
   ...Object.fromEntries(
     require('./mapgen/galewood').IDS.map(id => [id, rects => require('./mapgen/galewood')(rects, id)])
   ),
+  first_delve: require('./mapgen/first_delve'), // Durin's quest: the Stoneheart's first digging
   // the wayside inns between the towns: one layout, small changes per inn
   ...Object.fromEntries(
     Object.keys(require('./mapgen/wayside').INNS).map(k => [

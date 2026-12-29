@@ -1282,6 +1282,34 @@
       standIn: 'a slice drawn by tools/make_galewood_topper.py',
       usedBy: 'sprites/hero/toppers/toppers.json (galewood)'
     },
+    // The Ledger of Grudges (Durin's quest)
+    {
+      id: 'dur_tolvar',
+      kind: 'person',
+      what: "Dagna Tolvar, the Thane's assessor, with her slate",
+      file: 'sprites/folk/dur_tolvar.png',
+      face: 'portraits/small/dur_tolvar.jpg',
+      standIn: 'a painted dwarf figure (LOOKS.dur_tolvar in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_tolvar in js/explore_durin.js'
+    },
+    {
+      id: 'dur_kael',
+      kind: 'person',
+      what: 'Kael Ironvein, the ninth of the nine: half dwarf, half stone',
+      file: 'sprites/folk/dur_kael.png',
+      face: 'portraits/small/dur_kael.jpg',
+      standIn: 'a painted old dwarf, his far side turned grey (turnToStone in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_kael and the battle character kael in js/explore_durin.js'
+    },
+    {
+      id: 'topper_runestone',
+      kind: 'piece',
+      piece: 'runestone',
+      what: "the rune-stone staff topper: the middle of the First Delve's door, with the Stoneheart's mark",
+      file: 'sprites/hero/toppers/source/runestone.png',
+      standIn: 'a stone drawn by tools/make_runestone_topper.py',
+      usedBy: 'sprites/hero/toppers/toppers.json (runestone)'
+    },
     // the Briar (Sylvara's quest, Act III)
     {
       id: 'thornling',

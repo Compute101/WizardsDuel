@@ -13491,6 +13491,8 @@ function timeUp() {
 const ELEM_KO_BOUNTY = { hp: 12, mana: 5 };
 // 3–4 seats: knock out every seat at 0 HP; the duel ends when one team (or nobody) is left
 // Durin's binding in a Delve fight: once a round, an Echo foe at half its HP or less, while he stands
+// what he can bind: Echoes and elementals, and anyone the fight names (`also`: Kael Ironvein)
+const bindable = (B, w) => seatCfg(w).trait === 'echo' || (B.also || []).includes(seatKey(w));
 function exploreBind() {
   const B = exploreFight && exploreFight.bind;
   if (!B || gs.bindRound === gs.round) return;
@@ -13503,7 +13505,7 @@ function exploreBind() {
   for (let i = 0; i < foes.length; i++) {
     const w = foes[i],
       st = gs[w];
-    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
+    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || !bindable(B, w)) continue;
     // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
     if ((B.never || []).includes(seatKey(w))) continue;
     const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',
