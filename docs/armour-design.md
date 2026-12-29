@@ -24,10 +24,22 @@ unwieldy, so they sometimes miss.
 - **Nobody casts in armour**: a wizard in it has Attack, Guard and Grapple only, unless `castsInArmour` (the wizard) or
   `caster` (the suit) says otherwise.
 - **Weapons** pierce instead of hitting harder: `pierce` goes through that much armour. Maces, war-hammers and mattocks
-  pierce 2 but are `unwieldy`: 15% of Attacks swing wide. Bodkin arrows pierce 2, crossbow bolts 3. Swords and axes 0.
+  pierce 2 but are `unwieldy`: 33% of Attacks swing wide. Bodkin arrows pierce 2, crossbow bolts 3. Swords and axes 0.
 
-A hammer against a sword, both at attack 6 (average damage a swing): bare skin 5.1 / 6, leather 5.1 / 5, mail 5.1 / 4,
-plate 2.6 / 1.
+A hammer is hit and miss (the user's rule): great when it connects, harder to connect with. Against a sword, both at
+Attack 6:
+
+| Armour | Sword | Hammer, when it lands | Hammer, average a swing |
+|---|---|---|---|
+| None | 6 | 6 | 4.0 |
+| Leather | 5 | 6 | 4.0 |
+| Mail | 4 | 6 | 4.0 |
+| Brigandine | 3 | 5 | 3.4 |
+| Half plate | 2 | 4 | 2.7 |
+| Plate | 1 | 3 | 2.0 |
+
+It was 15% at first, which put a hammer level with a sword on leather. Not piercing leather was turned down: a mace ruins
+leather if it connects.
 
 ## Why these numbers
 

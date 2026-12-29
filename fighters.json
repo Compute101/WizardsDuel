@@ -906,7 +906,7 @@
     "phys": {
       "atk": 6,
       "pierce": 2,
-      "unwieldy": 0.15
+      "unwieldy": 0.33
     },
     "armour": {
       "kind": "mail",
@@ -1220,7 +1220,7 @@
     "phys": {
       "atk": 6,
       "pierce": 2,
-      "unwieldy": 0.15
+      "unwieldy": 0.33
     },
     "armour": {
       "kind": "mail",
@@ -1252,7 +1252,7 @@
     "phys": {
       "atk": 6,
       "pierce": 2,
-      "unwieldy": 0.15
+      "unwieldy": 0.33
     },
     "armour": {
       "kind": "plate",
@@ -1315,7 +1315,7 @@
     "phys": {
       "atk": 6,
       "pierce": 2,
-      "unwieldy": 0.15
+      "unwieldy": 0.33
     },
     "armour": {
       "kind": "leather",

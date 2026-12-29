@@ -7721,8 +7721,9 @@ const ARMOUR_QUALITY = {
   master: { name: 'Masterwork', breaks: 0.01 }
 };
 // Maces, war-hammers and mattocks are unwieldy (the user's rule, so they aren't simply better than a sword):
-// `phys.unwieldy` is the chance that an Attack with one swings wide. At 15% and pierce 2 a hammer is worse than a
-// sword on bare skin, level with it on leather and better from mail up.
+// `phys.unwieldy` is the chance that an Attack with one swings wide: a third of them. When one lands it's a full blow
+// through leather and mail. At Attack 6 that averages less than a sword on bare skin and leather, level with it on mail,
+// and more from brigandine up.
 function swingsWide(who) {
   const m = physOf(who).unwieldy;
   return !!m && _rng() < m;
