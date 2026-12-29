@@ -1365,3 +1365,143 @@ hung on the rail every few feet, one mast; three grappling lines with iron hooks
 about two tiles long; a broken section of rail; a fallen spar with torn sail cloth; a coil of
 smoking rope; a spilled barrel of fish; a sea-chest; a lantern hung on a short post.
 ```
+
+## Done in December 2026: the Stoneheart Delve's crew
+
+In the game as `sprites/mine/crew/<trade>_<m|f>.png`, cut by `python3 tools/cut_mine_crew.py`, in the Delve's
+painted graphics and the walkable Delve.
+
+**Miners** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_miner.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: sturdy canvas smocks in stone grey over leather, soot-smudged faces, round leather caps with a lit candle-stub lamp on the brim, each holding a big iron pickaxe across the body in both hands. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is grey. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Masons** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_mason.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: sandy ochre tunics white with stone dust, thick leather aprons, a folded cloth cap, each holding a wooden mallet in one hand and a broad steel chisel in the other, a brass set-square hanging from the belt. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is sandy yellow. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Mushroom farmers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_farmer.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: earth-brown tunics with rolled sleeves, wide straw hats, muddy boots, each with a wicker basket of pale cave mushrooms on one arm and a short hoe in the other hand. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is brown and straw. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Brewers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_brewer.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: amber-gold shirts, long stained linen aprons, rosy cheeks, each with a small oak ale cask held under one arm and a long wooden mash paddle in the other hand. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is amber. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Smiths** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_smith.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: burnt-orange shirts with the sleeves torn off thick arms, long scorched leather aprons, heavy gauntlets, each holding a big square-headed smithing hammer in one hand and tongs gripping a glowing orange bar in the other. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is burnt orange. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Tavern keepers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_keeper.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: wine-red waistcoats or bodices over clean white shirts, a towel over one shoulder, welcoming grins, each carrying a round tray crowded with foaming pewter tankards. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is wine red. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Bonesetters** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_bonesetter.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: long cream-white smocks with rolled sleeves, a brown leather satchel of bottles and splints slung across the body, each holding a thick roll of white bandage, calm and kindly. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is cream. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Runesmiths** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_runesmith.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: deep blue hooded robes edged with silver knotwork, silver rings plaited into their hair, each holding a fine silver hammer in one hand and a small grey stone tablet carved with one softly glowing pale blue rune in the other. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is deep blue. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```
+
+**Engravers** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/mine/source/crew_engraver.png`
+
+```text
+Pixel-art full-body sprites in exactly the same style, scale, pose conventions and level of detail as
+the attached two dwarves: three-quarter view facing right, feet flat at the bottom of the image.
+Two dwarves of the same trade standing side by side, a man on the left and a woman on the right, with a
+wide empty gap between them so that nothing touches or overlaps. They work in a mine deep under a
+mountain: lilac-grey tunics, a brass magnifying lens on a headband pushed up on the brow, a leather roll of fine tools at the belt, each holding a slender engraving chisel and a small hammer. The man has a braided brown beard; the woman has no beard and thick brown plaits.
+Their main colour is lilac. They will be shown very small, so keep the outline simple and the tools
+large, held clear of the body and easy to recognise. Dwarf proportions: short, broad and stocky like
+the references, both the same height. Hard pixel edges, no glow halo around the figures. Plain flat pure green (#00FF00)
+background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
+figures. Landscape image, each figure about 768 pixels tall.
+```

@@ -1300,8 +1300,8 @@
         kind: 'sprite',
         what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
         file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
-        standIn: 'a dwarf hero figure in a robe of the trade’s colour',
-        usedBy: 'dwarfImg in js/mine_art.js (to be joined up when the art arrives)'
+        standIn: 'nothing: the art is in',
+        usedBy: 'dwarfImg in js/mine_art.js, dwarfSprite in js/explore.js'
       }))
     ),
     ...[
