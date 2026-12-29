@@ -272,7 +272,9 @@
     });
   }
 
-  function build(canon, k, preset, rects, briar) {
+  // `opts`, from a quest (js/explore_sylvara.js hexOpts): `west` {label, to}, a way out of a western hex into the
+  // Wildwood; `calm`, the wild bands ('goblins', 'orcs') that let you be
+  function build(canon, k, preset, rects, briar, opts) {
     const h = canon.hexes[k],
       pick0 = presetOf(canon, k);
     if (!h || !pick0 || !preset) return null;
@@ -319,7 +321,7 @@
         rb = P.rng(hash('briar' + canon.seed + ':' + k + ':' + stage)),
         deep = (x, y) => Math.min(...sides.map(s => edgeDist(S, s, x, y))),
         art = name => (has('wd' + name) ? 'wd' + name : 'ph' + name),
-        far = BRIAR.reach[stage],
+        far = BRIAR.reach[stage || briar.scar || 0], // where it was, once it's gone: dead trees and stumps
         burnt = scorch * 0.25; // where you burnt a heart out: ash, as deep as it went
       const inIt = (x, y) => deep(x, y) < far;
       // whoever lived here has gone: the wild things too, once it's half the way in
@@ -369,7 +371,15 @@
         if (o[0] === 'tree') return rb() < 0.4 + 0.12 * stage ? [['deadtree', o[1], o[2], o[3] || {}]] : [o];
         return rb() < 0.25 ? [o] : [];
       });
-      if (!stage) return;
+      if (!stage) {
+        for (let i = 0; briar.scar && i < 26 * briar.scar; i++) {
+          const x = (1 + rb() * (cols - 2)) * T,
+            y = (3 + rb() * (rows - 5)) * T;
+          if (inIt(x, y) && !'mYKO'.includes((g[Math.floor(y / T)] || [])[Math.floor(x / T)] || 'm'))
+            put(art('BriarRoots' + (i % 2 ? 1 : 2)), x, y, { decal: true });
+        }
+        return;
+      }
       const busy = [slots.centre, ...Object.values(m.spawns), ...m.echoes.map(e => [e.x, e.y])];
       const clearOf = (x, y, d) => busy.every(p => Math.hypot(p[0] - x, p[1] - y) > d);
       const isPath = (x, y) => 'mYKO'.includes((g[y] || [])[x] || 'm');
@@ -555,6 +565,10 @@
         m.exits.push({ ...rect, label: 'The West Road (Wrenford)', to: 'world' });
         continue;
       }
+      if (!nh && s === 'w' && opts && opts.west) {
+        m.exits.push({ ...rect, ...opts.west });
+        continue;
+      }
       delete m.spawns[s];
       const horiz = s === 'e' || s === 'w',
         cx = e.x + e.w / 2,
@@ -719,7 +733,9 @@
       warren = merge(canon.warrens),
       orcs = merge(canon.orcs),
       deer = merge(canon.herds);
-    const band = (id, who, foes, x, y, rad) => m.echoes.push({ id: id + k, wild: who, foes, x, y, r: rad });
+    const band = (id, who, foes, x, y, rad) =>
+      !(opts && (opts.calm || []).includes(who)) &&
+      m.echoes.push({ id: id + k, wild: who, foes, x, y, r: rad });
     if (varg) {
       const [x, y] = spots.shift();
       clear(x - 200, y - 130, x + 200, y + 70);

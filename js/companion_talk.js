@@ -34,6 +34,7 @@
   // like zeal, everyone from the March's far side likes mercy), so you can't please everyone.
   const TASTES = {
     sylvara: {
+      syl_licence: 1, // Sylvara's quest (js/explore_sylvara.js)
       theft: -1,
       house_kind: 1,
       house_cruel: -1,
@@ -58,6 +59,8 @@
       fl_wardbreaker: 2
     },
     durin: {
+      syl_burnt: 1, // Sylvara's quest (js/explore_sylvara.js)
+      syl_unbinding: 1,
       theft: -1,
       house_kind: 1,
       house_cruel: -1,
@@ -78,6 +81,8 @@
       fl_deepstair: 2
     },
     partner: {
+      syl_unbinding: 1, // Sylvara's quest (js/explore_sylvara.js)
+      syl_burnt: -1,
       theft: -1,
       house_kind: 1,
       house_cruel: -1,
@@ -100,6 +105,8 @@
     // she likes is leverage. Anything that hurts Quarrender, Varenne or Ashcombe pleases her. She pulls against
     // Durin and Sylvara on the Heart (heartsilver is worth a fleet).
     thessaly: {
+      syl_burnt: 1, // Sylvara's quest (js/explore_sylvara.js)
+      syl_licence: 2,
       theft: 1,
       house_cruel: -1, // unkindness with no profit in it
       mercy: -1,

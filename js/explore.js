@@ -1073,7 +1073,7 @@
   }
   // can it be learnt now: built, not barred, not known already
   // abilities only a quest teaches, never a lesson: Wil / Nell's Clemency's Tide (The Slow Way)
-  const QUEST_SIGS = ['clemency'];
+  const QUEST_SIGS = ['clemency', 'rootsong']; // Sylvara's Rootsong: Galewood and Briar (js/explore_sylvara.js)
   function lessonOk(al, o) {
     if (o.kind === 'sig' && QUEST_SIGS.includes(o.id)) return false;
     if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
@@ -1910,6 +1910,7 @@
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
     if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
+    if (comp && window.SylvaraQuest && !isKid()) ch.unshift(...SylvaraQuest.allyChoices(al, folkApi));
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
@@ -4339,10 +4340,24 @@
       el.say.classList.remove('has-face');
     }
   }
+  // what's said, with *a word* leaned on set in italics (dialogue/README.md)
+  function sayWords(box, text) {
+    box.textContent = '';
+    String(text)
+      .split(/\*([^*\n]+)\*/)
+      .forEach((bit, i) => {
+        if (!bit) return;
+        if (i % 2) {
+          const em = document.createElement('em');
+          em.textContent = bit;
+          box.appendChild(em);
+        } else box.appendChild(document.createTextNode(bit));
+      });
+  }
   function showDialog(title, text, choices) {
     setSayFace(sayFace);
     el.say.querySelector('.ex-say-name').textContent = title;
-    el.say.querySelector('.ex-say-text').textContent = text;
+    sayWords(el.say.querySelector('.ex-say-text'), text);
     el.say.querySelectorAll('.ex-rest,.ex-choice').forEach(b => b.remove());
     const row = document.createElement('div');
     row.className = 'ex-choice';
@@ -4407,7 +4422,7 @@
     const extras = sayExtras(),
       more = sayMoreEl();
     const fits = (str, last) => {
-      tx.textContent = str.trim();
+      sayWords(tx, str.trim());
       extras.forEach(x => (x.hidden = !last));
       more.hidden = last;
       more.textContent = '▸ Tap to read on (9/9)';
@@ -4436,7 +4451,7 @@
       i = j;
     }
     if (pages.length < 2) {
-      tx.textContent = text;
+      sayWords(tx, text);
       extras.forEach(x => (x.hidden = false));
       more.remove();
       return;
@@ -4448,7 +4463,7 @@
     sayPage = n;
     const last = n === sayPages.length - 1,
       more = sayMoreEl();
-    el.say.querySelector('.ex-say-text').textContent = sayPages[n].trim();
+    sayWords(el.say.querySelector('.ex-say-text'), sayPages[n].trim());
     sayExtras().forEach(x => (x.hidden = !last));
     more.hidden = last;
     more.textContent = '▸ Tap to read on (' + (n + 1) + '/' + sayPages.length + ')';
@@ -5253,6 +5268,18 @@
       save();
       return true;
     },
+    // tests: a companion knows these lessons already (js/explore_sylvara.js jump)
+    toLearn: (key, ids) => {
+      const al = allies.concat(waiting).find(x => x.key === key);
+      if (!al) return;
+      const m = compMagic(al);
+      ids.forEach(id => {
+        if (id === 'skin') m.skin = true;
+        else if (id === 'rings') m.rings = 3;
+        else if (!m.sigs.includes(id)) m.sigs.push(id);
+      });
+      m.lessons = Math.max(m.lessons || 0, ids.length + 1);
+    },
     // a walk along the streets between two points (outdoors), as the crews walk: a list of points, or null
     route: (x0, y0, x1, y1) => {
       if (!MAP || MAP.interior) return null;
@@ -5277,6 +5304,7 @@
         m = a && compMagic(a);
       if (!m) return false;
       if (id === 'skin') return !!m.skin;
+      if (id === 'rings') return m.rings >= 3;
       if (id === 'cleanse') return !!m.cleanse;
       if (id.startsWith('elem:')) return m.elems.includes(id.slice(5));
       return m.sigs.includes(id);
@@ -7491,9 +7519,12 @@
   runtimeMap('wood', async (id, rects) => {
     const c = (quests.forest || {}).canon,
       k = id.slice(5),
+      Q = window.SylvaraQuest; // her quest's two maps west of the wood, and its way to them
+    if (Q && Q.special(k)) return c && Q.buildMap(folkApi, k, getMap);
+    const opts = Q && Q.hexOpts(folkApi, k),
       p = c && window.WoodMap && window.WoodMap.presetOf(c, k);
     return p
-      ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k)) // … and how far the Briar has come into it
+      ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k), opts) // … and how far the Briar has come into it
       : null;
   });
   const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
@@ -7663,6 +7694,8 @@
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       if (Wood && Wood.isWood(id)) await Wood.prep(folkApi, data.npcs); // the wood's elves
+      if (window.SylvaraQuest && (id === 'elfhome' || (Wood && Wood.isWood(id))))
+        await SylvaraQuest.prep(folkApi);
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
@@ -7703,6 +7736,7 @@
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
         if (Briar_) Briar_.onMap(folkApi);
+        if (window.SylvaraQuest) window.SylvaraQuest.onMap(folkApi); // Galewood and Briar
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
@@ -11902,6 +11936,11 @@
       forgetMaps('delve');
     },
     // tests: walk the wood of a kept year (tools/forest_sim.js --canon)
+    // Galewood and Briar: jump to a stage of it (js/explore_sylvara.js)
+    _syl: n => {
+      if (n != null) SylvaraQuest._jump(folkApi, n);
+      return { api: folkApi, Q: SylvaraQuest, s: SylvaraQuest._q(folkApi) };
+    },
     _briar: () => ({ api: folkApi, B: Briar_, st: Briar_ && Briar_.stateOf(folkApi) }),
     _setWood: c => {
       (quests.forest = quests.forest || {}).canon = c;

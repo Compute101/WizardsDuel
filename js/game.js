@@ -3753,6 +3753,7 @@ const WIZ_VISUAL_BY_ID = {
   warpaint: 'resist',
   ironpatience: 'resist',
   heal: 'regen',
+  rootsong: 'regen',
   drenched: 'drenched'
 };
 function wizVisuals(st) {
@@ -6263,6 +6264,13 @@ const SPELL_VFX = {
       anim(c.who, 'cast', 700);
     }
   },
+  rootsong: {
+    self: c => {
+      vfxRing(c.cx, wizFeetY(), ['#88ffcc', '#ffe9a0'], 18, { spd: 1.4, sz: 3 });
+      vfxFountain(c.cx, c.cy, ['#88ffcc', '#ffe9a0', '#44ee88'], 18);
+      anim(c.who, 'cast', 900);
+    }
+  },
   entangle: {
     hit: c => {
       vfxRing(c.tx, c.ty, ['#44cc88'], 10, { spd: 0.9, sz: 2 });
@@ -6919,7 +6927,7 @@ function canShareProtection(who, action) {
   if (!sp) return true;
   const el = sp.el;
   if (el.kind === 'ward') return true;
-  if (el.kind === 'buff') return el.effect.type !== 'minion';
+  if (el.kind === 'buff') return !['minion', 'rootsong'].includes(el.effect.type); // Rootsong is for everyone
   if (el.kind === 'instant') return ['heal', 'tonic'].includes(el.action.type);
   return false;
 }
@@ -12083,6 +12091,17 @@ function elemTickEffects(who) {
     elemHeal(who, e.perRound, e.icon);
     (TICK_VFX[e.id] || TICK_VFX.regen)(x, wizMidY(x));
   });
+  // Rootsong (Sylvara's, js/explore_sylvara.js): everyone on her side mends while she stands and sings
+  effectsOf(st, 'rootsong').forEach(e => {
+    if (st.hp <= 0) return;
+    [who]
+      .concat(alliesOf(who))
+      .filter(w => gs[w] && !gs[w].out && gs[w].hp > 0)
+      .forEach(w => {
+        elemHeal(w, e.perRound, e.icon);
+        TICK_VFX.regen(seatX(w), wizMidY(seatX(w)));
+      });
+  });
   // Healing minions (Gretch's Bone Totem): heal their owner every round while they stand
   effectsOf(st, 'minion')
     .filter(m => m.heal)
@@ -12403,6 +12422,7 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
   if (!canKeepUp(who, sp)) return false;
+  if (el.kind === 'buff' && el.effect.type === 'rootsong') return false; // aiRootsong decides
   if (el.kind === 'buff' && el.effect.type === 'veil')
     return !active(st, sp.id) && alliesOf(who).length > 0 && foesOf(who).length > 0; // nobody else to look at: wasted
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
@@ -12870,7 +12890,31 @@ function elemAIChoose(who) {
   if (drink) return drink;
   if (isFighter(who)) return fighterAIChoose(who);
   aiSetStance(who);
-  return aiTide(who, aiMaybeTargetMinion(who, elemAIChooseCore(who)));
+  return aiRootsong(who, aiTide(who, aiMaybeTargetMinion(who, elemAIChooseCore(who))));
+}
+// Rootsong (Sylvara's): sung when it would do her side enough good: the HP it could give back, of what it can
+const AI_ROOTSONG = { worth: 0.55, odds: 0.7 };
+function aiRootsong(who, pick) {
+  const sp = sigSpells(who, 'protect').find(s => s.el.effect && s.el.effect.type === 'rootsong');
+  if (!sp || effectsOf(gs[who], 'rootsong').length || !elemCanPick(who, 'protect') || !canKeepUp(who, sp))
+    return pick;
+  const tier = [2, 3, 1].find(t => !sigBlocked(who, sp, t));
+  if (!tier) return pick;
+  const e = sigAtTier(sp, tier).effect,
+    each = e.perRound * e.rounds;
+  const side = [who].concat(alliesOf(who)).filter(w => gs[w] && !gs[w].out);
+  const good = side.reduce((a, w) => a + Math.min(each, gs[w].maxHp - gs[w].hp), 0);
+  if (side.length < 2 || good < each * Math.max(2, side.length * AI_ROOTSONG.worth)) return pick;
+  if (_rng() >= AI_ROOTSONG.odds) return pick;
+  return {
+    type: 'el',
+    cat: 'protect',
+    elem: sp.el.elem,
+    tier,
+    sig: sp.id,
+    target: weakestFoe(who) || foesOf(who)[0],
+    ok: pick && pick.ok != null && !pick.act ? pick.ok : _rng() < 0.9
+  };
 }
 // Clemency's Tide (Wil / Nell's): a cursed friend (themselves included) gets washed clean and warded,
 // most often when the pick was a Cleanse anyway or two curses are on; otherwise it stays a strike
