@@ -945,4 +945,4 @@ darkest skins. Which pixels are hair and which skin the user painted by hand on 
 beard and a leather strap are the same brown: the marks are `sprites/mine/source/marks/`, and
 `python3 tools/cut_crew_masks.py` grows them into the shading and glints the brush skipped
 (`sprites/mine/crew/<trade>_<m|f>_look.png`). Cutting a figure again at another size means painting it again.
-Soldiers and the drafted still share the one dwarf warrior, who has no marks.
+Soldiers and the drafted wear the `warrior` figures, in the same hair and skin as before they took up arms.
