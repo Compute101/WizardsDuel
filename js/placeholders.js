@@ -126,7 +126,13 @@
       ['cc_censer_top', 'censer_top', 'the Censer-bearer from above, censer on its chain', 'ART.censer'],
       ['cc_confessor_top', 'confessor_top', 'your knight from above (the Confessor)', 'ART.confessor'],
       ['cc_shade_top', 'shade_top', 'a shade (the Unquiet) from above', 'ART.shade'],
-      ['cc_wailer_top', 'wailer_top', 'a Wailer (the Unquiet) from above', 'ART.wailer']
+      ['cc_wailer_top', 'wailer_top', 'a Wailer (the Unquiet) from above', 'ART.wailer'],
+      [
+        'cc_villager_top',
+        'villager_top',
+        'a Barrowcourt villager from above (Bells for the Living)',
+        'ART.villager'
+      ]
     ].map(([id, file, what, key]) => ({
       id,
       kind: 'sprite',
@@ -139,7 +145,8 @@
     ...[
       ['cc_cuthwin', 'Brother Cuthwin, Star-Knight', 'portraits/small/knight.jpg'],
       ['cc_ysmay', 'Sister Ysmay, Star-Knight', 'portraits/small/soldier.jpg'],
-      ['cc_halloran', 'Brother Halloran, Censer-bearer', 'portraits/small/halberdier.jpg']
+      ['cc_halloran', 'Brother Halloran, Censer-bearer', 'portraits/small/halberdier.jpg'],
+      ['cc_aveline', "Sister Aveline, Star-Knight (Act II, in Mary's place)", 'portraits/small/archer.jpg']
     ].map(([id, what, face]) => ({
       id,
       kind: 'person',

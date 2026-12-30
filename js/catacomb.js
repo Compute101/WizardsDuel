@@ -22,6 +22,7 @@
     confessor: 'cc_confessor_top',
     shade: 'cc_shade_top',
     wailer: 'cc_wailer_top',
+    villager: 'cc_villager_top',
     plate: 'cc_plate'
   };
   const ART_IDS = Object.values(ART).concat([
@@ -29,10 +30,16 @@
     'cc_loading',
     'cc_cuthwin',
     'cc_ysmay',
-    'cc_halloran'
+    'cc_halloran',
+    'cc_aveline'
   ]);
   // faces standing in for the Order's knights' armoured portraits
-  const FACE_STANDIN = { cc_cuthwin: 'knight', cc_ysmay: 'soldier', cc_halloran: 'halberdier' };
+  const FACE_STANDIN = {
+    cc_cuthwin: 'knight',
+    cc_ysmay: 'soldier',
+    cc_halloran: 'halberdier',
+    cc_aveline: 'archer'
+  };
   const TRIM = { preceptor: '#e2b84c', star: '#6f8ff0', censer: '#d07a3a' };
   const NOT_YOU = { mary: 1, daveron: 1 }; // Mary is in the lance already; Daveron isn't in this one
 
@@ -255,8 +262,10 @@
   function showBrief(go) {
     const p = $('cc-brief');
     p.innerHTML = `<div class="cc-sheet">
-      <div class="cc-brief"><div class="cc-helm"><img src="${faceSrc('mary')}" alt=""><span class="star">✸</span></div>
-      <div><h2>${S.M.name}</h2><p><i>Mary the Devoted, Preceptor:</i> "${S.M.brief}"</p>
+      <div class="cc-brief"><div class="cc-helm"><img src="${faceSrc(leadFace())}" alt=""><span class="star">✸</span></div>
+      <div><h2>${S.M.name}</h2><p><i>${
+        S.M.act === 2 ? "You, the lance's Sergeant, to the lance" : 'Mary the Devoted, Preceptor'
+      }:</i> "${S.M.brief}"</p>
       <p><b>Goal:</b> ${S.M.goal}</p></div></div>
       <div class="row"><button class="cc-btn big" id="cc-begin">Begin</button></div></div>`;
     p.hidden = false;
@@ -286,6 +295,7 @@
         <span>Time</span><b>${fmtTime(r.time)}</b>
         <span>Ghosts laid</span><b>${r.laid}</b>
         <span>Knights lost</span><b>${r.lost}</b>
+        ${r.folk ? `<span>Villagers saved</span><b>${r.saved} / ${r.folk}</b>` : ''}
         <span>Stillness left</span><b>${r.still}</b>
         ${r.won ? `<span>Score</span><b>${r.score}${best}</b>` : ''}
       </div>
@@ -354,6 +364,11 @@
       few seals. Holy Fire on a <b>cracked roof</b> (dashed orange) brings it down and closes that way for good. A
       way that can't be closed can be <b>held</b>: a knight beside it, the doorway in his light, for
       ${E.N.HOLD_WAY} s.</p>
+      <p><b>Villagers</b> (Bells for the Living, Act II, where you lead the lance and carry the Reliquary and Rally):
+      walk a knight near them and they come out and follow him, at half a knight's pace. They take no orders. A
+      ghost within ${E.N.FOLK.fear} tiles makes them panic and run, and a ghost's touch kills one, so keep the
+      staves between. A knight can edge past one in a passage. One left with nobody near waits (?) until a knight
+      comes back. Once they're on the landing they're safe.</p>
       <p>You are the one the lance can't lose: if you fall, the mission fails. At the end the Translation takes home
       only the knights standing on the anchor (the gold floor; on the Lamplit Way, the landing).</p>
       <div class="row"><button class="cc-btn big" id="cc-help-ok">Back</button></div></div>`;
@@ -383,6 +398,8 @@
     if (k.script) return 'holds the door';
     if (k.seal) return k.seal.paused ? 'sealing (fighting)' : 'sealing';
     if (k.mv || k.path.length) return 'walking';
+    if (S.folk && S.folk.some(f => f.lead === k.id && f.state === 'follow'))
+      return S.folk.filter(f => f.lead === k.id && f.state === 'follow').length + ' following him';
     if (k.turn) return 'turning';
     if (k.vigil) return '👁 vigil';
     if (k.target != null) return 'firing';
@@ -445,10 +462,10 @@
       h += `<button class="cc-btn ${ui.mode === 'holyfire' ? 'on' : ''}" data-o="holyfire" ${
         k.charges ? '' : 'disabled'
       } title="Holy Fire (H): then tap a tile">🔥 Holy Fire (${k.charges})</button>`;
-    if (k.role === 'preceptor') {
+    if (k.role === 'preceptor')
       h += `<button class="cc-btn" data-o="radiant" ${k.radiant ? '' : 'disabled'} title="Once a mission">✸ Radiant</button>`;
+    if (k.role === 'preceptor' || (k.id === 'you' && S.M.act === 2))
       h += `<button class="cc-btn" data-o="rally" ${k.rally ? '' : 'disabled'} title="Once a mission">🙏 Rally</button>`;
-    }
     h += `<span class="cc-hint">${
       ui.mode === 'holyfire'
         ? 'Tap a tile within ' + E.N.CENSER.range + ' that he can see to set it burning.'
@@ -481,7 +498,9 @@
     if (S.translateAt != null) {
       const left = Math.max(0, S.translateAt - S.t);
       goal = `✸ The Translation opens in <b>${Math.ceil(left)} s</b>: ${
-        S.M.kind === 'light' || S.M.kind === 'ward' ? 'back to the landing' : 'onto the gold floor'
+        S.M.kind === 'light' || S.M.kind === 'ward' || S.M.kind === 'rescue'
+          ? 'back to the landing'
+          : 'onto the gold floor'
       }, everyone!`;
     } else if (S.M.kind === 'ward') {
       const sl = E.living(S).find(k => k.seal);
@@ -489,6 +508,15 @@
       goal = `Close the ways out: <b>${S.closed}</b> / ${S.ways.length} · seals left <b>${S.seals}</b>${
         sl ? ' · ' + sl.name + (sl.seal.paused ? ' stops to fight' : ' is sealing') : ''
       }${w && w.held ? ' · holding the last: <b>' + Math.ceil(E.N.HOLD_WAY - w.held) + ' s</b>' : ''}`;
+    } else if (S.M.kind === 'rescue') {
+      const dead = S.folk.filter(f => f.state === 'dead').length;
+      const panic = S.folk.filter(f => f.state === 'panic').length;
+      const lost = S.folk.filter(f => f.state === 'wait').length;
+      goal = S.found
+        ? `Villagers safe: <b>${S.saved}</b> / ${S.M.need}${dead ? ' · ' + dead + ' lost' : ''}${
+            panic ? ' · <span style="color:#ffb0b0">' + panic + ' panicking</span>' : ''
+          }${lost ? ' · ' + lost + ' left behind: go back for them' : ''}`
+        : 'Find the villagers in the chapel crypt (north).';
     } else if (S.M.kind === 'reach') goal = 'Reach the shrine (✸ on the gold floor) with any knight.';
     else if (S.M.kind === 'light') {
       const kin = E.living(S).find(k => k.kindle);
@@ -534,6 +562,8 @@
     t.className = 'cc-toast show ' + (kind || '');
     toastT = performance.now() + 2200 + text.length * 35;
   }
+  // who speaks for the lance: Mary in Act I, you from Act II
+  const leadFace = () => (S && S.M.act === 2 ? S.knights.find(k => k.id === 'you').face : 'mary');
   function moment(face, text, kind) {
     const m = document.createElement('div');
     m.className = 'cc-moment ' + (kind || '');
@@ -619,6 +649,20 @@
       case 'landing':
         add({ type: 'glyphs', where: 'landing', dur: 2000 });
         break;
+      case 'found':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,230,170', r: 3, dur: 1100 });
+        moment(leadFace(), 'There they are! Stay close behind us, and keep your heads down.', 'good');
+        break;
+      case 'panic':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,150,120', r: 0.9, dur: 500 });
+        break;
+      case 'folkdie':
+        add({ type: 'ring', x: e.x, y: e.y, col: '255,90,110', r: 1.2, dur: 900 });
+        shake = Math.max(shake, 5);
+        break;
+      case 'folksafe':
+        add({ type: 'ring', x: e.x, y: e.y, col: '150,190,255', r: 1, dur: 800 });
+        break;
       case 'sealing':
         add({ type: 'ring', x: e.x, y: e.y, col: '255,220,140', r: 0.8, dur: 500 });
         break;
@@ -645,12 +689,14 @@
         break;
       case 'shrine':
         moment(
-          'mary',
+          leadFace(),
           S.M.kind === 'light'
             ? 'All six burn! The Translation opens on the landing: back to the blue glyphs!'
             : S.M.kind === 'ward'
               ? 'The ossuary is shut! The Translation opens on the landing: back to the blue glyphs!'
-              : 'The Translation is called. Get onto the gold floor!',
+              : S.M.kind === 'rescue'
+                ? 'Enough of them are safe. The Translation opens on the landing: everyone in!'
+                : 'The Translation is called. Get onto the gold floor!',
           'good'
         );
         break;
@@ -1126,6 +1172,7 @@
     drawColdSpots(c, ts, now);
     drawPaths(c, ts);
     for (const g of S.ghosts) if (E.isLit(S, g.x, g.y) || nearKnight(g)) drawGhost(c, ts, g, now);
+    for (const f of S.folk || []) if (f.state !== 'dead' && f.state !== 'lost') drawFolk(c, ts, f, now);
     for (const n of S.knights) if (n.alive && !n.home) drawKnight(c, ts, n, now);
     drawFx(c, ts, now);
     c.restore();
@@ -1378,6 +1425,65 @@
     }
   }
 
+  // a villager from above: a hooded figure in brown homespun (a stand-in until cc_villager_top). Hiding ones are
+  // dim in the dark; a panicking one shows a red !; one safe on the landing kneels in a ring of blue light
+  function drawFolk(c, ts, f, now) {
+    const [x, y] = E.posOf(f);
+    const [sx, sy] = toScreen(x + 0.5, y + 0.5);
+    const lit = E.isLit(S, f.x, f.y);
+    const a = f.state === 'hiding' && !lit ? 0.45 : 1;
+    const shake = f.state === 'panic' ? Math.sin(now / 40) * ts * 0.04 : 0;
+    c.save();
+    c.globalAlpha = a;
+    if (f.state === 'safe') {
+      c.strokeStyle = `rgba(140,180,255,${0.4 + 0.2 * Math.sin(now / 300 + x)})`;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(sx, sy, ts * 0.42, 0, 7);
+      c.stroke();
+    }
+    const img = art(ART.villager);
+    if (img) c.drawImage(img, sx - ts * 0.4 + shake, sy - ts * 0.4, ts * 0.8, ts * 0.8);
+    else {
+      const r = ts * (f.state === 'safe' ? 0.26 : 0.3);
+      c.fillStyle = '#6b4f33';
+      c.beginPath();
+      c.ellipse(sx + shake, sy + ts * 0.04, r * 1.1, r * 0.9, 0, 0, 7);
+      c.fill();
+      c.strokeStyle = '#2a1d12';
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.fillStyle = '#8a6a48';
+      c.beginPath();
+      c.arc(sx + shake, sy - ts * 0.05, r * 0.55, 0, 7);
+      c.fill();
+      c.fillStyle = '#e0b890';
+      c.beginPath();
+      c.arc(sx + shake, sy - ts * 0.1, r * 0.28, 0, 7);
+      c.fill();
+    }
+    if (f.state === 'panic') {
+      c.fillStyle = '#ff8070';
+      c.font = `bold ${Math.max(10, ts * 0.45)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('!', sx, sy - ts * 0.55);
+    } else if (f.state === 'wait') {
+      c.fillStyle = '#ffe0a0';
+      c.font = `${Math.max(10, ts * 0.4)}px serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('?', sx, sy - ts * 0.55);
+    } else if (f.state === 'follow' && f.lead) {
+      // a small dot in the colour of the knight he's following
+      const k = S.knights.find(k => k.id === f.lead);
+      c.fillStyle = k ? TRIM[k.role] || '#cfd8ff' : '#cfd8ff';
+      c.beginPath();
+      c.arc(sx + ts * 0.26, sy - ts * 0.26, Math.max(2, ts * 0.07), 0, 7);
+      c.fill();
+    }
+    c.restore();
+  }
   function drawGhost(c, ts, g, now) {
     const [x, y] = E.posOf(g);
     const [sx, sy] = toScreen(x + 0.5, y + 0.5);

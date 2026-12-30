@@ -283,7 +283,7 @@ Every mission uses one kind (at most two), so it's clear what wins.
 
 **Act II: your lance (missions 5–8).** You lead, choose who goes where, and the Gravemarches answer.
 
-5. **Bells for the Living** (Rescue). Villagers who hid in the catacomb from the Lord of Barrowcourt's
+5. **Bells for the Living** (Rescue; built). Villagers who hid in the catacomb from the Lord of Barrowcourt's
    levy are trapped in a chapel crypt. Reach them; lead four of them back to the landing (they walk at
    half pace, panic and run if a shade gets close, and can't be Stilled). *New:* escorting.
 6. **Reliquary Lost** (Carry). A lance went missing. Find its Preceptor's reliquary; until you do, your
@@ -536,5 +536,40 @@ its art (the user's call: "make it with placeholders for the time being").
   the gallery (keeping a charge for it), a Star-Knight seals the others with guards in the gallery facing
   along it, and the way that's left is held. **Last run (100 games): careless 6%, careful 66%** (1.45 knights
   lost in a win, about 2.5 minutes); the other three missions unchanged.
+
+### Mission 5, Bells for the Living (Act II begins, December 2026)
+
+- **The lance in Act II** (`LANCE2`, missions with `act: 2`): you as **Sergeant**, with the Reliquary
+  (`S.relic` = you from the start) and Rally; **Sister Aveline**, a green Star-Knight in Mary's place (art
+  `cc_aveline`, the archer's face stands in); Cuthwin, Ysmay and Halloran. The briefing and the big moments
+  are spoken by you (`leadFace`). The campaign roll (who's alive between missions) is still to come.
+- **Map** (31 × 22): the chapel crypt in the north (six villagers, `V`, and a shaft at each side passage), a
+  gallery across the middle with shafts at its ends, and three ways down to the landing: **the quick way**
+  straight down the middle between two short bone walls (with a shaft behind each), or **the long way** round
+  the west or east passage, which meets the middle at a second junction with shafts of its own.
+- **Villagers** (`S.folk`, `N.FOLK`): hidden until a knight comes within `wake` 3 tiles with a clear line; then
+  all those hiding with them come out and follow that knight (`lead`), at `walk` 2 s a tile (half a knight's
+  pace). They take no orders. A ghost within `fear` 3 tiles with a clear line makes them **panic** for 3 s
+  and run from it (`run` 0.8 s a tile); a ghost beside one touches it (`touch` 50% each exchange) and it dies.
+  Ghosts hunt them as they hunt knights (they're in the ghosts' path field), can't pass them, and knights
+  can't shoot through them. If their knight falls they follow the nearest one in sight, or wait (?) until a
+  knight comes back. A knight walking into one edges past (they trade places); one walking into an idle
+  knight does the same, so nobody blocks a passage for good. On the landing they're **safe** and kneel at its
+  back, out of the way.
+- **Goal:** four safe (`need`), then the Translation opens in 30 s; anyone else on the landing goes too. Fewer
+  than four left alive and the mission fails. The score adds 120 a villager saved; the end screen shows them.
+- **Paths:** two knights meeting head-on in a passage now edge past each other instead of standing stuck
+  (every mission).
+- **Screen:** villagers drawn as hooded brown figures (art `cc_villager_top`), dim while hiding in the dark, a
+  red ! when panicking, a ? when waiting, a dot in their knight's colour when following, a blue ring when safe;
+  the knight's card says how many follow him; the HUD counts the safe, the lost, the panicking and the left
+  behind; Rally is on your orders bar.
+- **Sim:** the careful bot sends whoever's nearest into the crypt; the villagers' knight leads them home up
+  the middle a step at a time, waiting while the last of them is more than (number + 2) tiles behind; two
+  knights hold the junction by the landing; two hold the crypt's side passages while they're in it, the
+  first junction while they pass it, then walk behind the last of them facing back; at the end everyone takes
+  the landing tiles furthest from its mouth (`rescuePosts`). **Last run (100 games): careless 1% (it
+  leaves villagers behind and runs out of time), careful 67%** (4.2 villagers saved a game, 0.4 knights lost
+  in a win). The head-on fix moved the others by a point at most: Lamplit Way careful 68%, Sealed Ossuary 65%.
 - Still to come in build step 2: revenants; the bound dead are with the necromancers in step 3.
 

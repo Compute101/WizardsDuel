@@ -54,7 +54,10 @@
     // Wailers: hang back out of reach and wail; every knight in earshot who can see it is shaken a while
     WAILER: { hp: 2, step: 0.6, keep: 4, range: 6, gap: 7, first: 2.5, secs: 3.5, pen: 0.3, still: 8 },
     SEAL: 4, // s a knight standing beside a door takes to seal it (his hands busy: no firing)
-    HOLD_WAY: 45, // s a knight must hold the last open way, its doorway in his light, if it can't be closed
+    HOLD_WAY: 45,
+    // villagers (Bells for the Living): half a knight's pace; they wake when a knight comes near, follow him,
+    // and panic and run from a ghost that comes close; a ghost's touch kills one
+    FOLK: { walk: 2.0, run: 0.8, wake: 3, fear: 3, panic: 3, touch: 0.5 }, // s a knight must hold the last open way, its doorway in his light, if it can't be closed
     REPATH: 0.25 // s between ghosts' path fields
   };
 
@@ -64,8 +67,9 @@
   // Translation home opens), 'X' the shrine (floor), 'O' an old brazier of the Hierarchy's (stone: nobody walks
   // through it, light passes over it), 'D' a doorway (open: a knight beside it can seal it), 'C' a doorway under
   // a cracked roof (seal it, or bring the roof down on it with Holy Fire), '=' a sealed door and 'R' a roof-fall
-  // (both solid to everyone, ghosts too), 'M' Mary's post at the handover (floor)
-  const FLOOR = { '.': 1, L: 1, A: 1, X: 1, D: 1, C: 1, M: 1 };
+  // (both solid to everyone, ghosts too), 'M' Mary's post at the handover (floor),
+  // 'V' where a villager hides (floor)
+  const FLOOR = { '.': 1, L: 1, A: 1, X: 1, D: 1, C: 1, M: 1, V: 1 };
   const DIRS = [
     [0, -1],
     [1, 0],
@@ -82,6 +86,24 @@
     { id: 'cuthwin', name: 'Brother Cuthwin', role: 'star', title: 'Star-Knight', face: 'cc_cuthwin' },
     { id: 'ysmay', name: 'Sister Ysmay', role: 'star', title: 'Star-Knight', face: 'cc_ysmay' },
     { id: 'halloran', name: 'Brother Halloran', role: 'censer', title: 'Censer-bearer', face: 'cc_halloran' }
+  ];
+
+  // Act II (missions 5 on): Mary has gone home to mend; you lead as the lance's sergeant, with the Reliquary and
+  // Rally, and a green knight takes her place
+  const LANCE2 = [
+    { id: 'you', name: 'You', role: 'confessor', title: 'Sergeant', face: null },
+    { id: 'aveline', name: 'Sister Aveline', role: 'star', title: 'Star-Knight', face: 'cc_aveline' },
+    LANCE[2],
+    LANCE[3],
+    LANCE[4]
+  ];
+  const FOLK_NAMES = [
+    'Goody Margery',
+    'Piers the reeve',
+    'little Wyn',
+    'Old Brice',
+    'Agnes',
+    'Colm the thatcher'
   ];
 
   // ── Missions ──
@@ -257,6 +279,56 @@
         '#############LLLLL#############',
         '###############################'
       ]
+    },
+    {
+      id: 'bells',
+      name: 'Bells for the Living',
+      act: 2,
+      brief:
+        "Mary's gone home to mend, and the lance is mine. We heard bells under the hill: villagers from Barrowcourt's " +
+        "fields who hid down here from their lord's levy, and now the Unquiet have them penned in the old chapel " +
+        "crypt. Six of them. We'll bring them back to the landing and the Translation will carry them to Lumen with us. " +
+        "Walk into the crypt and they'll come out to whoever reaches them first, and they'll follow him, slowly. " +
+        "They'll panic and run if a ghost comes near, and a ghost's touch kills them, so keep the staves between. " +
+        'The quick way home runs between two bone walls; the long way round the west or east passage is quieter.',
+      goal: 'Find the villagers in the chapel crypt and bring four of them to the landing.',
+      kind: 'rescue',
+      need: 4,
+      translate: 30,
+      startDir: 0,
+      spawn: {
+        first: 10,
+        gap: [14, 18],
+        gapEnd: [9, 12],
+        n: [1, 2],
+        nEnd: [1, 2],
+        falseChill: 0.15,
+        wailer: 0.15
+      },
+      map: [
+        '###############################',
+        '#########S###########S#########',
+        '#########.###########.#########',
+        '#########.##.......##.#########',
+        '#########....V.V.V....#########',
+        '############.V.V.V.############',
+        '############.......############',
+        '###############.###############',
+        '##S.........................S##',
+        '#######.#######.#######.#######',
+        '#######.#######.#######.#######',
+        '#######.#####SB.BS#####.#######',
+        '#######.#####.B.B.#####.#######',
+        '#######.#####.B.B.#####.#######',
+        '#######.#######.#######.#######',
+        '###S....#######.#######....S###',
+        '#######.................#######',
+        '###############.###############',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '#############LLLLL#############',
+        '###############################'
+      ]
     }
   ];
 
@@ -322,7 +394,10 @@
       ways: [], // the Sealed Ossuary's ways out of the ossuary: {x, y, cracked, closed, held}
       seals: M.seals || 0,
       closed: 0,
-      relic: 'mary', // who carries the Reliquary
+      relic: M.act === 2 ? 'you' : 'mary', // who carries the Reliquary
+      folk: [], // Bells for the Living's villagers: {id, name, x, y, mv, state, lead, panic, target}
+      saved: 0,
+      found: false,
       post: null, // Mary's post at the handover
       result: null
     };
@@ -340,6 +415,18 @@
         if (c === 'O') S.braziers.push({ x, y, lit: false, tiles: [] });
         if (c === 'D' || c === 'C') S.ways.push({ x, y, cracked: c === 'C', closed: null, held: 0 });
         if (c === 'M') S.post = [x, y];
+        if (c === 'V')
+          S.folk.push({
+            id: 'f' + S.folk.length,
+            name: FOLK_NAMES[S.folk.length % FOLK_NAMES.length],
+            x,
+            y,
+            mv: null,
+            state: 'hiding', // hiding → follow ⇄ panic / wait → safe, or dead
+            lead: null,
+            panic: 0,
+            target: null
+          });
       }
     // the shafts inside the wing the ways close off: their passages (doors and bone shut) touch a door, not the landing
     S.wing = [];
@@ -383,8 +470,8 @@
     const cx = landing.reduce((s, p) => s + p[0], 0) / landing.length;
     const cy = landing.reduce((s, p) => s + p[1], 0) / landing.length;
     landing.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
-    const startDir = M.id === 'crossing' ? 0 : 1;
-    LANCE.forEach((d, i) => {
+    const startDir = M.startDir != null ? M.startDir : M.id === 'crossing' ? 0 : 1;
+    (M.act === 2 ? LANCE2 : LANCE).forEach((d, i) => {
       const [x, y] = landing[i];
       const k = {
         id: d.id,
@@ -412,7 +499,7 @@
         blocked: 0,
         charges: d.role === 'censer' ? N.CENSER.charges : 0,
         radiant: d.role === 'preceptor' ? 1 : 0,
-        rally: d.role === 'preceptor' ? 1 : 0,
+        rally: d.role === 'preceptor' || (M.act === 2 && d.id === 'you') ? 1 : 0,
         touched: 0,
         kindle: null, // {b, left, dur}: kindling a brazier
         mark: null, // the ghost he's told to shoot first
@@ -460,6 +547,10 @@
   const living = S => S.knights.filter(k => k.alive && !k.home);
   const knightAt = (S, x, y) => S.knights.find(k => k.alive && !k.home && k.x === x && k.y === y);
   const ghostAt = (S, x, y) => S.ghosts.find(g => g.x === x && g.y === y);
+  // villagers: those out and about (the ghosts hunt them), and whoever stands on a tile
+  const ACTIVE = { follow: 1, panic: 1, wait: 1 };
+  const activeFolk = S => S.folk.filter(f => ACTIVE[f.state]);
+  const folkAt = (S, x, y) => S.folk.find(f => f.state !== 'dead' && f.x === x && f.y === y);
   // a moving thing's drawn position (between its tiles)
   function posOf(o) {
     if (!o.mv) return [o.x, o.y];
@@ -878,7 +969,7 @@
       }
       return [i, d];
     };
-    for (const k of living(S)) {
+    for (const k of [...living(S), ...activeFolk(S)]) {
       const i = idx(S, k.x, k.y);
       dist[i] = 0;
       push(i, 0);
@@ -918,7 +1009,7 @@
       const nx = x + dx,
         ny = y + dy;
       if (solid(S, nx, ny)) continue;
-      if (knightAt(S, nx, ny)) continue;
+      if (knightAt(S, nx, ny) || folkAt(S, nx, ny)) continue;
       const g = ghostAt(S, nx, ny);
       if (g && g !== self) continue;
       if (S.ghosts.some(o => o !== self && o.mv && o.x === nx && o.y === ny)) continue;
@@ -945,7 +1036,11 @@
             ? S.translateAt != null
               ? 1
               : S.closed / S.ways.length
-            : S.held / S.M.hold;
+            : S.M.kind === 'rescue'
+              ? S.translateAt != null
+                ? 1
+                : (S.found ? 0.35 : 0) + (0.65 * S.saved) / S.M.need
+              : S.held / S.M.hold;
     let gap, nr;
     if (S.M.kind === 'reach') {
       gap = late ? sp.gapAfter : sp.gap;
@@ -994,7 +1089,7 @@
         seen.add(idx(S, nx, ny));
         tiles.push([nx, ny]);
       }
-    const put = tiles.filter(([x, y]) => !knightAt(S, x, y) && !ghostAt(S, x, y));
+    const put = tiles.filter(([x, y]) => !knightAt(S, x, y) && !ghostAt(S, x, y) && !folkAt(S, x, y));
     const n = Math.min(s.n, put.length);
     // the ones further from the light go first
     put.sort((a, b) => (isLit(S, a[0], a[1]) ? 1 : 0) - (isLit(S, b[0], b[1]) ? 1 : 0));
@@ -1084,6 +1179,7 @@
     sealStep(S, dt);
     holdStep(S, dt);
     scriptStep(S);
+    folkStep(S, dt);
     wail(S, dt);
     fight(S, dt);
     burn(S, dt);
@@ -1122,15 +1218,43 @@
           continue;
         }
         const o = knightAt(S, nx, ny);
-        if (o || ghostAt(S, nx, ny)) {
+        const f = !o && folkAt(S, nx, ny);
+        if (f && !f.mv) {
+          // a villager in the way: he edges past, and the villager steps back to where he was
+          f.mv = { fx: f.x, fy: f.y, p: 0, dur: N.WALK };
+          f.x = k.x;
+          f.y = k.y;
+          k.blocked = 0;
+          k.path.shift();
+          k.mv = { fx: k.x, fy: k.y, p: 0, dur: N.WALK };
+          k.x = nx;
+          k.y = ny;
+          k.bear = 0;
+          continue;
+        }
+        if (o || f || ghostAt(S, nx, ny)) {
           // someone in the way: wait, then find another way round
           k.blocked += dt;
           if (k.blocked > 1.5 && o) {
             const goal = k.path[k.path.length - 1];
             const p = pathFor(S, k, goal % S.W, (goal / S.W) | 0);
             k.blocked = 0;
-            if (p && p[0] !== n) k.path = p;
-            else if (goal === n)
+            const headOn = o.path.length && o.path[0] === idx(S, k.x, k.y) && !o.mv && !o.turn;
+            if (p && p[0] !== n && !headOn) k.path = p;
+            else if (headOn) {
+              // two brothers meeting head-on in a passage: they turn sideways and edge past each other
+              o.path.shift();
+              o.mv = { fx: o.x, fy: o.y, p: 0, dur: N.WALK };
+              o.x = k.x;
+              o.y = k.y;
+              k.path.shift();
+              k.mv = { fx: k.x, fy: k.y, p: 0, dur: N.WALK };
+              k.x = nx;
+              k.y = ny;
+              k.bear = 0;
+              o.bear = 0;
+              o.blocked = 0;
+            } else if (goal === n)
               k.path = []; // a brother is standing where he was going: stop short
             else if (!o.path.length && !o.mv && !o.turn) {
               // no way round a brother standing still: squeeze past him, trading places
@@ -1287,7 +1411,8 @@
     for (let i = 1; i < n; i++) {
       const x = Math.round(k.x + ((x1 - k.x) * i) / n),
         y = Math.round(k.y + ((y1 - k.y) * i) / n);
-      if ((x !== x1 || y !== y1) && (x !== k.x || y !== k.y) && knightAt(S, x, y)) return false;
+      if ((x !== x1 || y !== y1) && (x !== k.x || y !== k.y) && (knightAt(S, x, y) || folkAt(S, x, y)))
+        return false;
     }
     return true;
   }
@@ -1351,6 +1476,18 @@
     for (const g of S.ghosts.slice()) {
       if (g.mv) continue;
       const k = living(S).find(k => Math.abs(k.x - g.x) + Math.abs(k.y - g.y) === 1);
+      const f = !k && activeFolk(S).find(f => !f.mv && Math.abs(f.x - g.x) + Math.abs(f.y - g.y) === 1);
+      if (f) {
+        g.melee -= dt;
+        if (g.melee > 0) continue;
+        g.melee = N.MELEE_GAP;
+        if (S.rng() < N.FOLK.touch) {
+          f.state = 'dead';
+          S.fx.push({ type: 'folkdie', x: f.x, y: f.y });
+          note(S, 'A shade reaches ' + f.name + '. The cold takes them.', 'bad');
+        }
+        continue;
+      }
       if (!k) {
         g.melee = N.MELEE_GAP * 0.6;
         continue;
@@ -1440,6 +1577,27 @@
       S.fx.push({ type: 'shrine' });
       if (M.handover) handover(S);
     }
+    if (M.kind === 'rescue' && S.translateAt == null) {
+      const dead = S.folk.filter(f => f.state === 'dead').length;
+      if (S.folk.length - dead < M.need)
+        return end(
+          S,
+          false,
+          'Too few of the villagers are left alive to call it a rescue. The bells are silent.'
+        );
+      if (S.saved >= M.need) {
+        S.translateAt = S.t + (M.translate || N.TRANSLATE);
+        note(
+          S,
+          S.saved +
+            ' are safe on the landing. The Translation opens in ' +
+            (M.translate || N.TRANSLATE) +
+            ' s: bring in anyone still out there, and get onto the landing!',
+          'good'
+        );
+        S.fx.push({ type: 'shrine' });
+      }
+    }
     if (M.kind === 'hold' && S.translateAt == null) {
       if (living(S).some(k => inAnchor(S, k))) {
         S.held += dt;
@@ -1465,6 +1623,10 @@
         if (mary.alive) mary.hp = Math.min(mary.hp, 1);
       }
       for (const k of living(S)) (inAnchor(S, k) || k.home ? home : left).push(k);
+      // the villagers on the landing go with them (one who stepped on as it opened counts too)
+      for (const f of S.folk)
+        if (ACTIVE[f.state] && tileAt(S, f.x, f.y) === 'L') ((f.state = 'safe'), S.saved++);
+      for (const f of S.folk) if (ACTIVE[f.state]) f.state = 'lost';
       for (const k of home) k.home = true;
       for (const k of left) {
         k.alive = false;
@@ -1482,12 +1644,186 @@
         true,
         'The Translation folds the lance home to Lumen' +
           (left.length ? ', leaving ' + left.map(k => k.name).join(' and ') + ' behind.' : '.') +
+          (S.folk.length
+            ? ' ' +
+              S.saved +
+              ' of the ' +
+              S.folk.length +
+              " villagers come with you, blinking in Lumen's light."
+            : '') +
           (mary
             ? ' Mary comes through last, ' +
               (mary.alive ? 'her plate torn, still holding the door' : 'carried by the light') +
               '. Lumen sends her home to mend, and the lance is yours, sergeant.'
             : '')
       );
+    }
+  }
+
+  // ── Villagers (Bells for the Living) ──
+  // a villager's next tile toward (tx, ty) over floor, or null (others in the way count as floor for the route,
+  // but he won't step onto them)
+  function folkRoute(S, f, tx, ty) {
+    const prev = new Int32Array(S.W * S.H).fill(-2);
+    const start = idx(S, f.x, f.y),
+      goal = idx(S, tx, ty);
+    prev[start] = -1;
+    const q = [start];
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h];
+      if (c === goal) break;
+      const cx = c % S.W,
+        cy = (c / S.W) | 0;
+      for (const [dx, dy] of DIRS) {
+        const nx = cx + dx,
+          ny = cy + dy;
+        if (!walkable(S, nx, ny)) continue;
+        const n = idx(S, nx, ny);
+        if (prev[n] !== -2) continue;
+        prev[n] = c;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2) return null;
+    let c = goal,
+      len = 0;
+    while (prev[c] !== start && prev[c] !== -1) {
+      c = prev[c];
+      len++;
+    }
+    return { x: c % S.W, y: (c / S.W) | 0, len: len + 1 };
+  }
+  const freeFor = (S, x, y) =>
+    walkable(S, x, y) &&
+    !knightAt(S, x, y) &&
+    !ghostAt(S, x, y) &&
+    !folkAt(S, x, y) &&
+    !S.knights.some(k => k.alive && !k.home && k.path.length && k.path[0] === idx(S, x, y));
+  function folkMove(S, f, x, y, dur) {
+    f.mv = { fx: f.x, fy: f.y, p: 0, dur };
+    f.x = x;
+    f.y = y;
+  }
+  function folkStep(S, dt) {
+    if (!S.folk.length) return;
+    for (const f of S.folk) {
+      if (f.state === 'dead') continue;
+      if (f.mv) {
+        f.mv.p += dt / f.mv.dur;
+        if (f.mv.p >= 1) f.mv = null;
+      }
+      if (f.state === 'safe') {
+        if (!f.mv && f.target && (f.x !== f.target[0] || f.y !== f.target[1])) {
+          const n = folkRoute(S, f, f.target[0], f.target[1]);
+          if (n && freeFor(S, n.x, n.y)) folkMove(S, f, n.x, n.y, N.FOLK.walk);
+        }
+        continue;
+      }
+      // found: a knight comes near enough to be seen and called to
+      if (f.state === 'hiding' || f.state === 'wait') {
+        const k = living(S)
+          .filter(k => Math.hypot(k.x - f.x, k.y - f.y) <= N.FOLK.wake && lineClear(S, k.x, k.y, f.x, f.y))
+          .sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0];
+        if (!k) continue;
+        if (!S.found) {
+          S.found = true;
+          note(
+            S,
+            'Villagers! They creep out from behind the altar, grey with fear, and cling to the knights.',
+            'good'
+          );
+          S.fx.push({ type: 'found', x: f.x, y: f.y });
+        }
+        if (f.state === 'wait') note(S, f.name + ' finds ' + k.name + ' again.', '');
+        f.state = 'follow';
+        f.lead = k.id;
+        // the others hiding with him come out too, and follow the same knight
+        for (const o of S.folk)
+          if (o.state === 'hiding' && Math.hypot(o.x - f.x, o.y - f.y) <= 4) {
+            o.state = 'follow';
+            o.lead = k.id;
+          }
+      }
+      if (tileAt(S, f.x, f.y) === 'L' && !f.mv) {
+        // the landing: in the Translation's glow, out of the ghosts' reach
+        f.state = 'safe';
+        S.saved++;
+        // somewhere at the back of the landing, out of the knights' way
+        const ls = [];
+        for (let y = 0; y < S.H; y++)
+          for (let x = 0; x < S.W; x++) if (tileAt(S, x, y) === 'L') ls.push([x, y]);
+        const taken = S.folk.filter(o => o !== f && o.state === 'safe' && o.target).map(o => o.target.join());
+        // deepest first: furthest from where the passage comes onto the landing
+        const mouth = ls.flatMap(([x, y]) =>
+          DIRS.map(([dx, dy]) => [x + dx, y + dy]).filter(
+            ([a, b]) => walkable(S, a, b) && tileAt(S, a, b) !== 'L'
+          )
+        );
+        const dep = ([x, y]) => Math.min(...mouth.map(([a, b]) => Math.abs(a - x) + Math.abs(b - y)));
+        ls.sort((a, b) => dep(b) - dep(a));
+        f.target = ls.find(p => !taken.includes(p.join())) || [f.x, f.y];
+        note(S, f.name + ' reaches the landing (' + S.saved + ' safe).', 'good');
+        S.fx.push({ type: 'folksafe', x: f.x, y: f.y });
+        continue;
+      }
+      // a ghost close by: they panic and run
+      const near = S.ghosts.filter(
+        g => Math.hypot(g.x - f.x, g.y - f.y) <= N.FOLK.fear && lineClear(S, g.x, g.y, f.x, f.y)
+      );
+      if (near.length) {
+        if (f.state !== 'panic') {
+          // one line for everyone who bolts at once
+          if (S.panicNote !== S.t) note(S, f.name + ' panics and runs!', 'warn');
+          S.panicNote = S.t;
+          S.fx.push({ type: 'panic', x: f.x, y: f.y });
+        }
+        f.state = 'panic';
+        f.panic = S.t + N.FOLK.panic;
+      }
+      if (f.state === 'panic') {
+        if (S.t >= f.panic) f.state = 'follow';
+        else if (!f.mv) {
+          const away = (x, y) => Math.min(...S.ghosts.map(g => Math.hypot(g.x - x, g.y - y)), 99);
+          let best = null,
+            bv = away(f.x, f.y);
+          for (const [dx, dy] of DIRS)
+            if (freeFor(S, f.x + dx, f.y + dy) && away(f.x + dx, f.y + dy) > bv) {
+              bv = away(f.x + dx, f.y + dy);
+              best = [f.x + dx, f.y + dy];
+            }
+          if (best) folkMove(S, f, best[0], best[1], N.FOLK.run);
+          continue;
+        }
+      }
+      if (f.state !== 'follow' || f.mv) continue;
+      // follow: whoever found him, or the nearest knight if he's gone
+      let k = S.knights.find(k => k.id === f.lead && k.alive && !k.home);
+      if (!k) {
+        k = living(S)
+          .filter(k => Math.hypot(k.x - f.x, k.y - f.y) <= 6 && lineClear(S, k.x, k.y, f.x, f.y))
+          .sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0];
+        if (!k) {
+          f.state = 'wait';
+          f.lead = null;
+          continue;
+        }
+        f.lead = k.id;
+      }
+      if (Math.abs(k.x - f.x) + Math.abs(k.y - f.y) <= 1) continue;
+      const n = folkRoute(S, f, k.x, k.y);
+      if (!n) continue;
+      if (freeFor(S, n.x, n.y)) folkMove(S, f, n.x, n.y, N.FOLK.walk);
+      else {
+        // a knight standing in the passage (not his own): he squeezes past, and the knight shuffles back a tile
+        const o = knightAt(S, n.x, n.y);
+        if (o && o !== k && !o.path.length && !o.mv && !o.turn && !o.seal && !o.kindle && !o.script) {
+          o.mv = { fx: o.x, fy: o.y, p: 0, dur: N.WALK };
+          o.x = f.x;
+          o.y = f.y;
+          o.bear = 0;
+          folkMove(S, f, n.x, n.y, N.FOLK.walk);
+        }
+      }
     }
   }
 
@@ -1533,9 +1869,14 @@
       time: S.t,
       lost,
       laid: S.laid || 0,
+      saved: S.saved,
+      folk: S.folk.length,
       still: Math.round(S.still),
       score: won
-        ? Math.max(0, Math.round(1000 - lost * 180 - S.t * 1.2 + S.still * 2 + (S.laid || 0) * 10))
+        ? Math.max(
+            0,
+            Math.round(1000 - lost * 180 - S.t * 1.2 + S.still * 2 + (S.laid || 0) * 10 + S.saved * 120)
+          )
         : 0
     };
     note(S, text, won ? 'good' : 'bad');
@@ -1563,6 +1904,8 @@
     ghostAt,
     inAnchor,
     hearers,
+    activeFolk,
+    folkAt,
     solid,
     wayAt: (S, x, y) => S.ways.find(w => w.x === x && w.y === y),
     sealOk: (S, x, y) => {

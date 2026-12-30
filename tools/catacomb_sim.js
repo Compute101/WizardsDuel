@@ -127,8 +127,157 @@ function wardPosts(S, mem) {
   return P;
 }
 
+// Bells for the Living: the leader (whoever the villagers follow) walks them home up the middle a step at a
+// time, waiting for the slowest; two knights hold the side passages at each junction the column passes, one walks
+// behind the last villager facing back, and the Censer behind him
+function distFrom(S, from) {
+  const W = S.W,
+    d = new Int32Array(W * S.H).fill(1e6),
+    q = [];
+  for (const [x, y] of from) {
+    d[y * W + x] = 0;
+    q.push([x, y]);
+  }
+  for (let h = 0; h < q.length; h++) {
+    const [x, y] = q[h];
+    for (const [dx, dy] of E.DIRS) {
+      const nx = x + dx,
+        ny = y + dy;
+      if (!E.walkable(S, nx, ny) || d[ny * W + nx] <= d[y * W + x] + 1) continue;
+      d[ny * W + nx] = d[y * W + x] + 1;
+      q.push([nx, ny]);
+    }
+  }
+  return d;
+}
+const landDist = S => distFrom(S, S.anchor);
+// give each slot the nearest free knight (so nobody walks through the others to get there)
+function assign(S, ids, slots, P) {
+  const free = ids.slice();
+  for (const sl of slots) {
+    if (!free.length) break;
+    const k = free
+      .map(id => E.living(S).find(k => k.id === id))
+      .sort(
+        (a, b) =>
+          Math.abs(a.x - sl[0]) + Math.abs(a.y - sl[1]) - Math.abs(b.x - sl[0]) - Math.abs(b.y - sl[1])
+      )[0];
+    P[k.id] = sl;
+    free.splice(free.indexOf(k.id), 1);
+  }
+  for (const id of free) P[id] = slots[slots.length - 1];
+}
+function rescuePosts(S, mem, bot) {
+  const live = E.living(S);
+  const P = {};
+  const ids = live.map(k => k.id);
+  if (S.translateAt != null) {
+    // the landing tiles furthest from its mouth that no villager has taken
+    const taken = new Set(S.folk.filter(f => f.state === 'safe').map(f => (f.target || [f.x, f.y]).join()));
+    const ls = S.anchor.filter(p => !taken.has(p.join()));
+    const dm = p => Math.abs(p[0] - 15) + Math.abs(p[1] - 17);
+    ls.sort((a, b) => dm(b) - dm(a));
+    assign(
+      S,
+      ids,
+      ls.slice(0, ids.length).map(([x, y]) => [x, y, 0]),
+      P
+    );
+    return P;
+  }
+  const act = E.activeFolk(S);
+  if (bot === 'careless') {
+    const t = S.found ? homePosts(S) : nearTiles(S, 15, 6, 6);
+    ids.forEach((id, i) => (P[id] = t[i % t.length]));
+    return P;
+  }
+  const W = S.W;
+  if (!mem.dl) mem.dl = landDist(S);
+  if (!mem.dc) mem.dc = distFrom(S, [[15, 6]]);
+  const dl = mem.dl,
+    dc = mem.dc;
+  const count = {};
+  for (const f of act) count[f.lead] = (count[f.lead] || 0) + 1;
+  let leader = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+  if (!leader || !ids.includes(leader)) {
+    // not found yet (or their knight fell): whoever's nearest the crypt goes for them
+    leader = live.slice().sort((a, b) => dc[a.y * W + a.x] - dc[b.y * W + b.x])[0].id;
+  }
+  const rest = ids.filter(id => id !== leader);
+  const L = live.find(k => k.id === leader);
+  // two hold the way ahead (the junction by the landing), two the way behind (the crypt, then the column's tail)
+  if (!mem.roles || mem.roles.lead !== leader) {
+    const byCrypt = rest.slice().sort((a, b) => {
+      const ka = live.find(k => k.id === a),
+        kb = live.find(k => k.id === b);
+      return dc[ka.y * W + ka.x] - dc[kb.y * W + kb.x];
+    });
+    mem.roles = { lead: leader, back: byCrypt.slice(0, 2), front: byCrypt.slice(2) };
+  }
+  const back = mem.roles.back.filter(id => ids.includes(id)),
+    front = mem.roles.front.filter(id => ids.includes(id));
+  const put = (list, slots) => list.forEach((id, i) => (P[id] = slots[Math.min(i, slots.length - 1)]));
+  const allPast = act.every(f => f.y >= 17);
+  put(
+    front,
+    allPast
+      ? homePosts(S).slice(3)
+      : [
+          [14, 16, 3],
+          [16, 16, 1]
+        ]
+  );
+  if (!S.found) {
+    P[leader] = [15, 6, 0];
+    put(back, [
+      [14, 8, 3],
+      [16, 8, 1]
+    ]);
+    return P;
+  }
+  // the leader: a step toward the landing once the last villager is close behind him
+  const far = Math.max(0, ...act.map(f => Math.abs(f.x - L.x) + Math.abs(f.y - L.y)));
+  const end = [17, 18, 0];
+  if (L.x === end[0] && L.y === end[1]) P[leader] = end;
+  else if (far > act.length + 2) P[leader] = [L.x, L.y, L.dir];
+  else {
+    const nb = E.DIRS.map(([dx, dy], d) => [L.x + dx, L.y + dy, d])
+      .filter(([x, y]) => E.walkable(S, x, y) && x >= 14 && x <= 17)
+      .sort((a, b) => dl[a[1] * W + a[0]] - dl[b[1] * W + b[0]])[0];
+    P[leader] = dl[L.y * W + L.x] <= 1 || !nb ? end : [nb[0], nb[1], 2];
+  }
+  // the way behind: the crypt's side passages while they're in it, the first junction while they pass it, then
+  // the tiles behind the last of them, facing back
+  if (act.some(f => f.y <= 7))
+    put(back, [
+      [12, 4, 3],
+      [18, 4, 1]
+    ]);
+  else if (act.some(f => f.y <= 9))
+    put(back, [
+      [14, 8, 3],
+      [16, 8, 1]
+    ]);
+  else {
+    const last = act.slice().sort((a, b) => dl[b.y * W + b.x] - dl[a.y * W + a.x])[0];
+    const slots = [];
+    let at = last ? [last.x, last.y] : [L.x, L.y];
+    for (let n = 0; n < 2; n++) {
+      const nb = E.DIRS.map(([dx, dy], d) => [at[0] + dx, at[1] + dy, d]).filter(
+        ([x, y]) => E.walkable(S, x, y) && !E.folkAt(S, x, y) && dl[y * W + x] > dl[at[1] * W + at[0]]
+      )[0];
+      if (!nb) break;
+      slots.push([nb[0], nb[1], nb[2]]);
+      at = nb;
+    }
+    put(back, slots.length ? slots : homePosts(S).slice(3));
+  }
+  return P;
+}
+
 // where each knight stands at the goal, and which way he faces
-function posts(S, mem) {
+function posts(S, mem, bot) {
+  if (S.M.kind === 'rescue') return rescuePosts(S, mem || {}, bot);
   if (S.M.kind === 'light') return lightPosts(S, mem || {});
   if (S.M.kind === 'ward') return wardPosts(S, mem || {});
   if (S.M.kind === 'hold') {
@@ -183,13 +332,13 @@ function threatDir(S, k, reach) {
 }
 
 function think(S, bot, mem) {
-  const P = posts(S, mem);
+  const P = posts(S, mem, bot);
   for (const k of E.living(S)) {
     const [px, py, pf] = P[k.id];
     const there = k.x === px && k.y === py;
     if (bot === 'careless') {
       // everyone heads for the middle of the goal and stops wherever he ends up
-      if (S.M.kind === 'light' || S.M.kind === 'ward') {
+      if (S.M.kind === 'light' || S.M.kind === 'ward' || S.M.kind === 'rescue') {
         if (k.script) continue;
         if (S.M.kind === 'ward') wardWork(S, k, mem, there);
         if (!there && !k.path.length && !k.mv && !k.turn) go(S, k, px, py);
