@@ -24,6 +24,12 @@ const CountingHouse = (() => {
       season: dlg.under('season'),
       broke: dlg.under('broke'),
       open: dlg.under('open')
+    },
+    PASSAGE = {
+      land: dlg.under('passage.land'),
+      want: dlg.under('passage.want'),
+      card: dlg.under('passage.card'),
+      say: dlg.under('passage.say')
     };
   const KEY = 'wd-counting-house',
     MUS = 'wd-counting-house-music';
@@ -68,7 +74,7 @@ const CountingHouse = (() => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (d && d.S && d.S.v === 1) {
-        S = d.S;
+        S = T.wake(d.S);
         U = d.U;
         return true;
       }
@@ -174,7 +180,7 @@ const CountingHouse = (() => {
           : id === 'ships'
             ? S.ships.filter(s => s.at && !s.go).length
             : id === 'board'
-              ? S.board.length
+              ? S.board.length + S.quay.length
               : id === 'crew'
                 ? S.muster.length
                 : 0;
@@ -287,6 +293,7 @@ const CountingHouse = (() => {
     const r = sh.round,
       legs = r.stops.length ? T.legsOf(r) : [],
       jobs = T.jobsFor(S, sh),
+      guests = T.guestsFor(S, sh),
       mend = T.mendCost(sh);
     let h = `<div class="ch-box"><div class="ch-shiphead">${shipPic(sh)}<div>
       <input class="ch-name" data-name="${sh.id}" value="${esc(sh.name)}" maxlength="26" aria-label="Her name">
@@ -299,7 +306,7 @@ const CountingHouse = (() => {
       h += `<div class="ch-ports">${Object.keys(T.PORTS)
         .filter(p => p !== T.HOME && r.stops[r.stops.length - 1] !== p)
         .map(p => {
-          const want = S.jobs.some(j => j.here && j.to === p);
+          const want = [...S.jobs, ...S.booked].some(j => j.here && j.to === p);
           return `<button data-do="stop" data-p="${p}">${want ? '★ ' : ''}${port(p)} <small>${T.tidesFor(sh, r.stops.length ? r.stops[r.stops.length - 1] : T.HOME, p)}</small></button>`;
         })
         .join('')}</div>`;
@@ -317,6 +324,8 @@ const CountingHouse = (() => {
       h += `<div class="ch-leg"><div class="ch-leghead"><b>${port(l.from)} → ${port(l.to)}</b><small>${T.tidesFor(sh, l.from, l.to)} ${T.tidesFor(sh, l.from, l.to) === 1 ? 'tide' : 'tides'}</small></div>${loadBar(sh, n)}`;
       for (const j of J)
         h += `<div class="ch-lot job">${A.good(j.g)}<span>★ ${j.n} ${gname(j.g)}<small>for ${port(j.to)}, by tide ${tideName(j.by)}</small></span></div>`;
+      for (const g of guests.filter(x => r.stops.indexOf(x.to) >= i))
+        h += `<div class="ch-lot job">${face(g, 'sm')}<span>★ ${esc(g.name)}<small>to ${port(g.to)}, by tide ${tideName(g.by)}</small></span></div>`;
       for (const x of r.loads[i])
         h += `<div class="ch-lot">${A.good(x.g)}<span>${cap(gname(x.g))}<small>${l.from === T.HOME && S.shed.lots[x.g] ? S.shed.lots[x.g] + ' in the shed. ' : ''}buy ${money(A_[x.g])}, sells ${money(B[x.g] * T.CUT)}</small></span>${step('n', i, x.g, x.n)}</div>`;
       if (U.pick === i) {
@@ -416,6 +425,14 @@ const CountingHouse = (() => {
       for (const j of mine)
         h += `<div class="ch-job">${A.good(j.g)}<span><b>${j.n} ${gname(j.g)} to ${port(j.to)}</b><small>${j.here ? 'In the shed. It goes aboard any ship of yours that’s calling there.' : 'Aboard the ' + esc(shipName(j.ship)) + '.'} By tide ${tideName(j.by)}${S.tide > j.by ? ', <b class="ch-late">late</b>' : ''}. ${money(j.pay)}</small></span></div>`;
     }
+    if (S.quay.length) h += '<h4>Wanting a passage</h4>';
+    for (const g of S.quay)
+      h += `<div class="ch-job"><button class="ch-pax" data-do="pax" data-id="${g.id}">${face(g)}<span><b>${esc(g.name)}, to ${port(g.to)}</b><small>From ${T.LANDS[g.land].name}. ${money(g.pay)}, by tide ${tideName(g.by)}.</small></span></button><button data-do="book" data-id="${g.id}">Say yes</button></div>`;
+    if (S.booked.length) {
+      h += '<h4>Your passengers</h4>';
+      for (const g of S.booked)
+        h += `<div class="ch-job"><button class="ch-pax" data-do="pax" data-id="${g.id}">${face(g)}<span><b>${esc(g.name)}, to ${port(g.to)}</b><small>${g.here ? 'At Ma Corvo’s, packed. ' + L.pro(g.sex).He + ' goes aboard any ship of yours that’s calling there, if she has a berth.' : 'Aboard the ' + esc(shipName(g.ship)) + '.'} By tide ${tideName(g.by)}. ${money(g.pay)}</small></span></button></div>`;
+    }
     h += '<h4>The other houses</h4><table class="ch-slate">';
     const all = S.rivals
       .map(r => ({ n: T.RIVALS.find(x => x.id === r.id).name, w: r.worth }))
@@ -423,6 +440,16 @@ const CountingHouse = (() => {
       .sort((a, b) => b.w - a.w);
     for (const x of all) h += `<tr class="${x.me ? 'me' : ''}"><td>${cap(x.n)}</td><td>${money(Math.round(x.w / 12) * 12)}</td></tr>`; // prettier-ignore
     return h + '</table>';
+  }
+  // a traveller, close to: where they're from, and what they want there
+  function paxCard(id) {
+    const wait = S.quay.find(x => x.id === id),
+      g = wait || S.booked.find(x => x.id === id);
+    if (!g) return;
+    modal(`<div class="ch-who">${face(g, 'big')}<div><h3>${esc(g.name)}</h3><em>from ${T.LANDS[g.land].name}</em><p class="ch-dim">${esc(PASSAGE.land[g.land])}</p></div></div>
+      ${md(fill(PASSAGE.want[g.why], { port: port(g.to) }))}
+      <p class="ch-dim">To ${port(g.to)} by tide ${tideName(g.by)}, for ${money(g.pay)}, half if it’s late.${g.poor ? ' ' + esc(PASSAGE.say.poor) : ''}</p>
+      <div class="ch-btns">${wait ? `<button class="ch-good" data-do="book" data-id="${g.id}">Say yes</button>` : ''}<button data-do="shut">${wait ? 'Not now' : 'Close'}</button></div>`);
   }
   const shipName = id => {
     const s = S.ships.find(x => x.id === id) || S.lost.find(x => x.id === id);
@@ -501,7 +528,7 @@ const CountingHouse = (() => {
         const n = U.desk.length - 1 - i;
         h += x.log
           ? `<button class="ch-letter log" data-do="read" data-i="${n}"><small>Tide ${x.t}</small> The log of the ${esc(x.ship)}</button>`
-          : `<div class="ch-letter"><small>Tide ${x.t}</small> ${md(x.text)}</div>`;
+          : `<div class="ch-letter">${x.who ? face(x.who) : ''}<small>Tide ${x.t}</small> ${md(x.text)}</div>`;
       });
     if (S.dead.length)
       h += `<h4>The Wall</h4><p class="ch-wall">${S.dead.map(d => esc(d.name)).join('<br>')}</p>`;
@@ -510,8 +537,8 @@ const CountingHouse = (() => {
       '<div class="ch-row"><button class="ch-sm" data-do="again">Hang up your hat and start again</button></div>'
     );
   }
-  function letter(text) {
-    U.desk.push({ t: S.tide % T.SEASON || T.SEASON, text });
+  function letter(text, who) {
+    U.desk.push({ t: S.tide % T.SEASON || T.SEASON, text, who });
     if (U.desk.length > 60) U.desk.shift();
     U.unread++;
   }
@@ -536,7 +563,7 @@ const CountingHouse = (() => {
       else {
         const t = mailText(m);
         if (t) {
-          letter(t);
+          letter(t, m.pax);
           small.push(t);
         }
       }
@@ -555,6 +582,8 @@ const CountingHouse = (() => {
     });
   }
   function mailText(m) {
+    if (m.k === 'paxcard')
+      return fill(PASSAGE.say.card, { name: m.pax.name, port: port(m.pax.to), text: fill(PASSAGE.card[m.pax.why], { port: port(m.pax.to) }) }); // prettier-ignore
     const v = {
       port: m.port || m.to ? port(m.port || m.to) : '',
       good: m.g ? gname(m.g) : '',
@@ -742,7 +771,7 @@ const CountingHouse = (() => {
     },
     bell,
     found(m) {
-      const names = m.ids.map(id => S.people[id]).filter(Boolean).map(p => p.name); // prettier-ignore
+      const names = m.ids.map(id => S.people[id]).filter(Boolean).map(p => p.name).concat(m.pax || []); // prettier-ignore
       const t = fill(any(names.length ? MAIL.found_some : MAIL.found_none), { names: listOf(names) });
       letter(t);
       dorrit(t);
@@ -928,6 +957,12 @@ const CountingHouse = (() => {
       case 'job':
         T.takeJob(S, d.id);
         break;
+      case 'pax':
+        return paxCard(d.id);
+      case 'book':
+        T.book(S, d.id);
+        if (!$('ch-modal').hidden) return shut();
+        break;
       case 'read':
         return logCard(U.desk[+d.i].log);
       case 'again':
@@ -968,6 +1003,7 @@ const CountingHouse = (() => {
       <li>One turn is a <b>tide</b>. Give your ships their rounds, then end the tide.</li>
       <li>Prices elsewhere are <b>old news</b>. Your own ships bring back the newest.</li>
       <li>Take jobs off the <b>board</b>. They wait in your shed and go aboard any ship calling there.</li>
+      <li>Travellers off the big ships want a <b>passage</b> further on. A small ship has one berth to spare, the biggest four.</li>
       <li>A ship’s <b>line</b> is painted on her side. You can load past it.</li>
       <li>She brings a <b>log</b> home. It’s how you find out who your people are.</li>
       <li>A <b>gull</b> with a question wants an answer before the tide ends.</li>

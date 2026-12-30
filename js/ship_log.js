@@ -46,6 +46,9 @@
     wedding: 8,
     nowedding: 8,
     fare_bad: 7,
+    landed: 6,
+    landed_late: 7,
+    pax_storm: 5,
     fare: 5,
     nofare: 3,
     noanswer: 4,
@@ -82,7 +85,7 @@
   const weightOf = e =>
     WEIGHT[e.k] != null
       ? WEIGHT[e.k]
-      : /^mark_/.test(e.k)
+      : /^mark_|^pax_/.test(e.k)
         ? 6
         : /^hidden_/.test(e.k)
           ? 6
@@ -121,7 +124,7 @@
   };
 
   function fill(S, v, e, text) {
-    const who = v.names[e.who] || {},
+    const who = v.names[e.who] || (v.pax || {})[e.pax] || {}, // (a sailor, or a passenger)
       by = e.other || e.by, // (whoever held on may be the one writing)
       other = by && v.by && by === v.by.id ? { name: 'the mate', sex: 'm' } : v.names[by] || {},
       crew = Object.keys(v.names).filter(id => !v.by || id !== v.by.id);

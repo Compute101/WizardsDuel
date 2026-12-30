@@ -745,3 +745,29 @@ div.ch-letter {
     border-top: 0;
   }
 }
+/* a traveller wanting a passage: tap them to hear why */
+#ch-screen .ch-pax {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+}
+.ch-pax > span {
+  flex: 1;
+  min-width: 0;
+}
+.ch-face.sm {
+  width: 32px;
+  height: 32px;
+}
+.ch-letter > .ch-face {
+  float: left;
+  margin-right: 8px;
+}

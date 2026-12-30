@@ -175,6 +175,40 @@
     ['nightelf', 3],
     ['seaelf', 2]
   ];
+  // Travellers from distant lands, off the big ships, who want to go on to somewhere along the coast. Their looks are
+  // js/portraits.js's (LANDS); what they say, and the card they write when they've got there, dialogue/freeports.md
+  // (passage). race: whose face they've got
+  const LANDS = {
+    evening: { name: 'the Evening Isles', race: 'elf' },
+    greenstair: { name: 'the Green Stair', race: 'elf' },
+    amber: { name: 'the Amber Coast', race: 'elf' },
+    farwater: { name: 'Farwater', race: 'elf' },
+    orchard: { name: 'the Orchard Vale', race: 'elf' },
+    whiteshore: { name: 'the White Shore', race: 'elf' },
+    moonless: { name: 'the Moonless Country', race: 'nightelf' }
+  };
+  // their errands. to: only there; poor: they can't pay much, and the quay remembers who took them
+  const ERRANDS = {
+    noon: { land: 'evening', to: ['sunmouth', 'sunquay'] },
+    hat: { land: 'evening' },
+    tree: { land: 'greenstair', to: ['seaward', 'gilden'], poor: 1 },
+    ground: { land: 'greenstair' },
+    umbrella: { land: 'amber' },
+    letters: { land: 'amber' },
+    whale: { land: 'farwater' },
+    daughter: { land: 'farwater' },
+    gate: { land: 'orchard', poor: 1 },
+    pie: { land: 'orchard' },
+    fever: { land: 'whiteshore' },
+    quiet: { land: 'whiteshore' },
+    moon: { land: 'moonless' },
+    school: { land: 'moonless' }
+  };
+  const FAR = {
+    m: 'Ithren Caelo Ruvane Elorn Ashkel Pelloc Nevar Halvane Sarrow Wyndle Ymber Joreth'.split(' '),
+    f: 'Ilvane Oreth Sieli Thamra Quenna Vesse Luthe Miravel Eshka Yavette Dureen Olanthe'.split(' ')
+  };
+  const BERTHS = { smack: 1, cutter: 2, trader: 2, broad: 4 }; // cabins to spare
   // the other houses on the quay
   const RIVALS = [
     { id: 'pettibone', name: 'Pettibone & Pettibone', likes: ['barley', 'butter', 'bacon', 'salt'] },
@@ -329,6 +363,9 @@
       shed: { lv: 0, roof: false, lots: {} },
       jobs: [], // contracts taken: { id, g, n, to, by, pay, left }
       board: [],
+      quay: [], // travellers wanting a passage: { id, name, sex, race, land, face, why, to, by, pay, gone }
+      booked: [], // the ones you've said yes to: the same, and here (at Ma Corvo's) or ship
+      told: [], // whose errands you've heard
       muster: [], // people ids ashore at Ma Corvo's
       mk: {},
       news: {},
@@ -369,7 +406,13 @@
       if (!S.muster.some(id => S.people[id].trade === trade))
         S.muster.push(own(makePerson(S, { trade, skill: trade === 'hand' ? 2 : 1 })));
     for (let i = 0; i < 3; i++) newJob(S, i < 2 ? 'seaward' : null, 2);
+    newGuest(S);
     S.start = worth(S);
+    return S;
+  }
+  // a House from before there were passengers
+  function wake(S) {
+    for (const k of ['quay', 'booked', 'told']) S[k] = S[k] || [];
     return S;
   }
   function makeShip(S, type, name, hull) {
@@ -461,6 +504,13 @@
     if (!j || shedRoom(S) < j.n) return false;
     S.board = S.board.filter(x => x !== j);
     S.jobs.push({ ...j, here: true, left: j.n });
+    return true;
+  }
+  function book(S, id) {
+    const g = S.quay.find(x => x.id === id);
+    if (!g) return false;
+    S.quay = S.quay.filter(x => x !== g);
+    S.booked.push({ ...g, here: true });
     return true;
   }
   function hire(S, pid, shipId) {
@@ -577,6 +627,12 @@
   // contracts this ship would take if she went now: those bound for one of her stops, soonest first
   const jobsFor = (S, sh) =>
     S.jobs.filter(j => j.here && sh.round && sh.round.stops.includes(j.to)).sort((a, b) => a.by - b.by);
+  // and the travellers she'd take, as far as she has berths
+  const guestsFor = (S, sh) =>
+    S.booked
+      .filter(g => g.here && sh.round && sh.round.stops.includes(g.to))
+      .sort((a, b) => a.by - b.by)
+      .slice(0, BERTHS[sh.type]);
   // the most she'd have aboard at once on this round, for the load bar
   function mostAboard(S, sh) {
     const r = sh.round;
@@ -659,6 +715,35 @@
       rival: pick(S, RIVALS).id
     });
   }
+  function newGuest(S) {
+    const free = () => Object.keys(ERRANDS).filter(k => !S.told.includes(k));
+    if (!free().length) S.told = [...S.quay, ...S.booked].map(g => g.why); // everybody's been: start again
+    const why = pick(S, free()),
+      E = ERRANDS[why],
+      sex = chance(S, 0.5) ? 'm' : 'f';
+    S.told.push(why);
+    const about = [...S.quay, ...S.booked].map(g => g.name),
+      name = pick(
+        S,
+        FAR[sex].filter(n => !about.includes(n))
+      );
+    const to = pick(S, E.to || Object.keys(PORTS).filter(p => p !== HOME)),
+      len = seaPath(HOME, to).len;
+    S.quay.push({
+      id: 'g' + ++S.n,
+      name,
+      sex,
+      race: LANDS[E.land].race,
+      land: E.land,
+      face: Math.floor(rnd(S) * 1e6),
+      why,
+      to,
+      by: S.tide + Math.ceil(len) + 4 + Math.floor(rnd(S) * 4),
+      pay: Math.round(s(2 + 1.6 * len) * (E.poor ? 0.4 : 1) * DIFF[S.diff].pay),
+      poor: !!E.poor,
+      gone: S.tide + 3 + Math.floor(rnd(S) * 3)
+    });
+  }
   function fillMuster(S, n) {
     for (let i = 0; i < n; i++) {
       const p = makePerson(S);
@@ -675,6 +760,7 @@
 
   function endTide(S) {
     if (S.over) return S;
+    wake(S);
     S.tide++;
     const u = S.tide % SEASON;
     markets(S);
@@ -759,6 +845,11 @@
     const eat = Math.round(sh.crew.length * tides * (r.good ? 1.6 : 0.7));
     S.purse -= eat;
     takeOn(S, sh, 0);
+    for (const g of guestsFor(S, sh)) {
+      g.here = false;
+      g.ship = sh.id;
+      (sh.v.pax = sh.v.pax || {})[g.id] = { name: g.name, sex: g.sex, land: g.land };
+    }
     sh.box = Math.max(0, Math.min(want, S.purse - wageBill(S) * tides)); // Dorrit keeps the wages back
     S.purse -= sh.box;
     sh.v.boxed = sh.box;
@@ -1030,6 +1121,7 @@
     }
     return 0;
   }
+  const aboard = (S, sh) => S.booked.filter(g => g.ship === sh.id);
   function spoilt(S, h, k) {
     const j = S.jobs.find(x => x.id === h.job);
     if (j) j.left -= k;
@@ -1050,6 +1142,7 @@
     if (m && m.hidden === 'drinks') T += 0.35;
     const cause = cause0(f, told);
     note(sh, 'storm', { sev, cause, told: !!told, bad: T > 3 });
+    if (aboard(S, sh)[0]) note(sh, 'pax_storm', { pax: pick(S, aboard(S, sh)).id });
     let harm = Math.max(3, T * 7) / SHIPS[sh.type].tough;
     if (has(S, sh, 'carpenter')) harm *= 0.6;
     // she goes down: only a ship with a good deal wrong with her can
@@ -1144,11 +1237,13 @@
       stops: sh.v.stops,
       hold: sh.hold.filter(h => !h.job).map(h => ({ g: h.g, n: h.n })),
       box: sh.box,
+      pax: aboard(S, sh),
       cause,
       fake,
       alive
     });
     for (const h of sh.hold) if (h.job) S.jobs = S.jobs.filter(j => j.id !== h.job);
+    S.booked = S.booked.filter(g => g.ship !== sh.id);
     S.ships = S.ships.filter(x => x !== sh);
     sh.leg = null;
   }
@@ -1165,6 +1260,7 @@
       if (p && !p.hurt && !S.gulls.some(g => g.ship === sh.id && g.t === S.tide))
         return ask(S, sh, 'sick', { who: p.id });
     }
+    for (const g of aboard(S, sh)) if (chance(S, 0.4)) note(sh, 'pax_' + g.land, { pax: g.id });
     const m = masterOf(S, sh);
     if (m && m.hidden === 'drinks' && chance(S, 0.08)) note(sh, 'me_drinks');
     const others = othersOf(S, sh);
@@ -1237,12 +1333,12 @@
     if (!p.marks.some(x => x.k === 'scar')) mark(S, p, 'scar');
   };
   function spoil(S, sh) {
-    const aboard = new Set(sh.hold.map(h => h.g));
+    const goods = new Set(sh.hold.map(h => h.g));
     for (const h of sh.hold) {
       let odds = GOODS[h.g].spoils || 0;
       let how = 'spoilt';
       for (const [a, bs, k] of CLASH)
-        if (aboard.has(a) && bs.includes(h.g)) {
+        if (goods.has(a) && bs.includes(h.g)) {
           odds += 0.06;
           how = k;
         }
@@ -1306,6 +1402,16 @@
             coin: got
           });
       }
+    }
+    for (const g of aboard(S, sh).filter(x => x.to === port)) {
+      const late = S.tide > g.by,
+        pay = Math.round(g.pay / (late ? 2 : 1));
+      sh.box += pay;
+      v.sold += pay;
+      note(sh, late ? 'landed_late' : 'landed', { port, pax: g.id });
+      S.booked = S.booked.filter(x => x !== g);
+      S.name = clamp(S.name + (late ? -1 : g.poor ? 4 : 1.5), 0, 100);
+      S.cards.push({ pax: g, t: S.tide + 3 + Math.floor(rnd(S) * 5) }); // they write
     }
     sh.hold = sh.hold.filter(x => x.to !== port);
     v.sold += Math.round(took);
@@ -1423,7 +1529,7 @@
     for (const l of S.lost)
       if (!l.belled && S.tide - l.due >= BELL) {
         l.belled = S.tide;
-        l.names = l.crew.map(id => ({ ...S.people[id] }));
+        l.names = l.crew.map(id => ({ ...S.people[id] })).concat(l.pax || []);
         S.tally.ships++;
         S.name = clamp(S.name - 14, 0, 100);
         for (const id of l.crew) {
@@ -1431,13 +1537,18 @@
           S.dead.push({ ...p, died: S.tide, ship: l.name, cause: l.cause, missing: true });
           delete S.people[id];
         }
-        S.tally.dead += l.crew.length;
+        for (const g of l.pax || [])
+          S.dead.push({ ...g, died: S.tide, ship: l.name, cause: l.cause, missing: true });
+        S.tally.dead += l.names.length;
         mail(S, 'bell', { lost: l.id });
         if (l.fake) S.cards.push({ lost: l.id, t: S.tide + 5 + Math.floor(rnd(S) * 6) });
       }
     for (const q of S.searches.filter(x => x.t <= S.tide)) {
       const l = S.lost.find(x => x.id === q.lost);
-      const back = l.alive || [];
+      const back = l.alive || [],
+        pax = l.alive && l.alive.length ? l.pax || [] : []; // whoever got ashore got them ashore
+      S.dead = S.dead.filter(d => !pax.some(g => g.id === d.id));
+      S.tally.dead -= pax.length;
       for (const id of back) {
         const d = S.dead.find(x => x.id === id);
         if (!d) continue;
@@ -1450,8 +1561,8 @@
         S.muster.push(id); // they're ashore, if you'll have them (and if they'll have you)
         S.tally.dead--;
       }
-      mail(S, 'found', { lost: l.id, ids: back });
-      S.name = clamp(S.name + back.length * 3, 0, 100);
+      mail(S, 'found', { lost: l.id, ids: back, pax: pax.map(g => g.name) });
+      S.name = clamp(S.name + (back.length + pax.length) * 3, 0, 100);
     }
     S.searches = S.searches.filter(x => x.t > S.tide);
   }
@@ -1524,6 +1635,15 @@
       S.board = S.board.filter(x => x !== j);
     }
     if (S.board.length < 4 && chance(S, 0.75)) newJob(S, chance(S, 0.35) ? 'seaward' : null);
+    // the travellers: they'll wait, but not for ever
+    S.quay = S.quay.filter(g => g.gone > S.tide);
+    if (S.quay.length < 2 && S.booked.length < 6 && chance(S, 0.4)) newGuest(S);
+    for (const g of S.booked)
+      if (g.here && S.tide > g.by) {
+        S.booked = S.booked.filter(x => x !== g);
+        S.name = clamp(S.name - 3, 0, 100);
+        mail(S, 'paxgone', { name: g.name, sex: g.sex, to: g.to });
+      }
     for (const j of S.jobs)
       if (j.here && S.tide > j.by + 4) {
         // never sent: they come and fetch it, and tell people
@@ -1581,6 +1701,7 @@
   function posts(S) {
     for (const x of S.cards.filter(y => y.t <= S.tide))
       if (x.bun) mail(S, 'bun', { name: x.bun });
+      else if (x.pax) mail(S, 'paxcard', { pax: x.pax });
       else if (x.lost) {
         const l = S.lost.find(y => y.id === x.lost);
         l.told = true;
@@ -1665,6 +1786,8 @@
         return x.out;
       });
       for (const j of jobs) made += S.tide + tidesFor(sh, HOME, stops[0]) + (stops.indexOf(j.to) ? 3 : 0) <= j.by + 1 ? j.pay : j.pay / 2; // prettier-ignore
+      const guests = guestsFor(S, { type: sh.type, round: r });
+      for (const g of guests) made += g.pay + (g.poor ? s(3) : 0); // (Dorrit has a soft spot)
       const score = (made - wage * t) / (t + 0.7);
       if (!best || score > best.score) best = { score, made, t, stops, loads };
     }
@@ -1694,8 +1817,12 @@
     SEARCH,
     FIRST,
     LAST,
+    LANDS,
+    ERRANDS,
+    BERTHS,
     DIFF, // prettier-ignore
     create,
+    wake,
     endTide,
     price,
     newsOf,
@@ -1723,6 +1850,8 @@
     buy,
     sell,
     takeJob,
+    book,
+    guestsFor,
     hire,
     moveCrew,
     letGo,

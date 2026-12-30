@@ -626,6 +626,78 @@ line is used twice in a season. {who} is the sailor it happened to, {other} some
 - Harbour men came aboard about our passenger. We'd no passenger, I said. They took all day to believe it. We'd put him in a barrel.
 - Held up a day over that passenger. Nice old man. It turns out that there's a king who wants him back.
 
+### landed
+
+**The log** `line`
+- Put {who} ashore at {port}. {He} shook hands with all of us, and the mast.
+- {who} got off at {port}, stood there a bit, and then ran.
+- Left {who} on the quay at {port} with {his} box. We waved till it got silly.
+- {port}. {who} went down the plank backwards, so as to look at us. Missed the end of it.
+- Set {who} down at {port}. It's quiet aboard now. I keep putting out one cup too many.
+
+### landed_late
+
+**The log** `line`
+- Got {who} to {port}, late. {He} didn't say anything. I'd rather {he} had.
+- Late into {port}. {who} paid the half and was nice about it, which was worse.
+
+### pax_storm
+
+**The log** `line`
+- {who} asked me if that was a storm. I said no. It was.
+- {who} held the lamp for us right through it. Nobody'd asked {him}.
+- {who} was sick on my boots, and apologised to each of them.
+- Told {who} to stay below. {He} did, and sang, and I think it helped.
+
+### pax_evening
+
+**The log** `line`
+- {who} asked us to put the lamp out so {he} could see better. Then walked straight to the biscuits.
+- {who} sleeps all day and talks all night to whoever has the watch. They've never been so awake.
+- First proper noon out here. {who} came up for it in two hats.
+
+### pax_greenstair
+
+**The log** `line`
+- {who} won't come down off the mast. Says the deck's a bit near the ground.
+- {who} has watered the mop. Said it looked dry.
+- {who} says good night to the ship. The wood part. By name, I think.
+
+### pax_amber
+
+**The log** `line`
+- {who} beat everybody aboard at cards, gave them all their money back, and wrote it down.
+- {who} paid the cook for an extra potato. I've had to put a potato in the accounts.
+- Lent {who} a pencil. Got it back sharpened, with a note of thanks.
+
+### pax_farwater
+
+**The log** `line`
+- {who} told me we were half a mile out. I said we weren't. We were.
+- {who} has drawn the ship, the sea and the cook. The cook wants his nose done again.
+- {who} put a hand over the side and said rain by supper. We ate it wet.
+
+### pax_orchard
+
+**The log** `line`
+- {who} made the cook sit down, and did the dinner. Nobody's mentioned it since. We're all thinking about it.
+- {who} has planted something in my other boot. It's coming up.
+- {who} counts us at meals. I don't think {he} knows {he}'s doing it.
+
+### pax_whiteshore
+
+**The log** `line`
+- {who} hasn't said a word since we left. Best company I've had in years.
+- {who} has looked at everybody's teeth and everybody's feet. We're all going to live.
+- {who} said "whale" at breakfast. That was yesterday. It was a good whale.
+
+### pax_moonless
+
+**The log** `line`
+- {who} had never seen the moon. We all sat up with {him}. Nobody minded the cold.
+- {who} sees in the dark like a cat. I gave {him} the night watch, and {he} thanked me for it.
+- {who} asked what the moon's *for*. We've been arguing about it since Tuesday.
+
 ### nofare
 
 **The log** `line`
@@ -953,6 +1025,136 @@ We're passing the town where {who}'s from. {His} sister's getting married tomorr
 
 **Dorrit** `found_none`
 - The boat you sent has come back. They looked everywhere there was. They found a hatch cover, and it had her name on. I've put it in the shed. It didn't seem right to throw it out.
+
+**Dorrit** `paxgone`
+- {name} got tired of waiting to go to {port}, and went with somebody else. {He} folded the blankets first.
+- You said yes to {name}, and nothing of ours was going to {port}. {He}'s found another ship. {He} said not to worry about it. I do, though.
+
+## passage
+
+*Travellers from distant lands, off the big ships, who want to go on to somewhere along the coast. They were never
+meant to stop at Narrowgate. What they say is `want`; `card` is what they write when they've got there.*
+
+### land
+
+**About** `evening`
+Islands so far west that it's evening there for half the year. They keep a great many lamps.
+
+**About** `greenstair`
+A forest so tall that it has weather at the top. They live halfway up and seldom go down.
+
+**About** `amber`
+Gold cliffs, red hair and long memories. They always pay back what they borrow, and they expect to be paid.
+
+**About** `farwater`
+A country with more sea in it than land. They learn to swim first, and see about walking afterwards.
+
+**About** `orchard`
+One long valley of fruit trees, with an army on each side of it that likes fruit.
+
+**About** `whiteshore`
+Chalk, snow and salt. They're the best doctors anywhere, and they don't say much.
+
+**About** `moonless`
+There's no moon there and never has been. They see very well in the dark and dislike surprises.
+
+### want
+
+**The traveller** `noon`
+It's evening for half the year at home. I've lit the lamps there for thirty years and I've never seen a proper noon. They tell me {port} has a good one. I'd like to stand in it.
+
+**The traveller** `hat`
+My brother went to {port} to buy a hat. That was nine years ago. I'm hoping it's a very good hat.
+
+**The traveller** `tree`
+There's a tree in this box. It's the last of its kind and it's four inches high. We don't want it to live where all the others did. I can pay a little. Most of what they gave me went on the box.
+
+**The traveller** `ground`
+Nobody from the Stair has walked on the ground in four hundred years. We'd like to know whether it's safe yet. I drew the short twig. {port}, please, if it's flat.
+
+**The traveller** `umbrella`
+A gentleman from {port} once lent my grandmother this umbrella. She was very firm that it goes back.
+
+**The traveller** `letters`
+I'm to be married in {port}. We've written to each other for six years and we've never met. I ought to tell you that I've said I'm tall.
+
+**The traveller** `whale`
+I draw charts. All of ours stop just before {port}, and there's a picture of a whale. I'd like to find out what's behind the whale.
+
+**The traveller** `daughter`
+My daughter took a ship to {port} and she hasn't written. She isn't drowned. She's just like that. But I'd like to see her being just like that.
+
+**The traveller** `gate`
+The soldiers have been through our valley twice. Five of my family got away to {port}, and I stayed to see to the trees, and shut the gate. I've shut it now. I haven't a lot of money.
+
+**The traveller** `pie`
+There's a pie contest at {port}. This is the pie. Please don't lean on it. And I'd be glad if your cat could be somewhere else.
+
+**The traveller** `fever`
+I'm a doctor. There's fever in {port}, and they've one doctor, and she's got it. I'd like to go soon.
+
+**The traveller** `quiet`
+{port}. Please.
+
+That's the most I've said since the spring.
+
+**The traveller** `moon`
+We've no moon at home. I've read about yours in a book. The book says the best place to see it is {port}. I know it comes and goes. I don't mind waiting.
+
+**The traveller** `school`
+I'm to teach in the school at {port}. Their letter says that the children are *spirited*. Is that a good word, in your language?
+
+### say
+
+**Dorrit** `poor`
+Dorrit says it hardly pays for the soup, and that people notice who takes them.
+
+**Dorrit** `card`
+A card from {name}, in {port}. {text}
+
+### card
+
+**The card** `noon`
+*I have seen noon. I stood in all of it. My shadow went under my feet and I thought I had lost it. Thank you.*
+
+**The card** `hat`
+*Found him. He has eleven hats and a wife. He'd been meaning to write.*
+
+**The card** `tree`
+*It's up to my knee. They've put a little fence round it, and a chair, in case it has visitors.*
+
+**The card** `ground`
+*It is safe. I've written home and told them so. They've asked me to check again.*
+
+**The card** `umbrella`
+*I gave it back to his grandson, and he cried. Then it came on to rain, so he lent me it. I'll have to come again.*
+
+**The card** `letters`
+*I'm not tall. It turns out that I'm not the only one. We laughed so much that the priest had to sit down.*
+
+**The card** `whale`
+*There is a whale. Behind it is a very good cheese shop. I've put them both on the chart.*
+
+**The card** `daughter`
+*She was just like that. She's well, she has a dog, and she's written this with me so that she can say she's written.*
+
+**The card** `gate`
+*All six of us, round one table. It's too small and nobody minds. I have hung the gate key by the door.*
+
+**The card** `pie`
+*Third! One of the judges has asked if she might meet the pie again.*
+
+**The card** `fever`
+*The doctor's up, and most of the rest are too. She and I take turns to sleep. There'll be a day soon when we both do.*
+
+**The card** `quiet`
+*Arrived.*
+
+**The card** `moon`
+*It's much bigger than the book said. I've sat up with it every night. It doesn't really do anything, does it? I love it.*
+
+**The card** `school`
+*It wasn't a good word. I'm staying.*
 
 ## mothers
 

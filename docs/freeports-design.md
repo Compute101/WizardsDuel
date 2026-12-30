@@ -420,6 +420,14 @@ in `wd-counting-house-music`). The second half (bays, packing, tally, customs) i
 - **Numbers** (`node tools/trade_sim.js`, 100 seasons, Normal; a House starts worth about 4.7 crowns): careful ends at 11.6 crowns, never
   broke, keeps everybody; greedy 12.2, but 15.9 in a good season, and loses people in 63% of them; careless 2.1, broke 16%, loses a ship
   in 52%. Five or six voyages a season.
+- **Travellers wanting a passage** (the user's idea, December 2026: the elves of the old portrait generator keep their looks but not their
+  houses' names, which belong to the Moriquende, and are travellers from distant lands). Seven lands beyond the chart: the Evening Isles, the
+  Green Stair, the Amber Coast, Farwater, the Orchard Vale, the White Shore and the Moonless Country (`LANDS`). One or two wait on the
+  Board at a time, each with an errand of their own (`ERRANDS`, 14: a brother who went to buy a hat nine years ago, the last of a kind of tree
+  in a box); tap one to hear it. Say yes, and they go aboard any ship calling there with a berth (`BERTHS`: 1 / 2 / 2 / 4 by ship). They pay
+  on arrival, half if late; two are poor, pay little, and are worth more to the House's good name. The log tells how they were aboard,
+  and some tides after they land a card comes to say how it turned out. Promise and never sail, and they find another ship (−3 name). If a
+  ship is lost, theirs are among the names read at the bell. Careful's season with them: 11.2 crowns on Normal (100 seasons), so they change little.
 - **QA:** `node tools/qa/counting_house.js [play|cards|sims] [phone]`.
 
 ## Still open

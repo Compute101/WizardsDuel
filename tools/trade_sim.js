@@ -22,6 +22,8 @@ function season(how, seed) {
   for (let i = 0; i < T.SEASON * LONG && !S.over; i++) {
     for (const j of S.board.slice())
       if (how === 'careless' || (S.jobs.filter(x => x.here).length < S.ships.length + 1 && T.seaPath(T.HOME, j.to).len < 5)) T.takeJob(S, j.id); // prettier-ignore
+    for (const g of S.quay.slice())
+      if (how === 'careless' || S.booked.length < S.ships.length + 1) T.book(S, g.id);
     if (S.cat === 1) S.cat = 2;
     for (const sh of S.ships) {
       if (sh.at !== T.HOME) continue;

@@ -15,7 +15,7 @@ const HouseArt = (() => {
     fp_dorrit: { sex: 'f', seed: 14, look: { head: 'female', skin: '#e8b894', hair: '#efece4', style: 'bun', eyes: '#6c7078', eye: 'eye1', ey: 1, brow: 'brow1', browMood: 0, nose: 'nose7', mouth: 'mouth3', mood: 0, age: 3, cheek: 'cheek2', ring: null, hat: null, glasses: 'glasses', quills: 1, coat: '#e0b83c', scarf: '#2a2420' } }, // prettier-ignore
     fp_corvo: { sex: 'f', seed: 21, look: { head: 'femaleBig', skin: '#c28155', hair: '#1c1414', style: 'curls', eyes: '#5a3a1c', eye: 'eyeRound', brow: 'brow2', browMood: 2, nose: 'nose5', mouth: 'mouth3', mood: 1, age: 2, cheek: null, ring: 'ring4', oneRing: false, metal: ['#e6c040', '#b89028'], hat: 'headscarf', hatCols: ['#c8302c', '#f0d8a0'], glasses: null, coat: '#d8788c', scarf: null } } // prettier-ignore
   };
-  // a sailor's face, as a data URL: p is { face (the seed), race, sex, trade, years, marks, art }
+  // a sailor's face, as a data URL: p is { face (the seed), race, sex, trade, years, marks, art, land }
   function faceOf(p) {
     const real = p.art && window.Placeholders && Placeholders.realFace(p.art);
     if (real) return real;
@@ -30,6 +30,7 @@ const HouseArt = (() => {
         beard: has('beard'),
         scar: has('scar'),
         coat: COAT[p.trade],
+        land: p.land,
         ...L
       }) || BLANK
     );

@@ -40,9 +40,10 @@ const Portraits = (() => {
       nekrovamp: { skin: '#221f1d', hair: '#f0e4d6', eyes: '#d8d20a', n: 0 },
       daimon: { skin: '#6a1fb6', hair: '#0f0d0d', eyes: '#78ba08', n: 1 }
     },
-    // Elves by house, in the old game's own colours: skins, hair, eyes and the house's cloak. `of`: whose houses they are.
-    HOUSES = {
-      talons: {
+    // Elves from distant lands (js/trade_engine.js, LANDS), in the colours the user chose for the old game's elven houses:
+    // skins, hair, eyes and their cloak. `of`: which race of elf they pass for.
+    LANDS = {
+      evening: {
         of: 'elf nightelf',
         skin: ['#c39fe1', '#7851a9', '#c9a0dc', '#8f00ff', '#bb3385', '#880085', '#4b0082'],
         hair: ['#3cdfff', '#63e5ff', '#8aecff', '#b1f2ff', '#d8f9ff'],
@@ -50,7 +51,7 @@ const Portraits = (() => {
         style: { m: 'ponytail ponytail long longParted shoulder short', f: 'ponytail ponytail long longParted shoulder' },
         coat: '#0040ff'
       },
-      elders: {
+      greenstair: {
         of: 'elf',
         skin: ['#d2691e', '#c19a6b', '#8b4513', '#954535'],
         hair: ['#03c03c', '#007f66', '#006b3c', '#195905', '#004225', '#013220'],
@@ -58,7 +59,7 @@ const Portraits = (() => {
         style: { m: 'topknot topknot braids shoulderBraids shortBraids long', f: 'braids shoulderBraids braids shortBraids long' },
         coat: '#a8a800'
       },
-      guild: {
+      amber: {
         of: 'elf',
         skin: ['#ffd700', '#ffcc33', '#ecd540', '#daa520', '#9b870c'],
         hair: ['#9b111e', '#dc143c', '#af4035', '#e97451', '#b22222'],
@@ -67,7 +68,7 @@ const Portraits = (() => {
         ear: ['elf4', 'elf5'],
         coat: '#ff8c00'
       },
-      seers: {
+      farwater: {
         of: 'elf seaelf',
         skin: ['#3cdfff', '#63e5ff', '#8aecff', '#b1f2ff', '#d8f9ff'],
         hair: ['#4682b4', '#26619c', '#006994', '#191970', '#120a8f'],
@@ -75,7 +76,7 @@ const Portraits = (() => {
         style: { m: 'bald quiff longQuiff long', f: 'bald quiff longQuiff longQuiff longParted' },
         coat: '#d3d3d3'
       },
-      charming: {
+      orchard: {
         of: 'elf',
         skin: ['#3cb371', '#2e8b57', '#8fbc8f', '#d8e4bc', '#77dd77', '#93c572'],
         hair: ['#f4e020', '#fde968', '#fdee87', '#fffbb6', '#fafad2'],
@@ -83,7 +84,7 @@ const Portraits = (() => {
         style: { m: 'curls longCurls shortBraids shoulderBraids', f: 'curls longCurls braids shoulderBraids' },
         coat: '#11965b'
       },
-      healers: {
+      whiteshore: {
         of: 'elf',
         skin: ['#d3d3d3', '#f5f5f5', '#a9a9a9', '#838996', '#696969'],
         hair: ['#f4e020', '#fde968', '#fdee87', '#fffbb6', '#fafad2'],
@@ -91,7 +92,7 @@ const Portraits = (() => {
         style: { m: 'topknot ponytail quiff longQuiff long shoulder', f: 'bun quiff longQuiff long longParted' },
         coat: '#e50000'
       },
-      drow: {
+      moonless: {
         of: 'nightelf',
         skin: ['#3b3c36', '#555d50', '#32174d', '#321414', '#480607'],
         hair: ['#f5f5f5', '#f5f5f5', '#d3d3d3', '#a9a9a9', '#838996', '#696969'],
@@ -291,18 +292,18 @@ const Portraits = (() => {
     };
   }
 
-  // An elf's house, two times in three; the rest have the colours of SKIN and HAIR above. Its own dice too.
+  // Which distant land an elf's people came from, two times in three; the rest have the colours of SKIN and HAIR above. Its own dice too.
   function elfRoll(p, race, woman) {
     const r = rng((p.seed || 1) ^ 0x656c66),
       pick = a => a[Math.floor(r() * a.length)],
-      theirs = Object.keys(HOUSES).filter(h => words(HOUSES[h].of).includes(race)),
+      theirs = Object.keys(LANDS).filter(h => words(LANDS[h].of).includes(race)),
       none = r() < 0.34,
       rolled = pick(theirs),
-      house = HOUSES[p.house] ? p.house : p.house === 'none' || none ? null : rolled,
-      h = HOUSES[house];
-    if (!h) return { house: null };
+      land = LANDS[p.land] ? p.land : p.land === 'none' || none ? null : rolled,
+      h = LANDS[land];
+    if (!h) return { land: null };
     return {
-      house,
+      land,
       skin: pick(h.skin),
       hair: pick(h.hair),
       eyes: pick(h.eyes),
@@ -321,7 +322,7 @@ const Portraits = (() => {
     broad: { neck: 10, top: 53, wide: 34, drop: 4, cut: 64 },
     stocky: { neck: 10, top: 55, wide: 32, drop: 3, cut: 64 },
     orc: { neck: 11, top: 52, wide: 37, drop: 4, cut: 68 },
-    hulk: { neck: 13, top: 44, wide: 39, drop: 9, cut: 76, bare: true }
+    hulk: { neck: 12, top: 47, wide: 39, drop: 9, cut: 76, bare: true }
   };
   const buildOf = f =>
     f.build ||
@@ -418,7 +419,7 @@ const Portraits = (() => {
       p.seed,
       p.race,
       p.tribe,
-      p.house,
+      p.land,
       p.sex,
       p.years > 12,
       !!p.beard,
@@ -545,7 +546,7 @@ const Portraits = (() => {
       if (B.bare) {
         // the slope from neck to shoulder and the top of the chest, with the neck's shadow under the chin
         if (d > B.neck) box(x, top + 1, 1, 7, f.skin);
-        box(x, 62 - Math.round(d * 0.3), 1, foot, f.skin);
+        box(x, 65 - Math.round(d * 0.3), 1, foot, f.skin);
         box(x, 71 + Math.round((d - 8) ** 2 / 18), 1, foot, S1);
       }
       if (arm && B.bare) {
@@ -562,13 +563,23 @@ const Portraits = (() => {
       }
     }
     if (B.bare) box(32, 64, 1, 11, S1); // the chest
-    if (f.scarf) {
+    if (f.scarf && !B.bare) {
       const w = Math.max(9, B.neck + 1);
       box(32 - w, 55, w * 2 + 1, 4, f.scarf);
       box(32 - w, 58, w * 2 + 1, 1, dark(f.scarf));
     }
     cx.restore();
 
+    // a neck as wide as the jaw needs the head's shadow on it, or the one runs into the other
+    if (B.bare) {
+      const shade = { '#c77878': S2, '#bd6060': S2, '#9e4242': S2 };
+      cx.save();
+      cx.beginPath();
+      cx.rect(0, 49 - CROP.y, CROP.n, CROP.n);
+      cx.clip();
+      for (const [x, y] of [[-1, 1], [1, 1], [0, 3]]) put(f.head, x, y, shade); // prettier-ignore
+      cx.restore();
+    }
     put(f.head, 0, 0, skin);
     const lined = { '#bd6060': S1, '#9e4242': S1 };
     if (f.age > 2) small('foreheadLines', 20, 18, 31, 13, lined);

@@ -90,6 +90,14 @@ else
       await tap('[data-tab=board]');
       await shot('board');
       await tap('[data-do=job]');
+      // somebody off the big ships wants a passage: hear them, and say yes
+      await tap('[data-do=pax]');
+      await clean('a traveller');
+      await shot('traveller');
+      await tap('#ch-card [data-do=book]');
+      check(await ev(() => CountingHouse._state().booked.length === 1), 'a traveller is promised a passage');
+      await shot('board_taken');
+      const pax = await ev(() => CountingHouse._state().booked[0].to);
       await tap('[data-tab=crew]');
       await shot('crew');
       for (const trade of ['cook', 'carpenter', 'hand']) {
@@ -123,6 +131,10 @@ else
       check(/over her line/i.test(await text()), 'she can be loaded past her line, and Dorrit says so');
       await shot('over');
       await tap('[data-do=clear]');
+      await tap(`.ch-ports [data-p=${pax}]`);
+      check(await ev(() => /★ [A-Z][a-z]+to /.test(document.querySelector('.ch-leg').textContent)), 'and is on the list for a ship going there'); // prettier-ignore
+      await shot('berth');
+      await tap('[data-do=clear]');
       await tap('[data-do=dorrit]');
       check(
         (await ev(() => CountingHouse._state().ships[0].round.stops.length)) > 0,
@@ -133,6 +145,12 @@ else
       await ev(() => (document.getElementById('ch-panel').scrollTop = 1e5));
       await shot('round2');
       await tap('[data-do=send]');
+      // (nobody may happen to sail that way: a card's put in the post)
+      await ev(() => {
+        const S = CountingHouse._state(),
+          g = TradeEngine.create({ seed: 5 }).quay[0];
+        S.cards.push({ pax: g, t: S.tide + 2 });
+      });
       let logs = 0;
       for (let t = 0; t < 36; t++) {
         const over = await ev(() => {
@@ -157,6 +175,7 @@ else
         await clean('tide ' + t);
       }
       check(logs >= 4, logs + ' logs read');
+      check(await ev(() => /A card from/.test(JSON.stringify(JSON.parse(localStorage.getItem('wd-counting-house')).U.desk))), 'a traveller wrote when they got there'); // prettier-ignore
       await tap('[data-tab=desk]');
       await clean('the desk');
       await shot('desk');
