@@ -50,6 +50,21 @@
       standIn: standIn || 'painted from the hero figures (`look` in PEOPLE, js/explore_travellers.js)',
       usedBy: 'PEOPLE.' + id + ' in js/explore_travellers.js'
     })),
+    // ── the Counting House (docs/freeports-design.md; prompts in docs/art-prompts.md 1y, sheet 110 in section 2) ──
+    ...[
+      ['fp_dorrit', 'Dorrit Pascoe, the clerk'],
+      ['fp_corvo', 'Ma Corvo, keeper of the Muster'],
+      ['fp_tolla', "Tolla Rudd, your first ship's master"],
+      ['fp_beck', 'Beck, your first hand']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: what + ' (the Counting House uses the face only)',
+      file: 'sprites/freeports/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a pixel face drawn in code (LOOKS in js/house_art.js)',
+      usedBy: 'faceOf in js/house_art.js'
+    })),
     // ── Gilden (docs/gilden-design.md) ──
     // people: real art is a full figure facing the viewer (or right), feet on the bottom edge, transparent
     // background, about 768 px tall, plus a 256×256 face crop

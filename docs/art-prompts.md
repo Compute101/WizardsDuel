@@ -4044,8 +4044,9 @@ Plain flat pure black (#000000) background, nothing else in the picture, no text
 ## 1y. The Free Ports' people
 
 For the Mainland's eleventh country (`docs/freeports-design.md`). Real art goes to `sprites/freeports/source/<id>.png`, and
-**nothing uses it yet**. **Most wanted first:** Dorrit, Tolla and Beck, and the sheet of sailors' faces at the end: they're all the
-Counting House needs, and it could be built before any map.
+only the Counting House is built so far. **Most wanted first:** Dorrit, Tolla, Beck and Ma Corvo, then the sheet of sailors' faces at the
+end: the Counting House (⚓ in the Test menu) stands in with small pixel faces drawn in code (`js/house_art.js`). The four people swap
+themselves in once their face is at `portraits/small/<id>.jpg`; the faces sheet and sheet 110 (goods) still need cutting and wiring.
 
 **Ines Halloway, ship's master and companion** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/freeports/source/fp_ines.png`
 

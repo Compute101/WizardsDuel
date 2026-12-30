@@ -392,6 +392,36 @@ it doesn't tip over, feed the cat. All his ships come home.
 Bridge), 107 (quays, coast, Portis and Capewatch), 108 (both borders), 109 (indoors), 110 (the Counting House
 screen's goods), a sheet of sailors' faces, two backdrops, people and creatures.
 
+### As built: the Counting House, first half (December 2026)
+
+⚓ The Counting House in the Test menu (`CountingHouse.open()`; saved in `localStorage` `wd-counting-house`; music on or off
+in `wd-counting-house-music`). The second half (bays, packing, tally, customs) isn't started: play this first.
+
+- **The files:** `js/trade_engine.js` (`TradeEngine`, pure, every number at the top), `js/ship_log.js` (`ShipLog.write(S, voyage)`:
+  what happened, as a log, never the same line twice in a season), `js/counting_house.js` and `css/counting_house.css` (the screen),
+  `js/house_chart.js` (the coast, written by `node tools/make_house_chart.js` from the sketch `docs/world-map.html`),
+  `js/house_art.js` (a pixel face from each sailor's own seed, and goods icons: stand-ins), `dialogue/freeports.md` (every word, about 350
+  log lines).
+- **A turn is a tide,** 24 to a season. Seven ports from Narrowgate: Seaward, Sunmouth, Sunquay, Mournmouth, Baymouth, Dawnport and Gilden.
+  Twelve goods; three pairs that don't travel together. A ship goes round up to three ports and home again, and can be left to go
+  round and round. Prices abroad are the last you heard, and your own ships bring the newest.
+- **Ships** load to a white line on their side, and past it if you say so. **Dorrit** tells you what's wrong with a ship before she
+  sails, and will suggest a round (*What would Dorrit do?*) you can afford.
+- **People** come from Ma Corvo's Muster with a trade, a wage, one trait you can see, one you learn from the logs, and what they're
+  after. They make friends and fall out, get better, get hurt, get promoted, leave for a bakery.
+- **Nobody dies of bad luck.** Only of something you did: over the line, a worn ship, too few hands, no master, sickness pressed on
+  through, or told by gull to stand on. A ship that's late stays on the chart at her last place; after four tides they put out her lamp and
+  ring the bell, the names first and then the cargo. You choose what to pay whoever they'd put down, and can send a boat to look,
+  which sometimes finds somebody.
+- **A season ends** with Dorrit's reckoning, who came home before what it made, and your small share. The House's money is its own: the
+  Test-menu game never touches Explore's purse, and only that small share is meant to, once the Ports are on the map.
+- **Its music** (`audio/counting_house.mp3`, 83 s, `python3 tools/music/counting_house.py`): two bands on opposite quays with the same tune,
+  half a bar apart, together at last when the bridge is shut, and an abacus under it. It drops away for the bell.
+- **Numbers** (`node tools/trade_sim.js`, 100 seasons, Normal; a House starts worth about 4.7 crowns): careful ends at 11.6 crowns, never
+  broke, keeps everybody; greedy 12.2, but 15.9 in a good season, and loses people in 63% of them; careless 2.1, broke 16%, loses a ship
+  in 52%. Five or six voyages a season.
+- **QA:** `node tools/qa/counting_house.js [play|cards|sims] [phone]`.
+
 ## Still open
 
 Kept for the end, with the other countries' (`docs/mainland-design.md`, "Questions for the end").

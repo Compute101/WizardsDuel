@@ -296,7 +296,7 @@ that nine thousand crowns is a great many apples.
 | **Bartleby Pomfret** | the Deposit's doorman. Would prefer not to say |
 | **Posy Winnow** | six. Teaches you to light a candle. Hasn't much time for you |
 | **Hopkirk Twiddle** | Baymouth's harbourmaster, innkeeper and entire welcoming committee. The first gnome you ever see, though he saw you first |
-| **Captain Dilys Gantry** | of the airship ***Second Thoughts***. Sixty, square, never late, never early. Other ships in port: *Weather Permitting*, *Mind How You Go*, *Let's Not* |
+| **Captain Dilys Gantry** | of the airship ***Mustn't Grumble***. Sixty, square, never late, never early. Other ships in port: *Weather Permitting*, *Mind How You Go*, *Let's Not* |
 | **Nimmo Birdwhistle** | cowherd at Overcloud. Knows every cow by her bell. Talks to Kettleby all day, and Kettleby enjoys it |
 | **Merriwether Wimple** | postmistress of Mislaid. You know her handwriting long before her face |
 | **Comptroller Strake** | the Dominion's auditor. Dry, precise, fair in her way, and very tired. In Paid in Full she gets a slip too. She keeps it |
