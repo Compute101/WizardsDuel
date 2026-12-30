@@ -40,8 +40,11 @@ quickest and the least sturdy; the Xangar the strongest, the toughest **and the 
 | **Nekro** | bone-white skin, black hair, yellow eyes, pale cloaks and cream shoulders. **The vampires are the other way round:** black skin, white hair | **Saltmarket** | they keep their dead in salt and talk to them. Kind, formal, a little morbid |
 | **Daimon** | purple skin, light green snake's eyes, magenta and burnt orange, skull hats | **Dawnport** | dreamers and lamp-keepers who say there's something past the Eastern Ocean, and that it's awake |
 
-In the old game they also had horns, in tribal colours. No orc in this game does, so here the horns are on hats and
-helmets (the user agreed the colours and this, December 2026).
+Only the **Xangar's men** have horns of their own (burnt orange; the user's, December 2026; prompts in
+`docs/art-prompts.md` 1m). On every other tribe the horns are on hats and helmets.
+
+**Crowds:** the eight pit figures as first painted can be recoloured for any tribe, skin and cloth (`TRIBES` in
+`tools/cut_arena.py`), once the Xangar's men have new, horned art.
 
 ### Near the borders, and across so much land
 

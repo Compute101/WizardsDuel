@@ -590,6 +590,118 @@ cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold wit
 battered round shield; three different reed huts of the Xangar camp.
 ```
 
+### Horns for the Xangar's men (wanted)
+
+The user's: only the Xangar's men have horns (burnt orange, bigger the manlier; as in the old game and
+`js/portraits.js`), and the figures above were painted without. These five replace the men. The women (the Pit-Mother,
+the healer, the berserker) have none, so theirs stay. The old pictures then become **generic orcs**: `TRIBES` in
+`tools/cut_arena.py` recolours any of the eight for every tribe (`--tribes out.png` shows them all).
+
+Attach the file named and save to `sprites/arena/source/horned/<id>.png` (a new folder, so the old pictures are kept).
+They come red already, so they skip the tool's `redden`; their face boxes need setting by hand when they arrive.
+
+**`horned/xg_champion.png`** · **The Red Tusk**, champion of the pit and a companion (the biggest horns) · Attach `sprites/arena/xg_champion.png` · Save as `sprites/arena/source/horned/xg_champion.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
+three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
+red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
+tusks, pointed ears, and a pair of huge, thick bull's horns growing from his forehead, burnt orange at
+the root and darkening to black tips, one with an iron ring round it.
+This is the Red Tusk, champion of an orc fighting pit: enormous, broad, scarred, in his prime, with
+one tusk capped in red-painted iron (the only red thing he wears). His black hair is tied back in a
+warrior's tail behind the horns. Trophy armour from beaten champions: a dwarf's square steel pauldron,
+a knight's dented breastplate, a black wolf-pelt across his back, a black sash. He stands square with
+both hands on the head of a great notched two-handed axe, its blade resting on the ground in front of
+him. A broad, good-humoured grin: he loves a good fight, and he likes you for coming.
+His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
+anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall, with the horns completely inside the picture.
+```
+
+**`horned/xg_brawler.png`** · the pit-brawler (big horns, one broken) · Attach `sprites/arena/xg_brawler.png` · Save as `sprites/arena/source/horned/xg_brawler.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
+three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
+red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
+tusks, pointed ears, and two short, thick horns curving forward from his forehead, burnt orange
+darkening to black tips, the left one snapped off halfway.
+This is an orc pit-brawler: stocky and hugely muscled, bare-chested, a shaved head with a black
+topknot between the horns, a broken nose, old scars across his knuckles and ribs, black war-paint in
+broad bands round his arms. Iron-studded leather wraps on both fists, a wide belt with an iron buckle,
+black breeches, bare feet. Crouched low like a wrestler, both arms spread wide and hands open, ready
+to grab somebody. Tongue between his teeth, delighted.
+His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
+anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall, with the horns completely inside the picture.
+```
+
+**`horned/xg_gladiator.png`** · the pit-warrior with net and trident (horns through the helmet) · Attach `sprites/arena/xg_gladiator.png` · Save as `sprites/arena/source/horned/xg_gladiator.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
+three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
+red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
+tusks, pointed ears, and two long horns sweeping up and back, burnt orange darkening to black tips.
+This is an orc pit-fighter: tall and muscular, in a battered open-faced iron helmet with two holes cut
+in it, so that his own horns come up through it (they are his horns, not part of the helmet). One big
+iron shoulder-guard, a leather harness across a bare chest, black war-paint, a black cloth kilt under
+iron-studded leather strips, one iron greave. A weighted rope net thrown over his left shoulder and
+hanging down his back, an iron trident held low in both hands with the points forward, one foot ahead
+of the other. A cold, careful, watching face.
+His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
+anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall, with the horns completely inside the picture.
+```
+
+**`horned/xg_bloodcaller.png`** · the blood-caller, the pit's war-shaman (old, curling horns) · Attach `sprites/arena/xg_bloodcaller.png` · Save as `sprites/arena/source/horned/xg_bloodcaller.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
+three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
+red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
+tusks, pointed ears, and a pair of old ram's horns curling right round past his ears, burnt orange, ridged
+and chipped, hung with small bones and black feathers on cords.
+This is an old orc war-shaman of a fighting pit: gaunt and intense, long white hair and a thin plaited
+white beard, black spirals painted over his bare chest and arms, a ragged black hide cloak fringed
+with bones and feathers, and a boar's skull hanging on his chest (nothing on his head but the horns).
+A round hide drum on a strap at his hip, one hand flat on the drumskin, and the other holding up a
+staff of black wood crowned with tusks, its tip burning with a small crimson flame. Leaning forward,
+eyes rolled up white, mouth open in a chant.
+His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
+anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall, with the horns completely inside the picture.
+```
+
+**`horned/xg_bookie.png`** · **Yuxx'pukk**, the bookmaker (small horns he's vain about) · Attach `sprites/arena/xg_bookie.png` · Save as `sprites/arena/source/horned/xg_bookie.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
+three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
+red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
+tusks, pointed ears, and two small, neat horns poking up through his hair, burnt orange, polished, with a
+thin gold ring round each.
+This is a sly orc bookmaker at a fighting pit: small and wiry for an orc, sharp-eyed, forty, with
+oiled black hair and a gold ring in one ear. A black waistcoat embroidered in gold over a bare chest,
+black trousers patched at both knees, a strongbox on a strap, a chalk behind his ear between ear and
+horn. He holds a slate of tallied wagers up in one hand for you to read and rubs the finger and thumb
+of the other together. A salesman's smile with too many teeth in it.
+His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
+anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
+Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
+else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
+image, the figure about 768 pixels tall, with the horns completely inside the picture.
+```
+
 ## 1n. The Slow Way (Wil / Nell's quest)
 
 **Hester Ashby**, Wil / Nell's mum, a gleaner who sells the family's finds at Hollowmere's market

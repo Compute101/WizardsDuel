@@ -13,6 +13,7 @@ paint black, or red skin would be lost in red rags. The pictures in source/ keep
     python3 tools/cut_arena.py [id ...]           # writes the sprites and faces (all, or those named)
     python3 tools/cut_arena.py --preview out.png  # side by side, with their face boxes
     python3 tools/cut_arena.py --as-painted       # in the colours they were painted in
+    python3 tools/cut_arena.py --tribes out.png   # every figure in every orc tribe's colours (TRIBES), to look at
 """
 
 import os, sys
@@ -101,9 +102,37 @@ KEEP = {  # what stays red: the blood-caller's fire, the blood on the Red Tusk's
     'xg_champion': [(0, 0, 215, 112)],
     'xg_healer': [(215, 360, 335, 610), (125, 465, 200, 550), (135, 385, 180, 430)],
 }
-# dark to light
-RED = [(14, 3, 6), (74, 8, 10), (128, 14, 12), (172, 32, 24), (222, 92, 66)]
-BLACK = [(6, 5, 8), (30, 26, 32), (56, 50, 58), (84, 76, 84), (126, 116, 120)]
+# each tribe's skin, then its cloth and war paint, dark to light (the user's, from the old game; docs/tuskholds-design.md)
+TRIBES = {
+    'xangar': (
+        [(14, 3, 6), (74, 8, 10), (128, 14, 12), (172, 32, 24), (222, 92, 66)],
+        [(6, 5, 8), (30, 26, 32), (56, 50, 58), (84, 76, 84), (126, 116, 120)],
+    ),
+    'urth': (
+        [(6, 12, 4), (26, 48, 12), (48, 88, 20), (80, 130, 38), (150, 190, 84)],
+        [(14, 8, 4), (52, 32, 18), (92, 60, 34), (136, 96, 58), (190, 150, 102)],
+    ),
+    'kold': (
+        [(4, 12, 16), (12, 44, 52), (24, 78, 86), (48, 118, 124), (124, 182, 180)],
+        [(14, 18, 24), (62, 72, 84), (112, 124, 136), (160, 172, 182), (212, 220, 226)],
+    ),
+    'xanthus': (
+        [(18, 12, 8), (70, 54, 40), (122, 100, 80), (166, 142, 116), (214, 194, 164)],
+        [(20, 12, 2), (92, 62, 10), (154, 110, 20), (200, 152, 40), (236, 200, 96)],
+    ),
+    'nekro': (
+        [(28, 22, 22), (112, 98, 92), (178, 164, 152), (218, 206, 192), (246, 238, 226)],
+        [(18, 16, 14), (70, 64, 56), (122, 112, 98), (170, 158, 138), (216, 204, 180)],
+    ),
+    'nekrovamp': (
+        [(6, 5, 6), (22, 20, 22), (40, 36, 40), (64, 58, 64), (112, 104, 110)],
+        [(28, 22, 18), (104, 94, 82), (164, 152, 134), (206, 194, 172), (240, 230, 210)],
+    ),
+    'daimon': (
+        [(14, 4, 24), (52, 16, 84), (88, 32, 142), (126, 62, 184), (184, 130, 226)],
+        [(22, 4, 14), (92, 14, 58), (148, 28, 92), (192, 60, 128), (232, 130, 180)],
+    ),
+}
 
 
 def near(mask, r):
@@ -118,7 +147,7 @@ def ramp(light, cols):
     return np.stack([np.interp(light, at, [c[i] for c in cols]) for i in range(3)], -1)
 
 
-def redden(im, name):
+def redden(im, name, tribe='xangar'):
     a = np.array(im).astype(float)
     rgb = a[..., :3]
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -148,18 +177,36 @@ def redden(im, name):
     for x0, y0, x1, y1 in KEEP.get(name, []):
         cloth[y0:y1, x0:x1] = False
     light = (rgb * [0.299, 0.587, 0.114]).sum(-1) / 255
-    rgb[skin] = ramp(light[skin] / 0.72, RED)
-    rgb[cloth] = ramp(light[cloth] / 0.55, BLACK)
+    rgb[skin] = ramp(light[skin] / 0.72, TRIBES[tribe][0])
+    rgb[cloth] = ramp(light[cloth] / 0.55, TRIBES[tribe][1])
     return Image.fromarray(a.round().clip(0, 255).astype(np.uint8))
 
 
-def cut(name):
+def _cut_plain(name):
     cut_frontline.SRC = SRC
-    im = _cut(name)
+    return _cut(name)
+
+
+def cut(name):
+    im = _cut_plain(name)
     return im if '--as-painted' in sys.argv else redden(im, name)
 
 
+def tribes(out):
+    """Every figure in every tribe's colours, a tribe a row."""
+    figs = [(n, _cut_plain(n)) for n in FACES]
+    sheet = Image.new('RGB', (270 * len(figs), 390 * len(TRIBES)), (92, 90, 92))
+    for y, tribe in enumerate(TRIBES):
+        for x, (n, im) in enumerate(figs):
+            f = redden(im, n, tribe)
+            f = f.resize((round(f.width * 380 / f.height), 380), Image.LANCZOS)
+            sheet.paste(f, (x * 270 + (270 - f.width) // 2, y * 390 + 5), f)
+    sheet.save(out)
+
+
 def main():
+    if '--tribes' in sys.argv:
+        return tribes(sys.argv[sys.argv.index('--tribes') + 1])
     outs = []
     only = [a for a in sys.argv[1:] if not a.startswith('-') and a in FACES]
     for name, box in FACES.items():
