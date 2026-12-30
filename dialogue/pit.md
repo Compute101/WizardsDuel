@@ -16,7 +16,7 @@ _each one's lines, said in turn when you talk to them (their names and titles ar
 ### xg_bookie
 
 **Yuxx'pukk** `lines`
-- A lean orc in a red headscarf taps a slate of chalked wagers. "Odds on everything, friend. Odds on you, too, if you'd like to know how poor they are."
+- A lean orc in a black headscarf taps a slate of chalked wagers. "Odds on everything, friend. Odds on you, too, if you'd like to know how poor they are."
 - "The house keeps a little. The house always keeps a little. Otherwise who would buy the chalk?"
 
 ### xg_healer

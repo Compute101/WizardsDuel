@@ -99,6 +99,12 @@ The user's art arrived in December 2026: all eight Xangar (`sprites/arena/source
 tileset (`sprites/ruins/tileset51_source.png`, saved, not yet cut). Mother Lagg'virr and the blood-caller have
 sprites but no role on screen yet; the blood-caller still needs a fighter or wizard entry.
 
+**Red skin (the user's, from the old game):** the figures were painted grey-green in red cloth, so
+`tools/cut_arena.py` recolours them as it cuts them (`redden`): bare skin red, red cloth, crests and war paint
+black, so the skin isn't lost in red rags. The blood-caller's fire, the blood on the Red Tusk's axe and the healer's
+crosses stay red. `source/` keeps the original colours (`--as-painted` cuts them that way). After re-cutting, run
+`node tools/make_card_art.js` for the trading cards.
+
 ## As built (the walkable pit in Explore)
 
 🧪 Test → 🪓 **Walk the Pit** (`Explore.open({pit:true})`, its own save slot `wd-pit-slot`, a random graduate the

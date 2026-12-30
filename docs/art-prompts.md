@@ -423,7 +423,9 @@ counting-room when the palaces get rooms.
 
 ## 1m. The Arena: the Xangar fighting pit (Red Wallow?)
 
-**Delivered (December 2026):** all eight figures, the backdrop and sheet 51. Kept for reference.
+**Delivered (December 2026):** all eight figures, the backdrop and sheet 51. Kept for reference. The Xangar are
+red-skinned in black cloth now (`redden` in `tools/cut_arena.py`): ask for that in any new prompt, not the grey-green
+and red below.
 
 The **Xangar** (from the user's old game Elfhome, where their banner was red) are an older orc tribe pushed to the
 edges of the Tuskholds by the moderate Urth. They keep the old ways in the Mire: blood, glory, and a good fight,
@@ -1769,7 +1771,7 @@ Portrait image, the figure about 768 pixels tall.
 Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as the
 attached figures: three-quarter view facing right, feet flat at the bottom of the image. This is an orc
 of a settled, civilised country of farmers and smiths: small tusks, pointed ears, no horns on the head.
-She is of the Xangar tribe: a strong, sharp-eyed orc woman of thirty with grey-green skin and red ochre
+She is of the Xangar tribe: a strong, sharp-eyed orc woman of thirty with deep brick-red skin and black
 stripes painted across her cheeks, black hair in a high knot, a short black cloak, a rust-red leather
 waistcoat with many pockets. In one hand she holds up a brass balance scale, in the other a sword with a
 mark on its blade ground away. An expression of someone who has done the sum three times.

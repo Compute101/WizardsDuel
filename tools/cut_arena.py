@@ -6,11 +6,17 @@ brawler, the berserker, the gladiator and the blood-caller. Keyed out like the F
 sprites/arena/<id>.png (the files js/placeholders.js names), plus each one's HUD face
 (portraits/small/<id>.jpg, 256 x 256, from FACES).
 
+They were painted grey-green in red cloth; the Xangar are red-skinned (the user's, from the old game), so
+`redden` turns their bare skin red (found by hue inside the hand-set boxes in SKIN) and their red cloth and war
+paint black, or red skin would be lost in red rags. The pictures in source/ keep the colours they came with.
+
     python3 tools/cut_arena.py [id ...]           # writes the sprites and faces (all, or those named)
     python3 tools/cut_arena.py --preview out.png  # side by side, with their face boxes
+    python3 tools/cut_arena.py --as-painted       # in the colours they were painted in
 """
 
 import os, sys
+import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -33,9 +39,124 @@ FACES = {  # x, y, size in the 768-tall still
 }
 
 
+SKIN = {  # where each one's skin is bare: x0, y0, x1, y1 in the 768-tall still (gold and bone pass for it elsewhere)
+    'xg_berserker': [
+        (65, 95, 125, 155),
+        (65, 180, 215, 300),
+        (265, 80, 385, 240),
+        (295, 235, 330, 300),
+        (325, 245, 385, 405),
+        (205, 320, 270, 358),
+        (435, 285, 495, 355),
+        (325, 485, 405, 585),
+    ],
+    'xg_bloodcaller': [
+        (0, 225, 85, 330),
+        (85, 300, 140, 365),
+        (130, 215, 215, 350),
+        (175, 112, 300, 240),
+        (375, 255, 440, 325),
+        (75, 732, 145, 765),
+        (315, 732, 360, 765),
+    ],
+    'xg_bookie': [
+        (150, 35, 300, 195),
+        (10, 155, 136, 310),
+        (75, 295, 155, 375),
+        (200, 205, 252, 325),
+        (275, 200, 310, 260),
+        (300, 230, 355, 310),
+        (362, 140, 478, 235),
+    ],
+    'xg_brawler': [(0, 40, 370, 350), (355, 115, 435, 200), (355, 225, 425, 350), (30, 575, 120, 620)],
+    'xg_champion': [
+        (210, 90, 330, 300),
+        (350, 150, 450, 240),
+        (355, 240, 440, 350),
+        (50, 290, 150, 365),
+        (70, 440, 150, 525),
+    ],
+    'xg_gladiator': [
+        (200, 80, 400, 325),
+        (45, 225, 200, 330),
+        (330, 260, 385, 385),
+        (410, 245, 470, 325),
+        (30, 425, 115, 500),
+        (125, 495, 210, 575),
+        (295, 495, 365, 620),
+        (100, 735, 175, 765),
+        (375, 730, 425, 765),
+    ],
+    'xg_healer': [(195, 60, 295, 195), (50, 235, 98, 295), (380, 190, 475, 232), (355, 275, 382, 305)],
+    'xg_pitboss': [
+        (165, 70, 305, 215),
+        (70, 295, 135, 370),
+        (145, 330, 226, 402),
+        (368, 300, 395, 350),
+        (400, 215, 462, 300),
+    ],
+}
+KEEP = {  # what stays red: the blood-caller's fire, the blood on the Red Tusk's axe, the healer's crosses and apron
+    'xg_bloodcaller': [(370, 0, 510, 85)],
+    'xg_champion': [(0, 0, 215, 112)],
+    'xg_healer': [(215, 360, 335, 610), (125, 465, 200, 550), (135, 385, 180, 430)],
+}
+# dark to light
+RED = [(14, 3, 6), (74, 8, 10), (128, 14, 12), (172, 32, 24), (222, 92, 66)]
+BLACK = [(6, 5, 8), (30, 26, 32), (56, 50, 58), (84, 76, 84), (126, 116, 120)]
+
+
+def near(mask, r):
+    """How many of the pixels within r (a square) are in the mask."""
+    k = 2 * r + 1
+    p = np.pad(mask * 1.0, ((r + 1, r), (r + 1, r))).cumsum(0).cumsum(1)
+    return p[k:, k:] - p[:-k, k:] - p[k:, :-k] + p[:-k, :-k]
+
+
+def ramp(light, cols):
+    at = np.linspace(0, 1, len(cols))
+    return np.stack([np.interp(light, at, [c[i] for c in cols]) for i in range(3)], -1)
+
+
+def redden(im, name):
+    a = np.array(im).astype(float)
+    rgb = a[..., :3]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    top, d = rgb.max(-1), np.maximum(rgb.max(-1) - rgb.min(-1), 1)
+    hue = np.where(
+        top == r, 60 * (g - b) / d, np.where(top == g, 60 * (b - r) / d + 120, 240 + 60 * (r - g) / d)
+    )
+    hue = hue % 360
+    sat, val = (top - rgb.min(-1)) / np.maximum(top, 1), top / 255
+    solid = a[..., 3] > 0
+    bare = np.zeros(solid.shape, bool)
+    for x0, y0, x1, y1 in SKIN[name]:
+        bare[y0:y1, x0:x1] = True
+    lit = solid & (val > 0.2)
+    green = lit & (hue > 33) & (hue < 52) & (sat > np.where(val > 0.72, 0.38, 0.25)) & (sat < 0.85)
+    red = solid & ((hue < 20) | (hue > 345)) & (sat > 0.55)
+    flesh = green & bare & (near(green, 3) > 0.6 * np.maximum(near(lit & ~red, 3), 1))
+    # the creases, shadows and outlines in and round it
+    inside = flesh | (near(near(flesh, 4) > 0, 4) > 80)
+    edge = (
+        (near(flesh, 3) > 0) & (hue > 22) & (hue < 75) & (sat > np.where(val > 0.6, 0.38, 0.2)) & (val > 0.06)
+    )
+    shade = (near(flesh, 9) > 0) & (hue > 36) & (hue < 80) & (sat > 0.25) & (val < 0.55)
+    skin = flesh | (bare & solid & ~red & (edge | shade | (inside & (val <= 0.3))))
+    cloth = solid & ((hue < 17) | (hue > 345)) & (sat > 0.6) & (val > 0.12) & ~skin
+    cloth &= (near(cloth, 3) > 12) | inside
+    for x0, y0, x1, y1 in KEEP.get(name, []):
+        cloth[y0:y1, x0:x1] = False
+    light = (rgb * [0.299, 0.587, 0.114]).sum(-1) / 255
+    rgb[skin] = ramp(light[skin] / 0.72, RED)
+    rgb[cloth] = ramp(light[cloth] / 0.55, BLACK)
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8))
+
+
 def cut(name):
     cut_frontline.SRC = SRC
-    return _cut(name)
+    im = _cut(name)
+    return im if '--as-painted' in sys.argv else redden(im, name)
 
 
 def main():
