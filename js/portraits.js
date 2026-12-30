@@ -3,13 +3,13 @@
 // game, Moriquende Mardi, with its own pixel art: a head, ears, eyes, brows, nose, mouth, beard, hair and hat,
 // laid over one another in its order and at its places, and recoloured from its flat colours.
 //   Portraits.load() → a Promise of true once the parts are in; Portraits.ready says so
-//   Portraits.face({ seed, race, sex, years, beard, scar, coat, look }) → a data URL, or null before then
+//   Portraits.face({ seed, race, tribe, sex, years, beard, scar, coat, look }) → a data URL, or null before then
 // The same seed is always the same face; a beard or a scar goes on it without changing the rest. `look` fixes
 // anything by name (see LOOK below). The parts are packed by tools/pack_portraits.py.
 // ═══════════════════════════════════════════════════════════════════════
 const Portraits = (() => {
   'use strict';
-  const VER = 1,
+  const VER = 2,
     CROP = { x: 1, y: 1, n: 63 }; // the part of the old 64 × 64 frame that's kept: the heads are centred on x 32.5
 
   // ── colours ──
@@ -17,7 +17,6 @@ const Portraits = (() => {
       human: ['#ffd6c5', '#ffcba3', '#e8b894', '#e0ac69', '#d8905f', '#c28155', '#8d5524', '#7b4934', '#5c3a28'],
       dwarf: ['#ffd6c5', '#ffcba3', '#e8b894', '#d8905f', '#c28155', '#88513a'],
       gnome: ['#ffcfb4', '#f3b890', '#e0a274', '#b87850'],
-      orc: ['#7f9c4c', '#92a85c', '#b0644a', '#a06a58', '#9a86b0'],
       nightelf: ['#9a86c0', '#7d6aa6', '#b8a8d8', '#5f5288'],
       seaelf: ['#a8d0c8', '#8ec0ba', '#c4dcc8', '#7fb0bc'],
       elf: ['#ffe2c9', '#ffcba3', '#e8b894', '#d8905f', '#88513a']
@@ -26,15 +25,24 @@ const Portraits = (() => {
       human: ['#1a1512', '#2c222b', '#3b3024', '#533d32', '#6a4e42', '#7c3921', '#a56b46', '#b55239', '#b89778', '#debc99'], // prettier-ignore
       dwarf: ['#1a1512', '#533d32', '#7c3921', '#a83c14', '#b55239', '#d06a28', '#debc99', '#8d4a43'],
       gnome: ['#e8e0d4', '#d06a28', '#b55239', '#debc99', '#7c3921', '#a9a9a9'],
-      orc: ['#141110', '#221c1a', '#3b2a20', '#4a1c14'],
       nightelf: ['#f0ecf8', '#d3d3e4', '#c9d4f0', '#2a2040'],
       seaelf: ['#0f6a78', '#2f8a84', '#46b0a0', '#123c5c'],
       elf: ['#fdee87', '#fafad2', '#b55239', '#533d32', '#1a1512']
     },
+    // the orc tribes, in the old game's colours; n: how often one turns up if nobody says which. Only the Xangar's
+    // men have horns
+    TRIBES = {
+      urth: { skin: '#38ac00', hair: '#0f0d0d', eyes: '#6d4a11', n: 5 },
+      xangar: { skin: '#940000', hair: '#0f0d0d', eyes: '#dd0f0f', horn: '#ff7c00', n: 3 },
+      kold: { skin: '#1d585e', hair: '#0f0d0d', eyes: '#7091f2', n: 2 },
+      xanthus: { skin: '#927d68', hair: '#0f0d0d', eyes: '#4a494b', n: 1 },
+      nekro: { skin: '#f0e4d6', hair: '#221f1d', eyes: '#d8d20a', n: 1 },
+      nekrovamp: { skin: '#221f1d', hair: '#f0e4d6', eyes: '#d8d20a', n: 0 },
+      daimon: { skin: '#6a1fb6', hair: '#0f0d0d', eyes: '#78ba08', n: 1 }
+    },
     GREY = ['#71635a', '#a39890', '#d6c4c2', '#eae6e0'],
     EYES = {
       human: ['#5a3a1c', '#5a3a1c', '#6e4a22', '#3f6f9c', '#4c7a46', '#6c7078'],
-      orc: ['#e0b020', '#c86a1c', '#8a3a1c'],
       nightelf: ['#e8d060', '#c84a7c', '#8fd8f0'],
       seaelf: ['#e0b848', '#1c5a70', '#50c8b0']
     },
@@ -135,9 +143,10 @@ const Portraits = (() => {
       },
       dwarf: { m: 'dShort dCropped dLong dBun bald', f: 'dLong dBraids dBraids dBun' },
       gnome: { m: 'dShort dCropped dLong bald', f: 'dLong dBun dBraids' },
+      // by how manly they are: not very, middling, very
       orc: {
-        m: 'bald topknot mohawk mohawk ponytail halfShaved cropped',
-        f: 'topknot halfShaved ponytail braids shoulderBraids bun'
+        m: ['bald cropped', 'bald cropped', 'bald mohawk'],
+        f: ['long longParted bun shoulder', 'long longParted bun shoulder', 'bun halfShaved']
       },
       nightelf: { m: 'longQuiff quiff long shoulderParted', f: 'long braids longQuiff longParted upDo' },
       seaelf: { m: 'long shoulder longCurls quiff', f: 'longCurls curls longParted braids' }
@@ -191,9 +200,41 @@ const Portraits = (() => {
 
   const words = s => s.split(' ');
 
+  // An orc's tribe, and how manly they are (0 to 2), which is what gives him his tusks, his horns, his hair and his
+  // jaw. It has its own dice.
+  function orcRoll(p, woman) {
+    const r = rng((p.seed || 1) ^ 0x6f7263),
+      pick = a => a[Math.floor(r() * a.length)],
+      all = Object.keys(TRIBES);
+    let k = r() * all.reduce((a, t) => a + TRIBES[t].n, 0);
+    const tribe = TRIBES[p.tribe] ? p.tribe : all.find(t => (k -= TRIBES[t].n) < 0) || 'urth',
+      T = TRIBES[tribe],
+      x = r(),
+      manly = x < (woman ? 0.16 : 0.5) ? 2 : x < 0.66 ? (woman ? 0 : 1) : woman ? 1 : 0,
+      big = tribe === 'xangar' || manly === 2; // the Xangar have the big tusks whatever they're like
+    return {
+      tribe,
+      manly,
+      skin: T.skin,
+      hair: T.hair,
+      eyes: T.eyes,
+      head: woman ? (manly === 2 ? 'male' : pick(['female', 'femaleBig'])) : manly === 2 ? pick(['manly', 'big']) : 'male', // prettier-ignore
+      style: pick(words(POOL.orc[woman ? 'f' : 'm'][manly])),
+      brow: manly === 2 ? pick(['brow3', 'brow4']) : woman ? 'brow1' : 'brow2',
+      mouth: woman ? (big ? 'orcMouthF1' : 'orcMouthF2') : big ? 'orcMouth2' : 'orcMouth1',
+      beard: ['beardGoatee', 'beard', 'beardCheek'][manly],
+      whiskers: !woman && r() < 0.15 ? 3 : 0,
+      horn: T.horn && !woman ? pick([['horn1', 'horn2'], ['horn1', 'horn2', 'horn3', 'horn4', 'horn5'], ['horn3', 'horn4', 'horn5']][manly]) : null, // prettier-ignore
+      hornCol: T.horn,
+      hornsBroken: [r() < 0.1, r() < 0.1],
+      hatOff: r() < 0.6
+    };
+  }
+
   // everything about a face that comes from its seed, before anything has happened to it
   function roll(p) {
-    const race = SKIN[p.race] ? p.race : 'human',
+    const orc = p.race === 'orc',
+      race = orc || SKIN[p.race] ? p.race : 'human',
       woman = p.sex === 'f',
       old = (p.years || 0) + 0;
     const r = rng(p.seed || 1),
@@ -202,20 +243,22 @@ const Portraits = (() => {
       odd = k => r() < k;
     const elf = race === 'nightelf' || race === 'seaelf' || race === 'elf',
       small = race === 'dwarf' || race === 'gnome',
-      skinAt = Math.floor(r() * SKIN[race].length),
-      skin = SKIN[race][skinAt],
+      skins = SKIN[race] || SKIN.human, // an orc's skin is their tribe's (orcRoll)
+      skinAt = Math.floor(r() * skins.length),
+      skin = skins[skinAt],
       deep = race === 'human' && skinAt > 5,
       age = elf ? 0 : Math.floor(r() * 4) + (old > 12 ? 1 : 0); // 0 young to 4 old
     const f = { race, woman, elf, small, skin, age };
     f.head = small ? pick(['dwarf', 'dwarf', 'dwarfBig', 'dwarfObese'])
-      : race === 'orc' ? (woman ? pick(['male', 'femaleBig']) : pick(['manly', 'manly', 'big', 'male']))
       : woman ? pick(['female', 'female', 'female', 'femaleBig'])
       : elf ? 'male' : pick(['male', 'male', 'manly', 'big', 'obese']); // prettier-ignore
     f.hair = pick((race === 'human' && deep ? HAIR.human.slice(0, 3) : HAIR[race]) || HAIR.human);
     const g = r(),
       grey = pick(GREY);
     if (!elf && age >= 3 && g < (age - 2) * 0.45) f.hair = mix(f.hair, grey, 0.55 + 0.45 * g);
-    f.style = pick(words((deep ? POOL.dark : POOL[race] || POOL.nightelf)[woman ? 'f' : 'm']));
+    f.style = pick(
+      words((deep ? POOL.dark : orc ? POOL.human : POOL[race] || POOL.nightelf)[woman ? 'f' : 'm'])
+    );
     f.eyes = pick(EYES[race] || EYES.human);
     if (deep) f.eyes = '#4a2c14';
     f.eye = woman ? pick(['eye1', 'eye2', 'eye3', 'eyeRound', 'eyeRound']) : pick(['eye1', 'eye2', 'eye3', 'eye4', 'eye6']); // prettier-ignore
@@ -229,7 +272,7 @@ const Portraits = (() => {
     f.nose = pick((woman && NOSES[race + 'F']) || NOSES[race] || NOSES.elf);
     f.ny = bit();
     f.apex = odd(0.25) && !woman ? pick(['apex1', 'apex3']) : null;
-    f.mouth = race === 'orc' ? pick(woman ? ['orcMouthF1', 'orcMouthF2'] : ['orcMouth1', 'orcMouth2']) : woman ? pick(['mouth1', 'mouth3', 'mouth2']) : pick(['mouth1', 'mouth1', 'mouth2', 'mouth4']); // prettier-ignore
+    f.mouth = woman ? pick(['mouth1', 'mouth3', 'mouth2']) : pick(['mouth1', 'mouth1', 'mouth2', 'mouth4']); // prettier-ignore
     f.mood = pick([0, 0, 0, 1, 1, 1, 2]);
     f.chin = woman || elf ? null : pick([null, null, 'chin1', 'chin3', 'chin4']);
     const ck = r(); // rolled whatever their age, so growing older never changes the rest
@@ -241,7 +284,6 @@ const Portraits = (() => {
     f.tache = small ? pick(['tacheLarge', 'tacheBroom', 'tacheHandlebarLong', 'tacheHandlebar']) : pick(['tacheHandlebar', 'tacheBroom', 'tacheHandlebarLong', 'tachePencil', 'tache1', 'tache3']); // prettier-ignore
     const b = r();
     f.whiskers = woman || elf ? 0 : race === 'dwarf' ? 3 : b < 0.26 ? 3 : b < 0.4 ? 1 : b < 0.58 ? 2 : 0; // 1 a moustache, 2 unshaven, 3 the lot
-    if (race === 'orc' && f.whiskers < 3) f.whiskers = 0;
     // and what they've put on
     f.metal = pick(METAL);
     f.ring = odd(woman || elf ? 0.5 : 0.25)
@@ -257,6 +299,12 @@ const Portraits = (() => {
     f.scarf = odd(0.5) ? pick(CLOTH) : null;
     f.scarAt = pick(['cheekScar1', 'cheekScar2', 'cheekScar3', 'eyeScar1', 'eyeScar2']);
     f.scarSide = odd(0.5);
+    if (orc) {
+      const o = orcRoll(p, woman);
+      Object.assign(f, o);
+      if (age >= 3 && g < (age - 2) * 0.45) f.hair = mix(o.hair, grey, 0.55 + 0.45 * g);
+      if (o.horn || o.hatOff) f.hat = null; // there's no hat made that goes over horns
+    }
     return f;
   }
 
@@ -266,7 +314,17 @@ const Portraits = (() => {
   // beard, tache, ring, hat, hatCols, glasses, quills, coat, scarf, age …), to settle a named person's face
   function face(p) {
     if (!at) return null;
-    const key = JSON.stringify([p.seed, p.race, p.sex, p.years > 12, !!p.beard, !!p.scar, p.coat, p.look]);
+    const key = JSON.stringify([
+      p.seed,
+      p.race,
+      p.tribe,
+      p.sex,
+      p.years > 12,
+      !!p.beard,
+      !!p.scar,
+      p.coat,
+      p.look
+    ]);
     if (cache[key]) return cache[key];
     const f = { ...roll(p), ...(p.coat && { coat: p.coat }), ...p.look };
     if (p.beard && !f.woman) f.whiskers = 3;
@@ -405,6 +463,11 @@ const Portraits = (() => {
     // the braids were drawn to lie over a human's hair, and a short head's hair starts lower down
     if (front) put(front, 0, f.small ? at.dwarf[5] - at.male[5] : 0, H);
     if (hat) put(f.hat === 'hood' && f.small ? 'hoodDwarf' : f.hat, 0, hatY, H2);
+    if (f.horn)
+      [0, 1].forEach(i => {
+        const h = { '#f6c926': f.hornCol, '#a5840d': dark(f.hornCol) };
+        small(f.horn + (f.hornsBroken[i] ? '.1' : '.0'), i ? 41 : 8, 10, 21, 25, h, i ? {} : { flip: 21 });
+      });
     // a clerk's quills, stuck through her hair
     if (f.quills)
       for (let i = 0; i < 13; i++) {
@@ -415,7 +478,7 @@ const Portraits = (() => {
     return (cache[key] = cv.toDataURL());
   }
 
-  const api = { load, face, roll, ready: false, SKIN, HAIR, STYLES, HATS };
+  const api = { load, face, roll, ready: false, TRIBES, SKIN, HAIR, STYLES, HATS };
   return api;
 })();
 window.Portraits = Portraits;

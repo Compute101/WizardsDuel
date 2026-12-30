@@ -35,6 +35,8 @@ PARTS = {
     'elf5': ('Ears/ElfEars5', 3),
     'orc1': ('Ears/OrcEars1', 3),
     'orc2': ('Ears/OrcEars2', 3),
+    # horns: whole, broken
+    **{f'horn{i}': (f'Horns/Horn{i}', 2) for i in range(1, 6)},
     'ring1': 'Ears/EarRings1',
     'ring2': 'Ears/EarRings2',
     'ring3': 'Ears/EarRings3',
