@@ -400,7 +400,8 @@ const Portraits = (() => {
       small(f.ring, 16, 40, 7, 10, m);
       if (!f.oneRing) small(f.ring, 48, 40, 7, 10, m, { flip: 7 });
     }
-    if (f.glasses) put(f.glasses, 0, 0);
+    // spectacles go where the eyes are, which is lower than the art has them (its lenses are about row 31)
+    if (f.glasses) put(f.glasses, 0, near(33 + f.ey, 6) - (f.glasses === 'goggles' ? 29 : 28));
     // the braids were drawn to lie over a human's hair, and a short head's hair starts lower down
     if (front) put(front, 0, f.small ? at.dwarf[5] - at.male[5] : 0, H);
     if (hat) put(f.hat === 'hood' && f.small ? 'hoodDwarf' : f.hat, 0, hatY, H2);
