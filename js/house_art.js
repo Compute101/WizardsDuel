@@ -1,258 +1,37 @@
 // ═══════════════════════════════════════════════════════════════════════
-// THE COUNTING HOUSE'S ART (js/counting_house.js): sailors' faces, drawn as pixels from each one's own seed, so
-// everybody has a face of their own and keeps it, and the goods' icons (SVG). Stand-ins until the user's sheets:
-// the faces are fp_faces_1 / 2, the goods sheet 110 (docs/art-prompts.md 1y and 2; js/placeholders.js).
+// THE COUNTING HOUSE'S ART (js/counting_house.js): sailors' faces, made by the user's portrait generator
+// (js/portraits.js) from each one's own seed, so everybody has a face of their own and keeps it, and the goods'
+// icons (SVG), which stand in for sheet 110 (docs/art-prompts.md 2). A named person's own painted face, once it's
+// there, is used instead (js/placeholders.js).
 // ═══════════════════════════════════════════════════════════════════════
 const HouseArt = (() => {
   'use strict';
-  const N = 28;
-  const SKIN = {
-    human: [
-      ['#f0c8a0', '#cf9a72'],
-      ['#e2ad80', '#b87f56'],
-      ['#c98a5a', '#9c623a'],
-      ['#a0683e', '#774628'],
-      ['#7a4a2c', '#57311c'],
-      ['#563320', '#3b2114']
-    ],
-    orc: [
-      ['#8fa85a', '#667c3c'],
-      ['#b86a4a', '#8c4830'],
-      ['#a98cc0', '#7e6496']
-    ],
-    gnome: [
-      ['#f0bc96', '#d08a66'],
-      ['#d89a70', '#ac6f4a']
-    ],
-    dwarf: [
-      ['#e8b088', '#bc7e58'],
-      ['#dcd0e4', '#b0a2bc']
-    ],
-    nightelf: [
-      ['#9a86c0', '#6e5c94'],
-      ['#b8a8d8', '#8a7aac']
-    ],
-    seaelf: [
-      ['#a8d0c8', '#78a49e'],
-      ['#c4dcc8', '#92b0a0']
-    ]
-  };
-  const HAIR = ['#2a1c18', '#4a2e1c', '#7a4824', '#b06a30', '#d8a850', '#8c8c90', '#e4e0d8'],
-    ELVEN = { nightelf: ['#e8e4f4', '#cfd4ee', '#30264a'], seaelf: ['#2f8a84', '#4ab0a0', '#246070'] };
-  const CLOTH = ['#b8433a', '#2f6f8c', '#d8a23a', '#4a7a4c', '#8a4a7a', '#c86a3a', '#e8dcc0', '#3a4a78'];
-  const COAT = { master: '#2c3e66', mate: '#3f5f7a', carpenter: '#8a6238', cook: '#e6dcc8', mage: '#6a3f8c' };
-  const cache = {};
-
-  function rng(seed) {
-    let r = seed | 0;
-    return () => {
-      r = (r + 0x6d2b79f5) | 0;
-      let t = Math.imul(r ^ (r >>> 15), 1 | r);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  const shade = (hex, k) =>
-    '#' +
-    [1, 3, 5]
-      .map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.substr(i, 2), 16) * k))).toString(16))
-      .map(x => x.padStart(2, '0'))
-      .join('');
-
-  // a sailor's face, as a data URL: p is { id, face (the seed), race, sex, trade, years, marks, look }
-  function face(p) {
-    const beardOn = (p.marks || []).some(m => m.k === 'beard'),
-      scar = (p.marks || []).some(m => m.k === 'scar'),
-      key = [p.id, p.trade, beardOn, scar].join();
-    if (cache[key]) return cache[key];
-    const r = rng(p.face || 1),
-      pick = a => a[Math.floor(r() * a.length)],
-      race = SKIN[p.race] ? p.race : 'human',
-      L = p.look || {};
-    const g = Array.from({ length: N }, () => Array(N).fill(null));
-    const set = (x, y, c) => {
-      if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = c;
-    };
-    const box = (x0, y0, x1, y1, c) => {
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c);
-    };
-    const oval = (cx, cy, rx, ry, c, when) => {
-      for (let y = 0; y < N; y++)
-        for (let x = 0; x < N; x++)
-          if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1 && (!when || when(x, y)))
-            set(x, y, typeof c === 'function' ? c(x, y) : c);
-    };
-    const [skin, dark] = L.skin ? SKIN.human[L.skin] : pick(SKIN[race]),
-      hair = L.hair || pick(ELVEN[race] || HAIR),
-      hairD = shade(hair, 0.7),
-      coat = L.coat || COAT[p.trade] || pick(CLOTH),
-      wide = race === 'orc' ? 7.6 : race === 'dwarf' || race === 'gnome' ? 7.2 : 6.4 + r() * 0.8,
-      tall = race === 'gnome' || race === 'dwarf' ? 7.4 : 8 + r() * 0.6;
-    const woman = p.sex === 'f',
-      style = L.style || (woman ? pick(['long', 'long', 'bun', 'curls', 'short', 'plait']) : pick(['short', 'short', 'crop', 'bald', 'curls', 'long'])); // prettier-ignore
-    // long hair hangs behind
-    if (style === 'long') oval(14, 14, wide + 2, 10, hairD);
-    if (style === 'curls') oval(14, 11, wide + 2.6, 8.4, (x, y) => ((x + y) % 3 ? hair : hairD));
-    // shoulders
-    box(4, 23, 23, 27, coat);
-    box(6, 22, 21, 22, coat);
-    box(4, 23, 4, 23, null);
-    box(23, 23, 23, 23, null);
-    box(17, 23, 22, 27, shade(coat, 0.8));
-    const neck = pick(CLOTH);
-    box(11, 18, 16, 22, dark);
-    if (r() < 0.6 || L.scarf) box(10, 21, 17, 22, L.scarf || neck);
-    // head
-    oval(14, 12, wide, tall, (x, y) => (x > 14 + wide * 0.42 || y > 12 + tall * 0.72 ? dark : skin));
-    // ears
-    const el = Math.floor(14 - wide),
-      er = Math.ceil(13 + wide);
-    if (race === 'nightelf' || race === 'seaelf')
-      for (let i = 0; i < 4; i++) {
-        set(el - i, 12 - i, i ? dark : skin);
-        set(er + i, 12 - i, dark);
-        set(el - i, 13 - i, skin);
-        set(er + i, 13 - i, dark);
-      }
-    else {
-      const k = p.look && p.look.ears ? 1 : 0;
-      box(el - k, 11, el, 13, skin);
-      box(er, 11, er + k, 13, dark);
-    }
-    // eyes, brows, nose, mouth
-    const ex = 10 + (wide > 7 ? 0 : 1),
-      ew = 17 - (wide > 7 ? 0 : 1),
-      iris = race === 'orc' ? '#e8c840' : pick(['#3a2a20', '#2f5f7a', '#3f6a40', '#50402c']);
-    for (const x of [ex, ew]) {
-      set(x, 12, '#fff8ec');
-      set(x + (x === ex ? 1 : -1), 12, iris);
-      const b = race === 'nightelf' || race === 'seaelf' ? hairD : shade(hair, 0.6);
-      set(x, 10, b);
-      set(x + (x === ex ? 1 : -1), 10, b);
-      if (woman) set(x, 11, '#3a241c');
-    }
-    const big = race === 'gnome' ? 2 : r() < 0.3 ? 1 : 0;
-    box(13, 13, 14, 14, dark);
-    if (big) box(12, 14, 15, 14 + (big > 1 ? 1 : 0), race === 'gnome' ? '#d8785a' : dark);
-    const smile = L.smile != null ? L.smile : r() < 0.55;
-    box(12, 17, 15, 17, woman ? '#a8443c' : shade(dark, 0.62));
-    if (smile) {
-      set(11, 16, shade(dark, 0.7));
-      set(16, 16, shade(dark, 0.7));
-    }
-    if (race === 'orc') {
-      set(11, 16, '#fff4dc');
-      set(16, 16, '#fff4dc');
-      set(11, 15, '#fff4dc');
-      set(16, 15, '#fff4dc');
-    }
-    // whiskers
-    const whisk = beardOn || (!woman && !L.shaved && (race === 'dwarf' || r() < 0.34));
-    if (whisk) {
-      oval(14, 14.5, wide - 0.2, 6.6 + (race === 'dwarf' ? 2.6 : 0), (x, y) => ((x * 2 + y) % 5 ? hair : hairD), (x, y) => y >= 15 && !(y === 17 && x > 11 && x < 16)); // prettier-ignore
-      box(12, 15, 15, 15, hair);
-    } else if (!woman && !L.shaved && r() < 0.25) box(11, 16, 16, 16, hair);
-    // hair on top
-    const top = (y1, c) =>
-      oval(14, 12, wide + 0.7, tall + 1, (x, y) => (x > 18 ? hairD : c), (x, y) => y <= y1 || (y <= 12 && (x <= el + 1 || x >= er - 1))); // prettier-ignore
-    if (style !== 'bald') top(style === 'crop' ? 5 : 7, hair);
-    if (style === 'bun') oval(14, 2.6, 3, 2.6, hair);
-    if (style === 'curls')
-      for (let x = 7; x < 21; x += 2) {
-        set(x, 3, hair);
-        set(x, 7, hairD);
-      }
-    if (style === 'plait')
-      for (let i = 0; i < 11; i++) box(20 + (i % 2), 13 + i, 21 + (i % 2), 13 + i, i % 3 ? hair : hairD);
-    // on their head
-    const hat = L.hat || (r() < 0.5 ? pick(['scarf', 'wool', 'cap']) : null),
-      hc = L.hatCol || pick(CLOTH);
-    if (hat === 'scarf') {
-      oval(
-        14,
-        11,
-        wide + 1,
-        tall + 0.6,
-        (x, y) => (x > 18 ? shade(hc, 0.78) : hc),
-        (x, y) => y <= 6
-      );
-      box(el, 7, er, 7, shade(hc, 0.7));
-      box(21, 7, 23, 8, hc);
-      box(22, 9, 23, 11, shade(hc, 0.8));
-    } else if (hat === 'wool') {
-      oval(
-        14,
-        9.5,
-        wide + 0.9,
-        8.4,
-        (x, y) => (y % 2 ? hc : shade(hc, 0.86)),
-        (x, y) => y <= 6
-      );
-      box(el, 6, er, 7, shade(hc, 0.72));
-    } else if (hat === 'cap') {
-      box(el + 1, 2, er - 1, 5, hc);
-      box(el - 1, 6, er + 1, 6, shade(hc, 0.6));
-      box(16, 2, er - 1, 5, shade(hc, 0.82));
-    } else if (hat === 'quills') {
-      for (let i = 0; i < 7; i++) {
-        set(9 + i, 6 - i, '#f4f0e4');
-        set(19 - i, 6 - i, '#d8c8a8');
-      }
-    }
-    if (L.glasses || (!L.plain && r() < 0.1)) {
-      for (const x of [ex, ew - 1]) {
-        box(x - 1, 13, x + 2, 13, '#8a7448');
-        set(x - 1, 12, '#8a7448');
-        set(x + 2, 12, '#8a7448');
-      }
-    }
-    if (L.hoops || r() < 0.3) {
-      set(el, 14, '#ffd24a');
-      set(er, 14, '#ffd24a');
-      if (L.hoops) {
-        set(el, 15, '#ffd24a');
-        set(er, 15, '#ffd24a');
-      }
-    }
-    if (L.freckles || r() < 0.15) for (const x of [10, 12, 15, 17]) set(x, 14 + (x % 2), dark);
-    if (scar) for (let i = 0; i < 4; i++) set(17 + (i > 1 ? 1 : 0), 13 + i, '#f4d8c8');
-    // a dark line round the whole of it
-    const c = document.createElement('canvas');
-    c.width = c.height = N;
-    const x2 = c.getContext('2d');
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        let col = g[y][x];
-        if (
-          !col &&
-          [
-            [1, 0],
-            [-1, 0],
-            [0, 1],
-            [0, -1]
-          ].some(([a, b]) => (g[y + b] || [])[x + a])
-        )
-          // prettier-ignore
-          col = '#20140e';
-        if (!col) continue;
-        x2.fillStyle = col;
-        x2.fillRect(x, y, 1, 1);
-      }
-    return (cache[key] = c.toDataURL());
-  }
-  // the people with names of their own
+  const COAT = { master: '#2c3e66', mate: '#3f5f7a', carpenter: '#8a6238', cook: '#e6dcc8', mage: '#6a3f8c' },
+    BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // till the parts are in
+  // the people with names of their own (js/portraits.js, LOOK)
   const LOOKS = {
-    fp_tolla: { id: 'tolla', sex: 'f', trade: 'master', face: 5, look: { skin: 1, hair: '#c89048', style: 'short', freckles: 1, coat: '#34568a', shaved: 1, plain: 1, hat: 'none', smile: false } }, // prettier-ignore
-    fp_beck: { id: 'beck', sex: 'm', trade: 'hand', face: 9, look: { skin: 5, hair: '#1c1410', style: 'crop', ears: 1, coat: '#e8e0cc', scarf: '#b8433a', shaved: 1, plain: 1, hat: 'none', smile: true } }, // prettier-ignore
-    fp_dorrit: { id: 'dorrit', sex: 'f', trade: 'clerk', face: 14, look: { skin: 1, hair: '#efece4', style: 'bun', glasses: 1, coat: '#e0b83c', scarf: '#2a2420', hat: 'quills', smile: false } }, // prettier-ignore
-    fp_corvo: { id: 'corvo', sex: 'f', trade: 'keeper', face: 21, look: { skin: 2, hair: '#1c1414', style: 'curls', hoops: 1, coat: '#d8788c', hat: 'scarf', hatCol: '#c8302c', plain: 1, smile: true } } // prettier-ignore
+    fp_tolla: { sex: 'f', seed: 5, look: { head: 'femaleBig', skin: '#d8905f', hair: '#b89778', style: 'shortParted', eyes: '#3f6f9c', eye: 'eye1', brow: 'brow2', browMood: 0, nose: 'nose2', mouth: 'mouth1', mood: 0, age: 2, cheek: null, ring: null, hat: null, glasses: null, coat: '#34568a', scarf: null } }, // prettier-ignore
+    fp_beck: { sex: 'm', seed: 9, look: { head: 'male', skin: '#6b4028', hair: '#1c1410', style: 'cropped', eyes: '#4a2c14', eye: 'eyeRound', ey: 0, ex: 0, by: -1, brow: 'brow1', browMood: 2, ear: 'ear2', nose: 'nose3', apex: null, mouth: 'mouth4', mood: 1, chin: null, cheek: null, age: 0, whiskers: 0, ring: null, hat: null, glasses: null, coat: '#e8e0cc', scarf: '#b8433a' } }, // prettier-ignore
+    fp_dorrit: { sex: 'f', seed: 14, look: { head: 'female', skin: '#e8b894', hair: '#efece4', style: 'bun', eyes: '#6c7078', eye: 'eye1', ey: 1, brow: 'brow1', browMood: 0, nose: 'nose7', mouth: 'mouth3', mood: 0, age: 3, cheek: 'cheek2', ring: null, hat: null, glasses: 'glasses', quills: 1, coat: '#e0b83c', scarf: '#2a2420' } }, // prettier-ignore
+    fp_corvo: { sex: 'f', seed: 21, look: { head: 'femaleBig', skin: '#c28155', hair: '#1c1414', style: 'curls', eyes: '#5a3a1c', eye: 'eyeRound', brow: 'brow2', browMood: 2, nose: 'nose5', mouth: 'mouth3', mood: 1, age: 2, cheek: null, ring: 'ring4', oneRing: false, metal: ['#e6c040', '#b89028'], hat: 'headscarf', hatCols: ['#c8302c', '#f0d8a0'], glasses: null, coat: '#d8788c', scarf: null } } // prettier-ignore
   };
+  // a sailor's face, as a data URL: p is { face (the seed), race, sex, trade, years, marks, art }
   function faceOf(p) {
-    const id = p.art;
-    const real = id && window.Placeholders && Placeholders.realFace(id);
+    const real = p.art && window.Placeholders && Placeholders.realFace(p.art);
     if (real) return real;
-    return face(
-      id && LOOKS[id] ? { ...p, ...LOOKS[id], id: LOOKS[id].id, marks: p.marks, race: 'human' } : p
+    const L = LOOKS[p.art],
+      has = k => (p.marks || []).some(m => m.k === k);
+    return (
+      Portraits.face({
+        seed: p.face || 1,
+        race: p.race,
+        sex: p.sex,
+        years: p.years,
+        beard: has('beard'),
+        scar: has('scar'),
+        coat: COAT[p.trade],
+        ...L
+      }) || BLANK
     );
   }
 
@@ -279,6 +58,6 @@ const HouseArt = (() => {
     svg(
       `<path ${O} fill="#e08a3c" d="M9 28q-3-8 2-13l-1-8 4 3q3-1 5 0l3-2v7q5 5 2 13z"/><path ${O} fill="none" d="M24 26q5-1 4-7"/><path d="M13 14v1M18 14v1" ${O}/><path fill="#fff0dc" d="M13 18h5l-1 7h-3z"/>`
     );
-  return { face, faceOf, LOOKS, good, cat, svg, ICON };
+  return { faceOf, LOOKS, good, cat, svg, ICON };
 })();
 window.HouseArt = HouseArt;

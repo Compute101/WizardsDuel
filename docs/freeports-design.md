@@ -390,7 +390,7 @@ it doesn't tip over, feed the cat. All his ships come home.
 
 **Art** (`docs/art-prompts.md`, 1y and 2): sheets 105 (houses), 106 (the twin cities' landmarks and the Boat
 Bridge), 107 (quays, coast, Portis and Capewatch), 108 (both borders), 109 (indoors), 110 (the Counting House
-screen's goods), a sheet of sailors' faces, two backdrops, people and creatures.
+screen's goods), two backdrops, people and creatures.
 
 ### As built: the Counting House, first half (December 2026)
 
@@ -400,7 +400,7 @@ in `wd-counting-house-music`). The second half (bays, packing, tally, customs) i
 - **The files:** `js/trade_engine.js` (`TradeEngine`, pure, every number at the top), `js/ship_log.js` (`ShipLog.write(S, voyage)`:
   what happened, as a log, never the same line twice in a season), `js/counting_house.js` and `css/counting_house.css` (the screen),
   `js/house_chart.js` (the coast, written by `node tools/make_house_chart.js` from the sketch `docs/world-map.html`),
-  `js/house_art.js` (a pixel face from each sailor's own seed, and goods icons: stand-ins), `dialogue/freeports.md` (every word, about 350
+  `js/house_art.js` (who looks like what, and goods icons, which are stand-ins), `js/portraits.js` (the faces: the user's portrait generator from Moriquende Mardi), `dialogue/freeports.md` (every word, about 350
   log lines).
 - **A turn is a tide,** 24 to a season. Seven ports from Narrowgate: Seaward, Sunmouth, Sunquay, Mournmouth, Baymouth, Dawnport and Gilden.
   Twelve goods; three pairs that don't travel together. A ship goes round up to three ports and home again, and can be left to go

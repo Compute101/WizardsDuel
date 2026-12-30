@@ -4044,9 +4044,10 @@ Plain flat pure black (#000000) background, nothing else in the picture, no text
 ## 1y. The Free Ports' people
 
 For the Mainland's eleventh country (`docs/freeports-design.md`). Real art goes to `sprites/freeports/source/<id>.png`, and
-only the Counting House is built so far. **Most wanted first:** Dorrit, Tolla, Beck and Ma Corvo, then the sheet of sailors' faces at the
-end: the Counting House (⚓ in the Test menu) stands in with small pixel faces drawn in code (`js/house_art.js`). The four people swap
-themselves in once their face is at `portraits/small/<id>.jpg`; the faces sheet and sheet 110 (goods) still need cutting and wiring.
+only the Counting House is built so far. **Most wanted first:** Dorrit, Tolla, Beck and Ma Corvo. In the
+Counting House (⚓ in the Test menu) everybody's face comes from the user's own portrait generator (`js/portraits.js`), so no sheet of
+sailors is needed. The four people swap themselves in once their face is at `portraits/small/<id>.jpg`; sheet 110 (goods) still needs
+cutting and wiring.
 
 **Ines Halloway, ship's master and companion** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` (for the style) · Save as `sprites/freeports/source/fp_ines.png`
 
@@ -4354,38 +4355,6 @@ his shoulders, bare feet not quite touching the ground, a dark unlit lantern in 
 shading his eyes as he looks for something far off.
 Plain flat pure black (#000000) background, nothing else in the picture, no text. Portrait image, about
 900 pixels tall.
-```
-
-**Sailors' faces, twenty-four humans** (for the Muster and the logs) · Attach `portraits/small/guide_wat.jpg` and `portraits/small/guide_dilly.jpg` (for the style) · Save as `sprites/freeports/source/fp_faces_1.png`
-
-```text
-A sheet of 24 pixel-art portrait busts of ordinary sailors, in the same style and finish as the attached
-faces: head and shoulders, three-quarter view facing right, all exactly the same size, in a regular grid
-of 6 across and 4 down, each about 220 px square with a plain flat dark blue-grey (#2a3440) square
-behind it and 16 px gaps on a flat #101217 background. No text, no numbers, no frames.
-A fantasy harbour of about 1700 where people from everywhere sign on: twelve women and twelve men, every
-one a different, likeable, particular person, with a wide mix of ages from eighteen to seventy, skin
-tones, builds, noses and hair.
-These are humans: headscarves, knitted caps, earrings, sunburn, a broken nose, spectacles mended with
-twine, a gap-toothed grin, a very serious boy, a grandmother, twins who aren't sitting together,
-somebody asleep. No eyepatches, no skulls. Landscape image, 1536 × 1024.
-```
-
-**Sailors' faces, everyone else** (for the Muster and the logs) · Attach `portraits/small/guide_wat.jpg` and `portraits/small/guide_dilly.jpg` (for the style) · Save as `sprites/freeports/source/fp_faces_2.png`
-
-```text
-A sheet of 24 pixel-art portrait busts of ordinary sailors, in the same style and finish as the attached
-faces: head and shoulders, three-quarter view facing right, all exactly the same size, in a regular grid
-of 6 across and 4 down, each about 220 px square with a plain flat dark blue-grey (#2a3440) square
-behind it and 16 px gaps on a flat #101217 background. No text, no numbers, no frames.
-A fantasy harbour of about 1700 where people from everywhere sign on: half of them women and half men,
-every one a different, likeable, particular person, with a wide mix of ages from eighteen to seventy,
-skin tones, builds, noses and hair.
-This second sheet has the less usual ones: six dwarves (three women, three men, the men bearded), six
-tall wolf-headed northerners, four small gnomes, four broad green-skinned orcs with short tusks and
-kindly faces, three sea elves with blue-green hair, and one young half-dragon with bronze scales and
-very short horns. Sailors' caps, scarves and earrings. Each a likeable, particular person. No skulls.
-Landscape image, 1536 × 1024.
 ```
 
 ## 1z. The Westmarch's people

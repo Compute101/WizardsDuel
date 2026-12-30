@@ -62,7 +62,7 @@
       what: what + ' (the Counting House uses the face only)',
       file: 'sprites/freeports/' + id + '.png',
       face: 'portraits/small/' + id + '.jpg',
-      standIn: 'a pixel face drawn in code (LOOKS in js/house_art.js)',
+      standIn: 'a face from the portrait generator (LOOKS in js/house_art.js, js/portraits.js)',
       usedBy: 'faceOf in js/house_art.js'
     })),
     // ── Gilden (docs/gilden-design.md) ──

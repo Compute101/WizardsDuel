@@ -125,7 +125,13 @@ const CountingHouse = (() => {
   }
   const isOpen = () => !!$('ch-screen') && $('ch-screen').classList.contains('active');
 
+  let asked = false; // for the faces' parts: the first card has Dorrit on it, so they come before the screen
   function open() {
+    if (!Portraits.ready && !asked) {
+      asked = true;
+      return Portraits.load().then(open);
+    }
+    asked = false;
     if (!$('ch-screen')) build();
     if (window.Placeholders) Placeholders.probe(Object.keys(A.LOOKS)).then(() => isOpen() && render());
     queue = [];
