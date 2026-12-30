@@ -10,7 +10,7 @@
 const Portraits = (() => {
   'use strict';
   const VER = 2,
-    CROP = { x: 1, y: 1, n: 63 }; // the part of the old 64 × 64 frame that's kept: the heads are centred on x 32.5
+    CROP = { x: -7, y: 1, n: 79 }; // the part of the old 64 × 64 frame shown, and more round it for the shoulders: the heads are centred on x 32.5
 
   // ── colours ──
   const SKIN = {
@@ -39,6 +39,66 @@ const Portraits = (() => {
       nekro: { skin: '#f0e4d6', hair: '#221f1d', eyes: '#d8d20a', n: 1 },
       nekrovamp: { skin: '#221f1d', hair: '#f0e4d6', eyes: '#d8d20a', n: 0 },
       daimon: { skin: '#6a1fb6', hair: '#0f0d0d', eyes: '#78ba08', n: 1 }
+    },
+    // Elves by house, in the old game's own colours: skins, hair, eyes and the house's cloak. `of`: whose houses they are.
+    HOUSES = {
+      talons: {
+        of: 'elf nightelf',
+        skin: ['#c39fe1', '#7851a9', '#c9a0dc', '#8f00ff', '#bb3385', '#880085', '#4b0082'],
+        hair: ['#3cdfff', '#63e5ff', '#8aecff', '#b1f2ff', '#d8f9ff'],
+        eyes: ['#275bf4', '#4a494b', '#7091f2', '#a048f9', '#99a9b0'],
+        style: { m: 'ponytail ponytail long longParted shoulder short', f: 'ponytail ponytail long longParted shoulder' },
+        coat: '#0040ff'
+      },
+      elders: {
+        of: 'elf',
+        skin: ['#d2691e', '#c19a6b', '#8b4513', '#954535'],
+        hair: ['#03c03c', '#007f66', '#006b3c', '#195905', '#004225', '#013220'],
+        eyes: ['#30b408', '#30b408', '#78ba08', '#d8d20a', '#a1960c'],
+        style: { m: 'topknot topknot braids shoulderBraids shortBraids long', f: 'braids shoulderBraids braids shortBraids long' },
+        coat: '#a8a800'
+      },
+      guild: {
+        of: 'elf',
+        skin: ['#ffd700', '#ffcc33', '#ecd540', '#daa520', '#9b870c'],
+        hair: ['#9b111e', '#dc143c', '#af4035', '#e97451', '#b22222'],
+        eyes: ['#d26c0c', '#d26c0c', '#dd0f0f', '#d8d20a', '#a1960c'],
+        style: { m: 'curls longCurls shortCurls shoulder', f: 'curls longCurls longCurls shortCurls longParted' },
+        ear: ['elf4', 'elf5'],
+        coat: '#ff8c00'
+      },
+      seers: {
+        of: 'elf seaelf',
+        skin: ['#3cdfff', '#63e5ff', '#8aecff', '#b1f2ff', '#d8f9ff'],
+        hair: ['#4682b4', '#26619c', '#006994', '#191970', '#120a8f'],
+        eyes: ['#99a9b0', '#4a494b', '#7091f2', '#a048f9'],
+        style: { m: 'bald quiff longQuiff long', f: 'bald quiff longQuiff longQuiff longParted' },
+        coat: '#d3d3d3'
+      },
+      charming: {
+        of: 'elf',
+        skin: ['#3cb371', '#2e8b57', '#8fbc8f', '#d8e4bc', '#77dd77', '#93c572'],
+        hair: ['#f4e020', '#fde968', '#fdee87', '#fffbb6', '#fafad2'],
+        eyes: ['#99a9b0', '#4a494b', '#7091f2', '#a048f9'],
+        style: { m: 'curls longCurls shortBraids shoulderBraids', f: 'curls longCurls braids shoulderBraids' },
+        coat: '#11965b'
+      },
+      healers: {
+        of: 'elf',
+        skin: ['#d3d3d3', '#f5f5f5', '#a9a9a9', '#838996', '#696969'],
+        hair: ['#f4e020', '#fde968', '#fdee87', '#fffbb6', '#fafad2'],
+        eyes: ['#275bf4', '#4a494b', '#7091f2', '#a048f9', '#99a9b0'],
+        style: { m: 'topknot ponytail quiff longQuiff long shoulder', f: 'bun quiff longQuiff long longParted' },
+        coat: '#e50000'
+      },
+      drow: {
+        of: 'nightelf',
+        skin: ['#3b3c36', '#555d50', '#32174d', '#321414', '#480607'],
+        hair: ['#f5f5f5', '#f5f5f5', '#d3d3d3', '#a9a9a9', '#838996', '#696969'],
+        eyes: ['#dd0f0f', '#dd0f0f', '#dd0f0f', '#dd0f0f', '#dd0f0f', '#dd0f0f', '#dd0f0f', '#a048f9'],
+        style: { m: 'topknot ponytail long shoulder', f: 'long longParted braids shoulder' },
+        coat: '#bf003b'
+      }
     },
     GREY = ['#71635a', '#a39890', '#d6c4c2', '#eae6e0'],
     EYES = {
@@ -231,6 +291,45 @@ const Portraits = (() => {
     };
   }
 
+  // An elf's house, two times in three; the rest have the colours of SKIN and HAIR above. Its own dice too.
+  function elfRoll(p, race, woman) {
+    const r = rng((p.seed || 1) ^ 0x656c66),
+      pick = a => a[Math.floor(r() * a.length)],
+      theirs = Object.keys(HOUSES).filter(h => words(HOUSES[h].of).includes(race)),
+      none = r() < 0.34,
+      rolled = pick(theirs),
+      house = HOUSES[p.house] ? p.house : p.house === 'none' || none ? null : rolled,
+      h = HOUSES[house];
+    if (!h) return { house: null };
+    return {
+      house,
+      skin: pick(h.skin),
+      hair: pick(h.hair),
+      eyes: pick(h.eyes),
+      style: pick(words(h.style[woman ? 'f' : 'm'])),
+      ...(h.ear && { ear: pick(h.ear) }),
+      coat: h.coat
+    };
+  }
+
+  // Neck and shoulders by build, in the frame's pixels from the middle: how thick the neck is, how high the slope of
+  // the shoulders starts, how far out they go, how far they've dropped by there, how deep the shirt's cut, and
+  // whether their arms are bare (which shows the muscle).
+  const BUILD = {
+    slight: { neck: 6, top: 56, wide: 25, drop: 4, cut: 65 },
+    plain: { neck: 8, top: 55, wide: 30, drop: 4, cut: 64 },
+    broad: { neck: 10, top: 53, wide: 34, drop: 4, cut: 64 },
+    stocky: { neck: 10, top: 55, wide: 32, drop: 3, cut: 64 },
+    orc: { neck: 11, top: 52, wide: 37, drop: 4, cut: 68 },
+    hulk: { neck: 13, top: 44, wide: 39, drop: 9, cut: 76, bare: true }
+  };
+  const buildOf = f =>
+    f.build ||
+    (f.race === 'orc' ? (f.woman ? ['plain', 'broad', 'orc'] : ['broad', 'orc', 'hulk'])[f.manly]
+      : f.race === 'dwarf' ? 'stocky'
+      : f.woman || f.elf || f.race === 'gnome' ? 'slight'
+      : /manly|big|obese/.test(f.head) ? 'broad' : 'plain'); // prettier-ignore
+
   // everything about a face that comes from its seed, before anything has happened to it
   function roll(p) {
     const orc = p.race === 'orc',
@@ -305,6 +404,7 @@ const Portraits = (() => {
       if (age >= 3 && g < (age - 2) * 0.45) f.hair = mix(o.hair, grey, 0.55 + 0.45 * g);
       if (o.horn || o.hatOff) f.hat = null; // there's no hat made that goes over horns
     }
+    if (elf) Object.assign(f, elfRoll(p, race, woman));
     return f;
   }
 
@@ -318,6 +418,7 @@ const Portraits = (() => {
       p.seed,
       p.race,
       p.tribe,
+      p.house,
       p.sex,
       p.years > 12,
       !!p.beard,
@@ -366,6 +467,23 @@ const Portraits = (() => {
         cx.scale(-1, 1);
         cx.drawImage(tmp, dx, dy);
       } else cx.drawImage(tmp, x + dx, y + dy);
+      // some long beards were cut off flat by the old frame (the rest round off by themselves): carry them on down
+      const solid = n => tx.getImageData(0, n, w, 1).data.filter((v, i) => i % 4 === 3 && v).length;
+      if (o.end && y + dy + h > 63 && solid(h - 1) > w * 0.7)
+        for (let k = 0; k < 9; k++) {
+          const inset = Math.round((w / 2) * (1 - Math.sqrt(1 - ((k + 1) / 10) ** 2)));
+          cx.drawImage(
+            tmp,
+            inset,
+            h - 2 - k,
+            w - inset * 2,
+            1,
+            x + dx + inset,
+            y + dy + h + k,
+            w - inset * 2,
+            1
+          );
+        }
       cx.restore();
     }
     // both sides of the face: the art is drawn facing one way (`left` says which side it was drawn for)
@@ -410,17 +528,44 @@ const Portraits = (() => {
     if (back) put(back, 0, 0, { ...H, '#f9f200': dark(f.hair, 0.85), '#ccc500': dark(f.hair, 0.62) });
     cx.save();
     cx.translate(-CROP.x, -CROP.y);
-    box(25, 48, 15, 16, S2);
-    const broad = f.race === 'orc' ? 3 : f.woman || f.elf ? 0 : 1;
-    for (let y = 57; y < 64; y++) {
-      const half = 12.5 + broad + Math.min(9, Math.round(Math.sqrt(y - 56) * 3.6));
-      box(32.5 - half, y, half * 2, 1, f.coat);
-      box(32.5 + half - 6, y, 6, 1, dark(f.coat, 0.8));
+    const B = BUILD[buildOf(f)],
+      seam = dark(f.coat, 0.62),
+      lit = mix(f.coat, '#ffffff', 0.22);
+    const foot = CROP.y + CROP.n,
+      glow = mix(f.skin, '#ffffff', 0.18),
+      sleeve = B.wide - (B.bare ? 14 : 8); // where the arm begins
+    for (let x = CROP.x; x < CROP.x + CROP.n; x++) {
+      const d = Math.abs(x - 32); // from the middle
+      if (d > B.wide) continue;
+      const run = Math.max(0, d - B.neck) / (B.wide - B.neck), // 0 at the neck to 1 at the arm
+        top = d <= B.neck ? 46 : Math.round(B.top + B.drop * run + 7 * run ** 9), // the slope, then the arm's round
+        shirt = Math.max(top, Math.round(B.cut - d * 0.95)),
+        arm = d > sleeve;
+      box(x, top, 1, foot - top, d <= B.neck ? S2 : S1);
+      if (B.bare) {
+        // the slope from neck to shoulder and the top of the chest, with the neck's shadow under the chin
+        if (d > B.neck) box(x, top + 1, 1, 7, f.skin);
+        box(x, 62 - Math.round(d * 0.3), 1, foot, f.skin);
+        box(x, 71 + Math.round((d - 8) ** 2 / 18), 1, foot, S1);
+      }
+      if (arm && B.bare) {
+        // a bare arm: light on the shoulder's cap, its shadow, and the muscle below it
+        const cap = 13 - Math.round(((d - sleeve - 7) / 4) ** 2 * 1.4);
+        box(x, top + 1, 1, cap, f.skin);
+        if (d > sleeve + 2 && d < sleeve + 10) box(x, top + 2, 1, 3, glow);
+        box(x, top + cap + 3, 1, foot, d > B.wide - 5 ? S1 : f.skin);
+        if (d === sleeve + 1) box(x, top + 4, 1, foot, S2);
+      } else {
+        box(x, shirt, 1, foot - shirt, arm ? dark(f.coat, 0.84) : f.coat);
+        box(x, shirt, 1, 1, shirt > top ? seam : lit); // the hem of the neck, or light along the shoulder
+        if (d === sleeve) box(x, B.bare ? top : top + 4, 1, foot, seam);
+      }
     }
-    for (let i = 0; i < 6; i++) box(26 + i, 57 + i, 13 - i * 2, 1, f.scarf ? f.scarf : S2);
+    if (B.bare) box(32, 64, 1, 11, S1); // the chest
     if (f.scarf) {
-      box(23, 56, 19, 3, f.scarf);
-      box(23, 58, 19, 1, dark(f.scarf));
+      const w = Math.max(9, B.neck + 1);
+      box(32 - w, 55, w * 2 + 1, 4, f.scarf);
+      box(32 - w, 58, w * 2 + 1, 1, dark(f.scarf));
     }
     cx.restore();
 
@@ -439,7 +584,7 @@ const Portraits = (() => {
       const c = dark(f.hair);
       put(/big|obese/.test(f.head) ? 'beardBig' : f.small ? 'beardBig' : 'beard', 0, 0, { '#f9f200': c, '#ccc500': c }, { alpha: 0.35 }); // prettier-ignore
     }
-    if (f.whiskers === 3) put(f.beard, 0, 0, H);
+    if (f.whiskers === 3) put(f.beard, 0, 0, H, { end: true });
     const lip = redden(S1, f.woman ? 60 : 0);
     small(f.mouth + '.' + f.mood, 24, 48, 23, 10, { ...skin, '#bd6060': lip, '#9e4242': redden(S2, f.woman ? 60 : 30) }); // prettier-ignore
     if (f.whiskers === 1 || f.whiskers === 3) small(f.tache, 24, 45, 23, 15, H);

@@ -346,14 +346,14 @@ button.on .ch-late {
   line-height: 42px;
 }
 .ch-face {
-  /* the faces are 63 pixels square: shown at that or twice it wherever there's room */
+  /* the faces are 79 pixels square: shown at that or twice it wherever there's room */
   width: 48px;
   height: 48px;
   flex: none;
 }
 .ch-face.big {
-  width: 126px;
-  height: 126px;
+  width: 158px;
+  height: 158px;
   image-rendering: pixelated;
 }
 .ch-stops {
@@ -487,8 +487,8 @@ button.on .ch-late {
   margin: 8px 0;
 }
 .ch-dorrit > .ch-face {
-  width: 63px;
-  height: 63px;
+  width: 79px;
+  height: 79px;
   image-rendering: pixelated;
 }
 .ch-dorrit > div,
@@ -546,8 +546,8 @@ button.on .ch-late {
   font-style: normal;
 }
 .ch-person .ch-face {
-  width: 63px;
-  height: 63px;
+  width: 79px;
+  height: 79px;
   image-rendering: pixelated;
 }
 .ch-stars {

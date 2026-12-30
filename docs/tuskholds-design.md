@@ -34,7 +34,7 @@ quickest and the least sturdy; the Xangar the strongest, the toughest **and the 
 | Tribe | Look | Where | What they're like |
 |---|---|---|---|
 | **Urth** | green skin, brown eyes, brown and tan, fur hats and wolf pelts | **Grukmoot, Steppegate** and most farms | the moderates, in charge and a bit pleased about it. Patient, stubborn, slow to decide |
-| **Xangar** | red (skin in the old game; cloth and paint in this one), black cloaks, skull hats | **Redtusk**, and the Red Wallow | the old ways: a good fight, then a drink. People think they're stupid, and lose money to them |
+| **Xangar** | red skin, and horns on the men (the old game's, kept in the portraits, which the user wants; the painted figures so far are grey-green in red cloth and paint), black cloaks, skull hats | **Redtusk**, and the Red Wallow | the old ways: a good fight, then a drink. People think they're stupid, and lose money to them |
 | **Kold** | teal skin, pale blue eyes, light grey cloaks, turquoise shoulders, wolf pelts | **Tuskhaven** | lean, quick, quiet northerners: ice-fishers and sailors |
 | **Xanthus** | fawn skin, dark grey eyes, mustard-yellow cloaks, skull hats | **Easthold** | the steppe drovers, who live in tents and think a wall is a sad thing to own |
 | **Nekro** | bone-white skin, black hair, yellow eyes, pale cloaks and cream shoulders. **The vampires are the other way round:** black skin, white hair | **Saltmarket** | they keep their dead in salt and talk to them. Kind, formal, a little morbid |
