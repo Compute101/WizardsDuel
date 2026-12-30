@@ -401,7 +401,8 @@ const Portraits = (() => {
       if (!f.oneRing) small(f.ring, 48, 40, 7, 10, m, { flip: 7 });
     }
     if (f.glasses) put(f.glasses, 0, 0);
-    if (front) put(front, 0, 0, H);
+    // the braids were drawn to lie over a human's hair, and a short head's hair starts lower down
+    if (front) put(front, 0, f.small ? at.dwarf[5] - at.male[5] : 0, H);
     if (hat) put(f.hat === 'hood' && f.small ? 'hoodDwarf' : f.hat, 0, hatY, H2);
     // a clerk's quills, stuck through her hair
     if (f.quills)
