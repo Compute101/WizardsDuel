@@ -840,7 +840,7 @@ The third one comes out of you all at once, and the dummy is suddenly a smoking 
 `too-tired-for-the-test`
 {F} holds up a lamp and peers into your eyes. "Oh dear. You're asleep on your feet. Your spells won't come till you've slept, you know, not one." A nod toward the town. "There's a bed at the Wren's Nest, on Gorse Street, off Cornmart. Sleep, then come back and I'll open the bottle."
 
-A thoughtful pause. "Or you could just hit it, I suppose. It's only a little one, and I've watered it down. Don't hide behind a Guard, though: what it throws is magic, and goes straight through."
+A thoughtful pause. "Or you could just hit it, I suppose. I wouldn't. What it throws is magic, and goes straight through a Guard."
 
 - ▸ `sleep-first` I'll sleep first
 - ▸ `fists-then` Fists it is

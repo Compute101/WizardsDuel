@@ -1865,9 +1865,7 @@
                 }
               ]
             : [];
-        // the bottled Echo is of your barred element, so your own is its opposite (×1.5): the lesson.
-        // Weaker than a street Echo (26 HP, 5 a blow), as a student too tired to cast has only the Actions, and
-        // a Guard doesn't stop its magic: at full strength fists won 6-23% of the time, now about 90-100%
+        // the bottled Echo is of your barred element, so your own is its opposite (×1.5): the lesson
         const home = home0(),
           eEl = home ? api.barred() : 'fire',
           sector = SECTOR_OF[eEl],
@@ -1876,9 +1874,7 @@
           label: dlg('talk.fizzwick.face-the-bottled-echo'),
           fn: () =>
             api.spar({
-              foes: [
-                { key: 'echo_' + eEl + '_weak', level: 0, name: 'The Bottled Echo', hpMul: 0.77, atk: 2 }
-              ],
+              foes: [{ key: 'echo_' + eEl + '_weak', level: 0, name: 'The Bottled Echo' }],
               text: {
                 winTitle: 'Back in the Bottle',
                 win: dlg('talk.fizzwick.it-flickers-and-shrinks-and', { F }),

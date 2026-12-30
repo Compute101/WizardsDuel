@@ -8344,7 +8344,6 @@ function exploreFighterCfg(f) {
   const cfg = fighterCfg(f.key, f.level || 0);
   if (f.name) cfg.name = f.name.toUpperCase();
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
-  if (f.atk != null) cfg.phys = Object.assign({}, cfg.phys, { atk: f.atk }); // a weakened foe (the Laboratory's bottled Echo)
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
   if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
   if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
