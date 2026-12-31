@@ -28,6 +28,8 @@ words here is a change to the game: no code to touch.
 | [wrenford-houses.md](wrenford-houses.md) | Behind Wrenford's doors: the digs and the goose, the buns, the pub's two dons, the bells, the Proctors' clerk | `js/wrenford_houses.js` |
 | [hollowmere-houses.md](hollowmere-houses.md) | Hollowmere's west bank: the four dead gleaners and their wives, the Book, the song duel, the bed by the wall, the sheet, the charms | `js/hollowmere_houses.js` |
 | [freeports.md](freeports.md) | The Counting House, the Free Ports' trading game: Dorrit's notes, the ships' logs, gulls with a question, mothers' letters, the bell, the end of a season | `js/ship_log.js`, `js/counting_house.js` |
+| [villages.md](villages.md) | The villages a day apart along the Mainland's roads, a country at a time: landlords, players, smiths, ostlers, the people in the street and behind the doors | `js/explore_villages.js` |
+| [dominion.md](dominion.md) | The Brazen Dominion: Brassmouth's people, the customs shed, the coin in the tankard, the noon bell, and press gangs, patrols and deserters on the road | `js/explore_dominion.js` |
 | [voyages.md](voyages.md) | Over the Narrows by sea and by air: the ships' people, what happens on the way, and what the Mainland's map says | `js/explore_sea.js` |
 | [travellers.md](travellers.md) | People from the Mainland met in Albra: the angler, the wool-buyer, Goody Tuffet and the rest, what they say at each stop, and how you can tell where they're from | `js/explore_travellers.js` |
 | [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |

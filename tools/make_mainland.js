@@ -97,7 +97,10 @@ const TOWNS = {
   brassmouth: [
     'haven',
     'Brassmouth',
-    'The Brazen Dominion’s port, all dark brick and brass roofs. Everything is on time. Young men of any promise are advised to look at the ground.'
+    'The Brazen Dominion’s port, all dark brick and brass roofs. Everything is on time. Young men of any promise are advised to look at the ground.',
+    null,
+    null,
+    { map: 'brassmouth', spawn: 'quay', gate: 'gate' }
   ],
   varrow: [
     'capital',

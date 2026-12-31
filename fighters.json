@@ -2231,5 +2231,59 @@
     ],
     "desc": "A greataxe of the purple-skinned Daimon, dreamers and lamp-keepers from the edge of the world, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
     "face": "portraits/small/orc_daimon_great.jpg"
+  },
+  "dom_presser": {
+    "name": "PRESS-GANGER",
+    "title": "of the Recruiting Hall",
+    "fighter": true,
+    "explore": true,
+    "trait": "brute",
+    "sprite": "sprites/soldier.png",
+    "face": "portraits/small/soldier.jpg",
+    "needsArt": true,
+    "col": "#b08a3a",
+    "hp": 26,
+    "phys": {
+      "atk": 4
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Mind his hands! They want the hands.",
+      "Congratulations!",
+      "It's only for five years. Hold still."
+    ],
+    "desc": "A large young man from the Recruiting Hall with a net and a hat to put on you. He has nothing against you. They count you at the other end. Brute: his Grapple lands in full, guard or no guard.",
+    "arena": "road"
+  },
+  "dom_sergeant": {
+    "name": "PRESS SERGEANT",
+    "title": "of the Recruiting Hall",
+    "fighter": true,
+    "explore": true,
+    "trait": "reach",
+    "sprite": "sprites/halberdier_fat.png",
+    "face": "portraits/small/halberdier_fat.jpg",
+    "needsArt": true,
+    "col": "#b08a3a",
+    "hp": 36,
+    "phys": {
+      "atk": 5
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "You'll love it, my dear. The hats!",
+      "That's the spirit! That's just what we're after!",
+      "I'll put that down as a yes."
+    ],
+    "desc": "A press sergeant, all good cheer and long arms. Long Reach: a Grapple at the end of that halberd fails.",
+    "arena": "road"
   }
 }

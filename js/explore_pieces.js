@@ -447,7 +447,11 @@
     // the ships' decks' loose pieces (sheet 50); the decks themselves are laid to the tile (tools/mapgen/battle.js)
     seaChest: 0.33,
     barrelSpilled: 0.33,
-    deckLantern: 0.47
+    deckLantern: 0.47,
+    // the Brazen Dominion's own (drawn in tools/make_dominion_placeholders.py)
+    dmBellTower: 0.7,
+    dmSentry: 0.62,
+    dmBarrier: 0.6
   };
   function scaleOf(kind, sc) {
     return sc || KIND_SCALE[kind] || KIND_SCALE[kind.split('_')[0]] || PS;
@@ -458,6 +462,9 @@
   // (h < 1 is a fraction of the drawn height). Looked up by exact name, else the
   // longest matching prefix (footOf).
   const FOOT = {
+    dmBellTower: [{ w: 0.9, h: 0.1 }],
+    dmSentry: [{ w: 0.8, h: 22 }],
+    dmBarrier: [{ w: 0.9, h: 10 }],
     // the Briar (stand-ins `ph…` from tools/make_briar_placeholders.py; the real ones, `wd…`, sheet 55)
     phBriar: [{ w: 0.7, h: 20 }],
     wdBriar: [{ w: 0.7, h: 20 }],
@@ -1662,6 +1669,7 @@
     saltPurse: 'tavern',
     charterhouse: 'countingHouse',
     narrowsOffice: 'gdHouse5',
+    dmTavern: 'tavern',
     hmWorkhouse: 'forge' // the Stillwater Gaol's Workhouse: a forge room, as the slate house it replaced had a door
   };
   const doorBase = k => DOOR_AS[baseKind(k)] || baseKind(k);
@@ -1734,6 +1742,49 @@
     };
   }
   const pick = (r, a) => a[Math.floor(r() * a.length)];
+
+  // ── stand-ins: a piece recoloured from another (tools/make_dominion_placeholders.py) is drawn, blocks and
+  // glows as that one does. When its real art is cut, give the piece its own entries above and take it out here ──
+  const LIKE = {
+    dmHouse1: 'gdHouse1',
+    dmHouse2: 'gdHouse3',
+    dmHouse3: 'gdHouse1',
+    dmHouse4: 'gdHouse3',
+    dmBack1: 'gdBack1',
+    dmBack2: 'gdBack1',
+    dmSide1: 'gdSide1',
+    dmSide2: 'gdSide1',
+    dmSmithy: 'forge',
+    dmBarracks: 'warehouse',
+    dmTavern: 'saltPurse',
+    dmCustoms: 'customsHouse',
+    dmRecruit: 'guildhall',
+    dmPrefecture: 'countingHouse',
+    dmGate: 'oreGate',
+    dmCottage1: 'house1',
+    dmCottage2: 'house1',
+    dmCottage3: 'house1',
+    dmCottageBack: 'backTerra1',
+    dmBanner: 'bannerAshcombe',
+    dmLamp: 'wrLampPost',
+    dmStatue: 'wrMemorial',
+    dmBoard: 'noticeBoard',
+    dmFence: 'railing',
+    dmHull: 'slipHull',
+    dmTimber: 'timberStack',
+    dmCrane: 'dockCrane',
+    dmCrates: 'crateForge',
+    dmNets: 'netRack',
+    dmBoat: 'lighterBlue'
+  };
+  for (const [k, as] of Object.entries(LIKE)) {
+    KIND_SCALE[k] = KIND_SCALE[k] || scaleOf(as);
+    FOOT[k] = FOOT[k] || footOf(as);
+    const lit = LIGHTS[k] || lightsOf(as);
+    if (lit) LIGHTS[k] = lit;
+    if (/House|Tavern|Customs|Recruit|Prefecture|Smithy|Cottage\d/.test(k))
+      DOOR_AS[k] = DOOR_AS[k] || doorBase(as);
+  }
 
   return {
     T,

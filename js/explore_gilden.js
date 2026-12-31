@@ -1301,7 +1301,7 @@
           ([to, days, price, note]) =>
             '• ' + to + ': ' + days + ' days, ' + Money.say(fare(price, off)) + ' (' + note + ')'
         ).join('\n'),
-        unbuilt: anyOpen(api, SAILINGS) ? '' : dlg('harbourTalk.only-the-pit-boat'),
+        unbuilt: SAILINGS.every(x => api.laneOpen(x[4])) ? '' : dlg('harbourTalk.only-the-pit-boat'),
         either:
           off !== 1
             ? '\n\n' +

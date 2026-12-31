@@ -15,6 +15,51 @@
 (function (root) {
   'use strict';
   const LIST = [
+    // ── the Brazen Dominion: Brassmouth (docs/dominion-design.md; prompts in docs/art-prompts.md 1o, sheets 117 to 119) ──
+    ...[
+      ['bm_landlady', 'Berta Kolb, landlady of the Brass Shilling'],
+      ['bm_sergeant', 'Press Sergeant Otto Brandt', 'the fat halberdier (sprites/halberdier_fat.png)'],
+      ['bm_recruiter', 'Captain Ulrich Falk, the recruiting officer'],
+      ['bm_assessor', 'Hedwig Sturm, Assessor of Customs'],
+      ['bm_netmender', 'Old Liesl Marten, netmender'],
+      ['bm_captain', 'Captain Jorun Skae, master of the Gilden packet'],
+      ['bm_smith', 'Jutta Eisen, the smith'],
+      ['bm_ostler', 'Thilo Marsch, the post ostler'],
+      ['bm_winks', 'Anton Riemer, a docker who plays winks'],
+      ['bm_dice', 'Thekla Brandis, a widow who plays dice'],
+      ['bm_docker', 'a docker by the Fleet Yard'],
+      ['bm_guard', 'the sentry on the mole', 'the soldier (sprites/soldier.png)'],
+      ['dom_presser', 'a press-gang man (fighters.json)', 'the soldier (sprites/soldier.png)'],
+      ['dom_walk_conscript', 'street folk: a conscript', 'the soldier (sprites/soldier.png)'],
+      ['dom_walk_foundry', 'street folk: a foundry worker', 'a peasant (sprites/folk/peasant_man_3.png)'],
+      ['dom_walk_wife', 'street folk: a townswoman', 'a peasant (sprites/folk/peasant_woman_2.png)'],
+      ['dom_walk_widow', 'street folk: a war widow', 'a peasant (sprites/folk/peasant_woman_4.png)']
+    ].map(([id, what, standIn]) => ({
+      id,
+      kind: 'person',
+      what,
+      file: 'sprites/dominion/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: standIn || 'painted from the hero figures (`look` in PEOPLE / INN, js/explore_dominion.js)',
+      usedBy: /^dom_walk/.test(id) ? 'STROLL_FOLK.dominion in js/explore.js' : 'js/explore_dominion.js'
+    })),
+    {
+      id: 'arena_brassmouth',
+      kind: 'arena',
+      name: 'brassmouth',
+      what: "Brassmouth's quay, the bell tower and the hulls on the slips (1672×941 JPEG)",
+      file: 'backgrounds/brassmouth.jpg',
+      standIn: "the Corvanthe Road's painting",
+      usedBy: 'ARENA_MAPS in js/explore.js'
+    },
+    {
+      id: 'dominion_sheets',
+      kind: 'sheet',
+      what: "the Dominion's building kit: its landmarks, its houses, its streets and harbour (sheets 117, 118 and 119)",
+      file: 'sprites/ruins/tileset117_source.png',
+      standIn: "Gilden's and Wrenford's pieces recoloured (tools/make_dominion_placeholders.py, pieces dm*)",
+      usedBy: 'tools/mapgen/town.js (KITS.dominion), tools/mapgen/brassmouth.js'
+    },
     // ── the travellers from the Mainland, met in Albra (docs/threads-design.md, thread three) ──
     ...[
       ['hanno', 'Hanno Reiss, an angler from the Brazen Dominion'],

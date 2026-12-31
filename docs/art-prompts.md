@@ -1580,8 +1580,9 @@ clearly different from the background. Portrait image, the figure about 768 pixe
 
 ## 1o. The Brazen Dominion's people (Brassmouth)
 
-For the Mainland's first town (`docs/dominion-design.md`). **Nothing uses these yet**: Brassmouth isn't built, so no hurry, and
-they'll be registered in `js/placeholders.js` along with the map. Real art goes to `sprites/dominion/source/<id>.png`.
+For the Mainland's first town (`docs/dominion-design.md`). Brassmouth is built, and each of these has a stand-in (painted
+hero figures, soldiers and peasants), registered in `js/placeholders.js`. Real art goes to `sprites/dominion/source/<id>.png`. The people of the
+villages along the road are made up by the game from the hero figures and need none.
 Frederick, who is here too, already has his.
 
 **Berta Kolb, landlady of the Brass Shilling** · Attach `sprites/folk/source/old_eldrin.png`, `sprites/folk/source/old_witch.png` and `portraits/prefect.png` (for the uniform) · Save as `sprites/dominion/source/bm_landlady.png`
@@ -1717,6 +1718,85 @@ with two crossed hammers.
 This is a war widow, not in uniform: a pale, dignified woman of forty in a plain black dress and grey
 shawl, a small brass medal pinned to it, a basket on her arm holding a loaf of dark bread. Walking,
 looking straight ahead.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Captain Jorun Skae, master of the Gilden packet** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/bm_captain.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is the master of a small fast sailing ship who doesn't like this port: a lean, weathered woman of
+fifty with short auburn hair going grey, a long dark blue sea-coat with the collar up, sea-boots, a
+spyglass under one arm and a pocket watch open in her hand. Ready to leave.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Jutta Eisen, the smith** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/bm_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young town smith in a harsh garrison country: a strong woman of twenty-six with cropped brown
+hair and soot on her face, a scorched leather apron over a grey shirt with rolled sleeves, heavy boots,
+a hammer resting on her shoulder and one very long iron nail held up in her other hand, which she's
+looking at doubtfully.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Thilo Marsch, the post ostler** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/bm_ostler.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a stable lad at a posting house: a freckled young man of twenty with untidy brown hair, a brown
+waistcoat and rolled shirt sleeves, muddy boots, a bridle over one shoulder and an apple held behind
+his back.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Anton Riemer, a docker who plays winks** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/bm_winks.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a huge gentle dockyard worker of forty-five: shoulders like a door, a short brown beard, a tarred
+canvas jacket and a flat cap, a carpenter's mallet through his belt, and one tiny coloured disc held very
+carefully between two enormous fingers.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**Thekla Brandis, a widow who plays dice** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/bm_dice.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an old war widow with a sharp eye: a small upright woman of seventy, white hair in a bun, a plain
+black dress and shawl with three brass medals pinned to it, a leather dice cup in one hand. Nearly
+smiling.
+A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
+on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+**street folk: a townswoman** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` · Save as `sprites/dominion/source/dom_walk_wife.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is an ordinary townswoman in a harsh garrison country, not in uniform: a sturdy woman of thirty-five
+in a grey-brown dress, a dark red headscarf and a clean apron, a covered basket on her arm. Walking
+briskly, minding her own business.
 A human, ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
 (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere
 on the figure. Portrait image, the figure about 768 pixels tall.
@@ -5319,8 +5399,10 @@ a hide drum at its foot;
 a section of living thorn hedge, about 170 × 130 px, dense dark brambles with long pale thorns and a
 few small white flowers, both ends ragged so sections can overlap in a row, in three variations.
 
-**The Brazen Dominion's kit (sheets 55, 56 and 117)** · for Brassmouth and then the country's other towns
-(`docs/dominion-design.md`). Nothing uses them yet. **Attach** `sprites/ruins/tileset33_source.png` and
+**The Brazen Dominion's kit (sheets 117, 118 and 119)** · for Brassmouth and then the country's other towns
+(`docs/dominion-design.md`). Brassmouth and the Dominion's villages stand in with recoloured Gilden and Wrenford pieces
+(`tools/make_dominion_placeholders.py`, the `dominion` atlas, pieces `dm*`); a piece of the same name cut from the real sheets
+takes its place. **Attach** `sprites/ruins/tileset33_source.png` and
 `tileset34_source.png` (Gilden's civic buildings and houses) for style and scale. Sheet 117 is the one to make first: once
 it's right, attach it too when making the other two, so all three match.
 
@@ -5342,7 +5424,7 @@ bell showing in its open top; a town gate, two square brick towers with an arch 
 black-and-red striped barrier pole.
 ```
 
-**Sheet 55, the Dominion's houses** · Save as `sprites/ruins/tileset55_source.png`
+**Sheet 118, the Dominion's houses** · Save as `sprites/ruins/tileset118_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the
@@ -5359,7 +5441,7 @@ small shop with an empty window; three older, crooked fishermen's cottages, fron
 ochre and red plaster with tiled roofs, clearly from a happier time; one of those cottages from behind.
 ```
 
-**Sheet 56, streets and harbour** · Save as `sprites/ruins/tileset56_source.png`
+**Sheet 119, streets and harbour** · Save as `sprites/ruins/tileset119_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the
@@ -5443,7 +5525,7 @@ the same iron stand with all six candles lit; a single window with grey shutters
 on the sill.
 ```
 
-**Sheet 60, the fen border, for Wickmoor and Fenwick** · Attach `sprites/ruins/tileset57_source.png` and `sprites/ruins/tileset55_source.png` (once both exist) · Save as `sprites/ruins/tileset60_source.png`
+**Sheet 60, the fen border, for Wickmoor and Fenwick** · Attach `sprites/ruins/tileset57_source.png` and `sprites/ruins/tileset118_source.png` (once both exist) · Save as `sprites/ruins/tileset60_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the attached
@@ -5464,7 +5546,7 @@ peat; eel traps; a length of timber causeway seen from above; a dead willow; a c
 post with a rope and a hand bell with its clapper tied up.
 ```
 
-**Sheet 61, under the Greatspine, for Lakemere and Marchfield** · Attach `sprites/ruins/tileset57_source.png`, `sprites/ruins/tileset55_source.png` and `sprites/ruins/tileset41_source.png` (the first two once they exist) · Save as `sprites/ruins/tileset61_source.png`
+**Sheet 61, under the Greatspine, for Lakemere and Marchfield** · Attach `sprites/ruins/tileset57_source.png`, `sprites/ruins/tileset118_source.png` and `sprites/ruins/tileset41_source.png` (the first two once they exist) · Save as `sprites/ruins/tileset61_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the attached
@@ -5490,7 +5572,7 @@ milestone.
 ### The Tuskholds, and the border with the Dominion
 
 Sheets 39 and 51 are used as they are; these add the towns. Make 62 first: the later ones are drawn from it. Sheet 66 also
-needs the Dominion's sheet 55. Nothing uses them yet (`docs/tuskholds-design.md`).
+needs the Dominion's sheet 118. Nothing uses them yet (`docs/tuskholds-design.md`).
 
 **Sheet 62, the Tuskholds' houses** · Attach `sprites/ruins/tileset39_source.png` · Save as `sprites/ruins/tileset62_source.png`
 
@@ -5572,7 +5654,7 @@ carved lamp-poles with violet flames; for the red warrior tribe: a red clay hous
 and a skull over the door, front view and side view, and a weapon market stall with a wagers slate.
 ```
 
-**Sheet 66, the border with the Dominion, for Steppegate and Ironford** · Attach `sprites/ruins/tileset39_source.png` and `sprites/ruins/tileset55_source.png` (the second once it exists) · Save as `sprites/ruins/tileset66_source.png`
+**Sheet 66, the border with the Dominion, for Steppegate and Ironford** · Attach `sprites/ruins/tileset39_source.png` and `sprites/ruins/tileset118_source.png` (the second once it exists) · Save as `sprites/ruins/tileset66_source.png`
 
 ```text
 Top-down 3/4 view pixel-art game assets in exactly the same style, perspective and scale as the attached
@@ -6949,7 +7031,7 @@ and old bones in the snow by its mouth, a frozen tarn below, jagged peaks and dr
 the trampled snow of the foreground churned by something very large
 ```
 
-**`backgrounds/brassmouth.jpg`** · for Brassmouth, once its map is built (then add it to `ARENA_MAPS`)
+**`backgrounds/brassmouth.jpg`** · for Brassmouth (stands in with the Corvanthe Road's; used as soon as the file is there). Attach `backgrounds/gilden.jpg`
 
 ```text
 Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached

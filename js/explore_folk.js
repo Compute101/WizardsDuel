@@ -928,6 +928,8 @@
       window.ExploreGilden,
       window.ExploreRoad,
       window.ExploreBadgers,
+      window.ExploreVillages, // the villages on the Mainland's roads
+      window.ExploreDominion, // Brassmouth
       window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
       window.ExploreHire, // orcs for hire (js/explore_hire.js)
       window.ExploreTravellers, // people from the Mainland (before the lecturers, whose errands take any 'dq:' thing)

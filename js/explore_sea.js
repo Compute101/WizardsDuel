@@ -6,7 +6,7 @@
 // a water or air wizard as you leave, and they calm it: the user's idea), Varg reavers (pay, or fight them on the deck), somebody from the Mainland
 // (js/explore_travellers.js)… Nothing here turns a ship back: a lost fight costs money, and she sails on.
 // Albra's companions stay in Albra (board() in js/explore.js): they see you off and meet you.
-// State: quests.sea = { trial, horse, seen: [what's happened lately], landed: {place: 1},
+// State: quests.sea = { trial, horse (Albra's, stabled in Gilden), mhorse (one bought on the Mainland, left there), seen: [what's happened lately], landed: {place: 1},
 //   hired: 'water' | 'air' (the wizard aboard this passage) }
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
@@ -231,19 +231,60 @@
         dlg('wizard.sail-on'),
         0
       );
-    api.dialog(shipName(L), air ? dlg('air.storm.text') : dlg('sea.storm.text'), [
-      {
-        label: air ? dlg('air.storm.round') : dlg('sea.storm.below'),
-        fn: () => {
-          if (!air) api.hurt(SEA.below);
-          say(
-            air ? dlg('air.storm.after-round') : dlg('sea.storm.after-below', { hurt: SEA.below }),
-            dlg('wizard.sail-on'),
-            SEA.late
-          );
-        }
-      }
-    ]);
+    // nobody hired. If you know Air, or Water at sea, you can do it yourself: a real cast (a failed one is only that)
+    const mg = api.magic(),
+      own = ['water', 'air'].filter(e => (e === 'air' || !air) && mg && mg.elems.includes(e));
+    const cast = (elem, label) => ({
+      label,
+      fn: () =>
+        api
+          .practise({ cat: 'dispel', elem, tier: Math.min(2, mg.rings || 1) })
+          .then(ok =>
+            ok
+              ? say(
+                  air
+                    ? dlg('air.storm.self')
+                    : elem === 'air'
+                      ? dlg('sea.storm.self-air')
+                      : dlg('sea.storm.self-water'),
+                  dlg('wizard.sail-on'),
+                  0
+                )
+              : ride(air ? dlg('air.storm.self-miss') : dlg('sea.storm.self-miss'))
+          )
+    });
+    const mine = own.map(e =>
+      cast(
+        e,
+        air ? dlg('air.storm.try') : e === 'air' ? dlg('sea.storm.try-air') : dlg('sea.storm.try-water')
+      )
+    );
+    const text = air
+      ? own.length
+        ? dlg('air.storm.text-self')
+        : dlg('air.storm.text')
+      : own.length
+        ? dlg('sea.storm.text-self')
+        : dlg('sea.storm.text');
+    const ride = (words, first) =>
+      api.dialog(
+        shipName(L),
+        words,
+        (first || []).concat([
+          {
+            label: air ? dlg('air.storm.round') : dlg('sea.storm.below'),
+            fn: () => {
+              if (!air) api.hurt(SEA.below);
+              say(
+                air ? dlg('air.storm.after-round') : dlg('sea.storm.after-below', { hurt: SEA.below }),
+                dlg('wizard.sail-on'),
+                SEA.late
+              );
+            }
+          }
+        ])
+      );
+    ride(text, mine);
   }
   function reavers(api, cb) {
     const toll = Math.min(SEA.toll, Math.ceil(api.purse() / 3)),

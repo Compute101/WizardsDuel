@@ -1,6 +1,6 @@
 # The Brazen Dominion
 
-Status: **design (December 2026). Nothing here is built.** The first country of `docs/mainland-design.md`. The way
+Status: **Brassmouth, the villages and the roads are built (December 2026), with stand-in art; the rest is design.** The first country of `docs/mainland-design.md`. The way
 in from Albra, the press gangs, Notice and what's taken when you're pressed are in `docs/frontlines-design.md`,
 "Plan: getting there from Albra", and aren't repeated here.
 
@@ -148,8 +148,32 @@ back streets, and hammered out on anvils for Ironford. A widow hums it in Fenwic
 3. Ironford and Fenwick, with the deserters' road.
 4. Varrow, the War College and Anneke; then Marchfield.
 
-**Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 55, 56 and 117, one backdrop, five people and four street folk.
-Sheets 55, 56 and 117 are the building kit for all five towns, with sheet 60 added at Fenwick, 61 at Marchfield and 66 at Ironford; Varrow and Ironford need one more sheet of landmarks each.
+**Art for Brassmouth** (`docs/art-prompts.md`, 1o and 2): sheets 117, 118 and 119, one backdrop, five people and four street folk.
+Sheets 117, 118 and 119 are the building kit for all five towns, with sheet 60 added at Fenwick, 61 at Marchfield and 66 at Ironford; Varrow and Ironford need one more sheet of landmarks each.
+
+## As built: Brassmouth and the Brass Road
+
+- **Getting there:** Captain Hask at Gilden's Narrows Office sells the passage (5 days, 3 crowns 10); Captain Skae on
+  the Long Mole takes you home. Halving Notice each time you sail home is the only way it goes down so far.
+- **The town** (`tools/mapgen/brassmouth.js`, `maps/brassmouth.json`, 60 × 47): as the design has it, eleven hulls and all.
+  People and words: `js/explore_dominion.js`, `dialogue/dominion.md`. The Brass Shilling is an inn like any other
+  (`INNS` through `addInn`); every other door is knocked at and only answers.
+- **Customs** stops you once, past the foot of the mole (`tick`). The truth is Notice +1. A lie costs nothing until a fight is won
+  with it standing (+2, `caught`).
+- **The bell** (`ring`): at noon everyone out walking stops for nine seconds and says the Creed. Move more than a step
+  and it's Notice +1, once a day. Four strokes, synthesised.
+- **Sergeant Brandt's tankard:** look in it, or drink it and buy yourself out (15 shillings) or fight him and two men in
+  the tap-room. Losing costs a quarter of your purse.
+- **Notice** (`quests.dominion.notice`, 0–10): the drawing on the wanted board changes at 2, 4 and 7; press gangs get a third man at 4 and a
+  veteran sergeant at 6; patrols have your picture from 3.
+- **The roads** (`roll` / `present`, a region of its own through `ExploreRoad.addRegion`): press gangs (a Gilden house's
+  letter, limp past, pay, fight, run), Prefecture patrols, deserters, and five quiet things. Malachar or Frederick at
+  your side and the gangs salute.
+- **Not yet:** losing to a press gang leaves you in a hedge. It should be **Conscripted**, the Front Lines in this save
+  (`docs/frontlines-design.md`); that's the next step. Liesl's word about the eels is said, and waits for Fenwick.
+- **Music:** `python3 tools/music/dominion.py` (`audio/dominion/brassmouth.mp3`, 101 s), the march and the old song it was.
+- **Art:** all stand-ins, by `tools/make_dominion_placeholders.py` (pieces `dm*`) and the hero figures. Sheet 117 first.
+- **QA:** `node tools/qa/dominion.js [town|villages|road|sea] [phone]`.
 
 ## Still open
 

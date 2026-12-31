@@ -207,7 +207,9 @@
     const p =
       1 - Math.exp(-(ctx.long ? ROAD.long : ROAD.rate) * R.danger * ctx.hours * (ctx.night ? ROAD.night : 1));
     if (Math.random() >= p) return null;
-    const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger];
+    const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger],
+      own = REGIONS[R.region] && !ctx.kid && api && REGIONS[R.region].roll(ctx, friendly, api);
+    if (own) return own;
     if (friendly) {
       // somebody from the Mainland, between one town and the next (js/explore_travellers.js)
       const tr = !ctx.kid && api && window.ExploreTravellers && ExploreTravellers.onRoad(api);
@@ -262,6 +264,7 @@
       where = 'On ' + R.name;
     api.face(null);
     const g = q(api);
+    if (REGIONS[ev.kind]) return REGIONS[ev.kind].present(api, ctx, ev, cb);
     if (ev.kind === 'fight') return fightEvent(api, ctx, ev, cb, R);
     if (ev.kind === 'traveller') return ExploreTravellers.road(api, ev.id, () => cb.done(0));
     if (ev.kind === 'stranger') {
@@ -578,6 +581,7 @@
     const m = String(mapId)
       .replace(/^room:/, '')
       .split('#')[0];
+    if (!INN_OF_MAP[m] && window.ExploreVillages) ExploreVillages.village(m); // (made as you get there)
     return INN_OF_MAP[m] || null;
   }
   const ROLES = ['keeper', 'winks', 'dice', 'smith'];
@@ -599,11 +603,13 @@
   function sprite(n, api) {
     const w = who(n.role, api);
     if (!w) return null;
+    if (!w.P.stand) return (w.P.ph && PH().real(w.P.ph)) || w.P.sprite || null;
     return PH().real(phId(w.inn, w.r)) || 'sprites/folk/' + w.P.stand + '.png';
   }
   function face(n, api) {
     const w = who(n.role, api);
     if (!w) return null;
+    if (!w.P.stand) return (w.P.ph && PH().realFace(w.P.ph)) || w.P.face || null;
     return (
       PH().realFace(phId(w.inn, w.r)) ||
       'portraits/small/' + (/woman/.test(w.P.stand) ? 'peasant_woman' : 'peasant_man') + '.jpg'
@@ -616,7 +622,7 @@
   const inspect = () => false;
   async function prep() {
     const ids = [];
-    for (const inn of Object.keys(INNS)) for (const r of ROLES) ids.push(phId(inn, r));
+    for (const inn of Object.keys(INNS)) if (!INNS[inn].loc) for (const r of ROLES) ids.push(phId(inn, r)); // (Albra's)
     await PH().probe(ids);
   }
   function onMap() {}
@@ -639,18 +645,19 @@
         {
           label: dlg('talk.ask-about-the-road'),
           fn: () => {
-            const near = Object.entries(ROADS).filter(([k]) => k.split('|').includes(w.inn));
+            const at = I.loc || w.inn,
+              near = Object.entries(ROADS).filter(([k]) => k.split('|').includes(at));
             api.dialog(
               t,
               dlg('talk.ride-if-you-can-nothing', {
                 near: near
                   .map(([k, R]) => {
-                    const other = k.split('|').find(x => x !== w.inn);
+                    const other = k.split('|').find(x => x !== at);
                     return (
                       '• ' +
                       cap(R.name) +
                       ', toward ' +
-                      (PLACE_NAME[other] || other) +
+                      (PLACE_NAME[other] || (api.placeName && api.placeName(other)) || other) +
                       ': ' +
                       [
                         '',
@@ -742,6 +749,14 @@
     }
     return false;
   }
+  // the Mainland's villages and towns, as they're reached (js/explore_villages.js, js/explore_dominion.js)
+  function addInn(id, rec) {
+    INNS[id] = rec;
+    INN_OF_MAP[rec.map] = id;
+  }
+  // a country's own happenings on its roads: addRegion('dominion', {roll(ctx, friendly, api), present(…)})
+  const REGIONS = {};
+  const addRegion = (id, r) => (REGIONS[id] = r);
   const PLACE_NAME = {
     wrenford: 'Wrenford',
     hollowmere: 'Hollowmere',
@@ -1299,6 +1314,8 @@
     roll: (ctx, api) => roll(ctx, api ? q(api).met : {}, api),
     present,
     addRoads,
+    addRegion,
+    addInn,
     // the inns
     INNS,
     innOf,

@@ -1,7 +1,7 @@
 // QA: the Mainland's chart and the crossing (maps/world_mainland.json, js/explore_sea.js, `board` in js/explore.js):
 //   node tools/qa/mainland.js [voyage|trial] [phone]   (no part named: both at once)
 //   the data: every town on dry land and joined by road or passage, no two names on top of each other;
-//   the ordinary game: only the Red Wallow can be sailed to, companions and horse see you off and meet you;
+//   the ordinary game: only the Red Wallow and Brassmouth can be sailed to, companions and horse see you off and meet you;
 //   the trial (Test → The Mainland): a road with nights on it, a voyage out and home, every happening at sea and
 //   aloft, a save in mid-voyage.
 // Screenshots (main_*.png) go to QA_OUT/shots.
@@ -121,7 +121,10 @@ if (!part) {
       const open = await ev(() =>
         ['hale', 'brass', 'kold', 'loop3', 'loop6', 'pitboat'].filter(l => A.laneOpen(l))
       );
-      check(open.join() === 'pitboat', 'only the pit-boat sails in the ordinary game: ' + open);
+      check(
+        open.join() === 'brass,pitboat',
+        'the pit-boat and the Brassmouth packet sail in the ordinary game: ' + open
+      );
       await ev(() => {
         Explore._world('look');
         Explore._turn();

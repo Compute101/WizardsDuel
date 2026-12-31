@@ -328,7 +328,7 @@ One more, chalked small at the bottom: "And the red boat, the Xangar's, to the R
 
 {unbuilt}
 
-- ↳ {unbuilt} `only-the-pit-boat` (The rest of the Mainland isn't built yet: only the pit-boat sails for now.)
+- ↳ {unbuilt} `only-the-pit-boat` (Halemouth, Tuskhaven and the Reaver Isles aren't built yet: only the pit-boat and the Brassmouth packet sail for now.)
 - ↳ {either} `varennes-friends-sail-cheaper` "Varenne's friends sail cheaper."
 - ↳ {either} `varennes-ships-charge-their-enemies` "Varenne's ships charge their enemies double. Near enough."
 - ▸ `pit-boat` ⛵ The Red Wallow, by the pit-boat ({fare})

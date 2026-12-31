@@ -96,7 +96,8 @@
     'inn_eynham',
     'inn_lantern',
     'inn_copperhythe',
-    'inn_chepstead'
+    'inn_chepstead',
+    'brassmouth'
   ]);
   const KID_CITY = new Set([
     'cindergate',
@@ -190,7 +191,7 @@
   const kidBarredMap = id => {
     if (!id) return false;
     const m = id.startsWith('room:') ? id.slice(5).split('#')[0] : id;
-    return !KID_MAPS.has(m);
+    return !KID_MAPS.has(m) && !m.startsWith('way:'); // (the Mainland's villages)
   };
   // what a destroyed Echo leaves: quintessence, 'spill' (docs/world-design.md); a strong Echo leaves more
   const SPILL = {
@@ -2767,6 +2768,16 @@
         { ph: 'am_walk_varg_miner', standIn: 'sprites/folk/hm_furs.png', w: 2, h: 1.1 },
         { ph: 'am_walk_varg_carter', standIn: 'sprites/folk/hm_fish.png', w: 1, h: 1.05 }
       ]
+    },
+    // the Brazen Dominion's streets: a good many of them in uniform
+    dominion: {
+      h: 1,
+      people: [
+        { ph: 'dom_walk_conscript', standIn: 'sprites/soldier.png', w: 2 },
+        { ph: 'dom_walk_foundry', standIn: 'sprites/folk/peasant_man_3.png', w: 2 },
+        { ph: 'dom_walk_wife', standIn: 'sprites/folk/peasant_woman_2.png', w: 3 },
+        { ph: 'dom_walk_widow', standIn: 'sprites/folk/peasant_woman_4.png', w: 2 }
+      ]
     }
   };
   const strollCrowd = {}; // folk kind → [{src, w}] once ready (prepStrollFolk)
@@ -3221,6 +3232,7 @@
     cabinet: 'library'
   };
   const ARENA_MAPS = {
+    brassmouth: 'road', // (until backgrounds/brassmouth.jpg)
     xangar_pit: 'arena', // the Xangar pit (the user's painting)
     hollowmere: 'hollowmere',
     gilden: 'gilden', // the user's painting of the Long Quay at dusk
@@ -3249,6 +3261,7 @@
     const id = MAP.id.startsWith('room:') ? MAP.id.slice(5).split('#')[0] : MAP.id;
     if (id === 'wrenford') return darkness() > 0.5 ? 'wren_quad' : 'wren_schools';
     if (id.startsWith('wood:')) return 'forest';
+    if (id.startsWith('way:')) return 'road';
     // a backdrop still standing in (js/placeholders.js) gives way once its own painting is in
     return (window.Placeholders && Placeholders.arena(id)) || ARENA_MAPS[id] || 'ruins';
   }
@@ -4309,7 +4322,11 @@
       });
     for (const o of fronts) {
       if (homes.some(d => d.obj === o)) continue;
-      const shut = window.TownHouses && TownHouses.knock(MAP.id, o);
+      const land = landHere(),
+        shut =
+          (window.TownHouses && TownHouses.knock(MAP.id, o)) ||
+          (land === 'dominion' && window.ExploreDominion && ExploreDominion.knock(MAP.id, o)) ||
+          (land && Villages && Villages.knock(land, MAP.id, o));
       if (shut) {
         doors.push({ x: o.x, y: o.y + 14, obj: o, label: shut.label, shut: shut.text });
         continue;
@@ -5336,6 +5353,10 @@
     },
     elapsed: () => gameMin(), // game minutes since the save began
     // with you now (not waiting at home)
+    land: () => landHere(),
+    day: () => days,
+    crowd: () => strollers.filter(s => !s.home), // who's out walking (js/explore_dominion.js: the noon bell)
+    placeName: id => (locById(id) || {}).name || null,
     withYou: key => allies.some(a => a.key === key),
     // a companion who hasn't joined yet, riding along as a guest (the Vellacourt run, js/explore_gilden.js):
     // a seat like a companion's, from `st` ({hp, guards, magic}, kept by the caller; its kit filled in here)
@@ -7873,6 +7894,17 @@
       ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k), opts) // … and how far the Briar has come into it
       : null;
   });
+  // a village on one of the Mainland's roads, 'way:<stop id>', laid out from its country's kit (tools/mapgen/town.js);
+  // who lives there: js/explore_villages.js
+  const Villages = window.ExploreVillages || null;
+  runtimeMap('way', (id, rects) => Villages && Villages.build(id, rects));
+  // the country you're standing in, on the Mainland (null in Albra)
+  function landHere() {
+    if (!MAP) return null;
+    const V = Villages && Villages.village(MAP.id),
+      l = V ? V.loc : hereLoc();
+    return (l && l.land) || null;
+  }
   const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
   async function getMap(id) {
     const rt = runtimeOf(id);
@@ -8036,6 +8068,8 @@
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
       if (data.interior && roomSpec && roomSpec.outside) await getMap(roomSpec.outside.map).catch(() => {}); // a room plays its town's theme
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
+      if (Villages) await Villages.prep(folkApi, id);
+      if (window.ExploreDominion) await ExploreDominion.prep(folkApi, id);
       if (window.ExplorePit) await ExplorePit.prep(folkApi, id); // the pit-smith's own art, once it's in
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
@@ -8089,6 +8123,7 @@
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
+      if (window.ExploreDominion && !btl) ExploreDominion.onMap(folkApi);
       if (window.ExploreHire && !btl) ExploreHire.onMap(folkApi); // orcs for hire at the Red Wallow
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
@@ -8363,7 +8398,7 @@
         const v = a === u ? b : b === u ? a : null;
         if (!v || roadShut(R)) continue;
         const V = locById(v);
-        if (!V || !visible(V)) continue;
+        if (!V || !visible(V) || (V !== to && !landOpen(V))) continue; // (nor through a town that isn't there yet)
         const d = dist[u] + Math.hypot(V.x - locById(u).x, V.y - locById(u).y);
         if (dist[v] == null || d < dist[v]) {
           dist[v] = d;
@@ -8382,7 +8417,7 @@
       const A = locById(path[i - 1]),
         B = locById(path[i]);
       units += Math.hypot(B.x - A.x, B.y - A.y);
-      if (!inn && B.kind === 'inn' && i < path.length - 1)
+      if (!inn && (B.kind === 'inn' || (B.kind === 'stage' && B.map)) && i < path.length - 1)
         inn = { stop: B, hours: units / speed, path: path.slice(0, i + 1) };
     }
     return { stop: to, hours: units / speed, inn, path };
@@ -8599,6 +8634,7 @@
         const n = Math.max(1, Math.round(j.hours / (horse && !horse.hungry ? 13 : 9)));
         label = (horse ? 'Ride' : 'Set out') + ' (' + (n === 1 ? 'a day' : 'about ' + n + ' days') + ')';
         if (n > 1) text += ' ' + Sea.nights(world, j.path, locById);
+        inn = j.inn; // the first village on the way, to stop and walk about
       } else {
         can = true;
         inn = j.inn;
@@ -8801,6 +8837,10 @@
     const q = folkApi.quest('sea');
     if (horse && L.a === 'gilden@' && !rev) {
       q.horse = horse;
+      horse = null;
+    }
+    if (horse && L.a === 'gilden@' && rev) {
+      q.mhorse = horse; // bought on the Mainland: she stays there, and is waiting when you come back
       horse = null;
     }
     if (!L.party && !rev && L.a === 'gilden@') {
@@ -9035,6 +9075,9 @@
       stop = locById(stop.twin);
       setChart(chartOf(stop));
       ashoreAgain();
+    } else if (lane && !horse && quests.sea && quests.sea.mhorse) {
+      horse = quests.sea.mhorse; // the one you bought over here, where you left her
+      quests.sea.mhorse = null;
     }
     if (lane) msg = Sea.ashore(lane, stop.name);
     if (!stop.map) {
@@ -9055,11 +9098,11 @@
           ? 'sky'
           : 'quay'
         : stop.spawn
-      : stop.kind === 'inn'
+      : stop.kind === 'inn' || stop.kind === 'stage'
         ? from && from.x < stop.x
           ? 'west'
           : 'east'
-        : (from && stop.arrive && stop.arrive[from.id]) || stop.spawn;
+        : (from && stop.arrive && stop.arrive[from.id]) || stop.gate || stop.spawn;
     worldBusy = true;
     fade(true).then(() => {
       worldBusy = false;
@@ -11084,6 +11127,7 @@
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
     if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
     if (window.DurinQuest && !isKid()) window.DurinQuest.tick(folkApi, dt); // the First Delve's roof
+    if (window.ExploreDominion) ExploreDominion.tick(folkApi); // customs, and the noon bell
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -11993,7 +12037,8 @@
     'ruins36',
     'ruins50',
     'ruins51',
-    'briar' // the Briar's stand-ins (tools/make_briar_placeholders.py), until sheet 55
+    'briar', // the Briar's stand-ins (tools/make_briar_placeholders.py), until sheet 55
+    'dominion' // the Brazen Dominion's (tools/make_dominion_placeholders.py), until sheets 117 to 119
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -12093,6 +12138,12 @@
     world = wj;
     charts = [wj, mj];
     if (Road()) Road().addRoads(mj.roads);
+    // every day's stop in a country with a kit is a village to walk about
+    if (Villages) {
+      Villages.use(id => mj.locations.find(l => l.id === id) || null);
+      for (const l of mj.locations)
+        if (l.kind === 'stage' && Villages.has(l.land, rects)) l.map = 'way:' + l.id;
+    }
     fighters = fj;
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
     // the Front Lines' new companions (after wizKeys: they're never yours to walk as)

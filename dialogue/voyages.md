@@ -103,7 +103,21 @@ The captain nods. The chest turns over once and goes.
 `text`
 The sky comes down to about the height of the mast. The captain shouts for a wizard. There isn't one: somebody forgot to hire one, and everybody looks at you.
 
+`text-self`
+The sky comes down to about the height of the mast. The captain shouts for a wizard. Everybody looks round, and then everybody looks at you, and you find you've already put your sandwich down.
+
+- ▸ `try-water` Have a word with the sea
+- ▸ `try-air` Take hold of the wind
 - ▸ `below` Go below and hold on to something
+
+`self-water`
+You lean out over the side and tell the sea to lie down. It's so surprised at being asked that it does. There's a round flat place with the ship in the middle of it, and the storm going on all round the edge like people at a window. The crew give you the good chair.
+
+`self-air`
+You catch the wind by the end and pull. It comes in hand over hand, yards and yards of it, until there's a great roaring heap of it on the deck and not a breath anywhere else. You sit on it till morning. The captain asks if she can keep a bit.
+
+`self-miss`
+You very nearly have it. Then the sea notices which one of you is bigger.
 
 `after-below`
 You hold on to a bunk. The bunk lets go of the wall. It blows you half a morning off your course, and you come up {hurt} HP worse off, with a very good story.
@@ -184,7 +198,17 @@ There's a passenger list of two: you, and someone you haven't seen. Every night 
 `text`
 There's a storm ahead, all the way up. The captain puts her goggles down, looks at it, and puts them up again. "Not without an air wizard," she says. "Round we go."
 
+`text-self`
+There's a storm ahead, all the way up. "Not without an air wizard," says the captain, and puts her goggles up, and then sees you, and puts them down again.
+
+- ▸ `try` Part it down the middle
 - ▸ `round` Go round
+
+`self`
+You go out along the rail and put your hands in the storm and pull it open. It's heavier than it looks. They fly through between two black walls with lightning running up and down them, and the whole crew leaning out to touch it. Nobody says a word till you're out the other side. Then everybody pays the cook, who'd bet on you.
+
+`self-miss`
+It opens about as far as a letterbox. A bird comes out. It shuts.
 
 `after-round`
 You go round. It's a big storm, and it takes half the day. Somebody pays somebody else a penny.
@@ -214,7 +238,7 @@ A gnome with a rope round her middle is sitting on the mooring mast. "Air wizard
 **The Mainland** `hello`
 A trial of the Mainland's map. Every road, ship and airship on it is running, and you've eighty crowns.
 
-None of the towns has been built yet, except the Red Wallow. The others are only places on the map where you can sleep and go on.
+Brassmouth, the Red Wallow and every village in the Brazen Dominion are there to walk about. The other towns aren't built yet: they're only places on the map where you can sleep and go on.
 
 Captain Hask at the Narrows Office and Tibbet Quillaby at the Sky Office will sell you a passage here in Gilden, or you can go from the map.
 

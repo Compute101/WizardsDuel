@@ -79,6 +79,8 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
   | Gilden | Lambert Ferrow | Ferrow's Smithy, by the Ore Gate (`smithy` in `js/gilden_houses.js`) |
   | Eynham, the Last Lantern, Copperhythe, Chepstead | Nat Colliver, Meg Blacklock, Enid Tarn, Rufus Tyre | the forge on the road (`way_smith`, `INNS` in `js/explore_road.js`) |
   | Anvilmoot | Airkead Innal | the Gate Smithy |
+  | Brassmouth | Jutta Eisen | the smithy on Drill Street, by the gate (`INN.smith` in `js/explore_dominion.js`) |
+  | every village on the Mainland | made up from its name | the smithy (`way_smith`, `js/explore_villages.js`) |
   | Elfhome | Kennan Saer | the guild's workshop |
   | Stonedeep | the hold's smith | a button on the world map's panel; the walkable Delve's smith and runesmith too |
   | The Red Wallow | Gruxx'tann | beside the stalls (`xg_smith` in `js/explore_pit.js`) |

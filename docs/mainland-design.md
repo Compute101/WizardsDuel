@@ -337,11 +337,11 @@ Groundwork 1 and 2, and the Narrows half of 3.
   Overcloud, Lowsong and Glasswater. Overmorrow and Mislaid aren't on it (a pencilled "(nothing here)" is).
 - **Opening a town:** give it `map` (and `spawn`) in `TOWNS` and run the tool. Until then it says "Not yet". So for
   now the ordinary game reaches only the Red Wallow, which moved here from Albra's map.
-- **Roads:** a stop a day's walk apart, named by country (the Dominion's posthouses are numbered); a stop is a bed
-  and no map. You sleep at one whenever the next day would wear you out. The two mountain trails have camps. Things
+- **Roads:** a stop a day's walk apart, named by country (the Dominion's posthouses are numbered); a stop is a bed,
+  and a village to walk about once its country has a kit (below). You sleep at one whenever the next day would wear you out. The two mountain trails have camps. Things
   happen about a third as often an hour as on Albra's roads (`ROAD.long`), as a journey can be eighteen days. The
-  March Road over the front is `shut` until an act of the Front Lines is finished. Every country's roads still use
-  Albra's vale for their dangers: "Roads by country" is a box of its own.
+  March Road over the front is `shut` until an act of the Front Lines is finished. A country gives its roads their
+  own happenings with `ExploreRoad.addRegion` (the Dominion has); the rest still use Albra's vale.
 - **Passages** (`js/explore_sea.js`, words in `dialogue/voyages.md`; `board` in `js/explore.js`): a leg a day, a night
   in your berth, and half the days something happens: dolphins, a bottle, a storm, Varg
   reavers to pay or fight on the deck, a traveller; the air has its own. A beaten ship sails on. Sold at the Narrows
@@ -355,6 +355,24 @@ Groundwork 1 and 2, and the Narrows half of 3.
   Tusk, the Front Lines' companions and anyone hired come with you. The pit-boat takes everyone.
 - **Test → 🧭 The Mainland** (`wd-mainland-slot`): the whole chart open, eighty crowns, every road and ship running.
 - Checked by `node tools/qa/mainland.js [voyage|trial] [phone]`.
+
+### As built: the town builder, the villages and a horse
+Groundwork 4 (the user's answers, December 2026: long journeys are by design, "but there should be plenty of villages in
+between just like in Albra").
+- **A country's kit** is an entry in `KITS` in `tools/mapgen/town.js`: its street, square, houses, inn, smithy, trees,
+  crowd, music, greetings and signs. `town(rects, …)` gives a hand-laid town the kit's tools (`tools/mapgen/brassmouth.js`);
+  `village(rects, …)` lays out a whole village from its stop's name (three plans, each also mirrored). `ready` says
+  whether a kit's pieces are in the sheets.
+- **Every day's stop is a village** once its country has a kit: `way:<stop id>`, built when you get there
+  (`runtimeMap`), an inn, a smithy, stables, houses that answer through the door. People are made up from the
+  stop's name (`js/explore_villages.js`, `LANDS`; lines in `dialogue/villages.md`): a landlord, two players, a smith,
+  an ostler and two locals. The Dominion's sixteen are in. A new country needs a kit, a `LANDS` entry and its lines.
+- **On the map** a long journey still sleeps at the stops by itself; **Stop at …** gets off at the first village. You
+  can't go through a town that isn't built.
+- **A Mainland horse:** any ostler sells one (2 crowns 5). She stays there when you sail home and is waiting when you come
+  back; Albra's stays in Gilden (`quests.sea.mhorse` / `horse`).
+- **Calming a storm yourself:** a wizard who knows Water at sea, or Air anywhere, is offered it when nobody was hired:
+  a real cast at the middle ring. Miss it and it's a storm like any other.
 
 ## Questions for the end
 

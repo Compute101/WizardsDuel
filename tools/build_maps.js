@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const rects = {};
 for (const f of fs
   .readdirSync(path.join(ROOT, 'sprites/ruins'))
-  .filter(f => /^(ruins\d*|sector_\w+|briar)\.json$/.test(f))
+  .filter(f => /^(ruins\d*|sector_\w+|briar|dominion)\.json$/.test(f))
   .sort())
   Object.assign(rects, JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/ruins', f), 'utf8')));
 
@@ -34,6 +34,7 @@ const GENERATORS = {
   anvilmoot: require('./mapgen/anvilmoot'),
   xangar_pit: require('./mapgen/xangar_pit'),
   gilden: require('./mapgen/gilden'),
+  brassmouth: require('./mapgen/brassmouth'), // the Mainland: the Brazen Dominion's port
   tusk_mire: require('./mapgen/tusk_mire'),
   tusk_scrub: require('./mapgen/tusk_scrub'),
   tusk_march: require('./mapgen/tusk_march'),

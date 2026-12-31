@@ -1,0 +1,606 @@
+{
+ "id": "brassmouth",
+ "name": "Brassmouth",
+ "cols": 60,
+ "rows": 47,
+ "seed": 1862,
+ "flow": "S",
+ "fx": null,
+ "haze": null,
+ "palette": null,
+ "windowGlow": null,
+ "storm": 0,
+ "ground": [
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWPPPPPPPPPPPWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWPPPPPPPPPPPWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWKKWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWKKWWWWWWKKWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWKKWWWWWWKKWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWKKWWWWWWKKWWWWW",
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPddddKKddddddKKddddd",
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPddddddddddddddddddd",
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPGGGGGGGGGGGGGGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGGGGGGGRRGGGGGGGGGGGGDDDDGGDDDDGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRRRRRRRRRRRRRRRRRRDDDDDDGGDDDDDDDGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRRRRRRRRRRRRRRRRRRDDDDDDDDDDDDDDDGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGdGGRRGGGdGGGGRRGGGDDDDDDDDGGGDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGdGGGRRGGGGGGGGRRGGGDDDDDDDDGGGDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGGGGRRGGGGGGGGRRGGGDDGGGdDDGGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGGGGRRGGGGGGGGRRGGGDDDDDDDDGGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGGGGRRGGGGGGGGRRGGGGGGGGGDDGGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGGGGRRGGGGGGGGRRGGGGGGGGGDDGGGGGGG",
+  "DDDDDDDDDDDDDDDDDDDDDDDGRGGGGGRRGGGGGGGGRRdGGGGGGGGDDGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGRGGGGGRRGGGGGGGGRRGGGGGGGGGDDGGGGGGG",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPdRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRPPPPPPPPPPPPPPGRRGGGGGGGGRdGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRGGGGGRRGGGGGGGGRRGGGGGGGGRGGGGGGGGG",
+  "GDDDDDDDDDDDGRGGGGGGGGGGRGGGGGRRGGGGGGGGRRGGGGGGGGRGGGGGGGGG",
+  "GGGGGGGGGGGGdRGGGGGGdGGGRGGGGGRRGGGGGGGGRRGGGGGGGGRGGGGGGGGG",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGGGGGdGGdRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGGGGGGdGGRGGGGGGGGGdGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGdGGGGGGGGGGGGGRGGGGGGGGGRRGDDDDDDGGRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGDDDDDDGGRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGRGGGGGGGGGRRGGGGGGGGGRGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGdGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGdGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+ ],
+ "objects": [
+  ["dmHull",185.6,915.2,{"lore":"hull"}],
+  ["dmHull",544,915.2,{"lore":"hull"}],
+  ["dmHull",902.4,915.2,{"lore":"hull"}],
+  ["dmHull",1260.8,915.2,{"lore":"hull"}],
+  ["dmHull",185.6,1126.4,{"lore":"hull"}],
+  ["dmHull",544,1126.4,{"lore":"hull"}],
+  ["dmHull",902.4,1126.4,{"lore":"hull"}],
+  ["dmHull",1260.8,1126.4,{"lore":"hull"}],
+  ["dmHull",185.6,1337.6,{"lore":"hull"}],
+  ["dmHull",544,1337.6,{"lore":"hull"}],
+  ["dmHull",902.4,1337.6,{"lore":"hull"}],
+  ["dmTimber",1228.8,1337.6,{"lore":"timber"}],
+  ["dmCrane",1369.6,1190.4,{"lore":"crane"}],
+  ["dmFence",76.8,1446.4,{"lore":"yardFence"}],
+  ["dmFence",243.2,1446.4,{"lore":"yardFence"}],
+  ["dmFence",409.6,1446.4,{"lore":"yardFence"}],
+  ["dmFence",576,1446.4,{"lore":"yardFence"}],
+  ["dmFence",742.4,1446.4,{"lore":"yardFence"}],
+  ["dmFence",908.8,1446.4,{"lore":"yardFence"}],
+  ["dmFence",1075.2,1446.4,{"lore":"yardFence"}],
+  ["dmFence",1241.6,1446.4,{"lore":"yardFence"}],
+  ["dmFence",1408,1446.4,{"lore":"yardFence"}],
+  ["dmSentry",1491.2,876.8,{"lore":"fleet"}],
+  ["dmSentry",1491.2,998.4,{"lore":"fleet"}],
+  ["dmSentry",1491.2,1120,{"lore":"fleet"}],
+  ["dmSentry",1491.2,1241.6,{"lore":"fleet"}],
+  ["dmSentry",1491.2,1363.2,{"lore":"fleet"}],
+  ["dmCrane",320,697.6,{"lore":"crane"}],
+  ["dmCrane",1024,697.6,{"lore":"crane"}],
+  ["dmCrates",576,665.6,{"lore":"crates"}],
+  ["dmCrates",652.8,691.2,{"lore":"crates"}],
+  ["dmCrates",1280,659.2,{"lore":"crates"}],
+  ["shipSide",2457.6,313.6,{"lore":"ship","scale":0.62}],
+  ["dmBanner",1830.4,198.4,{"lore":"banner"}],
+  ["dmBanner",2073.6,198.4,{"lore":"banner"}],
+  ["dmCustoms",1702.4,825.6,{"lore":"customs"}],
+  ["dmBarrier",2041.6,614.4,{"lore":"barrier"}],
+  ["dmSentry",2137.6,640,{"lore":"sentry"}],
+  ["dmTavern",2284.8,825.6,{"lore":"tavern"}],
+  ["bollard",1561.6,601.6],
+  ["bollard",2304,601.6],
+  ["dmCrates",2508.8,672,{"lore":"crates"}],
+  ["ropeCoils",2457.6,723.2],
+  ["bollard",1728,166.4],
+  ["bollard",2150.4,166.4],
+  ["dmPrefecture",2227.2,1468.2,{"lore":"prefecture"}],
+  ["dmRecruit",1728,1468.2,{"lore":"recruit"}],
+  ["dmBellTower",2406.4,1868.8,{"lore":"tower"}],
+  ["dmStatue",2188.8,1817.6,{"lore":"emperor"}],
+  ["dmBoard",2099.2,1644.8,{"lore":"wanted"}],
+  ["dmBanner",2342.4,1625.6,{"lore":"banner"}],
+  ["dmBanner",1638.4,1625.6,{"lore":"banner"}],
+  ["stallCloth",1702.4,1817.6,{"lore":"stall"}],
+  ["stallTools",1702.4,1958.4,{"lore":"stall"}],
+  ["gdWell",1849.6,1958.4,{"lore":"well"}],
+  ["dmBarracks",396.8,1811.2,{"lore":"barracks"}],
+  ["post",166.4,2009.6,{"lore":"drill"}],
+  ["post",281.6,2009.6,{"lore":"drill"}],
+  ["post",396.8,2009.6,{"lore":"drill"}],
+  ["post",512,2009.6,{"lore":"drill"}],
+  ["dmBanner",665.6,1984,{"lore":"banner"}],
+  ["halberdStand",697.6,2112,{"lore":"drill"}],
+  ["dmSmithy",1664,2236.2,{"lore":"smithy"}],
+  ["dmSide1",2201.6,2649.6,{"lore":"stable"}],
+  ["dmSide2",2329.6,2649.6,{"lore":"stable"}],
+  ["cart",2457.6,2700.8],
+  ["sacks",2150.4,2713.6],
+  ["dmGate",1984,2950.4,{"lore":"gate"}],
+  ["dmFence",1638.4,2944,{"lore":"yardFence"}],
+  ["dmFence",2252.8,2944,{"lore":"yardFence"}],
+  ["dmCottage2",2790.4,806.4,{"lore":"cottage"}],
+  ["dmCottage1",3136,857.6,{"lore":"cottage"}],
+  ["dmCottage3",3379.2,761.6,{"lore":"cottage"}],
+  ["dmCottage1",3660.8,902.4,{"lore":"cottage"}],
+  ["dmCottage3",3097.6,1132.8,{"lore":"cottage"}],
+  ["dmCottageBack",2764.8,1190.4,{"lore":"cottage"}],
+  ["dmCottage2",3520,1241.6,{"lore":"cottage"}],
+  ["dmCottageBack",3097.6,1369.6,{"lore":"cottage"}],
+  ["dmNets",2982.4,672,{"lore":"nets"}],
+  ["dmNets",3609.6,665.6,{"lore":"nets"}],
+  ["lobsterPots",3200,678.4,{"lore":"nets"}],
+  ["dmNets",3686.4,1113.6,{"lore":"nets"}],
+  ["fishCrates",2828.8,953.6],
+  ["barrel",3481.6,953.6],
+  ["flowerbush",3238.4,934.4],
+  ["flowerbush",3020.8,1209.6],
+  ["bush",3430.4,1356.8],
+  ["flowerbush",3712,1292.8],
+  ["dmLamp",1881.6,838.4],
+  ["dmLamp",2124.8,985.6],
+  ["dmLamp",2521.6,1465.6],
+  ["dmLamp",1612.8,2041.6],
+  ["dmLamp",2073.6,2060.8],
+  ["dmLamp",1888,2227.2],
+  ["dmLamp",2086.4,2662.4],
+  ["dmLamp",934.4,2240],
+  ["dmLamp",3008,2240],
+  ["dmLamp",3008,1465.6],
+  ["dmHouse3",1094,2236],
+  ["dmHouse4",1227.1,2236],
+  ["dmHouse2",1360,2236],
+  ["dmHouse1",2109.1,2236],
+  ["dmHouse1",2242.5,2236],
+  ["dmHouse2",2375.7,2236],
+  ["dmHouse4",2508.6,2236],
+  ["dmHouse3",2749.1,2236],
+  ["dmHouse1",2882.5,2236],
+  ["dmHouse4",3079.7,2236],
+  ["dmHouse4",3398,2236],
+  ["dmHouse3",3531.2,2236],
+  ["dmHouse3",3664.7,2236],
+  ["dmBack2",1665.1,1044],
+  ["dmBack2",1806.6,1044],
+  ["dmBack1",2198.4,1044],
+  ["dmBack1",2418.1,1044],
+  ["dmBack2",961.1,1684],
+  ["dmBack2",1102.6,1684],
+  ["dmBack2",1244.2,1684],
+  ["dmBack1",1385.7,1684],
+  ["dmBack1",2753.1,1684],
+  ["dmBack1",2894.6,1684],
+  ["dmBack2",3036.2,1684],
+  ["dmBack2",3329.1,1684],
+  ["dmBack2",3470.6,1684],
+  ["dmBack1",3612.2,1684],
+  ["dmBack1",3753.7,1684],
+  ["dmBack2",2155.8,2132],
+  ["dmBack2",65.1,2452],
+  ["dmBack2",206.6,2452],
+  ["dmBack1",348.2,2452],
+  ["dmBack2",489.7,2452],
+  ["dmBack1",631.2,2452],
+  ["dmBack2",772.8,2452],
+  ["dmBack2",971.1,2452],
+  ["dmBack2",1112.6,2452],
+  ["dmBack1",1409.1,2452],
+  ["dmBack1",1550.6,2452],
+  ["dmBack1",1692.2,2452],
+  ["dmBack1",1833.7,2452],
+  ["dmBack2",2753.1,2452],
+  ["dmBack1",2894.6,2452],
+  ["dmBack1",3036.2,2452],
+  ["dmBack2",3177.7,2452],
+  ["dmBack1",3319.2,2452],
+  ["dmBack2",3460.8,2452],
+  ["dmBack1",3602.3,2452],
+  ["dmSide1",946,1786],
+  ["dmSide2",946,1914],
+  ["dmSide1",946,2042],
+  ["dmSide1",946,2170],
+  ["dmSide1",1230,2490],
+  ["dmSide2",1394,2554],
+  ["dmSide2",1394,2682],
+  ["dmSide2",1486,1786],
+  ["dmSide2",1486,1914],
+  ["dmSide1",1486,2042],
+  ["dmSide2",1486,2234],
+  ["dmSide2",1870,1146],
+  ["dmSide1",1870,2170],
+  ["dmSide2",1870,2554],
+  ["dmSide1",1870,2682],
+  ["dmSide1",2098,1146],
+  ["dmSide2",2510,1146],
+  ["dmSide1",2510,1274],
+  ["dmSide2",2738,1786],
+  ["dmSide2",2738,1914],
+  ["dmSide2",2738,2042],
+  ["dmSide2",2738,2554],
+  ["dmSide1",2738,2682],
+  ["dmSide2",3150,1786],
+  ["dmSide1",3150,1914],
+  ["dmSide1",3150,2042],
+  ["dmSide1",3314,1786],
+  ["dmSide1",3314,1914],
+  ["dmSide2",3314,2106],
+  ["crate1",1217.3,2123.6],
+  ["crate1",1375.7,2123.6],
+  ["crate1",2379,2123.6],
+  ["crate1",2744.5,2123.8],
+  ["crate1",3680,2123.8],
+  ["tree",64,2854.4],
+  ["tree",168,2854.4],
+  ["tree",272,2854.4],
+  ["tree",376,2854.4],
+  ["tree",480,2854.4],
+  ["tree",584,2854.4],
+  ["tree",688,2854.4],
+  ["tree",792,2854.4],
+  ["tree",896,2854.4],
+  ["tree",1000,2854.4],
+  ["tree",1104,2854.4],
+  ["tree",1208,2854.4],
+  ["tree",1312,2854.4],
+  ["tree",1416,2854.4],
+  ["tree",1520,2854.4],
+  ["tree",1624,2854.4],
+  ["tree",1728,2854.4],
+  ["tree",2304,2854.4],
+  ["tree",2409.1,2854.4],
+  ["tree",2514.3,2854.4],
+  ["tree",2619.4,2854.4],
+  ["tree",2724.6,2854.4],
+  ["tree",2829.7,2854.4],
+  ["tree",2934.9,2854.4],
+  ["tree",3040,2854.4],
+  ["tree",3145.1,2854.4],
+  ["tree",3250.3,2854.4],
+  ["tree",3355.4,2854.4],
+  ["tree",3460.6,2854.4],
+  ["tree",3565.7,2854.4],
+  ["tree",3670.9,2854.4],
+  ["tree",3776,2854.4],
+  ["bush",2893.9,2737.9],
+  ["bush",162.2,2723.7],
+  ["stump",2829.6,674.9],
+  ["bush",3304,2651.6],
+  ["bush",3704.8,1726.8],
+  ["bush",3594.9,2098],
+  ["stone",3740.8,2030.2],
+  ["stone",1800.9,1347.5],
+  ["bush",2587.6,2789.3],
+  ["stump",1675.2,2587.6],
+  ["bush",3578.8,1817.8]
+ ],
+ "lore": {
+  "inn": [
+   "The Posthouse",
+   "The number is over the door in brass, as high as your arm. Under it, where a sign used to hang, are two empty hooks."
+  ],
+  "smithy": [
+   "The Post Smithy",
+   "Forty horseshoes on forty nails, all the same size. The horses are not all the same size. That’s the horses’ problem."
+  ],
+  "stable": [
+   "The Post Stables",
+   "Horses for hire, for sale and for the war, in that order of how much they get to eat."
+  ],
+  "well": [
+   "The Village Well",
+   "Older than the posthouse, and older than the Creed. Somebody has been oiling the handle."
+  ],
+  "banner": [
+   "A Hammer Banner",
+   "It goes up at dawn and down at dusk. In between, somebody has to make sure it isn’t touching the ground. Today it’s somebody very small, and he’s asleep."
+  ],
+  "board": [
+   "The Notice Board",
+   "BY ORDER: no loitering, no whistling after the bell, no washing hung on a street side. Under it, in pencil, a shopping list."
+  ],
+  "sentry": [
+   "A Sentry Box",
+   "Red and black stripes, freshly painted. There’s nobody in it. There’s a hat in it."
+  ],
+  "barrier": [
+   "The Barrier",
+   "It comes down at the bell. Until then it’s only a very well painted stick."
+  ],
+  "field": [
+   "Cabbages",
+   "In ranks, at arm’s length, dressed by the right. One is out of line and will probably be spoken to."
+  ],
+  "poplars": [
+   "Poplars",
+   "Planted on the same day, cut to the same height. A crow has nested in the ninth."
+  ],
+  "mole": [
+   "The Long Mole",
+   "Half a mile of granite with a line painted down the middle. Arrivals on the left. Departures on the right, when there are any."
+  ],
+  "ship": [
+   "The Fair Copy",
+   "The Gilden packet. The captain keeps her ready to leave, and has never once said why. She doesn’t have to say it so loudly."
+  ],
+  "customs": [
+   "The Customs Shed",
+   "A clock, a counter, a bench. The bench is bolted to the floor, exactly too far from the counter to lean on it."
+  ],
+  "tavern": [
+   "The Brass Shilling",
+   "The sign is one enormous coin. It’s the only big brass thing in the Dominion that isn’t polished. The landlady says it would only encourage people."
+  ],
+  "fleet": [
+   "The Fleet Yard",
+   "You count eleven. They’re warships, or they will be. The war’s inland."
+  ],
+  "hull": [
+   "A Hull on the Slip",
+   "She has a number chalked on her bow and no name yet. The dockers walk round her without looking up, the way you’d walk round a sleeping dog."
+  ],
+  "yardFence": [
+   "Yard Railings",
+   "A sign says DO NOT COUNT THE SHIPS. So now you’ve counted the ships."
+  ],
+  "timber": [
+   "Ship’s Timber",
+   "Oak, a great deal of it. Somewhere there’s a very large field of stumps."
+  ],
+  "crane": [
+   "A Harbour Crane",
+   "Two men walk inside the wheel to turn it. They’re arguing about soup."
+  ],
+  "crates": [
+   "Stamped Crates",
+   "Crossed hammers on every side, so you know which way up they are. That’s all of them."
+  ],
+  "tower": [
+   "The Bell",
+   "At noon it strikes, and everybody stops and says the Creed. The pigeons have learnt to leave at five to."
+  ],
+  "prefecture": [
+   "The Prefecture",
+   "The only polished roof in Brassmouth. Four people polish it. It’s thought to be the best job in town, because of the view."
+  ],
+  "recruit": [
+   "The Recruiting Hall",
+   "SEE THE WORLD, say the posters. There’s a drum on the step, and a tray of biscuits. The biscuits are real."
+  ],
+  "emperor": [
+   "Emperor Aldemar",
+   "Bronze, and about forty. He’d be past ninety now. Somebody comes every night and cleans the pigeons off him, and nobody’s ever seen who."
+  ],
+  "wanted": [
+   "The Wanted Board",
+   "Faces, prices, and a space at the bottom right. The space has been dusted."
+  ],
+  "stall": [
+   "A Market Stall",
+   "Six turnips, arranged to look like nine. There’s a queue. The queue is for the stall that isn’t open yet."
+  ],
+  "barracks": [
+   "The Barracks",
+   "Six hundred beds, made so tight you could bounce a shilling on them. The shillings go missing, so they’ve stopped testing."
+  ],
+  "drill": [
+   "The Drill Yard",
+   "Worn into straight lines by boots. There’s one curved line. It goes behind the shed and stops there, among some pipe ash."
+  ],
+  "gate": [
+   "The Brass Road Gate",
+   "South to Varrow, five days. The road’s so straight that on a clear morning you can see the first posthouse, and, they say, the back of your own head."
+  ],
+  "nets": [
+   "Nets, Drying",
+   "Brown, tarred and mended more often than they’ve been used lately. The mends are beautiful."
+  ],
+  "boat": [
+   "A Small Blue Boat",
+   "Every other boat here has a number. This one has a name under the paint. You can just feel it with a thumb: Liesl."
+  ],
+  "cottage": [
+   "Netmenders’ Row",
+   "Blue, ochre and pink, and not a straight wall among them. They were here first. Twice a year somebody comes from the Prefecture to measure them, and goes away upset."
+  ],
+  "lane": [
+   "A Doorstep",
+   "Scrubbed white. There’s a saucer on it. There’s no cat. The saucer’s always empty by morning."
+  ]
+ },
+ "spawns": {
+  "quay": [
+   1952,
+   256
+  ],
+  "gate": [
+   1984,
+   2854.4
+  ],
+  "square": [
+   1984,
+   2086.4
+  ]
+ },
+ "exits": [
+  {
+   "x": 1894.4,
+   "y": 2944,
+   "w": 179.2,
+   "h": 64,
+   "label": "The Brass Road",
+   "to": "world"
+  }
+ ],
+ "blocks": [
+  {
+   "x": 0,
+   "y": 768,
+   "w": 1446.4,
+   "h": 38.4
+  },
+  {
+   "x": 0,
+   "y": 2905.6,
+   "w": 1881.6,
+   "h": 64
+  },
+  {
+   "x": 2086.4,
+   "y": 2905.6,
+   "w": 1792,
+   "h": 64
+  }
+ ],
+ "glows": [
+  {
+   "x": 1881.6,
+   "y": 748.4,
+   "r": 190
+  },
+  {
+   "x": 2124.8,
+   "y": 895.6,
+   "r": 190
+  },
+  {
+   "x": 2521.6,
+   "y": 1375.6,
+   "r": 190
+  },
+  {
+   "x": 1612.8,
+   "y": 1951.6,
+   "r": 190
+  },
+  {
+   "x": 2073.6,
+   "y": 1970.8000000000002,
+   "r": 190
+  },
+  {
+   "x": 1888,
+   "y": 2137.2,
+   "r": 190
+  },
+  {
+   "x": 2086.4,
+   "y": 2572.4,
+   "r": 190
+  },
+  {
+   "x": 934.4,
+   "y": 2150,
+   "r": 190
+  },
+  {
+   "x": 3008,
+   "y": 2150,
+   "r": 190
+  },
+  {
+   "x": 3008,
+   "y": 1375.6,
+   "r": 190
+  }
+ ],
+ "echoes": [],
+ "walk": [],
+ "npcs": [
+  {
+   "role": "bm_assessor",
+   "x": 1830.4,
+   "y": 876.8
+  },
+  {
+   "role": "bm_captain",
+   "x": 2252.8,
+   "y": 153.6
+  },
+  {
+   "role": "bm_recruiter",
+   "x": 1817.6,
+   "y": 1523.2
+  },
+  {
+   "role": "way_smith",
+   "x": 1561.6,
+   "y": 2272
+  },
+  {
+   "role": "bm_ostler",
+   "x": 2137.6,
+   "y": 2681.6
+  },
+  {
+   "role": "bm_netmender",
+   "x": 3065.6,
+   "y": 723.2
+  },
+  {
+   "role": "bm_docker",
+   "x": 1420.8,
+   "y": 1510.4
+  },
+  {
+   "role": "bm_queue",
+   "x": 1766.4,
+   "y": 1849.6
+  },
+  {
+   "role": "bm_queue",
+   "x": 1817.6,
+   "y": 1830.4,
+   "v": 1
+  },
+  {
+   "role": "bm_queue",
+   "x": 1868.8,
+   "y": 1843.2,
+   "v": 2
+  },
+  {
+   "role": "bm_queue",
+   "x": 1920,
+   "y": 1824,
+   "v": 3
+  },
+  {
+   "role": "bm_guard",
+   "x": 2060.8,
+   "y": 633.6
+  }
+ ],
+ "safe": 1,
+ "wayside": "brassmouth",
+ "stroll": {
+  "n": 14,
+  "folk": "dominion"
+ },
+ "music": "audio/dominion/brassmouth.mp3",
+ "greet": [
+  "Keep left.",
+  "Papers in order?",
+  "One Brass, One Will.",
+  "You’re a day early.",
+  "Nobody stops here twice.",
+  "Lovely weather. It’s allowed.",
+  "Mind the paint.",
+  "Off the boat, are you?",
+  "It’s five to. I’d stand still if I were you.",
+  "Turnips?",
+  "I haven’t counted them either.",
+  "Don’t drink anything he buys you.",
+  "My boy’s at the front. He writes."
+ ]
+}
