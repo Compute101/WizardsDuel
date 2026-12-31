@@ -211,27 +211,40 @@ if (!part) {
       await ev(() => Explore._pick('gimbal'));
       await page.waitForTimeout(300);
       await shot('grukmoot');
-      // a storm, with a wizard hired and without
+      // a storm: you calm it with Water or Air, ward the ship without, or sit it out; landed and missed
       const storms = await ev(async () => {
-        const out = [];
-        const L = ExploreSea.laneById(Explore._worldData(), 'hale'),
-          click = async i => {
-            const bs = [...document.querySelectorAll('.ex-say button:not([disabled])')];
-            if (bs[i]) bs[i].click();
-            await new Promise(r => setTimeout(r, 80));
-          };
-        for (const hire of [0, 1]) {
-          const was = A.purse();
-          let late = null;
-          ExploreSea.present(A, { lane: L }, { kind: 'wizard', who: 'water' }, { done: () => {} });
-          await click(hire ? 0 : 1);
-          ExploreSea.present(A, { lane: L }, { kind: 'storm' }, { done: n => (late = n) });
-          for (let i = 0; i < 30 && late == null; i++) await click(0);
-          out.push([was - A.purse(), late]);
-        }
-        return JSON.stringify(out);
+        const out = [],
+          real = { magic: A.magic, homeElem: A.homeElem, practise: A.practise },
+          cats = ['damage', 'protect', 'dispel'];
+        let cast = '',
+          land = true;
+        A.practise = async o => ((cast = o.cat + ' ' + o.elem), land);
+        const click = async () => {
+          const b = document.querySelector('.ex-say button:not([disabled])');
+          if (b) b.click();
+          await new Promise(r => setTimeout(r, 80));
+        };
+        for (const id of ['hale', 'loop3'])
+          for (const elems of [['water'], ['fire', 'air'], ['fire'], []])
+            for (land of elems.length ? [true, false] : [true]) {
+              A.magic = () => ({ elems, cats: elems.length ? cats : [], rings: 3 });
+              A.homeElem = () => elems[0];
+              cast = '';
+              let late = null;
+              const L = ExploreSea.laneById(Explore._worldData(), id);
+              ExploreSea.present(A, { lane: L }, { kind: 'storm' }, { done: n => (late = n) });
+              for (let i = 0; i < 30 && late == null; i++) await click();
+              out.push((cast || 'nothing') + ' ' + late);
+            }
+        Object.assign(A, real);
+        return out.join(', ');
       });
-      check(storms === '[[0,5],[48,0]]', 'a hired wizard costs 4s and calms the storm: ' + storms);
+      check(
+        storms ===
+          'dispel water 0, dispel water 5, dispel air 0, dispel air 5, protect fire 0, protect fire 5, nothing 5, ' +
+            'protect water 0, protect water 5, dispel air 0, dispel air 5, protect fire 0, protect fire 5, nothing 5',
+        'storms: ' + storms
+      );
       // every happening, said and closed
       const all = await ev(async () => {
         const S = ExploreSea,

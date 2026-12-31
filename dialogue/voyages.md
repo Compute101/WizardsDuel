@@ -101,14 +101,16 @@ The captain nods. The chest turns over once and goes.
 ### storm — Weather
 
 `text`
-The sky comes down to about the height of the mast. The captain shouts for a wizard. There isn't one: somebody forgot to hire one, and everybody looks at you.
+The sky comes down to about the height of the mast. The captain shouts for a wizard, and everybody looks at you. You haven't got as far as storms yet. You say so. It's a long walk back below.
 
 `text-self`
 The sky comes down to about the height of the mast. The captain shouts for a wizard. Everybody looks round, and then everybody looks at you, and you find you've already put your sandwich down.
 
 - ▸ `try-water` Have a word with the sea
 - ▸ `try-air` Take hold of the wind
+- ▸ `try-ward` Put a ward round the ship
 - ▸ `below` Go below and hold on to something
+- ▸ `on` Sail on
 
 `self-water`
 You lean out over the side and tell the sea to lie down. It's so surprised at being asked that it does. There's a round flat place with the ship in the middle of it, and the storm going on all round the edge like people at a window. The crew give you the good chair.
@@ -119,14 +121,14 @@ You catch the wind by the end and pull. It comes in hand over hand, yards and ya
 `self-miss`
 You very nearly have it. Then the sea notices which one of you is bigger.
 
+`ward`
+You stand at the mast and put a ward round the whole ship, bowsprit to rudder. The storm comes down on it like a drunk on a shut door. It leans on it all night. Inside, somebody lights a pipe, and the smoke goes straight up.
+
+`ward-miss`
+The ward gets about as far as the galley. The galley's fine. The rest of the ship has a storm in it.
+
 `after-below`
 You hold on to a bunk. The bunk lets go of the wall. It blows you half a morning off your course, and you come up {hurt} HP worse off, with a very good story.
-
-`calmed-water`
-The sky comes down to about the height of the mast. Your water wizard puts down her sandwich, leans over the side and has a word with the sea. It takes her a minute or two. The waves lie down one after another, like dogs. All round you it's still a storm. She picks up the sandwich.
-
-`calmed-air`
-The sky comes down to about the height of the mast. Your air wizard rolls up his sleeves, takes hold of the wind and ties it in a knot. The sails drop. Behind you the storm goes round and round, looking for the end of it.
 
 ### varg — Red Sails
 
@@ -196,12 +198,13 @@ There's a passenger list of two: you, and someone you haven't seen. Every night 
 ### storm — Lightning
 
 `text`
-There's a storm ahead, all the way up. The captain puts her goggles down, looks at it, and puts them up again. "Not without an air wizard," she says. "Round we go."
+There's a storm ahead, all the way up. The captain puts her goggles down, looks at it, and puts them up again. She looks at you. You shake your head. "Round we go," she says.
 
 `text-self`
-There's a storm ahead, all the way up. "Not without an air wizard," says the captain, and puts her goggles up, and then sees you, and puts them down again.
+There's a storm ahead, all the way up. "Round we go," says the captain, and puts her goggles up, and then remembers you're a wizard, and puts them down again.
 
 - ▸ `try` Part it down the middle
+- ▸ `try-ward` Put a ward round the ship, and go straight through
 - ▸ `round` Go round
 
 `self`
@@ -210,28 +213,14 @@ You go out along the rail and put your hands in the storm and pull it open. It's
 `self-miss`
 It opens about as far as a letterbox. A bird comes out. It shuts.
 
+`ward`
+You put a ward round the whole ship, balloon and all, and she goes straight in. The lightning finds you and runs all over the outside, looking for the way in. The gnomes put their noses up against it from the other side. "Again!" says the cook, when you're through.
+
+`ward-miss`
+The ward goes on nicely, and then slides off the balloon like a hat.
+
 `after-round`
 You go round. It's a big storm, and it takes half the day. Somebody pays somebody else a penny.
-
-`calmed`
-There's a storm ahead, all the way up, and the gnomes are taking bets on it. Your air wizard goes out along the rail, clears her throat and parts it down the middle like a pair of curtains. You fly through on a road of blue sky, with lightning on both sides. The captain says she'd have charged more for the ticket if she'd known.
-
-## wizard — A Wizard for the Weather
-
-*As you leave. If you hire them, they calm any storm on the way.*
-
-`water`
-There's a woman on the quay sitting on her bag, in a very large oilskin. "Water wizard," she says. "I calm storms. You pay me by the day, and most days I eat sandwiches. You'll be glad of me on the other one."
-
-`air`
-There's a man on the quay with his hat tied on. "Air wizard. If it blows up out there, I'll blow it down again. I'm cheaper than drowning. I've had that put on a card."
-
-`sky`
-A gnome with a rope round her middle is sitting on the mooring mast. "Air wizard. Storms, gusts, the odd goose. The captain'll go *round* bad weather if you haven't got one of us, and round's a long way."
-
-- ▸ `hire` Hire them for the weather ({fee})
-- ▸ `without` Go without
-- ▸ `sail-on` Go on
 
 ## trial — Test: the Mainland
 

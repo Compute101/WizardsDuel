@@ -8865,7 +8865,7 @@
       f: 0,
       at: null,
       pend: null,
-      ev: Sea.castOff(folkApi, L) // (a water or air wizard, looking for work)
+      ev: null
     };
     roadPos = tripAt(0);
     openWorld('travel');
