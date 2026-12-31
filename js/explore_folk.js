@@ -414,15 +414,15 @@
     },
     // the hold's runesmith at the forge by the ore market: teaches companions the hide and Earth magic, taken at
     // Anvilmoot (`teaches`, `teachAt`, read by townTalk → api.teachChoices; docs/companion-growth-design.md).
-    // `ph`: Torvi's sprite stands in until the runesmith's own art is at the file js/placeholders.js names.
+    // `ph`: the Delve crew's runesmith, white-haired (`crew`, js/crew_looks.js), stands in until his own art is at
+    // the file js/placeholders.js names.
     am_runesmith: {
       kind: 'local',
       title: 'The Runesmith of Anvilmoot',
       name: 'Airkead Innal',
       ph: true,
+      crew: { trade: 'runesmith', sex: 'm', skin: 'fair', hair: 'white' },
       smith: true,
-      sprite: 'sprites/folk/hm_smith.png',
-      face: 'hm_smith',
       scale: 0.72,
       teaches: [{ kind: 'skin' }, { kind: 'elem', id: 'earth' }],
       teachAt: 'anvilmoot',
@@ -969,7 +969,7 @@
     if (!F)
       return Elf() && Elf().knows(n.role) ? Elf().sprite(n, api) : Year() ? Year().sprite(n, api) : null;
     if (F.look) return F._sprite || null;
-    if (F.ph) return PH().real(n.role) || F.sprite;
+    if (F.ph) return PH().real(n.role) || F._sprite || F.sprite;
     if (F.sprite) return F.sprite;
     if (F.fighter) return (api.fighters[F.fighter] || {}).sprite || null;
     const k = castOf(n.role, api),
@@ -988,6 +988,7 @@
           : null;
     if (F.look) return F._face || null;
     if (F.ph && PH().realFace(n.role)) return PH().realFace(n.role);
+    if (F.crew) return F._face || null;
     const k = F.face || F.fighter || (F.cast ? castOf(n.role, api) : n.role);
     return k ? 'portraits/small/' + k + '.jpg' : null;
   }
@@ -2200,6 +2201,13 @@
       await PH()
         .probe(ids)
         .catch(() => {});
+    for (const id of ids) {
+      const F = FOLK[id];
+      if (!F.crew || F._sprite || PH().real(id)) continue;
+      const p = await CrewLooks.person(F.crew);
+      F._sprite = p.sprite;
+      F._face = p.face;
+    }
   }
   window.ExploreFolk = {
     placeholder,

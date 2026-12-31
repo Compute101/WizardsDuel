@@ -58,6 +58,7 @@ window.CrewLooks = (function () {
   // one key for each figure in each pair of colours
   const looks = {}; // name → 'skin/hair' (asked for every frame)
   function key(d) {
+    if (d.skin && d.hair) return file(d) + '/' + d.skin + '/' + d.hair; // someone whose look is given
     const n = d.name || '';
     if (!looks[n]) {
       const l = lookOf(n);
@@ -121,5 +122,30 @@ window.CrewLooks = (function () {
         .then(b => (b ? URL.createObjectURL(b) : DIR + file(d) + '.png'))
         .catch(() => DIR + file(d) + '.png'));
   }
-  return { has, key, lookOf, figure, url, SKIN, HAIR };
+  // a named dwarf standing in with a trade's figure till their own art is drawn: {trade, sex, skin, hair} →
+  // {sprite, face}, the face cut from the figure for the dialog box (x, y, side as shares of its width)
+  const FACE = {
+    mason_f: [0.29, 0.06, 0.5],
+    miner_m: [0.26, 0.06, 0.52],
+    runesmith_m: [0.24, 0.05, 0.54]
+  };
+  async function person(d) {
+    const sprite = await url(d);
+    try {
+      const f = await figure(d),
+        w = f.width,
+        [x, y, s] = FACE[file(d)] || [0.25, 0.05, 0.52],
+        cv = document.createElement('canvas'),
+        g = cv.getContext('2d');
+      cv.width = cv.height = 256;
+      g.fillStyle = '#1a1622';
+      g.fillRect(0, 0, 256, 256);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(f, x * w, y * w, s * w, s * w, 0, 0, 256, 256);
+      return { sprite, face: cv.toDataURL() };
+    } catch (e) {
+      return { sprite, face: null };
+    }
+  }
+  return { has, key, lookOf, figure, url, person, SKIN, HAIR };
 })();
