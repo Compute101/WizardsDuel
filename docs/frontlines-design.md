@@ -444,5 +444,5 @@ Road 4/8, the Witch-Finders' Road 7/8, the Yard 4/8, the Causeway 5/6, the Bone 
 **And with a physical technique at Veteran and Champion** (the squad's own and the foes', at random): the Spiral Shrine 5/7, the
 Hollin Road 11/13, the Yard 8/20 (the hardest), the Causeway 5/6, the Reckoning 5/5. Nothing retuned.
 
-**After the weapon pairs were tuned:** the Spiral Shrine 6/7, the Hollin Road 10/14, the Yard 7/16, the Causeway 8/13, the
+**After the weapon pairs were tuned:** the Spiral Shrine 6/7, the Hollin Road 10/14, the Yard 7/16, the Causeway 11/19, the
 Reckoning 7/7. Nothing retuned.
