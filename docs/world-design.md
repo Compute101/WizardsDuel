@@ -147,8 +147,8 @@ watershed (north to the Narrows, the Wolf Sea and the inland **Salt Sea?**, sout
 crossed by two passes (the Deepgate on the western one); capitals sit on rivers, harbours and passes,
 and roads follow valleys and coasts; the west is wet and wooded, the north-east dry steppe, the Middle
 Sea coast scrub and olives, the Southlands' desert in the rain shadow of **the Sunwall?** (its Atlas).
-New on it: **Westholm?** (an island west of the home isle, its Ireland), **the Westmarch?** (the
-Mainland's rainy west coast, open), **the Free Ports?** (a peninsula into the Middle Sea, open), three
+New on it: **Westholm?** (an island west of the home isle, its Ireland), **the Westmarch** (the
+Mainland's rainy west coast; `docs/westmarch-design.md`), **the Free Ports?** (a peninsula into the Middle Sea, open), three
 peninsulas (Hierarchy, Free Ports, Wyrmreach), lakes at the Greatspine's feet, and a Nile-like river
 with a delta in the Southlands. Rivers named so far: the Hale? (Stillmark), the Brass? (the
 Dominion), the Holy River? (the Hierarchy), the Mourne? (the Gravemarches).
@@ -168,7 +168,7 @@ Borders wander and neighbours share them.
   lakeshore, a pass or the foot of one, canal locks, an oasis, a border fort, a market crossroads);
   every name with a "?" is a placeholder. Tapping one on the sketch shows why it's there and the days
   to its neighbours. The main roads: Halemouth up the Hale to Lakemere, over **the Deepgate**, down to
-  Lumen and the delta; Hale east to Varrow, the Tuskholds and Dawnport; Varrow over **Highwatch** to
+  Lumen and the delta; Hale east to Varrow, the Tuskholds and Dawnport; Varrow over **Highwatch** (only a dangerous trail) to
   Brassgate, its canal (Lockford) and Sunquay; the Inner Sea's shores to Narrowgate; Lumen west through
   Velumbra to Barrowcourt and Mournmouth; Barrowcourt north through Gimbal to the Westmarch; Wyrmreach
   north over **Ashpass**; and the Southlands' caravan road from Straitwatch, oasis to oasis, to Sunmouth.
@@ -228,6 +228,8 @@ Stillmark, which would burn it. Gilden pays the Varg pirates a yearly sea-toll.
 
 ### The Mainland (south, across the Narrows)
 
+**Being planned as walkable maps, a country at a time:** `docs/mainland-design.md`.
+
 Deep, since a lot is planned to happen there. Like Europe, a different shape. North to south:
 
 | Country | Who | The idea |
@@ -235,14 +237,15 @@ Deep, since a lot is planned to happen there. Like Europe, a different shape. No
 | **Stillmark** (just across the Narrows; capital Hale?; the user's name, December 2026). **Lore:** it was once **Hallowmark**, until the Chapel of the Still Flame rose to rule the region and renamed the land for its faith; the old name survives on older chapel lintels, half chiselled away, and old folk and foreigners still use it) | humans | **magic is illegal** as too dangerous; witch-finders watch the ferries, so your first step onto the Mainland is as a criminal. An **uneasy truce with the Brazen Dominion** to its east: they despise each other, but each is busy with its own ends (see "The Mainland's politics") |
 | **The Brazen Dominion** (east of it; Varrow?) | humans, soldiers, battle-mages | **warlike, ruled by its creed** (the Brazen Creed, "One Brass, One Will", a Prefect at every officer's elbow); **hires and drafts wizards** into its armies; keeps attacking **the Tuskholds**, because they aren't human, and above all because they're orcs (the Front Lines, docs/frontlines-design.md); an uneasy truce with Stillmark; trades mostly within its own borders, and with Albra above all for quintessence. **Frederick the Black and Malachar the Relentless** work for it (the user's call, November 2026); Frederick for his own ends: he uses the Dominion to feed his lust for magical power, and it uses him because he gets results |
 | **The Tuskholds** (the north-east arm, across the Wolf Sea; Grukmoot?) | **orcs who have settled down** | walled towns and family smallholdings (pigs, boars and vegetables more than grain); **skilled craftsmen who mine and smith, and make good steel**: no technological laggards; their own faith (the ancestors and the spiral), and **magic is mystical**, passed on by word of mouth from Spirit-Speaker to apprentice, never taught in a university; their bone and fur is ceremonial, worn over the steel. **Good relations with Wyrmreach**: they don't fight the dragon nation and trade freely with it. They call the Harrow's orcs savages |
-| **Gimbaldry** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch) |
-| **The Greatspine** and **the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. They look like the old Moriquende Mardi's **Mole** dwarves: pale lilac-white skin, pink eyes, black or grey hair, pointed hoods, drab grey or brown for the men and bright for the women (nobles black hoods with a jewelled clasp, their tops stiffened into a tricorn, the king a gold circlet), often a cloth mask over mouth and nose. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing |
-| **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields and guard the roads |
-| **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **drow**: dark elves, purple skin, pale hair | a twilight forest over deep caverns |
-| **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages |
-| **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps) |
-| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds |
-| The southern coast | not decided | free ports, a trade league or pirates? |
+| **Gimbaldry** (western foothills; the skyport Gimbal?) | **gnomes** | **magical airships** that fly all over the world (routes on the sketch); everyday magic, invisibility and no fighting, in high Swiss-like mountains (the user's, December 2026; `docs/gimbaldry-design.md`) |
+| **The Greatspine** and **the Deepholds?** (the great central range; the Deepgate) | **deep dwarves** | live deep under the mountains, **loathe daylight**, come up only to trade. They look like the old Moriquende Mardi's **Mole** dwarves: pale lilac-white skin, pink eyes, black or grey hair, pointed hoods, drab grey or brown for the men and bright for the women (nobles black hoods with a jewelled clasp, their tops stiffened into a tricorn, the king a gold circlet), often a cloth mask over mouth and nose. The mountains south of the Dominion are theirs: hard country, with **traps set round their holds**, so the Dominion, which dislikes them too, doesn't think it worth crossing. Stonefriends, Tappers (underground gnomes), goblins, ratmen and many monsters too (the user's, December 2026; `docs/greatspine-design.md`) |
+| **The Gravemarches?** (south-west; Barrowcourt?) | **necromancer-lords** like Daveron, the dead, tithe-paying peasants | the dead work the fields, guard the roads and serve as soldiers; the living are terrified and dare not rebel; the lords are always feuding (the user's, December 2026; `docs/gravemarches-design.md`) |
+| **Velumbra?** (beside them, by the Middle Sea; Umbral Hollow?) | **night elves**: purple skin, pale hair | a monster-haunted twilight forest over deep caverns; designed in `docs/velumbra-design.md` |
+| **The Lumen Hierarchy?** (the central river plain; holy city Lumen?) | priest-mages, pilgrims | **a theocracy that worships magic**; its priests are mages; at war with the necromancers; a warm, mystical highland country where you meet Mary (the user's, December 2026; `docs/lumen-design.md`) |
+| **The Concord?** (south-east of the range; Brassgate?) | ruling wizards, engineers, clerks | **very orderly; magiscience and industry** (canals that run uphill, rune-mills, lightning lamps); designed in `docs/concord-design.md` |
+| **Wyrmreach?** (the volcanic south-east; the Ember Throne?) | **a dragon king**, **half-dragon lizardmen nobles** like Korvath, human subjects | the nobles all do magic; friends and free trading partners of the Tuskholds; several proud dragons whom the people love, frightened of outsiders, with dangerous cults (the user's, December 2026; `docs/wyrmreach-design.md`) |
+| **The Free Ports** (the channel into the Inner Sea) | a trade league, and pirates: the same people | half of them officially drowned; a trading-house minigame with ships and crews (the user's, December 2026; `docs/freeports-design.md`) |
+| **The Westmarch** (the wet west coast) | nobody much | no cities, very backward, a great many ratmen, and a plague of private weather to cure (the user's, December 2026; `docs/westmarch-design.md`) |
 
 ### The Mainland's politics (the user's, November 2026)
 
@@ -262,7 +265,7 @@ the world a shape and a few quests.
 - **The Greatspine sortie:** carried further by its hubris, the Dominion marches an army south through the deep
   dwarves' Greatspine to seize a foothold in the **Concord**. The deep dwarves' traps and an earthquake-trap send
   most of it into a ravine (the Front Lines' Act III). Later plans: press gangs in the Dominion that conscript you
-  into the campaign, the Tuskholds and Wyrmreach open to you if you went over to the orcs, and witch-finders and a
+  into the campaign, a warmer welcome in the Tuskholds and Wyrmreach if you went over to the orcs (both are open after Finals anyway), and witch-finders and a
   prison-escape minigame in Stillmark after the Wardbreaker (`docs/frontlines-design.md`, "Later").
 - **Albra** sells the Dominion quintessence and is uneasy about it. Many people there are worried by the trade, but
   nobody wants the Dominion as an enemy, in case it invades. More realpolitik.
@@ -294,8 +297,10 @@ Wizards Duel. What carries over, in the user's words:
   **Stonefriends** (grey-skinned, rust and brown cloaks) live in the Greatspine too; the old game's **Machinists**
   (red hair, goggles and masks) are **the gnomes** in this game (Gimbaldry); the **Wyrdtechnicians** (the old
   Technocracy: hoods with caps, spiked helms and crowns, green-and-bronze plate) **work for the Concord**. The
-  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; the user didn't remember them,
-  so they're unplaced.
+  **Inquisition** dwarves wore red cardinal's hats over tan cloaks with teal plate; they were a gag, so they're
+  left out (the user, December 2026; the deep dwarves' inspectors are the White Gloves instead). The Stonefriends are the magical ones:
+  Wyrd 30 in the old game's numbers, as much as an elf, where other dwarves have 0 (the Inquisition 10), and jewels that circle
+  their heads. All of them: `docs/greatspine-design.md`.
 - **Names** (the user was proud of them; ported in `js/names.js`, `Names`): dwarf names are old-tongue words with
   meanings, men's given names metals and alloys, women's gems, surnames stone and smithing words (Iarann Khanvil,
   "iron anvil"); orc names are three words, first'middle'last, from two families: **Gudd** for the Urth and **Axx**
@@ -307,6 +312,7 @@ Wizards Duel. What carries over, in the user's words:
   ascendant: they're the Tuskholders the Front Lines fight. Orc land is big and could hold many regions, and orcs
   live elsewhere too: the **Nekro** in the necromancer lands (the Gravemarches), and small orc countries or regions
   (think Luxembourg or Switzerland). The user doesn't want to give any of them up.
+  Each tribe's looks and nature, read out of the old game's code, are in `docs/tuskholds-design.md`.
 - **Fighting techniques** (Stunning Blow, Cleaving, Felling Blow, Severing Cut, Piercing Lunge, Whirlwind, Flurry,
   Double Attack; weapon quality, armour materials): welcome for fighters, as long as **the wizards stay the point**
   and they never overshadow magic.

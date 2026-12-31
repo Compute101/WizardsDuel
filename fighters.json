@@ -1459,7 +1459,7 @@
     "title": "Pit-Brawler of the Xangar",
     "trait": "brute",
     "sprite": "sprites/arena/xg_brawler.png",
-    "spriteHeight": 1,
+    "spriteHeight": 0.9,
     "col": "#a04030",
     "hp": 36,
     "phys": {
