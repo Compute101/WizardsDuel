@@ -616,7 +616,9 @@
     let h = '';
     primed.forEach(k => {
       const id = Object.keys(ITEMS).find(i => ITEMS[i].elixir && ITEMS[i].fx === k);
-      if (id)
+      if (id && ITEMS[id].coat)
+        h += `<span class="iv-chip poison" title="On your weapon when your next fight starts">🐍 ${ITEMS[id].name} on your weapon: next fight</span>`;
+      else if (id)
         h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ITEMS[id].name}: next fight</span>`;
     });
     const NAMES = { wake: 'Wakefulness', fleet: 'Fleetfoot', shade: 'Shade Elixir' };
@@ -4558,8 +4560,8 @@
   };
   // poisons and their cure (docs/potions-design.md, "Poisons"): only Captain Crake on Gilden's quay sells
   // poisons, no questions asked; antidotes are cheap, from a herbwife, an apothecary or Old Marda. Blade Venom
-  // is drunk like a fight elixir (fx 'venom', js/game.js POISON): your Attacks and Grapples bleed for the
-  // whole of your next fight. The vials go on your belt and are thrown in a fight. An antidote cures a
+  // isn't drunk: it coats your weapon before a fight (`coat`, primed like a fight elixir, fx 'venom', js/game.js
+  // POISON), and your Attacks and Grapples bleed for the whole of your next fight. The vials go on your belt and are thrown in a fight. An antidote cures a
   // poisoned wound (POISONED, below).
   ITEMS.bladeVenom = {
     name: 'Blade Venom',
@@ -4567,9 +4569,10 @@
     css: 'filter:hue-rotate(-50deg) saturate(1.9) brightness(.8)',
     elixir: true,
     poison: true,
+    coat: true,
     when: 'fight',
     fx: 'venom',
-    text: 'Smear it on your knuckles and your staff before a fight: every Attack or Grapple of yours that lands leaves them bleeding (3 a round for 2 rounds). A dispel can strip it.'
+    text: 'Not for drinking. Coat your weapon with it before a fight (the iron-shod foot of your staff, a blade, your knuckle-rings): every Attack or Grapple of yours that lands leaves them bleeding (3 a round for 2 rounds). A dispel can strip it.'
   };
   ITEMS.vialWeak = {
     name: 'Vial of Weakness',
@@ -4916,11 +4919,16 @@
   function drinkElixir(id) {
     const it = ITEMS[id];
     if (it.when === 'fight') {
-      if (primed.includes(it.fx)) return toast(dlg('drinkElixir.you-already-have-in-you', { name: it.name }));
+      if (primed.includes(it.fx))
+        return toast(
+          it.coat
+            ? dlg('poison.already-coated')
+            : dlg('drinkElixir.you-already-have-in-you', { name: it.name })
+        );
       primed.push(it.fx);
       toast(
-        it.fx === 'venom'
-          ? dlg('poison.you-smear-the-venom')
+        it.coat
+          ? dlg('poison.you-coat-your-weapon')
           : dlg('drinkElixir.you-drink-the-it-sits', { name: it.name })
       );
       return true;
@@ -6903,7 +6911,8 @@
       toast(al.name + ' drinks the potion.');
     }
   }
-  // drink the picked-up elixir (yours: companions don't take them); it's only used up if it's drunk
+  // drink the picked-up elixir, or coat your weapon with a venom (yours: companions don't take them); it's
+  // only used up if it's drunk or put on
   function invElixir() {
     const id = itemAt(invSel);
     if (!isElixir(id) || !ITEMS[id].when || !drinkElixir(id)) return;
@@ -6952,7 +6961,7 @@
   }
   const elixirBtn = id =>
     isElixir(id) && ITEMS[id].when
-      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
+      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].coat ? 'Coat your weapon' : ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
       : '';
   // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
   function drinkRemedy(id, al) {

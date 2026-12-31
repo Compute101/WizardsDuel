@@ -371,7 +371,7 @@ your HP (`elixirChips`). Saved as `primed` and `elixirFx`.
 Sold only by the smugglers (and later the Gilden back streets); brewing them needs the licence and a rare herb,
 and a Proctor who finds them on you fines you (an idea).
 
-- **Blade Venom:** coats your weapon for a fight: your Attacks and Grapples leave a bleed (a physical DoT, like
+- **Blade Venom:** coats your weapon for a fight (never drunk): your Attacks and Grapples leave a bleed (a physical DoT, like
   Blood in the Water's: 3 a round for 2 rounds, `dot` with `dmgKind:'physical'`).
 - **Thrown Vial:** a curse thrown as your turn, no minigame: Weakness (their strikes −25% for 3 rounds) or
   Sleep-sap (a chance they lose their next pick). A Cleanse or Dispel clears it, like any curse.
@@ -384,7 +384,7 @@ and a Proctor who finds them on you fines you (an idea).
 
 | Thing | Who sells it | Price | What it does |
 |---|---|---|---|
-| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Drunk like a fight elixir (fx `venom`): for your next fight every Attack or Grapple of yours that lands bleeds 3 a round for 2 rounds (physical). A buff: a dispel strips it |
+| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on your weapon from the satchel (`coat`; primed like a fight elixir, fx `venom`): for your next fight every Attack or Grapple of yours that lands bleeds 3 a round for 2 rounds (physical). A buff: a dispel strips it |
 | Vial of Weakness (`vialWeak`) | Crake (2) | 8s | On a belt; thrown as your turn at a foe in reach (bow range on the battlescape), no minigame: their strikes and blows ×0.75 for 3 rounds |
 | Vial of Sleep-sap (`vialSap`) | Crake (1) | 8s | On a belt, thrown the same way: half the time they nod off and lose their next pick (lasts 2 rounds if it doesn't bite) |
 | Antidote (`antidote`) | Mother Agathe (3, every 2 days), Quarle (3), Old Marda at the Gleaners' Rest (2, every 3 days) | 9d / 1s / 1s | Cures a poisoned wound, yours or a companion's |

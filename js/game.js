@@ -7821,8 +7821,8 @@ function beltDrinkPick(who) {
   if (!canDrink(who) || st.hp >= st.maxHp * BELT.at || Math.random() > BELT.chance) return null;
   return drinkPick(who);
 }
-// Poisons (Explore, docs/potions-design.md "Poisons"). Blade Venom (fx 'venom', drunk before a fight like the
-// fight elixirs, so applyElixirs puts it on you) and a foe with `venom` on its cfg (goblins, some highwaymen and
+// Poisons (Explore, docs/potions-design.md "Poisons"). Blade Venom (fx 'venom', put on your weapon before a fight like the
+// fight elixirs are drunk, so applyElixirs puts it on you) and a foe with `venom` on its cfg (goblins, some highwaymen and
 // Varg on the roads) make every Attack or Grapple that lands bleed: a physical DoT (POISON.bleed). A bleed that
 // lands on a seat carrying `onPoison` tells Explore, which leaves that wound poisoned after the fight (a lasting
 // ailment, cured by an antidote). Thrown vials ride on your belt (`vials`: ['weak', 'sap', …]) and are thrown as
