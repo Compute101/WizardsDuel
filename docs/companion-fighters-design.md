@@ -121,11 +121,11 @@ rogues.
 | **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | big axes, bare hands, forest orcs, Kazt. Better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
 | **Shield Bash** | ×0.75, knocked back a tile and **off balance**, one tile of movement next round; nowhere to go and they're slammed for 4 | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
 | **Cleave** | ×0.85 on each of two foes beside you (one: a plain Attack) | big axes: big orcs, the berserker, the Red Tusk, Ponn |
-| **Twin Shot** | ×0.7 at each of two foes in reach (one: a plain shot) | bows |
+| **Twin Shot** | ×0.5 at each of two foes in reach (one: a plain shot); never two rounds running | bows |
 | **Pinning Shot** | ×0.75, held next round and **off balance**; never two rounds running | bows: archers, hunters, Talons, Iestyn |
 | **Second Rank** | ×0.85 at a foe two tiles away, past a friend; no counter reaches back (beside you: a plain Attack) | spears, halberds, the pit's trident |
-| **Set Spear** | Stand still: the first foe to come up to you is hit ×1.5 before any blow of theirs (`actionPriority`), and can't counter. Nobody comes: a plain Attack on whoever is beside you already | spears, halberds, the pit's trident |
-| **Crushing Blow** | A full blow; a Guard only halves it, and doesn't answer | two-handed hammers |
+| **Set Spear** | Stand still: your Attack for the round, not an extra one: the first foe to come up to you is hit ×2 before anyone else's blow (`actionPriority`), can't counter, and is **off balance**, so your friends' blows that same round land ×1.5. Nobody comes: a plain Attack on whoever is beside you already | spears, halberds, the pit's trident |
+| **Crushing Blow** | ×0.85; a Guard only halves it, and doesn't answer | two-handed hammers |
 | **Stagger** | ×0.85, and their next blow does a quarter | two-handed hammers: deep delver, Thane-Warden |
 | **Steady Aim** | Stood still: one shot in three ignores armour and hits ×1.25; not two rounds running | crossbows: Stillmark's, the deep dwarves' |
 | **Covering Shot** | ×0.75, and the target's own shots and spells do half till the end of next round | crossbows |
@@ -164,10 +164,22 @@ a second a fight). 50% means it's worth nothing. 80–200 fights a run, so ±4�
 | Protect (a turn, no Guard) | 46% | 50–58% |
 | Taunt | 46–52%; **81%** once it bit the same round, arrows too, at ×0.5 | 48–55% |
 
-The weapon pairs' new ones, first numbers (100 fights each, ±5): Set Spear 48% and 54% (hardly used: under one a fight), Crushing
-Blow 56% and 68%, Twin Shot 58% and **95%** (two archers and two soldiers), Covering Shot 48% and 61%, Spellbreaker 55%; Taunt
-47–52%, Protect 46%. **Still to tune:** Twin Shot (lighter arrows), Crushing Blow, how often the AI sets its spears; then the
-Arena and the Front Lines again (`node tools/qa/strength.js`).
+The weapon pairs' new ones, as tuned (80–100 fights each, ±5, on mixed teams). A team with nothing to tell it apart won 52% of 320.
+
+| Technique | First numbers | Now |
+|---|---|---|
+| Set Spear | 48%, 54% | two halberdiers with two archers 49%, with a soldier and an archer 57%; two spears and two hunters 54%; two spears, a taunting warrior and a hunter 62% |
+| Twin Shot | 58%, **95%** | an archer among fighters 61%, two archers and two soldiers 72%, two Talons 42% |
+| Crushing Blow | 56%, 68% | two delvers 60%, with a crossbow 60% |
+| Covering Shot, Spellbreaker, Taunt, Protect | 48% and 61%, 55%, 47–52%, 46% | unchanged |
+
+**Set Spear and teamwork** (the user: "Set spear could be strong with team work. Does your sim use that?"; it didn't). Each
+spear used to decide alone, four times in ten whenever a blade might come. Now `braceWorth` (`js/field_battle.js`, numbers in
+`BRACE`) works out how likely somebody is to come: the blades after them, goaded onto them or a friend beside them, or after a
+friend standing behind the point; not one who already has somebody to fight. Spears on a side make up their minds together. That
+alone changed nothing: once both sides have met nobody walks up, so it comes up about once a fight. So the blow itself had to
+count, and it's a team's blow: whoever runs onto the point is off balance for everyone's blows that round and the next. The trial
+tool takes `with=taunt` (both sides know it) and `br.<number>=` to try `BRACE`'s.
 
 The physical ones, given to every fighter on one side (two soldiers, a halberdier and Malachar, 80 fights each, ±6): Strong
 60%, Blood Up, Resolute, Iron Grip and Rock Steady 59%, Endurance 56%, First Blood 53%, Tough, Grit and Riposte 51%, Strong Soul

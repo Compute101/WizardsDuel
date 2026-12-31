@@ -9140,7 +9140,7 @@ function guardianOf(w) {
 // `techFrom` 1, at Veteran) and the other at Champion; a recruit knows none, whoever's side they're on. You choose
 // which comes first for those who stay with you (`tech` on their entry), foes learn either (techsFrom). The physical
 // techniques (BASICS, below) come on top. Field battles only: they're about where people stand. The numbers come from
-// team trials (tools/qa/tech_trials.js, docs/companion-fighters-design.md). Off balance (`open`: bash, pin, takedown)
+// team trials (tools/qa/tech_trials.js, docs/companion-fighters-design.md). Off balance (`open`: bash, pin, takedown, brace)
 // is what makes holding or pushing someone worth a blow.
 //   An Attack with something else to it (`action.tech`):
 //   bash    knocked back a tile (slammed for `slam` if there's nowhere to go) and off balance
@@ -9156,9 +9156,11 @@ function guardianOf(w) {
 //   takedown is a Grapple that puts them down: held next round, as `pin`
 //   protect (`action.cover`) is a Guard, and the first blow aimed at a friend beside them lands on them, past it (coverOf)
 //   brace   Set Spear: stood still, the first foe to come up to them is hit ×`mult` before anyone's blow (actionPriority;
-//           `action.came`, movesDone); nobody comes, and it's a plain Attack on whoever is beside them already
+//           `action.came`, movesDone); and they're off balance for everyone else's
+//           blows that round and next; nobody comes, and it's a plain Attack on whoever is beside them already
 //   crush   Crushing Blow: a Guard only takes `past` off it, and doesn't answer
-//   twin    Twin Shot: an arrow at each of two foes in reach (`action.also`); only one there, a plain shot
+//   twin    Twin Shot: an arrow at each of two foes in reach (`action.also`), never two rounds running; only one
+//           there, a plain shot
 //   suppress Covering Shot: their shots and spells do `weak` till the end of next round
 //   breaker Spellbreaker: ×`hit` at anyone with magic on them (magicOn)
 //   taunt   (`action.taunt`, carried by a Guard's `act` but not a Guard) blades within `reach` do `weak` to anyone
@@ -9253,21 +9255,22 @@ const TECHS = {
   brace: {
     icon: '🔱',
     name: 'Set Spear',
-    mult: 1.5,
-    text: 'stand still, point out: the first foe to come up to you is hit half as hard again, before any blow of theirs, and can’t counter. If nobody comes, strike whoever is beside you already'
+    mult: 2,
+    open: 1.5,
+    text: 'stand still, point out: the first foe to come up to you takes a double blow before anyone else’s, can’t counter, and is off balance: every blow at them does half as much again till the end of next round. If nobody comes, strike whoever is beside you already'
   },
   crush: {
     icon: '🔨',
     name: 'Crushing Blow',
-    mult: 1,
+    mult: 0.85,
     past: 0.5,
-    text: 'a blow that a Guard only half stops, and can’t answer'
+    text: 'a slightly lighter blow that a Guard only half stops, and can’t answer'
   },
   twin: {
     icon: '🏹',
     name: 'Twin Shot',
-    mult: 0.7,
-    text: 'an arrow at each of two foes in reach, a little lighter than one'
+    mult: 0.5,
+    text: 'an arrow at half strength at each of two foes in reach. Not two rounds running'
   },
   suppress: {
     icon: '🎯',
@@ -11405,6 +11408,7 @@ function executeAction(who, action, cb) {
     if (hit) silenceStaffHit(who, hit);
     if (hit) venomHit(who, hit);
     if (hit) briarRootHit(who, hit);
+    if (hit && action.tech === 'brace') offBalance(who, hit, TECHS.brace.open);
     if (hit && action.tech === 'bash') shieldBash(who, hit);
     if (hit && action.tech === 'stagger')
       techMark(who, hit, { id: 'stagger', type: 'stagger', name: 'Staggered', icon: '🔨' });

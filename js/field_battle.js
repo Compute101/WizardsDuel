@@ -880,7 +880,7 @@
     takedown: 0.35,
     aim: 0.8,
     harry: 0.6,
-    brace: 0.4,
+    brace: 0.85, // when it's worth it (braceWorth)
     crush: 0.6,
     crushGuard: 1, // they Guarded last round
     twin: 0.7,
@@ -892,12 +892,47 @@
   };
   // Steady Aim: not two rounds running
   const canAim = u => u.aimRound !== B.round - 1;
+  const canTwin = u => u.twinRound !== B.round - 1; // nor a Twin Shot
   const coverPick = ally => ({ type: 'el', cat: 'protect', act: 'guard', cover: true, ally, ok: true });
   // Taunt: a turn of its own, or (the Red Tusk's) thrown in with an Attack
   const tauntPick = (u, target) =>
     u.cfg.tauntBlow
       ? { type: 'el', cat: 'damage', act: 'attack', taunt: true, target, ok: true }
       : { type: 'el', cat: 'protect', act: 'guard', taunt: true, ok: true };
+  // Set Spear is only worth it if somebody comes: how likely that is, from who the blades are after. Spears on a side
+  // make up their minds together (one roll a side a round), so a line of them sets as a line
+  function braceWorth(u, canReachOne) {
+    const mates = B.units.filter(f => !f.out && f.team === u.team),
+      blades = bladeFoes(u),
+      next = (p, q) => cheb(p.tx, p.ty, q.tx, q.ty) <= 1,
+      comes = (f, m) => cheb(f.tx, f.ty, m.tx, m.ty) <= moveOf(f) + 1;
+    if (blades.some(f => next(f, u))) return false;
+    let none = 1;
+    for (const f of blades) {
+      // (one with somebody to fight already stays there)
+      if (rooted(f) || !comes(f, u) || mates.some(m => next(f, m))) continue;
+      const by = tauntedBy(f.who),
+        after = by && unitOf(by),
+        d = cheb(f.tx, f.ty, u.tx, u.ty),
+        nearer = mates.filter(m => m !== u && cheb(f.tx, f.ty, m.tx, m.ty) < d).length;
+      let p = nearer ? BRACE.passed : BRACE.nearest;
+      if (after === u) p = BRACE.goaded;
+      else if (after && !after.out && next(after, u)) p = BRACE.beside;
+      // whoever it's after stands behind the point
+      else if (mates.some(m => m !== u && isSoft(m) && next(m, u) && comes(f, m))) p += BRACE.behind;
+      none *= 1 - Math.min(0.95, p);
+    }
+    const roll = (B.braceRoll =
+      B.braceRoll && B.braceRoll.round === B.round ? B.braceRoll : { round: B.round });
+    roll[u.team] = roll[u.team] ?? Math.random();
+    // a plain Attack is a sure thing if there's somebody to reach; if there isn't, waiting costs little
+    return (
+      roll[u.team] < TECH_AI.brace && (1 - none) * TECHS.brace.mult > (canReachOne ? BRACE.sure : BRACE.wait)
+    );
+  }
+  const isSoft = f => !f.cfg.fighter || isRangedFighter(f.cfg);
+  // the chance a blade that could reach a set spear comes onto it
+  const BRACE = { passed: 0.25, nearest: 0.5, goaded: 0.9, beside: 0.6, behind: 0.2, sure: 0.5, wait: 0.2 };
   // Protect and Taunt (TECHS): stand by a friend who's hurt or can't take a blow, or goad a knot of foes
   // off them. Null: they do what they were going to
   function standPick(u, a) {
@@ -1071,21 +1106,24 @@
       if (p < (was && was.act === 'guard' ? TECH_AI.crushGuard : TECH_AI.crush)) a.tech = 'crush';
     }
     if (techs.includes('breaker') && magicOn(tgt.who) && p < TECH_AI.breaker) a.tech = 'breaker';
-    if (techs.includes('brace') && !a.tech) {
-      // blades about to come up to them, and none there yet
-      const coming = foes.some(
-        f =>
-          f.cfg.fighter &&
-          !isRangedFighter(f.cfg) &&
-          !rooted(f) &&
-          cheb(u.tx, u.ty, f.tx, f.ty) <= moveOf(f) + 1
-      );
-      const met = foes.some(f => beside(f, { x: u.tx, y: u.ty }));
-      if (coming && !met && Math.random() < TECH_AI.brace) a.tech = 'brace';
-    }
-    if (techs.includes('twin') && p < TECH_AI.twin) {
+    if (
+      techs.includes('brace') &&
+      !a.tech &&
+      braceWorth(
+        u,
+        tiles.some(t => beside(tgt, t))
+      )
+    )
+      a.tech = 'brace';
+    if (techs.includes('twin') && canTwin(u) && p < TECH_AI.twin) {
+      // two light arrows, if that's more than one good one gets through their armour
+      const does = (f, m) =>
+        Math.min(gs[f.who].hp, Math.max(1, Math.round(physOf(u.who).atk * m) - armourAgainst(f.who, u.who)));
+      const m = TECHS.twin.mult;
       const both = tiles.some(
-        t => canHit(u, a, tgt, t.x, t.y) && foes.some(f => f !== tgt && canHit(u, a, f, t.x, t.y))
+        t =>
+          canHit(u, a, tgt, t.x, t.y) &&
+          foes.some(f => f !== tgt && canHit(u, a, f, t.x, t.y) && does(tgt, m) + does(f, m) > does(tgt, 1))
       );
       if (both) a.tech = 'twin';
     }
@@ -1786,6 +1824,7 @@
         t = a && unitOf(a.target);
       if (!a) continue;
       if (a.tech === 'aim') u.aimRound = B.round;
+      if (a.tech === 'twin') u.twinRound = B.round;
       // a Set Spear: whoever came up to it (the one who stopped on it first), else whoever is beside them already
       if (a.tech === 'brace') {
         const near = B.units.filter(f => !f.out && f.team !== u.team && cheb(u.tx, u.ty, f.tx, f.ty) <= 1);
@@ -3032,7 +3071,7 @@
           cat = TECH_CAT[t] || 'damage';
         s += btn('act:tech:' + t, ico('tech_' + t) + TECHS[t].name, {
           cls: 'fb-cat',
-          dis: catLocked(w, cat) || (t === 'aim' && !canAim(h)),
+          dis: catLocked(w, cat) || (t === 'aim' && !canAim(h)) || (t === 'twin' && !canTwin(h)),
           title: x[0].toUpperCase() + x.slice(1)
         });
       }
@@ -3271,6 +3310,7 @@
         techs: techsOf(u.who)
       }))
     };
+  FB._brace = BRACE;
   FB._techAI = TECH_AI; // how often the AI uses each technique (tools/qa/tech_trials.js)
   FB._speed = s => B && (B.speed = s);
   FB._skip = skipRound;

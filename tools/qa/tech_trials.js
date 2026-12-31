@@ -7,6 +7,7 @@
 //     all          everything each fighter would know at that level, physical ones rolled afresh, against none
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
+//   with=taunt,rank  techniques both sides know (those of them that go with their weapon), so only <technique> differs
 //   set:  numbers to try, as `rank.mult=0.8` (TECHS) or `ai.rank=0.5` (TECH_AI in js/field_battle.js)
 // The page's clock is a virtual one, so a fight takes a second or so whatever its length. Run a few at once.
 const { launch, boot } = require('./serve');
@@ -99,9 +100,13 @@ const n = +nArg || 100,
       for (const s of set) {
         const [path, v] = s.split('='),
           [t, k] = path.split('.');
+        if (path === 'with') continue;
         if (t === 'ai') FieldBattle._techAI[k] = +v;
+        else if (t === 'br')
+          FieldBattle._brace[k] = +v; // braceWorth's
         else TECHS[t][k] = +v;
       }
+      const shared = (set.find(s => s.startsWith('with=')) || 'with=').slice(5).split(',');
       const used = {},
         res = { won: 0, lost: 0, drawn: 0, rounds: 0, picks: 0, stuck: 0, plain: null };
       const start = FieldBattle.start;
@@ -148,13 +153,14 @@ const n = +nArg || 100,
           for (const w of PLAYERS) {
             const c = seatCfg(w),
               all = c.techs || {};
-            c.techs = {};
+            const both = c.fighter ? shared.filter(t => all[t] != null) : [];
+            c.techs = Object.fromEntries(both.map(t => [t, 0]));
             if (!withTech || seatTeam(w) !== knows || !c.fighter || BASICS[tech]) continue;
             c.techs =
               tech === 'all'
                 ? all
                 : Object.fromEntries(
-                    (tech === 'both' ? Object.keys(all) : tech.replace('+', '').split(','))
+                    [...both, ...(tech === 'both' ? Object.keys(all) : tech.replace('+', '').split(','))]
                       .filter(t => all[t] != null || tech[0] === '+')
                       .map(t => [t, 0])
                   );

@@ -582,6 +582,8 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       out.crush = [use('crush'), use('crush', { guard: true }), use(null, { guard: true })];
       out.breaker = [use('breaker'), use('breaker', { buff: true })];
       out.brace = [use('brace'), use('brace', { guard: true })];
+      // whoever runs onto the point is off balance, unless they Guarded
+      out.point = [false, true].map(guard => (use('brace', { guard }), !!effectsOf(gs[a], 'offbalance')[0]));
       out.first = actionPriority({ cat: 'damage', tech: 'brace' }) < actionPriority({ cat: 'damage' });
       out.twin = use('twin', { bow: true });
       out.suppress = use('suppress', { bow: true });
@@ -610,8 +612,8 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     });
     const want = {
       crush: [
-        [20, 0],
-        [10, 0],
+        [17, 0],
+        [9, 0],
         [0, 20]
       ],
       breaker: [
@@ -619,11 +621,12 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         [27, 0]
       ],
       brace: [
-        [30, 0],
+        [40, 0],
         [0, 0]
       ],
       first: true,
-      twin: [14, 0],
+      twin: [10, 0],
+      point: [true, false],
       suppress: [15, 0],
       after: 10,
       either: ['{"bash":2,"protect":3}', '{"bash":3,"protect":2}'],
