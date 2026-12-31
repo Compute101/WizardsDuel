@@ -5,9 +5,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 2,
-      "protect": 1,
-      "taunt": 1
+      "bash": 2
     },
     "sprite": "sprites/soldier.png",
     "col": "#b8c0cc",
@@ -47,9 +45,7 @@
     "fighter": true,
     "trait": "ranged",
     "techs": {
-      "pin": 2,
-      "protect": 1,
-      "taunt": 1
+      "pin": 2
     },
     "sprite": "sprites/archer.png",
     "col": "#7fae5a",
@@ -89,9 +85,7 @@
     "fighter": true,
     "trait": "reach",
     "techs": {
-      "rank": 2,
-      "protect": 1,
-      "taunt": 1
+      "rank": 2
     },
     "explore": true,
     "sprite": "sprites/halberdier.png",
@@ -123,9 +117,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 1,
-      "protect": 1,
-      "taunt": 1
+      "bash": 1
     },
     "sprite": "sprites/knight.png",
     "col": "#d8c890",
@@ -748,9 +740,7 @@
     "desc": "A nomad driven west by the Unweaving, with an axe for the trees and for you. Brute: his Grapple lands in full, guard or no guard.",
     "arena": "forest",
     "techs": {
-      "charge": 2,
-      "protect": 1,
-      "taunt": 1
+      "charge": 2
     }
   },
   "orc_bigun": {
@@ -760,9 +750,7 @@
     "fighter": true,
     "trait": "brute",
     "techs": {
-      "cleave": 2,
-      "protect": 1,
-      "taunt": 1
+      "cleave": 2
     },
     "explore": true,
     "sprite": "sprites/forest/orc_bigun.png",
@@ -792,9 +780,7 @@
     "fighter": true,
     "trait": "brute",
     "techs": {
-      "cleave": 1,
-      "protect": 1,
-      "taunt": 1
+      "cleave": 1
     },
     "explore": true,
     "sprite": "sprites/forest/orc_warboss.png",
@@ -824,9 +810,7 @@
     "mageSight": 0.25,
     "trait": "ranged",
     "techs": {
-      "pin": 1,
-      "protect": 1,
-      "taunt": 1
+      "pin": 1
     },
     "explore": true,
     "sprite": "sprites/forest/elf_talon.png",
@@ -960,9 +944,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 2,
-      "protect": 1,
-      "taunt": 1
+      "bash": 2
     },
     "explore": true,
     "sprite": "sprites/mine/mine_warrior.png",
@@ -1045,9 +1027,7 @@
     "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails.",
     "face": "portraits/small/tusk_militia.jpg",
     "techs": {
-      "rank": 2,
-      "protect": 1,
-      "taunt": 1
+      "rank": 2
     }
   },
   "tusk_guard": {
@@ -1056,9 +1036,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 2,
-      "protect": 1,
-      "taunt": 1
+      "bash": 2
     },
     "explore": true,
     "front": true,
@@ -1093,9 +1071,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 2,
-      "protect": 1,
-      "taunt": 1
+      "bash": 2
     },
     "explore": true,
     "front": true,
@@ -1146,9 +1122,7 @@
     "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails.",
     "face": "portraits/small/tusk_spear.jpg",
     "techs": {
-      "rank": 2,
-      "protect": 1,
-      "taunt": 1
+      "rank": 2
     }
   },
   "tusk_hunter": {
@@ -1157,9 +1131,7 @@
     "fighter": true,
     "trait": "ranged",
     "techs": {
-      "pin": 2,
-      "protect": 1,
-      "taunt": 1
+      "pin": 2
     },
     "explore": true,
     "front": true,
@@ -1206,6 +1178,7 @@
     ],
     "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not.",
     "face": "portraits/small/tusk_boar.jpg",
+    "knack": false,
     "techs": {
       "charge": 2
     }
@@ -1243,9 +1216,7 @@
     ],
     "desc": "A warden of Stillmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt.",
     "techs": {
-      "harry": 2,
-      "protect": 1,
-      "taunt": 1
+      "harry": 2
     }
   },
   "hm_crossbow": {
@@ -1254,9 +1225,7 @@
     "fighter": true,
     "trait": "ranged",
     "techs": {
-      "aim": 2,
-      "protect": 1,
-      "taunt": 1
+      "aim": 2
     },
     "explore": true,
     "front": true,
@@ -1291,9 +1260,7 @@
     "mageSight": 0.3,
     "trait": "shieldwall",
     "techs": {
-      "bash": 1,
-      "protect": 1,
-      "taunt": 1
+      "bash": 1
     },
     "explore": true,
     "front": true,
@@ -1333,9 +1300,7 @@
     "title": "Warden of the Deepholds",
     "trait": "shieldwall",
     "techs": {
-      "bash": 2,
-      "protect": 1,
-      "taunt": 1
+      "bash": 2
     },
     "sprite": "sprites/frontline/deep_warden.png",
     "face": "portraits/small/deep_warden.jpg",
@@ -1375,9 +1340,7 @@
     "title": "Noble of the Deepholds",
     "trait": "shieldwall",
     "techs": {
-      "stagger": 1,
-      "protect": 1,
-      "taunt": 1
+      "stagger": 1
     },
     "sprite": "sprites/frontline/deep_thane.png",
     "face": "portraits/small/deep_thane.jpg",
@@ -1412,9 +1375,7 @@
     "title": "Crossbow of the Deepholds",
     "trait": "ranged",
     "techs": {
-      "aim": 2,
-      "protect": 1,
-      "taunt": 1
+      "aim": 2
     },
     "sprite": "sprites/frontline/deep_bolter.png",
     "face": "portraits/small/deep_bolter.jpg",
@@ -1448,9 +1409,7 @@
     "title": "Delver of the Deepholds",
     "trait": "reach",
     "techs": {
-      "stagger": 2,
-      "protect": 1,
-      "taunt": 1
+      "stagger": 2
     },
     "sprite": "sprites/frontline/deep_delver.png",
     "face": "portraits/small/deep_delver.jpg",
@@ -1507,10 +1466,9 @@
       "I will write your report myself."
     ],
     "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions.",
+    "knack": false,
     "techs": {
-      "harry": 2,
-      "protect": 1,
-      "taunt": 1
+      "harry": 2
     }
   },
   "badger_cub": {
@@ -1609,10 +1567,9 @@
     "title": "Wagon Guard of the Ore Road",
     "fighter": true,
     "trait": "shieldwall",
+    "knack": false,
     "techs": {
-      "bash": 1,
-      "protect": 1,
-      "taunt": 1
+      "bash": 1
     },
     "perk": "line",
     "explore": true,
@@ -1648,9 +1605,9 @@
     "title": "Bodyguard, by the Day",
     "fighter": true,
     "trait": "brute",
+    "knack": false,
     "techs": {
       "cleave": 1,
-      "protect": 1,
       "taunt": 1
     },
     "traitAt": 2,
@@ -1688,10 +1645,9 @@
     "title": "Talon of the Moriquende",
     "fighter": true,
     "trait": "ranged",
+    "knack": false,
     "techs": {
-      "pin": 1,
-      "protect": 1,
-      "taunt": 1
+      "pin": 1
     },
     "perk": "overwatch",
     "mageSight": 0.25,
@@ -1775,9 +1731,7 @@
     "spells": [],
     "face": "portraits/small/xg_brawler.jpg",
     "techs": {
-      "takedown": 2,
-      "protect": 1,
-      "taunt": 1
+      "takedown": 2
     }
   },
   "xg_berserker": {
@@ -1789,9 +1743,7 @@
     "title": "Blood-Berserker of the Xangar",
     "trait": "brute",
     "techs": {
-      "cleave": 2,
-      "protect": 1,
-      "taunt": 1
+      "cleave": 2
     },
     "sprite": "sprites/arena/xg_berserker.png",
     "spriteHeight": 1.05,
@@ -1822,9 +1774,7 @@
     "title": "Net and Trident",
     "trait": "reach",
     "techs": {
-      "rank": 2,
-      "protect": 1,
-      "taunt": 1
+      "rank": 2
     },
     "sprite": "sprites/arena/xg_gladiator.png",
     "spriteHeight": 1.05,
@@ -1854,9 +1804,9 @@
     "name": "HAXX'RIKK'XARR",
     "title": "The Red Tusk, Champion of the Pit",
     "trait": "brute",
+    "knack": false,
     "techs": {
       "cleave": 2,
-      "protect": 1,
       "taunt": 1
     },
     "sprite": "sprites/arena/xg_champion.png",

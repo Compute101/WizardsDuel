@@ -1008,6 +1008,13 @@
   };
   const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
+  // Protect or Taunt, if they're one of the few who picked it up (knackFor in js/game.js): theirs for good, by name
+  const knackOf = al =>
+    al.wizard || typeof knackFor !== 'function'
+      ? ''
+      : al.knack != null
+        ? al.knack
+        : knackFor(bodyKey(al), al.name || al.key);
   function levelUp(al, lv) {
     const was = al.level || 0,
       mxWas = allyMax(al);
@@ -1017,7 +1024,7 @@
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
     // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
     if (!al.wizard && typeof fighterGrowth === 'function')
-      fighterGrowth(bodyKey(al))
+      fighterGrowth(bodyKey(al), knackOf(al))
         .filter(([at]) => at > was && at <= lv)
         .forEach(([, name, text]) => toast(`${al.name}, ${name}: ${text}`));
   }
@@ -3321,6 +3328,7 @@
           hp: x.hp,
           guards: x.guards,
           armourBroken: x.armourBroken,
+          knack: knackOf(x),
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3681,6 +3689,7 @@
         hp: al.hp,
         guards: al.guards,
         armourBroken: al.armourBroken,
+        knack: knackOf(al),
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -7286,7 +7295,7 @@
     // a companion fighter's abilities: what they can do now, and what the next levels bring
     const grows =
       al && !al.wizard && isCompanion(al) && typeof fighterGrowth === 'function'
-        ? fighterGrowth(bodyKey(al))
+        ? fighterGrowth(bodyKey(al), knackOf(al))
         : [];
     if (grows.length) {
       const lv = al.level || 0,

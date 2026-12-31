@@ -2,7 +2,8 @@
 // every seat, one side knowing the technique and the other not. Sides swap every fight, so 50% means it's worth nothing.
 //   node tools/qa/tech_trials.js <technique|all|+<techs,…>> <team> [n=100] [level=2] [set …]
 //     <technique>  only that one on one side, none on the other
-//     all          everything each fighter would know at that level, against none
+//     all          everything each fighter would know at that level (Protect or Taunt for the few who've picked one
+//                  up, knackFor), against none; +protect or +taunt gives that one to everybody on the side
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
 //   set:  numbers to try, as `rank.mult=0.8` (TECHS) or `ai.rank=0.5` (TECH_AI in js/field_battle.js)
@@ -57,6 +58,7 @@ const n = +nArg || 100,
       V.p0 = R.pn();
       V.on = true;
     };
+    V.real = ms => new Promise(r => R.st(r, ms));
     const ch = new MessageChannel();
     const breathe = () => new Promise(r => ((ch.port1.onmessage = r), ch.port2.postMessage(0)));
     // run until `done()`, or `max` virtual ms
@@ -157,7 +159,11 @@ const n = +nArg || 100,
           auto: true,
           onEnd: () => {}
         }).then(x => (up = x));
-        await __v.run(() => up !== null, 60000);
+        // (the map downloads in real time, which the virtual clock would outrun)
+        for (let i = 0; i < 200 && up === null; i++) {
+          await __v.run(() => up !== null, 400);
+          await __v.real(100);
+        }
         if (!up) return null;
         FieldBattle._speed(24);
         let log = [];

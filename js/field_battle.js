@@ -891,7 +891,7 @@
     u.cfg.tauntBlow
       ? { type: 'el', cat: 'damage', act: 'attack', taunt: true, target, ok: true }
       : { type: 'el', cat: 'protect', act: 'guard', taunt: true, ok: true };
-  // the two every trained fighter has: stand by a friend who's hurt or can't take a blow, or goad a knot of foes
+  // the two some of them have picked up (knackFor): stand by a friend who's hurt or can't take a blow, or goad a knot of foes
   // off them. Null: they do what they were going to
   function standPick(u, a) {
     if (B.easy || a.controlled || a.potion || u.cfg.perk === 'line' || isRangedFighter(u.cfg)) return null;

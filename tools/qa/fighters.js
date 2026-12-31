@@ -402,7 +402,8 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
   if (!PART || PART === 'press') {
     await go('hollowmere', 'start');
     for (const [k, base, list] of [
-      ['kazt', null, ['Taunt', 'Protect', 'Shield Bash']],
+      ['kazt', null, ['Shield Bash']],
+      ['guard', 'soldier', ['Taunt', 'Protect']],
       ['red_tusk', 'xg_champion', ['Taunt', 'Cleave']],
       ['spear', 'halberdier', ['Second Rank']],
       ['maul', 'deep_thane', ['Stagger']],
@@ -419,6 +420,8 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
           // Kazt, for this fight, with another fighter's arms
           window._kz = window._kz || JSON.parse(JSON.stringify(FIGHTER_DEFS.kazt));
           Object.assign(FIGHTER_DEFS.kazt, { perk: undefined, tauntBlow: undefined }, FIGHTER_DEFS[b]);
+          // a soldier who has picked up both (nobody really has more than one, knackFor)
+          if (b === 'soldier') FIGHTER_DEFS.kazt.techs = { bash: 2, protect: 1, taunt: 1 };
         }, base);
       const plan = n =>
         page.waitForFunction(
@@ -547,7 +550,40 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       ['halberdier', 2],
       ['archer', 2],
       ['archer', 2]
-    ].map(([key, level]) => ({ key, level }));
+    ].map(([key, level], i) => ({ key, level, knack: ['protect', 'taunt'][i] || '' }));
+    // who has picked up Protect or Taunt (knackFor): about one in four, by chance or for good by name
+    const kn = await page.evaluate(() => {
+      const n = 4000,
+        share = f => {
+          const c = {};
+          for (let i = 0; i < n; i++) {
+            const k = f(i);
+            c[k] = (c[k] || 0) + 1;
+          }
+          return ['protect', 'taunt'].map(t => (c[t] || 0) / n);
+        };
+      return {
+        seeded: share(i => knackFor('soldier', 'c' + i.toString(36))),
+        rolled: share(() => knackFor('soldier')),
+        same: knackFor('soldier', 'Tom') === knackFor('soldier', 'Tom'),
+        none: ['archer', 'tusk_boar', 'kazt', 'ponn', 'iestyn', 'xg_champion', 'prefect'].every(k =>
+          Array.from({ length: 200 }, () => knackFor(k)).every(x => !x)
+        ),
+        recruit: techsAt(exploreFighterCfg({ key: 'soldier', knack: 'taunt' }).techs, 0).length,
+        bare: exploreFighterCfg({ key: 'soldier', level: 2, knack: 'taunt', bare: true }).techs,
+        vet: techsAt(exploreFighterCfg({ key: 'soldier', level: 1, knack: 'taunt' }).techs, 1).join(),
+        clean: !FIGHTER_DEFS.soldier.techs.taunt
+      };
+    });
+    console.log('      ' + JSON.stringify(kn));
+    check(
+      kn.seeded.concat(kn.rolled).every(x => x > 0.09 && x < 0.16),
+      'about one in eight knows each'
+    );
+    check(
+      kn.same && kn.none && !kn.recruit && !kn.bare && kn.vet === 'taunt' && kn.clean,
+      'theirs for good, never a recruit, an archer or someone named'
+    );
     const seen = {},
       floats = [];
     for (const [k, fav] of [['kazt'], ['ponn'], ['iestyn'], ['my_badger', 'fire']]) {
@@ -606,6 +642,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       'soldier Shield Bash',
       'halberdier Second Rank',
       'soldier Protect',
+      'soldier Taunt',
       'ponn Taunt',
       'archer Pinning Shot'
     ].filter(n => !process.argv[3] || n.startsWith(process.argv[3])))

@@ -1129,7 +1129,7 @@
     h += `<div class="fl-sec">Your squad</div><div class="fl-squad">`;
     for (const c of s.squad) {
       const k = Math.max(0, Math.min(1, hpOf(c) / maxOf(c)));
-      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small>${armourLine(c)}</div></div>`;
+      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small>${armourLine(c)}${knackLine(c)}</div></div>`;
     }
     h += `</div>`;
     if (s.fallen.length)
@@ -1159,6 +1159,11 @@
     ui.innerHTML = h;
     ui.addEventListener('click', onCamp);
     api.root().appendChild(ui);
+  }
+  // Protect or Taunt, for a conscript who has picked it up, once they've the experience to use it
+  function knackLine(c) {
+    const t = levelOf(c) >= KNACK_LEVEL && knackFor(c.key, c.id);
+    return t ? `<small title="${esc(TECHS[t].text)}">${TECHS[t].icon} ${TECHS[t].name}</small>` : '';
   }
   // a conscript's armour on their card: what it takes off a blow, or the armourer's button once it's broken
   function armourLine(c) {
@@ -1318,6 +1323,7 @@
         name: c.name,
         hp: hpOf(c),
         armourBroken: c.armourBroken,
+        knack: knackFor(c.key, c.id),
         team: 'A',
         tx: at[0],
         ty: at[1],
@@ -1708,6 +1714,7 @@
       rec.name = c.name;
       rec.base = c.key;
       rec.level = levelOf(c);
+      rec.knack = knackFor(c.key, c.id); // what they'd picked up in the squad comes with them
       s.squad = s.squad.filter(x => x !== c); // out of the squad and into your party
       s.sergeant = c.name;
     }

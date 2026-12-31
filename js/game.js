@@ -8453,6 +8453,8 @@ function exploreFighterCfg(f) {
     delete cfg.techs;
     cfg.phys = { atk: cfg.phys.atk };
   }
+  const knack = f.bare ? '' : f.knack != null ? f.knack : knackFor(f.key); // someone new: chance decides
+  if (knack) cfg.techs = Object.assign({}, cfg.techs, { [knack]: KNACK_LEVEL });
   if (f.armourBroken) cfg.armourBroken = true; // it broke in an earlier fight, and no smith has seen it
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
@@ -8987,7 +8989,8 @@ function guardianOf(w) {
 // ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple (`techs` in fighters.json:
 // technique → the level it's learnt at, SURVIVAL_LEVELS; a recruit knows none, whoever's side they're on). Each
 // fighter has one that goes with their weapon (Elite for most, Veteran for leaders and the named companions, whose
-// last lesson is their own ability's, PERKS), and from Veteran the two anyone can learn, Protect and Taunt.
+// last lesson is their own ability's, PERKS). Protect and Taunt go with no weapon and aren't everyone's: some people
+// have picked one up (knackFor), and Ponn and the Red Tusk always have their own better Taunt.
 // Field battles only: they're about where people stand. The numbers come from team trials
 // (tools/qa/tech_trials.js, docs/companion-fighters-design.md): each alone is worth 48-58% against the same team
 // without it. Off balance (`open`: bash, pin, takedown) is what makes holding or pushing someone worth a blow.
@@ -9094,6 +9097,26 @@ const TECHS = {
     text: 'goad the blades within 3 tiles: this round and next, their blows at anyone but you do a quarter less. Archers and casters don’t rise to it'
   }
 };
+// Protect or Taunt, for the few who've picked one up: KNACK_CHANCE of trained fighters have one or the other (never
+// both) and use it from Veteran. `seed` (someone who stays with you: a conscript's id, a companion's name) always gives
+// the same answer; without one it's rolled. Not archers, who never stand where it would help, nor anyone with
+// `"knack": false` (fighters.json: named characters, whose techniques are set, and the war-boar).
+const KNACKS = ['protect', 'taunt'];
+const KNACK_CHANCE = 0.25;
+const KNACK_LEVEL = 1;
+function knackFor(key, seed) {
+  const d = FIGHTER_DEFS[key];
+  if (!d || !d.techs || d.knack === false || d.trait === 'ranged') return '';
+  let r = Math.random();
+  if (seed != null) {
+    let h = 2166136261;
+    for (const c of 'knack:' + seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    r = ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+  }
+  return r < KNACK_CHANCE ? KNACKS[r < KNACK_CHANCE / 2 ? 0 : 1] : '';
+}
+window.knackFor = knackFor;
 const fighterLevel = w => (gs[w] && seatCfg(w).level) || 0;
 const techsAt = (techs, lv) => Object.keys(techs || {}).filter(t => TECHS[t] && lv >= techs[t]);
 const techsOf = w => (gs[w] ? techsAt(seatCfg(w).techs, fighterLevel(w)) : []);
@@ -9250,12 +9273,13 @@ const PERKS = {
 const perkOf = w => (gs[w] && seatCfg(w).perk) || null;
 const perkAt = (w, k) => PERKS[perkOf(w)][k][Math.min(3, fighterLevel(w))];
 // what a fighter can do at each level, in words, for the satchel and for a level just reached: [level, name, text]
-function fighterGrowth(key) {
+function fighterGrowth(key, knack) {
   const d = FIGHTER_DEFS[key] || {},
+    techs = Object.assign({}, d.techs, knack ? { [knack]: KNACK_LEVEL } : {}),
     P = PERKS[d.perk],
     out = [];
   if (P) P.grows.forEach((t, lv) => t && out.push([lv, P.name, t])); // null: they learn a technique then
-  Object.keys(d.techs || {}).forEach(t => {
+  Object.keys(techs).forEach(t => {
     const x = TECHS[t].text;
     const own =
       t !== 'taunt'
@@ -9265,7 +9289,7 @@ function fighterGrowth(key) {
           : d.tauntReach
             ? ' Theirs carries ' + d.tauntReach + ' tiles.'
             : '';
-    out.push([d.techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
+    out.push([techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
   });
   return out.sort((a, b) => a[0] - b[0]);
 }
