@@ -27,6 +27,40 @@ _send a companion to wait at a home (what's on their belt stays with the party, 
 
 - ✦ `stays-here-and-waits-for` {companion} stays here and waits for you.
 - ✦ `heads-off-to-wait-for` {companion} heads off to wait for you at {homes}.
+- ✦ `goes-home-to-recover` {companion} can’t go on, and leaves for {homes} to recover: {injury}, {days}.
+- ✦ `stays-here-to-recover` {companion} can’t go on, and stays here to recover: {injury}, {days}.
+
+## injury
+
+_how badly someone was hurt, in the middle of a sentence or at the start of one_
+
+`light`
+a light injury
+
+`bad`
+a bad injury
+
+`grave`
+a grave injury
+
+## treat
+
+_healing from your backpack for a companion who's been struck down: as they leave, or at their bedside_
+
+**Your companion** `before-they-go`
+{companion} is ready to be helped home. A bottle of something from your pack would have them back sooner.
+
+**Your companion** `at-their-bedside`
+You set out what you’re carrying. {companion} looks at the bottles with interest.
+
+**Your companion** `drunk`
+{companion} drinks it, pulls a face, and gets a little colour back.
+
+**Your companion** `enough`
+{companion} drinks it, and some colour comes back.
+
+- ▸ `give` {potion}: {days} sooner ({left} left)
+- ▸ `done` That’s all
 
 ## bringAlong
 
@@ -45,6 +79,14 @@ _talking to a companion who's waiting for you: bring them along, swap them for s
 {companion} looks up from the work. "Not yet, {yourName}. I'm not done." ({studyNote}.)
 
 - ▸ `leave-them-to-it` Leave them to it
+
+**Your companion** `still-recovering`
+{said}
+
+({studyNote}.)
+
+- ▸ `give-them-something` Give them something to drink…
+- ▸ `let-them-rest` Let them rest
 
 **Your companion** `has-drilled-now`
 {companion} has drilled {what}: {mastery} now.
@@ -85,11 +127,12 @@ What should {companion} drill? (Drilled spells land more often; Mastered, more s
 
 ## checkStudies
 
-_a toast, once, when someone's lesson is done (after a sleep, on entering a map)_
+_a toast, once, when someone's lesson is done or they've recovered (after a sleep, on entering a map)_
 
 - ✦ `go-and-fetch-them` {companion} {either} {homes}. Go and fetch them.
 - ↳ {either} `has-finished-teaching-at` has finished teaching at
 - ↳ {either} `has-finished-studying-at` has finished studying at
+- ↳ {either} `has-recovered-at` is back on their feet at
 
 ## lessonChoices
 

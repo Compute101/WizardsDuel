@@ -7,7 +7,7 @@ its own** (`docs/frontlines-design.md`, "Companions: two sets"); everyone gather
 to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 
 **Decided (the user, December 2026):**
-- Named companions **never die** (struck down, wounded till a night's sleep); hirelings can.
+- Named companions **never die** (struck down, then they leave to recover at home, up to a month); hirelings can.
 - The party is **you and 2 companions**, plus hirelings on the battlescape (more than three wizards on a side would
   be too strong).
 - **Lead or Trust:** companions have their own AI, but you can take any of them over for the hard fights: the AI
@@ -42,7 +42,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 Two kinds, treated differently:
 - **Companions** (named, story characters: Sylvara, Durin, Wil / Nell, and the Mainland's below). **They never
   die.** A companion who falls in a fight is **struck down**: out of the fight, back on their feet at a quarter HP
-  afterwards, and **Wounded** (can't fight) until you've slept a night. ❓ Suggested: yes, never die; the user's
+  afterwards, and **Wounded** (can't fight) until you've slept a night (since changed: they go home to recover, below). ❓ Suggested: yes, never die; the user's
   Delve rule ("no disaster may ruin a game beyond recovery") points the same way.
 - **Hirelings** (gleaners, conscripts, a lent badger): can die, as now. That's where the losses live.
 
@@ -237,6 +237,47 @@ down keeps theirs.
   and Wounded, the gleaner gone, Sylvara on her feet after sleeping); Durin joining a full party waits; Send home
   and Bring along in Wrenford. Test hooks `Explore._allies()`, `_waiting()`.
 
+### Struck down: home to recover (31 December 2026, the user's rule; replaces Wounded till a night's sleep)
+
+"If companions are downed in combat then they should leave the party to go and recover for a time from their
+injuries. Like training but without levelling."
+
+- A companion struck down (won or lost) leaves for home and is away for as long as the injury takes, **in game time
+  only** (the user: harsher than the first version's 3 days, a bad injury up to a month, but no real-time wait).
+  Rolled as they leave (`INJURIES`, `rollInjury`): light 4–8 days (45%), bad 10–18 (35%), grave 21–30 (20%); about
+  12 days on average.
+- **Potions speed it up** (`treat`): offered as each one leaves, and at their bedside. Days sooner a bottle
+  (`RECOVER.potions`): Lesser draught 1, draught 2, Greater draught 4, Lesser remedy 3, Remedy 5, Greater remedy 8.
+  Together they can halve the time, no more (`RECOVER.least`), so a month is never less than 15 days.
+- They go once the map has been quiet for 2 seconds (`updateFallen`), so a story scene that follows the fight (Kael
+  beaten, Ysbail fallen) still has them in it; until then they're `wounded` and sit any further fight out. Leaving
+  is `sendHome`: to this home if you're at one of theirs, else their own; their belt goes to the backpack.
+- Recovering is a `study` with `heal` on their entry, so the satchel's countdown, the save and the "go and fetch
+  them" toast are the lessons'. Talk to them in bed for a line (`wounded` in `dialogue/party.md`); once mended they
+  come along again at full HP, their guards too. No XP, no lesson.
+- Each return to the Front Lines' camp counts as a week (`CAMP_DAYS`: the clock hardly moves there, and a month
+  would otherwise outlast an act), a new act as a season. A practice bout never sends anyone home.
+- Test: `node tools/qa/recover.js`.
+
+### Hired help: sellswords at the inns (31 December 2026)
+
+The user, on injuries of up to a month: "if you are down for weeks there aren't enough companions … we need more
+companions or hired help". The injuries stay as harsh; there are people to hire instead. `js/explore_hire.js`
+(`ExploreHire`, numbers in `HIRE` / `KINDS` / `INNS` at the top; words in `dialogue/hire.md`; state `quests.hire`).
+
+- **Where:** in the taproom of every inn, once you've graduated: three each at the Wren's Nest, the Drowned Crow and
+  the Salt Purse, two each at the Gleaners' Rest and the four wayside inns. A new lot every 4 game days, worked out
+  from the place and the date, so it's the same however often you walk in, and there are always more.
+- **Who:** bowman (8 shillings a week), swordsman 10, Varg 10, halberdier 12, wandering Talon 12, hammer of the
+  holds 16, knight 25. Half are recruits; the rest Veterans (×1.4) or Elites (×2), no better than the best level among
+  your companions. Four voices (gruff, cheery, sharp, green).
+- **The bargain:** a week in advance. When it's up they ask, once the map is quiet; unpaid, they wait a day and go.
+  Talk to them to pay early or part. The satchel says how long they're paid for.
+- They're hirelings: played by the AI, never level, and **die for good**. They count toward the party of six and the
+  foes' numbers like anyone else.
+- Not for little explorers. Test: `node tools/qa/hire.js [inns|deal]`.
+- More named companions are still to come: the ones planned are an air mage (Fly) and Ponder (Unlock).
+
 ## As built (step 2, December 2026)
 
 - **Walking with you:** every ally (companions and hirelings alike) follows you on the map along your trail
@@ -276,7 +317,7 @@ down keeps theirs.
   `js/explore_party.js`), then **Come with me** (if there's room), **Swap: X for Y** for each companion in your
   party (the one you swap out waits here), or **Wait here for now**. A party full of hirelings says so: let one
   go first.
-- **Waiting mends:** a night's sleep also mends everyone waiting (`mendWounded`).
+- **Waiting mends:** (superseded) a night's sleep used to mend everyone waiting; now they recover by the day, above.
 - **Not yet:** the Narrows split (each side's companions waiting on their side) comes with the Front Lines'
   voyage; the Mainland's camp and safe house become homes then.
 - Tested in the browser: a third companion waiting at the Wren's Nest, swapping there, Sending Sylvara home from
