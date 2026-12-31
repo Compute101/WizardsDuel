@@ -10,6 +10,10 @@
     "phys": {
       "atk": 5
     },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
     "spells": [],
     "taunts": [
       "Hold the line!",
@@ -36,7 +40,12 @@
     "col": "#7fae5a",
     "hp": 20,
     "phys": {
-      "atk": 4
+      "atk": 4,
+      "pierce": 2
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
     },
     "spells": [],
     "taunts": [
@@ -67,6 +76,10 @@
     "phys": {
       "atk": 6
     },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
     "spells": [],
     "taunts": [
       "Mind the blade, wizard.",
@@ -86,6 +99,10 @@
     "hp": 44,
     "phys": {
       "atk": 6
+    },
+    "armour": {
+      "kind": "plate",
+      "quality": "fine"
     },
     "spells": [],
     "taunts": [
@@ -680,6 +697,10 @@
     "phys": {
       "atk": 6
     },
+    "armour": {
+      "kind": "leather",
+      "quality": "shoddy"
+    },
     "spells": [],
     "taunts": [
       "Trees burn good.",
@@ -702,6 +723,10 @@
     "hp": 46,
     "phys": {
       "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "shoddy"
     },
     "spells": [],
     "taunts": [
@@ -726,6 +751,10 @@
     "phys": {
       "atk": 8
     },
+    "armour": {
+      "kind": "halfplate",
+      "quality": "shoddy"
+    },
     "spells": [],
     "taunts": [
       "The drums call! The wood falls!",
@@ -747,7 +776,12 @@
     "col": "#5fae6a",
     "hp": 24,
     "phys": {
-      "atk": 5
+      "atk": 5,
+      "pierce": 2
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
     },
     "spells": [],
     "taunts": [
@@ -870,7 +904,13 @@
     "col": "#b04040",
     "hp": 40,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "pierce": 3,
+      "unwieldy": 0.33
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "fine"
     },
     "spells": [],
     "taunts": [
@@ -920,6 +960,10 @@
     "phys": {
       "atk": 4
     },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
     "spells": [],
     "taunts": [
       "Off our holding!",
@@ -942,6 +986,10 @@
     "hp": 40,
     "phys": {
       "atk": 6
+    },
+    "armour": {
+      "kind": "halfplate",
+      "quality": "fine"
     },
     "spells": [],
     "taunts": [
@@ -966,6 +1014,10 @@
     "phys": {
       "atk": 6
     },
+    "armour": {
+      "kind": "mail",
+      "quality": "fine"
+    },
     "spells": [],
     "taunts": [
       "Back to your brass, conscript.",
@@ -989,6 +1041,10 @@
     "phys": {
       "atk": 5
     },
+    "armour": {
+      "kind": "mail",
+      "quality": "fine"
+    },
     "spells": [],
     "taunts": [
       "Come closer, if you like.",
@@ -1010,7 +1066,12 @@
     "col": "#8a8a4a",
     "hp": 20,
     "phys": {
-      "atk": 4
+      "atk": 4,
+      "pierce": 2
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
     },
     "spells": [],
     "taunts": [
@@ -1058,6 +1119,10 @@
     "phys": {
       "atk": 4
     },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
     "spells": [],
     "gear": {
       "silence": {
@@ -1085,7 +1150,12 @@
     "col": "#a8b0c0",
     "hp": 22,
     "phys": {
-      "atk": 5
+      "atk": 5,
+      "pierce": 3
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
     },
     "spells": [],
     "gear": {
@@ -1113,6 +1183,10 @@
     "hp": 46,
     "phys": {
       "atk": 6
+    },
+    "armour": {
+      "kind": "plate",
+      "quality": "fine"
     },
     "spells": [],
     "gear": {
@@ -1144,7 +1218,13 @@
     "col": "#6a6f80",
     "hp": 40,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "pierce": 3,
+      "unwieldy": 0.33
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "master"
     },
     "gear": {
       "magicResist": 0.25
@@ -1170,7 +1250,13 @@
     "col": "#5a5068",
     "hp": 46,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "pierce": 3,
+      "unwieldy": 0.33
+    },
+    "armour": {
+      "kind": "plate",
+      "quality": "fine"
     },
     "gear": {
       "magicResist": 0.25
@@ -1196,7 +1282,12 @@
     "col": "#5a6070",
     "hp": 24,
     "phys": {
-      "atk": 5
+      "atk": 5,
+      "pierce": 3
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
     },
     "gear": {
       "unravel": 6
@@ -1222,7 +1313,13 @@
     "col": "#706858",
     "hp": 32,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "pierce": 3,
+      "unwieldy": 0.33
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
     },
     "taunts": [
       "Mind the long pick.",
@@ -1246,6 +1343,10 @@
     "hp": 56,
     "phys": {
       "atk": 5
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
     },
     "gear": {
       "silence": {
@@ -1358,7 +1459,7 @@
     "title": "Pit-Brawler of the Xangar",
     "trait": "brute",
     "sprite": "sprites/arena/xg_brawler.png",
-    "spriteHeight": 1,
+    "spriteHeight": 0.9,
     "col": "#a04030",
     "hp": 36,
     "phys": {
@@ -1388,6 +1489,10 @@
     "phys": {
       "atk": 7
     },
+    "armour": {
+      "kind": "leather",
+      "quality": "shoddy"
+    },
     "taunts": [
       "Blood for the pit!",
       "HAHAHA!",
@@ -1412,6 +1517,10 @@
     "phys": {
       "atk": 6
     },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
     "taunts": [
       "Into the net!",
       "Stay still, mage.",
@@ -1435,6 +1544,10 @@
     "hp": 64,
     "phys": {
       "atk": 8
+    },
+    "armour": {
+      "kind": "halfplate",
+      "quality": "common"
     },
     "taunts": [
       "Now THIS is a fight!",

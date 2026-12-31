@@ -5,6 +5,7 @@
 //   const dlg = Dialogue.book('clemency');                         // dialogue/clemency.md
 //   dlg('hesterTalk.hester-ashby-looks-up-from', { partner, him }) // a line, its {partner} and {him} filled in
 //   dlg.list('LINES.sylvara.any')                                  // a list of lines (one is picked)
+//   dlg.under('hanno')                                             // a whole section: { 'bridge.text': …, … }
 // A {word} nobody fills in is left as it is: some lines ({name}) are filled in later by the script itself.
 // The books load before the scripts that read them: index.html calls Dialogue.load([books]) early, then
 // Dialogue.then([scripts]) to run those scripts, in order, once every book is in.
@@ -78,6 +79,14 @@
     dlg.list = id => {
       const v = get(id);
       return v == null ? [missing(name, id)] : Array.isArray(v) ? v.slice() : [v];
+    };
+    // everything in one section, by its id within it (js/explore_travellers.js, whose people are all laid out alike)
+    dlg.under = section => {
+      const all = books[name] || {},
+        out = {};
+      for (const id in all) if (id.startsWith(section + '.')) out[id.slice(section.length + 1)] = all[id];
+      if (!Object.keys(out).length) missing(name, section);
+      return out;
     };
     return dlg;
   }

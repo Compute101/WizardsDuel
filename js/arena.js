@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 const Arena = (() => {
   'use strict';
-  const LEDGER_KEY = 'wd-arena-ledger',
+  const LEDGER_KEY = 'wd-arena-ledger-2',
     SETUP_KEY = 'wd-arena-setup',
     MAX_SEATS = 4,
     MAX_B = 3,

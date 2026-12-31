@@ -28,7 +28,8 @@ async function launch(opts = {}) {
     ...(opts.ctx || {})
   });
   const errs = [],
-    missing = new Set();
+    missing = new Set(),
+    asked = new Set(); // art still to come: the game only asked if it's there (Placeholders.probe, a HEAD request)
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'wd.local')
@@ -37,7 +38,7 @@ async function launch(opts = {}) {
     if (p === '/') p = '/index.html';
     const f = path.join(ROOT, p);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-      missing.add(p);
+      (r.request().method() === 'HEAD' ? asked : missing).add(p);
       return r.fulfill({ status: 404, body: '' });
     }
     r.fulfill({
@@ -51,9 +52,16 @@ async function launch(opts = {}) {
     errs.push({ t: 'pageerror', m: e.message, s: (e.stack || '').split('\n').slice(0, 4).join(' | ') })
   );
   page.on('console', m => {
+    const at = (m.location() || {}).url || '';
+    if (
+      /status of 404/.test(m.text()) &&
+      at.startsWith('http') &&
+      asked.has(decodeURIComponent(new URL(at).pathname))
+    )
+      return;
     if (m.type() === 'error') errs.push({ t: 'console', m: m.text().slice(0, 400) });
   });
-  return { b, ctx, page, errs, missing };
+  return { b, ctx, page, errs, missing, asked };
 }
 async function boot(page) {
   await page.addInitScript(() => {

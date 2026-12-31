@@ -15,6 +15,56 @@
 (function (root) {
   'use strict';
   const LIST = [
+    // ── the travellers from the Mainland, met in Albra (docs/threads-design.md, thread three) ──
+    ...[
+      ['hanno', 'Hanno Reiss, an angler from the Brazen Dominion'],
+      ['dawlish', 'Leopold Dawlish, a wool-buyer from Stillmark'],
+      ['hesba', 'Goody Hesba Tuffet of Mossgate, in the Westmarch'],
+      ['tobit', 'Brother Tobit Cottle, a pilgrim from the Lumen Hierarchy'],
+      [
+        'xiva',
+        "Gunn'kipp'xiva, Factor of Redtusk, in the Tuskholds",
+        'the Spirit-Speaker (sprites/frontline/fl_speaker.png)'
+      ],
+      ['benedetta', 'Benedetta Swale of the Mutual Underwriters, from the Free Ports'],
+      ['pratt', 'Lysander Pratt, a salesman from the Concord'],
+      ['aram', 'Aram Bezik, a cooper from Wyrmreach'],
+      ['crale', 'Mr Crale of the Tithe Office, from the Gravemarches'],
+      ['ilva', 'Ilva Evenlode, a night-elf astronomer from Velumbra'],
+      [
+        'ambassador',
+        "the Ambassador of the Greatspine's sealed sedan chair",
+        'a chair drawn in canvas (DRAW.chair)'
+      ],
+      [
+        'thimblewick',
+        'Mr and Mrs Thimblewick, gnomes from Gimbaldry',
+        'two old dwarf hero figures side by side, small'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id: 'tr_' + id,
+      kind: 'person',
+      what,
+      file: 'sprites/folk/tr_' + id + '.png',
+      face: 'portraits/small/tr_' + id + '.jpg',
+      standIn: standIn || 'painted from the hero figures (`look` in PEOPLE, js/explore_travellers.js)',
+      usedBy: 'PEOPLE.' + id + ' in js/explore_travellers.js'
+    })),
+    // ── the Counting House (docs/freeports-design.md; prompts in docs/art-prompts.md 1y, sheet 110 in section 2) ──
+    ...[
+      ['fp_dorrit', 'Dorrit Pascoe, the clerk'],
+      ['fp_corvo', 'Ma Corvo, keeper of the Muster'],
+      ['fp_tolla', "Tolla Rudd, your first ship's master"],
+      ['fp_beck', 'Beck, your first hand']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: what + ' (the Counting House uses the face only)',
+      file: 'sprites/freeports/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a face from the portrait generator (LOOKS in js/house_art.js, js/portraits.js)',
+      usedBy: 'faceOf in js/house_art.js'
+    })),
     // ── Gilden (docs/gilden-design.md) ──
     // people: real art is a full figure facing the viewer (or right), feet on the bottom edge, transparent
     // background, about 768 px tall, plus a 256×256 face crop
@@ -937,7 +987,7 @@
       standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
       usedBy: 'PEOPLE in js/anvilmoot_houses.js'
     })),
-    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1p) ──
+    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1k3) ──
     ...[
       ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
       ['gd_h_fipps', 'Mrs Fipps, a landlady'],

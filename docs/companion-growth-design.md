@@ -147,7 +147,8 @@ Built on the step 4 odds, but split three ways:
 
 **Decided (December 2026): these aren't common abilities after all.** Each will come with a companion or the late
 game instead, so nothing here is built now:
-- **Fly** is the ability of an **air mage**, a companion still to be introduced.
+- **Fly** is the ability of an **air mage**, a companion still to be introduced (proposed: Tuppence Nettlefold of
+  Gimbaldry, `docs/gimbaldry-design.md`).
 - **Unlock** is **Ponder's** ability, for when he's introduced as a companion.
 - **Summon** belongs to a mage still to be decided.
 - **Teleport** is a late-game ability, put in when the late game is built (still costing spill).

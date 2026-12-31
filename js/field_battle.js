@@ -288,7 +288,11 @@
       else if (u.wizard) cfg = exploreWizardCfg(u) || Object.assign({}, defOf(u.key));
       else
         cfg = exploreFighterCfg(
-          Object.assign({}, u, foe && easyHp !== 1 ? { level: 0, hpMul: (u.hpMul || 1) * easyHp } : {})
+          Object.assign(
+            {},
+            u,
+            foe && easyHp !== 1 ? { level: 0, hpMul: (u.hpMul || 1) * easyHp, bare: true } : {}
+          )
         );
       if (u.hero && u.name) cfg.name = u.name.toUpperCase();
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
@@ -1427,6 +1431,7 @@
         out: u.out,
         hp: gs[u.who].hp,
         guards: guardsLeft(u.who),
+        armourBroken: armourBrokeFor(u.who),
         tag: u.tag,
         level: u.rank
       })),
@@ -1503,6 +1508,7 @@
           out: u.out,
           hp: gs[u.who].hp,
           guards: guardsLeft(u.who),
+          armourBroken: armourBrokeFor(u.who),
           tag: u.tag,
           level: u.rank
         })),

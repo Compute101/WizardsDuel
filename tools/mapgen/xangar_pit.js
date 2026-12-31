@@ -170,7 +170,7 @@ module.exports = function xangarPit(rects) {
     { role: 'xg_bookie', x: 23.2 * T, y: 29.6 * T, scale: 1 },
     { role: 'xg_healer', x: 29.2 * T, y: 33.2 * T, scale: 1.05 },
     { role: 'xg_champion', x: 20 * T, y: 10.6 * T, scale: 1.25 },
-    { role: 'xg_brawler', x: 17.2 * T, y: 13.8 * T, scale: 1.1 },
+    { role: 'xg_brawler', x: 17.2 * T, y: 13.8 * T, scale: 0.98 },
     { role: 'xg_gladiator', x: 23 * T, y: 18.4 * T, scale: 1.1 },
     { role: 'xg_berserker', x: 18.6 * T, y: 26.8 * T, scale: 1.05 },
     { role: 'xg_bloodcaller', x: 7.6 * T, y: 19.4 * T, scale: 1.05 }

@@ -27,6 +27,8 @@ words here is a change to the game: no code to touch.
 | [gilden-houses.md](gilden-houses.md) | Who lives behind Gilden’s doors, their stories, and the blind auction | `js/gilden_houses.js`, `js/blind_auction.js` |
 | [wrenford-houses.md](wrenford-houses.md) | Behind Wrenford's doors: the digs and the goose, the buns, the pub's two dons, the bells, the Proctors' clerk | `js/wrenford_houses.js` |
 | [hollowmere-houses.md](hollowmere-houses.md) | Hollowmere's west bank: the four dead gleaners and their wives, the Book, the song duel, the bed by the wall, the sheet, the charms | `js/hollowmere_houses.js` |
+| [freeports.md](freeports.md) | The Counting House, the Free Ports' trading game: Dorrit's notes, the ships' logs, gulls with a question, mothers' letters, the bell, the end of a season | `js/ship_log.js`, `js/counting_house.js` |
+| [travellers.md](travellers.md) | People from the Mainland met in Albra: the angler, the wool-buyer, Goody Tuffet and the rest, what they say at each stop, and how you can tell where they're from | `js/explore_travellers.js` |
 | [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |
 | [laboratory.md](laboratory.md) | The Laboratory bench: Fizzwick, and brewing | `js/explore_lab.js` |
 | [winks-at-the-pub.md](winks-at-the-pub.md) | Winks at the pub: what’s said over a game | `js/explore_pub.js` |

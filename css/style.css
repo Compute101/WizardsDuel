@@ -4328,6 +4328,37 @@ button:focus:not(:focus-visible) {
 #explore-screen .ex-bag-places span.none {
   opacity: 0.35;
 }
+/* the Visitors' Book (js/explore_travellers.js): a face each, a blank oval for those you've not met */
+#explore-screen .ex-vb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 8px;
+}
+#explore-screen .ex-vb-f {
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 168, 76, 0.5);
+  background: rgba(255, 255, 255, 0.03);
+  color: #a99a7a;
+  overflow: hidden;
+  cursor: pointer;
+}
+#explore-screen .ex-vb-f.on {
+  border-color: #ffe08a;
+  box-shadow: 0 0 8px rgba(255, 224, 138, 0.5);
+}
+#explore-screen .ex-vb-f.none {
+  border-style: dashed;
+  opacity: 0.35;
+  cursor: default;
+}
+#explore-screen .ex-vb-f img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 #explore-screen .ex-bag-books {
   display: flex;
   flex-direction: column;
@@ -7174,4 +7205,9 @@ body.fb-on #puzzle-screen.active {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 15px;
   color: #efe6d0;
+}
+#explore-screen .fl-mend {
+  align-self: flex-start;
+  padding: 3px 8px;
+  font-size: 11px;
 }

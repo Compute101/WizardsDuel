@@ -369,6 +369,40 @@
     const mx = guardMax(a);
     a.guards = left.every(h => h >= mx) ? null : left.slice();
   }
+  // Armour (docs/armour-design.md): a fighter in your party whose armour broke in a fight fights without it till a
+  // smith mends it (`armourBroken` on their party entry). Pennies, by what it is.
+  const MEND_ARMOUR = { leather: 6, mail: 18, brigandine: 30, halfplate: 48, plate: 72 };
+  const armourOfAlly = a => (!a.wizard && (fighters[bodyKey(a)] || {}).armour) || null;
+  const suitOf = a => window.armourInfo && window.armourInfo(armourOfAlly(a));
+  function settleArmour(a, broke) {
+    if (!broke || a.armourBroken || !suitOf(a)) return;
+    a.armourBroken = true;
+    toast(a.name + '’s armour is broken. A smith could mend it.');
+  }
+  // the smith's choices: one for each broken suit in the party
+  function mendChoices() {
+    if (isKid()) return [];
+    return allies
+      .filter(a => a.armourBroken && suitOf(a))
+      .map(a => {
+        const cost = MEND_ARMOUR[armourOfAlly(a).kind];
+        return {
+          label: dlg('mendArmour.mend', {
+            who: a.name,
+            suit: suitOf(a).name.toLowerCase(),
+            price: Money.say(cost)
+          }),
+          disabled: purse < cost,
+          fn: () => {
+            purse -= cost;
+            a.armourBroken = false;
+            renderSpill();
+            save();
+            toast(dlg('mendArmour.done', { who: a.name }));
+          }
+        };
+      });
+  }
   // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal HP
   // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
   // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
@@ -1909,6 +1943,7 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && Year && !isKid()) ch.push(...Year.allyChoices(al, folkApi)); // Wil / Nell's spars
     if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
     if (comp && window.SylvaraQuest && !isKid()) ch.unshift(...SylvaraQuest.allyChoices(al, folkApi));
     if (comp && window.DurinQuest && !isKid()) ch.unshift(...DurinQuest.allyChoices(al, folkApi));
@@ -3261,6 +3296,7 @@
           name: x.name,
           hp: x.hp,
           guards: x.guards,
+          armourBroken: x.armourBroken,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3269,8 +3305,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp, info, allyGuards) =>
-          afterFight(a, won, low, key, fighting, allyHp, allyGuards)
+        onEnd: (won, low, allyHp, info, allyGuards, allyArmour) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour)
       });
     });
   }
@@ -3588,6 +3624,7 @@
       if (!al) return;
       fought.push(al);
       settleGuards(al, u.guards);
+      if (!u.out) settleArmour(al, u.armourBroken);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -3616,6 +3653,7 @@
         name: al.name,
         hp: al.hp,
         guards: al.guards,
+        armourBroken: al.armourBroken,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -3930,7 +3968,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp, allyGuards) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -3950,6 +3988,7 @@
       const al = fighting[i];
       if (!al) return;
       settleGuards(al, (allyGuards || [])[i]);
+      if (hp > 0) settleArmour(al, (allyArmour || [])[i]);
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -5055,7 +5094,12 @@
       renderHp();
       save();
     },
-    mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
+    // a night in camp: your Wounded companions are on their feet again, their armour beaten back into shape
+    mendParty: () => {
+      mendWounded();
+      allies.concat(waiting).forEach(a => (a.armourBroken = false));
+    },
+    mendChoices: () => mendChoices(), // a smith's: broken armour in your party
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
     spillOf: e => spill[e] || 0,
     takeSpillOf: (e, n) => {
@@ -5522,6 +5566,45 @@
       const f = freeTile(Math.floor(x / T), Math.floor(y / T), new Set());
       return { x: (f.tx + 0.5) * T, y: (f.ty + 0.5) * T };
     },
+    // the free ground nearest a point, clear of anybody standing there
+    freeAt: (x, y) => {
+      for (let r = 0; r < 320; r += 14)
+        for (let i = 0, n = Math.max(1, Math.round(r / 5)); i < n; i++) {
+          const px = x + Math.cos((i / n) * 6.283) * r,
+            py = y + Math.sin((i / n) * 6.283) * r;
+          if (!blocked(px, py) && !npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 44))
+            return { x: px, y: py };
+        }
+      return { x, y };
+    },
+    // a spot to stand in a room, picked by `seed`: reachable from the door, clear of it, of people and of
+    // the bed or fire you rest at; `back`: as far from the door as there is
+    floorSpot: (seed, back) => {
+      const d = MAP.spawns.door || MAP.spawns.start,
+        rest = objs.filter(o => o.lore === 'rest' || o.lore === 'dq:teatable'),
+        all = [];
+      for (let y = 0.5; y < ROWS; y += 0.5)
+        for (let x = 0.5; x < COLS; x += 0.5) {
+          const px = x * T,
+            py = y * T,
+            far = Math.hypot(px - d[0], py - d[1]);
+          if (blocked(px, py) || blocked(px - 12, py) || blocked(px + 12, py) || far < 1.6 * T) continue;
+          if (npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 70)) continue;
+          if (rest.some(o => Math.hypot(o.x - px, o.y - py) < 80)) continue;
+          all.push({
+            x: px,
+            y: py,
+            far,
+            k: (Math.imul((x * 2 + 131 * y * 2 + seed) | 0, 2654435761) >>> 0) % 9973
+          });
+        }
+      all.sort((a, b) => (back ? b.far - a.far : a.k - b.k));
+      const x0 = Math.min(...all.map(q => q.x)) + T, // at the back, but not jammed in the corner
+        y0 = Math.min(...all.map(q => q.y)) + T / 2,
+        ok = q => navPath(d[0], d[1], q.x, q.y);
+      const p = (back && all.find(q => q.x >= x0 && q.y >= y0 && ok(q))) || all.find(ok);
+      return p ? { x: p.x, y: p.y } : { x: d[0], y: d[1] - T };
+    },
     // where a piece stands on this map: the one matching `test` (a kind or lore regex) nearest (nx, ny)
     findObj: (test, nx, ny) => {
       let best = null,
@@ -5580,6 +5663,8 @@
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
   // in (the University's healers see to that); nothing is lost on a defeat
+  // nobody wears mail to a fist fight
+  const forFists = (foes, fists) => (fists ? foes.map(f => Object.assign({ bare: true }, f)) : foes);
   function spar({ foes, text, onWin, onLose, fists, allies: al }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
@@ -5599,7 +5684,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: maxHp(key),
         allies: al || [],
         text,
@@ -5703,7 +5788,8 @@
     return { src: null, at };
   }
   function storyField(o) {
-    const { foes, allies: al = [], text, fists, title } = o;
+    const { allies: al = [], text, fists, title } = o,
+      foes = forFists(o.foes, fists);
     const me = tileOf(wiz.x, wiz.y),
       hero = fieldHero(me.tx, me.ty);
     if (fists) hero.fists = true;
@@ -5786,7 +5872,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: hpOf(key),
         allies: al || [],
         text,
@@ -5928,6 +6014,7 @@
           // a practice bout: everyone in at full strength, guards too, and nothing carries out
           delete u.hp;
           delete u.guards;
+          delete u.armourBroken;
         }
         units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
       });
@@ -6059,7 +6146,7 @@
     fightAway({
       map: BATTLE_MAPS[o.arena],
       wizKey: key,
-      foes: o.foes,
+      foes: forFists(o.foes, o.fists),
       allies: o.allies || [],
       hp: hpOf(key),
       fists: o.fists || tired(),
@@ -6224,6 +6311,7 @@
         L = MAP.lore[o.lore],
         fresh = !booksRead.includes(id);
       if (fresh) booksRead.push(id);
+      if (window.ExploreTravellers) ExploreTravellers.readBook(id, folkApi); // the Geography shelf gives a country's people away
       showDialog(
         L[0],
         L[1] +
@@ -6563,7 +6651,7 @@
       1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
-    if (!n.asleep) {
+    if (!n.asleep && !n.lift) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
       ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
@@ -6571,7 +6659,7 @@
     }
     ctx.save();
     const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
-    ctx.translate(n.x, n.y - bob);
+    ctx.translate(n.x, n.y - bob - (n.lift || 0)); // lift: up on a roof (Ilva Evenlode)
     if (n.fade != null) ctx.globalAlpha = n.fade;
     if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go
     if (n.moving) ctx.rotate(Math.sin(n.walk) * 0.025);
@@ -6683,6 +6771,7 @@
     const f = Math.max(0, Math.min(1, hp / mx));
     return `<span class="ex-bag-bar"><i style="width:${Math.round(f * 100)}%;background:${f > 0.5 ? '#5cc85c' : f > 0.25 ? '#e0b040' : '#e05050'}"></i></span><small>${Math.round(hp)} / ${mx}</small>`;
   }
+  let bagVisitor = null; // whose face is tapped in the Visitors' Book
   function renderBag() {
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
@@ -6723,6 +6812,13 @@
           : quest
             ? ''
             : '<div class="ex-bag-empty">Nothing promised.</div>');
+      // the Visitors' Book: people from the Mainland you've run into (js/explore_travellers.js)
+      if (window.ExploreTravellers)
+        h += ExploreTravellers.book(
+          folkApi,
+          bagVisitor,
+          () => bagOpen && bagTab === 'journal' && renderBag()
+        );
       const places = Object.keys(MAP_NAMES);
       h +=
         `<div class="ex-bag-sec">Places · ${places.filter(p => visited.has(p)).length} / ${places.length}</div><div class="ex-bag-places">` +
@@ -7036,6 +7132,11 @@
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
+      const suit = suitOf(al);
+      if (suit)
+        chips += al.armourBroken
+          ? `<span class="iv-chip warn">${suit.name} broken: take it to a smith</span>`
+          : `<span class="iv-chip" title="Off every blow. Magic and a Grapple ignore it">${suit.name} −${suit.soak}</span>`;
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],
@@ -7188,7 +7289,7 @@
     return h;
   }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
+    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor]');
     if (!t) return;
     if (t.dataset.who != null) {
       const w = +t.dataset.who;
@@ -7228,6 +7329,8 @@
       invSel = null;
       bagRead = null;
       bagConfirm = null;
+    } else if (t.dataset.visitor) {
+      bagVisitor = bagVisitor === t.dataset.visitor ? null : t.dataset.visitor;
     } else if (t.dataset.book) {
       bagRead = t.dataset.book;
     } else {
@@ -7890,6 +7993,7 @@
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
       // a town's house: its people painted, before the room is laid out round them
       if (window.TownHouses) await TownHouses.prep(folkApi, id);
+      if (window.ExploreTravellers) await ExploreTravellers.prep(folkApi, id); // whoever's here from the Mainland
       const data = await getMap(id);
       if (id === 'elfhome' && Wood) Wood.gates(data, folkApi); // its ways into the wood, by the year you kept
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
@@ -7947,6 +8051,7 @@
         if (window.DurinQuest) window.DurinQuest.onMap(folkApi); // The Ledger of Grudges
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
+      if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -10252,6 +10357,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
+    const ch = document.getElementById('ch-screen'); // the Counting House plays its own (js/counting_house.js)
     const cc = document.getElementById('cc-screen'); // the Ossuary Crusade plays its own (js/catacomb.js)
     if (
       t &&
@@ -10261,7 +10367,8 @@
       !(fr && fr.classList.contains('active')) &&
       !(mn && mn.classList.contains('active')) &&
       !(sl && sl.classList.contains('active')) &&
-      !(cc && cc.classList.contains('active'))
+      !(cc && cc.classList.contains('active')) &&
+      !(ch && ch.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
@@ -10723,6 +10830,15 @@
         near = Object.assign(n, { npc: n, lore: 'npc' });
       }
     }
+    // a traveller stands wherever they like (on a bridge, by a cart, on a roof): beside one, talking to them comes
+    // first, and the thing they're standing at gets the second button
+    let beside = null;
+    for (const n of npcs)
+      if (n.reach && near !== n && present(n) && Math.hypot(n.x - wiz.x, (n.y - wiz.y) * 1.3) < n.reach) {
+        beside = near && !near.npc ? near : null;
+        near = Object.assign(n, { npc: n, lore: 'npc' });
+        break;
+      }
     // a door beats inspecting things: standing at it, the building itself (and the lamps and statues by
     // it) are always in inspect range, which used to hide the door (Wrenford's Remnant Library); people still win
     nearDoor = null;
@@ -10736,7 +10852,7 @@
         }
       }
     }
-    nearLook = null;
+    nearLook = beside;
     if (nearDoor && near) {
       nearLook = near;
       near = null;
