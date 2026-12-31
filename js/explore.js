@@ -670,7 +670,8 @@
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
     camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
     gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] }, // Thessaly's chained gate on the Hill
-    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] } // the Xangar pit (the Red Tusk)
+    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] }, // the Xangar pit (the Red Tusk)
+    ashore: { name: 'the Salt Purse in Gilden, till you’re home' } // while you're over the Narrows (board, ashoreAgain)
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
@@ -3841,6 +3842,22 @@
   // ── Test → 🎬 Cutscenes: watch any of the lecturers' second-errand cutscenes on demand ──
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
+  // Test → 🧭 The Mainland: its whole chart open to travel, though its towns have no maps yet: you start in Gilden
+  // with a full purse, and every road, ship and airship runs
+  const MAINLAND_SLOT = 'wd-mainland-slot';
+  async function mainlandTrial() {
+    const q = folkApi.quest('sea');
+    if (!q.trial) {
+      q.trial = 1;
+      purse = Money.c(80);
+      found.add('gilden');
+      found.add('chepstead');
+      await enterMap('gilden', 'quay');
+      renderSpill();
+    }
+    save();
+    if (!trip && !roadAt && Sea) Sea.trialHello(folkApi);
+  }
   const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
   // ── Test → 🌿 The Briar: a kept year in song (maps/trial/briar.json) nine days after the Briar came, to walk ──
   const BRIAR_SLOT = 'wd-briar-slot';
@@ -5265,6 +5282,17 @@
       openMine(o);
     },
     openOver: (id, open) => openOver(id, open),
+    // a passage to or from the Mainland (js/explore_sea.js): lane id, where from, the fare in pennies
+    board: (lane, from, fare) => board(lane, from, fare),
+    mainlandMap: () => {
+      hideSay();
+      openWorld('travel');
+      turnChart(charts[1]);
+    },
+    laneOpen: lane => {
+      const L = Sea && Sea.laneById(charts[1], lane);
+      return !!L && landOpen(locById(L.b));
+    },
     go: (id, at) => {
       hideSay();
       return enterMap(id, at);
@@ -7632,10 +7660,15 @@
     for (const k in rj) rects[k] = [...rj[k], i];
     palettesLoaded[pal] = true;
   }
+  // Two world maps: Albra's (maps/world.json) and the Mainland's (maps/world_mainland.json). `world` is the one
+  // on the table: the one you're on, unless you've turned to the other (the 🗺 button in its head).
+  let charts = [];
+  const allLocs = () => charts.flatMap(w => w.locations);
+  const chartOf = l => charts.find(w => w.locations.includes(l)) || charts[0];
   function locationOfMap(id) {
-    if (world && id && id.startsWith('delve:')) return world.locations.find(l => l.mine); // the hold that was is Stonedeep's
+    if (world && id && id.startsWith('delve:')) return allLocs().find(l => l.mine); // the hold that was is Stonedeep's
     if (id && id.startsWith('wood:')) id = 'elfhome'; // a hex of the Moriquende
-    return world && world.locations.find(l => l.map === id);
+    return world && allLocs().find(l => l.map === id);
   }
   // ── maps built at runtime from the save, by id prefix ('delve:2'): build(id, rects) gives a map object like
   // a maps/*.json file (tools/mapgen/builder.js loads in the browser for it). Built once and kept in mapCache;
@@ -8059,7 +8092,7 @@
     book = s.book || null;
     if (s.map && !/^(room|wood):/.test(s.map)) visited.add(s.map);
     for (const id of found) {
-      const l = world && world.locations.find(x => x.id === id);
+      const l = world && allLocs().find(x => x.id === id);
       if (l && l.map) visited.add(l.map);
     } // older saves knew only world-map places
   }
@@ -8087,7 +8120,7 @@
     if (x.to === 'world') {
       // out of the walkable Delve's gate: you stand at Stonedeep on the world map, as if you'd come by road
       if (MAP && MAP.id.startsWith('delve:')) {
-        const sd = world.locations.find(l => l.mine);
+        const sd = allLocs().find(l => l.mine);
         if (sd) roadAt = sd.id;
         save();
       }
@@ -8137,7 +8170,7 @@
     roadPos = null;
   let roadAt = null,
     horse = null;
-  const locById = id => world.locations.find(l => l.id === id);
+  const locById = id => allLocs().find(l => l.id === id);
   function hereLoc() {
     if (trip) return null; // on the road: between places
     return roadAt ? locById(roadAt) : MAP && locationOfMap(MAP.id);
@@ -8146,9 +8179,12 @@
     const m = Math.round(h * 60);
     return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
   };
+  const speedOf = () => (world.speed || WORLD_SPEED) * (horse && !horse.hungry ? HORSE_SPEED : 1);
+  // a road that's shut: across the front, till the Front Lines are over (ExploreSea.openRoad)
+  const roadShut = R => !!(R && R.shut) && !(Sea && Sea.openRoad(folkApi, R.shut));
   // the shortest way by road (each place on it must be on the map), cut at the first inn after the start
   function journey(from, to) {
-    if (!from || !to) return null;
+    if (!from || !to || chartOf(from) !== world || chartOf(to) !== world) return null;
     const dist = { [from.id]: 0 },
       prev = {},
       todo = new Set([from.id]);
@@ -8157,9 +8193,9 @@
       for (const id of todo) if (u == null || dist[id] < dist[u]) u = id;
       todo.delete(u);
       if (u === to.id) break;
-      for (const [a, b] of world.roads) {
+      for (const [a, b, R] of world.roads) {
         const v = a === u ? b : b === u ? a : null;
-        if (!v) continue;
+        if (!v || roadShut(R)) continue;
         const V = locById(v);
         if (!V || !visible(V)) continue;
         const d = dist[u] + Math.hypot(V.x - locById(u).x, V.y - locById(u).y);
@@ -8173,7 +8209,7 @@
     if (dist[to.id] == null) return null;
     const path = [to.id];
     while (path[0] !== from.id) path.unshift(prev[path[0]]);
-    const speed = WORLD_SPEED * (horse && !horse.hungry ? HORSE_SPEED : 1);
+    const speed = speedOf();
     let units = 0,
       inn = null;
     for (let i = 1; i < path.length; i++) {
@@ -8207,10 +8243,17 @@
     );
   };
   const kidBarredLoc = l => isKid() && !!l.map && kidBarredMap(l.map);
+  // the Mainland's towns open as their maps are built (`map`); Test → 🧭 The Mainland opens them all to pass through
+  const chartTrial = () => !!(quests.sea && quests.sea.trial);
+  const landOpen = l =>
+    !l.land || !!l.map || chartTrial() || (!!l.between && l.between.every(id => landOpen(locById(id))));
   function reachable(l) {
+    if (l.land) return landOpen(l) && !kidBarredLoc(l) && visible(l);
     return !l.locked && !kidBarredLoc(l) && (found.has(l.id) || (l.seenFrom || []).some(id => found.has(id)));
   }
   function visible(l) {
+    if (l.between) return l.between.every(id => visible(locById(id))); // a day's stop, once the road's both ends are known
+    if (l.land && (chartTrial() || isKid() || (l.book && booksRead.includes(l.book)))) return true;
     return l.known || found.has(l.id) || (l.seenFrom || []).some(id => found.has(id));
   }
   // 🗺 / M: the wood's own map while you walk the Moriquende (with a way on to the world map), else the world map
@@ -8223,8 +8266,48 @@
     }
     openWorld('view');
   }
+  // turn to a chart (and forget what was picked on the other)
+  function setChart(w) {
+    if (!w || w === world) return;
+    world = w;
+    inkStart = new Map();
+    worldSel = null;
+    worldView = null;
+    worldZoom = 1;
+  }
+  // which chart you're on: your place's, or the voyage's
+  const chartHere = () => {
+    const l = trip && trip.path ? locById(trip.path[0]) : hereLoc();
+    return l ? chartOf(l) : world || charts[0];
+  };
+  // the other chart is there to look at once you've seen a port with ships for it (or stand on it)
+  const canTurn = () =>
+    !trip &&
+    charts.length > 1 &&
+    (world !== charts[0] || found.has('gilden') || visited.has('gilden') || chartHere() !== charts[0]);
+  function turnChart(to) {
+    if (worldBusy || !canTurn()) return;
+    setChart(to || charts[world === charts[0] ? 1 : 0]);
+    const here = hereLoc(),
+      at = here && twinHere(here);
+    worldSel = at || null;
+    const [WW, WH] = worldDims(),
+      eye = at || (world.chart ? locById('gilden@') : null) || { x: WW / 2, y: WH / 2 };
+    worldView = { cx: eye.x, cy: eye.y };
+    worldPan(0, 0);
+    el.worldTitle.textContent = world.name;
+    showWorldPanel();
+  }
+  // the same place on this chart: itself, or its twin (Gilden is on both)
+  const twinHere = l =>
+    !l
+      ? null
+      : chartOf(l) === world
+        ? l
+        : world.locations.find(o => o.twin === l.id || l.twin === o.id) || null;
   function openWorld(mode) {
     if (FieldB && FieldB.active()) return toast('Not in the middle of a fight!');
+    setChart(chartHere());
     worldMode = mode;
     worldOpen = true;
     worldZoom = 1;
@@ -8262,6 +8345,19 @@
     exitArmed = false;
   }
   function showWorldPanel() {
+    el.worldTurn.hidden = !canTurn();
+    el.worldTurn.textContent = world === charts[0] ? '🗺 The Mainland' : '🗺 Albra';
+    if (trip && trip.lane) {
+      // aboard: the passage, the day, nothing to press
+      const L = Sea.laneById(world, trip.lane),
+        to = locById(trip.path[1]);
+      el.wpName.textContent = Sea.shipName(L);
+      el.wpText.textContent = Sea.aboard(L, trip, to.name) + ' ' + clockLabel() + '.';
+      el.wpGo.textContent = L.by === 'air' ? '🎈 Aloft…' : '⛵ At sea…';
+      el.wpGo.disabled = true;
+      el.wpInn.hidden = el.wpMore.hidden = el.wpWalk.hidden = true;
+      return;
+    }
     if (trip && trip.path) {
       // on the road: where from, where to, nothing to press
       const P = trip.path,
@@ -8287,7 +8383,7 @@
       return;
     }
     const l = worldSel,
-      here = hereLoc();
+      here = twinHere(hereLoc());
     el.wpName.textContent = l ? l.name : world.name;
     let text = l ? l.blurb : '';
     const isHere = l && here && l.id === here.id;
@@ -8304,7 +8400,7 @@
       can = !!window.Mine && !!hero && !!mq.asked;
       if (!mq.asked) text += " The gate wardens turn you away: you've no business here.";
       else if (mq.best) text += ' The Thane has named the Delve ' + mq.best + '.';
-    } else if (isHere && l.kind === 'inn' && !l.map) {
+    } else if (isHere && roadAt === l.id && (l.kind === 'inn' || l.land)) {
       const full = hpOf(wizKeys[wizIdx]) >= maxHp(wizKeys[wizIdx]);
       label = sleepy() || !full ? '🛏 Sleep here' + stableTag() : 'Not tired yet';
       can = sleepy() || !full;
@@ -8312,20 +8408,31 @@
     } else if (isHere) {
       label = worldMode === 'travel' ? 'Stay here' : 'You are here';
       can = worldMode === 'travel';
-    } else if (l.sea && !kidBarredLoc(l)) {
-      // over the sea (the Red Wallow): no road, a ship from its port's harbour (js/explore_gilden.js)
-      const port = world.locations.find(o => o.id === l.sea);
-      label = '⛵ Take ship at ' + (port ? port.name : 'the harbour');
+    } else if (l.chart) {
+      label = '⛵ Take ship at Gilden'; // the Mainland, off the edge of Albra's map (js/explore_gilden.js)
+    } else if (l.land && !landOpen(l)) {
+      label = 'Not yet';
     } else if (l.locked || kidBarredLoc(l)) {
       label = kidBarredLoc(l) ? '🚫 Too scary' : 'Not yet';
     } else if (!reachable(l)) {
       label = 'Unknown';
+    } else if (!here) {
+      label = '⛵ Over the sea: take ship at ' + (world.chart ? 'Gilden' : 'a port');
+    } else if (l.twin) {
+      label = '⛵ Home, by sea';
     } else if (worldMode !== 'travel') {
       label = 'Walk to a road out to travel';
     } else {
       const j = journey(here, l);
       if (!j) {
-        label = 'No road there';
+        label = here.twin ? 'Over the sea' : 'No road there';
+        if (world.chart) text += ' ' + Sea.noRoad(folkApi, world, here, l, roadShut);
+      } else if (world.chart) {
+        // the Mainland's long roads: a day to a stop, and a bed at each (tripBed)
+        can = true;
+        const n = Math.max(1, Math.round(j.hours / (horse && !horse.hungry ? 13 : 9)));
+        label = (horse ? 'Ride' : 'Set out') + ' (' + (n === 1 ? 'a day' : 'about ' + n + ' days') + ')';
+        if (n > 1) text += ' ' + Sea.nights(world, j.path, locById);
       } else {
         can = true;
         inn = j.inn;
@@ -8359,6 +8466,13 @@
     const more = atHold ? holdMore() : null;
     el.wpMore.hidden = !more;
     if (more) el.wpMore.textContent = more.label;
+    // a ship or an airship from where you stand to the place picked
+    const berth = !more && here && l && !isHere ? berthTo(here, l) : null;
+    if (berth) {
+      el.wpMore.hidden = false;
+      el.wpMore.textContent = Sea.label(berth.lane, berth.fare);
+    }
+    el.wpMore.disabled = !!berth && purse < berth.fare;
     // and, once there is a hold that was, a way in to walk it
     const walk = atHold && canWalkHold();
     el.wpWalk.hidden = !walk;
@@ -8403,13 +8517,25 @@
     return null;
   }
   function worldMore() {
+    if (worldBusy) return;
+    const here = twinHere(hereLoc()),
+      berth = here && worldSel && worldSel !== here ? berthTo(here, worldSel) : null;
+    if (berth) return board(berth.lane.id, here.id, berth.fare);
     const m = holdMore();
-    if (m && !worldBusy) m.go();
+    if (m) m.go();
+  }
+  // a passage from here to there you could take from the map: at a port with no map of its own (Gilden's are
+  // sold at its Narrows and Sky Offices, the Red Wallow's by its bookmaker)
+  function berthTo(here, l) {
+    if (!Sea || worldMode !== 'travel' || roadAt !== here.id || !(l.twin || landOpen(l))) return null;
+    const lane = Sea.laneBetween(world, here.id, l.id);
+    return lane ? { lane, fare: lane.fare } : null;
   }
   function worldGo(toInn) {
     const l = worldSel;
     if (!l || worldBusy) return;
     const here = hereLoc();
+    if (l.chart) return turnChart();
     if (here && l.id === here.id) {
       if (l.kind === 'hold' && !l.map) {
         if (toInn === true) {
@@ -8421,7 +8547,12 @@
         } else openMine();
         return;
       }
-      if (l.kind === 'inn') {
+      if (roadAt === l.id && l.land) {
+        const n = tripBed(l);
+        save();
+        toast(n);
+        showWorldPanel();
+      } else if (l.kind === 'inn') {
         const st = stabling(),
           t = sleep(SLEEP_HEAL.bed);
         save();
@@ -8450,10 +8581,12 @@
   // through battle(), with the road's backdrop); then the journey goes on. A lost fight: robbers take a
   // third of your money and half your spill, and you're carried to the nearer end of the road.
   const Road = () => window.ExploreRoad || null;
+  const Sea = window.ExploreSea || null; // passages by sea and air, and what the Mainland's map says
   const TRIP_MS_PER_HOUR = 230, // how long the mark takes to walk an hour of road
     TRIP_MS_MAX = 2600;
   function legHours(A, B) {
-    return Math.hypot(B.x - A.x, B.y - A.y) / (WORLD_SPEED * (horse && !horse.hungry ? HORSE_SPEED : 1));
+    if (trip && trip.lane) return trip.hours || SEA_DAY; // a day at sea, or aloft
+    return Math.hypot(B.x - A.x, B.y - A.y) / speedOf();
   }
   function legCtx(A, B, hrs) {
     const R = Road() ? Road().roadOf(A.id, B.id) : { region: 'vale' };
@@ -8461,6 +8594,7 @@
       a: A.id,
       b: B.id,
       hours: hrs,
+      long: !!world.chart, // the Mainland's roads go on for days: less happens in each
       night: darkness() > 0.5,
       kid: isKid(),
       horse: !!(horse && !horse.hungry),
@@ -8469,6 +8603,105 @@
       arena: R.region === 'wild' ? 'forest' : R.region === 'mountain' ? 'quarry' : 'road'
     };
   }
+  const SEA_DAY = 13; // waking hours in a day aboard; you sleep in your berth after them
+  // a night at one of the Mainland's stops: a bed at an inn (your horse stabled), or a camp on a trail
+  function tripBed(l) {
+    const camp = l.kind === 'camp',
+      st = camp ? graze() : stabling(),
+      t = sleep(camp ? SLEEP_HEAL.camp : SLEEP_HEAL.bed);
+    return Sea.slept(l.name, camp, t) + st;
+  }
+  // aboard (js/explore_sea.js): lane id, the port you're leaving, the fare in pennies. The horse is stabled where
+  // you sail from, and Albra's companions see you off (they'll be on the quay when you land again), unless the
+  // passage takes your party over (the pit-boat). Returns false if you can't go.
+  function board(laneId, fromId, fare) {
+    const L = Sea && Sea.laneById(charts[1], laneId);
+    if (!L || trip || busy || worldBusy || purse < (fare || 0)) return false;
+    const rev = L.b === fromId;
+    hideSay();
+    purse -= fare || 0;
+    renderSpill();
+    const q = folkApi.quest('sea');
+    if (horse && L.a === 'gilden@' && !rev) {
+      q.horse = horse;
+      horse = null;
+    }
+    if (!L.party && !rev && L.a === 'gilden@') {
+      const stay = allies.filter(a => isCompanion(a) && a.key !== 'red_tusk' && homesOf(a)[0] !== 'camp');
+      if (stay.length) {
+        stay.forEach(a => {
+          sendHome(a, true);
+          a.at = 'ashore';
+        });
+        toast(Sea.seeOff(stay.map(a => a.name)));
+      }
+    }
+    if (awake > 5 * 60) sleep(SLEEP_HEAL.camp); // you're shown a berth, and use it
+    setChart(charts[1]);
+    worldMode = 'travel';
+    trip = {
+      path: rev ? [L.b, L.a] : [L.a, L.b],
+      lane: L.id,
+      days: L.days || 1,
+      hours: L.hours || SEA_DAY,
+      leg: 0,
+      f: 0,
+      at: null,
+      pend: null,
+      ev: null
+    };
+    roadPos = tripAt(0);
+    openWorld('travel');
+    worldBusy = true;
+    el.root.classList.add('on-road');
+    save();
+    tripStep();
+    return true;
+  }
+  // landed on Albra: your companions and your horse are waiting
+  function ashoreAgain() {
+    const q = quests.sea;
+    if (!q) return;
+    if (q.horse) {
+      if (!horse) horse = q.horse;
+      q.horse = null;
+    }
+    const back = waiting.filter(a => a.at === 'ashore');
+    if (!back.length) return;
+    back.forEach(a => {
+      a.at = homesOf(a)[0]; // (if your party's full, they go home and wait there)
+      a.hp = null;
+      a.wounded = false;
+      if (allies.length < MAX_ALLIES) {
+        waiting = waiting.filter(x => x !== a);
+        delete a.at;
+        allies.push(a);
+      }
+    });
+    toast(Sea.meetYou(back.map(a => a.name)));
+  }
+  // where the mark is, `u` of the way along the whole passage (0–1)
+  function tripAt(u) {
+    const L = Sea.laneById(world, trip.lane),
+      pts = Sea.course(world, L, locById);
+    return Sea.along(trip.path[0] === L.a ? pts : pts.slice().reverse(), u);
+  }
+  const tripLegs = () => (trip.lane ? trip.days : trip.path.length - 1);
+  // the two ends of the leg you're on: places on a road, the passage's own two ports at sea
+  const tripEnds = () =>
+    trip.lane
+      ? [locById(trip.path[0]), locById(trip.path[1])]
+      : [locById(trip.path[trip.leg]), locById(trip.path[trip.leg + 1])];
+  function tripPos(A, B, f) {
+    if (trip.lane) return tripAt((trip.leg + f) / trip.days);
+    return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
+  }
+  const tripRoll = (A, B, hrs) =>
+    trip.lane
+      ? Sea.roll(folkApi, Sea.laneById(world, trip.lane), isKid())
+      : Road()
+        ? Road().roll(legCtx(A, B, hrs), folkApi)
+        : null;
   function startTrip(path) {
     if (!path || path.length < 2) return;
     trip = { path: path.slice(), leg: 0, f: 0, at: null, pend: null, ev: null };
@@ -8481,14 +8714,13 @@
   function tripStep() {
     if (!trip) return;
     const P = trip.path;
-    if (trip.leg >= P.length - 1) return tripArrive(locById(P[P.length - 1]), locById(P[P.length - 2]));
-    const A = locById(P[trip.leg]),
-      B = locById(P[trip.leg + 1]);
+    if (trip.leg >= tripLegs()) return tripArrive(locById(P[P.length - 1]), locById(P[P.length - 2]));
+    const [A, B] = tripEnds();
     if (!A || !B) return tripEnd();
     const hrs = legHours(A, B);
     if (trip.ev) return tripEvent();
     if (trip.at == null) {
-      const ev = Road() ? Road().roll(legCtx(A, B, hrs), folkApi) : null;
+      const ev = tripRoll(A, B, hrs);
       trip.at = ev ? 0.3 + Math.random() * 0.4 : 1;
       trip.pend = ev;
       save();
@@ -8508,20 +8740,32 @@
       trip.leg++;
       trip.f = 0;
       trip.at = null;
+      if (trip.lane)
+        sleep(SLEEP_HEAL.bed); // the night, in your berth
+      else if (world.chart && trip.leg < tripLegs()) {
+        // the Mainland's roads are long: you stop for the night wherever the next stretch would leave you worn out
+        const at = locById(P[trip.leg]);
+        found.add(at.id);
+        if (awake + legHours(at, locById(P[trip.leg + 1])) * 60 > AWAKE.warn) tripBed(at);
+      }
+      showWorldPanel();
       save();
       tripStep();
     });
   }
   // the mark walks the road from f0 to f1 of the way from A to B (the map follows it)
   function tripWalk(A, B, f0, f1, hrs) {
-    const ms = Math.min(TRIP_MS_MAX, Math.max(200, hrs * (f1 - f0) * TRIP_MS_PER_HOUR));
+    const ms = Math.min(
+      TRIP_MS_MAX,
+      Math.max(200, hrs * (f1 - f0) * TRIP_MS_PER_HOUR * (world.chart && !trip.lane ? 0.55 : 1))
+    );
     return new Promise(res => {
       const t0 = performance.now();
       const step = () => {
         if (!trip) return res();
         const k = Math.min(1, (performance.now() - t0) / ms),
           f = f0 + (f1 - f0) * k;
-        roadPos = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
+        roadPos = tripPos(A, B, f);
         worldView = { cx: roadPos.x, cy: roadPos.y };
         worldPan(0, 0);
         if (k < 1) requestAnimationFrame(step);
@@ -8532,15 +8776,14 @@
   }
   // something on the road: js/explore_road.js plays it; then on, or (a lost fight) to the nearer end
   function tripEvent() {
-    const P = trip.path,
-      A = locById(P[trip.leg]),
-      B = locById(P[trip.leg + 1]),
-      hrs = legHours(A, B);
-    roadPos = { x: A.x + (B.x - A.x) * trip.f, y: A.y + (B.y - A.y) * trip.f };
+    const [A, B] = tripEnds(),
+      hrs = legHours(A, B),
+      lane = trip.lane ? Sea.laneById(world, trip.lane) : null;
+    roadPos = tripPos(A, B, trip.f);
     worldView = { cx: roadPos.x, cy: roadPos.y };
     worldPan(0, 0);
     showWorldPanel();
-    const ctx = legCtx(A, B, hrs);
+    const ctx = lane ? { lane } : legCtx(A, B, hrs);
     const once = fn => {
       let used = false;
       return x => {
@@ -8549,7 +8792,7 @@
         fn(x);
       };
     };
-    Road().present(folkApi, ctx, trip.ev, {
+    (lane ? Sea : Road()).present(folkApi, ctx, trip.ev, {
       done: once(extra => {
         if (!trip) return;
         if (extra) addTime(extra * 60);
@@ -8563,7 +8806,7 @@
         if (!trip) return;
         let msg = 'You come round by the roadside, hurt.';
         if (o && o.rob) {
-          const g = Math.ceil(purse / 3),
+          const g = (o.took = Math.ceil(purse / 3)),
             sp = Math.floor(Object.values(spill).reduce((a, n) => a + n, 0) / 2);
           purse -= g;
           if (sp) folkApi.takeSpill(sp);
@@ -8572,6 +8815,15 @@
             Money.say(g) +
             (sp ? ' and ' + sp + ' spill' : '') +
             ' and left you the boots.';
+        }
+        if (lane) {
+          // beaten at sea: the ship sails on without what they took
+          toast(Sea.beaten(o && o.rob ? Money.say(o.took || 0) : ''));
+          trip.ev = null;
+          trip.at = 1;
+          save();
+          renderHp();
+          return tripStep();
         }
         const back = trip.f < 0.5,
           to = back ? A : B;
@@ -8597,8 +8849,16 @@
   }
   // the end of the road: a place with a map, or an inn or hold on the world map itself
   function tripArrive(stop, from, msg) {
+    const lane = trip && trip.lane ? Sea.laneById(world, trip.lane) : null;
     tripEnd();
     found.add(stop.id);
+    if (stop.twin) {
+      // back over the Narrows: the same town on Albra
+      stop = locById(stop.twin);
+      setChart(chartOf(stop));
+      ashoreAgain();
+    }
+    if (lane) msg = Sea.ashore(lane, stop.name);
     if (!stop.map) {
       roadAt = stop.id;
       worldSel = stop;
@@ -8611,8 +8871,13 @@
     }
     // an inn on the road: you come in at the side you came from
     // (a town with several roads in names the gate for each: `arrive` in maps/world.json)
-    const spawn =
-      stop.kind === 'inn'
+    const spawn = lane
+      ? stop.id === 'gilden'
+        ? lane.by === 'air'
+          ? 'sky'
+          : 'quay'
+        : stop.spawn
+      : stop.kind === 'inn'
         ? from && from.x < stop.x
           ? 'west'
           : 'east'
@@ -8624,13 +8889,19 @@
       closeWorld();
       fade(false);
       enterMap(stop.map, spawn).then(() => {
+        if (lane) Sea.landed(folkApi, stop.id);
         toast(msg || 'You reach ' + stop.name + ". It's " + clockLabel() + '.');
       });
     });
   }
   // a save made on the road: back onto the world map where you were, and on with the journey
   function resumeTrip() {
-    if (!trip || !trip.path || !locById(trip.path[0])) {
+    if (
+      !trip ||
+      !trip.path ||
+      !locById(trip.path[0]) ||
+      (trip.lane && !(Sea && Sea.laneById(charts[1], trip.lane)))
+    ) {
       trip = null;
       return;
     }
@@ -9002,12 +9273,14 @@
   const WORLD_ZOOM_MAX = 2.5,
     worldPtrs = new Map(); // fingers down on the map, for the pinch
   const worldDims = () => [world.w || 1000, world.h || 700];
-  const WORLD_VIEW = [800, 560]; // how much of the parchment fills the screen (the rest scrolls)
+  const VIEW = [800, 560], // how much of the parchment fills the screen (the rest scrolls)
+    worldViewSize = () => world.view || VIEW;
   function worldFit() {
     const w = el.worldCv.clientWidth,
       h = el.worldCv.clientHeight,
       [WW, WH] = worldDims();
-    const base = Math.max(Math.min(w / WORLD_VIEW[0], h / WORLD_VIEW[1]), Math.min(w / WW, h / WH)),
+    const VS = worldViewSize(),
+      base = Math.max(Math.min(w / VS[0], h / VS[1]), Math.min(w / WW, h / WH)),
       sMin = Math.min(w / WW, h / WH),
       s = Math.max(sMin, Math.min(base * WORLD_ZOOM_MAX, base * worldZoom));
     if (!worldView) worldView = { cx: WW / 2, cy: WH / 2 };
@@ -9109,11 +9382,12 @@
       if (!visible(l)) continue;
       let d = Math.hypot(l.x - p.x, l.y - p.y);
       // its name counts too (laid out as in drawWorld)
-      const sz = l.kind === 'city' ? 22 : l.kind === 'inn' ? 15 : l.kind === 'port' ? 23 : 20,
+      if (l.between && f.s < 0.9) d *= 1.6; // a day's stop gives way to a town when you're looking from far off
+      const sz = NAME_SIZE[l.kind] || 20,
         ly = l.y + (l.labelDy != null ? l.labelDy : l.kind === 'city' ? 60 : 30),
         lx = l.x + (l.labelDx || 0),
         hw = (l.name.length * sz * 0.5) / 2 + 6;
-      if (Math.abs(p.x - lx) <= hw && p.y >= ly - sz - 6 && p.y <= ly + 8) d = Math.min(d, 10);
+      if (!l.between && Math.abs(p.x - lx) <= hw && p.y >= ly - sz - 6 && p.y <= ly + 8) d = Math.min(d, 10);
       if (d < bd) {
         bd = d;
         best = l;
@@ -9127,6 +9401,7 @@
     const M = WorldInk.moonAt(world, p.x, p.y);
     if (M && darkness() > 0.5) toast(M.tap || 'Moon-letters: Arcana glyphs that show only by moonlight.');
   }
+  const NAME_SIZE = { city: 22, inn: 15, port: 23, capital: 23, village: 16, stage: 13, camp: 13 };
   function drawWorldLoop(t) {
     if (!worldOpen) return;
     drawWorld(t);
@@ -9147,11 +9422,21 @@
     forest: 340,
     inn: 240,
     road: 180,
-    hold: 260
+    hold: 260,
+    capital: 330,
+    haven: 280,
+    pit: 220,
+    pass: 240,
+    village: 230,
+    stage: 130,
+    camp: 130
   }; // how much country a place clears
   function inkProgress(shown, here, t) {
     if (!inked) inked = new Set(shown.map(l => l.id));
-    const fresh = shown.filter(l => !inked.has(l.id) && !inkStart.has(l.id));
+    // (a day's stop comes with its road, and the trial's whole Mainland all at once)
+    const all = world.chart && (chartTrial() || isKid());
+    shown.forEach(l => (all || (l.between && l.between.every(id => inked.has(id)))) && inked.add(l.id));
+    const fresh = shown.filter(l => !inked.has(l.id) && !inkStart.has(l.id) && !l.between);
     if (fresh.length) {
       const from = here ||
         shown.find(l => inked.has(l.id)) || { x: (world.w || 1000) / 2, y: (world.h || 700) / 2 };
@@ -9182,8 +9467,8 @@
       d = Math.min(window.devicePixelRatio || 1, 2);
     const W = cv.clientWidth,
       H = cv.clientHeight;
-    if (cv.width !== Math.round(W * d)) {
-      cv.width = Math.round(W * d);
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) {
+      cv.width = Math.round(W * d); // (the panel under it grows and shrinks with what it says)
       cv.height = Math.round(H * d);
     }
     const g = cv.getContext('2d'),
@@ -9197,14 +9482,22 @@
     WorldInk.drawBase(g, world, f.s * d);
     // the unfinished map: what you know is inked, the rest only pencilled in; new places ink themselves in
     const here = hereLoc(),
+      atHere = twinHere(here),
       shown = world.locations.filter(visible),
-      P = inkProgress(shown, here, t);
-    const L = id => world.locations.find(l => l.id === id),
+      P = inkProgress(shown, twinHere(here), t);
+    const byId = new Map(shown.map(l => [l.id, l])),
+      L = id => byId.get(id),
       routes = [];
+    // what's in the window (the Mainland's map has hundreds of places)
+    const x0 = -f.ox / f.s - 160,
+      y0 = -f.oy / f.s - 90,
+      x1 = (W - f.ox) / f.s + 160,
+      y1 = (H - f.oy) / f.s + 90,
+      seen = l => l.x > x0 && l.x < x1 && l.y > y0 && l.y < y1;
     for (const [a, b] of world.roads) {
       const A = L(a),
         B = L(b);
-      if (!visible(A) || !visible(B)) continue;
+      if (!A || !B) continue;
       // a new road is drawn out from the end you already know
       const pa = P(A),
         pb = P(B),
@@ -9230,11 +9523,12 @@
     );
     WorldInk.drawLetters(g, world, holes);
     WorldInk.drawMoon(g, world, darkness(), t);
-    for (const [S, E, pr] of routes) WorldInk.road(g, S, E, pr);
+    for (const [S, E, pr] of routes) if (seen(S) || seen(E)) WorldInk.road(g, S, E, pr);
+    if (Sea && world.lanes) Sea.drawLanes(g, world, L, trip && trip.lane, l => !!l.twin || landOpen(l));
     // places
     for (const l of shown) {
       const ink = P(l);
-      if (ink <= 0) continue;
+      if (ink <= 0 || !seen(l)) continue;
       g.save();
       g.globalAlpha = Math.min(1, ink * 1.6);
       if (l.kind === 'city') {
@@ -9371,37 +9665,8 @@
         gl.addColorStop(1, 'rgba(255,200,110,0)');
         g.fillStyle = gl;
         g.fillRect(l.x - 17, l.y - 12, 28, 28);
-      } else if (l.kind === 'abroad') {
-        // somewhere over the sea (the Red Wallow): a dotted sea-lane from its port, and a little ship off the edge
-        const from = world.locations.find(o => o.id === l.sea);
-        g.save();
-        g.strokeStyle = 'rgba(58,40,16,0.75)';
-        g.lineWidth = 1.6;
-        g.setLineDash([2, 6]);
-        if (from && visible(from)) {
-          g.beginPath();
-          g.moveTo(from.x + 18, from.y + 14);
-          g.quadraticCurveTo((from.x + l.x) / 2 + 30, (from.y + l.y) / 2 + 20, l.x, l.y - 10);
-          g.stroke();
-        }
-        g.setLineDash([]);
-        g.fillStyle = '#3a2810';
-        g.beginPath(); // the hull
-        g.moveTo(l.x - 13, l.y - 4);
-        g.lineTo(l.x + 13, l.y - 4);
-        g.lineTo(l.x + 8, l.y + 3);
-        g.lineTo(l.x - 8, l.y + 3);
-        g.closePath();
-        g.fill();
-        g.fillRect(l.x - 1, l.y - 20, 2, 16); // the mast
-        g.fillStyle = '#9a2a1a'; // a red Xangar sail
-        g.beginPath();
-        g.moveTo(l.x + 1, l.y - 19);
-        g.lineTo(l.x + 11, l.y - 8);
-        g.lineTo(l.x + 1, l.y - 6);
-        g.closePath();
-        g.fill();
-        g.restore();
+      } else if (Sea && Sea.mark(g, l, t)) {
+        // the Mainland's marks: capitals, havens, villages, passes, a day's stop, the ship off Albra's map
       } else if (l.kind === 'hold') {
         // a dwarf hold: a great door cut in the mountain's flank, with a lit lamp over it
         g.fillStyle = '#3a2810';
@@ -9439,13 +9704,10 @@
       if (l.kind === 'city') {
         if (name)
           WorldInk.label(g, { text: l.name, x: lx, y: ly, style: 'danger', size: 22, upto: name.length });
-      } else if (name) {
-        g.font =
-          l.kind === 'inn'
-            ? `italic 15px ${WorldInk.FELL}`
-            : l.kind === 'port'
-              ? `23px ${WorldInk.FELL}`
-              : `20px ${WorldInk.FELL}`;
+      } else if (name && (!l.between || worldSel === l || here === l || f.s > 1.7)) {
+        // (a day's stop is only named close up, or when it's picked)
+        const sz = NAME_SIZE[l.kind] || 20;
+        g.font = `${sz < 16 ? 'italic ' : ''}${sz}px ${WorldInk.FELL}`;
         g.textAlign = 'left';
         const x0 = lx - g.measureText(l.name).width / 2;
         g.strokeStyle = 'rgba(228,212,168,0.85)';
@@ -9465,7 +9727,7 @@
         g.arc(l.x, l.y, l.kind === 'city' ? 48 : 22, 0, Math.PI * 2);
         g.stroke();
       }
-      if (here === l && !roadPos) {
+      if (atHere === l && !roadPos) {
         const pr = 16 + 4 * Math.sin(t / 250);
         g.strokeStyle = 'rgba(201,140,40,0.95)';
         g.lineWidth = 3;
@@ -9474,8 +9736,9 @@
         g.stroke();
       }
     }
-    // on the road: your mark, a pulsing ring with a dot, where you've got to
-    if (roadPos) {
+    // on the road: your mark, a pulsing ring with a dot, where you've got to (at sea, the ship)
+    if (roadPos && trip && trip.lane) Sea.drawShip(g, roadPos, Sea.laneById(world, trip.lane), t);
+    else if (roadPos) {
       const pr = 11 + 3 * Math.sin(t / 220);
       g.fillStyle = 'rgba(201,140,40,0.95)';
       g.beginPath();
@@ -9518,7 +9781,7 @@
     <div class="ex-say" id="ex-say" hidden><img class="ex-say-face" alt="" hidden><div class="ex-say-name"></div><div class="ex-say-text"></div></div>
     <div class="ex-toast" id="ex-toast" hidden></div>
     <div class="ex-world" id="ex-world" hidden>
-      <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
+      <div class="ex-world-head"><span id="ex-world-title"></span><button class="ex-btn" id="ex-world-turn" type="button" hidden></button><button class="ex-btn" id="ex-world-close" type="button">✕ Close</button></div>
       <div class="ex-world-map"><canvas id="ex-world-cv"></canvas><div class="ex-world-zoom"><button class="ex-btn" id="ex-world-zin" type="button" aria-label="Zoom in">+</button><button class="ex-btn" id="ex-world-zout" type="button" aria-label="Zoom out">−</button></div></div>
       <div class="ex-world-panel"><div class="ex-wp-name" id="ex-wp-name"></div><div class="ex-wp-text" id="ex-wp-text"></div>
         <div class="ex-wp-btns"><button class="ex-btn ex-wp-go" id="ex-wp-go" type="button">Travel</button><button class="ex-btn ex-wp-inn" id="ex-wp-inn" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-more" type="button" hidden></button><button class="ex-btn ex-wp-inn" id="ex-wp-walk" type="button" hidden>⛏ Walk your hold</button></div></div>
@@ -9559,6 +9822,7 @@
       world: $('#ex-world'),
       worldCv: $('#ex-world-cv'),
       worldTitle: $('#ex-world-title'),
+      worldTurn: $('#ex-world-turn'),
       hp: $('#ex-hp'),
       tired: $('#ex-tired'),
       spill: $('#ex-spill'),
@@ -9597,6 +9861,7 @@
       if (!busy && MAP) openMapView();
     };
     $('#ex-world-close').onclick = closeWorld;
+    el.worldTurn.onclick = () => turnChart();
     el.wpGo.onclick = () => worldGo(false);
     el.wpInn.onclick = () => worldGo(true);
     el.wpMore.onclick = () => worldMore();
@@ -11618,9 +11883,10 @@
   }
   async function load() {
     if (built) return;
-    const [cj, wj, fj, ...sheets] = await Promise.all([
+    const [cj, wj, mj, fj, ...sheets] = await Promise.all([
       LoadBar.json('characters.json', NC, 30000),
       LoadBar.json('maps/world.json', NC, 8000),
+      LoadBar.json('maps/world_mainland.json', NC, 60000),
       LoadBar.json('fighters.json', NC, 8000),
       ...ATLAS_NAMES.map(n => LoadBar.json('sprites/ruins/' + n + '.json', NC, 1500))
     ]);
@@ -11641,6 +11907,8 @@
     await Promise.all(CORE_ATLASES.map(n => loadAtlas(ATLAS_NAMES.indexOf(n))));
     chars = cj;
     world = wj;
+    charts = [wj, mj];
+    if (Road()) Road().addRoads(mj.roads);
     fighters = fj;
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
     // the Front Lines' new companions (after wizKeys: they're never yours to walk as)
@@ -11677,6 +11945,14 @@
       let k = null;
       try {
         k = localStorage.getItem(PIT_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
+    if (opts.mainland) {
+      let k = null;
+      try {
+        k = localStorage.getItem(MAINLAND_SLOT);
       } catch (e) {}
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
@@ -11809,6 +12085,12 @@
         localStorage.setItem(PIT_SLOT, saveKey);
       } catch (e) {}
       if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
+    }
+    if (opts.mainland) {
+      try {
+        localStorage.setItem(MAINLAND_SLOT, saveKey);
+      } catch (e) {}
+      await mainlandTrial();
     }
     if (opts.briar) {
       try {
@@ -11982,6 +12264,8 @@
     if (flb) flb.addEventListener('click', () => open({ front: true }));
     const pitb = document.getElementById('btn-walk-pit');
     if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
+    const mlb = document.getElementById('btn-mainland');
+    if (mlb) mlb.addEventListener('click', () => open({ mainland: true }));
     const brb = document.getElementById('btn-briar');
     if (brb) brb.addEventListener('click', () => open({ briar: true }));
     const ldb = document.getElementById('btn-ledger');
@@ -12034,7 +12318,7 @@
     _magic: () => magic,
     _folk: () => folkApi,
     _worldPt: id => {
-      const l = world.locations.find(x => x.id === id),
+      const l = allLocs().find(x => x.id === id),
         f = worldFit(),
         b = el.worldCv.getBoundingClientRect();
       return [b.left + f.ox + l.x * f.s, b.top + f.oy + l.y * f.s];
@@ -12057,6 +12341,16 @@
     },
     _pass: m => addTime(m),
     _clockMin: () => clock,
+    _worldName: () => world.name,
+    _turn: () => turnChart(),
+    _trip: () => trip,
+    _worldData: () => world,
+    _at: () => (hereLoc() || {}).id,
+    _pick: id => {
+      worldSel = locById(id);
+      worldView = { cx: worldSel.x, cy: worldSel.y };
+      showWorldPanel();
+    },
     _world: mode => openWorld(mode || 'travel'), // tests: open the world map
     _travel: (id, inn) => {
       if (!worldOpen) openWorld('travel');

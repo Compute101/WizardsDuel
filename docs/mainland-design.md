@@ -328,6 +328,29 @@ people, dialogue and quest → music → QA sweep of every map.
 Gravemarches, the Hierarchy, Velumbra, the Concord, Gimbaldry, the Deepholds, Wyrmreach, the Free Ports, the
 Westmarch.
 
+### As built: the chart and the crossing
+Groundwork 1 and 2, and the Narrows half of 3.
+- **The chart** is `maps/world_mainland.json`, written by `node tools/make_mainland.js` from the sketch
+  (`docs/world-map.html`: coasts, borders, rivers, woods, where the towns are) and what's in the tool itself: each
+  town's few words (`TOWNS`), the countries' roads and their stops (`LANDS`), the passages (`LANES`). 63 places
+  (Gilden twice: `gilden@` is its twin on this chart), 234 stops, 11 passages. New to the sketch: Tansy Cross,
+  Overcloud, Lowsong and Glasswater. Overmorrow and Mislaid aren't on it (a pencilled "(nothing here)" is).
+- **Opening a town:** give it `map` (and `spawn`) in `TOWNS` and run the tool. Until then it says "Not yet". So for
+  now the ordinary game reaches only the Red Wallow, which moved here from Albra's map.
+- **Roads:** a stop a day's walk apart, named by country (the Dominion's posthouses are numbered); a stop is a bed
+  and no map. You sleep at one whenever the next day would wear you out. The two mountain trails have camps. Things
+  happen about a third as often an hour as on Albra's roads (`ROAD.long`), as a journey can be eighteen days. The
+  March Road over the front is `shut` until an act of the Front Lines is finished. Every country's roads still use
+  Albra's vale for their dangers: "Roads by country" is a box of its own.
+- **Passages** (`js/explore_sea.js`, words in `dialogue/voyages.md`; `board` in `js/explore.js`): a leg a day, a night
+  in your berth, and half the days something happens: dolphins, a bottle, a storm you can ward the ship through, Varg
+  reavers to pay or fight on the deck, a traveller; the air has its own. A beaten ship sails on. Sold at the Narrows
+  Office and the Sky Office in Gilden, by Yuxx'pukk for the pit-boat, and off the map at a stop with no map.
+- **Companions:** Albra's see you off and wait at the Salt Purse, mended when you land; so does your horse. The Red
+  Tusk, the Front Lines' companions and anyone hired come with you. The pit-boat takes everyone.
+- **Test → 🧭 The Mainland** (`wd-mainland-slot`): the whole chart open, eighty crowns, every road and ship running.
+- Checked by `node tools/qa/mainland.js [voyage|trial] [phone]`.
+
 ## Questions for the end
 
 The user's call (December 2026): get the overall picture first, and answer everything together once all twelve countries

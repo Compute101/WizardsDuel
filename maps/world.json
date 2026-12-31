@@ -169,20 +169,18 @@
    "labelDy": -6
   },
   {
-   "id": "red_wallow",
-   "name": "The Red Wallow",
+   "id": "mainland",
+   "name": "to the Mainland",
    "kind": "abroad",
+   "chart": "mainland",
    "x": 1452,
    "y": 972,
-   "map": "xangar_pit",
-   "spawn": "sand",
-   "sea": "gilden",
    "seenFrom": [
     "gilden"
    ],
    "labelDx": -40,
    "labelDy": -16,
-   "blurb": "Across the Narrows, in the Mire on the Tusk March: the Xangar's fighting pit, where the red orcs fight fair to the finish and their healer mends everyone after. No road goes there: the Xangar pit-boat takes passage from Gilden's harbour."
+   "blurb": "Over the Narrows, off the edge of this map: twelve countries, and a wizard isn't welcome in all of them. Ships sail from Gilden's harbour, and the gnomes' airships from its Skyport."
   }
  ],
  "roads": [

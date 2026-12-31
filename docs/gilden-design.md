@@ -129,6 +129,9 @@ choose, or spread your work, or pay gifts. Worth a sim later (`tools/`), like th
 
 ## Passage
 
+**Built:** the offices sell passages on the Mainland's chart (`docs/mainland-design.md`, "As built: the chart and the
+crossing"); each opens once its port has a map. The Kold's ice-boat to Tuskhaven was added.
+
 - **The Narrows Office** (the Harbourmaster): Halemouth 40 gold (2 days; Stillmark: magic banned, baggage
   searched), Brassmouth 70 (5 days; the Dominion drafts wizards), the Reaver Isles 90 (4 days). Varenne Trusted
   ×0.8, Cold ×1.5.

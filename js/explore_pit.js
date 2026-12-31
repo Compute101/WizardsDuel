@@ -59,10 +59,7 @@
   function boatHome(api) {
     if (api.purse() < BOAT_FARE)
       return api.dialog(PEOPLE.xg_bookie.title, dlg('talk.boat-short', { fare: Money.say(BOAT_FARE) }));
-    api.addMoney(-BOAT_FARE);
-    api.sleep('camp');
-    api.enterMap('gilden', 'quay');
-    api.toast(dlg('talk.back-in-gilden'));
+    api.board('pitboat', 'red_wallow', BOAT_FARE);
   }
   function talk(n, api) {
     const P = PEOPLE[n.role],

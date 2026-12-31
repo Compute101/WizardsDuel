@@ -1264,20 +1264,33 @@
   // ── passage: by sea, and by air ──
   // fares in pennies (js/money.js)
   const SAILINGS = [
-    ['Halemouth, Stillmark', 2, Money.c(2), dlg('SAILINGS.magic-is-banned-they-search')],
+    // (to, days, fare, note, the passage on the Mainland's chart: maps/world_mainland.json `lanes`)
+    ['Halemouth, Stillmark', 2, Money.c(2), dlg('SAILINGS.magic-is-banned-they-search'), 'hale'],
     [
       dlg('SAILINGS.brassmouth-the-brazen-dominion'),
       5,
       Money.c(3) + Money.s(10),
-      dlg('SAILINGS.they-draft-wizards-there-mind')
+      dlg('SAILINGS.they-draft-wizards-there-mind'),
+      'brass'
     ],
+    [dlg('SAILINGS.tuskhaven-the-tuskholds'), 5, Money.c(4), dlg('SAILINGS.the-kolds-ice-boat'), 'kold'],
     [dlg('SAILINGS.the-reaver-isles'), 4, Money.c(4) + Money.s(10), dlg('SAILINGS.the-varg-sea-toll-covers')]
   ];
   const FLIGHTS = [
-    [dlg('FLIGHTS.grukmoot-the-tuskholds'), 3, Money.c(12) + Money.s(10)],
-    [dlg('FLIGHTS.gimbal-gimbaldry-by-the-long'), 6, Money.c(20)]
+    [dlg('FLIGHTS.grukmoot-the-tuskholds'), 3, Money.c(12) + Money.s(10), 'loop3'],
+    [dlg('FLIGHTS.gimbal-gimbaldry-by-the-long'), 6, Money.c(20), 'loop6']
   ];
   const fare = (price, off) => Math.round((price * off) / Money.S) * Money.S; // to the shilling
+  // a ticket: open once there's somewhere to land (api.laneOpen), and you can pay
+  function ticket(api, icon, [to, , price, , sea], off, lane = sea) {
+    const f = fare(price, off);
+    return {
+      label: icon + ' ' + to + ' (' + Money.short(f) + ')',
+      disabled: !lane || !api.laneOpen(lane) || api.purse() < f,
+      fn: () => api.board(lane, 'gilden@', f)
+    };
+  }
+  const anyOpen = (api, list) => list.some(x => api.laneOpen(x[x.length - 1]));
   function harbourTalk(n, api) {
     const v = stand(api, 'varenne'),
       off = v >= 3 ? 0.8 : v <= -3 ? 1.5 : 1;
@@ -1288,6 +1301,7 @@
           ([to, days, price, note]) =>
             '• ' + to + ': ' + days + ' days, ' + Money.say(fare(price, off)) + ' (' + note + ')'
         ).join('\n'),
+        unbuilt: anyOpen(api, SAILINGS) ? '' : dlg('harbourTalk.only-the-pit-boat'),
         either:
           off !== 1
             ? '\n\n' +
@@ -1297,12 +1311,7 @@
             : ''
       }),
       [{ label: dlg('harbourTalk.pit-boat', { fare: Money.short(PIT_FARE) }), fn: () => pitBoat(api) }]
-        .concat(
-          SAILINGS.map(([to, , price]) => ({
-            label: '⛵ ' + to + ' (' + Money.short(fare(price, off)) + ')',
-            disabled: true
-          }))
-        )
+        .concat(SAILINGS.map(x => ticket(api, '⛵', x, off)))
         .concat([{ label: dlg('harbourTalk.not-today') }])
     );
   }
@@ -1316,10 +1325,7 @@
         dlg('pitBoat.the-xangar-pit-boat'),
         dlg('pitBoat.short', { fare: Money.say(PIT_FARE) })
       );
-    api.addMoney(-PIT_FARE);
-    api.sleep('camp'); // a night's crossing in a hammock below deck
-    api.enterMap('xangar_pit', 'sand');
-    api.toast(dlg('pitBoat.you-come-ashore'));
+    api.board('pitboat', 'gilden@', PIT_FARE); // a night's crossing, on the Mainland's chart (js/explore_sea.js)
   }
   function skyTalk(n, api) {
     const v = stand(api, 'quarrender'),
@@ -1331,13 +1337,11 @@
           dlg('skyTalk.days-aloft', { to, days, fare: Money.say(fare(price, off)) })
         ).join('\n'),
         purse: Money.say(api.purse()),
+        unbuilt: anyOpen(api, FLIGHTS) ? '' : dlg('skyTalk.no-ship-flies'),
         either:
           api.purse() >= fare(FLIGHTS[0][2], off) ? dlg('skyTalk.thats-a-ticket') : dlg('skyTalk.keep-saving')
       }),
-      FLIGHTS.map(([to, , price]) => ({
-        label: '🎈 ' + to + ' (' + Money.short(fare(price, off)) + ')',
-        disabled: true
-      })).concat([{ label: dlg('skyTalk.not-today') }])
+      FLIGHTS.map(x => ticket(api, '🎈', x, off, x[3])).concat([{ label: dlg('skyTalk.not-today') }])
     );
   }
   // the fishwife hears everything said on the quay: how the houses think of you, and who paid the bandits

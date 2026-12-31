@@ -300,6 +300,12 @@ they draft wizards there, mind
 `the-reaver-isles`
 the Reaver Isles
 
+`tuskhaven-the-tuskholds`
+Tuskhaven, the Tuskholds
+
+`the-kolds-ice-boat`
+the Kold's ice-boat; bring a coat
+
 `the-varg-sea-toll-covers`
 the Varg sea-toll covers Varenne ships only
 
@@ -320,8 +326,9 @@ A weathered woman with a spyglass and a slate of tides. "Hask, Harbourmaster. Th
 
 One more, chalked small at the bottom: "And the red boat, the Xangar's, to the Red Wallow in the Mire. It runs the betting crowd across every night. Not Varenne's, so not Varenne's prices."
 
-(The rest of the Mainland isn't built yet: only the pit-boat sails for now.)
+{unbuilt}
 
+- ↳ {unbuilt} `only-the-pit-boat` (The rest of the Mainland isn't built yet: only the pit-boat sails for now.)
 - ↳ {either} `varennes-friends-sail-cheaper` "Varenne's friends sail cheaper."
 - ↳ {either} `varennes-ships-charge-their-enemies` "Varenne's ships charge their enemies double. Near enough."
 - ▸ `pit-boat` ⛵ The Red Wallow, by the pit-boat ({fare})
@@ -338,8 +345,6 @@ The Xangar pit-boat
 **Captain Hask** `short`
 "{fare}, to the Xangar's purser, and he doesn't haggle. Come back when your purse is heavier."
 
-- ✦ `you-come-ashore` A night below deck among the betting crowd; at dawn you wade ashore at the Red Wallow
-
 ## skyTalk
 
 **Tibbet Quillaby** `a-gnome-on-a-tall`
@@ -349,11 +354,12 @@ A gnome on a tall stool behind a brass counter, goggles pushed up, a pencil behi
 
 "You have {purse}. {either}"
 
-(The Mainland isn't built yet: no ship flies for now.)
+{unbuilt}
 
 **Tibbet Quillaby** `days-aloft`
 • {to}: {days} days aloft, {fare}
 
+- ↳ {unbuilt} `no-ship-flies` (The Mainland isn't built yet: no ship flies for now.)
 - ↳ {either} `thats-a-ticket` That's a ticket!
 - ↳ {either} `keep-saving` Keep saving.
 - ▸ `not-today` Not today

@@ -31,6 +31,7 @@
   // ── the numbers ──
   const ROAD = {
     rate: 0.025, // chance an hour of something happening, per point of danger (1 - e^(-rate·danger·hours))
+    long: 0.008, // the same on the Mainland, whose roads go on for days
     night: 1.5, // more after dark
     friendly: [0.6, 0.55, 0.35, 0.2], // by danger: the share of what happens that isn't a fight
     // money is in shillings here (js/money.js turns them into pennies)
@@ -58,6 +59,10 @@
     'corvanthe_road|hollowmere': { danger: 2, region: 'east', name: 'the Corvanthe Road' },
     'corvanthe|corvanthe_road': { danger: 3, region: 'east', name: 'the Corvanthe Road' }
   };
+  // the Mainland's roads (maps/world_mainland.json) say their own name, danger and region
+  function addRoads(list) {
+    for (const [a, b, R] of list) if (R) ROADS[[a, b].sort().join('|')] = R;
+  }
   function roadOf(a, b) {
     const k = [a, b].sort().join('|');
     return ROADS[k] || { danger: 1, region: 'vale', name: 'the road' };
@@ -192,7 +197,8 @@
   // so a journey picked up after a reload meets the same thing) or null.
   function roll(ctx, met, api) {
     const R = roadOf(ctx.a, ctx.b);
-    const p = 1 - Math.exp(-ROAD.rate * R.danger * ctx.hours * (ctx.night ? ROAD.night : 1));
+    const p =
+      1 - Math.exp(-(ctx.long ? ROAD.long : ROAD.rate) * R.danger * ctx.hours * (ctx.night ? ROAD.night : 1));
     if (Math.random() >= p) return null;
     const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger];
     if (friendly) {
@@ -1256,6 +1262,7 @@
     roadOf,
     roll: (ctx, api) => roll(ctx, api ? q(api).met : {}, api),
     present,
+    addRoads,
     // the inns
     INNS,
     innOf,

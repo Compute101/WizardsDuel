@@ -178,6 +178,14 @@ const WorldInk = (() => {
   const LABEL = {
     region: { font: s => `${s || 19}px ${FELL_SC}`, col: 'rgba(59,42,20,0.82)', sp: 0.42, caps: true },
     danger: { font: s => `${s || 19}px ${FELL_SC}`, col: RED, sp: 0.42, caps: true },
+    // a country's name on the Mainland's chart: never wholly lost in the country you haven't seen (min)
+    land: {
+      font: s => `${s || 26}px ${FELL_SC}`,
+      col: 'rgba(92,40,22,0.8)',
+      sp: 0.34,
+      caps: true,
+      min: 0.65
+    },
     sea: { font: s => `${s || 22}px ${FELL_SC}`, col: 'rgba(40,66,92,0.8)', sp: 0.5, caps: true },
     river: { font: s => `italic ${s || 14}px ${FELL}`, col: 'rgba(48,80,112,0.92)', sp: 0.08 },
     note: { font: s => `italic ${s || 13}px ${FELL}`, col: 'rgba(59,42,20,0.78)', sp: 0 },
@@ -206,7 +214,7 @@ const WorldInk = (() => {
   }
 
   // ── the land's symbols ──
-  function crown(g, x, y, k) {
+  function crown(g, x, y, k, leaf = LEAF) {
     // one tree-top of a massed wood: three lobes over a flat-ish foot, a trunk tick under it
     const r = 5.2 * k;
     g.beginPath();
@@ -221,7 +229,7 @@ const WorldInk = (() => {
     g.quadraticCurveTo(x, y + r * 0.85, x - r * 1.05, y + r * 0.6);
     g.fillStyle = PAPER;
     g.fill();
-    g.fillStyle = LEAF;
+    g.fillStyle = leaf;
     g.fill();
     g.stroke();
   }
@@ -328,6 +336,181 @@ const WorldInk = (() => {
       g.stroke();
     } // a snow line
   }
+  // the Mainland's: a leafless tree, an olive, a smoking mountain
+  function deadTree(g, x, y, k) {
+    const h = 9 * k;
+    g.beginPath();
+    g.moveTo(x, y + 2);
+    g.lineTo(x, y - h);
+    g.moveTo(x, y - h * 0.35);
+    g.lineTo(x - h * 0.42, y - h * 0.8);
+    g.moveTo(x, y - h * 0.5);
+    g.lineTo(x + h * 0.4, y - h * 0.95);
+    g.stroke();
+  }
+  function olive(g, x, y, k) {
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + 2 * k, y + 2.5 * k, x, y + 5 * k);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(x, y - k, 5.6 * k, 3 * k, 0, 0, Math.PI * 2);
+    g.fillStyle = PAPER;
+    g.fill();
+    g.fillStyle = LEAF;
+    g.fill();
+    g.stroke();
+  }
+  function volcano(g, x, y, k, r) {
+    const w = 24 * k,
+      h = 26 * k;
+    g.beginPath();
+    g.moveTo(x - w, y);
+    g.quadraticCurveTo(x - w * 0.35, y - h * 0.35, x - w * 0.2, y - h);
+    g.lineTo(x + w * 0.2, y - h);
+    g.quadraticCurveTo(x + w * 0.35, y - h * 0.35, x + w, y);
+    g.fillStyle = PAPER;
+    g.fill();
+    g.stroke();
+    g.lineWidth = 0.8;
+    for (let i = 0; i < 6; i++) {
+      const u = 0.12 + i * 0.13;
+      g.beginPath();
+      g.moveTo(x + w * (0.16 + u * 0.2), y - h * (0.95 - u));
+      g.lineTo(x + w * (0.3 + u * 0.75), y - h * Math.max(0.03, 0.55 - u));
+      g.stroke();
+    }
+    g.strokeStyle = RED;
+    g.beginPath();
+    g.moveTo(x - w * 0.16, y - h);
+    g.quadraticCurveTo(x, y - h * 0.86, x + w * 0.16, y - h);
+    g.stroke();
+    g.strokeStyle = 'rgba(59,42,20,0.6)';
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.arc(x + (4 + i * 6) * k, y - h - (5 + i * 6) * k, (3 + i * 1.6 + r()) * k, 0.4, 5.4);
+      g.stroke();
+    }
+  }
+  // ── a chart with whole coastlines: `lands` and `waters` (outlines), `borders` (countries, each a tint) ──
+  function polyPath(polys) {
+    const P = new Path2D();
+    for (const p of polys) {
+      P.moveTo(p[0][0], p[0][1]);
+      for (const q of p) P.lineTo(q[0], q[1]);
+      P.closePath();
+    }
+    return P;
+  }
+  function shoreOf(F) {
+    const land = polyPath(F.lands),
+      water = polyPath(F.waters || []),
+      t = document.createElement('canvas').getContext('2d');
+    return {
+      land,
+      water,
+      dry: (x, y) => t.isPointInPath(land, x, y) && !t.isPointInPath(water, x, y)
+    };
+  }
+  function drawShore(g, F, S, W, H, scale) {
+    // each country washed in its own colour, its border a dashed line, kept to dry land
+    g.save();
+    g.clip(S.land);
+    for (const b of F.borders || []) {
+      const P = polyPath([b.poly]);
+      g.fillStyle = `rgba(${b.tint},0.13)`;
+      g.fill(P);
+      g.save();
+      g.clip(P);
+      g.strokeStyle = `rgba(${b.tint},0.2)`;
+      g.lineWidth = 26;
+      g.stroke(P);
+      g.restore();
+    }
+    g.setLineDash([9, 5, 2, 5]);
+    g.strokeStyle = 'rgba(100,45,25,0.5)';
+    g.lineWidth = 1.5;
+    for (const b of F.borders || []) g.stroke(polyPath([b.poly]));
+    g.restore();
+    // the water is drawn on a sheet of its own, then laid over: the wash, ripple lines following the coast out,
+    // and the inked shore
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * scale);
+    cv.height = Math.round(H * scale);
+    const q = cv.getContext('2d');
+    q.scale(scale, scale);
+    q.lineJoin = 'round';
+    const lay = () => {
+      g.drawImage(cv, 0, 0, W, H);
+      q.globalCompositeOperation = 'source-over';
+      q.clearRect(0, 0, W, H);
+    };
+    const rub = fn => {
+      q.globalCompositeOperation = 'destination-out';
+      q.globalAlpha = 1;
+      q.fillStyle = q.strokeStyle = '#000';
+      fn();
+      q.globalCompositeOperation = 'source-over';
+    };
+    const RIP = [
+      [30, 0.25],
+      [20, 0.4],
+      [11.5, 0.6],
+      [5, 0.85]
+    ];
+    const ripples = P => {
+      for (const [d, a] of RIP) {
+        q.globalAlpha = a;
+        q.strokeStyle = 'rgba(40,66,92,0.62)';
+        q.lineWidth = d * 2 + 1.2;
+        rubStroke(P, d * 2 + 1.2);
+        q.globalAlpha = a;
+        q.strokeStyle = 'rgba(40,66,92,0.62)';
+        q.stroke(P);
+        rubStroke(P, d * 2 - 0.9);
+      }
+      q.globalAlpha = 1;
+    };
+    const rubStroke = (P, w) =>
+      rub(() => {
+        q.lineWidth = w;
+        q.stroke(P);
+      });
+    // the open sea
+    q.fillStyle = '#5f828f';
+    q.fillRect(0, 0, W, H);
+    rub(() => q.fill(S.land));
+    q.fillStyle = '#5f828f';
+    q.fill(S.water);
+    g.globalAlpha = 0.27;
+    lay();
+    g.globalAlpha = 1;
+    ripples(S.land);
+    rub(() => q.fill(S.land));
+    lay();
+    q.save();
+    q.clip(S.water);
+    ripples(S.water);
+    q.restore();
+    // (no ripple line across a channel's mouth)
+    q.globalCompositeOperation = 'destination-in';
+    q.fillStyle = '#000';
+    q.fill(S.land);
+    lay();
+    // the shore: the coast's outer edge, then the inland waters', none of it across open water
+    q.strokeStyle = INK;
+    q.lineWidth = 3.4;
+    q.stroke(S.land);
+    rub(() => q.fill(S.land));
+    q.save();
+    q.clip(S.land);
+    q.strokeStyle = INK;
+    q.lineWidth = 3;
+    q.stroke(S.water);
+    q.restore();
+    rub(() => q.fill(S.water));
+    lay();
+  }
   function ruin(g, x, y) {
     // a broken tower
     g.fillStyle = PAPER;
@@ -409,6 +592,8 @@ const WorldInk = (() => {
     }
     return c;
   }
+  // the fog's parchment is soft: a big chart keeps it at half size
+  const lowOf = (W, H) => (W * H > 3e6 ? 0.5 : 1);
   function buildBase(world, scale) {
     const W = world.w || 1000,
       H = world.h || 700,
@@ -462,10 +647,12 @@ const WorldInk = (() => {
     }
     // a plain copy of the parchment at map scale, darkened at the edge like the base: what fog is painted with
     paperLow = document.createElement('canvas');
-    paperLow.width = W;
-    paperLow.height = H;
+    const low = lowOf(W, H);
+    paperLow.width = Math.round(W * low);
+    paperLow.height = Math.round(H * low);
     {
       const q = paperLow.getContext('2d');
+      q.scale(low, low);
       q.drawImage(pc, 0, 0, W, H);
       const e = q.createRadialGradient(W / 2, H / 2, R * 0.36, W / 2, H / 2, R * 0.66);
       e.addColorStop(0, 'rgba(70,40,15,0)');
@@ -485,9 +672,10 @@ const WorldInk = (() => {
     const locs = world.locations || [],
       wound = locs.find(l => l.kind === 'city') || { x: -999, y: -999 };
     const sea = F.sea || null,
-      onSea = (x, y) => sea && inPoly(x, y, sea);
+      shore = F.lands ? shoreOf(F, W, H) : null, // a chart with whole coastlines (the Mainland's)
+      onSea = shore ? (x, y) => !shore.dry(x, y) : (x, y) => sea && inPoly(x, y, sea);
     const clear = (x, y, rad) =>
-      !locs.some(l => Math.hypot(l.x - x, l.y - y) < rad) &&
+      !locs.some(l => Math.hypot(l.x - x, l.y - y) < (l.between ? rad * 0.45 : rad)) &&
       Math.hypot(x - wound.x, y - wound.y) >= 130 &&
       !onSea(x, y);
     // the sea: a pale wash, the coast inked, ripple lines following it out
@@ -525,6 +713,7 @@ const WorldInk = (() => {
       path(g, coast);
       g.stroke();
     }
+    if (shore) drawShore(g, F, shore, W, H, scale);
     // woods: a green wash under each, then crowns packed back to front
     const zones = F.zones || [],
       inZone = (x, y) =>
@@ -560,7 +749,7 @@ const WorldInk = (() => {
               0.1 * Math.sin(ang * 5 + ph[1]) +
               0.06 * Math.sin(ang * 9 + ph[2]); // a ragged, not oval, edge
             if (e > edge * edge * (1 - zr() * 0.12) || !clear(x, y, 30)) continue;
-            syms.push(['crown', x, y, 0.85 + zr() * 0.35]);
+            syms.push([z.dark ? 'dark' : 'crown', x, y, (0.85 + zr() * 0.35) * (gap > 12 ? 1.25 : 1)]);
           }
       } else
         for (let i = 0, tries = 0; i < z.n && tries < z.n * 6; tries++) {
@@ -610,10 +799,15 @@ const WorldInk = (() => {
       if (t === 'peak') peak(g, x, y, k, sr);
       else if (t === 'crown') {
         crown(g, x, y, k);
+      } else if (t === 'dark') {
+        crown(g, x, y, k, 'rgba(58,44,84,0.42)');
       } else if (t === 'tree') {
         lone(g, x, y, k);
       } else if (t === 'hill') hill(g, x, y, k, sr);
       else if (t === 'marsh') marsh(g, x, y, k, sr);
+      else if (t === 'dead') deadTree(g, x, y, k);
+      else if (t === 'olive') olive(g, x, y, k);
+      else if (t === 'volc') volcano(g, x, y, k, sr);
       else {
         g.lineWidth = 0.9;
         tuft(g, x, y, k);
@@ -802,7 +996,7 @@ const WorldInk = (() => {
     if (!paperLow) return;
     if (fogCv.key !== key || !fogCv.comp) {
       // a coarse mask (the holes are wide and soft): what the mountains and furniture leave is worked out once
-      const K = 8,
+      const K = W * H > 3e6 ? 16 : 8,
         MW = Math.ceil(W / K),
         MH = Math.ceil(H / K);
       if (!fogCv.mask) {
@@ -833,13 +1027,13 @@ const WorldInk = (() => {
         }
       mg.putImageData(img, 0, 0);
       const c = fogCv.comp;
-      c.width = W;
-      c.height = H;
+      c.width = paperLow.width;
+      c.height = paperLow.height;
       const cg = c.getContext('2d');
       cg.drawImage(paperLow, 0, 0);
       cg.globalCompositeOperation = 'destination-in';
       cg.imageSmoothingEnabled = true;
-      cg.drawImage(m, 0, 0, W, H);
+      cg.drawImage(m, 0, 0, c.width, c.height);
       cg.globalCompositeOperation = 'source-over';
       fogCv.key = key;
     }
@@ -847,7 +1041,9 @@ const WorldInk = (() => {
   }
   function drawBase(g, world, need) {
     // need: device px per map unit; rebuilt sharper when it's wanted (capped for phones' memory)
-    const s = Math.min(2.5, Math.max(1, Math.ceil(need * 2) / 2));
+    // (a big chart, the Mainland's, no bigger than a phone's canvas memory allows)
+    const most = Math.min(2.5, Math.sqrt(10e6 / ((world.w || 1000) * (world.h || 700)))),
+      s = Math.min(most, Math.max(1, Math.ceil(need * 2) / 2));
     if (!base || baseFor !== world || s > baseScale) {
       base = buildBase(world, s);
       baseScale = s;
@@ -867,7 +1063,11 @@ const WorldInk = (() => {
           ? L.path[Math.floor(L.path.length / 2)]
           : [L.x, L.y];
       g.save();
-      if (all) g.globalAlpha = Math.max(0.12, 1 - fogAt(world, all, at[0], at[1]) * 1.1);
+      if (all)
+        g.globalAlpha = Math.max(
+          (LABEL[L.style] || {}).min || 0.12,
+          1 - fogAt(world, all, at[0], at[1]) * 1.1
+        );
       label(g, L);
       g.restore();
     }
@@ -927,6 +1127,18 @@ const WorldInk = (() => {
     return M && Math.abs(x - M.x) < (M.w || 120) && Math.abs(y - M.y) < (M.h || 35) ? M : null;
   }
   // a road between two places: a hand-drawn dotted line in red-brown, bowed a little, the same bow every time
+  // a passage by sea (dashed blue) or air (violet dots) along its points, only `on` when you could take it
+  function lane(g, pts, by, on = true) {
+    g.save();
+    g.strokeStyle = by === 'air' ? 'rgba(104,64,140,0.75)' : 'rgba(40,66,92,0.8)';
+    if (!on) g.globalAlpha *= 0.4;
+    g.lineWidth = 1.7;
+    g.lineCap = 'round';
+    g.setLineDash(by === 'air' ? [0.5, 7] : [6, 6]);
+    path(g, pts);
+    g.stroke();
+    g.restore();
+  }
   function road(g, A, B, prog = 1) {
     const r = rng(hashStr(A.id + '>' + B.id)),
       mx = (A.x + B.x) / 2,
@@ -982,6 +1194,8 @@ const WorldInk = (() => {
     drawMoon,
     moonAt,
     road,
+    lane,
+    smooth,
     label,
     spaced,
     loadFonts,
