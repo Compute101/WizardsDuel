@@ -41,6 +41,40 @@
 
   // ── the rooms ── (pieces: [kind, tiles across, tiles down, its `read` key, scale])
   const HOUSES = {
+    smithy: {
+      at: [24.8, 11.95], // Torvi's: he stands outside it by day (FOLK.hm_smith)
+      name: 'Torvi’s Smithy',
+      label: 'Enter the smithy',
+      size: [7, 5],
+      wall: 'stone',
+      floor: 'l',
+      pieces: [
+        ['amForge', 3.4, 0.6, 'forge', 0.34],
+        ['weaponRack', 6.1, 0.2, 'rack'],
+        ['anvilBlock', 3.4, 2.6, 'anvil', 0.2],
+        ['workbench', 5.8, 2.6, 'bench'],
+        ['washtub', 1.4, 1.4],
+        ['sacksGrain', 0.9, 4.5, 'coal', 0.28],
+        ['grindstone', 1, 3, null, 0.26]
+      ],
+      who: [],
+      read: {
+        forge: [
+          'The Forge',
+          'He took out the old one and put in a proper one. He won’t say how he got it through the door. He looks at the door, though, when he says it.'
+        ],
+        rack: ['Crowbars', 'By size. The smallest is for letters, and the biggest is for churches.'],
+        anvil: ['The Anvil', 'It’s set for somebody four feet tall. Bend your knees.'],
+        bench: [
+          'Suits in for Mending',
+          'Each has a tag with a name on, and a day. Some of the days were a long time ago. He has kept those ones oiled.'
+        ],
+        coal: [
+          'Charcoal',
+          'Down from Varg’s Delve. There’s a note pinned to it: IT IS THE SAME CHARCOAL. YRSA.'
+        ]
+      }
+    },
     north: {
       at: [2.8, 6.9],
       name: 'The Traders’ Lodging',
@@ -559,7 +593,7 @@
     quest: 'hmh',
     HOUSES,
     PEOPLE,
-    fronts: /^(house\d|chapel)/,
+    fronts: /^(house\d|chapel|forge)/,
     elem: 'water',
     standIn: STAND_IN,
     guard: 'The Market Reeve',

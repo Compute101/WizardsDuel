@@ -24,6 +24,13 @@ _each one's lines, said in turn when you talk to them (their names and titles ar
 **Mother Lagg'virr** `lines`
 - A hooded orc woman with herbs at her belt turns a glow of gold over her palm. "Hurt? Sit. Everyone who bleeds on this sand is mended, friend or foe. That is the old way."
 
+### xg_smith
+
+**Gruxx'tann** `lines`
+- He is hitting a helmet with another helmet. "Which one is broken?" you ask. "The loser," says Gruxx'tann.
+- "I mend plate. I mend mail. I do not mend leather." He looks at it, and looks at you, and sighs. "I mend leather."
+- "On the sand, everyone is mended for nothing. That is people. Armour does not bleed, so armour pays."
+
 ### xg_champion
 
 **The Red Tusk** `lines`

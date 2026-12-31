@@ -900,7 +900,11 @@
       ['inn_copperhythe_dice', "Fergus Rudd, an ore carter who plays Bones at the Smelter's Arms"],
       ['inn_chepstead_keeper', 'Josiah Marl, landlord of the Wheatsheaf at Chepstead'],
       ['inn_chepstead_winks', 'Prue Daggett, a Gilden clerk who plays winks at the Wheatsheaf'],
-      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost']
+      ['inn_chepstead_dice', 'Lucky Saul, a dice player at the Wheatsheaf who has never lost'],
+      ['inn_eynham_smith', 'Nat Colliver, the smith at Eynham'],
+      ['inn_lantern_smith', 'Meg Blacklock, the smith at the Last Lantern'],
+      ['inn_copperhythe_smith', 'Enid Tarn, the smith at Copperhythe, who shouts'],
+      ['inn_chepstead_smith', 'Rufus Tyre, the smith at Chepstead']
     ].map(([id, what]) => ({
       id,
       kind: 'person',
@@ -996,6 +1000,7 @@
     })),
     // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1k3) ──
     ...[
+      ['gd_h_ferrow', 'Lambert Ferrow, an armourer by the Ore Gate'],
       ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
       ['gd_h_fipps', 'Mrs Fipps, a landlady'],
       ['gd_h_tallow', 'Ambrose Tallow, a clerk’s ghost'],
@@ -1026,6 +1031,7 @@
     })),
     // ── Wrenford's householders (js/wrenford_houses.js; prompts in docs/art-prompts.md 1q) ──
     ...[
+      ['wr_h_hannah', 'Hannah Nayle, smith and farrier'],
       ['wr_h_quince', 'Everard Quince, in his nineteenth year'],
       ['wr_h_tubb', 'Peregrine Tubb, whose essay a goose ate'],
       ['wr_h_granny', 'Granny Pottle, who irons'],
@@ -1104,6 +1110,15 @@
       usedBy:
         'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
+    {
+      id: 'xg_smith',
+      kind: 'person',
+      what: "Gruxx'tann, the Red Wallow's pit-smith, who mends armour",
+      file: 'sprites/arena/xg_smith.png',
+      face: 'portraits/small/xg_smith.jpg',
+      standIn: 'the Xangar pit-warrior (sprites/arena/xg_gladiator.png)',
+      usedBy: 'PEOPLE in js/explore_pit.js, tools/mapgen/xangar_pit.js'
+    },
     {
       id: 'arena_pit',
       kind: 'arena',

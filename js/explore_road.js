@@ -449,6 +449,12 @@
         stake: 3, // pennies
         hold: 15,
         hello: dlg('INNS.eynham.dice.hello')
+      },
+      smith: {
+        name: 'Nat Colliver',
+        title: 'The Smith',
+        stand: 'peasant_man_1',
+        hello: dlg('INNS.eynham.smith.hello')
       }
     },
     lantern: {
@@ -476,6 +482,12 @@
         stake: 3, // pennies
         hold: 20,
         hello: dlg('INNS.lantern.dice.hello')
+      },
+      smith: {
+        name: 'Meg Blacklock',
+        title: 'The Smith',
+        stand: 'peasant_woman_2',
+        hello: dlg('INNS.lantern.smith.hello')
       }
     },
     copperhythe: {
@@ -503,6 +515,12 @@
         stake: 6, // pennies
         hold: 25,
         hello: dlg('INNS.copperhythe.dice.hello')
+      },
+      smith: {
+        name: 'Enid Tarn',
+        title: 'The Smith',
+        stand: 'peasant_woman_4',
+        hello: dlg('INNS.copperhythe.smith.hello')
       }
     },
     chepstead: {
@@ -530,6 +548,12 @@
         stake: 6, // pennies
         hold: 22,
         hello: dlg('INNS.chepstead.dice.hello')
+      },
+      smith: {
+        name: 'Rufus Tyre',
+        title: 'The Smith',
+        stand: 'peasant_man_2',
+        hello: dlg('INNS.chepstead.smith.hello')
       }
     }
   };
@@ -543,8 +567,9 @@
       .split('#')[0];
     return INN_OF_MAP[m] || null;
   }
-  const ROLES = ['keeper', 'winks', 'dice'];
-  // roles: way_keeper / way_winks / way_dice (the room's npcs, explore_rooms.js TYPES.wayInn)
+  const ROLES = ['keeper', 'winks', 'dice', 'smith'];
+  // roles: way_keeper / way_winks / way_dice (the room's npcs, explore_rooms.js TYPES.wayInn), and way_smith
+  // outside the hamlet's forge (tools/mapgen/wayside.js)
   const who = (role, api) => {
     const r = String(role).replace(/^way_/, ''),
       inn = innOf(api && api.mapId());
@@ -552,7 +577,7 @@
   };
   const phId = (inn, r) => 'inn_' + inn + '_' + r;
   function knows(role) {
-    return /^way_(keeper|winks|dice)$/.test(role);
+    return /^way_(keeper|winks|dice|smith)$/.test(role);
   }
   function title(n, api) {
     const w = who(n.role, api);
@@ -629,6 +654,10 @@
         },
         { label: dlg('talk.not-now') }
       ]);
+      return true;
+    }
+    if (w.r === 'smith') {
+      api.dialog(t, P.hello, api.mendChoices()); // broken armour in your party
       return true;
     }
     if (w.r === 'winks') {

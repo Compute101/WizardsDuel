@@ -288,6 +288,18 @@ The basket marked YOURS is empty. He'll have to wait till you drop something els
 `again`
 "Hopes, mostly," says Wat Hollis. "First week of term, you can't hardly push the broom."
 
+## smithy
+
+_Hannah Nayle, by the East Road next door to the stables: she mends broken armour_
+
+`first`
+"Shoe or suit?" says a woman with an apron like a barn door. "Horses that side, armour this side." You're on the horse side. She looks at your feet for rather a long time. "Hannah Nayle. If it's broken, I mend it. If it's only ugly, that's extra."
+
+`again`
+- "The Schools send me their breastplates. The Laboratory sends me its door." She wipes her hands. "It's always the same door."
+- "I went to a lecture once," says Hannah Nayle. "On Unmaking. An hour and a half. I could have shown them with a hammer."
+- "Leather's sixpence, plate's six shillings. It's not the metal you pay for. It's me not saying anything about how you got it."
+
 ## tale
 
 _the Bird and Bell, the corner table, evenings and at noon: two dons and a story_

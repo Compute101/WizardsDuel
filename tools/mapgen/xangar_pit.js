@@ -19,6 +19,10 @@ const LORE = {
     'The Stands',
     'Rough plank benches, worn smooth. On a bout night every Xangar in the Mire is up there, and most of them are shouting advice.'
   ],
+  smithy: [
+    "The Pit-Smith's Patch",
+    'A brazier, a rack and a very large hammer. The weapons on the rack are the ones that lost.'
+  ],
   gong: [
     'The Pit Gong',
     'Struck once to start a bout, three times when a champion falls. It has not been struck three times in years.'
@@ -138,6 +142,9 @@ module.exports = function xangarPit(rects) {
   m.place('xgHealerHut', 32 * T, 32.4 * T, { lore: 'hut' });
   m.place('xgCauldron', 15.8 * T, 32 * T, { lore: 'cauldron' });
   m.place('xgTable', 24.2 * T, 33.2 * T, { lore: 'table' });
+  // the pit-smith's patch: a brazier for a forge, and a rack for whoever isn't fighting
+  m.place('xgBrazier', 30.7 * T, 28.3 * T, { lore: 'smithy' });
+  m.place('xgRack', 28.8 * T, 28 * T, { lore: 'smithy' });
   // the Xangar's huts round the edges
   for (const [k, x, y] of [
     ['xgHut1', 5, 9.4],
@@ -166,6 +173,7 @@ module.exports = function xangarPit(rects) {
 
   // ── who stands where (js/explore_pit.js) ──
   m.npcs = [
+    { role: 'xg_smith', x: 29.8 * T, y: 28.7 * T, scale: 1.05 },
     { role: 'xg_pitboss', x: 14 * T, y: 31.8 * T, scale: 1.1 },
     { role: 'xg_bookie', x: 23.2 * T, y: 29.6 * T, scale: 1 },
     { role: 'xg_healer', x: 29.2 * T, y: 33.2 * T, scale: 1.05 },

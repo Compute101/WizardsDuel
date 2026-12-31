@@ -314,6 +314,14 @@ Where can I buy a horse?
 `say`
 "A horse? Abel Coppin, by the East Road where it leaves town, past the bridge. Mind his prices and mind his mare, she bites."
 
+### smithy — Nayle's Smithy
+
+`ask`
+Where can I get armour mended?
+
+`say`
+"Hannah Nayle's, over the bridge, next door to the stables. If you come to a horse, you're one door short."
+
 ### inn — The Wren's Nest
 
 `ask`

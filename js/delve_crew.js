@@ -258,6 +258,7 @@
     n.talking = true;
     n.moving = false;
     api.showDialog(title(n), line(n), [
+      ...(/smith$/.test(n.dw.trade) && !n.asleep && api.mendChoices ? api.mendChoices() : []), // broken armour
       { label: n.asleep ? dlg('talk.let-them-sleep') : dlg('talk.good-day'), fn: () => (n.talking = false) }
     ]);
     setTimeout(() => (n.talking = false), 15000);

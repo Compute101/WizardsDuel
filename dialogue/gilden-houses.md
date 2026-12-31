@@ -581,6 +581,18 @@ The book is full of names. The first is forty years old. Black Anne. Took: the p
 `kid-slab`
 You lift the stone, and there's a tin box! Inside is a book full of names, a brass button, and something with your name on it.
 
+## smithy
+
+_Lambert Ferrow, by the Ore Gate: he mends broken armour_
+
+`first`
+"Armour, is it?" says a long, sad man, and walks all the way round you. "Lambert Ferrow. I do bravos, mostly. An Ashcombe man comes in with a dent, and a Varenne man comes in with a dent, and I put the two together." He fits one fist into the other. "I never say anything. I just charge them both."
+
+`again`
+- "Same price as anywhere," says Lambert Ferrow. "I know. In Gilden. The Guild's had me in twice about it."
+- "A dwarf looked at my work once," he says. "He said, 'Hm.'" He gets on with it for a while. "I've thought about that a good deal."
+- "They tell me what I ought to do is let it break again a bit sooner." He turns a rivet over. "It's a good city for advice."
+
 ## academy
 
 `first`

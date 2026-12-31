@@ -2803,7 +2803,8 @@
   const crewApi = {
     clock: () => clock,
     dwarfSprite,
-    showDialog: (t, x, c) => showDialog(t, x, c)
+    showDialog: (t, x, c) => showDialog(t, x, c),
+    mendChoices: () => mendChoices()
   };
   let strollers = [],
     strollT = 0;
@@ -7835,6 +7836,7 @@
       if (!room && !el.loading.hidden && data.name) el.lName.textContent = data.name;
       if (data.interior && roomSpec && roomSpec.outside) await getMap(roomSpec.outside.map).catch(() => {}); // a room plays its town's theme
       await Promise.all([loadPalette(data.palette), atlasesFor(data)]); // this map's sheets, before anything draws from them
+      if (window.ExplorePit) await ExplorePit.prep(folkApi, id); // the pit-smith's own art, once it's in
       if (id === 'elfhome' && window.ExploreElfhome) await window.ExploreElfhome.prep(folkApi); // paint Elfhome's people
       if (id === 'gilden' && window.ExploreGilden) await window.ExploreGilden.prep(folkApi); // and Gilden's
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
@@ -8382,6 +8384,17 @@
   }
   function holdMore() {
     const q = quests.mine || {};
+    // the hold's smith, at the gate: broken armour in your party, a suit at a time
+    const mend = q.asked && mendChoices()[0];
+    if (mend)
+      return {
+        label: mend.label,
+        go: () => {
+          if (mend.disabled) toast(dlg('mendArmour.short'));
+          else mend.fn();
+          showWorldPanel();
+        }
+      };
     if (q.canonOffer && !canonFixed())
       return {
         label: '📜 Let this be the hold that was',
