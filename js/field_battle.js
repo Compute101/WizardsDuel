@@ -240,6 +240,7 @@
   function reachOf(u, a) {
     if (a.act) {
       if (a.act === 'guard') return 0;
+      if (a.vial) return BOW_R; // a thrown vial (POISON)
       if (u.cfg.trait === 'ranged') return BOW_R;
       if (u.cfg.trait === 'echo' && a.act === 'attack') return ECHO_R;
       return 1; // fists, swords and grapples: next to them
@@ -2440,6 +2441,14 @@
         dis: !canDrinkMana(w),
         title: 'A mana draught from your belt: Guard and drink (+' + MANA_DRAUGHT + ' mana)'
       });
+    ['weak', 'sap'].forEach(k => {
+      if (vialsOf(w).includes(k))
+        s += btn('vial-' + k, VIALS[k].icon + ' ' + (k === 'weak' ? 'Weakness' : 'Sleep-sap'), {
+          cls: 'fb-cat',
+          dis: !canThrow(w, k),
+          title: 'Throw a ' + VIALS[k].name.toLowerCase() + ' from your belt at a foe in reach'
+        });
+    });
     s += `</div>`;
     B.msg = '';
     return s;
@@ -2569,6 +2578,10 @@
       return;
     } else if (id === 'mana') {
       if (canDrinkMana(h.who)) commitHero(manaPick(h.who));
+      return;
+    } else if (id === 'vial-weak' || id === 'vial-sap') {
+      const k = id.slice(5);
+      if (canThrow(h.who, k)) heroPick(vialPick(h.who, k));
       return;
     } else if (id === 'me') {
       P.action.ally = h.who;

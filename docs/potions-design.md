@@ -371,14 +371,53 @@ your HP (`elixirChips`). Saved as `primed` and `elixirFx`.
 Sold only by the smugglers (and later the Gilden back streets); brewing them needs the licence and a rare herb,
 and a Proctor who finds them on you fines you (an idea).
 
-- **Blade Venom:** coats your weapon for a fight: your Attacks and Grapples leave a bleed (a physical DoT, like
+- **Blade Venom:** coats a blade or arrows for a fight (never drunk, and never a staff, fists or a hammer: the
+  user's rule): the bearer's Attacks (and a blade's Grapples) leave a bleed (a physical DoT, like
   Blood in the Water's: 3 a round for 2 rounds, `dot` with `dmgKind:'physical'`).
 - **Thrown Vial:** a curse thrown as your turn, no minigame: Weakness (their strikes −25% for 3 rounds) or
-  Sleep-sap (a chance they lose their next pick). A Cleanse or Dispel clears it, like any curse.
+  Sleep-sap (a chance they lose their next pick). It hurts like a curse but isn't magic: no Cleanse or
+  Dispel clears it (the user's rule: else what's an antidote for?), only time.
 - **On you:** highwaymen, goblins and the Varg could poison their blades (a road threat's trait), and a
   poisoned wound outlasts the fight as a **lasting ailment**: it stops natural mending and slowly drains HP
   until an **antidote** (cheap, Marda and Agathe stock it) or a Greater Remedy. The satchel shows it.
 - Not for little explorers: `isKid()` sees only the healing potions, no poisons, no ailments.
+
+### As built: poisons and antidotes (December 2026)
+
+| Thing | Who sells it | Price | What it does |
+|---|---|---|---|
+| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on a companion's blade or arrows from the satchel (`coat`, `invCoat` / `coatButtons`, `a.venom` on their party entry, given to their seat as the elixir `venom` by `coatedSeat`): for their next fight every Attack of theirs that lands bleeds 3 a round for 2 rounds (physical), and a blade's Grapple too. Venom on steel is gear, not a buff, so no dispel strips it. Your own wizard can't use it (a staff takes no venom) |
+| Vial of Weakness (`vialWeak`) | Crake (2) | 8s | On a belt; thrown as your turn at a foe in reach (bow range on the battlescape), no minigame: their strikes and blows ×0.75 for 3 rounds |
+| Vial of Sleep-sap (`vialSap`) | Crake (1) | 8s | On a belt, thrown the same way: half the time they nod off and lose their next pick (lasts 2 rounds if it doesn't bite) |
+| Antidote (`antidote`) | Mother Agathe (3, every 2 days), Quarle (3), Old Marda at the Gleaners' Rest (2, every 3 days) | 9d / 1s / 1s | Cures a poisoned wound, yours or a companion's |
+
+- **No spell cures poison** (the user's rule: else what's the point of an antidote?): the venom's bleed and both
+  vials are curses with `poison` on them, which `cursesOf` leaves out, so Cleanse, Purge, Clemency's Tide, the
+  AI's cleanse picks and Survival's breather never clear them, and Eldrin's Ward doesn't keep them off. They
+  run out in their rounds; the lasting poisoned wound needs an antidote, a Greater Remedy or a healer.
+- **Only an edge takes venom** (the user's rule): `phys.edge` in `fighters.json`, `'blade'` (swords, axes, spears,
+  goblins' knives: soldier, halberdier, knight, goblin, the orcs, the Tuskhold warriors and spears, the Stillmark
+  captain, the Xangar berserker and champion) or `'arrow'` (archer, elf Talon, Tuskhold hunter, Stillmark
+  crossbow, deep bolter; bolts count). Not a wizard, a staff, fists, a hammer, a trident or claws.
+  `edgeOf` in `js/game.js`, `edgeOfAlly` in `js/explore.js`. An old save with venom primed on the hero gets the
+  bottle back.
+- **Engine** (`js/game.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack, or a Grapple with a
+  blade (the seat has an edge, and a `venom` buff or `venom` on its cfg); a vial is an Attack in form (`vialPick`: `act:'attack'`,
+  `vial`), so it's free and aimed, and `executeAction` hands it to `throwVial`; `weak` is read in `strikePrep`,
+  `sap` in `payForAction` (outcome `sapped`, "💤 Nods off"). Both are curses, so Cleanse and dispels clear them.
+  Buttons: `#bel-vial-weak` / `#bel-vial-sap` on the battle screen, Weakness / Sleep-sap on the battlescape
+  panel (`reachOf` gives a vial `BOW_R`). Companions carry vials on their belts but their AI never throws them.
+- **Poisoned foes:** goblins on the roads always, a highwayman leader 40% of the time (`ROAD.venomRobbers`;
+  `venom` on the foe, copied to its cfg by `exploreFighterCfg`).
+- **A poisoned wound** (`POISONED` in `js/explore.js`): a venom bleed landing on a seat that carries
+  `onPoison` (you and companions, in fights whose wounds carry) marks them poisoned (`poisoned[key]`,
+  `a.poison`; saved). It stops a night's sleep mending them and drains 2% of max HP an hour, awake or asleep,
+  never below 1 (`poisonTick`). Cured by an antidote (the satchel's item card: Drink it / a companion drinks
+  it, `invCure`), a Greater Remedy (`cures`) or a healer (`restFull`); the healers offer to heal a poisoned
+  party. ☠ Poisoned chips on the Party tab.
+- Not built: brewing poisons (they'd need the licence and a rare herb), the smugglers in the Undercroft, a
+  Proctor's fine, companions' AI throwing vials. A little explorer never meets venom (his fights don't carry,
+  and his roads have no fights) and nobody sells him poisons.
 
 ## 6. Build order
 
@@ -388,7 +427,7 @@ and a Proctor who finds them on you fines you (an idea).
    second thrown up); the three strengths; belts of 4 for you and each companion, the shared backpack, and the
    Baldur's Gate-style inventory screen; companions drinking from their belts in a fight.
 3. Elixirs (built, see "As built: elixirs") that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
-4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes).
+4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes). Built, see "As built: poisons and antidotes".
 5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
 6. Art: potion bottles per kind for the satchel (`docs/art-prompts.md`), an alembic piece, herb bundles.
 

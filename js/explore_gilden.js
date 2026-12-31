@@ -1367,7 +1367,8 @@
     ['potionLesser', 8],
     ['potion', APOTHECARY_PRICE],
     ['remedyLesser', 10],
-    ['remedy', 17]
+    ['remedy', 17],
+    ['antidote', 1]
   ];
   const APOTHECARY_ELIXIRS = [
     ['manaDraught', 14],
@@ -1461,8 +1462,26 @@
             { label: dlg('crakeTalk.not-now') }
           ])
       },
+      ...(api.shelfChoice && !api.kid()
+        ? [{ label: dlg('crakeTalk.anything-else-aboard'), fn: () => crakeShelf(n, api) }]
+        : []),
       { label: dlg('crakeTalk.not-now') }
     ]);
+  }
+  // Crake's other cargo (docs/potions-design.md, "Poisons"): the only poisons sold in Albra, no questions asked
+  const CRAKE_POISONS = [
+    ['bladeVenom', 10],
+    ['vialWeak', 8],
+    ['vialSap', 8]
+  ];
+  function crakeShelf(n, api) {
+    api.dialog(
+      title(n, api),
+      dlg('crakeTalk.she-lifts-a-loose-plank'),
+      CRAKE_POISONS.map(([id, sh]) =>
+        api.shelfChoice('crake', id, Money.s(sh), dlg('crakeTalk.never-had-it-from-me'))
+      ).concat({ label: dlg('crakeTalk.not-now') })
+    );
   }
 
   // ── The Vellacourt run: how Thessaly comes to join you (the user's rule: no companion just joins; Sylvara

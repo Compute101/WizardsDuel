@@ -582,6 +582,7 @@
     if (n.role === 'agathe') {
       // herbs for the Laboratory bench's balance (a healing draught weighs one out with its spill)
       ch.push({ label: dlg('herbStall.buy-herbs-for-brewing'), fn: () => herbStall(n, api) });
+      if (api.shelfChoice && !api.kid()) ch.push(api.shelfChoice('agathe', 'antidote', AGATHE_ANTIDOTE)); // cheap
       const fq = api.quest('forest');
       ch.unshift({
         label: dlg('townTalk.agathe.ask-about-the-wood-to', { either: fq.asked ? '' : '★ ' }),
@@ -592,6 +593,7 @@
   }
   // Mother Agathe's herbs, by the bunch (HERB_PRICE pennies each)
   const HERB_PRICE = 4;
+  const AGATHE_ANTIDOTE = 9; // pennies: an antidote for a poisoned wound
   function herbStall(n, api) {
     const ids = ['feverfew', 'mint', 'comfrey'];
     api.dialog(

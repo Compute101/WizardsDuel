@@ -194,6 +194,11 @@ function newState() {
       gs[st.who].manaDraughts = st.manaDraughts; // Explore: mana draughts on their belt
       gs[st.who].onMana = st.onMana || null;
     }
+    if (st.vials && st.vials.length) {
+      gs[st.who].vials = st.vials.slice(); // Explore: thrown vials on their belt (POISON)
+      gs[st.who].onVial = st.onVial || null;
+    }
+    if (st.onPoison) gs[st.who].onPoison = st.onPoison; // Explore: a bleed of venom leaves a poisoned wound
     if (st.elixirs && st.elixirs.length) applyElixirs(st.who, st.elixirs, st.onElixirs);
     if (gs[st.who + 'anim'] == null) {
       gs[st.who + 'anim'] = 'idle';
@@ -4015,6 +4020,13 @@ function refreshActionBar() {
       mn.classList.toggle('off', busy || !canDrinkMana(who));
     }
   }
+  ['weak', 'sap'].forEach(k => {
+    const v = document.getElementById('bel-vial-' + k);
+    if (!v) return;
+    const has = vialsOf(who).includes(k) && isHumanSeat(who);
+    v.style.display = has ? '' : 'none';
+    if (has) v.classList.toggle('off', busy || !canThrow(who, k));
+  });
   const med = document.getElementById('bel-meditate');
   if (med) {
     document.getElementById('bel-meditate-cost').textContent =
@@ -7872,7 +7884,17 @@ function applyElixirs(who, list, onUsed) {
         rounds: null,
         from: null
       });
-    } else if (k === 'shade')
+    } else if (k === 'venom')
+      st.effects.push({
+        id: 'bladevenom',
+        type: 'venom',
+        kind: 'gear', // venom on steel, not a spell: no dispel strips it
+        name: 'Blade Venom',
+        icon: '🐍',
+        rounds: null,
+        from: who
+      });
+    else if (k === 'shade')
       st.effects.push({
         id: 'shadeelixir',
         type: 'absorbNext',
@@ -7916,6 +7938,110 @@ function beltDrinkPick(who) {
     return manaPick(who);
   if (!canDrink(who) || st.hp >= st.maxHp * BELT.at || Math.random() > BELT.chance) return null;
   return drinkPick(who);
+}
+// Poisons (Explore, docs/potions-design.md "Poisons"). Venom only goes on an edge (the user's rule): a blade or
+// arrows, `phys.edge` 'blade' / 'arrow' in fighters.json (`edgeOf`); never a wizard's staff or fists, a hammer or
+// claws. Blade Venom (fx 'venom', coated on a companion's blade or arrows before a fight, so applyElixirs puts it
+// on their seat) and a foe with `venom` on its cfg (goblins, some highwaymen on the roads) make every Attack that
+// lands bleed, and a Grapple too with a blade (not with a bow): a physical DoT (POISON.bleed). A bleed that
+// lands on a seat carrying `onPoison` tells Explore, which leaves that wound poisoned after the fight (a lasting
+// ailment, cured by an antidote). Thrown vials ride on your belt (`vials`: ['weak', 'sap', …]) and are thrown as
+// your turn at a foe in reach, no minigame: Weakness (their strikes and blows ×0.75 for 3 rounds) or Sleep-sap
+// (half the time they nod off and lose their next pick). They hurt like curses but are poisons (`poison` on the
+// effect): no Cleanse, dispel, Purge or Tide clears them, only time (or an antidote, for the lasting wound).
+// The coating itself is gear, not a buff, so no dispel strips it either.
+const POISON = {
+  bleed: { dmg: 3, rounds: 2 },
+  weak: { mult: 0.75, rounds: 3 },
+  sap: { pct: 0.5, rounds: 2 }
+};
+const VIALS = {
+  weak: { name: 'Vial of Weakness', icon: '🥀', col: '#a8c070' },
+  sap: { name: 'Vial of Sleep-sap', icon: '💤', col: '#9fb4ff' }
+};
+const vialsOf = who => (gs && gs[who] && gs[who].vials) || [];
+const canThrow = (who, kind) => {
+  const st = gs && gs[who];
+  return !!(st && !st.out && vialsOf(who).includes(kind) && foesOf(who).some(f => !gs[f].out));
+};
+// a vial pick: an Attack in form (so it's free, aimed and reached like a throw), but it throws the vial
+const vialPick = (who, kind) => ({ type: 'el', cat: 'damage', act: 'attack', vial: kind, ok: true });
+function castVial(kind) {
+  const who = gs.turnPlayer;
+  if (!gs.myTurn || gs.busy || !canThrow(who, kind)) return;
+  chooseTarget(who, vialPick(who, kind));
+}
+// Blade Venom or a venomous foe: a blow that landed on `hit` leaves it bleeding
+const edgeOf = who => physOf(who).edge || null;
+function venomHit(who, hit, grapple) {
+  if (!hit || hit === who || !gs[hit] || gs[hit].out || gs[hit].hp <= 0) return;
+  const edge = edgeOf(who);
+  if (!edge || (grapple && edge !== 'blade')) return;
+  if (!effectsOf(gs[who], 'venom').length && !seatCfg(who).venom) return;
+  if (isVanished(hit)) return;
+  const added = addEffect(
+    hit,
+    {
+      id: 'dot-venom',
+      type: 'dot',
+      kind: 'curse',
+      poison: true,
+      elem: 'earth',
+      dmgKind: 'physical',
+      dmg: POISON.bleed.dmg,
+      rounds: POISON.bleed.rounds,
+      name: 'Venom',
+      icon: '🐍'
+    },
+    who
+  );
+  if (added === false) return;
+  addFloat(seatX(hit), bH * 0.4, '🐍 Envenomed', '#9fd86a', 12);
+  if (gs[hit].onPoison)
+    try {
+      gs[hit].onPoison();
+    } catch (e) {}
+}
+// throw a vial (executeAction): it shatters on them as a curse
+function throwVial(who, action, cb) {
+  const st = gs[who],
+    tgt = action.target,
+    v = VIALS[action.vial];
+  const i = (st.vials || []).indexOf(action.vial);
+  if (!v || i < 0 || !gs[tgt] || gs[tgt].out) {
+    combatTimeout(cb, 300);
+    return;
+  }
+  st.vials.splice(i, 1);
+  if (st.onVial)
+    try {
+      st.onVial(action.vial);
+    } catch (e) {}
+  addFloat(seatX(who), bH * 0.3, v.icon + ' Throws a vial', v.col, 13);
+  anim(who, 'cast', 500);
+  spawnProj(...castFrom(who, seatX(who), wizMidY(who)), seatX(tgt), wizMidY(tgt), 'physical', v.col, () => {
+    spawnParts(seatX(tgt), wizMidY(tgt), v.col, 14);
+    if (isVanished(tgt)) {
+      addFloat(seatX(tgt), bH * 0.3, '👻 It shatters on nothing', '#b8a0e8', 12);
+      return;
+    }
+    const eff =
+      action.vial === 'weak'
+        ? { id: 'vial-weak', type: 'weak', mult: POISON.weak.mult, rounds: POISON.weak.rounds }
+        : { id: 'vial-sap', type: 'sap', pct: POISON.sap.pct, rounds: POISON.sap.rounds };
+    if (
+      addEffect(
+        tgt,
+        Object.assign(
+          { kind: 'curse', poison: true, name: v.name.replace('Vial of ', ''), icon: v.icon },
+          eff
+        ),
+        who
+      ) !== false
+    )
+      addFloat(seatX(tgt), bH * 0.36, v.icon + ' ' + v.name.replace('Vial of ', ''), v.col, 13);
+  });
+  combatTimeout(cb, 1000);
 }
 function gearOf(who) {
   return (gs[who] && seatCfg(who).gear) || null;
@@ -8371,7 +8497,10 @@ function startExploreBattle({
   manaDraughts,
   onMana,
   elixirs,
-  onElixirs
+  onElixirs,
+  vials,
+  onVial,
+  onPoison
 }) {
   survival = null;
   encounterPending = false;
@@ -8395,7 +8524,10 @@ function startExploreBattle({
       manaDraughts,
       onMana,
       elixirs,
-      onElixirs
+      onElixirs,
+      vials,
+      onVial,
+      onPoison
     }),
     allyList = seats.filter(x => x.team === 'A').slice(1);
   exploreFight = {
@@ -8452,6 +8584,7 @@ function exploreFighterCfg(f) {
   }
   if (f.armourBroken) cfg.armourBroken = true; // it broke in an earlier fight, and no smith has seen it
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
+  if (f.venom) cfg.venom = true; // poisoned blades (a road's goblins, some highwaymen): their blows bleed (POISON)
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
   if (f.spriteHeight) cfg.spriteHeight = f.spriteHeight; // a dwarf warrior stands at a dwarf's height
   if (f.sprite) Object.assign(cfg, { sprite: f.sprite, face: f.face || cfg.face }); // a fighter's numbers in someone else's clothes
@@ -8527,6 +8660,8 @@ function beltExtras(u) {
   const o = {};
   if (u.manaDraughts) Object.assign(o, { manaDraughts: u.manaDraughts, onMana: u.onMana });
   if (u.elixirs && u.elixirs.length) Object.assign(o, { elixirs: u.elixirs, onElixirs: u.onElixirs });
+  if (u.vials && u.vials.length) Object.assign(o, { vials: u.vials, onVial: u.onVial });
+  if (u.onPoison) o.onPoison = u.onPoison;
   return o;
 }
 function fistsCfg(key) {
@@ -8551,7 +8686,10 @@ function exploreSeats({
   manaDraughts,
   onMana,
   elixirs,
-  onElixirs
+  onElixirs,
+  vials,
+  onVial,
+  onPoison
 }) {
   const seen = {},
     count = k => foes.filter(f => f.key === k).length;
@@ -8576,7 +8714,8 @@ function exploreSeats({
   // a belt of draughts (Explore's belts, BELT below): only in a fight whose wounds carry
   if (carry && belt) Object.assign(me, { belt, onDrink, heals });
   // and mana draughts and elixirs drunk before the fight: likewise only where it carries (never a spar)
-  if (carry) Object.assign(me, beltExtras({ manaDraughts, onMana, elixirs, onElixirs }));
+  if (carry)
+    Object.assign(me, beltExtras({ manaDraughts, onMana, elixirs, onElixirs, vials, onVial, onPoison }));
   return [me].concat(
     allyList.map(a =>
       Object.assign(
@@ -8627,7 +8766,7 @@ function survivalBreather() {
     mana0 = st.mana;
   st.hp = Math.min(st.maxHp, st.hp + Math.ceil(st.maxHp * B.heal));
   st.mana = Math.min(MAX_MANA, st.mana + B.mana);
-  if (B.cleanse) st.effects = st.effects.filter(e => e.kind !== 'curse');
+  if (B.cleanse) st.effects = st.effects.filter(e => e.kind !== 'curse' || e.poison);
   return { hp: st.hp - hp0, mana: st.mana - mana0 };
 }
 // Bring on the next wave: the wizard's seat is kept, the fighters are new
@@ -8849,6 +8988,7 @@ function guardsLeft(who) {
 }
 // Can this pick be aimed at a single body? Attacks, Grapples and damage spells that hit for a number
 function canTargetMinion(who, action) {
+  if (action.vial) return false;
   if (action.act) return action.act === 'attack' || action.act === 'grapple';
   if (action.cat !== 'damage' || action.self) return false;
   if (action.sig) {
@@ -9039,7 +9179,7 @@ function syncMinionVisuals(st) {
 function addEffect(who, eff, fromWho) {
   const st = gs[who],
     x = seatX(who);
-  if (eff.kind === 'curse' && effectsOf(st, 'warding').length) {
+  if (eff.kind === 'curse' && !eff.poison && effectsOf(st, 'warding').length) {
     addFloat(x, bH * 0.3, '🔰 ' + eff.name + ' resisted!', '#88ccff', 12);
     VFX.curseWarded(x);
     return false;
@@ -9095,8 +9235,10 @@ function removeEffects(who, list, reason) {
 function buffsOf(st) {
   return (st.effects || []).filter(e => e.kind === 'buff');
 }
+// Poisons (venom's bleed, a thrown vial) hurt like curses but aren't magic: no Cleanse, Purge or Tide
+// clears them, only time or an antidote (the user's rule), so they're left out here
 function cursesOf(st) {
-  return (st.effects || []).filter(e => e.kind === 'curse');
+  return (st.effects || []).filter(e => e.kind === 'curse' && !e.poison);
 }
 
 function catLocked(who, cat) {
@@ -10152,6 +10294,14 @@ function payForAction(who, action) {
     st.meditatedRound = gs.round;
     return;
   }
+  // Sleep-sap (a thrown vial, POISON): one roll on their next pick, whatever it is; they may nod off
+  const sap = takeEffect(st, 'sap');
+  if (sap && _rng() < sap.pct) {
+    action.outcome = 'sapped';
+    action.paid = 0;
+    st.lastPick = { act: action.act || null, cat: action.cat, target: action.target };
+    return;
+  }
   const sp = action.sig ? sigById(who, action.sig) : null;
   const cost = action.act
     ? 0
@@ -10394,6 +10544,11 @@ function executeElemental(who, action, cb) {
     combatTimeout(cb, 700);
     return;
   }
+  if (action.outcome === 'sapped') {
+    addFloat(x, bH * 0.33, '💤 Nods off', '#9fb4ff', 13);
+    combatTimeout(cb, 800);
+    return;
+  }
   if (action.outcome === 'silenced') {
     showSilenceBlock(x, bH * 0.33);
     combatTimeout(cb, 900);
@@ -10461,6 +10616,7 @@ function executeElemental(who, action, cb) {
 }
 
 function executeAction(who, action, cb) {
+  if (action.vial) return throwVial(who, action, cb);
   const ph = physOf(who),
     x = seatX(who);
   if (action.act === 'guard') {
@@ -10531,6 +10687,7 @@ function executeAction(who, action, cb) {
       );
       elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical', true);
       spawnParts(seatX(tgt), wizMidY(tgt), '#c8a070', 8);
+      venomHit(who, tgt, true);
     });
     combatTimeout(cb, 1000);
     return;
@@ -10615,6 +10772,7 @@ function executeAction(who, action, cb) {
     const r = res && res[0],
       hit = r && !r.miss ? r.tgt : null;
     if (hit) silenceStaffHit(who, hit);
+    if (hit) venomHit(who, hit);
     if (hit) briarRootHit(who, hit);
     runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
@@ -11809,6 +11967,8 @@ function strikePrep(who, tgts, o) {
   }
   const ember = effectsOf(st, 'ember')[0]; // the Ember Tonic: the whole fight, not used up
   if (ember) b.mult *= ember.mult;
+  const weak = effectsOf(st, 'weak')[0]; // a Vial of Weakness (POISON)
+  if (weak) b.mult *= weak.mult;
   const frenzy = effectsOf(st, 'frenzy')[0];
   if (frenzy) {
     b.mult *= frenzy.mult;
@@ -20489,6 +20649,13 @@ window.addEventListener('DOMContentLoaded', () => {
     gs.busy = true;
     commitPick(who, manaPick(who));
   });
+  // a thrown vial (Explore, POISON): free, aimed at a foe, no minigame
+  ['weak', 'sap'].forEach(k =>
+    document.getElementById('bel-vial-' + k).addEventListener('click', e => {
+      if (e.currentTarget.classList.contains('off')) return;
+      castVial(k);
+    })
+  );
   // Meditate is a plain choice too: no ritual, no target
   document.getElementById('bel-meditate').addEventListener('click', e => {
     const who = gs.turnPlayer;
