@@ -897,7 +897,8 @@
     if (!F && Elf() && Elf().knows(n.role)) return Elf().absent(n, api);
     if (F && window.ExploreBadgers && ExploreBadgers.away(n, api)) return true; // the Thane: at his gate or in his hall
     if (F && F.night && api.night() && !api.interior()) return true;
-    if (F && Year() && Year().away && Year().away(n, api)) return true; // the Master is away on the field trip
+    // the Master away on the field trip, or Wil / Nell once they've joined you
+    if (Year() && Year().away && Year().away(n, api)) return true;
     return !!(F && F.fate === 'metLater' && F.cast.includes(api.wizKey()));
   }
   // did you meet this roster wizard at the University? (for later meetings: "we met at uni")
@@ -1922,6 +1923,14 @@
                 );
               }),
               { label: dlg('talk.fizzwick.not-now') }
+            ]);
+            return;
+          }
+          // too tired to cast: say so before the fight, or the empty wheels are a mystery
+          if (api.tired()) {
+            say(0, dlg('talk.fizzwick.too-tired-for-the-test', { F }), [
+              { label: dlg('talk.fizzwick.sleep-first') },
+              Object.assign({}, echoFight, { label: dlg('talk.fizzwick.fists-then') })
             ]);
             return;
           }
