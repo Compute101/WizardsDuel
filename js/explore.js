@@ -371,6 +371,40 @@
     const mx = guardMax(a);
     a.guards = left.every(h => h >= mx) ? null : left.slice();
   }
+  // Armour (docs/armour-design.md): a fighter in your party whose armour broke in a fight fights without it till a
+  // smith mends it (`armourBroken` on their party entry). Pennies, by what it is.
+  const MEND_ARMOUR = { leather: 6, mail: 18, brigandine: 30, halfplate: 48, plate: 72 };
+  const armourOfAlly = a => (!a.wizard && (fighters[bodyKey(a)] || {}).armour) || null;
+  const suitOf = a => window.armourInfo && window.armourInfo(armourOfAlly(a));
+  function settleArmour(a, broke) {
+    if (!broke || a.armourBroken || !suitOf(a)) return;
+    a.armourBroken = true;
+    toast(a.name + '’s armour is broken. A smith could mend it.');
+  }
+  // the smith's choices: one for each broken suit in the party
+  function mendChoices() {
+    if (isKid()) return [];
+    return allies
+      .filter(a => a.armourBroken && suitOf(a))
+      .map(a => {
+        const cost = MEND_ARMOUR[armourOfAlly(a).kind];
+        return {
+          label: dlg('mendArmour.mend', {
+            who: a.name,
+            suit: suitOf(a).name.toLowerCase(),
+            price: Money.say(cost)
+          }),
+          disabled: purse < cost,
+          fn: () => {
+            purse -= cost;
+            a.armourBroken = false;
+            renderSpill();
+            save();
+            toast(dlg('mendArmour.done', { who: a.name }));
+          }
+        };
+      });
+  }
   // A field dressing (linen and salve, a few pennies at a herbwife's or an apothecary's) mends DRESSING.heal HP
   // for anyone, you, a companion or a companion's guard, but never in a fight (the satchel won't open in one).
   // It only reaches wounds nobody has dressed yet (the user's rule): each person's mark is their HP just after
@@ -1119,7 +1153,7 @@
   }
   // can it be learnt now: built, not barred, not known already
   // abilities only a quest teaches, never a lesson: Wil / Nell's Clemency's Tide (The Slow Way)
-  const QUEST_SIGS = ['clemency'];
+  const QUEST_SIGS = ['clemency', 'rootsong']; // Sylvara's Rootsong: Galewood and Briar (js/explore_sylvara.js)
   function lessonOk(al, o) {
     if (o.kind === 'sig' && QUEST_SIGS.includes(o.id)) return false;
     if (o.kind === 'sig' && !sigDefs(al).some(x => x.id === o.id)) return false;
@@ -1955,7 +1989,10 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && Year && !isKid()) ch.push(...Year.allyChoices(al, folkApi)); // Wil / Nell's spars
     if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
+    if (comp && window.SylvaraQuest && !isKid()) ch.unshift(...SylvaraQuest.allyChoices(al, folkApi));
+    if (comp && window.DurinQuest && !isKid()) ch.unshift(...DurinQuest.allyChoices(al, folkApi));
     showDialog(
       al.name + (comp && Talk ? ' · ' + regardWord(al.key) : '') + (al.wounded ? ', wounded' : ''),
       text,
@@ -2128,6 +2165,7 @@
       const o = { kind, x, y, id: i, lore: e && e.lore, scale: e && e.scale, decal: !!(e && e.decal) };
       if (e && e.lb) o.lb = e.lb;
       if (e && e.float) o.float = e.float;
+      if (e && e.heart != null) o.heart = e.heart; // which of a hex's briar hearts
       if (o.lore && Folk && Folk.hidden(o, folkApi)) return; // a quest item you already took
       if (o.decal) {
         o.fb = P.BRIDGE[kind] ? P.bridgeDeck(rects, o) : [];
@@ -2795,15 +2833,13 @@
     for (const p of L) if ((q -= p.w) < 0) return p;
     return L[0];
   }
-  // the walkable Delve's crew (js/delve_crew.js): a dwarf of the right sex from Anvilmoot's crowd, the same one
-  // every time for a name (a soldier wears the guard's armour)
+  // the walkable Delve's crew (js/delve_crew.js): the man or woman of their trade in their own hair and skin
+  // (js/crew_looks.js, a promise of an address). Anyone else is a dwarf of the right sex from Anvilmoot's crowd,
+  // the same one every time for a name (a soldier wears the guard's armour)
   function dwarfSprite(d) {
+    if (CrewLooks.has(d)) return CrewLooks.url(d);
     const L = (strollCrowd.dwarf || []).filter(p => !p.h || p.h < 1);
     if (!L.length) return 'sprites/folk/hm_smith.png';
-    if (d.trade === 'soldier') {
-      const g = L.find(p => p.guard);
-      if (g) return g.src;
-    }
     const mine = L.filter(p => p.sex === d.sex && !p.guard);
     const pool = mine.length ? mine : L;
     let h = 0;
@@ -3310,6 +3346,7 @@
           name: x.name,
           hp: x.hp,
           guards: x.guards,
+          armourBroken: x.armourBroken,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3318,8 +3355,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp, info, allyGuards) =>
-          afterFight(a, won, low, key, fighting, allyHp, allyGuards)
+        onEnd: (won, low, allyHp, info, allyGuards, allyArmour) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour)
       });
     });
   }
@@ -3503,7 +3540,7 @@
             win: 'They scatter into the dark streets, leaving their takings behind.'
           }
         : a.e.wild
-          ? { winTitle: 'The Wood Is Quiet', win: 'Those who can still run are running.' }
+          ? MAP.fightText || { winTitle: 'The Wood Is Quiet', win: 'Those who can still run are running.' }
           : null;
     // those in the fight are drawn by the battle, not as they walked
     groups.forEach(g => (g.inFight = true));
@@ -3576,7 +3613,13 @@
     }
     return extra;
   }
+  // Durin's binding, once his quest has begun (js/explore_durin.js): in any field fight he's in
+  const questBind = () =>
+    window.DurinQuest && !isKid() && allies.some(a => a.key === 'durin' && !a.wounded)
+      ? DurinQuest.bindOf(folkApi) || undefined
+      : undefined;
   function fieldStart(o) {
+    if (o.bind === undefined) o.bind = questBind();
     if (o.units) scaleFoes(o.units);
     if (tired()) toast('Too tired to cast: you fight with your fists.');
     hideSay();
@@ -3631,6 +3674,7 @@
       if (!al) return;
       fought.push(al);
       settleGuards(al, u.guards);
+      if (!u.out) settleArmour(al, u.armourBroken);
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -3659,6 +3703,7 @@
         name: al.name,
         hp: al.hp,
         guards: al.guards,
+        armourBroken: al.armourBroken,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -3841,6 +3886,42 @@
   // (its own save slot, a random graduate the first time; ExploreColleges.preview sets up the errand)
   const CUT_SLOT = 'wd-cut-slot';
   const PIT_SLOT = 'wd-pit-slot'; // Test → 🪓 Walk the Pit reuses one save slot too
+  // ── Test → 🌿 The Briar: a kept year in song (maps/trial/briar.json) nine days after the Briar came, to walk ──
+  const BRIAR_SLOT = 'wd-briar-slot';
+  async function briarTrial() {
+    if (!Briar_) return;
+    if (!(quests.forest && quests.forest.canon) || !Briar_.stateOf(folkApi)) {
+      const c = await (await fetch('maps/trial/briar.json', NC)).json();
+      Object.assign((quests.forest = quests.forest || {}), { asked: true, canon: c });
+      if (!quests.forest.S) quests.forest.S = { over: 'song' }; // the year is done, whoever asks
+      if (!allies.some(a => a.key === 'sylvara'))
+        folkApi.addAlly({ key: 'sylvara', wizard: true, name: 'Sylvara' });
+      if (!allies.some(a => a.key === 'durin'))
+        folkApi.addAlly({ key: 'durin', wizard: true, name: 'Durin' });
+      Briar_.begin(folkApi);
+      Briar_.run(folkApi, 9 * 1440, false);
+    }
+    if (!inWood()) await enterMap('elfhome', 'centre');
+    Briar_.trial(folkApi);
+  }
+  // ── Test → 📕 The Ledger of Grudges: a finished hold (maps/trial/hold.json) and a grown Durin, to start his
+  // quest anywhere ──
+  const LEDGER_SLOT = 'wd-ledger-slot';
+  async function ledgerTrial() {
+    if (!window.DurinQuest) return;
+    if (!(quests.mine && quests.mine.canon)) {
+      const c = await (await fetch('maps/trial/hold.json', NC)).json();
+      Object.assign((quests.mine = quests.mine || {}), { asked: true, canon: c });
+      for (const [key, name] of [
+        ['durin', 'Durin'],
+        ['sylvara', 'Sylvara']
+      ])
+        if (!allies.some(a => a.key === key)) folkApi.addAlly({ key, wizard: true, name });
+      regard.durin = Math.max(3, regardOf('durin'));
+    }
+    if (!MAP || MAP.id !== 'anvilmoot') await enterMap('anvilmoot', 'gate');
+    DurinQuest.trial(folkApi);
+  }
   const CUT_ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   const cutGo = {
     map: async id => {
@@ -3937,7 +4018,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp, allyGuards) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -3957,6 +4038,7 @@
       const al = fighting[i];
       if (!al) return;
       settleGuards(al, (allyGuards || [])[i]);
+      if (hp > 0) settleArmour(al, (allyArmour || [])[i]);
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -4366,10 +4448,24 @@
       el.say.classList.remove('has-face');
     }
   }
+  // what's said, with *a word* leaned on set in italics (dialogue/README.md)
+  function sayWords(box, text) {
+    box.textContent = '';
+    String(text)
+      .split(/\*([^*\n]+)\*/)
+      .forEach((bit, i) => {
+        if (!bit) return;
+        if (i % 2) {
+          const em = document.createElement('em');
+          em.textContent = bit;
+          box.appendChild(em);
+        } else box.appendChild(document.createTextNode(bit));
+      });
+  }
   function showDialog(title, text, choices) {
     setSayFace(sayFace);
     el.say.querySelector('.ex-say-name').textContent = title;
-    el.say.querySelector('.ex-say-text').textContent = text;
+    sayWords(el.say.querySelector('.ex-say-text'), text);
     el.say.querySelectorAll('.ex-rest,.ex-choice').forEach(b => b.remove());
     const row = document.createElement('div');
     row.className = 'ex-choice';
@@ -4434,7 +4530,7 @@
     const extras = sayExtras(),
       more = sayMoreEl();
     const fits = (str, last) => {
-      tx.textContent = str.trim();
+      sayWords(tx, str.trim());
       extras.forEach(x => (x.hidden = !last));
       more.hidden = last;
       more.textContent = '▸ Tap to read on (9/9)';
@@ -4463,7 +4559,7 @@
       i = j;
     }
     if (pages.length < 2) {
-      tx.textContent = text;
+      sayWords(tx, text);
       extras.forEach(x => (x.hidden = false));
       more.remove();
       return;
@@ -4475,7 +4571,7 @@
     sayPage = n;
     const last = n === sayPages.length - 1,
       more = sayMoreEl();
-    el.say.querySelector('.ex-say-text').textContent = sayPages[n].trim();
+    sayWords(el.say.querySelector('.ex-say-text'), sayPages[n].trim());
     sayExtras().forEach(x => (x.hidden = !last));
     more.hidden = last;
     more.textContent = '▸ Tap to read on (' + (n + 1) + '/' + sayPages.length + ')';
@@ -5128,7 +5224,12 @@
       renderHp();
       save();
     },
-    mendParty: () => mendWounded(), // a night in camp: your Wounded companions are on their feet again
+    // a night in camp: your Wounded companions are on their feet again, their armour beaten back into shape
+    mendParty: () => {
+      mendWounded();
+      allies.concat(waiting).forEach(a => (a.armourBroken = false));
+    },
+    mendChoices: () => mendChoices(), // a smith's: broken armour in your party
     spillTotal: () => Object.values(spill).reduce((a, n) => a + n, 0),
     spillOf: e => spill[e] || 0,
     takeSpillOf: (e, n) => {
@@ -5175,6 +5276,7 @@
     // the Year's own needs (js/explore_year.js)
     battle: o => battle(o),
     mapId: () => MAP && MAP.id,
+    at: () => [wiz.x, wiz.y],
     interior: () => !!(MAP && MAP.interior),
     clock: () => clock,
     night: () => darkness() > 0.5,
@@ -5297,6 +5399,21 @@
       roomSpec = spec;
       return enterMap(spec.id, 'door');
     },
+    // through a story door by the end of its room's id ('hall': the Thane's), as if you'd walked in
+    enterStoryDoor: tail => {
+      hideSay();
+      const dr = doors.find(d => d.spec && String(d.spec.id).endsWith('#' + tail));
+      if (!dr) return Promise.resolve(false);
+      roomSpec = Object.assign({}, dr.spec);
+      return enterMap(roomSpec.id, 'door');
+    },
+    blockedAt: (x, y) => blocked(x, y),
+    // every loose Echo and crew off this map (a story has quietened it)
+    clearFoes: () => {
+      actors.length = 0;
+      crews.length = 0;
+      navGrid = null;
+    },
     // Run the Narrows (js/sailing.js): o = {runs, onEnd(res) → an extra line for the result card}
     sail: o => {
       hideSay();
@@ -5359,6 +5476,18 @@
       save();
       return true;
     },
+    // tests: a companion knows these lessons already (js/explore_sylvara.js jump)
+    toLearn: (key, ids) => {
+      const al = allies.concat(waiting).find(x => x.key === key);
+      if (!al) return;
+      const m = compMagic(al);
+      ids.forEach(id => {
+        if (id === 'skin') m.skin = true;
+        else if (id === 'rings') m.rings = 3;
+        else if (!m.sigs.includes(id)) m.sigs.push(id);
+      });
+      m.lessons = Math.max(m.lessons || 0, ids.length + 1);
+    },
     // a walk along the streets between two points (outdoors), as the crews walk: a list of points, or null
     route: (x0, y0, x1, y1) => {
       if (!MAP || MAP.interior) return null;
@@ -5383,6 +5512,7 @@
         m = a && compMagic(a);
       if (!m) return false;
       if (id === 'skin') return !!m.skin;
+      if (id === 'rings') return m.rings >= 3;
       if (id === 'cleanse') return !!m.cleanse;
       if (id.startsWith('elem:')) return m.elems.includes(id.slice(5));
       return m.sigs.includes(id);
@@ -5566,6 +5696,45 @@
       const f = freeTile(Math.floor(x / T), Math.floor(y / T), new Set());
       return { x: (f.tx + 0.5) * T, y: (f.ty + 0.5) * T };
     },
+    // the free ground nearest a point, clear of anybody standing there
+    freeAt: (x, y) => {
+      for (let r = 0; r < 320; r += 14)
+        for (let i = 0, n = Math.max(1, Math.round(r / 5)); i < n; i++) {
+          const px = x + Math.cos((i / n) * 6.283) * r,
+            py = y + Math.sin((i / n) * 6.283) * r;
+          if (!blocked(px, py) && !npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 44))
+            return { x: px, y: py };
+        }
+      return { x, y };
+    },
+    // a spot to stand in a room, picked by `seed`: reachable from the door, clear of it, of people and of
+    // the bed or fire you rest at; `back`: as far from the door as there is
+    floorSpot: (seed, back) => {
+      const d = MAP.spawns.door || MAP.spawns.start,
+        rest = objs.filter(o => o.lore === 'rest' || o.lore === 'dq:teatable'),
+        all = [];
+      for (let y = 0.5; y < ROWS; y += 0.5)
+        for (let x = 0.5; x < COLS; x += 0.5) {
+          const px = x * T,
+            py = y * T,
+            far = Math.hypot(px - d[0], py - d[1]);
+          if (blocked(px, py) || blocked(px - 12, py) || blocked(px + 12, py) || far < 1.6 * T) continue;
+          if (npcs.some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 70)) continue;
+          if (rest.some(o => Math.hypot(o.x - px, o.y - py) < 80)) continue;
+          all.push({
+            x: px,
+            y: py,
+            far,
+            k: (Math.imul((x * 2 + 131 * y * 2 + seed) | 0, 2654435761) >>> 0) % 9973
+          });
+        }
+      all.sort((a, b) => (back ? b.far - a.far : a.k - b.k));
+      const x0 = Math.min(...all.map(q => q.x)) + T, // at the back, but not jammed in the corner
+        y0 = Math.min(...all.map(q => q.y)) + T / 2,
+        ok = q => navPath(d[0], d[1], q.x, q.y);
+      const p = (back && all.find(q => q.x >= x0 && q.y >= y0 && ok(q))) || all.find(ok);
+      return p ? { x: p.x, y: p.y } : { x: d[0], y: d[1] - T };
+    },
     // where a piece stands on this map: the one matching `test` (a kind or lore regex) nearest (nx, ny)
     findObj: (test, nx, ny) => {
       let best = null,
@@ -5624,6 +5793,8 @@
   };
   // a practice bout (the Schools, the Laboratory): fought at full strength, and you come back as you went
   // in (the University's healers see to that); nothing is lost on a defeat
+  // nobody wears mail to a fist fight
+  const forFists = (foes, fists) => (fists ? foes.map(f => Object.assign({ bare: true }, f)) : foes);
   function spar({ foes, text, onWin, onLose, fists, allies: al }) {
     if (busy || typeof window.startExploreBattle !== 'function') return;
     if (tired() && !(arguments[0] && arguments[0].fists))
@@ -5643,7 +5814,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: maxHp(key),
         allies: al || [],
         text,
@@ -5733,7 +5904,12 @@
   // the story's allies beside you; the foes step out from `from` (the role of someone standing near, e.g. the
   // brawl's townie, who's then drawn by the battle) or from a spot 3–5 tiles off that you can see and walk to
   // (placeFoes). Wrenford is safe: nobody else joins
-  function placeFoes(me, from) {
+  // (or `side`, 'w', 'ne', …: they come from that side of the map, as the Briar does)
+  const SIDE_STEP = { e: [5, 0], ne: [3, -4], nw: [-3, -4], w: [-5, 0], sw: [-3, 4], se: [3, 4] };
+  function placeFoes(me, from, side) {
+    const [dx, dy] = SIDE_STEP[side] || [0, 0],
+      out = side && FieldB.spotNear(me.tx + dx, me.ty + dy, 0, 3);
+    if (out) return { src: null, at: out };
     const src =
       from && npcs.find(n => n.role === from && present(n) && Math.hypot(n.x - wiz.x, n.y - wiz.y) < 12 * T);
     if (src) return { src, at: tileOf(src.x, src.y) };
@@ -5742,7 +5918,8 @@
     return { src: null, at };
   }
   function storyField(o) {
-    const { foes, allies: al = [], text, fists, title } = o;
+    const { allies: al = [], text, fists, title } = o,
+      foes = forFists(o.foes, fists);
     const me = tileOf(wiz.x, wiz.y),
       hero = fieldHero(me.tx, me.ty);
     if (fists) hero.fists = true;
@@ -5750,7 +5927,7 @@
     al.forEach((a, i) =>
       units.push(Object.assign({}, a, { team: 'A', tx: me.tx + 1, ty: me.ty + (i ? 1 : -1) }))
     );
-    const { src, at } = placeFoes(me, o.from);
+    const { src, at } = placeFoes(me, o.from, o.side);
     // a foe may carry its own `team` ('C', 'D'): sides that fight each other as readily as you (the Long Quay
     // brawl, js/explore_gilden.js). Each extra side steps out a few tiles away from the first
     const teams = [...new Set(foes.map(f => f.team || 'B'))];
@@ -5800,7 +5977,7 @@
     navGrid = null;
     renderHp();
     syncMusic();
-    if (res.won) o.onWin && o.onWin();
+    if (res.won) o.onWin && o.onWin(res);
     else o.onLose && o.onLose();
     renderHp();
     renderSpill();
@@ -5825,7 +6002,7 @@
       if (key === 'hero' && typeof CHAR_DEFS !== 'undefined') CHAR_DEFS.hero = chars.hero;
       window.startExploreBattle({
         wizKey: key,
-        foes,
+        foes: forFists(foes, fists),
         hp: hpOf(key),
         allies: al || [],
         text,
@@ -5967,6 +6144,7 @@
           // a practice bout: everyone in at full strength, guards too, and nothing carries out
           delete u.hp;
           delete u.guards;
+          delete u.armourBroken;
         }
         units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
       });
@@ -6002,7 +6180,7 @@
         cy: Math.round((a.ty + b.ty) / 2),
         fists: spec.fists,
         easy: spec.easy || isKid(),
-        bind: spec.bind,
+        bind: spec.bind || (spec.companions && !spec.guest ? questBind() : undefined),
         spar: spec.spar,
         auto: spec.auto,
         onEnd: res => awayEnd(spec, res)
@@ -6098,7 +6276,7 @@
     fightAway({
       map: BATTLE_MAPS[o.arena],
       wizKey: key,
-      foes: o.foes,
+      foes: forFists(o.foes, o.fists),
       allies: o.allies || [],
       hp: hpOf(key),
       fists: o.fists || tired(),
@@ -6263,6 +6441,7 @@
         L = MAP.lore[o.lore],
         fresh = !booksRead.includes(id);
       if (fresh) booksRead.push(id);
+      if (window.ExploreTravellers) ExploreTravellers.readBook(id, folkApi); // the Geography shelf gives a country's people away
       showDialog(
         L[0],
         L[1] +
@@ -6448,6 +6627,7 @@
     }
     if (n.dw && window.DelveCrew) {
       if (Math.abs(n.x - wiz.x) > 4) n.face = wiz.x > n.x ? 1 : -1;
+      if (window.DurinQuest && DurinQuest.crewTalk(n, folkApi)) return; // the matter of the mug
       DelveCrew.talk(n, crewApi);
       return;
     }
@@ -6602,7 +6782,7 @@
       1;
     const h = WIZ_H * (n.role === 'wounded' ? 0.8 : 1.05) * fs * (MAP.people || 1),
       w = (h * sw) / sh;
-    if (!n.asleep) {
+    if (!n.asleep && !n.lift) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
       ctx.ellipse(n.x, n.y - 2, w * 0.3, 5, 0, 0, Math.PI * 2);
@@ -6610,7 +6790,7 @@
     }
     ctx.save();
     const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
-    ctx.translate(n.x, n.y - bob);
+    ctx.translate(n.x, n.y - bob - (n.lift || 0)); // lift: up on a roof (Ilva Evenlode)
     if (n.fade != null) ctx.globalAlpha = n.fade;
     if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go
     if (n.moving) ctx.rotate(Math.sin(n.walk) * 0.025);
@@ -6722,6 +6902,7 @@
     const f = Math.max(0, Math.min(1, hp / mx));
     return `<span class="ex-bag-bar"><i style="width:${Math.round(f * 100)}%;background:${f > 0.5 ? '#5cc85c' : f > 0.25 ? '#e0b040' : '#e05050'}"></i></span><small>${Math.round(hp)} / ${mx}</small>`;
   }
+  let bagVisitor = null; // whose face is tapped in the Visitors' Book
   function renderBag() {
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
@@ -6762,6 +6943,13 @@
           : quest
             ? ''
             : '<div class="ex-bag-empty">Nothing promised.</div>');
+      // the Visitors' Book: people from the Mainland you've run into (js/explore_travellers.js)
+      if (window.ExploreTravellers)
+        h += ExploreTravellers.book(
+          folkApi,
+          bagVisitor,
+          () => bagOpen && bagTab === 'journal' && renderBag()
+        );
       const places = Object.keys(MAP_NAMES);
       h +=
         `<div class="ex-bag-sec">Places · ${places.filter(p => visited.has(p)).length} / ${places.length}</div><div class="ex-bag-places">` +
@@ -7119,6 +7307,11 @@
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
+      const suit = suitOf(al);
+      if (suit)
+        chips += al.armourBroken
+          ? `<span class="iv-chip warn">${suit.name} broken: take it to a smith</span>`
+          : `<span class="iv-chip" title="Off every blow. Magic and a Grapple ignore it">${suit.name} −${suit.soak}</span>`;
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],
@@ -7275,7 +7468,7 @@
     return h;
   }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot]');
+    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor]');
     if (!t) return;
     if (t.dataset.who != null) {
       const w = +t.dataset.who;
@@ -7315,6 +7508,8 @@
       invSel = null;
       bagRead = null;
       bagConfirm = null;
+    } else if (t.dataset.visitor) {
+      bagVisitor = bagVisitor === t.dataset.visitor ? null : t.dataset.visitor;
     } else if (t.dataset.book) {
       bagRead = t.dataset.book;
     } else {
@@ -7635,18 +7830,27 @@
     for (const k in mapCache) if (k.startsWith(prefix + ':')) delete mapCache[k];
   }
   // the walkable Delve: a layer of the hold that was (quests.mine.canon), 'delve:0' (the Topstone) … 'delve:4' (the Heartstone) (js/delve_map.js)
+  // and 'delve:old', the First Delve below it (js/explore_durin.js)
   runtimeMap('delve', (id, rects) => {
-    const c = (quests.mine || {}).canon;
+    const c = (quests.mine || {}).canon,
+      Q = window.DurinQuest;
+    if (Q && Q.special(id.slice(6))) return c && Q.buildMap(folkApi, getMap);
     return c && window.DelveMap ? window.DelveMap.build(c, +id.slice(6), rects) : null;
   });
   // the walkable Moriquende: a hex of the wood you kept (quests.forest.canon), 'wood:<q>,<r>', painted on its
   // terrain's preset (js/wood_map.js); who's there and its map: js/explore_wood.js
   const Wood = window.ExploreWood || null;
+  const Briar_ = window.ExploreBriar || null; // Ysbail's thorns, coming through it (js/explore_briar.js)
   runtimeMap('wood', async (id, rects) => {
     const c = (quests.forest || {}).canon,
       k = id.slice(5),
+      Q = window.SylvaraQuest; // her quest's two maps west of the wood, and its way to them
+    if (Q && Q.special(k)) return c && Q.buildMap(folkApi, k, getMap);
+    const opts = Q && Q.hexOpts(folkApi, k),
       p = c && window.WoodMap && window.WoodMap.presetOf(c, k);
-    return p ? window.WoodMap.build(c, k, await getMap(p.id), rects) : null;
+    return p
+      ? window.WoodMap.build(c, k, await getMap(p.id), rects, Briar_ && Briar_.onHex(folkApi, k), opts) // … and how far the Briar has come into it
+      : null;
   });
   const inWood = () => !!(Wood && MAP && Wood.isWood(MAP.id));
   async function getMap(id) {
@@ -7804,6 +8008,7 @@
       } else if (instant) LoadBar.next(); // opening Explore: its plan's map stage
       // a town's house: its people painted, before the room is laid out round them
       if (window.TownHouses) await TownHouses.prep(folkApi, id);
+      if (window.ExploreTravellers) await ExploreTravellers.prep(folkApi, id); // whoever's here from the Mainland
       const data = await getMap(id);
       if (id === 'elfhome' && Wood) Wood.gates(data, folkApi); // its ways into the wood, by the year you kept
       if ((!room || instant) && !el.loading.hidden) LoadBar.next(sheetsEst(data));
@@ -7815,6 +8020,9 @@
       if (id === 'anvilmoot' && window.ExploreBadgers) await window.ExploreBadgers.prep(folkApi); // the King Badgers' days
       if (window.ExploreRoad && ExploreRoad.innOf(id)) await window.ExploreRoad.prep(folkApi); // a wayside inn's
       if (Wood && Wood.isWood(id)) await Wood.prep(folkApi, data.npcs); // the wood's elves
+      if (window.SylvaraQuest && (id === 'elfhome' || (Wood && Wood.isWood(id))))
+        await SylvaraQuest.prep(folkApi);
+      if (window.DurinQuest && /^delve:|^room:anvilmoot#hall$/.test(id)) await DurinQuest.prep(folkApi);
       if (Folk && Folk.prep) await Folk.prep(data.npcs); // townsfolk still standing in: is their art in yet?
       if (data.stroll && data.stroll.folk) await prepStrollFolk(data.stroll.folk); // its own crowd (Anvilmoot's dwarves)
       if (data.crew) await prepStrollFolk('dwarf'); // the walkable Delve's crew wear the same faces
@@ -7854,8 +8062,12 @@
         if (window.ExploreColleges) window.ExploreColleges.onMap(folkApi); // the lecturers' quests in Corvanthe
         if (window.ClemencyQuest) window.ClemencyQuest.onMap(folkApi); // The Slow Way (Wil / Nell's)
         if (Wood) Wood.onMap(folkApi); // the walkable Moriquende
+        if (Briar_) Briar_.onMap(folkApi);
+        if (window.SylvaraQuest) window.SylvaraQuest.onMap(folkApi); // Galewood and Briar
+        if (window.DurinQuest) window.DurinQuest.onMap(folkApi); // The Ledger of Grudges
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
+      if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -10163,6 +10375,7 @@
     const fr = document.getElementById('fr-screen'); // the Moriquende plays its own theme (js/forest.js)
     const mn = document.getElementById('mn-screen'); // the Delve plays its own mining music (js/mine.js)
     const sl = document.getElementById('sl-screen'); // the Narrows plays Gilden's theme and the battle theme (js/sailing.js)
+    const ch = document.getElementById('ch-screen'); // the Counting House plays its own (js/counting_house.js)
     const cc = document.getElementById('cc-screen'); // the Ossuary Crusade plays its own (js/catacomb.js)
     if (
       t &&
@@ -10172,7 +10385,8 @@
       !(fr && fr.classList.contains('active')) &&
       !(mn && mn.classList.contains('active')) &&
       !(sl && sl.classList.contains('active')) &&
-      !(cc && cc.classList.contains('active'))
+      !(cc && cc.classList.contains('active')) &&
+      !(ch && ch.classList.contains('active'))
     )
       playTheme();
     else if (!creating) stopTheme();
@@ -10395,6 +10609,8 @@
     if (near.npc) talkTo(near.npc);
     else if (isKid() && window.TownHouses && TownHouses.kidInspect(near, folkApi))
       return; // hide and seek
+    else if (Briar_ && !isKid() && Briar_.inspect(near, folkApi))
+      return; // thorns
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read
@@ -10581,6 +10797,8 @@
     updateBanter(dt);
     if (grace > 0) grace -= dt;
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
+    if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
+    if (window.DurinQuest && !isKid()) window.DurinQuest.tick(folkApi, dt); // the First Delve's roof
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -10630,6 +10848,15 @@
         near = Object.assign(n, { npc: n, lore: 'npc' });
       }
     }
+    // a traveller stands wherever they like (on a bridge, by a cart, on a roof): beside one, talking to them comes
+    // first, and the thing they're standing at gets the second button
+    let beside = null;
+    for (const n of npcs)
+      if (n.reach && near !== n && present(n) && Math.hypot(n.x - wiz.x, (n.y - wiz.y) * 1.3) < n.reach) {
+        beside = near && !near.npc ? near : null;
+        near = Object.assign(n, { npc: n, lore: 'npc' });
+        break;
+      }
     // a door beats inspecting things: standing at it, the building itself (and the lamps and statues by
     // it) are always in inspect range, which used to hide the door (Wrenford's Remnant Library); people still win
     nearDoor = null;
@@ -10643,7 +10870,7 @@
         }
       }
     }
-    nearLook = null;
+    nearLook = beside;
     if (nearDoor && near) {
       nearLook = near;
       near = null;
@@ -10986,7 +11213,12 @@
         list.push({ stroll: s, y: s.y });
     if (MAP.theatre && Lecture)
       for (const a of Lecture.props(MAP, !!scene, drawPiece)) list.push({ sc: a, y: a.y });
-    if (scene) for (const a of scene.actors()) list.push({ sc: a, y: a.y });
+    const fighting = []; // who's in a field battle, for what hides them
+    if (scene)
+      for (const a of scene.actors()) {
+        list.push({ sc: a, y: a.y });
+        if (a.at) fighting.push(a.at);
+      }
     list.sort((a, b) => a.y - b.y);
     for (const o of list) {
       if (o.sc) {
@@ -11023,8 +11255,12 @@
       }
       const s = sizeOf(o.kind, o.scale);
       // a tall piece in front of the wizard turns see-through
-      const hides =
-        o.y > wiz.y && s.h > 90 && overlap(wizBox, { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 });
+      // (and in a field battle, one in front of anybody fighting)
+      const box = s.h > 90 && { x: o.x - s.w / 2, y: o.y - s.h, w: s.w, h: s.h - 12 },
+        hides =
+          box &&
+          ((o.y > wiz.y && overlap(wizBox, box)) ||
+            fighting.some(u => o.y > u.y && overlap({ x: u.x - 16, y: u.y - 60, w: 32, h: 60 }, box)));
       // something that floats (js/gilden_houses.js) bobs over its shadow
       const lift = o.float ? o.float + Math.sin(t / 700 + o.x) * 5 : 0;
       if (lift) {
@@ -11033,9 +11269,10 @@
         ctx.ellipse(o.x, o.y - 3, s.w * 0.4, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawPiece(o.kind, o.x, o.y - lift, hides ? 0.5 : undefined, o.scale);
+      drawPiece(o.kind, o.x, o.y - lift, hides ? (fighting.length ? 0.22 : 0.5) : undefined, o.scale);
     }
     drawClashes(t);
+    if (window.DurinQuest) window.DurinQuest.draw(ctx, folkApi); // rock coming down in the First Delve
     if (!scene) drawWay(t); // over the props, so a wall or a roof edge can't hide the trail
     // inspect marker
     if (near && el.say.hidden && !scene) {
@@ -11135,7 +11372,7 @@
             x,
             y,
             r: (type === 'lamp' ? 150 : 105) * (MAP.interior ? 0.8 : 1),
-            seed: o.id,
+            seed: +o.id || o.x, // (a quest's prop goes by name)
             c:
               type === 'lamp'
                 ? undefined
@@ -11468,7 +11705,8 @@
     'ruins49',
     'ruins36',
     'ruins50',
-    'ruins51'
+    'ruins51',
+    'briar' // the Briar's stand-ins (tools/make_briar_placeholders.py), until sheet 55
   ];
   const CORE_ATLASES = ['ruins', 'ruins2', 'ruins3', 'ruins13'];
   const atlasLoading = {};
@@ -11601,6 +11839,23 @@
       if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
       else opts.random = true;
     }
+    if (opts.briar) {
+      // so does the Briar's trial
+      let k = null;
+      try {
+        k = localStorage.getItem(BRIAR_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
+    if (opts.ledger) {
+      let k = null;
+      try {
+        k = localStorage.getItem(LEDGER_SLOT);
+      } catch (e) {}
+      if (k && slotsOf(profileNow().id).some(x => x.key === k)) opts.slot = k;
+      else opts.random = true;
+    }
     if (opts.field) {
       // the trial reuses its own save slot (a random graduate the first time)
       let k = null;
@@ -11712,6 +11967,18 @@
         localStorage.setItem(PIT_SLOT, saveKey);
       } catch (e) {}
       if (!MAP || MAP.id !== 'xangar_pit') await enterMap('xangar_pit', 'gate');
+    }
+    if (opts.briar) {
+      try {
+        localStorage.setItem(BRIAR_SLOT, saveKey);
+      } catch (e) {}
+      await briarTrial();
+    }
+    if (opts.ledger) {
+      try {
+        localStorage.setItem(LEDGER_SLOT, saveKey);
+      } catch (e) {}
+      await ledgerTrial();
     }
     // a Front Lines save opened any other way (Load Game, Test → Explore) carries on with the campaign: without
     // it you'd walk an empty March, as the squad and the Tuskholders only stand on it during a skirmish
@@ -11873,6 +12140,10 @@
     if (flb) flb.addEventListener('click', () => open({ front: true }));
     const pitb = document.getElementById('btn-walk-pit');
     if (pitb) pitb.addEventListener('click', () => open({ pit: true }));
+    const brb = document.getElementById('btn-briar');
+    if (brb) brb.addEventListener('click', () => open({ briar: true }));
+    const ldb = document.getElementById('btn-ledger');
+    if (ldb) ldb.addEventListener('click', () => open({ ledger: true }));
     const cs = document.getElementById('btn-cutscenes');
     if (cs) cs.addEventListener('click', () => open({ cutscenes: true }));
     const rg = document.getElementById('btn-random-grad');
@@ -12029,6 +12300,18 @@
       forgetMaps('delve');
     },
     // tests: walk the wood of a kept year (tools/forest_sim.js --canon)
+    // Galewood and Briar: jump to a stage of it (js/explore_sylvara.js)
+    _syl: n => {
+      if (n != null) SylvaraQuest._jump(folkApi, n);
+      return { api: folkApi, Q: SylvaraQuest, s: SylvaraQuest._q(folkApi) };
+    },
+    // The Ledger of Grudges: jump to a stage of it (js/explore_durin.js)
+    _dur: async (n, brought) => {
+      if (n != null) await DurinQuest._jump(folkApi, n, brought);
+      return true;
+    },
+    _durApi: () => ({ api: folkApi, Q: DurinQuest, s: DurinQuest._q(folkApi) }),
+    _briar: () => ({ api: folkApi, B: Briar_, st: Briar_ && Briar_.stateOf(folkApi) }),
     _setWood: c => {
       (quests.forest = quests.forest || {}).canon = c;
       forgetMaps('wood');

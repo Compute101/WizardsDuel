@@ -769,6 +769,12 @@
   // Thessaly's quest (js/explore_thessaly.js) gets first word with the people it needs
   const TQ = () => window.ThessalyQuest || null;
   function talk(n, api) {
+    const base = () => {
+      if (TQ() && TQ().talk(n, api, () => baseTalk(n, api))) return;
+      baseTalk(n, api);
+    };
+    // the Deadfall Licence, after Sylvara's quest (js/explore_sylvara.js)
+    if (window.SylvaraQuest && SylvaraQuest.gilden(n, api, base)) return;
     if (TQ() && TQ().talk(n, api, () => baseTalk(n, api))) return;
     baseTalk(n, api);
   }
@@ -2108,6 +2114,7 @@
   }
 
   window.ExploreGilden = {
+    shift, // a house's standing, moved by another quest
     knows,
     title,
     sprite,

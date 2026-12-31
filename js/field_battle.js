@@ -138,13 +138,15 @@
       spawnParts(u.x, u.y - 20, T0.col, 16);
     } catch (e) {}
   }
+  // tiles a round: MOVE, unless the fighter's own `move` says otherwise (a thornling 4, a briar-hulk 2)
+  const moveOf = u => (u.cfg && u.cfg.move) || MOVE;
   function reach(u, taken) {
     const out = new Map(),
       q = rooted(u) ? [] : [[u.tx, u.ty, 0]];
     out.set(key(u.tx, u.ty), { x: u.tx, y: u.ty, d: 0, prev: null });
     while (q.length) {
       const [x, y, d] = q.shift();
-      if (d >= MOVE) continue;
+      if (d >= moveOf(u)) continue;
       if (d > 0 && nextToFoe(u, x, y)) continue; // a foe's zone of control: the move ends here
       for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++) {
@@ -287,7 +289,11 @@
       else if (u.wizard) cfg = exploreWizardCfg(u) || Object.assign({}, defOf(u.key));
       else
         cfg = exploreFighterCfg(
-          Object.assign({}, u, foe && easyHp !== 1 ? { level: 0, hpMul: (u.hpMul || 1) * easyHp } : {})
+          Object.assign(
+            {},
+            u,
+            foe && easyHp !== 1 ? { level: 0, hpMul: (u.hpMul || 1) * easyHp, bare: true } : {}
+          )
         );
       if (u.hero && u.name) cfg.name = u.name.toUpperCase();
       if (u.hero && u.known && !(u.fists || o.fists)) cfg.known = u.known;
@@ -1051,9 +1057,9 @@
         f.team !== u.team &&
         f.cfg.trait !== 'echo' && // an Echo's blow is a spell: the guard does nothing against it
         physThreat(f.who) >= 0.35 &&
-        dist(f.tx, f.ty, best.tx, best.ty) <= MOVE + 1.5
+        dist(f.tx, f.ty, best.tx, best.ty) <= moveOf(f) + 1.5
     );
-    if (sbm && blows && dist(u.tx, u.ty, best.tx, best.ty) <= MOVE + 1.5) {
+    if (sbm && blows && dist(u.tx, u.ty, best.tx, best.ty) <= moveOf(u) + 1.5) {
       const tier = [2, 3, 1].find(t => !sigBlocked(w, sbm, t));
       if (tier)
         return {
@@ -1197,7 +1203,7 @@
       } else a.struck = true;
     }
     const at = (x, y) => [...pos.entries()].find(([, p]) => p.x === x && p.y === y);
-    for (let step = 0; step < MOVE; step++) {
+    for (let step = 0; step < Math.max(MOVE, ...live.map(moveOf)); step++) {
       let movers = [...path.keys()].filter(u => path.get(u).length > step);
       const claimed = new Set();
       let progress = true;
@@ -1426,6 +1432,7 @@
         out: u.out,
         hp: gs[u.who].hp,
         guards: guardsLeft(u.who),
+        armourBroken: armourBrokeFor(u.who),
         tag: u.tag,
         level: u.rank
       })),
@@ -1502,6 +1509,7 @@
           out: u.out,
           hp: gs[u.who].hp,
           guards: guardsLeft(u.who),
+          armourBroken: armourBrokeFor(u.who),
           tag: u.tag,
           level: u.rank
         })),
@@ -1620,7 +1628,7 @@
       const out = [];
       for (const u of B.units) {
         out.push({ y: u.y - 0.5, draw: (c, t) => drawRing(c, u, t) });
-        out.push({ y: u.y, draw: (c, t) => drawFighter(c, u, t) });
+        out.push({ y: u.y, draw: (c, t) => drawFighter(c, u, t), at: u.out ? null : u }); // `at`: what stands in front of them turns see-through
       }
       return out;
     },

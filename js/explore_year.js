@@ -1007,20 +1007,12 @@
   }
 
   // ── your tutorial partner ──
-  function talkPartner(n, api) {
+  // the term's spar for the wager: once a term, when you've learnt the wheel it's for
+  function termSparDue(api) {
     const y = Y(api),
-      P = partnerName(api),
-      me = api.wizName(),
       t = term(api),
-      m = mg(api),
-      home = api.homeElem(),
-      pe = partnerElem(api);
-    if (!api.chars.partner) {
-      ensureChars(api);
-      api.dialog(title(n, api), dlg('talkPartner.hang-on-im-all-over', { partner: P }), []);
-      return true;
-    }
-    const sparDue =
+      m = mg(api);
+    return (
       t >= 1 &&
       t <= 3 &&
       !y.spars[t] &&
@@ -1028,8 +1020,14 @@
         ? m && m.cats.includes('damage')
         : t === 2
           ? m && m.cats.includes('protect')
-          : m && m.cats.includes('dispel'));
-    const spar = label => ({
+          : m && m.cats.includes('dispel'))
+    );
+  }
+  function sparChoice(api, label) {
+    const y = Y(api),
+      P = partnerName(api),
+      t = term(api);
+    return {
       label,
       fn: () =>
         api.spar({
@@ -1054,7 +1052,42 @@
             }
           }
         })
-    });
+    };
+  }
+  // once they've joined your party they aren't in Founders' Quad (away), so they spar from beside you
+  function allyChoices(al, api) {
+    if (al.key !== 'partner' || al.wounded || !api.hero() || api.mapId() !== 'wrenford') return [];
+    return [
+      sparChoice(
+        api,
+        termSparDue(api) ? dlg('talkPartner.spar-for-the-term-half') : dlg('talkPartner.a-friendly-spar')
+      )
+    ];
+  }
+  // who isn't at their usual place just now (read live by ExploreFolk.absent)
+  function away(n, api) {
+    // Wil / Nell, once they've joined you: walking behind you, or waiting at a companion's home
+    if (n.role === 'partner') return api.inParty('partner');
+    if (n.role === 'tutPartner') return api.withYou('partner'); // came up the stairs with you
+    return (
+      api.mapId() === 'wrenford' &&
+      ((n.role === 'weizan' && onTrip(api)) || (n.role === 'fizzwick' && onSamples(api)))
+    );
+  }
+  function talkPartner(n, api) {
+    const y = Y(api),
+      P = partnerName(api),
+      me = api.wizName(),
+      t = term(api),
+      home = api.homeElem(),
+      pe = partnerElem(api);
+    if (!api.chars.partner) {
+      ensureChars(api);
+      api.dialog(title(n, api), dlg('talkPartner.hang-on-im-all-over', { partner: P }), []);
+      return true;
+    }
+    const sparDue = termSparDue(api),
+      spar = label => sparChoice(api, label);
     if (!y.plot.met) {
       y.plot.met = true;
       api.save();
@@ -2675,9 +2708,8 @@
     tripTalk,
     samplesTalk,
     samplesStage,
-    away: (n, api) =>
-      api.mapId() === 'wrenford' &&
-      ((n.role === 'weizan' && onTrip(api)) || (n.role === 'fizzwick' && onSamples(api))),
+    away,
+    allyChoices,
     allyKnown,
     journal,
     keeperBeat,

@@ -260,3 +260,10 @@ _poisons and a poisoned wound (docs/potions-design.md, "Poisons")_
 - ✦ `you-drink-the-antidote` You drink the antidote. It tastes of iron and bitter leaves, and the burning in your wound goes out.
 - ✦ `they-drink-the-antidote` {who} drinks the antidote and pulls a face. The angry colour drains from the wound.
 - ✦ `the-greater-remedy-draws-it` The Greater Remedy draws the poison out of your wound.
+
+## mendArmour
+
+_a smith (Torvi in Hollowmere, Airkead Innal at Anvilmoot) mends the armour that broke on someone in your party_
+
+- ▸ `mend` 🔨 Mend {who}’s {suit} ({price})
+- ✦ `done` A few minutes’ hammering, and {who}’s armour is sound again.

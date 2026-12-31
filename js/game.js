@@ -188,6 +188,7 @@ function newState() {
     if (st.hp != null) gs[st.who].hp = Math.max(1, Math.min(gs[st.who].maxHp, st.hp)); // Explore: wounds carry over
     addStartingMinions(st.who);
     addStartingGear(st.who);
+    addStartingArmour(st.who);
     if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
     if (st.manaDraughts) {
       gs[st.who].manaDraughts = st.manaDraughts; // Explore: mana draughts on their belt
@@ -1547,8 +1548,13 @@ function loadSprites() {
 // Skeleton summons (Valdris's Raise Dead): one still per cast strength — inner / middle / outer ring.
 // Same format as the full-body character stills: any size, facing right, feet at the bottom edge.
 // A missing file just keeps the plain circle for that tier.
-const SKELETON_SPRITES = ['sprites/skeleton1.png', 'sprites/skeleton2.png', 'sprites/skeleton3.png'];
-const SKELETON_HEIGHT = [0.5, 0.68, 0.74]; // fraction of the master's drawn height, by tier (the ragged one hunches lower)
+const SKELETON_SPRITES = [
+  'sprites/skeleton1.png',
+  'sprites/skeleton2.png',
+  'sprites/skeleton3.png',
+  'sprites/briar/thornling.png' // Ysbail's
+];
+const SKELETON_HEIGHT = [0.5, 0.68, 0.74, 0.55]; // fraction of the master's drawn height, by tier (the ragged one hunches lower)
 // Where each skeleton stands, in fill order: [distance toward the foe, height offset (negative =
 // back row, further up the floor), scale], in units of the master's drawn height
 const SKELETON_SLOTS = [
@@ -1567,7 +1573,7 @@ const skeletonImgs = SKELETON_SPRITES.map(src => {
   return rec;
 });
 function skeletonSprite(tier) {
-  const rec = skeletonImgs[Math.min(3, Math.max(1, tier || 2)) - 1];
+  const rec = skeletonImgs[Math.min(4, Math.max(1, tier || 2)) - 1];
   return rec && rec.ready ? rec.img : null;
 }
 // Each seat's rune circle on the arena floor
@@ -3753,6 +3759,7 @@ const WIZ_VISUAL_BY_ID = {
   warpaint: 'resist',
   ironpatience: 'resist',
   heal: 'regen',
+  rootsong: 'regen',
   drenched: 'drenched'
 };
 function wizVisuals(st) {
@@ -6212,7 +6219,8 @@ const MINION_VFX = {
   skeleton: (x, y) => vfxDrift(x, y, ['#9966cc'], 6, { spd: 1, lift: -0.5, dec: 0.022, grav: true }),
   simulacrum: (x, y) => spawnParts(x, y, '#b86ef4', 10),
   shark: (x, y) => vfxDrift(x, y, ['#5aa8ff', '#d8ecff'], 6, { spd: 1, lift: -0.5, dec: 0.022, grav: true }),
-  guard: (x, y) => spawnParts(x, y, '#d8dde6', 8)
+  guard: (x, y) => spawnParts(x, y, '#d8dde6', 8),
+  thornling: (x, y) => spawnParts(x, y, '#a8787a', 8)
 };
 
 // Each signature spell's own look, ported from its original effect.
@@ -6267,6 +6275,13 @@ const SPELL_VFX = {
     self: c => {
       vfxFountain(c.cx, c.cy, ['#88ffcc', '#44ee88'], 14);
       anim(c.who, 'cast', 700);
+    }
+  },
+  rootsong: {
+    self: c => {
+      vfxRing(c.cx, wizFeetY(), ['#88ffcc', '#ffe9a0'], 18, { spd: 1.4, sz: 3 });
+      vfxFountain(c.cx, c.cy, ['#88ffcc', '#ffe9a0', '#44ee88'], 18);
+      anim(c.who, 'cast', 900);
     }
   },
   entangle: {
@@ -6925,7 +6940,7 @@ function canShareProtection(who, action) {
   if (!sp) return true;
   const el = sp.el;
   if (el.kind === 'ward') return true;
-  if (el.kind === 'buff') return el.effect.type !== 'minion';
+  if (el.kind === 'buff') return !['minion', 'rootsong'].includes(el.effect.type); // Rootsong is for everyone
   if (el.kind === 'instant') return ['heal', 'tonic'].includes(el.action.type);
   return false;
 }
@@ -7220,6 +7235,7 @@ function tickRound(who) {
   const g = gs[who].gate;
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
+  briarRegrow(who);
   skinUpkeep(who);
   spellUpkeep(who);
 }
@@ -7691,6 +7707,7 @@ const FIGHTER_TRAITS = {
   pack: { name: 'Pack Hunter', icon: '🐺', mult: 1.5 },
   swarm: { name: 'Swarm', icon: '👺', per: 1 },
   brute: { name: 'Brute', icon: '💪' },
+  briar: { name: 'Root and Thorn', icon: '🌿' }, // the briar-hulk: its blows root you (BRIAR_RULES)
   spine: { name: 'Spine King', icon: '👑' } // the wild King Badger of the Greatspine (SPINE_KING)
 };
 // Stillmark's gear (the Front Lines' Act II, fighters.json `gear`): weapons made against magic by the wizards
@@ -7701,6 +7718,107 @@ const FIGHTER_TRAITS = {
 //   unravel n: enchanted crossbow bolts; a shot that lands also unravels n from a magic ward (a seal takes it).
 //   blade {dmg, elem}: a runed sword; each swing that reaches also cuts dmg magic that only a ward stops.
 //   magicResist pct: warded plate; his magic strikes take pct less (it's gear, so no dispel strips it).
+// ── ARMOUR (docs/armour-design.md) ─────────────────────────────────────────────────
+// What a fighter wears (fighters.json `armour: {kind, quality}`): it takes `soak` off EVERY blow, for as long as
+// it holds, but at least ARMOUR_MIN always gets through. Magic ignores it, and so do a Grapple and anything
+// already in the wound (bleeding, poison). A skin (Steelhide) soaks what the armour lets through, so they stack.
+// Each blow it takes may break it (by its quality): then it does nothing till a smith mends it. A weapon's
+// `pierce` (fighters.json `phys.pierce`) goes through that much of it: a mace or a bodkin arrow, not a sword.
+// Nobody casts in armour: a wizard in it has the Actions alone, unless they (`castsInArmour`) or the armour
+// (`caster`) are something very special. Nobody is, yet. Leather is the rogues' armour, for abilities to come.
+const ARMOUR = {
+  leather: { name: 'Leather', soak: 1 },
+  mail: { name: 'Mail', soak: 2 },
+  brigandine: { name: 'Brigandine', soak: 3 },
+  halfplate: { name: 'Half Plate', soak: 4 },
+  plate: { name: 'Plate', soak: 5 }
+};
+// the chance that a blow it takes breaks it
+const ARMOUR_QUALITY = {
+  shoddy: { name: 'Shoddy', breaks: 0.02 },
+  common: { name: '', breaks: 0.01 },
+  fine: { name: 'Fine', breaks: 0.005 },
+  master: { name: 'Masterwork', breaks: 0.0025 }
+};
+// Maces, war-hammers and mattocks are unwieldy (the user's rule, so they aren't simply better than a sword):
+// `phys.unwieldy` is the chance that an Attack with one swings wide: a third of them. When one lands it's a full blow
+// through leather, mail and brigandine (pierce 3). At Attack 6 that averages less than a sword on bare skin and leather,
+// level with it on mail, and more from brigandine up.
+function swingsWide(who) {
+  const m = physOf(who).unwieldy;
+  return !!m && _rng() < m;
+}
+const ARMOUR_MIN = 1;
+const ARMOUR_LOOK = { icon: '⛓️', col: '#c4ccd8' };
+// {name, soak, breaks} of an `armour` entry, or null
+function armourInfo(a) {
+  const k = a && ARMOUR[a.kind];
+  if (!k) return null;
+  const q = ARMOUR_QUALITY[a.quality] || ARMOUR_QUALITY.common;
+  return { name: (q.name ? q.name + ' ' : '') + k.name, soak: k.soak, breaks: q.breaks };
+}
+window.armourInfo = armourInfo;
+// Worn from the start as a `gear` effect, like warded plate: no dispel strips it. cfg.armourBroken (Explore: it
+// broke in an earlier fight) starts it broken.
+function addStartingArmour(who) {
+  const st = gs[who],
+    cfg = st.cfg,
+    a = cfg && armourInfo(cfg.armour);
+  if (!a) return;
+  if (!cfg.fighter && !cfg.castsInArmour && !cfg.armour.caster)
+    st.cfg = Object.assign({}, cfg, { known: FISTS_KNOWN, spells: [] }); // too stiff to cast in
+  const broken = !!cfg.armourBroken;
+  st.effects.push({
+    id: 'armour',
+    type: 'armour',
+    kind: 'gear',
+    suit: a.name,
+    name: (broken ? 'Broken ' : '') + a.name,
+    icon: ARMOUR_LOOK.icon,
+    soak: a.soak,
+    breaks: a.breaks,
+    broken,
+    rounds: null,
+    from: who
+  });
+}
+function armourOn(st) {
+  return effectsOf(st, 'armour').find(e => !e.broken) || null;
+}
+// did their armour break (Explore keeps it broken till a smith mends it)?
+function armourBrokeFor(who) {
+  return effectsOf(gs[who], 'armour').some(e => e.broken);
+}
+// what `by`'s weapon leaves of this seat's armour
+function armourAgainst(tgt, by) {
+  const a = armourOn(gs[tgt]);
+  return a ? Math.max(0, a.soak - ((by && physOf(by).pierce) || 0)) : 0;
+}
+// a blow of `dmg` meets the armour: what gets through, and perhaps it breaks
+function armourTakes(tgt, dmg) {
+  const a = armourOn(gs[tgt]);
+  if (!a || dmg <= 0) return dmg;
+  const took = Math.min(armourAgainst(tgt, dmgSource), Math.max(0, dmg - ARMOUR_MIN)),
+    x = seatX(tgt);
+  if (took > 0) addFloat(x, bH * 0.27, ARMOUR_LOOK.icon + ' −' + took + ' ' + a.suit, ARMOUR_LOOK.col, 11);
+  if (_rng() < a.breaks) {
+    a.broken = true;
+    a.name = 'Broken ' + a.suit;
+    addFloat(x, bH * 0.18, '💥 ' + a.suit + ' breaks!', '#ffb070', 14);
+    spawnParts(x, wizMidY(tgt), ARMOUR_LOOK.col, 14);
+  }
+  return dmg - took;
+}
+// Would a Grapple hurt this foe more than an Attack? (It goes under armour, but not through a Long Reach, and
+// an archer keeps out of its way.)
+function grappleBeatsArmour(who, tgt) {
+  if (traitOf(who) === 'ranged' || ['ranged', 'reach'].includes(traitOf(tgt))) return false;
+  const soak = armourAgainst(tgt, who);
+  if (!soak) return false;
+  const atk = physOf(who).atk,
+    grip = traitOf(who) === 'brute' ? atk : Math.round(atk * ACT_RULES.grappleOther);
+  return grip > Math.max(ARMOUR_MIN, atk - soak);
+}
 const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
 // A belt (Explore: you and each companion carry up to four draughts, docs/potions-design.md "Carrying"):
 // the same drink as Hallowmark's potions, a Guard and a drink as the round's pick ({act:'guard', potion:true}),
@@ -7972,6 +8090,59 @@ function runedBladeHit(who, r) {
 // strike in that element (magic: a ward stops it, a Guard doesn't), they shrug off their own element
 // and their element's opposite tears them apart.
 const ECHO_RULES = { own: 0.5, opposite: 1.5 };
+// The Briar's creatures (`kin:'briar'` in fighters.json: thornlings, the briar-hulk; and Ysbail,
+// js/explore_briar.js): fire takes to them, earth is what they're made of, and an orc's axe (`axe`) is the one
+// blade they fear. A landed blow from a briar-hulk (trait `briar`) may root you where you stand (`root`, as
+// Entangle: no move next round on the battlescape); it can't hold the same foe two rounds running.
+// `regrow` {n, cap} (Ysbail): her briar ward grows back n at every round end, up to cap, unless fire or a dispel
+// found her this round.
+const BRIAR_RULES = { fire: 1.5, earth: 0.5, axe: 1.5, root: 0.6 };
+const isBriar = w => (seatCfg(w) || {}).kin === 'briar';
+function briarTakes(who, tgt, o) {
+  const say = (t, c) => !simMode && addFloat(seatX(tgt), bH * 0.36, t, c, 12);
+  if (strikeKind(o) === 'physical') {
+    if (!o.melee || !(seatCfg(who) || {}).axe) return 1;
+    say('🪓 The axe bites', '#ffd75a');
+    return BRIAR_RULES.axe;
+  }
+  if (o.elem === 'fire') {
+    gs[tgt].thornsCut = gs.round;
+    say('🔥 The briar catches', '#ffb060');
+    return BRIAR_RULES.fire;
+  }
+  if (o.elem === 'earth') {
+    say('🌿 It drinks that in', '#a8c890');
+    return BRIAR_RULES.earth;
+  }
+  return 1;
+}
+function briarRootHit(who, hit) {
+  const st = hit && gs[hit];
+  if (!st || traitOf(who) !== 'briar' || st.out || st.hp <= 0 || isBriar(hit)) return;
+  if (st.rootedBy && gs.round - st.rootedBy < 2) return;
+  if (_rng() > BRIAR_RULES.root) return;
+  const landed = addEffect(
+    hit,
+    { id: 'briarroot', type: 'snare', kind: 'curse', root: true, rounds: 2, name: 'Rooted', icon: '🌿' },
+    who
+  );
+  if (landed) st.rootedBy = gs.round;
+}
+function briarRegrow(who) {
+  const st = gs[who],
+    g = (seatCfg(who) || {}).regrow;
+  if (!g || st.out || st.hp <= 0) return;
+  if (st.thornsCut === gs.round) {
+    if (!simMode) addFloat(seatX(who), bH * 0.3, '🌿 Her thorns lie where they fell', '#c8b8a8', 12);
+    return;
+  }
+  if (hasWard(st) && st.shieldType === 'earth') {
+    if (st.shieldHp >= g.cap) return;
+    st.shieldHp = Math.min(g.cap, st.shieldHp + g.n);
+  } else if (!hasWard(st)) raiseWard(who, 'earth', g.n, 0, true);
+  else return;
+  if (!simMode) addFloat(seatX(who), bH * 0.3, '🌿 The briar grows back', '#a8c890', 13);
+}
 function isFighter(who) {
   return !!(gs[who] && seatCfg(who).fighter);
 }
@@ -8327,7 +8498,7 @@ function startExploreBattle({
     foes = foes.map(f =>
       f.wizard
         ? Object.assign({}, f, { hp: Math.round((f.hp || defOf(f.key).hp) * EASY_FOE_HP) })
-        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP })
+        : Object.assign({}, f, { level: 0, hpMul: (f.hpMul || 1) * EASY_FOE_HP, bare: true })
     );
   const seats = exploreSeats({
       wizKey,
@@ -8395,6 +8566,12 @@ function ledCast(who, tier, commit, whole, info) {
 function exploreFighterCfg(f) {
   const cfg = fighterCfg(f.key, f.level || 0);
   if (f.name) cfg.name = f.name.toUpperCase();
+  // `bare`: out of armour and with no weapon worth the name (a brawl with fists, a little explorer's fight)
+  if (f.bare) {
+    delete cfg.armour;
+    cfg.phys = { atk: cfg.phys.atk };
+  }
+  if (f.armourBroken) cfg.armourBroken = true; // it broke in an earlier fight, and no smith has seen it
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
   if (f.venom) cfg.venom = true; // poisoned blades (a road's goblins, some highwaymen): their blows bleed (POISON)
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
@@ -8644,6 +8821,7 @@ const AI_FIGHTERS = {
   attack: 0.72,
   guardRead: 0.5,
   guardFocus: 0.35,
+  grappleArmour: 0.6, // how often an Attack that armour would mostly stop becomes a Grapple
   grappleRead: 0.5,
   grapple: 0.08,
   guard: 0.08
@@ -8674,6 +8852,7 @@ function fighterAIChoose(who) {
     grapple = tr === 'ranged' ? 0 : A.grapple;
   }
   const r = _rng() * (A.attack + guard + grapple);
+  if (r < A.attack && smart && grappleBeatsArmour(who, tgt) && _rng() < A.grappleArmour) return act('dispel');
   return r < A.attack ? act('damage') : r < A.attack + guard ? act('protect') : act('dispel');
 }
 // ── Pattern fighters (Explore's Boxing Club, js/explore_year.js): a fighter with `pattern` plays it, so a
@@ -8700,7 +8879,13 @@ function patternPick(who, pat, last) {
 // — they stand in front of `ward` (their master, or an ally in team games), intercepting every hit on them
 // (magic and physical) before any ward, and don't strike. Strikes, Attacks and Grapples can be aimed at one
 // body (action.minion = its uid): the hit lands on it alone, with no ward and no riders.
-const MINION_NAMES = { skeleton: 'Skeleton', totem: 'Bone Totem', shark: 'Fathom', guard: 'Bodyguard' };
+const MINION_NAMES = {
+  skeleton: 'Skeleton',
+  totem: 'Bone Totem',
+  shark: 'Fathom',
+  guard: 'Bodyguard',
+  thornling: 'Thornling'
+};
 const MINION_STANCE_DEFAULT = 'guard';
 let MINION_BRACE = 0.5; // a guarding body loses this share of each hit it intercepts (they brace behind their shields)
 let minionUid = 0;
@@ -8833,6 +9018,11 @@ function executeAtMinion(who, action, m, sp, cb) {
   if (!action.act) gs[who].lastElem = p.elem;
   anim(who, 'cast', 600);
   const land = () => {
+    if (action.act === 'attack' && swingsWide(who)) {
+      addFloat(pos.x, bH * 0.3, '💨 Swings wide!', '#c8c0b0', 14);
+      combatTimeout(cb, 600);
+      return;
+    }
     hitMinion(
       who,
       owner,
@@ -8967,8 +9157,8 @@ function syncMinionVisuals(st) {
   // drawWiz draws blades / skeletons / simulacra from these fields
   st.blades = countMinions(st, 'blade');
   st.skeletons = effectsOf(st, 'minion')
-    .filter(e => e.minion === 'skeleton')
-    .map(e => ({ tier: e.look || e.tier || 2 }));
+    .filter(e => e.minion === 'skeleton' || e.minion === 'thornling')
+    .map(e => ({ tier: e.minion === 'thornling' ? 4 : e.look || e.tier || 2 })); // Ysbail's thornlings stand as skeletons do
   st.simulacra = effectsOf(st, 'minion')
     .filter(e => e.minion === 'simulacrum')
     .map(() => ({}));
@@ -10482,7 +10672,7 @@ function executeAction(who, action, cb) {
         full ? '#ffd75a' : '#e8dcc0',
         14
       );
-      elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical');
+      elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical', true);
       spawnParts(seatX(tgt), wizMidY(tgt), '#c8a070', 8);
       venomHit(who, tgt);
     });
@@ -10570,6 +10760,7 @@ function executeAction(who, action, cb) {
       hit = r && !r.miss ? r.tgt : null;
     if (hit) silenceStaffHit(who, hit);
     if (hit) venomHit(who, hit);
+    if (hit) briarRootHit(who, hit);
     runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
@@ -10986,6 +11177,15 @@ function executeSignature(who, sp, action, cb) {
     return;
   }
   if (el.kind === 'curse') {
+    // `holds` 2 (Ysbail's Strangleroot): it goes on to someone else on their side, standing next to them on the
+    // battlescape (keep apart!), or anyone in a duel
+    if (el.holds > 1 && !action.second) {
+      const near = fieldHooks && fieldHooks.near,
+        o = foesOf(who).find(w => w !== tgt && !gs[w].out && gs[w].hp > 0 && (!near || near(tgt, w))),
+        done = cb;
+      if (o)
+        cb = () => executeSignature(who, sp, Object.assign({}, action, { target: o, second: true }), done);
+    }
     spawnProj(...castFrom(who, x, y), tx, wizMidY(tx), ELEM_PROJ[el.elem || 'arcane'], e.col, () => {
       if (VANISH_STOPS_CURSES && isVanished(tgt)) {
         if (!simMode) {
@@ -11333,6 +11533,7 @@ function stackGuarded(st) {
 function elemWardDispel(tgt, elem, power, tier) {
   const ts = gs[tgt],
     tx = seatX(tgt);
+  ts.thornsCut = gs.round; // Ysbail's briar doesn't grow back this round (briarRegrow)
   const through = WARD_RULES.layers > 1 && tier >= ELEM_DISPEL_ALL_TIER,
     stack = layersOfKind(ts, 'magic');
   // Stack Guard: a stack of two or more layers turns aside anything but a Greater dispel (curses too)
@@ -11399,6 +11600,7 @@ let VANISH_TAKES_DISPEL = true,
 function elemDispelHit(tgt, elem, power, tier) {
   const ts = gs[tgt],
     tx = seatX(tgt);
+  ts.thornsCut = gs.round;
   // Warding (Eldrin's Ward) takes the dispel in place of the ward and every other buff
   const warding = effectsOf(ts, 'warding');
   if (warding.length) {
@@ -11586,7 +11788,8 @@ function dropLayer(st, li, x, unravel) {
   );
   (unravel ? VFX.wardUnravelled : VFX.wardShatter)(x, el.col);
 }
-function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kind) {
+// underArmour: it gets under armour (a Grapple, a tick already in the wound), though not through a skin
+function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kind, underArmour) {
   const ts = gs[tgt],
     tx = seatX(tgt);
   kind = kind || 'magic';
@@ -11598,7 +11801,7 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
       addFloat(tx, bH * 0.2, '💨 Gusts over the screen', '#c8f4ec', 11);
     }
   } else dmg = soakMinions(tgt, dmg, kind);
-  if (kind === 'physical') dmg = soakSkin(tgt, dmg);
+  if (kind === 'physical') dmg = soakSkin(tgt, underArmour ? dmg : armourTakes(tgt, dmg));
   if (blast && hasWardOfKind(ts, kind) && dmg > 0) {
     around = Math.min(blast, dmg);
     dmg -= around;
@@ -11799,6 +12002,8 @@ function strikeResolve(who, tgt, o, b) {
   // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
   const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
   if (sb) return { tgt, miss: 'guard', by: sb };
+  // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
+  if (o.melee && swingsWide(who)) return { tgt, miss: 'wide' };
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
     dmg *= FIGHTER_TRAITS.shieldwall.magicTake;
@@ -11833,6 +12038,7 @@ function strikeResolve(who, tgt, o, b) {
     if (!simMode) addFloat(seatX(tgt), bH * 0.36, '✦ Unravels!', '#ffd75a', 13);
   }
   if (tgt !== who && traitOf(tgt) === 'spine') dmg *= spineTakes(tgt, o);
+  if (tgt !== who && isBriar(tgt)) dmg *= briarTakes(who, tgt, o);
   effectsOf(ts, 'vuln').forEach(e => {
     dmg *= 1 + e.pct;
   });
@@ -11864,6 +12070,11 @@ function strikeMiss(who, r, o) {
         dmgSource = who;
       });
     }
+    anim(who, 'cast', 600);
+    return;
+  }
+  if (r.miss === 'wide') {
+    addFloat(tx, bH * 0.28, '💨 Swings wide!', '#c8c0b0', 14);
     anim(who, 'cast', 600);
     return;
   }
@@ -12135,7 +12346,8 @@ function elemTickEffects(who) {
         null,
         false,
         0,
-        e.dmgKind || 'magic'
+        e.dmgKind || 'magic',
+        true
       ); // ticks are magic unless the effect says (Vine Whip's vines are physical)
     const tick = TICK_VFX[e.id] || TICK_VFX[e.elem];
     if (tick) tick(x, wizMidY(x));
@@ -12149,6 +12361,17 @@ function elemTickEffects(who) {
     if (st.hp <= 0) return;
     elemHeal(who, e.perRound, e.icon);
     (TICK_VFX[e.id] || TICK_VFX.regen)(x, wizMidY(x));
+  });
+  // Rootsong (Sylvara's, js/explore_sylvara.js): everyone on her side mends while she stands and sings
+  effectsOf(st, 'rootsong').forEach(e => {
+    if (st.hp <= 0) return;
+    [who]
+      .concat(alliesOf(who))
+      .filter(w => gs[w] && !gs[w].out && gs[w].hp > 0)
+      .forEach(w => {
+        elemHeal(w, e.perRound, e.icon);
+        TICK_VFX.regen(seatX(w), wizMidY(seatX(w)));
+      });
   });
   // Healing minions (Gretch's Bone Totem): heal their owner every round while they stand
   effectsOf(st, 'minion')
@@ -12470,6 +12693,7 @@ function aiSigSensible(who, sp, tgt = weakestFoe(who)) {
     el = sp.el;
   const active = (s, id) => (s.effects || []).some(e => e.id === id);
   if (!canKeepUp(who, sp)) return false;
+  if (el.kind === 'buff' && el.effect.type === 'rootsong') return false; // aiRootsong decides
   if (el.kind === 'buff' && el.effect.type === 'veil')
     return !active(st, sp.id) && alliesOf(who).length > 0 && foesOf(who).length > 0; // nobody else to look at: wasted
   if (el.kind === 'buff') return el.effect.type === 'minion' || !active(st, sp.id);
@@ -12749,6 +12973,7 @@ function aiPhysAction(who, cat, tgt, smart) {
     let p = AI_ACTIONS.attackBase;
     if (hasWard(opp) && !skinOn(opp)) p += AI_ACTIONS.attackOpen; // a ward doesn't stop blows
     if (skinOn(opp)) p *= 0.5;
+    p *= 1 - Math.min(0.9, armourAgainst(tgt, who) / physOf(who).atk); // armour turns most of a wizard's blow
     if (last.act === 'guard') p *= 0.3;
     if (last.act === 'grapple') p += 0.2;
     if (!smart) p *= 0.6;
@@ -12937,7 +13162,31 @@ function elemAIChoose(who) {
   if (drink) return drink;
   if (isFighter(who)) return fighterAIChoose(who);
   aiSetStance(who);
-  return aiTide(who, aiMaybeTargetMinion(who, elemAIChooseCore(who)));
+  return aiRootsong(who, aiTide(who, aiMaybeTargetMinion(who, elemAIChooseCore(who))));
+}
+// Rootsong (Sylvara's): sung when it would do her side enough good: the HP it could give back, of what it can
+const AI_ROOTSONG = { worth: 0.55, odds: 0.7 };
+function aiRootsong(who, pick) {
+  const sp = sigSpells(who, 'protect').find(s => s.el.effect && s.el.effect.type === 'rootsong');
+  if (!sp || effectsOf(gs[who], 'rootsong').length || !elemCanPick(who, 'protect') || !canKeepUp(who, sp))
+    return pick;
+  const tier = [2, 3, 1].find(t => !sigBlocked(who, sp, t));
+  if (!tier) return pick;
+  const e = sigAtTier(sp, tier).effect,
+    each = e.perRound * e.rounds;
+  const side = [who].concat(alliesOf(who)).filter(w => gs[w] && !gs[w].out);
+  const good = side.reduce((a, w) => a + Math.min(each, gs[w].maxHp - gs[w].hp), 0);
+  if (side.length < 2 || good < each * Math.max(2, side.length * AI_ROOTSONG.worth)) return pick;
+  if (_rng() >= AI_ROOTSONG.odds) return pick;
+  return {
+    type: 'el',
+    cat: 'protect',
+    elem: sp.el.elem,
+    tier,
+    sig: sp.id,
+    target: weakestFoe(who) || foesOf(who)[0],
+    ok: pick && pick.ok != null && !pick.act ? pick.ok : _rng() < 0.9
+  };
 }
 // Clemency's Tide (Wil / Nell's): a cursed friend (themselves included) gets washed clean and warded,
 // most often when the pick was a Cleanse anyway or two curses are on; otherwise it stays a strike
@@ -13514,6 +13763,8 @@ function timeUp() {
 const ELEM_KO_BOUNTY = { hp: 12, mana: 5 };
 // 3–4 seats: knock out every seat at 0 HP; the duel ends when one team (or nobody) is left
 // Durin's binding in a Delve fight: once a round, an Echo foe at half its HP or less, while he stands
+// what he can bind: Echoes and elementals, and anyone the fight names (`also`: Kael Ironvein)
+const bindable = (B, w) => seatCfg(w).trait === 'echo' || (B.also || []).includes(seatKey(w));
 function exploreBind() {
   const B = exploreFight && exploreFight.bind;
   if (!B || gs.bindRound === gs.round) return;
@@ -13526,7 +13777,7 @@ function exploreBind() {
   for (let i = 0; i < foes.length; i++) {
     const w = foes[i],
       st = gs[w];
-    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || seatCfg(w).trait !== 'echo') continue;
+    if (st.out || st.hp <= 0 || st.hp > st.maxHp / 2 || !bindable(B, w)) continue;
     // `never`: foes he can't bind this time (the Mountain's Heart, until its ring is engraved); `cost`: runes each
     if ((B.never || []).includes(seatKey(w))) continue;
     const rune = (B.silver || []).includes(seatKey(w)) ? 'silverrune' : 'rune',
@@ -13647,6 +13898,9 @@ function showMultiEnd(team) {
         ? Math.max(0, gs[w].lowHp != null ? Math.min(gs[w].hp, gs[w].lowHp) : gs[w].hp)
         : 0;
     });
+    exploreFight.allyArmour = [...Array(exploreFight.allies)].map(
+      (_, i) => !!gs['p' + (i + 2)] && armourBrokeFor('p' + (i + 2))
+    );
     exploreFight.allyGuards = [...Array(exploreFight.allies)].map((_, i) =>
       gs['p' + (i + 2)] ? guardsLeft('p' + (i + 2)) : null
     );
@@ -20782,7 +21036,8 @@ window.addEventListener('DOMContentLoaded', () => {
       gameEnded = false;
       endMultiMode();
       showScreen('title-screen');
-      if (f.onEnd) f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || []);
+      if (f.onEnd)
+        f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || [], f.allyArmour || []);
       return;
     }
     if (multiMode) {

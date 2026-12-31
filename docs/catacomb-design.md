@@ -344,6 +344,10 @@ The whole game is played on one top-down map of the level; there's no first-pers
 
 ## Open questions (with recommendations)
 
+**Where the Crusade sits in the story is now designed** (December 2026, not built): `docs/lumen-design.md`, "Mary's quest".
+Mary recruits you in the Hierarchy (1 and 3 below), missions 5 and 6 are her own lost lance, the Reliquary turns out to hold a
+living soul, and the Grave-lord is suggested to be the old High Lord of Barrowcourt.
+
 1. **How does your wizard come to wear the Order's plate?** Recommended: Mary recruits you. The
    Order reveres any mage, and a lance of five needs a fifth after a knight is lost; she's met you
    before (in Explore) and vouches for you. You're ordained a lay Confessor for the crusade.

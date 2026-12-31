@@ -16,8 +16,8 @@ The walkable Delve and the walkable wood are built ("As built"); the quests them
 The user's order (December 2026), one at a time, each finished before the next:
 
 1. **The walkable Delve** (a won Stoneheart Delve becomes a map per layer). Jobs 1–2 built (see "As built").
-2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). The living wood is built (see
-   "As built"); the Briar and the quest itself are next.
+2. **Sylvara's quest, Galewood and Briar** (the living wood first, then the quest). The living wood and the Briar are
+   built (see "As built"); the quest itself is next.
 3. **Durin's quest, The Ledger of Grudges**. Not started.
 
 Progress is ticked off on the GitHub tracking issue, [#384](https://github.com/Compute101/WizardsDuel/issues/384); the details stay here.
@@ -440,6 +440,105 @@ blocks. A doorway walked north–south is the arch with its opening cut out (`CU
 one walked east–west has the leaf folded back against its north wall (`dvDoorSide`, `dvDoorWoodSide`, cut from the
 same door with `KEEP`). Sleepers lie along the bed they're in (`bedKind`). `tools/qa/delve.js` on three sim holds
 and a made-up five-layer one using all 50 pieces: no errors, every exit and floor tile reachable, everyone to bed.
+
+### As built: the Briar
+
+🧪 Test → 🌿 The Briar (`Explore.open({briar:true})`, its own save slot): a kept year (`maps/trial/briar.json`) nine
+days after the Briar came, with Sylvara and Durin, and a menu: a hex at each stage, three more days, Ysbail.
+
+- **The clock** (`js/briar.js`, pure; state `quests.sylvara.briar`): a hex the briar touches goes up a stage every three
+  game days, only while you're in the Moriquende or Elfhome. The breach is in the middle of the western rim and widens a
+  hex each way every six days. By day 21 about ten hexes are touched, by day 36 about 23, and it reaches the hexes round
+  Elfhome about day 42–57, where it stops at stage 2. Elfhome itself is never taken.
+- **On the map** (`overgrow()` in `js/wood_map.js`): stage 1 a quarter of the way in, 2 half with walls across the paths,
+  3 all of it but the paths. Soured ground, canes, dying trees, thornlings on the paths (a hulk from stage 2). A hex at
+  stage 2 is empty of its own people; those with a name (Seers, hamlet elves, the Varg) are in the next hex east and say
+  what happened. Between two held hexes the way is grown shut, unless it's the way home of either.
+- **Never walled in:** a hex thins its own thorns if they'd shut off a way out, a heart or a person.
+  `node tools/qa/wood.js --briar <canon>` walks every hex at every stage over ten weeks (about 1,000 for three years).
+- **Hearts:** one at stage 1, two at stage 2, none at 3 (so a held hex has to be won back from the hex beside it, or
+  waited for: the quest's business). 🔥 Burn it (Fire) or ✂ Unravel it (a dispel), the real minigame; a miss brings three
+  thornlings. All of a hex's hearts dead, it goes back a stage. Burning leaves the briar's side of the hex ash for good
+  and costs one regard with Sylvara, once.
+- **Holding a front** (🛡 on any thorns at stage 1 or 2): two waves at stage 1, three at stage 2, out of the briar's side,
+  with a breath between to fall back. AI-played, a graduate with Sylvara and Durin: stage 1 won 4 of 4, stage 2 2 of 3.
+- **Creatures** (`BRIAR_RULES` in `js/game.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
+  Harrow's fighters). Thornlings move 4 tiles, hulks 2 (`move` in `fighters.json`); a hulk's blow roots 60% of the time,
+  never two rounds running.
+- **Ysbail** (`YSBAIL` in `js/explore_briar.js`): Strangleroot holds two who stand together, thornlings rise as her
+  minions, her briar ward grows 5 a round up to 15 unless fire or a dispel found her that round. She fights with a hulk
+  and two thornlings (`COURT`): alone she was no threat and fights ran to the round limit. Her numbers on the heart map are below.
+- In any field battle, whatever stands in front of a fighter now turns see-through, not only what's in front of you.
+- `node tools/qa/briar.js [walk|heart|front|queen]`, `sim <1|2|3> <fights>`.
+
+### As built: Galewood and Briar
+
+`js/explore_sylvara.js` (`SylvaraQuest`, state `quests.sylvara`), words in `dialogue/sylvara.md`, maps
+`tools/mapgen/galewood.js`. It opens with Olwen once the year in song is kept, Sylvara is with you and has learnt
+Oakhide; the camp needs her Vine Whip and the last march her outer rings.
+
+- **Where things are** (`places`): worked out from the kept year. The camp lies west of the hex in the middle of the
+  western rim; a numbered stump, empty snares and a Seer who's seen lanterns lie on the way to it, starred on the
+  wood's map (🗺). Old Skrit's warren is the nearest your year left (or the snares' hex).
+- **Act I:** the three signs in any order, then Old Skrit: outbid Quarrender (15 shillings, 5 with Thessaly reading her
+  contract) or fight. Bought, the goblins let you be. A hungry Varg pack, if the year left one, wants a boar hunt.
+- **Act II, the camp** (`wood:camp`): fight Grunna's band; show her what the licence really says (Pellinor Gusk will
+  let you read it); pay her 4 crowns; or cut the slide loose by night (two choices, and wrong is a fight). The briar
+  comes up through the stumps that night whichever it was. Get the fellers out first and Grunna owes you; hold the path
+  and she's gone. The camp is grown over for good.
+- **Act III:** the Briar's clock runs. Up to four sorts of friend in Elfhome: the Talons always, Grunna, the Varg and
+  the goblins if you earned them (`RALLY`; seven more fighters at most). Skrit knows a tunnel straight to the camp. The
+  camp's west side leads to the heart (`wood:heart`).
+- **Ysbail's court** is a hulk and two thornlings, a little bigger with two friends or more. Played by the AI, rested
+  (a graduate, Sylvara, Durin, no draughts; small samples): with no friends 5 wins in 8 finished fights (one more
+  ran out of time), 18–33 rounds; with one, two or four friends 7 of 7, 7–17 rounds. A lost fight costs the usual
+  wounds and she waits.
+- **Act II's fights**, the same way: Grunna's band 6 of 6 (all recruits; 5 of 6 once orcs wore armour), the night's thorns 3 of 3 with her people
+  got out first and 3 of 3 holding the path.
+- **The endings:** cut her free (dispel, ward, dispel, a miss costs HP, not the ritual), and she sits by a window in
+  Elfhome; burn the grove, and she's gone; or bind her again with the four peoples as neighbours, whose names on the
+  treaty depend on who came. Regard +5 / −2 / +1. Whichever it is, Olwen gives the galewood topper and Sylvara
+  learns Rootsong.
+- **Scars** (`Briar.end`, `weeks`, `scarOf`): the briar withers everywhere at once. Hexes it held stay dead trees and
+  bare ground: after the Unbinding they grow back week by week, after the fire or the binding they don't.
+- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/game.js`): Earth, Protection, 4 mana and
+  upkeep: everyone on her side heals 4 a round (by ring) for three rounds, and she can't move meanwhile.
+- **The Deadfall Licence:** afterwards (not if it burned) the Charterhouse in Gilden will strike an honest licence for
+  fallen galewood: 3 crowns from Quarrender and a point of standing.
+- **Left out:** the Wildwood isn't put on the world map after the Unbinding, as there's no map for it past the grove.
+- `node tools/qa/sylvara.js [one|two|three|ends|song]`, `sim <fights> <friends>`, `camp|night|path <fights>`; `Explore._syl(stage)` jumps.
+
+### As built: The Ledger of Grudges
+
+`js/explore_durin.js` (`DurinQuest`, state `quests.durin`: `stage` none 0, hold 1, below 2, carry 3, hall 4, ended 5),
+words in `dialogue/durin.md`. What differs from the plan above, or was settled in building it:
+
+- **Names:** the assessor is **Dagna Tolvar** (Brannagh keeps the inn at Copperhythe). The nine are Bruni and Tosk
+  Oakhand, Maddoc Reed-of-Iron, Ottla and Perrin Quernfoot, Stodd Lanternjaw, Vesna Underhay, Yrla Brightpick and Kael
+  Ironvein; Durin's grandfather is Hadrin.
+- **Gates:** Act I needs Rockfall, the Great Gate open (Welcome) and Durin with you; Act II needs Stonesoul. Once it
+  has started, the hold you built is fixed (`canonFixed` in `js/explore.js`).
+- **Act I:** Dagna at your gate, then her list: the mug (two of your own crew, by name, on the layers they work by day;
+  it's Durin's), a drain (3 HP or a cast) and a stonewake on the second layer.
+- **The door** (`dq:dur_door`) stands near the Heart if it was bound or slain, by your gate if it was sealed
+  (`doorLayer`, `spotAt`). `delve:old` is `maps/first_delve.json` (`tools/mapgen/first_delve.js`, a letter plan run through
+  `js/delve_map.js`), its stair leading back to that door.
+- **The First Delve:** five groups of shard-wights and stonewakes; cracked floor where a roof comes down on you if you
+  stand about (`FALL`: about 2 s, 5 HP; move on and it misses); the camp (the ledger, three places to wrap the eight,
+  the tallied east wall and Hadrin's tunnel behind it).
+- **Kael** (HP 45 before `MAIN_WIZ_HP`): a duel on the battle screen (an AI-played fresh graduate wins about 40%; losing
+  puts you back in the camp), talk (the tunnel found and regard Warm), or a field fight where Durin can bind him.
+- **Endings:** bones (good name +5, regard +5, a stone by your gate, a chair on the Moot), Kael's grudge (+2, +2, Kael at
+  your gate) and burnt (good name to 3 and the Great Gate shut till you're Welcome again; Sylvara −1). All give the
+  `runestone` topper.
+- **The Old Binding** (`bindOf`, put on every field fight by `questBind`): two runes a fight, a weak Echo or an elemental
+  one, a strong Echo two; one rune in your hold before Kael teaches him. Two free bindings of anything took two strong
+  Echoes against you and Durin from 28% to 93% won; as adopted, about 30% to 66% (`node tools/qa/durin.js sim binding`).
+- **Each other's quests:** Sylvara speaks in the First Delve, Durin at the felling camp and the Briar's heart; both have
+  lines about the other's endings, and two more banter threads.
+- **Art:** Dagna, Kael and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
+- 🧪 Test → 📕 The Ledger of Grudges (`maps/trial/hold.json`, a finished hold) starts any act. QA:
+  `node tools/qa/durin.js [one|two|kael|ends|bind]`, `sim wake|kael|echo|duel|binding <n>`.
 
 ## Decided (the user's answers, December 2026)
 

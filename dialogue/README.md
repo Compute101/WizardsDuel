@@ -17,6 +17,9 @@ words here is a change to the game: no code to touch.
 | [gilden.md](gilden.md) | Gilden: the merchant houses, charters, the docks and the Vellacourt run | `js/explore_gilden.js` |
 | [elfhome.md](elfhome.md) | Elfhome: Sylvara and the leaders of the six elven houses | `js/explore_elfhome.js` |
 | [wood.md](wood.md) | Walking the Moriquende: the Seers, the hamlets’ elves, the Varg, what Sylvara says of what your year left, and Olwen’s Glass | `js/explore_wood.js` |
+| [briar.md](briar.md) | The Briar: Ysbail’s thorns in the Moriquende, their hearts, holding a front, what Seers and Sylvara say of them | `js/explore_briar.js` |
+| [durin.md](durin.md) | The Ledger of Grudges (Durin’s quest): the Thane’s page, Dagna Tolvar, the mug, the last camp, Kael Ironvein and the three endings | `js/explore_durin.js` |
+| [sylvara.md](sylvara.md) | Galewood and Briar (Sylvara’s quest): the fellers, Grunna Barkcleaver, Old Skrit, the pack, Ysbail and the three endings | `js/explore_sylvara.js` |
 | [road.md](road.md) | On the road, and at the wayside inns: highwaymen, strangers, innkeepers and their games | `js/explore_road.js` |
 | [pit.md](pit.md) | The Red Wallow, the Xangar fighting pit: Tugg'rurr, Yuxx'pukk, Mother Lagg'virr, the Red Tusk and the pit-fighters | `js/explore_pit.js` |
 | [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |
@@ -24,6 +27,8 @@ words here is a change to the game: no code to touch.
 | [gilden-houses.md](gilden-houses.md) | Who lives behind Gilden’s doors, their stories, and the blind auction | `js/gilden_houses.js`, `js/blind_auction.js` |
 | [wrenford-houses.md](wrenford-houses.md) | Behind Wrenford's doors: the digs and the goose, the buns, the pub's two dons, the bells, the Proctors' clerk | `js/wrenford_houses.js` |
 | [hollowmere-houses.md](hollowmere-houses.md) | Hollowmere's west bank: the four dead gleaners and their wives, the Book, the song duel, the bed by the wall, the sheet, the charms | `js/hollowmere_houses.js` |
+| [freeports.md](freeports.md) | The Counting House, the Free Ports' trading game: Dorrit's notes, the ships' logs, gulls with a question, mothers' letters, the bell, the end of a season | `js/ship_log.js`, `js/counting_house.js` |
+| [travellers.md](travellers.md) | People from the Mainland met in Albra: the angler, the wool-buyer, Goody Tuffet and the rest, what they say at each stop, and how you can tell where they're from | `js/explore_travellers.js` |
 | [delve-crew.md](delve-crew.md) | The crew of the Stoneheart Delve: what Durin’s dwarves say when you walk the hold | `js/delve_crew.js` |
 | [laboratory.md](laboratory.md) | The Laboratory bench: Fizzwick, and brewing | `js/explore_lab.js` |
 | [winks-at-the-pub.md](winks-at-the-pub.md) | Winks at the pub: what’s said over a game | `js/explore_pub.js` |
@@ -64,6 +69,7 @@ A file reads like a play. This is from [clemency.md](clemency.md):
 - Change any words you like. Keep the `id` (it's how the script finds the line, even if the words no longer match
   it), the headings, and the marks (▸ ✦ ↳) as they are.
 - You can move a {word} or drop it, but a new one needs the script to fill it in.
+- `*A word*` between asterisks is leaned on: it shows in italics.
 - Keep a paragraph on one line. A blank line starts a new paragraph.
 - To add a line to a list, add another `- …`. (Not where a list is the answers to a quiz: those keep their order.)
 - In a file, `<i>` and `<b>` only work in the introduction and the Laboratory; elsewhere they show as typed.

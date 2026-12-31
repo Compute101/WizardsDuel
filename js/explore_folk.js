@@ -338,6 +338,7 @@
       title: 'An Anvilmoot Smith',
       name: 'Torvi Anvilson',
       scale: 0.72,
+      smith: true, // mends broken armour (api.mendChoices)
       sprite: 'sprites/folk/hm_smith.png',
       face: 'hm_smith',
       lines: dlg.list('FOLK.hm_smith.lines')
@@ -419,6 +420,7 @@
       title: 'The Runesmith of Anvilmoot',
       name: 'Airkead Innal',
       ph: true,
+      smith: true,
       sprite: 'sprites/folk/hm_smith.png',
       face: 'hm_smith',
       scale: 0.72,
@@ -567,6 +569,7 @@
     }
     if (F.shop)
       ch.push({ label: dlg('townTalk.look-at-her-staff-heads'), fn: () => topperShop(n, api, F.shop) });
+    if (F.smith && api.mendChoices) ch.push(...api.mendChoices());
     if (F.teaches && api.teachChoices)
       ch.push(...api.teachChoices({ who: F.name, at: F.teachAt, teaches: F.teaches })); // companions' lessons
     if (n.role === 'hm_smith') {
@@ -896,7 +899,8 @@
     if (!F && Elf() && Elf().knows(n.role)) return Elf().absent(n, api);
     if (F && window.ExploreBadgers && ExploreBadgers.away(n, api)) return true; // the Thane: at his gate or in his hall
     if (F && F.night && api.night() && !api.interior()) return true;
-    if (F && Year() && Year().away && Year().away(n, api)) return true; // the Master is away on the field trip
+    // the Master away on the field trip, or Wil / Nell once they've joined you
+    if (Year() && Year().away && Year().away(n, api)) return true;
     return !!(F && F.fate === 'metLater' && F.cast.includes(api.wizKey()));
   }
   // did you meet this roster wizard at the University? (for later meetings: "we met at uni")
@@ -920,8 +924,11 @@
       window.ExploreRoad,
       window.ExploreBadgers,
       window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
+      window.ExploreTravellers, // people from the Mainland (before the lecturers, whose errands take any 'dq:' thing)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated
       window.ClemencyQuest, // The Slow Way: Hester Ashby, Clemency's Echo, Mrs Ottery's
+      window.SylvaraQuest, // Galewood and Briar: the felling camp, Hrothna, Old Skrit, Ysbail
+      window.DurinQuest, // The Ledger of Grudges: Dagna Tolvar, Kael Ironvein, a loose stonewake
       window.ExploreWood // the walkable Moriquende: Seers, hamlet elves, Varg
     ].filter(Boolean);
     return {
@@ -1082,6 +1089,10 @@
     if (hj) out.push(hj);
     const kj = window.ClemencyQuest ? window.ClemencyQuest.journal(api) : '';
     if (kj) out.push(kj);
+    const sj = window.SylvaraQuest ? window.SylvaraQuest.journal(api) : '';
+    if (sj) out.push(sj);
+    const dj = window.DurinQuest ? window.DurinQuest.journal(api) : '';
+    if (dj) out.push(dj);
     return out.join('\n');
   }
 
@@ -1404,7 +1415,7 @@
             : dlg('talk.weizan.spar-with-bulldog-hobbes'),
           fn: () =>
             api.spar({
-              foes: [{ key: 'soldier', level: 0, name: 'Bulldog Hobbes' }],
+              foes: [{ key: 'soldier', level: 0, name: 'Bulldog Hobbes', bare: true }],
               text: {
                 winTitle: 'A Clean Bout',
                 win: dlg('talk.weizan.hobbes-picks-himself-up-and'),
@@ -1915,6 +1926,14 @@
                 );
               }),
               { label: dlg('talk.fizzwick.not-now') }
+            ]);
+            return;
+          }
+          // too tired to cast: say so before the fight, or the empty wheels are a mystery
+          if (api.tired()) {
+            say(0, dlg('talk.fizzwick.too-tired-for-the-test', { F }), [
+              { label: dlg('talk.fizzwick.sleep-first') },
+              Object.assign({}, echoFight, { label: dlg('talk.fizzwick.fists-then') })
             ]);
             return;
           }

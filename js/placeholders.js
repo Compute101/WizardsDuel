@@ -15,6 +15,56 @@
 (function (root) {
   'use strict';
   const LIST = [
+    // ── the travellers from the Mainland, met in Albra (docs/threads-design.md, thread three) ──
+    ...[
+      ['hanno', 'Hanno Reiss, an angler from the Brazen Dominion'],
+      ['dawlish', 'Leopold Dawlish, a wool-buyer from Stillmark'],
+      ['hesba', 'Goody Hesba Tuffet of Mossgate, in the Westmarch'],
+      ['tobit', 'Brother Tobit Cottle, a pilgrim from the Lumen Hierarchy'],
+      [
+        'xiva',
+        "Gunn'kipp'xiva, Factor of Redtusk, in the Tuskholds",
+        'the Spirit-Speaker (sprites/frontline/fl_speaker.png)'
+      ],
+      ['benedetta', 'Benedetta Swale of the Mutual Underwriters, from the Free Ports'],
+      ['pratt', 'Lysander Pratt, a salesman from the Concord'],
+      ['aram', 'Aram Bezik, a cooper from Wyrmreach'],
+      ['crale', 'Mr Crale of the Tithe Office, from the Gravemarches'],
+      ['ilva', 'Ilva Evenlode, a night-elf astronomer from Velumbra'],
+      [
+        'ambassador',
+        "the Ambassador of the Greatspine's sealed sedan chair",
+        'a chair drawn in canvas (DRAW.chair)'
+      ],
+      [
+        'thimblewick',
+        'Mr and Mrs Thimblewick, gnomes from Gimbaldry',
+        'two old dwarf hero figures side by side, small'
+      ]
+    ].map(([id, what, standIn]) => ({
+      id: 'tr_' + id,
+      kind: 'person',
+      what,
+      file: 'sprites/folk/tr_' + id + '.png',
+      face: 'portraits/small/tr_' + id + '.jpg',
+      standIn: standIn || 'painted from the hero figures (`look` in PEOPLE, js/explore_travellers.js)',
+      usedBy: 'PEOPLE.' + id + ' in js/explore_travellers.js'
+    })),
+    // ── the Counting House (docs/freeports-design.md; prompts in docs/art-prompts.md 1y, sheet 110 in section 2) ──
+    ...[
+      ['fp_dorrit', 'Dorrit Pascoe, the clerk'],
+      ['fp_corvo', 'Ma Corvo, keeper of the Muster'],
+      ['fp_tolla', "Tolla Rudd, your first ship's master"],
+      ['fp_beck', 'Beck, your first hand']
+    ].map(([id, what]) => ({
+      id,
+      kind: 'person',
+      what: what + ' (the Counting House uses the face only)',
+      file: 'sprites/freeports/' + id + '.png',
+      face: 'portraits/small/' + id + '.jpg',
+      standIn: 'a face from the portrait generator (LOOKS in js/house_art.js, js/portraits.js)',
+      usedBy: 'faceOf in js/house_art.js'
+    })),
     // ── Gilden (docs/gilden-design.md) ──
     // people: real art is a full figure facing the viewer (or right), feet on the bottom edge, transparent
     // background, about 768 px tall, plus a 256×256 face crop
@@ -837,88 +887,6 @@
       standIn: 'left out until it exists',
       usedBy: 'tools/mapgen/spine.js'
     })),
-    // ability icons on the spell wheel (docs/art-prompts.md, 1h): one picture per wizard, cut into an icon per spell
-    ...[
-      ['shield', 'Shield (Eldrin)', 'eldrin'],
-      ['counter', 'Counter (Eldrin)', 'eldrin'],
-      ['ward', 'Ward (Eldrin)', 'eldrin'],
-      ['empower', 'Empower (Malachar)', 'mal'],
-      ['bloodpact', 'Blood Pact (Malachar)', 'mal'],
-      ['drain', 'Drain (Malachar)', 'mal'],
-      ['heal', 'Regen (Sylvara)', 'sylvara'],
-      ['entangle', 'Entangle (Sylvara)', 'sylvara'],
-      ['vinewhip', 'Vine Whip (Sylvara)', 'sylvara'],
-      ['foresight', 'Foresight (Aurelia)', 'aurelia'],
-      ['timedrain', 'Time Drain (Aurelia)', 'aurelia'],
-      ['haste', 'Rewind (Aurelia)', 'aurelia'],
-      ['warpaint', 'War Paint (Gnash)', 'gnash'],
-      ['charge', 'Savage Charge (Gnash)', 'gnash'],
-      ['frenzy', 'Frenzy (Gnash)', 'gnash'],
-      ['fireball', 'Fireball (Cinder)', 'cinder'],
-      ['flameshield', 'Flame Shield (Cinder)', 'cinder'],
-      ['candle', 'Candle (Cinder)', 'cinder'],
-      ['icelance', 'Ice Lance (Skadi)', 'skadi'],
-      ['frostarmor', 'Frost Armor (Skadi)', 'skadi'],
-      ['blizzard', 'Blizzard (Skadi)', 'skadi'],
-      ['galvanize', 'Warp-Charge (Zakkit)', 'zakkit'],
-      ['chainlightning', 'Warp Lightning (Zakkit)', 'zakkit'],
-      ['conductivity', 'Warpstone Curse (Zakkit)', 'zakkit'],
-      ['divineheal', 'Heal (Mary)', 'mary'],
-      ['purge', 'Purge (Mary)', 'mary'],
-      ['radiant', 'Radiant (Mary)', 'mary'],
-      ['agony', 'Agony (Mordant)', 'mordant'],
-      ['silence', 'Silence (Mordant)', 'mordant'],
-      ['corruption', 'Corruption (Mordant)', 'mordant'],
-      ['vanish', 'Vanish (Ponder)', 'ponder'],
-      ['manasiphon', 'Mana Siphon (Ponder)', 'ponder'],
-      ['blink', 'Blink (Ponder)', 'ponder'],
-      ['bedrock', 'Bedrock (Durin)', 'durin'],
-      ['stonesoul', 'Stonesoul (Durin)', 'durin'],
-      ['rockfall', 'Rockfall (Durin)', 'durin'],
-      ['conjureblade', 'Conjure Blade (Weizan)', 'weizan'],
-      ['bladestorm', 'Bladestorm (Weizan)', 'weizan'],
-      ['ironpatience', 'Iron Patience (Weizan)', 'weizan'],
-      ['plague', 'Plague (Gretch)', 'gretch'],
-      ['maggotcloud', 'Maggot Cloud (Gretch)', 'gretch'],
-      ['bonetotem', 'Bone Totem (Gretch)', 'gretch'],
-      ['raisedead', 'Raise Dead (Valdris)', 'valdris'],
-      ['necroticdrain', 'Necrotic Drain (Valdris)', 'valdris'],
-      ['soultithe', 'Soul Tithe (Valdris)', 'valdris'],
-      ['simulacrum', 'Simulacrum (Mirel)', 'mirel'],
-      ['bewitch', 'Bewitch (Mirel)', 'mirel'],
-      ['feint', 'Feint (Mirel)', 'mirel'],
-      ['enthral', 'Enthral (Thessaly)', 'thessaly'],
-      ['arcaneweave', 'Arcane Weave (Thessaly)', 'thessaly'],
-      ['spellbind', 'Spellbind (Thessaly)', 'thessaly'],
-      ['dragonscales', 'Dragon Scales (Korvath)', 'korvath'],
-      ['wyrmfirebreath', 'Wyrmfire Breath (Korvath)', 'korvath'],
-      ['ancientwrath', 'Ancient Wrath (Korvath)', 'korvath'],
-      ['causticbomb', 'Caustic Bomb (Fizzwick)', 'fizzwick'],
-      ['volatiletonic', 'Volatile Tonic (Fizzwick)', 'fizzwick'],
-      ['unstableconcoction', 'Unstable Concoction (Fizzwick)', 'fizzwick'],
-      ['singularity', 'Singularity (Nyxara)', 'nyxara'],
-      ['gravitywell', 'Gravity Well (Nyxara)', 'nyxara'],
-      ['eventhorizon', 'Event Horizon (Nyxara)', 'nyxara'],
-      ['raisegraveguard', 'Raise Graveguard (Daveron)', 'daveron'],
-      ['dansemacabre', "Vanhal's Danse Macabre (Daveron)", 'daveron'],
-      ['curseyears', 'Curse of the Years (Daveron)', 'daveron'],
-      ['doombolt', 'Doom Bolt (Frederick)', 'frederick'],
-      ['infernalgate', 'Infernal Gate (Frederick)', 'frederick'],
-      ['bluefire', 'Blue Fire (Frederick)', 'frederick'],
-      ['fathom', 'Summon Fathom (Nerissa)', 'nerissa'],
-      ['bloodinwater', 'Blood in the Water (Nerissa)', 'nerissa'],
-      ['undertow', 'Undertow (Nerissa)', 'nerissa']
-    ].map(([id, what, wiz]) => ({
-      id: 'icon_' + id,
-      kind: 'icon',
-      what: 'ability icon: ' + what,
-      file: 'sprites/icons/abilities/' + id + '.png',
-      standIn:
-        "its element's line icon with a gold star (js/wheel_art.js); cut from sprites/icons/abilities/source/" +
-        wiz +
-        '.png by tools/cut_ability_icons.py',
-      usedBy: 'slotLook / sbWheelSvg in js/game.js (WheelArt.abilityImg)'
-    })),
     // the wayside inns' people (js/explore_road.js, INNS): the peasants stand in for them
     ...[
       ['inn_eynham_keeper', 'Abner Pruett, landlord of the Swan at Eynham'],
@@ -1026,7 +994,7 @@
       standIn: id === 'am_h_dab' ? 'a peasant man' : 'a painted dwarf hero figure with a plain stick',
       usedBy: 'PEOPLE in js/anvilmoot_houses.js'
     })),
-    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1p) ──
+    // ── Gilden's householders (js/gilden_houses.js; prompts in docs/art-prompts.md 1k3) ──
     ...[
       ['gd_h_gavell', 'Barnabas Gavell, auctioneer of unclaimed cargo'],
       ['gd_h_fipps', 'Mrs Fipps, a landlady'],
@@ -1235,6 +1203,243 @@
       file: 'sprites/ruins/tileset54_source.png (cut as piece `' + piece + '`)',
       standIn,
       usedBy: 'WoodMap.build in js/wood_map.js'
+    })),
+    // Sylvara's quest (js/explore_sylvara.js)
+    {
+      id: 'syl_grunna',
+      kind: 'person',
+      what: 'Grunna Barkcleaver, chief of the orc fellers out of the Harrow',
+      file: 'sprites/folk/syl_grunna.png',
+      face: 'portraits/small/syl_grunna.jpg',
+      standIn: "the forest's orc warchief (sprites/forest/orc_warboss.png)",
+      usedBy: 'PEOPLE.syl_grunna in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_gusk',
+      kind: 'person',
+      what: "Pellinor Gusk, House Quarrender's gnome surveyor",
+      file: 'sprites/folk/syl_gusk.png',
+      face: 'portraits/small/syl_gusk.jpg',
+      standIn: "Gilden's gnome at the Sky Office (sprites/gilden/gd_sky.png)",
+      usedBy: 'PEOPLE.syl_gusk in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_skrit',
+      kind: 'person',
+      what: 'Old Skrit, who runs the goblin warren',
+      file: 'sprites/folk/syl_skrit.png',
+      face: 'portraits/small/syl_skrit.jpg',
+      standIn: "the forest's goblin (sprites/forest/goblin.png)",
+      usedBy: 'PEOPLE.syl_skrit in js/explore_sylvara.js'
+    },
+    {
+      id: 'syl_ysbail',
+      kind: 'person',
+      what: 'Ysbail freed: old, frail, in a shawl, at Elfhome',
+      file: 'sprites/folk/syl_ysbail.png',
+      face: 'portraits/small/syl_ysbail.jpg',
+      standIn: 'the Briar Queen as painted in js/explore_briar.js (LOOK)',
+      usedBy: 'PEOPLE.syl_ysbail in js/explore_sylvara.js, in Elfhome after the Unbinding'
+    },
+    {
+      id: 'topper_galewood',
+      kind: 'piece',
+      piece: 'galewood',
+      what: 'the galewood staff topper: a slice of the wood, held in a fork',
+      file: 'sprites/hero/toppers/source/galewood.png',
+      standIn: 'a slice drawn by tools/make_galewood_topper.py',
+      usedBy: 'sprites/hero/toppers/toppers.json (galewood)'
+    },
+    // The Ledger of Grudges (Durin's quest)
+    {
+      id: 'dur_tolvar',
+      kind: 'person',
+      what: "Dagna Tolvar, the Thane's assessor, with her slate",
+      file: 'sprites/folk/dur_tolvar.png',
+      face: 'portraits/small/dur_tolvar.jpg',
+      standIn: 'a painted dwarf figure (LOOKS.dur_tolvar in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_tolvar in js/explore_durin.js'
+    },
+    {
+      id: 'dur_kael',
+      kind: 'person',
+      what: 'Kael Ironvein, the ninth of the nine: half dwarf, half stone',
+      file: 'sprites/folk/dur_kael.png',
+      face: 'portraits/small/dur_kael.jpg',
+      standIn: 'a painted old dwarf, his far side turned grey (turnToStone in js/explore_durin.js)',
+      usedBy: 'PEOPLE.dur_kael and the battle character kael in js/explore_durin.js'
+    },
+    {
+      id: 'topper_runestone',
+      kind: 'piece',
+      piece: 'runestone',
+      what: "the rune-stone staff topper: the middle of the First Delve's door, with the Stoneheart's mark",
+      file: 'sprites/hero/toppers/source/runestone.png',
+      standIn: 'a stone drawn by tools/make_runestone_topper.py',
+      usedBy: 'sprites/hero/toppers/toppers.json (runestone)'
+    },
+    // the Briar (Sylvara's quest, Act III)
+    {
+      id: 'thornling',
+      kind: 'person',
+      what: 'a thornling, the small creature of the Briar',
+      file: 'sprites/fighters/source/thornling.png',
+      face: 'portraits/small/thornling.jpg',
+      standIn: 'the goblin sprite recoloured and wound in thorns (sprites/briar/thornling.png)',
+      usedBy: 'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/game.js)'
+    },
+    {
+      id: 'briar_hulk',
+      kind: 'person',
+      what: 'a briar-hulk, the big slow creature of the Briar',
+      file: 'sprites/fighters/source/briar_hulk.png',
+      face: 'portraits/small/briar_hulk.jpg',
+      standIn: 'the orc brute sprite recoloured and wound in thorns (sprites/briar/briar_hulk.png)',
+      usedBy: 'fighters.json (briar_hulk)'
+    },
+    {
+      id: 'ysbail',
+      kind: 'person',
+      what: 'Ysbail, the Briar Queen, once Warden of the Wildwood',
+      file: 'sprites/briar/ysbail.png',
+      face: 'portraits/small/ysbail.jpg',
+      standIn: 'an elf hero figure painted in midnight and bone (LOOK in js/explore_briar.js)',
+      usedBy: 'queen() in js/explore_briar.js'
+    },
+    ...[
+      ['wdBriar1', 'a low clump of briar canes'],
+      ['wdBriar2', 'a tall clump of briar canes'],
+      ['wdBriar3', 'a wide arching clump of briar canes'],
+      ['wdBriarWall', 'a wall of briar grown across a path'],
+      ['wdBriarHeart', 'a briar heart, a red bulb hung in thorns'],
+      ['wdBriarRoots1', 'briar roots over the ground (flat)'],
+      ['wdBriarRoots2', 'briar roots over the ground, smaller (flat)'],
+      ['wdBriarStain1', 'a patch of soured dark ground (flat)'],
+      ['wdBriarStain2', 'a patch of soured dark ground, smaller (flat)']
+    ].map(([piece, what]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the Briar: ' + what,
+      file: 'sprites/ruins/tileset55_source.png (cut as piece `' + piece + '`)',
+      standIn: 'canes drawn by tools/make_briar_placeholders.py (sprites/ruins/briar.png)',
+      usedBy: 'overgrow() in js/wood_map.js'
+    })),
+    // the Stoneheart Delve minigame's painted graphics (js/mine_art.js): the crew by trade, a man and a woman each
+    ...[
+      'miner',
+      'mason',
+      'farmer',
+      'brewer',
+      'smith',
+      'keeper',
+      'bonesetter',
+      'runesmith',
+      'engraver'
+    ].flatMap(t =>
+      ['m', 'f'].map(sex => ({
+        id: 'mine_crew_' + t + '_' + sex,
+        kind: 'sprite',
+        what: 'the Delve’s crew: a ' + t + (sex === 'm' ? ' (man)' : ' (woman)'),
+        file: 'sprites/mine/crew/' + t + '_' + sex + '.png',
+        standIn: 'nothing: the art is in',
+        usedBy: 'js/crew_looks.js (mine_art.js, delve_crew.js); cut again → paint its marks again'
+      }))
+    ),
+    ...['m', 'f'].map(sex => ({
+      id: 'mine_crew_warrior_' + sex,
+      kind: 'sprite',
+      what: 'the Delve’s soldiers and drafted dwarves' + (sex === 'm' ? ' (man)' : ' (woman)'),
+      file: 'sprites/mine/crew/warrior_' + sex + '.png',
+      standIn: 'the one dwarf warrior (sprites/mine/mine_warrior.png)',
+      usedBy: 'dwarfImg in js/mine_art.js'
+    })),
+    ...[
+      ['dvItemBlock', 'sheet 56: a neat stack of three square-cut pale stone blocks'],
+      ['dvItemStone', 'sheet 56: a heap of rough grey broken stone'],
+      ['dvItemCopper', 'sheet 56: a heap of copper ore, dull orange metal with blue-green crust'],
+      ['dvItemTin', 'sheet 56: a heap of tin ore, silvery grey lumps'],
+      ['dvItemCoal', 'sheet 56: a heap of shiny black coal'],
+      ['dvItemIron', 'sheet 56: a heap of iron ore, rust-red lumps'],
+      ['dvItemLimestone', 'sheet 56: a heap of chalky cream-white limestone'],
+      ['dvItemSilver', 'sheet 56: a heap of silver ore, dark rock with bright white metal threads'],
+      ['dvItemGems', 'sheet 56: a small heap of uncut gems, sea-green, red and violet'],
+      ['dvItemGalestone', 'sheet 56: a heap of galestone, pale sky-blue stones with white swirls like wind'],
+      ['dvItemGold', 'sheet 56: a heap of gold nuggets'],
+      [
+        'dvItemHeartsilver',
+        'sheet 56: a heap of heartsilver, silver-violet crystals glowing softly from inside'
+      ],
+      ['dvItemObsidian', 'sheet 56: a heap of obsidian, glassy black shards with violet glints'],
+      ['dvItemBronze', 'sheet 56: a stack of four warm brown-gold bronze ingots'],
+      ['dvItemBarley', 'sheet 56: a tied sheaf of golden barley'],
+      ['dvItemFood', 'sheet 56: a shallow basket of pale round cave mushrooms'],
+      ['dvItemMeal', 'sheet 56: a wooden bowl of steaming brown stew with a spoon'],
+      ['dvItemAle', 'sheet 56: one small oak ale cask with iron hoops'],
+      ['dvItemWater', 'sheet 56: a wooden bucket full of bright blue water'],
+      ['dvItemBucket', 'sheet 56: an empty wooden bucket lying on its side'],
+      ['dvItemCapwood', 'sheet 56: a bundle of thick brown woody mushroom stalks tied with rope'],
+      ['dvItemPlank', 'sheet 56: a stack of pale sawn planks'],
+      ['dvItemPick', 'sheet 56: a pickaxe with a bronze head, lying flat'],
+      ['dvItemHammer', 'sheet 56: a war-hammer with a bronze head, lying flat'],
+      ['dvItemIronhammer', 'sheet 56: a heavier war-hammer with a dark iron head, lying flat'],
+      ['dvItemAirhammer', 'sheet 56: a war-hammer with a silver head and a pale blue glowing rune'],
+      ['dvItemMail', 'sheet 56: a folded shirt of iron mail'],
+      ['dvItemRune', 'sheet 56: a grey stone tablet carved with a gold rune'],
+      ['dvItemSilverrune', 'sheet 56: a dark stone tablet inlaid with a bright silver rune'],
+      ['dvBarleyYoung', 'sheet 57: a bed of dark tilled soil with short pale green barley shoots in rows'],
+      ['dvBarley', 'sheet 57: the same bed with tall ripe golden barley'],
+      ['dvDeepcapsYoung', 'sheet 57: the same bed with tiny white mushroom buttons just showing'],
+      ['dvTimbercapYoung', 'sheet 57: the same bed with three knee-high woody brown mushroom sprouts'],
+      [
+        'dvProp',
+        'sheet 57: a timber roof prop: a thick upright post with a short cross-beam on top and wedges, about 100 px wide and 170 px tall'
+      ],
+      ['dvPropOld', 'sheet 57: the same prop bent and splitting, about to give way'],
+      [
+        'dvWell',
+        'sheet 57: a round stone well with a wooden windlass, rope and bucket, dark water inside, about 170 px wide'
+      ],
+      [
+        'dvDrain',
+        'sheet 57: a square iron drain grate set in a stone surround, lying flat, about 130 px square'
+      ],
+      ['dvSoil1', 'sheet 57: a square rock face of packed brown earth with roots and pebbles'],
+      ['dvSoil2', 'sheet 57: a second version of the earth face'],
+      ['dvObsidian1', 'sheet 57: a square rock face of glassy black obsidian with violet glints'],
+      ['dvObsidian2', 'sheet 57: a second version of the obsidian face'],
+      ['dvFloorSoil', 'sheet 57: a square of dug earth floor, seen flat from above'],
+      [
+        'dvFloorRough',
+        'sheet 57: a square of rough dug grey stone floor with chisel marks, seen flat from above'
+      ],
+      [
+        'dvWater',
+        'sheet 57: a square of clear blue-green water over a stone floor, seen flat from above, with soft ripples'
+      ],
+      [
+        'dvMagma1',
+        'sheet 57: a square of molten magma, bright orange with a broken dark crust, seen flat from above'
+      ],
+      ['dvMagma2', 'sheet 57: a second version of the magma'],
+      ['dvOreCopper', 'sheet 57: an ore vein, copper, orange metal with blue-green crust'],
+      ['dvOreTin', 'sheet 57: an ore vein, tin, silvery grey'],
+      ['dvOreCoal', 'sheet 57: an ore vein, coal, shiny black'],
+      ['dvOreIron', 'sheet 57: an ore vein, iron, rust red'],
+      ['dvOreLimestone', 'sheet 57: an ore vein, limestone, chalky cream'],
+      ['dvOreSilver', 'sheet 57: an ore vein, silver, bright white metal'],
+      ['dvOreGems', 'sheet 57: an ore vein, gems, sea-green, red and violet crystals'],
+      ['dvOreGalestone', 'sheet 57: an ore vein, galestone, pale sky blue with white swirls'],
+      ['dvOreGold', 'sheet 57: an ore vein, gold, rich yellow nuggets'],
+      ['dvOreHeartsilver', 'sheet 57: an ore vein, heartsilver, softly glowing silver-violet crystal']
+    ].map(([piece, what]) => ({
+      id: 'piece_' + piece,
+      kind: 'piece',
+      piece,
+      what: 'the Delve’s ' + what,
+      file: 'sprites/ruins/tileset' + what.slice(6, 8) + '_source.png (cut as piece `' + piece + '`)',
+      standIn: 'nothing: the art is in',
+      usedBy: 'js/mine_art.js'
     }))
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
@@ -1257,7 +1462,7 @@
       Promise.all(
         (ids || LIST.map(e => e.id))
           .map(id => BY[id])
-          .filter(e => e && e.kind !== 'piece' && e.kind !== 'icon') // icons: index.json says which exist
+          .filter(e => e && e.kind !== 'piece')
           .flatMap(e => [exists(e.file), e.face ? exists(e.face) : null])
       ),
     // the real sprite / face once it's there (after probe), else null: use the stand-in

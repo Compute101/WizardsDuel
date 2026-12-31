@@ -238,5 +238,29 @@
    0.1748
   ],
   "wood": "neck"
+ },
+ {
+  "id": "galewood",
+  "name": "Slice of Galewood",
+  "src": "sprites/hero/toppers/galewood.png",
+  "w": 390,
+  "h": 612,
+  "neck": [
+   0.4987,
+   0.1692
+  ],
+  "wood": "neck"
+ },
+ {
+  "id": "runestone",
+  "name": "The Stoneheart\u2019s Mark",
+  "src": "sprites/hero/toppers/runestone.png",
+  "w": 348,
+  "h": 618,
+  "neck": [
+   0.4986,
+   0.1897
+  ],
+  "wood": "neck"
  }
 ]

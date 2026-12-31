@@ -535,12 +535,18 @@ The Front Lines: your squad and your orders
 `badly-wounded-sits-out-the`
 🩹 Badly wounded: sits out the next skirmish
 
+- ▸ `mend-armour` 🔨 Mend the {suit}
+
+`armour-broken`
+{suit} broken: the armourer has his hands full till after the next skirmish
+
 ## onCamp
 
 `fresh-off-the-wagons-from`
 Fresh off the wagons from Varrow. Doesn’t know anyone’s name yet.
 
 - ✦ `joins-the-squad` {pick} joins the squad.
+- ✦ `the-armourer-mends` The armourer hammers {who}’s armour straight. That’s his night gone.
 
 **The Front Lines** `the-front-lines`
 The Front Lines
@@ -549,6 +555,8 @@ The Front Lines
 You command a squad of Dominion conscripts in skirmishes on the Tusk March. Each skirmish is fought where it happens, on the map: move, pick off the wheel, aim; your squad follows the AI and your orders (⚔ Advance, 🛡 Hold, ↩ Fall back, 🎯 Focus on your target), given each round.
 
 A conscript who goes down may die, or be carried off badly wounded and miss the next skirmish. Survivors grow into Veterans, Elites and Champions. A night in camp after each skirmish heals everyone a good deal. 🏳 Withdraw pulls your side out of a fight that’s going badly: you lose the skirmish, but nobody else falls.
+
+Armour takes a little off every blow, but any blow may break it. The camp’s armourer can mend one suit between skirmishes: choose whose.
 
 The front pushes east: through the Mire, where the Tuskhold line is dug in, into the Hollin Scrub, where their soldiers fall back fighting, and on into the Hollin Holdings, their farms.
 

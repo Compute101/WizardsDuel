@@ -11,6 +11,8 @@
   const dlg = Dialogue.book('wood'); // the words: dialogue/wood.md
   const W = () => window.WoodMap;
   const F = () => window.ForestEngine;
+  const B = () => window.ExploreBriar;
+  const Q = () => window.SylvaraQuest; // her quest, once it's begun (js/explore_sylvara.js)
   const isWood = id => /^wood:/.test(String(id || ''));
   const keyOf = id => String(id).slice(5);
   const canonOf = api => (api.quest('forest') || {}).canon || null;
@@ -117,13 +119,18 @@
     sw: 'south-west',
     se: 'south-east'
   };
-  function nearby(canon, k) {
+  function nearby(canon, k, api) {
     const out = [];
     for (const s in W().SIDES) {
       const n = W().across(k, s),
         h = canon.hexes[n],
         way = WAYS[s];
       if (!h || n === W().HOME) continue;
+      const thorns = B() && B().seen(api, n, way); // the Briar, before anything else
+      if (thorns) {
+        out.unshift(thorns);
+        continue;
+      }
       const orcs = canon.orcs.find(b => b.k === n);
       if (orcs) out.push(dlg('seer.orcs', { way, who: orcs.name }));
       else if (canon.warrens.some(b => b.k === n)) out.push(dlg('seer.warren', { way }));
@@ -140,6 +147,7 @@
       k = keyOf(api.mapId());
     const say = (x, ch) => api.dialog(title(n), x, ch || []);
     if (!canon) return;
+    if (n.fled && B()) return say(B().fled(n));
     if (n.role === 'wood_seer' || n.role === 'wood_talon') {
       const list = fill(
         n.role === 'wood_seer' ? dlg.list('seer.greeting') : dlg.list('seer.greeting-talon'),
@@ -150,7 +158,7 @@
           said !== 'near' && {
             label: dlg('seer.ask-near'),
             fn: () => {
-              const near = nearby(canon, k);
+              const near = nearby(canon, k, api);
               say(
                 near.length ? dlg('seer.near', { near: near.join(' ') }) : dlg('seer.near-nothing'),
                 choices('near')
@@ -162,6 +170,7 @@
             fn: () =>
               say(pickBy(fill(dlg.list('seer.year'), { pts: canon.pts }), n.name + 'y'), choices('year'))
           },
+          ...(Q() ? Q().seerChoices(n, api) : []),
           { label: dlg('seer.goodbye') }
         ].filter(Boolean);
       say(pickBy(list, n.name), choices());
@@ -178,7 +187,10 @@
       return;
     }
     if (n.role === 'wood_alpha')
-      return say(pickBy(fill(dlg.list('varg.alpha'), { n: n.pack }), k), [{ label: dlg('varg.goodbye') }]);
+      return say(pickBy(fill(dlg.list('varg.alpha'), { n: n.pack }), k), [
+        ...((Q() && Q().alphaChoices(n, api)) || []),
+        { label: dlg('varg.goodbye') }
+      ]);
     if (n.role === 'wood_varg')
       say(pickBy(dlg.list('varg.pack'), k + Math.round(n.x)), [{ label: dlg('varg.goodbye') }]);
   }
@@ -203,6 +215,8 @@
       .filter(Boolean);
   }
   function shutWhy(api) {
+    const why = Q() && Q().shutWhy(api);
+    if (why) return why;
     const S = (api.quest('forest') || {}).S;
     return !S ? dlg('ways.shut-no-year') : S.over ? dlg('ways.shut-not-song') : dlg('ways.shut-in-year');
   }
@@ -324,6 +338,7 @@
     const k = keyOf(id),
       c = q.canon,
       h = c.hexes[k];
+    if (!h) return; // the camp and the heart, west of it (js/explore_sylvara.js)
     q.walked = q.walked || {};
     q.walked[k] = 1;
     if (!api.allies().some(a => a.key === 'sylvara' && !a.wounded)) return;
@@ -428,7 +443,9 @@
     closeMap();
     const q = api.quest('forest'),
       c = q.canon,
-      here = isWood(api.mapId()) ? keyOf(api.mapId()) : W().HOME;
+      at0 = isWood(api.mapId()) ? keyOf(api.mapId()) : W().HOME,
+      here = c && !c.hexes[at0] ? (api.quest('sylvara') || {}).camp || W().HOME : at0,
+      stars = Q() ? Q().marks(api) : {};
     if (!c) return false;
     box = document.createElement('div');
     box.id = 'ex-woodmap';
@@ -482,6 +499,8 @@
           g.fillStyle = 'rgba(12,16,24,0.42)'; // country you haven't walked yet
           g.fill();
         }
+        const thorns = B() ? B().stageAt(api, k) : 0;
+        if (thorns) B().drawHex(g, x, y, s, thorns);
         g.restore();
         if (W().onRoad(k)) {
           const [x2, y2] = at(W().across(k, 'w'));
@@ -502,6 +521,23 @@
         g.lineWidth = lw;
         g.stroke();
       };
+      // her quest's: a gold star on each hex it wants you in
+      for (const k in stars) {
+        const [x, y] = at(k),
+          r = Math.max(6, s * 0.36);
+        g.beginPath();
+        for (let i = 0; i < 10; i++)
+          g.lineTo(
+            x + s * 0.4 + Math.sin((i * Math.PI) / 5) * r * (i % 2 ? 0.42 : 1),
+            y - s * 0.42 - Math.cos((i * Math.PI) / 5) * r * (i % 2 ? 0.42 : 1)
+          );
+        g.closePath();
+        g.fillStyle = '#ffd666';
+        g.strokeStyle = '#1a1206';
+        g.lineWidth = 2;
+        g.fill();
+        g.stroke();
+      }
       if (sel !== here) ring(sel, '#fff2c0', 2, 0.95);
       ring(here, '#ffd666', 3, 0.97);
       const [hx, hy] = at(here);
@@ -518,7 +554,12 @@
           : (q.walked || {})[sel] || sel === W().HOME
             ? ''
             : ' ' + dlg('map.unwalked');
-      note.textContent = W().fullName(c, sel) + '.' + line;
+      note.textContent =
+        W().fullName(c, sel) +
+        '.' +
+        line +
+        (B() ? B().mapNote(api, sel) : '') +
+        (stars[sel] ? ' ★ ' + stars[sel] : '');
     };
     cv.onclick = e => {
       const r = cv.getBoundingClientRect();

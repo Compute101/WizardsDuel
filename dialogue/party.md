@@ -360,6 +360,15 @@ _what each companion says about the last big thing you did (deeds noted by js/ex
 
 ### sylvara
 
+**Sylvara** `dur_bones`
+He read their names all the way up the stair, and again at the top, in case the mountain had not been listening. I have been to many buryings. I would like his people at mine.
+
+**Sylvara** `dur_kael`
+The half that is stone is not sad, you know. I asked it. It thinks the half that is Kael talks too much.
+
+**Sylvara** `dur_burnt`
+We cut a name from a tree only when the tree is dead. You told him it was paper. It was not paper to him, {name}. I am not sure it was even paper to the fire.
+
 **Sylvara** `crew`
 You broke that crew. I hope you left them their lives. Lives grow back; trust does not.
 
@@ -382,6 +391,15 @@ You told the truth, all of it, with her watching. That was not kind. It was righ
 Sold to the highest bidder. I hope the house you chose is worth what it knows.
 
 ### durin
+
+**Durin** `syl_unbinding`
+You dug her out. I'd have said it couldn't be done without bringing the roof down. I've been wrong about roofs before, but not often.
+
+**Durin** `syl_burnt`
+Fire's honest work. You don't thank it and it doesn't ask you to. Leave her be a while, the elf. She'll not want to hear it from a dwarf.
+
+**Durin** `syl_bound`
+A shared wall. That's what you've built. Four families either side of it and all of them complaining. It'll stand for ever.
 
 **Durin** `crew`
 Saw you break that crew. Clean work. Bit of a mess at the end, but clean.
@@ -408,6 +426,24 @@ Every word, on the Exchange floor. My grandmother would have liked you. She like
 One house knows everything now. I’d not want to be the other two. Or you.
 
 ### thessaly
+
+**Thessaly** `dur_bones`
+Three hundred years’ interest, and he paid it in *bones*, and they gave him a chair. I’ve been doing accounts all wrong, darling.
+
+**Thessaly** `dur_kael`
+So the debt’s been moved onto a dead man, who can’t object. That’s the cleverest thing I’ve seen a dwarf do, and I don’t believe one of them noticed.
+
+**Thessaly** `dur_burnt`
+You burnt the books. Darling. I’ve known whole families too frightened to do that. How did it feel? No, don’t tell me. Tell me later.
+
+**Thessaly** `syl_unbinding`
+Three hundred years of keeping house alone, and what she wanted was company. Don't look at me like that, darling. I'm only remarking on it.
+
+**Thessaly** `syl_burnt`
+Quick, final and nobody left to argue the bill. I'd have done the same. I notice that hasn't cheered you up.
+
+**Thessaly** `syl_bound`
+A treaty with a paw-print on it. And every party to it quite sure they were robbed. That's how you know it's a good one, darling.
 
 **Thessaly** `graduate`
 A graduate! The houses will want to hire you now. Let them. A wizard in their pay is a wizard in their counting-rooms, and you, {name}, tell me everything.
@@ -443,6 +479,24 @@ You know what you did. So do I. Ask me again in a year whether it was right.
 Vellacourt under another house’s mark. A good price. I’ll learn to like it.
 
 ### partner
+
+**Wil / Nell** `dur_bones`
+I carried Stodd’s boots. I called him Todd the whole way up, and Durin never said a word.
+
+**Wil / Nell** `dur_kael`
+Kael asked me if it was still the reign of somebody. I’d never *heard* of them. I said yes. I panicked.
+
+**Wil / Nell** `dur_burnt`
+Nobody shouted. I keep thinking about that. I’d have felt so much better if somebody had shouted.
+
+**Wil / Nell** `syl_unbinding`
+She asked me what I was studying. Ysbail. Then she told me to sit up straight. I sat up straight, {name}. I think I'd have done it for an hour.
+
+**Wil / Nell** `syl_burnt`
+I keep smelling smoke on my coat. I know why. I do know why. I just thought there'd be somebody to get out.
+
+**Wil / Nell** `syl_bound`
+So there's a goblin on the committee. An actual goblin, with a chair. I'd give a term's marks to see the minutes.
 
 **Wil / Nell** `graduate`
 We did it! Well, you did it. I mostly turned up. But we did it. Drinks are on you, you’re the clever one.
