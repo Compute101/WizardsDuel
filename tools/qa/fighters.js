@@ -2,7 +2,7 @@
 //   node tools/qa/fighters.js [join|lead|press|perks|techs [fighter]]        (all if none)
 //     join   how each joins, waits and is found again; Ponn's wage, missed and paid; the badger bought and swapped
 //     perks  a led fighter's buttons, and that each ability goes off in a field battle
-//     basics each physical technique, a blow at a time; mastered: a Champion's weapon technique is better
+//     basics each physical technique, a blow at a time; weapons: the weapon ones, who learns which when, the choice
 //     press  each technique, pressed by you for a fighter you lead
 //     techs  every ability and technique at Champion level, on both sides, and the satchel's list
 //   node tools/qa/fighters.js sim <fighter|none> <n> [its level] [the foes' level]   up to n fights (a minute) beside a graduate, the AI playing, for balance
@@ -403,26 +403,26 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
   if (!PART || PART === 'press') {
     await go('hollowmere', 'start');
     for (const [k, base, list] of [
-      ['kazt', null, ['Shield Bash']],
-      ['guard', 'soldier', ['Taunt', 'Protect']],
+      ['kazt', null, ['Shield Bash', 'Taunt']],
+      ['guard', 'soldier', ['Protect']],
       ['red_tusk', 'xg_champion', ['Taunt', 'Cleave']],
       ['spear', 'halberdier', ['Second Rank']],
-      ['maul', 'deep_thane', ['Stagger']],
+      ['point', 'tusk_spear', ['Set Spear']],
+      ['maul', 'deep_thane', ['Stagger', 'Crushing Blow']],
       ['fists', 'xg_brawler', ['Takedown']],
       ['boar', 'orc', ['Charge']],
-      ['bow', 'deep_bolter', ['Steady Aim']],
-      ['staff', 'hm_warden', ['Harry']]
+      ['bow', 'deep_bolter', ['Steady Aim', 'Covering Shot']],
+      ['longbow', 'archer', ['Twin Shot', 'Pinning Shot']],
+      ['staff', 'hm_warden', ['Harry', 'Spellbreaker']]
     ]) {
       if (process.argv[3] && process.argv[3] !== k) continue;
       await drop();
-      await join('kazt', { level: 2, wins: 8, lead: true });
+      await join('kazt', { level: 3, wins: 15, lead: true });
       if (base)
         await page.evaluate(b => {
           // Kazt, for this fight, with another fighter's arms
           window._kz = window._kz || JSON.parse(JSON.stringify(FIGHTER_DEFS.kazt));
           Object.assign(FIGHTER_DEFS.kazt, { perk: undefined, tauntBlow: undefined }, FIGHTER_DEFS[b]);
-          // a soldier with both Protect and Taunt
-          if (b === 'soldier') FIGHTER_DEFS.kazt.techs = { bash: 2, protect: 1, taunt: 1 };
         }, base);
       const plan = n =>
         page.waitForFunction(
@@ -548,96 +548,139 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
   }
 
   // each physical technique's effect, one blow at a time
-  // a Champion's weapon technique is better (`best` on TECHS): the same pick at Elite and at Champion
-  if (!PART || PART === 'mastered') {
+  // the weapon techniques: which is learnt when, the choice, and what the five newest do to a blow
+  if (!PART || PART === 'weapons') {
     await go('hollowmere', 'start');
     await drop();
     await fight([
-      { key: 'soldier', level: 2, basics: [] },
-      { key: 'soldier', level: 2, basics: [] }
+      { key: 'deep_delver', level: 2, basics: [] },
+      { key: 'archer', level: 2, basics: [] }
     ]);
     await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, { timeout: 30000 });
     const got = await page.evaluate(() => {
-      const [, a, b] = PLAYERS, // `b` uses it on `a`
-        was = { r: _rng, sim: simMode, wait: combatTimeout, lunge, knock: fieldHooks.knock },
+      const [, a, b] = PLAYERS, // `b` (the archer) uses it on `a`
+        was = { r: _rng, wait: combatTimeout, lunge, proj: spawnProj },
         out = {};
-      _rng = () => 0.45; // between Steady Aim's one in three and one in two
+      _rng = () => 0.45;
       combatTimeout = () => 0;
       lunge = (w, d, f) => f();
-      fieldHooks.knock = () => true;
-      const at = (lv, f) => {
-        for (const w of [a, b])
-          gs[w].cfg = Object.assign({}, gs[w].cfg, {
-            level: lv,
-            armour: null,
-            phys: { atk: 20 },
-            hp: 100
-          });
-        for (const w of [a, b]) Object.assign(gs[w], { hp: 60, maxHp: 100, effects: [], rootedBy: null });
-        gs.roundActs = {};
-        const h = gs[a].hp;
-        const r = f();
-        return r === undefined ? h - gs[a].hp : r;
+      spawnProj = (x, y, x2, y2, k, c, f) => f();
+      const use = (tech, o, wiz) => {
+        o = o || {};
+        for (const w of [a, b]) {
+          gs[w].cfg = Object.assign({}, gs[w].cfg, { armour: null, phys: { atk: 20 } });
+          delete gs[w].cfg.trait;
+          Object.assign(gs[w], { hp: 200, maxHp: 200, effects: [], shield: 0 });
+        }
+        if (o.bow) gs[b].cfg.trait = 'ranged';
+        gs.roundActs = o.guard ? { [a]: { act: 'guard' } } : {};
+        if (o.buff) gs[a].effects.push({ id: 'q', type: 'regen', kind: 'buff' });
+        const act = Object.assign({ act: 'attack', cat: 'damage', tech, target: a }, o.more);
+        executeAction(b, act, () => {});
+        return [200 - gs[a].hp, 200 - gs[b].hp];
       };
-      const both = f => [2, 3].map(lv => at(lv, f));
-      const use = (tech, more) => () => {
-        executeAction(b, Object.assign({ act: 'attack', cat: 'damage', tech, target: a }, more), () => {});
-      };
-      for (const t of ['bash', 'cleave', 'stagger', 'rank', 'retreat']) out[t] = both(use(t));
-      out.takedown = both(use('takedown', { act: 'grapple', cat: 'dispel' }));
-      // blows at someone who has charged
-      out.charge = both(() => {
-        gs[a].chargeRound = gs.round;
-        use(null)();
-        gs[a].chargeRound = null;
-      });
-      out.gap = both(() => _rng() < techAt(b, 'aim').gap);
-      out.pin = both(() => techAt(b, 'pin').mult);
-      // a harried wizard's next three spells, each paid for at the outer ring
-      out.harry = [2, 3].map(lv => {
-        at(lv, () => 0);
-        use('harry')();
-        return [1, 2, 3].map(() => {
-          gs[a].mana = 20;
-          const p = { type: 'el', cat: 'damage', elem: 'fire', tier: 3, target: b, ok: true };
-          payForAction(a, p);
-          return p.tier;
-        });
-      });
-      // a soldier isn't a wizard: harried by hand
-      if (out.harry[0][0] === 3)
-        out.harry = [1, 2].map(n => {
-          gs[a].effects = [{ type: 'harry', kind: 'curse', rounds: n + 1, spells: n }];
-          return [1, 2, 3].map(() => {
-            gs[a].mana = 20;
-            const p = { type: 'el', cat: 'damage', elem: 'fire', tier: 3, target: b, ok: true };
-            payForAction(a, p);
-            return p.tier;
-          });
-        });
-      out.words = [fighterGrowth('soldier', [], 3), fighterGrowth('ponn', [], 3)].map(g =>
-        g.filter(x => /mastered/.test(x[1])).map(x => x[0] + ' ' + x[1])
-      );
+      out.crush = [use('crush'), use('crush', { guard: true }), use(null, { guard: true })];
+      out.breaker = [use('breaker'), use('breaker', { buff: true })];
+      out.brace = [use('brace'), use('brace', { guard: true })];
+      out.first = actionPriority({ cat: 'damage', tech: 'brace' }) < actionPriority({ cat: 'damage' });
+      out.twin = use('twin', { bow: true });
+      out.suppress = use('suppress', { bow: true });
+      // the one shot at shoots back
+      gs[a].cfg.trait = 'ranged';
+      const h = gs[b].hp;
+      executeAction(a, { act: 'attack', cat: 'damage', target: b }, () => {});
+      out.after = h - gs[b].hp;
       _rng = was.r;
       combatTimeout = was.wait;
       lunge = was.lunge;
-      fieldHooks.knock = was.knock;
+      spawnProj = was.proj;
+      // who learns what, and when
+      const seen = new Set();
+      for (let i = 0; i < 40; i++) seen.add(JSON.stringify(trainedCfg('soldier', 2, []).techs));
+      out.either = [...seen].sort();
+      out.lead = JSON.stringify(trainedCfg('knight', 1, [], 'protect').techs);
+      out.unchosen = techsAt(trainedCfg('soldier', 2, [], null).techs, 2).length;
+      out.champ = techsAt(trainedCfg('soldier', 3, [], null).techs, 3).length;
+      out.choice = [1, 2, 3]
+        .map(l => !!techChoice('soldier', l, null))
+        .concat(!!techChoice('soldier', 2, 'bash'));
+      out.boar = JSON.stringify(trainedCfg('tusk_boar', 2, [], null).techs);
+      out.pool = Object.keys(BASICS).some(k => TECHS[k]);
       return out;
     });
-    const more = k => got[k][1] > got[k][0];
-    check(
-      ['bash', 'cleave', 'stagger', 'rank', 'retreat', 'takedown', 'pin'].every(more) &&
-        got.charge[1] < got.charge[0] &&
-        !got.gap[0] &&
-        got.gap[1] &&
-        JSON.stringify(got.harry) === '[[2,3,3],[2,2,3]]' &&
-        JSON.stringify(got.words) === '[["3 Shield Bash, mastered"],["3 Cleave, mastered"]]',
-      'a Champion’s weapon technique is better ' + JSON.stringify(got)
-    );
+    const want = {
+      crush: [
+        [20, 0],
+        [10, 0],
+        [0, 20]
+      ],
+      breaker: [
+        [20, 0],
+        [27, 0]
+      ],
+      brace: [
+        [30, 0],
+        [0, 0]
+      ],
+      first: true,
+      twin: [14, 0],
+      suppress: [15, 0],
+      after: 10,
+      either: ['{"bash":2,"protect":3}', '{"bash":3,"protect":2}'],
+      lead: '{"bash":3,"protect":1}',
+      unchosen: 0,
+      champ: 2,
+      choice: [false, true, false, false],
+      boar: '{"charge":2}',
+      pool: false
+    };
+    for (const k in want)
+      check(
+        JSON.stringify(got[k]) === JSON.stringify(want[k]),
+        'weapon techniques, ' + k + ' ' + JSON.stringify(got[k])
+      );
     const n = errs.length;
     await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
     await wait(400);
     errs.length = n;
+    // the choice, on a companion's page in the satchel
+    await join('kazt', { level: 1, wins: 4 });
+    await page.evaluate(() =>
+      document.querySelector('#explore-screen #ex-bag, #explore-screen [title^="Satchel"]')?.click()
+    );
+    if (!(await page.$('#explore-screen .iv'))) await page.keyboard.press('i');
+    await wait(500);
+    await page.evaluate(() => [...document.querySelectorAll('#explore-screen .iv-party button')][1]?.click());
+    await wait(300);
+    await shot('party');
+    await page.click('.iv-techs [data-tab="tech"]');
+    await wait(300);
+    const opts = await page.$$eval('.tp-choose[data-tp]', x => x.map(b => b.textContent.trim()));
+    check(opts.join() === 'Shield Bash,Taunt', 'the Techniques tab offers the choice: ' + opts.join(' / '));
+    await shot('choice');
+    await page.click('[data-tp="taunt"]');
+    await page.click('[data-tplearn="taunt"]');
+    await wait(300);
+    const now = await comp('kazt'),
+      after = await page.$$eval('.tp-n', x =>
+        x.map(b => b.className.match(/tp-(have|later|choose)/)[1] + ' ' + b.textContent)
+      );
+    check(
+      now.tech === 'taunt' && after.includes('have Taunt') && after.includes('later Shield Bash'),
+      'Kazt learnt Taunt, Shield Bash to come: ' + after.join(', ')
+    );
+    // every icon there is, and nothing off the side of the screen
+    const icons = await page.evaluate(() => ({
+      none: Object.keys(TECHS)
+        .concat(Object.keys(BASICS))
+        .map(t => 'tech_' + t)
+        .concat(Object.keys(PERKS).map(p => 'perk_' + p))
+        .filter(i => !document.getElementById('wi-' + i)),
+      wide: [...document.querySelectorAll('.tp *')].some(x => x.getBoundingClientRect().right > innerWidth)
+    }));
+    check(!icons.none.length && !icons.wide, 'an icon for every technique, all on the screen ' + icons.none);
+    await page.keyboard.press('Escape');
+    await wait(300);
   }
   if (!PART || PART === 'basics') {
     await go('hollowmere', 'start');
@@ -769,7 +812,12 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       ['halberdier', 2],
       ['archer', 2],
       ['archer', 2]
-    ].map(([key, level], i) => ({ key, level, basics: [['protect', 'taunt'][i]].filter(Boolean) }));
+    ].map(([key, level], i) => ({
+      key,
+      level,
+      basics: [],
+      tech: ['bash', 'protect', 'rank', 'brace', 'pin', 'twin'][i]
+    }));
     // the physical techniques (BASICS): one at Veteran, another at Champion, and what each one does
     const kn = await page.evaluate(() => {
       const many = (k, yours) => Array.from({ length: 1500 }, () => basicsFor(k, yours)),
@@ -783,9 +831,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         two: all.every(b => b.length === 2 && b[0] !== b[1]),
         once: all.every(b => !(b.includes('grit') && b.includes('endurance'))),
         foe: !foe.flat().some(x => x === 'stamina' || x === 'kept'),
-        bow:
-          bow.includes('keen') &&
-          !['strong', 'taunt', 'protect', 'grip', 'riposte'].some(x => bow.includes(x)),
+        bow: bow.includes('keen') && !['strong', 'grip', 'riposte'].some(x => bow.includes(x)),
         named: ['kazt', 'ponn', 'iestyn', 'xg_champion', 'tusk_boar', 'prefect'].every(
           k => !basicsFor(k).length
         ),
@@ -793,11 +839,11 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         tough: [n([], 1).hp, n(['tough'], 1).hp],
         strong: [n([], 1).phys.atk, n(['strong'], 1).phys.atk],
         bare: exploreFighterCfg({ key: 'soldier', level: 3, bare: true }).basics.length,
-        clean: !FIGHTER_DEFS.soldier.basics && !FIGHTER_DEFS.soldier.techs.taunt
+        clean: !FIGHTER_DEFS.soldier.basics && FIGHTER_DEFS.soldier.techs.length === 2
       };
     });
     console.log('      ' + JSON.stringify(kn));
-    check(kn.two && kn.once && kn.ids.length === 17, 'two each, never the same, never Grit and Endurance');
+    check(kn.two && kn.once && kn.ids.length === 15, 'two each, never the same, never Grit and Endurance');
     check(kn.foe && kn.bow && kn.named, 'each to whom it suits; named fighters keep their own');
     check(kn.grow === '0,1,1,2' && !kn.bare && kn.clean, 'one at Veteran, another at Champion');
     check(kn.tough[1] > kn.tough[0] && kn.strong[1] === kn.strong[0] + 1, 'Tough and Strong');
@@ -833,7 +879,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         }
         for (const p of log.flat()) {
           const m = p.pick.match(
-            /Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot|Second Rank|Stagger|Charge|Takedown|Steady Aim|Harry|Protect|Taunt/
+            /Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot|Second Rank|Stagger|Charge|Takedown|Steady Aim|Harry|Protect|Taunt|Twin Shot|Set Spear/
           );
           if (m) {
             const n = p.key + ' ' + m[0] + (/\(/.test(p.pick) ? ' (lost)' : '');
@@ -859,7 +905,10 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       'soldier Shield Bash',
       'halberdier Second Rank',
       'soldier Protect',
-      'soldier Taunt',
+      'kazt Taunt',
+      'iestyn Twin Shot',
+      'halberdier Set Spear',
+      'archer Twin Shot',
       'ponn Taunt',
       'archer Pinning Shot'
     ].filter(n => !process.argv[3] || n.startsWith(process.argv[3])))
@@ -891,10 +940,6 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         f[f.length - 1].click();
       });
       await wait(300);
-      const t = await page.evaluate(
-        () => (document.querySelector('#explore-screen .iv-grows') || {}).innerText || ''
-      );
-      check(/at Champion/.test(t) && /at Elite/.test(t), k + "'s page lists what's to come");
       const arms = await page.evaluate(
         () => (document.querySelector('#explore-screen .iv-arms') || {}).innerText || ''
       );
@@ -907,7 +952,11 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         ).test(arms),
         k + "'s arms: " + arms.replace(/\s+/g, ' ')
       );
+      await page.click('.iv-techs [data-tab="tech"]');
+      const later = await page.$$eval('.tp-later', x => x.length);
+      check(later >= (k === 'my_badger' ? 2 : 3), k + '’s path shows what’s to come (' + later + ')');
       await shot('grows_' + k);
+      await page.click('[data-tab="party"]');
       await page.keyboard.press('Escape');
       await wait(300);
     }

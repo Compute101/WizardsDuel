@@ -59,6 +59,7 @@ const [what, which, a, b2] = args;
             const end = o.onEnd,
               h = o.units.find(u => u.hero);
             if (h) h.hp = defOf('hero').hp;
+            for (const u of o.units) if (u.tech === null) delete u.tech; // yours not chosen: either
             return window._start(
               Object.assign({}, o, {
                 onEnd: r => {

@@ -1078,7 +1078,7 @@
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
     // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
     if (!al.wizard && typeof fighterGrowth === 'function')
-      fighterGrowth(bodyKey(al), basicsOf(al), lv)
+      fighterGrowth(bodyKey(al), basicsOf(al), lv, al.tech)
         .filter(([at]) => at > was && at <= lv)
         .forEach(([, name, text]) => toast(`${al.name}, ${name}: ${text}`));
   }
@@ -3383,6 +3383,7 @@
           guards: x.guards,
           armourBroken: x.armourBroken,
           basics: basicsOf(x),
+          tech: x.tech || null, // the weapon technique you chose for them (techChoice)
           spent: x.spent,
           wizard: x.wizard,
           known: allyKnownFor(x),
@@ -3746,6 +3747,7 @@
         guards: al.guards,
         armourBroken: al.armourBroken,
         basics: basicsOf(al),
+        tech: al.tech || null, // the weapon technique you chose for them (techChoice)
         spent: al.spent,
         wizard: al.wizard,
         known: allyKnownFor(al),
@@ -7007,25 +7009,32 @@
     const f = Math.max(0, Math.min(1, hp / mx));
     return `<span class="ex-bag-bar"><i style="width:${Math.round(f * 100)}%;background:${f > 0.5 ? '#5cc85c' : f > 0.25 ? '#e0b040' : '#e05050'}"></i></span><small>${Math.round(hp)} / ${mx}</small>`;
   }
+  let bagTech = null; // the icon tapped on the Techniques tab
   let bagVisitor = null; // whose face is tapped in the Visitors' Book
   function renderBag() {
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
     const tabs = [
       ['party', 'Party'],
+      ...(fighterAllies().length ? [['tech', 'Techniques']] : []),
       ['pack', 'Backpack'],
       ['journal', 'Journal']
     ];
+    if (!tabs.some(([k]) => k === bagTab)) bagTab = 'party';
+    const due = fighterAllies().some(a => TechPath.choosing(pathOf(a)));
     el.bagTabs.innerHTML = tabs
       .map(
         ([k, n]) =>
-          `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`
+          `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}${k === 'tech' && due ? '<em class="tp-due" title="A technique to choose"></em>' : ''}</button>`
       )
       .join('');
-    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-wide', bagTab === 'party');
+    el.bag
+      .querySelector('.ex-bag-box')
+      .classList.toggle('ex-inv-wide', bagTab === 'party' || bagTab === 'tech');
     el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-pack', bagTab === 'pack');
     let h = '';
-    if (bagTab === 'party' || bagTab === 'pack') {
+    if (bagTab === 'tech') h += renderTechs();
+    else if (bagTab === 'party' || bagTab === 'pack') {
       h += bagTab === 'party' ? renderInventory() : renderPack();
     } else {
       const quest = Folk
@@ -7386,6 +7395,36 @@
       h += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
     return h;
   }
+  // ── the Techniques tab: each fighter with you, and their path from Recruit to Champion (js/tech_path.js) ──
+  const fighterAllies = () => (isKid() ? [] : allies.filter(a => !a.wizard));
+  const pathOf = al => ({
+    key: bodyKey(al),
+    level: al.level || 0,
+    basics: basicsOf(al),
+    tech: al.tech || null,
+    fixed: !isCompanion(al), // a hired hand never rises
+    need: isCompanion(al) ? COMPANION_WINS.map(n => (n ? n + ' fights won' : '')) : []
+  });
+  function renderTechs() {
+    const list = fighterAllies();
+    if (!list.includes(allies[invWho]))
+      invWho = allies.indexOf(list.find(a => TechPath.choosing(pathOf(a))) || list[0]);
+    const al = allies[invWho],
+      o = pathOf(al),
+      next = isCompanion(al) && COMPANION_WINS[o.level + 1];
+    const faces = list
+      .map(
+        a =>
+          `<button class="iv-p${a === al ? ' on' : ''}" data-who="${allies.indexOf(a)}" type="button"><img src="${esc(allyFace(a))}" alt=""><span>${esc(String(a.name).split(' ')[0])}${TechPath.choosing(pathOf(a)) ? '<em class="tp-due"></em>' : ''}</span></button>`
+      )
+      .join('');
+    return (
+      `<div class="iv"><div class="iv-party">${faces}</div><div class="iv-page iv-who">` +
+      `<div class="iv-head"><b>${esc(al.name)}</b><span class="iv-title">${levelName(o.level) || 'Recruit'}${next ? ` · ${al.wins || 0} of ${next} fights won` : ''}</span></div>` +
+      TechPath.html(o, bagTech) +
+      `</div></div>`
+    );
+  }
   function renderInventory() {
     const key = wizKeys[wizIdx],
       al = invWho < 0 ? null : allies[invWho];
@@ -7531,22 +7570,12 @@
           })
           .join('')}</div>`;
     }
-    // a companion fighter's abilities: what they can do now, and what the next levels bring
-    const grows =
-      al && !al.wizard && isCompanion(al) && typeof fighterGrowth === 'function'
-        ? fighterGrowth(bodyKey(al), basicsOf(al), al.level)
-        : [];
-    if (grows.length) {
-      const lv = al.level || 0,
-        next = COMPANION_WINS[lv + 1];
+    // a fighter's techniques: what they know, and the way to their path
+    if (al && !al.wizard && !isKid()) {
+      const o = pathOf(al);
       h +=
-        `<div class="iv-lab"><span>Abilities</span><em>${next ? `${levelName(lv + 1)} at ${next} fights won (${al.wins || 0} so far)` : ''}</em></div>` +
-        `<div class="iv-grows">${grows
-          .map(
-            ([at, n, t]) =>
-              `<div${at > lv ? ' class="later"' : ''}><b>${esc(n)}</b>${at > lv ? ` <i>at ${levelName(at)}</i>` : ''} ${esc(t)}</div>`
-          )
-          .join('')}</div>`;
+        `<div class="iv-lab"><span>Techniques</span></div><div class="iv-techs">${TechPath.row(o)}` +
+        `<button class="ex-btn" data-tab="tech" type="button">${TechPath.choosing(o) ? 'Choose a weapon technique' : 'See their path'}</button></div>`;
     }
     // the picked-up item's card
     const id = itemAt(invSel);
@@ -7641,8 +7670,24 @@
     return h;
   }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor]');
+    const t = e.target.closest(
+      '[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor],[data-tp],[data-tplearn]'
+    );
     if (!t) return;
+    if (t.dataset.tp) {
+      bagTech = t.dataset.tp;
+      return renderBag();
+    }
+    if (t.dataset.tplearn) {
+      const al = allies[invWho],
+        pair = al && techChoice(bodyKey(al), al.level || 0, al.tech);
+      if (pair && pair.includes(t.dataset.tplearn)) {
+        al.tech = t.dataset.tplearn;
+        toast(`${al.name} has learnt ${basicInfo(al.tech).name}.`);
+        save();
+      }
+      return renderBag();
+    }
     if (t.dataset.who != null) {
       const w = +t.dataset.who;
       bagConfirm = null;
@@ -7670,6 +7715,7 @@
       }
       invWho = w;
       invSel = null;
+      bagTech = null;
       return renderBag();
     }
     if (t.dataset.slot) {
@@ -7678,6 +7724,7 @@
     }
     if (t.dataset.tab) {
       bagTab = t.dataset.tab;
+      bagTech = null;
       invSel = null;
       bagRead = null;
       bagConfirm = null;

@@ -110,7 +110,88 @@ const WheelArt = (() => {
     orders:
       '<path d="M3.5 9.5v5l3 .5 11 4.5V4.5l-11 4.5z" fill="currentColor" fill-opacity=".2"/><path d="M7 15.2l1.3 4.8h2.5l-1-4.2M20 10v4"/>',
     ally: '<circle cx="12" cy="7.5" r="3.5" fill="currentColor" fill-opacity=".3"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
-    leave: '<path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/>'
+    leave: '<path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/>',
+    // fighters' techniques and named fighters' own abilities (js/tech_path.js, TECHS / BASICS / PERKS in js/game.js)
+    tech_bash:
+      '<path d="M9.5 3.5 16 6v5c0 4-2.700 7.2-6.500 8.700C5.700 18.200 3 15 3 11V6z" fill="currentColor" fill-opacity=".25"/><path d="M18.500 8.500 21.500 7M19 12h3M18.500 15.500l3 1.500"/>',
+    tech_protect:
+      '<path d="M14.500 5.500 21 8v4.500c0 3.700-2.600 6.500-6.500 8-3.900-1.500-6.500-4.300-6.500-8V8z" fill="currentColor" fill-opacity=".25"/><circle cx="5" cy="6" r="2.200"/><path d="M2 14.500c0-2.500 1-4.300 3-4.300"/>',
+    tech_cleave:
+      '<path d="M3.500 16C5 7.500 12 3 20.500 5"/><path d="M3.500 16C7.500 10 13 7.500 20.500 5" /><path d="M7 21v-3.500M17 16v-4M5 19.300h4M15 14h4"/>',
+    tech_taunt:
+      '<path d="M3 9.500v5l3 .5 8 4V5L6 9z" fill="currentColor" fill-opacity=".25"/><path d="M17 8.500c1.500 2 1.500 5 0 7M19.500 6c2.700 3.500 2.700 8.500 0 12"/>',
+    tech_rank:
+      '<path d="M2.500 12H18"/><path d="M22 12l-5-2.500v5z" fill="currentColor" fill-opacity=".25"/><circle cx="9.500" cy="6" r="2"/><circle cx="9.500" cy="18" r="2"/>',
+    tech_brace:
+      '<path d="M3 20.500 16 7.500"/><path d="M20.500 3l-1.500 6-4.500-4.500z" fill="currentColor" fill-opacity=".25"/><path d="M2.500 20.500h9M14 14.500l3 3M17 12l3.500 3.500"/>',
+    tech_twin:
+      '<path d="M3 13 16 4.500M16 4.500h-4.500M16 4.500l-1.500 4.200M8 21l13-8.500M21 12.500h-4.500M21 12.500l-1.500 4.200"/>',
+    tech_pin:
+      '<path d="M12 2.500v12M12 14.500l-3-4M12 14.500l3-4M9.500 2.500 12 5l2.500-2.500"/><ellipse cx="12" cy="18" rx="8" ry="3" fill="currentColor" fill-opacity=".25"/>',
+    tech_aim:
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".25"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5"/>',
+    tech_suppress:
+      '<path d="M2 6.500h9M2 10h6M8 6.500 6 4.500M8 6.500 6 8.500"/><circle cx="16.500" cy="13.500" r="2.800" fill="currentColor" fill-opacity=".25"/><path d="M10.500 21c.5-3 2.800-4.500 6-4.500s5 1.500 5.500 4.500M13 7.500l3.500 3 3.500-3"/>',
+    tech_crush:
+      '<path d="M4 3.500 12 11"/><path d="M9.500 13.500l5-5 4.500 4.500-5 5z" fill="currentColor" fill-opacity=".25"/><path d="M12 21.500l2-2M17.500 21.500v-3M21.500 18.500l-2.500-1.500"/>',
+    tech_stagger:
+      '<circle cx="12" cy="13.500" r="4.500" fill="currentColor" fill-opacity=".25"/><path d="M4 8.500c1-3 4.300-5 8-5s7 2 8 5"/><path d="M4 4.500v4h4M20 4.500v4h-4"/><path d="M10.500 12.500l1 1M13.500 12.500l-1 1M10.500 15.500h3"/>',
+    tech_breaker:
+      '<path d="M12 3a9 9 0 0 1 8.500 7M12 21a9 9 0 0 1-8.500-7M3.500 10A9 9 0 0 1 8 4M20.500 14a9 9 0 0 1-4.500 6"/><path d="M13 5.500 8.500 13h3l-1 5.500L15.500 11h-3z" fill="currentColor" fill-opacity=".25"/>',
+    tech_harry:
+      '<path d="M20 3.500C11 4 6 9 5 17c7 0 13-4 15-13.500z" fill="currentColor" fill-opacity=".25"/><path d="M3 21 15 8.500M8.500 14.500h4M11 11.500h4.500"/>',
+    tech_takedown:
+      '<circle cx="17" cy="6" r="2.500"/><path d="M15.500 8.500 10 13l3.500 2.500L12 20"/><path d="M3 20.500h18" /><circle cx="4.700" cy="16" r="2" fill="currentColor" fill-opacity=".25"/><path d="M6.500 17.500h5"/>',
+    tech_charge:
+      '<path d="M13 4l8 8-8 8v-5H9V9h4z" fill="currentColor" fill-opacity=".25"/><path d="M2 8h4M2 12h4M2 16h4"/>',
+    tech_retreat:
+      '<path d="M11 4l-8 8 8 8v-5h4V9h-4z" fill="currentColor" fill-opacity=".25"/><path d="M18 5v14M21 5v14"/>',
+    tech_other:
+      '<path d="M6 4v5c0 3 6 3 6 7v5M18 4v5c0 3-6 3-6 7"/><circle cx="6" cy="4" r="1.500" fill="currentColor" fill-opacity=".25"/><circle cx="18" cy="4" r="1.500" fill="currentColor" fill-opacity=".25"/>',
+    tech_gift:
+      '<path d="M8.500 8.500a3.500 3.500 0 1 1 5 3.200c-1.200.6-1.700 1.400-1.700 2.800"/><circle cx="11.800" cy="18" r="1" fill="currentColor"/>',
+    tech_tough:
+      '<path d="M12 20.500S3.500 15.200 3.500 9.200A4.400 4.400 0 0 1 12 7a4.400 4.400 0 0 1 8.500 2.200c0 6-8.500 11.300-8.500 11.300z" fill="currentColor" fill-opacity=".25"/><path d="M12 9.500v6M9 12.500h6"/>',
+    tech_strong:
+      '<path d="M4 20c0-6 1-11 4-15l4 1-1 4c5-1.500 9 1 9 5.500 0 3-3 5-7 5z" fill="currentColor" fill-opacity=".25"/><path d="M11 10c-.5 1.800-1.200 3-2.500 4"/>',
+    tech_keen:
+      '<path d="M2 12c3-4.700 6.300-7 10-7s7 2.300 10 7c-3 4.700-6.300 7-10 7s-7-2.300-10-7z" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="12" r="3.200"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    tech_soul:
+      '<path d="M12 2.500c4.500 5 6 8 6 11.500a6 6 0 0 1-12 0c0-3.500 1.500-6.500 6-11.500z" fill="currentColor" fill-opacity=".25"/><path d="M12 11l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z" fill="currentColor"/>',
+    tech_headstrong:
+      '<path d="M8 8c-4-4-7 1-4.500 4.500C5 14.500 7 13 6.500 11M16 8c4-4 7 1 4.500 4.500C19 14.500 17 13 17.500 11"/><path d="M8 8c2-1.500 6-1.500 8 0l-1 9-3 4-3-4z" fill="currentColor" fill-opacity=".25"/>',
+    tech_resolute:
+      '<path d="M3 20 6 8l5-4 7 2 3 14z" fill="currentColor" fill-opacity=".25"/><path d="M6 8l5 3 7-5M11 11l-1 9M11 11l5 4"/>',
+    tech_endurance:
+      '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.200 2.200 0 1 1-2.200 2.200"/>',
+    tech_stamina:
+      '<path d="M6 3h12M6 21h12M7 3c0 5 3 6 5 9-2 3-5 4-5 9M17 3c0 5-3 6-5 9 2 3 5 4 5 9"/><path d="M9 20c.500-2.500 1.500-3.500 3-4.500 1.500 1 2.500 2 3 4.500z" fill="currentColor" fill-opacity=".25"/>',
+    tech_grit:
+      '<path d="M4 8c2.500-2 13.500-2 16 0v8c-2.500 2-13.500 2-16 0z" fill="currentColor" fill-opacity=".25"/><path d="M4 12h16M8 7v10M12 6.500v11M16 7v10"/>',
+    tech_bloodup:
+      '<path d="M12 3c4 5 6 8 6 11.500a6 6 0 0 1-12 0C6 11 8 8 12 3z" fill="currentColor" fill-opacity=".25"/><path d="M12 18v-6M9.500 14.300 12 11.700l2.500 2.600"/>',
+    tech_riposte:
+      '<path d="M4 4l13 13M4 4v3.500L14.500 18M4 4h3.500L18 14.500"/><path d="M20 4 13.500 10.500M10.500 13.500 7 17M5 14.500l4.500 4.500M14 20l6-6"/>',
+    tech_grip:
+      '<path d="M7 11V5.500a1.500 1.500 0 0 1 3 0V4a1.500 1.500 0 0 1 3 0v1.500a1.500 1.500 0 0 1 3 0V8a1.500 1.500 0 0 1 3 0v6c0 4-2.500 7-6.500 7S6 18.500 4 14.500c-.8-1.700 1.500-3 3-.5z" fill="currentColor" fill-opacity=".25"/><path d="M10 5.500V11M13 5.500V11M16 8v3"/>',
+    tech_steady:
+      '<circle cx="12" cy="4.500" r="2"/><path d="M12 6.500V21M7.500 10h9"/><path d="M3.500 13.500c.5 4.500 4 7.500 8.500 7.500s8-3 8.500-7.500M3.500 13.500 2 16.500M3.500 13.500l3 2M20.500 13.500l1.500 3M20.500 13.500l-3 2"/>',
+    tech_stomach:
+      '<path d="M5 8h11v11.500a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 5 19.500z" fill="currentColor" fill-opacity=".25"/><path d="M16 11h2.500a1.500 1.500 0 0 1 1.500 1.500v3a1.500 1.500 0 0 1-1.500 1.500H16M5 8c-1.500-3 2-4.500 3.500-3 1.500-2.500 5-1.500 5 .5 2-.5 3.500 1 2.500 2.500M8.500 12v5M12 12v5"/>',
+    tech_kept:
+      '<path d="M7 3.500 3.500 6l1.500 4.500 2-.7V20h7M14.500 3.500 18 6l-1 3.500M7 3.500c1 2 6.500 2 7.500 0" /><path d="M20 12l-6 6M14 18l-1.500 3.500L16 20M18.500 10.500l3 3" /><path d="M7 9.800V20h7l-1.500-4 4-5z" fill="currentColor" fill-opacity=".25" stroke="none"/>',
+    tech_swing:
+      '<path d="M4 17A9 9 0 1 1 20 15"/><path d="M20 15l1.800-4M20 15l-4-1.500"/><path d="M12 13v8M8.500 9.500h7v4h-7z" fill="currentColor" fill-opacity=".25"/>',
+    tech_first:
+      '<path d="M13.500 2.500 5 13.500h6l-1 8 8.500-11h-6z" fill="currentColor" fill-opacity=".25"/><path d="M20 4v5M18.500 5 20 4"/>',
+    perk_line:
+      '<path d="M3 6.500 7 5l4 1.500V12c0 3-1.700 4.700-4 6-2.300-1.300-4-3-4-6z" fill="currentColor" fill-opacity=".25"/><path d="M13 6.500 17 5l4 1.500V12c0 3-1.700 4.700-4 6-2.300-1.300-4-3-4-6z" fill="currentColor" fill-opacity=".25"/><path d="M2 21h20"/>',
+    perk_bodyguard:
+      '<circle cx="8" cy="6" r="2.700" fill="currentColor" fill-opacity=".25"/><path d="M3 20.500c0-6 1.500-10 5-10s5 4 5 10"/><path d="M18 21.500V4"/><path d="M18 6h1c1 0 2-.7 2.700-1.700.8 2 .8 4.300 0 6.300C21 9.700 20 9 19 9h-1z" fill="currentColor" fill-opacity=".25"/>',
+    perk_overwatch:
+      '<path d="M2 9c3-4 6.300-6 10-6s7 2 10 6c-3 4-6.300 6-10 6S5 13 2 9z"/><circle cx="12" cy="9" r="2.700" fill="currentColor" fill-opacity=".25"/><path d="M4 20h15M19 20l-3-2M19 20l-3 2"/>',
+    perk_badger:
+      '<path d="M4 7c0-3 3-3.500 4.500-1.500h7C17 3.500 20 4 20 7c0 6-4 13-8 13S4 13 4 7z" fill="currentColor" fill-opacity=".25"/><path d="M9.500 6 10.500 15M14.500 6 13.500 15M8 10.500v.2M16 10.500v.2"/><circle cx="12" cy="17.500" r="1" fill="currentColor"/>'
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
   let defsEl = null;

@@ -23,13 +23,13 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 
 | | Recruit | Veteran | Elite | Champion |
 |---|---|---|---|---|
-| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | Shield Bash | Foes beside him can't step away | Blows at them ×0.5, spells ×0.75 |
-| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | Cleave | Her Grapple lands in full (`traitAt`) | Takes every blow, and once a round strikes back at a blade for half her Attack |
-| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | Pinning Shot | That arrow ×1.25 | Stops two foes |
+| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | Shield Bash or Taunt | Foes beside him can't step away | Blows at them ×0.5, spells ×0.75 |
+| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | Cleave or Taunt | Her Grapple lands in full (`traitAt`) | Takes every blow, and once a round strikes back at a blade for half her Attack |
+| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | Twin Shot or Pinning Shot | That arrow ×1.25 | Stops two foes |
 | **Your badger: Favourite element** | Its favourite cast within 4 tiles: blows ×1.25; the opposite ×0.5 | Its Grapple lands in full | ×1.5, and mends 4 HP | Burrow |
 
-- **The standard technique comes at Veteran** (3 fights won), the best of their own ability at Champion (15): a technique any
-  trained soldier knows isn't a capstone, and theirs came later than an ordinary Elite soldier's.
+- **Their first weapon technique comes at Veteran** (3 fights won; you choose which), a level before an ordinary soldier's, and the
+  other at Champion (15) with the best of their own ability.
 - **Overwatch was redone**: it used to lose the shot if nobody came, so it was worse than simply shooting. Now the arrow is
   never lost: nobody comes, and it goes where he aimed it. What it costs him is his move, and the choice of target.
 - **Burrow**: under everyone to come up biting beside a foe within 6 tiles, wherever they've moved to; not across water,
@@ -44,11 +44,37 @@ side). The player sees them called **Techniques**. How an ordinary fighter comes
 | Level | What they learn |
 |---|---|
 | Recruit | nothing |
-| Veteran | one **physical technique**, at random (below); leaders and Talons their weapon's as well |
-| Elite | the technique that goes with their weapon (`techs` in `fighters.json`: technique → level) |
-| Champion | a second physical technique, at random, and their weapon's is **mastered** (better, below) |
+| Veteran | one **physical technique**, at random (below); leaders and Talons one of their weapon's two as well |
+| Elite | one of the two **weapon techniques** that go with their weapon |
+| Champion | the other weapon technique, and a second physical one, at random |
 
-All need the battlescape except the physical ones, which are always on (Protect and Taunt aside).
+Every weapon has a pair (the user's idea): a direct technique and an indirect one (`techs` in `fighters.json`, `[direct,
+indirect]`; `techFrom: 1` for those who learn the first at Veteran; `techsFrom`). **You choose** which comes first for your
+companions, hirelings and conscripts (`techChoice`; `tech` on their entry): on their path, below, and until you do they have neither. Foes and guests have either. It replaced a "mastered" weapon technique at
+Champion, which was lopsided in the trials (Cleave, Charge and Stagger 63-65%, the rest next to nothing).
+
+**The Techniques tab** (the user's; `js/tech_path.js`, `TechPath`, `css/style.css` `.tp`): each fighter's path from Recruit to
+Champion as a tree of icons, in the satchel (`renderTechs`; the tab shows only with a fighter in the party) and, for a
+conscript, over the Front Lines' camp (`openTechs`). Learnt ones are lit, ones to come are dashed, the weapon's two stand as a
+fork with *or* between them and glow when it's time to choose, and the gift to come is a question mark. Tap an icon to read it;
+Learn is on its card. A gold dot marks the tab and the face of anyone with a choice waiting. The Party page keeps only a row
+of small icons. Icons: `tech_<id>` / `perk_<id>` in `js/wheel_art.js`, one for each `TECHS`, `BASICS` and `PERKS` entry (the
+battle panel uses them too), so a new technique needs one.
+
+| Weapon | Direct | Indirect |
+|---|---|---|
+| Shield | Shield Bash | Protect (Kazt: Taunt, as Hold the Line covers his friends already) |
+| Big axe | Cleave | Taunt |
+| Bare hands | Takedown | Taunt |
+| Forest orcs | Charge | Taunt |
+| Spear, halberd, trident | Second Rank | Set Spear |
+| Two-handed hammer | Crushing Blow | Stagger |
+| Bow | Twin Shot | Pinning Shot |
+| Crossbow | Steady Aim | Covering Shot |
+| Anti-magic staff (or a knife) | Spellbreaker | Harry |
+| War-boar | Charge | none |
+
+All need the battlescape except the physical ones, which are always on.
 
 ### Physical techniques (`BASICS` in `js/game.js`)
 
@@ -76,35 +102,35 @@ what they know; ⓘ says what each does. `trainedCfg` is a fighter's numbers wit
 | **Well Kept** | Their armour breaks half as often | yours only, in armour |
 | **Practised Swing** | An unwieldy weapon goes wide 20%, not 33% | maces, hammers, mattocks |
 | **First Blood** | Their first hit of a fight does 3 more | anyone |
-| **Protect**, **Taunt** | as below | not bows |
 
 "Once a rest" (`spent`): any sleep or a healer brings it back; a foe has it once a fight. Nobody has both Grit and Endurance.
 Endurance is the exception to "healing in a fight is temporary" (`secondWind`). Named fighters (`"pool": false`: Kazt, Ponn,
 Iestyn, the Red Tusk, the Prefect) keep their set techniques, and beasts have none. Moving and dodging are being kept for the
 rogues.
 
-### Weapon techniques, Protect and Taunt
+### Weapon techniques
 
 | | What it does | Who |
 |---|---|---|
-| **Protect** | A Guard, and the first blow aimed at a friend beside you lands on you instead, past your guard (your armour counts) | by chance; better: Ponn does it for you free, Kazt covers every friend beside him |
-| **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | by chance; better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
+| **Protect** | A Guard, and the first blow aimed at a friend beside you lands on you instead, past your guard (your armour counts) | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens. Better: Ponn does it for you free, Kazt covers every friend beside him |
+| **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | big axes, bare hands, forest orcs, Kazt. Better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
 | **Shield Bash** | ×0.75, knocked back a tile and **off balance**, one tile of movement next round; nowhere to go and they're slammed for 4 | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
 | **Cleave** | ×0.85 on each of two foes beside you (one: a plain Attack) | big axes: big orcs, the berserker, the Red Tusk, Ponn |
+| **Twin Shot** | ×0.7 at each of two foes in reach (one: a plain shot) | bows |
 | **Pinning Shot** | ×0.75, held next round and **off balance**; never two rounds running | bows: archers, hunters, Talons, Iestyn |
 | **Second Rank** | ×0.85 at a foe two tiles away, past a friend; no counter reaches back (beside you: a plain Attack) | spears, halberds, the pit's trident |
+| **Set Spear** | Stand still: the first foe to come up to you is hit ×1.5 before any blow of theirs (`actionPriority`), and can't counter. Nobody comes: a plain Attack on whoever is beside you already | spears, halberds, the pit's trident |
+| **Crushing Blow** | A full blow; a Guard only halves it, and doesn't answer | two-handed hammers |
 | **Stagger** | ×0.85, and their next blow does a quarter | two-handed hammers: deep delver, Thane-Warden |
 | **Steady Aim** | Stood still: one shot in three ignores armour and hits ×1.25; not two rounds running | crossbows: Stillmark's, the deep dwarves' |
+| **Covering Shot** | ×0.75, and the target's own shots and spells do half till the end of next round | crossbows |
+| **Spellbreaker** | A full blow, ×1.35 at anyone with a ward or another spell on them (`magicOn`) | Stillmark's wardens and the Prefect |
 | **Harry** | A full blow, and a wizard's next spell goes off a ring weaker | Stillmark's wardens and the Prefect (staves made against magic); knives, when somebody carries one |
 | **Takedown** | A Grapple that puts them down: held next round and **off balance**; never two rounds running | the pit-brawler |
 | **Charge** | A run of two tiles or more: ×1.35, and blows at you ×1.25 that round (no run: a plain Attack) | forest orcs, war-boars |
 | **Fighting Retreat** | ×0.85, blows at you ×0.5 this round, then a step back out of reach | swords without a shield: nobody carries one yet |
 
-**Mastered at Champion** (the user's: "at Champion their weapon technique also gets better"; `best` on `TECHS`, read through
-`techAt`): the lighter blows land at full strength (Shield Bash, Cleave, Pinning Shot, Second Rank, Stagger, Fighting Retreat).
-The ones that already hit in full get something else: Charge no longer leaves you open, Takedown's Grapple hurts half as much
-again, Steady Aim finds the gap every other shot, and Harry spoils a wizard's next two spells. It goes for foes and named
-fighters too. Protect and Taunt are physical ones, so they stay as they are. Test: `node tools/qa/fighters.js mastered`.
+Test: `node tools/qa/fighters.js weapons` (the numbers, who learns which when, the choice).
 
 **Off balance** (`offBalance`, `open` 1.5): every blow at them does half as much again till the end of next round, whoever's it
 is. Without it, holding or pushing someone won nothing at all (below).
@@ -132,6 +158,11 @@ a second a fight). 50% means it's worth nothing. 80–200 fights a run, so ±4�
 | Fighting Retreat | 43% | 49–54% |
 | Protect (a turn, no Guard) | 46% | 50–58% |
 | Taunt | 46–52%; **81%** once it bit the same round, arrows too, at ×0.5 | 48–55% |
+
+The weapon pairs' new ones, first numbers (100 fights each, ±5): Set Spear 48% and 54% (hardly used: under one a fight), Crushing
+Blow 56% and 68%, Twin Shot 58% and **95%** (two archers and two soldiers), Covering Shot 48% and 61%, Spellbreaker 55%; Taunt
+47–52%, Protect 46%. **Still to tune:** Twin Shot (lighter arrows), Crushing Blow, how often the AI sets its spears; then the
+Arena and the Front Lines again (`node tools/qa/strength.js`).
 
 The physical ones, given to every fighter on one side (two soldiers, a halberdier and Malachar, 80 fights each, ±6): Strong
 60%, Blood Up, Resolute, Iron Grip and Rock Steady 59%, Endurance 56%, First Blood 53%, Tough, Grit and Riposte 51%, Strong Soul

@@ -2,8 +2,8 @@
 // every seat, one side knowing the technique and the other not. Sides swap every fight, so 50% means it's worth nothing.
 //   node tools/qa/tech_trials.js <technique|all|+<techs,…>> <team> [n=100] [level=2] [set …]
 //     <technique>  only that one on one side, none on the other
-//                  (a physical one too, BASICS: tough, grit …; protect and taunt go to everybody on the side)
-//     best:<technique>  both sides know it at Champion (level 3), only one side its better form (`best` on TECHS)
+//                  (a physical one too, BASICS: tough, grit …)
+//     both         the two that go with each fighter's weapon, none of the physical ones
 //     all          everything each fighter would know at that level, physical ones rolled afresh, against none
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
@@ -11,8 +11,7 @@
 // The page's clock is a virtual one, so a fight takes a second or so whatever its length. Run a few at once.
 const { launch, boot } = require('./serve');
 const [techArg, team, nArg, lvArg, ...set] = process.argv.slice(2);
-const best = techArg.startsWith('best:'),
-  tech = techArg.replace('best:', '');
+const tech = techArg;
 const expand = t =>
   t.split(',').flatMap(x => {
     const [k, n] = x.split('*');
@@ -20,7 +19,7 @@ const expand = t =>
   });
 const [A, Bt] = team.split('/').map(expand);
 const n = +nArg || 100,
-  level = lvArg == null ? (best ? 3 : 2) : +lvArg;
+  level = lvArg == null ? 2 : +lvArg;
 (async () => {
   const { b, page, errs } = await launch({ viewport: { width: 320, height: 420 } });
   // the virtual clock: real until __v.on, then timers, frames and the time itself step as fast as they can be run
@@ -92,7 +91,7 @@ const n = +nArg || 100,
   });
   await page.waitForTimeout(1500);
   const out = await page.evaluate(
-    async ([tech, A, Bt, n, level, set, best]) => {
+    async ([tech, A, Bt, n, level, set]) => {
       const P = CanvasRenderingContext2D.prototype;
       for (const k of 'drawImage fill stroke fillRect strokeRect fillText strokeText clip'.split(' '))
         P[k] = () => {};
@@ -103,7 +102,6 @@ const n = +nArg || 100,
         if (t === 'ai') FieldBattle._techAI[k] = +v;
         else TECHS[t][k] = +v;
       }
-      const mastered = techAt;
       const used = {},
         res = { won: 0, lost: 0, drawn: 0, rounds: 0, picks: 0, stuck: 0, plain: null };
       const start = FieldBattle.start;
@@ -139,7 +137,6 @@ const n = +nArg || 100,
               ty: spot(t).ty + (i % 2 ? i : -i)
             }));
           const units = [...put(sides[0], 'A'), ...put(sides[1], 'B')];
-          if (best) techAt = (w, id) => (seatTeam(w) === knows ? mastered(w, id) : TECHS[id]);
           const ok = start({
             ...o,
             units,
@@ -152,21 +149,15 @@ const n = +nArg || 100,
             const c = seatCfg(w),
               all = c.techs || {};
             c.techs = {};
-            if (withTech && (best || seatTeam(w) === knows))
-              c.techs =
-                tech === 'all' || BASICS[tech]
-                  ? tech === 'all'
-                    ? all
-                    : Object.fromEntries((c.basics || []).filter(t => TECHS[t]).map(t => [t, 0]))
-                  : c.fighter
-                    ? Object.fromEntries(
-                        tech
-                          .replace('+', '')
-                          .split(',')
-                          .filter(t => all[t] != null || tech[0] === '+')
-                          .map(t => [t, 0])
-                      )
-                    : {};
+            if (!withTech || seatTeam(w) !== knows || !c.fighter || BASICS[tech]) continue;
+            c.techs =
+              tech === 'all'
+                ? all
+                : Object.fromEntries(
+                    (tech === 'both' ? Object.keys(all) : tech.replace('+', '').split(','))
+                      .filter(t => all[t] != null || tech[0] === '+')
+                      .map(t => [t, 0])
+                  );
           }
           return ok;
         };
@@ -231,7 +222,7 @@ const n = +nArg || 100,
       const w = await tally(true, n);
       return { w, plain: Bt ? await tally(false, n) : null, used };
     },
-    [tech, A, Bt || null, n, level, set, best]
+    [tech, A, Bt || null, n, level, set]
   );
   const pc = t => {
     const N = t.won + t.lost + t.drawn,

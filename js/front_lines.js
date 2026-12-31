@@ -1162,24 +1162,32 @@
     ui.addEventListener('click', onCamp);
     api.root().appendChild(ui);
   }
-  // what a conscript has learnt, on their card: their weapon's technique and the physical ones
+  // a conscript's techniques: on their card, what they know and the way to their path (js/tech_path.js), which opens
+  // over the camp
+  const pathOf = c => ({
+    key: c.key,
+    level: levelOf(c),
+    basics: basicsOf(c),
+    tech: c.tech || null,
+    need: [0, 1, 2, 3].map(n => (n ? n * 2 + ' skirmishes won' : ''))
+  });
   function learntLine(c) {
-    const lv = levelOf(c),
-      cfg = trainedCfg(c.key, lv, basicsOf(c)),
-      ids = [
-        ...new Set(
-          Object.keys(cfg.techs || {})
-            .filter(t => lv >= cfg.techs[t])
-            .concat(cfg.basics)
-        )
-      ];
-    const t = ids
-      .map(basicInfo)
-      .map(
-        t =>
-          `<span title="${esc(t.text + (t.best && lv >= 3 ? '. Mastered: ' + t.best.text : ''))}">${t.icon} ${t.name}</span>`
-      );
-    return t.length ? `<small>${t.join(' · ')}</small>` : '';
+    const o = pathOf(c),
+      due = TechPath.choosing(o);
+    return `<button class="ex-btn fl-mend fl-techs${due ? ' due' : ''}" data-f="techs" data-c="${c.id}">${TechPath.row(o)}${due ? dlg('openCamp.choose-technique') : dlg('openCamp.techniques')}</button>`;
+  }
+  let techOf = null; // whose path is open: {id, sel}
+  function openTechs() {
+    const c = techOf && S().squad.find(x => x.id === techOf.id);
+    let p = ui && ui.querySelector('.fl-path');
+    if (!ui || !c) return;
+    if (!p) {
+      p = el('div', 'fl-path');
+      ui.appendChild(p);
+    }
+    p.innerHTML =
+      `<div class="iv-page"><div class="iv-head"><b>${esc(c.name)}</b><span class="iv-title">${esc(rankName(c))} · ${esc(kindName(c))}</span>` +
+      `<button class="ex-btn" data-f="camp">✕</button></div>${TechPath.html(pathOf(c), techOf.sel)}</div>`;
   }
   // a conscript's armour on their card: what it takes off a blow, or the armourer's button once it's broken
   function armourLine(c) {
@@ -1191,11 +1199,26 @@
       : `<small>${dlg('openCamp.armour-broken', { suit: a.name })}</small>`;
   }
   function onCamp(e) {
-    const b = e.target.closest('[data-f]');
+    const b = e.target.closest('[data-f],[data-tp],[data-tplearn]');
     if (!b) return;
     const f = b.dataset.f,
       s = S();
-    if (f === 'close') closeCamp();
+    if (b.dataset.tp) {
+      techOf.sel = b.dataset.tp;
+      openTechs();
+    } else if (b.dataset.tplearn) {
+      const c = s.squad.find(x => x.id === techOf.id),
+        pair = c && techChoice(c.key, levelOf(c), c.tech);
+      if (!pair || !pair.includes(b.dataset.tplearn)) return;
+      c.tech = b.dataset.tplearn;
+      api.toast(dlg('onCamp.learns-technique', { who: c.name, tech: basicInfo(c.tech).name }));
+      api.save();
+      openTechs();
+    } else if (f === 'techs') {
+      techOf = { id: b.dataset.c, sel: null };
+      openTechs();
+    } else if (f === 'camp') openCamp();
+    else if (f === 'close') closeCamp();
     else if (f === 'mend') {
       const c = s.squad.find(x => x.id === b.dataset.c);
       if (!c || !c.armourBroken || !mendsLeft(s)) return;
@@ -1340,6 +1363,7 @@
         hp: hpOf(c),
         armourBroken: c.armourBroken,
         basics: basicsOf(c),
+        tech: c.tech || null,
         team: 'A',
         tx: at[0],
         ty: at[1],
@@ -1733,6 +1757,7 @@
       rec.name = c.name;
       rec.base = c.key;
       rec.level = levelOf(c);
+      rec.tech = c.tech;
       rec.basics = basicsOf(c); // what they learnt in the squad comes with them
       s.squad = s.squad.filter(x => x !== c); // out of the squad and into your party
       s.sergeant = c.name;

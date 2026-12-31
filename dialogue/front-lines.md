@@ -537,6 +537,12 @@ The Front Lines: your squad and your orders
 
 - ▸ `mend-armour` 🔨 Mend the {suit}
 
+`choose-technique`
+Choose a weapon technique
+
+`techniques`
+Techniques
+
 `armour-broken`
 {suit} broken: the armourer has his hands full till after the next skirmish
 
@@ -546,6 +552,7 @@ The Front Lines: your squad and your orders
 Fresh off the wagons from Varrow. Doesn’t know anyone’s name yet.
 
 - ✦ `joins-the-squad` {pick} joins the squad.
+- ✦ `learns-technique` {who} has learnt {tech}.
 - ✦ `the-armourer-mends` The armourer hammers {who}’s armour straight. That’s his night gone.
 
 **The Front Lines** `the-front-lines`

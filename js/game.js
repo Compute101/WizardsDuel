@@ -8586,8 +8586,8 @@ function ledCast(who, tier, commit, whole, info) {
 // FB.start), so a fighter looks and counts the same on both: a fighter's `level`, `name`, `hpMul`,
 // `spriteHeight`, `sprite` / `face` (someone else's clothes), the fat Bulldogs; a wizard's `known` and `name`.
 function exploreFighterCfg(f) {
-  // someone new rolls their physical techniques now (BASICS); `basics`: someone who has theirs
-  const cfg = trainedCfg(f.key, f.level || 0, f.bare ? [] : f.basics || basicsFor(f.key));
+  // someone new rolls their techniques now; `basics` / `tech`: someone who has theirs
+  const cfg = trainedCfg(f.key, f.level || 0, f.bare ? [] : f.basics || basicsFor(f.key), f.tech);
   if (f.spent) cfg.spent = true; // Endurance or Grit, used since they last rested
   if (f.name) cfg.name = f.name.toUpperCase();
   // `bare`: out of armour and with no weapon worth the name (a brawl with fists, a little explorer's fight)
@@ -9135,14 +9135,13 @@ function guardianOf(w) {
   if (fieldHooks && fieldHooks.near && !fieldHooks.near(g, w)) return null;
   return g;
 }
-// ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple (`techs` in fighters.json:
-// technique → the level it's learnt at, SURVIVAL_LEVELS; a recruit knows none, whoever's side they're on). Each
-// fighter has one that goes with their weapon (Elite for most, Veteran for leaders and the named companions, whose
-// last lesson is their own ability's, PERKS). Protect and Taunt go with no weapon: they're in the pool of physical
-// techniques a fighter draws from (BASICS, below); Ponn and the Red Tusk always have their own better Taunt.
-// Field battles only: they're about where people stand. The numbers come from team trials
-// (tools/qa/tech_trials.js, docs/companion-fighters-design.md): each alone is worth 48-58% against the same team
-// without it. Off balance (`open`: bash, pin, takedown) is what makes holding or pushing someone worth a blow.
+// ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple. Each weapon goes with two (`techs` in
+// fighters.json: [the direct one, the indirect one]): one is learnt at Elite (leaders and the named companions,
+// `techFrom` 1, at Veteran) and the other at Champion; a recruit knows none, whoever's side they're on. You choose
+// which comes first for those who stay with you (`tech` on their entry), foes learn either (techsFrom). The physical
+// techniques (BASICS, below) come on top. Field battles only: they're about where people stand. The numbers come from
+// team trials (tools/qa/tech_trials.js, docs/companion-fighters-design.md). Off balance (`open`: bash, pin, takedown)
+// is what makes holding or pushing someone worth a blow.
 //   An Attack with something else to it (`action.tech`):
 //   bash    knocked back a tile (slammed for `slam` if there's nowhere to go) and off balance
 //   cleave  the blow lands on another foe beside you too (`action.also`); with only one there it's a plain Attack
@@ -9156,7 +9155,12 @@ function guardianOf(w) {
 //   harry   a wizard's next spell goes off a ring weaker (payForAction)
 //   takedown is a Grapple that puts them down: held next round, as `pin`
 //   protect (`action.cover`) is a Guard, and the first blow aimed at a friend beside them lands on them, past it (coverOf)
-//   (`best`: what a Champion's does instead, read through techAt. Protect and Taunt aren't weapon ones: none)
+//   brace   Set Spear: stood still, the first foe to come up to them is hit ×`mult` before anyone's blow (actionPriority;
+//           `action.came`, movesDone); nobody comes, and it's a plain Attack on whoever is beside them already
+//   crush   Crushing Blow: a Guard only takes `past` off it, and doesn't answer
+//   twin    Twin Shot: an arrow at each of two foes in reach (`action.also`); only one there, a plain shot
+//   suppress Covering Shot: their shots and spells do `weak` till the end of next round
+//   breaker Spellbreaker: ×`hit` at anyone with magic on them (magicOn)
 //   taunt   (`action.taunt`, carried by a Guard's `act` but not a Guard) blades within `reach` do `weak` to anyone
 //           else, this round and next (tauntFoes). `tauntReach` / `tauntBlow` in fighters.json make it better:
 //           Ponn's carries further, the Red Tusk's comes with an Attack
@@ -9164,7 +9168,6 @@ const TECHS = {
   bash: {
     icon: '🛡',
     name: 'Shield Bash',
-    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.75,
     open: 1.5,
     slam: 4,
@@ -9173,14 +9176,12 @@ const TECHS = {
   cleave: {
     icon: '🪓',
     name: 'Cleave',
-    best: { mult: 1, text: 'both blows now land at full strength' },
     mult: 0.85,
     text: 'a slightly lighter blow on each of two foes beside you'
   },
   pin: {
     icon: '🏹',
     name: 'Pinning Shot',
-    best: { mult: 1, text: 'the shot now lands at full strength' },
     mult: 0.75,
     open: 1.5,
     text: 'three quarters of a shot that holds them where they stand next round, off balance: every blow at them does half as much again. Never two rounds running'
@@ -9188,7 +9189,6 @@ const TECHS = {
   rank: {
     icon: '🔱',
     name: 'Second Rank',
-    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     reach: 2,
     text: 'a slightly lighter blow at a foe two tiles away, past a friend’s shoulder. No counter reaches you'
@@ -9196,7 +9196,6 @@ const TECHS = {
   stagger: {
     icon: '🔨',
     name: 'Stagger',
-    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     weak: 0.25,
     text: 'a slightly lighter blow, and if it lands their next blow does only a quarter'
@@ -9204,7 +9203,6 @@ const TECHS = {
   retreat: {
     icon: '🗡',
     name: 'Fighting Retreat',
-    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     take: 0.5,
     text: 'a slightly lighter blow while giving ground: blows at you do half this round, and you end a step out of their reach'
@@ -9212,7 +9210,6 @@ const TECHS = {
   charge: {
     icon: '💥',
     name: 'Charge',
-    best: { open: 1, text: 'blows at you no longer do any more for it' },
     mult: 1.35,
     run: 2,
     open: 1.25,
@@ -9221,7 +9218,6 @@ const TECHS = {
   takedown: {
     icon: '🤼',
     name: 'Takedown',
-    best: { mult: 1.5, text: 'the Grapple now hurts half as much again' },
     mult: 1,
     open: 1.5,
     text: 'a Grapple that puts them down: next round they can’t move, and every blow at them does half as much again. Never two rounds running'
@@ -9229,7 +9225,6 @@ const TECHS = {
   aim: {
     icon: '🎯',
     name: 'Steady Aim',
-    best: { gap: 1 / 2, text: 'every other shot now finds the gap' },
     mult: 1,
     gap: 1 / 3,
     hit: 1.25,
@@ -9238,9 +9233,7 @@ const TECHS = {
   harry: {
     icon: '🪶',
     name: 'Harry',
-    best: { spells: 2, text: 'it now spoils their next two spells' },
     mult: 1,
-    spells: 1,
     text: 'a blow that puts a wizard off: their next spell goes off a ring weaker'
   },
   protect: {
@@ -9256,6 +9249,39 @@ const TECHS = {
     reach: 3,
     weak: 0.75,
     text: 'goad the blades within 3 tiles: this round and next, their blows at anyone but you do a quarter less. Archers and casters don’t rise to it'
+  },
+  brace: {
+    icon: '🔱',
+    name: 'Set Spear',
+    mult: 1.5,
+    text: 'stand still, point out: the first foe to come up to you is hit half as hard again, before any blow of theirs, and can’t counter. If nobody comes, strike whoever is beside you already'
+  },
+  crush: {
+    icon: '🔨',
+    name: 'Crushing Blow',
+    mult: 1,
+    past: 0.5,
+    text: 'a blow that a Guard only half stops, and can’t answer'
+  },
+  twin: {
+    icon: '🏹',
+    name: 'Twin Shot',
+    mult: 0.7,
+    text: 'an arrow at each of two foes in reach, a little lighter than one'
+  },
+  suppress: {
+    icon: '🎯',
+    name: 'Covering Shot',
+    mult: 0.75,
+    weak: 0.5,
+    text: 'three quarters of a shot that keeps their head down: till the end of next round their own shots and spells do half'
+  },
+  breaker: {
+    icon: '✴',
+    name: 'Spellbreaker',
+    mult: 1,
+    hit: 1.35,
+    text: 'a blow that hits a third harder if they have a ward or any other spell on them'
   }
 };
 // ── Physical techniques (the user's): what a trained fighter has a gift for besides their weapon. One at random at
@@ -9266,7 +9292,7 @@ const TECHS = {
 // (fighters.json: named characters, whose techniques are set, and the war-boar), nor anyone untrained (no `techs`).
 //   yours: only for those who stay with you, as it does nothing in a single fight
 //   once:  one use a rest (`spent`), so nobody has two of them
-// Protect and Taunt are in the pool too; what they do is in TECHS, as they're picks. The rest are always on.
+// They're always on.
 const isBow = d => d.trait === 'ranged';
 const hasSwing = d => !isBow(d);
 const BASICS = {
@@ -9350,9 +9376,7 @@ const BASICS = {
     fits: d => !!(d.phys && d.phys.unwieldy),
     text: 'only one swing in five goes wide, not one in three'
   },
-  first: { icon: '⚡', name: 'First Blood', atk: 3, text: 'their first hit of a fight does 3 more' },
-  protect: { fits: hasSwing },
-  taunt: { fits: hasSwing }
+  first: { icon: '⚡', name: 'First Blood', atk: 3, text: 'their first hit of a fight does 3 more' }
 };
 const BASIC_LEVELS = [1, 3];
 const basicInfo = id => (TECHS[id] ? TECHS[id] : BASICS[id]);
@@ -9370,16 +9394,32 @@ function basicsFor(key, yours) {
 }
 const basicsAt = (list, lv) => (list || []).filter((_, i) => lv >= BASIC_LEVELS[i]);
 // a fighter's numbers at a level with the techniques learnt by then: what the fight, the satchel and the camp read
-function trainedCfg(key, level, basics) {
+// (`first`, the weapon technique they learnt first: techsFrom)
+function trainedCfg(key, level, basics, first) {
   const cfg = fighterCfg(key, level || 0),
     has = basicsAt(basics, level || 0);
   cfg.basics = has;
   if (has.includes('tough')) cfg.hp = Math.round(cfg.hp * BASICS.tough.hp);
   if (has.includes('strong') || has.includes('keen')) cfg.phys.atk += BASICS.strong.atk;
   if (has.includes('swing')) cfg.phys.unwieldy = BASICS.swing.wide;
-  const picks = has.filter(id => TECHS[id]);
-  if (picks.length) cfg.techs = Object.assign({}, cfg.techs, Object.fromEntries(picks.map(id => [id, 0])));
+  if (cfg.techs) cfg.techs = techsFrom(key, first);
   return cfg;
+}
+// The weapon techniques, each with the level it's learnt at. `first`: the one learnt first; null, not chosen yet (yours:
+// both by Champion all the same); undefined, whichever (a foe's)
+const TECH_SECOND = 3;
+function techsFrom(key, first) {
+  const d = FIGHTER_DEFS[key] || {},
+    pair = d.techs || [],
+    from = d.techFrom || 2;
+  if (first === undefined || pair.length === 1) first = pair[Math.floor(_rng() * pair.length)];
+  return Object.fromEntries(pair.map(id => [id, id === first ? from : TECH_SECOND]));
+}
+// the two to choose from, when someone of yours is ready to learn their first; null when there's nothing to choose
+function techChoice(key, level, first) {
+  const d = FIGHTER_DEFS[key] || {},
+    pair = d.techs || [];
+  return pair.length > 1 && !first && level >= (d.techFrom || 2) && level < TECH_SECOND ? pair : null;
 }
 const knows = (w, id) => !!(gs[w] && (seatCfg(w).basics || []).includes(id));
 const belowHalf = w => gs[w].hp < gs[w].maxHp * BASICS.bloodup.at;
@@ -9396,15 +9436,9 @@ function secondWind(who) {
   elemHeal(who, Math.round(st.maxHp * E.heal), '💚');
   if (st.lowHp != null) st.lowHp += st.hp - was;
 }
-Object.assign(window, { basicsFor, basicsAt, trainedCfg, basicInfo });
+Object.assign(window, { basicsFor, basicsAt, trainedCfg, basicInfo, techChoice });
 const fighterLevel = w => (gs[w] && seatCfg(w).level) || 0;
 const techsAt = (techs, lv) => Object.keys(techs || {}).filter(t => TECHS[t] && lv >= techs[t]);
-// a technique as `w` knows it: a Champion's weapon technique is better (`best` on TECHS)
-const TECH_BEST = 3;
-function techAt(w, id) {
-  const T = TECHS[id];
-  return T && T.best && fighterLevel(w) >= TECH_BEST ? Object.assign({}, T, T.best) : T;
-}
 const techsOf = w => (gs[w] ? techsAt(seatCfg(w).techs, fighterLevel(w)) : []);
 // Rock Steady: nothing puts them on their back foot
 function standsFirm(tgt) {
@@ -9432,7 +9466,7 @@ function pinDown(who, tgt, down) {
   };
   if (addEffect(tgt, e, who)) {
     st.rootedBy = gs.round;
-    offBalance(who, tgt, techAt(who, down ? 'takedown' : 'pin').open);
+    offBalance(who, tgt, TECHS[down ? 'takedown' : 'pin'].open);
   }
 }
 // the marks a technique leaves; each lasts to the end of next round
@@ -9447,6 +9481,8 @@ function offBalance(who, tgt, open) {
 }
 // what's left of a blow by someone staggered (it's used up)
 const staggered = who => (takeEffect(gs[who], 'stagger') ? TECHS.stagger.weak : 1);
+// a ward or a spell of any kind on them (Spellbreaker)
+const magicOn = w => !!gs[w] && (hasWard(gs[w]) || buffsOf(gs[w]).length > 0);
 const seatGap = (a, b) => (fieldHooks && fieldHooks.gap ? fieldHooks.gap(a, b) : 1);
 // the friend protecting `w` from this blow, or null
 function coverOf(w) {
@@ -9569,27 +9605,31 @@ const perkOf = w => (gs[w] && seatCfg(w).perk) || null;
 const perkAt = (w, k) => PERKS[perkOf(w)][k][Math.min(3, fighterLevel(w))];
 // what a fighter can do at each level, in words, for the satchel and for a level just reached: [level, name, text]
 // (`basics`, their physical techniques; the one still to come at level `lv` stays a surprise)
-function fighterGrowth(key, basics, lv) {
+function fighterGrowth(key, basics, lv, first) {
   const d = FIGHTER_DEFS[key] || {},
-    techs = d.techs || {},
+    techs = d.techs ? techsFrom(key, first || null) : {},
+    choose = techChoice(key, TECH_SECOND - 1, first),
     P = PERKS[d.perk],
     out = [];
   if (P) P.grows.forEach((t, lv) => t && out.push([lv, P.name, t])); // null: they learn a technique then
-  Object.keys(techs).forEach(t => {
-    const x = TECHS[t].text;
-    const own =
-      t !== 'taunt'
-        ? ''
-        : d.tauntBlow
-          ? ' Theirs comes with an Attack.'
-          : d.tauntReach
-            ? ' Theirs carries ' + d.tauntReach + ' tiles.'
-            : '';
-    out.push([techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
-    const b = TECHS[t].best;
-    if (b)
-      out.push([TECH_BEST, TECHS[t].name + ', mastered', b.text[0].toUpperCase() + b.text.slice(1) + '.']);
-  });
+  // not chosen yet: the choice, and at Champion they have both anyway
+  if (choose && (lv || 0) < TECH_SECOND) {
+    const [a, b] = choose.map(t => TECHS[t].name);
+    out.push([d.techFrom || 2, 'A weapon technique', `You choose: ${a} or ${b}.`]);
+    out.push([TECH_SECOND, 'The other one', `Whichever of ${a} and ${b} they didn’t learn first.`]);
+  } else
+    Object.keys(techs).forEach(t => {
+      const x = TECHS[t].text;
+      const own =
+        t !== 'taunt'
+          ? ''
+          : d.tauntBlow
+            ? ' Theirs comes with an Attack.'
+            : d.tauntReach
+              ? ' Theirs carries ' + d.tauntReach + ' tiles.'
+              : '';
+      out.push([techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
+    });
   (basics || []).forEach((id, i) => {
     const at = BASIC_LEVELS[i],
       x = basicInfo(id).text;
@@ -10175,6 +10215,7 @@ function canMeditate(who) {
   return st.meditatedRound !== gs.round - 1 && st.mana < MAX_MANA && !hasFreeSpell(who);
 }
 function actionPriority(action) {
+  if (action.tech === 'brace') return ELEM_CATS.damage.stage - 0.5; // Set Spear: before anyone else's blow
   return action.cat === 'phase' ? 0 : ELEM_CATS[action.cat] ? ELEM_CATS[action.cat].stage : 4;
 }
 function describeElemAction(action, who) {
@@ -10859,7 +10900,6 @@ function payForAction(who, action) {
     const harried = action.tier && !action.skin && !isSeal(action) && takeEffect(st, 'harry');
     if (harried) {
       if (action.tier > 1) action.tier--;
-      if (harried.spells > 1) st.effects.push(Object.assign(harried, { spells: harried.spells - 1 }));
       addFloat(seatX(who), bH * 0.24, '🪶 Harried', '#c9b8e8', 13);
     }
   }
@@ -11220,7 +11260,7 @@ function executeAction(who, action, cb) {
       return;
     } // Vanish: nothing to hold
     const full = isGuarding(tgt) || fullGrip(who),
-      hard = action.tech === 'takedown' ? techAt(who, 'takedown').mult : 1,
+      hard = action.tech === 'takedown' ? TECHS.takedown.mult : 1,
       dmg = Math.max(
         1,
         Math.round(
@@ -11251,8 +11291,13 @@ function executeAction(who, action, cb) {
     power += BASICS.bloodup.atk;
     addFloat(seatX(who), bH * 0.42, BASICS.bloodup.icon + ' Blood up', '#ff9a8a', 12);
   }
-  const tech = techAt(who, action.tech);
+  const tech = TECHS[action.tech];
   if (tech) power = Math.max(1, Math.round(power * tech.mult));
+  if (action.tech === 'breaker' && magicOn(tgt)) {
+    power = Math.round(power * tech.hit);
+    addFloat(seatX(tgt), bH * 0.42, '✴ Spellbreaker', '#bfe6ff', 12);
+  }
+  if (action.tech === 'brace') addFloat(seatX(tgt), bH * 0.42, '🔱 Onto the point', '#ffd75a', 13);
   const weak = staggered(who);
   if (weak < 1) {
     power = Math.max(1, Math.round(power * weak));
@@ -11279,7 +11324,7 @@ function executeAction(who, action, cb) {
   }
   if (traitOf(who) === 'ranged') {
     // An archer's shot: an arrow flies (it slips past a Guard, in strikeResolve)
-    // (a second one, at another foe, for an Overwatch that stops two)
+    // (a second one, at another foe, for a Twin Shot or an Overwatch that stops two)
     const loose = tgt => {
       anim(who, 'cast', 500);
       spawnProj(
@@ -11317,12 +11362,19 @@ function executeAction(who, action, cb) {
           }
           if (hit) silenceStaffHit(who, hit);
           if (hit && action.tech === 'pin') pinDown(who, hit);
+          if (hit && action.tech === 'suppress')
+            techMark(who, hit, {
+              id: 'suppressed',
+              type: 'suppressed',
+              name: 'Head down',
+              icon: '🎯'
+            });
         },
         { arc: 0.06 }
       );
     };
     loose(tgt);
-    const second = action.over && action.also;
+    const second = (action.over || action.tech === 'twin') && action.also;
     if (second) combatTimeout(() => gs[second] && !gs[second].out && loose(second), 450);
     combatTimeout(cb, second ? 1550 : 1100);
     return;
@@ -11337,7 +11389,9 @@ function executeAction(who, action, cb) {
       tier: 2,
       power,
       dmgKind: 'physical',
-      melee: action.tech !== 'rank', // from the second rank no counter reaches back
+      // from the second rank, or off a set spear, no counter reaches back
+      melee: action.tech !== 'rank' && action.tech !== 'brace',
+      crush: action.tech === 'crush',
       hafted: true,
       name: tech ? tech.name : 'Attack',
       noRiders: true,
@@ -11358,8 +11412,6 @@ function executeAction(who, action, cb) {
       techMark(who, hit, {
         id: 'harry',
         type: 'harry',
-        spells: tech.spells, // how many it spoils
-        rounds: tech.spells + 1,
         name: 'Harried',
         icon: '🪶'
       });
@@ -12646,11 +12698,21 @@ function strikeResolve(who, tgt, o, b, moved) {
   // A Guard this round turns aside a physical strike (and counters an Attack, in strikeMiss); an archer's
   // shot (o.ranged) slips past it
   // (a blow they've stepped into for a friend gets past their own guard: Protect)
-  if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged && moved !== 'cover')
-    return { tgt, miss: 'guard' };
+  // (a Crushing Blow goes half through it)
+  const crushed = g => {
+    dmg *= TECHS.crush.past;
+    if (!simMode) addFloat(seatX(g), bH * 0.42, '🔨 Through the guard', '#ffd75a', 13);
+  };
+  if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged && moved !== 'cover') {
+    if (!o.crush) return { tgt, miss: 'guard' };
+    crushed(tgt);
+  }
   // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
   const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
-  if (sb) return { tgt, miss: 'guard', by: sb };
+  if (sb) {
+    if (!o.crush) return { tgt, miss: 'guard', by: sb };
+    crushed(tgt);
+  }
   // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
   if ((o.melee || o.hafted) && swingsWide(who)) return { tgt, miss: 'wide' };
   // Hold the Line (Kazt): a friend beside him takes less of a blow, and of a spell once he's Elite
@@ -12668,11 +12730,16 @@ function strikeResolve(who, tgt, o, b, moved) {
       if (!simMode) addFloat(seatX(who), bH * 0.36, '📢 Distracted', '#ffb070', 12);
     }
     // Charge: whoever has run at a foe this round is wide open; a Fighting Retreat gives ground
-    if (ts.chargeRound === gs.round) dmg *= techAt(tgt, 'charge').open;
-    if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= techAt(tgt, 'retreat').take;
+    if (ts.chargeRound === gs.round) dmg *= TECHS.charge.open;
+    if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= TECHS.retreat.take;
     // Off balance: bashed, pinned or taken down, by anyone
     const off = effectsOf(ts, 'offbalance')[0];
     if (off) dmg *= off.open;
+  }
+  // Covering Shot: someone keeping their head down shoots and casts at half
+  if (tgt !== who && (strikeKind(o) !== 'physical' || o.ranged) && effectsOf(gs[who], 'suppressed').length) {
+    dmg *= TECHS.suppress.weak;
+    if (!simMode) addFloat(seatX(who), bH * 0.36, '🎯 Head down', '#c8c0b0', 12);
   }
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
