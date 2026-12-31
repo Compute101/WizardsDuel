@@ -705,7 +705,7 @@
     MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
   // fight, they're `wounded`: once whatever the fight led to has played out they leave you for home and recover
-  // there for days, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
+  // there for days or weeks, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
   // to bring them along or swap them for someone in your party. Everyone else who joins you (gleaners, the lent
   // badger) is a hireling and can die, as before.
   const HOMES = {
@@ -735,31 +735,26 @@
   // how bad it is is rolled as they leave (`w` its odds, `days` from and to). `after` is the seconds of quiet map
   // before they go, so a story scene that follows the fight still has them in it
   const INJURIES = {
-    light: { name: dlg('injury.light'), w: 45, days: [1, 2] },
-    bad: { name: dlg('injury.bad'), w: 35, days: [3, 5] },
-    grave: { name: dlg('injury.grave'), w: 20, days: [7, 10] }
+    light: { name: dlg('injury.light'), w: 45, days: [4, 8] },
+    bad: { name: dlg('injury.bad'), w: 35, days: [10, 18] },
+    grave: { name: dlg('injury.grave'), w: 20, days: [21, 30] }
   };
   const RECOVER = {
     after: 2,
     // healing given to someone recovering: days sooner a bottle. All of it together can halve the time, no more
     potions: {
       potionLesser: 1,
-      potion: 1,
-      potionGreater: 2,
-      remedyLesser: 1,
-      remedy: 2,
-      remedyGreater: 4
+      potion: 2,
+      potionGreater: 4,
+      remedyLesser: 3,
+      remedy: 5,
+      remedyGreater: 8
     },
     least: 0.5
   };
-  // only one of them is ever laid up for long: Albra has four companions, and weeks without them left nobody to
-  // bring (the user's). While one has a bad or grave injury, everyone else's are light
-  function rollInjury(al) {
-    const laidUp = waiting.some(
-      a => a !== al && a.study && a.study.heal && a.study.hurt !== 'light' && !studyDone(a)
-    );
+  function rollInjury() {
     let x = Math.random() * Object.values(INJURIES).reduce((t, i) => t + i.w, 0);
-    const k = (!laidUp && Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0)) || 'light',
+    const k = Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0) || 'light',
       [a, b] = INJURIES[k].days,
       days = a + Math.floor(Math.random() * (b - a + 1));
     return { heal: true, hurt: k, from: gameMin(), real: Date.now(), realMs: 0, days, full: days };
@@ -929,7 +924,7 @@
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
     if (al.wounded) {
-      al.study = rollInjury(al);
+      al.study = rollInjury();
       const injury = INJURIES[al.study.hurt].name,
         days = inDays(al.study.days);
       toast(
@@ -986,6 +981,63 @@
     });
   }
   const waitingOf = n => waiting.find(a => a.key === n.comp);
+  // ── hired help: sellswords at the inns (js/explore_hire.js) ──
+  const Hire = window.ExploreHire || null;
+  const hireApi = {
+    map: () => MAP,
+    gameMin: () => gameMin(),
+    purse: () => purse,
+    addMoney: n => folkApi.addMoney(n),
+    state: () => folkApi.quest('hire'),
+    allies: () => allies,
+    ready: () => !isKid() && !(wizKeys[wizIdx] === 'hero' && magic && !magic.grad),
+    topLevel: () => Math.max(0, ...allies.concat(waiting).map(a => (isCompanion(a) && a.level) || 0)),
+    levelName: lv => levelName(lv),
+    full: () => allies.length >= MAX_ALLIES,
+    join: a => {
+      allies.push(a);
+      renderSpill();
+      save();
+    },
+    drop: al => {
+      allies = allies.filter(x => x !== al);
+      unbelt(al);
+      renderSpill();
+      save();
+    },
+    say: (title, text, ch, k) => {
+      sayFace = 'portraits/small/' + k + '.jpg';
+      target = null;
+      showDialog(title, text, ch);
+    },
+    toast: s => toast(s)
+  };
+  // the ones drinking here, on a free patch of the taproom's floor
+  function placeHires() {
+    if (!Hire) return;
+    const taken = new Set();
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    Hire.forHire(hireApi).forEach((h, i) => {
+      const f = freeTile(Math.floor(COLS / 2) + [-3, 3, 0][i % 3], Math.floor(ROWS / 2) + 1, taken),
+        c = fighters[h.key];
+      npcs.push({
+        role: 'hire',
+        hire: h,
+        src: c.sprite,
+        scale: c.spriteHeight || 1,
+        flip: i % 2 === 1,
+        x: (f.tx + 0.5) * T,
+        y: (f.ty + 0.7) * T
+      });
+    });
+  }
+  let hireT = 0;
+  function updateHires(dt) {
+    if (!Hire || !allies.some(a => a.hire) || away || !folkApi.calm()) return void (hireT = 0);
+    if ((hireT += dt) < RECOVER.after) return;
+    hireT = 0;
+    Hire.tick(hireApi);
+  }
   // talking to a companion who's waiting for you: bring them along, swap them for someone, or leave them be
   function talkWaiting(n) {
     const al = waitingOf(n);
@@ -2089,6 +2141,10 @@
       return;
     }
     const p = party.find(x => x.al === al);
+    if (al.hire && Hire) {
+      Hire.allyTalk(al, hireApi);
+      return;
+    }
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
     // ready for a lesson: they say so first, and can go off to learn (lessonChoices)
     if (readyToLearn(al) && !al.wounded && Party.ready)
@@ -2325,6 +2381,7 @@
       npcs.push(...DelveCrew.place(data, crewApi)); // the hold that was: its dwarves at work or abed
     }
     placeWaiting(); // companions waiting at their home stand there in person
+    placeHires(); // and sellswords drink at the inns
     checkStudies(); // a lesson that finished while you were away
     applyRoomState();
     spawnEchoes();
@@ -6752,6 +6809,7 @@
   const NPC_FACE = { wenna: 'echo_fire_weak', lamplighter: 'echo_air_weak' }; // ditto
   function npcFace(n) {
     if (n.comp) return waitingOf(n) ? allyFace(waitingOf(n)) : faceSrc(n.comp);
+    if (n.hire) return 'portraits/small/' + n.hire.key + '.jpg';
     if (fatBulldog(n)) return FAT_BULLDOG.face;
     if (Folk && Folk.knows(n.role)) return Folk.face(n, folkApi);
     const k = n.role === 'wounded' ? (MAP.ev || {}).key : NPC_FACE[n.role];
@@ -6760,6 +6818,7 @@
   function npcTitle(n) {
     const ev = MAP.ev || {};
     if (n.comp) return (waitingOf(n) || {}).name || 'Someone';
+    if (n.hire) return n.hire.name;
     if (Folk && Folk.knows(n.role)) return Folk.title(n, folkApi);
     if (n.dw && window.DelveCrew) return DelveCrew.title(n);
     return n.role === 'wounded'
@@ -6785,6 +6844,10 @@
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: dlg('talkTo.bye') }
       ]);
+      return;
+    }
+    if (n.hire) {
+      Hire.talk(n, hireApi);
       return;
     }
     if (n.comp) {
@@ -7470,6 +7533,8 @@
       mx = allyMax(al);
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      if (al.hire && Hire)
+        chips += `<span class="iv-chip${al.hire.late ? ' warn' : ''}">${esc(Hire.note(al, hireApi))}</span>`;
       if (al.wounded) chips += `<span class="iv-chip warn">Struck down: going home to recover</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
       const suit = suitOf(al);
@@ -7732,7 +7797,7 @@
           else {
             allies.splice(i, 1);
             unbelt(al);
-            toast(al.name + ' heads back to the gate.');
+            toast(al.name + (al.hire ? ' goes looking for other work.' : ' heads back to the gate.'));
           }
           renderSpill();
           save();
@@ -8244,6 +8309,7 @@
     return Math.random() < 0.6 ? 'gleaners' : 'corvanthe'; // the outer sectors
   }
   const TIPS = [
+    'Sellswords drink at every inn. A week’s wages buys a week’s steel.',
     'Damage beats Protection, Protection beats Dispel, Dispel beats Damage. Pick in secret, then both spells play out together.',
     'Each spell has its own glyphs. Watch the white glyphs rise, then tap them back in order before the timer runs out.',
     'The ring you cast from sets the strength: the inner ring is two glyphs, the outer ring four.',
@@ -8560,13 +8626,6 @@
       addItem('bladeVenom', 1);
     }
     waiting = s.waiting || [];
-    // injuries from when they could take a month come down to today's longest
-    waiting.forEach(a => {
-      const S = a.study;
-      if (!S || !S.heal || !(S.full > INJURIES.grave.days[1])) return;
-      S.full = INJURIES.grave.days[1];
-      S.days = Math.min(S.days, S.full);
-    });
     // before recovering at home existed, someone sent home Wounded was mended by your next sleep
     waiting.forEach(a => {
       if (a.wounded && !a.study) delete a.wounded;
@@ -11121,6 +11180,7 @@
       return;
     }
     updateFallen(dt);
+    updateHires(dt);
     let dx = 0,
       dy = 0;
     if (keys.has('arrowleft') || keys.has('a')) dx--;

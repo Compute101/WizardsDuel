@@ -25,6 +25,7 @@ words here is a change to the game: no code to touch.
 | [anvilmoot.md](anvilmoot.md) | Anvilmoot: the Thane, the Badgermaster and the King Badgers | `js/explore_badgers.js` |
 | [anvilmoot-houses.md](anvilmoot-houses.md) | Who lives behind Anvilmoot’s doors, their six stories, and the lead soldiers | `js/anvilmoot_houses.js`, `js/lead_soldiers.js` |
 | [gilden-houses.md](gilden-houses.md) | Who lives behind Gilden’s doors, their stories, and the blind auction | `js/gilden_houses.js`, `js/blind_auction.js` |
+| [hire.md](hire.md) | The sellswords for hire at the inns | `js/explore_hire.js` |
 | [wrenford-houses.md](wrenford-houses.md) | Behind Wrenford's doors: the digs and the goose, the buns, the pub's two dons, the bells, the Proctors' clerk | `js/wrenford_houses.js` |
 | [hollowmere-houses.md](hollowmere-houses.md) | Hollowmere's west bank: the four dead gleaners and their wives, the Book, the song duel, the bed by the wall, the sheet, the charms | `js/hollowmere_houses.js` |
 | [freeports.md](freeports.md) | The Counting House, the Free Ports' trading game: Dorrit's notes, the ships' logs, gulls with a question, mothers' letters, the bell, the end of a season | `js/ship_log.js`, `js/counting_house.js` |

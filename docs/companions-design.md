@@ -243,22 +243,40 @@ down keeps theirs.
 injuries. Like training but without levelling."
 
 - A companion struck down (won or lost) leaves for home and is away for as long as the injury takes, **in game time
-  only** (the user: no real-time wait). Rolled as they leave (`INJURIES`, `rollInjury`): light 1–2 days (45%), bad
-  3–5 (35%), grave 7–10 (20%). Up to a month was tried first; the user: "if you are down for weeks there aren't
-  enough companions" (Albra has four).
-- **Only one is ever laid up for long:** while someone has a bad or grave injury, everyone else's are light, so even
-  if the whole party goes down all but one are back within two days.
+  only** (the user: harsher than the first version's 3 days, a bad injury up to a month, but no real-time wait).
+  Rolled as they leave (`INJURIES`, `rollInjury`): light 4–8 days (45%), bad 10–18 (35%), grave 21–30 (20%); about
+  12 days on average.
 - **Potions speed it up** (`treat`): offered as each one leaves, and at their bedside. Days sooner a bottle
-  (`RECOVER.potions`): Lesser draught 1, draught 1, Greater draught 2, Lesser remedy 1, Remedy 2, Greater remedy 4.
-  Together they can halve the time, no more (`RECOVER.least`).
+  (`RECOVER.potions`): Lesser draught 1, draught 2, Greater draught 4, Lesser remedy 3, Remedy 5, Greater remedy 8.
+  Together they can halve the time, no more (`RECOVER.least`), so a month is never less than 15 days.
 - They go once the map has been quiet for 2 seconds (`updateFallen`), so a story scene that follows the fight (Kael
   beaten, Ysbail fallen) still has them in it; until then they're `wounded` and sit any further fight out. Leaving
   is `sendHome`: to this home if you're at one of theirs, else their own; their belt goes to the backpack.
 - Recovering is a `study` with `heal` on their entry, so the satchel's countdown, the save and the "go and fetch
   them" toast are the lessons'. Talk to them in bed for a line (`wounded` in `dialogue/party.md`); once mended they
   come along again at full HP, their guards too. No XP, no lesson.
-- Each return to the Front Lines' camp counts as three days (`CAMP_DAYS`: the clock hardly moves there), a new act as a season. A practice bout never sends anyone home.
+- Each return to the Front Lines' camp counts as a week (`CAMP_DAYS`: the clock hardly moves there, and a month
+  would otherwise outlast an act), a new act as a season. A practice bout never sends anyone home.
 - Test: `node tools/qa/recover.js`.
+
+### Hired help: sellswords at the inns (31 December 2026)
+
+The user, on injuries of up to a month: "if you are down for weeks there aren't enough companions … we need more
+companions or hired help". The injuries stay as harsh; there are people to hire instead. `js/explore_hire.js`
+(`ExploreHire`, numbers in `HIRE` / `KINDS` / `INNS` at the top; words in `dialogue/hire.md`; state `quests.hire`).
+
+- **Where:** in the taproom of every inn, once you've graduated: three each at the Wren's Nest, the Drowned Crow and
+  the Salt Purse, two each at the Gleaners' Rest and the four wayside inns. A new lot every 4 game days, worked out
+  from the place and the date, so it's the same however often you walk in, and there are always more.
+- **Who:** bowman (8 shillings a week), swordsman 10, Varg 10, halberdier 12, wandering Talon 12, hammer of the
+  holds 16, knight 25. Half are recruits; the rest Veterans (×1.4) or Elites (×2), no better than the best level among
+  your companions. Four voices (gruff, cheery, sharp, green).
+- **The bargain:** a week in advance. When it's up they ask, once the map is quiet; unpaid, they wait a day and go.
+  Talk to them to pay early or part. The satchel says how long they're paid for.
+- They're hirelings: played by the AI, never level, and **die for good**. They count toward the party of six and the
+  foes' numbers like anyone else.
+- Not for little explorers. Test: `node tools/qa/hire.js [inns|deal]`.
+- More named companions are still to come: the ones planned are an air mage (Fly) and Ponder (Unlock).
 
 ## As built (step 2, December 2026)
 

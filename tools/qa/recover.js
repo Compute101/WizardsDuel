@@ -1,7 +1,7 @@
 // Companions struck down in a fight: they leave for home to recover, and can be fetched when they're mended.
 //   node tools/qa/recover.js
 // A real fight in Cindergate that Sylvara and Durin go down in, the scene after it, then the satchel, a reload, talking to one in
-// bed, potions given, days going by, and bringing them along again.
+// bed, potions given, weeks going by, and bringing them along again.
 const { launch, boot, OUT } = require('./serve');
 (async () => {
   const { b, page, errs, missing } = await launch({ viewport: { width: 1100, height: 760 } });
@@ -73,11 +73,7 @@ const { launch, boot, OUT } = require('./serve');
   await wait(3500);
   const fell = await who();
   check(fell.down.length === 2, 'struck down, and still there for the scene: ' + JSON.stringify(fell));
-  await page.evaluate(() => {
-    window._rnd = Math.random;
-    Math.random = () => 0.99; // the worst luck: a grave injury each, if both could have one
-    document.querySelector('#explore-screen .ex-say button').click();
-  });
+  await page.evaluate(() => document.querySelector('#explore-screen .ex-say button').click());
   // each is offered what's in the pack as they go
   await page.waitForFunction(
     () => {
@@ -96,11 +92,6 @@ const { launch, boot, OUT } = require('./serve');
     { timeout: 15000, polling: 200 }
   );
   check(true, 'both were offered something from the pack');
-  const hurts = await page.evaluate(() => {
-    Math.random = window._rnd;
-    return Explore._waiting().map(a => a.study.hurt + a.study.full);
-  });
-  check(hurts.join() === 'grave10,light2', 'only one is laid up for long: ' + hurts);
   const gone = await who();
   console.log('gone home', JSON.stringify(gone));
   check(!gone.with_.length && gone.home.length === 2, 'the struck down have left the party');
@@ -155,7 +146,7 @@ const { launch, boot, OUT } = require('./serve');
       )
     );
   const x0 = await xp();
-  // a grave injury, ten days: potions bring it down to half and no further, and are only used up while they help
+  // a grave injury, a month: potions bring it down to half and no further, and are only used up while they help
   const drink = await page.evaluate(() => {
     const S = Explore._waiting().find(a => a.key === 'sylvara').study,
       box = document.querySelector('#explore-screen .ex-say'),
@@ -165,7 +156,7 @@ const { launch, boot, OUT } = require('./serve');
         return !!x;
       },
       out = [];
-    Object.assign(S, { hurt: 'grave', days: 10, full: 10 });
+    Object.assign(S, { hurt: 'grave', days: 30, full: 30 });
     Explore._talkWaiting('sylvara');
     tap('Give them something');
     while (tap('Healing draught') && out.length < 20) out.push(S.days);
@@ -173,12 +164,15 @@ const { launch, boot, OUT } = require('./serve');
     return { out, text: box.innerText };
   });
   console.log(JSON.stringify(drink));
-  check(drink.out.join() === '9,8,7,6,5', 'potions halve it, no more');
-  check(!/Give them something/.test(drink.text) && /in 5 days/.test(drink.text), 'and then she’s had enough');
+  check(drink.out.join() === '28,26,24,22,20,18,16,15', 'potions halve a month, no more');
+  check(
+    !/Give them something/.test(drink.text) && /in 15 days/.test(drink.text),
+    'and then she’s had enough'
+  );
   await page.screenshot({ path: OUT + '/recover_treated.png' });
-  await page.evaluate(() => Explore._pass(4 * 1440));
+  await page.evaluate(() => Explore._pass(14 * 1440));
   await page.evaluate(() => Explore._talkWaiting('sylvara'));
-  check(/in 1 day\b/.test(await say()), 'four days on, a day to go');
+  check(/in 1 day\b/.test(await say()), 'a fortnight on, a day to go');
   await page.evaluate(() => Explore._pass(1440));
   await page.evaluate(() => Explore._talkWaiting('sylvara'));
   await wait(300);
@@ -195,14 +189,14 @@ const { launch, boot, OUT } = require('./serve');
     'whole again, in the party: ' + JSON.stringify(back)
   );
 
-  // time in the Front Lines' camp counts
+  // a week in the Front Lines' camp counts
   const left = await page.evaluate(() => {
     const d = Explore._waiting().find(a => a.key === 'durin'),
       f = d.study.from;
-    Explore._api().mendParty(3);
+    Explore._api().mendParty(7);
     return f - d.study.from;
   });
-  check(left === 3 * 1440, 'time in camp counts');
+  check(left === 7 * 1440, 'a week in camp counts');
   check(!errs.length && !missing.size, 'no errors ' + JSON.stringify(errs.slice(0, 3)) + [...missing]);
   await b.close();
   process.exit(bad ? 1 : 0);
