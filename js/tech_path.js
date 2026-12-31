@@ -9,7 +9,7 @@ const TechPath = (() => {
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const RANKS = ['Recruit', 'Veteran', 'Elite', 'Champion'];
   const ico = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-${id}"/></svg>`;
-  // o = {key, level, basics, tech (the weapon technique chosen first), fixed (a hired hand: never rises)}
+  // o = {key, level, basics, known (a named companion's: no surprise), tech (the weapon technique chosen first), fixed (a hired hand: never rises)}
   // → [{at, id, icon, name, kind, text, state: 'have' | 'choose' | 'later'}], in the order they're learnt
   function nodes(o) {
     const d = FIGHTER_DEFS[o.key] || {},
@@ -63,7 +63,7 @@ const TechPath = (() => {
     (o.basics || []).forEach((id, i) => {
       const at = BASIC_LEVELS[i],
         b = basicInfo(id);
-      if (lv >= at) add(at, id, 'tech_' + id, b.name, 'Physical technique', cap(b.text) + '.');
+      if (lv >= at || o.known) add(at, id, 'tech_' + id, b.name, 'Physical technique', cap(b.text) + '.');
       else
         add(
           at,

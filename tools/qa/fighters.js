@@ -644,7 +644,28 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     await wait(400);
     errs.length = n;
     // the choice, on a companion's page in the satchel
+    // a named companion's physical techniques are set and shown from the start, and Veteran brings no choice yet
     await join('kazt', { level: 1, wins: 4 });
+    await page.keyboard.press('i');
+    await wait(500);
+    await page.evaluate(() => document.querySelector('#explore-screen [data-tab="tech"]')?.click());
+    await wait(300);
+    const vet = await page.$$eval('.tp-n', x =>
+      x.map(b => b.className.match(/tp-(have|later|choose)/)[1] + ' ' + b.textContent.trim())
+    );
+    check(
+      vet.includes('have Rock Steady') &&
+        vet.includes('later Riposte') &&
+        !vet.some(t => /^choose|gift/.test(t)),
+      'Kazt at Veteran: ' + vet.join(', ')
+    );
+    await shot('veteran');
+    // the satchel opens on the tab you left it on
+    await page.evaluate(() => document.querySelector('#explore-screen [data-tab="party"]')?.click());
+    await page.keyboard.press('Escape');
+    await wait(300);
+    await drop();
+    await join('kazt', { level: 2, wins: 8 });
     await page.evaluate(() =>
       document.querySelector('#explore-screen #ex-bag, #explore-screen [title^="Satchel"]')?.click()
     );

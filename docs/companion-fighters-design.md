@@ -23,13 +23,18 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 
 | | Recruit | Veteran | Elite | Champion |
 |---|---|---|---|---|
-| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | Shield Bash or Taunt | Foes beside him can't step away | Blows at them ×0.5, spells ×0.75 |
-| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | Cleave or Taunt | Her Grapple lands in full (`traitAt`) | Takes every blow, and once a round strikes back at a blade for half her Attack |
-| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | Twin Shot or Pinning Shot | That arrow ×1.25 | Stops two foes |
+| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | **Rock Steady** | Foes beside him can't step away; Shield Bash or Taunt | Blows at them ×0.5, spells ×0.75; the other one; **Riposte** |
+| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | **Blood Up** | Her Grapple lands in full (`traitAt`); Cleave or Taunt | Takes every blow, and once a round strikes back at a blade for half her Attack; the other one; **Grit** |
+| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | **Keen Eye** | That arrow ×1.25; Twin Shot or Pinning Shot | Stops two foes; the other one; **Strong Soul** |
 | **Your badger: Favourite element** | Its favourite cast within 4 tiles: blows ×1.25; the opposite ×0.5 | Its Grapple lands in full | ×1.5, and mends 4 HP | Burrow |
 
-- **Their first weapon technique comes at Veteran** (3 fights won; you choose which), a level before an ordinary soldier's, and the
-  other at Champion (15) with the best of their own ability.
+- **They climb the same path as any trained fighter** (the user's rule): a physical technique at Veteran (3 fights won), the weapon
+  technique you choose at Elite (8), the other one and a second physical one at Champion (15), with their own ability growing
+  alongside at Elite and Champion.
+- **Their physical techniques are set, not random** (the user's rule; `GIFTS` in `js/explore.js`), so the path shows them from the
+  start. The Red Tusk's are First Blood and Headstrong, the hold-warden's Resolute and Endurance, Corra's Iron Stomach and
+  Resolute. Your sergeant was an ordinary conscript, so keeps what they rolled. The badger has no weapon, and its own ability
+  already gains something at every level, so it has neither kind.
 - **Overwatch was redone**: it used to lose the shot if nobody came, so it was worse than simply shooting. Now the arrow is
   never lost: nobody comes, and it goes where he aimed it. What it costs him is his move, and the choice of target.
 - **Burrow**: under everyone to come up biting beside a foe within 6 tiles, wherever they've moved to; not across water,
@@ -44,7 +49,7 @@ side). The player sees them called **Techniques**. How an ordinary fighter comes
 | Level | What they learn |
 |---|---|
 | Recruit | nothing |
-| Veteran | one **physical technique**, at random (below); leaders and Talons one of their weapon's two as well |
+| Veteran | one **physical technique**, at random (below); foes' leaders and Talons one of their weapon's two as well |
 | Elite | one of the two **weapon techniques** that go with their weapon |
 | Champion | the other weapon technique, and a second physical one, at random |
 
@@ -105,7 +110,7 @@ what they know; ⓘ says what each does. `trainedCfg` is a fighter's numbers wit
 
 "Once a rest" (`spent`): any sleep or a healer brings it back; a foe has it once a fight. Nobody has both Grit and Endurance.
 Endurance is the exception to "healing in a fight is temporary" (`secondWind`). Named fighters (`"pool": false`: Kazt, Ponn,
-Iestyn, the Red Tusk, the Prefect) keep their set techniques, and beasts have none. Moving and dodging are being kept for the
+Iestyn, the Red Tusk, the Prefect) roll none; named companions' are set (`GIFTS`, above), and beasts have none. Moving and dodging are being kept for the
 rogues.
 
 ### Weapon techniques

@@ -1064,8 +1064,18 @@
   const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
   // a fighter's physical techniques (BASICS in js/game.js): rolled the first time they're asked for, theirs for good
+  // a named companion's are set, not rolled (the user's rule: GIFTS)
+  const GIFTS = {
+    kazt: ['steady', 'riposte'], // nobody shifts him; and he Guards for a living
+    ponn: ['bloodup', 'grit'], // she takes your blows, and gets worse to be near the more she takes
+    iestyn: ['keen', 'soul'],
+    red_tusk: ['first', 'headstrong'],
+    fl_warden: ['resolute', 'endurance'],
+    fl_corra: ['stomach', 'resolute']
+  };
   const basicsOf = al => {
     if (al.wizard || typeof basicsFor !== 'function') return [];
+    if (GIFTS[al.key]) return GIFTS[al.key];
     return al.basics || (al.basics = basicsFor(bodyKey(al), true));
   };
   const basicsAtNow = al => (al.wizard ? [] : basicsAt(basicsOf(al), al.level || 0));
@@ -7401,6 +7411,7 @@
     key: bodyKey(al),
     level: al.level || 0,
     basics: basicsOf(al),
+    known: !!GIFTS[al.key], // set ones are no surprise
     tech: al.tech || null,
     fixed: !isCompanion(al), // a hired hand never rises
     need: isCompanion(al) ? COMPANION_WINS.map(n => (n ? n + ' fights won' : '')) : []

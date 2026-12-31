@@ -9136,7 +9136,7 @@ function guardianOf(w) {
   return g;
 }
 // ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple. Each weapon goes with two (`techs` in
-// fighters.json: [the direct one, the indirect one]): one is learnt at Elite (leaders and the named companions,
+// fighters.json: [the direct one, the indirect one]): one is learnt at Elite (foes' leaders and Talons,
 // `techFrom` 1, at Veteran) and the other at Champion; a recruit knows none, whoever's side they're on. You choose
 // which comes first for those who stay with you (`tech` on their entry), foes learn either (techsFrom). The physical
 // techniques (BASICS, below) come on top. Field battles only: they're about where people stand. The numbers come from
@@ -9289,7 +9289,7 @@ const TECHS = {
 // equal. Foes roll theirs as a fight starts; whoever stays with you (a companion, a hireling, a conscript) keeps
 // theirs for good (`basics` on their entry: both, in the order they learn them). Physical blows only: nothing here
 // makes magic stronger. Moving and dodging are left for the rogues to come. Nobody with `"pool": false`
-// (fighters.json: named characters, whose techniques are set, and the war-boar), nor anyone untrained (no `techs`).
+// (fighters.json: named characters, whose are set, GIFTS in js/explore.js, and the war-boar), nor anyone untrained (no `techs`).
 //   yours: only for those who stay with you, as it does nothing in a single fight
 //   once:  one use a rest (`spent`), so nobody has two of them
 // They're always on.
