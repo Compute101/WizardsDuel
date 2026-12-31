@@ -1002,10 +1002,13 @@
     return f ? f.title : c.key;
   };
   const fit = () => S().squad.filter(c => c.status === 'ok');
-  // a night in camp, or a new act: you and your party healed, your Wounded companions on their feet
-  const restParty = () => {
+  // back in camp, or a new act: you and your party healed. The clock doesn't show it, but a week goes by between
+  // skirmishes and a season between acts (`days`), and that counts toward a struck-down companion's recovery
+  const CAMP_DAYS = 7,
+    MARCH_DAYS = 90;
+  const restParty = (days = CAMP_DAYS) => {
     api.healFull();
-    if (api.mendParty) api.mendParty();
+    if (api.mendParty) api.mendParty(days);
   };
 
   const TUSK = ['tusk_warrior', 'tusk_spear', 'tusk_hunter', 'tusk_guard', 'tusk_militia', 'tusk_boar'];
@@ -1556,7 +1559,7 @@
       c.status = 'ok';
       c.hp = null; // a summer's march: everyone healed
     }
-    restParty();
+    restParty(MARCH_DAYS);
     api.save();
     closeCamp();
     const was =
@@ -1598,7 +1601,7 @@
       c.status = 'ok';
       c.hp = null;
     }
-    restParty();
+    restParty(MARCH_DAYS);
     api.save();
     closeCamp();
     const was =

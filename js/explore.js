@@ -508,7 +508,7 @@
     });
     allies.forEach(a => mendGuards(a, gain));
     clearDressed();
-    mendWounded();
+    newDay();
     let mins = AWAKE.sleep;
     const wake = (clock + mins) % 1440;
     if (wake < 7 * 60) mins += 7 * 60 - wake;
@@ -704,8 +704,8 @@
     POTION_PRICE = { shop: Money.s(8), safehouse: Money.s(10), wayInn: Money.s(10) }, // in pennies
     MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
-  // fight, they're back on their feet at a quarter HP afterwards but Wounded (they sit fights out) till you've slept
-  // a night. One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
+  // fight, they're `wounded`: once whatever the fight led to has played out they leave you for home and recover
+  // there for days or weeks, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
   // to bring them along or swap them for someone in your party. Everyone else who joins you (gleaners, the lent
   // badger) is a hireling and can die, as before.
   const HOMES = {
@@ -730,7 +730,35 @@
   // is their only home
   if (window.FrontLines && FrontLines.COMPANIONS)
     FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
-  const COMPANION_UP = 0.25; // struck down: back on their feet at this much HP
+  const COMPANION_UP = 0.25; // struck down: the HP they limp home with
+  // recovering at home after being struck down, in game days only (no wait by your own clock, unlike a lesson):
+  // how bad it is is rolled as they leave (`w` its odds, `days` from and to). `after` is the seconds of quiet map
+  // before they go, so a story scene that follows the fight still has them in it
+  const INJURIES = {
+    light: { name: dlg('injury.light'), w: 45, days: [4, 8] },
+    bad: { name: dlg('injury.bad'), w: 35, days: [10, 18] },
+    grave: { name: dlg('injury.grave'), w: 20, days: [21, 30] }
+  };
+  const RECOVER = {
+    after: 2,
+    // healing given to someone recovering: days sooner a bottle. All of it together can halve the time, no more
+    potions: {
+      potionLesser: 1,
+      potion: 2,
+      potionGreater: 4,
+      remedyLesser: 3,
+      remedy: 5,
+      remedyGreater: 8
+    },
+    least: 0.5
+  };
+  function rollInjury() {
+    let x = Math.random() * Object.values(INJURIES).reduce((t, i) => t + i.w, 0);
+    const k = Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0) || 'light',
+      [a, b] = INJURIES[k].days,
+      days = a + Math.floor(Math.random() * (b - a + 1));
+    return { heal: true, hurt: k, from: gameMin(), real: Date.now(), realMs: 0, days, full: days };
+  }
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
   // ── What a companion knows (docs/companion-growth-design.md, step 1) ──
   // Albra's companions start with two elements (all three categories, inner and middle rings) and one ability,
@@ -818,33 +846,75 @@
   }
   const waitAt = a => a.at || homesOf(a)[0]; // saves from before step 3 have no `at`
   const homeName = a => HOMES[waitAt(a)].name;
-  // who can fight: the Wounded sit it out
+  // who can fight: one struck down who hasn't left for home yet sits it out
   const fitAllies = () => allies.filter(a => !a.wounded);
   // a story's escort (the Schools' field trip, js/explore_year.js): people who walk with you and fight beside you
   // for a while without joining your party. Not saved: the story sets it again from its own state on each map
   // (api.setEscort). Each entry is {key, name, wizard, known, talk()}; they come at full strength to every fight.
   let escort = [];
   const atHome = a => homeHere() === waitAt(a);
-  // an ally who went down in a fight: a companion is struck down, a hireling is gone for good (their belt
-  // stays with you, in the backpack)
+  // an ally who went down in a fight: a companion is struck down and will leave to recover (updateFallen), a
+  // hireling is gone for good (their belt stays with you, in the backpack)
   function allyFalls(al) {
     if (isCompanion(al)) {
       al.wounded = true;
       al.hp = Math.max(1, Math.ceil(allyMax(al) * COMPANION_UP));
-      toast(al.name + ' is struck down. Wounded: they’ll sit out fights till you’ve slept a night.');
     } else {
       allies = allies.filter(x => x !== al);
       unbelt(al);
       toast(al.name + ' fell. You leave them where they lie.');
     }
   }
-  // a night's sleep: the Wounded are on their feet again, those waiting at home too
-  function mendWounded() {
-    allies.concat(waiting).forEach(a => {
-      if (!a.wounded) return;
-      a.wounded = false;
-      if (allies.includes(a)) toast(a.name + ' is on their feet again.');
-    });
+  // the struck down go home to recover, once nothing is in front of the map
+  let fallenT = 0;
+  function updateFallen(dt) {
+    if (!allies.some(a => a.wounded)) {
+      fallenT = 0;
+      return;
+    }
+    if (away || !folkApi.calm() || (fallenT += dt) < RECOVER.after) return;
+    fallenT = 0;
+    // one at a time: each may want something from the backpack before they go
+    const al = allies.find(a => a.wounded);
+    sendHome(al);
+    renderSpill();
+    save();
+    if (potionsFor(al).length) {
+      sayFace = allyFace(al);
+      treat(al, dlg('treat.before-they-go', { companion: al.name }));
+    }
+  }
+  // the healing you carry that would still bring someone recovering back sooner: item ids
+  function potionsFor(al) {
+    const S = al.study;
+    if (!S || !S.heal || S.days <= Math.ceil((S.full || S.days) * RECOVER.least) || studyDone(al)) return [];
+    return Object.keys(RECOVER.potions).filter(id => packCount(id) + beltCount(belt, id) > 0);
+  }
+  // give someone recovering a bottle, as many as help; `then` is what follows (nothing, or back to their bedside)
+  function treat(al, text, then) {
+    const ch = potionsFor(al).map(id => ({
+      label: dlg('treat.give', {
+        potion: ITEMS[id].name,
+        days: inDays(RECOVER.potions[id]),
+        left: packCount(id) + beltCount(belt, id)
+      }),
+      fn: () => {
+        const S = al.study;
+        if (!potionsFor(al).includes(id) || !takeItem(id)) return;
+        S.days = Math.max(Math.ceil(S.full * RECOVER.least), S.days - RECOVER.potions[id]);
+        renderSpill();
+        save();
+        const more = potionsFor(al).length;
+        if (studyDone(al) && then) return then();
+        treat(
+          al,
+          more ? dlg('treat.drunk', { companion: al.name }) : dlg('treat.enough', { companion: al.name }),
+          then
+        );
+      }
+    }));
+    ch.push({ label: dlg('treat.done'), fn: then });
+    showDialog(al.name, text + '\n\n(' + studyNote(al) + '.)', ch);
   }
   // send a companion to wait at a home (what's on their belt stays with the party, in the backpack)
   function sendHome(al, quiet) {
@@ -853,7 +923,21 @@
     al.at = homeFor(al);
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
-    if (!quiet)
+    if (al.wounded) {
+      al.study = rollInjury();
+      const injury = INJURIES[al.study.hurt].name,
+        days = inDays(al.study.days);
+      toast(
+        al.at === homeHere()
+          ? dlg('sendHome.stays-here-to-recover', { companion: al.name, injury, days })
+          : dlg('sendHome.goes-home-to-recover', {
+              companion: al.name,
+              homes: HOMES[al.at].name,
+              injury,
+              days
+            })
+      );
+    } else if (!quiet)
       toast(
         al.at === homeHere()
           ? dlg('sendHome.stays-here-and-waits-for', { companion: al.name })
@@ -897,6 +981,63 @@
     });
   }
   const waitingOf = n => waiting.find(a => a.key === n.comp);
+  // ── hired help: sellswords at the inns (js/explore_hire.js) ──
+  const Hire = window.ExploreHire || null;
+  const hireApi = {
+    map: () => MAP,
+    gameMin: () => gameMin(),
+    purse: () => purse,
+    addMoney: n => folkApi.addMoney(n),
+    state: () => folkApi.quest('hire'),
+    allies: () => allies,
+    ready: () => !isKid() && !(wizKeys[wizIdx] === 'hero' && magic && !magic.grad),
+    topLevel: () => Math.max(0, ...allies.concat(waiting).map(a => (isCompanion(a) && a.level) || 0)),
+    levelName: lv => levelName(lv),
+    full: () => allies.length >= MAX_ALLIES,
+    join: a => {
+      allies.push(a);
+      renderSpill();
+      save();
+    },
+    drop: al => {
+      allies = allies.filter(x => x !== al);
+      unbelt(al);
+      renderSpill();
+      save();
+    },
+    say: (title, text, ch, k) => {
+      sayFace = 'portraits/small/' + k + '.jpg';
+      target = null;
+      showDialog(title, text, ch);
+    },
+    toast: s => toast(s)
+  };
+  // the ones drinking here, on a free patch of the taproom's floor
+  function placeHires() {
+    if (!Hire) return;
+    const taken = new Set();
+    npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
+    Hire.forHire(hireApi).forEach((h, i) => {
+      const f = freeTile(Math.floor(COLS / 2) + [-3, 3, 0][i % 3], Math.floor(ROWS / 2) + 1, taken),
+        c = fighters[h.key];
+      npcs.push({
+        role: 'hire',
+        hire: h,
+        src: c.sprite,
+        scale: c.spriteHeight || 1,
+        flip: i % 2 === 1,
+        x: (f.tx + 0.5) * T,
+        y: (f.ty + 0.7) * T
+      });
+    });
+  }
+  let hireT = 0;
+  function updateHires(dt) {
+    if (!Hire || !allies.some(a => a.hire) || away || !folkApi.calm()) return void (hireT = 0);
+    if ((hireT += dt) < RECOVER.after) return;
+    hireT = 0;
+    Hire.tick(hireApi);
+  }
   // talking to a companion who's waiting for you: bring them along, swap them for someone, or leave them be
   function talkWaiting(n) {
     const al = waitingOf(n);
@@ -915,6 +1056,21 @@
         { label: dlg('talkWaiting.go-on'), fn: () => talkWaiting(n) }
       ]);
       return;
+    }
+    // recovering: still hurt, they stay in bed; mended, they're ready to come along
+    if (al.study && al.study.heal) {
+      if (!studyDone(al)) {
+        const said = Party ? Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: true }) : '';
+        const ch = [{ label: dlg('talkWaiting.let-them-rest') }];
+        if (potionsFor(al).length)
+          ch.unshift({
+            label: dlg('talkWaiting.give-them-something'),
+            fn: () => treat(al, dlg('treat.at-their-bedside', { companion: al.name }), () => talkWaiting(n))
+          });
+        showDialog(al.name, dlg('talkWaiting.still-recovering', { said, studyNote: studyNote(al) }), ch);
+        return;
+      }
+      finishStudy(al);
     }
     // studying: not done yet, they stay at it; done, they've learnt it and can come along
     if (al.study) {
@@ -987,16 +1143,9 @@
     ch.push({ label: dlg('talkWaiting.wait-here-for-now') });
     showDialog(al.name, line, ch);
   }
-  // a night's sleep: the Wounded are on their feet again, those waiting at a home too
-  function mendWounded() {
-    allies.forEach(a => {
-      if (a.wounded) {
-        a.wounded = false;
-        toast(a.name + ' is on their feet again.');
-      }
-    });
-    waiting.forEach(a => (a.wounded = false));
-    gifted = {}; // a new day: a gift will be welcome again
+  // a night's sleep, a new day: a gift will be welcome again
+  function newDay() {
+    gifted = {};
   }
   // join the party, or, a companion when the party's full, wait at their home
   function joinParty(a) {
@@ -1011,7 +1160,7 @@
     } else allies.push(al);
   }
   // ── your party on the map (step 2): your allies walk behind you on your trail, stop when you stop, come
-  // indoors with you (a Wounded one limps further back), and a tap on one talks to them (js/explore_party.js).
+  // indoors with you (one just struck down limps further back), and a tap on one talks to them (js/explore_party.js).
   // Hidden in scenes (a field battle draws them itself, a lecture seats you), on battle maps and while you sit.
   const Party = window.ExploreParty || null;
   // how Thessaly's guards' back wages were settled at her quest's end (js/explore_thessaly.js): 'you', 'her',
@@ -1336,7 +1485,10 @@
     if (!S) return null;
     return {
       days: Math.max(0, Math.ceil((S.from + (S.days || STUDY_DAYS) * 1440 - gameMin()) / 1440)),
-      hours: Math.max(0, Math.ceil((S.real + (S.realMs || STUDY_REAL_MS) - Date.now()) / 3600000))
+      hours: Math.max(
+        0,
+        Math.ceil((S.real + (S.realMs == null ? STUDY_REAL_MS : S.realMs) - Date.now()) / 3600000)
+      )
     };
   }
   const studyDone = al => {
@@ -1351,9 +1503,14 @@
     const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
     return (p.name || S.teach) + ' ' + lessonName(p, S.o);
   }
+  const inDays = n => n + (n === 1 ? ' day' : ' days');
   function studyNote(al) {
     const L = studyLeft(al);
     if (!L) return '';
+    if (al.study.heal)
+      return L.days
+        ? upFirst(INJURIES[al.study.hurt || 'light'].name) + ', back on their feet in ' + inDays(L.days)
+        : 'Back on their feet';
     const verb = al.study.drill ? 'drilling ' : al.study.teach ? 'teaching ' : 'studying ';
     if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
     return (
@@ -1367,6 +1524,17 @@
   }
   // a lesson finished: they know it now, and it counts toward their level
   function finishStudy(al) {
+    if (al.study.heal) {
+      // mended, and nothing learnt: whole again, their guards too
+      delete al.study;
+      delete al.wounded;
+      delete al.mend;
+      delete al.poison;
+      al.hp = null;
+      if (al.guards) al.guards = null;
+      save();
+      return;
+    }
     if (al.study.drill) {
       const e = masteryOf(al)[al.study.drill];
       if (e && e.lv < 3) {
@@ -1411,9 +1579,11 @@
         toast(
           dlg('checkStudies.go-and-fetch-them', {
             companion: al.name,
-            either: al.study.teach
-              ? dlg('checkStudies.has-finished-teaching-at')
-              : dlg('checkStudies.has-finished-studying-at'),
+            either: al.study.heal
+              ? dlg('checkStudies.has-recovered-at')
+              : al.study.teach
+                ? dlg('checkStudies.has-finished-teaching-at')
+                : dlg('checkStudies.has-finished-studying-at'),
             homes: HOMES[al.at].name
           })
         );
@@ -1971,6 +2141,10 @@
       return;
     }
     const p = party.find(x => x.al === al);
+    if (al.hire && Hire) {
+      Hire.allyTalk(al, hireApi);
+      return;
+    }
     let text = Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: isCompanion(al) });
     // ready for a lesson: they say so first, and can go off to learn (lessonChoices)
     if (readyToLearn(al) && !al.wounded && Party.ready)
@@ -2207,6 +2381,7 @@
       npcs.push(...DelveCrew.place(data, crewApi)); // the hold that was: its dwarves at work or abed
     }
     placeWaiting(); // companions waiting at their home stand there in person
+    placeHires(); // and sellswords drink at the inns
     checkStudies(); // a lesson that finished while you were away
     applyRoomState();
     spawnEchoes();
@@ -5268,9 +5443,13 @@
       renderHp();
       save();
     },
-    // a night in camp: your Wounded companions are on their feet again, their armour beaten back into shape
-    mendParty: () => {
-      mendWounded();
+    // time in camp the clock doesn't show: `n` days off a recovering companion's mending, everyone's armour
+    // beaten back into shape
+    mendParty: (n = 1) => {
+      newDay();
+      waiting.forEach(a => {
+        if (a.study && a.study.heal) a.study.from -= n * 1440;
+      });
       allies.concat(waiting).forEach(a => (a.armourBroken = false));
     },
     mendChoices: () => mendChoices(), // a smith's: broken armour in your party
@@ -6630,6 +6809,7 @@
   const NPC_FACE = { wenna: 'echo_fire_weak', lamplighter: 'echo_air_weak' }; // ditto
   function npcFace(n) {
     if (n.comp) return waitingOf(n) ? allyFace(waitingOf(n)) : faceSrc(n.comp);
+    if (n.hire) return 'portraits/small/' + n.hire.key + '.jpg';
     if (fatBulldog(n)) return FAT_BULLDOG.face;
     if (Folk && Folk.knows(n.role)) return Folk.face(n, folkApi);
     const k = n.role === 'wounded' ? (MAP.ev || {}).key : NPC_FACE[n.role];
@@ -6638,6 +6818,7 @@
   function npcTitle(n) {
     const ev = MAP.ev || {};
     if (n.comp) return (waitingOf(n) || {}).name || 'Someone';
+    if (n.hire) return n.hire.name;
     if (Folk && Folk.knows(n.role)) return Folk.title(n, folkApi);
     if (n.dw && window.DelveCrew) return DelveCrew.title(n);
     return n.role === 'wounded'
@@ -6663,6 +6844,10 @@
       showDialog(npcTitle(n), KID_HELLO[Math.floor(Math.random() * KID_HELLO.length)], [
         { label: dlg('talkTo.bye') }
       ]);
+      return;
+    }
+    if (n.hire) {
+      Hire.talk(n, hireApi);
       return;
     }
     if (n.comp) {
@@ -7348,7 +7533,9 @@
       mx = allyMax(al);
       hp = al.hp == null ? mx : al.hp;
       fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
-      if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
+      if (al.hire && Hire)
+        chips += `<span class="iv-chip${al.hire.late ? ' warn' : ''}">${esc(Hire.note(al, hireApi))}</span>`;
+      if (al.wounded) chips += `<span class="iv-chip warn">Struck down: going home to recover</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
       const suit = suitOf(al);
       if (suit)
@@ -7449,7 +7636,7 @@
             room = allies.length < MAX_ALLIES;
           return (
             `<div class="iv-wait"><img src="${esc(allyFace(a))}" alt=""><span>${esc(a.name)}<small>At ${esc(homeName(a))}${Talk ? ' · ' + regardWord(a.key) : ''}${a.study ? '<br>' + esc(studyNote(a)) + (studyDone(a) ? ': talk to them there' : '') : ''}</small></span>` +
-            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.study ? 'Talk to them where they’re studying' : a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
+            `<button class="ex-btn" data-act="recall" data-i="${i}" type="button" ${here && room && !a.sulk ? '' : 'disabled'} title="${a.study ? (a.study.heal ? 'Talk to them there once they’ve recovered' : 'Talk to them where they’re studying') : a.sulk ? 'They won’t come till you’ve made it up to them' : !here ? 'Go there to bring them along' : !room ? 'Your party is full: send someone home first' : ''}">Bring along</button></div>`
           );
         })
         .join('');
@@ -7610,7 +7797,7 @@
           else {
             allies.splice(i, 1);
             unbelt(al);
-            toast(al.name + ' heads back to the gate.');
+            toast(al.name + (al.hire ? ' goes looking for other work.' : ' heads back to the gate.'));
           }
           renderSpill();
           save();
@@ -8122,6 +8309,7 @@
     return Math.random() < 0.6 ? 'gleaners' : 'corvanthe'; // the outer sectors
   }
   const TIPS = [
+    'Sellswords drink at every inn. A week’s wages buys a week’s steel.',
     'Damage beats Protection, Protection beats Dispel, Dispel beats Damage. Pick in secret, then both spells play out together.',
     'Each spell has its own glyphs. Watch the white glyphs rise, then tap them back in order before the timer runs out.',
     'The ring you cast from sets the strength: the inner ring is two glyphs, the outer ring four.',
@@ -8438,6 +8626,10 @@
       addItem('bladeVenom', 1);
     }
     waiting = s.waiting || [];
+    // before recovering at home existed, someone sent home Wounded was mended by your next sleep
+    waiting.forEach(a => {
+      if (a.wounded && !a.study) delete a.wounded;
+    });
     deeds = s.deeds || [];
     leading = s.leading || {};
     regard = s.regard || {};
@@ -10987,6 +11179,8 @@
       wiz.moving = false;
       return;
     }
+    updateFallen(dt);
+    updateHires(dt);
     let dx = 0,
       dy = 0;
     if (keys.has('arrowleft') || keys.has('a')) dx--;
