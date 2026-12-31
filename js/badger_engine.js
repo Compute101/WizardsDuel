@@ -350,7 +350,18 @@
   function growUp(S, c, news) {
     const g = gradeOf(c);
     c.gone = true;
-    S.reared.push({ name: c.name, coat: coatOf(c), sex: c.sex, grade: g[1], use: USE[c.pattern] });
+    // (its coat's genes and favourite go with it, for keeping it yourself: js/explore_fighters.js)
+    S.reared.push({
+      name: c.name,
+      coat: coatOf(c),
+      sex: c.sex,
+      grade: g[1],
+      use: USE[c.pattern],
+      colour: c.colour,
+      pattern: c.pattern,
+      fav: c.fav,
+      spine: !!c.spine
+    });
     S.standing += STANDING[g[1]];
     S.owed = (S.owed || 0) + PAY[g[1]];
     news.push(
@@ -589,6 +600,7 @@
     PATTERNS,
     ELEMENTS,
     FAV_BY_COAT,
+    PAY,
     USE,
     STALLS,
     STALL_ROOM,

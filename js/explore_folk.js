@@ -928,6 +928,7 @@
       window.ExploreGilden,
       window.ExploreRoad,
       window.ExploreBadgers,
+      window.ExploreFighters, // Ponn on Gilden's quay, Iestyn at Elfhome (js/explore_fighters.js)
       window.ExplorePit, // the Xangar pit's people (js/explore_pit.js)
       window.ExploreTravellers, // people from the Mainland (before the lecturers, whose errands take any 'dq:' thing)
       window.ExploreColleges, // the lecturers in their rooms, once you've graduated

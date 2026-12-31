@@ -670,7 +670,9 @@
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
     camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
     gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] }, // Thessaly's chained gate on the Hill
-    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] } // the Xangar pit (the Red Tusk)
+    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] }, // the Xangar pit (the Red Tusk)
+    chepstead: { name: 'the Wheatsheaf at Chepstead', room: 'wayInn', map: 'inn_chepstead' }, // Kazt
+    quay: { name: 'the Long Quay in Gilden', map: 'gilden', spot: ['quay', -4, 0] } // Ponn's bollard
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
@@ -680,8 +682,14 @@
     thessaly: { homes: ['gilden', 'wrenford'] }, // joins at her gate once a great house trusts you (js/explore_gilden.js)
     // the Xangar pit's champion (js/explore_pit.js): beat his warband on the respect ladder, then ask him; a fighter
     // (`base` xg_champion) who grows by wins like the Mainland's companions
-    red_tusk: { homes: ['pit'] }
+    red_tusk: { homes: ['pit'] },
+    // Albra's named fighters (js/explore_fighters.js, docs/companion-fighters-design.md)
+    kazt: { homes: ['chepstead', 'wrenford'] },
+    ponn: { homes: ['quay', 'wrenford'] },
+    iestyn: { homes: ['elfhome', 'wrenford'] },
+    my_badger: { homes: ['anvilmoot'] }
   };
+  const Fighters = window.ExploreFighters || null;
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
   if (window.FrontLines && FrontLines.COMPANIONS)
@@ -753,34 +761,29 @@
     };
   }
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
-  // the home you're standing in, if any
-  function homeHere() {
-    if (!MAP) return null;
-    for (const h in HOMES) {
+  // the homes where you're standing (Gilden has two: Vellacourt House and the quay)
+  function homesHere() {
+    if (!MAP) return [];
+    return Object.keys(HOMES).filter(h => {
       const H = HOMES[h];
-      if (
-        H.room
-          ? MAP.interior && MAP.type === H.room && (MAP.id || '').startsWith('room:' + H.map + '#')
-          : MAP.id === H.map
-      )
-        return h;
-    }
-    return null;
+      return H.room
+        ? MAP.interior && MAP.type === H.room && (MAP.id || '').startsWith('room:' + H.map + '#')
+        : MAP.id === H.map;
+    });
   }
   // where a companion leaving your party goes: here if this is one of their homes, else their own home
   function homeFor(a) {
-    const h = homeHere();
-    return h && homesOf(a).includes(h) ? h : homesOf(a)[0];
+    return homesHere().find(h => homesOf(a).includes(h)) || homesOf(a)[0];
   }
   const waitAt = a => a.at || homesOf(a)[0]; // saves from before step 3 have no `at`
   const homeName = a => HOMES[waitAt(a)].name;
-  // who can fight: the Wounded sit it out
-  const fitAllies = () => allies.filter(a => !a.wounded);
+  // who can fight: the Wounded sit it out, and so does Ponn while her wage is owing
+  const fitAllies = () => allies.filter(a => !a.wounded && !(Fighters && Fighters.unpaid(a)));
   // a story's escort (the Schools' field trip, js/explore_year.js): people who walk with you and fight beside you
   // for a while without joining your party. Not saved: the story sets it again from its own state on each map
   // (api.setEscort). Each entry is {key, name, wizard, known, talk()}; they come at full strength to every fight.
   let escort = [];
-  const atHome = a => homeHere() === waitAt(a);
+  const atHome = a => homesHere().includes(waitAt(a));
   // an ally who went down in a fight: a companion is struck down, a hireling is gone for good (their belt
   // stays with you, in the backpack)
   function allyFalls(al) {
@@ -811,7 +814,7 @@
     waiting.push(al);
     if (!quiet)
       toast(
-        al.at === homeHere()
+        homesHere().includes(al.at)
           ? dlg('sendHome.stays-here-and-waits-for', { companion: al.name })
           : dlg('sendHome.heads-off-to-wait-for', { companion: al.name, homes: HOMES[al.at].name })
       );
@@ -828,16 +831,15 @@
   // the companions waiting where you stand, in person (npcs with `comp`)
   function placeWaiting() {
     if (!MAP || !npcs) return;
-    const h = homeHere(),
-      here = h ? waiting.filter(a => waitAt(a) === h) : [];
+    const here = waiting.filter(atHome);
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
-    const H = h && HOMES[h],
-      taken = new Set();
+    const taken = new Set();
     npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
-      const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
+      const H = HOMES[waitAt(a)],
+        sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
       if (H.tile) {
         tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
         ty = H.tile[1];
@@ -928,7 +930,7 @@
           sendHome(b, true);
           bringAlong(al);
           toast(
-            b.at === homeHere()
+            homesHere().includes(b.at)
               ? dlg('talkWaiting.stays-here-to-wait-for', { b: b.name })
               : dlg('talkWaiting.heads-off-to-wait-for', { b: b.name, homes: HOMES[b.at].name })
           );
@@ -959,7 +961,9 @@
     if (allies.some(x => x.key === a.key)) return;
     waiting = waiting.filter(x => x.key !== a.key);
     const al = Object.assign({ level: 0, hp: null }, a);
-    if (isCompanion(al) && allies.length >= MAX_ALLIES) {
+    const wait = isCompanion(al) && al.wait; // joins you, but not today
+    delete al.wait;
+    if (isCompanion(al) && (wait || allies.length >= MAX_ALLIES)) {
       al.at = homeFor(al);
       waiting.push(al);
       toast(dlg('joinParty.will-wait-for-you-at', { companion: al.name, homes: HOMES[al.at].name }));
@@ -1772,11 +1776,19 @@
   };
   const guardsHere = () => allies.some(a => a.key === 'thessaly');
   const allyDef = al => (al.guard ? al : (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null);
+  // a badger's own coat (js/explore_fighters.js), once it's painted
+  const coatOf = al => (al.coat && Fighters && Fighters.artOf(al)) || null;
   const allyFace = al =>
-    al.guard ? al.face : al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg';
+    al.guard
+      ? al.face
+      : al.wizard
+        ? faceSrc(al.key)
+        : (coatOf(al) || {}).face ||
+          (isCompanion(al) && (fighters[bodyKey(al)] || {}).face) ||
+          'portraits/small/' + bodyKey(al) + '.jpg';
   function allyImg(al) {
     const c = allyDef(al),
-      src = c && c.sprite;
+      src = (coatOf(al) || c || {}).sprite;
     if (!src) return null;
     let im = partyImgs[src];
     if (!im) {
@@ -1943,6 +1955,10 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && Fighters) {
+      ch.unshift(...Fighters.allyChoices(al, folkApi)); // Ponn's missed wage
+      text = Fighters.line(al) || text;
+    }
     if (comp && Year && !isKid()) ch.push(...Year.allyChoices(al, folkApi)); // Wil / Nell's spars
     if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
     if (comp && window.SylvaraQuest && !isKid()) ch.unshift(...SylvaraQuest.allyChoices(al, folkApi));
@@ -3292,7 +3308,9 @@
         easy: isKid(),
         ...beltSeat(null),
         allies: fighting.map(x => ({
-          key: x.key,
+          key: bodyKey(x),
+          fav: x.fav,
+          ...(coatOf(x) || {}),
           level: x.level,
           name: x.name,
           hp: x.hp,
@@ -3650,6 +3668,9 @@
     return fitAllies()
       .map((al, i) => ({
         key: bodyKey(al),
+        ck: al.key,
+        fav: al.fav, // your badger's favourite element, and its own coat
+        ...(coatOf(al) || {}),
         level: al.level,
         name: al.name,
         hp: al.hp,
@@ -5221,6 +5242,17 @@
       joinParty(a);
       renderSpill();
       save();
+    },
+    // Albra's named fighters (js/explore_fighters.js)
+    fighterDef: k => fighters[k] || null,
+    spawnAt: id => (MAP.spawns || {})[id] || null,
+    companion: k => allies.concat(waiting).find(a => a.key === k) || null,
+    dropCompanion: k => {
+      const al = allies.find(a => a.key === k);
+      if (al) unbelt(al);
+      allies = allies.filter(a => a.key !== k);
+      waiting = waiting.filter(a => a.key !== k);
+      placeWaiting();
     },
     // your party's fighting allies as field-battle units, beside the tile you give
     // `units` are those already placed, so nobody starts on someone else's tile
@@ -7130,7 +7162,11 @@
         (comp && Talk ? ' · ' + regardWord(al.key) : '');
       mx = allyMax(al);
       hp = al.hp == null ? mx : al.hp;
-      fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      fig = coatOf(al)
+        ? { src: coatOf(al).sprite, face: false }
+        : figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      if (Fighters && Fighters.unpaid(al))
+        chips += `<span class="iv-chip warn">Unpaid: she stands and watches</span>`;
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
       const suit = suitOf(al);
@@ -8051,6 +8087,7 @@
         if (Briar_) Briar_.onMap(folkApi);
         if (window.SylvaraQuest) window.SylvaraQuest.onMap(folkApi); // Galewood and Briar
         if (window.DurinQuest) window.DurinQuest.onMap(folkApi); // The Ledger of Grudges
+        if (Fighters) Fighters.onMap(folkApi); // Ponn on the quay, Iestyn by the Heart Tree
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
@@ -10794,6 +10831,7 @@
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
     if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
     if (window.DurinQuest && !isKid()) window.DurinQuest.tick(folkApi, dt); // the First Delve's roof
+    if (Fighters) Fighters.tick(folkApi, dt); // Ponn's wage at dawn
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -11801,6 +11839,7 @@
     chars = cj;
     world = wj;
     fighters = fj;
+    if (Fighters) Fighters.borrowArt(fighters, typeof FIGHTER_DEFS !== 'undefined' ? FIGHTER_DEFS : null);
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
     // the Front Lines' new companions (after wizKeys: they're never yours to walk as)
     if (window.FrontLines && FrontLines.registerCompanions)
@@ -12253,7 +12292,7 @@
     _waiting: () => waiting,
     _comps: () =>
       npcs.filter(n => n.comp).map(n => ({ key: n.comp, x: n.x, y: n.y, blocked: blocked(n.x, n.y) })),
-    _here: () => homeHere(),
+    _here: () => homesHere()[0] || null,
     _talkWaiting: key => talkWaiting(npcs.find(n => n.comp === key)),
     _party: () => party.map(p => ({ key: p.al.key, x: p.x, y: p.y, wounded: !!p.al.wounded })),
     _talkAlly: i => talkAlly(allies[i]),

@@ -1,0 +1,410 @@
+// Albra's named companion fighters (js/explore_fighters.js, docs/companion-fighters-design.md), in the game.
+//   node tools/qa/fighters.js [join|lead|perks [fighter]]        (all if none)
+//     join   how each joins, waits and is found again; Ponn's wage, missed and paid; the badger bought and swapped
+//     perks  a led fighter's buttons, and that each ability goes off in a field battle
+//   node tools/qa/fighters.js sim <fighter|none> <n>   up to n fights (a minute) beside a graduate, the AI playing, for balance
+const { launch, boot, OUT } = require('./serve');
+const PART = process.argv[2] || '';
+const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
+(async () => {
+  const { b, page, errs, missing } = await launch({
+    viewport:
+      PART === 'sim'
+        ? { width: 320, height: 420 }
+        : process.env.QA_PHONE
+          ? { width: 390, height: 780 }
+          : { width: 1100, height: 760 }
+  });
+  let bad = 0;
+  const check = (ok, what) => {
+    if (!ok) bad++;
+    console.log((ok ? 'ok    ' : 'FAIL  ') + what);
+  };
+  const wait = ms => page.waitForTimeout(ms);
+  const shot = n => page.screenshot({ path: OUT + '/fighters_' + n + '.png' });
+  await boot(page);
+  await page.evaluate(() => Explore.open({ random: true }));
+  await page.waitForFunction(() => Explore._mapId && Explore._mapId() === 'wrenford', null, {
+    timeout: 90000
+  });
+  await wait(1500);
+  const text = () => page.evaluate(() => document.querySelector('#explore-screen .ex-say').innerText);
+  const pick = async t => {
+    for (let i = 0; i < 14; i++) {
+      const r = await page.evaluate(t => {
+        const box = document.querySelector('#explore-screen .ex-say');
+        const x = [...box.querySelectorAll('button')].find(q => q.textContent.includes(t));
+        if (x && x.disabled) return 'off';
+        if (x) return (x.click(), 'ok');
+        return box.hidden ? 'shut' : 'page';
+      }, t);
+      if (r === 'ok') return wait(350);
+      if (r !== 'page') throw new Error('no choice "' + t + '" (' + r + '): ' + (await text()).slice(0, 200));
+      await page.keyboard.press('e');
+      await wait(120);
+    }
+    throw new Error('no choice "' + t + '"');
+  };
+  const go = async (m, s) => {
+    await page.evaluate(([m, s]) => Explore.enterMap(m, s), [m, s]);
+    await wait(1500);
+  };
+  const party = () =>
+    page.evaluate(() =>
+      Explore._api()
+        .allies()
+        .map(a => a.key)
+    );
+  const comp = k => page.evaluate(k => JSON.parse(JSON.stringify(Explore._api().companion(k))), k);
+  const join = (k, o) =>
+    page.evaluate(
+      ([k, o]) =>
+        Explore._api().joinCompanion(
+          Object.assign({ key: k, name: k, base: k, wizard: false, level: 0, wins: 0 }, o)
+        ),
+      [k, o || {}]
+    );
+  const drop = () => page.evaluate(ks => ks.forEach(k => Explore._api().dropCompanion(k)), KEYS);
+  const picks = []; // how often the abilities you pick were picked, and what came of them
+  // play a field battle out, the AI in your seat; what floated over heads is kept in window._floats
+  const play = async ms => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < (ms || 200000)) {
+      const st = await page.evaluate(() => FieldBattle._state());
+      if (!st) return true;
+      if (st.phase === 'plan' && st.step === 'act') await page.click('[data-b="meditate"]').catch(() => {});
+      if (st.phase === 'end') {
+        const log = await page.evaluate(() => JSON.stringify(FieldBattle._log()));
+        picks.push(...(log.match(/"pick":"[^"]*(Overwatch|Hold the Line)[^"]*/g) || []));
+        await page.click('[data-b="leave"]').catch(() => {});
+        await wait(400);
+        return true;
+      }
+      await wait(100);
+    }
+    return false;
+  };
+  // a fight where you stand: you, these companions, those foes
+  const fight = foes =>
+    page.evaluate(foes => {
+      const me = Explore._wizTile(),
+        { tx, ty } = me;
+      const A = Explore._api();
+      const units = [{ key: 'hero', hero: true, team: 'A', hp: defOf('hero').hp, tx, ty }].concat(
+        A.partyUnits(tx, ty)
+      );
+      foes.forEach((f, i) => {
+        const p = FieldBattle.spotNear(me.tx, me.ty, 3, 6) || { tx: me.tx + 4, ty: me.ty + i };
+        units.push(Object.assign({ team: 'B', tag: 'foe', tx: p.tx, ty: p.ty }, f));
+      });
+      window._res = null;
+      return FieldBattle.start({ title: 'QA', units, cx: tx, cy: ty, onEnd: r => (window._res = r) });
+    }, foes);
+
+  if (!PART || PART === 'join') {
+    await page.evaluate(() => Explore._purse(2000));
+    // Ponn on the quay
+    await go('gilden', 'quay');
+    await page.evaluate(() => Explore._talk(Explore._npcs().find(n => n.role === 'cf_ponn' && !n.gone)));
+    await wait(300);
+    check(/onion/.test(await text()), 'Ponn is on the quay with an onion');
+    await shot('ponn');
+    await pick('And if someone');
+    await pick('I see');
+    await pick('Hire her');
+    check((await party()).includes('ponn'), 'Ponn hired');
+    check((await page.evaluate(() => Explore._api().purse())) === 2000 - 240, 'her fee paid');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => Explore._pass(1440));
+    await wait(4000);
+    check((await page.evaluate(() => Explore._api().purse())) === 2000 - 240 - 24, 'her wage at dawn');
+    await page.evaluate(() => (Explore._purse(0), Explore._pass(1440)));
+    await wait(4000);
+    check((await comp('ponn')).unpaid === true, 'an empty purse: unpaid');
+    check(
+      !(await page.evaluate(() => Explore._api().partyUnits(5, 5).length)),
+      'unpaid, she sits out the fight'
+    );
+    await page.evaluate(() => {
+      Explore._purse(100);
+      Explore._talkAlly(Explore._allies().findIndex(a => a.key === 'ponn'));
+    });
+    await pick('Pay her');
+    check(!(await comp('ponn')).unpaid, 'paid up again');
+    // Iestyn, only after a year of the wood
+    await go('elfhome', 'centre');
+    check(
+      !(await page.evaluate(() => {
+        const n = Explore._npcs().find(q => q.role === 'cf_iestyn');
+        return !!n && !ExploreFighters.absent(n, Explore._api());
+      })),
+      'no Iestyn before a forest year'
+    );
+    await page.evaluate(() => (Explore._api().quest('forest').years = 1));
+    await go('elfhome', 'centre');
+    await page.evaluate(() => Explore._talk(Explore._npcs().find(n => n.role === 'cf_iestyn' && !n.gone)));
+    await wait(300);
+    await shot('iestyn');
+    await pick('Come with me');
+    check((await party()).includes('iestyn'), 'Iestyn joined');
+    // Kazt on the road
+    await page.evaluate(() => {
+      const api = Explore._api();
+      window._cb = null;
+      const real = api.battle;
+      api.battle = o => ((api.battle = real), o.onWin());
+      ExploreFighters.wagon(
+        api,
+        { arena: 'road' },
+        { done: x => (window._cb = ['done', x]), lost: () => (window._cb = ['lost']) }
+      );
+    });
+    await wait(300);
+    await shot('kazt');
+    await pick('Help him');
+    await pick('Another day');
+    await pick('On your way');
+    check(JSON.stringify(await page.evaluate(() => window._cb)) === '["done",0]', 'the journey goes on');
+    check(!!(await comp('kazt')) && !(await party()).includes('kazt'), 'Kazt waits');
+    await go('inn_chepstead', 'start');
+    await page.evaluate(() =>
+      Explore._enterDoor(Explore._doors().find(d => (d.spec || {}).fixed === 'wayInn'))
+    );
+    await wait(1800);
+    check(
+      (await page.evaluate(() => Explore._comps())).some(x => x.key === 'kazt'),
+      'at the Wheatsheaf'
+    );
+    // the badger, at the pens
+    await go('anvilmoot', 'gate');
+    const bought = await page.evaluate(() => {
+      const S = Explore._api().quest('badgers');
+      S.reared = [
+        {
+          name: 'Bramble',
+          coat: 'White Tinder',
+          sex: 'f',
+          grade: 'steady',
+          use: 'x',
+          colour: 'white',
+          pattern: 'tinder',
+          fav: 'fire'
+        },
+        { name: 'Clod', coat: 'Silversoot', sex: 'm', grade: 'steady', use: 'x' },
+        { name: 'Sulk', coat: 'Silversoot', sex: 'm', grade: 'wary', use: 'x' }
+      ];
+      Explore._purse(5000);
+      const api = Explore._api();
+      const show = () =>
+        api.dialog(
+          'Badgermaster',
+          'x',
+          ExploreFighters.badgerChoices(api, S, 'Badgermaster', () => {})
+        );
+      window._show = show;
+      show();
+      return true;
+    });
+    check(bought, 'the Badgermaster offers');
+    await pick('Can I keep');
+    check(!/Sulk/.test(await text()), 'only the Steady ones');
+    await pick('Bramble');
+    let bd = await comp('my_badger');
+    check(bd && bd.name === 'Bramble' && bd.fav === 'fire', 'Bramble is yours, fond of fire');
+    await page.evaluate(() => (Explore._api().companion('my_badger').wins = 5));
+    await page.evaluate(() => window._show());
+    await pick('different badger');
+    await pick('Clod');
+    bd = await comp('my_badger');
+    check(
+      bd.name === 'Clod' && bd.wins === 0 && bd.fav,
+      'Clod out, a stranger; its favourite worked out from its coat'
+    );
+    await page.evaluate(() => window._show());
+    await pick('different badger');
+    await pick('Bramble');
+    bd = await comp('my_badger');
+    check(bd.name === 'Bramble' && bd.wins === 5, 'Bramble back, her wins remembered');
+    check((await page.evaluate(() => Explore._api().purse())) === 5000 - 2 * 480, 'each paid for once');
+    await wait(1500);
+    const art = await page.evaluate(
+      () => (ExploreFighters.artOf(Explore._api().companion('my_badger')) || {}).sprite || ''
+    );
+    check(art.startsWith('data:'), 'in her own coat');
+    await shot('party');
+    // sent home, each is at one of their homes
+    for (const [k, m, s] of [
+      ['ponn', 'gilden', 'quay'],
+      ['iestyn', 'elfhome', 'centre'],
+      ['my_badger', 'anvilmoot', 'gate']
+    ]) {
+      await page.evaluate(k => {
+        const al = Explore._api().companion(k);
+        Explore._api().dropCompanion(k);
+        Explore._api().joinCompanion(Object.assign(al, { wait: true }));
+      }, k);
+      await go(m, s);
+      const w = await page.evaluate(() => Explore._comps());
+      check(
+        w.some(x => x.key === k && !x.blocked),
+        k + ' waits at ' + m
+      );
+    }
+  }
+
+  if (!PART || PART === 'perks') {
+    await go('hollowmere', 'start');
+    await page.evaluate(() => {
+      window._floats = [];
+      const was = window.addFloat;
+      window.addFloat = function (x, y, t) {
+        window._floats.push(String(t));
+        return was.apply(this, arguments);
+      };
+    });
+    const S = [
+      { key: 'soldier', level: 1 },
+      { key: 'soldier', level: 1 },
+      { key: 'soldier', level: 1 }
+    ];
+    for (const [k, want, foes] of [
+      ['kazt', /Holds the line|line/i, S],
+      ['ponn', /Steps in/, S],
+      ['iestyn', /Stopped|Nobody came|Overwatch/i, S],
+      ['my_badger', /Stirred|Roused|Sulk|badger|🦡/i, S]
+    ]) {
+      if (process.argv[3] && process.argv[3] !== k) continue;
+      await drop();
+      await join(k, k === 'my_badger' ? { fav: 'fire' } : {});
+      let ok = false,
+        tries = 0;
+      while (!ok && tries++ < 4) {
+        await page.evaluate(() => (window._floats = FieldBattle._said = []));
+        const st = await fight(foes);
+        if (!st) {
+          check(false, k + ': the fight did not start');
+          break;
+        }
+        await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, {
+          timeout: 30000
+        });
+        if (tries === 1) await shot('fight_' + k);
+        await page.evaluate(() => (FieldBattle._auto(), FieldBattle._speed(10)));
+        if (!(await play())) break;
+        const fl = await page.evaluate(() => window._floats.concat(FieldBattle._said || []));
+        ok = fl.some(t => want.test(t));
+        if (!ok && tries === 4) console.log([...new Set(fl)].slice(0, 60).join(' | '));
+      }
+      check(ok, k + "'s ability goes off (" + tries + ' fights)');
+    }
+  }
+
+  if (!PART || PART === 'lead') {
+    await go('hollowmere', 'start');
+    for (const [k, name, mine] of [
+      ['kazt', 'Kazt', 'Hold the line'],
+      ['iestyn', 'Iestyn', 'Overwatch'],
+      ['ponn', 'Ponn', 'Attack']
+    ]) {
+      await drop();
+      await join(k, { name });
+      await fight([{ key: 'soldier', level: 0 }]);
+      const planning = who =>
+        page.waitForFunction(
+          who => {
+            const st = FieldBattle._state(),
+              p = document.querySelector('#fb-panel');
+            return st && st.phase === 'plan' && p && (!who || p.innerText.includes(who));
+          },
+          who,
+          { timeout: 30000 }
+        );
+      const press = t =>
+        page.evaluate(t => {
+          const x = [...document.querySelectorAll('#fb-panel button')].find(q => q.textContent.includes(t));
+          if (x) x.click();
+          return !!x;
+        }, t);
+      await planning();
+      await press(name + ': Trust');
+      await press('Meditate');
+      await wait(500);
+      const t = await page.evaluate(() => document.querySelector('#fb-panel').innerText);
+      check(
+        /Attack/.test(t) && /Guard/.test(t) && t.includes(mine) && !/Meditate/.test(t),
+        'leading ' + name + ': ' + mine
+      );
+      await shot('lead_' + k);
+      check(await press(mine === 'Attack' ? 'Guard' : mine), name + ' given the order');
+      await page.evaluate(() => FieldBattle._speed(10));
+      await page
+        .waitForFunction(() => (FieldBattle._state() || {}).round > 1, null, { timeout: 40000 })
+        .catch(() => {});
+      const log = await page.evaluate(() => JSON.stringify(FieldBattle._log().slice(-6)));
+      check(
+        (await page.evaluate(() => (FieldBattle._state() || {}).round)) > 1,
+        'the round plays: ' + log.slice(0, 400)
+      );
+      const before = errs.length;
+      await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+      await wait(500);
+      errs.length = before; // breaking it off logs that it was broken off
+    }
+  }
+
+  // `<fighter>-` plays them with their ability taken away, to see what it's worth
+  if (PART === 'sim') {
+    const k = process.argv[3].replace('-', ''),
+      bare = process.argv[3].endsWith('-'),
+      n = +process.argv[4] || 6;
+    await go('hollowmere', 'start');
+    if (bare) await page.evaluate(k => void delete FIGHTER_DEFS[k].perk, k);
+    let won = 0,
+      lost = 0,
+      rounds = 0,
+      done = 0;
+    const t0 = Date.now(); // as many of the n as fit in about a minute
+    for (let i = 0; i < n && Date.now() - t0 < 65000; i++) {
+      await drop();
+      if (k !== 'none') await join(k, k === 'my_badger' ? { fav: 'fire' } : {});
+      const st = await fight([
+        { key: 'soldier', level: 1 },
+        { key: 'soldier', level: 1 },
+        { key: 'archer', level: 1 },
+        { key: 'halberdier', level: 1 }
+      ]);
+      if (!st) continue;
+      await page.evaluate(() => (FieldBattle._auto(), FieldBattle._speed(30)));
+      await play();
+      const r = await page.evaluate(
+        () => window._res && { w: window._res.won, hp: window._res.heroHp, r: window._res.rounds }
+      );
+      if (!r) continue;
+      done++;
+      won += r.w ? 1 : 0;
+      lost += r.hp || 0;
+      rounds += r.r || 0;
+    }
+    console.log(
+      process.argv[3],
+      'fights',
+      done,
+      'won',
+      won,
+      'your HP left',
+      (lost / done).toFixed(1),
+      picks.length
+        ? 'ability ' + picks.length + ', nobody came ' + picks.filter(x => /Nobody/.test(x)).length
+        : '',
+      'rounds',
+      (rounds / done).toFixed(1)
+    );
+  }
+  check(!errs.length, 'no errors ' + JSON.stringify(errs.slice(0, 5)).slice(0, 900));
+  check(![...missing].length, 'nothing missing ' + [...missing].slice(0, 5).join(' '));
+  await b.close();
+  process.exit(bad ? 1 : 0);
+})().catch(e => {
+  console.error('BROKE', e);
+  process.exit(1);
+});

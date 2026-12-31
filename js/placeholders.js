@@ -1104,6 +1104,33 @@
         'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
+      id: 'kazt',
+      kind: 'person',
+      what: 'Kazt Zgiath, the dwarf wagon guard (companion fighter)',
+      file: 'sprites/fighters/kazt.png',
+      face: 'portraits/small/kazt.jpg',
+      standIn: "the Delve's warrior (sprites/mine/mine_warrior.png)",
+      usedBy: 'fighters.json, borrowArt in js/explore_fighters.js'
+    },
+    {
+      id: 'ponn',
+      kind: 'person',
+      what: 'Ponn, the orc bodyguard (companion fighter)',
+      file: 'sprites/fighters/ponn.png',
+      face: 'portraits/small/ponn.jpg',
+      standIn: 'a forest orc (sprites/forest/orc.png)',
+      usedBy: 'fighters.json, borrowArt in js/explore_fighters.js'
+    },
+    {
+      id: 'iestyn',
+      kind: 'person',
+      what: 'Iestyn Hebog, the Talon archer (companion fighter)',
+      file: 'sprites/fighters/iestyn.png',
+      face: 'portraits/small/iestyn.jpg',
+      standIn: 'an elf Talon (sprites/forest/elf_talon.png)',
+      usedBy: 'fighters.json, borrowArt in js/explore_fighters.js'
+    },
+    {
       id: 'xg_smith',
       kind: 'person',
       what: "Gruxx'tann, the Red Wallow's pit-smith, who mends armour",

@@ -206,6 +206,56 @@ _what they say when they notice (a few words after "Malachar approves."): by tag
 **Your sergeant** `up`
 - Nice one, Captain.
 
+### kazt
+
+**Kazt** `zeal`
+- And who’s going to count *them*, eh?
+
+**Kazt** `mercy`
+- Good. Fewer to bury. I hate the digging.
+
+**Kazt** `up`
+- Hmph. Sensible, for once.
+
+**Kazt** `down`
+- No. No, no. Who taught you that?
+
+### ponn
+
+**Ponn** `zeal`
+- That one had a mother. They all do. I checked.
+
+**Ponn** `mercy`
+- Now he owes you. That is worth more than hitting him.
+
+**Ponn** `up`
+- I had not tried that. I liked it!
+
+**Ponn** `down`
+- I would not have done that, even for money. Maybe for a lot.
+
+### iestyn
+
+**Iestyn** `zeal`
+- I will write that down exactly as it happened.
+
+**Iestyn** `mercy`
+- …Good. I may leave a blank line under that.
+
+**Iestyn** `up`
+- Acceptable.
+
+**Iestyn** `down`
+- Noted.
+
+### my_badger
+
+**Your badger** `up`
+- *huffs, and leans on you*
+
+**Your badger** `down`
+- *turns its back*
+
 ## GIFTS
 
 _gifts: each likes a kind of thing. Items: 'potion', 'spill:<element>', 'ale' (bought there and then, only at a tavern). One gift each between nights' sleep, and gifts only raise regard as far as GIFT\_CAP._
@@ -279,6 +329,26 @@ _gifts: each likes a kind of thing. Items: 'potion', 'spill:<element>', 'ale' (b
 **Your sergeant** `thanks`
 - You’re a gent, Captain. Of sorts.
 
+### kazt
+
+**Kazt** `thanks`
+- For me? What’s wrong with it? …Nothing’s wrong with it. Hm. Well, put your scarf on.
+
+### ponn
+
+**Ponn** `thanks`
+- I have never had one of these! What is it? No, do not tell me.
+
+### iestyn
+
+**Iestyn** `thanks`
+- This is not in the record. I did not have a heading for it.
+
+### my_badger
+
+**Your badger** `thanks`
+- *eats it, then looks behind you for another*
+
 ## LEAVE
 
 _walking out, and being found again_
@@ -321,6 +391,18 @@ There is no honour walking with you, little mage. I am going back to the Wallow.
 
 **Your sergeant** `fl_sergeant`
 Permission to fall out, Captain. Permanently. I’ll be at camp.
+
+**Kazt** `kazt`
+I can’t keep you safe from *you*. I’ve wagons that want me. Mind how you go. I mean it. *Mind.*
+
+**Ponn** `ponn`
+I am leaving. It is not the money. I did not know there was anything that was not the money. This is very interesting. Goodbye.
+
+**Iestyn** `iestyn`
+I have closed the book. I do not wish to write down what comes next.
+
+**Your badger** `my_badger`
+{me} looks at you for a while, then turns round and trots off toward the mountains.
 
 ## SULK
 
@@ -1496,3 +1578,258 @@ I was a carter for nine winters. Unbeaten too. Never lost a cabbage.
 
 **The Red Tusk** `ha-we-are-both-legends`
 Ha! We are both legends, then.
+
+### iestyn-kazt-1
+
+**Kazt** `four-five-and-the-wizard`
+…four, five, and the wizard. Good.
+
+**Iestyn** `seventeen`
+Seventeen.
+
+**Kazt** `seventeen-what`
+Seventeen *what*?
+
+**Iestyn** `disturbances-what-are-you-counting`
+Disturbances. What are you counting?
+
+**Kazt** `us`
+Us!
+
+**Iestyn** `that-is-a-much-smaller`
+That is a much smaller number. I see why you worry.
+
+### iestyn-kazt-2
+
+**Iestyn** `eighteen`
+Eighteen.
+
+**Kazt** `that-was-the-same-fight`
+That was the same fight as before. They came back.
+
+**Iestyn** `then-it-is-two`
+Then it is two.
+
+**Kazt** `its-one-fight-with-a`
+It’s one fight with a rest in the middle! Seventeen.
+
+**Iestyn** `i-will-put-seventeen-and`
+I will put seventeen and a half.
+
+### iestyn-kazt-3
+
+**Kazt** `youre-still-up`
+You’re still up.
+
+**Iestyn** `it-is-my-watch`
+It is my watch.
+
+**Kazt** `its-my-watch`
+It’s *my* watch.
+
+**Iestyn** `you-have-taken-every-watch`
+You have taken every watch for a week.
+
+**Kazt** `somebodys-got-to-fine-you`
+Somebody’s got to… Fine. You count them, then. Out loud, mind.
+
+**Iestyn** `one-two-three-four`
+One. Two. Three. Four.
+
+**Iestyn** `he-is-asleep`
+He is asleep.
+
+### kazt-ponn-1
+
+**Kazt** `what-dyou-do-if-two`
+What d’you do if two of them go for the wizard at once?
+
+**Ponn** `i-stand-in-front-of`
+I stand in front of one of them.
+
+**Kazt** `and-the-other`
+And the other?
+
+**Ponn** `i-was-only-paid-for`
+I was only paid for one wizard.
+
+**Kazt** `right-ill-take-the-other`
+Right. I’ll take the other. For *nothing*. As usual.
+
+### kazt-ponn-2
+
+**Ponn** `i-have-ordered-you-the`
+I have ordered you the eel.
+
+**Kazt** `i-dont-eat-eel`
+I don’t eat eel.
+
+**Ponn** `have-you-tried-it`
+Have you tried it?
+
+**Kazt** `ive-seen-it`
+I’ve *seen* it.
+
+**Ponn** `i-had-never-tried-a`
+I had never tried a dwarf telling me to put a scarf on. Now I have a scarf. Eat the eel.
+
+**Kazt** `its-not-bad`
+…It’s not bad.
+
+### iestyn-ponn-1
+
+**Ponn** `what-do-you-write-in`
+What do you write in the book?
+
+**Iestyn** `what-goes-wrong`
+What goes wrong.
+
+**Ponn** `what-do-you-write-when`
+What do you write when it goes right?
+
+**Iestyn** `line`
+…
+
+**Ponn** `i-will-wait`
+I will wait.
+
+### iestyn-ponn-2
+
+**Iestyn** `the-forest-orcs-who-come`
+The forest orcs who come to our wood burn it. You are not like them.
+
+**Ponn** `no-my-mother-would-kill`
+No. My mother would kill me. She likes trees. She has two.
+
+**Iestyn** `two`
+Two?
+
+**Ponn** `one-has-a-pig-under`
+One has a pig under it.
+
+**Iestyn** `i-should-like-to-meet`
+I should like to meet your mother.
+
+**Ponn** `she-will-try-to-feed`
+She will try to feed you. Bring a bigger friend.
+
+### ponn-thessaly-1
+
+**Thessaly** `how-much-does-the-wizard`
+How much does the wizard give you, dear? I’ll double it.
+
+**Ponn** `thank-you-wizard-she-says`
+Thank you! Wizard, she says double.
+
+**You** `ponn`
+Ponn.
+
+**Ponn** `i-must-always-say-it`
+I must always say. It is polite.
+
+**Thessaly** `good-heavens-an-honest-one`
+Good heavens. An honest one. How does one even use it?
+
+### ponn-thessaly-2
+
+**Ponn** `your-guards-say-you-have`
+Your guards say you have not paid them since the spring.
+
+**Thessaly** `brask-and-oddny-are-devoted`
+Brask and Oddny are devoted to me.
+
+**Ponn** `they-asked-me-how-i`
+They asked me how I do it.
+
+**Thessaly** `do-what`
+Do what?
+
+**Ponn** `stand-somewhere-else`
+Stand somewhere else.
+
+### durin-kazt-1
+
+**Durin** `zgiath-i-knew-a-zgiath`
+Zgiath. I knew a Zgiath. Owed my uncle a barrel.
+
+**Kazt** `thatd-be-my-father-he`
+That’d be my father. He sent it back in ’31. Did it arrive?
+
+**Durin** `it-never-did`
+…It never did.
+
+**Kazt** `it-never-whose-wagon-was`
+It *never*… Whose wagon was it on? Was it raining? Who was *driving*?
+
+**Durin** `ill-strike-it-out-lad`
+I’ll strike it out, lad. Breathe.
+
+### iestyn-sylvara-1
+
+**Sylvara** `you-used-to-follow-me`
+You used to follow me about as a child, Iestyn. With a stick.
+
+**Iestyn** `it-was-a-bow`
+It was a bow.
+
+**Sylvara** `it-had-leaves-on-it`
+It had leaves on it.
+
+**Iestyn** `i-was-in-cover`
+I was in cover.
+
+### kazt-partner-1
+
+**Wil / Nell** `do-you-ever-you-know`
+Do you ever, you know. Relax?
+
+**Kazt** `i-relaxed-once-lost-a`
+I relaxed once. Lost a mule.
+
+**Wil / Nell** `i-thought-youd-never-lost`
+I thought you’d never lost anything!
+
+**Kazt** `a-wagon-ive-never-lost`
+A *wagon*. I’ve never lost a wagon. We don’t talk about the mule.
+
+### ponn-red_tusk-1
+
+**The Red Tusk** `urth-you-fight-for-money`
+Urth! You fight for *money*?
+
+**Ponn** `you-fight-for-nothing`
+You fight for nothing?
+
+**The Red Tusk** `for-glory`
+For glory!
+
+**Ponn** `how-much-is-that-in`
+How much is that in shillings?
+
+**The Red Tusk** `i-will-ask-yuxxpukk`
+…I will ask Yuxx’pukk.
+
+### kazt-my_badger-1
+
+**Kazt** `sit-no-sit-not-on`
+Sit. No. *Sit.* Not on my foot.
+
+**Your badger** `sits-on-his-other-foot`
+*sits on his other foot*
+
+**Kazt** `six-were-six-all-right`
+…Six. We’re six. All right. You’re on the count.
+
+### iestyn-my_badger-1
+
+**Your badger** `drops-something-at-iestyns-feet`
+*drops something at Iestyn’s feet*
+
+**Iestyn** `it-has-brought-me-a`
+It has brought me a boot. Whose boot is this?
+
+**Your badger** `looks-at-the-hedge`
+*looks at the hedge*
+
+**Iestyn** `nineteen`
+…Nineteen.

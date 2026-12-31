@@ -1450,6 +1450,118 @@
     ],
     "desc": "A Smoke from Anvilmoot's stable, lent by the riders: quick, loyal and hard to shift. Its grapple goes through a guard."
   },
+  "kazt": {
+    "name": "KAZT ZGIATH",
+    "title": "Wagon Guard of the Ore Road",
+    "fighter": true,
+    "trait": "shieldwall",
+    "perk": "line",
+    "explore": true,
+    "comp": true,
+    "axe": true,
+    "sprite": "sprites/mine/mine_warrior.png",
+    "face": "portraits/small/mine_warrior.jpg",
+    "spriteHeight": 0.72,
+    "col": "#c08a40",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "halfplate",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Get behind me!",
+      "That's far enough.",
+      "Four. Five. Good, five."
+    ],
+    "desc": "Axe, shield and half plate, and he has never lost a wagon. Hold the Line: he Guards, and blows at friends beside him land at half. Foes beside him can't slip past."
+  },
+  "ponn": {
+    "name": "PONN",
+    "title": "Bodyguard, by the Day",
+    "fighter": true,
+    "trait": "brute",
+    "perk": "bodyguard",
+    "explore": true,
+    "comp": true,
+    "axe": true,
+    "sprite": "sprites/forest/orc.png",
+    "face": "portraits/small/orc.jpg",
+    "spriteHeight": 1.08,
+    "col": "#8aa64e",
+    "hp": 46,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "brigandine",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "You are in front of my wages.",
+      "I have not tried this one before!"
+    ],
+    "desc": "A big axe and a clear conscience. Bodyguard: a blow aimed at you while she's beside you lands on her instead. Brute: her Grapple lands in full, guard or no guard."
+  },
+  "iestyn": {
+    "name": "IESTYN HEBOG",
+    "title": "Talon of the Moriquende",
+    "fighter": true,
+    "trait": "ranged",
+    "perk": "overwatch",
+    "mageSight": 0.25,
+    "explore": true,
+    "comp": true,
+    "sprite": "sprites/forest/elf_talon.png",
+    "face": "portraits/small/elf_talon.jpg",
+    "spriteHeight": 1.0,
+    "col": "#4f9e6a",
+    "hp": 26,
+    "phys": {
+      "atk": 5,
+      "pierce": 2
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "masterwork"
+    },
+    "spells": [],
+    "taunts": [
+      "Noted.",
+      "You were warned. By the arrow.",
+      "Twelve."
+    ],
+    "desc": "A Talon's longbow. Overwatch: he holds his shot and looses it, half as hard again, at the first foe to come near a friend, who stops there. His arrows slip past a Guard, and he can't be Grappled."
+  },
+  "my_badger": {
+    "name": "YOUR BADGER",
+    "title": "A King Badger you raised",
+    "fighter": true,
+    "trait": "brute",
+    "perk": "badger",
+    "explore": true,
+    "comp": true,
+    "sprite": "sprites/badgers/soot.png",
+    "face": "portraits/small/hold_badger.jpg",
+    "spriteHeight": 0.58,
+    "col": "#a89070",
+    "hp": 44,
+    "phys": {
+      "atk": 6
+    },
+    "spells": [],
+    "taunts": [
+      "*huffs*",
+      "*rakes the ground*",
+      "*sneezes*"
+    ],
+    "desc": "A King Badger you raised from a cub. Its favourite element cast nearby stirs it to hit half as hard again; the opposite puts it off. Its Grapple goes through a guard."
+  },
   "xg_brawler": {
     "fighter": true,
     "explore": true,

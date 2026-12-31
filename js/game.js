@@ -8981,6 +8981,48 @@ function guardianOf(w) {
   if (fieldHooks && fieldHooks.near && !fieldHooks.near(g, w)) return null;
   return g;
 }
+// ── Named companion fighters' abilities (`perk` in fighters.json; docs/companion-fighters-design.md) ──
+//   line (Kazt): 🛡 Hold the Line, a Guard (`action.line`) that also covers the friends beside him: blows at them
+//     land at `take`. In a field battle foes beside him are held where they stand (startMoves).
+//   bodyguard (Ponn): a blow aimed at you (the hero's seat) while she's beside you lands on her instead: always
+//     on, no pick. A Guard of your own does its own work, and a Grapple gets past her.
+//   overwatch (Iestyn): 🏹 Overwatch, a held shot (`action.over`) loosed ×`mult` at the first foe to come within
+//     `near` tiles of a friend, who stops there (field battles only: startMoves in js/field_battle.js).
+//   badger (yours): its favourite element (`cfg.fav`) cast within `near` tiles stirs it, ×`mult` that round; the
+//     opposite puts it off, ×`sulk` (st.stirred, set by the field battle as the round begins).
+const PERKS = {
+  line: { icon: '🛡', name: 'Hold the Line', take: 0.5 },
+  bodyguard: { icon: '🪓', name: 'Bodyguard' },
+  overwatch: { icon: '🏹', name: 'Overwatch', mult: 1.5, near: 2 },
+  badger: { icon: '🦡', name: 'Favourite element', mult: 1.5, sulk: 0.5, near: 4 }
+};
+const perkOf = w => (gs[w] && seatCfg(w).perk) || null;
+const besideSeat = (a, b) => !(fieldHooks && fieldHooks.near) || fieldHooks.near(a, b);
+const standing = w => !!(gs[w] && !gs[w].out && gs[w].hp > 0);
+// the friend holding the line beside `w` this round, or null
+function lineBeside(w) {
+  return (
+    PLAYERS.find(
+      f =>
+        f !== w &&
+        perkOf(f) === 'line' &&
+        standing(f) &&
+        seatTeam(f) === seatTeam(w) &&
+        (roundAct(f) || {}).line &&
+        besideSeat(f, w)
+    ) || null
+  );
+}
+// the bodyguard who steps in front of a blow at `w`, or null
+function bodyguardOf(w) {
+  if (w !== PLAYERS[0]) return null;
+  return (
+    PLAYERS.find(
+      f =>
+        f !== w && perkOf(f) === 'bodyguard' && standing(f) && seatTeam(f) === seatTeam(w) && besideSeat(f, w)
+    ) || null
+  );
+}
 function hasWard(st) {
   return st.shield > 0 && st.shieldHp > 0;
 }
@@ -9528,7 +9570,7 @@ function describeElemAction(action, who) {
   if (action.cat === 'meditate') return { icon: '🧘', name: 'Meditate' };
   if (action.cat === 'phase') return { icon: '🌀', name: 'Phase Shift' };
   if (action.act) {
-    const a = ACTIONS[action.cat];
+    const a = action.line ? PERKS.line : action.over ? PERKS.overwatch : ACTIONS[action.cat];
     return { icon: a.icon, name: a.name };
   }
   if (action.skin) {
@@ -10465,7 +10507,7 @@ function executeAction(who, action, cb) {
     x = seatX(who);
   if (action.act === 'guard') {
     // A stance for this round only: no bubble, no layer
-    addFloat(x, bH * 0.3, '🛡 Guards', '#d8dde8', 14);
+    addFloat(x, bH * 0.3, action.line ? '🛡 Holds the line' : '🛡 Guards', '#d8dde8', 14);
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
     const st = gs[who];
     if (action.potion && st.potions > 0) {
@@ -10520,7 +10562,7 @@ function executeAction(who, action, cb) {
       return;
     } // Vanish: nothing to hold
     const full = isGuarding(tgt) || traitOf(who) === 'brute',
-      dmg = Math.max(1, Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther)));
+      dmg = Math.max(1, Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1)));
     lunge(who, 0.2, () => {
       addFloat(
         seatX(tgt),
@@ -10538,6 +10580,8 @@ function executeAction(who, action, cb) {
   // Attack: a plain blow (Empower-style strike buffs still apply); harder into someone grappling you
   const intoGrapple = ta && ta.act === 'grapple' && ta.target === who;
   let power = Math.round(ph.atk * (intoGrapple ? ACT_RULES.attackVsGrapple : 1));
+  if (action.over) power = Math.round(power * PERKS.overwatch.mult);
+  if (gs[who].stirred) power = Math.max(1, Math.round(power * gs[who].stirred)); // your badger's favourite element
   const tr = traitOf(who);
   if (tr === 'pack' && gs[tgt] && gs[tgt].hp < gs[tgt].maxHp / 2) {
     power = Math.round(power * FIGHTER_TRAITS.pack.mult);
@@ -11834,6 +11878,12 @@ function strikeOne(who, tgt, o, b) {
 // How much a strike deals this target, or how it misses. Rolls and spends, but draws nothing.
 function strikeResolve(who, tgt, o, b) {
   const ts = gs[tgt];
+  // Bodyguard (Ponn): a blow at you lands on her instead
+  const bg = tgt !== who && strikeKind(o) === 'physical' && !isGuarding(tgt) && bodyguardOf(tgt);
+  if (bg && bg !== who) {
+    if (!simMode) addFloat(seatX(bg), bH * 0.36, '🪓 Steps in', '#ffd75a', 13);
+    return strikeResolve(who, bg, o, b);
+  }
   let base = o.power;
   if (o.pctHp) base = Math.max(base, Math.round(ts.hp * o.pctHp)); // Nyxara: a share of this target's HP
   let dmg = (base * b.mult + b.bonus) * suddenDeathMult();
@@ -11857,6 +11907,11 @@ function strikeResolve(who, tgt, o, b) {
   if (sb) return { tgt, miss: 'guard', by: sb };
   // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
   if (o.melee && swingsWide(who)) return { tgt, miss: 'wide' };
+  // Hold the Line (Kazt): a friend beside him takes half of a blow
+  if (tgt !== who && strikeKind(o) === 'physical' && lineBeside(tgt)) {
+    dmg *= PERKS.line.take;
+    if (!simMode) addFloat(seatX(tgt), bH * 0.36, '🛡 Behind his shield', '#d8dde8', 12);
+  }
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {
     dmg *= FIGHTER_TRAITS.shieldwall.magicTake;
