@@ -12,6 +12,7 @@
 //   pub       two dons and a story: three evenings, three choices, and a book on the shelf
 //   church    five bells and a ringer short
 //   proctors  pay a fine before you've earned it
+//   smithy    Hannah Nayle, next door to the stables: mends broken armour
 // What's shared with the other towns (doors, hours, theft) is js/town_houses.js; what people say is
 // dialogue/wrenford-houses.md; what you can look at is in each house's `read`, below. State: quests.wrh.
 // ═══════════════════════════════════════════════════════════════════════
@@ -406,6 +407,44 @@
         alms: ['The Alms Box', 'It rattles. It isn’t locked. That’s rather the point of it.', { d: 20 }]
       }
     },
+    smithy: {
+      at: [56.4, 23.9],
+      name: 'Nayle’s Smithy',
+      label: 'Enter the smithy',
+      size: [7, 5],
+      wall: 'stone',
+      floor: 'l',
+      pieces: [
+        ['amForge', 3.4, 0.6, 'forge', 0.34],
+        ['weaponRack', 6.2, 0.2, 'rack'],
+        ['cupboard', 0.8, 0.2, 'nails'],
+        ['anvilBlock', 3.4, 2.5, 'anvil', 0.24],
+        ['washtub', 1.7, 1.5, 'quench'],
+        ['workbench', 5.9, 2.5, 'bench'],
+        ['grindstone', 1, 3.6, null, 0.26],
+        ['barrelsTrio', 6.3, 4.5, null, 0.28],
+        ['catGinger', 4.7, 0.95, 'cat', 0.34]
+      ],
+      who: [['wr_h_hannah', 4.5, 2.3]],
+      read: {
+        forge: [
+          'The Forge',
+          'Built by dwarves, and carried here from the Anvilfells in eleven pieces. There were twelve.'
+        ],
+        rack: [
+          'Left to be Mended',
+          'Two Bulldogs’ breastplates, a fencing mask, and a mortar-board. It’s steel. It has had to be.'
+        ],
+        nails: ['Drawers', 'NAILS. SHORT NAILS. LONG NAILS. NAYLES (FAMILY PAPERS).'],
+        anvil: ['The Anvil', 'It rings a true D. The choir at Orrin sends somebody over to borrow it.'],
+        quench: ['The Quenching Tub', 'There’s a duck in it. There’s been a word with the duck.'],
+        bench: [
+          'The Bench',
+          'Rivets, in saucers, by size. One saucer says CURRANTS, and you’re glad you looked.'
+        ],
+        cat: ['A Cat', 'As near the fire as a cat can be and still be a cat.']
+      }
+    },
     proctors: {
       at: [9, 23.9],
       name: "The Proctors' Office",
@@ -494,6 +533,21 @@
   P('laundry', 'granny', 'Granny Pottle', '', 'f', 'old', 'old_woman_2', 'Teal', 'White', {
     hours: [[7, 19.25]]
   });
+  P(
+    'smithy',
+    'hannah',
+    'Hannah Nayle',
+    'Smith and Farrier',
+    'f',
+    'middle',
+    'mid_woman_2',
+    'Russet',
+    'Copper',
+    {
+      trim: 'Black',
+      hours: [[0, 24]] // somebody always wants a shoe
+    }
+  );
   P('buns', 'enoch', 'Enoch Sparrow', 'Baker', 'm', 'old', 'old_man_3', 'Ash', 'White', {
     hours: [[3, 19.25]],
     h: 0.92
@@ -629,6 +683,7 @@
           { label: dlg('laundry.ask-knees'), fn: () => say(knees(api)) },
           { label: dlg('home.bye') }
         ]),
+      wr_h_hannah: () => say(new_ ? dlg('smithy.first') : next(dlg.list('smithy.again')), api.mendChoices()),
       wr_h_enoch: () => buns(api, q, say, new_ ? dlg('buns.first') : null),
       wr_h_goody: () => buns(api, q, say, new_ ? dlg('buns.goody') : null),
       wr_h_thrupp: () =>

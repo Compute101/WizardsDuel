@@ -96,7 +96,13 @@
     east: [
       ['echo', 3],
       ['robbers', 2]
-    ]
+    ],
+    // the Mainland's (no Echoes: they're Corvanthe's), till each country has its own
+    deep: [
+      ['goblins', 2],
+      ['wight', 2]
+    ],
+    abroad: [['robbers', 1]]
   };
   const ELEMS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
   function foesFor(kind, danger, night) {
@@ -184,7 +190,8 @@
     hills: dlg.list('NEWS.hills'),
     mountain: dlg.list('NEWS.mountain'),
     ore: dlg.list('NEWS.ore'),
-    east: dlg.list('NEWS.east')
+    east: dlg.list('NEWS.east'),
+    abroad: dlg.list('NEWS.abroad')
   };
   const HOLDUP = dlg.list('HOLDUP.a-tree-across-the-road');
   const VARG = dlg.list('VARG.wild-varg-three-of-them');
@@ -216,7 +223,7 @@
         const s = rnd(Object.keys(STRANGERS).filter(s => !met[s] && STRANGERS[s].regions.includes(R.region)));
         return { kind, id: s };
       }
-      if (kind === 'news') return { kind, text: rnd(NEWS[R.region] || NEWS.vale) };
+      if (kind === 'news') return { kind, text: rnd(NEWS[R.region] || NEWS.abroad) };
       if (kind === 'find') {
         const spill = R.region === 'east' && Math.random() < 0.5;
         return {
@@ -227,7 +234,7 @@
       }
       return { kind };
     }
-    const threat = pickW(THREATS[R.region] || THREATS.vale);
+    const threat = pickW(THREATS[R.region] || THREATS.abroad);
     const f = foesFor(threat, R.danger, ctx.night);
     return { kind: 'fight', threat, foes: f.foes, el: f.el || null, danger: R.danger, text: lineFor(threat) };
   }
@@ -455,6 +462,12 @@
         stake: 3, // pennies
         hold: 15,
         hello: dlg('INNS.eynham.dice.hello')
+      },
+      smith: {
+        name: 'Nat Colliver',
+        title: 'The Smith',
+        stand: 'peasant_man_1',
+        hello: dlg('INNS.eynham.smith.hello')
       }
     },
     lantern: {
@@ -482,6 +495,12 @@
         stake: 3, // pennies
         hold: 20,
         hello: dlg('INNS.lantern.dice.hello')
+      },
+      smith: {
+        name: 'Meg Blacklock',
+        title: 'The Smith',
+        stand: 'peasant_woman_2',
+        hello: dlg('INNS.lantern.smith.hello')
       }
     },
     copperhythe: {
@@ -509,6 +528,12 @@
         stake: 6, // pennies
         hold: 25,
         hello: dlg('INNS.copperhythe.dice.hello')
+      },
+      smith: {
+        name: 'Enid Tarn',
+        title: 'The Smith',
+        stand: 'peasant_woman_4',
+        hello: dlg('INNS.copperhythe.smith.hello')
       }
     },
     chepstead: {
@@ -536,6 +561,12 @@
         stake: 6, // pennies
         hold: 22,
         hello: dlg('INNS.chepstead.dice.hello')
+      },
+      smith: {
+        name: 'Rufus Tyre',
+        title: 'The Smith',
+        stand: 'peasant_man_2',
+        hello: dlg('INNS.chepstead.smith.hello')
       }
     }
   };
@@ -549,8 +580,9 @@
       .split('#')[0];
     return INN_OF_MAP[m] || null;
   }
-  const ROLES = ['keeper', 'winks', 'dice'];
-  // roles: way_keeper / way_winks / way_dice (the room's npcs, explore_rooms.js TYPES.wayInn)
+  const ROLES = ['keeper', 'winks', 'dice', 'smith'];
+  // roles: way_keeper / way_winks / way_dice (the room's npcs, explore_rooms.js TYPES.wayInn), and way_smith
+  // outside the hamlet's forge (tools/mapgen/wayside.js)
   const who = (role, api) => {
     const r = String(role).replace(/^way_/, ''),
       inn = innOf(api && api.mapId());
@@ -558,7 +590,7 @@
   };
   const phId = (inn, r) => 'inn_' + inn + '_' + r;
   function knows(role) {
-    return /^way_(keeper|winks|dice)$/.test(role);
+    return /^way_(keeper|winks|dice|smith)$/.test(role);
   }
   function title(n, api) {
     const w = who(n.role, api);
@@ -635,6 +667,10 @@
         },
         { label: dlg('talk.not-now') }
       ]);
+      return true;
+    }
+    if (w.r === 'smith') {
+      api.dialog(t, P.hello, api.mendChoices()); // broken armour in your party
       return true;
     }
     if (w.r === 'winks') {

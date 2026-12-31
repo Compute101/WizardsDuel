@@ -111,7 +111,11 @@ const LORE = {
   ],
   stallTools: [
     "Torvi's Tool Stall",
-    'Hammers, tongs, pry bars and a box of nails sold by weight, all Anvilfells iron. Gleaners buy crowbars here for the doors in Corvanthe; the smith asks no questions about which doors.'
+    'Hammers, tongs, pry bars and a box of nails sold by weight, all Anvilfells iron. Gleaners buy crowbars here for the doors in Corvanthe; the smith keeps an eye on it from his smithy, and asks no questions about which doors.'
+  ],
+  smithy: [
+    "Torvi's Smithy",
+    'Nobody had lit this forge in fifteen years. He rents it by the month, and pays by the week, in case. Armour mended while you wait. After dark, he’s at the traders’ lodging, by the west wall.'
   ],
   market: [
     'Hollowmere Market',
@@ -237,7 +241,7 @@ module.exports = function hollowmere(rects) {
     { role: 'hm_factor', x: 19.3 * T, y: 16.2 * T },
     { role: 'hm_carter', x: 24.4 * T, y: 15.4 * T },
     { role: 'hm_pies', x: 18.6 * T, y: 19.5 * T },
-    { role: 'hm_smith', x: 25.0 * T, y: 18.3 * T },
+    { role: 'hm_smith', x: 23.4 * T, y: 12.7 * T }, // at the smithy door
     { role: 'hm_tin', x: 24.2 * T, y: 19.3 * T },
     { role: 'hm_furs', x: 17.4 * T, y: 16.9 * T },
     { role: 'hm_fish', x: 18.3 * T, y: 15.4 * T }
@@ -319,6 +323,10 @@ module.exports = function hollowmere(rects) {
   ])
     place(k, x, y);
   place('rocks2', 2606, 30 * T + 30, { lore: 'well' });
+
+  // Torvi's smithy, north of the plaza by the market street (its room: `smithy` in js/hollowmere_houses.js)
+  m.fill(23, 12, 26, 12, 'D');
+  place('forge', 24.8 * T, 12 * T - 4, { lore: 'smithy' });
 
   // the river: five crossings, two of them down
   const LANE_C = k => k * T + T / 2;

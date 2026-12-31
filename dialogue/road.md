@@ -85,6 +85,13 @@ _what travellers say, by region_
 - A gleaner crew coming back from the city, laden with spill, warn you an Echo has wandered out past the Wardgate.
 - A carter with an empty cart says the Hollow ran warm this morning, all the way down to Hollowmere.
 
+`abroad`
+- A carter says the next inn's stew is the same stew as last year. Not the same recipe. The same stew.
+- Two merchants are arguing about which of the twelve countries has the worst roads. Each is defending his own.
+- A woman with a handcart asks what your country's like. You tell her. "Small," she says, kindly.
+- A soldier on leave shows you a drawing of his pig. It's a good drawing. It's an even better pig.
+- An old man on a wall says you've the look of an islander. He says it's how you keep checking for the sea.
+
 ## HOLDUP
 
 `a-tree-across-the-road`
@@ -207,7 +214,7 @@ They look at your empty purse with disgust.
 
 ## INNS
 
-_THE WAYSIDE INNS INNS[location id]: the map (maps/inn\_<id>.json), the inn's name, and its three people. Their art isn't drawn yet: the peasants stand in (js/placeholders.js, ids inn\_<id>\_keeper / \_winks / \_dice)._
+_THE WAYSIDE INNS INNS[location id]: the map (maps/inn\_<id>.json), the inn's name, and its people. Their art isn't drawn yet: the peasants stand in (js/placeholders.js, ids inn\_<id>\_keeper / \_winks / \_dice)._
 
 ### eynham
 
@@ -228,6 +235,11 @@ A bargewoman with forearms like hams and a pot of winks at her elbow. "Fancy a g
 
 `hello`
 A young drover with three days' beard rolls two bones across the table and back. "Bones? First to fifty, a one loses your turn, two ones lose the lot. Thruppence a game. I'm terrible at it, ask anyone."
+
+#### smith — Nat Colliver
+
+`hello`
+A square, quiet man is shoeing a horse that belongs to nobody present. "It was here when I got in," says Nat Colliver. "I do carts, I do horses, I do armour. If it's bent I'll unbend it. If it's a horse I'll shoe it." The horse looks at you. It wants to know if you're paying.
 
 ### lantern
 
@@ -252,6 +264,11 @@ A very old woman with very steady hands. "Winks, dear? Proper rules, sixpence. I
 `hello`
 A charcoal-burner, black to the elbows, rattles the bones in a horn cup. "Bones, thruppence. First to fifty. Throw a one and your turn's done, throw two and you're back to nothing."
 
+#### smith — Meg Blacklock
+
+`hello`
+A woman with her sleeves burnt short holds a shirt of mail up to the firelight and counts the holes. "Teeth," says Meg Blacklock. "Teeth. Teeth. Spoon." She turns it round. "Don't ask me about the spoon. Anything of yours wants closing up?"
+
 ### copperhythe
 
 `inn`
@@ -275,6 +292,11 @@ A Varg miner, grey in the muzzle, flicks a wink into the cup without looking. "W
 `hello`
 An ore carter with a broken nose and a lucky streak he's proud of. "Bones, sixpence. I push my luck. Always have. Look where it's got me." He gestures at the nose.
 
+#### smith — Enid Tarn
+
+`hello`
+You can hear her before you can see her. "WHAT?" says Enid Tarn. She has worked beside a smelter for thirty years. "ARMOUR? I MEND ARMOUR." She thinks about it. "DON'T SHOUT," she adds, "THERE'S PEOPLE SLEEPING."
+
 ### chepstead
 
 #### keeper — Josiah Marl
@@ -294,6 +316,11 @@ A Gilden clerk on her way somewhere with a satchel of papers, killing time. "Win
 
 `hello`
 A man in a good coat gone shiny at the cuffs, smiling. "Bones, friend? Sixpence. They say I've never lost a game. They say I cheat." He spreads his empty hands. "Do I look like a man who cheats?"
+
+#### smith — Rufus Tyre
+
+`hello`
+"Guards," says Rufus Tyre, not stopping. "Forty wagons, eighty guards. All day they lean on things." He knocks a dent out of a breastplate the exact shape of a gatepost. "I don't get battles. I get leaning. Show me what you've done to yours."
 
 ## talk
 

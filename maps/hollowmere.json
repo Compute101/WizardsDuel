@@ -23,7 +23,7 @@
   "GGGGGGGGDGGGGGGGGGGGGRRGGGGGWWWKKKKKKGGDGGGGGGGG",
   "GGGGGGGGDGGGGGGdGGGGGRRGGGGGWWWKKKKKKGGDGGGGGGGG",
   "GGGGGGGGDGGGGGGGGGGGGRRGGGGGWWWKKKKKKGGDGGGGGGGG",
-  "GGGGGGGGDGdGGGGGGGGGGRRGGGGGWWWKKKKKKGGDGGGGGGGG",
+  "GGGGGGGGDGdGGGGGGGGGGRRDDDDGWWWKKKKKKGGDGGGGGGGG",
   "GGGGGGGGDGGGGGGGGPPPPPPPPPPGWWWGGGGGGGGDGGGGGGGG",
   "GGGGGGGGDGGGGGGGGPPPPPPPPPPGWWWGGGGGGGGDGGGGGGGG",
   "GGGGGGGGDGGGGGGGGPPPPPPPPPPGWWWGGGGGGGGDGGGGGGGG",
@@ -164,6 +164,7 @@
   ["rocks1",1640,1832],
   ["post",1310,1812],
   ["rocks2",2606,1950,{"lore":"well"}],
+  ["forge",1587.2,764,{"lore":"smithy"}],
   ["bridgeTopWoodBroken",1888,216.3,{"lore":"bridgeWoodBroken","scale":0.4599,"decal":1}],
   ["bridgeTopWood",1888,535.9,{"lore":"bridgeWood","scale":0.4578,"decal":1}],
   ["bridgeTopStone",1888,1139.2,{"lore":"bridgeBanner","scale":0.4531,"decal":1}],
@@ -761,7 +762,6 @@
   ["tree",2153.9,338.5],
   ["bush",1306.2,1486.3],
   ["stump",628.1,560.4],
-  ["tree",1573.5,715],
   ["tree",592.9,1240.7],
   ["rocks1",2854.2,1814.1],
   ["tree",2046,540.5],
@@ -770,7 +770,6 @@
   ["tree",1078.5,355.2],
   ["tree",1617.6,595.7],
   ["bush",825,1340],
-  ["bush",1652,822.7],
   ["tree",917.8,596.6],
   ["stump",183.1,1451.7],
   ["stone",2307.2,1560.3],
@@ -791,7 +790,6 @@
   ["bush",2593.7,1817.1],
   ["rocks1",908.8,1386.7],
   ["rocks1",2355.8,1750.3],
-  ["stump",1606.2,671.3],
   ["rocks1",2630.1,858.5],
   ["flowerbush",458.5,1515.9],
   ["bush",2065.5,1755.1],
@@ -827,7 +825,6 @@
   ["bush",2713.5,1431],
   ["bush",170.2,759.9],
   ["rocks1",1654.8,1757.1],
-  ["deadtree",1673.6,709.7,{"lore":"deadtree"}],
   ["tree",898.2,742.1],
   ["stump",1756.4,1844.5],
   ["stump",1742.1,292.6],
@@ -965,7 +962,11 @@
   ],
   "stallTools": [
    "Torvi's Tool Stall",
-   "Hammers, tongs, pry bars and a box of nails sold by weight, all Anvilfells iron. Gleaners buy crowbars here for the doors in Corvanthe; the smith asks no questions about which doors."
+   "Hammers, tongs, pry bars and a box of nails sold by weight, all Anvilfells iron. Gleaners buy crowbars here for the doors in Corvanthe; the smith keeps an eye on it from his smithy, and asks no questions about which doors."
+  ],
+  "smithy": [
+   "Torvi's Smithy",
+   "Nobody had lit this forge in fifteen years. He rents it by the month, and pays by the week, in case. Armour mended while you wait. After dark, he’s at the traders’ lodging, by the west wall."
   ],
   "market": [
    "Hollowmere Market",
@@ -1057,8 +1058,8 @@
   },
   {
    "role": "hm_smith",
-   "x": 1600,
-   "y": 1171.2
+   "x": 1497.6,
+   "y": 812.8
   },
   {
    "role": "hm_tin",

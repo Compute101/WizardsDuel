@@ -144,7 +144,7 @@ if (!part) {
         twice: Explore._doors().length - new Set(Explore._doors().map(d => d.x + ',' + d.y)).size
       }));
       check(
-        d.homes.length === 10 && d.homes.every(h => d.doors.includes(h)),
+        d.homes.length === 11 && d.homes.every(h => d.doors.includes(h)),
         `every house has a door (${d.doors.length})`
       );
       check(!d.twice, 'no front has two doors');
@@ -176,7 +176,7 @@ if (!part) {
             things: Explore._objs().filter(o => o.lore).length
           }));
           check(
-            (r.who > 0 || t === 'day') && r.things > 3,
+            (r.who > 0 || t === 'day' || h === 'smithy') && r.things > 3,
             `${h}, ${t}: ${r.who} in, ${r.things} things to look at, ${JSON.stringify(r.far)}`
           );
           await shot(h + '_' + t);

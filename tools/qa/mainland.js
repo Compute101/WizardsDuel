@@ -99,6 +99,7 @@ if (!part) {
     const until = async f => {
       for (let i = 0; i < 260; i++) {
         if (await ev(f)) return true;
+        if (await ev(() => !!FieldBattle.active())) i -= 0.7; // a fight takes as long as it takes
         await answer();
         await page.waitForTimeout(200);
       }
@@ -190,6 +191,18 @@ if (!part) {
       check(
         await until(() => !Explore._trip() && Explore._at() === 'grukmoot'),
         'by road to Grukmoot, sleeping on the way'
+      );
+      console.log(
+        '  ' +
+          (await ev(() =>
+            JSON.stringify({
+              at: Explore._at(),
+              trip: Explore._trip(),
+              map: Explore._mapId(),
+              fight: !!FieldBattle.active(),
+              say: ([...document.querySelectorAll('.ex-say')].find(x => x.offsetParent) || {}).textContent
+            })
+          ))
       );
       console.log('  awake ' + (await ev(() => Math.round(Explore._awake().awake / 60))) + ' h');
       await ev(() => Explore._pick('gimbal'));

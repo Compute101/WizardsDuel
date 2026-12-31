@@ -18,6 +18,11 @@
       title: "Mother Lagg'virr, the pit's healer",
       lines: dlg.list('PEOPLE.xg_healer.lines')
     },
+    xg_smith: {
+      title: "Gruxx'tann, the pit-smith",
+      lines: dlg.list('PEOPLE.xg_smith.lines'),
+      stand: 'xg_gladiator' // until his own art is there (js/placeholders.js)
+    },
     xg_champion: {
       title: "Haxx'rikk'xarr, the Red Tusk",
       lines: dlg.list('PEOPLE.xg_champion.lines'),
@@ -43,11 +48,20 @@
   const said = {};
   const knows = r => !!PEOPLE[r];
   const title = n => PEOPLE[n.role].title;
-  const sprite = n => 'sprites/arena/' + n.role + '.png';
-  const face = n => 'portraits/small/' + n.role + '.jpg';
+  const real = (n, f) => (window.Placeholders && Placeholders[f](n.role)) || null;
+  const sprite = n =>
+    PEOPLE[n.role].stand
+      ? real(n, 'real') || 'sprites/arena/' + PEOPLE[n.role].stand + '.png'
+      : 'sprites/arena/' + n.role + '.png';
+  const face = n =>
+    (PEOPLE[n.role].stand && real(n, 'realFace')) ||
+    'portraits/small/' + (PEOPLE[n.role].stand || n.role) + '.jpg';
+  const prep = async (api, id) => {
+    if (id === 'xangar_pit' && window.Placeholders) await Placeholders.probe(['xg_smith']);
+  };
   // the Red Tusk's own figure steps off the sand once he's yours: in your party, or waiting here as a companion
   const absent = (n, api) => n.role === 'xg_champion' && !!(api.inParty && api.inParty('red_tusk'));
-  const placeholder = () => false;
+  const placeholder = n => !!PEOPLE[n.role].stand;
   function line(role) {
     const L = PEOPLE[role].lines,
       i = said[role] || 0;
@@ -75,6 +89,7 @@
         { label: dlg('talk.boat-home', { fare: Money.short(BOAT_FARE) }), fn: () => boatHome(api) },
         { label: dlg('talk.later'), fn: () => {} }
       ]);
+    if (n.role === 'xg_smith') return api.dialog(P.title, line(n.role), api.mendChoices());
     if (n.role === 'xg_healer') {
       if (api.partyHurt()) {
         api.healFull();
@@ -103,5 +118,5 @@
       ]);
     return api.dialog(P.title, line(n.role));
   }
-  window.ExplorePit = { knows, title, sprite, face, talk, absent, placeholder, PEOPLE };
+  window.ExplorePit = { knows, title, sprite, face, talk, absent, placeholder, prep, PEOPLE };
 })();

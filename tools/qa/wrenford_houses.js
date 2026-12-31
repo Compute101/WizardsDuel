@@ -126,7 +126,7 @@ if (!part) {
         `every house has a door (${d.doors.length})`
       );
       check(!d.twice, 'no front has two doors');
-      check(d.shut === 6, `${d.shut} fronts only answer`);
+      check(d.shut === 5, `${d.shut} fronts only answer`);
       check(
         ['wrenInn', 'remnant', 'lab', 'lectures'].every(f => d.fixed.includes(f)),
         'the inn, the Library, the Laboratory and the Schools are where they were'

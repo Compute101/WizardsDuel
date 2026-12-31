@@ -163,39 +163,10 @@
     dur_wake: { name: () => dlg('wake.name'), fighter: 'mine_stonewake', scale: 1.3 }
   };
   const OWN_ART = ['dur_tolvar', 'dur_kael'];
+  // till their own art is drawn: the Delve crew's figures, in a look of their own (js/crew_looks.js)
   const LOOKS = {
-    dur_tolvar: {
-      name: 'Dagna',
-      sex: 'f',
-      age: 'middle',
-      race: 'dwarf',
-      fig: 'dwarf_mid_woman_2',
-      robe: 'Midnight',
-      trim: 'Bone',
-      hair: 'Silver',
-      skin: 'Fair',
-      eyes: 'Grey',
-      elem: 'earth',
-      staff: 'Ash',
-      topper: '',
-      plain: true
-    },
-    dur_kael: {
-      name: 'Kael',
-      sex: 'm',
-      age: 'old',
-      race: 'dwarf',
-      fig: 'dwarf_old_man_1',
-      robe: 'Ash',
-      trim: 'Black',
-      hair: 'Silver',
-      skin: 'Pale',
-      eyes: 'Amber',
-      elem: 'earth',
-      staff: 'Driftwood',
-      topper: '',
-      plain: true
-    }
+    dur_tolvar: { trade: 'mason', sex: 'f', skin: 'fair', hair: 'grey' },
+    dur_kael: { trade: 'miner', sex: 'm', skin: 'pale', hair: 'white' }
   };
   const painted = {}; // role → { sprite, face }
   // Kael as a foe: half dwarf, half stone (numbers: docs/companion-quests-design.md)
@@ -323,9 +294,9 @@
       if (painted[r]) continue;
       if (P && P.real(r)) painted[r] = { sprite: P.real(r), face: P.realFace(r) };
       else {
-        const d = await api.heroDef(LOOKS[r]).catch(() => null);
+        const d = await CrewLooks.person(LOOKS[r]);
         const f = r === 'dur_kael' ? turnToStone : x => x;
-        painted[r] = { sprite: await f((d && d.sprite) || 'sprites/durin.png'), face: await f(d && d.face) };
+        painted[r] = { sprite: await f(d.sprite), face: await f(d.face) };
       }
     }
     if (!api.chars.kael)
