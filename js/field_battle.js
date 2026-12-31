@@ -144,7 +144,9 @@
     } catch (e) {}
   }
   // tiles a round: MOVE, unless the fighter's own `move` says otherwise (a thornling 4, a briar-hulk 2)
-  const moveOf = u => (u.cfg && u.cfg.move) || MOVE;
+  // … and one tile for whoever a Shield Bash knocked off balance last round
+  const offBalance = u => B && u.offRound === B.round - 1;
+  const moveOf = u => Math.min(offBalance(u) ? 1 : 99, (u.cfg && u.cfg.move) || MOVE);
   function reach(u, taken) {
     const out = new Map(),
       q = rooted(u) ? [] : [[u.tx, u.ty, 0]];
@@ -576,6 +578,7 @@
         u.knock = { x0: u.x, y0: u.y, x1: f.x, y1: f.y, t: 0 };
         u.tx = to.x;
         u.ty = to.y;
+        if (quiet) u.offRound = B.round; // off balance: one tile next round (moveOf)
         return true;
       },
       // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
@@ -683,7 +686,8 @@
     if (rooted(u)) {
       const r = rootOn(u);
       B.msg = u.hero ? `${r}: you can't move this round.` : `${r}: ${u.name} can't move.`;
-    }
+    } else if (offBalance(u))
+      B.msg = `🛡 Off balance: ${u.hero ? 'you' : u.name} can move only one tile this round.`;
     renderPanel();
   }
   function startPlan() {
@@ -694,6 +698,7 @@
     for (const u of B.units) {
       u.planTile = null;
       if (rooted(u)) float(u.who, rootOn(u), '#7fd35a');
+      else if (offBalance(u)) float(u.who, '🛡 Off balance', '#ffd75a');
     }
     const h = hero();
     B.led = [];
@@ -2875,7 +2880,7 @@
           '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
           '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
           '• Your companions: Trust lets the AI play them (with your orders); Lead gives you their move and pick after yours, off their own wheel. They cast without the glyphs: their level and the ring decide whether it lands, a ring lower, or fizzles. A fighter you lead just does it.\n\n' +
-          '• Trained fighters learn a technique, usually at Elite, and foes have them too: 🛡 Shield Bash (a lighter blow that knocks you back a tile, or slams you if there is nowhere to go), 🪓 Cleave (lighter blows on two foes beside them) and 🏹 Pinning Shot (a light shot that holds you where you stand next round).\n\n' +
+          '• Trained fighters learn a technique, usually at Elite, and foes have them too: 🛡 Shield Bash (a lighter blow that knocks you back a tile, with only one tile of movement next round, or slams you if there is nowhere to go), 🪓 Cleave (lighter blows on two foes beside them) and 🏹 Pinning Shot (a light shot that holds you where you stand next round).\n\n' +
           '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;

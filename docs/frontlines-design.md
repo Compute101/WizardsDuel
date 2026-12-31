@@ -418,3 +418,21 @@ east edge and its gatehouse (`tuskGate`, not in the brief) shut across the March
 and war-totems on the Mire's Tuskhold line; way-markers in the Scrub. The Greatspine's (sheet 41, `ruins41`) are in too: the TURN BACK stone on the Low Pass,
 three spent trap-plates in the Rune Stair's floor (lore `trap`), the hold's hidden door in the Deepgate Gorge, and a
 sensed rune-mine in a field battle now shows its carved plate under the glowing ring (`api.piece`).
+
+## How hard the skirmishes are (31 December 2026)
+
+`node tools/qa/strength.js front <mission> [n] [conscripts' xp]`: a new graduate and four conscripts, no companions, no zeal
+or mercy, the AI playing you too, 6–8 fights each (±20%). Armour had made the last fights of Acts I and II far too hard;
+the techniques hardly mattered (with `plain`, which takes them away, those came out the same).
+
+| Act I | won | Act II | won | Act III | won |
+|---|---|---|---|---|---|
+| Over the Top | 6/6 | The Truce-Stone | 6/6 | The Scree | 5/6 |
+| The Bone Redoubt | 6/6 | Sedgecombe Green | 5/6 | The Rune Stair | 6/6 |
+| The Thornwood | 6/6 | The Witch-Finders’ Road | 5/12 → 5/8 | The Deepgate Ambush | 6/6 |
+| The Greywater Ford | 6/6 | The Causeway | 8/12 | The Prefect’s Reckoning | 6/6 |
+| The Smallholdings | 6/6 | The Yard | 1/12 → 5/8 | | |
+| The Spiral Shrine | 5/12 → 5/8 | | | | |
+| The Hollin Road | 2/12 → 6/8 | | | | |
+
+Eased by levels, not numbers of foes; on the Hollin Road a smallholder also stands where the second hold-warden did.

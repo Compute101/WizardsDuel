@@ -23,11 +23,13 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 
 | | Recruit | Veteran | Elite | Champion |
 |---|---|---|---|---|
-| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | Foes beside him can't step away | Blows at them ×0.5, spells ×0.75 | Shield Bash |
-| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | Her Grapple lands in full (`traitAt`) | Takes every blow, and once a round strikes back at a blade for half her Attack | Cleave |
-| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | That arrow ×1.25 | Stops two foes | Pinning Shot |
+| **Kazt: Hold the Line** (a pick, a Guard) | Blows at friends beside him ×0.75 | Shield Bash | Foes beside him can't step away | Blows at them ×0.5, spells ×0.75 |
+| **Ponn: Bodyguard** (always on, beside you) | Takes the first blow aimed at you each round | Cleave | Her Grapple lands in full (`traitAt`) | Takes every blow, and once a round strikes back at a blade for half her Attack |
+| **Iestyn: Overwatch** (a pick) | Stands still and aims at a foe; the first to come within 2 tiles of a friend gets the arrow instead, and stops there | Pinning Shot | That arrow ×1.25 | Stops two foes |
 | **Your badger: Favourite element** | Its favourite cast within 4 tiles: blows ×1.25; the opposite ×0.5 | Its Grapple lands in full | ×1.5, and mends 4 HP | Burrow |
 
+- **The standard technique comes at Veteran** (3 fights won), the best of their own ability at Champion (15): a technique any
+  trained soldier knows isn't a capstone, and theirs came later than an ordinary Elite soldier's.
 - **Overwatch was redone**: it used to lose the shot if nobody came, so it was worse than simply shooting. Now the arrow is
   never lost: nobody comes, and it goes where he aimed it. What it costs him is his move, and the choice of target.
 - **Burrow**: under everyone to come up biting beside a foe within 6 tiles, wherever they've moved to; not across water,
@@ -37,12 +39,12 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 ## Techniques (`TECHS` in `js/game.js`): anyone trained can learn them
 
 The user's rule: these are standard, and foes use them too. A fighter's `techs` in `fighters.json` names the technique and the
-level it's learnt at: Elite for most, Veteran for leaders (knight, orc warboss, Stillmark captain, Thane-Warden) and the
-Talons, Champion for the named companions. The Red Tusk learns Cleave at Elite. All need the battlescape.
+level it's learnt at: Elite for most, Veteran for the named companions, leaders (knight, orc warboss, Stillmark captain, Thane-Warden) and the
+Talons. The Red Tusk learns Cleave at Elite. All need the battlescape.
 
 | | What | Who |
 |---|---|---|
-| **Shield Bash** | ×0.75, and knocks them back a tile; nowhere to go and they're slammed for 4 more (armour takes its share) | Shield-bearers: soldier, knight, the Delve's warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
+| **Shield Bash** | ×0.75, and knocks them back a tile and off balance: one tile of movement next round (`offBalance` in `js/field_battle.js`), so whoever they were on can get clear. Without that the knock back did next to nothing, as they just walked back; nowhere to go and they're slammed for 4 more (armour takes its share) | Shield-bearers: soldier, knight, the Delve's warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
 | **Cleave** | ×0.75 on each of two foes beside them; only one there and it's a plain Attack | Big axes: halberdier, big orcs, deep delver, the pit's berserker, gladiator and Red Tusk, Ponn |
 | **Pinning Shot** | ×0.6, and they can't move next round; never two rounds running | Archers of every kind, Iestyn |
 
@@ -51,6 +53,11 @@ bashes a foe off its casters and archers. Fist fights have none, and a little ex
 
 **Leading** works for every companion fighter, the Red Tusk included: a led one gets Attack, Guard, Grapple and their
 own ability in the panel, and any technique they've learnt. There's no roll to land them, as nothing is being cast.
+
+**Their page in the satchel:** a fighter (hirelings too) has Weapon, Armour and Shield slots where a wizard has a staff and
+robes, with a line for what each does (`armsOf` in `js/explore.js`; Attack, piercing and armour are the numbers they
+fight with). The names are `weapon` {name, icon} and `shield` in `fighters.json`; the icons are in `js/wheel_art.js`. Give a
+new fighter who can join you both. No Familiar slot.
 
 ## How they join (`js/explore_fighters.js`, words in `dialogue/fighters.md`)
 

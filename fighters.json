@@ -13,6 +13,11 @@
     "phys": {
       "atk": 5
     },
+    "weapon": {
+      "name": "Longsword",
+      "icon": "sword"
+    },
+    "shield": "Heater shield",
     "armour": {
       "kind": "mail",
       "quality": "common"
@@ -48,6 +53,10 @@
     "phys": {
       "atk": 4,
       "pierce": 2
+    },
+    "weapon": {
+      "name": "Yew longbow",
+      "icon": "bow"
     },
     "armour": {
       "kind": "leather",
@@ -85,6 +94,10 @@
     "phys": {
       "atk": 6
     },
+    "weapon": {
+      "name": "Halberd",
+      "icon": "halberd"
+    },
     "armour": {
       "kind": "mail",
       "quality": "common"
@@ -112,6 +125,11 @@
     "phys": {
       "atk": 6
     },
+    "weapon": {
+      "name": "Knight’s longsword",
+      "icon": "sword"
+    },
+    "shield": "Kite shield",
     "armour": {
       "kind": "plate",
       "quality": "fine"
@@ -800,6 +818,10 @@
       "atk": 5,
       "pierce": 2
     },
+    "weapon": {
+      "name": "Elven longbow",
+      "icon": "bow"
+    },
     "armour": {
       "kind": "leather",
       "quality": "fine"
@@ -932,6 +954,11 @@
       "pierce": 3,
       "unwieldy": 0.33
     },
+    "weapon": {
+      "name": "War-hammer",
+      "icon": "hammer"
+    },
+    "shield": "Round shield",
     "armour": {
       "kind": "mail",
       "quality": "fine"
@@ -1014,6 +1041,11 @@
     "phys": {
       "atk": 6
     },
+    "weapon": {
+      "name": "Boar-spear",
+      "icon": "spear"
+    },
+    "shield": "Spiral-painted tower shield",
     "armour": {
       "kind": "halfplate",
       "quality": "fine"
@@ -1264,6 +1296,11 @@
       "pierce": 3,
       "unwieldy": 0.33
     },
+    "weapon": {
+      "name": "War-hammer",
+      "icon": "hammer"
+    },
+    "shield": "Great shield",
     "armour": {
       "kind": "mail",
       "quality": "master"
@@ -1493,6 +1530,10 @@
     "phys": {
       "atk": 5
     },
+    "weapon": {
+      "name": "Teeth and claws",
+      "icon": "claws"
+    },
     "spells": [],
     "taunts": [
       "*huffs*",
@@ -1507,7 +1548,7 @@
     "fighter": true,
     "trait": "shieldwall",
     "techs": {
-      "bash": 3
+      "bash": 1
     },
     "perk": "line",
     "explore": true,
@@ -1521,6 +1562,11 @@
     "phys": {
       "atk": 6
     },
+    "weapon": {
+      "name": "Bearded axe",
+      "icon": "axe"
+    },
+    "shield": "Round shield",
     "armour": {
       "kind": "halfplate",
       "quality": "fine"
@@ -1539,9 +1585,9 @@
     "fighter": true,
     "trait": "brute",
     "techs": {
-      "cleave": 3
+      "cleave": 1
     },
-    "traitAt": 1,
+    "traitAt": 2,
     "perk": "bodyguard",
     "explore": true,
     "comp": true,
@@ -1554,6 +1600,10 @@
     "phys": {
       "atk": 7
     },
+    "weapon": {
+      "name": "Two-handed axe",
+      "icon": "axe"
+    },
     "armour": {
       "kind": "brigandine",
       "quality": "common"
@@ -1564,7 +1614,7 @@
       "You are in front of my wages.",
       "I have not tried this one before!"
     ],
-    "desc": "A big axe and a clear conscience. Bodyguard: beside you, she takes the first blow aimed at you each round, and every one of them once she's Elite."
+    "desc": "A big axe and a clear conscience. Bodyguard: beside you, she takes the first blow aimed at you each round, and every one of them once she's a Champion."
   },
   "iestyn": {
     "name": "IESTYN HEBOG",
@@ -1572,7 +1622,7 @@
     "fighter": true,
     "trait": "ranged",
     "techs": {
-      "pin": 3
+      "pin": 1
     },
     "perk": "overwatch",
     "mageSight": 0.25,
@@ -1587,9 +1637,13 @@
       "atk": 5,
       "pierce": 2
     },
+    "weapon": {
+      "name": "Talon’s longbow",
+      "icon": "bow"
+    },
     "armour": {
       "kind": "leather",
-      "quality": "masterwork"
+      "quality": "master"
     },
     "spells": [],
     "taunts": [
@@ -1615,6 +1669,10 @@
     "hp": 44,
     "phys": {
       "atk": 6
+    },
+    "weapon": {
+      "name": "Teeth and claws",
+      "icon": "claws"
     },
     "spells": [],
     "taunts": [
@@ -1727,6 +1785,10 @@
     "hp": 64,
     "phys": {
       "atk": 8
+    },
+    "weapon": {
+      "name": "Notched cleaver-axe",
+      "icon": "axe"
     },
     "armour": {
       "kind": "halfplate",

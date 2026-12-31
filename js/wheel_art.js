@@ -43,6 +43,17 @@ const WheelArt = (() => {
     guard:
       '<path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 10-4.3-1.7-7.5-5.3-7.5-10V5.6z" fill="currentColor" fill-opacity=".22"/>' +
       '<path d="M12 6.5v11M7.8 10.6h8.4"/>',
+    // a fighter's arms on the satchel's Party page (`weapon.icon` in fighters.json; a sword is `attack`, a shield `guard`)
+    axe: '<path d="M12 22V2.5"/><path d="M12 5.500h2.500c2 0 3.6-1 5-2.8 1.6 3.8 1.6 7.8 0 11.6-1.4-1.8-3-2.8-5-2.800H12z" fill="currentColor" fill-opacity=".3"/><path d="M12 6.500H9.500v4H12"/>',
+    halberd:
+      '<path d="M11 22.500V7"/><path d="M11 1.2 13 7H9z" fill="currentColor" fill-opacity=".3"/><path d="M11 8h2.500c1.8 0 3-.8 4-2.2 1.3 3 1.3 6.2 0 9.2-1-1.4-2.2-2.2-4-2.200H11z" fill="currentColor" fill-opacity=".3"/><path d="M11 9 6 10.300l5 1.5"/>',
+    spear:
+      '<path d="M4 21 15 9"/><path d="M21 3l-1.6 6.2-2.8 1.6-2.9-2.8 1.5-2.9z" fill="currentColor" fill-opacity=".25"/>',
+    hammer:
+      '<path d="M4.5 20.5 13 11"/><path d="M10.6 6.2l3.6-3.4 7 7-3.5 3.6z" fill="currentColor" fill-opacity=".25"/>',
+    bow: '<path d="M7 3c8 1.5 11.5 6 14 14"/><path d="M7 3 21 17" stroke-width="1"/><path d="M4 20 17.5 6.500M17.5 6.500h-4M17.5 6.500v4M4 20l.4-3M4 20l3-.4"/>',
+    claws: '<path d="M6 4c-.5 6 .5 11 3 16M12 3c-.5 6.5.3 12 2.3 17M18 4c0 5.5.5 10 1.7 14"/>',
+    suit: '<path d="M8 3 3.5 6l1.7 5 2.3-.8V21h9V10.200l2.3.8 1.7-5L16 3c-1 1.7-2.3 2.5-4 2.500S9 4.7 8 3z" fill="currentColor" fill-opacity=".22"/><path d="M12 5.500V21M7.5 13h9M7.5 17h9"/>',
     grapple:
       '<path d="M7.5 7.5a4.8 4.8 0 1 1 6.8 6.8l-1.6 1.6"/><path d="M16.5 16.5a4.8 4.8 0 1 1-6.8-6.8l1.6-1.6"/>',
     // what else can sit in a sector

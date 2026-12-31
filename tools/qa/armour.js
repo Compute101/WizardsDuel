@@ -64,7 +64,9 @@ const shot = (page, n) => page.screenshot({ path: path.join(OUT, 'shots', 'armou
     if (t) t.click();
   });
   await page.waitForTimeout(500);
-  checks.satchelSays = await page.evaluate(() => /Mail broken/.test(document.body.innerText));
+  checks.satchelSays = await page.evaluate(() =>
+    /Broken Mail[^]*till a smith mends it/.test(document.body.innerText)
+  );
   await shot(page, 'satchel');
   await page.keyboard.press('Escape');
   checks.startsBroken = await page.evaluate(() => {

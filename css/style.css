@@ -6603,6 +6603,36 @@ body.fb-on #puzzle-screen.active {
   float: right;
   height: 40px;
 }
+#explore-screen .iv-ico {
+  float: right;
+  width: 34px;
+  height: 34px;
+  color: #4a3015;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#explore-screen .iv-s.broken {
+  border-color: #8a2a1a;
+}
+#explore-screen .iv-s.broken .iv-ico,
+#explore-screen .iv-arms .broken {
+  color: #8a2a1a;
+}
+#explore-screen .iv-arms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #3a2712;
+}
+#explore-screen .iv-arms small {
+  display: block;
+  font-size: 12px;
+}
 #explore-screen .iv-s.later {
   border-style: dashed;
   opacity: 0.5;
@@ -6804,6 +6834,13 @@ body.fb-on #puzzle-screen.active {
     display: block;
     margin: 0 auto;
     height: 30px;
+  }
+  #explore-screen .iv-ico {
+    float: none;
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto;
   }
   #explore-screen .iv-s em {
     font-size: 9px;

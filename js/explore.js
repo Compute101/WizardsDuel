@@ -7081,6 +7081,44 @@
       ? { src: sp, face: false }
       : { src: isFighter ? 'portraits/small/' + key + '.jpg' : faceSrc(key), face: true };
   }
+  // a fighter's slots on the Party page: [slot, what it is, icon, what it does, broken?]. The names are in
+  // fighters.json (`weapon` {name, icon}, `shield`); the numbers are the ones they fight with (fighterCfg)
+  function armsOf(al) {
+    if (typeof WheelArt !== 'undefined') WheelArt.install(); // the slots’ icons
+    const f = fighters[bodyKey(al)] || {},
+      ph = typeof fighterCfg === 'function' && f.phys ? fighterCfg(bodyKey(al), al.level).phys : f.phys || {},
+      w = f.weapon || { name: 'Their own', icon: 'sword' },
+      suit = suitOf(al);
+    const out = [
+      [
+        'Weapon',
+        esc(w.name),
+        'wi-' + (w.icon === 'sword' ? 'attack' : w.icon),
+        `Attack ${ph.atk}` +
+          (ph.pierce ? `, and goes through ${ph.pierce} of armour` : '') +
+          (ph.unwieldy ? '. Unwieldy: a third of its swings go wide' : '')
+      ],
+      [
+        'Armour',
+        suit ? esc((al.armourBroken ? 'Broken ' : '') + suit.name) : 'None',
+        suit ? 'wi-suit' : '',
+        !suit
+          ? ''
+          : al.armourBroken
+            ? 'Does nothing till a smith mends it'
+            : `Takes ${suit.soak} off every blow. Magic and a Grapple ignore it`,
+        !!(suit && al.armourBroken)
+      ]
+    ];
+    if (f.shield)
+      out.push([
+        'Shield',
+        esc(f.shield),
+        'wi-guard',
+        f.trait === 'shieldwall' ? 'Behind it, a Guard halves a spell too' : ''
+      ]);
+    return out;
+  }
   // the party's faces (you, then companions), an HP bar under each; on the Backpack tab (packTab) each shows
   // their belt as four pips, and while you're putting something on a belt (invGive) they glow to be tapped
   function partyFaces(packTab) {
@@ -7174,11 +7212,6 @@
         chips += `<span class="iv-chip warn">Unpaid: she stands and watches</span>`;
       if (al.wounded) chips += `<span class="iv-chip warn">Wounded: sits out fights till you’ve slept</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
-      const suit = suitOf(al);
-      if (suit)
-        chips += al.armourBroken
-          ? `<span class="iv-chip warn">${suit.name} broken: take it to a smith</span>`
-          : `<span class="iv-chip" title="Off every blow. Magic and a Grapple ignore it">${suit.name} −${suit.soak}</span>`;
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],
@@ -7198,18 +7231,20 @@
         chips += readyToLearn(al)
           ? `<span class="iv-chip">✦ Ready to learn</span>`
           : `<span class="iv-chip">${al.xp || 0} / ${nextLesson(al)} XP</span>`;
-      gear = [
-        ['Staff', '', ''],
-        ['Robes', '', '']
-      ];
+      gear = al.wizard
+        ? [
+            ['Staff', '', ''],
+            ['Robes', '', '']
+          ]
+        : armsOf(al);
       // a companion goes home to wait; a hireling leaves for good
       extra =
         `<div class="iv-btns"><button class="ex-btn" data-act="talkal" data-i="${invWho}" type="button">💬 Talk</button>` +
         `<button class="ex-btn" data-act="dismiss" data-i="${invWho}" type="button" title="${comp ? 'They wait for you at ' + esc(HOMES[homeFor(al)].name) : 'They leave you for good'}">` +
         `${bagConfirm === 'dismiss' + invWho ? 'Sure? Tap again' : comp ? 'Send home' : 'Let go'}</button></div>`;
     }
-    const slot = ([n, t, img]) =>
-      `<div class="iv-s"${t ? ` title="${t}"` : ''}>${img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
+    const slot = ([n, t, img, , broken]) =>
+      `<div class="iv-s${broken ? ' broken' : ''}"${t ? ` title="${t}"` : ''}>${/^wi-/.test(img) ? `<svg class="iv-ico" viewBox="0 0 24 24"><use href="#${img}"/></svg>` : img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
     const later = n =>
       `<div class="iv-s later" title="Not yet: ${n.toLowerCase()}s come later"><em>${n}</em></div>`;
     const b = invBelt();
@@ -7222,9 +7257,17 @@
       )}</b><span class="iv-title">${esc(title)}</span></div>` +
       `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><u style="width:${Math.round(hpF(hp + mendLeft(al ? al.mend : mending[key]), mx) * 100)}%"></u><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
     h +=
-      `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
+      `<div class="iv-doll"><div class="iv-eq">${gear.map(slot).join('')}${gear.length < 3 ? later('Ring') : ''}</div>` +
       `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
-      `<div class="iv-eq">${later('Amulet')}${later('Charm')}${later('Familiar')}</div></div>`;
+      `<div class="iv-eq">${gear.length < 3 ? '' : later('Ring')}${later('Amulet')}${later('Charm')}${al && !al.wizard ? '' : later('Familiar')}</div></div>`;
+    // a fighter's arms, and what they do for them
+    if (al && !al.wizard)
+      h += `<div class="iv-arms">${gear
+        .map(
+          ([n, t, , does, broken]) =>
+            `<div${broken ? ' class="broken"' : ''}><b>${n}</b> ${t}${does ? `<small>${does}</small>` : ''}</div>`
+        )
+        .join('')}</div>`;
     h +=
       `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
       `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;

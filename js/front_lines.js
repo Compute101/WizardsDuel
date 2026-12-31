@@ -530,8 +530,8 @@
         ['urzog', 0, 45, 33],
         ['tusk_guard', 0, 43, 32],
         ['tusk_guard', 0, 47, 32],
-        ['tusk_hunter', 1, 41, 31],
-        ['tusk_militia', 1, 49, 31]
+        ['tusk_hunter', 0, 41, 31],
+        ['tusk_militia', 0, 49, 31]
       ],
       brief: dlg('MISSIONS.shrine.brief'),
       aside: dlg('MISSIONS.shrine.aside')
@@ -550,9 +550,9 @@
       foes: [
         ['urzog', 0, 51, 21],
         ['tusk_guard', 1, 49, 20, 'Hold-Warden Gruma'],
-        ['tusk_guard', 1, 49, 22],
-        ['tusk_warrior', 1, 50, 18],
-        ['tusk_spear', 1, 50, 24]
+        ['tusk_militia', 0, 49, 22],
+        ['tusk_warrior', 0, 50, 18],
+        ['tusk_spear', 0, 50, 24]
       ],
       angry: 1,
       brief: dlg('MISSIONS.road.brief'),
@@ -623,11 +623,11 @@
         [10, 22]
       ],
       foes: [
-        ['hm_captain', 1, 3, 20, dlg('MISSIONS2.witchroad.foes.witch-finder-roderick-vane')],
-        ['hm_warden', 1, 4, 18],
-        ['hm_warden', 1, 4, 22],
+        ['hm_captain', 0, 3, 20, dlg('MISSIONS2.witchroad.foes.witch-finder-roderick-vane')],
+        ['hm_warden', 0, 4, 18],
+        ['hm_warden', 0, 4, 22],
         ['hm_crossbow', 0, 2, 17],
-        ['hm_crossbow', 1, 2, 23]
+        ['hm_crossbow', 0, 2, 23]
       ],
       angry: 1,
       brief: dlg('MISSIONS2.witchroad.brief'),
@@ -669,12 +669,12 @@
         [27, 25]
       ],
       foes: [
-        ['hm_captain', 2, 25, 14, dlg('MISSIONS2.yard.foes.gaol-master-obed-ketch')],
+        ['hm_captain', 1, 25, 14, dlg('MISSIONS2.yard.foes.gaol-master-obed-ketch')],
         ['hm_warden', 1, 22, 16],
-        ['hm_warden', 1, 28, 16],
-        ['hm_crossbow', 1, 18, 13],
-        ['hm_crossbow', 1, 32, 13],
-        ['hm_warden', 2, 25, 12]
+        ['hm_warden', 0, 28, 16],
+        ['hm_crossbow', 0, 18, 13],
+        ['hm_crossbow', 0, 32, 13],
+        ['hm_warden', 1, 25, 12]
       ],
       angry: 1,
       // mercy shown in this act: the prisoners in the Workhouse turn their own staffs on the wardens

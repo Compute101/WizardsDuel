@@ -435,7 +435,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     ].filter(n => !process.argv[3] || n.startsWith(process.argv[3])))
       check(seen[n], n + ': ' + (seen[n] || 0));
     for (const [n, re] of [
-      ['knocked back', /Knocked back/],
+      ['off balance', /Off balance/],
       ['slammed', /Slammed/],
       ['pinned', /Pinned/],
       ['steps in', /Steps in/],
@@ -443,7 +443,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       ['behind his shield', /Behind his shield/]
     ])
       console.log('      ' + n + ' ' + some(re));
-    for (const k of process.argv[3] && process.argv[3] !== 'grows' ? [] : ['ponn', 'my_badger']) {
+    for (const k of process.argv[3] && process.argv[3] !== 'grows' ? [] : ['ponn', 'my_badger', 'kazt']) {
       await drop();
       await join(k, { level: 1, wins: 4, fav: 'fire' });
       await page.evaluate(() => {
@@ -465,6 +465,18 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         () => (document.querySelector('#explore-screen .iv-grows') || {}).innerText || ''
       );
       check(/at Champion/.test(t) && /at Elite/.test(t), k + "'s page lists what's to come");
+      const arms = await page.evaluate(
+        () => (document.querySelector('#explore-screen .iv-arms') || {}).innerText || ''
+      );
+      check(
+        (k === 'kazt'
+          ? /axe[^]*Half Plate[^]*Takes 4[^]*Shield/i
+          : k === 'ponn'
+            ? /axe[^]*Attack 7[^]*Brigandine[^]*Takes 3/
+            : /Teeth[^]*Attack 6[^]*None/
+        ).test(arms),
+        k + "'s arms: " + arms.replace(/\s+/g, ' ')
+      );
       await shot('grows_' + k);
       await page.keyboard.press('Escape');
       await wait(300);

@@ -8985,10 +8985,11 @@ function guardianOf(w) {
 }
 // ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple (`techs` in fighters.json:
 // technique → the level it's learnt at, SURVIVAL_LEVELS). Most learn theirs at Elite, whoever's side they're on;
-// the named companions at Champion, as they have an ability of their own (PERKS). Each is an Attack
+// leaders and the named companions at Veteran (the last thing those learn is their own ability's, PERKS). Each is an Attack
 // (`action.tech`) that gives up some of the blow for something else, so a plain Attack is never wasted. Field
 // battles only: they're about where people stand.
-//   bash    knocks them back a tile; with nowhere to go they're slammed for `slam` more
+//   bash    knocks them back a tile and off balance (one tile of movement next round, so whoever they were on
+//           can get clear: a knock back alone they'd simply walk back from); nowhere to go: slammed for `slam` more
 //   cleave  the blow lands on another foe beside you too (`action.also`); with only one there it's a plain Attack
 //   pin     an arrow that holds them where they stand next round (never two rounds running)
 const TECHS = {
@@ -8997,7 +8998,7 @@ const TECHS = {
     name: 'Shield Bash',
     mult: 0.75,
     slam: 4,
-    text: 'three quarters of a blow, and they’re knocked back a tile, or slammed for 4 more if there’s nowhere to go'
+    text: 'three quarters of a blow, and they’re knocked back a tile, off balance: they can move only one tile next round. Nowhere to go, and they’re slammed for 4 more'
   },
   cleave: {
     icon: '🪓',
@@ -9041,7 +9042,7 @@ function shieldBash(who, tgt) {
     return;
   }
   if (fieldHooks.knock(who, tgt, true)) {
-    addFloat(seatX(tgt), bH * 0.36, '🛡 Knocked back', '#ffd75a', 13);
+    addFloat(seatX(tgt), bH * 0.36, '🛡 Off balance', '#ffd75a', 13);
     return;
   }
   addFloat(seatX(tgt), bH * 0.36, '🛡 Slammed!', '#ffd75a', 13);
@@ -9065,11 +9066,12 @@ const PERKS = {
   line: {
     icon: '🛡',
     name: 'Hold the Line',
-    take: [0.75, 0.75, 0.5, 0.5],
-    magic: [1, 1, 0.75, 0.75],
-    hold: 1,
+    take: [0.75, 0.75, 0.75, 0.5],
+    magic: [1, 1, 1, 0.75],
+    hold: 2,
     grows: [
       'He Guards, and blows at friends beside him do a quarter less.',
+      null,
       'Foes beside him can’t step away that round.',
       'Blows at friends beside him do half, and spells a quarter less.'
     ]
@@ -9077,10 +9079,11 @@ const PERKS = {
   bodyguard: {
     icon: '🪓',
     name: 'Bodyguard',
-    blows: [1, 1, 99, 99],
-    riposte: 2,
+    blows: [1, 1, 1, 99],
+    riposte: 3,
     grows: [
       'While she’s beside you, the first blow aimed at you each round lands on her instead.',
+      null,
       'Her Grapple lands in full, guard or no guard.',
       'She takes every blow aimed at you, and once a round strikes back at a blade she stops.'
     ]
@@ -9088,11 +9091,12 @@ const PERKS = {
   overwatch: {
     icon: '🏹',
     name: 'Overwatch',
-    mult: [1, 1.25, 1.25, 1.25],
-    shots: [1, 1, 2, 2],
+    mult: [1, 1, 1.25, 1.25],
+    shots: [1, 1, 1, 2],
     near: 2,
     grows: [
       'He stands still and aims. If a foe comes within 2 tiles of a friend, the arrow goes there instead and stops them.',
+      null,
       'The arrow that stops someone hits a quarter harder.',
       'He can stop two foes in a round.'
     ]
@@ -9121,7 +9125,7 @@ function fighterGrowth(key) {
   const d = FIGHTER_DEFS[key] || {},
     P = PERKS[d.perk],
     out = [];
-  if (P) P.grows.forEach((t, lv) => out.push([lv, P.name, t]));
+  if (P) P.grows.forEach((t, lv) => t && out.push([lv, P.name, t])); // null: they learn a technique then
   Object.keys(d.techs || {}).forEach(t => {
     const x = TECHS[t].text;
     out.push([d.techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.']);

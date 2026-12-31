@@ -75,7 +75,7 @@ pick which roster wizard steps into the sand; respect and purse are yours, not t
   |------|------|-------|---------|--------------------|
   | 1 First Blood | brawler | 2s | 1 | ~100% |
   | 2 Two at Once | Elite brawler, Elite pit-warrior | 3s | 2 | 82% |
-  | 3 Berserker's Due | Elite berserker, Elite brawler | 5s | 3 | 64% |
+  | 3 Berserker's Due | Veteran berserker, Veteran brawler (Elite till they learnt Cleave) | 5s | 3 | 64% |
   | 4 Three of the Wallow | brawler, berserker, pit-warrior | 8s | 4 | 49% |
   | 5 The Veterans' Ring | the three as Veterans | 12s | 5 | 39% |
   | 6 The Red Tusk's Warband | Veteran Red Tusk, brawler, pit-warrior | 2c | 8 | 29% |
@@ -161,10 +161,25 @@ The causeway into the Mire is still the pit's map exit.
 From the walkable pit, with companions in your party, the Pit bar has a toggle: 🧍 Alone or 👥 With the party.
 With the party, every fit companion fights ladder bouts beside you at full HP (a spar: nothing carries out, wounds
 and guards untouched), and Tugg'rurr sends one more Xangar for each of them, copies of the rung's own fighters,
-strongest first (`rungFoes` in `js/arena.js`). Prizes and respect are the same. Party bouts are noted in the ledger
+strongest first and never the Red Tusk himself (`rungFoes` in `js/arena.js`). Prizes and respect are the same. Party bouts are noted in the ledger
 under their own key.
 
-**Tuning (December 2026).** Measured on the battlescape, the AI playing every seat (the pit's Random Graduate as
+**Tuning, after armour and techniques (31 December 2026).** `node tools/qa/strength.js pit <rung> <companions> [n]`, the AI
+playing every seat, 6–8 bouts a cell, so read them as ±20%. The extras sent (`PARTY_EXTRA`) are in brackets:
+
+| | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Alone | 7/8 | 7/8 | 6/8 | 5/8 | 9/16 |
+| 1 companion | 6/6 (+1) | 8/8 (+1) | 6/6 (+1) | 5/6 (+1) | 3/6 (+1) |
+| 2 companions | 6/6 (+2) | 8/8 (+2) | not run | 4/6 (+2) | 5/6 (+2) |
+| 3 companions | 4/6 (+5) | 5/8 (+5) | 6/6 (+5) | 5/6 (+4) | 6/6 (+4) |
+| 4 companions | 6/6 (+6) | 8/8 (+6) | not run | 3/6 (+7) | 5/6 (+7) |
+| 5 companions | 5/6 (+8) | 8/8 (+8) | 6/6 (+8) | 6/8 (+9) | 3/6 (+11) |
+
+What changed: the third rung's Elites had learnt Cleave and beat a party of four 5 times in 6, so they're Veterans now;
+the Red Tusk's warband used to be padded out with copies of him (1 win in 6 with one, two or three companions). Before:
+
+**Tuning (December 2026, before armour).** Measured on the battlescape, the AI playing every seat (the pit's Random Graduate as
 the hero; Durin, Sylvara, Thessaly and the Red Tusk as companions), 8–10 bouts a cell, so read them as ±15%:
 
 | | Rung 1 | 2 | 3 | 4 | 5 | 6 |
