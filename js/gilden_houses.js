@@ -415,6 +415,47 @@
         cat: ['A Fat Cat', '']
       }
     },
+    smithy: {
+      at: [5.9, 23.9],
+      name: "Ferrow's Smithy",
+      label: "Enter Ferrow's (ARMOUR, ANCHORS, HINGES)",
+      size: [8, 5],
+      wall: 'stone',
+      floor: 'l',
+      pieces: [
+        ['amForge', 3.7, 0.6, 'forge', 0.34],
+        ['weaponRack', 1.2, 0.2, 'rack'],
+        ['strongbox', 7.2, 0.2, 'box'],
+        ['anvilBlock', 3.7, 2.5, 'anvil', 0.24],
+        ['washtub', 5.4, 1.2],
+        ['workbench', 6.5, 2.7, 'bench'],
+        ['crateForge', 0.8, 2.2, 'crate', 0.36],
+        ['grindstone', 1.2, 4.1, null, 0.26],
+        ['gdAnchor', 7.1, 4.6, 'anchor', 0.24]
+      ],
+      who: [['gd_h_ferrow', 4.8, 2.3]],
+      read: {
+        forge: [
+          'The Forge',
+          'Anvilfells work, on hire. There’s a small brass plate: PROPERTY OF HOUSE ASHCOMBE. Somebody has scratched out PROPERTY.'
+        ],
+        rack: [
+          'Collected, or Not',
+          'Bravos’ steel, in three rows, a house to a row. There’s a plank down between each, so that nothing touches.'
+        ],
+        box: ['The Strongbox', 'It’s for the rivets. In Gilden you lock up the rivets.'],
+        anvil: [
+          'The Anvil',
+          'There’s a price on it. There’s a price on the hammer. There’s one on the stool.'
+        ],
+        bench: ['The Bench', 'A bill, half written: "To one dent, removed. To the dent, 2d."'],
+        crate: ['A Crate', 'Ashcombe iron. It says THIS WAY UP on all six sides.'],
+        anchor: [
+          'An Anchor',
+          'It’s in for repair. You’d like to know what an anchor hit. So would the insurers.'
+        ]
+      }
+    },
     lodging: {
       at: [5.1, 29.9],
       name: "Big Annis's Seamen's Lodging",
@@ -784,6 +825,12 @@
     hours: [[9, 17]],
     ghost: true
   });
+  P('smithy', 'Lambert Ferrow', 'm', 'middle', 'mid_man_2', 'Ash', 'Black', {
+    id: 'ferrow',
+    trim: 'Black',
+    title: 'Lambert Ferrow, Armourer',
+    hours: [[0, 24]]
+  });
   P('bell', 'Mrs Bellweather', 'f', 'old', 'mid_woman_5', 'Violet', 'White', {
     trim: 'Silver',
     hours: [[9, 22]]
@@ -1116,6 +1163,7 @@
     } else
       ({
         gd_h_gavell: () => gavell(api, q, say, bye, new_),
+        gd_h_ferrow: () => ferrow(api, q, say, new_),
         gd_h_fipps: () => fipps(api, q, say),
         gd_h_tallow: () => tallow(api, q, say),
         gd_h_bell: () => bell(api, q, say, new_),
@@ -1138,6 +1186,12 @@
     q.met[r] = true;
     api.save();
     return true;
+  }
+
+  // ── Ferrow, by the Ore Gate: mends broken armour ──
+  function ferrow(api, q, say, new_) {
+    const L = dlg.list('smithy.again');
+    say(new_ ? dlg('smithy.first') : L[(q.ferrow = (q.ferrow || 0) + 1) % L.length], api.mendChoices());
   }
 
   // ── the Blind Auction: q.sale = the game day of your last sitting, q.best ──

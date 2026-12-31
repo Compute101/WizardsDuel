@@ -49,7 +49,7 @@
   ["cart",1578,586],
   ["logs",1818,660],
   ["house1_moss",512,762],
-  ["house2_moss",1408,762],
+  ["forge",1408,762,{"lore":"smithy"}],
   ["backTerra1",320,980],
   ["backTerra2",768,980],
   ["backTerra1",1216,980],
@@ -587,7 +587,6 @@
   ["tree",1479.1,1347.6],
   ["tree",122.1,1295.6],
   ["tree",847,1188],
-  ["stone",1521.9,740.4],
   ["stone",610.1,666.1],
   ["bush",448.6,425.8],
   ["bush",1322.3,470.7],
@@ -631,6 +630,10 @@
   "tavern": [
    "The Last Lantern",
    "The last roof on the West Road before the elf-wood. A great brass lantern hangs by the door and burns all night, every night; the landlady says it's for travellers, and for whatever else walks the road after dark, so it knows someone is awake."
+  ],
+  "smithy": [
+   "The Smithy",
+   "Shoes for horses, tyres for wagons, and armour mended while you wait. The fire’s kept in day and night; somebody always comes in off the road at the wrong hour."
   ],
   "well": [
    "The Well",
@@ -718,6 +721,13 @@
  ],
  "echoes": [],
  "walk": [],
+ "npcs": [
+  {
+   "role": "way_smith",
+   "x": 1312,
+   "y": 792
+  }
+ ],
  "safe": 1,
  "wayside": "lantern",
  "stroll": {

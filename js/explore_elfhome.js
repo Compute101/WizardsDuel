@@ -380,7 +380,7 @@
       case 'elf_guild': {
         const intro = dlg('talk.elf_guild.a-broad-elf-in-a');
         if (!S || S.over) {
-          say(dlg('talk.elf_guild.hills-for-the-posts-if', { intro }));
+          say(dlg('talk.elf_guild.hills-for-the-posts-if', { intro }), api.mendChoices());
           return;
         }
         const posts = Object.values(S.hexes).filter(h => h.talan && !h.build).length - 1,
@@ -392,7 +392,7 @@
             s: posts === 1 ? '' : dlg('talk.elf_guild.s'),
             either: building ? dlg('talk.elf_guild.and-going-up', { building }) : ''
           }),
-          [watch]
+          [watch, ...api.mendChoices()]
         );
         return;
       }

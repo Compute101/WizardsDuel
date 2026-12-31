@@ -112,7 +112,7 @@ A calm elf with stained hands and a sprig of woundwort behind one ear. "The Heal
 ### elf_guild — Kennan Saer
 
 `a-broad-elf-in-a`
-A broad elf in a leather apron with rope over both shoulders. "Guild. We build. A sentry post takes two weeks, and a Seer in it sees twice as far. A thorn hedge takes one, and anything that walks into it stops a week to cut its way out."
+A broad elf in a leather apron with rope over both shoulders. "Guild. We build. A sentry post takes two weeks, and a Seer in it sees twice as far. A thorn hedge takes one, and anything that walks into it stops a week to cut its way out. We've a small forge at the back, too, for whatever you've let them do to your armour."
 
 `hills-for-the-posts-if`
 {intro} "Hills for the posts, if you can. And not where the orcs will chop the tree down under you."
