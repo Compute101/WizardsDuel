@@ -1173,7 +1173,12 @@
             .concat(cfg.basics)
         )
       ];
-    const t = ids.map(basicInfo).map(t => `<span title="${esc(t.text)}">${t.icon} ${t.name}</span>`);
+    const t = ids
+      .map(basicInfo)
+      .map(
+        t =>
+          `<span title="${esc(t.text + (t.best && lv >= 3 ? '. Mastered: ' + t.best.text : ''))}">${t.icon} ${t.name}</span>`
+      );
     return t.length ? `<small>${t.join(' · ')}</small>` : '';
   }
   // a conscript's armour on their card: what it takes off a blow, or the armourer's button once it's broken

@@ -2,6 +2,7 @@
 //   node tools/qa/fighters.js [join|lead|press|perks|techs [fighter]]        (all if none)
 //     join   how each joins, waits and is found again; Ponn's wage, missed and paid; the badger bought and swapped
 //     perks  a led fighter's buttons, and that each ability goes off in a field battle
+//     basics each physical technique, a blow at a time; mastered: a Champion's weapon technique is better
 //     press  each technique, pressed by you for a fighter you lead
 //     techs  every ability and technique at Champion level, on both sides, and the satchel's list
 //   node tools/qa/fighters.js sim <fighter|none> <n> [its level] [the foes' level]   up to n fights (a minute) beside a graduate, the AI playing, for balance
@@ -547,6 +548,97 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
   }
 
   // each physical technique's effect, one blow at a time
+  // a Champion's weapon technique is better (`best` on TECHS): the same pick at Elite and at Champion
+  if (!PART || PART === 'mastered') {
+    await go('hollowmere', 'start');
+    await drop();
+    await fight([
+      { key: 'soldier', level: 2, basics: [] },
+      { key: 'soldier', level: 2, basics: [] }
+    ]);
+    await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, { timeout: 30000 });
+    const got = await page.evaluate(() => {
+      const [, a, b] = PLAYERS, // `b` uses it on `a`
+        was = { r: _rng, sim: simMode, wait: combatTimeout, lunge, knock: fieldHooks.knock },
+        out = {};
+      _rng = () => 0.45; // between Steady Aim's one in three and one in two
+      combatTimeout = () => 0;
+      lunge = (w, d, f) => f();
+      fieldHooks.knock = () => true;
+      const at = (lv, f) => {
+        for (const w of [a, b])
+          gs[w].cfg = Object.assign({}, gs[w].cfg, {
+            level: lv,
+            armour: null,
+            phys: { atk: 20 },
+            hp: 100
+          });
+        for (const w of [a, b]) Object.assign(gs[w], { hp: 60, maxHp: 100, effects: [], rootedBy: null });
+        gs.roundActs = {};
+        const h = gs[a].hp;
+        const r = f();
+        return r === undefined ? h - gs[a].hp : r;
+      };
+      const both = f => [2, 3].map(lv => at(lv, f));
+      const use = (tech, more) => () => {
+        executeAction(b, Object.assign({ act: 'attack', cat: 'damage', tech, target: a }, more), () => {});
+      };
+      for (const t of ['bash', 'cleave', 'stagger', 'rank', 'retreat']) out[t] = both(use(t));
+      out.takedown = both(use('takedown', { act: 'grapple', cat: 'dispel' }));
+      // blows at someone who has charged
+      out.charge = both(() => {
+        gs[a].chargeRound = gs.round;
+        use(null)();
+        gs[a].chargeRound = null;
+      });
+      out.gap = both(() => _rng() < techAt(b, 'aim').gap);
+      out.pin = both(() => techAt(b, 'pin').mult);
+      // a harried wizard's next three spells, each paid for at the outer ring
+      out.harry = [2, 3].map(lv => {
+        at(lv, () => 0);
+        use('harry')();
+        return [1, 2, 3].map(() => {
+          gs[a].mana = 20;
+          const p = { type: 'el', cat: 'damage', elem: 'fire', tier: 3, target: b, ok: true };
+          payForAction(a, p);
+          return p.tier;
+        });
+      });
+      // a soldier isn't a wizard: harried by hand
+      if (out.harry[0][0] === 3)
+        out.harry = [1, 2].map(n => {
+          gs[a].effects = [{ type: 'harry', kind: 'curse', rounds: n + 1, spells: n }];
+          return [1, 2, 3].map(() => {
+            gs[a].mana = 20;
+            const p = { type: 'el', cat: 'damage', elem: 'fire', tier: 3, target: b, ok: true };
+            payForAction(a, p);
+            return p.tier;
+          });
+        });
+      out.words = [fighterGrowth('soldier', [], 3), fighterGrowth('ponn', [], 3)].map(g =>
+        g.filter(x => /mastered/.test(x[1])).map(x => x[0] + ' ' + x[1])
+      );
+      _rng = was.r;
+      combatTimeout = was.wait;
+      lunge = was.lunge;
+      fieldHooks.knock = was.knock;
+      return out;
+    });
+    const more = k => got[k][1] > got[k][0];
+    check(
+      ['bash', 'cleave', 'stagger', 'rank', 'retreat', 'takedown', 'pin'].every(more) &&
+        got.charge[1] < got.charge[0] &&
+        !got.gap[0] &&
+        got.gap[1] &&
+        JSON.stringify(got.harry) === '[[2,3,3],[2,2,3]]' &&
+        JSON.stringify(got.words) === '[["3 Shield Bash, mastered"],["3 Cleave, mastered"]]',
+      'a Champion’s weapon technique is better ' + JSON.stringify(got)
+    );
+    const n = errs.length;
+    await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+    await wait(400);
+    errs.length = n;
+  }
   if (!PART || PART === 'basics') {
     await go('hollowmere', 'start');
     await drop();

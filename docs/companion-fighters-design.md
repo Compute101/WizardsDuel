@@ -46,7 +46,7 @@ side). The player sees them called **Techniques**. How an ordinary fighter comes
 | Recruit | nothing |
 | Veteran | one **physical technique**, at random (below); leaders and Talons their weapon's as well |
 | Elite | the technique that goes with their weapon (`techs` in `fighters.json`: technique → level) |
-| Champion | a second physical technique, at random |
+| Champion | a second physical technique, at random, and their weapon's is **mastered** (better, below) |
 
 All need the battlescape except the physical ones, which are always on (Protect and Taunt aside).
 
@@ -99,6 +99,12 @@ rogues.
 | **Takedown** | A Grapple that puts them down: held next round and **off balance**; never two rounds running | the pit-brawler |
 | **Charge** | A run of two tiles or more: ×1.35, and blows at you ×1.25 that round (no run: a plain Attack) | forest orcs, war-boars |
 | **Fighting Retreat** | ×0.85, blows at you ×0.5 this round, then a step back out of reach | swords without a shield: nobody carries one yet |
+
+**Mastered at Champion** (the user's: "at Champion their weapon technique also gets better"; `best` on `TECHS`, read through
+`techAt`): the lighter blows land at full strength (Shield Bash, Cleave, Pinning Shot, Second Rank, Stagger, Fighting Retreat).
+The ones that already hit in full get something else: Charge no longer leaves you open, Takedown's Grapple hurts half as much
+again, Steady Aim finds the gap every other shot, and Harry spoils a wizard's next two spells. It goes for foes and named
+fighters too. Protect and Taunt are physical ones, so they stay as they are. Test: `node tools/qa/fighters.js mastered`.
 
 **Off balance** (`offBalance`, `open` 1.5): every blow at them does half as much again till the end of next round, whoever's it
 is. Without it, holding or pushing someone won nothing at all (below).

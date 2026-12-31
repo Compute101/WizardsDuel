@@ -2968,7 +2968,8 @@
       if (known.length)
         s += `</div><div class="fb-row fb-picks fb-techs"><span class="fb-dim">Techniques</span>`;
       for (const t of known) {
-        const x = TECHS[t].text,
+        const T = techAt(w, t),
+          x = TECHS[t].text + (T === TECHS[t] ? '' : '. Mastered: ' + T.text),
           cat = TECH_CAT[t] || 'damage';
         s += btn('act:tech:' + t, ico(TECH_ICO[t]) + TECHS[t].name, {
           cls: 'fb-cat',
@@ -3036,10 +3037,13 @@
   };
   // the help's words on techniques: the ones somebody here knows
   function techHelp() {
-    const known = [...new Set(B.units.flatMap(learntBy))].map(basicInfo);
+    const known = [...new Set(B.units.flatMap(learntBy))].map(basicInfo),
+      champs = B.units.filter(u => fighterLevel(u.who) >= TECH_BEST).flatMap(learntBy),
+      best = t =>
+        t.best && champs.some(id => TECHS[id] === t) ? '. A Champion has mastered it: ' + t.best.text : '';
     return (
       '• Trained fighters learn techniques as they level up, and so do foes; a recruit knows none.' +
-      known.map(t => `\n   ${t.icon} ${t.name}: ${t.text}.`).join('') +
+      known.map(t => `\n   ${t.icon} ${t.name}: ${t.text}${best(t)}.`).join('') +
       '\n\n'
     );
   }

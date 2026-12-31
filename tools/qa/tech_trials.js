@@ -3,13 +3,16 @@
 //   node tools/qa/tech_trials.js <technique|all|+<techs,…>> <team> [n=100] [level=2] [set …]
 //     <technique>  only that one on one side, none on the other
 //                  (a physical one too, BASICS: tough, grit …; protect and taunt go to everybody on the side)
+//     best:<technique>  both sides know it at Champion (level 3), only one side its better form (`best` on TECHS)
 //     all          everything each fighter would know at that level, physical ones rolled afresh, against none
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
 //   set:  numbers to try, as `rank.mult=0.8` (TECHS) or `ai.rank=0.5` (TECH_AI in js/field_battle.js)
 // The page's clock is a virtual one, so a fight takes a second or so whatever its length. Run a few at once.
 const { launch, boot } = require('./serve');
-const [tech, team, nArg, lvArg, ...set] = process.argv.slice(2);
+const [techArg, team, nArg, lvArg, ...set] = process.argv.slice(2);
+const best = techArg.startsWith('best:'),
+  tech = techArg.replace('best:', '');
 const expand = t =>
   t.split(',').flatMap(x => {
     const [k, n] = x.split('*');
@@ -17,7 +20,7 @@ const expand = t =>
   });
 const [A, Bt] = team.split('/').map(expand);
 const n = +nArg || 100,
-  level = lvArg == null ? 2 : +lvArg;
+  level = lvArg == null ? (best ? 3 : 2) : +lvArg;
 (async () => {
   const { b, page, errs } = await launch({ viewport: { width: 320, height: 420 } });
   // the virtual clock: real until __v.on, then timers, frames and the time itself step as fast as they can be run
@@ -89,7 +92,7 @@ const n = +nArg || 100,
   });
   await page.waitForTimeout(1500);
   const out = await page.evaluate(
-    async ([tech, A, Bt, n, level, set]) => {
+    async ([tech, A, Bt, n, level, set, best]) => {
       const P = CanvasRenderingContext2D.prototype;
       for (const k of 'drawImage fill stroke fillRect strokeRect fillText strokeText clip'.split(' '))
         P[k] = () => {};
@@ -100,6 +103,7 @@ const n = +nArg || 100,
         if (t === 'ai') FieldBattle._techAI[k] = +v;
         else TECHS[t][k] = +v;
       }
+      const mastered = techAt;
       const used = {},
         res = { won: 0, lost: 0, drawn: 0, rounds: 0, picks: 0, stuck: 0, plain: null };
       const start = FieldBattle.start;
@@ -135,6 +139,7 @@ const n = +nArg || 100,
               ty: spot(t).ty + (i % 2 ? i : -i)
             }));
           const units = [...put(sides[0], 'A'), ...put(sides[1], 'B')];
+          if (best) techAt = (w, id) => (seatTeam(w) === knows ? mastered(w, id) : TECHS[id]);
           const ok = start({
             ...o,
             units,
@@ -147,7 +152,7 @@ const n = +nArg || 100,
             const c = seatCfg(w),
               all = c.techs || {};
             c.techs = {};
-            if (withTech && seatTeam(w) === knows)
+            if (withTech && (best || seatTeam(w) === knows))
               c.techs =
                 tech === 'all' || BASICS[tech]
                   ? tech === 'all'
@@ -226,7 +231,7 @@ const n = +nArg || 100,
       const w = await tally(true, n);
       return { w, plain: Bt ? await tally(false, n) : null, used };
     },
-    [tech, A, Bt || null, n, level, set]
+    [tech, A, Bt || null, n, level, set, best]
   );
   const pc = t => {
     const N = t.won + t.lost + t.drawn,
@@ -235,7 +240,7 @@ const n = +nArg || 100,
   };
   const f = out.w.won + out.w.lost + out.w.drawn;
   console.log(
-    `${tech} ${team} L${level}${set.length ? ' ' + set.join(' ') : ''}: ${pc(out.w)}` +
+    `${techArg} ${team} L${level}${set.length ? ' ' + set.join(' ') : ''}: ${pc(out.w)}` +
       (out.plain ? ` (without: ${pc(out.plain)})` : '') +
       ` · ${f} fights, ${(out.w.rounds / (f || 1)).toFixed(1)} rounds` +
       (out.w.stuck ? `, ${out.w.stuck} stuck` : '') +

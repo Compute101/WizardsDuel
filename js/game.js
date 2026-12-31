@@ -9156,6 +9156,7 @@ function guardianOf(w) {
 //   harry   a wizard's next spell goes off a ring weaker (payForAction)
 //   takedown is a Grapple that puts them down: held next round, as `pin`
 //   protect (`action.cover`) is a Guard, and the first blow aimed at a friend beside them lands on them, past it (coverOf)
+//   (`best`: what a Champion's does instead, read through techAt. Protect and Taunt aren't weapon ones: none)
 //   taunt   (`action.taunt`, carried by a Guard's `act` but not a Guard) blades within `reach` do `weak` to anyone
 //           else, this round and next (tauntFoes). `tauntReach` / `tauntBlow` in fighters.json make it better:
 //           Ponn's carries further, the Red Tusk's comes with an Attack
@@ -9163,6 +9164,7 @@ const TECHS = {
   bash: {
     icon: '🛡',
     name: 'Shield Bash',
+    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.75,
     open: 1.5,
     slam: 4,
@@ -9171,12 +9173,14 @@ const TECHS = {
   cleave: {
     icon: '🪓',
     name: 'Cleave',
+    best: { mult: 1, text: 'both blows now land at full strength' },
     mult: 0.85,
     text: 'a slightly lighter blow on each of two foes beside you'
   },
   pin: {
     icon: '🏹',
     name: 'Pinning Shot',
+    best: { mult: 1, text: 'the shot now lands at full strength' },
     mult: 0.75,
     open: 1.5,
     text: 'three quarters of a shot that holds them where they stand next round, off balance: every blow at them does half as much again. Never two rounds running'
@@ -9184,6 +9188,7 @@ const TECHS = {
   rank: {
     icon: '🔱',
     name: 'Second Rank',
+    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     reach: 2,
     text: 'a slightly lighter blow at a foe two tiles away, past a friend’s shoulder. No counter reaches you'
@@ -9191,6 +9196,7 @@ const TECHS = {
   stagger: {
     icon: '🔨',
     name: 'Stagger',
+    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     weak: 0.25,
     text: 'a slightly lighter blow, and if it lands their next blow does only a quarter'
@@ -9198,6 +9204,7 @@ const TECHS = {
   retreat: {
     icon: '🗡',
     name: 'Fighting Retreat',
+    best: { mult: 1, text: 'the blow now lands at full strength' },
     mult: 0.85,
     take: 0.5,
     text: 'a slightly lighter blow while giving ground: blows at you do half this round, and you end a step out of their reach'
@@ -9205,6 +9212,7 @@ const TECHS = {
   charge: {
     icon: '💥',
     name: 'Charge',
+    best: { open: 1, text: 'blows at you no longer do any more for it' },
     mult: 1.35,
     run: 2,
     open: 1.25,
@@ -9213,6 +9221,7 @@ const TECHS = {
   takedown: {
     icon: '🤼',
     name: 'Takedown',
+    best: { mult: 1.5, text: 'the Grapple now hurts half as much again' },
     mult: 1,
     open: 1.5,
     text: 'a Grapple that puts them down: next round they can’t move, and every blow at them does half as much again. Never two rounds running'
@@ -9220,6 +9229,7 @@ const TECHS = {
   aim: {
     icon: '🎯',
     name: 'Steady Aim',
+    best: { gap: 1 / 2, text: 'every other shot now finds the gap' },
     mult: 1,
     gap: 1 / 3,
     hit: 1.25,
@@ -9228,7 +9238,9 @@ const TECHS = {
   harry: {
     icon: '🪶',
     name: 'Harry',
+    best: { spells: 2, text: 'it now spoils their next two spells' },
     mult: 1,
+    spells: 1,
     text: 'a blow that puts a wizard off: their next spell goes off a ring weaker'
   },
   protect: {
@@ -9387,6 +9399,12 @@ function secondWind(who) {
 Object.assign(window, { basicsFor, basicsAt, trainedCfg, basicInfo });
 const fighterLevel = w => (gs[w] && seatCfg(w).level) || 0;
 const techsAt = (techs, lv) => Object.keys(techs || {}).filter(t => TECHS[t] && lv >= techs[t]);
+// a technique as `w` knows it: a Champion's weapon technique is better (`best` on TECHS)
+const TECH_BEST = 3;
+function techAt(w, id) {
+  const T = TECHS[id];
+  return T && T.best && fighterLevel(w) >= TECH_BEST ? Object.assign({}, T, T.best) : T;
+}
 const techsOf = w => (gs[w] ? techsAt(seatCfg(w).techs, fighterLevel(w)) : []);
 // Rock Steady: nothing puts them on their back foot
 function standsFirm(tgt) {
@@ -9414,7 +9432,7 @@ function pinDown(who, tgt, down) {
   };
   if (addEffect(tgt, e, who)) {
     st.rootedBy = gs.round;
-    offBalance(who, tgt, TECHS[down ? 'takedown' : 'pin'].open);
+    offBalance(who, tgt, techAt(who, down ? 'takedown' : 'pin').open);
   }
 }
 // the marks a technique leaves; each lasts to the end of next round
@@ -9568,6 +9586,9 @@ function fighterGrowth(key, basics, lv) {
             ? ' Theirs carries ' + d.tauntReach + ' tiles.'
             : '';
     out.push([techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
+    const b = TECHS[t].best;
+    if (b)
+      out.push([TECH_BEST, TECHS[t].name + ', mastered', b.text[0].toUpperCase() + b.text.slice(1) + '.']);
   });
   (basics || []).forEach((id, i) => {
     const at = BASIC_LEVELS[i],
@@ -10835,8 +10856,10 @@ function payForAction(who, action) {
     action.outcome = 'cast';
     action.paid = cost;
     // Harry: a harried wizard's next spell goes off a ring weaker than they paid for
-    if (action.tier && !action.skin && !isSeal(action) && takeEffect(st, 'harry')) {
+    const harried = action.tier && !action.skin && !isSeal(action) && takeEffect(st, 'harry');
+    if (harried) {
       if (action.tier > 1) action.tier--;
+      if (harried.spells > 1) st.effects.push(Object.assign(harried, { spells: harried.spells - 1 }));
       addFloat(seatX(who), bH * 0.24, '🪶 Harried', '#c9b8e8', 13);
     }
   }
@@ -11197,9 +11220,12 @@ function executeAction(who, action, cb) {
       return;
     } // Vanish: nothing to hold
     const full = isGuarding(tgt) || fullGrip(who),
+      hard = action.tech === 'takedown' ? techAt(who, 'takedown').mult : 1,
       dmg = Math.max(
         1,
-        Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1) * staggered(who))
+        Math.round(
+          ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1) * hard * staggered(who)
+        )
       );
     lunge(who, 0.2, () => {
       addFloat(
@@ -11225,7 +11251,7 @@ function executeAction(who, action, cb) {
     power += BASICS.bloodup.atk;
     addFloat(seatX(who), bH * 0.42, BASICS.bloodup.icon + ' Blood up', '#ff9a8a', 12);
   }
-  const tech = TECHS[action.tech];
+  const tech = techAt(who, action.tech);
   if (tech) power = Math.max(1, Math.round(power * tech.mult));
   const weak = staggered(who);
   if (weak < 1) {
@@ -11265,8 +11291,8 @@ function executeAction(who, action, cb) {
         gearOf(who) && gearOf(who).unravel ? '#bfe6ff' : '#d8c8a0',
         () => {
           // Steady Aim: this one may find the gap (armourAgainst reads it)
-          gs[who].keen = action.tech === 'aim' && !!armourOn(gs[tgt]) && _rng() < TECHS.aim.gap;
-          if (gs[who].keen) power = Math.round(power * TECHS.aim.hit);
+          gs[who].keen = action.tech === 'aim' && !!armourOn(gs[tgt]) && _rng() < tech.gap;
+          if (gs[who].keen) power = Math.round(power * tech.hit);
           if (gs[who].keen) addFloat(seatX(tgt), bH * 0.2, '🎯 Finds the gap', '#ffd75a', 13);
           const res = elemStrike(who, [tgt], {
             elem: 'earth',
@@ -11332,6 +11358,8 @@ function executeAction(who, action, cb) {
       techMark(who, hit, {
         id: 'harry',
         type: 'harry',
+        spells: tech.spells, // how many it spoils
+        rounds: tech.spells + 1,
         name: 'Harried',
         icon: '🪶'
       });
@@ -12640,8 +12668,8 @@ function strikeResolve(who, tgt, o, b, moved) {
       if (!simMode) addFloat(seatX(who), bH * 0.36, '📢 Distracted', '#ffb070', 12);
     }
     // Charge: whoever has run at a foe this round is wide open; a Fighting Retreat gives ground
-    if (ts.chargeRound === gs.round) dmg *= TECHS.charge.open;
-    if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= TECHS.retreat.take;
+    if (ts.chargeRound === gs.round) dmg *= techAt(tgt, 'charge').open;
+    if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= techAt(tgt, 'retreat').take;
     // Off balance: bashed, pinned or taken down, by anyone
     const off = effectsOf(ts, 'offbalance')[0];
     if (off) dmg *= off.open;
