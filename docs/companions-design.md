@@ -7,7 +7,7 @@ its own** (`docs/frontlines-design.md`, "Companions: two sets"); everyone gather
 to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 
 **Decided (the user, December 2026):**
-- Named companions **never die** (struck down, wounded till a night's sleep); hirelings can.
+- Named companions **never die** (struck down, then they leave to recover at home for a few days); hirelings can.
 - The party is **you and 2 companions**, plus hirelings on the battlescape (more than three wizards on a side would
   be too strong).
 - **Lead or Trust:** companions have their own AI, but you can take any of them over for the hard fights: the AI
@@ -42,7 +42,7 @@ to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 Two kinds, treated differently:
 - **Companions** (named, story characters: Sylvara, Durin, Wil / Nell, and the Mainland's below). **They never
   die.** A companion who falls in a fight is **struck down**: out of the fight, back on their feet at a quarter HP
-  afterwards, and **Wounded** (can't fight) until you've slept a night. ❓ Suggested: yes, never die; the user's
+  afterwards, and **Wounded** (can't fight) until you've slept a night (since changed: they go home to recover, below). ❓ Suggested: yes, never die; the user's
   Delve rule ("no disaster may ruin a game beyond recovery") points the same way.
 - **Hirelings** (gleaners, conscripts, a lent badger): can die, as now. That's where the losses live.
 
@@ -237,6 +237,23 @@ down keeps theirs.
   and Wounded, the gleaner gone, Sylvara on her feet after sleeping); Durin joining a full party waits; Send home
   and Bring along in Wrenford. Test hooks `Explore._allies()`, `_waiting()`.
 
+### Struck down: home to recover (31 December 2026, the user's rule; replaces Wounded till a night's sleep)
+
+"If companions are downed in combat then they should leave the party to go and recover for a time from their
+injuries. Like training but without levelling."
+
+- A companion struck down (won or lost) leaves for home and is away for `RECOVER.days`, **3 game days**. Unlike a
+  lesson there's no wait by your own clock: a lost fight can send the whole party home, and that would shut you out
+  of their company for the evening. `RECOVER.realMs` adds one.
+- They go once the map has been quiet for 2 seconds (`updateFallen`), so a story scene that follows the fight (Kael
+  beaten, Ysbail fallen) still has them in it; until then they're `wounded` and sit any further fight out. Leaving
+  is `sendHome`: to this home if you're at one of theirs, else their own; their belt goes to the backpack.
+- Recovering is a `study` with `heal` on their entry, so the satchel's countdown, the save and the "go and fetch
+  them" toast are the lessons'. Talk to them in bed for a line (`wounded` in `dialogue/party.md`); once mended they
+  come along again at full HP, their guards too. No XP, no lesson.
+- A night in the Front Lines' camp takes a day off it. A practice bout never sends anyone home.
+- Test: `node tools/qa/recover.js`.
+
 ## As built (step 2, December 2026)
 
 - **Walking with you:** every ally (companions and hirelings alike) follows you on the map along your trail
@@ -276,7 +293,7 @@ down keeps theirs.
   `js/explore_party.js`), then **Come with me** (if there's room), **Swap: X for Y** for each companion in your
   party (the one you swap out waits here), or **Wait here for now**. A party full of hirelings says so: let one
   go first.
-- **Waiting mends:** a night's sleep also mends everyone waiting (`mendWounded`).
+- **Waiting mends:** (superseded) a night's sleep used to mend everyone waiting; now they recover by the day, above.
 - **Not yet:** the Narrows split (each side's companions waiting on their side) comes with the Front Lines'
   voyage; the Mainland's camp and safe house become homes then.
 - Tested in the browser: a third companion waiting at the Wren's Nest, swapping there, Sending Sylvara home from

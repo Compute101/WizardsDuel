@@ -9,8 +9,8 @@ _the companions' lines_
 ### sylvara
 
 **Sylvara** `wounded`
-- I have been cut down before, {name}. The wood taught me to grow back slowly. Let me sleep a night first.
-- Not today. Even an old oak leans after a storm. Find us a bed, and I will stand beside you tomorrow.
+- I have been cut down before, {name}. The wood taught me to grow back slowly. Let me lie still a while first.
+- Not today. Even an old oak leans after a storm. Leave me to the quiet, and I will stand beside you when I am upright again.
 
 **Sylvara** `any`
 - You walk as if the ground owed you something. It does not. Walk lighter, and it will tell you more.
@@ -64,8 +64,8 @@ _the companions' lines_
 ### durin
 
 **Durin** `wounded`
-- Knocked flat, aye. Stone does that too, and it’s none the worse after a night. Neither am I. Bed, wizard.
-- Don’t fuss. A dwarf mends like granite: slow and certain. Find us a bed and I’ll be swinging again by morning.
+- Knocked flat, aye. Stone does that too, and it’s none the worse after a few days left alone. Neither am I. Off with you, wizard.
+- Don’t fuss. A dwarf mends like granite: slow and certain. Give me a few days and I’ll be swinging again.
 
 **Durin** `any`
 - Keep your eyes on the ground. Rock tells you everything, if you’ve the patience to read it.
@@ -116,8 +116,8 @@ _the companions' lines_
 ### partner
 
 **Wil / Nell** `wounded`
-- Ow. Right. That one landed. I’m fine, I just can’t lift my arm. Bed first, heroics after.
-- Don’t look at me like that, {name}. I’ve been hit harder by my mum with a ladle. Give me a night.
+- Ow. Right. That one landed. I’m fine, I just can’t lift my arm. Bed first, heroics later in the week.
+- Don’t look at me like that, {name}. I’ve been hit harder by my mum with a ladle. Give me a few days.
 
 **Wil / Nell** `any`
 - You ever notice how the quiet bits are the worst? Give me a fight I can see coming.
@@ -171,7 +171,7 @@ _the companions' lines_
 ### thessaly
 
 **Thessaly** `wounded`
-- Brask! Oddny! I am bleeding, and neither of you is bleeding. Explain that to me while {name} finds us an inn.
+- Brask! Oddny! I am bleeding, and neither of you is bleeding. They have had all morning to explain it, {name}, and they have not.
 - A Vellacourt does not fall over. A Vellacourt sits down with great dignity, and someone else is docked a week’s pay for letting it happen.
 
 **Thessaly** `any`
@@ -233,7 +233,7 @@ _the companions' lines_
 
 **The Spirit-Speaker** `wounded`
 - The ancestors say I should lie down. For once I agree with them.
-- I am only bruised in the body, {name}. Give me a night by a fire and I will sing the rest of it out.
+- I am only bruised in the body, {name}. Give me a few nights by a fire and I will sing the rest of it out.
 
 **The Spirit-Speaker** `any`
 - Urzog says a Spirit-Speaker listens more than she talks. I am still learning the first half.
@@ -247,7 +247,7 @@ _the companions' lines_
 ### fl_warden
 
 **The Hold-Warden** `wounded`
-- A scratch. The steel took the worst of it, and the bear the rest. One night.
+- A scratch. The steel took the worst of it, and the bear the rest. A few days.
 - Hollin wardens do not fall. We sit down heavily. Let me sit.
 
 **The Hold-Warden** `any`
@@ -262,7 +262,7 @@ _the companions' lines_
 
 **Malachar** `wounded`
 - A setback. Note it, Captain, and do not note it to anyone else.
-- I’ve bled worse for less. Find me a cot and I will be insufferable again by morning.
+- I’ve bled worse for less. I have a cot, and I will be insufferable again within the week.
 
 **Malachar** `any`
 - The Dominion rewards results. Keep giving it results, and keep me where I can see them.
@@ -276,7 +276,7 @@ _the companions' lines_
 
 **Frederick** `wounded`
 - Don’t look at me like that. Fetch the surgeon, and then look away.
-- Pain is instructive. I am being instructed. Leave me to it till morning.
+- Pain is instructive. I am being instructed. Leave me to it.
 
 **Frederick** `any`
 - The Creed is a ladder, and Sallow stands on a low rung and calls it the summit. I mean to see the top.
@@ -289,7 +289,7 @@ _the companions' lines_
 ### fl_staffmaker
 
 **Abner Quist** `wounded`
-- Old bones, Captain. They take a night to knit and a week to stop complaining.
+- Old bones, Captain. They take three days to knit and a month to stop complaining.
 - I’ve had worse from a slipped chisel. Let me rest.
 
 **Abner Quist** `any`
@@ -303,8 +303,8 @@ _the companions' lines_
 ### fl_hedgewitch
 
 **Rue Hallam** `wounded`
-- Physician, heal thyself, they say. I will, love. Tomorrow.
-- Fetch me willow bark if you see any, and leave me be till morning.
+- Physician, heal thyself, they say. I will, love. Slowly.
+- Fetch me willow bark if you see any, and leave me be a few days.
 
 **Rue Hallam** `any`
 - Nettle got her gift from me, and her temper from her father. I’d have you meet her, if she were safe to meet.
@@ -317,8 +317,8 @@ _the companions' lines_
 ### fl_corra
 
 **Corra** `wounded`
-- The mountain says I am a fool. It is right. One night, and I will be a fool on my feet.
-- Leave me. Not far. Somewhere with a wall at my back.
+- The mountain says I am a fool. It is right. A few days, and I will be a fool on my feet.
+- Go on without me. I have a wall at my back. It is enough.
 
 **Corra** `any`
 - Don’t step there. No, there is fine. That was a joke. Don’t step there either.
@@ -331,7 +331,7 @@ _the companions' lines_
 ### red_tusk
 
 **The Red Tusk** `wounded`
-- Ha! A good one. I will feel that tomorrow. Leave me with a drink and a fire.
+- Ha! A good one. I will feel that all week. Leave me with a drink and a fire.
 - Down, not out. In the Wallow we call this a nap.
 
 **The Red Tusk** `any`
@@ -344,7 +344,7 @@ _the companions' lines_
 
 **Your sergeant** `wounded`
 - I’ll live, Captain. Just. Wake me when there’s food.
-- Took one for you there. You owe me a pint, and a night off.
+- Took one for you there. You owe me a pint, and these few days off.
 
 **Your sergeant** `any`
 - The squad sends its regards. Well. The squad sends its complaints, and I’m calling them regards.

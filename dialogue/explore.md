@@ -27,6 +27,8 @@ _send a companion to wait at a home (what's on their belt stays with the party, 
 
 - ✦ `stays-here-and-waits-for` {companion} stays here and waits for you.
 - ✦ `heads-off-to-wait-for` {companion} heads off to wait for you at {homes}.
+- ✦ `goes-home-to-recover` {companion} is too badly hurt to go on, and leaves for {homes} to recover. About three days.
+- ✦ `stays-here-to-recover` {companion} is too badly hurt to go on, and stays here to recover. About three days.
 
 ## bringAlong
 
@@ -45,6 +47,13 @@ _talking to a companion who's waiting for you: bring them along, swap them for s
 {companion} looks up from the work. "Not yet, {yourName}. I'm not done." ({studyNote}.)
 
 - ▸ `leave-them-to-it` Leave them to it
+
+**Your companion** `still-recovering`
+{said}
+
+({studyNote}.)
+
+- ▸ `let-them-rest` Let them rest
 
 **Your companion** `has-drilled-now`
 {companion} has drilled {what}: {mastery} now.
@@ -85,11 +94,12 @@ What should {companion} drill? (Drilled spells land more often; Mastered, more s
 
 ## checkStudies
 
-_a toast, once, when someone's lesson is done (after a sleep, on entering a map)_
+_a toast, once, when someone's lesson is done or they've recovered (after a sleep, on entering a map)_
 
 - ✦ `go-and-fetch-them` {companion} {either} {homes}. Go and fetch them.
 - ↳ {either} `has-finished-teaching-at` has finished teaching at
 - ↳ {either} `has-finished-studying-at` has finished studying at
+- ↳ {either} `has-recovered-at` is back on their feet at
 
 ## lessonChoices
 
