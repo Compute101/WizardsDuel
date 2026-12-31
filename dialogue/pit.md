@@ -22,7 +22,7 @@ _each one's lines, said in turn when you talk to them (their names and titles ar
 ### xg_healer
 
 **Mother Lagg'virr** `lines`
-- A hooded orc woman with herbs at her belt turns a glow of gold over her palm. "Hurt? Sit. Everyone who bleeds on this sand is mended, friend or foe. That is the old way."
+- An old orc woman puts down her bucket, pushes her spectacles up into her hair and turns a glow of gold over her palm. "Hurt? Sit. Everyone who bleeds on this sand is mended, friend or foe. That is the old way."
 
 ### xg_champion
 

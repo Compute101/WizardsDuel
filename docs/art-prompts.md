@@ -702,11 +702,11 @@ else in the picture, no text, no shadow on the ground. No green anywhere on the 
 image, the figure about 768 pixels tall, with the horns completely inside the picture.
 ```
 
-### The Xangar's women repainted (wanted)
+### The Xangar's women repainted (done: in the game, January 2027)
 
 The same again for the three women, without horns, so that their first pictures can be spare for generic orcs too.
-Attach the file named and save to `sprites/arena/source/horned/<id>.png`; then add each to `HORNED` in
-`tools/cut_arena.py` with its face box.
+Attach the file named and save to `sprites/arena/source/horned/<id>.png`; each is in
+`HORNED` in `tools/cut_arena.py` with its face box.
 
 **`xg_pitboss.png`** · **Tugg'rurr**, the Pit-Mother · Attach `sprites/arena/xg_pitboss.png` · Save as `sprites/arena/source/horned/xg_pitboss.png`
 

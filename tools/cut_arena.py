@@ -10,7 +10,7 @@ They were painted grey-green in red cloth; the Xangar are red-skinned (the user'
 `redden` turns their bare skin red (found by hue inside the hand-set boxes in SKIN) and their red cloth and war
 paint black, or red skin would be lost in red rags. The pictures in source/ keep the colours they came with.
 
-The five men have since been painted again, red already and with their horns (source/horned/, HORNED): those are what
+All eight have since been painted again, red already, the men with their horns (source/horned/, HORNED): those are what
 the game uses. Their old pictures in source/ are kept for generic orcs of any tribe (TRIBES).
 
     python3 tools/cut_arena.py [id ...]           # writes the sprites and faces (all, or those named)
@@ -41,12 +41,15 @@ FACES = {  # x, y, size in the 768-tall still
     'xg_gladiator': (170, 20, 150),
     'xg_bloodcaller': (160, 40, 150),
 }
-HORNED = {  # the men's new art, sprites/arena/source/horned/<id>.png, and its face boxes
+HORNED = {  # the new art, sprites/arena/source/horned/<id>.png, and its face boxes
     'xg_champion': (185, 5, 190),
     'xg_bookie': (180, 0, 170),
     'xg_brawler': (275, 15, 185),
     'xg_gladiator': (180, 0, 195),
     'xg_bloodcaller': (135, 25, 200),
+    'xg_pitboss': (185, 25, 180),
+    'xg_healer': (165, 5, 170),
+    'xg_berserker': (220, 15, 180),
 }
 BOXES = {**FACES, **HORNED}
 
@@ -192,6 +195,30 @@ def redden(im, name, tribe='xangar'):
     return Image.fromarray(a.round().clip(0, 255).astype(np.uint8))
 
 
+LIGHT = {'xg_healer': (365, 0, 480, 132)}  # painted light the green screen shone through
+
+
+def unspill(im, name):
+    """The green screen's last traces: flecks at the edges, and an olive fringe round a painted light."""
+    a = np.array(im).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    out = a[..., 3] == 0
+    lime = (g > 1.04 * r) & (g > 1.4 * b)
+    if name not in LIGHT:  # (her herbs are meant to be yellow)
+        lime |= (g > 0.84 * r) & (b < 0.35 * r) & (r > 100)
+    fleck = ~out & (near(out, 5) > 0) & lime
+    a[fleck, 0], a[fleck, 1] = g[fleck], 0.72 * g[fleck]
+    if name in LIGHT:
+        x0, y0, x1, y1 = LIGHT[name]
+        box = np.zeros(out.shape, bool)
+        box[y0:y1, x0:x1] = True
+        glow = box & ~out & (g > 0.93 * r) & (b < 0.55 * g)
+        a[glow & (g < 205), 3] = 0
+        a[glow, 0] = 255
+        a[glow, 1] = np.minimum(g[glow], 238) * 0.94
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8))
+
+
 def _cut_plain(name):
     cut_frontline.SRC = SRC
     return _cut(name)
@@ -200,7 +227,7 @@ def _cut_plain(name):
 def cut(name):
     if name in HORNED:
         cut_frontline.SRC = os.path.join(SRC, 'horned')
-        return _cut(name)
+        return unspill(_cut(name), name)
     im = _cut_plain(name)
     return im if '--as-painted' in sys.argv else redden(im, name)
 

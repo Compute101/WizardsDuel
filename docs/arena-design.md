@@ -103,8 +103,8 @@ sprites but no role on screen yet; the blood-caller still needs a fighter or wiz
 `tools/cut_arena.py` recolours them as it cuts them (`redden`): bare skin red, red cloth, crests and war paint
 black, so the skin isn't lost in red rags. The blood-caller's fire, the blood on the Red Tusk's axe and the healer's
 crosses stay red. The same recolour does every other tribe
-(`TRIBES`, `--tribes out.png`), so the men's first pictures are now
-spare for generic orcs: the user has repainted the five men with horns, `source/horned/`. `source/` keeps the original colours (`--as-painted` cuts them that way). After re-cutting, run
+(`TRIBES`, `--tribes out.png`), so the first pictures are now
+spare for generic orcs: the user has repainted all eight, the men with horns, `source/horned/`. `source/` keeps the original colours (`--as-painted` cuts them that way). After re-cutting, run
 `node tools/make_card_art.js` for the trading cards.
 
 ## As built (the walkable pit in Explore)
