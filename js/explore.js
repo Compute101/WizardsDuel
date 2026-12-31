@@ -650,9 +650,7 @@
     let h = '';
     primed.forEach(k => {
       const id = Object.keys(ITEMS).find(i => ITEMS[i].elixir && ITEMS[i].fx === k);
-      if (id && ITEMS[id].coat)
-        h += `<span class="iv-chip poison" title="On your weapon when your next fight starts">🐍 ${ITEMS[id].name} on your weapon: next fight</span>`;
-      else if (id)
+      if (id)
         h += `<span class="iv-chip elx" title="On you when your next fight starts">⚗ ${ITEMS[id].name}: next fight</span>`;
     });
     const NAMES = { wake: 'Wakefulness', fleet: 'Fleetfoot', shade: 'Shade Elixir' };
@@ -4656,8 +4654,10 @@
   };
   // poisons and their cure (docs/potions-design.md, "Poisons"): only Captain Crake on Gilden's quay sells
   // poisons, no questions asked; antidotes are cheap, from a herbwife, an apothecary or Old Marda. Blade Venom
-  // isn't drunk: it coats your weapon before a fight (`coat`, primed like a fight elixir, fx 'venom', js/game.js
-  // POISON), and your Attacks and Grapples bleed for the whole of your next fight. The vials go on your belt and are thrown in a fight. An antidote cures a
+  // isn't drunk: it coats a blade or arrows (`coat`; the user's rule: only an edge takes venom, `phys.edge` in
+  // fighters.json, so a wizard's staff and fists never do). A companion who carries one is coated from the
+  // satchel (`a.venom` on their party entry), and for their next fight their Attacks (and, with a blade,
+  // Grapples) bleed (fx 'venom', js/game.js POISON). The vials go on your belt and are thrown in a fight. An antidote cures a
   // poisoned wound (POISONED, below).
   ITEMS.bladeVenom = {
     name: 'Blade Venom',
@@ -4668,7 +4668,7 @@
     coat: true,
     when: 'fight',
     fx: 'venom',
-    text: 'Not for drinking. Coat your weapon with it before a fight (the iron-shod foot of your staff, a blade, your knuckle-rings): every Attack or Grapple of yours that lands leaves them bleeding (3 a round for 2 rounds). A dispel can strip it.'
+    text: 'Not for drinking, and no use on a staff or fists: it goes on a blade or arrows. Coat a companion’s sword, axe, spear or arrows before a fight, and every Attack of theirs that lands (and a blade’s Grapple) leaves the foe bleeding (3 a round for 2 rounds). It lasts one fight; a dispel can strip it.'
   };
   ITEMS.vialWeak = {
     name: 'Vial of Weakness',
@@ -4983,8 +4983,63 @@
           }
         : {},
       isKid() ? {} : { onPoison: () => envenomed(a) },
-      a ? {} : elixirSeat()
+      a ? coatedSeat(a) : elixirSeat()
     );
+  }
+  // the edge a companion fights with (`phys.edge` in fighters.json: 'blade' or 'arrow'), the only thing venom
+  // goes on; wizards and guards have none
+  const edgeOfAlly = a =>
+    (a && !a.wizard && !a.guard && ((fighters[bodyKey(a)] || {}).phys || {}).edge) || null;
+  const EDGE_WORD = { blade: 'blade', arrow: 'arrows' };
+  // a companion whose blade or arrows were coated before this fight: js/game.js applyElixirs puts the venom on
+  // their seat, and it's spent with the fight
+  const coatedSeat = a =>
+    a.venom && edgeOfAlly(a)
+      ? {
+          elixirs: ['venom'],
+          onElixirs: () => {
+            delete a.venom;
+          }
+        }
+      : {};
+  // coat a companion's blade or arrows with the picked-up venom
+  function invCoat(w) {
+    const id = itemAt(invSel),
+      al = allies[w];
+    if (!id || !ITEMS[id].coat || !al || !edgeOfAlly(al) || al.venom) return;
+    if (invSel.where === 'belt') invBelt()[invSel.i] = null;
+    else {
+      const x = pack[invSel.i];
+      if (!--x.n) pack[invSel.i] = null;
+    }
+    invSel = null;
+    al.venom = true;
+    toast(
+      dlg('poison.you-coat-their-edge', {
+        who: String(al.name).split(' ')[0],
+        edge: EDGE_WORD[edgeOfAlly(al)]
+      })
+    );
+  }
+  // a venom's buttons: whoever you're looking at, or (all, the Backpack tab) every companion with an edge
+  function coatButtons(al, all) {
+    const btn = (w, label, ok) =>
+      `<button class="ex-btn" data-act="coat" data-w="${w}" type="button"${ok ? '' : ' disabled'}>${label}</button>`;
+    const one = a => {
+      const e = edgeOfAlly(a),
+        nm = esc(String(a.name).split(' ')[0]);
+      return btn(
+        allies.indexOf(a),
+        a.venom ? nm + '’s ' + EDGE_WORD[e] + ': coated' : 'Coat ' + nm + '’s ' + EDGE_WORD[e],
+        !a.venom
+      );
+    };
+    if (!all) {
+      if (!al) return btn(-1, 'No use on a staff', false);
+      return edgeOfAlly(al) ? one(al) : btn(-1, 'Nothing for it to go on', false);
+    }
+    const edged = allies.filter(edgeOfAlly);
+    return edged.length ? edged.map(one).join('') : btn(-1, 'No blade or bow in your party', false);
   }
   // a venomous blade's bleed landed on you or a companion (js/game.js venomHit): the wound stays poisoned
   function envenomed(a) {
@@ -5015,18 +5070,10 @@
   function drinkElixir(id) {
     const it = ITEMS[id];
     if (it.when === 'fight') {
-      if (primed.includes(it.fx))
-        return toast(
-          it.coat
-            ? dlg('poison.already-coated')
-            : dlg('drinkElixir.you-already-have-in-you', { name: it.name })
-        );
+      if (it.coat) return false; // venom goes on a blade or arrows (invCoat), never into you
+      if (primed.includes(it.fx)) return toast(dlg('drinkElixir.you-already-have-in-you', { name: it.name }));
       primed.push(it.fx);
-      toast(
-        it.coat
-          ? dlg('poison.you-coat-your-weapon')
-          : dlg('drinkElixir.you-drink-the-it-sits', { name: it.name })
-      );
+      toast(dlg('drinkElixir.you-drink-the-it-sits', { name: it.name }));
       return true;
     }
     if (id === 'wakefulness') {
@@ -7099,8 +7146,7 @@
       toast(al.name + ' drinks the potion.');
     }
   }
-  // drink the picked-up elixir, or coat your weapon with a venom (yours: companions don't take them); it's
-  // only used up if it's drunk or put on
+  // drink the picked-up elixir (yours: companions don't take them); it's only used up if it's drunk
   function invElixir() {
     const id = itemAt(invSel);
     if (!isElixir(id) || !ITEMS[id].when || !drinkElixir(id)) return;
@@ -7149,7 +7195,7 @@
   }
   const elixirBtn = id =>
     isElixir(id) && ITEMS[id].when
-      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].coat ? 'Coat your weapon' : ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
+      ? `<button class="ex-btn" data-act="elixir" type="button">${ITEMS[id].when === 'fight' ? 'Drink it before the fight' : 'Drink it now'}</button>`
       : '';
   // a remedy: it starts mending; a second while one is working comes straight back up (wasted)
   function drinkRemedy(id, al) {
@@ -7328,6 +7374,8 @@
         chips += `<span class="iv-chip mend" title="A remedy at work">✚ Mending ${mendLeft(al.mend)} HP over about ${mendHours(al.mend)} h</span>`;
       if (al.poison)
         chips += `<span class="iv-chip poison" title="A poisoned wound: an antidote cures it">☠ Poisoned</span>`;
+      if (al.venom && edgeOfAlly(al))
+        chips += `<span class="iv-chip poison" title="On their ${EDGE_WORD[edgeOfAlly(al)]} when the next fight starts">🐍 Venom on their ${EDGE_WORD[edgeOfAlly(al)]}: next fight</span>`;
       // lessons (docs/companion-growth-design.md, step 2): XP toward the next, or ready for it
       if (growsByLessons(al))
         chips += readyToLearn(al)
@@ -7386,7 +7434,7 @@
           ? `<button class="ex-btn" data-act="drink" type="button"${hurt ? '' : ' disabled'}>${hurt ? (al ? esc(String(al.name).split(' ')[0]) + ' drinks it' : 'Drink it now') : 'Not hurt'}</button>`
           : '') +
         (it.cure ? cureButtons(al, false) : '') +
-        (al ? '' : elixirBtn(id)) +
+        (it.coat ? coatButtons(al, false) : al ? '' : elixirBtn(id)) +
         (invSel.where === 'belt'
           ? `<button class="ex-btn" data-act="topack" type="button">Into the backpack</button>`
           : '') +
@@ -7444,7 +7492,7 @@
           : '') +
         (isRemedy(id) ? (invGive ? '' : remedyButtons(key)) : '') +
         (it.cure && !invGive ? cureButtons(null, true) : '') +
-        (invGive ? '' : elixirBtn(id)) +
+        (invGive ? '' : it.coat ? coatButtons(null, true) : elixirBtn(id)) +
         `<button class="ex-btn" data-act="unsel" type="button">Put down</button></div>` +
         `<div class="iv-note">${invGive ? 'Tap a face to put it on their belt.' : 'Or tap another slot to move it there.'}</div></div>`;
     }
@@ -7519,6 +7567,9 @@
         invDrink();
         renderHp();
         renderSpill();
+        save();
+      } else if (a === 'coat') {
+        invCoat(+t.dataset.w);
         save();
       } else if (a === 'cure') {
         if (t.dataset.w) invWho = +t.dataset.w;
@@ -8214,6 +8265,12 @@
       if (al.wizard && al.hp != null) al.hp = Math.min(al.hp, allyMax(al));
     });
     loadPack(s);
+    // a save from when Blade Venom was put on you: it goes on a companion's blade or arrows now, so the bottle
+    // comes back to the backpack
+    if (primed.includes('venom')) {
+      primed = primed.filter(k => k !== 'venom');
+      addItem('bladeVenom', 1);
+    }
     waiting = s.waiting || [];
     deeds = s.deeds || [];
     leading = s.leading || {};

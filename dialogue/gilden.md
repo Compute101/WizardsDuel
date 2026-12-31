@@ -412,7 +412,7 @@ A lean woman in a tarred coat, mending a sheet with a sailmaker's palm, one eye 
 - ▸ `anything-else-aboard` 🐍 Anything else aboard?
 
 **Captain Crake** `she-lifts-a-loose-plank`
-Crake glances along the quay, then lifts a loose plank by her feet. Underneath, in straw: little stoppered bottles, green and grey. "Varg poisons, off the last boat I boarded. Nobody in Albra sells them, and you didn't buy them from me. The licence-stamp men can whistle."
+Crake glances along the quay, then lifts a loose plank by her feet. Underneath, in straw: little stoppered bottles, green and grey. "Varg poisons, off the last boat I boarded. Nobody in Albra sells them, and you didn't buy them from me. The licence-stamp men can whistle. And the venom wants an edge: a blade or an arrowhead. It won't cling to a wizard's stick."
 
 - ✦ `never-had-it-from-me` Crake drops it in your hand without looking. "Never had it from me."
 

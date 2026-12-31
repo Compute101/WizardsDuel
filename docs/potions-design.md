@@ -371,7 +371,8 @@ your HP (`elixirChips`). Saved as `primed` and `elixirFx`.
 Sold only by the smugglers (and later the Gilden back streets); brewing them needs the licence and a rare herb,
 and a Proctor who finds them on you fines you (an idea).
 
-- **Blade Venom:** coats your weapon for a fight (never drunk): your Attacks and Grapples leave a bleed (a physical DoT, like
+- **Blade Venom:** coats a blade or arrows for a fight (never drunk, and never a staff, fists or a hammer: the
+  user's rule): the bearer's Attacks (and a blade's Grapples) leave a bleed (a physical DoT, like
   Blood in the Water's: 3 a round for 2 rounds, `dot` with `dmgKind:'physical'`).
 - **Thrown Vial:** a curse thrown as your turn, no minigame: Weakness (their strikes −25% for 3 rounds) or
   Sleep-sap (a chance they lose their next pick). A Cleanse or Dispel clears it, like any curse.
@@ -384,13 +385,19 @@ and a Proctor who finds them on you fines you (an idea).
 
 | Thing | Who sells it | Price | What it does |
 |---|---|---|---|
-| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on your weapon from the satchel (`coat`; primed like a fight elixir, fx `venom`): for your next fight every Attack or Grapple of yours that lands bleeds 3 a round for 2 rounds (physical). A buff: a dispel strips it |
+| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on a companion's blade or arrows from the satchel (`coat`, `invCoat` / `coatButtons`, `a.venom` on their party entry, given to their seat as the elixir `venom` by `coatedSeat`): for their next fight every Attack of theirs that lands bleeds 3 a round for 2 rounds (physical), and a blade's Grapple too. A buff: a dispel strips it. Your own wizard can't use it (a staff takes no venom) |
 | Vial of Weakness (`vialWeak`) | Crake (2) | 8s | On a belt; thrown as your turn at a foe in reach (bow range on the battlescape), no minigame: their strikes and blows ×0.75 for 3 rounds |
 | Vial of Sleep-sap (`vialSap`) | Crake (1) | 8s | On a belt, thrown the same way: half the time they nod off and lose their next pick (lasts 2 rounds if it doesn't bite) |
 | Antidote (`antidote`) | Mother Agathe (3, every 2 days), Quarle (3), Old Marda at the Gleaners' Rest (2, every 3 days) | 9d / 1s / 1s | Cures a poisoned wound, yours or a companion's |
 
-- **Engine** (`js/game.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack or Grapple
-  (the seat has a `venom` buff, or its cfg has `venom`); a vial is an Attack in form (`vialPick`: `act:'attack'`,
+- **Only an edge takes venom** (the user's rule): `phys.edge` in `fighters.json`, `'blade'` (swords, axes, spears,
+  goblins' knives: soldier, halberdier, knight, goblin, the orcs, the Tuskhold warriors and spears, the Stillmark
+  captain, the Xangar berserker and champion) or `'arrow'` (archer, elf Talon, Tuskhold hunter, Stillmark
+  crossbow, deep bolter; bolts count). Not a wizard, a staff, fists, a hammer, a trident or claws.
+  `edgeOf` in `js/game.js`, `edgeOfAlly` in `js/explore.js`. An old save with venom primed on the hero gets the
+  bottle back.
+- **Engine** (`js/game.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack, or a Grapple with a
+  blade (the seat has an edge, and a `venom` buff or `venom` on its cfg); a vial is an Attack in form (`vialPick`: `act:'attack'`,
   `vial`), so it's free and aimed, and `executeAction` hands it to `throwVial`; `weak` is read in `strikePrep`,
   `sap` in `payForAction` (outcome `sapped`, "💤 Nods off"). Both are curses, so Cleanse and dispels clear them.
   Buttons: `#bel-vial-weak` / `#bel-vial-sap` on the battle screen, Weakness / Sleep-sap on the battlescape

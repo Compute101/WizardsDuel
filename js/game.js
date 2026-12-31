@@ -7939,9 +7939,11 @@ function beltDrinkPick(who) {
   if (!canDrink(who) || st.hp >= st.maxHp * BELT.at || Math.random() > BELT.chance) return null;
   return drinkPick(who);
 }
-// Poisons (Explore, docs/potions-design.md "Poisons"). Blade Venom (fx 'venom', put on your weapon before a fight like the
-// fight elixirs are drunk, so applyElixirs puts it on you) and a foe with `venom` on its cfg (goblins, some highwaymen and
-// Varg on the roads) make every Attack or Grapple that lands bleed: a physical DoT (POISON.bleed). A bleed that
+// Poisons (Explore, docs/potions-design.md "Poisons"). Venom only goes on an edge (the user's rule): a blade or
+// arrows, `phys.edge` 'blade' / 'arrow' in fighters.json (`edgeOf`); never a wizard's staff or fists, a hammer or
+// claws. Blade Venom (fx 'venom', coated on a companion's blade or arrows before a fight, so applyElixirs puts it
+// on their seat) and a foe with `venom` on its cfg (goblins, some highwaymen on the roads) make every Attack that
+// lands bleed, and a Grapple too with a blade (not with a bow): a physical DoT (POISON.bleed). A bleed that
 // lands on a seat carrying `onPoison` tells Explore, which leaves that wound poisoned after the fight (a lasting
 // ailment, cured by an antidote). Thrown vials ride on your belt (`vials`: ['weak', 'sap', …]) and are thrown as
 // your turn at a foe in reach, no minigame: Weakness (their strikes and blows ×0.75 for 3 rounds) or Sleep-sap
@@ -7968,8 +7970,11 @@ function castVial(kind) {
   chooseTarget(who, vialPick(who, kind));
 }
 // Blade Venom or a venomous foe: a blow that landed on `hit` leaves it bleeding
-function venomHit(who, hit) {
+const edgeOf = who => physOf(who).edge || null;
+function venomHit(who, hit, grapple) {
   if (!hit || hit === who || !gs[hit] || gs[hit].out || gs[hit].hp <= 0) return;
+  const edge = edgeOf(who);
+  if (!edge || (grapple && edge !== 'blade')) return;
   if (!effectsOf(gs[who], 'venom').length && !seatCfg(who).venom) return;
   if (isVanished(hit)) return;
   const added = addEffect(
@@ -10674,7 +10679,7 @@ function executeAction(who, action, cb) {
       );
       elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical', true);
       spawnParts(seatX(tgt), wizMidY(tgt), '#c8a070', 8);
-      venomHit(who, tgt);
+      venomHit(who, tgt, true);
     });
     combatTimeout(cb, 1000);
     return;
