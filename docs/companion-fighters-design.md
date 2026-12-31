@@ -38,18 +38,62 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 
 ## Techniques (`TECHS` in `js/game.js`): anyone trained can learn them
 
-The user's rule: these are standard, and foes use them too. A fighter's `techs` in `fighters.json` names the technique and the
-level it's learnt at: Elite for most, Veteran for the named companions, leaders (knight, orc warboss, Stillmark captain, Thane-Warden) and the
-Talons. The Red Tusk learns Cleave at Elite. All need the battlescape.
+The user's rules: these are standard, foes use them too, and only once they've levelled up (a recruit knows none, on either
+side). The player sees them called **Techniques**. A fighter's `techs` in `fighters.json` names each and the level it's learnt
+at. Everyone trained has **Protect and Taunt from Veteran** (they were going to be Kazt's and Ponn's alone; the user: they're
+key mechanics, so standard, with the characters' versions better) and **one that goes with their weapon**: Elite for most,
+Veteran for the named companions, leaders and the Talons. All need the battlescape.
 
-| | What | Who |
+| | What it does | Who |
 |---|---|---|
-| **Shield Bash** | ×0.75, and knocks them back a tile and off balance: one tile of movement next round (`offBalance` in `js/field_battle.js`), so whoever they were on can get clear. Without that the knock back did next to nothing, as they just walked back; nowhere to go and they're slammed for 4 more (armour takes its share) | Shield-bearers: soldier, knight, the Delve's warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
-| **Cleave** | ×0.75 on each of two foes beside them; only one there and it's a plain Attack | Big axes: halberdier, big orcs, deep delver, the pit's berserker, gladiator and Red Tusk, Ponn |
-| **Pinning Shot** | ×0.6, and they can't move next round; never two rounds running | Archers of every kind, Iestyn |
+| **Protect** | A Guard, and the first blow aimed at a friend beside you lands on you instead, past your guard (your armour counts) | everyone trained; better: Ponn does it for you free, Kazt covers every friend beside him |
+| **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | everyone trained; better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
+| **Shield Bash** | ×0.75, knocked back a tile and **off balance**, one tile of movement next round; nowhere to go and they're slammed for 4 | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
+| **Cleave** | ×0.85 on each of two foes beside you (one: a plain Attack) | big axes: big orcs, the berserker, the Red Tusk, Ponn |
+| **Pinning Shot** | ×0.75, held next round and **off balance**; never two rounds running | bows: archers, hunters, Talons, Iestyn |
+| **Second Rank** | ×0.85 at a foe two tiles away, past a friend; no counter reaches back (beside you: a plain Attack) | spears, halberds, the pit's trident |
+| **Stagger** | ×0.85, and their next blow does a quarter | two-handed hammers: deep delver, Thane-Warden |
+| **Steady Aim** | Stood still: one shot in three ignores armour and hits ×1.25; not two rounds running | crossbows: Stillmark's, the deep dwarves' |
+| **Harry** | A full blow, and a wizard's next spell goes off a ring weaker | Stillmark's wardens and the Prefect (staves made against magic); knives, when somebody carries one |
+| **Takedown** | A Grapple that puts them down: held next round and **off balance**; never two rounds running | the pit-brawler |
+| **Charge** | A run of two tiles or more: ×1.35, and blows at you ×1.25 that round (no run: a plain Attack) | forest orcs, war-boars |
+| **Fighting Retreat** | ×0.85, blows at you ×0.5 this round, then a step back out of reach | swords without a shield: nobody carries one yet |
 
-The AI (`techPick`, `TECH_AI` in `js/field_battle.js`) cleaves where two stand together, pins a blade still on its way and
-bashes a foe off its casters and archers. Fist fights have none, and a little explorer's foes never use them.
+**Off balance** (`offBalance`, `open` 1.5): every blow at them does half as much again till the end of next round, whoever's it
+is. Without it, holding or pushing someone won nothing at all (below).
+
+**Dent** (a hammer blow that took 2 off their armour for the fight) was dropped: one dent took a sword's blow at a knight from 1
+to 3, a second to 5, and the hammer, which already goes through 3 of it, gained 1. Plate is expensive; it should stay worth it.
+
+### What each is worth: the team trials
+
+`node tools/qa/tech_trials.js <technique|all|+<techs>> <team> [n] [level] [numbers to try]`: two identical teams of Elites on the
+Arena's battle map, the AI playing every seat, one side with the technique and one without, swapping sides (a virtual clock: about
+a second a fight). 50% means it's worth nothing. 80–200 fights a run, so ±4–5 points; about 15,500 fights in all.
+
+| | As first designed | As built |
+|---|---|---|
+| Shield Bash (already in the game) | 49% (47% at a full blow) | 53–58% |
+| Pinning Shot (already in the game) | **38%** | 52% |
+| Cleave (already in the game) | 48% | 49–56% |
+| Second Rank | 48–53% (63% at a full blow) | 53–60% |
+| Stagger | 49% | 46–60%, mean 54% |
+| Steady Aim | 51% | 50–55% |
+| Harry (+1 mana, then +2) | 46%, 41% | 51–59% |
+| Takedown | 45% | 53% |
+| Charge | 63% (×1.5) | 54% |
+| Fighting Retreat | 43% | 49–54% |
+| Protect (a turn, no Guard) | 46% | 50–58% |
+| Taunt | 46–52%; **81%** once it bit the same round, arrows too, at ×0.5 | 48–55% |
+
+Everything a team knows at Elite, against the same team knowing nothing: soldiers with an archer and a wizard 51–57%, Albra's
+fighters with Sylvara about 50%, but bands of fighters only 62–76%: Protect, Taunt and off balance feed each other when
+everybody is swinging something. So a trained band is a good deal more dangerous than its HP says, and wizards are the answer to it.
+
+The AI (`techPick`, `standPick`, `TECH_AI` in `js/field_battle.js`, `FieldBattle._techAI` for tests) mattered as much as the
+numbers: Ponn giving up her axe to Protect lost fights, so those with an ability of their own only Protect when they'd have
+Guarded; nobody Protects or Taunts when most of the foes are casters and archers. Fist fights have no techniques, and a little
+explorer's foes never use them.
 
 **Leading** works for every companion fighter, the Red Tusk included: a led one gets Attack, Guard, Grapple and their
 own ability in the panel, and any technique they've learnt. There's no roll to land them, as nothing is being cast.

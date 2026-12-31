@@ -5595,6 +5595,15 @@ button:focus:not(:focus-visible) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+/* a led fighter's techniques: a row of their own under the Actions */
+#fb-panel .fb-techs {
+  margin-top: 4px;
+}
+#fb-panel .fb-techs .fb-dim {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  font-size: 12px;
+}
 #fb-panel .fb-picks .fb-cat {
   min-width: 0;
   white-space: nowrap;

@@ -299,12 +299,12 @@ const Arena = (() => {
     {
       name: 'Two at Once',
       foes: [
-        ['xg_brawler', 2],
+        ['xg_brawler', 1],
         ['xg_gladiator', 2]
       ],
       prize: 3,
       respect: 2,
-      say: 'One was easy. Now two of my elite, and one of them has a reach on him.'
+      say: 'One was easy. Now two who have lasted a season, and one of them has a reach on him.'
     },
     {
       name: "Berserker's Due",

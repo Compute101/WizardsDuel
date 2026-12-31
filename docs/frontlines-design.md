@@ -436,3 +436,7 @@ the techniques hardly mattered (with `plain`, which takes them away, those came 
 | The Hollin Road | 2/12 → 6/8 | | | | |
 
 Eased by levels, not numbers of foes; on the Hollin Road a smallholder also stands where the second hold-warden did.
+
+**Again after the wider techniques** (Protect and Taunt for everyone from Veteran, one per weapon): the Spiral Shrine 5/8, the Hollin
+Road 4/8, the Witch-Finders' Road 7/8, the Yard 4/8, the Causeway 5/6, the Bone Redoubt 5/5, the Deepgate Ambush 4/5, the Reckoning
+6/6. No different, so nothing was retuned.

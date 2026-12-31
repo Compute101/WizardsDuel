@@ -74,7 +74,7 @@ pick which roster wizard steps into the sand; respect and purse are yours, not t
   | Rung | Foes | Purse | Respect | A lone wizard wins |
   |------|------|-------|---------|--------------------|
   | 1 First Blood | brawler | 2s | 1 | ~100% |
-  | 2 Two at Once | Elite brawler, Elite pit-warrior | 3s | 2 | 82% |
+  | 2 Two at Once | Veteran brawler, Elite pit-warrior (both Elite till the brawler learnt Takedown) | 3s | 2 | 82% |
   | 3 Berserker's Due | Veteran berserker, Veteran brawler (Elite till they learnt Cleave) | 5s | 3 | 64% |
   | 4 Three of the Wallow | brawler, berserker, pit-warrior | 8s | 4 | 49% |
   | 5 The Veterans' Ring | the three as Veterans | 12s | 5 | 39% |
@@ -178,6 +178,10 @@ playing every seat, 6–8 bouts a cell, so read them as ±20%. The extras sent (
 
 What changed: the third rung's Elites had learnt Cleave and beat a party of four 5 times in 6, so they're Veterans now;
 the Red Tusk's warband used to be padded out with copies of him (1 win in 6 with one, two or three companions). Before:
+
+**After the wider techniques** (Protect, Taunt, Takedown, Second Rank …): alone, rung 2 fell to 9/18 with both at Elite, harder
+than rung 3, so the brawler is a Veteran now (16/16); rung 3 18/18, 4 8/8, 5 16/28, 6 5/8. With three companions: rung 3 3/5,
+5 5/5, 6 5/5. `PARTY_EXTRA` unchanged.
 
 **Tuning (December 2026, before armour).** Measured on the battlescape, the AI playing every seat (the pit's Random Graduate as
 the hero; Durin, Sylvara, Thessaly and the Red Tusk as companions), 8–10 bouts a cell, so read them as ±15%:

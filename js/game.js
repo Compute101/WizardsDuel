@@ -7780,6 +7780,7 @@ function armourBrokeFor(who) {
 // what `by`'s weapon leaves of this seat's armour
 function armourAgainst(tgt, by) {
   const a = armourOn(gs[tgt]);
+  if (by && gs[by] && gs[by].keen) return 0; // Steady Aim found the gap
   return a ? Math.max(0, a.soak - ((by && physOf(by).pierce) || 0)) : 0;
 }
 // a blow of `dmg` meets the armour: what gets through, and perhaps it breaks
@@ -8972,7 +8973,7 @@ function roundAct(w) {
 }
 function isGuarding(w) {
   const a = roundAct(w);
-  return !!(a && a.act === 'guard' && !gs[w].out);
+  return !!(a && a.act === 'guard' && !a.taunt && !gs[w].out);
 }
 // Stand By Me (Wil / Nell's, a companion's ward on an ally): the friend guarding `w` this round, if they're
 // still standing (and, in a field battle, next to them: fieldHooks.near); null otherwise. Set by the cast
@@ -8984,43 +8985,124 @@ function guardianOf(w) {
   return g;
 }
 // ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple (`techs` in fighters.json:
-// technique → the level it's learnt at, SURVIVAL_LEVELS). Most learn theirs at Elite, whoever's side they're on;
-// leaders and the named companions at Veteran (the last thing those learn is their own ability's, PERKS). Each is an Attack
-// (`action.tech`) that gives up some of the blow for something else, so a plain Attack is never wasted. Field
-// battles only: they're about where people stand.
-//   bash    knocks them back a tile and off balance (one tile of movement next round, so whoever they were on
-//           can get clear: a knock back alone they'd simply walk back from); nowhere to go: slammed for `slam` more
+// technique → the level it's learnt at, SURVIVAL_LEVELS; a recruit knows none, whoever's side they're on). Each
+// fighter has one that goes with their weapon (Elite for most, Veteran for leaders and the named companions, whose
+// last lesson is their own ability's, PERKS), and from Veteran the two anyone can learn, Protect and Taunt.
+// Field battles only: they're about where people stand. The numbers come from team trials
+// (tools/qa/tech_trials.js, docs/companion-fighters-design.md): each alone is worth 48-58% against the same team
+// without it. Off balance (`open`: bash, pin, takedown) is what makes holding or pushing someone worth a blow.
+//   An Attack with something else to it (`action.tech`):
+//   bash    knocked back a tile (slammed for `slam` if there's nowhere to go) and off balance
 //   cleave  the blow lands on another foe beside you too (`action.also`); with only one there it's a plain Attack
-//   pin     an arrow that holds them where they stand next round (never two rounds running)
+//   pin     an arrow that holds them where they stand next round (never two rounds running), off balance
+//   rank    Second Rank: a spear or halberd reaches a foe two tiles off; no counter reaches back. Beside them it's
+//           a plain Attack
+//   stagger a hammer that lands leaves `weak` of their next blow
+//   retreat Fighting Retreat: strike, take `take` from blows this round, then a step back out of their reach
+//   charge  a run of `run` tiles or more into the blow; blows at them do `open` that round
+//   aim     Steady Aim: stood still, `gap` of a crossbow's shots ignore armour and hit ×`hit` (not two rounds running)
+//   harry   a wizard's next spell goes off a ring weaker (payForAction)
+//   takedown is a Grapple that puts them down: held next round, as `pin`
+//   protect (`action.cover`) is a Guard, and the first blow aimed at a friend beside them lands on them, past it (coverOf)
+//   taunt   (`action.taunt`, carried by a Guard's `act` but not a Guard) blades within `reach` do `weak` to anyone
+//           else, this round and next (tauntFoes). `tauntReach` / `tauntBlow` in fighters.json make it better:
+//           Ponn's carries further, the Red Tusk's comes with an Attack
 const TECHS = {
   bash: {
     icon: '🛡',
     name: 'Shield Bash',
     mult: 0.75,
+    open: 1.5,
     slam: 4,
-    text: 'three quarters of a blow, and they’re knocked back a tile, off balance: they can move only one tile next round. Nowhere to go, and they’re slammed for 4 more'
+    text: 'three quarters of a blow that knocks them back a tile and off balance: until the end of next round they move only one tile and every blow at them does half as much again. Nowhere to go, and they’re slammed for 4 more'
   },
   cleave: {
     icon: '🪓',
     name: 'Cleave',
-    mult: 0.75,
-    text: 'three quarters of a blow on each of two foes beside you'
+    mult: 0.85,
+    text: 'a slightly lighter blow on each of two foes beside you'
   },
   pin: {
     icon: '🏹',
     name: 'Pinning Shot',
-    mult: 0.6,
-    text: 'a lighter shot that holds them where they stand next round'
+    mult: 0.75,
+    open: 1.5,
+    text: 'three quarters of a shot that holds them where they stand next round, off balance: every blow at them does half as much again. Never two rounds running'
+  },
+  rank: {
+    icon: '🔱',
+    name: 'Second Rank',
+    mult: 0.85,
+    reach: 2,
+    text: 'a slightly lighter blow at a foe two tiles away, past a friend’s shoulder. No counter reaches you'
+  },
+  stagger: {
+    icon: '🔨',
+    name: 'Stagger',
+    mult: 0.85,
+    weak: 0.25,
+    text: 'a slightly lighter blow, and if it lands their next blow does only a quarter'
+  },
+  retreat: {
+    icon: '🗡',
+    name: 'Fighting Retreat',
+    mult: 0.85,
+    take: 0.5,
+    text: 'a slightly lighter blow while giving ground: blows at you do half this round, and you end a step out of their reach'
+  },
+  charge: {
+    icon: '💥',
+    name: 'Charge',
+    mult: 1.35,
+    run: 2,
+    open: 1.25,
+    text: 'run two tiles or more at them and hit a third as hard again. Blows at you do a quarter more that round'
+  },
+  takedown: {
+    icon: '🤼',
+    name: 'Takedown',
+    mult: 1,
+    open: 1.5,
+    text: 'a Grapple that puts them down: next round they can’t move, and every blow at them does half as much again. Never two rounds running'
+  },
+  aim: {
+    icon: '🎯',
+    name: 'Steady Aim',
+    mult: 1,
+    gap: 1 / 3,
+    hit: 1.25,
+    text: 'stand still, and one shot in three finds a gap: it ignores their armour and hits a quarter harder. Not two rounds running'
+  },
+  harry: {
+    icon: '🪶',
+    name: 'Harry',
+    mult: 1,
+    text: 'a blow that puts a wizard off: their next spell goes off a ring weaker'
+  },
+  protect: {
+    icon: '🫱',
+    name: 'Protect',
+    near: 1,
+    blows: 1,
+    text: 'Guard yourself and a friend beside you: the first blow aimed at them lands on you instead, past your guard, so your armour had better be good'
+  },
+  taunt: {
+    icon: '📢',
+    name: 'Taunt',
+    reach: 3,
+    weak: 0.75,
+    text: 'goad the blades within 3 tiles: this round and next, their blows at anyone but you do a quarter less. Archers and casters don’t rise to it'
   }
 };
 const fighterLevel = w => (gs[w] && seatCfg(w).level) || 0;
 const techsAt = (techs, lv) => Object.keys(techs || {}).filter(t => TECHS[t] && lv >= techs[t]);
 const techsOf = w => (gs[w] ? techsAt(seatCfg(w).techs, fighterLevel(w)) : []);
-function pinDown(who, tgt) {
+function pinDown(who, tgt, down) {
   const st = gs[tgt];
   if (!st || st.out || st.hp <= 0) return;
+  if (traitOf(tgt) === 'spine') return;
   if (st.rootedBy && gs.round - st.rootedBy < 2) {
-    addFloat(seatX(tgt), bH * 0.3, '💪 Pulls free', '#cccccc', 12);
+    addFloat(seatX(tgt), bH * 0.3, down ? '💪 Keeps their feet' : '💪 Pulls free', '#cccccc', 12);
     return;
   }
   const e = {
@@ -9029,11 +9111,60 @@ function pinDown(who, tgt) {
     kind: 'curse',
     root: true,
     rounds: 2,
-    name: 'Pinned',
-    icon: '🏹'
+    name: down ? 'Taken down' : 'Pinned',
+    icon: down ? '🤼' : '🏹'
   };
-  if (addEffect(tgt, e, who)) st.rootedBy = gs.round;
+  if (addEffect(tgt, e, who)) {
+    st.rootedBy = gs.round;
+    offBalance(who, tgt, TECHS[down ? 'takedown' : 'pin'].open);
+  }
 }
+// the marks a technique leaves; each lasts to the end of next round
+function techMark(who, tgt, e) {
+  const st = gs[tgt];
+  if (st && !st.out && st.hp > 0) addEffect(tgt, Object.assign({ kind: 'curse', rounds: 2 }, e), who);
+}
+// Off balance: whoever was bashed, pinned or taken down takes `open` × from every blow till the end of next round
+function offBalance(who, tgt, open) {
+  techMark(who, tgt, { id: 'offbalance', type: 'offbalance', open, name: 'Off balance', icon: '💫' });
+}
+// what's left of a blow by someone staggered (it's used up)
+const staggered = who => (takeEffect(gs[who], 'stagger') ? TECHS.stagger.weak : 1);
+const seatGap = (a, b) => (fieldHooks && fieldHooks.gap ? fieldHooks.gap(a, b) : 1);
+// the friend protecting `w` from this blow, or null
+function coverOf(w) {
+  const T = TECHS.protect;
+  return (
+    PLAYERS.find(f => {
+      const a = standing(f) && f !== w && seatTeam(f) === seatTeam(w) && roundAct(f);
+      return (
+        a &&
+        a.cover &&
+        a.ally === w &&
+        seatGap(f, w) <= T.near &&
+        (gs[f].coverRound !== gs.round || gs[f].covers < T.blows)
+      );
+    }) || null
+  );
+}
+const tauntReach = w => seatCfg(w).tauntReach || TECHS.taunt.reach;
+function tauntFoes(who) {
+  addFloat(seatX(who), bH * 0.26, '📢 Come on, then!', '#ffb070', 14);
+  for (const f of foesOf(who))
+    if (seatGap(who, f) <= tauntReach(who) && traitOf(f) !== 'ranged')
+      techMark(who, f, {
+        id: 'taunted',
+        type: 'taunt',
+        by: who,
+        name: 'Taunted',
+        icon: '📢'
+      });
+}
+// who has goaded `w`, while it lasts
+const tauntedBy = w => {
+  const e = effectsOf(gs[w], 'taunt')[0];
+  return e && standing(e.by) ? e.by : null;
+};
 function shieldBash(who, tgt) {
   const st = gs[tgt];
   if (!st || st.out || st.hp <= 0 || !fieldHooks || !fieldHooks.knock) return;
@@ -9041,10 +9172,8 @@ function shieldBash(who, tgt) {
     addFloat(seatX(tgt), bH * 0.36, '👑 Doesn’t budge', '#cccccc', 12);
     return;
   }
-  if (fieldHooks.knock(who, tgt, true)) {
-    addFloat(seatX(tgt), bH * 0.36, '🛡 Off balance', '#ffd75a', 13);
-    return;
-  }
+  offBalance(who, tgt, TECHS.bash.open);
+  if (fieldHooks.knock(who, tgt, true)) return;
   addFloat(seatX(tgt), bH * 0.36, '🛡 Slammed!', '#ffd75a', 13);
   elemIncoming(tgt, TECHS.bash.slam, 'earth', '🛡', '#e8e8f0', true, null, true, 0, 'physical');
 }
@@ -9128,7 +9257,15 @@ function fighterGrowth(key) {
   if (P) P.grows.forEach((t, lv) => t && out.push([lv, P.name, t])); // null: they learn a technique then
   Object.keys(d.techs || {}).forEach(t => {
     const x = TECHS[t].text;
-    out.push([d.techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.']);
+    const own =
+      t !== 'taunt'
+        ? ''
+        : d.tauntBlow
+          ? ' Theirs comes with an Attack.'
+          : d.tauntReach
+            ? ' Theirs carries ' + d.tauntReach + ' tiles.'
+            : '';
+    out.push([d.techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
   });
   return out.sort((a, b) => a[0] - b[0]);
 }
@@ -9717,7 +9854,11 @@ function describeElemAction(action, who) {
         ? PERKS.overwatch
         : action.burrow
           ? { icon: '🦡', name: 'Burrow' }
-          : TECHS[action.tech] || ACTIONS[action.cat];
+          : action.taunt
+            ? TECHS.taunt
+            : action.cover
+              ? TECHS.protect
+              : TECHS[action.tech] || ACTIONS[action.cat];
     return { icon: a.icon, name: a.name };
   }
   if (action.skin) {
@@ -10372,8 +10513,17 @@ function payForAction(who, action) {
     st.mana -= cost;
     action.outcome = 'cast';
     action.paid = cost;
+    // Harry: a harried wizard's next spell goes off a ring weaker than they paid for
+    if (action.tier && !action.skin && !isSeal(action) && takeEffect(st, 'harry')) {
+      if (action.tier > 1) action.tier--;
+      addFloat(seatX(who), bH * 0.24, '🪶 Harried', '#c9b8e8', 13);
+    }
   }
-  st.lastPick = { act: action.act || null, cat: action.cat, target: action.target }; // what the AI reads next round
+  st.lastPick = {
+    act: action.taunt && action.act === 'guard' ? 'stand' : action.act || null,
+    cat: action.cat,
+    target: action.target
+  }; // what the AI reads next round
   if (ent && action.outcome === 'cast' && action.cat === ent.call && !gs[ent.from].out) {
     const gain = Math.min(action.paid, ent.steal, MAX_MANA - gs[ent.from].mana);
     gs[ent.from].mana += gain;
@@ -10652,9 +10802,20 @@ function executeElemental(who, action, cb) {
 function executeAction(who, action, cb) {
   const ph = physOf(who),
     x = seatX(who);
+  if (action.taunt) tauntFoes(who);
+  if (action.act === 'guard' && action.taunt) {
+    combatTimeout(cb, 700);
+    return;
+  }
   if (action.act === 'guard') {
     // A stance for this round only: no bubble, no layer
-    addFloat(x, bH * 0.3, action.line ? '🛡 Holds the line' : '🛡 Guards', '#d8dde8', 14);
+    addFloat(
+      x,
+      bH * 0.3,
+      action.line ? '🛡 Holds the line' : action.cover ? '🛡 Protects a friend' : '🛡 Guards',
+      '#d8dde8',
+      14
+    );
     spawnParts(x, wizMidY(who), '#c8d0dc', 6);
     const st = gs[who];
     if (action.potion && st.potions > 0) {
@@ -10709,7 +10870,10 @@ function executeAction(who, action, cb) {
       return;
     } // Vanish: nothing to hold
     const full = isGuarding(tgt) || traitOf(who) === 'brute',
-      dmg = Math.max(1, Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1)));
+      dmg = Math.max(
+        1,
+        Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1) * staggered(who))
+      );
     lunge(who, 0.2, () => {
       addFloat(
         seatX(tgt),
@@ -10719,6 +10883,7 @@ function executeAction(who, action, cb) {
         14
       );
       elemIncoming(tgt, dmg, 'earth', '🤼', '#e8dcc0', true, null, true, 0, 'physical', true);
+      if (action.tech === 'takedown') pinDown(who, tgt, true);
       spawnParts(seatX(tgt), wizMidY(tgt), '#c8a070', 8);
     });
     combatTimeout(cb, 1000);
@@ -10730,6 +10895,11 @@ function executeAction(who, action, cb) {
   if (action.over && action.stops) power = Math.round(power * perkAt(who, 'mult')); // Overwatch, someone came
   const tech = TECHS[action.tech];
   if (tech) power = Math.max(1, Math.round(power * tech.mult));
+  const weak = staggered(who);
+  if (weak < 1) {
+    power = Math.max(1, Math.round(power * weak));
+    addFloat(seatX(who), bH * 0.36, '🔨 Staggered', '#c8c0b0', 12);
+  }
   if (gs[who].stirred) power = Math.max(1, Math.round(power * gs[who].stirred)); // your badger's favourite element
   const tr = traitOf(who);
   if (tr === 'pack' && gs[tgt] && gs[tgt].hp < gs[tgt].maxHp / 2) {
@@ -10762,6 +10932,10 @@ function executeAction(who, action, cb) {
         'arrow',
         gearOf(who) && gearOf(who).unravel ? '#bfe6ff' : '#d8c8a0',
         () => {
+          // Steady Aim: this one may find the gap (armourAgainst reads it)
+          gs[who].keen = action.tech === 'aim' && !!armourOn(gs[tgt]) && _rng() < TECHS.aim.gap;
+          if (gs[who].keen) power = Math.round(power * TECHS.aim.hit);
+          if (gs[who].keen) addFloat(seatX(tgt), bH * 0.2, '🎯 Finds the gap', '#ffd75a', 13);
           const res = elemStrike(who, [tgt], {
             elem: 'earth',
             tier: 2,
@@ -10774,6 +10948,7 @@ function executeAction(who, action, cb) {
               spawnParts(c.tx, c.ty, '#d8c8a0', 8);
             }
           });
+          gs[who].keen = false;
           // Stillmark's enchanted bolts: a bolt that lands also unravels a magic ward
           const g = gearOf(who),
             r = res && res[0],
@@ -10804,7 +10979,8 @@ function executeAction(who, action, cb) {
       tier: 2,
       power,
       dmgKind: 'physical',
-      melee: true,
+      melee: action.tech !== 'rank', // from the second rank no counter reaches back
+      hafted: true,
       name: tech ? tech.name : 'Attack',
       noRiders: true,
       vfx: c => {
@@ -10817,6 +10993,24 @@ function executeAction(who, action, cb) {
     if (hit) silenceStaffHit(who, hit);
     if (hit) briarRootHit(who, hit);
     if (hit && action.tech === 'bash') shieldBash(who, hit);
+    if (hit && action.tech === 'stagger')
+      techMark(who, hit, { id: 'stagger', type: 'stagger', name: 'Staggered', icon: '🔨' });
+    if (hit && action.tech === 'harry' && !seatCfg(hit).fighter)
+      techMark(who, hit, {
+        id: 'harry',
+        type: 'harry',
+        name: 'Harried',
+        icon: '🪶'
+      });
+    // whether or not it landed
+    if (
+      action.tech === 'retreat' &&
+      standing(who) &&
+      fieldHooks &&
+      fieldHooks.slip &&
+      fieldHooks.slip(who, tgt)
+    )
+      addFloat(x, bH * 0.36, '🗡 Steps back', '#d8dde8', 12);
     runedBladeHit(who, r);
     if (forge && hit && !isVanished(hit) && !gs[hit].out && gs[hit].hp > 0) {
       spawnParts(seatX(hit), wizMidY(hit), '#ff8a3a', 14);
@@ -12036,16 +12230,31 @@ function strikeOne(who, tgt, o, b) {
   return r;
 }
 // How much a strike deals this target, or how it misses. Rolls and spends, but draws nothing.
-function strikeResolve(who, tgt, o, b) {
+function strikeResolve(who, tgt, o, b, moved) {
   const ts = gs[tgt];
   // Bodyguard (Ponn): a blow at you lands on her instead
-  const bg = tgt !== who && strikeKind(o) === 'physical' && !isGuarding(tgt) && bodyguardOf(tgt);
+  const bg = !moved && tgt !== who && strikeKind(o) === 'physical' && !isGuarding(tgt) && bodyguardOf(tgt);
   if (bg && bg !== who) {
     if (!simMode) addFloat(seatX(bg), bH * 0.36, '🪓 Steps in', '#ffd75a', 13);
     const gst = gs[bg];
     if (gst.stepsRound !== gs.round) Object.assign(gst, { stepsRound: gs.round, steps: 0 });
     gst.steps++;
-    return Object.assign(strikeResolve(who, bg, o, b), { stepped: gst.steps === 1 });
+    return Object.assign(strikeResolve(who, bg, o, b, true), { stepped: gst.steps === 1 });
+  }
+  // Protect (any trained fighter): a blow at a friend they stand by lands on them instead
+  const cv =
+    !moved &&
+    tgt !== who &&
+    strikeKind(o) === 'physical' &&
+    !isGuarding(tgt) &&
+    !guardianOf(tgt) &&
+    coverOf(tgt);
+  if (cv && cv !== who) {
+    if (!simMode) addFloat(seatX(cv), bH * 0.36, '🛡 Takes the blow', '#ffd75a', 13);
+    const cst = gs[cv];
+    if (cst.coverRound !== gs.round) Object.assign(cst, { coverRound: gs.round, covers: 0 });
+    cst.covers++;
+    return strikeResolve(who, cv, o, b, 'cover');
   }
   let base = o.power;
   if (o.pctHp) base = Math.max(base, Math.round(ts.hp * o.pctHp)); // Nyxara: a share of this target's HP
@@ -12064,18 +12273,34 @@ function strikeResolve(who, tgt, o, b) {
   }
   // A Guard this round turns aside a physical strike (and counters an Attack, in strikeMiss); an archer's
   // shot (o.ranged) slips past it
-  if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged) return { tgt, miss: 'guard' };
+  // (a blow they've stepped into for a friend gets past their own guard: Protect)
+  if (strikeKind(o) === 'physical' && isGuarding(tgt) && !o.ranged && moved !== 'cover')
+    return { tgt, miss: 'guard' };
   // Stand By Me: a friend guarding them this round turns it aside the same way, and ripostes
   const sb = strikeKind(o) === 'physical' && !o.ranged && guardianOf(tgt);
   if (sb) return { tgt, miss: 'guard', by: sb };
   // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
-  if (o.melee && swingsWide(who)) return { tgt, miss: 'wide' };
+  if ((o.melee || o.hafted) && swingsWide(who)) return { tgt, miss: 'wide' };
   // Hold the Line (Kazt): a friend beside him takes less of a blow, and of a spell once he's Elite
   const cover = tgt !== who && lineBeside(tgt),
     take = cover ? perkAt(cover, strikeKind(o) === 'physical' ? 'take' : 'magic') : 1;
   if (take < 1) {
     dmg *= take;
     if (!simMode) addFloat(seatX(tgt), bH * 0.36, '🛡 Behind his shield', '#d8dde8', 12);
+  }
+  if (tgt !== who && strikeKind(o) === 'physical') {
+    // Taunt: a goaded foe's blow at anyone else
+    const tn = tauntedBy(who);
+    if (tn && tn !== tgt) {
+      dmg *= TECHS.taunt.weak;
+      if (!simMode) addFloat(seatX(who), bH * 0.36, '📢 Distracted', '#ffb070', 12);
+    }
+    // Charge: whoever has run at a foe this round is wide open; a Fighting Retreat gives ground
+    if (ts.chargeRound === gs.round) dmg *= TECHS.charge.open;
+    if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= TECHS.retreat.take;
+    // Off balance: bashed, pinned or taken down, by anyone
+    const off = effectsOf(ts, 'offbalance')[0];
+    if (off) dmg *= off.open;
   }
   // Shield Wall: a guarding soldier's shield halves a spell too
   if (strikeKind(o) !== 'physical' && isGuarding(tgt) && traitOf(tgt) === 'shieldwall') {

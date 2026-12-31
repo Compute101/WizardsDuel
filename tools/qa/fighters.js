@@ -1,7 +1,8 @@
 // Albra's named companion fighters (js/explore_fighters.js, docs/companion-fighters-design.md), in the game.
-//   node tools/qa/fighters.js [join|lead|perks [fighter]]        (all if none)
+//   node tools/qa/fighters.js [join|lead|press|perks|techs [fighter]]        (all if none)
 //     join   how each joins, waits and is found again; Ponn's wage, missed and paid; the badger bought and swapped
 //     perks  a led fighter's buttons, and that each ability goes off in a field battle
+//     press  each technique, pressed by you for a fighter you lead
 //     techs  every ability and technique at Champion level, on both sides, and the satchel's list
 //   node tools/qa/fighters.js sim <fighter|none> <n> [its level] [the foes' level]   up to n fights (a minute) beside a graduate, the AI playing, for balance
 const { launch, boot, OUT } = require('./serve');
@@ -358,6 +359,177 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     }
   }
 
+  // you and someone you lead both end up on the tiles you picked
+  if (!PART || PART === 'press' || PART === 'walk') {
+    await go('hollowmere', 'start');
+    await drop();
+    await join('kazt', { level: 0 });
+    const far = await page.evaluate(() => {
+      const me = Explore._wizTile();
+      return FieldBattle.spotNear(me.tx, me.ty, 8, 9);
+    });
+    await fight([{ key: 'archer', level: 0, ...far }]);
+    await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, { timeout: 30000 });
+    const click = t =>
+      page.evaluate(t => {
+        const x = [...document.querySelectorAll('#fb-panel button')].find(q => q.textContent.includes(t));
+        if (x) x.click();
+      }, t);
+    await click(': Trust');
+    const far3 = () =>
+      page.evaluate(() => {
+        const [a, ...r] = FieldBattle._spots(),
+          t = r.filter(p => Math.abs(p[0] - a[0]) === 2 && p[1] === a[1])[0] || r[r.length - 1];
+        FieldBattle._stand(...t);
+        return t;
+      });
+    const mine = await far3();
+    await click('Meditate');
+    await wait(300);
+    const his = await far3();
+    await click('Guard');
+    await page.evaluate(() => FieldBattle._speed(10));
+    await page.waitForFunction(() => (FieldBattle._state() || {}).round > 1, null, { timeout: 40000 });
+    const at = await page.evaluate(() => FieldBattle._state().units.map(u => [u.tx, u.ty].join()));
+    check(at[0] === mine.join() && at[1] === his.join(), `you walked to ${mine}, Kazt to ${his} (${at})`);
+    const n = errs.length;
+    await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+    await wait(400);
+    errs.length = n;
+  }
+
+  // a led fighter's techniques, pressed one after another: each is what they do that round
+  if (!PART || PART === 'press') {
+    await go('hollowmere', 'start');
+    for (const [k, base, list] of [
+      ['kazt', null, ['Taunt', 'Protect', 'Shield Bash']],
+      ['red_tusk', 'xg_champion', ['Taunt', 'Cleave']],
+      ['spear', 'halberdier', ['Second Rank']],
+      ['maul', 'deep_thane', ['Stagger']],
+      ['fists', 'xg_brawler', ['Takedown']],
+      ['boar', 'orc', ['Charge']],
+      ['bow', 'deep_bolter', ['Steady Aim']],
+      ['staff', 'hm_warden', ['Harry']]
+    ]) {
+      if (process.argv[3] && process.argv[3] !== k) continue;
+      await drop();
+      await join('kazt', { level: 2, wins: 8, lead: true });
+      if (base)
+        await page.evaluate(b => {
+          // Kazt, for this fight, with another fighter's arms
+          window._kz = window._kz || JSON.parse(JSON.stringify(FIGHTER_DEFS.kazt));
+          Object.assign(FIGHTER_DEFS.kazt, { perk: undefined, tauntBlow: undefined }, FIGHTER_DEFS[b]);
+        }, base);
+      const plan = n =>
+        page.waitForFunction(
+          n => {
+            const st = FieldBattle._state();
+            return st && (st.phase === 'end' || (st.phase === 'plan' && st.round >= n));
+          },
+          n,
+          { timeout: 40000 }
+        );
+      const press = t =>
+        page.evaluate(t => {
+          const x = [...document.querySelectorAll('#fb-panel button')].find(q => q.textContent.trim() === t);
+          if (x && !x.disabled) x.click();
+          return !!x && !x.disabled;
+        }, t);
+      // a Charge wants room for its run: one foe, three tiles off
+      const at = await page.evaluate(() => {
+        const me = Explore._wizTile();
+        return FieldBattle.spotNear(me.tx, me.ty, 3, 3);
+      });
+      await fight(
+        k === 'boar'
+          ? [{ key: 'archer', level: 0, ...at }]
+          : [
+              { key: 'soldier', level: 0 },
+              { key: 'soldier', level: 0 }
+            ]
+      );
+      await plan(1);
+      await page.evaluate(rooted => {
+        for (const w of PLAYERS) gs[w].hp = gs[w].maxHp = 400;
+        // you Meditate every round
+        window.canMeditate = () => true;
+        if (rooted) gs.p3.effects.push({ id: 'qa', type: 'snare', kind: 'gear', root: true, name: 'Held' });
+      }, k === 'boar'); // it can't come and meet the Charge
+      if (!(await page.evaluate(() => /Techniques/.test(document.querySelector('#fb-panel').innerText)))) {
+        await page.evaluate(() =>
+          [...document.querySelectorAll('#fb-panel button')].find(q => /: Trust/.test(q.textContent))?.click()
+        );
+      }
+      const left = list.slice(),
+        did = [];
+      for (let r = 1; r < 12 && left.length; r++) {
+        await plan(r);
+        await press('Meditate');
+        await wait(300);
+        if (r === 1) await shot('press_' + k);
+        const t = left[0];
+        let ok = await press(t);
+        await wait(120);
+        const st = await page.evaluate(() => FieldBattle._state().step);
+        if (ok && /target|ally/.test(st || '')) {
+          ok = await page.evaluate(() => FieldBattle._tapValid());
+          if (!ok) {
+            // from another tile, then
+            await press('↩ Back');
+            const spots = await page.evaluate(() => FieldBattle._spots());
+            if (process.env.QA_DEBUG)
+              console.log(
+                t,
+                spots.length,
+                JSON.stringify(
+                  await page.evaluate(() => FieldBattle._state().units.map(u => [u.key, u.tx, u.ty]))
+                ),
+                JSON.stringify(spots)
+              );
+            for (const [x, y] of spots) {
+              await page.evaluate(([x, y]) => FieldBattle._stand(x, y), [x, y]);
+              await press(t);
+              if (process.env.QA_DEBUG)
+                console.log(
+                  x,
+                  y,
+                  await page.evaluate(() =>
+                    document.querySelector('#fb-panel .fb-body').innerText.replace(/\s+/g, ' ').slice(0, 160)
+                  )
+                );
+              ok = await page.evaluate(() => FieldBattle._tapValid());
+              if (ok) break;
+              await press('↩ Back');
+            }
+          }
+        }
+        if (ok) did.push(left.shift());
+        else await press('Guard');
+        await page.evaluate(() => FieldBattle._speed(12));
+        await plan(r + 1).catch(async e => {
+          await shot('stuck_' + k);
+          console.log('stuck', JSON.stringify(await page.evaluate(() => FieldBattle._state())).slice(0, 900));
+          throw e;
+        });
+      }
+      const log = await page.evaluate(() =>
+        FieldBattle._log()
+          .flat()
+          .filter(p => p.key === 'kazt')
+          .map(p => p.pick)
+      );
+      for (const t of list)
+        check(did.includes(t) && log.some(p => p.includes(t)), (base || k) + ' led: ' + t);
+      if (list.some(t => !log.some(p => p.includes(t)))) console.log('      ' + log.join(' | '));
+      const n = errs.length;
+      await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+      await wait(400);
+      errs.length = n;
+      if (base)
+        await page.evaluate(() => Object.assign(FIGHTER_DEFS.kazt, { tauntBlow: undefined }, window._kz));
+    }
+  }
+
   if (!PART || PART === 'techs') {
     await go('hollowmere', 'start');
     await page.evaluate(() => {
@@ -407,7 +579,9 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
           await wait(150);
         }
         for (const p of log.flat()) {
-          const m = p.pick.match(/Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot/);
+          const m = p.pick.match(
+            /Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot|Second Rank|Stagger|Charge|Takedown|Steady Aim|Harry|Protect|Taunt/
+          );
           if (m) {
             const n = p.key + ' ' + m[0] + (/\(/.test(p.pick) ? ' (lost)' : '');
             seen[n] = (seen[n] || 0) + 1;
@@ -430,7 +604,9 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       'iestyn Pinning Shot',
       'my_badger Burrow',
       'soldier Shield Bash',
-      'halberdier Cleave',
+      'halberdier Second Rank',
+      'soldier Protect',
+      'ponn Taunt',
       'archer Pinning Shot'
     ].filter(n => !process.argv[3] || n.startsWith(process.argv[3])))
       check(seen[n], n + ': ' + (seen[n] || 0));
