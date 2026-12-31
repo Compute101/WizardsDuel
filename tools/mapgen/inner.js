@@ -1120,6 +1120,27 @@ module.exports = function inner(rects, outerId) {
     .forEach(o => {
       o.lore = 'circuit';
     });
+  // a rare herb (docs/potions-design.md, "Rare herbs"): woundbloom, by the street under the Rim, nearest the
+  // Last Gate first; placed last of all, so nothing else on the map moves
+  m.lore['herb:woundbloom'] = [
+    'Woundbloom',
+    "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
+  ];
+  herbSpot: for (const any of [false, true])
+    for (let ty = 7.4; ty < 10.5; ty += 0.5)
+      for (let d = 0; d < 14 * T; d += T / 2)
+        for (const x of [LAST_X + d, LAST_X - d]) {
+          // its own piece once it's cut; till then the garden bush stands in (js/placeholders.js)
+          const k = m.rects.herbWoundbloom ? 'herbWoundbloom' : 'flowerbush';
+          if (x < 2 * T || x > W - 2 * T || !m.tryPlace(k, x, ty * T, 6, any)) continue;
+          Object.assign(
+            m.objs[m.objs.length - 1],
+            { lore: 'herb:woundbloom' },
+            k === 'flowerbush' ? { scale: 0.5 } : {}
+          );
+          m.glows.push({ x, y: ty * T - 14, r: 70, c: '190,120,255' });
+          break herbSpot;
+        }
   return m;
 };
 

@@ -1772,11 +1772,34 @@
             ]
           );
         }
+        // a rare herb may go in as well (docs/potions-design.md, "Rare herbs"), if you've found one
+        const RARE_SAY = {
+          silverleaf: have => dlg('talk.fizzwick.rare-silverleaf', { have }),
+          woundbloom: have => dlg('talk.fizzwick.rare-woundbloom', { have }),
+          deepcap: have => dlg('talk.fizzwick.rare-deepcap', { have }),
+          elfsorrel: have => dlg('talk.fizzwick.rare-elfsorrel', { have })
+        };
         function brewWith(e, elixir) {
+          const rares = (api.rareHerbs && api.rareHerbs()) || [];
+          if (!rares.length) return brewNow(e, elixir, null);
+          say(
+            0,
+            dlg('talk.fizzwick.a-rare-herb', { F }),
+            rares
+              .map(h => ({
+                label: RARE_SAY[h](api.countItem('herb_' + h)),
+                fn: () => brewNow(e, elixir, h)
+              }))
+              .concat({ label: dlg('talk.fizzwick.just-as-it-is'), fn: () => brewNow(e, elixir, null) })
+          );
+        }
+        function brewNow(e, elixir, rare) {
           const herb = !elixir && HERB_OF[e];
           if (herb && api.countItem('herb_' + herb) < 1) return recipeFor(e);
+          if (rare && api.countItem('herb_' + rare) < 1) rare = null;
           api.takeSpillOf(e, LAB_BREW);
           if (herb) api.takeItem('herb_' + herb, 1);
+          if (rare) api.takeItem('herb_' + rare, 1);
           api.save();
           api.hold && api.hold(true);
           window.ExploreLab.brew(api, {
@@ -1784,6 +1807,7 @@
             spillName: SP[e][0],
             elixir: elixir || null,
             herb: herb ? { key: herb, name: herb[0].toUpperCase() + herb.slice(1) } : null,
+            rare: rare ? { key: rare, name: api.itemName('herb_' + rare) } : null,
             name: F,
             face: fface,
             again: () => api.spillOf(e) >= LAB_BREW && (!herb || api.countItem('herb_' + herb) > 0)

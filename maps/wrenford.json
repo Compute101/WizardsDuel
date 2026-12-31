@@ -170,7 +170,7 @@
   ["flowerbush",2777.6,1785.6,{"scale":0.5}],
   ["wrUrn",2982.4,1792,{"lore":"garden"}],
   ["flowerbush",2662.4,1875.2,{"scale":0.5}],
-  ["flowerbush",2982.4,1881.6,{"scale":0.5}],
+  ["flowerbush",2982.4,1881.6,{"lore":"herb:silverleaf","scale":0.5}],
   ["wrBench",2764.8,1875.2,{"lore":"garden"}],
   ["wrSundial",2854.4,1817.6,{"lore":"garden"}],
   ["lowwall",2624,1724.8],
@@ -875,6 +875,10 @@
   "garden": [
    "The Physic Garden",
    "The University's garden of healing herbs, walled, weeded, labelled in three languages. Nothing in it is magical. That was the point."
+  ],
+  "herb:silverleaf": [
+   "Silverleaf",
+   "A bed of silver-grey leaves with a label in three languages: SILVERLEAF. STEADIES THE HAND. A note pinned under it says the Laboratory may take a sprig when it grows back."
   ],
   "meadow": [
    "The Meadow",

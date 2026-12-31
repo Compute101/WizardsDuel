@@ -40,6 +40,10 @@ const LORE = {
     "The Beast-speakers' Lodge",
     'A lodge of hide and wicker that smells of wet dog. Antlers over the door, and a trough of water left out for whatever comes.'
   ],
+  'herb:elfsorrel': [
+    'Elfsorrel',
+    "A clump of sorrel with leaves shaped like arrowheads, grown in the Healing House's shade. The healers brew it against poison. Take a little; it comes back."
+  ],
   herbs: [
     'Drying Herbs',
     'Feverfew, comfrey, woundwort. A label in a neat hand: "For the Varg. Do NOT give to the Varg."'
@@ -106,6 +110,9 @@ module.exports = function elfhome(rects) {
   m.place('efLanternBlue', 32 * T + 30, 8 * T + 30);
   m.place('efHealing', 33 * T + 20, 11 * T, { lore: 'healing' });
   m.place('efHerbRack', 32 * T, 13 * T + 30, { lore: 'herbs' });
+  // a rare herb; the fern stands in till its own piece is cut (js/placeholders.js)
+  if (m.rects.herbElfsorrel) m.place('herbElfsorrel', 30 * T + 20, 13 * T + 50, { lore: 'herb:elfsorrel' });
+  else m.place('efFern1', 30 * T + 20, 13 * T + 50, { lore: 'herb:elfsorrel', scale: 0.7 });
   m.place('efBeehive', 36 * T + 20, 12 * T + 40);
   m.place('efLodge', 9 * T, 22 * T + 10, { lore: 'talons' });
   m.place('efTarget', 14 * T + 10, 22 * T, { lore: 'target' });

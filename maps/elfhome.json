@@ -51,6 +51,7 @@
   ["efLanternBlue",2078,542],
   ["efHealing",2132,704,{"lore":"healing"}],
   ["efHerbRack",2048,862,{"lore":"herbs"}],
+  ["efFern1",1940,882,{"lore":"herb:elfsorrel","scale":0.7}],
   ["efBeehive",2324,808],
   ["efLodge",576,1418,{"lore":"talons"}],
   ["efTarget",906,1408,{"lore":"target"}],
@@ -570,6 +571,10 @@
   "lodge": [
    "The Beast-speakers' Lodge",
    "A lodge of hide and wicker that smells of wet dog. Antlers over the door, and a trough of water left out for whatever comes."
+  ],
+  "herb:elfsorrel": [
+   "Elfsorrel",
+   "A clump of sorrel with leaves shaped like arrowheads, grown in the Healing House's shade. The healers brew it against poison. Take a little; it comes back."
   ],
   "herbs": [
    "Drying Herbs",

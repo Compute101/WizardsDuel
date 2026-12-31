@@ -242,6 +242,34 @@
       standIn: "Hollowmere's plank docks on open water, with the docks' cargo",
       usedBy: 'tools/mapgen/battle.js (bt_deck), fight() in js/sailing.js'
     },
+    // rare herbs (docs/potions-design.md, "Rare herbs"; docs/art-prompts.md, "Rare herbs")
+    {
+      id: 'piece_herbSilverleaf',
+      kind: 'piece',
+      piece: 'herbSilverleaf',
+      what: "silverleaf, a bed of silver-grey leaves in Wrenford's Physic Garden",
+      file: 'sprites/ruins/tileset58_source.png (cut as piece `herbSilverleaf`)',
+      standIn: "Hollowmere's flowering bush, at half size",
+      usedBy: 'tools/mapgen/wrenford.js'
+    },
+    {
+      id: 'piece_herbElfsorrel',
+      kind: 'piece',
+      piece: 'herbElfsorrel',
+      what: "elfsorrel, a clump of arrowhead-leaved sorrel by Elfhome's Healing House",
+      file: 'sprites/ruins/tileset58_source.png (cut as piece `herbElfsorrel`)',
+      standIn: "Elfhome's small fern",
+      usedBy: 'tools/mapgen/elfhome.js'
+    },
+    {
+      id: 'piece_herbWoundbloom',
+      kind: 'piece',
+      piece: 'herbWoundbloom',
+      what: 'woundbloom, a grey plant with faintly glowing violet flowers on the Rim of the Wound (every inner district)',
+      file: 'sprites/ruins/tileset58_source.png (cut as piece `herbWoundbloom`)',
+      standIn: "Hollowmere's flowering bush, at half size",
+      usedBy: 'tools/mapgen/inner.js'
+    },
     {
       id: 'piece_airship',
       kind: 'piece',

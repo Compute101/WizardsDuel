@@ -107,6 +107,10 @@ const LORE = {
     'The earth moves. Something pink and as long as your arm turns over and goes back down.'
   ],
   bucket: ['A Bucket of Worms', "It's full. It's moving."],
+  'herb:deepcap': [
+    'Deepcaps',
+    "Pale mushrooms come up in the spoil from the worm beds, where the earth is rich and dark. A groom's sign: PICK ONE, NOT THE LOT."
+  ],
   banner: ['The Anvil Banner', 'The anvil of Anvilmoot, gold on red.'],
   terrace: [
     'The Gate Terrace',
@@ -295,6 +299,8 @@ module.exports = function anvilmoot(rects) {
     ['amWormBed1', 15 * T]
   ].forEach(([k, x]) => m.place(k, x, 41.6 * T, { lore: 'wormbed' }));
   m.place('amWormBucket', 16.2 * T, 38.6 * T, { lore: 'bucket' });
+  // a rare herb (docs/potions-design.md): deepcaps come up in the worm beds' spoil
+  m.place('dvDeepcaps', 13.6 * T, 39.4 * T, { lore: 'herb:deepcap', scale: 0.5 });
   m.place('amBarrow', 4.6 * T, 38.4 * T);
 
   // ── Lower Anvilmoot: houses cut into two rocky outcrops below the square ──

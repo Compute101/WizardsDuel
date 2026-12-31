@@ -524,7 +524,8 @@
   ["catGinger",79.9,578.1,{"lore":"catGinger"}],
   ["catTabby",2918.5,1372,{"lore":"catTabby"}],
   ["catBlack",2610.4,601.8,{"lore":"catBlack"}],
-  ["catSleeping",2352.7,1896.5,{"lore":"catSleeping"}]
+  ["catSleeping",2352.7,1896.5,{"lore":"catSleeping"}],
+  ["flowerbush",1952,473.6,{"lore":"herb:woundbloom","scale":0.5}]
  ],
  "lore": {
   "forge": [
@@ -902,6 +903,10 @@
   "gallows": [
    "The Quarry Hoist",
    "The rope is still running, slowly, up out of the ground."
+  ],
+  "herb:woundbloom": [
+   "Woundbloom",
+   "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
   ]
  },
  "spawns": {
@@ -1140,6 +1145,12 @@
    "y": 252.89271385967731,
    "r": 160.35489063244313,
    "c": "170,220,255"
+  },
+  {
+   "x": 1952,
+   "y": 459.6,
+   "r": 70,
+   "c": "190,120,255"
   }
  ],
  "echoes": [

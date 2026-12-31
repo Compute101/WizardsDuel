@@ -16,6 +16,7 @@ Fizzwick, and brewing. Used by `js/explore_lab.js`; how to read and edit this fi
 "The recipe!" {f} slaps a card on the bench. "Two pieces of {sp}{herb}. Three stations: {list}. Every chemist in Albra does it this way; most of them just don't know it's magic."
 
 - ↳ {herb} `and-a-bunch-of` and a bunch of {herb}
+- ↳ {herb} `and-a-sprig-of` , and a sprig of {herb} for luck
 
 ## startTitration
 
@@ -307,6 +308,20 @@ A good clean draught, warm to hold. "A proper Healing draught," {f} says, corkin
 
 `its-thin-and-a-bit`
 It's thin and a bit cloudy, but it's a draught. "Lesser," {f} says. "It'll take the edge off a bad day. Steadier hands next time."
+
+### rare — what a rare herb did, after the line above
+
+`silverleaf`
+"And the {herb} held it together," {f} adds, "or that would have been a muddle."
+
+`woundbloom`
+The {herb} has turned the liquor faintly violet. "Stronger than it had any right to be," {f} murmurs.
+
+`deepcap`
+"The {herb} swelled it," {f} says, reaching for another bottle. "One more than there should be."
+
+`elfsorrel`
+"And the {herb} left this at the bottom," {f} says, pouring off a little green phial: an antidote.
 
 ## finishUnweave
 

@@ -476,7 +476,8 @@
   ["crowFlying",852.3,2335.1],
   ["crowFlying",3289.1,620.5],
   ["crowPerch",3334.2,1107.3,{"lore":"crowPerch"}],
-  ["crowPerch",3062.3,1850.3,{"lore":"crowPerch"}]
+  ["crowPerch",3062.3,1850.3,{"lore":"crowPerch"}],
+  ["flowerbush",864,473.6,{"lore":"herb:woundbloom","scale":0.5}]
  ],
  "lore": {
   "forge": [
@@ -854,6 +855,10 @@
   "gallows": [
    "The Quarry Hoist",
    "The rope is still running, slowly, up out of the ground."
+  ],
+  "herb:woundbloom": [
+   "Woundbloom",
+   "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
   ]
  },
  "spawns": {
@@ -1374,6 +1379,12 @@
    "y": 521.0823530256748,
    "r": 117.73416639305651,
    "c": "255,100,30"
+  },
+  {
+   "x": 864,
+   "y": 459.6,
+   "r": 70,
+   "c": "190,120,255"
   }
  ],
  "echoes": [

@@ -149,6 +149,10 @@ const LORE = {
     'The Physic Garden',
     "The University's garden of healing herbs, walled, weeded, labelled in three languages. Nothing in it is magical. That was the point."
   ],
+  'herb:silverleaf': [
+    'Silverleaf',
+    'A bed of silver-grey leaves with a label in three languages: SILVERLEAF. STEADIES THE HAND. A note pinned under it says the Laboratory may take a sprig when it grows back.'
+  ],
   meadow: [
     'The Meadow',
     'Cows, elms and the river. Students come here to read and fall asleep; the cows have learned to step round them.'
@@ -665,17 +669,22 @@ module.exports = function wrenford(rects) {
     ['flowerbush', 43.4, 27.9],
     ['wrUrn', 46.6, 28],
     ['flowerbush', 41.6, 29.3],
-    ['flowerbush', 46.6, 29.4],
+    ['silverleaf', 46.6, 29.4],
     ['wrBench', 43.2, 29.3],
     ['wrSundial', 44.6, 28.4]
   ])
-    put(
-      k,
-      x,
-      y,
-      k === 'wrBench' || k === 'wrUrn' || k === 'wrSundial' ? 'garden' : undefined,
-      /^wr/.test(k) ? {} : { scale: 0.5 }
-    );
+    // the silverleaf bed is a flowerbush you can gather from (a rare herb, docs/potions-design.md)
+    k === 'silverleaf'
+      ? m.rects.herbSilverleaf
+        ? put('herbSilverleaf', x, y, 'herb:silverleaf')
+        : put('flowerbush', x, y, 'herb:silverleaf', { scale: 0.5 }) // stand-in (js/placeholders.js)
+      : put(
+          k,
+          x,
+          y,
+          k === 'wrBench' || k === 'wrUrn' || k === 'wrSundial' ? 'garden' : undefined,
+          /^wr/.test(k) ? {} : { scale: 0.5 }
+        );
   for (const x of [41, 42, 43, 45, 46, 47]) put('lowwall', x, 26.95, x === 45 ? 'garden' : undefined);
   RES(40.4, 48, 26.4, 30);
 

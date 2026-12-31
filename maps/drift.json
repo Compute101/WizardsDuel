@@ -534,7 +534,8 @@
   ["floatIsle3",3509.4,1822.5],
   ["floatIsle3",1951.2,1265.4],
   ["floatRoof",2223.2,1040.2],
-  ["floatRoof",1570.8,799]
+  ["floatRoof",1570.8,799],
+  ["flowerbush",2016,537.6,{"lore":"herb:woundbloom","scale":0.5}]
  ],
  "lore": {
   "forge": [
@@ -916,6 +917,10 @@
   "pitBridge": [
    "A Rope Bridge",
    "The street floated away from under the houses here, and the gleaners strung a bridge across. Below it there is no ground at all: just violet light, a long way down."
+  ],
+  "herb:woundbloom": [
+   "Woundbloom",
+   "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
   ]
  },
  "spawns": {
@@ -1160,6 +1165,12 @@
    "y": 1216,
    "r": 150,
    "c": "170,80,255"
+  },
+  {
+   "x": 2016,
+   "y": 523.6,
+   "r": 70,
+   "c": "190,120,255"
   }
  ],
  "echoes": [

@@ -5378,6 +5378,27 @@ slipway with scaffolding, about 600 px long; a stack of ship's timber; an iron h
 bollard; crates marked with crossed hammers; a rack of brown fishing nets; an upturned small blue fishing boat.
 ```
 
+**Rare herbs** (sheet 58, pieces `herbSilverleaf`, `herbElfsorrel`, `herbWoundbloom`; the generators use each
+as soon as it's cut: `tools/mapgen/wrenford.js`, `elfhome.js`, `inner.js`; registered in `js/placeholders.js`) ·
+today: Hollowmere's red flowering bush for silverleaf and woundbloom, Elfhome's fern for elfsorrel (the deepcap
+already has the Delve's `dvDeepcaps`) · attach `sprites/ruins/tileset_source.png` and `tileset28_source.png` ·
+save as `sprites/ruins/tileset58_source.png`
+
+```text
+Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
+sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Three rare healing herbs, each a
+small low plant about knee-high to a person, roughly 70 × 60 px, growing out of a little patch of its
+own ground. Loose separate pieces on a flat #101217 background, 16 px gaps between pieces, no labels,
+no grid lines, no dividers, no text, no pots, no people, no shadows touching other pieces. The pieces:
+(1) silverleaf: a neat garden bed of soft, rounded silver-grey leaves with a pale sheen, edged with a
+few small stones, a tiny wooden label stake at the front with no writing on it;
+(2) elfsorrel: a clump of bright green sorrel with leaves shaped like arrowheads and a few thin stems of
+tiny pale yellow-green flowers, in dark rich forest soil with a little moss;
+(3) woundbloom: a sparse, hardy plant growing out of cracked grey cobbles and rubble, thin ash-grey
+leaves and five or six small flowers that glow a soft violet from inside, a faint violet haze around
+the petals, the plant leaning a little as if towards a light.
+```
+
 ### Stillmark, and the borders
 
 **Every country has its own style of building and its own land, and a town near a border blends a little with the

@@ -62,6 +62,12 @@
   // An elixir (docs/potions-design.md, "Elixirs"; Fizzwick hands the bench o.elixir = {id, name, text}) has
   // no strengths: a Greater brew fills ELIXIR_GREATER bottles, a good or Lesser one a single bottle.
   const ELIXIR_GREATER = 2;
+  // Rare herbs (docs/potions-design.md, "Rare herbs"; o.rare = {key, name} from Fizzwick): one may go into a
+  // brew as well as its own herb, and is used up whatever comes of it. silverleaf steadies the hand: a brew
+  // that would muddle comes out a Lesser one. woundbloom lifts it a strength (a Greater one, or an elixir, gets a
+  // bottle more).
+  // deepcap fills a bottle more. elfsorrel adds an antidote. Never on a muddle but silverleaf's.
+  const RARE_UP = { potionLesser: 'potion', potion: 'potionGreater' };
   const FAIL_BELOW = 20; // either station below this, and it's muddled whatever the other did
   const BREW_MIN = 90; // game minutes at the bench
   // Unweaving a muddle (`o.unweave`): dissolve it hot and crystallise the quintessence back out of the tangle.
@@ -449,7 +455,9 @@
       dlg('intro.the-recipe-slaps-a-card', {
         f: S.F,
         sp,
-        herb: S.o.herb ? dlg('intro.and-a-bunch-of', { herb: S.o.herb.name.toLowerCase() }) : '',
+        herb:
+          (S.o.herb ? ' ' + dlg('intro.and-a-bunch-of', { herb: S.o.herb.name.toLowerCase() }) : '') +
+          (S.o.rare ? dlg('intro.and-a-sprig-of', { herb: S.o.rare.name.toLowerCase() }) : ''),
         list
       })
     );
@@ -1610,13 +1618,25 @@
     const api = S.api,
       done = S.plan.filter(k => S.scores[k] != null),
       sc = done.map(k => S.scores[k]),
-      g = abandoned || done.length < S.plan.length ? null : gradeOf(sc),
+      rare = !abandoned && S.o.rare ? S.o.rare.key : null,
       rem = brewsRemedy(S.elem),
-      elx = S.o.elixir,
-      item = !g ? 'muddle_' + S.elem : elx ? elx.id : rem ? REMEDY_OF[g.item] : g.item,
-      n = g && elx && g.item === 'potionGreater' ? ELIXIR_GREATER : 1;
+      elx = S.o.elixir;
+    let g = abandoned || done.length < S.plan.length ? null : gradeOf(sc),
+      extra = 0;
+    const saved = !g && rare === 'silverleaf' && done.length === S.plan.length;
+    if (saved) g = GRADES[GRADES.length - 1];
+    if (g && rare === 'woundbloom') {
+      // an elixir has no middle strength to rise to, so it gets the bottle
+      if (RARE_UP[g.item] && !elx) g = GRADES.find(x => x.item === RARE_UP[g.item]);
+      else extra = 1;
+    }
+    if (g && rare === 'deepcap') extra = 1;
+    const item = !g ? 'muddle_' + S.elem : elx ? elx.id : rem ? REMEDY_OF[g.item] : g.item,
+      n = (g && elx && g.item === 'potionGreater' ? ELIXIR_GREATER : 1) + extra,
+      antidote = g && rare === 'elfsorrel';
     S.stage = 'result';
     api.addItem(item, n);
+    if (antidote) api.addItem('antidote', 1);
     api.passTime && api.passTime(BREW_MIN);
     api.save && api.save();
     step('The result');
@@ -1645,10 +1665,21 @@
     else if (g.item === 'potionGreater') line = dlg('finish.it-runs-clear-as-a', { f: S.F });
     else if (g.item === 'potion') line = dlg('finish.a-good-clean-draught-warm', { f: S.F });
     else line = dlg('finish.its-thin-and-a-bit', { f: S.F });
+    if (g && rare && (rare !== 'silverleaf' || saved)) {
+      const v = { f: S.F, herb: S.o.rare.name.toLowerCase() };
+      line +=
+        ' ' +
+        {
+          silverleaf: () => dlg('finish.rare.silverleaf', { f: S.F, herb: v.herb }),
+          woundbloom: () => dlg('finish.rare.woundbloom', { f: S.F, herb: v.herb }),
+          deepcap: () => dlg('finish.rare.deepcap', { f: S.F, herb: v.herb }),
+          elfsorrel: () => dlg('finish.rare.elfsorrel', { f: S.F, herb: v.herb })
+        }[rare]();
+    }
     say(line);
     const more = S.o.again && S.o.again();
     ctl(
-      `<div class="lb-card lb-got"><b>${esc(api.itemName ? api.itemName(item) : item)}${n > 1 ? ' ×' + n : ''}</b>${rows}</div>` +
+      `<div class="lb-card lb-got"><b>${esc(api.itemName ? api.itemName(item) : item)}${n > 1 ? ' ×' + n : ''}${antidote ? ' and an antidote' : ''}</b>${rows}</div>` +
         (more ? `<button class="ex-btn lb-go" id="lb-again" type="button">Brew another</button>` : '') +
         `<button class="ex-btn" id="lb-done" type="button">Leave the bench</button>`
     );
@@ -2793,6 +2824,12 @@
     _S: () => S,
     _update: (dt, now) => S && update(dt, now),
     _distil: () => startDistil(),
-    _endDistil: () => endDistil()
+    _endDistil: () => endDistil(),
+    // tests: end the brew under way with these station scores
+    _finish: sc => {
+      if (!S) return;
+      S.plan.forEach(k => (S.scores[k] = sc[k] != null ? sc[k] : sc.all));
+      finish();
+    }
   };
 })();

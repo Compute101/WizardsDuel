@@ -576,7 +576,8 @@
   ["shadowPool1",3478.6,1379.2,{"decal":1}],
   ["shadowPool2",463,910.6,{"decal":1}],
   ["shadowPool2",1573.2,2010.4,{"decal":1}],
-  ["shadowPool2",2022.5,579.9,{"decal":1}]
+  ["shadowPool2",2022.5,579.9,{"decal":1}],
+  ["flowerbush",1952,473.6,{"lore":"herb:woundbloom","scale":0.5}]
  ],
  "lore": {
   "forge": [
@@ -954,6 +955,10 @@
   "gallows": [
    "The Quarry Hoist",
    "The rope is still running, slowly, up out of the ground."
+  ],
+  "herb:woundbloom": [
+   "Woundbloom",
+   "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
   ]
  },
  "spawns": {
@@ -1222,6 +1227,12 @@
    "y": 207.1854382008314,
    "r": 161.4963965024799,
    "c": "170,90,230"
+  },
+  {
+   "x": 1952,
+   "y": 459.6,
+   "r": 70,
+   "c": "190,120,255"
   }
  ],
  "echoes": [

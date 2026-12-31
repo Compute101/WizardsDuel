@@ -511,7 +511,8 @@
   ["runeCircleS",1359,994.9,{"decal":1}],
   ["runeCircleS",3144.5,1012.6,{"decal":1}],
   ["runeCircleS",932.5,835.3,{"decal":1}],
-  ["runeCircleS",2042.3,1950.2,{"decal":1}]
+  ["runeCircleS",2042.3,1950.2,{"decal":1}],
+  ["flowerbush",2176,473.6,{"lore":"herb:woundbloom","scale":0.5}]
  ],
  "lore": {
   "forge": [
@@ -889,6 +890,10 @@
   "gallows": [
    "The Quarry Hoist",
    "The rope is still running, slowly, up out of the ground."
+  ],
+  "herb:woundbloom": [
+   "Woundbloom",
+   "A low plant with grey leaves and flowers that glow faintly violet, growing where the Wound's light falls. Nothing else grows this close to the Rim. Fizzwick says a sprig of it makes any brew a strength stronger."
   ]
  },
  "spawns": {
@@ -1133,6 +1138,12 @@
    "y": 201.61267392337322,
    "r": 195.44816746376455,
    "c": "190,140,255"
+  },
+  {
+   "x": 2176,
+   "y": 459.6,
+   "r": 70,
+   "c": "190,120,255"
   }
  ],
  "echoes": [

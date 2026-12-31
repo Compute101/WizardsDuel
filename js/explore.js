@@ -4712,11 +4712,21 @@
     mint: ['Mint', ['#3aa860', '#a8e8b0', null], 'Air and Ice'],
     comfrey: ['Comfrey', ['#4a7a40', '#b088d8', null], 'Arcane and Dark']
   };
+  // Rare herbs (docs/potions-design.md, "Rare herbs"): found, never sold. One grows in each of four places, a
+  // sprig to gather, back in RARE_REGROW game days; a brew may take one at the bench as well as its own herb,
+  // and it changes the brew (js/explore_lab.js RARE_FX). Not a little explorer's: he doesn't brew.
+  const RARE_HERBS = {
+    silverleaf: ['Silverleaf', ['#8a9aa0', '#e8eef0', null], 'the Physic Garden, Wrenford'],
+    deepcap: ['Deepcap', ['#a08868', '#f0e4c8', '#c8a878'], 'the worm beds, Anvilmoot'],
+    elfsorrel: ['Elfsorrel', ['#3a8a48', '#e0f0a0', null], 'the Healing House, Elfhome'],
+    woundbloom: ['Woundbloom', ['#6a6a7a', '#c890ff', '#f0d8ff'], 'the Rim of the Wound']
+  };
+  const RARE_REGROW = 3;
   // a herb's icon: a bunch tied with string, drawn once (the room sheets' herbs piece isn't loaded everywhere)
   const herbIcons = {};
   function herbIcon(h) {
     if (herbIcons[h]) return herbIcons[h];
-    const [leaf, bloom, eye] = HERB_ITEMS[h][1],
+    const [leaf, bloom, eye] = (HERB_ITEMS[h] || RARE_HERBS[h])[1],
       c = document.createElement('canvas');
     c.width = c.height = 96;
     const g = c.getContext('2d');
@@ -4759,6 +4769,45 @@
       text: `A bunch of ${name.toLowerCase()}, tied with string. The Laboratory bench weighs it out with ${for_} spill to temper a healing draught.`
     };
   });
+  Object.keys(RARE_HERBS).forEach(h => {
+    ITEMS['herb_' + h] = {
+      name: RARE_HERBS[h][0],
+      icon: () => herbIcon(h),
+      herb: h,
+      rare: true,
+      text: {
+        silverleaf: dlg('rareHerb.silverleaf', { where: RARE_HERBS[h][2] }),
+        deepcap: dlg('rareHerb.deepcap', { where: RARE_HERBS[h][2] }),
+        elfsorrel: dlg('rareHerb.elfsorrel', { where: RARE_HERBS[h][2] }),
+        woundbloom: dlg('rareHerb.woundbloom', { where: RARE_HERBS[h][2] })
+      }[h]
+    };
+  });
+  // gathering a rare herb (lore 'herb:<id>' on a map piece): a sprig, then it grows back
+  function gatherHerb(o) {
+    const id = o.lore.slice(5),
+      L = (MAP.lore || {})[o.lore] || [RARE_HERBS[id][0], ''],
+      got = (quests.herbs = quests.herbs || {}),
+      back = got[id] != null ? got[id] + RARE_REGROW - dawnDay() : 0;
+    showDialog(
+      L[0],
+      L[1] + '\n\n' + (back > 0 ? dlg('gather.picked', { days: back > 1 ? back + ' days' : 'a day' }) : ''),
+      back > 0
+        ? []
+        : [
+            {
+              label: dlg('gather.pick-a-sprig'),
+              fn: () => {
+                got[id] = dawnDay();
+                addItem('herb_' + id);
+                save();
+                toast(dlg('gather.you-pick', { herb: RARE_HERBS[id][0] }));
+              }
+            }
+          ]
+    );
+    return true;
+  }
   // elixirs (docs/potions-design.md, "Elixirs"): brewed at the bench, one from each spill, or bought. Three
   // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/game.js
   // applyElixirs: the key in `fx`); the Mana Draught goes on a belt and is drunk in the fight; `now` ones work
@@ -5365,6 +5414,8 @@
     takeItem: (id, n) => takeItem(id, n),
     countItem: id => packCount(id) + beltCount(belt, id),
     itemName: id => (ITEMS[id] ? ITEMS[id].name : id),
+    rareHerbs: () =>
+      Object.keys(RARE_HERBS).filter(h => packCount('herb_' + h) + beltCount(belt, 'herb_' + h) > 0),
     // the elixir a spill brews at the bench (js/explore_folk.js, Fizzwick's bench)
     elixirFor: e => {
       const id = ELIXIR_OF[e];
@@ -10845,6 +10896,8 @@
       return; // hide and seek
     else if (Briar_ && !isKid() && Briar_.inspect(near, folkApi))
       return; // thorns
+    else if (!isKid() && near.lore && near.lore.startsWith('herb:') && RARE_HERBS[near.lore.slice(5)])
+      gatherHerb(near);
     else if (!(Folk && !isKid() && Folk.inspect(near, folkApi)) && !roomAct(near)) showSay(near);
   }
   // Banners queue rather than overwrite each other, stay up long enough to read

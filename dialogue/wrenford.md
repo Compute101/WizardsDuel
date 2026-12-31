@@ -776,6 +776,15 @@ Its rings turn on their own, very slowly
 - ▸ `a-healing-draught` A healing draught
 - ▸ `a-healing-draught-needs` A healing draught (needs {herb}: Mother Agathe sells it)
 
+`a-rare-herb`
+"You've found something rare!" {F} sniffs the air over your satchel. "Put a sprig in with it? It's used up whatever comes of the brew, mind."
+
+- ▸ `rare-silverleaf` Silverleaf: it won't muddle (you have {have})
+- ▸ `rare-woundbloom` Woundbloom: a strength stronger (you have {have})
+- ▸ `rare-deepcap` A deepcap: a bottle more (you have {have})
+- ▸ `rare-elfsorrel` Elfsorrel: an antidote as well (you have {have})
+- ▸ `just-as-it-is` No, just as it is
+
 `a-healing-draught-wants`
 "A healing draught wants a bunch of {herb} weighed out with it, and you haven't any." {F} shrugs. "Mother Agathe sells it, by the Covered Market."
 

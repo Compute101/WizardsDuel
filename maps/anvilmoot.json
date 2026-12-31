@@ -234,6 +234,7 @@
   ["amWormBedDug",780.8,2662.4,{"lore":"wormbed"}],
   ["amWormBed1",960,2662.4,{"lore":"wormbed"}],
   ["amWormBucket",1036.8,2470.4,{"lore":"bucket"}],
+  ["dvDeepcaps",870.4,2521.6,{"lore":"herb:deepcap","scale":0.5}],
   ["amBarrow",294.4,2457.6],
   ["amCliff",2109,1875.2],
   ["amCliffCorner",2365,1875.2],
@@ -652,6 +653,10 @@
   "bucket": [
    "A Bucket of Worms",
    "It's full. It's moving."
+  ],
+  "herb:deepcap": [
+   "Deepcaps",
+   "Pale mushrooms come up in the spoil from the worm beds, where the earth is rich and dark. A groom's sign: PICK ONE, NOT THE LOT."
   ],
   "banner": [
    "The Anvil Banner",

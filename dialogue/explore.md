@@ -249,6 +249,32 @@ _a licensed dealer's shelf: limited stock, all back at dawn every few days (docs
 - ↳ {when} `in-days` in {n} days
 - ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.
 
+## rareHerb
+
+_a rare herb in the satchel (docs/potions-design.md, "Rare herbs"); {where} is where it grows_
+
+`silverleaf`
+A sprig of silverleaf from {where}. Put in a brew at the Laboratory bench, it steadies the hand: a brew that would muddle comes out a Lesser one.
+
+`deepcap`
+A pale deepcap from {where}. Put in a brew at the Laboratory bench, it swells it: one bottle more than you'd have got.
+
+`elfsorrel`
+A sprig of elfsorrel from {where}. Put in a brew at the Laboratory bench, it leaves an antidote behind as well.
+
+`woundbloom`
+A faintly glowing sprig of woundbloom from {where}. Put in a brew at the Laboratory bench, it makes it a strength stronger; a Greater brew gets a bottle more.
+
+## gather
+
+_picking a rare herb where it grows_
+
+- ▸ `pick-a-sprig` Pick a sprig
+- ✦ `you-pick` You pick a sprig of {herb} and wrap it in a handkerchief.
+
+`picked`
+You've had a sprig already. It'll grow back in {days}.
+
 ## poison
 
 _poisons and a poisoned wound (docs/potions-design.md, "Poisons")_

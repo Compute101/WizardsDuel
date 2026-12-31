@@ -30,6 +30,7 @@ The user's rules for rest and where healing comes from:
 - **Brewing at the Laboratory bench** is built (see "As built: the bench" under section 3).
 - **Remedies** are built (see "As built: remedies" under section 1).
 - **Limited stock at the licensed dealers** is built (see "As built: the dealers' shelves" under section 2).
+- **Rare herbs** are built (see "As built: rare herbs" under section 3).
 
 ---
 
@@ -260,7 +261,7 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
   about 26; a fierce 78%: 50–75).
 - Water and Earth brew **remedies** (see "As built: remedies").
-- Not yet: licences and brewing elsewhere, rare herbs that change what a brew does.
+- Not yet: licences and brewing elsewhere. (Rare herbs are built: see "As built: rare herbs".)
 
 ### As built: the stations (December 2026)
 
@@ -308,6 +309,34 @@ table from `S.rows`.
   out). Fizzwick gives two of each the first time you open the bench (`quests.wren.herbGift`); Mother Agathe
   sells them at 4 pennies a bunch (`herbStall`, `HERB_PRICE`). Remedies and elixirs need no herb.
 - A brew now takes about 2½–3½ minutes.
+
+### As built: rare herbs (December 2026)
+
+Found, never sold: a reason to brew yourself, since nobody buys your brews. Not a little explorer's (he doesn't
+brew).
+
+- **Four herbs, one in each corner of the map** (`RARE_HERBS` in `js/explore.js`, items `herb_<id>`, `rare` on
+  the item, the same drawn bunch icon as the common herbs):
+
+  | Herb | Where it grows | In a brew |
+  |------|----------------|-----------|
+  | Silverleaf | the Physic Garden, Wrenford | steadies the hand: a brew that would muddle comes out a Lesser one |
+  | Deepcap | the worm beds' spoil, Anvilmoot | one bottle more |
+  | Elfsorrel | by the Healing House, Elfhome | an antidote as well |
+  | Woundbloom | the Rim of the Wound, in all eight inner districts | a strength stronger (Lesser → Healing → Greater); a Greater brew or an elixir gets a bottle more |
+
+- **Gathering:** a map piece with lore `herb:<id>` (placed by `tools/mapgen/wrenford.js`, `anvilmoot.js`,
+  `elfhome.js`, and `inner.js` by the street under the Rim, nearest the Last Gate, last of everything so nothing
+  else on the map moves, with a violet glow at night). Inspecting it offers Pick a sprig (`gatherHerb`); it grows
+  back in `RARE_REGROW` (3) game days, counted at dawn (`quests.herbs[id]` = the day it was picked).
+- **At the bench:** after you choose what to brew, Fizzwick offers any rare herb you carry (`brewWith` →
+  `brewNow` in `js/explore_folk.js`, `api.rareHerbs()`), or "just as it is". It goes in as `o.rare` and is used up
+  whatever comes of the brew; `RARE_UP` and `finish` in `js/explore_lab.js` apply it, and Fizzwick adds a line
+  saying what it did (`finish.rare.<id>` in `dialogue/laboratory.md`; silverleaf's only when it saved a muddle).
+  Only one rare herb a brew. Abandoning a brew gets nothing from it.
+- **Art:** the deepcap is the Delve's `dvDeepcaps`; silverleaf, elfsorrel and woundbloom are stand-ins (the
+  flowering bush and Elfhome's fern) until sheet 58 (`docs/art-prompts.md`, "Rare herbs"; `js/placeholders.js`).
+- **Test hook:** `ExploreLab._finish(scores)` ends the brew under way with chosen station scores.
 
 ### What each spill brews
 
