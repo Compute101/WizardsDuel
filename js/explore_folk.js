@@ -1923,6 +1923,14 @@
             ]);
             return;
           }
+          // too tired to cast: say so before the fight, or the empty wheels are a mystery
+          if (api.tired()) {
+            say(0, dlg('talk.fizzwick.too-tired-for-the-test', { F }), [
+              { label: dlg('talk.fizzwick.sleep-first') },
+              Object.assign({}, echoFight, { label: dlg('talk.fizzwick.fists-then') })
+            ]);
+            return;
+          }
           say(0, dlg('talk.fizzwick.bounds-up-the-safety-test', { F, sector, wasWho, EEl: up(eEl) }), [
             echoFight,
             { label: dlg('talk.fizzwick.not-now') }
