@@ -784,67 +784,67 @@
       id: 'G8',
       lib: 'geo',
       title: 'Stillmark, for the Traveller Who Values His Neck',
-      text: 'Across the Narrows, up the river Hale from Halemouth to the capital at Hale and on to the lakes under the Deepgate pass, lies a kingdom that has made magic illegal, on the grounds that it is dangerous. The author, a wizard from Corvanthe, writes that he found this unreasonable. The next edition, printed after the Unweaving, has a new preface: "I find it less unreasonable now." Witch-finders watch every ferry. Stillmark buys Albra\'s wool and copper; it would burn our quintessence, and us with it.'
+      text: 'Across the Narrows, up the river Hale from Halemouth to the capital at Hale and on to the lakes under the Deepgate pass, lies a kingdom that has made magic illegal, on the grounds that it is dangerous. The author, a wizard from Corvanthe, writes that he found this unreasonable. The next edition, printed after the Unweaving, has a new preface: "I find it less unreasonable now." Witch-finders watch every ferry. Stillmark buys Albra\'s wool and copper; it would burn our quintessence, and us with it. You may know a Stillmark man abroad, he adds, by his candle: he\'ll ask somebody else to light it, and look the other way.'
     },
     {
       id: 'G9',
       lib: 'geo',
       title: 'A Recruiting Bill of the Brazen Dominion',
-      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Stillmark burns us. The Dominion buys us by the barrel. They fought each other for forty years, and now keep a truce neither of them believes. Think on what that means for anyone gifted at the border."'
+      text: 'A broadsheet, pasted into a scrapbook. "WIZARDS WANTED. The Dominion pays in SILVER and in RANK. Bounty on enlisting, pension on survival. Report to any sergeant from Varrow to Brassmouth." Beneath, smaller: "Gifted subjects of the Dominion are reminded that service is not optional." Someone in Corvanthe has written across it: "Stillmark burns us. The Dominion buys us by the barrel. They fought each other for forty years, and now keep a truce neither of them believes. Think on what that means for anyone gifted at the border." A pencilled note: they square up their knives and forks, and when a drum stops, so do they.'
     },
     {
       id: 'G10',
       lib: 'geo',
       title: 'The Tuskholds: a Correction',
-      text: 'A letter to the editor of an atlas, in a careful, heavy hand. "Sir. Your map marks the land round the Salt Sea HERE BE ORCS. Here be farms. Here be pigs, walls, markets, mines and forges (our steel is better than the Dominion\'s, and the Dominion knows it), a moot at Grukmoot, a road to Dawnport on the Eastern Ocean, and an old friendship with the Ember Throne. The orcs who trouble your Harrow are not us; we call them savages, as you would. We buy your spill when the Dominion\'s silver is late, and we pay on time. The Dominion marches on us because we are orcs; it does not need another reason, and it does not have one. Kindly correct the next edition. Yours, a Factor of Redtusk."'
+      text: 'A letter to the editor of an atlas, in a careful, heavy hand. "Sir. Your map marks the land round the Salt Sea HERE BE ORCS. Here be farms. Here be pigs, walls, markets, mines and forges (our steel is better than the Dominion\'s, and the Dominion knows it), a moot at Grukmoot, a road to Dawnport on the Eastern Ocean, and an old friendship with the Ember Throne. The orcs who trouble your Harrow are not us; we call them savages, as you would. We buy your spill when the Dominion\'s silver is late, and we pay on time. The Dominion marches on us because we are orcs; it does not need another reason, and it does not have one. Kindly correct the next edition. Yours, a Factor of Redtusk." P.S. A guest of ours shows you the empty plate, both sides. That is manners. Kindly put that in as well.'
     },
     {
       id: 'G11',
       lib: 'geo',
       title: 'The Gnomes of Gimbaldry and their Ships',
-      text: 'In the western foothills of the Greatspine, on terraced hills round the skyport of Gimbal, the gnomes build ships that sail on air. Their routes cross the whole known world: to Lumen, to Brassgate, over the mountains to the Ember Throne and far south to the Hrakka. Two rules they keep without exception: they never fly over Stillmark, and they never fly further north than Gilden. The author asked a captain why. "Wrenford?" said the captain. "Have you seen what they did to the last city?"'
+      text: 'In the western foothills of the Greatspine, on terraced hills round the skyport of Gimbal, the gnomes build ships that sail on air. Their routes cross the whole known world: to Lumen, to Brassgate, over the mountains to the Ember Throne and far south to the Hrakka. Two rules they keep without exception: they never fly over Stillmark, and they never fly further north than Gilden. The author asked a captain why. "Wrenford?" said the captain. "Have you seen what they did to the last city?" A last note, for hosts: if a guest of yours says "excuse me" to an empty chair, it isn\'t empty, and he\'s from Gimbaldry.'
     },
     {
       id: 'G12',
       lib: 'geo',
       title: 'Deepholds and the Deepgate',
-      text: 'The Greatspine runs across the Mainland like a wall, and only three passes cross it: the Deepgate in the west, Highwatch in the middle, Ashpass at the east end. Under it live dwarves who loathe the sun. They are not Anvilfells dwarves, and both kinds will tell you so at length. Once a month, after dark, the Deepgate holds its night market: lanterns, no torches, everything priced in whispers, and the strangest goods in the world for anyone who can bear the dark long enough to haggle.'
+      text: 'The Greatspine runs across the Mainland like a wall, and only three passes cross it: the Deepgate in the west, Highwatch in the middle, Ashpass at the east end. Under it live dwarves who loathe the sun. They are not Anvilfells dwarves, and both kinds will tell you so at length. Once a month, after dark, the Deepgate holds its night market: lanterns, no torches, everything priced in whispers, and the strangest goods in the world for anyone who can bear the dark long enough to haggle. They are frightened of our dirt. One who comes out wears gloves, and wipes a door handle before he touches it and again after.'
     },
     {
       id: 'G13',
       lib: 'geo',
       title: 'A Tithe Receipt from the Gravemarches',
-      text: '"Received of the farm at Bonefield, for the Lord of Barrowcourt: one tenth of the harvest; one tenth of the herd; and, the tenant being lately deceased, the tenant. With thanks." The fields of the Gravemarches are worked by the dead, and the dead keep its roads, which are the safest in the world, provided you are polite to them. A gloss below: "The lords here are not cruel, exactly. They are thrifty. The Gravelord on our duelling rolls is said to be one of them. Whether they sent him, or sent him away, the rolls do not say."'
+      text: '"Received of the farm at Bonefield, for the Lord of Barrowcourt: one tenth of the harvest; one tenth of the herd; and, the tenant being lately deceased, the tenant. With thanks." The fields of the Gravemarches are worked by the dead, and the dead keep its roads, which are the safest in the world, provided you are polite to them. A gloss below: "The lords here are not cruel, exactly. They are thrifty. The Gravelord on our duelling rolls is said to be one of them. Whether they sent him, or sent him away, the rolls do not say." The living are easily known: they never say "when I am dead". They say "when I have finished".'
     },
     {
       id: 'G14',
       lib: 'geo',
       title: 'Velumbra: Notes from a Twilight Wood',
-      text: 'Between the Gravemarches and the Hierarchy runs a forest where it is always evening, and under it, caverns that go down for days. The drow live below, purple-skinned and pale-haired, and come up into the dark wood at night. The author, a Moriquende elf, is very polite about them for three pages and then writes: "We do not speak of the quarrel. It is older than Corvanthe. Ask Sylvara, if you dare; she will change the subject, and the subject will stay changed."'
+      text: 'Between the Gravemarches and the Hierarchy runs a forest where it is always evening, and under it, caverns that go down for days. The drow live below, purple-skinned and pale-haired, and come up into the dark wood at night. The author, a Moriquende elf, is very polite about them for three pages and then writes: "We do not speak of the quarrel. It is older than Corvanthe. Ask Sylvara, if you dare; she will change the subject, and the subject will stay changed." In a footnote: their travellers sit with their backs to the window, and move when the sun does.'
     },
     {
       id: 'G15',
       lib: 'geo',
       title: "The Lumen Hierarchy: a Pilgrim's Psalter",
-      text: '"Blessed is the Weave, and blessed are they who touch it." In the Hierarchy, on the plain of the Holy River, magic is not a crime but a sacrament, and its priests are mages. The holy city of Lumen stands below Twinwater; the river ends at Seaward in a delta. The last page is a prayer added in a newer hand: "For the city of Corvanthe, which touched the Weave too deeply, and was taken up into it." Pilgrims, the librarian notes, have begun to walk to the Wound. Some of them arrive.'
+      text: '"Blessed is the Weave, and blessed are they who touch it." In the Hierarchy, on the plain of the Holy River, magic is not a crime but a sacrament, and its priests are mages. The holy city of Lumen stands below Twinwater; the river ends at Seaward in a delta. The last page is a prayer added in a newer hand: "For the city of Corvanthe, which touched the Weave too deeply, and was taken up into it." Pilgrims, the librarian notes, have begun to walk to the Wound. Some of them arrive. You will know one at any inn, he says, by what they say to the lamp. They say thank you.'
     },
     {
       id: 'G16',
       lib: 'geo',
       title: 'Regulations for Visiting Practitioners (the Concord)',
-      text: '"1. All workings within the Concord shall be licensed, metered and recorded. 2. No working shall be performed on a canal without a lock-keeper present. 3. Practitioners shall not interfere with the lightning lamps, the rune-mills, or the canal at Lockford, which runs uphill by design and is not to be corrected." The Concord is ruled by wizards who put magic to work: Brassgate, Millbrook, Sunquay, all orderly, all lit. The same book lists what quintessence fetches in Brassgate. Someone has circled the figure and written "!!!".'
+      text: '"1. All workings within the Concord shall be licensed, metered and recorded. 2. No working shall be performed on a canal without a lock-keeper present. 3. Practitioners shall not interfere with the lightning lamps, the rune-mills, or the canal at Lockford, which runs uphill by design and is not to be corrected." The Concord is ruled by wizards who put magic to work: Brassgate, Millbrook, Sunquay, all orderly, all lit. The same book lists what quintessence fetches in Brassgate. Someone has circled the figure and written "!!!". Their merchants ask a receipt for everything, and, which is how you can be sure of them, read it.'
     },
     {
       id: 'G17',
       lib: 'geo',
       title: 'Wyrmreach and the Ember Throne',
-      text: 'In the volcanic south-east, a dragon is king. His throne sits on a living mountain; his nobles are half-dragon lizardfolk, every one of them a mage; his subjects are human and mostly content, because dragons are excellent at keeping other people\'s armies out. The road north climbs by Scalegate to Ashpass. The author was granted an audience. The chapter describing it is one sentence long: "He was much larger than I had prepared for." The duelling rolls name one of those nobles, a long way from home. They do not say why.'
+      text: 'In the volcanic south-east, a dragon is king. His throne sits on a living mountain; his nobles are half-dragon lizardfolk, every one of them a mage; his subjects are human and mostly content, because dragons are excellent at keeping other people\'s armies out. The road north climbs by Scalegate to Ashpass. The author was granted an audience. The chapter describing it is one sentence long: "He was much larger than I had prepared for." The duelling rolls name one of those nobles, a long way from home. They do not say why. His subjects, she notes, never quite say no. "I wouldn\'t say that" is as far as they\'ll go. It seems he may be listening.'
     },
     {
       id: 'G18',
       lib: 'geo',
       title: 'The Channel and the Free Ports',
-      text: 'Between the Middle Sea and the Inner Sea runs a channel so narrow a strong man could throw a stone across it, and on either bank stand the twin cities of Narrowgate and Eastgate. Every ship bound for Lumen or Brassgate passes between them, and pays. Who they pay is the question. The author says a trade league. An older book on the same shelf says a pirate king. A sailor\'s note tucked in both says: "Same thing. Smaller hats."'
+      text: 'Between the Middle Sea and the Inner Sea runs a channel so narrow a strong man could throw a stone across it, and on either bank stand the twin cities of Narrowgate and Eastgate. Every ship bound for Lumen or Brassgate passes between them, and pays. Who they pay is the question. The author says a trade league. An older book on the same shelf says a pirate king. A sailor\'s note tucked in both says: "Same thing. Smaller hats." And under it: "If he stops a moment before he tells you his name, that\'s where he\'s from."'
     },
     {
       id: 'G19',
@@ -1736,9 +1736,9 @@
       lore.rest = [
         type === 'safehouse' ? "The Keeper's Hearth" : type === 'wayInn' ? 'Bed and Board' : 'The Fire',
         type === 'wayInn'
-          ? 'A good fire, a bed upstairs and a stall for a horse. Potions behind the bar for travellers, ten shillings, and no questions about where you got hurt.'
+          ? 'A good fire, a bed upstairs and a stall for a horse. Soup on the hob for anybody who comes in wet, and no questions about where you got hurt.'
           : type === 'wrenInn'
-            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Potions behind the bar, if you need one. Eight shillings."'
+            ? 'A good fire, a bed upstairs and a landlady who has seen every kind of traveller come in off the east road. "Boots off, sit down, and tell me nothing till you\'re warm."'
             : type === 'inn'
               ? 'A good fire and a bed upstairs. The landlady asks no questions.'
               : 'Old Marda keeps the Rest for any gleaner who keeps the peace inside it. "No blades drawn under my roof, and no spill sold either. Sit. Eat."'

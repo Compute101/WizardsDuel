@@ -368,14 +368,15 @@ severe, the Creed's banners), and the sea chart's coast. Prompts go in `docs/art
    in the manner of Final Fantasy VIII** (a planned structure, not built; to be designed with the later acts).
 5. **Signing up** gives `zeal` +1 at the start.
 6. **Discharge after Act I** (Chains or Spared): yes for now. The plan is that you're then free to roam the
-   orcish lands (the Tuskholds, after the campaign, `## Later` above).
+   orcish lands (the Tuskholds; open to everyone after Finals now, below).
 7. **Frederick** is met in Brassmouth as a selfish enforcer; if you're loyal he doesn't care. He uses the
    Dominion for his own lust for magical power, and it uses him because he gets results.
 8. **Malachar or Frederick in your party:** Dominion press gangs apologise and let you by (above).
 
-**Locked until the Front Lines are done:** the Tuskholds can't be reached by ship or airship (the Sky Office's
-Grukmoot flight stays greyed out) until the campaign is completed; the Dominion route through Brassmouth is the
-only way onto that part of the Mainland before then.
+**The Tuskholds are open after Finals** (the user, December 2026, changing the earlier rule that they stayed locked until
+the campaign was done): by the Red Wallow's boat or the airship to Grukmoot. Only the road across the front, from the
+Dominion, is shut until the campaign is completed. So you may have met the Tuskholders as friends before you're made to
+fight them, and a few lines should notice (`docs/tuskholds-design.md`, "Getting there").
 
 ## Music (as built, December 2026)
 

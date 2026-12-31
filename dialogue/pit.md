@@ -16,7 +16,7 @@ _each one's lines, said in turn when you talk to them (their names and titles ar
 ### xg_bookie
 
 **Yuxx'pukk** `lines`
-- A lean orc in a red headscarf taps a slate of chalked wagers. "Odds on everything, friend. Odds on you, too, if you'd like to know how poor they are."
+- A lean orc with a gold ring on each neat little horn taps a slate of chalked wagers. "Odds on everything, friend. Odds on you, too, if you'd like to know how poor they are."
 - "The house keeps a little. The house always keeps a little. Otherwise who would buy the chalk?"
 
 ### xg_healer
@@ -27,7 +27,7 @@ _each one's lines, said in turn when you talk to them (their names and titles ar
 ### xg_champion
 
 **The Red Tusk** `lines`
-- The biggest orc you have ever seen rests a notched cleaver-axe on his shoulder and grins round a red-capped tusk. "Not yet, little mage. Climb the ladder first. I only fight the ones worth remembering."
+- The biggest orc you have ever seen leans both hands on a notched greataxe and grins round a red-capped tusk. "Not yet, little mage. Climb the ladder first. I only fight the ones worth remembering."
 - "Every plate on me came off a champion. Dwarf, knight, a troll once. Mind you, the troll's still sore about it."
 
 **The Red Tusk** `friend`
@@ -52,7 +52,7 @@ The Red Tusk claps a hand on your shoulder that nearly drives you into the mud. 
 ### xg_bloodcaller
 
 **A blood-caller** `lines`
-- An old shaman in a boar skull beats a slow rhythm on a spiral drum. "The old ways, wizard. Blood remembers what the Urth have forgotten."
+- An old shaman with bones hung from his curling horns beats a slow rhythm on a spiral drum. "The old ways, wizard. Blood remembers what the Urth have forgotten."
 
 ## talk
 
@@ -60,7 +60,7 @@ The Red Tusk claps a hand on your shoulder that nearly drives you into the mud. 
 She presses moss and red ochre to every wound in your party, hums something old, and they close. "Go on. Bleed somewhere new."
 
 **The Red Tusk** `joins`
-He shoulders the great cleaver and bellows something at the stands. Half the Wallow bellows back. "Tugg'rurr! The little mage is taking me for a walk!" The Pit-Mother bangs her staff once, which may be a blessing.
+He shoulders the greataxe and bellows something at the stands. Half the Wallow bellows back. "Tugg'rurr! The little mage is taking me for a walk!" The Pit-Mother bangs her staff once, which may be a blessing.
 
 "Lead, then. When you find me someone worth a plate, point."
 
