@@ -122,6 +122,53 @@
       wounded: dlg.list('LINES.red_tusk.wounded'),
       any: dlg.list('LINES.red_tusk.any')
     },
+    // Albra's named fighters (js/explore_fighters.js)
+    kazt: {
+      wounded: dlg.list('LINES.kazt.wounded'),
+      any: dlg.list('LINES.kazt.any'),
+      wrenford: dlg.list('LINES.kazt.wrenford'),
+      hollowmere: dlg.list('LINES.kazt.hollowmere'),
+      road: dlg.list('LINES.kazt.road'),
+      ruins: dlg.list('LINES.kazt.ruins'),
+      elfhome: dlg.list('LINES.kazt.elfhome'),
+      gilden: dlg.list('LINES.kazt.gilden'),
+      anvilmoot: dlg.list('LINES.kazt.anvilmoot'),
+      tavern: dlg.list('LINES.kazt.tavern')
+    },
+    ponn: {
+      wounded: dlg.list('LINES.ponn.wounded'),
+      any: dlg.list('LINES.ponn.any'),
+      wrenford: dlg.list('LINES.ponn.wrenford'),
+      hollowmere: dlg.list('LINES.ponn.hollowmere'),
+      road: dlg.list('LINES.ponn.road'),
+      ruins: dlg.list('LINES.ponn.ruins'),
+      elfhome: dlg.list('LINES.ponn.elfhome'),
+      gilden: dlg.list('LINES.ponn.gilden'),
+      anvilmoot: dlg.list('LINES.ponn.anvilmoot'),
+      tavern: dlg.list('LINES.ponn.tavern'),
+      march: dlg.list('LINES.ponn.march')
+    },
+    iestyn: {
+      wounded: dlg.list('LINES.iestyn.wounded'),
+      any: dlg.list('LINES.iestyn.any'),
+      wrenford: dlg.list('LINES.iestyn.wrenford'),
+      hollowmere: dlg.list('LINES.iestyn.hollowmere'),
+      road: dlg.list('LINES.iestyn.road'),
+      ruins: dlg.list('LINES.iestyn.ruins'),
+      elfhome: dlg.list('LINES.iestyn.elfhome'),
+      gilden: dlg.list('LINES.iestyn.gilden'),
+      anvilmoot: dlg.list('LINES.iestyn.anvilmoot'),
+      tavern: dlg.list('LINES.iestyn.tavern')
+    },
+    my_badger: {
+      wounded: dlg.list('LINES.my_badger.wounded'),
+      any: dlg.list('LINES.my_badger.any'),
+      wrenford: dlg.list('LINES.my_badger.wrenford'),
+      ruins: dlg.list('LINES.my_badger.ruins'),
+      elfhome: dlg.list('LINES.my_badger.elfhome'),
+      anvilmoot: dlg.list('LINES.my_badger.anvilmoot'),
+      tavern: dlg.list('LINES.my_badger.tavern')
+    },
     fl_warden: {
       wounded: dlg.list('LINES.fl_warden.wounded'),
       any: dlg.list('LINES.fl_warden.any'),
@@ -163,6 +210,21 @@
   // that can come after they join: Sylvara joins at the forest's song ending and Durin at a Hold of Renown,
   // both after Finals, so neither speaks of graduating or of Ashgrove; Wil / Nell join at Ashgrove.
   const DEEDS = {
+    kazt: {
+      crew: dlg('DEEDS.kazt.crew'),
+      graduate: dlg('DEEDS.kazt.graduate'),
+      joined_ponn: dlg('DEEDS.kazt.joined_ponn')
+    },
+    ponn: {
+      crew: dlg('DEEDS.ponn.crew'),
+      graduate: dlg('DEEDS.ponn.graduate'),
+      joined_kazt: dlg('DEEDS.ponn.joined_kazt')
+    },
+    iestyn: {
+      crew: dlg('DEEDS.iestyn.crew'),
+      graduate: dlg('DEEDS.iestyn.graduate'),
+      forest_song: dlg('DEEDS.iestyn.forest_song')
+    },
     sylvara: {
       crew: dlg('DEEDS.sylvara.crew'),
       forest_song: dlg('DEEDS.sylvara.forest_song'),
@@ -251,6 +313,10 @@
     fl_hedgewitch: dlg.list('WAITING.fl_hedgewitch'),
     fl_corra: dlg.list('WAITING.fl_corra'),
     red_tusk: dlg.list('WAITING.red_tusk'),
+    kazt: dlg.list('WAITING.kazt'),
+    ponn: dlg.list('WAITING.ponn'),
+    iestyn: dlg.list('WAITING.iestyn'),
+    my_badger: dlg.list('WAITING.my_badger'),
     fl_sergeant: dlg.list('WAITING.fl_sergeant')
   };
   function talk(al, ctx) {

@@ -41,6 +41,10 @@ CUTS = {  # source -> output still
     'mine_ember.png': 'mine/mine_ember.png',
     'mine_heart.png': 'mine/mine_heart.png',
     'mine_warrior.png': 'mine/mine_warrior.png',
+    # Albra's companion fighters (docs/art-prompts.md 1i3), once their pictures come; set their FACES then
+    'kazt.png': 'fighters/kazt.png',
+    'ponn.png': 'fighters/ponn.png',
+    'iestyn.png': 'fighters/iestyn.png',
 }
 DARK = 22  # max channel at or below this is black (background or outline)
 DARK_FOR = {'knight.png': 4}  # the knight's cloak shadow is near-black (10-15) on a pure black background

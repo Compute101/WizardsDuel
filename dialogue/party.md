@@ -354,6 +354,142 @@ _the companions' lines_
 **Your sergeant** `march`
 - Same mud, different year. I’m starting to know it by its first name.
 
+### kazt
+
+**Kazt** `wounded`
+- I’m fine. It’s a scratch. It’s several scratches. Who’s counting everybody while I’m sat here? You? Do it out loud.
+
+**Kazt** `any`
+- Don’t walk so close to the edge. What edge? *Any* edge.
+- Nineteen years, {name}, and I’ve never lost a wagon. I’ve lost my hair. I put the two together.
+- You haven’t eaten. Don’t tell me you have, I was watching.
+- I’m not fussing. This is what counting sounds like.
+
+**Kazt** `wrenford`
+- All these young ones running about with fire in their hands. Who signed for that?
+- Lovely town. Low bridges, deep river, no railings. Lovely.
+
+**Kazt** `hollowmere`
+- I’ve brought wagons through here in the dark, in the rain, in a flood. The pies were worth it every time. Don’t tell Bessie I said so.
+
+**Kazt** `road`
+- This is a good bit of road. That’s when I worry.
+- See that bend? Lost a wheel there in my fourth year. The *wheel*. Not the wagon.
+
+**Kazt** `ruins`
+- Every one of these houses had somebody who should have been counted out of it. Stay near me.
+
+**Kazt** `elfhome`
+- They live up *trees*. With children! Is there so much as a rope?
+
+**Kazt** `gilden`
+- Hands on your purse. Other hand on Thessaly, if she’s about. Other hand on the wagon.
+
+**Kazt** `anvilmoot`
+- Home, near enough. My mother’s up there. She’ll say I’m thin. Look at me. *Thin.*
+
+**Kazt** `tavern`
+- I’ll sit where I can see the door. And the other door. And you.
+
+### ponn
+
+**Ponn** `wounded`
+- I was hit. It was meant for you. I would like you to remember that at about dawn.
+
+**Ponn** `any`
+- I had never tried walking behind a wizard. You can see everything from here. It is mostly your hat.
+- My mother grows turnips on the March. She is very proud of me. She has told everyone I am a turnip merchant.
+- I have tried eleven gods. The river one was nicest, but it was damp.
+- If somebody offers me money to stop guarding you, I will tell you the price. It is polite.
+
+**Ponn** `wrenford`
+- They teach magic in a building? At home an old woman does it, with a drum, and you must bring your own stool.
+
+**Ponn** `hollowmere`
+- I ate a pie here. I do not know what was in it. I ate another one to find out.
+
+**Ponn** `road`
+- In Gilden they charge you to stand still. On a road, they charge you to move. I like roads: it is more honest.
+
+**Ponn** `ruins`
+- A whole city, and nobody was standing in front of it.
+
+**Ponn** `elfhome`
+- An elf gave me a leaf and said it was lunch. I have decided to respect it.
+
+**Ponn** `gilden`
+- Everyone here is for sale and nobody will say so. I say so. They look at me as if I had taken my trousers off.
+
+**Ponn** `anvilmoot`
+- I asked a dwarf if I could hold his baby. He said it was his grandfather. We are friends now.
+
+**Ponn** `tavern`
+- What is the worst thing you serve? Good. One of those.
+
+**Ponn** `march`
+- That is the smell of home: pigs and rain. If you hit anybody here, I will need to ask who his mother is first.
+
+### iestyn
+
+**Iestyn** `wounded`
+- I have been struck. It was my own fault for standing where you said it was safe. I have recorded that.
+
+**Iestyn** `any`
+- That was the fourteenth disturbance. I count from when we set out.
+- My uncle asks in every letter whether I am enjoying myself. I tell him I am standing up.
+- You drew no attention to yourself for almost an hour. I thought you had fallen ill.
+- I am told I should smile more. I have looked into it.
+
+**Iestyn** `wrenford`
+- A town full of people learning to do what you do. I would like to sit down.
+
+**Iestyn** `hollowmere`
+- Someone has sold me a charm against bad luck. I have hung it on you.
+
+**Iestyn** `road`
+- There is a man in the hedge. He has been there since the milestone. He is a farmer. I thought you should have good news for once.
+
+**Iestyn** `ruins`
+- In the wood, when a thing is dead, it lies down. I do not care for this city.
+
+**Iestyn** `elfhome`
+- My uncle has seen us. He is waving. He is waving us *on*.
+
+**Iestyn** `gilden`
+- They are cutting the Wildwood into planks and calling it timber. I am going to look at the sea until I am calmer.
+
+**Iestyn** `anvilmoot`
+- The dwarves have offered me a lower chair. I believe it was kindly meant.
+
+**Iestyn** `tavern`
+- I will have water. I will also have the bill, since nobody else reads it.
+
+### my_badger
+
+**Your badger** `wounded`
+- {me} is lying on its side, breathing hard, and wants you to know that it is being very brave. It would be braver with a worm.
+
+**Your badger** `any`
+- {me} leans on your leg until you move. It wasn’t going anywhere. It just wanted to win.
+- {me} has found something dead and would like to share it.
+- {me} sniffs your sleeve, finds yesterday’s magic on it, and sneezes.
+- {me} digs a hole, looks into it, looks at you, and fills it in again.
+
+**Your badger** `wrenford`
+- {me} has eaten a don’s hat. The don was not wearing it at the time, which he says is hardly the point.
+
+**Your badger** `ruins`
+- {me} walks pressed against you, hackles up, and growls at doors.
+
+**Your badger** `elfhome`
+- {me} is lying on its back under the Heart Tree while three elves rub its stomach. It has forgotten you entirely.
+
+**Your badger** `anvilmoot`
+- {me} stops at the paddock rail and shows the others its harness. All of it. Slowly.
+
+**Your badger** `tavern`
+- {me} is under the table. So is somebody’s dinner.
+
 ## DEEDS
 
 _what each companion says about the last big thing you did (deeds noted by js/explore.js). Only deeds that can come after they join._
@@ -531,6 +667,39 @@ Sold to one house. Well. It’s Gilden. I suppose that’s how they do it here.
 **Wil / Nell** `clemency`
 She said Minnow. Out loud. I keep hearing it. Thank you for sitting with me, {name}. I didn’t want to do that bit on my own.
 
+### kazt
+
+**Kazt** `crew`
+Five of them, and all of ours still standing. I counted twice. The second time was for pleasure.
+
+**Kazt** `graduate`
+So they’ve given you a paper that says you can do it. Did they give you a helmet?
+
+**Kazt** `joined_ponn`
+You’ve *paid* somebody to stand in front of you? I’ve been doing it for nothing!
+
+### ponn
+
+**Ponn** `crew`
+We won, and I was hit only a little. This is the best job I have had since the cheese.
+
+**Ponn** `graduate`
+They say you are a full wizard now. I looked. It does not show.
+
+**Ponn** `joined_kazt`
+I like the small one. He asked if I was warm enough. Nobody has ever asked me that. I told him three pennies.
+
+### iestyn
+
+**Iestyn** `crew`
+A crew of armed men, scattered. I have put it down as a Tuesday.
+
+**Iestyn** `graduate`
+Your University has examined you and let you go. I would have liked to see their notes.
+
+**Iestyn** `forest_song`
+The Wood is in song. I should say that you were there for that as well. I have started a second page.
+
 ## HIRELINGS
 
 _hirelings: a few lines of their own_
@@ -597,6 +766,18 @@ _a line for this ally. ctx: {map, name, deeds (newest last), isCompanion}. Marks
 
 **Your sergeant** `fl_sergeant`
 - Captain! The new lot can’t march in a straight line. Please take me away from them.
+
+**Kazt** `kazt`
+- You’re late. I’m not saying I counted the days. It was nine.
+
+**Ponn** `ponn`
+- Hello! I have been trying sitting still. I do not like it as much as the onion.
+
+**Iestyn** `iestyn`
+- It has been very quiet since you left. I found I was listening for you. I did not record that.
+
+**Your badger** `my_badger`
+- {me} hits you at the knees, at speed, and lies on you until it is sure.
 
 ## GUARD_LINES
 

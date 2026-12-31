@@ -538,6 +538,8 @@
           api.toast(dlg('masterTalk.you-sleep-in-the-loft'));
         }
       },
+      // one you reared to Steady can be yours for good (js/explore_fighters.js)
+      ...(window.ExploreFighters ? ExploreFighters.badgerChoices(api, S, T0, () => masterTalk(n, api)) : []),
       { label: dlg('masterTalk.bye') }
     ]);
   }

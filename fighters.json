@@ -4,6 +4,7 @@
     "title": "Man-at-Arms",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
     "sprite": "sprites/soldier.png",
     "col": "#b8c0cc",
     "hp": 30,
@@ -11,6 +12,11 @@
       "atk": 5,
       "edge": "blade"
     },
+    "weapon": {
+      "name": "Longsword",
+      "icon": "sword"
+    },
+    "shield": "Heater shield",
     "armour": {
       "kind": "mail",
       "quality": "common"
@@ -37,6 +43,7 @@
     "title": "Bowman",
     "fighter": true,
     "trait": "ranged",
+    "techs": ["twin", "pin"],
     "sprite": "sprites/archer.png",
     "col": "#7fae5a",
     "hp": 20,
@@ -44,6 +51,10 @@
       "atk": 4,
       "pierce": 2,
       "edge": "arrow"
+    },
+    "weapon": {
+      "name": "Yew longbow",
+      "icon": "bow"
     },
     "armour": {
       "kind": "leather",
@@ -71,6 +82,7 @@
     "title": "Halberdier",
     "fighter": true,
     "trait": "reach",
+    "techs": ["rank", "brace"],
     "explore": true,
     "sprite": "sprites/halberdier.png",
     "col": "#c8b890",
@@ -78,6 +90,10 @@
     "phys": {
       "atk": 6,
       "edge": "blade"
+    },
+    "weapon": {
+      "name": "Halberd",
+      "icon": "halberd"
     },
     "armour": {
       "kind": "mail",
@@ -97,6 +113,8 @@
     "title": "Knight of the Order",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
+    "techFrom": 1,
     "sprite": "sprites/knight.png",
     "col": "#d8c890",
     "hp": 44,
@@ -104,6 +122,11 @@
       "atk": 6,
       "edge": "blade"
     },
+    "weapon": {
+      "name": "Knight’s longsword",
+      "icon": "sword"
+    },
+    "shield": "Kite shield",
     "armour": {
       "kind": "plate",
       "quality": "fine"
@@ -714,7 +737,8 @@
       "Little wizard. Big axe."
     ],
     "desc": "A nomad driven west by the Unweaving, with an axe for the trees and for you. Brute: his Grapple lands in full, guard or no guard.",
-    "arena": "forest"
+    "arena": "forest",
+    "techs": ["charge", "taunt"]
   },
   "orc_bigun": {
     "axe": true,
@@ -722,6 +746,7 @@
     "title": "Chief of the Band",
     "fighter": true,
     "trait": "brute",
+    "techs": ["cleave", "taunt"],
     "explore": true,
     "sprite": "sprites/forest/orc_bigun.png",
     "spriteHeight": 1.05,
@@ -750,6 +775,8 @@
     "title": "Leader of the Warhost",
     "fighter": true,
     "trait": "brute",
+    "techs": ["cleave", "taunt"],
+    "techFrom": 1,
     "explore": true,
     "sprite": "sprites/forest/orc_warboss.png",
     "spriteHeight": 1.2,
@@ -778,6 +805,8 @@
     "fighter": true,
     "mageSight": 0.25,
     "trait": "ranged",
+    "techs": ["twin", "pin"],
+    "techFrom": 1,
     "explore": true,
     "sprite": "sprites/forest/elf_talon.png",
     "spriteHeight": 1.0,
@@ -787,6 +816,10 @@
       "atk": 5,
       "pierce": 2,
       "edge": "arrow"
+    },
+    "weapon": {
+      "name": "Elven longbow",
+      "icon": "bow"
     },
     "armour": {
       "kind": "leather",
@@ -906,6 +939,7 @@
     "title": "Hammer of the Delve",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
     "explore": true,
     "sprite": "sprites/mine/mine_warrior.png",
     "face": "portraits/small/mine_warrior.jpg",
@@ -917,6 +951,11 @@
       "pierce": 3,
       "unwieldy": 0.33
     },
+    "weapon": {
+      "name": "War-hammer",
+      "icon": "hammer"
+    },
+    "shield": "Round shield",
     "armour": {
       "kind": "mail",
       "quality": "fine"
@@ -981,13 +1020,15 @@
       "Leave the pigs be!"
     ],
     "desc": "A smallholder called out with the muster: a pig-farmer with a boar-spear from over the hearth, a smock under a quilted jerkin, a red family rag round one arm. Long Reach: he keeps you off at the end of the spear, so a Grapple at him fails.",
-    "face": "portraits/small/tusk_militia.jpg"
+    "face": "portraits/small/tusk_militia.jpg",
+    "techs": ["rank", "brace"]
   },
   "tusk_guard": {
     "name": "HOLD-WARDEN",
     "title": "Sworn Warden of Hollin Hold",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_guard.png",
@@ -998,6 +1039,11 @@
       "atk": 6,
       "edge": "blade"
     },
+    "weapon": {
+      "name": "Boar-spear",
+      "icon": "spear"
+    },
+    "shield": "Spiral-painted tower shield",
     "armour": {
       "kind": "halfplate",
       "quality": "fine"
@@ -1016,6 +1062,7 @@
     "title": "Soldier of the Tuskholds",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_warrior.png",
@@ -1065,13 +1112,15 @@
       "For the holdings."
     ],
     "desc": "A spearman in steel scale with a ceremonial wolf-fur cape and bone beads, and a long steel-headed boar-spear. Long Reach: he holds you off at the end of it, so a Grapple at him fails.",
-    "face": "portraits/small/tusk_spear.jpg"
+    "face": "portraits/small/tusk_spear.jpg",
+    "techs": ["rank", "brace"]
   },
   "tusk_hunter": {
     "name": "TUSKHOLD HUNTER",
     "title": "Hunter of the Hollin Scrub",
     "fighter": true,
     "trait": "ranged",
+    "techs": ["twin", "pin"],
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_hunter.png",
@@ -1117,7 +1166,9 @@
       "*squeals*"
     ],
     "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not.",
-    "face": "portraits/small/tusk_boar.jpg"
+    "face": "portraits/small/tusk_boar.jpg",
+    "pool": false,
+    "techs": ["charge"]
   },
   "hm_warden": {
     "name": "STILLMARK WARDEN",
@@ -1150,13 +1201,15 @@
       "The Hale keeps no wizards. Only prisoners.",
       "Hush now."
     ],
-    "desc": "A warden of Stillmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt."
+    "desc": "A warden of Stillmark in grey surcoat and steel cap, with a silence staff: an iron-shod quarterstaff of black wood bound in warded silver, made by wizards in the gaols. Long Reach: the staff holds you off, so a Grapple can't reach him. A blow from it that lands Silences a wizard (their spells fail 35% of the time until the next round's end). Carries a healing potion, and drinks it when he's hurt.",
+    "techs": ["breaker", "harry"]
   },
   "hm_crossbow": {
     "name": "STILLMARK CROSSBOWMAN",
     "title": "Bolt-Warden of the Hale",
     "fighter": true,
     "trait": "ranged",
+    "techs": ["aim", "suppress"],
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/hm_crossbow.png",
@@ -1190,6 +1243,8 @@
     "fighter": true,
     "mageSight": 0.3,
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
+    "techFrom": 1,
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/hm_captain.png",
@@ -1228,6 +1283,7 @@
     "name": "DEEP WARDEN",
     "title": "Warden of the Deepholds",
     "trait": "shieldwall",
+    "techs": ["bash", "protect"],
     "sprite": "sprites/frontline/deep_warden.png",
     "face": "portraits/small/deep_warden.jpg",
     "spriteHeight": 0.72,
@@ -1238,6 +1294,11 @@
       "pierce": 3,
       "unwieldy": 0.33
     },
+    "weapon": {
+      "name": "War-hammer",
+      "icon": "hammer"
+    },
+    "shield": "Great shield",
     "armour": {
       "kind": "mail",
       "quality": "master"
@@ -1260,6 +1321,8 @@
     "name": "THANE-WARDEN",
     "title": "Noble of the Deepholds",
     "trait": "shieldwall",
+    "techs": ["crush", "stagger"],
+    "techFrom": 1,
     "sprite": "sprites/frontline/deep_thane.png",
     "face": "portraits/small/deep_thane.jpg",
     "spriteHeight": 0.72,
@@ -1292,6 +1355,7 @@
     "name": "DEEP BOLTER",
     "title": "Crossbow of the Deepholds",
     "trait": "ranged",
+    "techs": ["aim", "suppress"],
     "sprite": "sprites/frontline/deep_bolter.png",
     "face": "portraits/small/deep_bolter.jpg",
     "spriteHeight": 0.64,
@@ -1324,6 +1388,7 @@
     "name": "DEEP DELVER",
     "title": "Delver of the Deepholds",
     "trait": "reach",
+    "techs": ["crush", "stagger"],
     "sprite": "sprites/frontline/deep_delver.png",
     "face": "portraits/small/deep_delver.jpg",
     "spriteHeight": 0.72,
@@ -1378,7 +1443,9 @@
       "This failure has a name, Captain. Yours.",
       "I will write your report myself."
     ],
-    "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions."
+    "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions.",
+    "pool": false,
+    "techs": ["breaker", "harry"]
   },
   "badger_cub": {
     "name": "KING BADGER CUB",
@@ -1459,6 +1526,10 @@
     "phys": {
       "atk": 5
     },
+    "weapon": {
+      "name": "Teeth and claws",
+      "icon": "claws"
+    },
     "spells": [],
     "taunts": [
       "*huffs*",
@@ -1466,6 +1537,144 @@
       "*growls low*"
     ],
     "desc": "A Smoke from Anvilmoot's stable, lent by the riders: quick, loyal and hard to shift. Its grapple goes through a guard."
+  },
+  "kazt": {
+    "name": "KAZT ZGIATH",
+    "title": "Wagon Guard of the Ore Road",
+    "fighter": true,
+    "trait": "shieldwall",
+    "pool": false,
+    "techs": ["bash", "taunt"],
+    "perk": "line",
+    "explore": true,
+    "comp": true,
+    "axe": true,
+    "sprite": "sprites/mine/mine_warrior.png",
+    "face": "portraits/small/mine_warrior.jpg",
+    "spriteHeight": 0.72,
+    "col": "#c08a40",
+    "hp": 40,
+    "phys": {
+      "atk": 6
+    },
+    "weapon": {
+      "name": "Bearded axe",
+      "icon": "axe"
+    },
+    "shield": "Round shield",
+    "armour": {
+      "kind": "halfplate",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Get behind me!",
+      "That's far enough.",
+      "Four. Five. Good, five."
+    ],
+    "desc": "Axe, shield and half plate, and he has never lost a wagon. Hold the Line: he Guards, and blows at friends beside him land softer."
+  },
+  "ponn": {
+    "name": "PONN",
+    "title": "Bodyguard, by the Day",
+    "fighter": true,
+    "trait": "brute",
+    "pool": false,
+    "techs": ["cleave", "taunt"],
+    "traitAt": 2,
+    "perk": "bodyguard",
+    "explore": true,
+    "comp": true,
+    "axe": true,
+    "sprite": "sprites/forest/orc.png",
+    "face": "portraits/small/orc.jpg",
+    "spriteHeight": 1.08,
+    "col": "#8aa64e",
+    "hp": 46,
+    "phys": {
+      "atk": 7
+    },
+    "weapon": {
+      "name": "Two-handed axe",
+      "icon": "axe"
+    },
+    "armour": {
+      "kind": "brigandine",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "You are in front of my wages.",
+      "I have not tried this one before!"
+    ],
+    "desc": "A big axe and a clear conscience. Bodyguard: beside you, she takes the first blow aimed at you each round, and every one of them once she's a Champion.",
+    "tauntReach": 5
+  },
+  "iestyn": {
+    "name": "IESTYN HEBOG",
+    "title": "Talon of the Moriquende",
+    "fighter": true,
+    "trait": "ranged",
+    "pool": false,
+    "techs": ["twin", "pin"],
+    "perk": "overwatch",
+    "mageSight": 0.25,
+    "explore": true,
+    "comp": true,
+    "sprite": "sprites/forest/elf_talon.png",
+    "face": "portraits/small/elf_talon.jpg",
+    "spriteHeight": 1.0,
+    "col": "#4f9e6a",
+    "hp": 26,
+    "phys": {
+      "atk": 5,
+      "pierce": 2
+    },
+    "weapon": {
+      "name": "Talon’s longbow",
+      "icon": "bow"
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "master"
+    },
+    "spells": [],
+    "taunts": [
+      "Noted.",
+      "You were warned. By the arrow.",
+      "Twelve."
+    ],
+    "desc": "A Talon's longbow. Overwatch: he stands still and takes aim, but a foe who comes near a friend gets the arrow instead, and stops there. His arrows slip past a Guard, and he can't be Grappled."
+  },
+  "my_badger": {
+    "name": "YOUR BADGER",
+    "title": "A King Badger you raised",
+    "fighter": true,
+    "trait": "brute",
+    "traitAt": 1,
+    "perk": "badger",
+    "explore": true,
+    "comp": true,
+    "sprite": "sprites/badgers/soot.png",
+    "face": "portraits/small/hold_badger.jpg",
+    "spriteHeight": 0.58,
+    "col": "#a89070",
+    "hp": 44,
+    "phys": {
+      "atk": 6
+    },
+    "weapon": {
+      "name": "Teeth and claws",
+      "icon": "claws"
+    },
+    "spells": [],
+    "taunts": [
+      "*huffs*",
+      "*rakes the ground*",
+      "*sneezes*"
+    ],
+    "desc": "A King Badger you raised from a cub. Its favourite element cast nearby stirs it to hit harder; the opposite puts it off."
   },
   "xg_brawler": {
     "fighter": true,
@@ -1489,7 +1698,8 @@
     ],
     "desc": "A Xangar pit-brawler, all scars and red war-paint, with iron-studded wraps on his fists. Brute: his Grapple lands in full, guard or no guard.",
     "spells": [],
-    "face": "portraits/small/xg_brawler.jpg"
+    "face": "portraits/small/xg_brawler.jpg",
+    "techs": ["takedown", "taunt"]
   },
   "xg_berserker": {
     "fighter": true,
@@ -1499,6 +1709,7 @@
     "name": "XANGAR BERSERKER",
     "title": "Blood-Berserker of the Xangar",
     "trait": "brute",
+    "techs": ["cleave", "taunt"],
     "sprite": "sprites/arena/xg_berserker.png",
     "spriteHeight": 1.05,
     "col": "#b8322a",
@@ -1528,6 +1739,7 @@
     "name": "XANGAR PIT-WARRIOR",
     "title": "Net and Trident",
     "trait": "reach",
+    "techs": ["rank", "brace"],
     "sprite": "sprites/arena/xg_gladiator.png",
     "spriteHeight": 1.05,
     "col": "#8a3a2a",
@@ -1556,6 +1768,8 @@
     "name": "HAXX'RIKK'XARR",
     "title": "The Red Tusk, Champion of the Pit",
     "trait": "brute",
+    "pool": false,
+    "techs": ["cleave", "taunt"],
     "sprite": "sprites/arena/xg_champion.png",
     "spriteHeight": 1.2,
     "col": "#c0302a",
@@ -1563,6 +1777,10 @@
     "phys": {
       "atk": 8,
       "edge": "blade"
+    },
+    "weapon": {
+      "name": "Notched cleaver-axe",
+      "icon": "axe"
     },
     "armour": {
       "kind": "halfplate",
@@ -1575,7 +1793,8 @@
     ],
     "desc": "Champion of the Xangar pit, in trophy armour from every champion he has beaten, a notched great cleaver-axe on his shoulder. Brute: his Grapple lands in full, guard or no guard.",
     "spells": [],
-    "face": "portraits/small/xg_champion.jpg"
+    "face": "portraits/small/xg_champion.jpg",
+    "tauntBlow": true
   },
   "thornling": {
     "name": "THORNLING",

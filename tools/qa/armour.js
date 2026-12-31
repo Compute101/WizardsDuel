@@ -64,7 +64,9 @@ const shot = (page, n) => page.screenshot({ path: path.join(OUT, 'shots', 'armou
     if (t) t.click();
   });
   await page.waitForTimeout(500);
-  checks.satchelSays = await page.evaluate(() => /Mail broken/.test(document.body.innerText));
+  checks.satchelSays = await page.evaluate(() =>
+    /Broken Mail[^]*till a smith mends it/.test(document.body.innerText)
+  );
   await shot(page, 'satchel');
   await page.keyboard.press('Escape');
   checks.startsBroken = await page.evaluate(() => {
@@ -140,16 +142,16 @@ const shot = (page, n) => page.screenshot({ path: path.join(OUT, 'shots', 'armou
   });
   await page.waitForSelector('#fl-tab');
   await page.evaluate(() => document.getElementById('fl-tab').click());
-  await page.waitForSelector('.fl-mend');
+  await page.waitForSelector('[data-f="mend"]');
   await shot(page, 'camp');
-  await page.click('.fl-mend');
+  await page.click('[data-f="mend"]');
   await page.waitForTimeout(300);
   checks.campMendsOne = await page.evaluate(() => {
     const q = Explore._api().quest('front');
     return (
       !q.squad[0].armourBroken &&
       q.squad[1].armourBroken &&
-      !document.querySelector('.fl-mend') &&
+      !document.querySelector('[data-f="mend"]') &&
       q.mends === 0
     );
   });

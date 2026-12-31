@@ -474,6 +474,7 @@
     allies.concat(waiting).forEach(a => {
       a.dressedAt = null;
       a.guardDressed = null;
+      delete a.spent; // rested: Endurance and Grit are there to call on again
     });
   }
   // back at full HP: nothing left that a mark could hold back
@@ -635,6 +636,16 @@
         if (key === wizKeys[wizIdx]) toast('The ' + m.name.toLowerCase() + ' has done its work.');
       }
     });
+    // Stamina: their wounds mend by themselves
+    allies.concat(waiting).forEach(a => {
+      if (a.hp == null || a.wounded || !basicsAtNow(a).includes('stamina')) return;
+      const mx = allyMax(a);
+      a.stam = (a.stam || 0) + (mx * basicInfo('stamina').perHour * min) / 60;
+      const n = Math.floor(a.stam);
+      a.stam -= n;
+      a.hp = Math.min(mx, a.hp + n);
+      if (a.hp >= mx) a.hp = null;
+    });
     allies.concat(waiting).forEach(a => {
       if (!a.mend) return;
       const n = mendStep(a.mend, min);
@@ -714,7 +725,9 @@
     anvilmoot: { name: 'Anvilmoot', map: 'anvilmoot', spot: ['gate', 3, 3] }, // Gate Square (Stonedeep has no map yet)
     camp: { name: 'the Dominion camp on the Tusk March', map: 'tusk_mire', spot: ['camp', 2, 0] }, // the Front Lines (step 5)
     gilden: { name: 'Vellacourt House in Gilden', map: 'gilden', tile: [28, 13] }, // Thessaly's chained gate on the Hill
-    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] } // the Xangar pit (the Red Tusk)
+    pit: { name: 'the Red Wallow', map: 'xangar_pit', spot: ['sand', 2, -2] }, // the Xangar pit (the Red Tusk)
+    chepstead: { name: 'the Wheatsheaf at Chepstead', room: 'wayInn', map: 'inn_chepstead' }, // Kazt
+    quay: { name: 'the Long Quay in Gilden', map: 'gilden', spot: ['quay', -4, 0] } // Ponn's bollard
   };
   // their own home first: where they go when sent home from anywhere else
   const COMPANIONS = {
@@ -724,8 +737,14 @@
     thessaly: { homes: ['gilden', 'wrenford'] }, // joins at her gate once a great house trusts you (js/explore_gilden.js)
     // the Xangar pit's champion (js/explore_pit.js): beat his warband on the respect ladder, then ask him; a fighter
     // (`base` xg_champion) who grows by wins like the Mainland's companions
-    red_tusk: { homes: ['pit'] }
+    red_tusk: { homes: ['pit'] },
+    // Albra's named fighters (js/explore_fighters.js, docs/companion-fighters-design.md)
+    kazt: { homes: ['chepstead', 'wrenford'] },
+    ponn: { homes: ['quay', 'wrenford'] },
+    iestyn: { homes: ['elfhome', 'wrenford'] },
+    my_badger: { homes: ['anvilmoot'] }
   };
+  const Fighters = window.ExploreFighters || null;
   // the Front Lines' companions (step 5, js/front_lines.js): Mainland folk who stay on the Mainland, so the camp
   // is their only home
   if (window.FrontLines && FrontLines.COMPANIONS)
@@ -825,34 +844,30 @@
     };
   }
   const homesOf = a => (COMPANIONS[a.key] || { homes: ['wrenford'] }).homes;
-  // the home you're standing in, if any
-  function homeHere() {
-    if (!MAP) return null;
-    for (const h in HOMES) {
+  // the homes where you're standing (Gilden has two: Vellacourt House and the quay)
+  function homesHere() {
+    if (!MAP) return [];
+    return Object.keys(HOMES).filter(h => {
       const H = HOMES[h];
-      if (
-        H.room
-          ? MAP.interior && MAP.type === H.room && (MAP.id || '').startsWith('room:' + H.map + '#')
-          : MAP.id === H.map
-      )
-        return h;
-    }
-    return null;
+      return H.room
+        ? MAP.interior && MAP.type === H.room && (MAP.id || '').startsWith('room:' + H.map + '#')
+        : MAP.id === H.map;
+    });
   }
   // where a companion leaving your party goes: here if this is one of their homes, else their own home
   function homeFor(a) {
-    const h = homeHere();
-    return h && homesOf(a).includes(h) ? h : homesOf(a)[0];
+    return homesHere().find(h => homesOf(a).includes(h)) || homesOf(a)[0];
   }
   const waitAt = a => a.at || homesOf(a)[0]; // saves from before step 3 have no `at`
   const homeName = a => HOMES[waitAt(a)].name;
-  // who can fight: one struck down who hasn't left for home yet sits it out
-  const fitAllies = () => allies.filter(a => !a.wounded);
+  // who can fight: one struck down who hasn't left for home yet sits it out, and so does Ponn while her wage is
+  // owing
+  const fitAllies = () => allies.filter(a => !a.wounded && !(Fighters && Fighters.unpaid(a)));
   // a story's escort (the Schools' field trip, js/explore_year.js): people who walk with you and fight beside you
   // for a while without joining your party. Not saved: the story sets it again from its own state on each map
   // (api.setEscort). Each entry is {key, name, wizard, known, talk()}; they come at full strength to every fight.
   let escort = [];
-  const atHome = a => homeHere() === waitAt(a);
+  const atHome = a => homesHere().includes(waitAt(a));
   // an ally who went down in a fight: a companion is struck down and will leave to recover (updateFallen), a
   // hireling is gone for good (their belt stays with you, in the backpack)
   function allyFalls(al) {
@@ -928,7 +943,7 @@
       const injury = INJURIES[al.study.hurt].name,
         days = inDays(al.study.days);
       toast(
-        al.at === homeHere()
+        homesHere().includes(al.at)
           ? dlg('sendHome.stays-here-to-recover', { companion: al.name, injury, days })
           : dlg('sendHome.goes-home-to-recover', {
               companion: al.name,
@@ -939,7 +954,7 @@
       );
     } else if (!quiet)
       toast(
-        al.at === homeHere()
+        homesHere().includes(al.at)
           ? dlg('sendHome.stays-here-and-waits-for', { companion: al.name })
           : dlg('sendHome.heads-off-to-wait-for', { companion: al.name, homes: HOMES[al.at].name })
       );
@@ -956,16 +971,15 @@
   // the companions waiting where you stand, in person (npcs with `comp`)
   function placeWaiting() {
     if (!MAP || !npcs) return;
-    const h = homeHere(),
-      here = h ? waiting.filter(a => waitAt(a) === h) : [];
+    const here = waiting.filter(atHome);
     npcs = npcs.filter(n => !n.comp || here.some(a => a.key === n.comp));
-    const H = h && HOMES[h],
-      taken = new Set();
+    const taken = new Set();
     npcs.filter(present).forEach(n => taken.add(Math.floor(n.x / T) + ',' + Math.floor(n.y / T)));
     here.forEach((a, i) => {
       if (npcs.some(n => n.comp === a.key)) return;
       let tx, ty;
-      const sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
+      const H = HOMES[waitAt(a)],
+        sp = H.spot && MAP.spawns && MAP.spawns[H.spot[0]];
       if (H.tile) {
         tx = H.tile[0] + i; // a fixed tile (Thessaly's gate)
         ty = H.tile[1];
@@ -1128,7 +1142,7 @@
           sendHome(b, true);
           bringAlong(al);
           toast(
-            b.at === homeHere()
+            homesHere().includes(b.at)
               ? dlg('talkWaiting.stays-here-to-wait-for', { b: b.name })
               : dlg('talkWaiting.heads-off-to-wait-for', { b: b.name, homes: HOMES[b.at].name })
           );
@@ -1152,7 +1166,9 @@
     if (allies.some(x => x.key === a.key)) return;
     waiting = waiting.filter(x => x.key !== a.key);
     const al = Object.assign({ level: 0, hp: null }, a);
-    if (isCompanion(al) && allies.length >= MAX_ALLIES) {
+    const wait = isCompanion(al) && al.wait; // joins you, but not today
+    delete al.wait;
+    if (isCompanion(al) && (wait || allies.length >= MAX_ALLIES)) {
       al.at = homeFor(al);
       waiting.push(al);
       toast(dlg('joinParty.will-wait-for-you-at', { companion: al.name, homes: HOMES[al.at].name }));
@@ -1197,6 +1213,22 @@
   };
   const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
+  // a fighter's physical techniques (BASICS in js/game.js): rolled the first time they're asked for, theirs for good
+  // a named companion's are set, not rolled (the user's rule: GIFTS)
+  const GIFTS = {
+    kazt: ['steady', 'riposte'], // nobody shifts him; and he Guards for a living
+    ponn: ['bloodup', 'grit'], // she takes your blows, and gets worse to be near the more she takes
+    iestyn: ['keen', 'soul'],
+    red_tusk: ['first', 'headstrong'],
+    fl_warden: ['resolute', 'endurance'],
+    fl_corra: ['stomach', 'resolute']
+  };
+  const basicsOf = al => {
+    if (al.wizard || typeof basicsFor !== 'function') return [];
+    if (GIFTS[al.key]) return GIFTS[al.key];
+    return al.basics || (al.basics = basicsFor(bodyKey(al), true));
+  };
+  const basicsAtNow = al => (al.wizard ? [] : basicsAt(basicsOf(al), al.level || 0));
   function levelUp(al, lv) {
     const was = al.level || 0,
       mxWas = allyMax(al);
@@ -1204,6 +1236,11 @@
     al.level = lv;
     if (al.hp != null) al.hp += allyMax(al) - mxWas;
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
+    // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
+    if (!al.wizard && typeof fighterGrowth === 'function')
+      fighterGrowth(bodyKey(al), basicsOf(al), lv, al.tech)
+        .filter(([at]) => at > was && at <= lv)
+        .forEach(([, name, text]) => toast(`${al.name}, ${name}: ${text}`));
   }
   // a companion's level from the lessons learnt (step 3 calls it when a lesson ends)
   function lessonLevel(al) {
@@ -1986,11 +2023,19 @@
   };
   const guardsHere = () => allies.some(a => a.key === 'thessaly');
   const allyDef = al => (al.guard ? al : (al.wizard ? chars[al.key] : fighters[bodyKey(al)]) || null);
+  // a badger's own coat (js/explore_fighters.js), once it's painted
+  const coatOf = al => (al.coat && Fighters && Fighters.artOf(al)) || null;
   const allyFace = al =>
-    al.guard ? al.face : al.wizard ? faceSrc(al.key) : 'portraits/small/' + bodyKey(al) + '.jpg';
+    al.guard
+      ? al.face
+      : al.wizard
+        ? faceSrc(al.key)
+        : (coatOf(al) || {}).face ||
+          (isCompanion(al) && (fighters[bodyKey(al)] || {}).face) ||
+          'portraits/small/' + bodyKey(al) + '.jpg';
   function allyImg(al) {
     const c = allyDef(al),
-      src = c && c.sprite;
+      src = (coatOf(al) || c || {}).sprite;
     if (!src) return null;
     let im = partyImgs[src];
     if (!im) {
@@ -2161,6 +2206,10 @@
     // a companion's own quest (Thessaly's, js/explore_gilden.js)
     if (comp && window.ExploreGilden && ExploreGilden.allyChoices)
       ch.unshift(...ExploreGilden.allyChoices(al, folkApi));
+    if (comp && Fighters) {
+      ch.unshift(...Fighters.allyChoices(al, folkApi)); // Ponn's missed wage
+      text = Fighters.line(al) || text;
+    }
     if (comp && Year && !isKid()) ch.push(...Year.allyChoices(al, folkApi)); // Wil / Nell's spars
     if (comp && window.ClemencyQuest && !isKid()) ch.unshift(...ClemencyQuest.allyChoices(al, folkApi));
     if (comp && window.SylvaraQuest && !isKid()) ch.unshift(...SylvaraQuest.allyChoices(al, folkApi));
@@ -3511,12 +3560,17 @@
         easy: isKid(),
         ...beltSeat(null),
         allies: fighting.map(x => ({
-          key: x.key,
+          key: bodyKey(x),
+          fav: x.fav,
+          ...(coatOf(x) || {}),
           level: x.level,
           name: x.name,
           hp: x.hp,
           guards: x.guards,
           armourBroken: x.armourBroken,
+          basics: basicsOf(x),
+          tech: x.tech || null, // the weapon technique you chose for them (techChoice)
+          spent: x.spent,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3525,8 +3579,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp, info, allyGuards, allyArmour) =>
-          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour)
+        onEnd: (won, low, allyHp, info, allyGuards, allyArmour, allySpent) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour, allySpent)
       });
     });
   }
@@ -3845,6 +3899,7 @@
       fought.push(al);
       settleGuards(al, u.guards);
       if (!u.out) settleArmour(al, u.armourBroken);
+      if (u.spent) al.spent = true; // Endurance or Grit: not again till they've rested
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -3869,11 +3924,17 @@
     return fitAllies()
       .map((al, i) => ({
         key: bodyKey(al),
+        ck: al.key,
+        fav: al.fav, // your badger's favourite element, and its own coat
+        ...(coatOf(al) || {}),
         level: al.level,
         name: al.name,
         hp: al.hp,
         guards: al.guards,
         armourBroken: al.armourBroken,
+        basics: basicsOf(al),
+        tech: al.tech || null, // the weapon technique you chose for them (techChoice)
+        spent: al.spent,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -4188,7 +4249,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour, allySpent) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -4209,6 +4270,7 @@
       if (!al) return;
       settleGuards(al, (allyGuards || [])[i]);
       if (hp > 0) settleArmour(al, (allyArmour || [])[i]);
+      if ((allySpent || [])[i]) al.spent = true;
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -5574,6 +5636,17 @@
       renderSpill();
       save();
     },
+    // Albra's named fighters (js/explore_fighters.js)
+    fighterDef: k => fighters[k] || null,
+    spawnAt: id => (MAP.spawns || {})[id] || null,
+    companion: k => allies.concat(waiting).find(a => a.key === k) || null,
+    dropCompanion: k => {
+      const al = allies.find(a => a.key === k);
+      if (al) unbelt(al);
+      allies = allies.filter(a => a.key !== k);
+      waiting = waiting.filter(a => a.key !== k);
+      placeWaiting();
+    },
     // your party's fighting allies as field-battle units, beside the tile you give
     // `units` are those already placed, so nobody starts on someone else's tile
     partyUnits: (tx, ty, units = []) => {
@@ -6368,6 +6441,7 @@
           delete u.hp;
           delete u.guards;
           delete u.armourBroken;
+          delete u.spent;
         }
         units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
       });
@@ -7105,7 +7179,7 @@
     }
     const k = bodyKey(a),
       f = fighters[k];
-    if (f && a.level && typeof fighterCfg === 'function') return fighterCfg(k, a.level).hp; // a fighter grows by level
+    if (f && a.level && typeof trainedCfg === 'function') return trainedCfg(k, a.level, basicsOf(a)).hp; // a fighter grows by level
     return f ? f.hp : 30;
   }
   function openBag(tab) {
@@ -7131,25 +7205,32 @@
     const f = Math.max(0, Math.min(1, hp / mx));
     return `<span class="ex-bag-bar"><i style="width:${Math.round(f * 100)}%;background:${f > 0.5 ? '#5cc85c' : f > 0.25 ? '#e0b040' : '#e05050'}"></i></span><small>${Math.round(hp)} / ${mx}</small>`;
   }
+  let bagTech = null; // the icon tapped on the Techniques tab
   let bagVisitor = null; // whose face is tapped in the Visitors' Book
   function renderBag() {
     const who = profileNow();
     el.bagWho.textContent = who.id === 'guest' ? 'Guest (not saved to a profile)' : who.name + '’s game';
     const tabs = [
       ['party', 'Party'],
+      ...(fighterAllies().length ? [['tech', 'Techniques']] : []),
       ['pack', 'Backpack'],
       ['journal', 'Journal']
     ];
+    if (!tabs.some(([k]) => k === bagTab)) bagTab = 'party';
+    const due = fighterAllies().some(a => TechPath.choosing(pathOf(a)));
     el.bagTabs.innerHTML = tabs
       .map(
         ([k, n]) =>
-          `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`
+          `<button class="ex-bag-tab${bagTab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}${k === 'tech' && due ? '<em class="tp-due" title="A technique to choose"></em>' : ''}</button>`
       )
       .join('');
-    el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-wide', bagTab === 'party');
+    el.bag
+      .querySelector('.ex-bag-box')
+      .classList.toggle('ex-inv-wide', bagTab === 'party' || bagTab === 'tech');
     el.bag.querySelector('.ex-bag-box').classList.toggle('ex-inv-pack', bagTab === 'pack');
     let h = '';
-    if (bagTab === 'party' || bagTab === 'pack') {
+    if (bagTab === 'tech') h += renderTechs();
+    else if (bagTab === 'party' || bagTab === 'pack') {
       h += bagTab === 'party' ? renderInventory() : renderPack();
     } else {
       const quest = Folk
@@ -7444,6 +7525,47 @@
       ? { src: sp, face: false }
       : { src: isFighter ? 'portraits/small/' + key + '.jpg' : faceSrc(key), face: true };
   }
+  // a fighter's slots on the Party page: [slot, what it is, icon, what it does, broken?]. The names are in
+  // fighters.json (`weapon` {name, icon}, `shield`); the numbers are the ones they fight with (fighterCfg)
+  function armsOf(al) {
+    if (typeof WheelArt !== 'undefined') WheelArt.install(); // the slots’ icons
+    const f = fighters[bodyKey(al)] || {},
+      ph =
+        typeof trainedCfg === 'function' && f.phys
+          ? trainedCfg(bodyKey(al), al.level, basicsOf(al)).phys
+          : f.phys || {},
+      w = f.weapon || { name: 'Their own', icon: 'sword' },
+      suit = suitOf(al);
+    const out = [
+      [
+        'Weapon',
+        esc(w.name),
+        'wi-' + (w.icon === 'sword' ? 'attack' : w.icon),
+        `Attack ${ph.atk}` +
+          (ph.pierce ? `, and goes through ${ph.pierce} of armour` : '') +
+          (ph.unwieldy ? `. Unwieldy: a ${ph.unwieldy < 0.3 ? 'fifth' : 'third'} of its swings go wide` : '')
+      ],
+      [
+        'Armour',
+        suit ? esc((al.armourBroken ? 'Broken ' : '') + suit.name) : 'None',
+        suit ? 'wi-suit' : '',
+        !suit
+          ? ''
+          : al.armourBroken
+            ? 'Does nothing till a smith mends it'
+            : `Takes ${suit.soak} off every blow. Magic and a Grapple ignore it`,
+        !!(suit && al.armourBroken)
+      ]
+    ];
+    if (f.shield)
+      out.push([
+        'Shield',
+        esc(f.shield),
+        'wi-guard',
+        f.trait === 'shieldwall' ? 'Behind it, a Guard halves a spell too' : ''
+      ]);
+    return out;
+  }
   // the party's faces (you, then companions), an HP bar under each; on the Backpack tab (packTab) each shows
   // their belt as four pips, and while you're putting something on a belt (invGive) they glow to be tapped
   function partyFaces(packTab) {
@@ -7468,6 +7590,37 @@
     for (let i = allies.length; i < MAX_ALLIES; i++)
       h += `<div class="iv-p iv-none"><span>${i ? '' : 'No companions yet'}</span></div>`;
     return h;
+  }
+  // ── the Techniques tab: each fighter with you, and their path from Recruit to Champion (js/tech_path.js) ──
+  const fighterAllies = () => (isKid() ? [] : allies.filter(a => !a.wizard));
+  const pathOf = al => ({
+    key: bodyKey(al),
+    level: al.level || 0,
+    basics: basicsOf(al),
+    known: !!GIFTS[al.key], // set ones are no surprise
+    tech: al.tech || null,
+    fixed: !isCompanion(al), // a hired hand never rises
+    need: isCompanion(al) ? COMPANION_WINS.map(n => (n ? n + ' fights won' : '')) : []
+  });
+  function renderTechs() {
+    const list = fighterAllies();
+    if (!list.includes(allies[invWho]))
+      invWho = allies.indexOf(list.find(a => TechPath.choosing(pathOf(a))) || list[0]);
+    const al = allies[invWho],
+      o = pathOf(al),
+      next = isCompanion(al) && COMPANION_WINS[o.level + 1];
+    const faces = list
+      .map(
+        a =>
+          `<button class="iv-p${a === al ? ' on' : ''}" data-who="${allies.indexOf(a)}" type="button"><img src="${esc(allyFace(a))}" alt=""><span>${esc(String(a.name).split(' ')[0])}${TechPath.choosing(pathOf(a)) ? '<em class="tp-due"></em>' : ''}</span></button>`
+      )
+      .join('');
+    return (
+      `<div class="iv"><div class="iv-party">${faces}</div><div class="iv-page iv-who">` +
+      `<div class="iv-head"><b>${esc(al.name)}</b><span class="iv-title">${levelName(o.level) || 'Recruit'}${next ? ` · ${al.wins || 0} of ${next} fights won` : ''}</span></div>` +
+      TechPath.html(o, bagTech) +
+      `</div></div>`
+    );
   }
   function renderInventory() {
     const key = wizKeys[wizIdx],
@@ -7532,16 +7685,15 @@
         (comp && Talk ? ' · ' + regardWord(al.key) : '');
       mx = allyMax(al);
       hp = al.hp == null ? mx : al.hp;
-      fig = figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      fig = coatOf(al)
+        ? { src: coatOf(al).sprite, face: false }
+        : figureOf(al.wizard ? al.key : bodyKey(al), !al.wizard);
+      if (Fighters && Fighters.unpaid(al))
+        chips += `<span class="iv-chip warn">Unpaid: she stands and watches</span>`;
       if (al.hire && Hire)
         chips += `<span class="iv-chip${al.hire.late ? ' warn' : ''}">${esc(Hire.note(al, hireApi))}</span>`;
       if (al.wounded) chips += `<span class="iv-chip warn">Struck down: going home to recover</span>`;
       chips += dressBtn(invWho, null, String(name).split(' ')[0]);
-      const suit = suitOf(al);
-      if (suit)
-        chips += al.armourBroken
-          ? `<span class="iv-chip warn">${suit.name} broken: take it to a smith</span>`
-          : `<span class="iv-chip" title="Off every blow. Magic and a Grapple ignore it">${suit.name} −${suit.soak}</span>`;
       if (guardMax(al)) {
         const gm = guardMax(al),
           gh = al.guards || [gm, gm],
@@ -7565,18 +7717,20 @@
         chips += readyToLearn(al)
           ? `<span class="iv-chip">✦ Ready to learn</span>`
           : `<span class="iv-chip">${al.xp || 0} / ${nextLesson(al)} XP</span>`;
-      gear = [
-        ['Staff', '', ''],
-        ['Robes', '', '']
-      ];
+      gear = al.wizard
+        ? [
+            ['Staff', '', ''],
+            ['Robes', '', '']
+          ]
+        : armsOf(al);
       // a companion goes home to wait; a hireling leaves for good
       extra =
         `<div class="iv-btns"><button class="ex-btn" data-act="talkal" data-i="${invWho}" type="button">💬 Talk</button>` +
         `<button class="ex-btn" data-act="dismiss" data-i="${invWho}" type="button" title="${comp ? 'They wait for you at ' + esc(HOMES[homeFor(al)].name) : 'They leave you for good'}">` +
         `${bagConfirm === 'dismiss' + invWho ? 'Sure? Tap again' : comp ? 'Send home' : 'Let go'}</button></div>`;
     }
-    const slot = ([n, t, img]) =>
-      `<div class="iv-s"${t ? ` title="${t}"` : ''}>${img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
+    const slot = ([n, t, img, , broken]) =>
+      `<div class="iv-s${broken ? ' broken' : ''}"${t ? ` title="${t}"` : ''}>${/^wi-/.test(img) ? `<svg class="iv-ico" viewBox="0 0 24 24"><use href="#${img}"/></svg>` : img ? `<img src="${img}" alt="">` : ''}<em>${n}</em>${t ? `<small>${t}</small>` : ''}</div>`;
     const later = n =>
       `<div class="iv-s later" title="Not yet: ${n.toLowerCase()}s come later"><em>${n}</em></div>`;
     const b = invBelt();
@@ -7589,9 +7743,17 @@
       )}</b><span class="iv-title">${esc(title)}</span></div>` +
       `<div class="iv-hp"><span>HP ${Math.round(hp)} / ${mx}</span><i><u style="width:${Math.round(hpF(hp + mendLeft(al ? al.mend : mending[key]), mx) * 100)}%"></u><b style="width:${Math.round(hpF(hp, mx) * 100)}%"></b></i>${chips}</div>`;
     h +=
-      `<div class="iv-doll"><div class="iv-eq">${slot(gear[0])}${slot(gear[1])}${later('Ring')}</div>` +
+      `<div class="iv-doll"><div class="iv-eq">${gear.map(slot).join('')}${gear.length < 3 ? later('Ring') : ''}</div>` +
       `<div class="iv-fig"><img class="${fig.face ? 'face' : ''}" src="${fig.src}" alt=""></div>` +
-      `<div class="iv-eq">${later('Amulet')}${later('Charm')}${later('Familiar')}</div></div>`;
+      `<div class="iv-eq">${gear.length < 3 ? '' : later('Ring')}${later('Amulet')}${later('Charm')}${al && !al.wizard ? '' : later('Familiar')}</div></div>`;
+    // a fighter's arms, and what they do for them
+    if (al && !al.wizard)
+      h += `<div class="iv-arms">${gear
+        .map(
+          ([n, t, , does, broken]) =>
+            `<div${broken ? ' class="broken"' : ''}><b>${n}</b> ${t}${does ? `<small>${does}</small>` : ''}</div>`
+        )
+        .join('')}</div>`;
     h +=
       `<div class="iv-lab"><span>Belt</span><em>${al ? esc(String(al.name).split(' ')[0]) + ' drinks from it in a fight' : 'drunk in a fight: 🧪 Drink'}</em></div>` +
       `<div class="iv-belt">${b.map((id, i) => invCell('belt', i, id, 1)).join('')}</div>`;
@@ -7606,6 +7768,13 @@
             return `<span title="${MASTERY[lv]}">${esc(spellName(al, k))}${k.startsWith('elem:') && pref.includes(k.slice(5)) ? ' ★' : ''} <i>${lv ? '●'.repeat(lv) + '○'.repeat(3 - lv) : 'fresh'}</i></span>`;
           })
           .join('')}</div>`;
+    }
+    // a fighter's techniques: what they know, and the way to their path
+    if (al && !al.wizard && !isKid()) {
+      const o = pathOf(al);
+      h +=
+        `<div class="iv-lab"><span>Techniques</span></div><div class="iv-techs">${TechPath.row(o)}` +
+        `<button class="ex-btn" data-tab="tech" type="button">${TechPath.choosing(o) ? 'Choose a weapon technique' : 'See their path'}</button></div>`;
     }
     // the picked-up item's card
     const id = itemAt(invSel);
@@ -7700,8 +7869,24 @@
     return h;
   }
   function bagClick(e) {
-    const t = e.target.closest('[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor]');
+    const t = e.target.closest(
+      '[data-tab],[data-act],[data-book],[data-who],[data-slot],[data-visitor],[data-tp],[data-tplearn]'
+    );
     if (!t) return;
+    if (t.dataset.tp) {
+      bagTech = t.dataset.tp;
+      return renderBag();
+    }
+    if (t.dataset.tplearn) {
+      const al = allies[invWho],
+        pair = al && techChoice(bodyKey(al), al.level || 0, al.tech);
+      if (pair && pair.includes(t.dataset.tplearn)) {
+        al.tech = t.dataset.tplearn;
+        toast(`${al.name} has learnt ${basicInfo(al.tech).name}.`);
+        save();
+      }
+      return renderBag();
+    }
     if (t.dataset.who != null) {
       const w = +t.dataset.who;
       bagConfirm = null;
@@ -7729,6 +7914,7 @@
       }
       invWho = w;
       invSel = null;
+      bagTech = null;
       return renderBag();
     }
     if (t.dataset.slot) {
@@ -7737,6 +7923,7 @@
     }
     if (t.dataset.tab) {
       bagTab = t.dataset.tab;
+      bagTech = null;
       invSel = null;
       bagRead = null;
       bagConfirm = null;
@@ -8470,6 +8657,7 @@
         if (Briar_) Briar_.onMap(folkApi);
         if (window.SylvaraQuest) window.SylvaraQuest.onMap(folkApi); // Galewood and Briar
         if (window.DurinQuest) window.DurinQuest.onMap(folkApi); // The Ledger of Grudges
+        if (Fighters) Fighters.onMap(folkApi); // Ponn on the quay, Iestyn by the Heart Tree
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
@@ -11227,6 +11415,7 @@
     if (inWood()) Wood.tick(folkApi, dt, npcs, wiz, blocked); // the deer
     if (Briar_ && !isKid()) Briar_.tick(folkApi); // its clock, while you're in the Moriquende
     if (window.DurinQuest && !isKid()) window.DurinQuest.tick(folkApi, dt); // the First Delve's roof
+    if (Fighters) Fighters.tick(folkApi, dt); // Ponn's wage at dawn
     if (window.ExploreBadgers) window.ExploreBadgers.tick(folkApi, dt); // the cubs' days and your time with them
     if (window.ClemencyQuest && !isKid()) window.ClemencyQuest.tick(folkApi, dt); // Clemency's walk home at dusk
     if (Year && !isKid() && (yearT += dt) > 2) {
@@ -12234,6 +12423,7 @@
     chars = cj;
     world = wj;
     fighters = fj;
+    if (Fighters) Fighters.borrowArt(fighters, typeof FIGHTER_DEFS !== 'undefined' ? FIGHTER_DEFS : null);
     wizKeys = Object.keys(chars).filter(k => chars[k].sprite);
     // the Front Lines' new companions (after wizKeys: they're never yours to walk as)
     if (window.FrontLines && FrontLines.registerCompanions)
@@ -12690,7 +12880,7 @@
     _waiting: () => waiting,
     _comps: () =>
       npcs.filter(n => n.comp).map(n => ({ key: n.comp, x: n.x, y: n.y, blocked: blocked(n.x, n.y) })),
-    _here: () => homeHere(),
+    _here: () => homesHere()[0] || null,
     _talkWaiting: key => talkWaiting(npcs.find(n => n.comp === key)),
     _party: () => party.map(p => ({ key: p.al.key, x: p.x, y: p.y, wounded: !!p.al.wounded })),
     _talkAlly: i => talkAlly(allies[i]),

@@ -299,18 +299,18 @@ const Arena = (() => {
     {
       name: 'Two at Once',
       foes: [
-        ['xg_brawler', 2],
+        ['xg_brawler', 1],
         ['xg_gladiator', 2]
       ],
       prize: 3,
       respect: 2,
-      say: 'One was easy. Now two of my elite, and one of them has a reach on him.'
+      say: 'One was easy. Now two who have lasted a season, and one of them has a reach on him.'
     },
     {
       name: "Berserker's Due",
       foes: [
-        ['xg_berserker', 2],
-        ['xg_brawler', 2]
+        ['xg_berserker', 1],
+        ['xg_brawler', 1]
       ],
       prize: 5,
       respect: 3,
@@ -559,28 +559,24 @@ const Arena = (() => {
 
   // ── the respect ladder ──
   // Your party (from Explore): the companions fit to fight. With the party, a rung sends more Xangar, copies of
-  // its own fighters, strongest first, so a party wins about as often as a lone wizard would. How many more, by
-  // the number of companions: [rungs 1–4, the top two]. Measured on the battlescape (December 2026, 8–10 bouts a
-  // cell, the AI playing every seat; a new graduate alone wins about 100 / 90 / 90 / 80 / 50 / 50%): one
-  // companion +1 (80% on rung 2, 70% on rung 5; +2 dropped them to 30%); two +2 (100 / 100 / 80 / 90%), and +3
-  // on the top two (60 / 50%; +2 there was 90 / 70%); three +4 won everything, so +5; four (with the Red Tusk)
-  // +6 (87% on rung 2, 100% on rung 4 and 37% on the warband; +8 was 25 / 50%); five (Aurelia the fifth) +8, +9
-  // on the top two (87 / 100% on rungs 2 and 4 at +8, 50% on the warband at +9; +10 was 25 / 62 / 12%).
+  // its own fighters, strongest first (never the Red Tusk: there's one of him), so a party wins about as often as
+  // a lone wizard would. How many more, by the number of companions: [rungs 1–4, rung 5, rung 6]. Measured on
+  // the battlescape with node tools/qa/strength.js, 6–8 bouts a cell (docs/arena-design.md has them).
   const PARTY_EXTRA = [
-    [0, 0],
-    [1, 1],
-    [2, 3],
-    [5, 5],
-    [6, 6],
-    [8, 9]
+    [0, 0, 0],
+    [1, 1, 1],
+    [2, 2, 2],
+    [5, 4, 4],
+    [6, 7, 7],
+    [8, 9, 11]
   ];
   const partyNames = () => (ctx && ctx.party ? ctx.party() : []);
   const withParty = () => !!(pit.party && partyNames().length);
-  function rungFoes(R, r) {
+  function rungFoes(R, r, comps) {
     const foes = R.foes.slice(),
-      pool = R.foes.slice().sort((a, b) => b[1] - a[1]),
-      c = withParty() ? Math.min(partyNames().length, PARTY_EXTRA.length - 1) : 0,
-      n = PARTY_EXTRA[c][r >= LADDER.length - 2 ? 1 : 0];
+      pool = R.foes.filter(f => f[0] !== 'xg_champion').sort((a, b) => b[1] - a[1]), // there's only one Red Tusk
+      c = Math.min(comps != null ? comps : withParty() ? partyNames().length : 0, PARTY_EXTRA.length - 1),
+      n = PARTY_EXTRA[c][Math.max(0, r - 3)];
     for (let i = 0; i < n; i++) foes.push(pool[i % pool.length]);
     return foes;
   }
@@ -938,6 +934,7 @@ const Arena = (() => {
     _simulate: simulate,
     _setup: s => (s && ({ A, B } = s), { A, B }),
     _ladder: () => LADDER,
+    _rungFoes: (r, comps) => rungFoes(LADDER[r], r, comps), // tools/qa/strength.js
     _pit: () => pit,
     _rungResult: rungResult,
     _settle: settleSim,

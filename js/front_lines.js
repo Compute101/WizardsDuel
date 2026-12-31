@@ -530,8 +530,8 @@
         ['urzog', 0, 45, 33],
         ['tusk_guard', 0, 43, 32],
         ['tusk_guard', 0, 47, 32],
-        ['tusk_hunter', 1, 41, 31],
-        ['tusk_militia', 1, 49, 31]
+        ['tusk_hunter', 0, 41, 31],
+        ['tusk_militia', 0, 49, 31]
       ],
       brief: dlg('MISSIONS.shrine.brief'),
       aside: dlg('MISSIONS.shrine.aside')
@@ -550,9 +550,9 @@
       foes: [
         ['urzog', 0, 51, 21],
         ['tusk_guard', 1, 49, 20, 'Hold-Warden Gruma'],
-        ['tusk_guard', 1, 49, 22],
-        ['tusk_warrior', 1, 50, 18],
-        ['tusk_spear', 1, 50, 24]
+        ['tusk_militia', 0, 49, 22],
+        ['tusk_warrior', 0, 50, 18],
+        ['tusk_spear', 0, 50, 24]
       ],
       angry: 1,
       brief: dlg('MISSIONS.road.brief'),
@@ -623,11 +623,11 @@
         [10, 22]
       ],
       foes: [
-        ['hm_captain', 1, 3, 20, dlg('MISSIONS2.witchroad.foes.witch-finder-roderick-vane')],
-        ['hm_warden', 1, 4, 18],
-        ['hm_warden', 1, 4, 22],
+        ['hm_captain', 0, 3, 20, dlg('MISSIONS2.witchroad.foes.witch-finder-roderick-vane')],
+        ['hm_warden', 0, 4, 18],
+        ['hm_warden', 0, 4, 22],
         ['hm_crossbow', 0, 2, 17],
-        ['hm_crossbow', 1, 2, 23]
+        ['hm_crossbow', 0, 2, 23]
       ],
       angry: 1,
       brief: dlg('MISSIONS2.witchroad.brief'),
@@ -669,12 +669,12 @@
         [27, 25]
       ],
       foes: [
-        ['hm_captain', 2, 25, 14, dlg('MISSIONS2.yard.foes.gaol-master-obed-ketch')],
+        ['hm_captain', 1, 25, 14, dlg('MISSIONS2.yard.foes.gaol-master-obed-ketch')],
         ['hm_warden', 1, 22, 16],
-        ['hm_warden', 1, 28, 16],
-        ['hm_crossbow', 1, 18, 13],
-        ['hm_crossbow', 1, 32, 13],
-        ['hm_warden', 2, 25, 12]
+        ['hm_warden', 0, 28, 16],
+        ['hm_crossbow', 0, 18, 13],
+        ['hm_crossbow', 0, 32, 13],
+        ['hm_warden', 1, 25, 12]
       ],
       angry: 1,
       // mercy shown in this act: the prisoners in the Workhouse turn their own staffs on the wardens
@@ -989,7 +989,9 @@
     };
   }
   const levelOf = c => Math.min(3, Math.floor(c.xp / 2)); // Recruit → Veteran → Elite → Champion, a level every two skirmishes
-  const maxOf = c => fighterCfg(c.key, levelOf(c)).hp;
+  // their physical techniques (BASICS in js/game.js), theirs for good
+  const basicsOf = c => c.basics || (c.basics = basicsFor(c.key, true));
+  const maxOf = c => trainedCfg(c.key, levelOf(c), basicsOf(c)).hp;
   const hpOf = c => (c.hp == null ? maxOf(c) : c.hp);
   // Armour (docs/armour-design.md): what broke in a skirmish stays broken till the camp's armourer mends it, and he
   // has time for MENDS suits between skirmishes
@@ -1132,7 +1134,7 @@
     h += `<div class="fl-sec">Your squad</div><div class="fl-squad">`;
     for (const c of s.squad) {
       const k = Math.max(0, Math.min(1, hpOf(c) / maxOf(c)));
-      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small>${armourLine(c)}</div></div>`;
+      h += `<div class="fl-man fl-${c.status}" title="${esc(c.line)}"><img src="portraits/small/${c.key}.jpg" alt=""><div class="fl-info"><b>${esc(c.name)}</b><small>${esc(rankName(c))} · ${esc(kindName(c))}</small><div class="fl-bar"><i style="width:${Math.round(k * 100)}%"></i></div><small>${c.status === 'wounded' ? dlg('openCamp.badly-wounded-sits-out-the') : hpOf(c) + ' / ' + maxOf(c) + ' HP'}</small>${armourLine(c)}${learntLine(c)}</div></div>`;
     }
     h += `</div>`;
     if (s.fallen.length)
@@ -1163,6 +1165,33 @@
     ui.addEventListener('click', onCamp);
     api.root().appendChild(ui);
   }
+  // a conscript's techniques: on their card, what they know and the way to their path (js/tech_path.js), which opens
+  // over the camp
+  const pathOf = c => ({
+    key: c.key,
+    level: levelOf(c),
+    basics: basicsOf(c),
+    tech: c.tech || null,
+    need: [0, 1, 2, 3].map(n => (n ? n * 2 + ' skirmishes won' : ''))
+  });
+  function learntLine(c) {
+    const o = pathOf(c),
+      due = TechPath.choosing(o);
+    return `<button class="ex-btn fl-mend fl-techs${due ? ' due' : ''}" data-f="techs" data-c="${c.id}">${TechPath.row(o)}${due ? dlg('openCamp.choose-technique') : dlg('openCamp.techniques')}</button>`;
+  }
+  let techOf = null; // whose path is open: {id, sel}
+  function openTechs() {
+    const c = techOf && S().squad.find(x => x.id === techOf.id);
+    let p = ui && ui.querySelector('.fl-path');
+    if (!ui || !c) return;
+    if (!p) {
+      p = el('div', 'fl-path');
+      ui.appendChild(p);
+    }
+    p.innerHTML =
+      `<div class="iv-page"><div class="iv-head"><b>${esc(c.name)}</b><span class="iv-title">${esc(rankName(c))} · ${esc(kindName(c))}</span>` +
+      `<button class="ex-btn" data-f="camp">✕</button></div>${TechPath.html(pathOf(c), techOf.sel)}</div>`;
+  }
   // a conscript's armour on their card: what it takes off a blow, or the armourer's button once it's broken
   function armourLine(c) {
     const a = suitOf(c);
@@ -1173,11 +1202,26 @@
       : `<small>${dlg('openCamp.armour-broken', { suit: a.name })}</small>`;
   }
   function onCamp(e) {
-    const b = e.target.closest('[data-f]');
+    const b = e.target.closest('[data-f],[data-tp],[data-tplearn]');
     if (!b) return;
     const f = b.dataset.f,
       s = S();
-    if (f === 'close') closeCamp();
+    if (b.dataset.tp) {
+      techOf.sel = b.dataset.tp;
+      openTechs();
+    } else if (b.dataset.tplearn) {
+      const c = s.squad.find(x => x.id === techOf.id),
+        pair = c && techChoice(c.key, levelOf(c), c.tech);
+      if (!pair || !pair.includes(b.dataset.tplearn)) return;
+      c.tech = b.dataset.tplearn;
+      api.toast(dlg('onCamp.learns-technique', { who: c.name, tech: basicInfo(c.tech).name }));
+      api.save();
+      openTechs();
+    } else if (f === 'techs') {
+      techOf = { id: b.dataset.c, sel: null };
+      openTechs();
+    } else if (f === 'camp') openCamp();
+    else if (f === 'close') closeCamp();
     else if (f === 'mend') {
       const c = s.squad.find(x => x.id === b.dataset.c);
       if (!c || !c.armourBroken || !mendsLeft(s)) return;
@@ -1321,6 +1365,8 @@
         name: c.name,
         hp: hpOf(c),
         armourBroken: c.armourBroken,
+        basics: basicsOf(c),
+        tech: c.tech || null,
         team: 'A',
         tx: at[0],
         ty: at[1],
@@ -1440,7 +1486,10 @@
       for (const c of s.squad) {
         const sat = !res.units.some(u => u.tag === 'sq:' + c.id);
         if (c.status === 'wounded' && sat) c.status = 'ok';
-        if (c.status === 'ok') c.hp = Math.min(maxOf(c), hpOf(c) + Math.round(maxOf(c) * NIGHT_HEAL));
+        // (whoever has Stamina wakes whole)
+        const stam = basicsAt(basicsOf(c), levelOf(c)).includes('stamina');
+        if (c.status === 'ok')
+          c.hp = Math.min(maxOf(c), hpOf(c) + Math.round(maxOf(c) * (stam ? 1 : NIGHT_HEAL)));
       }
       restParty();
     };
@@ -1711,6 +1760,8 @@
       rec.name = c.name;
       rec.base = c.key;
       rec.level = levelOf(c);
+      rec.tech = c.tech;
+      rec.basics = basicsOf(c); // what they learnt in the squad comes with them
       s.squad = s.squad.filter(x => x !== c); // out of the squad and into your party
       s.sergeant = c.name;
     }

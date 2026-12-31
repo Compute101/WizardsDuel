@@ -513,3 +513,7 @@ became the fourth.
 2. **Banter frequency:** about one exchange every 20–30 minutes of play, never two on one map visit, and a 💬 in
    the satchel to say none for now.
 3. **Romance:** none for now; friendships and rivalries only.
+
+## Companion fighters
+
+Kazt, Ponn, Iestyn and your own King Badger, and leading fighters in general: `docs/companion-fighters-design.md`.

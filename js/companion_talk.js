@@ -163,6 +163,44 @@
     fl_hedgewitch: { mercy: 1, zeal: -2, fl_deepstair: 1, fl_concord: -1 },
     fl_corra: { mercy: 1, zeal: -1, fl_concord: -2 },
     red_tusk: { crew: 1, zeal: -1, mercy: 1, fl_turncoat: 2, fl_chains: -2, fl_newchains: -2 },
+    kazt: {
+      mercy: 1,
+      zeal: -1,
+      crew: 1,
+      theft: -1,
+      house_kind: 1,
+      house_cruel: -1,
+      heart_bound: 1,
+      heart_sealed: 1,
+      heart_slain: -1,
+      gilden_ashcombe: 1
+    },
+    ponn: {
+      mercy: 1,
+      zeal: -1,
+      crew: 1,
+      house_kind: 1,
+      forest_song: 1,
+      dur_kael: 1,
+      thessaly_ledger: 1,
+      fl_turncoat: 2,
+      fl_chains: -3,
+      fl_newchains: -2
+    },
+    iestyn: {
+      mercy: 1,
+      zeal: -1,
+      theft: -1,
+      house_kind: 1,
+      forest_song: 2,
+      forest_endures: 1,
+      forest_fallen: -2,
+      gilden_quarrender: -2,
+      syl_unbinding: 2,
+      syl_burnt: -1,
+      syl_bound: -1
+    },
+    my_badger: { crew: 1, house_kind: 1, house_cruel: -1 },
     fl_sergeant: { zeal: -1, crew: 1, fl_concord: 1 }
   };
   const taste = (key, tag) => (TASTES[key] || {})[tag] || 0;
@@ -247,6 +285,28 @@
       up: dlg.list('REACT.red_tusk.up'),
       down: dlg.list('REACT.red_tusk.down')
     },
+    kazt: {
+      zeal: dlg.list('REACT.kazt.zeal'),
+      mercy: dlg.list('REACT.kazt.mercy'),
+      up: dlg.list('REACT.kazt.up'),
+      down: dlg.list('REACT.kazt.down')
+    },
+    ponn: {
+      zeal: dlg.list('REACT.ponn.zeal'),
+      mercy: dlg.list('REACT.ponn.mercy'),
+      up: dlg.list('REACT.ponn.up'),
+      down: dlg.list('REACT.ponn.down')
+    },
+    iestyn: {
+      zeal: dlg.list('REACT.iestyn.zeal'),
+      mercy: dlg.list('REACT.iestyn.mercy'),
+      up: dlg.list('REACT.iestyn.up'),
+      down: dlg.list('REACT.iestyn.down')
+    },
+    my_badger: {
+      up: dlg.list('REACT.my_badger.up'),
+      down: dlg.list('REACT.my_badger.down')
+    },
     fl_corra: {
       zeal: dlg.list('REACT.fl_corra.zeal'),
       mercy: dlg.list('REACT.fl_corra.mercy'),
@@ -305,6 +365,10 @@
     },
     fl_corra: { likes: ['spill:earth', 'spill:dark'], thanks: dlg.list('GIFTS.fl_corra.thanks') },
     red_tusk: { likes: ['ale', 'spill:fire'], thanks: dlg.list('GIFTS.red_tusk.thanks') },
+    kazt: { likes: ['ale', 'potion'], thanks: dlg.list('GIFTS.kazt.thanks') },
+    ponn: { likes: ['ale', 'spill:water', 'spill:earth'], thanks: dlg.list('GIFTS.ponn.thanks') },
+    iestyn: { likes: ['spill:air', 'spill:lightning'], thanks: dlg.list('GIFTS.iestyn.thanks') },
+    my_badger: { likes: ['spill:earth', 'ale'], thanks: dlg.list('GIFTS.my_badger.thanks') },
     fl_sergeant: { likes: ['ale', 'potion'], thanks: dlg.list('GIFTS.fl_sergeant.thanks') }
   };
 
@@ -322,6 +386,10 @@
     fl_hedgewitch: dlg('LEAVE.fl_hedgewitch'),
     fl_corra: dlg('LEAVE.fl_corra'),
     red_tusk: dlg('LEAVE.red_tusk'),
+    kazt: dlg('LEAVE.kazt'),
+    ponn: dlg('LEAVE.ponn'),
+    iestyn: dlg('LEAVE.iestyn'),
+    my_badger: dlg('LEAVE.my_badger'),
     fl_sergeant: dlg('LEAVE.fl_sergeant')
   };
   const SULK = {
@@ -940,6 +1008,175 @@
         ['fl_corra', dlg('BANTER.fl_corra-frederick.there-is-and-it-is')],
         ['frederick', dlg('BANTER.fl_corra-frederick.everything-is-someones-until')],
         ['fl_corra', dlg('BANTER.fl_corra-frederick.then-come-down-and-try')]
+      ]
+    },
+    // ── Albra's named fighters: two people counting different things, an honest hireling, and a badger ──
+    {
+      a: 'iestyn',
+      b: 'kazt',
+      lines: [
+        ['kazt', dlg('BANTER.iestyn-kazt-1.four-five-and-the-wizard')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-1.seventeen')],
+        ['kazt', dlg('BANTER.iestyn-kazt-1.seventeen-what')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-1.disturbances-what-are-you-counting')],
+        ['kazt', dlg('BANTER.iestyn-kazt-1.us')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-1.that-is-a-much-smaller')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'kazt',
+      when: { after: 'fight' },
+      lines: [
+        ['iestyn', dlg('BANTER.iestyn-kazt-2.eighteen')],
+        ['kazt', dlg('BANTER.iestyn-kazt-2.that-was-the-same-fight')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-2.then-it-is-two')],
+        ['kazt', dlg('BANTER.iestyn-kazt-2.its-one-fight-with-a')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-2.i-will-put-seventeen-and')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'kazt',
+      when: { night: true },
+      lines: [
+        ['kazt', dlg('BANTER.iestyn-kazt-3.youre-still-up')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-3.it-is-my-watch')],
+        ['kazt', dlg('BANTER.iestyn-kazt-3.its-my-watch')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-3.you-have-taken-every-watch')],
+        ['kazt', dlg('BANTER.iestyn-kazt-3.somebodys-got-to-fine-you')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-3.one-two-three-four')],
+        ['iestyn', dlg('BANTER.iestyn-kazt-3.he-is-asleep')]
+      ]
+    },
+    {
+      a: 'kazt',
+      b: 'ponn',
+      lines: [
+        ['kazt', dlg('BANTER.kazt-ponn-1.what-dyou-do-if-two')],
+        ['ponn', dlg('BANTER.kazt-ponn-1.i-stand-in-front-of')],
+        ['kazt', dlg('BANTER.kazt-ponn-1.and-the-other')],
+        ['ponn', dlg('BANTER.kazt-ponn-1.i-was-only-paid-for')],
+        ['kazt', dlg('BANTER.kazt-ponn-1.right-ill-take-the-other')]
+      ]
+    },
+    {
+      a: 'kazt',
+      b: 'ponn',
+      when: { place: ['tavern'] },
+      lines: [
+        ['ponn', dlg('BANTER.kazt-ponn-2.i-have-ordered-you-the')],
+        ['kazt', dlg('BANTER.kazt-ponn-2.i-dont-eat-eel')],
+        ['ponn', dlg('BANTER.kazt-ponn-2.have-you-tried-it')],
+        ['kazt', dlg('BANTER.kazt-ponn-2.ive-seen-it')],
+        ['ponn', dlg('BANTER.kazt-ponn-2.i-had-never-tried-a')],
+        ['kazt', dlg('BANTER.kazt-ponn-2.its-not-bad')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'ponn',
+      lines: [
+        ['ponn', dlg('BANTER.iestyn-ponn-1.what-do-you-write-in')],
+        ['iestyn', dlg('BANTER.iestyn-ponn-1.what-goes-wrong')],
+        ['ponn', dlg('BANTER.iestyn-ponn-1.what-do-you-write-when')],
+        ['iestyn', dlg('BANTER.iestyn-ponn-1.line')],
+        ['ponn', dlg('BANTER.iestyn-ponn-1.i-will-wait')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'ponn',
+      lines: [
+        ['iestyn', dlg('BANTER.iestyn-ponn-2.the-forest-orcs-who-come')],
+        ['ponn', dlg('BANTER.iestyn-ponn-2.no-my-mother-would-kill')],
+        ['iestyn', dlg('BANTER.iestyn-ponn-2.two')],
+        ['ponn', dlg('BANTER.iestyn-ponn-2.one-has-a-pig-under')],
+        ['iestyn', dlg('BANTER.iestyn-ponn-2.i-should-like-to-meet')],
+        ['ponn', dlg('BANTER.iestyn-ponn-2.she-will-try-to-feed')]
+      ]
+    },
+    {
+      a: 'ponn',
+      b: 'thessaly',
+      lines: [
+        ['thessaly', dlg('BANTER.ponn-thessaly-1.how-much-does-the-wizard')],
+        ['ponn', dlg('BANTER.ponn-thessaly-1.thank-you-wizard-she-says')],
+        ['you', dlg('BANTER.ponn-thessaly-1.ponn')],
+        ['ponn', dlg('BANTER.ponn-thessaly-1.i-must-always-say-it')],
+        ['thessaly', dlg('BANTER.ponn-thessaly-1.good-heavens-an-honest-one')]
+      ]
+    },
+    {
+      a: 'ponn',
+      b: 'thessaly',
+      lines: [
+        ['ponn', dlg('BANTER.ponn-thessaly-2.your-guards-say-you-have')],
+        ['thessaly', dlg('BANTER.ponn-thessaly-2.brask-and-oddny-are-devoted')],
+        ['ponn', dlg('BANTER.ponn-thessaly-2.they-asked-me-how-i')],
+        ['thessaly', dlg('BANTER.ponn-thessaly-2.do-what')],
+        ['ponn', dlg('BANTER.ponn-thessaly-2.stand-somewhere-else')]
+      ]
+    },
+    {
+      a: 'durin',
+      b: 'kazt',
+      lines: [
+        ['durin', dlg('BANTER.durin-kazt-1.zgiath-i-knew-a-zgiath')],
+        ['kazt', dlg('BANTER.durin-kazt-1.thatd-be-my-father-he')],
+        ['durin', dlg('BANTER.durin-kazt-1.it-never-did')],
+        ['kazt', dlg('BANTER.durin-kazt-1.it-never-whose-wagon-was')],
+        ['durin', dlg('BANTER.durin-kazt-1.ill-strike-it-out-lad')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'sylvara',
+      lines: [
+        ['sylvara', dlg('BANTER.iestyn-sylvara-1.you-used-to-follow-me')],
+        ['iestyn', dlg('BANTER.iestyn-sylvara-1.it-was-a-bow')],
+        ['sylvara', dlg('BANTER.iestyn-sylvara-1.it-had-leaves-on-it')],
+        ['iestyn', dlg('BANTER.iestyn-sylvara-1.i-was-in-cover')]
+      ]
+    },
+    {
+      a: 'kazt',
+      b: 'partner',
+      lines: [
+        ['partner', dlg('BANTER.kazt-partner-1.do-you-ever-you-know')],
+        ['kazt', dlg('BANTER.kazt-partner-1.i-relaxed-once-lost-a')],
+        ['partner', dlg('BANTER.kazt-partner-1.i-thought-youd-never-lost')],
+        ['kazt', dlg('BANTER.kazt-partner-1.a-wagon-ive-never-lost')]
+      ]
+    },
+    {
+      a: 'ponn',
+      b: 'red_tusk',
+      lines: [
+        ['red_tusk', dlg('BANTER.ponn-red_tusk-1.urth-you-fight-for-money')],
+        ['ponn', dlg('BANTER.ponn-red_tusk-1.you-fight-for-nothing')],
+        ['red_tusk', dlg('BANTER.ponn-red_tusk-1.for-glory')],
+        ['ponn', dlg('BANTER.ponn-red_tusk-1.how-much-is-that-in')],
+        ['red_tusk', dlg('BANTER.ponn-red_tusk-1.i-will-ask-yuxxpukk')]
+      ]
+    },
+    {
+      a: 'kazt',
+      b: 'my_badger',
+      lines: [
+        ['kazt', dlg('BANTER.kazt-my_badger-1.sit-no-sit-not-on')],
+        ['my_badger', dlg('BANTER.kazt-my_badger-1.sits-on-his-other-foot')],
+        ['kazt', dlg('BANTER.kazt-my_badger-1.six-were-six-all-right')]
+      ]
+    },
+    {
+      a: 'iestyn',
+      b: 'my_badger',
+      lines: [
+        ['my_badger', dlg('BANTER.iestyn-my_badger-1.drops-something-at-iestyns-feet')],
+        ['iestyn', dlg('BANTER.iestyn-my_badger-1.it-has-brought-me-a')],
+        ['my_badger', dlg('BANTER.iestyn-my_badger-1.looks-at-the-hedge')],
+        ['iestyn', dlg('BANTER.iestyn-my_badger-1.nineteen')]
       ]
     },
     // ── the Red Tusk (the Xangar pit's champion, js/explore_pit.js) and everyone else ──

@@ -200,6 +200,9 @@
   // so a journey picked up after a reload meets the same thing) or null.
   function roll(ctx, met, api) {
     const R = roadOf(ctx.a, ctx.b);
+    // Kazt's wagon on the Ore Road, till you've helped him (js/explore_fighters.js)
+    if (api && window.ExploreFighters && ExploreFighters.wagonDue(R.region, ctx.kid, api))
+      return { kind: 'wagon' };
     const p = 1 - Math.exp(-ROAD.rate * R.danger * ctx.hours * (ctx.night ? ROAD.night : 1));
     if (Math.random() >= p) return null;
     const friendly = ctx.kid || Math.random() < ROAD.friendly[R.danger];
@@ -258,6 +261,7 @@
     api.face(null);
     const g = q(api);
     if (ev.kind === 'fight') return fightEvent(api, ctx, ev, cb, R);
+    if (ev.kind === 'wagon') return ExploreFighters.wagon(api, ctx, cb);
     if (ev.kind === 'traveller') return ExploreTravellers.road(api, ev.id, () => cb.done(0));
     if (ev.kind === 'stranger') {
       const S = STRANGERS[ev.id];
