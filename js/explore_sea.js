@@ -2,11 +2,12 @@
 // OVER THE NARROWS: passages by sea and by air, and what's drawn and said on the Mainland's map
 // (maps/world_mainland.json, made by tools/make_mainland.js; docs/mainland-design.md, "The groundwork").
 // js/explore.js plays a voyage as it does a journey by road (`trip`, with a `lane`): a leg a day, and each day
-// asks roll() whether anything happens; present(api, {lane}, ev, cb) plays it: dolphins, a bottle, a storm you
-// can ward the ship through, Varg reavers (pay, or fight them on the deck), somebody from the Mainland
+// asks roll() whether anything happens; present(api, {lane}, ev, cb) plays it: dolphins, a bottle, a storm (hire
+// a water or air wizard as you leave, and they calm it: the user's idea), Varg reavers (pay, or fight them on the deck), somebody from the Mainland
 // (js/explore_travellers.js)… Nothing here turns a ship back: a lost fight costs money, and she sails on.
 // Albra's companions stay in Albra (board() in js/explore.js): they see you off and meet you.
-// State: quests.sea = { trial, horse, seen: [what's happened lately], landed: {place: 1} }
+// State: quests.sea = { trial, horse, seen: [what's happened lately], landed: {place: 1},
+//   hired: 'water' | 'air' (the wizard aboard this passage) }
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -16,19 +17,20 @@
   // ── the numbers ──
   const SEA = {
     event: 0.5, // a day's chance of anything happening
+    storm: 0.25, // of what happens on the way, how much is weather
     varg: 0.22, // of what happens at sea, how much is reavers (never to a little explorer)
     traveller: 0.2, // somebody from the Mainland, if there's one to meet
     toll: Money.s(12), // what the Varg ask, or a third of your purse if that's less
     loot: [Money.s(4), Money.s(12)],
     wreck: [Money.s(5), Money.s(15)],
-    thanks: Money.s(8), // for a ward that held
-    fail: 4, // HP, for one that didn't
-    below: 2,
+    wizard: Money.s(2), // what a water or air wizard asks to come along, a day
+    below: 4, // HP, for a storm nobody calmed
+    late: 5, // hours it costs you, by sea; going round it, by air
     recent: 4 // the last few happenings don't come round again
   };
   const QUIET = {
-    sea: ['dolphins', 'cook', 'song', 'bottle', 'wreck', 'storm'],
-    air: ['tea', 'geese', 'clouds', 'ice', 'hammock', 'storm']
+    sea: ['dolphins', 'cook', 'song', 'bottle', 'wreck'],
+    air: ['tea', 'geese', 'clouds', 'ice', 'hammock']
   };
   const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
   const q = api => {
@@ -123,6 +125,7 @@
   function roll(api, L, kid) {
     if (!L || !L.days || Math.random() >= SEA.event) return null;
     const s = q(api);
+    if (Math.random() < SEA.storm) return { kind: 'storm' };
     if (!kid && L.by === 'sea' && Math.random() < SEA.varg) return { kind: 'varg' };
     const tr =
       !kid && Math.random() < SEA.traveller && window.ExploreTravellers && ExploreTravellers.onRoad(api);
@@ -133,6 +136,30 @@
     if (s.seen.length > SEA.recent) s.seen.shift();
     return { kind };
   }
+  // as you cast off: a wizard on the quay who'd come along for the weather (none for a single night's crossing)
+  function castOff(api, L) {
+    q(api).hired = null;
+    return L.days ? { kind: 'wizard', who: L.by === 'air' || Math.random() < 0.5 ? 'air' : 'water' } : null;
+  }
+  function wizard(api, L, who, on) {
+    const fee = SEA.wizard * L.days;
+    api.dialog(
+      shipName(L),
+      L.by === 'air' ? dlg('wizard.sky') : who === 'air' ? dlg('wizard.air') : dlg('wizard.water'),
+      [
+        {
+          label: dlg('wizard.hire', { fee: Money.short(fee) }),
+          disabled: api.purse() < fee,
+          fn: () => {
+            api.addMoney(-fee);
+            q(api).hired = who;
+            on();
+          }
+        },
+        { label: dlg('wizard.without'), fn: on }
+      ]
+    );
+  }
   function present(api, ctx, ev, cb) {
     const L = ctx.lane,
       where = shipName(L),
@@ -140,7 +167,8 @@
     api.face(null);
     if (ev.kind === 'traveller') return ExploreTravellers.road(api, ev.id, on);
     if (ev.kind === 'varg') return reavers(api, cb);
-    if (ev.kind === 'storm') return storm(api, L, on);
+    if (ev.kind === 'wizard') return wizard(api, L, ev.who, on);
+    if (ev.kind === 'storm') return storm(api, L, cb);
     const say = (text, choices) => api.dialog(where, text, choices);
     const then = text => say(text, [{ label: 'Go on', fn: on }]);
     if (L.by === 'air') {
@@ -188,45 +216,31 @@
     if (ev.kind === 'song') return say(dlg('sea.song.text'), [{ label: dlg('sea.song.go'), fn: on }]);
     return say(dlg('sea.dolphins.text'), [{ label: dlg('sea.dolphins.go'), fn: on }]);
   }
-  // a storm: a ward in your own element, cast for real, round the ship; or sit it out
-  function storm(api, L, on) {
+  // a storm: the wizard you hired calms it. With nobody aboard who can, you hold on, or go round, and lose hours
+  function storm(api, L, cb) {
     const air = L.by === 'air',
-      W = air
-        ? {
-            text: dlg('air.storm.text'),
-            ward: dlg('air.storm.ward'),
-            below: dlg('air.storm.below'),
-            fail: dlg('air.storm.after-fail'),
-            sat: dlg('air.storm.after-below'),
-            held: () => dlg('air.storm.after-ward', { thanks: Money.say(SEA.thanks) })
-          }
-        : {
-            text: dlg('sea.storm.text'),
-            ward: dlg('sea.storm.ward'),
-            below: dlg('sea.storm.below'),
-            fail: dlg('sea.storm.after-fail'),
-            sat: dlg('sea.storm.after-below', { hurt: SEA.below }),
-            held: () => dlg('sea.storm.after-ward', { thanks: Money.say(SEA.thanks) })
-          };
-    const then = text => api.dialog(shipName(L), text, [{ label: 'Go on', fn: on }]);
-    api.dialog(shipName(L), W.text, [
+      who = q(api).hired,
+      say = (text, go, late) => api.dialog(shipName(L), text, [{ label: go, fn: () => cb.done(late) }]);
+    if (who)
+      return say(
+        air
+          ? dlg('air.storm.calmed')
+          : who === 'air'
+            ? dlg('sea.storm.calmed-air')
+            : dlg('sea.storm.calmed-water'),
+        dlg('wizard.sail-on'),
+        0
+      );
+    api.dialog(shipName(L), air ? dlg('air.storm.text') : dlg('sea.storm.text'), [
       {
-        label: W.ward,
-        fn: async () => {
-          const ok = await api.practise({ cat: 'protect', elem: api.homeElem() || 'arcane', tier: 2 });
-          if (ok) {
-            api.addMoney(SEA.thanks);
-            return then(W.held());
-          }
-          api.hurt(SEA.fail);
-          then(W.fail);
-        }
-      },
-      {
-        label: W.below,
+        label: air ? dlg('air.storm.round') : dlg('sea.storm.below'),
         fn: () => {
           if (!air) api.hurt(SEA.below);
-          then(W.sat);
+          say(
+            air ? dlg('air.storm.after-round') : dlg('sea.storm.after-below', { hurt: SEA.below }),
+            dlg('wizard.sail-on'),
+            SEA.late
+          );
         }
       }
     ]);
@@ -457,6 +471,7 @@
     nights,
     openRoad,
     noRoad,
+    castOff,
     seeOff,
     meetYou,
     beaten,

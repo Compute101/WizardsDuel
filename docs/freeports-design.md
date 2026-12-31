@@ -123,7 +123,9 @@ old hold, where **Ma Corvo** introduces whoever's ashore: five or six new ones a
   about them, and what they say they're after.
 - **You're not shown** the other thing about them. You find that out from the log.
 - **A ship needs** a master, somebody who can mend her, somebody who can cook, and enough hands. Send her short and
-  she'll go. A ship's mage keeps wind in the sails, and is noticed.
+  she'll go. A ship's mage (a water wizard or an air wizard) keeps wind in the sails, calms
+  storms, and is noticed. *As built:* each storm is calmed 47–90% of the time by skill (`calms`), with no harm done and
+  no gull sent, and the log says how.
 - **Who gets on matters.** Two who can't stand each other, a friend who'd come for less if you took them both, a
   cook everybody would die for. (Once, someone does.)
 

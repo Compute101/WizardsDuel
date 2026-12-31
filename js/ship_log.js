@@ -28,6 +28,8 @@
   const WEIGHT = {
     died: 9,
     storm: 8,
+    calmed_water: 8,
+    calmed_air: 8,
     saved: 9,
     hurt: 6,
     jumped: 9,
@@ -205,7 +207,7 @@
     return out;
   }
 
-  const ShipLog = { write, pro, first, goods, lines, lots, about, cap };
+  const ShipLog = { write, pro, first, goods, COUNT, lines, lots, about, cap };
   root.ShipLog = ShipLog;
   if (typeof module === 'object' && module.exports) module.exports = ShipLog;
 })(typeof window !== 'undefined' ? window : globalThis);

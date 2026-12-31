@@ -394,6 +394,26 @@ line is used twice in a season. {who} is the sailor it happened to, {other} some
 - The sea stood up. She climbed it. There was another one behind.
 - We were all of us at the pumps, and somebody made a joke, and I'd have died for any of them.
 
+### calmed_water
+
+*A storm, and there was a water wizard aboard.*
+
+**The log** `line`
+- It was going to be a bad one. {who} leaned over the side and talked to it, and it went flat for a quarter of a mile round us. I don't know what {he} said. I'd like it written down.
+- Waves as high as the yard, and then {who} put {his} hand up, like stopping a cart. They stopped.
+- {who} calmed the sea and then was sick in it. {He} says one's nothing to do with the other.
+- A storm on every side of us, and us in the middle in the flat, eating lunch. {who} had seconds. Nobody argued.
+
+### calmed_air
+
+*A storm, and there was an air wizard aboard.*
+
+**The log** `line`
+- It came up black from the west. {who} whistled, and it turned round and went to see to somebody else.
+- {who} got hold of the wind by one end and wouldn't let go. By supper it had given in.
+- Storm for an hour, till {who} woke up. Then no storm. We've agreed to wake {him} sooner.
+- {who} stood in the bow with {his} coat out and sent the whole of it round us. {He}'s lost {his} hat. We're buying {him} another.
+
 ### storm_over
 
 *And she was loaded over her line.*
@@ -1285,6 +1305,10 @@ She's room for some more people, and there's {jobs} on the board. **Send her som
 And don't ask anybody where they're from. It's bad manners here. Ask how long they've been ashore.
 
 ## people
+
+### trade
+
+- ▸ `mage` Can calm a storm: {odds} in ten.
 
 ### shown
 

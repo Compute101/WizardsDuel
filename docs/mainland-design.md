@@ -343,9 +343,14 @@ Groundwork 1 and 2, and the Narrows half of 3.
   March Road over the front is `shut` until an act of the Front Lines is finished. Every country's roads still use
   Albra's vale for their dangers: "Roads by country" is a box of its own.
 - **Passages** (`js/explore_sea.js`, words in `dialogue/voyages.md`; `board` in `js/explore.js`): a leg a day, a night
-  in your berth, and half the days something happens: dolphins, a bottle, a storm you can ward the ship through, Varg
+  in your berth, and half the days something happens: dolphins, a bottle, a storm, Varg
   reavers to pay or fight on the deck, a traveller; the air has its own. A beaten ship sails on. Sold at the Narrows
   Office and the Sky Office in Gilden, by Yuxx'pukk for the pit-boat, and off the map at a stop with no map.
+- **Storms** (the user's rule: you're a passenger, so you hire a water or air wizard, you don't ward the ship
+  yourself): as you cast off, one on the quay offers to come along for 2 shillings a day (`castOff` / `wizard`,
+  `SEA.wizard`; an air wizard on an airship). A quarter of what happens on a voyage is a storm; hired, they calm it;
+  without one it costs 4 HP and five hours at sea, or five hours going round it by air. The Counting House's ship's
+  mage is a water or air wizard too, who may calm a storm before it does any harm (`calms`).
 - **Companions:** Albra's see you off and wait at the Salt Purse, mended when you land; so does your horse. The Red
   Tusk, the Front Lines' companions and anyone hired come with you. The pit-boat takes everyone.
 - **Test → 🧭 The Mainland** (`wd-mainland-slot`): the whole chart open, eighty crowns, every road and ship running.

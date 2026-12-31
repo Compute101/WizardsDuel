@@ -101,19 +101,18 @@ The captain nods. The chest turns over once and goes.
 ### storm — Weather
 
 `text`
-The sky comes down to about the height of the mast. The captain's voice comes from somewhere above you: "If there's a wizard aboard, now would be the time!"
+The sky comes down to about the height of the mast. The captain shouts for a wizard. There isn't one: somebody forgot to hire one, and everybody looks at you.
 
-- ▸ `ward` Put a ward round the ship
 - ▸ `below` Go below and hold on to something
 
-`after-ward`
-Your ward goes up round the hull like a bell jar, and for a quarter of an hour the sea breaks on nothing at all, ten feet off, all the way round. Nobody says a word. Afterwards the captain gives you back {thanks} of your fare and won't discuss it.
-
-`after-fail`
-The ward's up for a moment, and then there's a great deal of sea in it. You're all right. You've a bruise the shape of a bucket.
-
 `after-below`
-You hold on to a bunk. The bunk lets go of the wall. By the morning it's a fine day, and you've {hurt} fewer HP and a very good story.
+You hold on to a bunk. The bunk lets go of the wall. It blows you half a morning off your course, and you come up {hurt} HP worse off, with a very good story.
+
+`calmed-water`
+The sky comes down to about the height of the mast. Your water wizard puts down her sandwich, leans over the side and has a word with the sea. It takes her a minute or two. The waves lie down one after another, like dogs. All round you it's still a storm. She picks up the sandwich.
+
+`calmed-air`
+The sky comes down to about the height of the mast. Your air wizard rolls up his sleeves, takes hold of the wind and ties it in a knot. The sails drop. Behind you the storm goes round and round, looking for the end of it.
 
 ### varg — Red Sails
 
@@ -183,19 +182,32 @@ There's a passenger list of two: you, and someone you haven't seen. Every night 
 ### storm — Lightning
 
 `text`
-There's a storm ahead, and the gnomes are taking bets on it. The captain puts her goggles down. "We can go round, or you can hold a ward on the gasbag and we'll go *through*. Up to you. I know which I'd like."
+There's a storm ahead, all the way up. The captain puts her goggles down, looks at it, and puts them up again. "Not without an air wizard," she says. "Round we go."
 
-- ▸ `ward` Hold a ward on the gasbag
-- ▸ `below` Go round
+- ▸ `round` Go round
 
-`after-ward`
-Lightning walks up one side of your ward and down the other like somebody looking for the door. The gnomes cheer it. The captain gives you {thanks}, which she says is her winnings.
+`after-round`
+You go round. It's a big storm, and it takes half the day. Somebody pays somebody else a penny.
 
-`after-fail`
-The ward goes at the second bolt. So does your hat. The gnomes are delighted: nobody's ever had a hat go before.
+`calmed`
+There's a storm ahead, all the way up, and the gnomes are taking bets on it. Your air wizard goes out along the rail, clears her throat and parts it down the middle like a pair of curtains. You fly through on a road of blue sky, with lightning on both sides. The captain says she'd have charged more for the ticket if she'd known.
 
-`after-below`
-You go round. Somebody pays somebody else a penny.
+## wizard — A Wizard for the Weather
+
+*As you leave. If you hire them, they calm any storm on the way.*
+
+`water`
+There's a woman on the quay sitting on her bag, in a very large oilskin. "Water wizard," she says. "I calm storms. You pay me by the day, and most days I eat sandwiches. You'll be glad of me on the other one."
+
+`air`
+There's a man on the quay with his hat tied on. "Air wizard. If it blows up out there, I'll blow it down again. I'm cheaper than drowning. I've had that put on a card."
+
+`sky`
+A gnome with a rope round her middle is sitting on the mooring mast. "Air wizard. Storms, gusts, the odd goose. The captain'll go *round* bad weather if you haven't got one of us, and round's a long way."
+
+- ▸ `hire` Hire them for the weather ({fee})
+- ▸ `without` Go without
+- ▸ `sail-on` Go on
 
 ## trial — Test: the Mainland
 

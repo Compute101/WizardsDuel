@@ -8825,7 +8825,7 @@
       f: 0,
       at: null,
       pend: null,
-      ev: null
+      ev: Sea.castOff(folkApi, L) // (a water or air wizard, looking for work)
     };
     roadPos = tripAt(0);
     openWorld('travel');
@@ -8973,8 +8973,9 @@
       done: once(extra => {
         if (!trip) return;
         if (extra) addTime(extra * 60);
+        // (before you've left, it was only the quay: the day's still to come)
+        trip.at = trip.ev && trip.ev.kind === 'wizard' ? null : 1;
         trip.ev = null;
-        trip.at = 1;
         save();
         renderHp();
         tripStep();

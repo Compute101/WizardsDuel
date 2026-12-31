@@ -139,6 +139,10 @@
   const ROOF = s(12); // mending the shed's roof
 
   // ── people ──
+  // a ship's mage is a water wizard or an air wizard, and calms storms: how likely, by how good they are
+  const craftOf = p => (p.face % 2 ? 'water' : 'air');
+  const tradeOf = p => (p.trade === 'mage' ? craftOf(p) + ' wizard' : p.trade);
+  const calms = p => Math.min(0.9, 0.35 + p.skill * 0.12);
   const TRADES = ['master', 'mate', 'carpenter', 'cook', 'mage', 'hand'];
   const WAGE = { master: 5, mate: 4, carpenter: 3, cook: 2.5, mage: 7, hand: 1.5 }; // pennies a tide, times (1 + skill)/2
   const SHOWN = ['steady', 'quick', 'strong', 'sings', 'neverwet', 'lucky', 'cantswim', 'talks'];
@@ -940,13 +944,17 @@
       const u = rnd(S);
       if (u < 0.1 * rough) {
         const sev = rnd(S) < 0.55 ? 1 : rnd(S) < 0.75 ? 2 : 3;
+        if (mage && chance(S, calms(mage))) {
+          note(sh, 'calmed_' + craftOf(mage), { who: mage.id });
+          cheer(S, sh, 2);
+        }
         // the big ones are seen coming, and a gull is sent
-        if (sev >= 2 && L.len - L.done > pace * 0.6) {
+        else if (sev >= 2 && L.len - L.done > pace * 0.6) {
           const heavy = load(sh) > T.line * 1.05 && chance(S, 0.5);
           ask(S, sh, heavy ? 'jettison' : 'storm', { sev });
         } else storm(S, sh, Math.min(sev, 2), false);
         if (!sh.leg) return;
-        hold += 0.35;
+        hold += sh.v.ev[sh.v.ev.length - 1].k.startsWith('calmed') ? 0.1 : 0.35;
       } else if (u < 0.3 * rough) {
         note(sh, 'blow');
         hold += 0.2;
@@ -1836,6 +1844,8 @@
     first,
     shipOf,
     crewOf,
+    tradeOf,
+    calms,
     load,
     lineOf,
     cramOf,

@@ -242,7 +242,7 @@ const CountingHouse = (() => {
     return `<div class="ch-crew">${T.crewOf(S, sh)
       .map(
         p =>
-          `<button data-do="person" data-id="${p.id}" class="${p.hurt ? 'hurt' : ''}">${face(p)}<small>${esc(T.first(p))}</small><em>${p.trade}</em></button>`
+          `<button data-do="person" data-id="${p.id}" class="${p.hurt ? 'hurt' : ''}">${face(p)}<small>${esc(T.first(p))}</small><em>${T.tradeOf(p)}</em></button>`
       )
       .join(
         ''
@@ -465,13 +465,13 @@ const CountingHouse = (() => {
     let h = `<div class="ch-dorrit">${face({ art: 'fp_corvo', marks: [] })}<p>${S.muster.length ? 'Ma Corvo has some people she’d like you to meet.' : 'Ma Corvo has nobody to introduce just now.'}</p></div>`;
     for (const id of S.muster) {
       const p = S.people[id];
-      h += `<button class="ch-person" data-do="person" data-id="${id}">${face(p)}<span><b>${esc(p.name)}</b> <em>${p.trade}</em> ${stars(p.skill)}<small>${cap(says('shown', p.shown, p))}. ${cap(says('after', p.after, p))}.</small></span><i>${p.wage}d</i></button>`;
+      h += `<button class="ch-person" data-do="person" data-id="${id}">${face(p)}<span><b>${esc(p.name)}</b> <em>${T.tradeOf(p)}</em> ${stars(p.skill)}<small>${cap(says('shown', p.shown, p))}. ${cap(says('after', p.after, p))}.</small></span><i>${p.wage}d</i></button>`;
     }
     for (const sh of S.ships) {
       h += `<h4>${esc(sh.name)}</h4>`;
       if (!sh.crew.length) h += '<p class="ch-dim">Nobody aboard.</p>';
       for (const p of T.crewOf(S, sh))
-        h += `<button class="ch-person" data-do="person" data-id="${p.id}">${face(p)}<span><b>${esc(p.name)}</b> <em>${p.trade}</em> ${stars(p.skill)}<small>${p.hurt ? 'Hurt, and mending. ' : ''}${cap(says('mood', 'm' + mood(p), p))}. ${p.known ? cap(says('hidden', p.hidden, p)) + '.' : ''}</small></span><i>${p.wage}d</i></button>`;
+        h += `<button class="ch-person" data-do="person" data-id="${p.id}">${face(p)}<span><b>${esc(p.name)}</b> <em>${T.tradeOf(p)}</em> ${stars(p.skill)}<small>${p.hurt ? 'Hurt, and mending. ' : ''}${cap(says('mood', 'm' + mood(p), p))}. ${p.known ? cap(says('hidden', p.hidden, p)) + '.' : ''}</small></span><i>${p.wage}d</i></button>`;
     }
     return h;
   }
@@ -489,7 +489,9 @@ const CountingHouse = (() => {
     bits.push(
       cap(says(p.done && PEOPLE['after_done.' + p.after] ? 'after_done' : 'after', p.after, p)) + '.'
     );
-    let h = `<div class="ch-who">${face(p, 'big')}<div><h3>${esc(p.name)}</h3><em>${p.trade}</em> ${stars(p.skill)}<div class="ch-dim">${p.years ? p.years + (p.years === 1 ? ' year' : ' years') + ' ashore' : 'Just come ashore'}. ${p.wage} pennies a tide.</div></div></div><p>${bits.join(' ')}</p>`;
+    if (p.trade === 'mage')
+      bits.push(fill(PEOPLE['trade.mage'], { odds: ShipLog.COUNT[Math.round(T.calms(p) * 10)] }));
+    let h = `<div class="ch-who">${face(p, 'big')}<div><h3>${esc(p.name)}</h3><em>${T.tradeOf(p)}</em> ${stars(p.skill)}<div class="ch-dim">${p.years ? p.years + (p.years === 1 ? ' year' : ' years') + ' ashore' : 'Just come ashore'}. ${p.wage} pennies a tide.</div></div></div><p>${bits.join(' ')}</p>`;
     if (!p.known && p.hint && S.diff === 'easy') h += md(says('hint', p.hidden, p));
     if (!here) {
       const old = p.voyages

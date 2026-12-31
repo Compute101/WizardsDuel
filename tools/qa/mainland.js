@@ -208,6 +208,27 @@ if (!part) {
       await ev(() => Explore._pick('gimbal'));
       await page.waitForTimeout(300);
       await shot('grukmoot');
+      // a storm, with a wizard hired and without
+      const storms = await ev(async () => {
+        const out = [];
+        const L = ExploreSea.laneById(Explore._worldData(), 'hale'),
+          click = async i => {
+            const bs = [...document.querySelectorAll('.ex-say button:not([disabled])')];
+            if (bs[i]) bs[i].click();
+            await new Promise(r => setTimeout(r, 80));
+          };
+        for (const hire of [0, 1]) {
+          const was = A.purse();
+          let late = null;
+          ExploreSea.present(A, { lane: L }, { kind: 'wizard', who: 'water' }, { done: () => {} });
+          await click(hire ? 0 : 1);
+          ExploreSea.present(A, { lane: L }, { kind: 'storm' }, { done: n => (late = n) });
+          for (let i = 0; i < 30 && late == null; i++) await click(0);
+          out.push([was - A.purse(), late]);
+        }
+        return JSON.stringify(out);
+      });
+      check(storms === '[[0,5],[48,0]]', 'a hired wizard costs 4s and calms the storm: ' + storms);
       // every happening, said and closed
       const all = await ev(async () => {
         const S = ExploreSea,
@@ -227,8 +248,7 @@ if (!part) {
             );
             for (let i = 0; i < 30 && !done; i++) {
               const bs = [...document.querySelectorAll('.ex-say button:not([disabled])')];
-              // (not the ward or the fight: they're a minigame and a battle)
-              const b = kind === 'storm' ? bs[bs.length - 1] : bs[0];
+              const b = bs[0]; // (varg: pay the toll)
               if (b) b.click();
               await new Promise(r => setTimeout(r, 60));
             }
