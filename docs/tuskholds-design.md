@@ -34,17 +34,16 @@ quickest and the least sturdy; the Xangar the strongest, the toughest **and the 
 | Tribe | Look | Where | What they're like |
 |---|---|---|---|
 | **Urth** | green skin, brown eyes, brown and tan, fur hats and wolf pelts | **Grukmoot, Steppegate** and most farms | the moderates, in charge and a bit pleased about it. Patient, stubborn, slow to decide |
-| **Xangar** | red skin, and horns on the men (the old game's, kept in the portraits, which the user wants; the painted figures are red-skinned too since the recolour, but have no horns yet), black cloaks, skull hats | **Redtusk**, and the Red Wallow | the old ways: a good fight, then a drink. People think they're stupid, and lose money to them |
+| **Xangar** | red skin, and horns on the men (the old game's, kept in the portraits, which the user wants; the painted men have them too), black cloaks, skull hats | **Redtusk**, and the Red Wallow | the old ways: a good fight, then a drink. People think they're stupid, and lose money to them |
 | **Kold** | teal skin, pale blue eyes, light grey cloaks, turquoise shoulders, wolf pelts | **Tuskhaven** | lean, quick, quiet northerners: ice-fishers and sailors |
 | **Xanthus** | fawn skin, dark grey eyes, mustard-yellow cloaks, skull hats | **Easthold** | the steppe drovers, who live in tents and think a wall is a sad thing to own |
 | **Nekro** | bone-white skin, black hair, yellow eyes, pale cloaks and cream shoulders. **The vampires are the other way round:** black skin, white hair | **Saltmarket** | they keep their dead in salt and talk to them. Kind, formal, a little morbid |
 | **Daimon** | purple skin, light green snake's eyes, magenta and burnt orange, skull hats | **Dawnport** | dreamers and lamp-keepers who say there's something past the Eastern Ocean, and that it's awake |
 
-Only the **Xangar's men** have horns of their own (burnt orange; the user's, December 2026; prompts in
-`docs/art-prompts.md` 1m). On every other tribe the horns are on hats and helmets.
+Only the **Xangar's men** have horns of their own (burnt orange; the user's, December 2026). On every other tribe the horns are on hats and helmets.
 
 **Crowds:** the eight pit figures as first painted can be recoloured for any tribe, skin and cloth (`TRIBES` in
-`tools/cut_arena.py`), once the Xangar's men have new, horned art.
+`tools/cut_arena.py`); the Xangar's men have their own horned pictures now.
 
 ### Near the borders, and across so much land
 

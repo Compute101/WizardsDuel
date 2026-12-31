@@ -10,6 +10,9 @@ They were painted grey-green in red cloth; the Xangar are red-skinned (the user'
 `redden` turns their bare skin red (found by hue inside the hand-set boxes in SKIN) and their red cloth and war
 paint black, or red skin would be lost in red rags. The pictures in source/ keep the colours they came with.
 
+The five men have since been painted again, red already and with their horns (source/horned/, HORNED): those are what
+the game uses. Their old pictures in source/ are kept for generic orcs of any tribe (TRIBES).
+
     python3 tools/cut_arena.py [id ...]           # writes the sprites and faces (all, or those named)
     python3 tools/cut_arena.py --preview out.png  # side by side, with their face boxes
     python3 tools/cut_arena.py --as-painted       # in the colours they were painted in
@@ -38,7 +41,14 @@ FACES = {  # x, y, size in the 768-tall still
     'xg_gladiator': (170, 20, 150),
     'xg_bloodcaller': (160, 40, 150),
 }
-
+HORNED = {  # the men's new art, sprites/arena/source/horned/<id>.png, and its face boxes
+    'xg_champion': (185, 5, 190),
+    'xg_bookie': (180, 0, 170),
+    'xg_brawler': (275, 15, 185),
+    'xg_gladiator': (180, 0, 195),
+    'xg_bloodcaller': (135, 25, 200),
+}
+BOXES = {**FACES, **HORNED}
 
 SKIN = {  # where each one's skin is bare: x0, y0, x1, y1 in the 768-tall still (gold and bone pass for it elsewhere)
     'xg_berserker': [
@@ -188,6 +198,9 @@ def _cut_plain(name):
 
 
 def cut(name):
+    if name in HORNED:
+        cut_frontline.SRC = os.path.join(SRC, 'horned')
+        return _cut(name)
     im = _cut_plain(name)
     return im if '--as-painted' in sys.argv else redden(im, name)
 
@@ -209,7 +222,7 @@ def main():
         return tribes(sys.argv[sys.argv.index('--tribes') + 1])
     outs = []
     only = [a for a in sys.argv[1:] if not a.startswith('-') and a in FACES]
-    for name, box in FACES.items():
+    for name, box in BOXES.items():
         if only and name not in only:
             continue
         im = cut(name)

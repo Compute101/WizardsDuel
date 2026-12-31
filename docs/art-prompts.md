@@ -590,7 +590,7 @@ cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold wit
 battered round shield; three different reed huts of the Xangar camp.
 ```
 
-### Horns for the Xangar's men (wanted)
+### Horns for the Xangar's men (done: in the game, December 2026)
 
 The user's: only the Xangar's men have horns (burnt orange, bigger the manlier; as in the old game and
 `js/portraits.js`), and the figures above were painted without. These five replace the men. The women (the Pit-Mother,
@@ -598,7 +598,7 @@ the healer, the berserker) have none, so theirs stay. The old pictures then beco
 `tools/cut_arena.py` recolours any of the eight for every tribe (`--tribes out.png` shows them all).
 
 Attach the file named and save to `sprites/arena/source/horned/<id>.png` (a new folder, so the old pictures are kept).
-They come red already, so they skip the tool's `redden`; their face boxes need setting by hand when they arrive.
+They came red already, so they skip the tool's `redden` (`HORNED` in the tool, with their face boxes).
 
 **`horned/xg_champion.png`** · **The Red Tusk**, champion of the pit and a companion (the biggest horns) · Attach `sprites/arena/xg_champion.png` · Save as `sprites/arena/source/horned/xg_champion.png`
 
