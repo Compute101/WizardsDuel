@@ -1,7 +1,7 @@
 // Companions struck down in a fight: they leave for home to recover, and can be fetched when they're mended.
 //   node tools/qa/recover.js
 // A real fight in Cindergate that Sylvara and Durin go down in, the scene after it, then the satchel, a reload, talking to one in
-// bed, three days going by, and bringing them along again.
+// bed, potions given, weeks going by, and bringing them along again.
 const { launch, boot, OUT } = require('./serve');
 (async () => {
   const { b, page, errs, missing } = await launch({ viewport: { width: 1100, height: 760 } });
@@ -34,6 +34,7 @@ const { launch, boot, OUT } = require('./serve');
   await page.evaluate(() => {
     Explore._addAlly({ key: 'sylvara', name: 'Sylvara', wizard: true });
     Explore._addAlly({ key: 'durin', name: 'Durin', wizard: true });
+    Explore._api().addPotions(10);
     Explore.enterMap('cindergate');
   });
   await onMap('cindergate');
@@ -73,7 +74,24 @@ const { launch, boot, OUT } = require('./serve');
   const fell = await who();
   check(fell.down.length === 2, 'struck down, and still there for the scene: ' + JSON.stringify(fell));
   await page.evaluate(() => document.querySelector('#explore-screen .ex-say button').click());
-  await page.waitForFunction(() => !Explore._allies().length, null, { timeout: 15000 }).catch(() => {});
+  // each is offered what's in the pack as they go
+  await page.waitForFunction(
+    () => {
+      const x =
+        !document.querySelector('#explore-screen .ex-say').hidden &&
+        [...document.querySelectorAll('#explore-screen .ex-say button')].find(q =>
+          /That’s all/.test(q.textContent)
+        );
+      if (x) {
+        window._offers = (window._offers || 0) + 1;
+        x.click();
+      }
+      return !Explore._allies().length && window._offers === 2;
+    },
+    null,
+    { timeout: 15000, polling: 200 }
+  );
+  check(true, 'both were offered something from the pack');
   const gone = await who();
   console.log('gone home', JSON.stringify(gone));
   check(!gone.with_.length && gone.home.length === 2, 'the struck down have left the party');
@@ -91,7 +109,9 @@ const { launch, boot, OUT } = require('./serve');
   await page.keyboard.press('i');
   await wait(500);
   check(
-    /Recovering, back on their feet in 3 days/.test(await page.evaluate(() => document.body.innerText)),
+    /(light|bad|grave) injury, back on their feet in \d+ days?/i.test(
+      await page.evaluate(() => document.body.innerText)
+    ),
     'the satchel says how long'
   );
   await page.screenshot({ path: OUT + '/recover_satchel.png' });
@@ -126,10 +146,37 @@ const { launch, boot, OUT } = require('./serve');
       )
     );
   const x0 = await xp();
-  await page.evaluate(() => Explore._pass(3 * 1440));
+  // a grave injury, a month: potions bring it down to half and no further, and are only used up while they help
+  const drink = await page.evaluate(() => {
+    const S = Explore._waiting().find(a => a.key === 'sylvara').study,
+      box = document.querySelector('#explore-screen .ex-say'),
+      tap = t => {
+        const x = [...box.querySelectorAll('button')].find(q => q.textContent.includes(t));
+        if (x) x.click();
+        return !!x;
+      },
+      out = [];
+    Object.assign(S, { hurt: 'grave', days: 30, full: 30 });
+    Explore._talkWaiting('sylvara');
+    tap('Give them something');
+    while (tap('Healing draught') && out.length < 20) out.push(S.days);
+    tap('That’s all');
+    return { out, text: box.innerText };
+  });
+  console.log(JSON.stringify(drink));
+  check(drink.out.join() === '28,26,24,22,20,18,16,15', 'potions halve a month, no more');
+  check(
+    !/Give them something/.test(drink.text) && /in 15 days/.test(drink.text),
+    'and then she’s had enough'
+  );
+  await page.screenshot({ path: OUT + '/recover_treated.png' });
+  await page.evaluate(() => Explore._pass(14 * 1440));
+  await page.evaluate(() => Explore._talkWaiting('sylvara'));
+  check(/in 1 day\b/.test(await say()), 'a fortnight on, a day to go');
+  await page.evaluate(() => Explore._pass(1440));
   await page.evaluate(() => Explore._talkWaiting('sylvara'));
   await wait(300);
-  check(/Come with me/.test(await say()), 'three days on she can come along');
+  check(/Come with me/.test(await say()), 'then she can come along');
   check((await xp()) === x0, 'and has learnt nothing by it');
   await page.evaluate(() =>
     [...document.querySelectorAll('#explore-screen .ex-say button')]
@@ -142,14 +189,14 @@ const { launch, boot, OUT } = require('./serve');
     'whole again, in the party: ' + JSON.stringify(back)
   );
 
-  // a night in the Front Lines' camp takes a day off
+  // a week in the Front Lines' camp counts
   const left = await page.evaluate(() => {
     const d = Explore._waiting().find(a => a.key === 'durin'),
       f = d.study.from;
-    Explore._api().mendParty();
+    Explore._api().mendParty(7);
     return f - d.study.from;
   });
-  check(left === 1440, 'a night in camp takes a day off');
+  check(left === 7 * 1440, 'a week in camp counts');
   check(!errs.length && !missing.size, 'no errors ' + JSON.stringify(errs.slice(0, 3)) + [...missing]);
   await b.close();
   process.exit(bad ? 1 : 0);

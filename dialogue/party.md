@@ -64,8 +64,8 @@ _the companions' lines_
 ### durin
 
 **Durin** `wounded`
-- Knocked flat, aye. Stone does that too, and it’s none the worse after a few days left alone. Neither am I. Off with you, wizard.
-- Don’t fuss. A dwarf mends like granite: slow and certain. Give me a few days and I’ll be swinging again.
+- Knocked flat, aye. Stone does that too, and it’s none the worse for being left alone a while. Neither am I. Off with you, wizard.
+- Don’t fuss. A dwarf mends like granite: slow and certain. I’ll be swinging again when I’m good and ready.
 
 **Durin** `any`
 - Keep your eyes on the ground. Rock tells you everything, if you’ve the patience to read it.
@@ -116,8 +116,8 @@ _the companions' lines_
 ### partner
 
 **Wil / Nell** `wounded`
-- Ow. Right. That one landed. I’m fine, I just can’t lift my arm. Bed first, heroics later in the week.
-- Don’t look at me like that, {name}. I’ve been hit harder by my mum with a ladle. Give me a few days.
+- Ow. Right. That one landed. I’m fine, I just can’t lift my arm. Bed first, heroics later.
+- Don’t look at me like that, {name}. I’ve been hit harder by my mum with a ladle. Give me a bit.
 
 **Wil / Nell** `any`
 - You ever notice how the quiet bits are the worst? Give me a fight I can see coming.
@@ -247,7 +247,7 @@ _the companions' lines_
 ### fl_warden
 
 **The Hold-Warden** `wounded`
-- A scratch. The steel took the worst of it, and the bear the rest. A few days.
+- A scratch. The steel took the worst of it, and the bear the rest. I will be back.
 - Hollin wardens do not fall. We sit down heavily. Let me sit.
 
 **The Hold-Warden** `any`
@@ -262,7 +262,7 @@ _the companions' lines_
 
 **Malachar** `wounded`
 - A setback. Note it, Captain, and do not note it to anyone else.
-- I’ve bled worse for less. I have a cot, and I will be insufferable again within the week.
+- I’ve bled worse for less. I have a cot, and I will be insufferable again before you know it.
 
 **Malachar** `any`
 - The Dominion rewards results. Keep giving it results, and keep me where I can see them.
@@ -289,7 +289,7 @@ _the companions' lines_
 ### fl_staffmaker
 
 **Abner Quist** `wounded`
-- Old bones, Captain. They take three days to knit and a month to stop complaining.
+- Old bones, Captain. They take their time to knit and twice that to stop complaining.
 - I’ve had worse from a slipped chisel. Let me rest.
 
 **Abner Quist** `any`
@@ -304,7 +304,7 @@ _the companions' lines_
 
 **Rue Hallam** `wounded`
 - Physician, heal thyself, they say. I will, love. Slowly.
-- Fetch me willow bark if you see any, and leave me be a few days.
+- Fetch me willow bark if you see any, and leave me be.
 
 **Rue Hallam** `any`
 - Nettle got her gift from me, and her temper from her father. I’d have you meet her, if she were safe to meet.
@@ -317,7 +317,7 @@ _the companions' lines_
 ### fl_corra
 
 **Corra** `wounded`
-- The mountain says I am a fool. It is right. A few days, and I will be a fool on my feet.
+- The mountain says I am a fool. It is right. A little time, and I will be a fool on my feet.
 - Go on without me. I have a wall at my back. It is enough.
 
 **Corra** `any`
@@ -331,7 +331,7 @@ _the companions' lines_
 ### red_tusk
 
 **The Red Tusk** `wounded`
-- Ha! A good one. I will feel that all week. Leave me with a drink and a fire.
+- Ha! A good one. I will feel that for a while. Leave me with a drink and a fire.
 - Down, not out. In the Wallow we call this a nap.
 
 **The Red Tusk** `any`
@@ -344,7 +344,7 @@ _the companions' lines_
 
 **Your sergeant** `wounded`
 - I’ll live, Captain. Just. Wake me when there’s food.
-- Took one for you there. You owe me a pint, and these few days off.
+- Took one for you there. You owe me a pint, and all this time off.
 
 **Your sergeant** `any`
 - The squad sends its regards. Well. The squad sends its complaints, and I’m calling them regards.

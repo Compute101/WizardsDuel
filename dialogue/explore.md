@@ -27,8 +27,40 @@ _send a companion to wait at a home (what's on their belt stays with the party, 
 
 - ✦ `stays-here-and-waits-for` {companion} stays here and waits for you.
 - ✦ `heads-off-to-wait-for` {companion} heads off to wait for you at {homes}.
-- ✦ `goes-home-to-recover` {companion} is too badly hurt to go on, and leaves for {homes} to recover. About three days.
-- ✦ `stays-here-to-recover` {companion} is too badly hurt to go on, and stays here to recover. About three days.
+- ✦ `goes-home-to-recover` {companion} can’t go on, and leaves for {homes} to recover: {injury}, {days}.
+- ✦ `stays-here-to-recover` {companion} can’t go on, and stays here to recover: {injury}, {days}.
+
+## injury
+
+_how badly someone was hurt, in the middle of a sentence or at the start of one_
+
+`light`
+a light injury
+
+`bad`
+a bad injury
+
+`grave`
+a grave injury
+
+## treat
+
+_healing from your backpack for a companion who's been struck down: as they leave, or at their bedside_
+
+**Your companion** `before-they-go`
+{companion} is ready to be helped home. A bottle of something from your pack would have them back sooner.
+
+**Your companion** `at-their-bedside`
+You set out what you’re carrying. {companion} looks at the bottles with interest.
+
+**Your companion** `drunk`
+{companion} drinks it, pulls a face, and gets a little colour back.
+
+**Your companion** `enough`
+{companion} drinks it, and some colour comes back.
+
+- ▸ `give` {potion}: {days} sooner ({left} left)
+- ▸ `done` That’s all
 
 ## bringAlong
 
@@ -53,6 +85,7 @@ _talking to a companion who's waiting for you: bring them along, swap them for s
 
 ({studyNote}.)
 
+- ▸ `give-them-something` Give them something to drink…
 - ▸ `let-them-rest` Let them rest
 
 **Your companion** `has-drilled-now`

@@ -7,7 +7,7 @@ its own** (`docs/frontlines-design.md`, "Companions: two sets"); everyone gather
 to go into the Wound. **Open questions are marked ❓** with a suggested answer.
 
 **Decided (the user, December 2026):**
-- Named companions **never die** (struck down, then they leave to recover at home for a few days); hirelings can.
+- Named companions **never die** (struck down, then they leave to recover at home, up to a month); hirelings can.
 - The party is **you and 2 companions**, plus hirelings on the battlescape (more than three wizards on a side would
   be too strong).
 - **Lead or Trust:** companions have their own AI, but you can take any of them over for the hard fights: the AI
@@ -242,16 +242,21 @@ down keeps theirs.
 "If companions are downed in combat then they should leave the party to go and recover for a time from their
 injuries. Like training but without levelling."
 
-- A companion struck down (won or lost) leaves for home and is away for `RECOVER.days`, **3 game days**. Unlike a
-  lesson there's no wait by your own clock: a lost fight can send the whole party home, and that would shut you out
-  of their company for the evening. `RECOVER.realMs` adds one.
+- A companion struck down (won or lost) leaves for home and is away for as long as the injury takes, **in game time
+  only** (the user: harsher than the first version's 3 days, a bad injury up to a month, but no real-time wait).
+  Rolled as they leave (`INJURIES`, `rollInjury`): light 4–8 days (45%), bad 10–18 (35%), grave 21–30 (20%); about
+  12 days on average.
+- **Potions speed it up** (`treat`): offered as each one leaves, and at their bedside. Days sooner a bottle
+  (`RECOVER.potions`): Lesser draught 1, draught 2, Greater draught 4, Lesser remedy 3, Remedy 5, Greater remedy 8.
+  Together they can halve the time, no more (`RECOVER.least`), so a month is never less than 15 days.
 - They go once the map has been quiet for 2 seconds (`updateFallen`), so a story scene that follows the fight (Kael
   beaten, Ysbail fallen) still has them in it; until then they're `wounded` and sit any further fight out. Leaving
   is `sendHome`: to this home if you're at one of theirs, else their own; their belt goes to the backpack.
 - Recovering is a `study` with `heal` on their entry, so the satchel's countdown, the save and the "go and fetch
   them" toast are the lessons'. Talk to them in bed for a line (`wounded` in `dialogue/party.md`); once mended they
   come along again at full HP, their guards too. No XP, no lesson.
-- A night in the Front Lines' camp takes a day off it. A practice bout never sends anyone home.
+- Each return to the Front Lines' camp counts as a week (`CAMP_DAYS`: the clock hardly moves there, and a month
+  would otherwise outlast an act), a new act as a season. A practice bout never sends anyone home.
 - Test: `node tools/qa/recover.js`.
 
 ## As built (step 2, December 2026)

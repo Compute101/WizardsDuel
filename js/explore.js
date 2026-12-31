@@ -705,7 +705,7 @@
     MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
   // fight, they're `wounded`: once whatever the fight led to has played out they leave you for home and recover
-  // there for RECOVER.days (a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
+  // there for days or weeks, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
   // to bring them along or swap them for someone in your party. Everyone else who joins you (gleaners, the lent
   // badger) is a hireling and can die, as before.
   const HOMES = {
@@ -731,9 +731,34 @@
   if (window.FrontLines && FrontLines.COMPANIONS)
     FrontLines.COMPANIONS.forEach(k => (COMPANIONS[k] = { homes: ['camp'] }));
   const COMPANION_UP = 0.25; // struck down: the HP they limp home with
-  // recovering at home after being struck down: game days, no wait by your own clock (lessons have one), and
-  // `after` seconds of quiet map before they go, so a story scene that follows the fight still has them in it
-  const RECOVER = { days: 3, realMs: 0, after: 2 };
+  // recovering at home after being struck down, in game days only (no wait by your own clock, unlike a lesson):
+  // how bad it is is rolled as they leave (`w` its odds, `days` from and to). `after` is the seconds of quiet map
+  // before they go, so a story scene that follows the fight still has them in it
+  const INJURIES = {
+    light: { name: dlg('injury.light'), w: 45, days: [4, 8] },
+    bad: { name: dlg('injury.bad'), w: 35, days: [10, 18] },
+    grave: { name: dlg('injury.grave'), w: 20, days: [21, 30] }
+  };
+  const RECOVER = {
+    after: 2,
+    // healing given to someone recovering: days sooner a bottle. All of it together can halve the time, no more
+    potions: {
+      potionLesser: 1,
+      potion: 2,
+      potionGreater: 4,
+      remedyLesser: 3,
+      remedy: 5,
+      remedyGreater: 8
+    },
+    least: 0.5
+  };
+  function rollInjury() {
+    let x = Math.random() * Object.values(INJURIES).reduce((t, i) => t + i.w, 0);
+    const k = Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0) || 'light',
+      [a, b] = INJURIES[k].days,
+      days = a + Math.floor(Math.random() * (b - a + 1));
+    return { heal: true, hurt: k, from: gameMin(), real: Date.now(), realMs: 0, days, full: days };
+  }
   const isCompanion = a => !!(a && COMPANIONS[a.key]);
   // ── What a companion knows (docs/companion-growth-design.md, step 1) ──
   // Albra's companions start with two elements (all three categories, inner and middle rings) and one ability,
@@ -849,9 +874,47 @@
     }
     if (away || !folkApi.calm() || (fallenT += dt) < RECOVER.after) return;
     fallenT = 0;
-    allies.filter(a => a.wounded).forEach(a => sendHome(a));
+    // one at a time: each may want something from the backpack before they go
+    const al = allies.find(a => a.wounded);
+    sendHome(al);
     renderSpill();
     save();
+    if (potionsFor(al).length) {
+      sayFace = allyFace(al);
+      treat(al, dlg('treat.before-they-go', { companion: al.name }));
+    }
+  }
+  // the healing you carry that would still bring someone recovering back sooner: item ids
+  function potionsFor(al) {
+    const S = al.study;
+    if (!S || !S.heal || S.days <= Math.ceil((S.full || S.days) * RECOVER.least) || studyDone(al)) return [];
+    return Object.keys(RECOVER.potions).filter(id => packCount(id) + beltCount(belt, id) > 0);
+  }
+  // give someone recovering a bottle, as many as help; `then` is what follows (nothing, or back to their bedside)
+  function treat(al, text, then) {
+    const ch = potionsFor(al).map(id => ({
+      label: dlg('treat.give', {
+        potion: ITEMS[id].name,
+        days: inDays(RECOVER.potions[id]),
+        left: packCount(id) + beltCount(belt, id)
+      }),
+      fn: () => {
+        const S = al.study;
+        if (!potionsFor(al).includes(id) || !takeItem(id)) return;
+        S.days = Math.max(Math.ceil(S.full * RECOVER.least), S.days - RECOVER.potions[id]);
+        renderSpill();
+        save();
+        const more = potionsFor(al).length;
+        if (studyDone(al) && then) return then();
+        treat(
+          al,
+          more ? dlg('treat.drunk', { companion: al.name }) : dlg('treat.enough', { companion: al.name }),
+          then
+        );
+      }
+    }));
+    ch.push({ label: dlg('treat.done'), fn: then });
+    showDialog(al.name, text + '\n\n(' + studyNote(al) + '.)', ch);
   }
   // send a companion to wait at a home (what's on their belt stays with the party, in the backpack)
   function sendHome(al, quiet) {
@@ -861,17 +924,18 @@
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
     if (al.wounded) {
-      al.study = {
-        heal: true,
-        from: gameMin(),
-        real: Date.now(),
-        days: RECOVER.days,
-        realMs: RECOVER.realMs
-      };
+      al.study = rollInjury();
+      const injury = INJURIES[al.study.hurt].name,
+        days = inDays(al.study.days);
       toast(
         al.at === homeHere()
-          ? dlg('sendHome.stays-here-to-recover', { companion: al.name })
-          : dlg('sendHome.goes-home-to-recover', { companion: al.name, homes: HOMES[al.at].name })
+          ? dlg('sendHome.stays-here-to-recover', { companion: al.name, injury, days })
+          : dlg('sendHome.goes-home-to-recover', {
+              companion: al.name,
+              homes: HOMES[al.at].name,
+              injury,
+              days
+            })
       );
     } else if (!quiet)
       toast(
@@ -940,9 +1004,13 @@
     if (al.study && al.study.heal) {
       if (!studyDone(al)) {
         const said = Party ? Party.talk(al, { map: MAP, name: yourName(), deeds, isCompanion: true }) : '';
-        showDialog(al.name, dlg('talkWaiting.still-recovering', { said, studyNote: studyNote(al) }), [
-          { label: dlg('talkWaiting.let-them-rest') }
-        ]);
+        const ch = [{ label: dlg('talkWaiting.let-them-rest') }];
+        if (potionsFor(al).length)
+          ch.unshift({
+            label: dlg('talkWaiting.give-them-something'),
+            fn: () => treat(al, dlg('treat.at-their-bedside', { companion: al.name }), () => talkWaiting(n))
+          });
+        showDialog(al.name, dlg('talkWaiting.still-recovering', { said, studyNote: studyNote(al) }), ch);
         return;
       }
       finishStudy(al);
@@ -1378,12 +1446,13 @@
     const p = allies.concat(waiting).find(x => x.key === S.teach) || { key: S.teach };
     return (p.name || S.teach) + ' ' + lessonName(p, S.o);
   }
+  const inDays = n => n + (n === 1 ? ' day' : ' days');
   function studyNote(al) {
     const L = studyLeft(al);
     if (!L) return '';
     if (al.study.heal)
       return L.days
-        ? 'Recovering, back on their feet in ' + L.days + (L.days === 1 ? ' day' : ' days')
+        ? upFirst(INJURIES[al.study.hurt || 'light'].name) + ', back on their feet in ' + inDays(L.days)
         : 'Back on their feet';
     const verb = al.study.drill ? 'drilling ' : al.study.teach ? 'teaching ' : 'studying ';
     if (!L.days && !L.hours) return 'Done ' + verb + studyWhat(al);
@@ -5312,11 +5381,12 @@
       renderHp();
       save();
     },
-    // a night in camp: a day off a recovering companion's mending, everyone's armour beaten back into shape
-    mendParty: () => {
+    // time in camp the clock doesn't show: `n` days off a recovering companion's mending, everyone's armour
+    // beaten back into shape
+    mendParty: (n = 1) => {
       newDay();
       waiting.forEach(a => {
-        if (a.study && a.study.heal) a.study.from -= 1440;
+        if (a.study && a.study.heal) a.study.from -= n * 1440;
       });
       allies.concat(waiting).forEach(a => (a.armourBroken = false));
     },
