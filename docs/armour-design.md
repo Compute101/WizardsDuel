@@ -68,9 +68,22 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
 - `js/game.js`, "ARMOUR": `ARMOUR`, `ARMOUR_QUALITY`, `armourTakes` (in `elemIncoming`, before `soakSkin`), `swingsWide`,
   `addStartingArmour` (a `gear` effect, so no dispel strips it). Who wears what: `armour: {kind, quality}`, `phys.pierce`
   and `phys.unwieldy` in `fighters.json`. HP wasn't changed.
-- **Mending (Explore):** `armourBroken` on a party entry, saved. Torvi (Hollowmere) and Airkead Innal (Anvilmoot) mend it
-  (`smith: true` in `FOLK`, `api.mendChoices`): leather 6d, mail 1s 6d, brigandine 2s 6d, half plate 4s, plate 6s. The
+- **Mending (Explore):** `armourBroken` on a party entry, saved. **Every town has a smith** (the user's) who mends it
+  (`api.mendChoices`, the table below): leather 6d, mail 1s 6d, brigandine 2s 6d, half plate 4s, plate 6s. The
   satchel's Party tab shows it.
+
+  | Town | Smith | Where |
+  |---|---|---|
+  | Wrenford | Hannah Nayle | Nayle's Smithy by the East Road, next to the stables (`smithy` in `js/wrenford_houses.js`; the guides point to it) |
+  | Hollowmere | Torvi Anvilson | outside his smithy, north of the plaza; after dark at the traders' lodging |
+  | Gilden | Lambert Ferrow | Ferrow's Smithy, by the Ore Gate (`smithy` in `js/gilden_houses.js`) |
+  | Eynham, the Last Lantern, Copperhythe, Chepstead | Nat Colliver, Meg Blacklock, Enid Tarn, Rufus Tyre | the forge on the road (`way_smith`, `INNS` in `js/explore_road.js`) |
+  | Anvilmoot | Airkead Innal | the Gate Smithy |
+  | Elfhome | Kennan Saer | the guild's workshop |
+  | Stonedeep | the hold's smith | a button on the world map's panel; the walkable Delve's smith and runesmith too |
+  | The Red Wallow | Gruxx'tann | beside the stalls (`xg_smith` in `js/explore_pit.js`) |
+
+  Corvanthe has none, as it sells no healing either. A new town needs a smith; `node tools/qa/armour.js` checks each.
 - **The Front Lines:** the camp's armourer mends one suit between skirmishes (`MENDS`), and you choose whose. Your own
   companions' armour is mended with their wounds.
 - **Out of armour** (`bare` on a foe): fist fights, Bulldog Hobbes's spar and a little explorer's fights.

@@ -262,7 +262,8 @@ _poisons and a poisoned wound (docs/potions-design.md, "Poisons")_
 
 ## mendArmour
 
-_a smith (Torvi in Hollowmere, Airkead Innal at Anvilmoot) mends the armour that broke on someone in your party_
+_every town has a smith who mends the armour that broke on someone in your party: at Stonedeep it's the third button on the world map's panel_
 
 - ▸ `mend` 🔨 Mend {who}’s {suit} ({price})
 - ✦ `done` A few minutes’ hammering, and {who}’s armour is sound again.
+- ✦ `short` You can’t pay the smith that much.

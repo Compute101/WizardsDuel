@@ -665,6 +665,13 @@
       say: dlg('PLACES.stable.say')
     },
     {
+      id: 'smithy',
+      door: 'h_smithy',
+      ask: dlg('PLACES.smithy.ask'),
+      name: "Nayle's Smithy",
+      say: dlg('PLACES.smithy.say')
+    },
+    {
       id: 'inn',
       door: 'wrenInn',
       ask: dlg('PLACES.inn.ask'),

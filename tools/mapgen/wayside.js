@@ -65,6 +65,10 @@ const INNS = {
 };
 
 const LORE_COMMON = {
+  smithy: [
+    'The Smithy',
+    'Shoes for horses, tyres for wagons, and armour mended while you wait. The fire’s kept in day and night; somebody always comes in off the road at the wrong hour.'
+  ],
   well: ['The Well', 'Deep and cold. A tin cup hangs from the windlass on a chain, for anyone passing.'],
   stable: [
     'The Stable',
@@ -157,10 +161,10 @@ function wayside(rects, id) {
   // cottages beside the inn, north of the road, facing it
   const front = I.stable === 'W' ? [9 * T, 23 * T] : [8 * T, 22 * T];
   const style = k => (I.style ? k + '_' + I.style : k);
-  front.forEach((x, j) => {
-    if (RIVER && x > (RIVER.c0 - 2) * T) return;
-    m.place(style(['house1', 'house2'][j]), x, STREET_N);
-  });
+  m.place(style('house1'), front[0], STREET_N);
+  // and the smithy: a forge open to the road, its smith beside the door (js/explore_road.js, INNS[id].smith)
+  m.place('forge', front[1], STREET_N, { lore: 'smithy' });
+  m.npcs = [{ role: 'way_smith', x: front[1] - 1.5 * T, y: STREET_N + 30 }];
   // and the backs of more across the road, south of it
   const BACK_Y = STREET_S + 80;
   const backs =
@@ -195,7 +199,7 @@ function wayside(rects, id) {
   if (I.market) {
     m.place('wagonCovered', 12 * T, 10 * T + 50, { lore: 'wagons' });
     m.place('cartLoaded', 19 * T + 40, 10 * T + 60);
-    m.place('wagon', 22 * T, 9 * T + 30);
+    m.place('wagon', 5 * T, 9 * T + 30);
     m.place('sacksGrain', 13 * T + 70, 9 * T + 20);
     m.place('stallTools', 24 * T, STREET_S + 70);
   } else if (!I.slag) {

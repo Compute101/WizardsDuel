@@ -87,6 +87,49 @@ const shot = (page, n) => page.screenshot({ path: path.join(OUT, 'shots', 'armou
   });
   checks.smith = !!smith && /Mend Sergeant Pell/.test(smith.label) && smith.paid === 18 && smith.left === 0;
   checks.mended = !(await pell())?.armourBroken;
+  // a smith in every town: you can walk to them (or to their door), and their talk offers the mending
+  const TOWNS = [
+    ['wrenford', 'start', 'wr_h_hannah', 'h_smithy'],
+    ['hollowmere', 'west', 'hm_smith'],
+    ['gilden', 'north', 'gd_h_ferrow', 'h_smithy'],
+    ['inn_eynham', 'west', 'way_smith'],
+    ['inn_lantern', 'west', 'way_smith'],
+    ['inn_copperhythe', 'west', 'way_smith'],
+    ['inn_chepstead', 'west', 'way_smith'],
+    ['elfhome', 'road', 'elf_guild'],
+    ['anvilmoot', 'road', 'am_runesmith'],
+    ['xangar_pit', 'gate', 'xg_smith']
+  ];
+  const towns = {};
+  for (const [map, spawn, role, door] of TOWNS) {
+    await page.evaluate(([m, s]) => Explore.enterMap(m, s), [map, spawn]);
+    await page.waitForTimeout(1800);
+    if (door) {
+      await page.evaluate(d => {
+        const D = Explore._doors().find(x => String(x.spec && x.spec.id).endsWith('#' + d));
+        if (D && Explore._api().doorPos(d)) Explore._enterDoor(D);
+      }, door);
+      await page.waitForTimeout(1800);
+    }
+    await shot(page, 'smith_' + map);
+    towns[map] = await page.evaluate(role => {
+      const a = Explore._allies().find(a => a.name === 'Sergeant Pell');
+      a.armourBroken = true;
+      const api = Explore._api(),
+        n = Explore._npcs().find(n => n.role === role);
+      if (!n) return 'nobody there: ' + Explore._mapId();
+      ExploreFolk.talk(n, api);
+      const btn = [...document.querySelectorAll('.ex-say button')].find(b =>
+        /Mend Sergeant Pell/.test(b.textContent)
+      );
+      return btn ? 'mends' : 'no offer: ' + document.querySelector('.ex-say').innerText.slice(0, 80);
+    }, role);
+    await shot(page, 'smithtalk_' + map);
+    await page.keyboard.press('Escape');
+  }
+  checks.everyTown = Object.values(towns).every(v => v === 'mends');
+  console.log(towns);
+  await page.evaluate(() => (Explore._allies().find(a => a.name === 'Sergeant Pell').armourBroken = false));
   // the Front Lines camp
   await page.evaluate(() => Explore.open({ front: true }));
   await page.waitForSelector('.fl-man', { timeout: 120000 });

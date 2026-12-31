@@ -106,6 +106,8 @@
   ["xgHealerHut",2048,2073.6,{"lore":"hut"}],
   ["xgCauldron",1011.2,2048,{"lore":"cauldron"}],
   ["xgTable",1548.8,2124.8,{"lore":"table"}],
+  ["xgBrazier",1964.8,1811.2,{"lore":"smithy"}],
+  ["xgRack",1843.2,1792,{"lore":"smithy"}],
   ["xgHut1",320,601.6,{"lore":"home"}],
   ["xgHut3",320,1036.8,{"lore":"home"}],
   ["xgHut2",320,1472,{"lore":"home"}],
@@ -335,6 +337,10 @@
    "The Stands",
    "Rough plank benches, worn smooth. On a bout night every Xangar in the Mire is up there, and most of them are shouting advice."
   ],
+  "smithy": [
+   "The Pit-Smith's Patch",
+   "A brazier, a rack and a very large hammer. The weapons on the rack are the ones that lost."
+  ],
   "gong": [
    "The Pit Gong",
    "Struck once to start a bout, three times when a champion falls. It has not been struck three times in years."
@@ -408,6 +414,12 @@
  "echoes": [],
  "walk": [],
  "npcs": [
+  {
+   "role": "xg_smith",
+   "x": 1907.2,
+   "y": 1836.8,
+   "scale": 1.05
+  },
   {
    "role": "xg_pitboss",
    "x": 896,

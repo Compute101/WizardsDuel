@@ -171,6 +171,99 @@ on the ground. No green anywhere on the figure. Portrait image, the figure about
 
 ---
 
+## 1i2. The smiths
+
+Every town has a smith who mends broken armour (`docs/armour-design.md`). **Standing in now:** peasants at the wayside
+inns, plain painted hero figures in Wrenford and Gilden, the pit-warrior in the Red Wallow (Torvi, Airkead Innal and
+Kennan Saer are done or listed elsewhere). **Real art goes to:** the path on each line; Claude cuts it (`python3
+tools/cut_townsfolk.py`, or `tools/cut_arena.py` for the pit-smith) into the files `js/placeholders.js` names. The
+smithies themselves need nothing: the hamlets' and Hollowmere's is the forge of sheet 9, and Wrenford's and Gilden's are
+behind their own town's house fronts.
+
+**Hannah Nayle, smith and farrier in Wrenford** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/wr_h_hannah.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a tall, broad-shouldered, dry-humoured woman of forty-five with copper hair tied up in a cloth, a huge scorched leather apron over a russet shirt with the sleeves rolled, a farrier's hammer in one hand and a horseshoe in the other.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Lambert Ferrow, armourer in Gilden** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_ferrow.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a long, thin, mournful man of fifty with black hair going grey at the sides, a neat dark leather apron over a good grey coat, brass spectacles pushed up on his forehead, a small riveting hammer in one hand and a dented steel gauntlet in the other.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Nat Colliver, the smith at Eynham** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/inn_eynham_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a square, quiet, sandy-haired man of forty with a short beard, a leather apron over a rust-brown shirt, a hammer held loosely at his side and four horseshoe nails between his lips.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Meg Blacklock, the smith at the Last Lantern** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/inn_lantern_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a wiry woman of thirty-five with cropped black hair, sleeves burnt short at the elbow, a patched leather apron, a pair of pliers in one hand and a torn shirt of mail over her other arm.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Enid Tarn, the smith at Copperhythe** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/inn_copperhythe_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is an enormous, cheerful, soot-covered woman of fifty, very deaf, with one hand cupped behind her ear and a long-handled sledgehammer over her other shoulder, a copper-stained leather apron and a headscarf.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Rufus Tyre, the smith at Chepstead** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/inn_chepstead_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a stout, weary man of sixty with a bald head and big grey side-whiskers, a leather apron over a blue shirt, a round-headed hammer in one hand and a badly dented breastplate under the other arm.
+An ordinary working smith, not a wizard: no staff, no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
+**Gruxx'tann, the Red Wallow's pit-smith** · Attach `sprites/arena/xg_gladiator.png` and `sprites/arena/xg_brawler.png` as style references · Save as `sprites/arena/source/xg_smith.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two orcs: three-quarter view facing right, feet flat at the bottom of the image.
+This is a Xangar orc: a thick-set, middle-aged, red-skinned orc man with short burnt-orange horns and small tusks, burn scars up both bare arms, a heavy black leather apron over black cloth, a very large square hammer in one hand and a crushed iron helmet in the other. He looks at the helmet with disappointment.
+A working smith: no magic. Hard pixel edges, no
+glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
+no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
+768 pixels tall.
+```
+
 ## 1j. Gilden's apothecary
 
 Ebenezer Quarle, the licensed apothecary on Exchange Square, Gilden's one seller of healing potions
