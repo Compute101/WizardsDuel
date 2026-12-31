@@ -351,6 +351,10 @@ Groundwork 1 and 2, and the Narrows half of 3.
   happens on a voyage. If you know Water (at sea) or Air you're offered a real cast to calm it (a dispel); if you know
   neither, a ward round the ship in your home element. Land it and you lose nothing. Miss it, or can't cast
   yet, and it costs 4 HP and five hours at sea, or five hours going round it by air (`storm` in `js/explore_sea.js`).
+- **Lightning** (the user's idea; two in five of the bad weather, by sea and by air, `lightning` in the same file): it's
+  after the mast, or the balloon. A **Lightning ward** drinks it: nothing lost, and a piece of stormglass. Any other
+  ward holds most of it off, with two hours' mending; never an Ice one, as Lightning unravels Ice (your next element
+  is used). Missed, or no ward: 4 HP and five hours at sea, five hours by air.
 - **Companions:** Albra's see you off and wait at the Salt Purse, mended when you land; so does your horse. The Red
   Tusk, the Front Lines' companions and anyone hired come with you. The pit-boat takes everyone.
 - **Test → 🧭 The Mainland** (`wd-mainland-slot`): the whole chart open, eighty crowns, every road and ship running.

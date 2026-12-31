@@ -3,7 +3,7 @@
 // (maps/world_mainland.json, made by tools/make_mainland.js; docs/mainland-design.md, "The groundwork").
 // js/explore.js plays a voyage as it does a journey by road (`trip`, with a `lane`): a leg a day, and each day
 // asks roll() whether anything happens; present(api, {lane}, ev, cb) plays it: dolphins, a bottle, a storm (you're
-// the wizard: calm it, or ward the ship), Varg reavers (pay, or fight them on the deck), somebody from the Mainland
+// the wizard: calm it, or ward the ship), lightning, Varg reavers (pay, or fight them on the deck), somebody from the Mainland
 // (js/explore_travellers.js)… Nothing here turns a ship back: a lost fight costs money, and she sails on.
 // Albra's companions stay in Albra (board() in js/explore.js): they see you off and meet you.
 // State: quests.sea = { trial, horse (Albra's, stabled in Gilden), mhorse (one bought on the Mainland, left there), seen: [what's happened lately], landed: {place: 1} }
@@ -17,6 +17,8 @@
   const SEA = {
     event: 0.5, // a day's chance of anything happening
     storm: 0.25, // of what happens on the way, how much is weather
+    lightning: 0.4, // of the weather, how much is lightning
+    mend: 2, // hours mending what a ward of the wrong element let through
     varg: 0.22, // of what happens at sea, how much is reavers (never to a little explorer)
     traveller: 0.2, // somebody from the Mainland, if there's one to meet
     toll: Money.s(12), // what the Varg ask, or a third of your purse if that's less
@@ -123,7 +125,7 @@
   function roll(api, L, kid) {
     if (!L || !L.days || Math.random() >= SEA.event) return null;
     const s = q(api);
-    if (Math.random() < SEA.storm) return { kind: 'storm' };
+    if (Math.random() < SEA.storm) return { kind: Math.random() < SEA.lightning ? 'lightning' : 'storm' };
     if (!kid && L.by === 'sea' && Math.random() < SEA.varg) return { kind: 'varg' };
     const tr =
       !kid && Math.random() < SEA.traveller && window.ExploreTravellers && ExploreTravellers.onRoad(api);
@@ -143,6 +145,7 @@
     if (ev.kind === 'varg') return reavers(api, cb);
     if (ev.kind === 'wizard') return on(); // (a save from when you could hire one)
     if (ev.kind === 'storm') return storm(api, L, cb);
+    if (ev.kind === 'lightning') return lightning(api, L, cb);
     const say = (text, choices) => api.dialog(where, text, choices);
     const then = text => say(text, [{ label: 'Go on', fn: on }]);
     if (L.by === 'air') {
@@ -265,6 +268,38 @@
         ])
       );
     ride(text, mine);
+  }
+  // lightning, after the mast or the balloon (the user's idea): a Lightning ward drinks it, and there's stormglass in
+  // the bottom afterwards. Any other ward keeps most of it off, and there's some mending to do; never an Ice one,
+  // since Lightning is what unravels Ice. Missed, or no ward to cast: it strikes
+  function lightning(api, L, cb) {
+    const air = L.by === 'air',
+      mg = api.magic() || { elems: [], cats: [] },
+      home = api.homeElem && api.homeElem(),
+      known = (mg.cats || []).includes('protect') ? mg.elems : [],
+      other = [home].concat(known).find(e => e !== 'ice' && known.includes(e)),
+      elem = known.includes('lightning') ? 'lightning' : other,
+      own = elem === 'lightning';
+    const end = (text, late) =>
+      api.dialog(shipName(L), text, [{ label: dlg('sea.storm.on'), fn: () => cb.done(late) }]);
+    const struck = () => {
+      if (!air) api.hurt(SEA.below);
+      end(air ? dlg('air.lightning.struck') : dlg('sea.lightning.struck', { hurt: SEA.below }), SEA.late);
+    };
+    const choices = [];
+    if (elem)
+      choices.push({
+        label: own ? dlg('sea.lightning.own') : dlg('sea.lightning.ward'),
+        fn: () =>
+          api.practise({ cat: 'protect', elem, tier: Math.min(2, mg.rings || 1) }).then(ok => {
+            if (!ok) return struck();
+            if (own) api.addSpill('lightning', 1);
+            if (own) end(air ? dlg('air.lightning.drunk') : dlg('sea.lightning.drunk'), 0);
+            else end(air ? dlg('air.lightning.held') : dlg('sea.lightning.held'), SEA.mend);
+          })
+      });
+    choices.push({ label: air ? dlg('air.lightning.hope') : dlg('sea.lightning.hope'), fn: struck });
+    api.dialog(shipName(L), air ? dlg('air.lightning.text') : dlg('sea.lightning.text'), choices);
   }
   function reavers(api, cb) {
     const toll = Math.min(SEA.toll, Math.ceil(api.purse() / 3)),

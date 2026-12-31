@@ -224,25 +224,34 @@ if (!part) {
           if (b) b.click();
           await new Promise(r => setTimeout(r, 80));
         };
+        const trials = [];
         for (const id of ['hale', 'loop3'])
-          for (const elems of [['water'], ['fire', 'air'], ['fire'], []])
-            for (land of elems.length ? [true, false] : [true]) {
-              A.magic = () => ({ elems, cats: elems.length ? cats : [], rings: 3 });
-              A.homeElem = () => elems[0];
-              cast = '';
-              let late = null;
-              const L = ExploreSea.laneById(Explore._worldData(), id);
-              ExploreSea.present(A, { lane: L }, { kind: 'storm' }, { done: n => (late = n) });
-              for (let i = 0; i < 30 && late == null; i++) await click();
-              out.push((cast || 'nothing') + ' ' + late);
-            }
+          for (const elems of [['water'], ['fire', 'air'], ['fire'], []]) trials.push([id, 'storm', elems]);
+        for (const id of ['hale', 'loop3'])
+          for (const elems of [['fire', 'lightning'], ['ice', 'earth'], ['ice']])
+            trials.push([id, 'lightning', elems]);
+        const glass = A.spillOf('lightning');
+        for (const [id, kind, elems] of trials)
+          for (land of elems.length ? [true, false] : [true]) {
+            A.magic = () => ({ elems, cats: elems.length ? cats : [], rings: 3 });
+            A.homeElem = () => elems[0];
+            cast = '';
+            let late = null;
+            const L = ExploreSea.laneById(Explore._worldData(), id);
+            ExploreSea.present(A, { lane: L }, { kind }, { done: n => (late = n) });
+            for (let i = 0; i < 30 && late == null; i++) await click();
+            out.push((cast || 'nothing') + ' ' + late);
+          }
         Object.assign(A, real);
+        out.push('stormglass ' + (A.spillOf('lightning') - glass));
         return out.join(', ');
       });
       check(
         storms ===
           'dispel water 0, dispel water 5, dispel air 0, dispel air 5, protect fire 0, protect fire 5, nothing 5, ' +
-            'protect water 0, protect water 5, dispel air 0, dispel air 5, protect fire 0, protect fire 5, nothing 5',
+            'protect water 0, protect water 5, dispel air 0, dispel air 5, protect fire 0, protect fire 5, nothing 5, ' +
+            'protect lightning 0, protect lightning 5, protect earth 2, protect earth 5, nothing 5, nothing 5, ' +
+            'protect lightning 0, protect lightning 5, protect earth 2, protect earth 5, nothing 5, nothing 5, stormglass 2',
         'storms: ' + storms
       );
       // every happening, said and closed
@@ -251,8 +260,8 @@ if (!part) {
           W = Explore._worldData(),
           out = [];
         for (const [lane, kinds] of [
-          ['hale', ['dolphins', 'cook', 'song', 'bottle', 'wreck', 'storm', 'varg']],
-          ['loop3', ['tea', 'geese', 'clouds', 'ice', 'hammock', 'storm']]
+          ['hale', ['dolphins', 'cook', 'song', 'bottle', 'wreck', 'storm', 'lightning', 'varg']],
+          ['loop3', ['tea', 'geese', 'clouds', 'ice', 'hammock', 'storm', 'lightning']]
         ])
           for (const kind of kinds) {
             let done = false;

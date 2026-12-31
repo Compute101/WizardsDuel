@@ -130,6 +130,26 @@ The ward gets about as far as the galley. The galley's fine. The rest of the shi
 `after-below`
 You hold on to a bunk. The bunk lets go of the wall. It blows you half a morning off your course, and you come up {hurt} HP worse off, with a very good story.
 
+### lightning — Lightning
+
+*A Lightning ward drinks it, and leaves a piece of stormglass. Any other ward holds most of it off.*
+
+`text`
+No wind at all. The sea's gone the colour of a slate, and everybody's hair is standing up. A bolt comes down a mile off. Then half a mile. The captain looks at the mast, which is the tallest thing for sixty miles, and then she looks at you.
+
+- ▸ `own` Put a Lightning ward round the ship
+- ▸ `ward` Put a ward round the ship
+- ▸ `hope` Lie down flat and hope
+
+`drunk`
+The bolt comes straight down on the mast, and your ward opens its mouth and drinks it. It has three more. When it's over the whole ship is humming very faintly, and there's a piece of stormglass on the deck, still warm. The captain says you're to have the good cabin.
+
+`held`
+The ward isn't made for this, and it knows it. It holds. It sheds the big ones over the side, where they boil a few fish, and lets one little one in, which runs up the mast and sets fire to the flag. They spend two hours up there with a bucket and a needle.
+
+`struck`
+It hits the mast. There's a white noise, and then you're sitting down, {hurt} HP worse off, and somebody's putting your hat out. The mast is in two pieces. They've got rope. They've got a great deal of rope. It takes five hours.
+
 ### varg — Red Sails
 
 `title`
@@ -195,7 +215,23 @@ There's a passenger list of two: you, and someone you haven't seen. Every night 
 
 - ▸ `go` Write that you do not
 
-### storm — Lightning
+### lightning — Lightning
+
+`text`
+The clouds have started to flicker, on the inside, like somebody looking for something with a candle. The captain taps the brass on the rail, and it bites her. She looks up at the balloon, which is very large, and then at you. "Any thoughts?" she says.
+
+- ▸ `hope` Say you haven't
+
+`drunk`
+The first bolt goes for the balloon. Your ward gets there before it, and swallows it whole. After that they come one after another, like dogs that have heard a plate. The gnomes run round the deck with a jar. They fill the jar. They give you the piece of stormglass from the bottom.
+
+`held`
+Your ward was meant for other things, but it does its best. The bolts slide off it, all but one, which gets a rope. You all hang a bit to the left for two hours, while a very small gnome with a very large needle goes up and sees to it.
+
+`struck`
+It gets the balloon. It's not a big hole. It's a big *noise*. You come down through the clouds a good deal quicker than you went up, and spend five hours on a hillside holding a patch while a gnome sits on it. A shepherd watches. He doesn't ask.
+
+### storm — The Storm Ahead
 
 `text`
 There's a storm ahead, all the way up. The captain puts her goggles down, looks at it, and puts them up again. She looks at you. You shake your head. "Round we go," she says.
