@@ -5012,7 +5012,7 @@
     al.venom = true;
     toast(
       dlg('poison.you-coat-their-edge', {
-        who: String(al.name).split(' ')[0],
+        who: String(al.name),
         edge: EDGE_WORD[edgeOfAlly(al)]
       })
     );
@@ -5023,7 +5023,7 @@
       `<button class="ex-btn" data-act="coat" data-w="${w}" type="button"${ok ? '' : ' disabled'}>${label}</button>`;
     const one = a => {
       const e = edgeOfAlly(a),
-        nm = esc(String(a.name).split(' ')[0]);
+        nm = esc(String(a.name));
       return btn(
         allies.indexOf(a),
         a.venom ? nm + '’s ' + EDGE_WORD[e] + ': coated' : 'Coat ' + nm + '’s ' + EDGE_WORD[e],
