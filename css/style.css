@@ -6545,6 +6545,21 @@ body.fb-on #puzzle-screen.active {
   color: #e8c25a;
   letter-spacing: 1px;
 }
+#explore-screen .iv-grows {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #3a2814;
+}
+#explore-screen .iv-grows div {
+  margin-top: 4px;
+}
+#explore-screen .iv-grows b,
+#explore-screen .iv-grows i {
+  color: #7a4a12;
+}
+#explore-screen .iv-grows .later {
+  opacity: 0.7;
+}
 #explore-screen .iv-dress {
   font-size: 11px;
   padding: 2px 9px;

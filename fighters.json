@@ -4,6 +4,9 @@
     "title": "Man-at-Arms",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 2
+    },
     "sprite": "sprites/soldier.png",
     "col": "#b8c0cc",
     "hp": 30,
@@ -36,6 +39,9 @@
     "title": "Bowman",
     "fighter": true,
     "trait": "ranged",
+    "techs": {
+      "pin": 2
+    },
     "sprite": "sprites/archer.png",
     "col": "#7fae5a",
     "hp": 20,
@@ -69,6 +75,9 @@
     "title": "Halberdier",
     "fighter": true,
     "trait": "reach",
+    "techs": {
+      "cleave": 2
+    },
     "explore": true,
     "sprite": "sprites/halberdier.png",
     "col": "#c8b890",
@@ -94,6 +103,9 @@
     "title": "Knight of the Order",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 1
+    },
     "sprite": "sprites/knight.png",
     "col": "#d8c890",
     "hp": 44,
@@ -716,6 +728,9 @@
     "title": "Chief of the Band",
     "fighter": true,
     "trait": "brute",
+    "techs": {
+      "cleave": 2
+    },
     "explore": true,
     "sprite": "sprites/forest/orc_bigun.png",
     "spriteHeight": 1.05,
@@ -743,6 +758,9 @@
     "title": "Leader of the Warhost",
     "fighter": true,
     "trait": "brute",
+    "techs": {
+      "cleave": 1
+    },
     "explore": true,
     "sprite": "sprites/forest/orc_warboss.png",
     "spriteHeight": 1.2,
@@ -770,6 +788,9 @@
     "fighter": true,
     "mageSight": 0.25,
     "trait": "ranged",
+    "techs": {
+      "pin": 1
+    },
     "explore": true,
     "sprite": "sprites/forest/elf_talon.png",
     "spriteHeight": 1.0,
@@ -897,6 +918,9 @@
     "title": "Hammer of the Delve",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 2
+    },
     "explore": true,
     "sprite": "sprites/mine/mine_warrior.png",
     "face": "portraits/small/mine_warrior.jpg",
@@ -978,6 +1002,9 @@
     "title": "Sworn Warden of Hollin Hold",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 2
+    },
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_guard.png",
@@ -1005,6 +1032,9 @@
     "title": "Soldier of the Tuskholds",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 2
+    },
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_warrior.png",
@@ -1059,6 +1089,9 @@
     "title": "Hunter of the Hollin Scrub",
     "fighter": true,
     "trait": "ranged",
+    "techs": {
+      "pin": 2
+    },
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/tusk_hunter.png",
@@ -1143,6 +1176,9 @@
     "title": "Bolt-Warden of the Hale",
     "fighter": true,
     "trait": "ranged",
+    "techs": {
+      "pin": 2
+    },
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/hm_crossbow.png",
@@ -1175,6 +1211,9 @@
     "fighter": true,
     "mageSight": 0.3,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 1
+    },
     "explore": true,
     "front": true,
     "sprite": "sprites/frontline/hm_captain.png",
@@ -1212,6 +1251,9 @@
     "name": "DEEP WARDEN",
     "title": "Warden of the Deepholds",
     "trait": "shieldwall",
+    "techs": {
+      "bash": 2
+    },
     "sprite": "sprites/frontline/deep_warden.png",
     "face": "portraits/small/deep_warden.jpg",
     "spriteHeight": 0.72,
@@ -1244,6 +1286,9 @@
     "name": "THANE-WARDEN",
     "title": "Noble of the Deepholds",
     "trait": "shieldwall",
+    "techs": {
+      "bash": 1
+    },
     "sprite": "sprites/frontline/deep_thane.png",
     "face": "portraits/small/deep_thane.jpg",
     "spriteHeight": 0.72,
@@ -1276,6 +1321,9 @@
     "name": "DEEP BOLTER",
     "title": "Crossbow of the Deepholds",
     "trait": "ranged",
+    "techs": {
+      "pin": 2
+    },
     "sprite": "sprites/frontline/deep_bolter.png",
     "face": "portraits/small/deep_bolter.jpg",
     "spriteHeight": 0.64,
@@ -1307,6 +1355,9 @@
     "name": "DEEP DELVER",
     "title": "Delver of the Deepholds",
     "trait": "reach",
+    "techs": {
+      "cleave": 2
+    },
     "sprite": "sprites/frontline/deep_delver.png",
     "face": "portraits/small/deep_delver.jpg",
     "spriteHeight": 0.72,
@@ -1455,6 +1506,9 @@
     "title": "Wagon Guard of the Ore Road",
     "fighter": true,
     "trait": "shieldwall",
+    "techs": {
+      "bash": 3
+    },
     "perk": "line",
     "explore": true,
     "comp": true,
@@ -1477,13 +1531,17 @@
       "That's far enough.",
       "Four. Five. Good, five."
     ],
-    "desc": "Axe, shield and half plate, and he has never lost a wagon. Hold the Line: he Guards, and blows at friends beside him land at half. Foes beside him can't slip past."
+    "desc": "Axe, shield and half plate, and he has never lost a wagon. Hold the Line: he Guards, and blows at friends beside him land softer."
   },
   "ponn": {
     "name": "PONN",
     "title": "Bodyguard, by the Day",
     "fighter": true,
     "trait": "brute",
+    "techs": {
+      "cleave": 3
+    },
+    "traitAt": 1,
     "perk": "bodyguard",
     "explore": true,
     "comp": true,
@@ -1506,13 +1564,16 @@
       "You are in front of my wages.",
       "I have not tried this one before!"
     ],
-    "desc": "A big axe and a clear conscience. Bodyguard: a blow aimed at you while she's beside you lands on her instead. Brute: her Grapple lands in full, guard or no guard."
+    "desc": "A big axe and a clear conscience. Bodyguard: beside you, she takes the first blow aimed at you each round, and every one of them once she's Elite."
   },
   "iestyn": {
     "name": "IESTYN HEBOG",
     "title": "Talon of the Moriquende",
     "fighter": true,
     "trait": "ranged",
+    "techs": {
+      "pin": 3
+    },
     "perk": "overwatch",
     "mageSight": 0.25,
     "explore": true,
@@ -1536,13 +1597,14 @@
       "You were warned. By the arrow.",
       "Twelve."
     ],
-    "desc": "A Talon's longbow. Overwatch: he holds his shot and looses it, half as hard again, at the first foe to come near a friend, who stops there. His arrows slip past a Guard, and he can't be Grappled."
+    "desc": "A Talon's longbow. Overwatch: he stands still and takes aim, but a foe who comes near a friend gets the arrow instead, and stops there. His arrows slip past a Guard, and he can't be Grappled."
   },
   "my_badger": {
     "name": "YOUR BADGER",
     "title": "A King Badger you raised",
     "fighter": true,
     "trait": "brute",
+    "traitAt": 1,
     "perk": "badger",
     "explore": true,
     "comp": true,
@@ -1560,7 +1622,7 @@
       "*rakes the ground*",
       "*sneezes*"
     ],
-    "desc": "A King Badger you raised from a cub. Its favourite element cast nearby stirs it to hit half as hard again; the opposite puts it off. Its Grapple goes through a guard."
+    "desc": "A King Badger you raised from a cub. Its favourite element cast nearby stirs it to hit harder; the opposite puts it off."
   },
   "xg_brawler": {
     "fighter": true,
@@ -1594,6 +1656,9 @@
     "name": "XANGAR BERSERKER",
     "title": "Blood-Berserker of the Xangar",
     "trait": "brute",
+    "techs": {
+      "cleave": 2
+    },
     "sprite": "sprites/arena/xg_berserker.png",
     "spriteHeight": 1.05,
     "col": "#b8322a",
@@ -1622,6 +1687,9 @@
     "name": "XANGAR PIT-WARRIOR",
     "title": "Net and Trident",
     "trait": "reach",
+    "techs": {
+      "cleave": 2
+    },
     "sprite": "sprites/arena/xg_gladiator.png",
     "spriteHeight": 1.05,
     "col": "#8a3a2a",
@@ -1650,6 +1718,9 @@
     "name": "HAXX'RIKK'XARR",
     "title": "The Red Tusk, Champion of the Pit",
     "trait": "brute",
+    "techs": {
+      "cleave": 2
+    },
     "sprite": "sprites/arena/xg_champion.png",
     "spriteHeight": 1.2,
     "col": "#c0302a",

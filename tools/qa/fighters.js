@@ -2,7 +2,8 @@
 //   node tools/qa/fighters.js [join|lead|perks [fighter]]        (all if none)
 //     join   how each joins, waits and is found again; Ponn's wage, missed and paid; the badger bought and swapped
 //     perks  a led fighter's buttons, and that each ability goes off in a field battle
-//   node tools/qa/fighters.js sim <fighter|none> <n>   up to n fights (a minute) beside a graduate, the AI playing, for balance
+//     techs  every ability and technique at Champion level, on both sides, and the satchel's list
+//   node tools/qa/fighters.js sim <fighter|none> <n> [its level] [the foes' level]   up to n fights (a minute) beside a graduate, the AI playing, for balance
 const { launch, boot, OUT } = require('./serve');
 const PART = process.argv[2] || '';
 const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
@@ -75,7 +76,11 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       if (st.phase === 'plan' && st.step === 'act') await page.click('[data-b="meditate"]').catch(() => {});
       if (st.phase === 'end') {
         const log = await page.evaluate(() => JSON.stringify(FieldBattle._log()));
-        picks.push(...(log.match(/"pick":"[^"]*(Overwatch|Hold the Line)[^"]*/g) || []));
+        picks.push(
+          ...(log.match(
+            /"pick":"[^"]*(Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot)[^"]*/g
+          ) || [])
+        );
         await page.click('[data-b="leave"]').catch(() => {});
         await wait(400);
         return true;
@@ -336,6 +341,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       );
       await shot('lead_' + k);
       check(await press(mine === 'Attack' ? 'Guard' : mine), name + ' given the order');
+      await page.evaluate(() => FieldBattle._tapValid()); // aimed, if it wants aiming
       await page.evaluate(() => FieldBattle._speed(10));
       await page
         .waitForFunction(() => (FieldBattle._state() || {}).round > 1, null, { timeout: 40000 })
@@ -352,11 +358,126 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     }
   }
 
+  if (!PART || PART === 'techs') {
+    await go('hollowmere', 'start');
+    await page.evaluate(() => {
+      window._floats = [];
+      const was = window.addFloat;
+      window.addFloat = function (x, y, t) {
+        window._floats.push(String(t));
+        return was.apply(this, arguments);
+      };
+    });
+    const foes = [
+      ['soldier', 2],
+      ['soldier', 2],
+      ['halberdier', 2],
+      ['halberdier', 2],
+      ['archer', 2],
+      ['archer', 2]
+    ].map(([key, level]) => ({ key, level }));
+    const seen = {},
+      floats = [];
+    for (const [k, fav] of [['kazt'], ['ponn'], ['iestyn'], ['my_badger', 'fire']]) {
+      if (process.argv[3] && process.argv[3] !== k) continue;
+      await drop();
+      await join(k, { level: 3, wins: 15, ...(fav ? { fav } : {}) });
+      // two fights each, and up to three more till they've used what they learn at Champion
+      const own = { kazt: 'Shield Bash', ponn: 'Cleave', iestyn: 'Pinning Shot', my_badger: 'Burrow' }[k];
+      for (let i = 0; i < 5 && (i < 2 || !seen[k + ' ' + own]); i++) {
+        if (!(await fight(foes))) continue;
+        await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, {
+          timeout: 30000
+        });
+        await page.evaluate(() => {
+          window._floats.length = 0;
+          for (const w of PLAYERS) gs[w].hp = gs[w].maxHp = gs[w].maxHp * 3; // long enough to see it all
+          FieldBattle._auto();
+          FieldBattle._speed(12);
+        });
+        const t0 = Date.now();
+        let log = [];
+        while (Date.now() - t0 < 25000) {
+          const st = await page.evaluate(() => [FieldBattle._state(), FieldBattle._log()]);
+          if (!st[0]) break;
+          log = st[1];
+          if (st[0].phase === 'end') break;
+          if (st[0].phase === 'plan' && st[0].step === 'act')
+            await page.click('[data-b="meditate"]', { timeout: 500 }).catch(() => {});
+          await wait(150);
+        }
+        for (const p of log.flat()) {
+          const m = p.pick.match(/Overwatch|Hold the Line|Burrow|Shield Bash|Cleave|Pinning Shot/);
+          if (m) {
+            const n = p.key + ' ' + m[0] + (/\(/.test(p.pick) ? ' (lost)' : '');
+            seen[n] = (seen[n] || 0) + 1;
+          }
+        }
+        floats.push(...(await page.evaluate(() => window._floats)));
+        const n = errs.length;
+        await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+        await wait(400);
+        errs.length = n; // breaking it off logs that it was broken off
+      }
+    }
+    console.log(JSON.stringify(seen));
+    const some = re => floats.filter(t => re.test(t)).length;
+    for (const n of [
+      'kazt Shield Bash',
+      'kazt Hold the Line',
+      'ponn Cleave',
+      'iestyn Overwatch',
+      'iestyn Pinning Shot',
+      'my_badger Burrow',
+      'soldier Shield Bash',
+      'halberdier Cleave',
+      'archer Pinning Shot'
+    ].filter(n => !process.argv[3] || n.startsWith(process.argv[3])))
+      check(seen[n], n + ': ' + (seen[n] || 0));
+    for (const [n, re] of [
+      ['knocked back', /Knocked back/],
+      ['slammed', /Slammed/],
+      ['pinned', /Pinned/],
+      ['steps in', /Steps in/],
+      ['strikes back', /Strikes back/],
+      ['behind his shield', /Behind his shield/]
+    ])
+      console.log('      ' + n + ' ' + some(re));
+    for (const k of process.argv[3] && process.argv[3] !== 'grows' ? [] : ['ponn', 'my_badger']) {
+      await drop();
+      await join(k, { level: 1, wins: 4, fav: 'fire' });
+      await page.evaluate(() => {
+        Explore._api();
+        document.querySelector('#explore-screen [data-act="bag"], #explore-screen .ex-bagbtn')?.click();
+      });
+      await wait(200);
+      const open = await page.evaluate(
+        () => !!(document.querySelector('#explore-screen .iv') || {}).offsetParent
+      );
+      if (!open) await page.keyboard.press('i');
+      await wait(300);
+      await page.evaluate(() => {
+        const f = [...document.querySelectorAll('#explore-screen .iv-party button')];
+        f[f.length - 1].click();
+      });
+      await wait(300);
+      const t = await page.evaluate(
+        () => (document.querySelector('#explore-screen .iv-grows') || {}).innerText || ''
+      );
+      check(/at Champion/.test(t) && /at Elite/.test(t), k + "'s page lists what's to come");
+      await shot('grows_' + k);
+      await page.keyboard.press('Escape');
+      await wait(300);
+    }
+  }
+
   // `<fighter>-` plays them with their ability taken away, to see what it's worth
   if (PART === 'sim') {
     const k = process.argv[3].replace('-', ''),
       bare = process.argv[3].endsWith('-'),
-      n = +process.argv[4] || 6;
+      n = +process.argv[4] || 6,
+      lv = +process.argv[5] || 0,
+      foeLv = process.argv[6] == null ? 1 : +process.argv[6];
     await go('hollowmere', 'start');
     if (bare) await page.evaluate(k => void delete FIGHTER_DEFS[k].perk, k);
     let won = 0,
@@ -366,12 +487,12 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     const t0 = Date.now(); // as many of the n as fit in about a minute
     for (let i = 0; i < n && Date.now() - t0 < 65000; i++) {
       await drop();
-      if (k !== 'none') await join(k, k === 'my_badger' ? { fav: 'fire' } : {});
+      if (k !== 'none') await join(k, Object.assign({ level: lv }, k === 'my_badger' ? { fav: 'fire' } : {}));
       const st = await fight([
-        { key: 'soldier', level: 1 },
-        { key: 'soldier', level: 1 },
-        { key: 'archer', level: 1 },
-        { key: 'halberdier', level: 1 }
+        { key: 'soldier', level: foeLv },
+        { key: 'soldier', level: foeLv },
+        { key: 'archer', level: foeLv },
+        { key: 'halberdier', level: foeLv }
       ]);
       if (!st) continue;
       await page.evaluate(() => (FieldBattle._auto(), FieldBattle._speed(30)));
@@ -387,6 +508,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     }
     console.log(
       process.argv[3],
+      'level ' + lv + ' v ' + foeLv,
       'fights',
       done,
       'won',

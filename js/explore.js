@@ -1015,6 +1015,11 @@
     al.level = lv;
     if (al.hp != null) al.hp += allyMax(al) - mxWas;
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
+    // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
+    if (!al.wizard && typeof fighterGrowth === 'function')
+      fighterGrowth(bodyKey(al))
+        .filter(([at]) => at > was && at <= lv)
+        .forEach(([, name, text]) => toast(`${al.name}, ${name}: ${text}`));
   }
   // a companion's level from the lessons learnt (step 3 calls it when a lesson ends)
   function lessonLevel(al) {
@@ -7233,6 +7238,23 @@
             const lv = masteryLv(al, k);
             return `<span title="${MASTERY[lv]}">${esc(spellName(al, k))}${k.startsWith('elem:') && pref.includes(k.slice(5)) ? ' ★' : ''} <i>${lv ? '●'.repeat(lv) + '○'.repeat(3 - lv) : 'fresh'}</i></span>`;
           })
+          .join('')}</div>`;
+    }
+    // a companion fighter's abilities: what they can do now, and what the next levels bring
+    const grows =
+      al && !al.wizard && isCompanion(al) && typeof fighterGrowth === 'function'
+        ? fighterGrowth(bodyKey(al))
+        : [];
+    if (grows.length) {
+      const lv = al.level || 0,
+        next = COMPANION_WINS[lv + 1];
+      h +=
+        `<div class="iv-lab"><span>Abilities</span><em>${next ? `${levelName(lv + 1)} at ${next} fights won (${al.wins || 0} so far)` : ''}</em></div>` +
+        `<div class="iv-grows">${grows
+          .map(
+            ([at, n, t]) =>
+              `<div${at > lv ? ' class="later"' : ''}><b>${esc(n)}</b>${at > lv ? ` <i>at ${levelName(at)}</i>` : ''} ${esc(t)}</div>`
+          )
           .join('')}</div>`;
     }
     // the picked-up item's card

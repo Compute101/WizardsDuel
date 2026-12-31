@@ -82,6 +82,11 @@
     B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
   // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
   const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
+  // what holds them, in words: Entangled, Snared, Pinned (a Pinning Shot)
+  const rootOn = u => {
+    const e = gs[u.who].effects.find(e => e.root);
+    return `${e.icon || '🌿'} ${e.name || 'Rooted'}`;
+  };
   // ── Traps (the Front Lines' Act III: the deep dwarves' rune-traps in the Greatspine). A battle's `o.traps`
   // ([{tx, ty, kind}], TRAPS) hurt anyone of `o.trapTeam` (your side, 'A') who steps on or through them. They're
   // hidden until a wizard of that side comes within TRAP_SENSE tiles (senseTraps): then they glow, and your side
@@ -239,6 +244,7 @@
   const isRangedFighter = cfg => cfg.trait === 'ranged' || cfg.trait === 'echo';
   function reachOf(u, a) {
     if (a.act) {
+      if (a.burrow) return PERKS.badger.dig; // under everyone, to come up beside them
       if (a.act === 'guard') return 0;
       if (u.cfg.trait === 'ranged') return BOW_R;
       if (u.cfg.trait === 'echo' && a.act === 'attack') return ECHO_R;
@@ -256,6 +262,8 @@
       x = fromX == null ? u.tx : fromX,
       y = fromY == null ? u.ty : fromY;
     if (R <= 1) return cheb(x, y, tgt.tx, tgt.ty) <= 1;
+    // a burrow needs no clear line, only ground it could have walked over (not a river's far bank)
+    if (a.burrow) return dist(x, y, tgt.tx, tgt.ty) <= R + 0.01 && walkField(x, y).has(key(tgt.tx, tgt.ty));
     return dist(x, y, tgt.tx, tgt.ty) <= R + 0.01 && los(x, y, tgt.tx, tgt.ty);
   }
 
@@ -544,11 +552,12 @@
           return !i || (u && dist(u.tx, u.ty, p.tx, p.ty) <= AOE_R);
         });
       },
-      // Clemency's Tide knocks a foe back a tile, away from the caster, if the tile there is free
-      knock: (who, tgt) => {
+      // knocked back a tile, away from the caster, if the tile there is free: Clemency's Tide, and a Shield Bash
+      // (`quiet`: it says its own piece). True if they moved
+      knock: (who, tgt, quiet) => {
         const a = unitOf(who),
           u = unitOf(tgt);
-        if (!B || !a || !u || u.out) return;
+        if (!B || !a || !u || u.out) return false;
         const sx = Math.sign(u.tx - a.tx),
           sy = Math.sign(u.ty - a.ty);
         const tries = [
@@ -560,13 +569,14 @@
           .map(([x, y]) => ({ x: u.tx + x, y: u.ty + y }))
           .find(p => walkable(p.x, p.y) && !unitAt(p.x, p.y));
         if (!to) {
-          addFloat(baseX(tgt), bH * 0.3, '🌊 Holds firm', '#9fe4ff', 12);
-          return;
+          if (!quiet) addFloat(baseX(tgt), bH * 0.3, '🌊 Holds firm', '#9fe4ff', 12);
+          return false;
         }
         const f = feet(to.x, to.y);
         u.knock = { x0: u.x, y0: u.y, x1: f.x, y1: f.y, t: 0 };
         u.tx = to.x;
         u.ty = to.y;
+        return true;
       },
       // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
       ledCast: (who, tier, info) => {
@@ -670,7 +680,10 @@
   function planFor(u) {
     B.plan = { u, step: 'act', dest: { x: u.tx, y: u.ty }, reach: reach(u, B.planTaken) };
     B.focus = null;
-    if (rooted(u)) B.msg = u.hero ? "🌿 Entangled: you can't move this round." : `🌿 ${u.name} is rooted.`;
+    if (rooted(u)) {
+      const r = rootOn(u);
+      B.msg = u.hero ? `${r}: you can't move this round.` : `${r}: ${u.name} can't move.`;
+    }
     renderPanel();
   }
   function startPlan() {
@@ -680,7 +693,7 @@
     B.intents = null;
     for (const u of B.units) {
       u.planTile = null;
-      if (rooted(u)) float(u.who, '🌿 Rooted', '#7fd35a');
+      if (rooted(u)) float(u.who, rootOn(u), '#7fd35a');
     }
     const h = hero();
     B.led = [];
@@ -774,23 +787,51 @@
   }
   // the named fighters' own picks (PERKS in js/game.js)
   const linePick = () => ({ type: 'el', cat: 'protect', act: 'guard', line: true, ok: true });
-  const overPick = w => ({
+  // Overwatch: stand still, aim at `aim` (null: at nobody), and shoot whoever comes at a friend first instead
+  const overPick = (w, aim) => ({
     type: 'el',
     cat: 'damage',
     act: 'attack',
     over: true,
-    target: foesOf(w)[0],
+    aimed: !!aim,
+    target: aim || foesOf(w)[0],
     ok: true
   });
-  // a pick that has to be aimed and to reach: Overwatch finds its own target as everyone moves
-  const mustAim = (w, a) => !a.over && needsTarget(w, a);
+  // a pick that has to be aimed and to reach (an Overwatch aimed at nobody only waits)
+  const mustAim = (w, a) => !(a.over && !a.aimed) && needsTarget(w, a);
+  // made from where they stand
+  const standsStill = a => a.over || a.burrow;
+  const canBurrow = u =>
+    u.cfg.perk === 'badger' &&
+    fighterLevel(u.who) >= PERKS.badger.burrow &&
+    !rooted(u) &&
+    !catLocked(u.who, 'damage') &&
+    u.dugRound !== B.round - 1;
   const placeOf = f => f.planTile || { x: f.tx, y: f.ty }; // where they'll be, if they've planned
   const bladeFoes = u =>
     B.units.filter(f => !f.out && f.team !== u.team && f.cfg.fighter && !isRangedFighter(f.cfg));
   // when the AI uses one: hold the line when blades can get at a friend he can stand beside; Overwatch when a
   // blade is on its way to a friend and he can see it coming
-  const PERK_AI = { line: 0.55, over: 0.6 };
+  const PERK_AI = { line: 0.4, over: 0.55, burrow: 0.7 };
+  // … and a technique (TECHS), when its Attack would have the chance
+  const TECH_AI = { cleave: 0.75, pin: 0.4, bash: 0.6, bashAny: 0.12 };
   function perkPick(u, taken) {
+    // Burrow: under the front rank to a caster or an archer it couldn't get to on foot
+    if (canBurrow(u) && Math.random() < PERK_AI.burrow) {
+      const tiles = [...reach(u, taken).values()],
+        a = { type: 'el', cat: 'damage', act: 'attack', burrow: true, ok: true };
+      const soft = B.units
+        .filter(
+          f =>
+            !f.out &&
+            f.team !== u.team &&
+            (!f.cfg.fighter || isRangedFighter(f.cfg)) &&
+            !tiles.some(t => cheb(t.x, t.y, f.tx, f.ty) <= 1) &&
+            canHit(u, a, f)
+        )
+        .sort((p, q) => gs[p.who].hp - gs[q.who].hp)[0];
+      if (soft) return Object.assign(a, { target: soft.who });
+    }
     const friends = B.units.filter(f => f !== u && !f.out && f.team === u.team),
       blades = bladeFoes(u);
     if (!friends.length || !blades.length) return null;
@@ -816,9 +857,68 @@
           los(u.tx, u.ty, f.tx, f.ty)
         );
       });
-      if (coming && Math.random() < PERK_AI.over) return overPick(u.who);
+      if (coming && Math.random() < PERK_AI.over) {
+        const here = new Map([[key(u.tx, u.ty), { x: u.tx, y: u.ty, d: 0 }]]);
+        const t = teamTarget(u, { act: 'attack', cat: 'damage' }, here);
+        return overPick(u.who, t && t.who);
+      }
     }
     return null;
+  }
+  // a trained fighter's Attack may become one of their techniques (TECHS in js/game.js), whichever side they're on
+  function techPick(u, a, taken) {
+    if (B.easy || a.act !== 'attack' || a.over || a.burrow || a.controlled || a.minion != null) return;
+    const techs = techsOf(u.who);
+    if (!techs.length) return;
+    const foes = B.units.filter(f => !f.out && f.team !== u.team),
+      beside = (f, t) => cheb(t.x, t.y, f.tx, f.ty) <= 1,
+      tgt = unitOf(a.target);
+    if (techs.includes('cleave') && Math.random() < TECH_AI.cleave) {
+      let best = [];
+      for (const t of reach(u, taken).values()) {
+        const near = foes.filter(f => beside(f, t));
+        if (near.length > Math.max(1, best.length) || (near.length === best.length && near.includes(tgt)))
+          best = near;
+      }
+      if (best.length > 1) {
+        if (!best.includes(tgt)) a.target = best.sort((p, q) => gs[p.who].hp - gs[q.who].hp)[0].who;
+        a.tech = 'cleave';
+        return;
+      }
+    }
+    const friends = B.units.filter(f => !f.out && f.team === u.team);
+    if (techs.includes('pin') && Math.random() < TECH_AI.pin) {
+      // a blade still on its way to one of them, the nearest: hold it there
+      const tiles = [...reach(u, taken).values()],
+        gap = f => Math.min(...friends.map(m => cheb(m.tx, m.ty, f.tx, f.ty)));
+      const coming = foes
+        .filter(
+          f =>
+            f.cfg.fighter &&
+            !isRangedFighter(f.cfg) &&
+            !rooted(f) &&
+            gap(f) > 1 &&
+            tiles.some(t => canHit(u, a, f, t.x, t.y))
+        )
+        .sort((p, q) => gap(p) - gap(q))[0];
+      if (coming) {
+        a.target = coming.who;
+        a.tech = 'pin';
+        return;
+      }
+    }
+    if (!tgt) return;
+    if (techs.includes('bash')) {
+      // off a caster's or an archer's back, above all
+      const atSoft = friends.some(
+        f =>
+          f !== u &&
+          (!f.cfg.fighter || isRangedFighter(f.cfg)) &&
+          cheb(f.tx, f.ty, tgt.tx, tgt.ty) <= 1 &&
+          tgt.cfg.fighter
+      );
+      if (Math.random() < (atSoft ? TECH_AI.bash : TECH_AI.bashAny)) a.tech = 'bash';
+    }
   }
   // the AI's picks: the duel AI chooses what to cast and at whom; this decides where to stand for it.
   // `led`: you and those you lead, whose picks are already made
@@ -846,6 +946,7 @@
       try {
         a = teamChoose(u, taken);
         if (u.cfg.perk && !a.controlled && !a.potion) a = perkPick(u, taken) || a;
+        techPick(u, a, taken);
       } catch (e) {
         console.error(e);
         a = { type: 'el', cat: 'pass', ok: true };
@@ -863,7 +964,7 @@
       ord = orderFor(u);
     let tiles = [...r.values()];
     const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
-    if (ord === 'hold')
+    if (ord === 'hold' || standsStill(a))
       tiles = tiles.filter(t => t.d === 0); // hold the ground: nobody moves
     else if (ord === 'fallback') {
       // fall back: only tiles further from the foe than where they stand (or as far)
@@ -916,8 +1017,12 @@
           ok = okFor(alt);
         }
       }
-      if (ok.length) pick = best(ok, t => t.d * 0.4 + (keepsAway ? threat(t) * 3 : 0) - (keepsAway ? 0 : 0));
-      else {
+      if (ok.length) {
+        // a Cleave wants two of them beside it
+        const two = t =>
+          a.tech === 'cleave' && foes.filter(f => cheb(t.x, t.y, f.tx, f.ty) <= 1).length > 1 ? 4 : 0;
+        pick = best(ok, t => t.d * 0.4 + (keepsAway ? threat(t) * 3 : 0) - two(t));
+      } else {
         // nobody in reach: close in (a fighter raises its guard as it comes; a caster gathers mana)
         let near = tgt || foes[0];
         if (near) {
@@ -1273,8 +1378,8 @@
       const a = gs.pending[f.who];
       if (!a) continue;
       a.struck = false;
-      // Hold the Line: foes already beside him can't slip past
-      if (a.line)
+      // Hold the Line, from Veteran: foes already beside him can't slip past
+      if (a.line && fighterLevel(f.who) >= PERKS.line.hold)
         for (const t of live)
           if (t.team !== f.team && cheb(f.tx, f.ty, t.tx, t.ty) <= 1) {
             path.delete(t);
@@ -1329,29 +1434,55 @@
           for (const m of [u, f]) if (path.has(m)) path.set(m, path.get(m).slice(0, step + 1));
         }
       }
-      // Overwatch: the first foe to step near a friend is shot at, and stops where they are
+      // Overwatch: the first foe to step near a friend is shot instead of the one he aimed at, and stops where
+      // they are (from Elite, a second one too)
       for (const u of live) {
         const a = gs.pending[u.who];
-        if (!a || !a.over || a.struck) continue;
+        if (!a || !a.over) continue;
         const p = pos.get(u);
-        const f = moved.find(m => {
-          const q = pos.get(m);
-          return (
-            m.team !== u.team &&
-            dist(p.x, p.y, q.x, q.y) <= BOW_R + 0.01 &&
-            los(p.x, p.y, q.x, q.y) &&
-            live.some(
-              c => c.team === u.team && cheb(pos.get(c).x, pos.get(c).y, q.x, q.y) <= PERKS.overwatch.near
-            )
-          );
-        });
-        if (!f) continue;
-        a.target = f.who;
-        a.struck = true;
-        f.pinned = u;
-        if (path.has(f)) path.set(f, path.get(f).slice(0, step + 1));
+        while ((a.stops || 0) < perkAt(u.who, 'shots')) {
+          const f = moved.find(m => {
+            const q = pos.get(m);
+            return (
+              m.team !== u.team &&
+              m.pinned !== u &&
+              dist(p.x, p.y, q.x, q.y) <= BOW_R + 0.01 &&
+              los(p.x, p.y, q.x, q.y) &&
+              live.some(
+                c => c.team === u.team && cheb(pos.get(c).x, pos.get(c).y, q.x, q.y) <= PERKS.overwatch.near
+              )
+            );
+          });
+          if (!f) break;
+          a.stops = (a.stops || 0) + 1;
+          if (a.stops === 1) a.target = f.who;
+          else a.also = f.who;
+          a.struck = true;
+          f.pinned = u;
+          if (path.has(f)) path.set(f, path.get(f).slice(0, step + 1));
+        }
       }
       for (const u of live) if (u.track) u.track.push({ ...pos.get(u) });
+    }
+    // Burrow: once everyone has stopped, up beside the one it went for, wherever they got to
+    for (const u of live) {
+      const a = gs.pending[u.who],
+        t = a && a.burrow && !u.caught && unitOf(a.target);
+      if (!t || t.out) continue;
+      const q = pos.get(t),
+        p = pos.get(u),
+        spots = [];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          if ((dx || dy) && walkable(q.x + dx, q.y + dy) && !at(q.x + dx, q.y + dy))
+            spots.push({ x: q.x + dx, y: q.y + dy });
+      const to = spots.sort((m, n) => dist(m.x, m.y, p.x, p.y) - dist(n.x, n.y, p.x, p.y))[0];
+      if (!to) continue;
+      pos.set(u, to);
+      a.struck = true;
+      u.dug = true;
+      u.dugRound = B.round;
+      u.track = [{ x: u.tx, y: u.ty }, to];
     }
     for (const u of live) if (u.track) u.planTile = pos.get(u);
     B.moveT = 0;
@@ -1376,6 +1507,13 @@
       else if (u.pinned) float(u.who, '🏹 Stopped', '#ffcf6a');
       else if (u.engaged) float(u.who, '⚔ Engaged', '#ffcf6a');
       else if (u.blocked) float(u.who, '⛔ Blocked', '#c8c0b0');
+      if (u.dug) {
+        float(u.who, '🦡 Up it comes!', '#ffcf6a');
+        try {
+          spawnParts(feet(u.tx, u.ty).x, feet(u.tx, u.ty).y - 6, '#8a6a48', 22);
+        } catch (e) {}
+      }
+      u.dug = false;
       u.blocked = null;
       u.caught = null;
       u.pinned = null;
@@ -1401,18 +1539,28 @@
         a.minion = undefined;
       }
     }
+    // a Cleave takes in whoever else is beside them now; with nobody there it's a plain Attack
+    for (const u of B.units) {
+      const a = !u.out && gs.pending[u.who];
+      if (!a || a.tech !== 'cleave') continue;
+      const two = B.units
+        .filter(f => !f.out && f.team !== u.team && f.who !== a.target && cheb(u.tx, u.ty, f.tx, f.ty) <= 1)
+        .sort((p, q) => gs[p.who].hp - gs[q.who].hp)[0];
+      if (two) a.also = two.who;
+      else a.tech = undefined;
+    }
     // reach is checked now everyone has moved: whoever is out of reach loses that pick
     B.whiffs = [];
     for (const u of B.units) {
       if (u.out) continue;
       const a = gs.pending[u.who];
       if (!a) continue;
-      if (a.over && !a.struck) {
+      if (a.over && !a.struck && !a.aimed) {
         B.whiffs.push({ who: u.who, t: '🏹 Nobody came', lost: 'Overwatch' });
         gs.pending[u.who] = { type: 'el', cat: 'pass', ok: true };
       } else if (needsTarget(u.who, a)) {
         const t = unitOf(a.target);
-        if (t && !t.out && !a.struck && !canHit(u, a, t)) {
+        if (t && !t.out && !a.struck && (a.burrow || !canHit(u, a, t))) {
           B.whiffs.push({
             who: u.who,
             t: a.act ? '💨 Out of reach' : '🚫 No clear shot',
@@ -1445,7 +1593,9 @@
         bad = bad || e === opposedElem(u.cfg.fav);
       }
       if (good === bad) continue;
-      gs[u.who].stirred = good ? PERKS.badger.mult : PERKS.badger.sulk;
+      gs[u.who].stirred = good ? perkAt(u.who, 'mult') : PERKS.badger.sulk;
+      const mend = good && perkAt(u.who, 'mend');
+      if (mend) elemHeal(u.who, mend, '🦡');
       const e = elemById(good ? u.cfg.fav : opposedElem(u.cfg.fav));
       float(u.who, '🦡 ' + (good ? 'Loves that ' : 'Hates that ') + e.name, good ? '#ffd866' : '#c9a0a0');
     }
@@ -1889,8 +2039,28 @@
   const MOVE_RATE = 3.2; // tiles a second
   // a fighter drawn by the duel (drawWiz: sprite, ward and orbiters, minions, skin, auras, staff glow),
   // falling over when down; the plain sprite if anything goes wrong
+  // a badger on its way under the ground: a running mound of earth
+  function drawMound(c, u, t) {
+    c.save();
+    c.translate(u.x, u.y);
+    c.fillStyle = 'rgba(0,0,0,0.3)';
+    c.beginPath();
+    c.ellipse(0, 1, 19, 6, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#6b4f34';
+    c.beginPath();
+    c.ellipse(0, -2, 16, 9, 0, Math.PI, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#94724e';
+    for (let i = 0; i < 6; i++) {
+      const k = (t / 260 + i / 6) % 1;
+      c.fillRect((i - 2.5) * 6 * (0.6 + k), -8 - Math.sin(k * Math.PI) * 14, 3.5, 3.5);
+    }
+    c.restore();
+  }
   function drawFighter(c, u, t) {
     if (u.out) return drawUnit(c, u, t);
+    if (u.dug && B.phase === 'move') return drawMound(c, u, t);
     const w = u.who,
       st = gs[w];
     try {
@@ -2562,21 +2732,35 @@
         ['dispel', 'grapple']
       ])
         s += btn('act:' + c, ico(d) + ACTIONS[c].name, { cls: 'fb-cat fb-' + c, dis: catLocked(w, c) });
-      const pk = h.cfg.perk;
+      const pk = h.cfg.perk,
+        lv = fighterLevel(w),
+        tip = PERKS[pk] && PERKS[pk].grows.slice(0, lv + 1).join(' ');
       if (pk === 'line')
         s += btn('act:line', ico('ward') + 'Hold the line', {
           cls: 'fb-cat',
           dis: catLocked(w, 'protect'),
-          title:
-            'Guard, and cover the friends beside him: blows at them land at half. Foes beside him are held.'
+          title: tip
         });
       if (pk === 'overwatch')
         s += btn('act:over', ico('focus') + 'Overwatch', {
           cls: 'fb-cat',
           dis: catLocked(w, 'damage'),
-          title:
-            'Hold the shot: half as hard again at the first foe to come within 2 tiles of a friend, who stops there.'
+          title: tip
         });
+      if (pk === 'badger' && lv >= PERKS.badger.burrow)
+        s += btn('act:burrow', ico('stay') + 'Burrow', {
+          cls: 'fb-cat',
+          dis: !canBurrow(h),
+          title: PERKS.badger.grows[3]
+        });
+      for (const t of techsOf(w)) {
+        const x = TECHS[t].text;
+        s += btn('act:tech:' + t, ico(TECH_ICO[t]) + TECHS[t].name, {
+          cls: 'fb-cat',
+          dis: catLocked(w, 'damage'),
+          title: x[0].toUpperCase() + x.slice(1)
+        });
+      }
     } else
       for (const c of ['damage', 'protect', 'dispel']) {
         const C = ELEM_CATS[c];
@@ -2611,6 +2795,7 @@
     B.msg = '';
     return s;
   }
+  const TECH_ICO = { bash: 'fallback', cleave: 'damage', pin: 'focus' }; // WheelArt's icons
   // Lead or Trust, per companion (and Lead all): remembered between fights (api.setLead)
   function leadRow() {
     const cs = leadable();
@@ -2690,6 +2875,7 @@
           '• Rings: blue you, red Echoes, orange the crew. Several sides can fight at once: everyone else is a foe.\n\n' +
           '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
           '• Your companions: Trust lets the AI play them (with your orders); Lead gives you their move and pick after yours, off their own wheel. They cast without the glyphs: their level and the ring decide whether it lands, a ring lower, or fizzles. A fighter you lead just does it.\n\n' +
+          '• Trained fighters learn a technique, usually at Elite, and foes have them too: 🛡 Shield Bash (a lighter blow that knocks you back a tile, or slams you if there is nowhere to go), 🪓 Cleave (lighter blows on two foes beside them) and 🏹 Pinning Shot (a light shot that holds you where you stand next round).\n\n' +
           '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
@@ -2733,7 +2919,17 @@
     } else if (id.startsWith('act:')) {
       const c = id.slice(4);
       if (c === 'line') commitHero(linePick());
-      else if (c === 'over') commitHero(overPick(h.who));
+      else if (c === 'over' || c === 'burrow') {
+        // from where he stands; an Overwatch with nobody to aim at just waits for them to come
+        P.dest = { x: h.tx, y: h.ty };
+        if (c === 'burrow') heroPick({ type: 'el', cat: 'damage', act: 'attack', burrow: true, ok: true });
+        else {
+          P.action = overPick(h.who, foesOf(h.who)[0]);
+          if (validTargets().length) heroPick(P.action);
+          else commitHero(overPick(h.who));
+        }
+      } else if (c.startsWith('tech:'))
+        heroPick({ type: 'el', cat: 'damage', act: 'attack', tech: c.slice(5), ok: true });
       else heroPick({ type: 'el', cat: c, act: ACTIONS[c].id, ok: true });
       return;
     } else if (id === 'meditate') {
@@ -2767,7 +2963,9 @@
         ty: u.ty,
         hp: gs[u.who].hp,
         out: u.out,
-        rooted: rooted(u)
+        rooted: rooted(u),
+        level: fighterLevel(u.who),
+        techs: techsOf(u.who)
       }))
     };
   FB._speed = s => B && (B.speed = s);
