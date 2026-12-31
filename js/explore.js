@@ -705,7 +705,7 @@
     MAX_ALLIES = 5; // you and five: a party of six, as in Baldur's Gate (the user's)
   // Companions (docs/companions-design.md, steps 1 and 3): named story characters who never die. Struck down in a
   // fight, they're `wounded`: once whatever the fight led to has played out they leave you for home and recover
-  // there for days or weeks, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
+  // there for days, by how bad it is (INJURIES; a `study` with `heal`, so it's kept and shown like a lesson). One who isn't in your party waits at one of their homes (`at`), standing there in person: talk to them
   // to bring them along or swap them for someone in your party. Everyone else who joins you (gleaners, the lent
   // badger) is a hireling and can die, as before.
   const HOMES = {
@@ -735,26 +735,31 @@
   // how bad it is is rolled as they leave (`w` its odds, `days` from and to). `after` is the seconds of quiet map
   // before they go, so a story scene that follows the fight still has them in it
   const INJURIES = {
-    light: { name: dlg('injury.light'), w: 45, days: [4, 8] },
-    bad: { name: dlg('injury.bad'), w: 35, days: [10, 18] },
-    grave: { name: dlg('injury.grave'), w: 20, days: [21, 30] }
+    light: { name: dlg('injury.light'), w: 45, days: [1, 2] },
+    bad: { name: dlg('injury.bad'), w: 35, days: [3, 5] },
+    grave: { name: dlg('injury.grave'), w: 20, days: [7, 10] }
   };
   const RECOVER = {
     after: 2,
     // healing given to someone recovering: days sooner a bottle. All of it together can halve the time, no more
     potions: {
       potionLesser: 1,
-      potion: 2,
-      potionGreater: 4,
-      remedyLesser: 3,
-      remedy: 5,
-      remedyGreater: 8
+      potion: 1,
+      potionGreater: 2,
+      remedyLesser: 1,
+      remedy: 2,
+      remedyGreater: 4
     },
     least: 0.5
   };
-  function rollInjury() {
+  // only one of them is ever laid up for long: Albra has four companions, and weeks without them left nobody to
+  // bring (the user's). While one has a bad or grave injury, everyone else's are light
+  function rollInjury(al) {
+    const laidUp = waiting.some(
+      a => a !== al && a.study && a.study.heal && a.study.hurt !== 'light' && !studyDone(a)
+    );
     let x = Math.random() * Object.values(INJURIES).reduce((t, i) => t + i.w, 0);
-    const k = Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0) || 'light',
+    const k = (!laidUp && Object.keys(INJURIES).find(k => (x -= INJURIES[k].w) < 0)) || 'light',
       [a, b] = INJURIES[k].days,
       days = a + Math.floor(Math.random() * (b - a + 1));
     return { heal: true, hurt: k, from: gameMin(), real: Date.now(), realMs: 0, days, full: days };
@@ -924,7 +929,7 @@
     waiting = waiting.filter(x => x.key !== al.key);
     waiting.push(al);
     if (al.wounded) {
-      al.study = rollInjury();
+      al.study = rollInjury(al);
       const injury = INJURIES[al.study.hurt].name,
         days = inDays(al.study.days);
       toast(
@@ -8555,6 +8560,13 @@
       addItem('bladeVenom', 1);
     }
     waiting = s.waiting || [];
+    // injuries from when they could take a month come down to today's longest
+    waiting.forEach(a => {
+      const S = a.study;
+      if (!S || !S.heal || !(S.full > INJURIES.grave.days[1])) return;
+      S.full = INJURIES.grave.days[1];
+      S.days = Math.min(S.days, S.full);
+    });
     // before recovering at home existed, someone sent home Wounded was mended by your next sleep
     waiting.forEach(a => {
       if (a.wounded && !a.study) delete a.wounded;

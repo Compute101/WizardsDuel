@@ -243,20 +243,21 @@ down keeps theirs.
 injuries. Like training but without levelling."
 
 - A companion struck down (won or lost) leaves for home and is away for as long as the injury takes, **in game time
-  only** (the user: harsher than the first version's 3 days, a bad injury up to a month, but no real-time wait).
-  Rolled as they leave (`INJURIES`, `rollInjury`): light 4–8 days (45%), bad 10–18 (35%), grave 21–30 (20%); about
-  12 days on average.
+  only** (the user: no real-time wait). Rolled as they leave (`INJURIES`, `rollInjury`): light 1–2 days (45%), bad
+  3–5 (35%), grave 7–10 (20%). Up to a month was tried first; the user: "if you are down for weeks there aren't
+  enough companions" (Albra has four).
+- **Only one is ever laid up for long:** while someone has a bad or grave injury, everyone else's are light, so even
+  if the whole party goes down all but one are back within two days.
 - **Potions speed it up** (`treat`): offered as each one leaves, and at their bedside. Days sooner a bottle
-  (`RECOVER.potions`): Lesser draught 1, draught 2, Greater draught 4, Lesser remedy 3, Remedy 5, Greater remedy 8.
-  Together they can halve the time, no more (`RECOVER.least`), so a month is never less than 15 days.
+  (`RECOVER.potions`): Lesser draught 1, draught 1, Greater draught 2, Lesser remedy 1, Remedy 2, Greater remedy 4.
+  Together they can halve the time, no more (`RECOVER.least`).
 - They go once the map has been quiet for 2 seconds (`updateFallen`), so a story scene that follows the fight (Kael
   beaten, Ysbail fallen) still has them in it; until then they're `wounded` and sit any further fight out. Leaving
   is `sendHome`: to this home if you're at one of theirs, else their own; their belt goes to the backpack.
 - Recovering is a `study` with `heal` on their entry, so the satchel's countdown, the save and the "go and fetch
   them" toast are the lessons'. Talk to them in bed for a line (`wounded` in `dialogue/party.md`); once mended they
   come along again at full HP, their guards too. No XP, no lesson.
-- Each return to the Front Lines' camp counts as a week (`CAMP_DAYS`: the clock hardly moves there, and a month
-  would otherwise outlast an act), a new act as a season. A practice bout never sends anyone home.
+- Each return to the Front Lines' camp counts as three days (`CAMP_DAYS`: the clock hardly moves there), a new act as a season. A practice bout never sends anyone home.
 - Test: `node tools/qa/recover.js`.
 
 ## As built (step 2, December 2026)

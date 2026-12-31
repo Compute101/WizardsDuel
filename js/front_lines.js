@@ -1002,9 +1002,9 @@
     return f ? f.title : c.key;
   };
   const fit = () => S().squad.filter(c => c.status === 'ok');
-  // back in camp, or a new act: you and your party healed. The clock doesn't show it, but a week goes by between
+  // back in camp, or a new act: you and your party healed. The clock doesn't show it, but a few days go by between
   // skirmishes and a season between acts (`days`), and that counts toward a struck-down companion's recovery
-  const CAMP_DAYS = 7,
+  const CAMP_DAYS = 3,
     MARCH_DAYS = 90;
   const restParty = (days = CAMP_DAYS) => {
     api.healFull();
