@@ -186,6 +186,8 @@ than rung 3, so the brawler is a Veteran now (16/16); rung 3 18/18, 4 8/8, 5 16/
 **After the physical techniques** (one at random at Veteran, a second at Champion): alone, rung 3 8/8, 5 16/35, 6 4/8; with three
 companions rung 5 5/5, 6 5/5. Nothing retuned.
 
+**After the weapon pairs were tuned:** alone, rung 3 7/8, 5 7/20, 6 6/14; with three companions rung 5 7/8, 6 8/8. Nothing retuned.
+
 **Tuning (December 2026, before armour).** Measured on the battlescape, the AI playing every seat (the pit's Random Graduate as
 the hero; Durin, Sylvara, Thessaly and the Red Tusk as companions), 8–10 bouts a cell, so read them as ±15%:
 

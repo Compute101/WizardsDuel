@@ -121,7 +121,7 @@ rogues.
 | **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | big axes, bare hands, forest orcs, Kazt. Better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
 | **Shield Bash** | ×0.75, knocked back a tile and **off balance**, one tile of movement next round; nowhere to go and they're slammed for 4 | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
 | **Cleave** | ×0.85 on each of two foes beside you (one: a plain Attack) | big axes: big orcs, the berserker, the Red Tusk, Ponn |
-| **Twin Shot** | ×0.5 at each of two foes in reach (one: a plain shot); never two rounds running | bows |
+| **Twin Shot** | ×0.6 at each of two foes in reach (one: a plain shot); never two rounds running | bows |
 | **Pinning Shot** | ×0.75, held next round and **off balance**; never two rounds running | bows: archers, hunters, Talons, Iestyn |
 | **Second Rank** | ×0.85 at a foe two tiles away, past a friend; no counter reaches back (beside you: a plain Attack) | spears, halberds, the pit's trident |
 | **Set Spear** | Stand still: your Attack for the round, not an extra one: the first foe to come up to you is hit ×2 before anyone else's blow (`actionPriority`), can't counter, and is **off balance**, so your friends' blows that same round land ×1.5. Nobody comes: a plain Attack on whoever is beside you already | spears, halberds, the pit's trident |
@@ -169,7 +169,7 @@ The weapon pairs' new ones, as tuned (80–100 fights each, ±5, on mixed teams)
 | Technique | First numbers | Now |
 |---|---|---|
 | Set Spear | 48%, 54% | two halberdiers with two archers 49%, with a soldier and an archer 57%; two spears and two hunters 54%; two spears, a taunting warrior and a hunter 62% |
-| Twin Shot | 58%, **95%** | an archer among fighters 61%, two archers and two soldiers 72%, two Talons 42% |
+| Twin Shot | 58%, **95%** | one archer among fighters 53%, 56% and 65%, one Talon 63% and 65%, two Talons 56%, two archers and two soldiers 78% (at ×0.5 an even Attack gained nothing by it, so Talons had no use for it: 42%) |
 | Crushing Blow | 56%, 68% | two delvers 60%, with a crossbow 60% |
 | Covering Shot, Spellbreaker, Taunt, Protect | 48% and 61%, 55%, 47–52%, 46% | unchanged |
 

@@ -625,7 +625,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         [0, 0]
       ],
       first: true,
-      twin: [10, 0],
+      twin: [12, 0],
       point: [true, false],
       suppress: [15, 0],
       after: 10,
@@ -878,8 +878,13 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       await drop();
       await join(k, { level: 3, wins: 15, ...(fav ? { fav } : {}) });
       // two fights each, and up to three more till they've used what they learn at Champion
-      const own = { kazt: 'Shield Bash', ponn: 'Cleave', iestyn: 'Pinning Shot', my_badger: 'Burrow' }[k];
-      for (let i = 0; i < 5 && (i < 2 || !seen[k + ' ' + own]); i++) {
+      const own = {
+        kazt: ['Shield Bash'],
+        ponn: ['Cleave'],
+        iestyn: ['Pinning Shot', 'Twin Shot'],
+        my_badger: ['Burrow']
+      }[k];
+      for (let i = 0; i < 5 && (i < 2 || own.some(o => !seen[k + ' ' + o])); i++) {
         if (!(await fight(foes))) continue;
         await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, {
           timeout: 30000

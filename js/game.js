@@ -9269,8 +9269,8 @@ const TECHS = {
   twin: {
     icon: '🏹',
     name: 'Twin Shot',
-    mult: 0.5,
-    text: 'an arrow at half strength at each of two foes in reach. Not two rounds running'
+    mult: 0.6,
+    text: 'an arrow at a bit over half strength at each of two foes in reach. Not two rounds running'
   },
   suppress: {
     icon: '🎯',

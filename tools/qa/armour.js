@@ -142,16 +142,16 @@ const shot = (page, n) => page.screenshot({ path: path.join(OUT, 'shots', 'armou
   });
   await page.waitForSelector('#fl-tab');
   await page.evaluate(() => document.getElementById('fl-tab').click());
-  await page.waitForSelector('.fl-mend');
+  await page.waitForSelector('[data-f="mend"]');
   await shot(page, 'camp');
-  await page.click('.fl-mend');
+  await page.click('[data-f="mend"]');
   await page.waitForTimeout(300);
   checks.campMendsOne = await page.evaluate(() => {
     const q = Explore._api().quest('front');
     return (
       !q.squad[0].armourBroken &&
       q.squad[1].armourBroken &&
-      !document.querySelector('.fl-mend') &&
+      !document.querySelector('[data-f="mend"]') &&
       q.mends === 0
     );
   });
