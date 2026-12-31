@@ -472,6 +472,7 @@
     allies.concat(waiting).forEach(a => {
       a.dressedAt = null;
       a.guardDressed = null;
+      delete a.spent; // rested: Endurance and Grit are there to call on again
     });
   }
   // back at full HP: nothing left that a mark could hold back
@@ -590,6 +591,16 @@
         delete mending[key];
         if (key === wizKeys[wizIdx]) toast('The ' + m.name.toLowerCase() + ' has done its work.');
       }
+    });
+    // Stamina: their wounds mend by themselves
+    allies.concat(waiting).forEach(a => {
+      if (a.hp == null || a.wounded || !basicsAtNow(a).includes('stamina')) return;
+      const mx = allyMax(a);
+      a.stam = (a.stam || 0) + (mx * basicInfo('stamina').perHour * min) / 60;
+      const n = Math.floor(a.stam);
+      a.stam -= n;
+      a.hp = Math.min(mx, a.hp + n);
+      if (a.hp >= mx) a.hp = null;
     });
     allies.concat(waiting).forEach(a => {
       if (!a.mend) return;
@@ -1008,13 +1019,12 @@
   };
   const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
-  // Protect or Taunt, if they're one of the few who picked it up (knackFor in js/game.js): theirs for good, by name
-  const knackOf = al =>
-    al.wizard || typeof knackFor !== 'function'
-      ? ''
-      : al.knack != null
-        ? al.knack
-        : knackFor(bodyKey(al), al.name || al.key);
+  // a fighter's physical techniques (BASICS in js/game.js): rolled the first time they're asked for, theirs for good
+  const basicsOf = al => {
+    if (al.wizard || typeof basicsFor !== 'function') return [];
+    return al.basics || (al.basics = basicsFor(bodyKey(al), true));
+  };
+  const basicsAtNow = al => (al.wizard ? [] : basicsAt(basicsOf(al), al.level || 0));
   function levelUp(al, lv) {
     const was = al.level || 0,
       mxWas = allyMax(al);
@@ -1024,7 +1034,7 @@
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
     // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
     if (!al.wizard && typeof fighterGrowth === 'function')
-      fighterGrowth(bodyKey(al), knackOf(al))
+      fighterGrowth(bodyKey(al), basicsOf(al), lv)
         .filter(([at]) => at > was && at <= lv)
         .forEach(([, name, text]) => toast(`${al.name}, ${name}: ${text}`));
   }
@@ -3328,7 +3338,8 @@
           hp: x.hp,
           guards: x.guards,
           armourBroken: x.armourBroken,
-          knack: knackOf(x),
+          basics: basicsOf(x),
+          spent: x.spent,
           wizard: x.wizard,
           known: allyKnownFor(x),
           comp: isCompanion(x),
@@ -3337,8 +3348,8 @@
         })),
         text,
         arena: arenaHere(),
-        onEnd: (won, low, allyHp, info, allyGuards, allyArmour) =>
-          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour)
+        onEnd: (won, low, allyHp, info, allyGuards, allyArmour, allySpent) =>
+          afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour, allySpent)
       });
     });
   }
@@ -3657,6 +3668,7 @@
       fought.push(al);
       settleGuards(al, u.guards);
       if (!u.out) settleArmour(al, u.armourBroken);
+      if (u.spent) al.spent = true; // Endurance or Grit: not again till they've rested
       if (u.out) allyFalls(al);
       else al.hp = u.hp;
     });
@@ -3689,7 +3701,8 @@
         hp: al.hp,
         guards: al.guards,
         armourBroken: al.armourBroken,
-        knack: knackOf(al),
+        basics: basicsOf(al),
+        spent: al.spent,
         wizard: al.wizard,
         known: allyKnownFor(al),
         grow: isCompanion(al) ? al.level || 0 : 0,
@@ -4004,7 +4017,7 @@
       }
     });
   }
-  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour) {
+  function afterFight(a, won, low, key, fighting, allyHp, allyGuards, allyArmour, allySpent) {
     el.root.classList.add('active');
     running = true;
     busy = false;
@@ -4025,6 +4038,7 @@
       if (!al) return;
       settleGuards(al, (allyGuards || [])[i]);
       if (hp > 0) settleArmour(al, (allyArmour || [])[i]);
+      if ((allySpent || [])[i]) al.spent = true;
       if (hp <= 0) allyFalls(al);
       else al.hp = hp;
     });
@@ -6062,6 +6076,7 @@
           delete u.hp;
           delete u.guards;
           delete u.armourBroken;
+          delete u.spent;
         }
         units.push(Object.assign(u, freeTile(a.tx - 1, a.ty, taken)));
       });
@@ -6792,7 +6807,7 @@
     }
     const k = bodyKey(a),
       f = fighters[k];
-    if (f && a.level && typeof fighterCfg === 'function') return fighterCfg(k, a.level).hp; // a fighter grows by level
+    if (f && a.level && typeof trainedCfg === 'function') return trainedCfg(k, a.level, basicsOf(a)).hp; // a fighter grows by level
     return f ? f.hp : 30;
   }
   function openBag(tab) {
@@ -7095,7 +7110,10 @@
   function armsOf(al) {
     if (typeof WheelArt !== 'undefined') WheelArt.install(); // the slots’ icons
     const f = fighters[bodyKey(al)] || {},
-      ph = typeof fighterCfg === 'function' && f.phys ? fighterCfg(bodyKey(al), al.level).phys : f.phys || {},
+      ph =
+        typeof trainedCfg === 'function' && f.phys
+          ? trainedCfg(bodyKey(al), al.level, basicsOf(al)).phys
+          : f.phys || {},
       w = f.weapon || { name: 'Their own', icon: 'sword' },
       suit = suitOf(al);
     const out = [
@@ -7105,7 +7123,7 @@
         'wi-' + (w.icon === 'sword' ? 'attack' : w.icon),
         `Attack ${ph.atk}` +
           (ph.pierce ? `, and goes through ${ph.pierce} of armour` : '') +
-          (ph.unwieldy ? '. Unwieldy: a third of its swings go wide' : '')
+          (ph.unwieldy ? `. Unwieldy: a ${ph.unwieldy < 0.3 ? 'fifth' : 'third'} of its swings go wide` : '')
       ],
       [
         'Armour',
@@ -7295,7 +7313,7 @@
     // a companion fighter's abilities: what they can do now, and what the next levels bring
     const grows =
       al && !al.wizard && isCompanion(al) && typeof fighterGrowth === 'function'
-        ? fighterGrowth(bodyKey(al), knackOf(al))
+        ? fighterGrowth(bodyKey(al), basicsOf(al), al.level)
         : [];
     if (grows.length) {
       const lv = al.level || 0,

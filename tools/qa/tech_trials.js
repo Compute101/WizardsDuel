@@ -2,8 +2,8 @@
 // every seat, one side knowing the technique and the other not. Sides swap every fight, so 50% means it's worth nothing.
 //   node tools/qa/tech_trials.js <technique|all|+<techs,…>> <team> [n=100] [level=2] [set …]
 //     <technique>  only that one on one side, none on the other
-//     all          everything each fighter would know at that level (Protect or Taunt for the few who've picked one
-//                  up, knackFor), against none; +protect or +taunt gives that one to everybody on the side
+//                  (a physical one too, BASICS: tough, grit …; protect and taunt go to everybody on the side)
+//     all          everything each fighter would know at that level, physical ones rolled afresh, against none
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
 //   set:  numbers to try, as `rank.mult=0.8` (TECHS) or `ai.rank=0.5` (TECH_AI in js/field_battle.js)
@@ -116,11 +116,24 @@ const n = +nArg || 100,
           two = (Bt || A).slice(),
           sides = swap ? [two, one] : [one, two],
           knows = swap ? 'B' : 'A';
+        // the physical techniques: rolled (all), the one on trial, or none
+        const basics = (k, t) => {
+          if (!withTech || t !== knows) return { basics: [] };
+          if (tech === 'all') return {};
+          const b = BASICS[tech],
+            d = FIGHTER_DEFS[k];
+          return { basics: b && d && d.techs && (!b.fits || b.fits(d)) ? [tech] : [] };
+        };
         let r = null;
         FieldBattle.start = o => {
           const spot = t => o.units.find(u => u.team === t);
           const put = (list, t) =>
-            list.map((k, i) => ({ ...unit(k, t, i), tx: spot(t).tx, ty: spot(t).ty + (i % 2 ? i : -i) }));
+            list.map((k, i) => ({
+              ...unit(k, t, i),
+              ...basics(k, t),
+              tx: spot(t).tx,
+              ty: spot(t).ty + (i % 2 ? i : -i)
+            }));
           const units = [...put(sides[0], 'A'), ...put(sides[1], 'B')];
           const ok = start({
             ...o,
@@ -136,8 +149,10 @@ const n = +nArg || 100,
             c.techs = {};
             if (withTech && seatTeam(w) === knows)
               c.techs =
-                tech === 'all'
-                  ? all
+                tech === 'all' || BASICS[tech]
+                  ? tech === 'all'
+                    ? all
+                    : Object.fromEntries((c.basics || []).filter(t => TECHS[t]).map(t => [t, 0]))
                   : c.fighter
                     ? Object.fromEntries(
                         tech

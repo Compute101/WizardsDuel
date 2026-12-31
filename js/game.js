@@ -189,6 +189,7 @@ function newState() {
     addStartingMinions(st.who);
     addStartingGear(st.who);
     addStartingArmour(st.who);
+    if (st.cfg && st.cfg.spent) gs[st.who].spent = true; // Endurance or Grit, used since they last rested
     if (st.belt) beltUp(st.who, st.belt, st.onDrink, st.heals); // Explore: the draughts on their belt
     if (st.manaDraughts) {
       gs[st.who].manaDraughts = st.manaDraughts; // Explore: mana draughts on their belt
@@ -4052,7 +4053,12 @@ function dealDmgToPlayer(who, dmg, x, y) {
       m = d[who] || (d[who] = {});
     m[dmgSource] = (m[dmgSource] || 0) + dmg;
   }
+  const up = gs[who].hp > 0;
   gs[who].hp = Math.max(0, gs[who].hp - dmg);
+  if (up && gs[who].hp <= 0 && !gs[who].spent && knows(who, 'grit')) {
+    Object.assign(gs[who], { hp: 1, spent: true, deathlessSaved: true });
+    addFloat(x, y - 30, BASICS.grit.icon + ' Grit!', '#ffd75a', 16);
+  }
   checkDeathless(who, x, y);
 }
 
@@ -7222,6 +7228,7 @@ function tickRound(who) {
   // In the Infernal Gate this round: nothing reaches him, and his effects wait for him (income still comes)
   const g = gs[who].gate;
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
+  secondWind(who);
   gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
   briarRegrow(who);
   skinUpkeep(who);
@@ -7790,7 +7797,7 @@ function armourTakes(tgt, dmg) {
   const took = Math.min(armourAgainst(tgt, dmgSource), Math.max(0, dmg - ARMOUR_MIN)),
     x = seatX(tgt);
   if (took > 0) addFloat(x, bH * 0.27, ARMOUR_LOOK.icon + ' −' + took + ' ' + a.suit, ARMOUR_LOOK.col, 11);
-  if (_rng() < a.breaks) {
+  if (_rng() < a.breaks * (knows(tgt, 'kept') ? BASICS.kept.mult : 1)) {
     a.broken = true;
     a.name = 'Broken ' + a.suit;
     addFloat(x, bH * 0.18, '💥 ' + a.suit + ' breaks!', '#ffb070', 14);
@@ -7798,6 +7805,8 @@ function armourTakes(tgt, dmg) {
   }
   return dmg - took;
 }
+// a brute's Grapple lands in full, and so does an Iron Grip
+const fullGrip = who => traitOf(who) === 'brute' || knows(who, 'grip');
 // Would a Grapple hurt this foe more than an Attack? (It goes under armour, but not through a Long Reach, and
 // an archer keeps out of its way.)
 function grappleBeatsArmour(who, tgt) {
@@ -7805,7 +7814,7 @@ function grappleBeatsArmour(who, tgt) {
   const soak = armourAgainst(tgt, who);
   if (!soak) return false;
   const atk = physOf(who).atk,
-    grip = traitOf(who) === 'brute' ? atk : Math.round(atk * ACT_RULES.grappleOther);
+    grip = fullGrip(who) ? atk : Math.round(atk * ACT_RULES.grappleOther);
   return grip > Math.max(ARMOUR_MIN, atk - soak);
 }
 const HALLOW_GEAR = { potionAt: 0.45, potionHeal: 0.35, silenceIcon: '🔇' };
@@ -8445,7 +8454,9 @@ function ledCast(who, tier, commit, whole, info) {
 // FB.start), so a fighter looks and counts the same on both: a fighter's `level`, `name`, `hpMul`,
 // `spriteHeight`, `sprite` / `face` (someone else's clothes), the fat Bulldogs; a wizard's `known` and `name`.
 function exploreFighterCfg(f) {
-  const cfg = fighterCfg(f.key, f.level || 0);
+  // someone new rolls their physical techniques now (BASICS); `basics`: someone who has theirs
+  const cfg = trainedCfg(f.key, f.level || 0, f.bare ? [] : f.basics || basicsFor(f.key));
+  if (f.spent) cfg.spent = true; // Endurance or Grit, used since they last rested
   if (f.name) cfg.name = f.name.toUpperCase();
   // `bare`: out of armour and with no weapon worth the name (a brawl with fists, a little explorer's fight)
   if (f.bare) {
@@ -8453,8 +8464,6 @@ function exploreFighterCfg(f) {
     delete cfg.techs;
     cfg.phys = { atk: cfg.phys.atk };
   }
-  const knack = f.bare ? '' : f.knack != null ? f.knack : knackFor(f.key); // someone new: chance decides
-  if (knack) cfg.techs = Object.assign({}, cfg.techs, { [knack]: KNACK_LEVEL });
   if (f.armourBroken) cfg.armourBroken = true; // it broke in an earlier fight, and no smith has seen it
   if (f.hpMul && f.hpMul !== 1) cfg.hp = Math.round(cfg.hp * f.hpMul);
   if (f.fav) cfg.fav = f.fav; // the Spine King's favourite element (SPINE_KING)
@@ -8989,8 +8998,8 @@ function guardianOf(w) {
 // ── Techniques: what any trained fighter can do besides Attack, Guard and Grapple (`techs` in fighters.json:
 // technique → the level it's learnt at, SURVIVAL_LEVELS; a recruit knows none, whoever's side they're on). Each
 // fighter has one that goes with their weapon (Elite for most, Veteran for leaders and the named companions, whose
-// last lesson is their own ability's, PERKS). Protect and Taunt go with no weapon and aren't everyone's: some people
-// have picked one up (knackFor), and Ponn and the Red Tusk always have their own better Taunt.
+// last lesson is their own ability's, PERKS). Protect and Taunt go with no weapon: they're in the pool of physical
+// techniques a fighter draws from (BASICS, below); Ponn and the Red Tusk always have their own better Taunt.
 // Field battles only: they're about where people stand. The numbers come from team trials
 // (tools/qa/tech_trials.js, docs/companion-fighters-design.md): each alone is worth 48-58% against the same team
 // without it. Off balance (`open`: bash, pin, takedown) is what makes holding or pushing someone worth a blow.
@@ -9097,33 +9106,159 @@ const TECHS = {
     text: 'goad the blades within 3 tiles: this round and next, their blows at anyone but you do a quarter less. Archers and casters don’t rise to it'
   }
 };
-// Protect or Taunt, for the few who've picked one up: KNACK_CHANCE of trained fighters have one or the other (never
-// both) and use it from Veteran. `seed` (someone who stays with you: a conscript's id, a companion's name) always gives
-// the same answer; without one it's rolled. Not archers, who never stand where it would help, nor anyone with
-// `"knack": false` (fighters.json: named characters, whose techniques are set, and the war-boar).
-const KNACKS = ['protect', 'taunt'];
-const KNACK_CHANCE = 0.25;
-const KNACK_LEVEL = 1;
-function knackFor(key, seed) {
+// ── Physical techniques (the user's): what a trained fighter has a gift for besides their weapon. One at random at
+// Veteran and another at Champion (BASIC_LEVELS), from the ones that suit them (`fits`); they aren't meant to be
+// equal. Foes roll theirs as a fight starts; whoever stays with you (a companion, a hireling, a conscript) keeps
+// theirs for good (`basics` on their entry: both, in the order they learn them). Physical blows only: nothing here
+// makes magic stronger. Moving and dodging are left for the rogues to come. Nobody with `"pool": false`
+// (fighters.json: named characters, whose techniques are set, and the war-boar), nor anyone untrained (no `techs`).
+//   yours: only for those who stay with you, as it does nothing in a single fight
+//   once:  one use a rest (`spent`), so nobody has two of them
+// Protect and Taunt are in the pool too; what they do is in TECHS, as they're picks. The rest are always on.
+const isBow = d => d.trait === 'ranged';
+const hasSwing = d => !isBow(d);
+const BASICS = {
+  tough: { icon: '❤', name: 'Tough', hp: 1.15, text: 'about a seventh more HP' },
+  strong: { icon: '💪', name: 'Strong', atk: 1, fits: hasSwing, text: 'every blow does 1 more' },
+  keen: { icon: '👁', name: 'Keen Eye', atk: 1, fits: isBow, text: 'every shot does 1 more' },
+  soul: {
+    icon: '✨',
+    name: 'Strong Soul',
+    pct: 0.2,
+    fits: d => !(d.gear && d.gear.magicResist),
+    text: 'spells that strike them do a fifth less'
+  },
+  headstrong: { icon: '🐏', name: 'Headstrong', pct: 1 / 3, text: 'shrugs off one hex in three as it lands' },
+  resolute: {
+    icon: '🗿',
+    name: 'Resolute',
+    soak: 1,
+    text: 'every blow, shot and Grapple does 1 less to them, on top of any armour'
+  },
+  endurance: {
+    icon: '🌬',
+    name: 'Endurance',
+    at: 0.5,
+    heal: 0.25,
+    once: true,
+    text: 'once a rest, below half HP, they get back a quarter of it, and it stays with them after the fight'
+  },
+  stamina: {
+    icon: '⏳',
+    name: 'Stamina',
+    perHour: 0.05,
+    yours: true,
+    text: 'their wounds mend by themselves between fights, a twentieth of their HP an hour'
+  },
+  grit: {
+    icon: '🦷',
+    name: 'Grit',
+    once: true,
+    text: 'once a rest, a hit that would put them down leaves them standing on 1 HP'
+  },
+  bloodup: {
+    icon: '🩸',
+    name: 'Blood Up',
+    at: 0.5,
+    atk: 2,
+    fits: hasSwing,
+    text: 'below half HP, their Attack does 2 more'
+  },
+  riposte: {
+    icon: '⚔',
+    name: 'Riposte',
+    mult: 1.5,
+    fits: hasSwing,
+    text: 'the counter from their Guard hits half as hard again'
+  },
+  grip: {
+    icon: '🤼',
+    name: 'Iron Grip',
+    fits: d => hasSwing(d) && d.trait !== 'brute',
+    text: 'their Grapple lands in full, guard or no guard'
+  },
+  steady: {
+    icon: '⚓',
+    name: 'Rock Steady',
+    text: 'can’t be knocked back, taken down or put off balance'
+  },
+  stomach: { icon: '🍺', name: 'Iron Stomach', mult: 0.5, text: 'poison and bleeding do half' },
+  kept: {
+    icon: '🧰',
+    name: 'Well Kept',
+    mult: 0.5,
+    yours: true,
+    fits: d => !!d.armour,
+    text: 'their armour breaks half as often'
+  },
+  swing: {
+    icon: '🔨',
+    name: 'Practised Swing',
+    wide: 0.2,
+    fits: d => !!(d.phys && d.phys.unwieldy),
+    text: 'only one swing in five goes wide, not one in three'
+  },
+  first: { icon: '⚡', name: 'First Blood', atk: 3, text: 'their first hit of a fight does 3 more' },
+  protect: { fits: hasSwing },
+  taunt: { fits: hasSwing }
+};
+const BASIC_LEVELS = [1, 3];
+const basicInfo = id => (TECHS[id] ? TECHS[id] : BASICS[id]);
+// the two someone new will learn, in order ([] for those who learn none)
+function basicsFor(key, yours) {
   const d = FIGHTER_DEFS[key];
-  if (!d || !d.techs || d.knack === false || d.trait === 'ranged') return '';
-  let r = Math.random();
-  if (seed != null) {
-    let h = 2166136261;
-    for (const c of 'knack:' + seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    r = ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-  }
-  return r < KNACK_CHANCE ? KNACKS[r < KNACK_CHANCE / 2 ? 0 : 1] : '';
+  if (!d || !d.techs || d.pool === false) return [];
+  const pool = Object.keys(BASICS).filter(id => {
+    const b = BASICS[id];
+    return (yours || !b.yours) && (!b.fits || b.fits(d));
+  });
+  const one = pool[Math.floor(_rng() * pool.length)],
+    rest = pool.filter(id => id !== one && !(BASICS[one].once && BASICS[id].once));
+  return [one, rest[Math.floor(_rng() * rest.length)]];
 }
-window.knackFor = knackFor;
+const basicsAt = (list, lv) => (list || []).filter((_, i) => lv >= BASIC_LEVELS[i]);
+// a fighter's numbers at a level with the techniques learnt by then: what the fight, the satchel and the camp read
+function trainedCfg(key, level, basics) {
+  const cfg = fighterCfg(key, level || 0),
+    has = basicsAt(basics, level || 0);
+  cfg.basics = has;
+  if (has.includes('tough')) cfg.hp = Math.round(cfg.hp * BASICS.tough.hp);
+  if (has.includes('strong') || has.includes('keen')) cfg.phys.atk += BASICS.strong.atk;
+  if (has.includes('swing')) cfg.phys.unwieldy = BASICS.swing.wide;
+  const picks = has.filter(id => TECHS[id]);
+  if (picks.length) cfg.techs = Object.assign({}, cfg.techs, Object.fromEntries(picks.map(id => [id, 0])));
+  return cfg;
+}
+const knows = (w, id) => !!(gs[w] && (seatCfg(w).basics || []).includes(id));
+const belowHalf = w => gs[w].hp < gs[w].maxHp * BASICS.bloodup.at;
+// Endurance, at the round's end. It's their own strength, so in a fight whose wounds carry it isn't temporary
+// healing (trackLows)
+function secondWind(who) {
+  const st = gs[who],
+    E = BASICS.endurance;
+  if (st.spent || st.hp <= 0 || st.hp >= st.maxHp * E.at || !knows(who, 'endurance')) return;
+  st.spent = true;
+  trackLows();
+  const was = st.hp;
+  addFloat(seatX(who), bH * 0.2, E.icon + ' ' + E.name, '#ffd75a', 14);
+  elemHeal(who, Math.round(st.maxHp * E.heal), '💚');
+  if (st.lowHp != null) st.lowHp += st.hp - was;
+}
+Object.assign(window, { basicsFor, basicsAt, trainedCfg, basicInfo });
 const fighterLevel = w => (gs[w] && seatCfg(w).level) || 0;
 const techsAt = (techs, lv) => Object.keys(techs || {}).filter(t => TECHS[t] && lv >= techs[t]);
 const techsOf = w => (gs[w] ? techsAt(seatCfg(w).techs, fighterLevel(w)) : []);
+// Rock Steady: nothing puts them on their back foot
+function standsFirm(tgt) {
+  if (!knows(tgt, 'steady')) return false;
+  addFloat(seatX(tgt), bH * 0.36, BASICS.steady.icon + ' Rock steady', '#ffd75a', 12);
+  return true;
+}
 function pinDown(who, tgt, down) {
   const st = gs[tgt];
   if (!st || st.out || st.hp <= 0) return;
   if (traitOf(tgt) === 'spine') return;
+  if (down && standsFirm(tgt)) return;
   if (st.rootedBy && gs.round - st.rootedBy < 2) {
     addFloat(seatX(tgt), bH * 0.3, down ? '💪 Keeps their feet' : '💪 Pulls free', '#cccccc', 12);
     return;
@@ -9149,6 +9284,7 @@ function techMark(who, tgt, e) {
 }
 // Off balance: whoever was bashed, pinned or taken down takes `open` × from every blow till the end of next round
 function offBalance(who, tgt, open) {
+  if (knows(tgt, 'steady')) return;
   techMark(who, tgt, { id: 'offbalance', type: 'offbalance', open, name: 'Off balance', icon: '💫' });
 }
 // what's left of a blow by someone staggered (it's used up)
@@ -9195,6 +9331,7 @@ function shieldBash(who, tgt) {
     addFloat(seatX(tgt), bH * 0.36, '👑 Doesn’t budge', '#cccccc', 12);
     return;
   }
+  if (standsFirm(tgt)) return;
   offBalance(who, tgt, TECHS.bash.open);
   if (fieldHooks.knock(who, tgt, true)) return;
   addFloat(seatX(tgt), bH * 0.36, '🛡 Slammed!', '#ffd75a', 13);
@@ -9273,9 +9410,10 @@ const PERKS = {
 const perkOf = w => (gs[w] && seatCfg(w).perk) || null;
 const perkAt = (w, k) => PERKS[perkOf(w)][k][Math.min(3, fighterLevel(w))];
 // what a fighter can do at each level, in words, for the satchel and for a level just reached: [level, name, text]
-function fighterGrowth(key, knack) {
+// (`basics`, their physical techniques; the one still to come at level `lv` stays a surprise)
+function fighterGrowth(key, basics, lv) {
   const d = FIGHTER_DEFS[key] || {},
-    techs = Object.assign({}, d.techs, knack ? { [knack]: KNACK_LEVEL } : {}),
+    techs = d.techs || {},
     P = PERKS[d.perk],
     out = [];
   if (P) P.grows.forEach((t, lv) => t && out.push([lv, P.name, t])); // null: they learn a technique then
@@ -9290,6 +9428,15 @@ function fighterGrowth(key, knack) {
             ? ' Theirs carries ' + d.tauntReach + ' tiles.'
             : '';
     out.push([techs[t], TECHS[t].name, x[0].toUpperCase() + x.slice(1) + '.' + own]);
+  });
+  (basics || []).forEach((id, i) => {
+    const at = BASIC_LEVELS[i],
+      x = basicInfo(id).text;
+    out.push(
+      (lv || 0) >= at
+        ? [at, basicInfo(id).name, x[0].toUpperCase() + x.slice(1) + '.']
+        : [at, 'A physical technique', 'Whatever they turn out to have a gift for.']
+    );
   });
   return out.sort((a, b) => a[0] - b[0]);
 }
@@ -10893,7 +11040,7 @@ function executeAction(who, action, cb) {
       combatTimeout(cb, 700);
       return;
     } // Vanish: nothing to hold
-    const full = isGuarding(tgt) || traitOf(who) === 'brute',
+    const full = isGuarding(tgt) || fullGrip(who),
       dmg = Math.max(
         1,
         Math.round(ph.atk * (full ? 1 : ACT_RULES.grappleOther) * (gs[who].stirred || 1) * staggered(who))
@@ -10917,6 +11064,10 @@ function executeAction(who, action, cb) {
   const intoGrapple = ta && ta.act === 'grapple' && ta.target === who;
   let power = Math.round(ph.atk * (intoGrapple ? ACT_RULES.attackVsGrapple : 1));
   if (action.over && action.stops) power = Math.round(power * perkAt(who, 'mult')); // Overwatch, someone came
+  if (knows(who, 'bloodup') && belowHalf(who)) {
+    power += BASICS.bloodup.atk;
+    addFloat(seatX(who), bH * 0.42, BASICS.bloodup.icon + ' Blood up', '#ff9a8a', 12);
+  }
   const tech = TECHS[action.tech];
   if (tech) power = Math.max(1, Math.round(power * tech.mult));
   const weak = staggered(who);
@@ -11471,6 +11622,9 @@ function executeSignature(who, sp, action, cb) {
       }
       if (el.chance != null && _rng() > el.chance) {
         addFloat(tx, bH * 0.3, sigIcon(sp) + ' Resisted', '#cccccc', 12);
+        VFX.resisted(tx);
+      } else if (knows(tgt, 'headstrong') && _rng() < BASICS.headstrong.pct) {
+        addFloat(tx, bH * 0.3, BASICS.headstrong.icon + ' Headstrong!', '#ffd75a', 13);
         VFX.resisted(tx);
       } else if (el.effect.type === 'control' && _rng() < mageSightOf(tgt)) {
         // Siren's Song: a magical being may see through it, as through her Veil (mage sight)
@@ -12075,7 +12229,13 @@ function elemIncoming(tgt, dmg, elem, icon, col, quiet, wear, strike, blast, kin
       addFloat(tx, bH * 0.2, '💨 Gusts over the screen', '#c8f4ec', 11);
     }
   } else dmg = soakMinions(tgt, dmg, kind);
-  if (kind === 'physical') dmg = soakSkin(tgt, underArmour ? dmg : armourTakes(tgt, dmg));
+  if (kind === 'physical') {
+    if (!underArmour) dmg = armourTakes(tgt, dmg);
+    // Resolute: a blow or a Grapple, not what's already in the wound (a tick: underArmour, and no strike)
+    if ((strike || !underArmour) && knows(tgt, 'resolute'))
+      dmg = Math.max(Math.min(dmg, ARMOUR_MIN), dmg - BASICS.resolute.soak);
+    dmg = soakSkin(tgt, dmg);
+  }
   if (blast && hasWardOfKind(ts, kind) && dmg > 0) {
     around = Math.min(blast, dmg);
     dmg -= around;
@@ -12372,7 +12532,18 @@ function strikeResolve(who, tgt, o, b, moved) {
         !(e.physOnly && strikeKind(o) !== 'physical') &&
         !(e.elem && e.elem !== o.elem) // an element's own resist (the Frost Tonic: Fire)
     )
-    .reduce((m, e) => Math.max(m, e.pct), 0);
+    .reduce(
+      (m, e) => Math.max(m, e.pct),
+      strikeKind(o) !== 'physical' && knows(tgt, 'soul') ? BASICS.soul.pct : 0
+    );
+  // First Blood: the first blow or shot of theirs to land this fight
+  if ((o.melee || o.hafted || o.ranged) && !gs[who].blooded) {
+    gs[who].blooded = true;
+    if (knows(who, 'first')) {
+      dmg += BASICS.first.atk;
+      if (!simMode) addFloat(seatX(who), bH * 0.42, BASICS.first.icon + ' First blood', '#ffd75a', 12);
+    }
+  }
   return { tgt, dmg: Math.round(dmg * (1 - resist)), pierce: b.pierce };
 }
 // `g` answers `who`'s blow with one of their own
@@ -12393,7 +12564,8 @@ function strikeMiss(who, r, o) {
     if (r.by) addFloat(seatX(g), bH * 0.36, '🤝 Stands by them', '#ffd75a', 13);
     if (o.melee) {
       // the guard ripostes
-      riposte(g, who, Math.round(physOf(g).atk * ACT_RULES.counterMult), '⚔️ Counter!');
+      const mult = ACT_RULES.counterMult * (knows(g, 'riposte') ? BASICS.riposte.mult : 1);
+      riposte(g, who, Math.round(physOf(g).atk * mult), '⚔️ Counter!');
     }
     anim(who, 'cast', 600);
     return;
@@ -12651,7 +12823,9 @@ function elemTickEffects(who) {
     e.tick = (e.tick || 0) + 1;
     if (foreseeBlock(who, e.icon)) return;
     const dmg = Math.round(
-      (e.ramp ? e.ramp[Math.min(e.tick, e.ramp.length) - 1] : e.dmg) * suddenDeathMult()
+      (e.ramp ? e.ramp[Math.min(e.tick, e.ramp.length) - 1] : e.dmg) *
+        suddenDeathMult() *
+        ((e.dmgKind === 'physical' || e.bypassWard) && knows(who, 'stomach') ? BASICS.stomach.mult : 1)
     );
     // Ticks hit a ward first, like any damage — unless the effect isn't magic and seeps past wards (bypassWard: Caustic Bomb's poison)
     if (
@@ -14225,6 +14399,9 @@ function showMultiEnd(team) {
     });
     exploreFight.allyArmour = [...Array(exploreFight.allies)].map(
       (_, i) => !!gs['p' + (i + 2)] && armourBrokeFor('p' + (i + 2))
+    );
+    exploreFight.allySpent = [...Array(exploreFight.allies)].map(
+      (_, i) => !!(gs['p' + (i + 2)] && gs['p' + (i + 2)].spent)
     );
     exploreFight.allyGuards = [...Array(exploreFight.allies)].map((_, i) =>
       gs['p' + (i + 2)] ? guardsLeft('p' + (i + 2)) : null
@@ -21355,7 +21532,15 @@ window.addEventListener('DOMContentLoaded', () => {
       endMultiMode();
       showScreen('title-screen');
       if (f.onEnd)
-        f.onEnd(!!f.won, f.low, f.allyHp || [], f.info || {}, f.allyGuards || [], f.allyArmour || []);
+        f.onEnd(
+          !!f.won,
+          f.low,
+          f.allyHp || [],
+          f.info || {},
+          f.allyGuards || [],
+          f.allyArmour || [],
+          f.allySpent || []
+        );
       return;
     }
     if (multiMode) {

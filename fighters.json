@@ -1178,7 +1178,7 @@
     ],
     "desc": "A great tusked boar raised in the holds and trained to the horn. Brute: its charge lands in full, Guard or not.",
     "face": "portraits/small/tusk_boar.jpg",
-    "knack": false,
+    "pool": false,
     "techs": {
       "charge": 2
     }
@@ -1466,7 +1466,7 @@
       "I will write your report myself."
     ],
     "desc": "Prefect Corvel Sallow of the Brazen Creed, in a high-collared black coat over a warded vest taken from Stillwater, carrying a Stillwater silence staff. Long Reach. A blow from his staff that lands Silences a wizard (35% of spells fail until the next round's end). Warded vest: magic strikes do 30% less. Two potions.",
-    "knack": false,
+    "pool": false,
     "techs": {
       "harry": 2
     }
@@ -1567,7 +1567,7 @@
     "title": "Wagon Guard of the Ore Road",
     "fighter": true,
     "trait": "shieldwall",
-    "knack": false,
+    "pool": false,
     "techs": {
       "bash": 1
     },
@@ -1605,7 +1605,7 @@
     "title": "Bodyguard, by the Day",
     "fighter": true,
     "trait": "brute",
-    "knack": false,
+    "pool": false,
     "techs": {
       "cleave": 1,
       "taunt": 1
@@ -1645,7 +1645,7 @@
     "title": "Talon of the Moriquende",
     "fighter": true,
     "trait": "ranged",
-    "knack": false,
+    "pool": false,
     "techs": {
       "pin": 1
     },
@@ -1804,7 +1804,7 @@
     "name": "HAXX'RIKK'XARR",
     "title": "The Red Tusk, Champion of the Pit",
     "trait": "brute",
-    "knack": false,
+    "pool": false,
     "techs": {
       "cleave": 2,
       "taunt": 1

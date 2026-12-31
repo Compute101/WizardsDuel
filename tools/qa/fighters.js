@@ -420,7 +420,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
           // Kazt, for this fight, with another fighter's arms
           window._kz = window._kz || JSON.parse(JSON.stringify(FIGHTER_DEFS.kazt));
           Object.assign(FIGHTER_DEFS.kazt, { perk: undefined, tauntBlow: undefined }, FIGHTER_DEFS[b]);
-          // a soldier who has picked up both (nobody really has more than one, knackFor)
+          // a soldier with both Protect and Taunt
           if (b === 'soldier') FIGHTER_DEFS.kazt.techs = { bash: 2, protect: 1, taunt: 1 };
         }, base);
       const plan = n =>
@@ -438,13 +438,14 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
           if (x && !x.disabled) x.click();
           return !!x && !x.disabled;
         }, t);
-      // a Charge wants room for its run: one foe, three tiles off
+      // a Charge wants room for its run, and a Second Rank a gap: one foe, three tiles off, held there
+      const room = k === 'boar' || k === 'spear';
       const at = await page.evaluate(() => {
         const me = Explore._wizTile();
         return FieldBattle.spotNear(me.tx, me.ty, 3, 3);
       });
       await fight(
-        k === 'boar'
+        room
           ? [{ key: 'archer', level: 0, ...at }]
           : [
               { key: 'soldier', level: 0 },
@@ -457,7 +458,7 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
         // you Meditate every round
         window.canMeditate = () => true;
         if (rooted) gs.p3.effects.push({ id: 'qa', type: 'snare', kind: 'gear', root: true, name: 'Held' });
-      }, k === 'boar'); // it can't come and meet the Charge
+      }, room); // it can't come and meet them
       if (!(await page.evaluate(() => /Techniques/.test(document.querySelector('#fb-panel').innerText)))) {
         await page.evaluate(() =>
           [...document.querySelectorAll('#fb-panel button')].find(q => /: Trust/.test(q.textContent))?.click()
@@ -514,6 +515,18 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
           console.log('stuck', JSON.stringify(await page.evaluate(() => FieldBattle._state())).slice(0, 900));
           throw e;
         });
+        // the foe moved, and it came out as a plain Attack: again next round
+        const last = did[did.length - 1];
+        if (ok && last) {
+          const done = await page.evaluate(
+            t =>
+              FieldBattle._log()
+                .flat()
+                .some(p => p.key === 'kazt' && p.pick.includes(t)),
+            last
+          );
+          if (!done) left.unshift(did.pop());
+        }
       }
       const log = await page.evaluate(() =>
         FieldBattle._log()
@@ -533,6 +546,120 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
     }
   }
 
+  // each physical technique's effect, one blow at a time
+  if (!PART || PART === 'basics') {
+    await go('hollowmere', 'start');
+    await drop();
+    await fight([
+      { key: 'soldier', level: 1, basics: [] },
+      { key: 'halberdier', level: 1, basics: [] }
+    ]);
+    await page.waitForFunction(() => (FieldBattle._state() || {}).phase === 'plan', null, { timeout: 30000 });
+    const got = await page.evaluate(() => {
+      const [, a, b] = PLAYERS, // two foes: `b` hits `a`
+        out = {},
+        was = _rng;
+      const set = (w, ids) => {
+        gs[w].cfg = Object.assign({}, gs[w].cfg, { basics: ids });
+        Object.assign(gs[w], {
+          hp: gs[w].maxHp,
+          spent: false,
+          blooded: true,
+          effects: gs[w].effects.filter(e => e.kind === 'gear')
+        });
+      };
+      const both = (id, who, f) => [[], [id]].map(ids => (set(a, []), set(b, []), set(who, ids), f()));
+      const lost = f => {
+        const h = gs[a].hp;
+        f();
+        return h - gs[a].hp;
+      };
+      const blow = {
+        elem: 'earth',
+        tier: 2,
+        power: 8,
+        dmgKind: 'physical',
+        melee: true,
+        hafted: true,
+        noRiders: true
+      };
+      const hit = o => () => lost(() => elemStrike(b, [a], Object.assign({}, blow, o)));
+      _rng = () => 0.5;
+      out.resolute = both('resolute', a, hit({}));
+      out.soul = both(
+        'soul',
+        a,
+        hit({ elem: 'fire', dmgKind: 'magic', melee: false, hafted: false, power: 10 })
+      );
+      out.first = both('first', b, () => ((gs[b].blooded = false), hit({})()));
+      out.grit = both('grit', a, () => (elemIncoming(a, 500, 'fire', '', '#fff', true), gs[a].hp));
+      out.gritOnce = (elemIncoming(a, 500, 'fire', '', '#fff', true), gs[a].hp);
+      out.endurance = both('endurance', a, () => {
+        gs[a].hp = gs[a].lowHp = 10;
+        secondWind(a);
+        secondWind(a);
+        return gs[a].hp;
+      });
+      out.stomach = both('stomach', a, () =>
+        lost(() => {
+          gs[a].effects.push({
+            id: 'q',
+            type: 'dot',
+            kind: 'curse',
+            dmg: 8,
+            bypassWard: true,
+            rounds: 2,
+            from: b,
+            icon: ''
+          });
+          elemTickEffects(a);
+        })
+      );
+      out.steady = both('steady', a, () => (pinDown(b, a, true), effectsOf(gs[a], 'offbalance').length));
+      out.grip = both('grip', b, () => fullGrip(b));
+      out.kept = both('kept', a, () => {
+        _rng = () => 0.007; // a common suit breaks at 0.01, a Well Kept one at 0.005
+        gs[a].effects.forEach(e => e.type === 'armour' && (e.broken = false));
+        armourTakes(a, 8);
+        return armourBrokeFor(a);
+      });
+      _rng = was;
+      return out;
+    });
+    console.log('      ' + JSON.stringify(got));
+    const [r, so, f, e, m] = ['resolute', 'soul', 'first', 'endurance', 'stomach'].map(k => got[k]);
+    check(r[1] === r[0] - 1, 'Resolute takes 1 less');
+    check(so[1] === 8 && so[0] === 10, 'Strong Soul takes a fifth less of a spell');
+    check(f[1] === f[0] + 3, 'First Blood does 3 more');
+    check(got.grit.join() === '0,1' && got.gritOnce === 0, 'Grit holds once');
+    check(e[0] === 10 && e[1] > 15 && e[1] < 22, 'Endurance mends a quarter, once');
+    check(m[0] === 8 && m[1] === 4, 'Iron Stomach halves poison');
+    check(got.steady.join() === '1,0' && got.grip.join() === 'false,true', 'Rock Steady, Iron Grip');
+    check(got.kept.join() === 'true,false', 'Well Kept armour holds');
+    const n = errs.length;
+    await page.evaluate(() => FieldBattle.active() && FieldBattle.fail('qa'));
+    await wait(400);
+    errs.length = n;
+    // a hireling keeps theirs, mends with Stamina, and has Grit back after a night's sleep
+    const party = await page.evaluate(() => {
+      const A = Explore._api();
+      A.addAlly({ key: 'soldier', name: 'Tam', level: 3, basics: ['stamina', 'grit'], hp: 20, spent: true });
+      const al = A.allies().find(x => x.name === 'Tam'),
+        o = { hp0: al.hp };
+      Explore._pass(120);
+      o.hp1 = al.hp;
+      A.sleep('bed');
+      o.spent = !!al.spent;
+      A.addAlly({ key: 'knight', name: 'Wyn', level: 3 });
+      A.partyUnits(5, 5);
+      const w = A.allies().find(x => x.name === 'Wyn');
+      o.wyn = w && w.basics && w.basics.length;
+      return o;
+    });
+    console.log('      ' + JSON.stringify(party));
+    check(party.hp1 > party.hp0 && !party.spent && party.wyn === 2, 'Stamina, a rest, and theirs for good');
+  }
+
   if (!PART || PART === 'techs') {
     await go('hollowmere', 'start');
     await page.evaluate(() => {
@@ -550,40 +677,38 @@ const KEYS = ['kazt', 'ponn', 'iestyn', 'my_badger'];
       ['halberdier', 2],
       ['archer', 2],
       ['archer', 2]
-    ].map(([key, level], i) => ({ key, level, knack: ['protect', 'taunt'][i] || '' }));
-    // who has picked up Protect or Taunt (knackFor): about one in four, by chance or for good by name
+    ].map(([key, level], i) => ({ key, level, basics: [['protect', 'taunt'][i]].filter(Boolean) }));
+    // the physical techniques (BASICS): one at Veteran, another at Champion, and what each one does
     const kn = await page.evaluate(() => {
-      const n = 4000,
-        share = f => {
-          const c = {};
-          for (let i = 0; i < n; i++) {
-            const k = f(i);
-            c[k] = (c[k] || 0) + 1;
-          }
-          return ['protect', 'taunt'].map(t => (c[t] || 0) / n);
-        };
+      const many = (k, yours) => Array.from({ length: 1500 }, () => basicsFor(k, yours)),
+        all = many('soldier', true),
+        foe = many('soldier'),
+        bow = many('archer', true).flat(),
+        n = (b, lv) => exploreFighterCfg({ key: 'soldier', level: lv, basics: b }),
+        ids = [...new Set(all.flat())];
       return {
-        seeded: share(i => knackFor('soldier', 'c' + i.toString(36))),
-        rolled: share(() => knackFor('soldier')),
-        same: knackFor('soldier', 'Tom') === knackFor('soldier', 'Tom'),
-        none: ['archer', 'tusk_boar', 'kazt', 'ponn', 'iestyn', 'xg_champion', 'prefect'].every(k =>
-          Array.from({ length: 200 }, () => knackFor(k)).every(x => !x)
+        ids,
+        two: all.every(b => b.length === 2 && b[0] !== b[1]),
+        once: all.every(b => !(b.includes('grit') && b.includes('endurance'))),
+        foe: !foe.flat().some(x => x === 'stamina' || x === 'kept'),
+        bow:
+          bow.includes('keen') &&
+          !['strong', 'taunt', 'protect', 'grip', 'riposte'].some(x => bow.includes(x)),
+        named: ['kazt', 'ponn', 'iestyn', 'xg_champion', 'tusk_boar', 'prefect'].every(
+          k => !basicsFor(k).length
         ),
-        recruit: techsAt(exploreFighterCfg({ key: 'soldier', knack: 'taunt' }).techs, 0).length,
-        bare: exploreFighterCfg({ key: 'soldier', level: 2, knack: 'taunt', bare: true }).techs,
-        vet: techsAt(exploreFighterCfg({ key: 'soldier', level: 1, knack: 'taunt' }).techs, 1).join(),
-        clean: !FIGHTER_DEFS.soldier.techs.taunt
+        grow: [0, 1, 2, 3].map(lv => n(['tough', 'strong'], lv).basics.length).join(),
+        tough: [n([], 1).hp, n(['tough'], 1).hp],
+        strong: [n([], 1).phys.atk, n(['strong'], 1).phys.atk],
+        bare: exploreFighterCfg({ key: 'soldier', level: 3, bare: true }).basics.length,
+        clean: !FIGHTER_DEFS.soldier.basics && !FIGHTER_DEFS.soldier.techs.taunt
       };
     });
     console.log('      ' + JSON.stringify(kn));
-    check(
-      kn.seeded.concat(kn.rolled).every(x => x > 0.09 && x < 0.16),
-      'about one in eight knows each'
-    );
-    check(
-      kn.same && kn.none && !kn.recruit && !kn.bare && kn.vet === 'taunt' && kn.clean,
-      'theirs for good, never a recruit, an archer or someone named'
-    );
+    check(kn.two && kn.once && kn.ids.length === 17, 'two each, never the same, never Grit and Endurance');
+    check(kn.foe && kn.bow && kn.named, 'each to whom it suits; named fighters keep their own');
+    check(kn.grow === '0,1,1,2' && !kn.bare && kn.clean, 'one at Veteran, another at Champion');
+    check(kn.tough[1] > kn.tough[0] && kn.strong[1] === kn.strong[0] + 1, 'Tough and Strong');
     const seen = {},
       floats = [];
     for (const [k, fav] of [['kazt'], ['ponn'], ['iestyn'], ['my_badger', 'fire']]) {

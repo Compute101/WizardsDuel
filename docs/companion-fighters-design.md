@@ -39,15 +39,56 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
 ## Techniques (`TECHS` in `js/game.js`): anyone trained can learn them
 
 The user's rules: these are standard, foes use them too, and only once they've levelled up (a recruit knows none, on either
-side). The player sees them called **Techniques**. A fighter's `techs` in `fighters.json` names each and the level it's learnt
-at. Everyone trained has **Protect and Taunt from Veteran** (they were going to be Kazt's and Ponn's alone; the user: they're
-key mechanics, so standard, with the characters' versions better) and **one that goes with their weapon**: Elite for most,
-Veteran for the named companions, leaders and the Talons. All need the battlescape.
+side). The player sees them called **Techniques**. How an ordinary fighter comes by them (the user's rule):
+
+| Level | What they learn |
+|---|---|
+| Recruit | nothing |
+| Veteran | one **physical technique**, at random (below); leaders and Talons their weapon's as well |
+| Elite | the technique that goes with their weapon (`techs` in `fighters.json`: technique → level) |
+| Champion | a second physical technique, at random |
+
+All need the battlescape except the physical ones, which are always on (Protect and Taunt aside).
+
+### Physical techniques (`BASICS` in `js/game.js`)
+
+One at random from the ones that suit them, so it doesn't matter that they aren't equal (the user). Foes roll as a fight
+starts (`basicsFor`); a companion, hireling or conscript keeps theirs for good (`basics` on their entry), on their page in
+the satchel or their card in camp, where the second stays a surprise till it's learnt. Tapping someone in a battle lists
+what they know; ⓘ says what each does. `trainedCfg` is a fighter's numbers with them.
 
 | | What it does | Who |
 |---|---|---|
-| **Protect** | A Guard, and the first blow aimed at a friend beside you lands on you instead, past your guard (your armour counts) | everyone trained; better: Ponn does it for you free, Kazt covers every friend beside him |
-| **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | everyone trained; better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
+| **Tough** | HP ×1.15 | anyone |
+| **Strong** | +1 Attack | not bows |
+| **Keen Eye** | +1 Attack | bows and crossbows |
+| **Strong Soul** | Spells that strike them do ×0.8 (the best resist counts, they don't add) | anyone without warded plate |
+| **Headstrong** | One hex in three slides off as it lands (cast hexes, not a pin or a taunt) | anyone |
+| **Resolute** | −1 from every blow, shot and Grapple, after armour, at least 1 getting through; can't break | anyone |
+| **Endurance** | Once a rest, at a round's end below half HP: 25% of max HP back, and it lasts after the fight | anyone |
+| **Stamina** | Mends 5% of max HP a game hour between fights; a conscript wakes whole after a night | yours only |
+| **Grit** | Once a rest, a hit that would put them down leaves 1 HP | anyone |
+| **Blood Up** | Below half HP, their Attack does 2 more | not bows |
+| **Riposte** | The counter from their Guard ×1.5 | not bows |
+| **Iron Grip** | Their Grapple lands in full, guard or no guard | not bows, nor brutes (who have it) |
+| **Rock Steady** | Can't be knocked back, taken down or put off balance (a Pinning Shot still holds them) | anyone |
+| **Iron Stomach** | Poison and bleeding ×0.5 | anyone |
+| **Well Kept** | Their armour breaks half as often | yours only, in armour |
+| **Practised Swing** | An unwieldy weapon goes wide 20%, not 33% | maces, hammers, mattocks |
+| **First Blood** | Their first hit of a fight does 3 more | anyone |
+| **Protect**, **Taunt** | as below | not bows |
+
+"Once a rest" (`spent`): any sleep or a healer brings it back; a foe has it once a fight. Nobody has both Grit and Endurance.
+Endurance is the exception to "healing in a fight is temporary" (`secondWind`). Named fighters (`"pool": false`: Kazt, Ponn,
+Iestyn, the Red Tusk, the Prefect) keep their set techniques, and beasts have none. Moving and dodging are being kept for the
+rogues.
+
+### Weapon techniques, Protect and Taunt
+
+| | What it does | Who |
+|---|---|---|
+| **Protect** | A Guard, and the first blow aimed at a friend beside you lands on you instead, past your guard (your armour counts) | by chance; better: Ponn does it for you free, Kazt covers every friend beside him |
+| **Taunt** | Blades within 3 tiles do ×0.75 to anyone but you, this round and next; archers, casters and Echoes ignore it | by chance; better: Ponn's carries 5 tiles (`tauntReach`), the Red Tusk's comes with an Attack (`tauntBlow`) |
 | **Shield Bash** | ×0.75, knocked back a tile and **off balance**, one tile of movement next round; nowhere to go and they're slammed for 4 | shields: soldier, knight, Delve warrior, Tuskhold warriors and guards, Stillmark captain, deep wardens, Kazt |
 | **Cleave** | ×0.85 on each of two foes beside you (one: a plain Attack) | big axes: big orcs, the berserker, the Red Tusk, Ponn |
 | **Pinning Shot** | ×0.75, held next round and **off balance**; never two rounds running | bows: archers, hunters, Talons, Iestyn |
@@ -86,8 +127,13 @@ a second a fight). 50% means it's worth nothing. 80–200 fights a run, so ±4�
 | Protect (a turn, no Guard) | 46% | 50–58% |
 | Taunt | 46–52%; **81%** once it bit the same round, arrows too, at ×0.5 | 48–55% |
 
-Everything a team knows at Elite, against the same team knowing nothing: soldiers with an archer and a wizard 51–57%, Albra's
-fighters with Sylvara about 50%, but bands of fighters only 62–76%: Protect, Taunt and off balance feed each other when
+The physical ones, given to every fighter on one side (two soldiers, a halberdier and Malachar, 80 fights each, ±6): Strong
+60%, Blood Up, Resolute, Iron Grip and Rock Steady 59%, Endurance 56%, First Blood 53%, Tough, Grit and Riposte 51%, Strong Soul
+48%. Keen Eye is the sharpest: 76% for two archers and two soldiers. Not measured: Headstrong, Iron Stomach and Practised Swing
+(they need the right foe or weapon), Stamina and Well Kept (nothing in one fight).
+
+Everything a team knows at Elite, physical ones rolled afresh, against the same team knowing nothing: soldiers with an archer and
+a wizard about 50% (before the physical ones), bands of fighters only 62–71%: control and extra blows count for more when
 everybody is swinging something. So a trained band is a good deal more dangerous than its HP says, and wizards are the answer to it.
 
 The AI (`techPick`, `standPick`, `TECH_AI` in `js/field_battle.js`, `FieldBattle._techAI` for tests) mattered as much as the

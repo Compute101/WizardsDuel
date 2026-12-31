@@ -891,7 +891,7 @@
     u.cfg.tauntBlow
       ? { type: 'el', cat: 'damage', act: 'attack', taunt: true, target, ok: true }
       : { type: 'el', cat: 'protect', act: 'guard', taunt: true, ok: true };
-  // the two some of them have picked up (knackFor): stand by a friend who's hurt or can't take a blow, or goad a knot of foes
+  // the two some of them know (BASICS in js/game.js): stand by a friend who's hurt or can't take a blow, or goad a knot of foes
   // off them. Null: they do what they were going to
   function standPick(u, a) {
     if (B.easy || a.controlled || a.potion || u.cfg.perk === 'line' || isRangedFighter(u.cfg)) return null;
@@ -1922,6 +1922,7 @@
         hp: gs[u.who].hp,
         guards: guardsLeft(u.who),
         armourBroken: armourBrokeFor(u.who),
+        spent: gs[u.who].spent,
         tag: u.tag,
         level: u.rank
       })),
@@ -1999,6 +2000,7 @@
           hp: gs[u.who].hp,
           guards: guardsLeft(u.who),
           armourBroken: armourBrokeFor(u.who),
+          spent: gs[u.who].spent,
           tag: u.tag,
           level: u.rank
         })),
@@ -2816,6 +2818,8 @@
       info(tapped);
     } else B.sel = null;
   }
+  // the techniques they have, their weapon's and the physical ones
+  const learntBy = u => [...new Set(techsOf(u.who).concat(u.cfg.basics || []))];
   function info(u) {
     const st = gs[u.who],
       eff = (st.effects || [])
@@ -2825,6 +2829,7 @@
     const bodies = bodiesOf(st).length;
     const team = u.team === hero().team ? 'with you' : 'against you';
     const kept = u.cfg.fighter ? 0 : upkeepOf(u.who).length + skinsCastBy(u.who).length;
+    const learnt = learntBy(u).map(id => basicInfo(id).name);
     say(
       `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
         (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
@@ -2834,6 +2839,7 @@
         (kept
           ? ` · keeping up ${kept} spell${kept > 1 ? 's' : ''} (${kept} mana a round; blue threads)`
           : '') +
+        (learnt.length ? ` · knows ${learnt.join(', ')}` : '') +
         (u.cfg.desc && u.cfg.fighter ? '. ' + u.cfg.desc.split('. ')[0] + '.' : '')
     );
   }
@@ -3021,7 +3027,7 @@
   };
   // the help's words on techniques: the ones somebody here knows
   function techHelp() {
-    const known = [...new Set(B.units.flatMap(u => techsOf(u.who)))].map(t => TECHS[t]);
+    const known = [...new Set(B.units.flatMap(learntBy))].map(basicInfo);
     return (
       '• Trained fighters learn techniques as they level up, and so do foes; a recruit knows none.' +
       known.map(t => `\n   ${t.icon} ${t.name}: ${t.text}.`).join('') +
