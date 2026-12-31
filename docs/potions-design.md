@@ -201,7 +201,9 @@ have: your own lodging, the safe house, a camp kit (a portable alembic, bought o
 - **A brewing minigame (decided: yes)** follows the casting ones: watch the alembic's colours change in an order
   (the spill's glyphs again, tying it to the Arcana alphabet) and stop the flame at each. A slip gives a
   weaker potion, or a curdled one.
-- Selling your brews: unlicensed, only to the smugglers; licensed, to dealers at a fair price.
+- **No selling your brews** (the user's call, December 2026): you don't make a living selling potions. Spill
+  is worth more to you as spill (selling it, a commission, an elixir you need), so you brew only when you
+  want the potion itself. Nobody buys brews: not the dealers, not the smugglers, licence or none.
 
 ### As built: the bench (December 2026)
 
@@ -428,7 +430,8 @@ and a Proctor who finds them on you fines you (an idea).
    Baldur's Gate-style inventory screen; companions drinking from their belts in a fight.
 3. Elixirs (built, see "As built: elixirs") that are bought: Mana Draught, Invisibility, the tonics and oils; Wakefulness, Fleetfoot.
 4. Poisons and ailments (Blade Venom, the vial, poisoned road foes, antidotes). Built, see "As built: poisons and antidotes".
-5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame, selling.
+5. Brewing: herbs, recipes, Fizzwick's practical and licence, the alembic, the minigame. (Selling brews was
+   dropped: see "No selling your brews" in section 3.)
 6. Art: potion bottles per kind for the satchel (`docs/art-prompts.md`), an alembic piece, herb bundles.
 
 ## Carrying (decided)
