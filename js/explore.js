@@ -2367,7 +2367,9 @@
     parley = null;
     clashes = [];
     if (MAP.interior || !window.ExploreBands || isKid()) return;
-    const here = window.ExploreBands.BANDS.filter(b => b.map === MAP.id);
+    const B = window.ExploreBands,
+      here = B.BANDS.filter(b => B.mapOf(b, days) === MAP.id);
+    here.forEach(b => (b.level = B.levelOf(b, MAP.id))); // the orc crews move about, and are tougher further in
     if (!here.length) return;
     roadsOf();
     if (!roadList.length) return;
@@ -2693,7 +2695,7 @@
       const img = c.imgs[i];
       if (!img.complete || !img.naturalWidth) continue;
       const p = i === 0 ? c : c.trail[Math.min(c.trail.length - 1, i * 14)] || c;
-      const h = WIZ_H * (i === 0 && c.b.wizard ? 1.0 : 0.96),
+      const h = WIZ_H * (i === 0 && c.b.wizard ? 1.0 : 0.96) * (c.b.tall || 1),
         w = (h * img.naturalWidth) / img.naturalHeight,
         bob = c.moving ? Math.abs(Math.sin(c.walk + i)) * 3 : 0;
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -6854,7 +6856,7 @@
                     : b.mood === 'hostile'
                       ? 'out for blood'
                       : 'want their toll';
-              return `<div class="ex-bag-task"><b style="color:${b.col}">${esc(cap(b.name))}</b> · ${esc(MAP_NAMES[b.map] || b.map)} · ${how}</div>`;
+              return `<div class="ex-bag-task"><b style="color:${b.col}">${esc(cap(b.name))}</b> · ${esc(MAP_NAMES[window.ExploreBands.mapOf(b, days)] || b.map)} · ${how}</div>`;
             })
             .join('');
       }
@@ -7888,6 +7890,7 @@
       }
       if (window.TownHouses && !btl) TownHouses.onMap(folkApi); // who's in, who's asleep, and what's been missed
       if (window.ExploreTravellers && !btl) ExploreTravellers.onMap(folkApi);
+      if (window.ExploreHire && !btl) ExploreHire.onMap(folkApi); // orcs for hire at the Red Wallow
       if (window.ExploreBadgers) window.ExploreBadgers.onMap(folkApi); // Anvilmoot's badgers in their stalls (little explorers see them too)
       save();
       syncMusic();
@@ -10123,6 +10126,27 @@
         if (b.bandit) {
           b.wizard = 'bandit_' + b.id;
           counted(() => reg('bandit_' + b.id, b.bandit, { hp: b.level >= 3 ? 60 : 54 }));
+        }
+      // an orc crew's drum-speaker: a wizard of a few elements, in the tribe's colours (sprites/orcs/)
+      for (const b of B.BANDS)
+        if (b.speaker) {
+          b.wizard = 'speaker_' + b.id;
+          const c = {
+            name: b.leader.toUpperCase(),
+            title: 'Drum-Speaker of ' + b.name,
+            hp: 54,
+            phys: { atk: 4 },
+            col: b.col,
+            spells: [],
+            forbidden: H.ELEMS.map(e => e.id).filter(e => !b.speaker.elems.includes(e)),
+            sprite: `sprites/orcs/${b.speaker.tribe}_speaker.webp`,
+            spriteHeight: 1.05,
+            face: `portraits/small/orc_${b.speaker.tribe}_speaker.jpg`,
+            bandit: true,
+            arena: 'ruins'
+          };
+          chars[b.wizard] = c;
+          if (typeof CHAR_DEFS !== 'undefined') CHAR_DEFS[b.wizard] = c;
         }
       (B.ROGUES || []).forEach((r, i) =>
         counted(() => reg('rogue_' + i, r, { hp: 46, title: 'Leading a Rival Crew' }))

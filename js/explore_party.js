@@ -233,6 +233,7 @@
     hold_badger: dlg.list('HIRELINGS.hold_badger'),
     any: dlg.list('HIRELINGS.any')
   };
+  Object.assign(HIRELINGS, dlg.under('ORCS')); // the orcs you hire (js/explore_hire.js), by tribe
 
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const fill = (s, c) => s.replace(/\{name\}/g, c.name || 'wizard').replace(/\{me\}/g, c.me || '');
@@ -267,7 +268,7 @@
     const c = { name: ctx.name, me: al.name };
     const L = LINES[al.key];
     if (!L || !ctx.isCompanion) {
-      const H = HIRELINGS[al.key] || HIRELINGS.any;
+      const H = HIRELINGS[al.key] || HIRELINGS[al.tribe] || HIRELINGS.any;
       return fill(pick(H), c);
     }
     if (al.wounded) return fill(pick(L.wounded), c);

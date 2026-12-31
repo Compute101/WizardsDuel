@@ -16,6 +16,7 @@ the game uses. Their old pictures in source/ are kept for generic orcs of any tr
     python3 tools/cut_arena.py [id ...]           # writes the sprites and faces (all, or those named)
     python3 tools/cut_arena.py --preview out.png  # side by side, with their face boxes
     python3 tools/cut_arena.py --as-painted       # in the colours they were painted in
+    python3 tools/cut_arena.py --crowd            # the generic orcs of the other tribes (CROWD) the game fights and hires
     python3 tools/cut_arena.py --tribes out.png   # every figure in every orc tribe's colours (TRIBES), to look at
 """
 
@@ -32,13 +33,13 @@ SRC = os.path.join(ROOT, 'sprites/arena/source')
 OUT = os.path.join(ROOT, 'sprites/arena')
 FACE_OUT = os.path.join(ROOT, 'portraits/small')
 FACES = {  # x, y, size in the 768-tall still
-    'xg_champion': (230, 30, 150),
+    'xg_champion': (192, 22, 150),
     'xg_pitboss': (180, 40, 150),
     'xg_healer': (200, 40, 150),
     'xg_bookie': (200, 10, 150),
-    'xg_brawler': (230, 20, 150),
-    'xg_berserker': (220, 30, 150),
-    'xg_gladiator': (170, 20, 150),
+    'xg_brawler': (205, 20, 150),
+    'xg_berserker': (242, 30, 150),
+    'xg_gladiator': (190, 20, 150),
     'xg_bloodcaller': (160, 40, 150),
 }
 HORNED = {  # the new art, sprites/arena/source/horned/<id>.png, and its face boxes
@@ -244,7 +245,34 @@ def tribes(out):
     sheet.save(out)
 
 
+CROWD = {  # the first pictures as generic orcs, sprites/orcs/<tribe>_<kind>.webp (fighters.json, orc_<tribe>_<kind>)
+    'fist': 'xg_brawler',
+    'axe': 'xg_berserker',
+    'net': 'xg_gladiator',
+    'great': 'xg_champion',
+    'speaker': 'xg_bloodcaller',
+}
+
+
+def crowd():
+    """Every tribe but the Xangar, who have their own pictures, in the CROWD's five trades."""
+    out = os.path.join(ROOT, 'sprites/orcs')
+    os.makedirs(out, exist_ok=True)
+    for kind, name in CROWD.items():
+        plain = _cut_plain(name)
+        for tribe in TRIBES:
+            if tribe == 'xangar':
+                continue
+            im = redden(plain, name, tribe)
+            im.save(os.path.join(out, f'{tribe}_{kind}.webp'), quality=88, method=6)
+            f = face(im, FACES[name])
+            f.save(os.path.join(FACE_OUT, f'orc_{tribe}_{kind}.jpg'), quality=88)
+        print(kind, plain.size)
+
+
 def main():
+    if '--crowd' in sys.argv:
+        return crowd()
     if '--tribes' in sys.argv:
         return tribes(sys.argv[sys.argv.index('--tribes') + 1])
     outs = []

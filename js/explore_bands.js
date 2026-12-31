@@ -317,6 +317,103 @@
       leader: 'Cantor Morrow',
       shout: dlg('BANDS.hollow_choir.shout'),
       beaten: dlg('BANDS.hollow_choir.beaten')
+    },
+    // the orc crews (the user's idea): one of each tribe, come over the sea for the spill. They keep no district of
+    // their own (`roam`): each day they search the next one round Corvanthe (mapOf), outer and inner rings by turns,
+    // never two in one place, and the inner ring's are the tougher (levelOf). `speaker`: a drum-speaker leads them, a
+    // wizard of a few elements ('speaker_<id>', registered in js/explore.js).
+    {
+      id: 'short_odds',
+      roam: true,
+      tall: 1.1,
+      name: 'the Short Odds',
+      mood: 'hostile',
+      level: 1,
+      members: ['xg_brawler', 'xg_gladiator', 'xg_berserker'],
+      col: '#c0302a',
+      leader: "Raxx'mutt'xenn",
+      shout: dlg('BANDS.short_odds.shout'),
+      beaten: dlg('BANDS.short_odds.beaten')
+    },
+    {
+      id: 'hollin_fund',
+      roam: true,
+      tall: 1.1,
+      name: 'the Hollin Fund',
+      mood: 'toll',
+      level: 1,
+      members: ['orc_urth_axe', 'orc_urth_great', 'orc_urth_fist'],
+      col: '#6a9a30',
+      leader: "Rann'mupp'xenna",
+      toll: dlg('BANDS.hollin_fund.toll'),
+      beaten: dlg('BANDS.hollin_fund.beaten')
+    },
+    {
+      id: 'ice_boat',
+      roam: true,
+      tall: 1.1,
+      name: 'the Ice-Boat Crew',
+      mood: 'toll',
+      level: 1,
+      members: ['orc_kold_net', 'orc_kold_axe', 'orc_kold_net'],
+      col: '#48a0a8',
+      leader: "Urxx'rikk'xakk",
+      toll: dlg('BANDS.ice_boat.toll'),
+      beaten: dlg('BANDS.ice_boat.beaten')
+    },
+    {
+      id: 'night_shift',
+      roam: true,
+      tall: 1.1,
+      name: 'the Night Shift',
+      mood: 'hostile',
+      level: 1,
+      members: ['orc_nekrovamp_axe', 'orc_nekrovamp_fist'],
+      col: '#a89aa8',
+      speaker: { tribe: 'nekrovamp', elems: ['dark', 'arcane', 'ice'] },
+      leader: "Haxx'rikk'xorn",
+      shout: dlg('BANDS.night_shift.shout'),
+      beaten: dlg('BANDS.night_shift.beaten')
+    },
+    {
+      id: 'long_herd',
+      roam: true,
+      tall: 1.1,
+      name: 'the Long Herd',
+      mood: 'toll',
+      level: 1,
+      members: ['orc_xanthus_great', 'orc_xanthus_axe', 'orc_xanthus_fist'],
+      col: '#c89a30',
+      leader: "Urxx'tukk'xutt",
+      toll: dlg('BANDS.long_herd.toll'),
+      beaten: dlg('BANDS.long_herd.beaten')
+    },
+    {
+      id: 'kept_company',
+      roam: true,
+      tall: 1.1,
+      name: 'the Kept Company',
+      mood: 'toll',
+      level: 1,
+      members: ['orc_nekro_net', 'orc_nekro_fist', 'orc_nekro_great'],
+      col: '#d8ccb8',
+      leader: "Buxx'mukk'xukk",
+      toll: dlg('BANDS.kept_company.toll'),
+      beaten: dlg('BANDS.kept_company.beaten')
+    },
+    {
+      id: 'far_lamp',
+      roam: true,
+      tall: 1.1,
+      name: 'the Far Lamp',
+      mood: 'hostile',
+      level: 1,
+      members: ['orc_daimon_net', 'orc_daimon_axe'],
+      col: '#9a50d8',
+      speaker: { tribe: 'daimon', elems: ['arcane', 'lightning', 'fire'] },
+      leader: "Mugg'rurr'xarra",
+      shout: dlg('BANDS.far_lamp.shout'),
+      beaten: dlg('BANDS.far_lamp.beaten')
     }
   ];
   // a crew's fighting weight, for its fights with Echoes off the duel screen: HP times Attack, levelled
@@ -428,7 +525,34 @@
       eyes: 'Grey'
     }
   ];
-  const api = { BANDS, BAND_RULES, ROGUES, clashOdds, weight };
+  // where a crew is today, and how strong. The orc crews move on a district a day: outer ring, the inner district
+  // behind it, the next sector's outer ring, and so on round the Wound
+  const ROAM = [
+    'cindergate',
+    'crucible',
+    'heights',
+    'drift',
+    'spirewatch',
+    'conductory',
+    'collegium',
+    'old_schools',
+    'drowned_quarter',
+    'sunken_harbour',
+    'quarry_ward',
+    'deep_cut',
+    'frostmarket',
+    'winter_fair',
+    'gloamside',
+    'necropolis'
+  ];
+  const ROAMERS = BANDS.filter(b => b.roam);
+  function mapOf(b, day) {
+    if (!b.roam) return b.map;
+    const i = ROAMERS.indexOf(b);
+    return ROAM[(i * 2 + (i % 2) + day) % ROAM.length]; // 0, 3, 4, 7, 8, 11, 12: some in each ring every day
+  }
+  const levelOf = (b, map) => (b.roam ? 1 + (ROAM.indexOf(map) % 2) : b.level);
+  const api = { BANDS, BAND_RULES, ROAM, mapOf, levelOf, ROGUES, clashOdds, weight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ExploreBands = api;
 })(typeof window !== 'undefined' ? window : globalThis);

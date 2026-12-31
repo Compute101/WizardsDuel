@@ -45,6 +45,18 @@ Only the **Xangar's men** have horns of their own (burnt orange; the user's, Dec
 **Crowds:** the eight pit figures as first painted can be recoloured for any tribe, skin and cloth (`TRIBES` in
 `tools/cut_arena.py`); the Xangar's men have their own horned pictures now.
 
+### Orcs for hire
+
+The user's idea (December 2026): plain, nameless-to-the-story orc fighters you can hire in the Tuskholds to join your
+party. **As built:** `js/explore_hire.js`, at the Red Wallow until there are towns to put them in: three at a time from
+any tribe, new faces every three days, 1 crown for a recruit, 32 shillings for a veteran, 2 crowns 10 for an elite, paid
+once. They keep their wounds, never level, and die for good, like any hireling. Each says hello as their tribe would.
+**When a town is built**, add its map to `PLACES` there with its spots and mostly its own tribe: Grukmoot and Steppegate
+Urth (Grukmoot's Six Doors, every tribe), Redtusk Xangar, Tuskhaven Kold, Easthold Xanthus, Saltmarket Nekro, and
+vampires at its night market, Dawnport Daimon.
+
+The same seven sorts also search Corvanthe for spill as roaming warbands (`js/explore_bands.js`, `roam`).
+
 ### Near the borders, and across so much land
 
 | Town | What creeps in |

@@ -118,7 +118,7 @@ in battle: you pick for each, or set one to AI.
    "Echoes" in `CLAUDE.md`); balancing the Echo numbers against created wizards waits for step 7.
 4. **Inventory and save game**, per profile. *Done:* one Explore save per profile (Guest too), the satchel (pack, companions, journal with lore to reread), Start over, and a Corvanthe section on the profile page. What quintessence buys is still deferred.
 5. **Characters, dialogue and quests:** wizards in places, conversations, quest state.
-6. **Warbands.** *Done:* 17 named crews (`js/explore_bands.js`) walk the streets, hunt Echoes for spill, take tolls or attack, and can be robbed or rob you; the halberdier joins the soldiers and archers. Talking, trading and hiring them waits for step 5.
+6. **Warbands.** *Done:* 17 named crews (`js/explore_bands.js`) walk the streets, hunt Echoes for spill, take tolls or attack, and can be robbed or rob you; the halberdier joins the soldiers and archers. Talking, trading and hiring them waits for step 5. Seven orc crews, one of each tribe, joined them in December 2026: they roam, a district a day, inner ring included.
 7. **Character creation and the party** (needs the 6-seat battle work) can start any time after 1. *Started:* the look (see "Character creation" below); the magic (a starting element's spells, the barred opposite, growth) and the party come next.
 
 8. **The Moriquende (after Wrenford):** a hex-map strategy year in the forest west of Wrenford, where you meet Sylvara: limited watch, goblins, Varg (wolfmen) and incoming orcs kept in check against each other, while Sylvara tends four ancient trees. *Step 1 built* (the strategy layer on its own screen): `docs/forest-design.md`.

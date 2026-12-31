@@ -1607,5 +1607,629 @@
     ],
     "desc": "Slow, and as big as a hayrick. Root and Thorn: its blows can hold you where you stand. Fire takes to it, and it fears an orc's axe and no other blade.",
     "arena": "forest"
+  },
+  "orc_urth_fist": {
+    "name": "URTH BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "urth",
+    "sprite": "sprites/orcs/urth_fist.webp",
+    "spriteHeight": 1,
+    "col": "#5a8a26",
+    "hp": 36,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "I've a field to get back to.",
+      "Mind the turnips."
+    ],
+    "desc": "A brawler of the green-skinned Urth, the most patient of the orc tribes. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_urth_fist.jpg"
+  },
+  "orc_urth_axe": {
+    "name": "URTH AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "urth",
+    "sprite": "sprites/orcs/urth_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#5a8a26",
+    "hp": 38,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "I've a field to get back to.",
+      "Mind the turnips."
+    ],
+    "desc": "An axewoman of the green-skinned Urth, the most patient of the orc tribes. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_urth_axe.jpg"
+  },
+  "orc_urth_net": {
+    "name": "URTH NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "urth",
+    "sprite": "sprites/orcs/urth_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#5a8a26",
+    "hp": 36,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "I've a field to get back to.",
+      "Mind the turnips."
+    ],
+    "desc": "A netman of the green-skinned Urth, the most patient of the orc tribes. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_urth_net.jpg"
+  },
+  "orc_urth_great": {
+    "name": "URTH GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "urth",
+    "sprite": "sprites/orcs/urth_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#5a8a26",
+    "hp": 44,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Nothing personal.",
+      "I've a field to get back to.",
+      "Mind the turnips."
+    ],
+    "desc": "A greataxe of the green-skinned Urth, the most patient of the orc tribes, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_urth_great.jpg"
+  },
+  "orc_kold_fist": {
+    "name": "KOLD BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "kold",
+    "sprite": "sprites/orcs/kold_fist.webp",
+    "spriteHeight": 1,
+    "col": "#2f7f88",
+    "hp": 31,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "Shh.",
+      "Cold hands. Sorry.",
+      "You're standing on thin ice."
+    ],
+    "desc": "A brawler of the teal-skinned Kold, quick, quiet folk from the ice-harbours of the Wolf Sea. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_kold_fist.jpg"
+  },
+  "orc_kold_axe": {
+    "name": "KOLD AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "kold",
+    "sprite": "sprites/orcs/kold_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#2f7f88",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Shh.",
+      "Cold hands. Sorry.",
+      "You're standing on thin ice."
+    ],
+    "desc": "An axewoman of the teal-skinned Kold, quick, quiet folk from the ice-harbours of the Wolf Sea. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_kold_axe.jpg"
+  },
+  "orc_kold_net": {
+    "name": "KOLD NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "kold",
+    "sprite": "sprites/orcs/kold_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#2f7f88",
+    "hp": 31,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Shh.",
+      "Cold hands. Sorry.",
+      "You're standing on thin ice."
+    ],
+    "desc": "A netman of the teal-skinned Kold, quick, quiet folk from the ice-harbours of the Wolf Sea. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_kold_net.jpg"
+  },
+  "orc_kold_great": {
+    "name": "KOLD GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "kold",
+    "sprite": "sprites/orcs/kold_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#2f7f88",
+    "hp": 38,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Shh.",
+      "Cold hands. Sorry.",
+      "You're standing on thin ice."
+    ],
+    "desc": "A greataxe of the teal-skinned Kold, quick, quiet folk from the ice-harbours of the Wolf Sea, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_kold_great.jpg"
+  },
+  "orc_xanthus_fist": {
+    "name": "XANTHUS BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "xanthus",
+    "sprite": "sprites/orcs/xanthus_fist.webp",
+    "spriteHeight": 1,
+    "col": "#b8902a",
+    "hp": 32,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "Round them up!",
+      "No walls to hide behind.",
+      "Hyah!"
+    ],
+    "desc": "A brawler of the fawn-skinned Xanthus, drovers who live in tents and distrust a wall. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_xanthus_fist.jpg"
+  },
+  "orc_xanthus_axe": {
+    "name": "XANTHUS AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "xanthus",
+    "sprite": "sprites/orcs/xanthus_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#b8902a",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Round them up!",
+      "No walls to hide behind.",
+      "Hyah!"
+    ],
+    "desc": "An axewoman of the fawn-skinned Xanthus, drovers who live in tents and distrust a wall. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_xanthus_axe.jpg"
+  },
+  "orc_xanthus_net": {
+    "name": "XANTHUS NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "xanthus",
+    "sprite": "sprites/orcs/xanthus_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#b8902a",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Round them up!",
+      "No walls to hide behind.",
+      "Hyah!"
+    ],
+    "desc": "A netman of the fawn-skinned Xanthus, drovers who live in tents and distrust a wall. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_xanthus_net.jpg"
+  },
+  "orc_xanthus_great": {
+    "name": "XANTHUS GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "xanthus",
+    "sprite": "sprites/orcs/xanthus_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#b8902a",
+    "hp": 40,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "Round them up!",
+      "No walls to hide behind.",
+      "Hyah!"
+    ],
+    "desc": "A greataxe of the fawn-skinned Xanthus, drovers who live in tents and distrust a wall, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_xanthus_great.jpg"
+  },
+  "orc_nekro_fist": {
+    "name": "NEKRO BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekro",
+    "sprite": "sprites/orcs/nekro_fist.webp",
+    "spriteHeight": 1,
+    "col": "#c8bca8",
+    "hp": 34,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "My condolences.",
+      "Grandfather is watching.",
+      "We'll keep you nicely."
+    ],
+    "desc": "A brawler of the bone-white Nekro, who are kind, formal and a little morbid. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekro_fist.jpg"
+  },
+  "orc_nekro_axe": {
+    "name": "NEKRO AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekro",
+    "sprite": "sprites/orcs/nekro_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#c8bca8",
+    "hp": 36,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "My condolences.",
+      "Grandfather is watching.",
+      "We'll keep you nicely."
+    ],
+    "desc": "An axewoman of the bone-white Nekro, who are kind, formal and a little morbid. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekro_axe.jpg"
+  },
+  "orc_nekro_net": {
+    "name": "NEKRO NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "nekro",
+    "sprite": "sprites/orcs/nekro_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#c8bca8",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "My condolences.",
+      "Grandfather is watching.",
+      "We'll keep you nicely."
+    ],
+    "desc": "A netman of the bone-white Nekro, who are kind, formal and a little morbid. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_nekro_net.jpg"
+  },
+  "orc_nekro_great": {
+    "name": "NEKRO GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekro",
+    "sprite": "sprites/orcs/nekro_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#c8bca8",
+    "hp": 42,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "My condolences.",
+      "Grandfather is watching.",
+      "We'll keep you nicely."
+    ],
+    "desc": "A greataxe of the bone-white Nekro, who are kind, formal and a little morbid, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekro_great.jpg"
+  },
+  "orc_nekrovamp_fist": {
+    "name": "NEKRO VAMPIRE BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekrovamp",
+    "sprite": "sprites/orcs/nekrovamp_fist.webp",
+    "spriteHeight": 1,
+    "col": "#8a8088",
+    "hp": 32,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "May I?",
+      "Do excuse my teeth.",
+      "You did say yes."
+    ],
+    "desc": "A brawler of the black-skinned vampires of the Nekro, scrupulous about asking first. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekrovamp_fist.jpg"
+  },
+  "orc_nekrovamp_axe": {
+    "name": "NEKRO VAMPIRE AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekrovamp",
+    "sprite": "sprites/orcs/nekrovamp_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#8a8088",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "May I?",
+      "Do excuse my teeth.",
+      "You did say yes."
+    ],
+    "desc": "An axewoman of the black-skinned vampires of the Nekro, scrupulous about asking first. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekrovamp_axe.jpg"
+  },
+  "orc_nekrovamp_net": {
+    "name": "NEKRO VAMPIRE NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "nekrovamp",
+    "sprite": "sprites/orcs/nekrovamp_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#8a8088",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "May I?",
+      "Do excuse my teeth.",
+      "You did say yes."
+    ],
+    "desc": "A netman of the black-skinned vampires of the Nekro, scrupulous about asking first. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_nekrovamp_net.jpg"
+  },
+  "orc_nekrovamp_great": {
+    "name": "NEKRO VAMPIRE GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "nekrovamp",
+    "sprite": "sprites/orcs/nekrovamp_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#8a8088",
+    "hp": 40,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "May I?",
+      "Do excuse my teeth.",
+      "You did say yes."
+    ],
+    "desc": "A greataxe of the black-skinned vampires of the Nekro, scrupulous about asking first, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_nekrovamp_great.jpg"
+  },
+  "orc_daimon_fist": {
+    "name": "DAIMON BRAWLER",
+    "title": "Bare Fists and Iron Wraps",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "daimon",
+    "sprite": "sprites/orcs/daimon_fist.webp",
+    "spriteHeight": 1,
+    "col": "#7e3eb8",
+    "hp": 32,
+    "phys": {
+      "atk": 5
+    },
+    "spells": [],
+    "taunts": [
+      "I dreamt this bit.",
+      "You lose, next.",
+      "Mind the light."
+    ],
+    "desc": "A brawler of the purple-skinned Daimon, dreamers and lamp-keepers from the edge of the world. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_daimon_fist.jpg"
+  },
+  "orc_daimon_axe": {
+    "name": "DAIMON AXEWOMAN",
+    "title": "An Axe in Each Hand",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "daimon",
+    "sprite": "sprites/orcs/daimon_axe.webp",
+    "spriteHeight": 1.05,
+    "col": "#7e3eb8",
+    "hp": 34,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "I dreamt this bit.",
+      "You lose, next.",
+      "Mind the light."
+    ],
+    "desc": "An axewoman of the purple-skinned Daimon, dreamers and lamp-keepers from the edge of the world. Brute: her Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_daimon_axe.jpg"
+  },
+  "orc_daimon_net": {
+    "name": "DAIMON NETMAN",
+    "title": "Net and Trident",
+    "fighter": true,
+    "trait": "reach",
+    "explore": true,
+    "tribe": "daimon",
+    "sprite": "sprites/orcs/daimon_net.webp",
+    "spriteHeight": 1.05,
+    "col": "#7e3eb8",
+    "hp": 32,
+    "phys": {
+      "atk": 6
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "I dreamt this bit.",
+      "You lose, next.",
+      "Mind the light."
+    ],
+    "desc": "A netman of the purple-skinned Daimon, dreamers and lamp-keepers from the edge of the world. Long Reach: a Grapple at him fails.",
+    "face": "portraits/small/orc_daimon_net.jpg"
+  },
+  "orc_daimon_great": {
+    "name": "DAIMON GREATAXE",
+    "title": "One Very Large Axe",
+    "fighter": true,
+    "trait": "brute",
+    "explore": true,
+    "tribe": "daimon",
+    "sprite": "sprites/orcs/daimon_great.webp",
+    "spriteHeight": 1.12,
+    "col": "#7e3eb8",
+    "hp": 40,
+    "phys": {
+      "atk": 7
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "common"
+    },
+    "spells": [],
+    "taunts": [
+      "I dreamt this bit.",
+      "You lose, next.",
+      "Mind the light."
+    ],
+    "desc": "A greataxe of the purple-skinned Daimon, dreamers and lamp-keepers from the edge of the world, the biggest orc in most rooms. Brute: his Grapple lands in full, guard or no guard.",
+    "face": "portraits/small/orc_daimon_great.jpg"
   }
 }

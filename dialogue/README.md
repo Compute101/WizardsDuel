@@ -36,6 +36,7 @@ words here is a change to the game: no code to touch.
 | [front-lines.md](front-lines.md) | The Front Lines: briefings, choices, endings and the camp, Acts I to III | `js/front_lines.js` |
 | [introduction.md](introduction.md) | The introduction scroll: what a new wizard reads before the game begins | `js/explore_intro.js` |
 | [little-explorer.md](little-explorer.md) | Little explorer (a player under 8): what people say, the games and the trading cards | `js/explore_kids.js`, `js/cards.js` |
+| [orcs-for-hire.md](orcs-for-hire.md) | Orcs you can hire at the Red Wallow (and, later, in the Tuskholds): their hellos by tribe, their trades, the price | `js/explore_hire.js` |
 | [explore.md](explore.md) | Everyone else in Explore: companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by | `js/explore.js` |
 
 ## How to read one

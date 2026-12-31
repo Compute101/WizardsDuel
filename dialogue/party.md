@@ -544,6 +544,45 @@ _hirelings: a few lines of their own_
 - I can still swing a blade. Don’t count me out yet.
 - My old crew left me for dead. You didn’t. That counts for something.
 
+## ORCS
+
+_orcs you hired (js/explore_hire.js), by tribe_
+
+`urth`
+- You walk fast for someone with nothing to carry.
+- That’s good soil, under the ash. Somebody should put beans in it.
+- I had a look at your ward. It wants a good gatepost.
+
+`xangar`
+- Nobody’s hit us for an hour. Are we lost?
+- I’ve bet the others you’ll live. Don’t make a fool of me.
+- Good fight, that last one. Bit short.
+
+`kold`
+- I’m behind you. I’ve been behind you since the bridge.
+- You breathe very loudly. All of you.
+- Something’s moving, three streets over. It’s all right. It’s a cat.
+
+`xanthus`
+- Doors. Whose idea was doors?
+- If we were goats we’d be there by now.
+- I counted the party again. Still the same. You do that, with a herd.
+
+`nekro`
+- If it goes badly, would you like salt or a box? Best to ask early.
+- My aunt says hello. She’s been dead nine years. She likes you.
+- What a lovely quiet city. Is it always like this?
+
+`nekrovamp`
+- May I go through that door? I’m quite serious. One of you has to say it.
+- You’ve cut your hand. I’ll walk over here for a while.
+- I’ve eaten, thank you. Please don’t ask.
+
+`daimon`
+- We’ve been down this street. No. Not yet. Sorry.
+- There’s a light, out past the end of the sea. I thought you should know.
+- Don’t step there. Oh, you didn’t. Good. You did last time.
+
 ## WAITING
 
 _a line for this ally. ctx: {map, name, deeds (newest last), isCompanion}. Marks the deed it spoke of. a companion found waiting at a home (step 3): glad to see you, or happy where they are_
