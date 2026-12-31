@@ -8032,7 +8032,10 @@ function throwVial(who, action, cb) {
     if (
       addEffect(
         tgt,
-        Object.assign({ kind: 'curse', poison: true, name: v.name.replace('Vial of ', ''), icon: v.icon }, eff),
+        Object.assign(
+          { kind: 'curse', poison: true, name: v.name.replace('Vial of ', ''), icon: v.icon },
+          eff
+        ),
         who
       ) !== false
     )
