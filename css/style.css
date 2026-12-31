@@ -6467,6 +6467,10 @@ body.fb-on #puzzle-screen.active {
   background: #4b3a72;
   color: #ece2ff;
 }
+#explore-screen .iv-chip.poison {
+  background: #3d5a1e;
+  color: #e4f7c8;
+}
 #explore-screen .ex-hp u {
   position: absolute;
   left: 0;

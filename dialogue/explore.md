@@ -249,6 +249,17 @@ _a licensed dealer's shelf: limited stock, all back at dawn every few days (docs
 - ↳ {when} `in-days` in {n} days
 - ✦ `wrapped` {A} {item}, wrapped and sealed with the licence stamp.
 
+## poison
+
+_poisons and a poisoned wound (docs/potions-design.md, "Poisons")_
+
+- ✦ `your-wound-is-poisoned` The blade was dirty: your wound burns and blackens at the edges. It's poisoned, and it won't close till you find an antidote.
+- ✦ `it-wont-close` The poisoned wound won't close while you sleep. You need an antidote, a Greater Remedy or a healer.
+- ✦ `you-coat-their-edge` {who} holds out the {edge}, and you work the Blade Venom in with a rag, careful not to touch it. It will be there when the next fight starts.
+- ✦ `you-drink-the-antidote` You drink the antidote. It tastes of iron and bitter leaves, and the burning in your wound goes out.
+- ✦ `they-drink-the-antidote` {who} drinks the antidote and pulls a face. The angry colour drains from the wound.
+- ✦ `the-greater-remedy-draws-it` The Greater Remedy draws the poison out of your wound.
+
 ## mendArmour
 
 _every town has a smith who mends the armour that broke on someone in your party: at Stonedeep it's the third button on the world map's panel_

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.91">
+<link rel="stylesheet" href="css/style.css?v=1.92">
 <link rel="stylesheet" href="css/winks.css?v=6">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=11">
@@ -282,6 +282,8 @@
         <button class="abtn abtn-ability" id="bel-meditate"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-meditate"/></svg><span class="abtn-name">Meditate</span><span class="cost" id="bel-meditate-cost"></span></button>
         <button class="abtn abtn-ability" id="bel-drink" style="display:none"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-potion"/></svg><span class="abtn-name">Drink</span><span class="cost" id="bel-drink-cost"></span></button>
         <button class="abtn abtn-ability" id="bel-mana" style="display:none"><svg class="abtn-ico abtn-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#wi-mana"/></svg><span class="abtn-name">Mana</span><span class="cost" id="bel-mana-cost"></span></button>
+        <button class="abtn abtn-ability" id="bel-vial-weak" style="display:none"><span class="abtn-ico">🥀</span><span class="abtn-name">Weakness</span><span class="cost">Throw a vial</span></button>
+        <button class="abtn abtn-ability" id="bel-vial-sap" style="display:none"><span class="abtn-ico">💤</span><span class="abtn-name">Sleep-sap</span><span class="cost">Throw a vial</span></button>
       </div>
       <div class="abar-row abar-row-stance"><button class="stance-chip" id="bel-stance" style="display:none" title="Free: set what your summoned minions do this round"></button></div>
     </div>
@@ -511,9 +513,9 @@ Dialogue.load([
 <script src="js/profiles.js?v=15"></script>
 <script src="js/staff_glow.js?v=3"></script>
 <script src="js/cast_sounds.js?v=2"></script>
-<script src="js/wheel_art.js?v=6"></script>
-<script src="js/game.js?v=5.31"></script>
-<script src="js/arena.js?v=15"></script>
+<script src="js/wheel_art.js?v=7"></script>
+<script src="js/game.js?v=5.32"></script>
+<script src="js/arena.js?v=16"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
 <script src="js/tabletop.js?v=13"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
@@ -550,12 +552,12 @@ Dialogue.then([
   'js/explore_briar.js?v=2',
   'js/explore_sylvara.js?v=2',
   'js/explore_durin.js?v=2',
-  'js/placeholders.js?v=49',
-  'js/explore_gilden.js?v=29',
+  'js/placeholders.js?v=50',
+  'js/explore_gilden.js?v=32',
   'js/explore_thessaly.js?v=2',
-  'js/explore_road.js?v=14',
-  'js/badger_engine.js?v=6',
-  'js/explore_badgers.js?v=10',
+  'js/explore_road.js?v=15',
+  'js/badger_engine.js?v=7',
+  'js/explore_badgers.js?v=11',
   'js/lead_soldiers.js?v=1',
   'js/home_art.js?v=5',
   'js/town_houses.js?v=2',
@@ -571,7 +573,7 @@ Dialogue.then([
   'js/explore_errand_scenes.js?v=3',
   'js/explore_clemency.js?v=2',
   'js/explore_colleges.js?v=11',
-  'js/explore_folk.js?v=61',
+  'js/explore_folk.js?v=62',
   'js/explore_year.js?v=31',
   'js/explore_lab.js?v=7',
   'js/explore_party.js?v=17',
@@ -583,12 +585,12 @@ Dialogue.then([
   'js/explore_hero.js?v=36',
   'js/explore_intro.js?v=6',
   'js/world_ink.js?v=5',
-  'js/field_battle.js?v=45',
+  'js/field_battle.js?v=46',
   'js/names.js?v=1',
   'js/front_lines.js?v=24',
   'js/cards.js?v=2',
   'js/explore_kids.js?v=5',
-  'js/explore.js?v=181'
+  'js/explore.js?v=182'
 ]);
 </script>
 </body>

@@ -11,7 +11,8 @@
     "col": "#b8c0cc",
     "hp": 30,
     "phys": {
-      "atk": 5
+      "atk": 5,
+      "edge": "blade"
     },
     "weapon": {
       "name": "Longsword",
@@ -52,7 +53,8 @@
     "hp": 20,
     "phys": {
       "atk": 4,
-      "pierce": 2
+      "pierce": 2,
+      "edge": "arrow"
     },
     "weapon": {
       "name": "Yew longbow",
@@ -92,7 +94,8 @@
     "col": "#c8b890",
     "hp": 34,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "weapon": {
       "name": "Halberd",
@@ -123,7 +126,8 @@
     "col": "#d8c890",
     "hp": 44,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "weapon": {
       "name": "Knight’s longsword",
@@ -658,7 +662,8 @@
     "col": "#b8c84a",
     "hp": 14,
     "phys": {
-      "atk": 3
+      "atk": 3,
+      "edge": "blade"
     },
     "spells": [],
     "taunts": [
@@ -725,7 +730,8 @@
     "col": "#7d9a4a",
     "hp": 34,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "armour": {
       "kind": "leather",
@@ -758,7 +764,8 @@
     "col": "#5e7a34",
     "hp": 46,
     "phys": {
-      "atk": 7
+      "atk": 7,
+      "edge": "blade"
     },
     "armour": {
       "kind": "mail",
@@ -788,7 +795,8 @@
     "col": "#a33a2a",
     "hp": 64,
     "phys": {
-      "atk": 8
+      "atk": 8,
+      "edge": "blade"
     },
     "armour": {
       "kind": "halfplate",
@@ -819,7 +827,8 @@
     "hp": 24,
     "phys": {
       "atk": 5,
-      "pierce": 2
+      "pierce": 2,
+      "edge": "arrow"
     },
     "weapon": {
       "name": "Elven longbow",
@@ -1012,7 +1021,8 @@
     "col": "#8a9a5a",
     "hp": 28,
     "phys": {
-      "atk": 4
+      "atk": 4,
+      "edge": "blade"
     },
     "armour": {
       "kind": "leather",
@@ -1045,7 +1055,8 @@
     "col": "#5e7a34",
     "hp": 40,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "weapon": {
       "name": "Boar-spear",
@@ -1080,7 +1091,8 @@
     "col": "#6b7a44",
     "hp": 34,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "armour": {
       "kind": "mail",
@@ -1107,7 +1119,8 @@
     "col": "#7d8a4a",
     "hp": 30,
     "phys": {
-      "atk": 5
+      "atk": 5,
+      "edge": "blade"
     },
     "armour": {
       "kind": "mail",
@@ -1141,7 +1154,8 @@
     "hp": 20,
     "phys": {
       "atk": 4,
-      "pierce": 2
+      "pierce": 2,
+      "edge": "arrow"
     },
     "armour": {
       "kind": "leather",
@@ -1235,7 +1249,8 @@
     "hp": 22,
     "phys": {
       "atk": 5,
-      "pierce": 3
+      "pierce": 3,
+      "edge": "arrow"
     },
     "armour": {
       "kind": "leather",
@@ -1269,7 +1284,8 @@
     "col": "#d8d0b0",
     "hp": 46,
     "phys": {
-      "atk": 6
+      "atk": 6,
+      "edge": "blade"
     },
     "armour": {
       "kind": "plate",
@@ -1384,7 +1400,8 @@
     "hp": 24,
     "phys": {
       "atk": 5,
-      "pierce": 3
+      "pierce": 3,
+      "edge": "arrow"
     },
     "armour": {
       "kind": "leather",
@@ -1750,7 +1767,8 @@
     "col": "#b8322a",
     "hp": 40,
     "phys": {
-      "atk": 7
+      "atk": 7,
+      "edge": "blade"
     },
     "armour": {
       "kind": "leather",
@@ -1814,7 +1832,8 @@
     "col": "#c0302a",
     "hp": 64,
     "phys": {
-      "atk": 8
+      "atk": 8,
+      "edge": "blade"
     },
     "weapon": {
       "name": "Notched cleaver-axe",
