@@ -67,6 +67,15 @@ const LORE = {
     'A Crystal Seam',
     'Earth-quintessence, grown a hand deep over the old pick marks since anybody was last here.'
   ],
+  prop: [
+    'A Broken Prop',
+    'Three hundred years old, and it went some time this week. There was a roof resting on it.'
+  ],
+  goods: [
+    'Left Tidy',
+    'Stacked by kind, square to the wall, for whoever came down next. Nobody came down next.'
+  ],
+  well: ['Their Well', 'Sunk by hand. The rope has gone to threads, but the water’s sweet.'],
   crack: [
     'Cracks',
     'Fresh ones, with dust still coming out of them. The roof is thinking about it. Don’t stand here.'
@@ -150,7 +159,7 @@ module.exports = rects => {
       if (c === 'R')
         for (const j of [0, 1]) {
           const g = M.ground[y * 2 + j];
-          M.ground[y * 2 + j] = g.slice(0, x * 2) + 'ee' + g.slice(x * 2 + 2);
+          M.ground[y * 2 + j] = g.slice(0, x * 2) + 'rr' + g.slice(x * 2 + 2);
         }
     })
   );
@@ -166,6 +175,31 @@ module.exports = rects => {
       }
     })
   );
+  // the props that were holding it, given out: the warning you can see from the door
+  for (const [x, y, dx, dy] of [
+    [9, 17, -40, 40],
+    [11, 18, 30, 30],
+    [12, 20, 34, 46]
+  ]) {
+    const [px, py] = mid(x, y);
+    put('dvPropOld', px + dx, py + dy, 100, { lore: 'prop' });
+  }
+  // what the nine left, put away tidily
+  for (const [k, x, y, dx, dy, w] of [
+    ['dvItemBlock', 2, 7, -34, -10, 48],
+    ['dvItemBlock', 2, 7, 22, -14, 44],
+    ['dvItemPick', 4, 11, 36, 30, 34],
+    ['dvItemPlank', 6, 14, -36, 36, 46],
+    ['dvItemBucket', 30, 16, 34, 0, 32],
+    ['dvItemRune', 23, 17, -40, 34, 28]
+  ]) {
+    const [px, py] = mid(x, y);
+    put(k, px + dx, py + dy, w, { lore: 'goods' });
+  }
+  {
+    const [px, py] = mid(9, 13);
+    put('dvWell', px, py + 40, 92, { lore: 'well' });
+  }
   // seams of earth-crystal light the way, thick round Kael's hollow
   for (const [x, y, dx, w] of [
     [12, 2, -30, 54],
@@ -252,7 +286,7 @@ module.exports = rects => {
   ])
     for (let y = y0 * 2; y < y1 * 2 + 2; y++)
       M.ground[y] = [...M.ground[y]]
-        .map((c, x) => (c === 'e' && x >= x0 * 2 && x < x1 * 2 + 2 ? 'h' : c))
+        .map((c, x) => (c === 'r' && x >= x0 * 2 && x < x1 * 2 + 2 ? 'h' : c))
         .join('');
   delete M.delve;
   delete M.crew;

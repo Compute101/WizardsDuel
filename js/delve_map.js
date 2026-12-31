@@ -1,8 +1,8 @@
 // The walkable Delve (docs/companion-quests-design.md, job 3): a kept hold (MineEngine.canon, saved as
 // quests.mine.canon) turned into one Explore map per layer, built at runtime by js/explore.js's
 // runtimeMap('delve', …) as `delve:<z>`. Every Delve tile is 2 × 2 Explore tiles (TILE), so a layer is
-// 72 × 52. Raw rock is void, walled off, with boulders along its faces; dug floor is rough ash dirt, a room's
-// floor granite flags, soil a dirt lane, standing water a pond. Worked walls, pillars, wells, drains, rubble,
+// 72 × 52. Raw rock is void, walled off, with its ore along its faces; dug floor is rough rock, a room's floor
+// granite flags, soil bare earth, standing water a pool. Worked walls, pillars, wells, drains, rubble,
 // lava, built furniture, the stair between layers (exits to the layer above or below), the gate out to the
 // world (layer 0), the Wall of Remembrance with the names of the dead, and the Mountain's Heart (Heartstone).
 // Loads in Node too (needs tools/mapgen/builder.js) for tests.
@@ -138,6 +138,48 @@
     timbercap: 60,
     deepcap: 54
   };
+  // what's in the rock, by the engine's ids: [its vein, laid over the rock face; name; what you make of it]
+  const ORES = {
+    cu: ['Copper', 'A Copper Vein', 'Orange, with a green crust where the damp gets at it.'],
+    sn: [
+      'Tin',
+      'A Tin Vein',
+      'Silvery and dull. Half of every bronze pick in the hold came out of rock like this.'
+    ],
+    c: ['Coal', 'A Coal Seam', 'Black and shiny. It comes off on your hands, and then on everything else.'],
+    fe: ['Iron', 'An Iron Vein', 'Rust-red, and heavy even to look at.'],
+    li: ['Limestone', 'Limestone', 'Chalky, pale, and full of very small shells.'],
+    ag: ['Silver', 'A Silver Vein', 'Bright threads in dark rock.'],
+    gm: ['Gems', 'Gemstones', 'Green, red and violet, still in the wall. Somebody’s saving them.'],
+    ga: [
+      'Galestone',
+      'Galestone',
+      'Blue, with a swirl in it that you’d swear was somewhere else a moment ago.'
+    ],
+    au: [
+      'Gold',
+      'A Gold Vein',
+      'It doesn’t rust, it doesn’t tarnish, and it’s a poor thing to make a pick from.'
+    ],
+    hs: ['Heartsilver', 'Heartsilver', 'It shines by itself, a slow violet, like something asleep.']
+  };
+  // what's piled in a stockpile, and how wide it's drawn
+  const GOODS = [
+    ['dvItemBlock', 46],
+    ['dvItemStone', 46],
+    ['dvItemCopper', 44],
+    ['dvItemTin', 44],
+    ['dvItemIron', 44],
+    ['dvItemCoal', 44],
+    ['dvItemPlank', 46],
+    ['dvItemBarley', 36],
+    ['dvItemFood', 32],
+    ['dvItemAle', 40],
+    ['crate1', 46],
+    ['barrel', 36]
+  ];
+  // bare rock takes a little of its layer's stone
+  const WASH = ['', 'rgba(24,30,48,.34)', 'rgba(70,62,96,.3)', 'rgba(70,14,6,.36)', 'rgba(16,40,36,.42)'];
   const ROCKS = ['boulder1', 'boulder2', 'boulder4', 'boulder5', 'rockSpire1', 'rockSpire2', 'rockSpire3'];
 
   // the floor that's part of the hold on layer z: joined to the gate (the Topstone) or to a stair, as a Set of
@@ -254,9 +296,12 @@
       drain: ['A Drain', 'It gurgles. The floods go down it now.'],
       rubble: ['Rubble', 'A cave-in. Nobody has cleared it yet.'],
       lava: ['Cooling Magma', 'It glows through a black crust, and the air above it shimmers.'],
-      door: ['A Door', 'It stands open. The Mason’s Eye likes a room with a door on every way in.'],
-      crystal: ['A Crystal Seam', 'Earth-quintessence grown through the rock, glowing faintly.']
+      soil: ['Bare Earth', 'A pocket of soil, with roots in it from somewhere a long way up.'],
+      obsidian: ['Obsidian', 'Magma that stopped. Black glass, with a little violet left in it.'],
+      prop: ['A Prop', 'Timbercap, and a wedge. It’s only meant to last till somebody cuts a pillar.'],
+      door: ['A Door', 'It stands open. The Mason’s Eye likes a room with a door on every way in.']
     };
+    for (const o in ORES) m.lore['ore:' + o] = ORES[o].slice(1);
     const cx = x => (x + 0.5) * DT,
       cy = y => (y + 0.5) * DT;
     const fit = (k, w, x, y, opts) => {
@@ -275,10 +320,12 @@
         const t = tile(x, y);
         let g = 'v';
         if (floor(t)) {
-          g = t.r ? 'h' : 'e';
-          if (t.o === 'soil') g = 'D';
-          if (t.wa) g = 'O';
-        } else if (pillar(t, x, y)) g = t.r ? 'h' : 'e'; // a pillar stands on the floor round it
+          g = t.r ? 'h' : 'r';
+          if (t.o === 'soil') g = 's';
+          if (t.wa) g = 't';
+        } else if (pillar(t, x, y))
+          g = t.r ? 'h' : 'r'; // a pillar stands on the floor round it
+        else if (t && t.lv) g = 'x';
         m.fill(x * TILE, y * TILE, x * TILE + TILE - 1, y * TILE + TILE - 1, g);
       }
     for (let y = 0; y < LH; y++) {
@@ -332,12 +379,15 @@
             : art('wall', 'wallStone');
           fit(k, DT, cx(x), (y + 1) * DT, { lore: t.en ? 'engraved' : 'wall' });
         } else if (t.rb) fit('rubble3', 110, cx(x), cy(y) + 30, { lore: 'rubble' });
-        else if (t.o === 'c') {
-          if (fit('crystalEarth', 60, cx(x), cy(y) + 30, { lore: 'crystal' }))
-            m.glows.push({ x: cx(x), y: cy(y), r: 150, c: '230,170,90' });
-        } else if (t.lv) {
-          fit('lavaCrack', 110, cx(x), cy(y) + 40, { lore: 'lava', decal: 1 });
-          m.glows.push({ x: cx(x), y: cy(y), r: 170, c: '255,120,40' });
+        else if (t.lv) m.glows.push({ x: cx(x), y: cy(y), r: 170, c: '255,120,40' });
+        else if (t.o === 'soil' || t.o === 'ob')
+          fit((t.o === 'soil' ? 'dvSoil' : 'dvObsidian') + (r() < 0.5 ? 1 : 2), DT, cx(x), (y + 1) * DT, {
+            lore: t.o === 'soil' ? 'soil' : 'obsidian'
+          });
+        else if (ORES[t.o]) {
+          ownFace(x, y);
+          fit('dvOre' + ORES[t.o][0], 92, cx(x), (y + 1) * DT + 0.5, { lore: 'ore:' + t.o }); // (just in front of its face)
+          if (t.o === 'hs') m.glows.push({ x: cx(x), y: cy(y), r: 150, c: '190,150,255' });
         } else if (faceArt.length) {
           ownFace(x, y);
         } else if (r() < 0.75) {
@@ -394,11 +444,15 @@
           continue;
         }
         if (t.wl) {
-          fit('amWell', 80, cx(x), cy(y) + 30, { lore: 'well' });
+          fit('dvWell', 92, cx(x), cy(y) + 40, { lore: 'well' });
           continue;
         }
         if (t.dn) {
-          fit('drainGrate', 60, cx(x), cy(y) + 20, { lore: 'drain', decal: 1 });
+          fit('dvDrain', 84, cx(x), cy(y) + 42, { lore: 'drain', decal: 1 });
+          continue;
+        }
+        if (t.pr) {
+          fit(t.prw ? 'dvPropOld' : 'dvProp', 104, cx(x), cy(y) + 50, { lore: 'prop' });
           continue;
         }
         if (t.sr) continue;
@@ -415,30 +469,28 @@
           continue;
         }
         if (rm && (rm.type === 'farm' || rm.type === 'grove') && (t.crop || t.g || rm.type === 'grove')) {
-          const k = rm.type === 'grove' ? art('timbercap', 'efToadstools2') : art('deepcap', 'efToadstools1');
-          if (rm.type === 'grove' && (x + y) % 2) continue; // a way through the grove
-          for (let i = 0; i < 2; i++)
-            fit(
-              k,
-              /^dv/.test(k)
-                ? WIDTH[rm.type === 'grove' ? 'timbercap' : 'deepcap']
-                : rm.type === 'grove'
-                  ? 70
-                  : 44,
-              cx(x) + (r() - 0.5) * 70,
-              cy(y) + (r() - 0.2) * 50,
-              {
-                lore,
-                decal: rm.type === 'farm' ? 1 : undefined
-              }
-            );
+          const grove = rm.type === 'grove',
+            crop = t.crop || (grove ? 'timber' : 'cap');
+          if (t.g !== 2 && t.crop) {
+            const k = { barley: 'dvBarleyYoung', timber: 'dvTimbercapYoung' }[crop] || 'dvDeepcapsYoung';
+            fit(k, DT, cx(x), (y + 1) * DT, { lore, decal: 1 });
+          } else if (crop === 'barley') fit('dvBarley', DT, cx(x), (y + 1) * DT, { lore, decal: 1 });
+          else if (grove && (x + y) % 2)
+            continue; // a way through the grove
+          else
+            for (let i = 0; i < 2; i++)
+              fit(
+                grove ? ART.timbercap : ART.deepcap,
+                WIDTH[grove ? 'timbercap' : 'deepcap'],
+                cx(x) + (r() - 0.5) * 70,
+                cy(y) + (r() - 0.2) * 50,
+                { lore, decal: grove ? undefined : 1 }
+              );
           continue;
         }
         if (rm && rm.type === 'stockpile' && r() < 0.5) {
-          const k = ['crate1', 'crate2', 'sacksGrain', 'barrel', 'amOreCrates', 'amIngots'][
-            Math.floor(r() * 6)
-          ];
-          fit(k, 44 + r() * 16, cx(x) + (r() - 0.5) * 50, cy(y) + (r() - 0.2) * 40, { lore });
+          const [k, w] = GOODS[Math.floor(r() * GOODS.length)];
+          fit(k, w + r() * 6, cx(x) + (r() - 0.5) * 50, cy(y) + (r() - 0.2) * 40, { lore });
           continue;
         }
         // a lantern in every room and here and there along the tunnels
@@ -629,6 +681,7 @@
     const out = m.toJSON();
     out.delve = { z, layers: canon.layers.length, floor: fl, exits: exitsAt, meals: thin(meals, 8) };
     out.crew = crew;
+    if (WASH[z]) out.wash = WASH[z];
     return out;
   }
 

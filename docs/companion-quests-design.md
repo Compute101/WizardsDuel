@@ -441,6 +441,18 @@ one walked east–west has the leaf folded back against its north wall (`dvDoorS
 same door with `KEEP`). Sleepers lie along the bed they're in (`bedKind`). `tools/qa/delve.js` on three sim holds
 and a made-up five-layer one using all 50 pieces: no errors, every exit and floor tile reachable, everyone to bed.
 
+**The Delve's goods and diggings on foot (December 2026).** The Delve screen's sheets 56 and 57 now draw the
+walkable Delve and the First Delve too (`ruins56` / `ruins57` in `ATLAS_NAMES`). New ground letters: `r` rough rock,
+`s` soil, `t` standing water, `x` magma (`delveTile` / `drawDelveTile` in `js/explore.js`). The one rock, soil or water
+square repeated showed as wallpaper, and turned over on every other tile it made ink-blot patterns, so each is laid
+as feathered patches over 8 × 8 tiles (`delvePatch`); a pool has round banks you can stand on (`POOL_RIM`), the rock
+throws a shadow on the floor, and a map's `wash` tints the rock to its layer. The rock shows its real ore veins
+(`ORES` in `js/delve_map.js`; coal used to be drawn as a crystal seam), soil and obsidian faces; farms grow by crop and
+age; stockpiles hold the hold's goods (`GOODS`); props, wells and drains have their own pieces. The First Delve's
+cracked roof has three broken props under it, so it can be told from the door. The crew's figures (`js/crew_looks.js`)
+are Anvilmoot's crowd for good, and stand in for Airkead, Dagna and Kael (`CrewLooks.person`) until theirs are drawn:
+the user's rule is that ordinary people can share figures but a named character gets their own art.
+
 ### As built: the Briar
 
 🧪 Test → 🌿 The Briar (`Explore.open({briar:true})`, its own save slot): a kept year (`maps/trial/briar.json`) nine
@@ -536,7 +548,7 @@ words in `dialogue/durin.md`. What differs from the plan above, or was settled i
   Echoes against you and Durin from 28% to 93% won; as adopted, about 30% to 66% (`node tools/qa/durin.js sim binding`).
 - **Each other's quests:** Sylvara speaks in the First Delve, Durin at the felling camp and the Briar's heart; both have
   lines about the other's endings, and two more banter threads.
-- **Art:** Dagna, Kael and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
+- **Art:** Dagna (the crew's mason), Kael (their miner, half turned to stone) and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
 - 🧪 Test → 📕 The Ledger of Grudges (`maps/trial/hold.json`, a finished hold) starts any act. QA:
   `node tools/qa/durin.js [one|two|kael|ends|bind]`, `sim wake|kael|echo|duel|binding <n>`.
 

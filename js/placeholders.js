@@ -940,17 +940,12 @@
       what: 'Airkead Innal, the runesmith of Anvilmoot, by the smithy (teaches companions the hide and Earth)',
       file: 'sprites/folk/am_runesmith.png',
       face: 'portraits/small/am_runesmith.jpg',
-      standIn: 'Torvi the smith (sprites/folk/hm_smith.png)',
+      standIn: 'the Delve crew’s runesmith, white-haired (js/crew_looks.js)',
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     },
-    // Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js): walkers on its streets, no face needed
+    // the Varg in Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js; its dwarves are the Delve crew's figures,
+    // for good): walkers on its streets, no face needed
     ...[
-      ['am_walk_miner', 'a hold miner coming off shift'],
-      ['am_walk_guard', 'a guard of the hold'],
-      ['am_walk_merchant', 'an ore merchant'],
-      ['am_walk_carter', 'an ore carter'],
-      ['am_walk_wife', 'a dwarf housewife going to market'],
-      ['am_walk_crafter', "a smith's apprentice"],
       ['am_walk_varg_miner', "a Varg miner up from Varg's Delve"],
       ['am_walk_varg_carter', "a Varg woman carting charcoal up from Varg's Delve"]
     ].map(([id, what]) => ({
@@ -958,9 +953,7 @@
       kind: 'person',
       what: 'Anvilmoot: ' + what,
       file: 'sprites/folk/' + id + '.png',
-      standIn: /varg/.test(id)
-        ? "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)"
-        : 'Torvi the smith, the dwarf warrior, or a painted dwarf hero figure',
+      standIn: "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)",
       usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
     })),
     // Anvilmoot's householders (js/anvilmoot_houses.js, docs/art-prompts.md 1o)
@@ -1257,7 +1250,7 @@
       what: "Dagna Tolvar, the Thane's assessor, with her slate",
       file: 'sprites/folk/dur_tolvar.png',
       face: 'portraits/small/dur_tolvar.jpg',
-      standIn: 'a painted dwarf figure (LOOKS.dur_tolvar in js/explore_durin.js)',
+      standIn: 'the Delve crew’s mason, grey-haired (js/crew_looks.js)',
       usedBy: 'PEOPLE.dur_tolvar in js/explore_durin.js'
     },
     {
@@ -1266,7 +1259,7 @@
       what: 'Kael Ironvein, the ninth of the nine: half dwarf, half stone',
       file: 'sprites/folk/dur_kael.png',
       face: 'portraits/small/dur_kael.jpg',
-      standIn: 'a painted old dwarf, his far side turned grey (turnToStone in js/explore_durin.js)',
+      standIn: 'the Delve crew’s miner, white-haired, half of him turned to stone (js/explore_durin.js)',
       usedBy: 'PEOPLE.dur_kael and the battle character kael in js/explore_durin.js'
     },
     {
