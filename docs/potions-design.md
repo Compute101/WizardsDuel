@@ -375,7 +375,8 @@ and a Proctor who finds them on you fines you (an idea).
   user's rule): the bearer's Attacks (and a blade's Grapples) leave a bleed (a physical DoT, like
   Blood in the Water's: 3 a round for 2 rounds, `dot` with `dmgKind:'physical'`).
 - **Thrown Vial:** a curse thrown as your turn, no minigame: Weakness (their strikes −25% for 3 rounds) or
-  Sleep-sap (a chance they lose their next pick). A Cleanse or Dispel clears it, like any curse.
+  Sleep-sap (a chance they lose their next pick). It hurts like a curse but isn't magic: no Cleanse or
+  Dispel clears it (the user's rule: else what's an antidote for?), only time.
 - **On you:** highwaymen, goblins and the Varg could poison their blades (a road threat's trait), and a
   poisoned wound outlasts the fight as a **lasting ailment**: it stops natural mending and slowly drains HP
   until an **antidote** (cheap, Marda and Agathe stock it) or a Greater Remedy. The satchel shows it.
@@ -385,11 +386,15 @@ and a Proctor who finds them on you fines you (an idea).
 
 | Thing | Who sells it | Price | What it does |
 |---|---|---|---|
-| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on a companion's blade or arrows from the satchel (`coat`, `invCoat` / `coatButtons`, `a.venom` on their party entry, given to their seat as the elixir `venom` by `coatedSeat`): for their next fight every Attack of theirs that lands bleeds 3 a round for 2 rounds (physical), and a blade's Grapple too. A buff: a dispel strips it. Your own wizard can't use it (a staff takes no venom) |
+| Blade Venom (`bladeVenom`) | Captain Crake, Gilden's quay (2, every 5 days) | 10s | Coated on a companion's blade or arrows from the satchel (`coat`, `invCoat` / `coatButtons`, `a.venom` on their party entry, given to their seat as the elixir `venom` by `coatedSeat`): for their next fight every Attack of theirs that lands bleeds 3 a round for 2 rounds (physical), and a blade's Grapple too. Venom on steel is gear, not a buff, so no dispel strips it. Your own wizard can't use it (a staff takes no venom) |
 | Vial of Weakness (`vialWeak`) | Crake (2) | 8s | On a belt; thrown as your turn at a foe in reach (bow range on the battlescape), no minigame: their strikes and blows ×0.75 for 3 rounds |
 | Vial of Sleep-sap (`vialSap`) | Crake (1) | 8s | On a belt, thrown the same way: half the time they nod off and lose their next pick (lasts 2 rounds if it doesn't bite) |
 | Antidote (`antidote`) | Mother Agathe (3, every 2 days), Quarle (3), Old Marda at the Gleaners' Rest (2, every 3 days) | 9d / 1s / 1s | Cures a poisoned wound, yours or a companion's |
 
+- **No spell cures poison** (the user's rule: else what's the point of an antidote?): the venom's bleed and both
+  vials are curses with `poison` on them, which `cursesOf` leaves out, so Cleanse, Purge, Clemency's Tide, the
+  AI's cleanse picks and Survival's breather never clear them, and Eldrin's Ward doesn't keep them off. They
+  run out in their rounds; the lasting poisoned wound needs an antidote, a Greater Remedy or a healer.
 - **Only an edge takes venom** (the user's rule): `phys.edge` in `fighters.json`, `'blade'` (swords, axes, spears,
   goblins' knives: soldier, halberdier, knight, goblin, the orcs, the Tuskhold warriors and spears, the Stillmark
   captain, the Xangar berserker and champion) or `'arrow'` (archer, elf Talon, Tuskhold hunter, Stillmark

@@ -7888,7 +7888,7 @@ function applyElixirs(who, list, onUsed) {
       st.effects.push({
         id: 'bladevenom',
         type: 'venom',
-        kind: 'buff',
+        kind: 'gear', // venom on steel, not a spell: no dispel strips it
         name: 'Blade Venom',
         icon: '🐍',
         rounds: null,
@@ -7947,7 +7947,9 @@ function beltDrinkPick(who) {
 // lands on a seat carrying `onPoison` tells Explore, which leaves that wound poisoned after the fight (a lasting
 // ailment, cured by an antidote). Thrown vials ride on your belt (`vials`: ['weak', 'sap', …]) and are thrown as
 // your turn at a foe in reach, no minigame: Weakness (their strikes and blows ×0.75 for 3 rounds) or Sleep-sap
-// (half the time they nod off and lose their next pick). Both are curses: a Cleanse or a dispel clears them.
+// (half the time they nod off and lose their next pick). They hurt like curses but are poisons (`poison` on the
+// effect): no Cleanse, dispel, Purge or Tide clears them, only time (or an antidote, for the lasting wound).
+// The coating itself is gear, not a buff, so no dispel strips it either.
 const POISON = {
   bleed: { dmg: 3, rounds: 2 },
   weak: { mult: 0.75, rounds: 3 },
@@ -7983,6 +7985,7 @@ function venomHit(who, hit, grapple) {
       id: 'dot-venom',
       type: 'dot',
       kind: 'curse',
+      poison: true,
       elem: 'earth',
       dmgKind: 'physical',
       dmg: POISON.bleed.dmg,
@@ -8029,7 +8032,7 @@ function throwVial(who, action, cb) {
     if (
       addEffect(
         tgt,
-        Object.assign({ kind: 'curse', name: v.name.replace('Vial of ', ''), icon: v.icon }, eff),
+        Object.assign({ kind: 'curse', poison: true, name: v.name.replace('Vial of ', ''), icon: v.icon }, eff),
         who
       ) !== false
     )
@@ -8760,7 +8763,7 @@ function survivalBreather() {
     mana0 = st.mana;
   st.hp = Math.min(st.maxHp, st.hp + Math.ceil(st.maxHp * B.heal));
   st.mana = Math.min(MAX_MANA, st.mana + B.mana);
-  if (B.cleanse) st.effects = st.effects.filter(e => e.kind !== 'curse');
+  if (B.cleanse) st.effects = st.effects.filter(e => e.kind !== 'curse' || e.poison);
   return { hp: st.hp - hp0, mana: st.mana - mana0 };
 }
 // Bring on the next wave: the wizard's seat is kept, the fighters are new
@@ -9173,7 +9176,7 @@ function syncMinionVisuals(st) {
 function addEffect(who, eff, fromWho) {
   const st = gs[who],
     x = seatX(who);
-  if (eff.kind === 'curse' && effectsOf(st, 'warding').length) {
+  if (eff.kind === 'curse' && !eff.poison && effectsOf(st, 'warding').length) {
     addFloat(x, bH * 0.3, '🔰 ' + eff.name + ' resisted!', '#88ccff', 12);
     VFX.curseWarded(x);
     return false;
@@ -9229,8 +9232,10 @@ function removeEffects(who, list, reason) {
 function buffsOf(st) {
   return (st.effects || []).filter(e => e.kind === 'buff');
 }
+// Poisons (venom's bleed, a thrown vial) hurt like curses but aren't magic: no Cleanse, Purge or Tide
+// clears them, only time or an antidote (the user's rule), so they're left out here
 function cursesOf(st) {
-  return (st.effects || []).filter(e => e.kind === 'curse');
+  return (st.effects || []).filter(e => e.kind === 'curse' && !e.poison);
 }
 
 function catLocked(who, cat) {
