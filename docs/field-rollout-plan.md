@@ -50,15 +50,15 @@ design docs do.
 | The Stoneheart Delve: leading a fight | `leadFight` in `js/mine.js` | battle screen | a cavern, phase 4 (the Delve's own grid later) |
 | Running the Narrows: a boarding | `js/sailing.js` | battle screen | a ship's deck, phase 4 (needs art) |
 | The Front Lines | `frontFight` | **already the map** | unchanged |
-| Duel menu: 🗡 Survival | `startEncounter` in `js/game.js` | battle screen | **map**, phase 5 |
-| Duel menu: 3–4 Wizards (free-for-all, 2 v 2) | multi setup in `js/game.js` | battle screen | **map**, phase 5 |
-| Duel menu: Arcade, 2 Player, Training, Practice, Tutorial | `js/game.js` | battle screen | **stays** |
+| Duel menu: 🗡 Survival | `startEncounter` in `js/duel/modes/survival.js` | battle screen | **map**, phase 5 |
+| Duel menu: 3–4 Wizards (free-for-all, 2 v 2) | multi setup in `js/duel` | battle screen | **map**, phase 5 |
+| Duel menu: Arcade, 2 Player, Training, Practice, Tutorial | `js/duel` | battle screen | **stays** |
 
 ---
 
 ## Gaps between the two paths
 
-`startExploreBattle` (`js/game.js`) can do things `FieldBattle.start` can't yet. Each must be closed before the
+`startExploreBattle` (`js/duel/modes/explore_battle.js`) can do things `FieldBattle.start` can't yet. Each must be closed before the
 fights that use it move over:
 
 - **Seats:** `FB.start` builds fighters with `fighterCfg` directly, so it loses what `exploreSeats` adds: a
@@ -211,7 +211,7 @@ they stay on the battle screen. The notes below are kept in case that changes.
 ## As built
 
 **Phase 0, first part (December 2026):**
-- **One seat builder:** `exploreFighterCfg` / `exploreWizardCfg` / `fistsCfg` in `js/game.js` (pulled out of
+- **One seat builder:** `exploreFighterCfg` / `exploreWizardCfg` / `fistsCfg` in `js/duel/modes/explore_battle.js` (pulled out of
   `exploreSeats`); `FieldBattle.start` builds every seat with them, so borrowed clothes, fat Bulldogs, `hpMul`,
   `spriteHeight` and a wizard's `known` look and count the same on both screens.
 - **Field battle options** (`FieldBattle.start(o)`): `o.fists` / a unit's `fists` (Actions only), `o.easy` (a

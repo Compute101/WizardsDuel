@@ -88,7 +88,7 @@ rooms with their type, stars and furniture (`t.fu`), stockpiles, the stair (`S.l
   the Ledger or something they liked. The dead are on the Wall of Remembrance, by name.
 - Footprints come from tiles, not pieces, so collision is exact; every floor the crew could walk you can walk.
 
-**What makes it tricky:** art. The Delve is drawn in canvas until tile art arrives (`docs/art-prompts.md`, 5g),
+**What makes it tricky:** art. The Delve is drawn in canvas until tile art arrives (it has since: `docs/art-prompts-archive.md`),
 so a walkable Delve needs rock walls seen from above in the Explore style (a wall edge set like the quay's
 `tr_*_rc`, in granite, basalt, glimmering, ember and heartstone versions), a few cave pieces (stalagmites,
 ore glints, a dug-face) and dwarf furniture. Until then: Anvilmoot's ground, the Undercroft's brick walls
@@ -422,7 +422,7 @@ show when you stand at its gate (`atHold`), not on a look at the map from inside
 registered in `js/placeholders.js` (`piece_dv*`: a rock face per layer's stone in two variants, `dvFace<Stone>1/2`,
 the worked wall and its engraved version, the pillar, the stairs down and up, stone and wooden doors on sheet 52;
 the beds, bunks, tables, benches, still, hearth, forge, kegs, cot, rack, rune anvil, the memorial plaque,
-timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts.md` ("The walkable Delve
+timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts-archive.md` ("The walkable Delve
 (sheets 52–53)"). `DelveMap.build` asks for each real piece first (`ART`, `STONES`, `art(id, standIn)`) and uses
 the stand-in until it's in the atlases, so swapping in the art is cutting the sheets (`tools/cut_ruins_tileset.py`,
 `ATLAS_NAMES`) and giving the pieces footprints in `js/explore_pieces.js`. Rock faces are drawn a whole Delve tile
@@ -474,7 +474,7 @@ days after the Briar came, with Sylvara and Durin, and a menu: a hex at each sta
   and costs one regard with Sylvara, once.
 - **Holding a front** (🛡 on any thorns at stage 1 or 2): two waves at stage 1, three at stage 2, out of the briar's side,
   with a breath between to fall back. AI-played, a graduate with Sylvara and Durin: stage 1 won 4 of 4, stage 2 2 of 3.
-- **Creatures** (`BRIAR_RULES` in `js/game.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
+- **Creatures** (`BRIAR_RULES` in `js/duel/fighters/creatures.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
   Harrow's fighters). Thornlings move 4 tiles, hulks 2 (`move` in `fighters.json`); a hulk's blow roots 60% of the time,
   never two rounds running.
 - **Ysbail** (`YSBAIL` in `js/explore_briar.js`): Strangleroot holds two who stand together, thornlings rise as her
@@ -513,7 +513,7 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
   learns Rootsong.
 - **Scars** (`Briar.end`, `weeks`, `scarOf`): the briar withers everywhere at once. Hexes it held stay dead trees and
   bare ground: after the Unbinding they grow back week by week, after the fire or the binding they don't.
-- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/game.js`): Earth, Protection, 4 mana and
+- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/duel/ai/signatures.js`): Earth, Protection, 4 mana and
   upkeep: everyone on her side heals 4 a round (by ring) for three rounds, and she can't move meanwhile.
 - **The Deadfall Licence:** afterwards (not if it burned) the Charterhouse in Gilden will strike an honest licence for
   fallen galewood: 3 crowns from Quarrender and a point of standing.
@@ -548,7 +548,7 @@ words in `dialogue/durin.md`. What differs from the plan above, or was settled i
   Echoes against you and Durin from 28% to 93% won; as adopted, about 30% to 66% (`node tools/qa/durin.js sim binding`).
 - **Each other's quests:** Sylvara speaks in the First Delve, Durin at the felling camp and the Briar's heart; both have
   lines about the other's endings, and two more banter threads.
-- **Art:** Dagna (the crew's mason), Kael (their miner, half turned to stone) and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
+- **Art:** Dagna (the crew's mason), Kael (their miner, half turned to stone) and the topper are stand-ins (prompts `docs/art-prompts/durin.md`).
 - 🧪 Test → 📕 The Ledger of Grudges (`maps/trial/hold.json`, a finished hold) starts any act. QA:
   `node tools/qa/durin.js [one|two|kael|ends|bind]`, `sim wake|kael|echo|duel|binding <n>`.
 
@@ -615,4 +615,4 @@ minutes) and reports who is. That completes the walkable Delve.
   lairs reachable); `node tools/qa/wood_walk.js <canon> [part/of]` does it in the game. Both take a year from
   `node tools/forest_sim.js --canon <file> [seed]`. Three years, 263 hexes: no problems; one year walked in the
   browser: 87 hexes, no errors.
-- **Not done yet:** the wood's own art (sheet 54, `docs/art-prompts.md`).
+- **Not done yet:** the wood's own art (sheet 54, `docs/art-prompts/sylvara.md`).

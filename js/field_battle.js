@@ -10,7 +10,7 @@
 //   • A Greater strike bursts round its target: it catches every foe within AOE_R tiles of them, not the
 //     whole field (in the duel it hits every foe).
 //   • More than two sides: three-way fights (you, Echoes, a gleaner crew) work, everyone a foe of everyone else.
-// The rules engine is js/game.js's own, and so is everything you see: each round is played live by the
+// The rules engine is the duel's own (js/duel), and so is everything you see: each round is played live by the
 // duel engine (resolveSimRound, with its own timing), and the duel's drawing is pointed at the map. Its
 // canvas context (bx) forwards to Explore's while a field battle runs (redirectBx), the duel's geometry
 // (seatX, wizFeetY, wizMidY, seatOf) answers with each fighter's place on the map, and its scene size
@@ -79,7 +79,9 @@
   // Zone of control (the user's call): stepping next to a foe ends your move there. You may step away
   // from a foe you start beside, but not past one.
   const nextToFoe = (u, x, y) =>
-    B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
+    // nobody hidden (a spelljack's Hide) stands in anyone's way, or is stood in the way of
+    !isHid(u.who) &&
+    B.units.some(f => !f.out && f.team !== u.team && !isHid(f.who) && cheb(x, y, f.tx, f.ty) <= 1);
   // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
   const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
   // what holds them, in words: Entangled, Snared, Pinned (a Pinning Shot)
@@ -245,6 +247,7 @@
   // ── what a pick needs: how far it reaches ──
   const isRangedFighter = cfg => cfg.trait === 'ranged' || cfg.trait === 'echo';
   function reachOf(u, a) {
+    if (a.gift) return GIFT_PICKS[a.gift].foe || SPELL_R;
     if (a.act) {
       if (a.burrow) return PERKS.badger.dig; // under everyone, to come up beside them
       if (a.act === 'guard') return 0;
@@ -289,7 +292,7 @@
     // o.easy (a little explorer): foes at half strength, the easy AI, and every cast a tap (as on the battle screen)
     const easyHp = o.easy && typeof EASY_FOE_HP !== 'undefined' ? EASY_FOE_HP : 1;
     // a seat's character is built as the battle screen builds it (exploreFighterCfg / exploreWizardCfg in
-    // js/game.js), so a fighter in someone else's clothes, a fat Bulldog or a wizard holding back look the same.
+    // js/duel/modes/explore_battle.js), so a fighter in someone else's clothes, a fat Bulldog or a wizard holding back look the same.
     // carry: whose wounds outlast the fight (the hero and those with a `tag` the caller settles), so their
     // healing in it is temporary (trackLows / tempHp)
     const seats = list.map(u => {
@@ -344,7 +347,7 @@
     B.bWas = [bW, bH];
     multiMode = true;
     // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast); `bind`: Durin binds Echoes worn below half
-    // (the Stoneheart Delve; exploreBind in js/game.js, as on the battle screen)
+    // (the Stoneheart Delve; exploreBind in js/duel/modes/explore_battle.js, as on the battle screen)
     exploreFight = {
       easy: B.quick,
       field: true,
@@ -452,7 +455,7 @@
     bH *= k;
     bW *= k; // wide enough that the height decides wizSize; lunges use bW, so not much wider
   }
-  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/game.js)
+  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/duel/art/canvas.js)
   function redirectBx() {
     useBattleCtx(api.ctx());
   }
@@ -510,7 +513,7 @@
     lastSeat = best;
     return best;
   }
-  // the duel's fieldHooks (js/game.js): set for the battle, cleared when it closes
+  // the duel's fieldHooks (js/duel/art/canvas.js): set for the battle, cleared when it closes
   function installWrappers() {
     fieldHooks = {
       // where each fighter stands: their place on the map
@@ -519,7 +522,7 @@
         return baseX(w);
       },
       seatOf: seatOfAt,
-      // Stand By Me only guards a friend you're standing next to (guardianOf in js/game.js)
+      // Stand By Me only guards a friend you're standing next to (guardianOf in js/duel/rules/actions.js)
       near: (a, b) => {
         const p = unitOf(a),
           q = unitOf(b);
@@ -612,7 +615,7 @@
         if (quiet) u.offRound = B.round; // off balance: one tile next round (moveOf)
         return true;
       },
-      // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
+      // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/duel/modes/explore_battle.js)
       ledCast: (who, tier, info) => {
         const u = B && B.plan && planner();
         if (!u || u.who !== who || u.hero) return null;
@@ -797,12 +800,16 @@
       return friends().filter(
         u => u !== h && cheb(P.dest.x, P.dest.y, placeOf(u).x, placeOf(u).y) <= TECHS.protect.near
       );
+    if (P.step === 'ally' && a.gift === 'hands')
+      return friends().filter(u => u === h || cheb(P.dest.x, P.dest.y, placeOf(u).x, placeOf(u).y) <= 1);
     if (P.step === 'ally') return friends();
     if (P.step === 'either')
       return friends().concat(
         B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y))
       );
-    return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
+    return B.units.filter(
+      u => !u.out && u.team !== h.team && !unseen(h, u) && canHit(h, a, u, P.dest.x, P.dest.y)
+    );
   }
   // back from the wheel and the minigame: the duel would show its battle screen now (puzzleFinish); the
   // map is the battle, so put back whatever screen was under Explore and stop the duel's draw loop
@@ -837,7 +844,7 @@
     renderPanel();
     commitAll(B.led);
   }
-  // the named fighters' own picks (PERKS in js/game.js)
+  // the named fighters' own picks (PERKS in js/duel/fighters/perks.js)
   const linePick = () => ({ type: 'el', cat: 'protect', act: 'guard', line: true, ok: true });
   // Overwatch: stand still, aim at `aim` (null: at nobody), and shoot whoever comes at a friend first instead
   const overPick = (w, aim) => ({
@@ -859,6 +866,8 @@
     !rooted(u) &&
     !catLocked(u.who, 'damage') &&
     u.dugRound !== B.round - 1;
+  // hidden from them by a spelljack's Hide (a mage may see all the same)
+  const unseen = (u, f) => isHid(f.who) && !seesThrough(u.who, f.who);
   const placeOf = f => f.planTile || { x: f.tx, y: f.ty }; // where they'll be, if they've planned
   const bladeFoes = u =>
     B.units.filter(f => !f.out && f.team !== u.team && f.cfg.fighter && !isRangedFighter(f.cfg));
@@ -1036,7 +1045,137 @@
     }
     return null;
   }
-  // a trained fighter's Attack may become one of their techniques (TECHS in js/game.js), whichever side they're on
+  // A spelljack thinks a round ahead: hide on the way to somebody worth it, then strike from there. `prey` is who
+  // they're making for, which planAI walks toward.
+  const MAV_AI = {
+    hide: 0.95,
+    blind: 0.5,
+    grip: 0.4,
+    worth: 0.25,
+    soft: 2,
+    friend: 0.5,
+    mend: 0.85,
+    mendAt: 0.6,
+    sing: 0.85,
+    ease: 0.5,
+    lullaby: 0.35,
+    dazzle: 0.3,
+    quarry: 1.5
+  };
+  // Song and Light: who needs mending, whether there's a song up, who's worth putting to sleep
+  function giftAI(u, a, tiles, foes) {
+    const w = u.who,
+      spare = gs[w].mana - upkeepLoad(w),
+      health = f => gs[f.who].hp / gs[f.who].maxHp,
+      friends = B.units.filter(f => !f.out && f.team === u.team);
+    if (canGift(w, 'hands')) {
+      const m = friends
+        .filter(
+          f =>
+            gs[f.who].maxHp - gs[f.who].hp >= handsMend(w) * 0.8 &&
+            (f === u || [...tiles.values()].some(t => cheb(t.x, t.y, placeOf(f).x, placeOf(f).y) <= 1))
+        )
+        .sort((p, q) => health(p) - health(q))[0];
+      if (m && health(m) < MAV_AI.mendAt && Math.random() < MAV_AI.mend)
+        return giftPick(w, 'hands', { ally: m.who });
+    }
+    const close = Math.min(...foes.map(f => dist(u.tx, u.ty, f.tx, f.ty)));
+    if (canGift(w, 'courage') && friends.length > 1 && close <= BOW_R + 4 && Math.random() < MAV_AI.sing)
+      return giftPick(w, 'courage');
+    if (
+      canGift(w, 'ease') &&
+      friends.filter(f => health(f) < 0.85 && dist(u.tx, u.ty, f.tx, f.ty) <= GIFTS.song.near + 1).length >
+        1 &&
+      Math.random() < MAV_AI.ease
+    )
+      return giftPick(w, 'ease');
+    for (const g of ['lullaby', 'dazzle']) {
+      if (!canGift(w, g) || spare < GIFT_PICKS[g].cost || Math.random() > MAV_AI[g]) continue;
+      const p = giftPick(w, g);
+      const t = foes
+        .filter(
+          f =>
+            (g === 'dazzle'
+              ? !effectsOf(gs[f.who], 'dazzle').length
+              : gs.round - (gs[f.who].lulled || -9) >= 3) &&
+            [...tiles.values()].some(q => canHit(u, p, f, q.x, q.y))
+        )
+        .sort(
+          (m, n) => physOf(n.who).atk * (n.cfg.fighter ? 1 : 2) - physOf(m.who).atk * (m.cfg.fighter ? 1 : 2)
+        )[0];
+      if (t) return Object.assign(p, { target: t.who });
+    }
+    return null;
+  }
+  function mavPlan(u, a, taken) {
+    const w = u.who,
+      tiles = reach(u, taken),
+      hid = isHid(w),
+      foes = B.units.filter(f => !f.out && f.team !== u.team && !unseen(u, f));
+    if (!foes.length) return { type: 'el', cat: 'protect', act: 'guard', target: a.target, ok: true };
+    const att = { type: 'el', cat: 'damage', act: 'attack', ok: true },
+      now = f => [...tiles.values()].some(t => canHit(u, att, f, t.x, t.y)),
+      hit = f => nowhereWorth(w, f.who);
+    const gift = giftAI(u, a, tiles, foes);
+    if (gift) return gift;
+    if (!catLocked(w, 'damage')) {
+      const open = foes.filter(f => now(f) && openingOn(w, f.who));
+      if (open.length) {
+        const t = teamTarget(u, att, tiles);
+        // whoever Guards when they can't see them gets Grappled instead
+        const on = open.includes(t) ? t : open[0],
+          was = gs[on.who].lastPick;
+        if (
+          was &&
+          was.act === 'guard' &&
+          !isRangedFighter(u.cfg) &&
+          !catLocked(w, 'dispel') &&
+          Math.random() < MAV_AI.grip
+        )
+          return Object.assign(att, { cat: 'dispel', act: 'grapple', target: on.who });
+        return Object.assign(att, { target: (open.includes(t) ? t : open[0]).who });
+      }
+    }
+    if (!mavStep(w, 'shadow')) return a;
+    // somebody to make for: the one a blow from nowhere would do most to, caster and archer first, and not far
+    const walk = walkField(u.tx, u.ty),
+      steps = f =>
+        Math.min(
+          ...[-1, 0, 1].flatMap(dx => [-1, 0, 1].map(dy => walk.get(key(f.tx + dx, f.ty + dy)) ?? 99))
+        );
+    const far = f => (isRangedFighter(u.cfg) ? Math.max(0, dist(u.tx, u.ty, f.tx, f.ty) - BOW_R) : steps(f));
+    const score = f =>
+      Math.min(gs[f.who].hp, hit(f)) / 3 +
+      (hit(f) >= gs[f.who].hp ? 3 : 0) +
+      (f.cfg.fighter && !isRangedFighter(f.cfg) ? 0 : MAV_AI.soft) -
+      far(f) * 0.8 +
+      (gs[w].prey === f.who ? 1 : 0);
+    const prey = foes.slice().sort((p, q) => score(q) - score(p))[0];
+    const wait = { type: 'el', cat: 'protect', act: 'guard', target: prey.who, prey: prey.who, ok: true };
+    gs[w].prey = prey.who;
+    if (hid) return wait;
+    if (canGift(w, 'hide')) {
+      // a friend in trouble, from the third step
+      const mate =
+        mavStep(w, 'shadow') >= GIFTS.shadow.friend &&
+        B.units.find(
+          f =>
+            f !== u &&
+            !f.out &&
+            f.team === u.team &&
+            !isHid(f.who) &&
+            gs[f.who].hp < gs[f.who].maxHp * 0.35 &&
+            dist(u.tx, u.ty, f.tx, f.ty) <= SPELL_R - 2 &&
+            bladeFoes(u).some(b => cheb(b.tx, b.ty, f.tx, f.ty) <= moveOf(b) + 1)
+        );
+      if (mate && Math.random() < MAV_AI.friend) return giftPick(w, 'hide', { ally: mate.who });
+      // hidden now, there next round
+      if (far(prey) <= moveOf(u) * 2 && Math.random() < MAV_AI.hide)
+        return giftPick(w, 'hide', { prey: prey.who });
+    }
+    return a;
+  }
+  // a trained fighter's Attack may become one of their techniques (TECHS in js/duel/fighters/techniques.js), whichever side they're on
   function techPick(u, a, taken) {
     if (B.easy || a.over || a.burrow || a.controlled || a.minion != null) return;
     const techs = techsOf(u.who);
@@ -1196,8 +1335,9 @@
           if (u.cfg.perk && !a.controlled && !a.potion) a = perkPick(u, taken) || a;
           if (!a.line && !a.over && !a.burrow) a = standPick(u, a) || a;
           techPick(u, a, taken);
-          const m = a.cover && unitOf(a.ally);
-          if (m && !m.planTile) {
+          if (isSpelljack(u.who) && !B.easy && !a.controlled && !a.potion) a = mavPlan(u, a, taken);
+          const m = (a.cover || a.gift === 'hands') && a.ally !== u.who && unitOf(a.ally);
+          if (m && !m.planTile && !waits.has(u)) {
             waits.set(u, a);
             ai.push(u);
             continue;
@@ -1215,8 +1355,12 @@
   function planAI(u, a, taken) {
     // under Thessaly's Control its own side are the ones it goes for this round
     const r = reach(u, taken),
-      foes = B.units.filter(f => !f.out && f !== u && (a.controlled ? f.team === u.team : f.team !== u.team)),
       ord = orderFor(u);
+    let foes = B.units.filter(
+      f => !f.out && f !== u && (a.controlled ? f.team === u.team : f.team !== u.team)
+    );
+    const seen = foes.filter(f => !unseen(u, f));
+    if (seen.length) foes = seen;
     let tiles = [...r.values()];
     const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
     if (ord === 'hold' || standsStill(a))
@@ -1317,9 +1461,9 @@
       }
     } else {
       // a ward, a Guard, Meditate: casters step back from blades; fighters step up
-      const near = foes
-        .slice()
-        .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
+      const near =
+        unitOf(a.prey) ||
+        foes.slice().sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
       else if (near) {
         const steps = walkField(near.tx, near.ty),
@@ -1332,7 +1476,7 @@
       const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
       if (mate) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, mate.tx, mate.ty) - 1) * 2 + t.d * 0.1);
       // Protect: beside them, or as near as they can get
-      const ward = a.cover && unitOf(a.ally);
+      const ward = (a.cover || a.gift === 'hands') && a.ally !== u.who && unitOf(a.ally);
       if (ward) pick = best(tiles, t => cheb(t.x, t.y, placeOf(ward).x, placeOf(ward).y) * 2 + t.d * 0.1);
       // Hold the Line: where it covers the most friends, the pressed ones first
       if (a.line) {
@@ -1428,6 +1572,15 @@
       const sup = supportPick(u, a);
       if (sup) a = sup;
     }
+    // everyone they could see has gone into hiding: no use swinging at the air
+    if (
+      !isSpelljack(u.who) &&
+      mustAim(u.who, a) &&
+      B.units.every(f => f.out || f.team === u.team || unseen(u, f)) &&
+      Math.random() < MAV_AI.blind
+    )
+      if (u.cfg.fighter) a = { type: 'el', cat: 'protect', act: 'guard', target: a.target, ok: true };
+      else if (canMeditate(u.who)) a = { type: 'el', cat: 'meditate', target: a.target, ok: true };
     if (mustAim(u.who, a)) {
       const t = teamTarget(u, a, r);
       if (t && t.who !== a.target) {
@@ -1555,9 +1708,10 @@
     // Thessaly's Siren's Veil: look past her while anyone else in reach will do, unless mage sight sees through
     const plain = cands.filter(f => !hiddenFrom(w, f.who));
     if (plain.length) cands = plain;
+    const opens = f => mavStep(w, 'ambush') && openingOn(w, f.who);
     const mine = (B.teamAim && B.teamAim[u.team]) || {};
     const casters = B.units.filter(f => !f.out && f.team === u.team && !f.cfg.fighter);
-    const est = a.act
+    const est0 = a.act
       ? physOf(w).atk
       : a.cat === 'damage'
         ? ELEM_CATS.damage.power[(a.tier || 2) - 1] || 15
@@ -1571,6 +1725,15 @@
       const on = mine[f.who] || 0,
         before = ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length;
       let sc = 0;
+      // a spelljack's blow: what it's worth through their armour, with the opening or without
+      const est =
+        mavStep(w, 'ambush') && a.act
+          ? opens(f)
+            ? nowhereWorth(w, f.who)
+            : est0 - armourAgainst(f.who, w)
+          : est0;
+      if (est !== est0 || opens(f)) sc += est * MAV_AI.worth;
+      if (a.act && mavStep(w, 'hunting') && gs[w].quarry === f.who) sc += MAV_AI.quarry;
       if (theirs) sc += Math.random() * TEAM_AI.whim - on * TEAM_AI.spread - before * TEAM_AI.spreadLast;
       else sc += (1 - fs.hp / fs.maxHp) * 2 + on * TEAM_AI.focus + before * TEAM_AI.lastFocus;
       if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
@@ -1699,6 +1862,10 @@
           if (f.team === u.team || f === u) continue;
           const q = pos.get(f);
           if (cheb(p.x, p.y, q.x, q.y) > 1) continue;
+          // (someone hidden stops nobody but the one they've come for)
+          const comesFor = (m, o) =>
+            mustAim(m.who, gs.pending[m.who] || {}) && gs.pending[m.who].target === o.who;
+          if ((isHid(u.who) && !comesFor(u, f)) || (isHid(f.who) && !comesFor(f, u))) continue;
           u.engaged = u.engaged || f;
           f.engaged = f.engaged || u;
           for (const m of [u, f]) if (path.has(m)) path.set(m, path.get(m).slice(0, step + 1));
@@ -1869,7 +2036,12 @@
         }
       } else if (a.ally && a.ally !== u.who) {
         const al = unitOf(a.ally);
-        if (!al || al.out || dist(u.tx, u.ty, al.tx, al.ty) > SPELL_R) a.ally = u.who;
+        if (
+          !al ||
+          al.out ||
+          (a.gift === 'hands' ? cheb(u.tx, u.ty, al.tx, al.ty) > 1 : dist(u.tx, u.ty, al.tx, al.ty) > SPELL_R)
+        )
+          a.ally = u.who;
       }
     }
     resolve();
@@ -2479,6 +2651,20 @@
       h = planner(),
       Tw = T();
     senseTraps();
+    // how far a spelljack's song carries
+    for (const u of B.units) {
+      if (u.out || !effectsOf(gs[u.who], 'song').length) continue;
+      c.save();
+      c.strokeStyle = 'rgba(255,225,150,0.8)';
+      c.lineWidth = 3;
+      c.setLineDash([10, 9]);
+      c.lineDashOffset = -t / 60;
+      const R = (GIFTS.song.near + 0.5) * Tw;
+      c.beginPath();
+      c.roundRect(u.x - R, u.y - R, R * 2, R * 2, R * 0.35);
+      c.stroke();
+      c.restore();
+    }
     // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
     for (const tr of B.traps || []) {
       if (!tr.seen) continue;
@@ -2793,7 +2979,7 @@
     return (
       (tmp > 0 ? hp - tmp + '+' + tmp : hp) +
       (ward > 0 ? ' 🛡' + ward : '') +
-      (u.cfg.fighter ? '' : ' ✦' + st.mana)
+      (u.cfg.fighter && !isSpelljack(u.who) ? '' : ' ✦' + st.mana)
     );
   }
   function layoutBars(c, s) {
@@ -2933,11 +3119,14 @@
     say(
       `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
         (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
-        (u.cfg.fighter ? '' : ` · ✦ ${st.mana} mana`) +
+        (u.cfg.fighter && !isSpelljack(u.who) ? '' : ` · ✦ ${st.mana} mana`) +
         (bodies ? ` · ${bodies} minion${bodies > 1 ? 's' : ''}` : '') +
         (eff ? ` · ${eff}` : '') +
         (kept
           ? ` · keeping up ${kept} spell${kept > 1 ? 's' : ''} (${kept} mana a round; blue threads)`
+          : '') +
+        (gs[u.who].quarry && gs[gs[u.who].quarry] && !gs[gs[u.who].quarry].out
+          ? ` · hunting ${unitOf(gs[u.who].quarry).name}`
           : '') +
         (learnt.length ? ` · knows ${learnt.join(', ')}` : '') +
         (u.cfg.desc && u.cfg.fighter ? '. ' + u.cfg.desc.split('. ')[0] + '.' : '')
@@ -3042,6 +3231,14 @@
         ['dispel', 'grapple']
       ])
         s += btn('act:' + c, ico(d) + ACTIONS[c].name, { cls: 'fb-cat fb-' + c, dis: catLocked(w, c) });
+      for (const g of giftsOf(w)) {
+        const G = GIFT_PICKS[g];
+        s += btn('act:gift:' + g, ico(G.ico) + (G.short || G.name) + ' ✦' + G.cost, {
+          cls: 'fb-cat',
+          dis: !canGift(w, g),
+          title: GIFTS[G.track].steps.slice(0, mavStep(w, G.track)).join('; ')
+        });
+      }
       const pk = h.cfg.perk,
         lv = fighterLevel(w),
         tip = PERKS[pk] && PERKS[pk].grows.slice(0, lv + 1).join(' ');
@@ -3118,6 +3315,20 @@
     return s;
   }
   const TECH_CAT = { protect: 'protect', taunt: 'protect', takedown: 'dispel' };
+  // … and on a spelljack's craft and gift, if there's one here
+  function mavHelp() {
+    const all = { ...CRAFTS, ...GIFTS },
+      here = [...new Set(B.units.flatMap(u => (isSpelljack(u.who) ? Object.keys(u.cfg.tracks) : [])))];
+    if (!here.length) return '';
+    const most = id => Math.max(...B.units.map(u => mavStep(u.who, id)));
+    return (
+      '• A spelljack is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance, held, dazzled or nodding off, has an opening. Guard when you can’t see one: it stops the blow.' +
+      here
+        .map(id => `\n   ${all[id].icon} ${all[id].name}: ${all[id].steps.slice(0, most(id)).join('. ')}.`)
+        .join('') +
+      '\n\n'
+    );
+  }
   // the help's words on techniques: the ones somebody here knows
   function techHelp() {
     const known = [...new Set(B.units.flatMap(learntBy))].map(basicInfo);
@@ -3146,7 +3357,7 @@
   }
   function setLead(u, on) {
     u.lead = on;
-    if (api.setLead) api.setLead(u.ck, on);
+    if (api.setLead && !/^with:/.test(u.tag || '')) api.setLead(u.ck, on); // (an Arena fighter isn't anyone to remember)
   }
   // 📣 the captain's orders, under the move and the pick
   function orderRow() {
@@ -3207,6 +3418,7 @@
           '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
           '• Your companions: Trust lets the AI play them (with your orders); Lead gives you their move and pick after yours, off their own wheel. They cast without the glyphs: their level and the ring decide whether it lands, a ring lower, or fizzles. A fighter you lead just does it.\n\n' +
           techHelp() +
+          mavHelp() +
           '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
@@ -3250,6 +3462,7 @@
     } else if (id.startsWith('act:')) {
       const c = id.slice(4);
       if (c === 'line') commitHero(linePick());
+      else if (c.startsWith('gift:')) heroPick(giftPick(h.who, c.slice(5)));
       else if (c === 'over' || c === 'burrow') {
         // from where he stands; an Overwatch with nobody to aim at just waits for them to come
         P.dest = { x: h.tx, y: h.ty };
@@ -3307,10 +3520,13 @@
         out: u.out,
         rooted: rooted(u),
         level: fighterLevel(u.who),
-        techs: techsOf(u.who)
+        techs: techsOf(u.who),
+        mana: gs[u.who].mana,
+        hid: isHid(u.who)
       }))
     };
   FB._brace = BRACE;
+  FB._mavAI = MAV_AI;
   FB._techAI = TECH_AI; // how often the AI uses each technique (tools/qa/tech_trials.js)
   FB._speed = s => B && (B.speed = s);
   FB._skip = skipRound;

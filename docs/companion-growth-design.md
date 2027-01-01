@@ -19,7 +19,7 @@ so there's more to learn: **a companion starts knowing a couple of elements and 
   at most 98% (`leadRoll`); a miss tries the ring below (Partly woven), then fizzles. A trusted companion's casts
   don't roll.
 - **What a wizard knows:** the hero's `known` (`{glyphs, elems, cats, rings, skin}`, "What a made wizard knows" in
-  `js/game.js`) already gates elements, categories, rings, the hide, Cleanse and Seal on the wheel and for the AI.
+  `js/duel`) already gates elements, categories, rings, the hide, Cleanse and Seal on the wheel and for the AI.
   Wil / Nell use it too (`allyKnown` / `partnerKnown` in `js/explore_year.js`, mirroring yours). Signatures aren't
   gated by it yet: they'd need a `sigs` list.
 
@@ -66,7 +66,7 @@ ability**. Everything else is learnt. Their bans stay bans: a barred element is 
     and she never learns the outer ring, `maxRings` 2): 1 **Timberhide** (her own hide, `compSkin` in
     characters.json: soaks 10 on herself for 3 mana and its upkeep, and puts a bark of 10 on each of her two
     guards too, for selfish reasons: a blow at a guard comes out of its own bark first, `barkOf` / `barkTakes` in
-    `js/game.js`; a shared pool of 30 was tried and was stronger, and the user chose separate barks),
+    `js/duel`; a shared pool of 30 was tried and was stronger, and the user chose separate barks),
     2 **Siren's Song** (was Control, id `control`: any foe seat, wizard or fighter, not only minions; a seasoned
     fighter, Elite or Champion, takes a ring off its grip, and a wizard or an Echo may see through it by mage
     sight, rolled when it lands, as with her Veil), 3 **Enthral** (her answer to wizards who see through the
@@ -194,7 +194,7 @@ carried in the pack.
 ## Build order
 
 1. **Known magic for companions:** a `known` on Sylvara's and Durin's companion entries (with a `sigs` list, which
-   `js/game.js` learns to gate), starting kits, older saves kept as they are.
+   `js/duel` learns to gate), starting kits, older saves kept as they are.
 2. **XP and readiness:** XP from quests, deeds and fights; lessons and their costs; levels from lessons.
 3. **Learning away:** teachers, self-teaching, studying and collecting, the satchel's status.
 4. **Teaching each other.**
@@ -214,7 +214,7 @@ carried in the pack.
 (`Year.allyKnown`, the first two elements). What a companion knows is `magic` on its party entry (saved:
 `{elems, rings, sigs, skin, cleanse}`), made from the kit the first time it's needed (`compMagic`), so companions
 already in a save are trimmed too. `allyKnownFor` turns it into the seat's `known` (all three categories, every
-glyph, inner and middle rings) for both screens. In `js/game.js`: `known.sigs` makes `exploreWizardCfg` drop the
+glyph, inner and middle rings) for both screens. In `js/duel/modes/explore_battle.js`: `known.sigs` makes `exploreWizardCfg` drop the
 signatures not learnt (their sectors cast the plain spell; the AI follows), a companion has no sector for a hide
 or Cleanse it hasn't learnt (`loadoutItems`), and `known.cleanse === false` gates Cleanse (`cleanseUnlearnt`).
 Seal Ward comes free with any Protection element (decided). Mainland companions aren't trimmed yet.
@@ -295,7 +295,7 @@ ward. In a duel the AI casts it like any shareable ward.
 character registered by `ensureChars` in `js/explore_year.js` (`COMP_KITS.partner.sigs`; an older save's partner
 gets it from `compMagic`). Middle ring 2 mana (1 / 2 / 3 by ring): a punch for their atk (5, physical, `melee`: a
 Guard stops it and counters, a hide soaks it, a ward doesn't) and, as it lands, a strike of their element for
-5 / 8 / 12 (magic: a ward stops it, a Guard doesn't) (`executeSpellfist` in `js/game.js`). It's `spare`, so it
+5 / 8 / 12 (magic: a ward stops it, a Guard doesn't) (`executeSpellfist` in `js/duel/rules/resolve.js`). It's `spare`, so it
 takes a Damage sector they haven't learnt (`loadoutItems`) and their own element keeps its plain strike; on the
 battlescape it reaches only a foe next to them (`melee`, `reachOf` in `js/field_battle.js`). Against a plain
 Attack (5, free) it's +8 magic for 2 mana; against a Lesser strike (8 for 3 mana) it's +5 physical for a mana
@@ -316,7 +316,7 @@ id}…]`) and where the lesson's taken (`at`, a `HOMES` key, default Wrenford): 
 done, like any lesson. **Essyllt** at Elfhome's Healing House (`elf_healer` in `js/explore_elfhome.js`) teaches
 **Cleanse and Water magic** (the healers' waters), taken at Elfhome. **Airkead Innal, the runesmith of Anvilmoot**
 (`am_runesmith` in `FOLK`, `js/explore_folk.js`, standing by the smithy inside the ore line's loop; the Delve
-crew's runesmith stands in, `ph`, registered in `js/placeholders.js` with a prompt in `docs/art-prompts.md` 1k) teaches **the hide
+crew's runesmith stands in, `ph`, registered in `js/placeholders.js` with a prompt in `docs/art-prompts/anvilmoot.md`) teaches **the hide
 and Earth magic**, taken at Anvilmoot; any `FOLK` entry with `teaches` / `teachAt` offers them through `townTalk`.
 The teachers' fee is the same as Wrenford's (`TEACH_FEE`), and ★ marks a lesson on the pupil's path. Tested: the
 runesmith offered Sylvara Oakhide and Durin Stonehide, Essyllt Durin Cleanse and Water, and Durin came back from

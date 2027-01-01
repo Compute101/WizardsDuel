@@ -1104,6 +1104,33 @@
         'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
+      id: 'quietblade',
+      kind: 'person',
+      what: 'the Quietblade, a spelljack with knives (a fighter in the Arena)',
+      file: 'sprites/fighters/quietblade.png',
+      face: 'portraits/small/quietblade.jpg',
+      standIn: 'the townie (sprites/folk/townie.png)',
+      usedBy: 'fighters.json'
+    },
+    {
+      id: 'balladeer',
+      kind: 'person',
+      what: 'the Balladeer, a spelljack with a crossbow and a song (a fighter in the Arena)',
+      file: 'sprites/fighters/balladeer.png',
+      face: 'portraits/small/balladeer.jpg',
+      standIn: "Stillmark's crossbow (sprites/frontline/hm_crossbow.png)",
+      usedBy: 'fighters.json'
+    },
+    {
+      id: 'beacon',
+      kind: 'person',
+      what: 'the Beacon, a spelljack in mail with a little healing light (a fighter in the Arena)',
+      file: 'sprites/fighters/beacon.png',
+      face: 'portraits/small/beacon.jpg',
+      standIn: "Thessaly's guard Brask (sprites/gilden/gd_guard1.png)",
+      usedBy: 'fighters.json'
+    },
+    {
       id: 'kazt',
       kind: 'person',
       what: 'Kazt Zgiath, the dwarf wagon guard (companion fighter)',
@@ -1321,7 +1348,8 @@
       file: 'sprites/fighters/source/thornling.png',
       face: 'portraits/small/thornling.jpg',
       standIn: 'the goblin sprite recoloured and wound in thorns (sprites/briar/thornling.png)',
-      usedBy: 'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/game.js)'
+      usedBy:
+        'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/duel/art/minions.js)'
     },
     {
       id: 'briar_hulk',

@@ -379,7 +379,7 @@
                   }
                 },
                 // Stand By Me, their first lesson: a ward of their element on a friend, and they guard that
-                // friend the same round (guardianOf in js/game.js; on the battlescape, standing next to them)
+                // friend the same round (guardianOf in js/duel/rules/actions.js; on the battlescape, standing next to them)
                 {
                   id: 'standbyme',
                   name: 'Stand By Me',
@@ -398,7 +398,7 @@
                 },
                 // Clemency's Tide, learnt from their sister's Echo in The Slow Way (js/explore_clemency.js,
                 // docs/clemency-design.md), never as a lesson: Water whatever their own element, on the Dispel
-                // wheel, either way (executeTide in js/game.js)
+                // wheel, either way (executeTide in js/duel/rules/resolve.js)
                 {
                   id: 'clemency',
                   name: "Clemency's Tide",

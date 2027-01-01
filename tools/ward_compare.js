@@ -6,7 +6,7 @@
 // Presets are the WARD_PRESETS names in tools/balance.html (game, off, boost, boost1, boost2, …).
 // The first preset is the baseline the others are compared with. Two runs of the same rules differ by
 // up to about 3 points per character at 40 games per matchup, so read small deltas as noise.
-// Keep every character within ±8% of 50% (CLAUDE.md) before turning a rule on in js/game.js.
+// Keep every character within ±8% of 50% (CLAUDE.md) before turning a rule on in js/duel.
 const http = require('http'),
   fs = require('fs'),
   path = require('path');

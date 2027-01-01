@@ -15,7 +15,7 @@ banter, homes to wait at. Being fighters, they grow by fights won (`COMPANION_WI
 | **Iestyn Hebog** (`iestyn`) | A Talon, nephew of Captain Gwilherm Hebog, who keeps a record of disturbances. You were at nine of eleven. Never jokes | Longbow, leather | **Overwatch** |
 | **Your badger** (`my_badger`) | A cub you raised at Anvilmoot, with its own name, coat and favourite element | Teeth | **Favourite element** |
 
-## The abilities (`PERKS` in `js/game.js`; only on the battlescape)
+## The abilities (`PERKS` in `js/duel/fighters/perks.js`; only on the battlescape)
 
 The user's rule: they start weak and grow, a step a level (3 / 8 / 15 fights won), on top of the HP and Attack a level
 gives. The numbers per level are lists in `PERKS`, read by `perkAt`; the words (`grows`) show on the companion's page in
@@ -41,7 +41,7 @@ the satchel, a level reached and what's to come, and in a toast when one is reac
   not while Grappled or rooted, not two rounds running.
 - Magic and Grapples get past Ponn, and a Guard of your own keeps the blow. Left to herself she stays beside you.
 
-## Techniques (`TECHS` in `js/game.js`): anyone trained can learn them
+## Techniques (`TECHS` in `js/duel/fighters/techniques.js`): anyone trained can learn them
 
 The user's rules: these are standard, foes use them too, and only once they've levelled up (a recruit knows none, on either
 side). The player sees them called **Techniques**. How an ordinary fighter comes by them (the user's rule):
@@ -81,7 +81,7 @@ battle panel uses them too), so a new technique needs one.
 
 All need the battlescape except the physical ones, which are always on.
 
-### Physical techniques (`BASICS` in `js/game.js`)
+### Physical techniques (`BASICS` in `js/duel/fighters/techniques.js`)
 
 One at random from the ones that suit them, so it doesn't matter that they aren't equal (the user). Foes roll as a fight
 starts (`basicsFor`); a companion, hireling or conscript keeps theirs for good (`basics` on their entry), on their page in
@@ -229,8 +229,8 @@ Little explorers meet none of them.
   earlier run); Kazt 4 of 4, Ponn 5 of 5, Iestyn 5 of 5 and 4 of 4 (4 of 5 without Overwatch), the badger 3 of 5. Against
   the same four at Elite, techniques and all, with a Champion: alone 0 of 7; Kazt 8 of 9, Ponn 3 of 5, Iestyn 4 of 5, the
   badger 3 of 5.
-- Art is still stand-ins (`js/placeholders.js`, `docs/art-prompts.md` 1i3): Kazt is the Delve's warrior, Ponn a forest
-  orc, Iestyn a Talon. The badger needs none.
+- The art is the user's (January 2027): `sprites/fighters/<key>.png`, cut by `python3 tools/cut_fighters.py <key>`. The badger
+  needs none.
 
 ## Later
 

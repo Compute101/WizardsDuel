@@ -44,7 +44,7 @@ New fighters in `fighters.json` (`pit: true`, `explore: true`, stand-in sprites 
 Reach) and `xg_champion` (the Red Tusk, HP 64, atk 8, Brute, drawn 1.2 tall). Numbers are first guesses: a
 wizard alone beat the Xangar trio 6 of 6, two wizards beat the Red Tusk 6 of 6, so they want raising.
 
-**Art:** prompts in `docs/art-prompts.md` 1m, registered in `js/placeholders.js` (`xg_*`, `arena_pit`,
+**Art:** prompts in `docs/art-prompts-archive.md` (the women repainted: `docs/art-prompts/arena.md`), registered in `js/placeholders.js` (`xg_*`, `arena_pit`,
 `sheet_arena`): the champion, the Pit-Mother, the healer, the bookmaker, the brawler, the berserker, the
 pit-warrior, a blood-caller (a war-shaman wizard of the old ways, still to write as a wizard), the backdrop
 `backgrounds/arena.jpg` and tileset sheet 51. When figures arrive, a cutter puts them in `sprites/arena/` and

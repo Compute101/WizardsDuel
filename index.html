@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.93">
+<link rel="stylesheet" href="css/style.css?v=1.94">
 <link rel="stylesheet" href="css/winks.css?v=6">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=11">
@@ -371,7 +371,7 @@
     </div>
   </div>
 
-  <!-- SPELL BOOK: where each ability sits on its wheel (renderSpellbook in js/game.js) -->
+  <!-- SPELL BOOK: where each ability sits on its wheel (renderSpellbook in js/duel/ui/spellbook.js) -->
   <div id="spellbook-overlay">
     <div class="sb-box">
       <div class="sb-head">
@@ -510,14 +510,105 @@ Dialogue.load([
 ]);
 </script>
 <script src="js/money.js?v=1"></script>
-<script src="js/profiles.js?v=15"></script>
-<script src="js/staff_glow.js?v=3"></script>
-<script src="js/cast_sounds.js?v=2"></script>
-<script src="js/wheel_art.js?v=8"></script>
-<script src="js/game.js?v=5.36"></script>
-<script src="js/arena.js?v=16"></script>
+<script src="js/profiles.js?v=16"></script>
+<script src="js/staff_glow.js?v=4"></script>
+<script src="js/cast_sounds.js?v=3"></script>
+<script src="js/wheel_art.js?v=11"></script>
+<!-- The duel (js/duel, was js/game.js): plain scripts sharing their top-level names, in this order. Anything a file
+     uses while it loads must be in a file above it (node tools/qa/smoke.js fails if it isn't). First the state everything reads -->
+<script src="js/duel/core/state.js?v=1"></script>
+<script src="js/duel/core/options.js?v=1"></script>
+<script src="js/duel/core/seats.js?v=1"></script>
+<script src="js/duel/core/screens.js?v=1"></script>
+<script src="js/duel/core/battle_music.js?v=1"></script>
+<!-- What a battle looks like -->
+<script src="js/duel/art/canvas.js?v=1"></script>
+<script src="js/duel/art/backdrops.js?v=1"></script>
+<script src="js/duel/art/placement.js?v=1"></script>
+<script src="js/duel/art/sprites.js?v=1"></script>
+<script src="js/duel/art/particles.js?v=1"></script>
+<script src="js/duel/art/wards.js?v=1"></script>
+<script src="js/duel/art/minions.js?v=1"></script>
+<script src="js/duel/art/auras.js?v=1"></script>
+<script src="js/duel/art/wizard.js?v=1"></script>
+<!-- Spell effects -->
+<script src="js/duel/vfx/basics.js?v=1"></script>
+<script src="js/duel/vfx/projectiles.js?v=1"></script>
+<script src="js/duel/vfx/fire.js?v=1"></script>
+<script src="js/duel/vfx/earth.js?v=1"></script>
+<script src="js/duel/vfx/ice.js?v=1"></script>
+<script src="js/duel/vfx/air_water.js?v=1"></script>
+<script src="js/duel/vfx/lightning.js?v=1"></script>
+<script src="js/duel/vfx/dark.js?v=1"></script>
+<script src="js/duel/vfx/reactions.js?v=1"></script>
+<script src="js/duel/vfx/spell_vfx.js?v=1"></script>
+<script src="js/duel/art/battle_loop.js?v=1"></script>
+<!-- The casting minigames -->
+<script src="js/duel/minigames/shared.js?v=1"></script>
+<script src="js/duel/minigames/glyph_sounds.js?v=1"></script>
+<script src="js/duel/minigames/ending.js?v=1"></script>
+<script src="js/duel/minigames/tile_match.js?v=1"></script>
+<script src="js/duel/minigames/fire.js?v=1"></script>
+<script src="js/duel/minigames/air_water.js?v=1"></script>
+<script src="js/duel/minigames/earth.js?v=1"></script>
+<script src="js/duel/minigames/lightning.js?v=1"></script>
+<script src="js/duel/minigames/dark.js?v=1"></script>
+<script src="js/duel/minigames/ice.js?v=1"></script>
+<script src="js/duel/minigames/arcane.js?v=1"></script>
+<script src="js/duel/minigames/dispel.js?v=1"></script>
+<!-- The rules -->
+<script src="js/duel/rules/elements.js?v=1"></script>
+<script src="js/duel/rules/known.js?v=1"></script>
+<script src="js/duel/rules/actions.js?v=1"></script>
+<script src="js/duel/rules/effects.js?v=1"></script>
+<script src="js/duel/rules/signatures.js?v=1"></script>
+<script src="js/duel/rules/loadout.js?v=1"></script>
+<script src="js/duel/rules/unseen.js?v=1"></script>
+<script src="js/duel/rules/targeting.js?v=1"></script>
+<script src="js/duel/rules/minions.js?v=1"></script>
+<script src="js/duel/rules/skins.js?v=1"></script>
+<script src="js/duel/rules/wards.js?v=1"></script>
+<script src="js/duel/rules/damage.js?v=1"></script>
+<script src="js/duel/rules/strikes.js?v=1"></script>
+<script src="js/duel/rules/upkeep.js?v=1"></script>
+<script src="js/duel/rules/resolve.js?v=1"></script>
+<script src="js/duel/rules/round_flow.js?v=1"></script>
+<!-- Those who fight without magic, and Spelljacks -->
+<script src="js/duel/fighters/armour.js?v=1"></script>
+<script src="js/duel/fighters/gear.js?v=1"></script>
+<script src="js/duel/fighters/creatures.js?v=1"></script>
+<script src="js/duel/fighters/fighters.js?v=1"></script>
+<script src="js/duel/fighters/techniques.js?v=1"></script>
+<script src="js/duel/fighters/spelljacks.js?v=1"></script>
+<script src="js/duel/fighters/perks.js?v=1"></script>
+<!-- The AI -->
+<script src="js/duel/ai/style.js?v=1"></script>
+<script src="js/duel/ai/signatures.js?v=1"></script>
+<script src="js/duel/ai/tactics.js?v=1"></script>
+<script src="js/duel/ai/wizard.js?v=1"></script>
+<script src="js/duel/ai/fighters.js?v=1"></script>
+<!-- The battle screen and the menus round it -->
+<script src="js/duel/ui/hud.js?v=1"></script>
+<script src="js/duel/ui/wheel.js?v=1"></script>
+<script src="js/duel/ui/casting.js?v=1"></script>
+<script src="js/duel/ui/target_picker.js?v=1"></script>
+<script src="js/duel/ui/reveal.js?v=1"></script>
+<script src="js/duel/ui/results.js?v=1"></script>
+<script src="js/duel/ui/character_select.js?v=1"></script>
+<script src="js/duel/ui/spellbook.js?v=1"></script>
+<script src="js/duel/ui/tutorial.js?v=1"></script>
+<!-- Ways to play -->
+<script src="js/duel/modes/arcade.js?v=1"></script>
+<script src="js/duel/modes/two_player.js?v=1"></script>
+<script src="js/duel/modes/multi.js?v=1"></script>
+<script src="js/duel/modes/survival.js?v=1"></script>
+<script src="js/duel/modes/explore_battle.js?v=1"></script>
+<script src="js/duel/modes/simulator.js?v=1"></script>
+<!-- Wiring it up -->
+<script src="js/duel/main.js?v=1"></script>
+<script src="js/arena.js?v=19"></script>
 <!-- Tabletop screen: the tiddlywink rules and tutorial (read only; the game itself never uses them) -->
-<script src="js/tabletop.js?v=13"></script>
+<script src="js/tabletop.js?v=14"></script>
 <script src="js/tabletop_ui.js?v=4"></script>
 <script src="js/winks_table.js?v=12"></script>
 <script src="js/forest_engine.js?v=8"></script>
@@ -535,7 +626,7 @@ Dialogue.load([
 <script src="js/portraits.js?v=6"></script>
 <script src="js/house_art.js?v=3"></script>
 <script src="js/explore_pieces.js?v=34"></script>
-<script src="tools/mapgen/builder.js?v=4"></script>
+<script src="tools/mapgen/builder.js?v=5"></script>
 <script src="js/briar.js?v=2"></script>
 <script src="js/wood_map.js?v=3"></script>
 <script src="js/delve_map.js?v=6"></script>
@@ -551,13 +642,13 @@ Dialogue.then([
   'js/explore_wood.js?v=3',
   'js/explore_briar.js?v=2',
   'js/explore_sylvara.js?v=2',
-  'js/explore_durin.js?v=2',
-  'js/placeholders.js?v=50',
-  'js/explore_gilden.js?v=32',
+  'js/explore_durin.js?v=3',
+  'js/placeholders.js?v=55',
+  'js/explore_gilden.js?v=33',
   'js/explore_thessaly.js?v=2',
-  'js/explore_road.js?v=15',
+  'js/explore_road.js?v=16',
   'js/badger_engine.js?v=7',
-  'js/explore_badgers.js?v=11',
+  'js/explore_badgers.js?v=12',
   'js/lead_soldiers.js?v=1',
   'js/home_art.js?v=5',
   'js/town_houses.js?v=2',
@@ -566,7 +657,7 @@ Dialogue.then([
   'js/gilden_houses.js?v=2',
   'js/wrenford_houses.js?v=2',
   'js/hollowmere_houses.js?v=2',
-  'js/explore_fighters.js?v=1',
+  'js/explore_fighters.js?v=2',
   'js/explore_pit.js?v=5',
   'js/explore_travellers.js?v=1',
   'js/explore_cutscene.js?v=1',
@@ -574,25 +665,25 @@ Dialogue.then([
   'js/explore_clemency.js?v=2',
   'js/explore_colleges.js?v=11',
   'js/explore_folk.js?v=62',
-  'js/explore_year.js?v=31',
+  'js/explore_year.js?v=32',
   'js/explore_lab.js?v=7',
   'js/explore_party.js?v=17',
   'js/companion_talk.js?v=12',
   'js/explore_lecture.js?v=17',
   'js/explore_pub.js?v=7',
-  'js/explore_bands.js?v=7',
+  'js/explore_bands.js?v=8',
   'js/load_bar.js?v=3',
   'js/explore_hero.js?v=36',
   'js/explore_intro.js?v=6',
   'js/world_ink.js?v=5',
-  'js/field_battle.js?v=49',
+  'js/field_battle.js?v=53',
   'js/names.js?v=1',
-  'js/tech_path.js?v=1',
-  'js/front_lines.js?v=27',
+  'js/tech_path.js?v=2',
+  'js/front_lines.js?v=28',
   'js/cards.js?v=2',
   'js/explore_hire.js?v=1',
   'js/explore_kids.js?v=5',
-  'js/explore.js?v=184'
+  'js/explore.js?v=185'
 ]);
 </script>
 </body>

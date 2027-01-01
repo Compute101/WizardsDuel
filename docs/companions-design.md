@@ -198,7 +198,7 @@ they ever appear in the duel roster (suggested: they don't).
 
 Potions heal companions too. Built as the inventory screen (`docs/potions-design.md`, "The inventory screen"):
 each companion has a belt of 4 draughts and the party shares one backpack (no encumbrance). In a fight a
-companion drinks from their own belt when hurt (`beltDrinkPick` in `js/game.js`), and outside one you can have
+companion drinks from their own belt when hurt (`beltDrinkPick` in `js/duel/fighters/gear.js`), and outside one you can have
 them drink from the satchel. Sent home or let go, their belt goes back into the backpack; a companion struck
 down keeps theirs.
 
@@ -333,7 +333,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
   tile you took, `B.planTaken`), their own wheel (`gs.turnPlayer` is their seat) and their target tapped on the map.
   The panel's header shows whose turn it is (`.fb-lead-now`). If you've fallen, you still plan your led companions.
   `commitAll(led)` then lets the AI plan everyone else.
-- **No minigame for them** (`ledCast` in `js/game.js`, before `kidCast` in `castElemental`, `castSignature` and
+- **No minigame for them** (`ledCast` in `js/duel/modes/explore_battle.js`, before `kidCast` in `castElemental`, `castSignature` and
   `castSkin`; answered by the `ledCast` field hook): `leadRoll` lands the ring with `LEAD.land` (inner 72%, middle
   58%, outer 42%) plus `LEAD.perLevel` (5%) a level, up to 97%; a miss rolls the ring below (Partly woven), then
   Fizzled. Quick cast always lands.
@@ -446,7 +446,7 @@ became the fourth.
 - **Siren's Song** (id `control`, was Control; works on any foe seat, wizard or fighter; `compSpells` in characters.json: an Explore companion's ability, never on the duel roster;
   `exploreWizardCfg` adds it for a `comp` seat that knows it). Arcane, Dispel, a curse, 3 mana at the middle
   ring, no upkeep (it lasts one turn). For the round after it lands, the foe's pick is hers (`controlledPick`
-  in `js/game.js`, ahead of every AI in `elemAIChoose`): inner ring, it stands idle; middle, it swings its Attack
+  in `js/duel/ai/wizard.js`, ahead of every AI in `elemAIChoose`): inner ring, it stands idle; middle, it swings its Attack
   at the weakest of its own side; outer, a wizard turns a Damage spell of its own (its own mana) on them, else it
   swings. With nobody of its own side left it stands idle. On the field the controlled foe goes for its own side
   (`teamChoose` keeps her pick, `planAI` and the engaged-blow swap aim at its side). A gold puppeteer's cross-bar

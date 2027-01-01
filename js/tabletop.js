@@ -5,7 +5,7 @@
 // tools/balance.html runs in Tabletop mode. The human-readable rules are docs/tabletop-rules.md —
 // keep the two in step. Character numbers live in tabletop.json.
 //
-// It is self-contained: the standard game (js/game.js) never loads it and none of its rules change.
+// It is self-contained: the standard game (js/duel) never loads it and none of its rules change.
 // Works in the browser (window.TT) and in Node (module.exports) for quick balance runs:
 //   node -e "const TT=require('./js/tabletop.js'); TT.load(require('./characters.json'),require('./tabletop.json'),require('./fighters.json')); console.log(TT.balance(40))"
 // Survival (a wizard against a ladder of waves): TT.survivalBalance(runs) after TT.useRules(name).

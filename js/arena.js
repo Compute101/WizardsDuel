@@ -6,7 +6,7 @@
 // Every result goes into a ledger (localStorage wd-arena-ledger) per matchup.
 // A live bout takes up to eight (the battle screen's fallback only four); to fight or watch, side A's first seat
 // must be a wizard (it's your seat). Simulations take four at most, side B three (the duel engine's seats).
-// Uses js/game.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
+// Uses js/duel/modes/explore_battle.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
 // simMatchN, CHAR_DEFS, FIGHTER_DEFS, SURVIVAL_LEVELS. Styles: #arena-overlay in css/style.css.
 // ═══════════════════════════════════════════════════════════════════════
 const Arena = (() => {
@@ -138,7 +138,10 @@ const Arena = (() => {
             intro: 'The gong sounds. Move, then pick: the picks play out together.',
             wizKey: sides.A[0].key,
             foes: sides.B.map(toFoe),
-            allies: sides.A.slice(1).map(toFoe),
+            // fighters on your side can be led (a spelljack is, to start with: they're no use without a plan)
+            allies: sides.A.slice(1).map(e =>
+              isWiz(e.key) ? toFoe(e) : { ...toFoe(e), comp: true, lead: !watch && !!FIGHTER_DEFS[e.key].mav }
+            ),
             spar: true,
             auto: !!watch,
             guest: !ctx,

@@ -564,7 +564,7 @@
   // Tuskholds aren't beaten, but the Dominion has its victory and a slice of the March) and it gets carried
   // away: it breaks its truce with Stillmark and marches west. Stillmark outlaws magic and shuts every wizard
   // it finds in warded gaols, where they're made to craft the weapons it fights magic with: silence staffs,
-  // enchanted bolts, warded plate and potions (fighters.json hm_*, their `gear`; HALLOW_GEAR in js/game.js). Five
+  // enchanted bolts, warded plate and potions (fighters.json hm_*, their `gear`; HALLOW_GEAR in js/duel/fighters/gear.js). Five
   // skirmishes through the Hale Marches (tools/mapgen/hallow_march.js) to the Stillwater Gaol
   // (tools/mapgen/hallow_gaol.js), and at the end, the prisoners: what you do with them is the ending. ──
   const MISSIONS2 = [
@@ -989,7 +989,7 @@
     };
   }
   const levelOf = c => Math.min(3, Math.floor(c.xp / 2)); // Recruit → Veteran → Elite → Champion, a level every two skirmishes
-  // their physical techniques (BASICS in js/game.js), theirs for good
+  // their physical techniques (BASICS in js/duel/fighters/techniques.js), theirs for good
   const basicsOf = c => c.basics || (c.basics = basicsFor(c.key, true));
   const maxOf = c => trainedCfg(c.key, levelOf(c), basicsOf(c)).hp;
   const hpOf = c => (c.hp == null ? maxOf(c) : c.hp);

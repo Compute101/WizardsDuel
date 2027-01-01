@@ -293,7 +293,7 @@ stories (`docs/mainland-design.md`); Vesper's night market, with moths to feed, 
 **How it fits Galewood and Briar:** that quest's Warden, Ysbail, wouldn't leave a wood that was dying, and held it till it turned her. Sylvara let her stay
 as well. Play it first, and what she says at the drawer has another line: *"That's twice."*
 
-**Art** (`docs/art-prompts.md`, 1t and 2): sheets 77 (the wood and its towers), 78 (Umbral Hollow's hanging houses), 79 (its landmarks and street
+**Art** (`docs/art-prompts/velumbra.md`): sheets 77 (the wood and its towers), 78 (Umbral Hollow's hanging houses), 79 (its landmarks and street
 things), 80 (below: the land, Glasswater, Overmorrow), 81 (the Duskmoor and Vesper borders), two backdrops, eleven people and six monsters. Nyxara, Mirel
 and Sylvara's art is in the game.
 

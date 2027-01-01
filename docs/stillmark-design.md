@@ -193,7 +193,7 @@ missing bar is filled.
 3. Wickmoor, Coldwater and Bramwell; then Lakemere and Elmbridge.
 4. Hale, the Quiet Room, Joan.
 
-**Art** (`docs/art-prompts.md`, 1p and 2): sheets 57–59 (houses, landmarks, streets and country), sheet 60 (the fen
+**Art** (`docs/art-prompts/stillmark.md`): sheets 57–59 (houses, landmarks, streets and country), sheet 60 (the fen
 border, shared with Fenwick), sheet 61 (under the Greatspine, shared by Lakemere and Marchfield), one backdrop, eight
 people. Elmbridge's border pieces are on the Westmarch's sheet 114. Hale needs one more sheet of its own.
 

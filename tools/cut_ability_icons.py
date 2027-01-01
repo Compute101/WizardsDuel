@@ -7,7 +7,7 @@ abilities are green), left to right in the order of their spells in characters.j
 (docs/art-prompts.md, "Ability icons", has a prompt per wizard). This keys out the green (and pulls its
 spill back off the edges), splits the row at its empty columns, crops each emblem, centres it on a
 transparent square and writes sprites/icons/abilities/<spell id>.png (ICON px), then index.json: the
-ids that have an icon. The wheels (WheelArt in js/wheel_art.js, slotLook / the spell book in js/game.js)
+ids that have an icon. The wheels (WheelArt in js/wheel_art.js, slotLook / the spell book in js/duel/ui/wheel.js)
 show an icon as soon as its id is in index.json; until then the element's line icon with a gold star.
 
     python3 tools/cut_ability_icons.py [wizard ...] [--preview out.png] [--src DIR] [--out DIR]

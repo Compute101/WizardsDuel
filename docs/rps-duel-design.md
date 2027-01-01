@@ -15,7 +15,7 @@ Agreed design for moving duels to a rock-paper-scissors core:
 4. **Round-end ticks** on the shared screen (DoTs, regen, summons, passive mana), then the next pick phase.
 
 Code: `PLAYERS`, `gs.pending`, `beginPickPhase` → `promptNextPicker` → `commitPick` →
-`showReveal` → `resolveSimRound` → `endSimRound` → `runRoundTicks` → `tickRound` in `js/game.js`.
+`showReveal` → `resolveSimRound` → `endSimRound` → `runRoundTicks` → `tickRound` in `js/duel/rules/round_flow.js`.
 Win checks inside a simultaneous window go through `deferWinCheck` / `settleWin`, so a double KO is a draw.
 
 ## Core rules (Phase 3 — implemented)
@@ -23,10 +23,10 @@ Win checks inside a simultaneous window go through `deferWinCheck` / `settleWin`
 These are now the only rules: the old Classic rules (per-character spell bars, Channel, free basic
 attacks, the shared Inferno/Lightning/Frost Nova/Arcane Surge/Mana Burn spells) were removed, along
 with the Classic-only matchup analyzer. Their visual effects were kept: each signature spell plays
-its original look (`SPELL_VFX` in the VFX LIBRARY section of `js/game.js`), plain element strikes use
+its original look (`SPELL_VFX` in `js/duel/vfx/spell_vfx.js`), plain element strikes use
 the old Inferno / Lightning Bolt / Frost Nova / Arcane Surge / Mana Burn impacts, and the original
 Classic spell code is archived, unloaded, in `js/legacy/classic_spells.js`. All the numbers below are
-constants at the top of the `ELEMENTAL DUEL` section of `js/game.js`.
+constants at the top of `js/duel/rules/elements.js`.
 
 What was built, including choices made while building:
 - **Picking:** three buttons (⚔️ Damage, 🛡 Protection, ✦ Dispel), then the strength wheel: 6 element
@@ -38,7 +38,7 @@ What was built, including choices made while building:
 - **Mana:** everyone starts with 6 and gains +4 at the end of every round. The cheapest spell costs 1,
   so you can always cast something.
 - **Meditate** (🧘 on the action bar) replaces the old Channel: skip your spell and gain +3 mana on top
-  of income (`MEDITATE` in `js/game.js`). It's a bet that the foe won't strike: you cast nothing, so
+  of income (`MEDITATE` in `js/duel/rules/actions.js`). It's a bet that the foe won't strike: you cast nothing, so
   nothing stops their spell. It resolves after every Damage, so this round's mana burns can't touch the
   gain. Not two rounds in a row, and not with a free spell pending. As Channel did in Classic, the
   income-drain curses (Time Drain, Corruption, Maggot Cloud) cut the gain by the same amount, and
@@ -238,7 +238,7 @@ so each spell's numbers can be tuned there.
 ## Balance pass (done)
 
 **Tool:** `tools/balance.html` (serve the repo over http and open it). It loads the real game in a hidden
-iframe and plays AI-vs-AI duels for every pair of characters on both sides (`simMatch` in `js/game.js`
+iframe and plays AI-vs-AI duels for every pair of characters on both sides (`simMatch` in `js/duel/modes/simulator.js`
 resolves a duel instantly). It shows each character's overall win rate with outliers flagged, a matchup
 grid, and what the AI picks for each character. About 19,000 duels take around 20 seconds.
 
@@ -451,7 +451,7 @@ current level. Simulated: no more 60-round timeouts (1v1 was 5 in 800, 4 seats 1
 knock-outs) rise a little to 5–7% with 3–4 wizards. It cut short Mary's long healing games (46% → 41%),
 so Heal went back up 19 → 21: Normal AI **44.4–55.8%**, one matchup under 25% (Thessaly vs Mirel, 24).
 
-**Done — Phase Shift** (🌀 Phase, the fourth button in 3–4 seat games; `PHASE` in `js/game.js`):
+**Done — Phase Shift** (🌀 Phase, the fourth button in 3–4 seat games; `PHASE` in `js/duel/rules/unseen.js`):
 - A bet that you're about to be targeted, for 4 mana, no ritual, no cooldown, any round. Everything
   aimed at you that round misses and you gain the mana each caster spent on it (a Greater strike pays
   your share). Catch **two or more** spells and your next pick is **free, at any ring**.
@@ -551,7 +551,7 @@ side rarely strikes while Vanished. Vanish cost 3→2 to make up for it: Ponder 
 
 ### Layered wards
 The goal: wizards can build defences up in layers, like a real wizards' duel, while Dispel stays a
-counter and games don't stall. Built in steps, each behind a switch in `WARD_RULES` (`js/game.js`) and
+counter and games don't stall. Built in steps, each behind a switch in `WARD_RULES` (`js/duel/rules/elements.js`) and
 balanced on its own before the next:
 
 1. **Recast to boost (built, on).** Recasting a ward of the element already up tops it up instead of
@@ -722,7 +722,7 @@ spread evenly): readStrike 51.3, sealOnly 52.5, fortress 54.2; to 3: 49.5 / 51.8
 layers (fewer elements to layer in). Bans stay a balancing lever, not a ward lever.
 
 Fortress is an AI personality, `aiWard:"fortress"` in `characters.json` (`aiFortress` / `AI_FORTRESS` in
-`js/game.js`, checked before the usual weights): seal an unsealed 15+ HP ward (70%), and over a sealed
+`js/duel`, checked before the usual weights): seal an unsealed 15+ HP ward (70%), and over a sealed
 ward raise a middle- or outer-ring ward of a new element (70%), preferring an element the foe can't cast.
 Confirmed with `KEEN=… node tools/layer_strats.js stock,fortress 30` (Bulwark 0.5): Skadi +10.3,
 Fizzwick +10.2, Sylvara +9.6, Malachar +9.1, Nyxara +9.0, Eldrin +7.6, Mordant +7.3, Gretch +6.7,

@@ -1549,8 +1549,8 @@
     "explore": true,
     "comp": true,
     "axe": true,
-    "sprite": "sprites/mine/mine_warrior.png",
-    "face": "portraits/small/mine_warrior.jpg",
+    "sprite": "sprites/fighters/kazt.png",
+    "face": "portraits/small/kazt.jpg",
     "spriteHeight": 0.72,
     "col": "#c08a40",
     "hp": 40,
@@ -1586,8 +1586,8 @@
     "explore": true,
     "comp": true,
     "axe": true,
-    "sprite": "sprites/forest/orc.png",
-    "face": "portraits/small/orc.jpg",
+    "sprite": "sprites/fighters/ponn.png",
+    "face": "portraits/small/ponn.jpg",
     "spriteHeight": 1.08,
     "col": "#8aa64e",
     "hp": 46,
@@ -1622,8 +1622,8 @@
     "mageSight": 0.25,
     "explore": true,
     "comp": true,
-    "sprite": "sprites/forest/elf_talon.png",
-    "face": "portraits/small/elf_talon.jpg",
+    "sprite": "sprites/fighters/iestyn.png",
+    "face": "portraits/small/iestyn.jpg",
     "spriteHeight": 1.0,
     "col": "#4f9e6a",
     "hp": 26,
@@ -1845,5 +1845,132 @@
     ],
     "desc": "Slow, and as big as a hayrick. Root and Thorn: its blows can hold you where you stand. Fire takes to it, and it fears an orc's axe and no other blade.",
     "arena": "forest"
+  },
+  "quietblade": {
+    "name": "QUIETBLADE",
+    "title": "A spelljack: knives, and a little shadow",
+    "fighter": true,
+    "pool": false,
+    "mav": [
+      "ambush",
+      "shadow",
+      "shadow",
+      "ambush",
+      "ambush",
+      "shadow"
+    ],
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/fighters/quietblade.png",
+    "face": "portraits/small/quietblade.jpg",
+    "col": "#7a68b0",
+    "hp": 26,
+    "phys": {
+      "atk": 4,
+      "edge": "blade"
+    },
+    "weapon": {
+      "name": "Pair of knives",
+      "icon": "axe"
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Don't get up.",
+      "You didn't see me. That's the idea.",
+      "Mind your back. Somebody should."
+    ],
+    "desc": "Quick, light and hard to find. Hides for a round, then strikes from nowhere, twice as hard. Guard when you can't see them."
+  },
+  "balladeer": {
+    "name": "BALLADEER",
+    "title": "A spelljack: a crossbow and a song",
+    "fighter": true,
+    "trait": "ranged",
+    "pool": false,
+    "mav": [
+      "hunting",
+      "song",
+      "song",
+      "hunting",
+      "song",
+      "hunting"
+    ],
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/fighters/balladeer.png",
+    "face": "portraits/small/balladeer.jpg",
+    "col": "#c89a4a",
+    "hp": 18,
+    "phys": {
+      "atk": 3,
+      "pierce": 3,
+      "edge": "arrow"
+    },
+    "weapon": {
+      "name": "Light crossbow",
+      "icon": "crossbow"
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "This one's in D.",
+      "Hold that pose. It scans.",
+      "Everyone! The chorus!"
+    ],
+    "desc": "Sings while friends fight, and shoots between verses. At Range: a bolt slips past a Guard, and a Grapple at the singer fails."
+  },
+  "beacon": {
+    "name": "BEACON",
+    "title": "A spelljack: sword, mail and a little light",
+    "fighter": true,
+    "pool": false,
+    "mav": [
+      "oath",
+      "light",
+      "oath",
+      "light",
+      "light",
+      "oath"
+    ],
+    "oathArmour": [
+      "mail",
+      "mail",
+      "brigandine"
+    ],
+    "oathLook": {
+      "brigandine": "sprites/fighters/beacon_brigandine.png"
+    },
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/fighters/beacon.png",
+    "face": "portraits/small/beacon.jpg",
+    "col": "#e8c860",
+    "hp": 28,
+    "phys": {
+      "atk": 4,
+      "edge": "blade"
+    },
+    "weapon": {
+      "name": "Plain sword",
+      "icon": "sword"
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Stay behind me.",
+      "Nobody's left here. Nobody.",
+      "Up you get. There."
+    ],
+    "desc": "Stands by whoever is hurt, and mends them with a touch. Casts in armour, as no other spelljack can."
   }
 }

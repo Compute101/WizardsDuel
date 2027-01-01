@@ -9,10 +9,11 @@ joined to the border, plus any hole wide enough to be daylight (between bow and
 string, between the legs). Cropped with the feet on the bottom edge and scaled to
 768 px tall, like the character stills, and writes the HUD faces (`FACES`).
 
-    python3 tools/cut_fighters.py
+    python3 tools/cut_fighters.py [key ...]    # all, or those named (kazt, beacon, ...)
 """
 
 import os
+import sys
 from collections import deque
 from PIL import Image, ImageFilter, ImageDraw, ImageChops
 
@@ -41,13 +42,27 @@ CUTS = {  # source -> output still
     'mine_ember.png': 'mine/mine_ember.png',
     'mine_heart.png': 'mine/mine_heart.png',
     'mine_warrior.png': 'mine/mine_warrior.png',
-    # Albra's companion fighters (docs/art-prompts.md 1i3), once their pictures come; set their FACES then
+    # Albra's companion fighters (docs/companion-fighters-design.md)
     'kazt.png': 'fighters/kazt.png',
     'ponn.png': 'fighters/ponn.png',
     'iestyn.png': 'fighters/iestyn.png',
+    # the Spelljacks (docs/spelljacks-design.md); the Beacon's last step of Oath puts him in brigandine
+    'quietblade.png': 'fighters/quietblade.png',
+    'balladeer.png': 'fighters/balladeer.png',
+    'beacon.png': 'fighters/beacon.png',
+    'beacon_brigandine.png': 'fighters/beacon_brigandine.png',
 }
 DARK = 22  # max channel at or below this is black (background or outline)
 DARK_FOR = {'knight.png': 4}  # the knight's cloak shadow is near-black (10-15) on a pure black background
+# these came on a true black background, so their own deep shadow (under a cloak, between the legs) can be kept
+DARK_FOR.update(
+    {k + '.png': 2 for k in ('kazt', 'ponn', 'iestyn', 'quietblade', 'beacon', 'beacon_brigandine')}
+)
+DARK_FOR['balladeer.png'] = 12  # a little higher, to see through his crossbow
+# a light painted on the black: its darkness becomes transparency, so it glows on any background
+# (x0, y0, x1, y1 in the source picture; the hand below it is brighter than GLOW_SOLID, and stays solid)
+GLOW = {'beacon.png': (820, 150, 965, 290), 'beacon_brigandine.png': (820, 150, 965, 290)}
+GLOW_SOLID = 150
 SPECK = 600  # coloured bits smaller than this are the halo, not the figure
 # no halo on these: their small bits are falling grit, crystal flecks and molten drips, part of the look
 SPECK_FOR = {
@@ -86,7 +101,15 @@ FACES = {  # HUD face (portraits/small/<key>.jpg): x, y, size in the 768-tall st
     'mine_ember': (455, 111, 126),
     'mine_heart': (453, 31, 138),
     'mine_warrior': (272, 30, 165),
+    # the companion fighters and the Spelljacks (sprites/fighters/<key>.png)
+    'kazt': (215, 0, 180),
+    'ponn': (150, 5, 145),
+    'iestyn': (130, 0, 130),
+    'quietblade': (130, 0, 155),
+    'balladeer': (150, 0, 160),
+    'beacon': (118, 0, 135),
 }
+NO_FACE = {'beacon_brigandine'}  # the same face as the Beacon's
 PAD = 6
 
 
@@ -108,6 +131,17 @@ def drop_specks(m, w, h, speck=SPECK):
             if len(comp) < speck:
                 for p in comp:
                     mp[p] = 0
+
+
+def unglow(im, box):
+    px = im.load()
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            r, g, b, a = px[x, y]
+            m = max(r, g, b)
+            if a and m < GLOW_SOLID:
+                k = m / GLOW_SOLID
+                px[x, y] = (round(r / k), round(g / k), round(b / k), round(a * k)) if m else (0, 0, 0, 0)
 
 
 def cut(src, dst):
@@ -137,6 +171,8 @@ def cut(src, dst):
             ImageDraw.floodfill(bg, s, 128)
     alpha = bg.point(lambda v: 0 if v == 128 else 255)
     im.putalpha(ImageChops.multiply(alpha, a))
+    if src in GLOW:
+        unglow(im, GLOW[src])
     l, t, rr, bb = alpha.getbbox()
     im = im.crop((max(0, l - PAD), max(0, t - PAD), min(w, rr + PAD), bb))  # feet on the bottom edge
     s = HEIGHT / im.height
@@ -146,7 +182,7 @@ def cut(src, dst):
     key = os.path.splitext(os.path.basename(dst))[0]
     # a face crop set by hand in FACES, else a first guess (the top middle) to tune by hand
     x, y, n = FACES.get(key) or (max(0, im.width // 2 - 80), 30, 160)
-    if True:
+    if key not in NO_FACE:
         face = Image.new('RGBA', (n, n), (24, 20, 30, 255))
         face.alpha_composite(im.crop((x, y, x + n, y + n)))
         face.convert('RGB').resize((256, 256), Image.LANCZOS).save(
@@ -156,6 +192,8 @@ def cut(src, dst):
 
 if __name__ == '__main__':
     for s, d in CUTS.items():
+        if sys.argv[1:] and os.path.splitext(s)[0] not in sys.argv[1:]:
+            continue
         if not os.path.exists(os.path.join(SRC, s)):
             print('waiting for', s)
             continue

@@ -356,7 +356,7 @@ a dragon.
 4. **Wild magic,** the cults' fights, the Botched. Then **a dragon on nine tiles.**
 5. **The Ember Throne,** the quest, the endings, Arrek. Riding Perrivax.
 
-**Art** (`docs/art-prompts.md`, 1x and 2): sheets 100 (houses), 101 (the Ember Throne's landmarks), 102 (terraces,
+**Art** (`docs/art-prompts/wyrmreach.md`): sheets 100 (houses), 101 (the Ember Throne's landmarks), 102 (terraces,
 springs and roads), 103 (inside: baths, cellar, the House of the Hushed), 104 (Ashpass and the northern border), two backdrops, the
 four dragons, and people, cultists and creatures. Korvath's here already, though his battle figure is still the old
 small one, so there's a new one for him too.

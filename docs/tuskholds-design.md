@@ -219,7 +219,7 @@ town plays it on its own tribe's instrument, and Grukmoot's has all of them.
 4. Tuskhaven, Easthold, Saltmarket, Dawnport, each with its Telling.
 5. The Moot and its three endings.
 
-**Art** (`docs/art-prompts.md`, 1q2 and 2): sheets 62 (houses), 63 (Grukmoot), 64 (streets and steppe), 65 (the other
+**Art** (`docs/art-prompts/tuskholds.md`): sheets 62 (houses), 63 (Grukmoot), 64 (streets and steppe), 65 (the other
 tribes' towns), 66 (the border with the Dominion), one backdrop, eight people, and four street folk recoloured for all
 six tribes. Sheets 39 and 51 are used as they are.
 

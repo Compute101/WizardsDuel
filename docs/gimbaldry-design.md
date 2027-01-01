@@ -389,7 +389,7 @@ Posy and her friends on Easy, the baskets, the cows and Kettleby.
 7. **The quest,** the Audit, Tuppence, the endings.
 8. **The airship** as a map, watches, the timetable; Overcloud, Mislaid, the roads.
 
-**Art** (`docs/art-prompts.md`, 1v and 2): sheets 88 (houses), 89 (Gimbal's landmarks), 90 (the high meadows), 91
+**Art** (`docs/art-prompts/gimbaldry.md`): sheets 88 (houses), 89 (Gimbal's landmarks), 90 (the high meadows), 91
 (inside: a home and the Deposit), 92 (the airship's deck and cabins), 93 (the border at Greyford), two backdrops,
 twelve people, Kettleby, a lammer and the Warm Wind.
 

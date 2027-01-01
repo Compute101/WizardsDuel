@@ -450,7 +450,7 @@ record gets `magic`, saved with it:
 | `rings` | 1 (inner) | middle ring: Collections (end of Michaelmas); outer ring: Finals |
 | `skin` | no | Hilary, with Protection: the Master of the Schools' practical on blows (wards stop magic; Steelhide stops fists and blades). Core, not optional |
 
-**In battle** (`js/game.js`): a seat's `cfg.known` (only the hero has one; the roster is unaffected).
+**In battle** (`js/duel`): a seat's `cfg.known` (only the hero has one; the roster is unaffected).
 An unknown element's sector draws like a forbidden one but with a 📖 instead of ⛔, and its hover says
 where it's taught; an unknown category's whole wheel is locked; unknown rings don't take taps. The
 minigame keyboard blanks glyphs you haven't learnt (the hard-mode "nothing greyed out" still only shows

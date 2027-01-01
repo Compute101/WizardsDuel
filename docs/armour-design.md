@@ -65,7 +65,7 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
 
 ## As built
 
-- `js/game.js`, "ARMOUR": `ARMOUR`, `ARMOUR_QUALITY`, `armourTakes` (in `elemIncoming`, before `soakSkin`), `swingsWide`,
+- `js/duel/fighters/armour.js`, "ARMOUR": `ARMOUR`, `ARMOUR_QUALITY`, `armourTakes` (in `elemIncoming`, before `soakSkin`), `swingsWide`,
   `addStartingArmour` (a `gear` effect, so no dispel strips it). Who wears what: `armour: {kind, quality}`, `phys.pierce`
   and `phys.unwieldy` in `fighters.json`. HP wasn't changed.
 - **Mending (Explore):** `armourBroken` on a party entry, saved. **Every town has a smith** (the user's) who mends it
@@ -96,7 +96,7 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
 
 - Armour for Thessaly's guards and other minions (they're bodies, not fighters of their own).
 - Buying, finding or changing armour; quality shows only in the name.
-- Rogues, and what leather lets them do.
+- Rogues, and what leather lets them do: planned in `docs/spelljacks-design.md`.
 - The Ossuary Crusade's knights, who cast in plate "warded by prayer": its own game with its own rules, but they would be
   the first `caster` armour.
 - Tabletop and Winks: separate games, without it.

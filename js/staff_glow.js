@@ -4,7 +4,7 @@
 //  sprite (fractions of its width and height), how big it is, and the element.
 //  StaffGlow.draw paints a pulsing halo in the element's colour plus a few
 //  particles of that element, with no state: everything comes from the time,
-//  so the battle (js/game.js), Explore (js/explore.js) and the creator share it.
+//  so the battle (js/duel), Explore (js/explore.js) and the creator share it.
 //  `boost` above 1 is a flare (casting in battle).
 // ═══════════════════════════════════════════════════════════════════
 (function () {

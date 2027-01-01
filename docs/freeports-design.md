@@ -388,7 +388,7 @@ it doesn't tip over, feed the cat. All his ships come home.
 5. **The twin cities** (the bridge that opens), Portis, Capewatch and its lamps.
 6. **The Drowned Book,** the sale, Ines. The Lodger.
 
-**Art** (`docs/art-prompts.md`, 1y and 2): sheets 105 (houses), 106 (the twin cities' landmarks and the Boat
+**Art** (`docs/art-prompts/free-ports.md`): sheets 105 (houses), 106 (the twin cities' landmarks and the Boat
 Bridge), 107 (quays, coast, Portis and Capewatch), 108 (both borders), 109 (indoors), 110 (the Counting House
 screen's goods), two backdrops, people and creatures.
 
