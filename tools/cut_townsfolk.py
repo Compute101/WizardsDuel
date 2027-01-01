@@ -70,6 +70,7 @@ FACES = {
     'gd_h_quibley': (92, 0, 196),
     'gd_h_penn': (73, 0, 172),
     'gd_h_boy': (93, 0, 155),
+    'gd_h_annis': (70, 0, 184),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -84,7 +85,16 @@ def ungreen(im):
 
 # loose curls and stray hairs, a pixel or two wide, take up the green behind them: near the outline, olive
 # there is brought back to brown
-STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love', 'gd_h_daube', 'gd_h_tansy', 'gd_h_penn', 'gd_h_boy'}
+STRAYS = {
+    'gd_h_kit',
+    'gd_h_nance',
+    'gd_h_love',
+    'gd_h_daube',
+    'gd_h_tansy',
+    'gd_h_penn',
+    'gd_h_boy',
+    'gd_h_annis',
+}
 
 
 WHITE_STRAYS = {'gd_h_quibley'}  # the same for white hair, back to the cream of the rest
