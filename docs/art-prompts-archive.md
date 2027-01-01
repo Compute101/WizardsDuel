@@ -2604,3 +2604,25 @@ figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
 on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
 the background. Portrait image, the figure about 768 pixels tall.
 ```
+
+**Dot, a young person** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_dot.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a girl of ten in a rose school dress with a white pinafore and fair plaits, curtseying, a book balanced on her head and a silver spoon up her sleeve. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**Tib, a young person** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_tib.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a small girl of eight in a dark school dress with short black hair and a missing tooth, a book balanced on her head, looking innocent. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```

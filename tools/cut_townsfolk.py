@@ -73,6 +73,8 @@ FACES = {
     'gd_h_annis': (70, 0, 184),
     'gd_h_noll': (176, 0, 199),
     'gd_h_pinch': (54, 0, 180),
+    'gd_h_dot': (138, 0, 188),
+    'gd_h_tib': (43, 0, 216),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -96,10 +98,12 @@ STRAYS = {
     'gd_h_penn',
     'gd_h_boy',
     'gd_h_annis',
+    'gd_h_dot',
 }
 
 
 WHITE_STRAYS = {'gd_h_quibley', 'gd_h_noll'}  # the same for white hair, back to the cream of the rest
+BLACK_STRAYS = {'gd_h_tib'}  # and for black hair
 
 
 def white_strays(im):
@@ -111,6 +115,18 @@ def white_strays(im):
             if a and not near[x, y] and g > 0.93 * r and g > 1.25 * b and g > 30:
                 v = max(r, g)
                 px[x, y] = (v, round(v * 0.91), round(v * 0.77), a)
+    return im
+
+
+def black_strays(im):
+    near = im.getchannel('A').filter(ImageFilter.MinFilter(9)).load()
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and not near[x, y] and g > r and g > b and g < 110:
+                v = min(r, g)
+                px[x, y] = (v, round(v * 0.9), round(v * 0.9), a)
     return im
 
 
@@ -178,6 +194,8 @@ def cut(name):
         im = brown_strays(im)
     if name in WHITE_STRAYS:
         im = white_strays(im)
+    if name in BLACK_STRAYS:
+        im = black_strays(im)
     return im
 
 
