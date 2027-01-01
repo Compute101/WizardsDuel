@@ -4,22 +4,10 @@
 
 ## Thessaly's quest (The Gilded Daughter)
 
-**Gilden's other three hired mages** (Vellacourt's is in), who fight for their houses in charter ambushes and as bravos (`gd_hire_<house>`,
+**Gilden's other two hired mages** (Vellacourt's and Ashcombe's are in), who fight for their houses in charter ambushes and as bravos (`gd_hire_<house>`,
 `HOUSES.<house>.hire` in `js/explore_gilden.js`). **Standing in now:** hero figures painted in the house colours.
 **Real art goes to:** `sprites/gilden/gd_hire_<house>.png` and `portraits/small/gd_hire_<house>.jpg` (cut by
 `python3 tools/cut_gilden_people.py` from `sprites/gilden/source/`, adding a face square to its `FACES`).
-
-**Ashcombe's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_ashcombe.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a middle-aged mercenary fire mage in the pay of a merchant house of smiths and foundries: a crimson
-coat over a leather jerkin, a brass flame badge pinned at his collar (the house's mark), a short dark beard, scarred
-forearms, an iron-shod oak staff, a small flame curling over his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
-green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
 
 **Varenne's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_varenne.png`
 

@@ -42,6 +42,8 @@
       trade: dlg('HOUSES.ashcombe.trade'),
       rival: 'varenne',
       colour: 'red',
+      hireCol: '#e8705f', // brighter than his robe's crimson, so his name can be read on the dark
+      hireGlow: { x: 0.903, y: 0.14, r: 0.045 }, // the flame in his hand: his staff's head is plain iron
       hire: {
         name: 'Ashcombe Hireling',
         sex: 'm',
