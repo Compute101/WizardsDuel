@@ -1110,7 +1110,7 @@
       file: 'sprites/fighters/quietblade.png',
       face: 'portraits/small/quietblade.jpg',
       standIn: 'the townie (sprites/folk/townie.png)',
-      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+      usedBy: 'fighters.json'
     },
     {
       id: 'balladeer',
@@ -1119,7 +1119,7 @@
       file: 'sprites/fighters/balladeer.png',
       face: 'portraits/small/balladeer.jpg',
       standIn: "Stillmark's crossbow (sprites/frontline/hm_crossbow.png)",
-      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+      usedBy: 'fighters.json'
     },
     {
       id: 'beacon',
@@ -1128,7 +1128,7 @@
       file: 'sprites/fighters/beacon.png',
       face: 'portraits/small/beacon.jpg',
       standIn: "Thessaly's guard Brask (sprites/gilden/gd_guard1.png)",
-      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+      usedBy: 'fighters.json'
     },
     {
       id: 'kazt',

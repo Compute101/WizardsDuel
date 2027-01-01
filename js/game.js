@@ -8413,6 +8413,7 @@ function fighterCfg(key, level) {
   if (d.mav) cfg.tracks = mavTracks(d.mav, cfg.level);
   // the Oath: heavier armour a step (no other spelljack wears more than leather)
   if (d.oathArmour) cfg.armour = Object.assign({}, d.armour, { kind: d.oathArmour[cfg.tracks.oath - 1] });
+  if (d.oathLook) cfg.sprite = d.oathLook[cfg.armour.kind] || d.sprite; // drawn in what he wears
   return cfg;
 }
 // Seats for one wave: the wizard (p1) on team A, the wave on team B

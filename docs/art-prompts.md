@@ -11,7 +11,7 @@ that made it).
 | File | What's in it | Prompts |
 |---|---|---|
 | [The wayside inns](art-prompts/inns.md) | the inns' keepers and players, and the smiths | 19 |
-| [Spelljacks and companion fighters](art-prompts/companions.md) | the Quietblade, the Balladeer, the Beacon; Kazt, Ponn and Iestyn | 6 |
+| [Spelljacks and companion fighters](art-prompts/companions.md) | nothing wanted now (all six are in; the next Spelljacks go here) | 0 |
 | [Wrenford](art-prompts/wrenford.md) | its householders | 10 |
 | [Hollowmere](art-prompts/hollowmere.md) | its householders, and Hester Ashby | 16 |
 | [Gilden](art-prompts/gilden.md) | the apothecary, Thessaly's quest, its householders | 25 |
