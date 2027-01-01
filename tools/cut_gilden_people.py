@@ -34,6 +34,7 @@ PEOPLE = {
     'gd_fishwife': ('sprites/gilden/source/gd_fishwife.png', None, 'sprites/gilden/gd_fishwife.png'),
     'gd_crake': ('sprites/gilden/source/gd_crake.png', None, 'sprites/gilden/gd_crake.png'),
     'gd_apothecary': ('sprites/gilden/source/gd_apothecary.png', None, 'sprites/gilden/gd_apothecary.png'),
+    'gd_clerk': ('sprites/gilden/source/gd_clerk.png', None, 'sprites/gilden/gd_clerk.png'),
     'bedel': ('sprites/folk/source/bedel.png', None, 'sprites/folk/bedel.png'),
 }
 FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep their faces by their sprites
@@ -53,6 +54,7 @@ FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_fishwife': (135, 15, 125),
     'gd_crake': (130, 8, 120),
     'gd_apothecary': (86, 5, 130),
+    'gd_clerk': (152, 0, 140),
 }
 
 

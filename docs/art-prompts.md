@@ -14,7 +14,7 @@ that made it).
 | [Spelljacks and companion fighters](art-prompts/companions.md) | nothing wanted now (all six are in; the next Spelljacks go here) | 0 |
 | [Wrenford](art-prompts/wrenford.md) | its householders | 10 |
 | [Hollowmere](art-prompts/hollowmere.md) | its householders, and Hester Ashby | 16 |
-| [Gilden](art-prompts/gilden.md) | Thessaly's quest, its householders | 24 |
+| [Gilden](art-prompts/gilden.md) | Thessaly's quest, its householders | 23 |
 | [Anvilmoot and Stonedeep](art-prompts/anvilmoot.md) | the runesmith, the Varg traders, its householders, the Spine expedition's backdrop, Stonedeep's gatehouse | 27 |
 | [The Arena: the Xangar's women](art-prompts/arena.md) | the three women repainted | 3 |
 | [The Moriquende and Sylvara's quest](art-prompts/sylvara.md) | the walkable wood's sheet, the quest's people and topper, the Briar | 10 |

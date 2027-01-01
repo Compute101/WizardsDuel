@@ -2326,7 +2326,7 @@ ground, and no large pure black areas on the figure itself. Portrait image, the 
 the picture, about 768 pixels tall.
 ```
 
-## Done in January 2027: Gilden's apothecary
+## Done in January 2027: Gilden's apothecary and the Keeper of the Golden Ledger
 
 Ebenezer Quarle (`gd_apothecary` in `js/explore_gilden.js`): cut by `python3 tools/cut_gilden_people.py gd_apothecary`
 from `sprites/gilden/source/gd_apothecary.png` into `sprites/gilden/gd_apothecary.png`, with his face in
@@ -2344,4 +2344,20 @@ the light in one hand and a brass funnel in the other. Ordinary proportions. Har
 around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
 on the ground. No green anywhere on the figure except his bottle-green coat, which must be a dark, desaturated
 green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+Absalom Fenn (`gd_clerk`, at the Guildhall's door in Thessaly's quest): cut by the same tool from
+`sprites/gilden/source/gd_clerk.png` into `sprites/gilden/gd_clerk.png` and `portraits/small/gd_clerk.jpg`.
+
+**Absalom Fenn, Keeper of the Golden Ledger** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_clerk.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, stooped old archivist of a rich merchant port: a long dusty grey gown with ink-stained cuffs,
+a black skullcap, white wisps of hair, half-moon spectacles on the end of his nose, a large iron key on a chain
+round his neck that he keeps one hand closed over, and a small brass-bound ledger tucked under the other arm.
+Suspicious, guarded expression. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```

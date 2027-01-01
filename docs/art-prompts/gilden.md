@@ -4,25 +4,6 @@
 
 ## Thessaly's quest (The Gilded Daughter)
 
-**Absalom Fenn, Keeper of the Golden Ledger**, who sits at the Guildhall's door on Exchange Square while Act I
-needs the archive (`gd_clerk` in `js/explore_gilden.js`, `js/explore_thessaly.js`). **Standing in now:** a hero
-figure (old man 3) painted in ash-grey robes (`look`). **Real art goes to:** `sprites/gilden/source/gd_clerk.png`
-(Claude cuts it with `python3 tools/cut_gilden_people.py`, adding a face square to its `FACES`, into
-`sprites/gilden/gd_clerk.png` and `portraits/small/gd_clerk.jpg`).
-
-**Absalom Fenn, Keeper of the Golden Ledger** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_clerk.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a thin, stooped old archivist of a rich merchant port: a long dusty grey gown with ink-stained cuffs,
-a black skullcap, white wisps of hair, half-moon spectacles on the end of his nose, a large iron key on a chain
-round his neck that he keeps one hand closed over, and a small brass-bound ledger tucked under the other arm.
-Suspicious, guarded expression. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
-Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
-No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
 **House Vellacourt's hired mage**, who fights for the restored house in charter ambushes and as its bravos
 (`gd_hire_vellacourt`, `HOUSES.vellacourt.hire`). **Standing in now:** a hero figure (middle-aged woman 4)
 painted in midnight blue and gold. **Real art goes to:** `sprites/gilden/gd_hire_vellacourt.png` and
