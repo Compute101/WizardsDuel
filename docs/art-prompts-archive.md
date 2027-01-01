@@ -2325,3 +2325,23 @@ the figure. Plain flat pure black background, nothing else in the picture, no te
 ground, and no large pure black areas on the figure itself. Portrait image, the whole figure and weapon in
 the picture, about 768 pixels tall.
 ```
+
+## Done in January 2027: Gilden's apothecary
+
+Ebenezer Quarle (`gd_apothecary` in `js/explore_gilden.js`): cut by `python3 tools/cut_gilden_people.py gd_apothecary`
+from `sprites/gilden/source/gd_apothecary.png` into `sprites/gilden/gd_apothecary.png`, with his face in
+`portraits/small/gd_apothecary.jpg`.
+
+**Ebenezer Quarle, Licensed Apothecary** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_apothecary.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, precise old apothecary of a rich merchant port: a long bottle-green coat with brass buttons
+over a clean white apron, a leather bandolier of small stoppered glass vials across his chest, wire spectacles
+pushed up on his forehead, neat silver hair tied back, holding up a little red potion bottle with a wax seal to
+the light in one hand and a brass funnel in the other. Ordinary proportions. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except his bottle-green coat, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
