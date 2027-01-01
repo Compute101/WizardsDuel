@@ -6,7 +6,7 @@ These are the **Normal rules**, for two players. Rules for more players come lat
 
 <!-- dev:start (left out if the app shows this rulebook) -->
 - **Design and history:** `docs/winks-design.md`. **Engine and simulator:** the `winks` rule set in `js/tabletop.js`; wizards' numbers in `tabletop.json` (a `"rules":{"winks":{...}}` entry overrides the Normal one).
-- **Balance check:** `node tools/winks_sim.js 200 daddy` (or `b`, `pooled`). The simulator flicks with real recorded games. Last run (eight wizards, 400 games a matchup): 48.3–51.7% with Daddy's games (tuned to them), 39.9–55.0% with B's (Mary low), about 10 rounds, about half the games decided on HP after round 12.
+- **Balance check:** `node tools/winks_sim.js 200 daddy` (or `b`, `pooled`). The simulator flicks with real recorded games. Last run (eight wizards, 400 games a matchup): 48.0–52.4% with Daddy's games (tuned to them), 43.1–53.5% with B's (Mary low), about 10 rounds, about half the games decided on HP after round 12.
 - Keep this rulebook to the Markdown the app's rules screen renders: headings, lists, tables, bold.
 <!-- dev:end -->
 
