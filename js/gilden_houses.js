@@ -1052,6 +1052,8 @@
       L.pieces = L.pieces.concat(
         L.floats.map(p => (up && ups.includes(p) ? [p[0], p[1], p[2], p[3], p[4], { float: 26 }] : p))
       );
+      // she's off the floor with the rest of it, and still hopping once it's down
+      L.who = L.who.map(w => [w[0], w[1], w[2], q.tansy ? { hop: 7 } : { hover: 14 }]);
       if (!q.tansy) for (const p of L.floats.slice(0, 3)) L.decor.push(['rope', p[1] + 0.25, p[2] + 0.1, 34]);
     }
     if (id === 'fipps' && (q.ghost === 'free' || q.ghost === 'gone'))

@@ -215,7 +215,15 @@ function drawNpc(n, t) {
     ctx.fill();
   }
   ctx.save();
-  const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : 0;
+  // hover: adrift over their shadow; hop: little jumps, two and a rest (Tansy Whirligig)
+  const up = n.asleep
+    ? 0
+    : n.hover
+      ? n.hover + Math.sin(t / 700) * 4
+      : n.hop && t % 2400 < 900
+        ? Math.abs(Math.sin(((t % 2400) / 450) * Math.PI)) * n.hop
+        : 0;
+  const bob = n.moving ? Math.abs(Math.sin(n.walk)) * 2.5 : up;
   ctx.translate(n.x, n.y - bob - (n.lift || 0)); // lift: up on a roof (Ilva Evenlode)
   if (n.fade != null) ctx.globalAlpha = n.fade;
   if (n.face < 0) ctx.scale(-1, 1); // a walking dwarf faces the way they go

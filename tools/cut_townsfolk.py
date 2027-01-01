@@ -66,6 +66,7 @@ FACES = {
     'gd_h_kit': (178, 0, 152),
     'gd_h_love': (120, 0, 156),
     'gd_h_daube': (96, 0, 190),
+    'gd_h_tansy': (112, 0, 190),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -80,7 +81,7 @@ def ungreen(im):
 
 # loose curls and stray hairs, a pixel or two wide, take up the green behind them: near the outline, olive
 # there is brought back to brown
-STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love', 'gd_h_daube'}
+STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love', 'gd_h_daube', 'gd_h_tansy'}
 
 
 def brown_strays(im):
@@ -115,11 +116,29 @@ def cream(im, outline):
     return im
 
 
+# teal clothes: keying out takes the green out of them too, so away from the outline they're put back
+TEALS = {'gd_h_tansy'}
+
+
+def teal_back(keyed, source):
+    inside = keyed.getchannel('A').filter(ImageFilter.MinFilter(9)).load()  # over 4 px from the outline
+    px, was = keyed.load(), source.convert('RGB').load()
+    for y in range(keyed.height):
+        for x in range(keyed.width):
+            r, g, b = was[x, y]
+            if inside[x, y] and b > 0.7 * g:  # the background's own green has no blue in it
+                px[x, y] = (r, g, b, 255)
+    return keyed
+
+
 def cut(name):
     im = Image.open(os.path.join(SRC, name + '.png'))
     if name in GREENED:
         im = cream(im, GREENED[name])
+    source = im
     im = drop_specks(key_out(im))
+    if name in TEALS:
+        im = teal_back(im, source)
     if name in GHOSTS:
         im = ungreen(im)
     im = im.crop(im.getbbox())

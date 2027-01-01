@@ -264,6 +264,8 @@ if (!part) {
       await page.locator('#ha-show button').click();
       await go('tansy', 12 * 60);
       check(await ev(() => Explore._objs().filter(o => o.float).length === 5), 'her furniture floats');
+      check(await ev(() => Explore._npcs().some(n => n.role === 'gd_h_tansy' && n.hover)), 'and so does she');
+      await shot('tansy_floats');
       await talk('gd_h_tansy');
       await tap("What's happening");
       await tap('let go of the ropes');
