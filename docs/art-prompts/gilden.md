@@ -10,19 +10,7 @@ counting-room when the palaces get rooms.
 
 ## Gilden's householders
 
-The people behind the doors at Gilden (`PEOPLE` in `js/gilden_houses.js`). **Standing in now:** hero figures
-painted in each one's colours, with the staff's head and the magic in their hand taken off (`plain` in
-`js/explore_hero.js`). The sixteen neighbours use the same or the peasants' art and need none of their own. **Real art goes to:**
-`sprites/folk/source/<id>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py <id>` into
-`sprites/folk/<id>.png` and a face, `portraits/small/<id>.jpg`, the files `js/placeholders.js` names).
-
-**Mistress Pry, with a spyglass** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_pry.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
-This is a small, bent old woman in a shawl, one eye screwed up at a long brass spyglass, a notebook and pencil in her other hand. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
-the background. Portrait image, the figure about 768 pixels tall.
-```
+Nothing wanted now: all nineteen are in, in their own art (`PEOPLE` in `js/gilden_houses.js`, cut by
+`tools/cut_townsfolk.py`; their prompts are in [the archive](../art-prompts-archive.md)). Lambert Ferrow the smith is with the other smiths, in
+[the wayside inns](inns.md). The sixteen neighbours
+use painted hero figures or the peasants' art and need none of their own.

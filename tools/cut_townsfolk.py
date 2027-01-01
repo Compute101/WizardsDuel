@@ -75,6 +75,7 @@ FACES = {
     'gd_h_pinch': (54, 0, 180),
     'gd_h_dot': (138, 0, 188),
     'gd_h_tib': (43, 0, 216),
+    'gd_h_pry': (172, 0, 212),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -102,7 +103,11 @@ STRAYS = {
 }
 
 
-WHITE_STRAYS = {'gd_h_quibley', 'gd_h_noll'}  # the same for white hair, back to the cream of the rest
+WHITE_STRAYS = {
+    'gd_h_quibley',
+    'gd_h_noll',
+    'gd_h_pry',
+}  # the same for white hair, back to the cream of the rest
 BLACK_STRAYS = {'gd_h_tib'}  # and for black hair
 
 
