@@ -1179,7 +1179,7 @@
       if (open.length) tips.push(open.length + (open.length > 1 ? ' doors' : ' door') + ' wanted, in red');
       if (walls.length && wk / walls.length < 0.8) tips.push(`smooth walls: ${wk} / ${walls.length}`);
       if (ts.some(t => t.fw && t.fb)) tips.push('stone furniture, for a third star');
-      const canWood = R.furn && R.furn !== 'bench' && R.furn !== 'sawbench';
+      const canWood = M.canWood(r.type);
       return `${x}<b>${R.icon} ${R.name}</b> ${info('room:' + r.type)}<br><small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + (R.furn === 'sawbench' ? 'bench' : R.furn) + 's' : ''}</small>
       ${tips.length ? '<ul class="mn-todo">' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : ''}
       ${canWood ? `<button class="mn-btn sm" id="mn-wood" data-id="${r.id}" data-on="${r.wood ? 0 : 1}" type="button" title="${r.wood ? 'Stone is slower, but a room furnished in stone can earn its third star' : 'Wood is quick (anyone builds it, a plank each) but a wooden room tops out at 2 stars'}">${r.wood ? '🧱 Furnish in stone' : '🪵 Furnish in wood'}</button> ` : ''}<button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;

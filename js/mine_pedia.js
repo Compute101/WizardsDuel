@@ -31,7 +31,7 @@
     ),
     carpentry: p(
       "One carpenter's bench, knocked together from capwood. Anyone with a spare moment saws capwood into planks here, and makes buckets for bailing.",
-      'Planks make wooden doors, props and wooden furniture (tap a room: 🪵 Furnish in wood).'
+      'Planks make wooden doors, props and wooden furniture (tap a bedroom, dining hall or the like: 🪵 Furnish in wood).'
     ),
     brewery: p(
       'One still. The brewer turns a barley and a bucket of water into 3 ale.',
@@ -192,6 +192,7 @@
         html: p(
           'Timbercaps are a woody mushroom, grown on damp floor in a Timbercap grove. A Carpenter’s shop saws the capwood into planks for wooden doors, props, buckets and furniture.',
           '<b>Wood is fast; stone is strong.</b> Anyone can build in wood, but a wooden room tops out at 2 stars, and wood burns.',
+          'Beds, tables, kegs, cots and racks can be wood. Anvils, hearths, stills and the Wall of Remembrance are always stone.',
           'Every new pick needs a capwood haft.'
         ),
         see: ['room:grove', 'room:carpentry', 'door']

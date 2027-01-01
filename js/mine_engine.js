@@ -1203,6 +1203,7 @@
         .forEach(i => {
           S.tiles[i].fu = R.furn;
           S.tiles[i].fb = false;
+          S.tiles[i].fw = false; // stone, whatever stood here before
         });
     }
     S.rooms.push(r);
@@ -1945,6 +1946,10 @@
   // (a carpenter's bench is knocked together from capwood; furniture in a room furnished in wood, `fw`, from planks)
   const matOf = t =>
     t.fu === 'bench' ? 'stone' : t.fu === 'sawbench' ? 'capwood' : t.fw ? 'plank' : 'block';
+  // what a room can be furnished with in wood. The rest is stone only: an anvil, a rune anvil, a hearth and a
+  // still stand in fire or under a hammer, and a carved plaque is stone
+  const WOOD_FURN = new Set(['bed', 'table', 'keg', 'cot', 'rack']);
+  const canWood = type => WOOD_FURN.has(ROOMS[type].furn);
   const woodMat = m => m === 'plank' || m === 'capwood';
   const have = (S, k) => S.stock[k] || 0;
   const stockOf = have;
@@ -2004,11 +2009,11 @@
   // furnish a room in wood (on) or stone: the furniture not yet built changes; what's built stays as it is
   function woodRoom(S, id, on) {
     const r = roomById(S, id);
-    if (!r) return { ok: false };
+    if (!r || !canWood(r.type)) return { ok: false };
     r.wood = !!on;
     for (const i of roomTiles(S, r)) {
       const t = S.tiles[i];
-      if (t.fu && !t.fb && t.fu !== 'bench' && t.fu !== 'sawbench') t.fw = !!on;
+      if (t.fu && !t.fb) t.fw = !!on;
     }
     return { ok: true };
   }
@@ -5148,7 +5153,13 @@
   }
 
   // an older save: the new stock, picks and wounds, and the smith who came with the new rooms
+  // a save from when any room could be furnished in wood: its wooden anvils, hearths and so on are stone now
+  function stoneOnly(S) {
+    for (const r of S.rooms) if (r.wood && !canWood(r.type)) r.wood = false;
+    for (const t of S.tiles) if (t.fw && !WOOD_FURN.has(t.fu)) t.fw = false;
+  }
   function migrate(S) {
+    if (S) stoneOnly(S);
     if (!S || S.v >= 13) return S;
     if (S.v === 12) {
       // timber, water and magma: the wagon's capwood, and the pockets in rock nobody has seen yet
@@ -5363,6 +5374,7 @@
     leadSetup,
     resolvePending,
     woodRoom,
+    canWood,
     BUILDS,
     durinSays,
     _breach: (S, pid, at) => breach(S, pocketById(S, pid), at),

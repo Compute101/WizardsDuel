@@ -833,7 +833,9 @@ drain is the sump, Durin says what to do and a button does it for you.
   timber work is `CARPENTRY` (`buildwood`, `constructwood`, `saw`, `bucket`) at the end of every trade's list, so
   it takes load off the mason. Planks make **wooden doors** (`BUILDS.wooddoor`, `t.wd`), **props** and **wooden
   furniture**: tap a room, 🪵 Furnish in wood (`woodRoom`, `r.wood`, `t.fw`; `matOf` gives plank): quick, but a
-  room with wooden furniture tops out at 2 stars (`roomStars`). An ember-wake burns a wooden door at once and other
+  room with wooden furniture tops out at 2 stars (`roomStars`). Only beds, tables, kegs, cots and racks can be
+  wood (`WOOD_FURN`, `canWood`; the user spotted a wooden anvil): forge, runesmith's hall, kitchen, brewery and
+  Wall of Remembrance are always stone, and an older save's wooden ones turn to stone on loading (`stoneOnly`). An ember-wake burns a wooden door at once and other
   elementals smash through one in `TIMBER.bash` (15 s) (`foePass` lets them path through, `f.bash`); stone doors
   hold. The smith burns capwood into charcoal (coal) when there's none (`RECIPES.charcoal`), and every new pick takes
   a capwood haft (`RECIPES.forge`). The wagon brings 6 capwood and 2 planks; the caravan sells both. "Wood is fast,
