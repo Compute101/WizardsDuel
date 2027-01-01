@@ -618,9 +618,12 @@ About 45–60 minutes a term, 2½–3 hours to graduation, with a fight (real or
   element its own effect; Dr Crowe puts the lamps out). Students mutter, gasp, laugh and take notes;
   your partner whispers. Then the lecturer asks the two questions. Tap to hurry a line; Skip jumps to
   the questions. About a minute and a half each.
-- **Timetable:** lectures can be heard any time, not at set hours; a term just limits how many electives
+- **Timetable:** once you've matriculated, lectures can be heard any time, not at set hours; a term just limits how many electives
   you may have heard (one by Michaelmas, two by Hilary, three by Trinity). Your own element's lecture is
   a bonus (a potion for answering well), since Matriculation already taught it.
+- **Members only:** the lecture list, the Boxing Club and Mr Quill's reading-ahead primers all wait until you've
+  finished Matriculation (stage 2), not just begun it. A tutorial you miss is gone with its term, and the later
+  ones know you weren't there (`c.been(n)` in `TUTORIALS`).
 - **The terms' work** (what Professor Thorley wants before the exam, `termNeeds`): Michaelmas, an
   elective and beat 2; Hilary, wards (On Wards, then Fizzwick's practical), Steelhide (the Master of the
   Schools' practical), a second elective and beat 4; Trinity, dispels (Dispel's primer, On Unmaking, then

@@ -630,6 +630,14 @@
       say: dlg('PLACES.tutor.say')
     },
     {
+      id: 'tutorial', // only while this term's tutorial is due
+      door: 'tutor',
+      when: api => !!(Year() && Year().tutorialDue(api)),
+      ask: dlg('PLACES.tutorial.ask'),
+      name: 'Staircase III',
+      say: dlg('PLACES.tutorial.say')
+    },
+    {
       id: 'library',
       who: 'keeper',
       ask: dlg('PLACES.library.ask'),
@@ -708,7 +716,7 @@
       nx = nextPlace(api);
     // and, once you have rooms or have graduated, your rooms and the lecturers' (js/explore_colleges.js)
     const more = Colleges() ? Colleges().fellows(api) : [];
-    const order = PLACES.slice()
+    const order = PLACES.filter(P => !P.when || P.when(api))
       .sort((a, b) => (b.id === nx) - (a.id === nx))
       .concat(more.filter(P => P.door === 'myrooms'));
     if (more.length > 1)
@@ -1380,7 +1388,10 @@
         const yt = Year() && mg(api) && !mg(api).grad ? Year()._Y(api).term : 0;
         if (yt >= 1 && yt <= 3) {
           const left = Year().termNeeds(api),
-            names = ['', 'Michaelmas', 'Hilary', 'Trinity'];
+            names = ['', 'Michaelmas', 'Hilary', 'Trinity'],
+            due = Year().tutorialDue(api),
+            stairs = due && api.doorPos('tutor');
+          if (stairs) api.showWay({ x: stairs.x, y: stairs.y, label: 'Staircase III' });
           say(
             0,
             dlg('talk.tutor.marks-a-place-in-the', {
@@ -1392,7 +1403,7 @@
                 : dlg('talk.tutor.youre-ready-for-professor-thorley', {
                     finals: yt === 3 ? 'Finals' : 'Collections'
                   }),
-              either2: Year().tutorialDue(api) ? ' ' + dlg('talk.tutor.and-ill-see-you-and') : ''
+              either2: due ? ' ' + dlg('talk.tutor.and-ill-see-you-and') : ''
             }),
             [sitFinals(), { label: dlg('talk.tutor.thank-you') }].filter(Boolean)
           );
@@ -1679,7 +1690,7 @@
           ]);
           return;
         }
-        const ahead = mg(api) ? readAhead() : [],
+        const ahead = mg(api) && s.stage >= 2 ? readAhead() : [],
           beat = Year() && Year().keeperBeat(api, K);
         if (beat) {
           say(0, dlg('talk.keeper.has-been-waiting-for-you', { me, K }), [beat]);

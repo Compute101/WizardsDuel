@@ -274,6 +274,14 @@ Where's Dr Penhallow, in Founders' Quad?
 `say`
 "Dr Penhallow, the Senior Tutor? She's in Founders' Quad. Get yourself down to Merrow Street, the long road along the south, and look for the tall bell tower, the Exiles' Tower. The arch beside it is Founders' gate. The Head Porter stands there; he'll wave you through. She's on the path in the quad. And keep off the grass."
 
+### tutorial — Staircase III, Dr Penhallow's rooms
+
+`ask`
+Where do I go for my tutorial?
+
+`say`
+"Tutorials are up Staircase III, in Dr Penhallow's own rooms. Through Founders' gate and across the quad to the far right-hand corner: there's a stone doorway at the foot of the tower, with the number on a board. Not the big bell tower at the gate. Everybody tries that one first."
+
 ### library — The Remnant Library
 
 `ask`
