@@ -16,17 +16,6 @@ painted in each one's colours, with the staff's head and the magic in their hand
 `sprites/folk/source/<id>.png` (Claude cuts it with `python3 tools/cut_townsfolk.py <id>` into
 `sprites/folk/<id>.png` and a face, `portraits/small/<id>.jpg`, the files `js/placeholders.js` names).
 
-**Mrs Bellweather, a respectable widow** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_bell.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
-This is an upright old lady in violet silk with a lace cap and pearls, holding a teacup with her little finger out, wet sand on the hem of her skirt. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
-figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
-on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
-the background. Portrait image, the figure about 768 pixels tall.
-```
-
 **Jago Tench, ropes and tar** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_tench.png`
 
 ```text
