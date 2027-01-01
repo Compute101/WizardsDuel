@@ -1690,7 +1690,7 @@
           ]);
           return;
         }
-        const ahead = mg(api) ? readAhead() : [],
+        const ahead = mg(api) && s.stage >= 2 ? readAhead() : [],
           beat = Year() && Year().keeperBeat(api, K);
         if (beat) {
           say(0, dlg('talk.keeper.has-been-waiting-for-you', { me, K }), [beat]);

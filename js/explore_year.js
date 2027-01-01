@@ -699,7 +699,7 @@
         // the coach hints, he doesn't tell: you learn a boxer's pattern by watching it (the patterns: fighters.json)
         const tips = dlg.list('talk.fancy.tolley-says-the-head-porter');
         const r = y.box;
-        if (!(W(api).stage >= 1)) {
+        if (!(W(api).stage >= 2)) {
           say(null, dlg('talk.fancy.a-chalked-ring-in-the'));
           return true;
         }
@@ -1183,6 +1183,7 @@
         pe: up(partnerElem(api)),
         plot: y.plot,
         winks: (y.winks && y.winks.wins) || 0,
+        been: n => !!(y.tut && y.tut[n]), // whether you came to an earlier term's
         // what you've read in the Library: a book that fits the essay gets a word in the next tutorial
         read: id => (api.booksRead ? api.booksRead() : []).includes(id),
         readAny: re => (api.booksRead ? api.booksRead() : []).some(id => re.test(id))
@@ -1320,6 +1321,7 @@
     ]
   };
   function readingLine(c, t) {
+    if (t > 1 && !c.been(t - 1)) return []; // you weren't there to be set the essay
     for (const [id, f] of READING[t] || [])
       if (typeof id === 'string' ? c.read(id) : c.readAny(id)) return f(c);
     return [];
@@ -1386,12 +1388,23 @@
       DONE
     ],
     2: c => [
-      ['N', dlg('TUTORIALS.2.snow-on-the-quad-dr', { partner: c.P })],
-      ['T', dlg('TUTORIALS.2.your-essays-yours-was-sound', { me: c.me, partner: c.P })],
-      ['P', dlg('TUTORIALS.2.it-had-a-thesis')],
+      // missed Michaelmas's: no essay to hand back, and the gist of what you weren't there for
+      ...(c.been(1)
+        ? [
+            ['N', dlg('TUTORIALS.2.snow-on-the-quad-dr', { partner: c.P })],
+            ['T', dlg('TUTORIALS.2.your-essays-yours-was-sound', { me: c.me, partner: c.P })],
+            ['P', dlg('TUTORIALS.2.it-had-a-thesis')]
+          ]
+        : [
+            ['N', dlg('TUTORIALS.2.snow-on-the-quad-missed', { partner: c.P })],
+            ['T', dlg('TUTORIALS.2.the-armchair-was-yours', { me: c.me, partner: c.P })],
+            ['P', dlg('TUTORIALS.2.i-had-to-answer-everything', { partner: c.P })]
+          ]),
       [
         'T',
-        dlg('TUTORIALS.2.it-had-a-left-hook', { me: c.me }),
+        c.been(1)
+          ? dlg('TUTORIALS.2.it-had-a-left-hook', { me: c.me })
+          : dlg('TUTORIALS.2.what-you-missed', { me: c.me, partner: c.P }),
         [
           [
             dlg('TUTORIALS.2.i-stayed-and-read'),
@@ -1454,7 +1467,9 @@
     ],
     3: c => [
       ['N', dlg('TUTORIALS.3.the-window-is-open-on')],
-      ['T', dlg('TUTORIALS.3.our-last-tutorial-the-next')],
+      c.been(1) || c.been(2)
+        ? ['T', dlg('TUTORIALS.3.our-last-tutorial-the-next')]
+        : ['T', dlg('TUTORIALS.3.our-last-and-your-first', { me: c.me, partner: c.P })],
       ['P', dlg('TUTORIALS.3.do-you-ever')],
       [
         'T',

@@ -650,6 +650,18 @@ Snow on the quad. Dr Penhallow's fire is lit, and there's tea, which there wasn'
 **Dr Penhallow** `your-essays-yours-was-sound`
 "Your essays. {me}, yours was sound, and a little too tidy. {partner}, yours was about a boxer."
 
+**(narration)** `snow-on-the-quad-missed`
+Snow on the quad. Dr Penhallow's fire is lit, and there's tea. {partner} has taken the armchair nearest the fire and is pretending not to steam. The other armchair has a stack of essays sitting in it.
+
+**Dr Penhallow** `the-armchair-was-yours`
+"{me}. So you do exist." The essays are lifted off the armchair, one armful at a time. "This was yours last term, too. I kept it empty for the whole hour. It was very well behaved. {partner} could learn from it."
+
+**Wil / Nell** `i-had-to-answer-everything`
+"I had to answer *everything*," says {partner}. "On my own. You owe me a pint."
+
+**Dr Penhallow** `what-you-missed`
+"You missed the Statutes of Caution, and why I pair opposites. It took an hour; here it is in a breath. A working is a promise you make to the world, and {partner} is the one person in Wrenford who can always break yours for you. None that cannot be undone." A cup of tea is put in your hands, so it seems you're forgiven. "Sit down, {me}. How was the vacation?"
+
 **Wil / Nell** `it-had-a-thesis`
 "It had a thesis!"
 
@@ -742,6 +754,9 @@ The window is open on the quad. Somebody is practising Air in the Parks, and a p
 
 **Dr Penhallow** `our-last-tutorial-the-next`
 "Our last tutorial. The next time I see you both will be across an examination table, and I shan't be allowed to smile."
+
+**Dr Penhallow** `our-last-and-your-first`
+"Our last tutorial. And your first, {me}. I had begun to think {partner} had made you up." A chair is pushed out for you with one foot. "The next time I see you both will be across an examination table, and I shan't be allowed to smile."
 
 **Wil / Nell** `do-you-ever`
 "Do you ever?"
