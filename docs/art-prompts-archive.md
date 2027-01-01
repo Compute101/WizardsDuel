@@ -2325,3 +2325,102 @@ the figure. Plain flat pure black background, nothing else in the picture, no te
 ground, and no large pure black areas on the figure itself. Portrait image, the whole figure and weapon in
 the picture, about 768 pixels tall.
 ```
+
+## Done in January 2027: Gilden's apothecary, the Keeper of the Golden Ledger and the houses' hired mages
+
+Ebenezer Quarle (`gd_apothecary` in `js/explore_gilden.js`): cut by `python3 tools/cut_gilden_people.py gd_apothecary`
+from `sprites/gilden/source/gd_apothecary.png` into `sprites/gilden/gd_apothecary.png`, with his face in
+`portraits/small/gd_apothecary.jpg`.
+
+**Ebenezer Quarle, Licensed Apothecary** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_apothecary.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, precise old apothecary of a rich merchant port: a long bottle-green coat with brass buttons
+over a clean white apron, a leather bandolier of small stoppered glass vials across his chest, wire spectacles
+pushed up on his forehead, neat silver hair tied back, holding up a little red potion bottle with a wax seal to
+the light in one hand and a brass funnel in the other. Ordinary proportions. Hard pixel edges, no glow halo
+around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except his bottle-green coat, which must be a dark, desaturated
+green clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
+
+Absalom Fenn (`gd_clerk`, at the Guildhall's door in Thessaly's quest): cut by the same tool from
+`sprites/gilden/source/gd_clerk.png` into `sprites/gilden/gd_clerk.png` and `portraits/small/gd_clerk.jpg`.
+
+**Absalom Fenn, Keeper of the Golden Ledger** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_clerk.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, stooped old archivist of a rich merchant port: a long dusty grey gown with ink-stained cuffs,
+a black skullcap, white wisps of hair, half-moon spectacles on the end of his nose, a large iron key on a chain
+round his neck that he keeps one hand closed over, and a small brass-bound ledger tucked under the other arm.
+Suspicious, guarded expression. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
+Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
+No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Vellacourt's hired mage (`gd_hire_vellacourt`): cut by the same tool from
+`sprites/gilden/source/gd_hire_vellacourt.png` into `sprites/gilden/gd_hire_vellacourt.png` and
+`portraits/small/gd_hire_vellacourt.jpg`. Her hand's painted glow blends into the green, so it has a box in the
+tool's `MAGIC`, which strips the teal fringe; where the live staff glow sits is `hireGlow` in `HOUSES`.
+
+**Vellacourt's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_vellacourt.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a sharp-eyed mercenary witch in the pay of a merchant house: a midnight-blue coat cut like a
+duellist's, gold buttons, a gold coin badge pinned at her collar (the house's mark), black hair in a tight
+braid, a short ebony staff topped with a violet crystal held ready, a faint violet arcane glow in her other
+hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on
+the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Ashcombe's hired mage (`gd_hire_ashcombe`), cut the same way. His fire needed no `MAGIC` box (it's all
+redder than it is green); his live glow (`hireGlow`) is on the flame in his hand, as his staff has an iron head.
+
+**Ashcombe's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_ashcombe.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a middle-aged mercenary fire mage in the pay of a merchant house of smiths and foundries: a crimson
+coat over a leather jerkin, a brass flame badge pinned at his collar (the house's mark), a short dark beard, scarred
+forearms, an iron-shod oak staff, a small flame curling over his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Varenne's hired mage (`gd_hire_varenne`), cut the same way; her glow is on the glass float on her staff.
+(Never give her a `MAGIC` box: her water is greener than it is red, so the tool would strip it.)
+
+**Varenne's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_varenne.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young mercenary sea-witch in the pay of a shipping house: a teal coat with silver buttons, a silver
+anchor badge at her collar (the house's mark), salt-bleached hair tied back, a driftwood staff topped with a
+blue-green glass float, a twist of water swirling round her free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Quarrender's hired mage (`gd_hire_quarrender`), cut the same way; his glow is on the wind in his hand, as his
+staff has a brass propeller for a head. The wind has a box in the tool's `COOL`, which turns its greened edges blue.
+
+**Quarrender's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_quarrender.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young mercenary air mage in the pay of a house that runs airships: a violet coat with brass buckles,
+flying goggles pushed up on his head, a gold winged-scale badge at his collar (the house's mark), a slim
+ash staff with a little brass propeller at its tip, a pale gust of wind curling round his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
