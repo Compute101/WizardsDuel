@@ -1,6 +1,7 @@
 # Mavericks: part fighter, part mage
 
-A plan (December 2026). **Built so far: Ambush and Shadow, in the Arena** ("As built", at the end). Every other number is a
+A plan (December 2026). **Built so far, in the Arena: Ambush, Hunting and the Oath; Shadow, Song and
+Light** ("As built", at the end). Every other number is a
 first guess for the team trials (`tools/qa/tech_trials.js`) to correct.
 
 **The user's brief:** rogues and hybrid mages: weaker fighters with some magic. Ten examples (below), made from upgrades
@@ -193,9 +194,9 @@ Grown-ups will work it out. "Assassin" is only this page's word for it.
 
 ## Building it
 
-1. **The assassin, in the Arena:** openings, Ambush and Shadow, mana for a fighter, the AI's two-round plan. If this isn't fun or
+1. ✔ **The assassin, in the Arena:** openings, Ambush and Shadow, mana for a fighter, the AI's two-round plan. If this isn't fun or
    won't balance, we find out before the other thirteen tracks exist.
-2. **The bard and the Beacon:** Hunting, Song, the Oath, Light; then the tracks the three can also learn.
+2. ✔ **The bard and the Beacon:** Hunting, Song, the Oath, Light; then the tracks the three can also learn.
 3. **The rest of the tracks**, and the steps on the Techniques tab.
 4. **Trials:** each pair against a plain fighter of the same level, aiming for 45 to 55%, then every craft with every gift to
    find the pair that's too good.
@@ -231,8 +232,40 @@ answered her as usual, hiding was worth nothing. At Attack 5 she won about 70%; 
 So she's an even trade for a soldier, and **she doesn't beat knights yet**, as the plan hoped: 6 damage every third round is too
 slow for 44 HP. That's for Hexing, or a friend's Shield Bash, to help with.
 
-**In the code:** `MAVERICK`, `CRAFTS`, `GIFTS`, `openingOn`, `fromNowhere`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
+**In the code:** `MAVERICK`, `CRAFTS`, `GIFTS`, `openingOn`, `takeOpening`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
 `js/field_battle.js` (the AI: who's worth it, hide on the way, strike from there); `strikesUnseen` for the Guard. Tests:
 `node tools/qa/maverick.js`; strength: `node tools/qa/tech_trials.js level <team>/<team> <n> <level>` (`LOG=1` prints a fight).
 
 **Not yet:** companions' odds of a Hide failing (hers always work), a wizard's Dispel chosen on purpose to find her, her own art.
+
+## As built: Hunting and Song, the Oath and Light (January 2027)
+
+**The Balladeer** (`balladeer`; HP 18, Attack 3, pierce 3, leather, a light crossbow: At Range) and **the Beacon** (`beacon`;
+HP 28, Attack 4, a sword, mail), for the Arena like the Quietblade. Mana and levels are the same as hers.
+
+| Track | Step 1 | Step 2 | Step 3 |
+|---|---|---|---|
+| **Hunting** | whoever you last Attacked is your quarry: +1 to your blows at them, and they can't Hide | a blow into an opening pins them | friends' blows at them +1 |
+| **Song** | **Courage** (3 mana, 1 a round): friends within 3 tiles, and the singer, hit 1 harder | **Lullaby** (3 mana, 5 tiles): two times in three a foe nods off and loses their next pick, an opening; not the same foe again for 3 rounds | **Heart's Ease** (3 mana, 1 a round): a second song; friends in earshot mend 1 a round |
+| **The Oath** | casts in mail | **Interpose:** the first blow each round at a friend beside them lands on them, a quarter softer; up to half plate | a blow into an opening mends whoever needs it most beside them, for 4; plate |
+| **Light** | **Lay on Hands** (3 mana): mends 5, yourself or a friend beside you | **Dazzle** (3 mana, 4 tiles): an opening till the end of next round, and a third of their blows go wide; Hands mend 6 | Hands lift their worst curse too |
+
+| By level, a maverick in a halberdier's place beside a halberdier and an archer | Recruit | Veteran | Elite | Champion |
+|---|---|---|---|---|
+| Balladeer wins | 63% | 43% | 59% | 63% |
+| Beacon wins | 61% | 44% | 58% | 62% |
+
+(40 or 50 fights each, give or take 7 or 8.) **Together they're more than the sum:** the three of them against a soldier, a halberdier
+and an archer win 72% at Veteran and 87% at Champion. Alone against a soldier as recruits, the Beacon wins 98% (he outlasts
+them, in about 26 rounds) and the Balladeer 93%.
+
+**What the trials changed.** Lay on Hands began at 8 and the Beacon won nearly every fight: healing more than a blow does can't be
+beaten. His brigandine at Veteran gave him 87%, so he wears mail till Champion, and brigandine then (the Oath would allow
+more). Hunting's +2 went to +1, and Heart's Ease from 2 to 1: a small number, had by everybody, every round, is a big one.
+
+**In the code:** every gift's pick is `{gift: id}` (`GIFT_PICKS`: track, step, cost, reach; `castGift`, `giftPick`, `canGift`);
+`mavBonus` adds songs and quarries to an Attack; `blowLanded` is what a craft does with an opening it has taken;
+`interposerOf`; `oathArmour` in `fighters.json`; `giftAI` in `js/field_battle.js` (who to mend, when to sing). A new gift goes
+in `GIFTS`, `GIFT_PICKS`, `castGift` and `giftAI`; a new opening in `openingOn`.
+
+**Still to build:** Fencing, Footwork, Thievery and the Open Hand; Illusion, Hexing, Imbuing, the Wild and Spellcraft.

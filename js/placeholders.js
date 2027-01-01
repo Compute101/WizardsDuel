@@ -1113,6 +1113,24 @@
       usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
     },
     {
+      id: 'balladeer',
+      kind: 'person',
+      what: 'the Balladeer, a maverick with a crossbow and a song (a fighter in the Arena)',
+      file: 'sprites/fighters/balladeer.png',
+      face: 'portraits/small/balladeer.jpg',
+      standIn: "Stillmark's crossbow (sprites/frontline/hm_crossbow.png)",
+      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+    },
+    {
+      id: 'beacon',
+      kind: 'person',
+      what: 'the Beacon, a maverick in mail with a little healing light (a fighter in the Arena)',
+      file: 'sprites/fighters/beacon.png',
+      face: 'portraits/small/beacon.jpg',
+      standIn: "Thessaly's guard Brask (sprites/gilden/gd_guard1.png)",
+      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+    },
+    {
       id: 'kazt',
       kind: 'person',
       what: 'Kazt Zgiath, the dwarf wagon guard (companion fighter)',

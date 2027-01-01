@@ -247,6 +247,7 @@
   // ── what a pick needs: how far it reaches ──
   const isRangedFighter = cfg => cfg.trait === 'ranged' || cfg.trait === 'echo';
   function reachOf(u, a) {
+    if (a.gift) return GIFT_PICKS[a.gift].foe || SPELL_R;
     if (a.act) {
       if (a.burrow) return PERKS.badger.dig; // under everyone, to come up beside them
       if (a.act === 'guard') return 0;
@@ -799,6 +800,8 @@
       return friends().filter(
         u => u !== h && cheb(P.dest.x, P.dest.y, placeOf(u).x, placeOf(u).y) <= TECHS.protect.near
       );
+    if (P.step === 'ally' && a.gift === 'hands')
+      return friends().filter(u => u === h || cheb(P.dest.x, P.dest.y, placeOf(u).x, placeOf(u).y) <= 1);
     if (P.step === 'ally') return friends();
     if (P.step === 'either')
       return friends().concat(
@@ -1044,7 +1047,66 @@
   }
   // A maverick thinks a round ahead: hide on the way to somebody worth it, then strike from there. `prey` is who
   // they're making for, which planAI walks toward.
-  const MAV_AI = { hide: 0.95, blind: 0.5, grip: 0.4, worth: 0.25, soft: 2, friend: 0.5 };
+  const MAV_AI = {
+    hide: 0.95,
+    blind: 0.5,
+    grip: 0.4,
+    worth: 0.25,
+    soft: 2,
+    friend: 0.5,
+    mend: 0.85,
+    mendAt: 0.6,
+    sing: 0.85,
+    ease: 0.5,
+    lullaby: 0.35,
+    dazzle: 0.3,
+    quarry: 1.5
+  };
+  // Song and Light: who needs mending, whether there's a song up, who's worth putting to sleep
+  function giftAI(u, a, tiles, foes) {
+    const w = u.who,
+      spare = gs[w].mana - upkeepLoad(w),
+      health = f => gs[f.who].hp / gs[f.who].maxHp,
+      friends = B.units.filter(f => !f.out && f.team === u.team);
+    if (canGift(w, 'hands')) {
+      const m = friends
+        .filter(
+          f =>
+            gs[f.who].maxHp - gs[f.who].hp >= handsMend(w) * 0.8 &&
+            (f === u || [...tiles.values()].some(t => cheb(t.x, t.y, placeOf(f).x, placeOf(f).y) <= 1))
+        )
+        .sort((p, q) => health(p) - health(q))[0];
+      if (m && health(m) < MAV_AI.mendAt && Math.random() < MAV_AI.mend)
+        return giftPick(w, 'hands', { ally: m.who });
+    }
+    const close = Math.min(...foes.map(f => dist(u.tx, u.ty, f.tx, f.ty)));
+    if (canGift(w, 'courage') && friends.length > 1 && close <= BOW_R + 4 && Math.random() < MAV_AI.sing)
+      return giftPick(w, 'courage');
+    if (
+      canGift(w, 'ease') &&
+      friends.filter(f => health(f) < 0.85 && dist(u.tx, u.ty, f.tx, f.ty) <= GIFTS.song.near + 1).length >
+        1 &&
+      Math.random() < MAV_AI.ease
+    )
+      return giftPick(w, 'ease');
+    for (const g of ['lullaby', 'dazzle']) {
+      if (!canGift(w, g) || spare < GIFT_PICKS[g].cost || Math.random() > MAV_AI[g]) continue;
+      const p = giftPick(w, g);
+      const t = foes
+        .filter(
+          f =>
+            (g === 'dazzle'
+              ? !effectsOf(gs[f.who], 'dazzle').length
+              : gs.round - (gs[f.who].lulled || -9) >= 3) &&
+            [...tiles.values()].some(q => canHit(u, p, f, q.x, q.y))
+        )
+        .sort(
+          (m, n) => physOf(n.who).atk * (n.cfg.fighter ? 1 : 2) - physOf(m.who).atk * (m.cfg.fighter ? 1 : 2)
+        )[0];
+      if (t) return Object.assign(p, { target: t.who });
+    }
+    return null;
+  }
   function mavPlan(u, a, taken) {
     const w = u.who,
       tiles = reach(u, taken),
@@ -1054,6 +1116,8 @@
     const att = { type: 'el', cat: 'damage', act: 'attack', ok: true },
       now = f => [...tiles.values()].some(t => canHit(u, att, f, t.x, t.y)),
       hit = f => nowhereWorth(w, f.who);
+    const gift = giftAI(u, a, tiles, foes);
+    if (gift) return gift;
     if (!catLocked(w, 'damage')) {
       const open = foes.filter(f => now(f) && openingOn(w, f.who));
       if (open.length) {
@@ -1072,6 +1136,7 @@
         return Object.assign(att, { target: (open.includes(t) ? t : open[0]).who });
       }
     }
+    if (!mavStep(w, 'shadow')) return a;
     // somebody to make for: the one a blow from nowhere would do most to, caster and archer first, and not far
     const walk = walkField(u.tx, u.ty),
       steps = f =>
@@ -1089,7 +1154,7 @@
     const wait = { type: 'el', cat: 'protect', act: 'guard', target: prey.who, prey: prey.who, ok: true };
     gs[w].prey = prey.who;
     if (hid) return wait;
-    if (canHide(w)) {
+    if (canGift(w, 'hide')) {
       // a friend in trouble, from the third step
       const mate =
         mavStep(w, 'shadow') >= GIFTS.shadow.friend &&
@@ -1103,10 +1168,10 @@
             dist(u.tx, u.ty, f.tx, f.ty) <= SPELL_R - 2 &&
             bladeFoes(u).some(b => cheb(b.tx, b.ty, f.tx, f.ty) <= moveOf(b) + 1)
         );
-      if (mate && Math.random() < MAV_AI.friend) return Object.assign(hidePick(w), { ally: mate.who });
+      if (mate && Math.random() < MAV_AI.friend) return giftPick(w, 'hide', { ally: mate.who });
       // hidden now, there next round
       if (far(prey) <= moveOf(u) * 2 && Math.random() < MAV_AI.hide)
-        return Object.assign(hidePick(w), { prey: prey.who });
+        return giftPick(w, 'hide', { prey: prey.who });
     }
     return a;
   }
@@ -1271,8 +1336,8 @@
           if (!a.line && !a.over && !a.burrow) a = standPick(u, a) || a;
           techPick(u, a, taken);
           if (isMaverick(u.who) && !B.easy && !a.controlled && !a.potion) a = mavPlan(u, a, taken);
-          const m = a.cover && unitOf(a.ally);
-          if (m && !m.planTile) {
+          const m = (a.cover || a.gift === 'hands') && a.ally !== u.who && unitOf(a.ally);
+          if (m && !m.planTile && !waits.has(u)) {
             waits.set(u, a);
             ai.push(u);
             continue;
@@ -1411,7 +1476,7 @@
       const mate = sbm && sbm.el && sbm.el.standBy && unitOf(a.ally);
       if (mate) pick = best(tiles, t => Math.max(0, cheb(t.x, t.y, mate.tx, mate.ty) - 1) * 2 + t.d * 0.1);
       // Protect: beside them, or as near as they can get
-      const ward = a.cover && unitOf(a.ally);
+      const ward = (a.cover || a.gift === 'hands') && a.ally !== u.who && unitOf(a.ally);
       if (ward) pick = best(tiles, t => cheb(t.x, t.y, placeOf(ward).x, placeOf(ward).y) * 2 + t.d * 0.1);
       // Hold the Line: where it covers the most friends, the pressed ones first
       if (a.line) {
@@ -1668,6 +1733,7 @@
             : est0 - armourAgainst(f.who, w)
           : est0;
       if (est !== est0 || opens(f)) sc += est * MAV_AI.worth;
+      if (a.act && mavStep(w, 'hunting') && gs[w].quarry === f.who) sc += MAV_AI.quarry;
       if (theirs) sc += Math.random() * TEAM_AI.whim - on * TEAM_AI.spread - before * TEAM_AI.spreadLast;
       else sc += (1 - fs.hp / fs.maxHp) * 2 + on * TEAM_AI.focus + before * TEAM_AI.lastFocus;
       if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
@@ -1970,7 +2036,12 @@
         }
       } else if (a.ally && a.ally !== u.who) {
         const al = unitOf(a.ally);
-        if (!al || al.out || dist(u.tx, u.ty, al.tx, al.ty) > SPELL_R) a.ally = u.who;
+        if (
+          !al ||
+          al.out ||
+          (a.gift === 'hands' ? cheb(u.tx, u.ty, al.tx, al.ty) > 1 : dist(u.tx, u.ty, al.tx, al.ty) > SPELL_R)
+        )
+          a.ally = u.who;
       }
     }
     resolve();
@@ -2580,6 +2651,20 @@
       h = planner(),
       Tw = T();
     senseTraps();
+    // how far a maverick's song carries
+    for (const u of B.units) {
+      if (u.out || !effectsOf(gs[u.who], 'song').length) continue;
+      c.save();
+      c.strokeStyle = 'rgba(255,225,150,0.8)';
+      c.lineWidth = 3;
+      c.setLineDash([10, 9]);
+      c.lineDashOffset = -t / 60;
+      const R = (GIFTS.song.near + 0.5) * Tw;
+      c.beginPath();
+      c.roundRect(u.x - R, u.y - R, R * 2, R * 2, R * 0.35);
+      c.stroke();
+      c.restore();
+    }
     // traps your side has sensed: a pulsing ring of runes; sprung ones a scorch
     for (const tr of B.traps || []) {
       if (!tr.seen) continue;
@@ -3040,6 +3125,9 @@
         (kept
           ? ` · keeping up ${kept} spell${kept > 1 ? 's' : ''} (${kept} mana a round; blue threads)`
           : '') +
+        (gs[u.who].quarry && gs[gs[u.who].quarry] && !gs[gs[u.who].quarry].out
+          ? ` · hunting ${unitOf(gs[u.who].quarry).name}`
+          : '') +
         (learnt.length ? ` · knows ${learnt.join(', ')}` : '') +
         (u.cfg.desc && u.cfg.fighter ? '. ' + u.cfg.desc.split('. ')[0] + '.' : '')
     );
@@ -3143,12 +3231,14 @@
         ['dispel', 'grapple']
       ])
         s += btn('act:' + c, ico(d) + ACTIONS[c].name, { cls: 'fb-cat fb-' + c, dis: catLocked(w, c) });
-      if (mavStep(w, 'shadow'))
-        s += btn('act:hide', ico('gift_shadow') + 'Hide ✦' + GIFTS.shadow.cost, {
+      for (const g of giftsOf(w)) {
+        const G = GIFT_PICKS[g];
+        s += btn('act:gift:' + g, ico(G.ico) + (G.short || G.name) + ' ✦' + G.cost, {
           cls: 'fb-cat',
-          dis: isHid(w) || !canHide(w),
-          title: GIFTS.shadow.steps.slice(0, mavStep(w, 'shadow')).join('; ')
+          dis: !canGift(w, g),
+          title: GIFTS[G.track].steps.slice(0, mavStep(w, G.track)).join('; ')
         });
+      }
       const pk = h.cfg.perk,
         lv = fighterLevel(w),
         tip = PERKS[pk] && PERKS[pk].grows.slice(0, lv + 1).join(' ');
@@ -3227,13 +3317,15 @@
   const TECH_CAT = { protect: 'protect', taunt: 'protect', takedown: 'dispel' };
   // … and on a maverick's craft and gift, if there's one here
   function mavHelp() {
-    const t = B.units.find(u => isMaverick(u.who));
-    if (!t) return '';
-    const line = x => `\n   ${x.icon} ${x.name}: ${x.steps[0]}.`;
+    const all = { ...CRAFTS, ...GIFTS },
+      here = [...new Set(B.units.flatMap(u => (isMaverick(u.who) ? Object.keys(u.cfg.tracks) : [])))];
+    if (!here.length) return '';
+    const most = id => Math.max(...B.units.map(u => mavStep(u.who, id)));
     return (
-      '• A maverick is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance or held, has an opening. Guard when you can’t see one: it stops the blow.' +
-      line(CRAFTS.ambush) +
-      line(GIFTS.shadow) +
+      '• A maverick is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance, held, dazzled or nodding off, has an opening. Guard when you can’t see one: it stops the blow.' +
+      here
+        .map(id => `\n   ${all[id].icon} ${all[id].name}: ${all[id].steps.slice(0, most(id)).join('. ')}.`)
+        .join('') +
       '\n\n'
     );
   }
@@ -3370,7 +3462,7 @@
     } else if (id.startsWith('act:')) {
       const c = id.slice(4);
       if (c === 'line') commitHero(linePick());
-      else if (c === 'hide') heroPick(hidePick(h.who));
+      else if (c.startsWith('gift:')) heroPick(giftPick(h.who, c.slice(5)));
       else if (c === 'over' || c === 'burrow') {
         // from where he stands; an Overwatch with nobody to aim at just waits for them to come
         P.dest = { x: h.tx, y: h.ty };

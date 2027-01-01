@@ -186,6 +186,20 @@ const WheelArt = (() => {
       '<path d="M13.500 2.500 5 13.500h6l-1 8 8.500-11h-6z" fill="currentColor" fill-opacity=".25"/><path d="M20 4v5M18.500 5 20 4"/>',
     gift_shadow:
       '<path d="M12 3c-5 0-7 4-7 8.500C5 16 3.500 18 2.500 20.500h19C20.500 18 19 16 19 11.500 19 7 17 3 12 3z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 13c0-3 1.500-5 3.500-5s3.500 2 3.500 5-1.500 4-3.500 4-3.500-1-3.500-4z"/>',
+    gift_courage:
+      '<path d="M9 18V5.500l10-2V16"/><ellipse cx="6.500" cy="18" rx="2.700" ry="2.200" fill="currentColor" fill-opacity=".3"/><ellipse cx="16.500" cy="16" rx="2.700" ry="2.200" fill="currentColor" fill-opacity=".3"/><path d="M9 9l10-2"/>',
+    gift_ease:
+      '<path d="M12 20.500C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-3 7-9 11.500z" fill="currentColor" fill-opacity=".25"/><path d="M11 15V9.500l4-1V14"/>',
+    gift_lullaby:
+      '<path d="M15.500 15.500A7.500 7.500 0 1 1 9 4a6 6 0 0 0 6.500 11.500z" fill="currentColor" fill-opacity=".25"/><path d="M15 4h5l-5 6h5"/>',
+    gift_hands:
+      '<path d="M3 13c3 0 4 1.500 6 1.500h4M3 20h8c4 0 7-3 9.500-7-2-1-4 .5-5.500 2"/><path d="M12 3v6M9 6h6" /><circle cx="12" cy="6" r="4.300" fill="currentColor" fill-opacity=".2" stroke="none"/>',
+    gift_dazzle:
+      '<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
+    craft_hunting:
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500" fill="currentColor" fill-opacity=".3"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5"/>',
+    craft_oath:
+      '<path d="M12 3 20 6v5.500c0 4.500-3.200 7.500-8 9.500-4.800-2-8-5-8-9.500V6z" fill="currentColor" fill-opacity=".2"/><path d="M12 7v9M8.500 10.500h7"/>',
     craft_ambush:
       '<path d="M20.500 3.500 10 14l-2-2z" fill="currentColor" fill-opacity=".25"/><path d="M6 10l6 6M8 15l-3.500 3.500M3 13v-3M3 7V5M8 7V4"/>',
     perk_line:

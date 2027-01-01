@@ -266,7 +266,7 @@ no text, no shadow on the ground. No green anywhere on the figure. Portrait imag
 
 ## 1i2b. Mavericks
 
-Part fighter, part mage (`docs/mavericks-design.md`). **Standing in now:** the townie. **Real art goes to:** the path on the
+Part fighter, part mage (`docs/mavericks-design.md`). **Standing in now:** the townie, Stillmark's crossbow and Thessaly's guard. **Real art goes to:** the path on the
 line; Claude cuts it (`python3 tools/cut_fighters.py`) and points `fighters.json` at it.
 
 **The Quietblade** · Attach `sprites/soldier.png` and `sprites/forest/elf_talon.png` as style references · Save as `sprites/fighters/source/quietblade.png`
@@ -279,6 +279,39 @@ dark plum leather over a charcoal shirt, soft grey boots, close gloves and a sho
 dusty violet with the hood up, her face clearly visible under it. A plain straight knife in each
 hand, held low and relaxed, points down. A few small wisps of soft violet shadow curl from the hem
 of the cape. Tidy, polite and hard to notice; not frightening. No blood, no skulls, no mask.
+Hard pixel edges, no glow halo around the figure. A clean black outline round the figure. Plain flat
+pure black background, nothing else in the picture, no text, no shadow on the ground, and no large
+pure black areas on the figure itself. Portrait image, the whole figure in the picture, about 768
+pixels tall.
+```
+
+**The Balladeer** · Attach `sprites/frontline/hm_crossbow.png` and `sprites/soldier.png` as style references · Save as `sprites/fighters/source/balladeer.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two fighters: three-quarter view facing right, feet flat at the bottom of the image.
+This is a cheerful, slightly theatrical man of about thirty-five with a neat pointed beard, caught
+mid-song with his mouth open. He wears a worn russet leather jerkin over a mustard shirt with full
+sleeves, patched green hose, soft brown boots and a wide hat with one long bent feather. A light
+crossbow rests easily over his right shoulder; a small battered lute hangs on his back, its neck
+showing. His left hand is thrown out as if to an audience. Good company, and he knows it.
+Hard pixel edges, no glow halo around the figure. A clean black outline round the figure. Plain flat
+pure black background, nothing else in the picture, no text, no shadow on the ground, and no large
+pure black areas on the figure itself. Portrait image, the whole figure in the picture, about 768
+pixels tall.
+```
+
+**The Beacon** · Attach `sprites/soldier.png` and `sprites/gilden/gd_guard1.png` as style references · Save as `sprites/fighters/source/beacon.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two fighters: three-quarter view facing right, feet flat at the bottom of the image.
+This is a weathered, kind-faced man of about forty-five with short greying hair and a few days'
+stubble, tired but steady. He wears a plain mended mail shirt over a faded ochre gambeson, an old
+gleaner's satchel across his body, patched dark trousers and heavy dusty boots. A plain sword is
+held low in his right hand, point down. His left hand is open in front of him, palm up, with a small
+warm golden light resting in it like a candle flame, lighting his face a little. No helmet, no
+shield, no religious symbols. Somebody you'd follow out of a bad place.
 Hard pixel edges, no glow halo around the figure. A clean black outline round the figure. Plain flat
 pure black background, nothing else in the picture, no text, no shadow on the ground, and no large
 pure black areas on the figure itself. Portrait image, the whole figure in the picture, about 768

@@ -1,4 +1,4 @@
-// Mavericks (docs/mavericks-design.md): one in the Arena, led by hand, and the rules of hiding and openings.
+// Mavericks (docs/mavericks-design.md): the Quietblade in the Arena, led by hand, and the rules of hiding, openings and every gift and craft.
 //   node tools/qa/maverick.js            (QA_PHONE=1: on a phone)      screenshots in QA_OUT/maverick_*.png
 // For how strong they are: node tools/qa/tech_trials.js level quietblade,halberdier,archer/halberdier,halberdier,archer 50 2
 const { launch, boot, OUT } = require('./serve');
@@ -52,9 +52,12 @@ const { launch, boot, OUT } = require('./serve');
   check((await me()).mana === 4, 'a maverick starts with 4 mana');
   check(await press('meditate'), 'you Meditate');
   await page.waitForTimeout(300);
-  check(!!(await page.$('#fb-panel [data-b="act:hide"]')), 'then the Quietblade is led, with a Hide button');
+  check(
+    !!(await page.$('#fb-panel [data-b="act:gift:hide"]')),
+    'then the Quietblade is led, with a Hide button'
+  );
   await page.screenshot({ path: OUT + '/maverick_pick.png' });
-  check(await press('act:hide'), 'she Hides');
+  check(await press('act:gift:hide'), 'she Hides');
   await plan(2);
   check((await me()).hid, 'hidden in round 2');
   check((await me()).mana === 1, 'mana 1: 4 spent, 2 back, 1 to keep it up');
@@ -74,8 +77,8 @@ const { launch, boot, OUT } = require('./serve');
     const was = gs[_q].effects;
     gs[_q].effects = was.filter(e => e.id !== 'hide');
     gs[_q].fromHide = gs.round;
-    const a = fromNowhere(_q, _k),
-      b = fromNowhere(_q, _k);
+    const a = takeOpening(_q, _k),
+      b = takeOpening(_q, _k);
     gs.round++;
     addEffect(
       _k,
@@ -112,7 +115,7 @@ const { launch, boot, OUT } = require('./serve');
     gs[_q].effects = [];
     gs[_q].openedAt = { [_k]: gs.round };
     gs[_k].hp = 0;
-    slipAway(_q, _k);
+    blowLanded(_q, _k);
     const back = isHid(_q);
     hideOne('p1', _q);
     const mate = isHid('p1');
@@ -124,6 +127,88 @@ const { launch, boot, OUT } = require('./serve');
     return { back, mate };
   });
   check(champ.back && champ.mate, 'Champion: back into hiding on a knock-out; hides a friend');
+  // the Balladeer and the Beacon: their gifts and crafts, one at a time
+  const other = await page.evaluate(() => {
+    const c = seatCfg(_q),
+      keep = { tracks: c.tracks, trait: c.trait, fx: gs[_q].effects, hp1: gs.p1.hp, kfx: gs[_k].effects };
+    const r = {};
+    const say = (k, v) => (r[k] = v);
+    c.tracks = { hunting: 3, song: 3 };
+    gs[_q].effects = [];
+    gs[_q].mana = 8;
+    say('gifts', giftsOf(_q).join());
+    castGift(_q, giftPick(_q, 'courage'));
+    castGift(_q, giftPick(_q, 'ease'));
+    say('songs', songOn(_q, 'courage') && songOn(_q, 'ease') && !canGift(_q, 'courage'));
+    say('load', upkeepLoad(_q));
+    say('near', mavBonus('p1', _k));
+    blowLanded(_q, _k);
+    say('quarry', [mavBonus(_q, _k), mavBonus('p1', _k)].join());
+    gs.p1.hp = 20;
+    easeOf('p1');
+    say('ease', gs.p1.hp);
+    castGift(_q, giftPick(_q, 'lullaby', { target: _k }));
+    const nap = effectsOf(gs[_k], 'sap').length;
+    castGift(_q, giftPick(_q, 'lullaby', { target: _k }));
+    say('lullaby', nap === 1 && effectsOf(gs[_k], 'sap').length === 1);
+    gs[_k].noddedRound = gs.round;
+    say('nods', openingOn(_q, _k));
+    takeOpening(_q, _k);
+    blowLanded(_q, _k);
+    say(
+      'pins',
+      gs[_k].effects.some(e => e.root)
+    );
+    gs[_k].effects = [];
+    gs[_k].noddedRound = null;
+    gs[_q].openedAt = {};
+    gs[_k].rootedBy = null;
+    hideOne(_k, _k);
+    say('quarryHides', isHid(_k));
+    c.tracks = { oath: 3, light: 3 };
+    gs[_q].effects = [];
+    gs.p1.hp = 20;
+    addEffect(
+      'p1',
+      { id: 'agony', type: 'agony', kind: 'curse', dmg: 8, rounds: 3, name: 'Agony', icon: 'x' },
+      _k
+    );
+    castGift(_q, giftPick(_q, 'hands', { ally: 'p1' }));
+    say('hands', [gs.p1.hp, cursesOf(gs.p1).length].join());
+    castGift(_q, giftPick(_q, 'dazzle', { target: _k }));
+    say('dazzle', openingOn(_q, _k));
+    say('between', interposerOf('p1') === _q);
+    gs.p1.hp = 20;
+    takeOpening(_q, _k);
+    blowLanded(_q, _k);
+    say('oath', gs.p1.hp);
+    gs.p1.hp = keep.hp1;
+    gs[_k].effects = keep.kfx;
+    gs[_q].effects = keep.fx;
+    gs[_q].quarry = null;
+    gs[_q].openedAt = {};
+    c.tracks = keep.tracks;
+    say('armour', [0, 1, 3].map(l => fighterCfg('beacon', l).armour.kind).join());
+    return r;
+  });
+  const want = {
+    gifts: 'courage,ease,lullaby',
+    songs: true,
+    load: 2,
+    near: 1,
+    quarry: '2,2',
+    ease: 21,
+    lullaby: true,
+    nods: true,
+    pins: true,
+    quarryHides: false,
+    hands: '26,0',
+    dazzle: true,
+    between: true,
+    oath: 24,
+    armour: 'mail,mail,brigandine'
+  };
+  for (const k in want) check(other[k] === want[k], `${k}: ${other[k]}`);
   // let the AI finish it, both sides
   await page.evaluate(() => {
     gs[_k].hp = gs[_k].maxHp = 30;

@@ -6929,6 +6929,7 @@ function alliesOf(who) {
 function needsTarget(who, action) {
   if (action.self || action.cat === 'pass' || action.cat === 'meditate') return false;
   if (action.act) return action.act !== 'guard';
+  if (action.gift) return !!GIFT_PICKS[action.gift].foe;
   if (action.skin) return false;
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return action.cat === 'damage' || action.cat === 'dispel';
@@ -6942,7 +6943,10 @@ function needsTarget(who, action) {
 function canShareProtection(who, action) {
   if (action.cat !== 'protect' || action.self) return false;
   if (action.act) return false; // a Guard is your own
-  if (action.hide) return mavStep(who, 'shadow') >= GIFTS.shadow.friend;
+  if (action.gift)
+    return (
+      action.gift === 'hands' || (action.gift === 'hide' && mavStep(who, 'shadow') >= GIFTS.shadow.friend)
+    );
   if (action.skin) return skinOf(who).share !== 'self'; // Stonehide is his own; Steelhide and Oakhide aren't
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return true;
@@ -7252,6 +7256,7 @@ function tickRound(who) {
   const g = gs[who].gate;
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   secondWind(who);
+  easeOf(who);
   gs[who].mana = isMaverick(who)
     ? Math.min(MAVERICK.cap, gs[who].mana + Math.max(0, MAVERICK.income - incomeDrainOf(who)))
     : Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
@@ -8406,6 +8411,8 @@ function fighterCfg(key, level) {
   cfg.name = (L.name ? L.name.toUpperCase() + ' ' : '') + d.name;
   cfg.level = level || 0; // Thessaly's Control reads it (controlResist)
   if (d.mav) cfg.tracks = mavTracks(d.mav, cfg.level);
+  // the Oath: heavier armour a step (no other maverick wears more than leather)
+  if (d.oathArmour) cfg.armour = Object.assign({}, d.armour, { kind: d.oathArmour[cfg.tracks.oath - 1] });
   return cfg;
 }
 // Seats for one wave: the wizard (p1) on team A, the wave on team B
@@ -9557,10 +9564,32 @@ function shieldBash(who, tgt) {
 // A fighter with `mav` in fighters.json: the tracks it takes a step in, in order, and how many of those steps it has at
 // each level (MAV_STEPS). A track is a craft (a trick of the body, free) or a gift (a small magic, costs mana, can be
 // dispelled, silenced or seen through). Gifts make openings and crafts use them: `openingOn` is that rule, so any
-// gift works with any craft. Only the first pair is built: Ambush and Shadow.
+// gift works with any craft. Built so far: Ambush, Hunting and the Oath; Shadow, Song and Light.
 const MAVERICK = { mana: 4, cap: 8, income: 2 };
 const MAV_STEPS = [2, 3, 4, 6];
 const CRAFTS = {
+  hunting: {
+    icon: '🏹',
+    name: 'Quarry',
+    atk: 1,
+    friends: 1,
+    steps: [
+      'whoever they last Attacked is their quarry: +1 to their blows at them, and a quarry can’t hide',
+      'a blow into an opening pins their quarry where they stand',
+      'friends’ blows at their quarry are +1 too'
+    ]
+  },
+  oath: {
+    icon: '🛡',
+    name: 'The Oath',
+    take: 0.75, // what an Interposed blow does
+    mend: 4,
+    steps: [
+      'they cast in mail, which no other maverick can',
+      'Interpose: the first blow each round at a friend beside them lands on them instead, a quarter softer; and they may wear up to half plate',
+      'a blow into an opening mends whoever beside them needs it most, for 4; and they may wear plate'
+    ]
+  },
   ambush: {
     icon: '🗡',
     name: 'From Nowhere',
@@ -9578,7 +9607,6 @@ const GIFTS = {
   shadow: {
     icon: '🌑',
     name: 'Hide',
-    cost: 4, // with 2 mana a round, a round in the open between one Hide and the next
     rounds: [2, 3, 3], // this round and the next; a round longer from the second step
     friend: 3, // the step from which a friend can be hidden instead
     steps: [
@@ -9586,6 +9614,83 @@ const GIFTS = {
       'they can wait a round longer',
       'they can hide a friend instead'
     ]
+  },
+  song: {
+    icon: '🎵',
+    name: 'Song',
+    near: 3, // how far a song carries, in tiles
+    courage: 1,
+    ease: 1,
+    sleep: 0.65,
+    steps: [
+      'Courage: while it’s sung, friends within 3 tiles (and the singer) hit 1 harder',
+      'Lullaby: two times in three, a foe nods off and loses their next pick, which is an opening',
+      'Heart’s Ease: a second song, sung along with the first: friends in earshot mend 1 a round'
+    ]
+  },
+  light: {
+    icon: '✨',
+    name: 'Light',
+    mend: [5, 6, 6], // by step
+    miss: 0.35,
+    steps: [
+      'Lay on Hands: mend yourself or a friend beside you: 5 HP, and 6 from the second step',
+      'Dazzle: a foe within 4 tiles has an opening till the end of next round, and one blow in three of theirs goes wide',
+      'Lay on Hands lifts their worst curse as well'
+    ]
+  }
+};
+// The picks gifts give: the track and step each comes with, its cost, and who it's for (`foe`, and how far it carries;
+// otherwise the caster, or a friend: canShareProtection). `upkeep` on the effect is 1 mana a round, as for any spell.
+const GIFT_PICKS = {
+  hide: { track: 'shadow', step: 1, cat: 'protect', cost: 4, icon: '🌑', name: 'Hide', ico: 'gift_shadow' },
+  courage: {
+    track: 'song',
+    step: 1,
+    cat: 'protect',
+    cost: 3,
+    icon: '🎵',
+    name: 'Courage',
+    ico: 'gift_courage'
+  },
+  ease: {
+    track: 'song',
+    step: 3,
+    cat: 'protect',
+    cost: 3,
+    icon: '🎶',
+    name: 'Heart’s Ease',
+    ico: 'gift_ease'
+  },
+  lullaby: {
+    track: 'song',
+    step: 2,
+    cat: 'dispel',
+    cost: 3,
+    foe: 5,
+    icon: '💤',
+    name: 'Lullaby',
+    ico: 'gift_lullaby'
+  },
+  hands: {
+    track: 'light',
+    step: 1,
+    cat: 'protect',
+    cost: 3,
+    icon: '🤲',
+    name: 'Lay on Hands',
+    short: 'Hands',
+    ico: 'gift_hands'
+  },
+  dazzle: {
+    track: 'light',
+    step: 2,
+    cat: 'dispel',
+    cost: 3,
+    foe: 4,
+    icon: '✨',
+    name: 'Dazzle',
+    ico: 'gift_dazzle'
   }
 };
 function mavTracks(path, level) {
@@ -9602,6 +9707,12 @@ const nowhereWorth = (who, tgt) =>
   Math.max(0, armourAgainst(tgt, who) - CRAFTS.ambush.gap);
 const isHid = w => !!(gs && gs[w] && hideOf(w));
 function hideOne(w, by) {
+  if (
+    PLAYERS.some(
+      f => mavStep(f, 'hunting') && standing(f) && seatTeam(f) !== seatTeam(w) && gs[f].quarry === w
+    )
+  )
+    return addFloat(seatX(w), bH * 0.3, '🏹 The hunter’s on their track', '#e8c890', 12);
   addEffect(
     w,
     {
@@ -9619,8 +9730,101 @@ function hideOne(w, by) {
   );
   if (!simMode) vfxPhaseIn(seatX(w), wizMidY(w), ['#5a4a88', '#8a78c0', '#20183a'], 18);
 }
-const canHide = w => mavStep(w, 'shadow') > 0 && !catLocked(w, 'protect') && gs[w].mana >= GIFTS.shadow.cost;
-const hidePick = w => ({ type: 'el', cat: 'protect', hide: true, target: foesOf(w)[0], ok: true });
+const handsMend = w => GIFTS.light.mend[Math.max(1, mavStep(w, 'light')) - 1];
+const songOn = (w, id) => effectsOf(gs[w], 'song').some(e => e.id === id);
+// (a Hide's 4 is, with 2 mana a round, a round in the open between one and the next)
+const giftsOf = w =>
+  Object.keys(GIFT_PICKS).filter(g => mavStep(w, GIFT_PICKS[g].track) >= GIFT_PICKS[g].step);
+const canGift = (w, g) =>
+  giftsOf(w).includes(g) &&
+  !catLocked(w, GIFT_PICKS[g].cat) &&
+  gs[w].mana >= GIFT_PICKS[g].cost &&
+  !(g === 'hide' && isHid(w)) &&
+  !songOn(w, g);
+const giftPick = (w, g, more) =>
+  Object.assign({ type: 'el', cat: GIFT_PICKS[g].cat, gift: g, target: foesOf(w)[0], ok: true }, more);
+function castGift(who, action) {
+  const g = action.gift,
+    G = GIFT_PICKS[g],
+    at = (w, cols) => !simMode && vfxPhaseIn(seatX(w), wizMidY(w), cols, 16);
+  if (g === 'hide') return hideOne(protectTarget(who, action), who);
+  if (g === 'courage' || g === 'ease') {
+    addEffect(who, { id: g, type: 'song', kind: 'buff', upkeep: true, name: G.name, icon: G.icon }, who);
+    return at(who, ['#ffd98a', '#fff3d0', '#c8f0e0']);
+  }
+  if (g === 'hands') {
+    const w = protectTarget(who, action);
+    elemHeal(w, handsMend(who), '🤲');
+    if (mavStep(who, 'light') >= 3) {
+      const c = cursesWorstFirst(gs[w])[0];
+      if (c) removeEffects(w, [c], '✦ Lifted');
+    }
+    return at(w, ['#ffe9a0', '#ffffff', '#ffd060']);
+  }
+  const t = action.target;
+  if (isVanished(t) && !(isHid(t) && seesThrough(who, t)))
+    return addFloat(seatX(t), bH * 0.3, '👻 Nobody there', '#b8a0e8', 12);
+  if (g === 'lullaby') {
+    // nobody is sung to sleep twice running
+    if (gs.round - (gs[t].lulled || -9) < 3)
+      return addFloat(seatX(t), bH * 0.3, '💪 Wide awake', '#cccccc', 12);
+    gs[t].lulled = gs.round;
+    addEffect(
+      t,
+      {
+        id: 'lullaby',
+        type: 'sap',
+        kind: 'curse',
+        pct: GIFTS.song.sleep,
+        rounds: 2,
+        name: 'Drowsy',
+        icon: G.icon
+      },
+      who
+    );
+    return at(t, ['#9fb4ff', '#d8e0ff']);
+  }
+  addEffect(
+    t,
+    { id: 'dazzle', type: 'dazzle', kind: 'curse', rounds: 2, name: 'Dazzled', icon: G.icon },
+    who
+  );
+  at(t, ['#fff7c0', '#ffffff', '#ffe070']);
+}
+// what a song and a hunter's quarry add to an Attack
+function mavBonus(who, tgt) {
+  const team = PLAYERS.filter(w => isMaverick(w) && standing(w) && seatTeam(w) === seatTeam(who)),
+    H = CRAFTS.hunting;
+  let n = 0;
+  if (team.some(w => songOn(w, 'courage') && (w === who || seatGap(w, who) <= GIFTS.song.near)))
+    n += GIFTS.song.courage;
+  if (mavStep(who, 'hunting') && gs[who].quarry === tgt) n += H.atk;
+  else if (team.some(w => mavStep(w, 'hunting') >= 3 && gs[w].quarry === tgt)) n += H.friends;
+  return n;
+}
+// Heart's Ease, at the round's end
+function easeOf(who) {
+  if (gs[who].out || gs[who].hp <= 0) return;
+  const s = PLAYERS.find(
+    w =>
+      standing(w) &&
+      seatTeam(w) === seatTeam(who) &&
+      songOn(w, 'ease') &&
+      (w === who || seatGap(w, who) <= GIFTS.song.near)
+  );
+  if (s) elemHeal(who, GIFTS.song.ease, '🎶');
+}
+const interposerOf = w =>
+  PLAYERS.find(
+    f =>
+      f !== w &&
+      mavStep(f, 'oath') >= 2 &&
+      standing(f) &&
+      seatTeam(f) === seatTeam(w) &&
+      seatGap(f, w) <= 1 &&
+      gs[f].interposed !== gs.round &&
+      gs[f].hp > gs[f].maxHp * 0.25
+  ) || null;
 // they've struck out of hiding this round, at somebody who never saw them
 const strikesUnseen = (who, tgt) => gs[who].fromHide === gs.round && !seesThrough(tgt, who);
 // has this foe an opening for them? They can't see it coming, or they're off balance or held where they stand
@@ -9631,31 +9835,59 @@ function openingOn(who, tgt) {
     (isHid(who) && !seesThrough(tgt, who)) ||
     strikesUnseen(who, tgt) ||
     effectsOf(ts, 'offbalance').length > 0 ||
+    effectsOf(ts, 'dazzle').length > 0 ||
+    ts.noddedRound === gs.round ||
     ts.effects.some(e => e.root)
   );
 }
-// what their blow is multiplied by; taking an opening uses it up
-function fromNowhere(who, tgt, ranged) {
-  if (!mavStep(who, 'ambush') || !openingOn(who, tgt)) return 1;
+// Their blow takes the opening, if there is one: every craft's use of it follows from openedAt. What the blow is
+// multiplied by (1 but for From Nowhere).
+function takeOpening(who, tgt, ranged) {
+  if (!isMaverick(who) || !openingOn(who, tgt)) return 1;
   (gs[who].openedAt || (gs[who].openedAt = {}))[tgt] = gs.round;
+  if (!mavStep(who, 'ambush')) return 1;
   gs[who].gapRound = gs.round;
   if (!simMode) addFloat(seatX(tgt), bH * 0.42, CRAFTS.ambush.icon + ' From nowhere!', '#c8b0ff', 14);
   return ranged ? CRAFTS.ambush.bow : CRAFTS.ambush.mult;
 }
-function slipAway(who, hit) {
-  if (mavStep(who, 'ambush') < 3 || (gs[hit].hp > 0 && !gs[hit].out)) return;
-  if ((gs[who].openedAt || {})[hit] === gs.round && standing(who)) hideOne(who, who);
+// … and what else a maverick's blow does once it's landed
+function blowLanded(who, hit) {
+  if (!isMaverick(who)) return;
+  const down = gs[hit].hp <= 0 || gs[hit].out,
+    opened = (gs[who].openedAt || {})[hit] === gs.round && standing(who);
+  if (opened && down && mavStep(who, 'ambush') >= 3) hideOne(who, who);
+  if (opened && mavStep(who, 'oath') >= 3) {
+    const need = w => gs[w].hp / gs[w].maxHp;
+    const m = PLAYERS.filter(
+      w => standing(w) && seatTeam(w) === seatTeam(who) && need(w) < 1 && (w === who || seatGap(w, who) <= 1)
+    ).sort((a, b) => need(a) - need(b))[0];
+    if (m) elemHeal(m, CRAFTS.oath.mend, '✨');
+  }
+  if (mavStep(who, 'hunting') && !down) {
+    if (opened && gs[who].quarry === hit && mavStep(who, 'hunting') >= 2) pinDown(who, hit);
+    if (gs[who].quarry !== hit && !simMode) addFloat(seatX(hit), bH * 0.36, '🏹 Quarry', '#e8c890', 12);
+    gs[who].quarry = hit;
+  }
 }
 // The battle screen's AI, where everyone is always in reach: hide, then strike. (On the map: mavPlan in
 // js/field_battle.js, which has to think about getting there too.)
 function maverickPick(who, tgt, act) {
-  const open = aimableFoes(who).filter(f => openingOn(who, f));
-  if (open.length && mavStep(who, 'ambush')) {
+  const open = aimableFoes(who).filter(f => openingOn(who, f)),
+    hurt = w => gs[w].hp / gs[w].maxHp,
+    mate = [who, ...alliesOf(who)].sort((a, b) => hurt(a) - hurt(b))[0];
+  if (canGift(who, 'hands') && hurt(mate) < 0.55 && _rng() < 0.8)
+    return giftPick(who, 'hands', { ally: mate });
+  if (open.length) {
     const a = act('damage');
     a.target = open.reduce((m, f) => (gs[f].hp < gs[m].hp ? f : m));
     return a;
   }
-  if (!isHid(who) && canHide(who) && _rng() < 0.85) return hidePick(who);
+  if (canGift(who, 'hide') && _rng() < 0.85) return giftPick(who, 'hide');
+  if (canGift(who, 'courage') && _rng() < 0.7) return giftPick(who, 'courage');
+  if (canGift(who, 'ease') && hurt(mate) < 0.8 && _rng() < 0.5) return giftPick(who, 'ease');
+  for (const g of ['lullaby', 'dazzle'])
+    if (canGift(who, g) && gs[who].mana > GIFT_PICKS[g].cost && _rng() < 0.3)
+      return giftPick(who, g, { target: tgt });
   return act(_rng() < 0.75 ? 'damage' : 'protect');
 }
 // ── Named companion fighters' abilities (`perk` in fighters.json; docs/companion-fighters-design.md) ──
@@ -10364,7 +10596,7 @@ function describeElemAction(action, who) {
               : TECHS[action.tech] || ACTIONS[action.cat];
     return { icon: a.icon, name: a.name };
   }
-  if (action.hide) return { icon: GIFTS.shadow.icon, name: GIFTS.shadow.name };
+  if (action.gift) return { icon: GIFT_PICKS[action.gift].icon, name: GIFT_PICKS[action.gift].name };
   if (action.skin) {
     const sk = skinOf(who);
     return { icon: sk.icon, name: sk.name };
@@ -10990,6 +11222,7 @@ function payForAction(who, action) {
   const sap = takeEffect(st, 'sap');
   if (sap && _rng() < sap.pct) {
     action.outcome = 'sapped';
+    st.noddedRound = gs.round; // an opening, for a maverick
     action.paid = 0;
     st.lastPick = { act: action.act || null, cat: action.cat, target: action.target };
     return;
@@ -10997,8 +11230,8 @@ function payForAction(who, action) {
   const sp = action.sig ? sigById(who, action.sig) : null;
   const cost = action.act
     ? 0
-    : action.hide
-      ? GIFTS.shadow.cost
+    : action.gift
+      ? GIFT_PICKS[action.gift].cost
       : action.skin
         ? skinOf(who).cost
         : action.cat === 'phase'
@@ -11301,8 +11534,8 @@ function executeElemental(who, action, cb) {
     executeAction(who, action, cb);
     return;
   }
-  if (action.hide) {
-    hideOne(protectTarget(who, action), who);
+  if (action.gift) {
+    castGift(who, action);
     combatTimeout(cb, 900);
     return;
   }
@@ -11498,7 +11731,7 @@ function executeAction(who, action, cb) {
             elemWardDispel(hit, 'arcane', g.unravel, 1);
           }
           if (hit) silenceStaffHit(who, hit);
-          if (hit) slipAway(who, hit);
+          if (hit) blowLanded(who, hit);
           if (hit && action.tech === 'pin') pinDown(who, hit);
           if (hit && action.tech === 'suppress')
             techMark(who, hit, {
@@ -11546,7 +11779,7 @@ function executeAction(who, action, cb) {
     if (hit) briarRootHit(who, hit);
     if (hit && action.tech === 'brace') offBalance(who, hit, TECHS.brace.open);
     if (hit && action.tech === 'bash') shieldBash(who, hit);
-    if (hit) slipAway(who, hit);
+    if (hit) blowLanded(who, hit);
     if (hit && action.tech === 'stagger')
       techMark(who, hit, { id: 'stagger', type: 'stagger', name: 'Staggered', icon: '🔨' });
     if (hit && action.tech === 'harry' && (!seatCfg(hit).fighter || isMaverick(hit)))
@@ -12821,7 +13054,22 @@ function strikeResolve(who, tgt, o, b, moved) {
     cst.covers++;
     return strikeResolve(who, cv, o, b, 'cover');
   }
+  // Interpose (the Oath): the first blow of the round at a friend beside them lands on them instead
+  const ip =
+    !moved &&
+    tgt !== who &&
+    strikeKind(o) === 'physical' &&
+    !isGuarding(tgt) &&
+    !guardianOf(tgt) &&
+    !cv &&
+    interposerOf(tgt);
+  if (ip && ip !== who) {
+    if (!simMode) addFloat(seatX(ip), bH * 0.36, '🛡 Steps between', '#ffe9a0', 13);
+    gs[ip].interposed = gs.round;
+    return strikeResolve(who, ip, Object.assign({}, o, { power: o.power * CRAFTS.oath.take }), b, 'cover');
+  }
   let base = o.power;
+  if (o.mine && tgt !== who) base += mavBonus(who, tgt); // a song, or a hunter's quarry
   if (o.pctHp) base = Math.max(base, Math.round(ts.hp * o.pctHp)); // Nyxara: a share of this target's HP
   let dmg = (base * b.mult + b.bonus) * suddenDeathMult();
   if (tgt !== who) {
@@ -12858,6 +13106,9 @@ function strikeResolve(who, tgt, o, b, moved) {
   }
   // a hammer swings wide (after the Guard: a blow at one is turned and answered whatever it's swung with)
   if ((o.melee || o.hafted) && swingsWide(who)) return { tgt, miss: 'wide' };
+  // dazzled (Light): their blows and shots may go anywhere
+  if (o.mine && effectsOf(gs[who], 'dazzle').length && _rng() < GIFTS.light.miss)
+    return { tgt, miss: 'wide' };
   // Hold the Line (Kazt): a friend beside him takes less of a blow, and of a spell once he's Elite
   const cover = tgt !== who && lineBeside(tgt),
     take = cover ? perkAt(cover, strikeKind(o) === 'physical' ? 'take' : 'magic') : 1;
@@ -12878,7 +13129,7 @@ function strikeResolve(who, tgt, o, b, moved) {
     // Off balance: bashed, pinned or taken down, by anyone
     const off = effectsOf(ts, 'offbalance')[0];
     // From Nowhere: a maverick's blow into an opening (instead of that, where it's better)
-    const nowhere = o.mine ? fromNowhere(who, tgt, o.ranged) : 1;
+    const nowhere = o.mine ? takeOpening(who, tgt, o.ranged) : 1;
     dmg *= Math.max(off ? off.open : 1, nowhere);
   }
   // Covering Shot: someone keeping their head down shoots and casts at half

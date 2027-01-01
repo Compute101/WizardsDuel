@@ -1884,5 +1884,90 @@
       "Mind your back. Somebody should."
     ],
     "desc": "Quick, light and hard to find. Hides for a round, then strikes from nowhere, twice as hard. Guard when you can't see them."
+  },
+  "balladeer": {
+    "name": "BALLADEER",
+    "title": "A maverick: a crossbow and a song",
+    "fighter": true,
+    "trait": "ranged",
+    "pool": false,
+    "mav": [
+      "hunting",
+      "song",
+      "song",
+      "hunting",
+      "song",
+      "hunting"
+    ],
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/frontline/hm_crossbow.png",
+    "face": "portraits/small/hm_crossbow.jpg",
+    "col": "#c89a4a",
+    "hp": 18,
+    "phys": {
+      "atk": 3,
+      "pierce": 3,
+      "edge": "arrow"
+    },
+    "weapon": {
+      "name": "Light crossbow",
+      "icon": "crossbow"
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "This one's in D.",
+      "Hold that pose. It scans.",
+      "Everyone! The chorus!"
+    ],
+    "desc": "Sings while friends fight, and shoots between verses. At Range: a bolt slips past a Guard, and a Grapple at the singer fails."
+  },
+  "beacon": {
+    "name": "BEACON",
+    "title": "A maverick: sword, mail and a little light",
+    "fighter": true,
+    "pool": false,
+    "mav": [
+      "oath",
+      "light",
+      "oath",
+      "light",
+      "light",
+      "oath"
+    ],
+    "oathArmour": [
+      "mail",
+      "mail",
+      "brigandine"
+    ],
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/gilden/gd_guard1.png",
+    "face": "portraits/small/gd_guard1.jpg",
+    "col": "#e8c860",
+    "hp": 28,
+    "phys": {
+      "atk": 4,
+      "edge": "blade"
+    },
+    "weapon": {
+      "name": "Plain sword",
+      "icon": "sword"
+    },
+    "armour": {
+      "kind": "mail",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Stay behind me.",
+      "Nobody's left here. Nobody.",
+      "Up you get. There."
+    ],
+    "desc": "Stands by whoever is hurt, and mends them with a touch. Casts in armour, as no other maverick can."
   }
 }

@@ -107,8 +107,10 @@ const n = +nArg || 100,
           FieldBattle._brace[k] = +v; // braceWorth's
         else if (t === 'mav') FieldBattle._mavAI[k] = +v;
         else if (t === 'mana') MAVERICK[k] = +v;
-        else if (t === 'f') FIGHTER_DEFS.quietblade[k] = +v;
-        else if (t === 'atk') FIGHTER_DEFS.quietblade.phys.atk = +k;
+        else if (t === 'f') A.filter(x => FIGHTER_DEFS[x]?.mav).forEach(x => (FIGHTER_DEFS[x][k] = +v));
+        else if (t === 'atk')
+          A.filter(x => FIGHTER_DEFS[x]?.mav).forEach(x => (FIGHTER_DEFS[x].phys.atk = +k));
+        else if (GIFT_PICKS[t]) GIFT_PICKS[t][k] = +v;
         else if (CRAFTS[t] || GIFTS[t]) (CRAFTS[t] || GIFTS[t])[k] = +v;
         else TECHS[t][k] = +v;
       }
