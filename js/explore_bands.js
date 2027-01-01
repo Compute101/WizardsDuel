@@ -6,7 +6,7 @@
 //  pass; a 'hostile' one comes at you on sight. Beat a crew and its purse
 //  and haul are yours; lose and it takes half of yours. A broken crew is
 //  back, with new blood, after BAND_RULES.respawnMs.
-//  This file is data and small pure helpers; js/explore.js runs them.
+//  This file is data and small pure helpers; js/explore/ runs them.
 // ═══════════════════════════════════════════════════════════════════
 (function (root) {
   'use strict';
@@ -26,7 +26,7 @@
     robSpill: 0.5 // what they take when they beat you
   };
   // level: SURVIVAL_LEVELS index (0 recruit … 3 champion). bandit: the hostile crews' leader, a bandit mage
-  // painted from the NPC-only eyepatch figures (js/explore_hero.js); js/explore.js makes the look (nudged off
+  // painted from the NPC-only eyepatch figures (js/explore_hero.js); js/explore/ makes the look (nudged off
   // yours), registers it as 'bandit_<id>' and sets the crew's `wizard` to that key. Beating the crew wins
   // their staff's topper. (A crew may still carry a roster `wizard` key instead.)
   const BANDS = [

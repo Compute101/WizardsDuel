@@ -650,7 +650,7 @@ const Profiles = (() => {
       '</table>'
     );
   }
-  // their Explore game: the most recently played of their save slots (js/explore.js)
+  // their Explore game: the most recently played of their save slots (js/explore/)
   function exploreStats(id, tile) {
     let s = null;
     try {

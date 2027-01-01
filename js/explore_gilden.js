@@ -668,7 +668,7 @@
   // a roster wizard isn't here if you're playing them
   function absent(n, api) {
     const P = PEOPLE[n.role];
-    // Thessaly once she's joined you: she's in your party, or waiting at her gate as a companion (explore.js)
+    // Thessaly once she's joined you: she's in your party, or waiting at her gate as a companion (js/explore/)
     if (n.role === 'thessaly' && g(api).thessJoined) return true;
     // on the road with your caravan, or carried off by a house you sold her to (the Vellacourt run)
     const vr = g(api).vr;
@@ -676,7 +676,7 @@
       if (vr.stage === 'riding' && g(api).run) return true;
       if (vr.stage === 'taken' && api.elapsed && api.elapsed() < vr.back) return true;
     }
-    // her guards go wherever she goes: off with her in your party (they walk behind her, explore.js)
+    // her guards go wherever she goes: off with her in your party (they walk behind her, js/explore/)
     if (
       (n.role === 'gd_guard1' || n.role === 'gd_guard2') &&
       (api.allies() || []).some(a => a.key === 'thessaly')
@@ -1392,7 +1392,7 @@
   ];
   function apothecaryTalk(n, api) {
     const choices = [];
-    // a licensed dealer: a bigger shelf than anyone's, every two days, and dearer (DEALERS.quarle in js/explore.js)
+    // a licensed dealer: a bigger shelf than anyone's, every two days, and dearer (DEALERS.quarle in js/explore/items/dealers.js)
     if (api.shelfChoice)
       APOTHECARY_HEALING.forEach(([id, sh]) => choices.push(api.shelfChoice('quarle', id, Money.s(sh))));
     else if (api.potionChoice) choices.push(api.potionChoice(Money.s(APOTHECARY_PRICE)));
@@ -1513,7 +1513,7 @@
     bribe: Money.c(3), // what a house offers you to look away
     price: 4, // her price to ride again after you sold her: the bribe four times over (she is proud)
     backDays: 7, // game days before she's back at her gate after she was taken
-    mend: 0.1 // her guards mend a bed's share each night on the road (mendGuards in explore.js)
+    mend: 0.1 // her guards mend a bed's share each night on the road (mendGuards in js/explore/health/guards_and_armour.js)
   };
   // her advice for a leg: `truth` good roads are safer and cheaper; the others are for her
   const VR_ADVICE = [

@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 //  EXPLORE FOLK — the people standing about in a town (a map's `npcs`),
 //  what they say, and the quests they give. Wrenford's dons and the
-//  Matriculation quest live here. js/explore.js asks this module for an
+//  Matriculation quest live here. js/explore/ asks this module for an
 //  NPC's title and sprite, and hands talk() an `api` to act through
 //  (dialogs, money, potions, spill, healing, practice duels, quest state).
 //  Three kinds of people (FOLK[role].kind), so the town has continuity:
@@ -40,7 +40,7 @@
   // money is in pennies (js/money.js): 12 to the shilling, 240 to the crown
   const SPILL_PRICE = Money.s(4); // what the licensed dealer pays a piece
   // the licensed dealers' prices; their shelves are limited and refill every few days (shelfChoice in
-  // js/explore.js, DEALERS there; docs/potions-design.md, "Buying")
+  // js/explore/items/dealers.js, DEALERS there; docs/potions-design.md, "Buying")
   const MARKET_LESSER = Money.s(6),
     MARKET_POTION = Money.s(12);
   // remedies (docs/potions-design.md, "Remedies"): slow mending, cheaper than a draught for what they mend
@@ -138,7 +138,7 @@
     // roster wizards you meet here, and again later somewhere else
     aurelia: { kind: 'roster', fate: 'metLater', title: 'A Doctoral Student', cast: ['aurelia'] },
     ponder: { kind: 'roster', fate: 'metLater', title: 'A Sleeping Student', cast: ['ponder'] },
-    // Wrenford's townsfolk, painted from the hero figures (look: a creator look; js/explore.js nudges it off
+    // Wrenford's townsfolk, painted from the hero figures (look: a creator look; js/explore/ nudges it off
     // yours and sets _sprite / _face). Four men, four women. `lines`: what they say, in turn; `shop`, `heal`: extras.
     corin: {
       kind: 'local',
@@ -764,7 +764,7 @@
     api.dialog(title(n, api), F.hello, ch);
   }
 
-  // ── Mother Agathe's errand: the Moriquende (js/forest.js, opened from the world map by js/explore.js) ──
+  // ── Mother Agathe's errand: the Moriquende (js/forest.js, opened from the world map by js/explore/) ──
   // She buys her best herbs from Elfhome's healers; their last bundle came with Sylvara's letter asking for a
   // wizard. Offered once you've graduated (sat Finals, or the Year's own Finals): api.fullMagic().
   const FOREST_ENDS = {
@@ -853,7 +853,7 @@
       );
     else say(dlg('westWood.take-the-west-road-out'));
   }
-  // staff toppers for sale (js/explore.js earnTopper fits them): Dr Wrexley's glyphs, Widow Coyle's curiosities
+  // staff toppers for sale (js/explore/hero/hero.js earnTopper fits them): Dr Wrexley's glyphs, Widow Coyle's curiosities
   const SHOPS = {
     glyphs: {
       pitch: dlg('SHOPS.glyphs.pitch'),
@@ -1007,7 +1007,7 @@
     return !!FOLK[role] || !!(Elf() && Elf().knows(role)) || !!(Year() && Year().knows(role));
   }
 
-  // ── the Matriculation quest's state (saved by explore.js under quests.wren) ──
+  // ── the Matriculation quest's state (saved by js/explore/ under quests.wren) ──
   function q(api) {
     return api.quest('wren');
   }
@@ -1117,7 +1117,7 @@
   const HM_SPILL_PRICE = Money.s(5),
     HM_POTION = Money.s(13); // Hollowmere's factor pays better than Widow Coyle and charges more
   const HORSE_PRICE = Money.c(2),
-    STABLE_FEE_SAY = 6; // pennies: STABLE_FEE in js/explore.js
+    STABLE_FEE_SAY = 6; // pennies: STABLE_FEE in js/explore/world/travel.js
   function talk(n, api) {
     const s = q(api),
       me = api.wizName(),

@@ -1611,7 +1611,7 @@ button:focus:not(:focus-visible) {
   font-size: 12px;
 }
 
-/* Load Game: the profile's saved wizards (js/explore.js openLoad) */
+/* Load Game: the profile's saved wizards (js/explore/title.js openLoad) */
 #load-overlay {
   display: none;
   position: fixed;
@@ -3559,7 +3559,7 @@ button:focus:not(:focus-visible) {
   text-shadow: 0 0 10px #c9a84c;
 }
 
-/* ── EXPLORE (js/explore.js) ── */
+/* ── EXPLORE (js/explore/) ── */
 #explore-screen {
   display: none;
   position: fixed;
@@ -5376,7 +5376,7 @@ button:focus:not(:focus-visible) {
   color: #ffe9a8;
 }
 
-/* the Remnant Library's wall charts (openChart in js/explore.js): a parchment to pan and zoom */
+/* the Remnant Library's wall charts (openChart in js/explore/ui/charts.js): a parchment to pan and zoom */
 #explore-screen #ex-chart {
   position: absolute;
   inset: 0;
@@ -5707,7 +5707,7 @@ body.fb-on #puzzle-screen.active {
   z-index: 460;
 }
 
-/* away on a battle map (fightAway in js/explore.js): nothing to leave by, look at or travel from */
+/* away on a battle map (fightAway in js/explore/fights/away_fights.js): nothing to leave by, look at or travel from */
 #explore-screen.ex-away #ex-back,
 #explore-screen.ex-away .ex-arrow,
 #explore-screen.ex-away #ex-bagbtn,
@@ -6126,7 +6126,7 @@ body.fb-on #puzzle-screen.active {
   text-decoration: underline dotted;
 }
 
-/* ── on the road (js/explore.js, ON THE ROAD): what happens shows over the world map ── */
+/* ── on the road (js/explore/, ON THE ROAD): what happens shows over the world map ── */
 #explore-screen.on-road .ex-say {
   z-index: 5;
 }
@@ -6386,7 +6386,7 @@ body.fb-on #puzzle-screen.active {
   color: #b8ab8a;
 }
 
-/* ── The inventory: the satchel's Party tab (renderInventory in js/explore.js) ── */
+/* ── The inventory: the satchel's Party tab (renderInventory in js/explore/ui/party_page.js) ── */
 #explore-screen .ex-bag-box.ex-inv-wide {
   width: min(1040px, 100%);
 }

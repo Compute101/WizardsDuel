@@ -1,4 +1,4 @@
-// A fighter's path from Recruit to Champion, as a tree of icons: the satchel's Techniques tab (js/explore.js) and the
+// A fighter's path from Recruit to Champion, as a tree of icons: the satchel's Techniques tab (js/explore/) and the
 // Front Lines' camp (js/front_lines.js) both draw it. What's learnt when comes from js/duel/fighters/techniques.js (TECHS, BASICS, PERKS,
 // techsFrom, techChoice); the icons are WheelArt's (`tech_<id>` in js/wheel_art.js). Tap an icon to read it; the
 // weapon technique is chosen here. The caller keeps `sel` (the icon picked) and handles data-tp (an icon) and

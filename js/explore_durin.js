@@ -10,7 +10,7 @@
 // State: quests.durin = { started, stage (STAGE), a, b (the mug's two dwarves), mug, drain, wake, door: {map, x,
 //   y}, read, tunnel, bones: {1, 2, 3}, kael, brought, ending, binding }. Words: dialogue/durin.md.
 // Hooked into ExploreFolk (knows / talk / absent / inspect), the Thane's talk (js/explore_badgers.js), the
-// crew's (js/explore.js) and js/explore.js: buildMap, onMap, tick / draw, bindOf (any field fight), trial.
+// crew's (js/explore/) and js/explore/: buildMap, onMap, tick / draw, bindOf (any field fight), trial.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -446,7 +446,7 @@
     );
   }
   const ready2 = api => api.compKnows('durin', 'stonesoul');
-  // the mug: asked of the crew themselves (js/explore.js asks here before js/delve_crew.js); true if it's taken
+  // the mug: asked of the crew themselves (js/explore/ asks here before js/delve_crew.js); true if it's taken
   function crewTalk(n, api) {
     const s = q(api);
     if (s.stage !== STAGE.hold || !s.met || s.mug || !withHim(api) || n.asleep || !s.a) return false;
@@ -855,7 +855,7 @@
     ]);
   }
 
-  // ── Durin's binding, for any field fight (js/explore.js puts it on the fight's `bind`; exploreBind in
+  // ── Durin's binding, for any field fight (js/explore/ puts it on the fight's `bind`; exploreBind in
   // js/duel/modes/explore_battle.js does it): one a fight while he's about his errand underground, two anywhere with the Old Binding ──
   const RUNES = { quest: 1, old: 2 };
   // a strong Echo takes both runes: two weak ones a fight, or one of those (tools/qa/durin.js sim binding)
@@ -1176,7 +1176,7 @@
     }[s.ending]();
   }
 
-  // ── 🧪 Test → 📕 The Ledger of Grudges: start at any point of it (js/explore.js sets the hold up) ──
+  // ── 🧪 Test → 📕 The Ledger of Grudges: start at any point of it (js/explore/ sets the hold up) ──
   async function jump(api, stage, brought) {
     const Q = api.quest('durin');
     for (const k in Q) delete Q[k];

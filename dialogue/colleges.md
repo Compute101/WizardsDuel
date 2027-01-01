@@ -826,7 +826,7 @@ She looks round at them, all burning steadily. "Me," she says, surprised you nee
 
 ## extra
 
-_a choice for someone another module owns (js/explore.js asks for the Lamplighter's)_
+_a choice for someone another module owns (js/explore/ asks for the Lamplighter's)_
 
 - ▸ `ask-what-he-lights-the` Ask what he lights the lamps for (Dr Crowe asks)
 

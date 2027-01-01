@@ -5,7 +5,7 @@
 //  night, so their light shows in the dark. Made for the lecturers' second errands (js/explore_colleges.js),
 //  the user: the hard quests should be rewarded with something much cooler than text and fighting.
 //
-//  ExploreCutscene.play(api, steps) → a Promise, resolved when it ends (or is skipped). api is js/explore.js's
+//  ExploreCutscene.play(api, steps) → a Promise, resolved when it ends (or is skipped). api is js/explore/'s
 //  folkApi. A scene changes nothing in the game itself: the caller does its quest work after it resolves.
 //  Steps (each an array, run in order; the blocking ones wait, the rest go straight on):
 //    ['bars', on]                        letterbox in / out
@@ -113,7 +113,7 @@
     });
   }
 
-  // ── the scene js/explore.js runs ──
+  // ── the scene js/explore/ runs ──
   const scene = {
     update(dt) {
       if (S) step(Math.min(0.1, dt) * (API.speed || 1));

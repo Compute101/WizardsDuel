@@ -2,7 +2,7 @@
 
 Built (December 2026); the user's answers to its questions are in "Decided", and what was built in "As built", at the end. Wil / Nell
 Ashby's own quest, the end of their sister's thread, and how they learn **Clemency's Tide**, the sixth and last
-step on their path (`PATHS.partner` in `js/explore.js`; `docs/companion-growth-design.md`). Names are checked
+step on their path (`PATHS.partner` in `js/explore/party/lessons.js`; `docs/companion-growth-design.md`). Names are checked
 against the creator's name lists (`NAMES` in `js/explore_hero.js`) and the townsfolk.
 
 ## What's already in the game

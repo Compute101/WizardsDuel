@@ -8,7 +8,7 @@
 //   o.fronts    which map pieces are its fronts; o.race the painted figures' race; o.elem its doors' element
 //   o.words     the lines for taking things: {asleep, nobody, took, sorry, …} (functions of what's filled in)
 //   o.minds(role)  false for somebody who doesn't mind the silver; o.shame(api) what being shameless costs you
-// js/explore.js, js/explore_rooms.js, js/explore_folk.js and js/explore_kids.js ask TownHouses, never a town.
+// js/explore/, js/explore_rooms.js, js/explore_folk.js and js/explore_kids.js ask TownHouses, never a town.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -46,7 +46,7 @@
     const folkOf = id => HOUSES[id].who.map(w => w[0]).filter(r => PEOPLE[r]);
     const owners = id => folkOf(id).filter(r => !o.minds || o.minds(r));
 
-    // ── doors (js/explore.js, findDoors): each on the front nearest its `at`, or on `at` itself if it's `hidden` ──
+    // ── doors (js/explore/, findDoors): each on the front nearest its `at`, or on `at` itself if it's `hidden` ──
     function doors(api, objs) {
       if (api.mapId() !== town) return [];
       const fronts = objs.filter(x => o.fronts.test(x.kind)),

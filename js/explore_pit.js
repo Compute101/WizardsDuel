@@ -1,6 +1,6 @@
 // The Xangar pit in Explore (maps/xangar_pit.json, tools/mapgen/xangar_pit.js): the people who stand about the
 // sand. Talking to Tugg'rurr or Yuxx'pukk opens the Pit (js/arena.js) with your own wizard and purse
-// (folkApi.arena, openArena in js/explore.js); Mother Lagg'virr mends the whole party for nothing; the Red Tusk
+// (folkApi.arena, openArena in js/explore/world/minigames.js); Mother Lagg'virr mends the whole party for nothing; the Red Tusk
 // and the pit-fighters only talk. Hooked into js/explore_folk.js like Gilden's people.
 'use strict';
 (function () {

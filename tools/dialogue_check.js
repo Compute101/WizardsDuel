@@ -51,10 +51,15 @@ function keysOf(src, i) {
 }
 const used = {};
 let asked = 0;
-for (const f of fs.readdirSync(path.join(ROOT, 'js'))) {
+// js/explore/'s files share their top-level names: `dlg` is defined once for all of them, in core/basics.js
+const SHARED = 'explore/',
+  sharedBook = /const dlg = .*/.exec(
+    fs.readFileSync(path.join(ROOT, 'js/explore/core/basics.js'), 'utf8')
+  )[0];
+for (const f of fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).sort()) {
   if (!f.endsWith('.js') || f === 'dialogue.js') continue;
   const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
-  const h = /const dlg = Dialogue\.book\('([\w-]+)'\)/.exec(src);
+  const h = /const dlg = Dialogue\.book\('([\w-]+)'\)/.exec(f.startsWith(SHARED) ? sharedBook : src);
   if (!h) continue;
   const book = books[h[1]];
   if (!book) {

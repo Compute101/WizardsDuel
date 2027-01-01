@@ -111,7 +111,7 @@ window.CrewLooks = (function () {
       files[id] || Promise.all([image(DIR + id + '.png'), image(DIR + id + '_look.png').catch(() => null)]));
     return mask ? paint(img, mask, skin, hair) : img;
   }
-  // the same as an address to draw it from (js/explore.js keeps its pictures by address)
+  // the same as an address to draw it from (js/explore/ keeps its pictures by address)
   const urls = {};
   function url(d) {
     const k = key(d);

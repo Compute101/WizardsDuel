@@ -30,11 +30,11 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(f).pipe(res);
 });
 const ALL = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark'];
-// a companion's kit (COMP_KITS in js/explore.js) and the order they'd learn the rest
+// a companion's kit (COMP_KITS in js/explore/party/companions.js) and the order they'd learn the rest
 const COMPS = {
   sylvara: { elems: ['earth', 'air', 'water', 'ice'], sigs: ['heal', 'entangle', 'vinewhip'] },
   durin: { elems: ['earth', 'fire', 'ice', 'dark'], sigs: ['bedrock', 'stonesoul', 'rockfall'] },
-  // Thessaly follows her set path (COMP_KITS.thessaly.path in js/explore.js) and never learns the outer ring:
+  // Thessaly follows her set path (COMP_KITS.thessaly.path in js/explore/party/companions.js) and never learns the outer ring:
   // by stage, what she knows (Early: the Veil alone; Mid, 2 lessons: Timberhide and Siren's Song; Late,
   // 4 lessons: Enthral and Cleanse too). NOGLAM=1 leaves the Veil out, to compare.
   thessaly: {

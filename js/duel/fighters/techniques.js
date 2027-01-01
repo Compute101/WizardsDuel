@@ -158,7 +158,7 @@ const TECHS = {
 // equal. Foes roll theirs as a fight starts; whoever stays with you (a companion, a hireling, a conscript) keeps
 // theirs for good (`basics` on their entry: both, in the order they learn them). Physical blows only: nothing here
 // makes magic stronger. Moving and dodging are left for the rogues to come. Nobody with `"pool": false`
-// (fighters.json: named characters, whose are set, GIFTS in js/explore.js, and the war-boar), nor anyone untrained (no `techs`).
+// (fighters.json: named characters, whose are set, GIFTS in js/explore/, and the war-boar), nor anyone untrained (no `techs`).
 //   yours: only for those who stay with you, as it does nothing in a single fight
 //   once:  one use a rest (`spent`), so nobody has two of them
 // They're always on.

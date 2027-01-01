@@ -225,7 +225,7 @@
     ], // a heart a stage, each this deep
     clump: [0, 0.2, 0.3, 0.42] // the share of open tiles with a clump on them
   };
-  // The feet box, footprints and water, near enough to js/explore.js `blocked`, on a 16 px grid: can everywhere in
+  // The feet box, footprints and water, near enough to js/explore/ `blocked`, on a 16 px grid: can everywhere in
   // `want` still be walked to from `from`? (tools/qa/wood.js checks it again, finer)
   function reaches(m, rects, from, want) {
     const G = 16,

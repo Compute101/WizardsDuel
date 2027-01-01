@@ -414,7 +414,7 @@
     );
   }
 
-  // ── 🧪 Test → 🌿 The Briar: its menu (js/explore.js sets the year up) ──
+  // ── 🧪 Test → 🌿 The Briar: its menu (js/explore/ sets the year up) ──
   function trial(api) {
     const st = stateOf(api),
       c = canonOf(api);

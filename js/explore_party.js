@@ -1,7 +1,7 @@
 // Your party on the map (docs/companions-design.md, step 2): what your companions say when you talk to them.
-// js/explore.js draws them following you and calls ExploreParty.talk(ally, ctx) when you tap one (or 💬 in the
+// js/explore/ draws them following you and calls ExploreParty.talk(ally, ctx) when you tap one (or 💬 in the
 // satchel). A companion says, in order: how they are if Wounded, else a word on the last big thing you did that
-// they haven't spoken of yet (a deed, noted by explore.js: graduating, a crew broken, the Moriquende's ending,
+// they haven't spoken of yet (a deed, noted by js/explore/: graduating, a crew broken, the Moriquende's ending,
 // the Delve's name, Ashgrove), else a line about where you are (by place kind, placeKind). Hirelings (gleaners,
 // the lent badger) have a few lines of their own. {name} is your wizard's name, {me} the speaker's.
 // Companion-to-companion banter (step 7) and regard (step 6) are in js/companion_talk.js.
@@ -206,7 +206,7 @@
     }
   };
 
-  // what each companion says about the last big thing you did (deeds noted by js/explore.js). Only deeds
+  // what each companion says about the last big thing you did (deeds noted by js/explore/). Only deeds
   // that can come after they join: Sylvara joins at the forest's song ending and Durin at a Hold of Renown,
   // both after Finals, so neither speaks of graduating or of Ashgrove; Wil / Nell join at Ashgrove.
   const DEEDS = {
@@ -355,7 +355,7 @@
     return fill(s, c);
   }
 
-  // Thessaly's bodyguards (they follow her everywhere and fight as her bodyguards; js/explore.js draws them
+  // Thessaly's bodyguards (they follow her everywhere and fight as her bodyguards; js/explore/ draws them
   // behind her and calls guardTalk when you tap one). They're paid late, docked for everything, and grumble.
   const GUARD_LINES = {
     brask: dlg.list('GUARD_LINES.brask'),

@@ -907,7 +907,7 @@
   window.HomeArt = {
     flight,
     show,
-    TOWN: TOWN.map(p => p[0]), // the sheets a room with the model in it needs (js/explore.js, atlasesFor)
+    TOWN: TOWN.map(p => p[0]), // the sheets a room with the model in it needs (js/explore/, atlasesFor)
     draw(ctx, d, piece) {
       if (d.type === 'chalk') chalk(ctx, d);
       else if (d.type === 'town') town(ctx, d, piece);

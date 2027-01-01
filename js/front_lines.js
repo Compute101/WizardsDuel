@@ -12,7 +12,7 @@
 // betrays your own people and hardens the orcs; mercy is punished by the Prefecture but opens a parley and
 // a way over to the other side. Design: docs/frontlines-design.md.
 //
-// Run by js/explore.js: Test → ⚔ The Front Lines opens Explore on its own save slot (FRONT_SLOT, a random
+// Run by js/explore/: Test → ⚔ The Front Lines opens Explore on its own save slot (FRONT_SLOT, a random
 // graduate the first time) on the Tusk March, and calls FrontLines.begin(api) with Explore's folk api plus
 // `fight` (a field battle with the hero's wounds handled) and `root`. State lives in the save's
 // quests.front (S below).

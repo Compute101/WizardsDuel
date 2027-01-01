@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 //  EXPLORE LECTURE — the lecture theatre in Wrenford's Examination Schools,
 //  and the lectures given in it. A lecture is a little scripted play on the
-//  room's map (a "scene", run by js/explore.js): the students file in and sit
+//  room's map (a "scene", run by js/explore/): the students file in and sit
 //  on the tiers, you take your seat (your tutorial partner beside you once
 //  you've met them), and the lecturer talks in readable, timed speech
 //  bubbles while demonstrating: tracing the spell's glyphs in the air and
@@ -740,7 +740,7 @@
       nod: Math.random() * 3
     };
   }
-  // the scene js/explore.js runs
+  // the scene js/explore/ runs
   const scene = {
     update(dt) {
       if (S) step(dt * (API.speed || 1));

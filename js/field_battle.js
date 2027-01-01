@@ -16,7 +16,7 @@
 // (seatX, wizFeetY, wizMidY, seatOf) answers with each fighter's place on the map, and its scene size
 // (bW / bH) is set so the duel's wizard is as tall as a person on the map. So every spell's look, the
 // wards and their orbiters, minions, skins and auras are the duel's own (drawWiz and the VFX ticks).
-// Explore (js/explore.js) gives it the map, the hero and the minigames (api below).
+// Explore (js/explore/) gives it the map, the hero and the minigames (api below).
 (function () {
   'use strict';
   const MOVE = 3, // tiles a round
@@ -648,7 +648,7 @@
   // their own wheel, with no minigame; whether it lands, and how well, is their level and the spell's ring.
   // Missed, it may still go off a ring lower (partly woven), else it fizzles. Hirelings are always the AI's.
   // Reliability (docs/companion-growth-design.md, step 5): an Albran companion's odds also follow their
-  // preferred elements and how well they know the spell (`rel`, from reliability() in js/explore.js), and a
+  // preferred elements and how well they know the spell (`rel`, from reliability() in js/explore/), and a
   // trusted companion's casts roll the same way (trustRoll), so leading isn't the riskier choice.
   const LEAD = { land: [0.72, 0.58, 0.42], perLevel: 0.05, max: 0.97, min: 0.2 };
   const REL = { prefer: 0.08, other: -0.05, mastery: [-0.1, 0, 0.08, 0.16] };
@@ -674,7 +674,7 @@
       if (!quiet) float(u.who, 'Fizzled', '#c9a0a0');
       return { ok: false, tier };
     }
-    // a landed cast counts toward that spell's mastery (if the fight's won: growAllies in js/explore.js)
+    // a landed cast counts toward that spell's mastery (if the fight's won: growAllies in js/explore/party/growth.js)
     if (u.rel && info && info.mk) {
       const m = (B.uses[u.rel.ck] = B.uses[u.rel.ck] || {});
       m[info.mk] = (m[info.mk] || 0) + 1;
@@ -2202,7 +2202,7 @@
       uses: B.uses // companions' landed casts, by companion and spell (mastery, if the fight's won)
     };
     // the battle screen's end info (startExploreBattle's onEnd), for a fight moved here from it (fightAway in
-    // js/explore.js): what's left of the other side, each foe's HP share, the Echoes Durin bound (by foe index)
+    // js/explore/fights/away_fights.js): what's left of the other side, each foe's HP share, the Echoes Durin bound (by foe index)
     if (h) {
       const foes = B.units.filter(u => u.team !== h.team),
         max = foes.reduce((t, u) => t + gs[u.who].maxHp, 0) || 1,

@@ -218,7 +218,7 @@ down keeps theirs.
 
 ## As built (step 1, December 2026)
 
-- **Who's a companion:** `COMPANIONS` in `js/explore.js` (Sylvara, Durin, Wil / Nell as `partner`), each with its
+- **Who's a companion:** `COMPANIONS` in `js/explore/party/companions.js` (Sylvara, Durin, Wil / Nell as `partner`), each with its
   homes (map ids; a room of that map counts) and where they wait in words. Everyone else who joins (wounded
   gleaners, the lent war badger) is a hireling and still dies when they fall.
 - **Struck down:** `allyFalls` (from `settleAllies` on the battlescape and `afterFight` on the battle screen): a
@@ -281,7 +281,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
 ## As built (step 2, December 2026)
 
 - **Walking with you:** every ally (companions and hirelings alike) follows you on the map along your trail
-  (`trail`, `trailAt`, `updateParty` in `js/explore.js`), `PARTY_GAP` 46 px apart, stopping when you stop and
+  (`trail`, `trailAt`, `updateParty` in `js/explore/party/following.js`), `PARTY_GAP` 46 px apart, stopping when you stop and
   facing you; a Wounded one limps (an uneven bob and lean) `PARTY_LIMP` further back. They arrive beside you on a
   new map or in a room (`besideYou`), come indoors with you, and are drawn y-sorted with everything else
   (`drawAlly`: their battle sprite, a made wizard's staff glow). Hidden during scenes (a field battle draws them
@@ -304,7 +304,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
 
 ## As built (step 3, December 2026)
 
-- **Homes are places you walk to** (`HOMES` in `js/explore.js`): the Wren's Nest (the inn room in Wrenford,
+- **Homes are places you walk to** (`HOMES` in `js/explore/party/companions.js`): the Wren's Nest (the inn room in Wrenford,
   type `wrenInn`), Elfhome (a few tiles off the Heart Tree spawn) and Anvilmoot (by Gate Square, standing in for
   Stonedeep until Stonedeep has a map). Each companion has a list (`COMPANIONS[key].homes`): Sylvara Elfhome or
   the Wren's Nest, Durin Anvilmoot or the Wren's Nest, Wil / Nell the Wren's Nest.
@@ -366,7 +366,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
   Their art stands in (Urzog, Mr Quill's and Widow Coyle's figures; `fl_*` in `js/placeholders.js`, prompts in
   `docs/art-prompts.md` 1g) and is swapped for the user's once it's there.
 - **Fighter companions:** a companion record can carry `base`, the fighter it's drawn and fought as
-  (`bodyKey`, `allyDef`, `allyFace`, `allyMax` in `js/explore.js`; a fighter's HP grows with its level through
+  (`bodyKey`, `allyDef`, `allyFace`, `allyMax` in `js/explore/health/wounds.js`; a fighter's HP grows with its level through
   `fighterCfg`). Only wizard companions can be Led (`leadable` in `js/field_battle.js`); fighters are always
   trusted.
 - **In the next act:** your party fights every skirmish beside the squad (`api.partyUnits` in `march`, placed on
@@ -382,7 +382,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
 - **Regard** (`js/companion_talk.js`, `CompanionTalk`; run by `js/explore.js`): `regard` in the save, companion
   key → −5..5, shown as a word (`word`: −5 Leaving, −4..−3 Bitter, −2..−1 Wary, 0..1 Steady, 2..3 Warm, 4..5
   Devoted) in the satchel's party rows, the waiting rows and a companion's talk title. Choices are tags
-  (`approve(tag)` in explore.js, `api.approve` for other files): the Front Lines' zeal and mercy picks
+  (`approve(tag)` in js/explore/party/regard.js, `api.approve` for other files): the Front Lines' zeal and mercy picks
   (`noticed` in `js/front_lines.js`), every deed (`noteDeed` calls it: `crew`, `graduate`, `forest_<ending>`,
   `mine_<rank>`, `ashgrove`, and the Front Lines' endings as `fl_<ending>` from `endCampaign`), the Delve's
   Heart (`heart_<bound|sealed|slain>` in `mineEnd`) and a Gilden charter done (`gilden_<house>` in
@@ -397,7 +397,7 @@ companions or hired help". The injuries stay as harsh; there are people to hire 
   them (`giftChoices`), one each between sleeps (`gifted`, cleared by `mendWounded`), +1 but only up to Warm
   (`GIFT_CAP` 2): the rest is earned.
 - **Banter** (`BANTER`: `{a, b, when, lines}`, a pair's thread is its entries in file order; `next` picks the
-  pair whose next exchange fits and has spoken least): `updateBanter` in explore.js starts one after
+  pair whose next exchange fits and has spoken least): `updateBanter` in js/explore/party/banter.js starts one after
   `BANTER.first` (40 s) of walking with two companions, then every ~150 s, sooner (6 s) after something they
   noticed or a won fight (`banterNudge`, `lastEvent`, kept 3 minutes; `when.after` 'fight', 'zeal', 'mercy',
   'deed'). `when.place` takes the place kinds of `ExploreParty.placeKind`, `when.night` waits for dark. Each
@@ -434,7 +434,7 @@ became the fourth.
   healing; she should keep them from getting hurt), are real soldiers as a companion's, 24 HP each biting for 3 (`compGuards`; the duel's
   stay 3 HP biting 1; they never level up, so she's strong early and tails off), mend with the party at a night's sleep (a bed's 10%, so 3 a night) or in full at a healer (Canon Marrow and the Healing House heal whenever anyone in the party is hurt), or by a field dressing (5 HP for anyone, a fifth of a guard; 4–5 pennies each, sold in threes by Mother Agathe, Quarle and the wayside inns; given from their page in the satchel between fights, and only to fresh wounds: older ones wait for a rest), and one who falls is down, sitting fights out, till sleep puts HP
   back. They never die. Her HP is the duel's 38, scaled for them. On the map they walk behind her (`GUARDS` in
-  `js/explore.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
+  `js/explore/party/following.js`, added to the followers after her in `updateParty`, the user's Brask and Oddny art), and
   their figures at her gate are absent while she's in your party (`absent` in `js/explore_gilden.js`). Tapping
   one gets a grumble (`ExploreParty.guardTalk`, `GUARD_LINES`). In banter they count as present whenever she is
   (`updateBanter`), so her threads with them play even when she's your only companion.

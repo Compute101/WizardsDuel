@@ -1,5 +1,5 @@
 // The walkable Delve (docs/companion-quests-design.md, job 3): a kept hold (MineEngine.canon, saved as
-// quests.mine.canon) turned into one Explore map per layer, built at runtime by js/explore.js's
+// quests.mine.canon) turned into one Explore map per layer, built at runtime by js/explore/'s
 // runtimeMap('delve', …) as `delve:<z>`. Every Delve tile is 2 × 2 Explore tiles (TILE), so a layer is
 // 72 × 52. Raw rock is void, walled off, with its ore along its faces; dug floor is rough rock, a room's floor
 // granite flags, soil bare earth, standing water a pool. Worked walls, pillars, wells, drains, rubble,
@@ -651,7 +651,7 @@
           const brm = rooms[(tile(bx, by) || {}).r];
           bedKind = brm && brm.type === 'dorm' ? ART.bunk : ART.bed;
           if (!has(bedKind)) bedKind = null; // (which bed, so the sleeper lies along it)
-          bed = [cx(bx), cy(by) + DT * 0.3 + 40]; // (in front of the bed, so they draw over it: js/explore.js lifts them onto it)
+          bed = [cx(bx), cy(by) + DT * 0.3 + 40]; // (in front of the bed, so they draw over it: js/explore/ lifts them onto it)
         } else bed = work[0] || faces[0] || null; // no bed: curled up by their work
       }
       crew.push({

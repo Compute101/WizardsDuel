@@ -2,9 +2,9 @@
 // Matriculation. Lectures in the Examination Schools, practicals (js/explore_folk.js, Fizzwick and the
 // Master of the Schools), the Boxing Club, your tutorial partner (Wil or Nell Ashby), the terms' exams
 // (Collections, then Finals), incidents in the streets, and the mystery of All Absent underneath it all.
-// Runs through folkApi (js/explore.js); its state is quests.year (saved with the game).
+// Runs through folkApi (js/explore/folk_api.js); its state is quests.year (saved with the game).
 // ExploreYear: knows(role) / title / sprite / talk(n, api) for its people; onMap, tick, afterFight,
-// doors, blockExit, allyKnown and journal for explore.js.
+// doors, blockExit, allyKnown and journal for js/explore/fights/fights.js.
 (function () {
   'use strict';
   const dlg = Dialogue.book('university-year'); // the words: dialogue/university-year.md

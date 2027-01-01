@@ -4,7 +4,7 @@
 // touching the wood). The maps themselves are painted by js/wood_map.js from quests.forest.canon, the year you
 // kept (ForestEngine.canon, taken at the first Wood in Song).
 // Hooked into js/explore_folk.js like Elfhome's people (knows, title, sprite, face, talk, absent) and into
-// js/explore.js: gates (Elfhome's six ways out), onMap, tick (the deer), openMap / mapOpen / closeMap.
+// js/explore/: gates (Elfhome's six ways out), onMap, tick (the deer), openMap / mapOpen / closeMap.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -222,7 +222,7 @@
   }
 
   // ── the year that was ──
-  // a year has ended (js/explore.js forestEnd). The first in song is kept; a better one, played out in the glass
+  // a year has ended (js/explore/world/minigames.js forestEnd). The first in song is kept; a better one, played out in the glass
   // as a year like any other, is offered in its place until Sylvara's quest starts
   function keep(api, q, S) {
     if (!S || S.over !== 'song' || !F().canon) return false;

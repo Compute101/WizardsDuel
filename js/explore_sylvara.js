@@ -11,7 +11,7 @@
 // State: quests.sylvara = { started, stage (STAGE), camp: hex, west: [signs], signs: {}, goblins, varg, settled,
 //   grunna, rally: {}, ending, thanked, licence, briar (js/briar.js) }. Words: dialogue/sylvara.md.
 // Hooked into ExploreFolk (knows / talk / absent / inspect), Elfhome's and Gilden's talk, the Seers' and the
-// alpha's (js/explore_wood.js), and js/explore.js: buildMap / hexOpts, onMap, allyChoices, trial.
+// alpha's (js/explore_wood.js), and js/explore/: buildMap / hexOpts, onMap, allyChoices, trial.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -74,7 +74,7 @@
     return { camp, stump, snare, seer, skrit, varg: near(canon.varg)[0] || null };
   }
 
-  // ── the two maps of its own, and the camp hex's way west (js/explore.js runtimeMap 'wood') ──
+  // ── the two maps of its own, and the camp hex's way west (js/explore/map/enter_map.js runtimeMap 'wood') ──
   const special = k => k === 'camp' || k === 'heart';
   async function buildMap(api, k, getMap) {
     const s = q(api),

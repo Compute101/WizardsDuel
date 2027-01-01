@@ -120,7 +120,7 @@ to the Mire (`tusk_mire`, spawn `camp`).
 
 Its people (`js/explore_pit.js`, `ExplorePit`, hooked into `js/explore_folk.js`'s `Elf()` list): **Tugg'rurr**
 (🪓 The respect ladder) and **Yuxx'pukk** (🎲 See the card) open the Pit (`folkApi.arena` → `openArena` in
-`js/explore.js` → `Arena.open({explore})`): your own wizard (no picker), Explore's purse, the Pit's state in the
+`js/explore/world/minigames.js` → `Arena.open({explore})`): your own wizard (no picker), Explore's purse, the Pit's state in the
 save as `quests.arena`, no Test tab or Start afresh. Bouts are spars on the battle screen (Explore's screen hidden
 meanwhile, `leave` / `back`), so wounds never carry. **Mother Lagg'virr** heals the whole party free
 (`healFull`). The Red Tusk stands by the Champion's Gate (a Tusk-Friend line once his warband falls) and four
@@ -128,7 +128,7 @@ Xangar stand about (brawler, pit-warrior, berserker, blood-caller), all on the u
 
 **The Red Tusk as a companion:** once his warband falls on the respect ladder (`champ` in `quests.arena`),
 talking to him by the Champion's Gate offers 🪓 Walk with me: he joins as a named companion (`COMPANIONS.red_tusk`
-in `js/explore.js`, home `HOMES.pit`, the Red Wallow's Sand Gate), a fighter (`base: 'xg_champion'`, Veteran,
+in `js/explore/party/companions.js`, home `HOMES.pit`, the Red Wallow's Sand Gate), a fighter (`base: 'xg_champion'`, Veteran,
 3 wins) who never dies (struck down, Wounded till a night's sleep) and grows by wins like the Mainland's
 companions. His figure leaves the gate while he's yours (`ExplorePit.absent`); sent home he waits on the sand.
 Lines, waiting lines, tastes (likes a fair fight and mercy: `crew`, `mercy` up, `zeal` down), gifts (ale, fire

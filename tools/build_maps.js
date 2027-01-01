@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the Explore maps: runs each generator in tools/mapgen/ and writes maps/<id>.json,
-// which js/explore.js loads. Re-run after changing a generator or re-cutting the tilesets
+// which js/explore/ loads. Re-run after changing a generator or re-cutting the tilesets
 // (piece sizes come from sprites/ruins/ruins*.json).
 //
 //   node tools/build_maps.js            # every map
@@ -41,7 +41,7 @@ const GENERATORS = {
   hallow_gaol: require('./mapgen/hallow_gaol'),
   spine_pass: rects => require('./mapgen/spine')(rects, 'spine_pass'),
   spine_gorge: rects => require('./mapgen/spine')(rects, 'spine_gorge'),
-  // battle maps for fights with no Explore map under them (js/explore.js fightAway)
+  // battle maps for fights with no Explore map under them (js/explore/fights/away_fights.js fightAway)
   ...Object.fromEntries(
     require('./mapgen/battle').IDS.map(id => [id, rects => require('./mapgen/battle')(rects, id)])
   ),

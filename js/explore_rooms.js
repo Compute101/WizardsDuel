@@ -8,7 +8,7 @@
 //  by a wizard), or wounded gleaners who won't fight. A lore book may lie
 //  about anywhere. Some rooms are fixed: the safe house, the inn, the
 //  library, the homes of named Echoes.
-//  build(spec, rects) → a map object js/explore.js loads like any other,
+//  build(spec, rects) → a map object js/explore/ loads like any other,
 //  plus `ev` (the encounter) and `npcs`. Pieces come from sheets 10–13.
 // ═══════════════════════════════════════════════════════════════════
 (function () {
@@ -226,7 +226,7 @@
       shelves: true,
       open: true
     },
-    // up the Remnant's stair (to:{stairs:'up'}, climb() in js/explore.js): the Geological Cabinet, the
+    // up the Remnant's stair (to:{stairs:'up'}, climb() in js/explore/): the Geological Cabinet, the
     // Geography and Geology shelves, the wall charts and the specimen cases (built by the cabinet branch below)
     cabinet: {
       name: 'The Geological Cabinet',
@@ -1788,7 +1788,7 @@
       lore['book:' + b.id] = [b.title, b.text];
     }
     // the Geological Cabinet's shelves (every lib:'geo' and lib:'stone' book) and its wall charts, which you
-    // can look at but not take (CHARTS; explore.js shows them, the pictures are tools/render_lore_maps.js's)
+    // can look at but not take (CHARTS; js/explore/ shows them, the pictures are tools/render_lore_maps.js's)
     if (D.cabinet) {
       for (const b of BOOKS.filter(b => b.lib === 'geo' || b.lib === 'stone')) {
         const p = spot(50, 40, 8, 200);

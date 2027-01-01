@@ -1,6 +1,6 @@
 // Map builder shared by the map generators (tools/mapgen/*.js, run by tools/build_maps.js).
 // A generator fills a ground grid and places pieces; toJSON() gives the map file
-// that js/explore.js loads (format in the comment on toJSON).
+// that js/explore/ loads (format in the comment on toJSON).
 // It loads in the browser too (window.MapBuilder, after js/explore_pieces.js), for maps built at runtime from
 // a save: the walkable Delve (js/delve_map.js).
 (function (root, factory) {
@@ -170,7 +170,7 @@
        palette: 'frost'   a sector atlas (sprites/ruins/sector_<palette>): ground tiles take _<palette>
        windowGlow: 'r,g,b'  lit windows of palette houses glow this colour; storm: 1 = lightning flashes
        echoes: [{id, el, foes:[[fighter key, level],…], x, y, r}]   Echo groups: roam within r of
-               (x, y); walking into one starts a battle (js/explore.js, startExploreBattle in js/duel/modes/explore_battle.js)
+               (x, y); walking into one starts a battle (js/explore/fights/fights.js, startExploreBattle in js/duel/modes/explore_battle.js)
        npcs:   [{role, x, y}]   people standing about; what they say is js/explore_folk.js
        safe:   1 = a safe town: rooms hold no fights or loot (Wrenford)
        noStroll: 1 = no strolling peasants in a safe town (Elfhome)
