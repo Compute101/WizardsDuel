@@ -943,12 +943,13 @@ as boldly as the rock and dug ground didn't read as ground. Magma breathes betwe
 
 **Craft rooms, dressed** (the user's: Dwarf Fortress's workshops are one bench in a bare 3 × 3, and look boring): once
 its bench is built, a mason's workshop, carpenter's shop, brewery, kitchen, forge or runesmith's hall is filled with
-props of its trade round the walls, and chips, sawdust or soot on the floor (`DRESS`, `dressRoom`, `dress` in
-`js/mine_art.js`; `dressLayer` in `js/mine.js`). Only for show: the engine knows nothing of them. The way from every
-opening to the bench stays clear, and a tile with a crack, damp, a flood, a well or a build on it is left bare. Don't
+props of its trade round the walls, and chips, sawdust or soot on the floor (`DRESS`, `room` in
+`js/delve_dressing.js`, drawn by `js/mine_art.js`; `dressLayer` in `js/mine.js`). Only for show: the engine knows nothing of them. Every way in and the
+bench stay joined up on foot, and a tile with a crack, damp, a flood, a well or a build on it is left bare. Don't
 use the loose goods' pictures (`dvItem*`) or a second bench as props: they'd read as real ones. The pictures are
 copied from Explore's sheets into `sprites/mine/dressing.png` by `python3 tools/pack_mine_dressing.py`. Painted
-graphics only; the walkable Delve doesn't have them yet.
+graphics only. The finished hold you walk has the same props in the same places (`js/delve_map.js`; solid there, and
+the room's lantern stands on a free tile). The map zooms in to `CLOSE_TILE` (150 px a tile) on any screen (`maxZoom`).
 
 **Every dwarf their own hair and skin** (`js/crew_looks.js`, `CrewLooks`; the user wanted brown dwarves too, and
 no more twins): one of six skins (pale, fair, olive, tan, brown, deep) and seven hair colours, drawn from the

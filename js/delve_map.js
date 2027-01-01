@@ -8,10 +8,12 @@
 // Loads in Node too (needs tools/mapgen/builder.js) for tests.
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
-  const m = factory(node ? require('../tools/mapgen/builder.js') : root.MapBuilder);
+  const m = node
+    ? factory(require('../tools/mapgen/builder.js'), require('./delve_dressing.js'))
+    : factory(root.MapBuilder, root.DelveDressing);
   if (node) module.exports = m;
   else root.DelveMap = m;
-})(this, function (MB) {
+})(this, function (MB, Dressing) {
   'use strict';
   const { MapBuilder, T } = MB;
   const TILE = 2; // Explore tiles a side per Delve tile
@@ -138,6 +140,7 @@
     timbercap: 60,
     deepcap: 54
   };
+  const DRESS_W = 94; // a craft room's prop a whole Delve tile wide (js/delve_dressing.js), beside WIDTH's benches
   // what's in the rock, by the engine's ids: [its vein, laid over the rock face; name; what you make of it]
   const ORES = {
     cu: ['Copper', 'A Copper Vein', 'Orange, with a green crust where the damp gets at it.'],
@@ -415,6 +418,17 @@
         text
       ];
     }
+    // the craft rooms' props, the same ones as on the Delve's own screen
+    const dressing = new Map();
+    for (const id in rooms) {
+      const ts = [];
+      for (let y = 0; y < LH; y++)
+        for (let x = 0; x < W; x++) {
+          const t = tile(x, y);
+          if (floor(t) && t.r === rooms[id].id) ts.push([x, y]);
+        }
+      if (ts.length) Dressing.room(rooms[id].type, rooms[id].id, ts, tile, dressing);
+    }
     const lit = {},
       busy = new Set(); // tiles with something in the way: no one arrives on them
     for (let y = 0; y < LH; y++)
@@ -495,10 +509,18 @@
         }
         // a lantern in every room and here and there along the tunnels
         const key = rm ? 'r' + rm.id : 'c' + Math.floor(x / 6) + ',' + Math.floor(y / 6);
-        if (!lit[key] && (rm || r() < 0.5) && nextToRock(x, y)) {
+        const [type, list, n] = (dressing.get(x + ',' + y) || '').split(':');
+        if (!n && !lit[key] && (rm || r() < 0.5) && nextToRock(x, y)) {
           lit[key] = 1;
           fit('amLanternPost', 34, cx(x) + (r() - 0.5) * 40, cy(y) + 20, { lore });
+          continue;
         }
+        if (!n) continue; // (chips and sawdust are only on the Delve's own screen)
+        const [k, w] = Dressing.DRESS[type][list][n];
+        fit(k, w * DRESS_W, cx(x), list === 'back' ? y * DT + 66 : cy(y) + DT * 0.3, { lore });
+        busy.add(x + ',' + y);
+        if (k === 'slagHeap3' || k === 'crucibleHoist')
+          m.glows.push({ x: cx(x), y: cy(y), r: 90, c: '255,130,50' });
       }
     function nextToRock(x, y) {
       for (const [dx, dy] of [

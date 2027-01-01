@@ -59,6 +59,7 @@
     ch = 0,
     dpr = 1,
     base = 20;
+  const CLOSE_TILE = 150;
   const MIN_TILE = 22; // on a small screen the map opens zoomed in on the gate, at least this many px a tile
 
   // the tools: id, icon, name, and a short line shown when it's picked up (the rest is in the Delvepedia)
@@ -209,8 +210,8 @@
     $('mn-side').addEventListener('pointerdown', () => (sideHeld = performance.now()));
     for (const n of ['pointerup', 'pointercancel'])
       window.addEventListener(n, () => sideHeld && setTimeout(() => (sideHeld = 0), 60));
-    $('mn-zin').onclick = () => zoomBy(1.4);
-    $('mn-zout').onclick = () => zoomBy(1 / 1.4);
+    $('mn-zin').onclick = () => zoomBy(1.6);
+    $('mn-zout').onclick = () => zoomBy(1 / 1.6);
     $('mn-toast').onclick = dismissToast;
     $('mn-up').onclick = () => showLayer(ui.lz - 1);
     $('mn-down').onclick = () => showLayer(ui.lz + 1);
@@ -1998,7 +1999,7 @@
     cv.style.height = h + 'px';
     base = Math.min(w / W, (h - 8 - barInset()) / LH);
     if (reset) {
-      view.zoom = Math.max(1, Math.min(4, MIN_TILE / base));
+      view.zoom = Math.max(1, Math.min(maxZoom(), MIN_TILE / base));
       const s = ts(),
         gy = Math.floor(LH / 2);
       view.ox = (w - W * s) / 2;
@@ -2012,6 +2013,8 @@
     placeOverBar();
   }
   const ts = () => base * view.zoom;
+  // right up close: a tile CLOSE_TILE px across, whatever the screen (it was 4 times the whole layer, 40 px on a phone)
+  const maxZoom = () => Math.max(4, CLOSE_TILE / base);
   function clampView() {
     const s = ts(),
       mw = W * s,
@@ -2025,7 +2028,7 @@
       px = cw / 2;
       py = ch / 2;
     }
-    const z = Math.max(1, Math.min(4, view.zoom * f)),
+    const z = Math.max(1, Math.min(maxZoom(), view.zoom * f)),
       k = z / view.zoom;
     view.ox = px - (px - view.ox) * k;
     view.oy = py - (py - view.oy) * k;
@@ -2786,7 +2789,7 @@
         // icon, name and stars where they fit; else icon and stars; else the icon alone.
         // Written on the wall just above the room, so it never covers the furniture in its top corner
         // (inside the room only when it's against the top of the map).
-        const fh = Math.max(9, Math.floor(s * 0.42)),
+        const fh = Math.min(20, Math.max(9, Math.floor(s * 0.42))),
           ip = Math.round(fh * 1.15);
         c.font = `bold ${fh}px Georgia,serif`;
         c.textAlign = 'left';

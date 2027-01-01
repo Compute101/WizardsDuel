@@ -81,6 +81,8 @@ window.MineArt = (function () {
   const EDGE = { amFloor: 9, dvFaceGranite: 4, dvFaceBasalt: 4 };
   EDGE.dvFaceQuartz = EDGE.dvFaceHot = EDGE.dvFaceLiving = 4;
   const px = () => Math.min(2, window.devicePixelRatio || 1);
+  const HELD_MAX = 2e7; // pixels kept (80 MB): zoomed right in, each stamp is a big one
+  let held = 0;
   function stamp(id, w, h) {
     const q = rects[id],
       W = Math.round(w * px()),
@@ -88,7 +90,11 @@ window.MineArt = (function () {
       k = id + '/' + W + '/' + H;
     let cv = stamped.get(k);
     if (!cv) {
-      if (stamped.size > 500) stamped.clear();
+      if (stamped.size > 500 || held > HELD_MAX) {
+        stamped.clear();
+        held = 0;
+      }
+      held += W * H;
       const m = EDGE[id.replace(/\d+$/, '')] || 0; // ground tiles lose their pale or dark rim, so they join up
       cv = q
         ? shrink(q[4], q[0] + m, q[1] + m, q[2] - m * 2, q[3] - m * 2, W, H)
@@ -241,137 +247,10 @@ window.MineArt = (function () {
     }
     return true;
   }
-  // ── craft rooms, dressed: props round the walls of a room whose bench is built (tools/pack_mine_dressing.py
-  // packs their pictures). Only for show: the engine knows nothing of them and dwarves walk past.
-  // back: stood against a wall behind; side: anywhere else beside a wall; bits: what litters the floor.
-  // Each is [piece, how much of the tile's width]. Nothing here looks like loose goods waiting to be hauled
-  const DRESS = {
-    workshop: {
-      back: [
-        ['chainHoist', 1],
-        ['amWeaponRack', 0.94]
-      ],
-      side: [
-        ['blocks1', 0.92],
-        ['crate5', 0.66],
-        ['ropeCoils', 0.78],
-        ['blocks1', 0.8],
-        ['barrel3', 0.58]
-      ],
-      bits: ['#b9b0a4', '#8f867b']
-    },
-    carpentry: {
-      back: [
-        ['timberStack', 1],
-        ['amWeaponRack', 0.94]
-      ],
-      side: [
-        ['timberStack', 1],
-        ['planksPile', 0.9],
-        ['barrel3', 0.58],
-        ['ropeCoils', 0.78],
-        ['crate5', 0.66]
-      ],
-      bits: ['#d9a866', '#b8864a']
-    },
-    brewery: {
-      back: [
-        ['amAleTap', 0.86],
-        ['jarShelf', 1],
-        ['amAleBarrels', 0.98]
-      ],
-      side: [
-        ['amAleBarrels', 0.98],
-        ['sacks', 0.9],
-        ['washtub', 0.88],
-        ['barrel3', 0.6]
-      ],
-      bits: ['#cfa94e']
-    },
-    kitchen: {
-      back: [
-        ['cupboard', 0.86],
-        ['herbs', 0.98],
-        ['jarShelf', 1]
-      ],
-      side: [
-        ['pantry', 1],
-        ['washtub', 0.86],
-        ['sacks', 0.88],
-        ['barrel3', 0.58]
-      ]
-    },
-    forge: {
-      back: [
-        ['bellowsGreat', 1],
-        ['amWeaponRack', 0.96],
-        ['crucibleHoist', 1]
-      ],
-      side: [
-        ['amCartCoal', 0.94],
-        ['slagHeap3', 0.9],
-        ['amOreCrates', 0.84],
-        ['barrel3', 0.58]
-      ],
-      bits: ['#1d1917', '#3a2a22']
-    },
-    runehall: {
-      back: [
-        ['amOreCabinet', 0.9],
-        ['crystalDisplay', 1]
-      ],
-      side: [
-        ['lectern', 0.72],
-        ['bookPile', 0.7],
-        ['strongbox', 0.8],
-        ['readingDesk', 0.96]
-      ]
-    }
-  };
-  const ROUND = [
-    [0, -1],
-    [-1, 0],
-    [1, 0],
-    [0, 1]
-  ];
-  // what stands on each tile of one craft room: tile → [list, which] or 'bits'. tiles: its [x, y]s; at(x, y):
-  // any tile, or null. The way from every opening to the bench is left clear
-  function dressRoom(type, id, tiles, at, out) {
-    const D = DRESS[type];
-    if (!D || !dressed || !tiles.some(([x, y]) => at(x, y).fb)) return;
-    const key = (x, y) => x + ',' + y,
-      mine = new Set(tiles.map(([x, y]) => key(x, y))),
-      isFloor = (x, y) => !!at(x, y) && at(x, y).k === 'f',
-      from = new Map(),
-      clear = new Set();
-    // steps from the bench to everywhere in the room
-    const q = tiles.filter(([x, y]) => at(x, y).fu);
-    for (const [x, y] of q) from.set(key(x, y), null);
-    for (let i = 0; i < q.length; i++)
-      for (const [dx, dy] of ROUND) {
-        const k = key(q[i][0] + dx, q[i][1] + dy);
-        if (!mine.has(k) || from.has(k) || !isFloor(q[i][0] + dx, q[i][1] + dy)) continue;
-        from.set(k, key(q[i][0], q[i][1]));
-        q.push([q[i][0] + dx, q[i][1] + dy]);
-      }
-    for (const [x, y] of tiles)
-      if (at(x, y).dr || ROUND.some(([dx, dy]) => isFloor(x + dx, y + dy) && !mine.has(key(x + dx, y + dy))))
-        for (let k = key(x, y); k; k = from.get(k)) clear.add(k);
-    let back = Math.floor(hash(id, 7, 1) * 97),
-      side = Math.floor(hash(id, 7, 2) * 97);
-    for (const [x, y] of tiles) {
-      const t = at(x, y),
-        k = key(x, y);
-      // nothing over what the player needs to see or is about to build
-      if (t.k !== 'f' || t.fu || t.b || t.dr || t.wl || t.dn || t.pr || t.p || t.sr || t.cr || t.dm || t.lv)
-        continue;
-      if (t.wa >= 0.05 || t.g) continue;
-      const wall = ROUND.map(([dx, dy]) => !isFloor(x + dx, y + dy));
-      if (clear.has(k) || !wall.includes(true)) out.set(k, type + ':bits');
-      else if (wall[0]) out.set(k, type + ':back:' + (back++ % D.back.length));
-      else out.set(k, type + ':side:' + (side++ % D.side.length));
-    }
-  }
+  // ── craft rooms, dressed: props round the walls of a room whose bench is built (js/delve_dressing.js says what
+  // goes where; tools/pack_mine_dressing.py packs the pictures)
+  const DRESS = DelveDressing.DRESS;
+  const dressRoom = (type, id, tiles, at, out) => dressed && DelveDressing.room(type, id, tiles, at, out);
   function dress(c, what, X, Y, s, x, y) {
     const [type, list, n] = what.split(':'),
       D = DRESS[type];

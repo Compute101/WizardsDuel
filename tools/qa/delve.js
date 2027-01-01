@@ -6,6 +6,7 @@ const fs = require('fs');
 fs.mkdirSync(process.env.QA_OUT || 'qa_out', { recursive: true });
 global.ExplorePieces = require('../../js/explore_pieces.js');
 const D = require('../../js/delve_map.js');
+const { DRESS } = require('../../js/delve_dressing.js');
 (async () => {
   const { b, page, errs } = await launch();
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -94,6 +95,15 @@ const D = require('../../js/delve_map.js');
     }, targets);
     console.log(z, JSON.stringify(info));
     await page.screenshot({ path: (process.env.QA_OUT || 'qa_out') + '/delve_' + z + '.png' });
+    for (const rm of canon.rooms) {
+      if (!DRESS[rm.type] || Math.floor(rm.y0 / canon.STRIDE) !== z) continue;
+      const i = Object.keys(canon.tiles).find(k => canon.tiles[k] && canon.tiles[k].r === rm.id);
+      if (i === undefined) continue;
+      const at = [((i % canon.W) + 1.5) * 128, (Math.floor(i / canon.W) - z * canon.STRIDE + 1.5) * 128];
+      await page.evaluate(([x, y]) => Explore._place(x, y), at);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${process.env.QA_OUT || 'qa_out'}/delve_${z}_${rm.type}_${rm.id}.png` });
+    }
   }
   // the crew: who's out by day on the Topstone and walking, then who's in bed after the end of the shift
   const crew = async () =>
