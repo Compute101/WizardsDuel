@@ -7,11 +7,10 @@ a first guess for the team trials (`tools/qa/tech_trials.js`) to correct.
 that can be mixed and matched, so that you can also make kinds nobody listed. Leather armour is what allows rogue
 abilities; moving and dodging were kept back for them (`docs/companion-fighters-design.md`).
 
-## The name ❓
+## The name (decided)
 
-"Maverick" works, but it's a nineteenth-century American word. Suggested instead: **Half-gowns**. It's what the University
-calls anybody who does magic without a degree, meant as an insult, and they've taken to it. Others: Wayfarers, Strays,
-Freelances. This page says maverick until it's settled.
+They're **mavericks**. **Half-gown** is what the University calls them: anybody who does magic without a degree. It's an
+insult, so it's for dons, Proctors and the occasional snob to say, never a maverick of themselves and never the game's menus.
 
 ## The idea: a weapon, a craft and a gift
 
@@ -111,8 +110,20 @@ The same levels and rhythm as other fighters, on the same Techniques tab (`js/te
 - **a blend:** three tracks at step 2. An assassin who takes up Hexing (Ambush 2, Shadow 2, Hexing 2) has two ways to make an opening
 - **a dabbler:** 3 + 1 + 1 + 1
 
-They take steps **instead of** the physical and weapon techniques, or they'd simply be better fighters. A named companion
-starts with a set pair, and the rest is your choice ❓ (or set, as Kazt's are).
+They take steps **instead of** the physical and weapon techniques, or they'd simply be better fighters. For a named
+companion you choose the steps, within who they are (below).
+
+### Keeping their theme
+
+The user: you should pick a companion's steps, but that could water the theme down. So the choice is real, and the edges
+are theirs:
+
+- **The starting pair is theirs for good.** You can't swap it, and its first steps are already taken.
+- **A short list of others:** two more crafts or gifts that suit them, not all fifteen. The rest they'd refuse, and say why.
+- **Step 3 only in their own pair.** Others stop at step 2. So a master is always a master of their own trade.
+- **One ability nobody else has** (a perk, like Hold the Line), which grows with their level whatever you pick.
+
+Ordinary mavericks (hirelings, foes) have no list and can be any mix, so the odd combinations are met there.
 
 ## The numbers to start from
 
@@ -155,28 +166,38 @@ AI is the hard part:** it has to plan two rounds ahead (open, then strike), and 
 - **Jago Nightjar** (Velumbra), a bowman who throws lantern oil, would suit Hunting and Shadow.
 - **Little explorers** don't meet them, except perhaps a bard.
 
-## Who can be one ❓
+## Who can be one (decided)
 
-1. **Companions first** (suggested): two or three on Albra. The assassin, the bard and the warrior of light are the most unlike anyone you have.
-2. **Foes:** crews' leaders and hired blades, from Veteran up. A hidden assassin after your wizard is a new sort of problem.
-3. **You.** The brief says "characters you could build", but a new game is a University student's story. Suggested: at
-   Matriculation you can tell Dr Penhallow you're **going down without a degree**. You leave with one gift, pick a craft from
-   somebody in the town, and the rest of the world is open to you. It needs its own way through the Year's story, so it comes last.
+Companions first, then foes (crews' leaders and hired blades, from Veteran up) and hirelings. **Your own character is always a
+wizard:** it's the story the user wants.
+
+## The first three ❓
+
+The assassin, the bard and the warrior of light (agreed). Who they are is only suggested. The names clash with nobody in the game.
+
+| | **Verity Sloe**, assassin | **Ludo Merriman**, bard | **Garrick Fitch**, warrior of light |
+|---|---|---|---|
+| Starts with | knives, Ambush, Shadow | crossbow, Hunting, Song | sword and mail, the Oath, Light |
+| Could also learn | Footwork, Hexing | Footwork, Illusion | Fencing, Spellcraft |
+| Refuses | Light ("People would see me"), Song | Ambush ("Nobody claps"), Hexing | Shadow, Thievery |
+| Their own ability | **The Contract:** names one foe as a fight starts; her first blow at them goes through armour | **Encore:** once a fight, a friend's last pick happens again, weaker | **Not Today:** once a rest, a friend who'd fall beside him doesn't |
+| Who | Killed for the great houses of Gilden, one to a customer. Very polite. Keeps receipts | Writes ballads about people he travels with. They're good. They aren't accurate | A gleaner who lost his crew in Corvanthe and goes back in for other people's. The light came the first time he carried somebody out. He doesn't know why, and would rather not be asked |
+| How you meet | A house has paid her for you. She introduces herself first, as she thinks the fee was insulting | Singing about you in an inn, before you've met, and getting it wrong | In Cindergate, with a wounded stranger on his back and Echoes behind him |
+| Home | Gilden, the Salt Purse | the Drowned Crow, Hollowmere | the Gleaners' Rest, Cindergate |
+| Likes | punctuality, being paid, Kazt's worrying | an audience, trouble, Ponn | people who go back for people |
+| Doesn't like | mess, Thessaly (an old client) | being corrected | leaving anybody behind |
 
 ## Building it
 
 1. **The assassin, in the Arena:** openings, Ambush and Shadow, mana for a fighter, the AI's two-round plan. If this isn't fun or
    won't balance, we find out before the other thirteen tracks exist.
-2. **The trickster and the duelist:** Footwork, Fencing, Illusion, Spellcraft.
+2. **The bard and the warrior of light:** Hunting, Song, the Oath, Light; then the tracks the three can also learn.
 3. **The rest of the tracks**, and the steps on the Techniques tab.
 4. **Trials:** each pair against a plain fighter of the same level, aiming for 45 to 55%, then every craft with every gift to
    find the pair that's too good.
-5. **Companions**, their joining, lines and art; then what crafts and gifts do on the map.
-6. **You**, if you want it.
+5. **The three companions**, their joining, lines and art; then what crafts and gifts do on the map.
 
 ## Questions
 
-1. The name: Half-gowns, Mavericks, or something else?
-2. Can your own character be one, or only companions and foes?
-3. Which two or three do you want to meet first?
-4. Does a companion's path stay your choice after the starting pair, or is it set?
+1. Are Verity, Ludo and Garrick the right three people, and the right names?
+2. Is two extra tracks each enough choice?
