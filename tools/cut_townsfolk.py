@@ -72,6 +72,7 @@ FACES = {
     'gd_h_boy': (93, 0, 155),
     'gd_h_annis': (70, 0, 184),
     'gd_h_noll': (176, 0, 199),
+    'gd_h_pinch': (54, 0, 180),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
