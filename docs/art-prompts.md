@@ -556,290 +556,15 @@ Also wanted for the quest, no stand-in yet: a **gold-coin staff topper** (the Ve
 at the end; for the toppers sheet, `tools/cut_toppers.py`), and Severin Vellacourt's portrait for a
 counting-room when the palaces get rooms.
 
-## 1m. The Arena: the Xangar fighting pit (Red Wallow?)
+## 1m. The Arena: the Xangar's women
 
-**Delivered (December 2026):** all eight figures, the backdrop and sheet 51. Kept for reference. The Xangar are
-red-skinned in black cloth now (`redden` in `tools/cut_arena.py`): ask for that in any new prompt, not the grey-green
-and red below.
-
-The **Xangar** (from the user's old game Elfhome, where their banner was red) are an older orc tribe pushed to the
-edges of the Tuskholds by the moderate Urth. They keep the old ways in the Mire: blood, glory, and a good fight,
-**fair and to the finish**, then share a drink with whoever's still standing. Not the Urth's neat ceremonial steel:
-their gear is **pit trophies**, rust-red dyed leather and iron, plates and helms taken from beaten foes of every
-people, red ochre war-paint, ritual scars, and a red cloth or strip of red on everyone. Furious but honourable.
-Design: `docs/arena-design.md`. All of it is registered in `js/placeholders.js` (ids below), so dropping a file at
-its path is enough.
-
-**People and fighters** · **attach** `sprites/frontline/source/urzog.png` and `sprites/folk/source/old_eldrin.png`.
-**Save as** `sprites/arena/source/<id>.png` (Claude cuts them to `sprites/arena/<id>.png` and faces
-`portraits/small/<id>.jpg`).
-
-**`xg_champion.png`** · the Pit Champion, **Haxx'rikk'xarr, the Red Tusk** (name a placeholder): the boss you
-fight last, and a companion if you beat him · stands in: `sprites/forest/orc_warboss.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the champion of an orc fighting pit: a huge, scarred grey-green orc warrior in his prime,
-broad and powerful, one tusk capped in red-painted iron. He wears mismatched trophy armour taken
-from beaten champions of many peoples (a dwarf's steel pauldron, a knight's dented breastplate, a
-wolf-pelt over one shoulder), rust-red dyed leather, red ochre war-paint in bold stripes across his
-face and chest, ritual scars, a red cloth sash. He carries a great two-handed iron cleaver-axe
-notched from many fights, resting on his shoulder. A confident grin, fierce but good-humoured: he
-loves a good fight. Hard pixel edges, no glow halo around the figure. Plain flat pure green
-(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`xg_pitboss.png`** · the Pit-Mother, **Tugg'rurr** (placeholder), who runs the pit, takes challengers and keeps
-the betting honest · stands in: `sprites/frontline/tusk_guard.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is the old orc woman who runs a fighting pit: grey-haired, heavy-set and shrewd, a retired
-champion with many old scars and one milky eye, red ochre handprints painted on her cheeks. She
-wears a long rust-red leather coat hung with trophies (teeth, rings, little banners of beaten
-fighters), iron bangles, and carries a heavy iron-shod staff topped with a ram's skull, which she
-bangs to start bouts. A purse of coin and a slate of wagers at her belt. Hard pixel edges, no glow
-halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
-no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
-768 pixels tall.
-```
-
-**`xg_healer.png`** · the pit's healer, **Mother Lagg'virr** (placeholder), who mends every fighter after a bout,
-free, like Canon Marrow in Wrenford · stands in: `sprites/folk/chaplain.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is an orc healer-witch of a fighting pit: a lean middle-aged orc woman with long black braids
-threaded with bone beads and red thread, a red ochre stripe down her chin, wearing a hooded cloak of
-dark red wool over a leather apron stained with salves, pouches of herbs and bandages at her belt,
-a necklace of small bones. In one hand a gnarled staff wound with red cloth; the other hand raised
-and glowing softly with warm golden healing light (the only glow, held in her palm). Kindly but
-no-nonsense. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
-background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
-figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`xg_bookie.png`** · **Yuxx'pukk**, the bookmaker who takes your bets on other people's bouts · stands in: `sprites/frontline/tusk_militia.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a wiry, sly orc bookmaker at a fighting pit: a small sharp-eyed orc with a gold ring through
-one ear and a red bandana, a patched red waistcoat over a bare chest, a chalk slate of odds under one
-arm, a stick of chalk behind his ear, a jingling strongbox on a strap. Grinning, one hand held out
-for coin. Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00)
-background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on the
-figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`xg_brawler.png`** · a Xangar pit-brawler (fighter `xg_brawler`, fists and grapples) · stands in: `sprites/forest/orc.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is an orc pit-brawler: a stocky, heavily muscled grey-green orc, bare-chested with red ochre
-war-paint in stripes and handprints, ritual scars, iron-studded leather wraps round both fists and
-forearms, rust-red dyed leather breeches, a red cloth tied round his head, a broken nose. Fists up,
-ready to box or grapple, grinning. Hard pixel edges, no glow halo around the figure. Plain flat pure
-green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`xg_berserker.png`** · a Xangar blood-berserker (fighter `xg_berserker`, two axes) · stands in: `sprites/forest/orc_bigun.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is an orc berserker of a fighting pit: a tall, rangy grey-green orc woman with a wild red-dyed
-mohawk, red ochre smeared across her eyes like a mask, trophy armour of mismatched plates strapped
-over rust-red leather (one human vambrace, one dwarf greave), a necklace of teeth, an iron hand-axe
-in each hand. Mid-charge, roaring with joy. Hard pixel edges, no glow halo around the figure. Plain
-flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
-No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**`xg_gladiator.png`** · a Xangar pit-warrior (fighter `xg_gladiator`, net and trident) · stands in: `sprites/frontline/tusk_spear.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is an orc pit-fighter: a muscular grey-green orc in a battered iron helm with a red horsehair
-crest, one big iron shoulder-guard, red ochre war-paint, rust-red leather kilt, holding a weighted
-rope net in one hand and an iron trident in the other, feet planted wide. Hard pixel edges, no glow
-halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
-no text, no shadow on the ground. No green anywhere on the figure. Portrait image, the figure about
-768 pixels tall.
-```
-
-**`xg_bloodcaller.png`** · a Xangar blood-caller, the pit's war-shaman (a wizard of the old ways, no
-University) · stands in: `sprites/frontline/urzog.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is an orc war-shaman of a fighting pit: a gaunt, intense old grey-green orc man, his body
-painted with red ochre spirals and handprints, a cloak of red-dyed hide fringed with bones and
-feathers, a boar-skull headdress, a drum slung at his hip, and a staff of black wood crowned with
-tusks, its tip burning with a small flickering crimson flame. Chanting, eyes rolled up. Hard pixel
-edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in
-the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait image,
-the figure about 768 pixels tall.
-```
-
-**Battle backdrop `backgrounds/arena.jpg`** (placeholder `arena_pit`) · stands in: `ruins` · attach `backgrounds/ruins.jpg`
-
-```text
-Painterly dark-fantasy battle backdrop in the same style, palette and lighting as the attached
-image. Wide 16:9, 1672 × 941. A flat, open floor across the bottom third where two duelling wizards
-will stand at the left and right. No people, no creatures, no text. Moody, slightly dim, the most
-detail in the middle distance, a calm clear area in the centre for spell effects. Setting: the
-floor of an orc fighting pit sunk into a misty marsh at dusk: a ring of packed red-brown mud and
-trampled reeds, walled with tarred timber stakes and old stone, a red ochre circle painted on the
-ground, iron braziers burning with crimson-orange fire, tiered stands of rough timber rising behind
-with red banners and trophy shields nailed to the posts, bones and broken weapons in the corners,
-reed huts and the wet grey Mire fading into fog beyond.
-```
-
-**Tileset sheet `sprites/ruins/tileset51_source.png`** (placeholder `sheet_arena`; not 49 or 50, taken by the college staircases and the ships' decks; the walkable pit map and the
-`bt_pit` battle map, both still to build) · attach `sprites/ruins/tileset39_source.png` and `tileset4_source.png`
-
-```text
-Top-down 3/4 view pixel-art game assets in exactly the same style, palette and scale as the attached
-sheets (a ground tile is about 100 px, a cottage about 220 × 265 px). Loose separate pieces on a
-flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no dividers, no text,
-no shadows touching other pieces. The pieces, all for an orc tribe's fighting pit in a marsh, rough
-and red: a 3x3 set of square ground tiles of packed red-brown pit mud with a painted red ochre ring
-across them (centre, edges and corners, so a big ring can be built); a plain red-mud ground tile and
-a trampled-reed marsh ground tile; a straight run of the pit wall (tarred timber stakes lashed
-together with a stone footing, about 200 px long) and a corner piece; tiered timber stands, about
-300 x 200 px, with benches; a big gate of stakes and bone, closed and open; an iron brazier with
-crimson-orange fire; a tall pole with a red banner and trophy shields nailed to it; a rack of iron
-weapons and nets; a pile of bones and broken weapons; the bookmaker's booth, a reed-thatched stall
-with a chalk slate of odds; the healer's hut, small, round, reed-roofed, with herbs drying and a red
-cloth over the door; the champion's tent, a big hide tent painted with a red tusk; a big feasting
-cauldron on a fire; a long trestle table with ale barrels; a wooden scaffold with a gong made from a
-battered round shield; three different reed huts of the Xangar camp.
-```
-
-### Horns for the Xangar's men (done: in the game, December 2026)
-
-The user's: only the Xangar's men have horns (burnt orange, bigger the manlier; as in the old game and
-`js/portraits.js`), and the figures above were painted without. These five replace the men. The women (the Pit-Mother,
-the healer, the berserker) have none, so theirs stay. The old pictures then become **generic orcs**: `TRIBES` in
-`tools/cut_arena.py` recolours any of the eight for every tribe (`--tribes out.png` shows them all).
-
-Attach the file named and save to `sprites/arena/source/horned/<id>.png` (a new folder, so the old pictures are kept).
-They came red already, so they skip the tool's `redden` (`HORNED` in the tool, with their face boxes).
-
-**`horned/xg_champion.png`** · **The Red Tusk**, champion of the pit and a companion (the biggest horns) · Attach `sprites/arena/xg_champion.png` · Save as `sprites/arena/source/horned/xg_champion.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
-three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
-red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
-tusks, pointed ears, and a pair of huge, thick bull's horns growing from his forehead, burnt orange at
-the root and darkening to black tips, one with an iron ring round it.
-This is the Red Tusk, champion of an orc fighting pit: enormous, broad, scarred, in his prime, with
-one tusk capped in red-painted iron (the only red thing he wears). His black hair is tied back in a
-warrior's tail behind the horns. Trophy armour from beaten champions: a dwarf's square steel pauldron,
-a knight's dented breastplate, a black wolf-pelt across his back, a black sash. He stands square with
-both hands on the head of a great notched two-handed axe, its blade resting on the ground in front of
-him. A broad, good-humoured grin: he loves a good fight, and he likes you for coming.
-His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
-anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
-Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
-else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
-image, the figure about 768 pixels tall, with the horns completely inside the picture.
-```
-
-**`horned/xg_brawler.png`** · the pit-brawler (big horns, one broken) · Attach `sprites/arena/xg_brawler.png` · Save as `sprites/arena/source/horned/xg_brawler.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
-three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
-red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
-tusks, pointed ears, and two short, thick horns curving forward from his forehead, burnt orange
-darkening to black tips, the left one snapped off halfway.
-This is an orc pit-brawler: stocky and hugely muscled, bare-chested, a shaved head with a black
-topknot between the horns, a broken nose, old scars across his knuckles and ribs, black war-paint in
-broad bands round his arms. Iron-studded leather wraps on both fists, a wide belt with an iron buckle,
-black breeches, bare feet. Crouched low like a wrestler, both arms spread wide and hands open, ready
-to grab somebody. Tongue between his teeth, delighted.
-His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
-anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
-Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
-else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
-image, the figure about 768 pixels tall, with the horns completely inside the picture.
-```
-
-**`horned/xg_gladiator.png`** · the pit-warrior with net and trident (horns through the helmet) · Attach `sprites/arena/xg_gladiator.png` · Save as `sprites/arena/source/horned/xg_gladiator.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
-three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
-red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
-tusks, pointed ears, and two long horns sweeping up and back, burnt orange darkening to black tips.
-This is an orc pit-fighter: tall and muscular, in a battered open-faced iron helmet with two holes cut
-in it, so that his own horns come up through it (they are his horns, not part of the helmet). One big
-iron shoulder-guard, a leather harness across a bare chest, black war-paint, a black cloth kilt under
-iron-studded leather strips, one iron greave. A weighted rope net thrown over his left shoulder and
-hanging down his back, an iron trident held low in both hands with the points forward, one foot ahead
-of the other. A cold, careful, watching face.
-His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
-anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
-Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
-else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
-image, the figure about 768 pixels tall, with the horns completely inside the picture.
-```
-
-**`horned/xg_bloodcaller.png`** · the blood-caller, the pit's war-shaman (old, curling horns) · Attach `sprites/arena/xg_bloodcaller.png` · Save as `sprites/arena/source/horned/xg_bloodcaller.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
-three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
-red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
-tusks, pointed ears, and a pair of old ram's horns curling right round past his ears, burnt orange, ridged
-and chipped, hung with small bones and black feathers on cords.
-This is an old orc war-shaman of a fighting pit: gaunt and intense, long white hair and a thin plaited
-white beard, black spirals painted over his bare chest and arms, a ragged black hide cloak fringed
-with bones and feathers, and a boar's skull hanging on his chest (nothing on his head but the horns).
-A round hide drum on a strap at his hip, one hand flat on the drumskin, and the other holding up a
-staff of black wood crowned with tusks, its tip burning with a small crimson flame. Leaning forward,
-eyes rolled up white, mouth open in a chant.
-His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
-anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
-Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
-else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
-image, the figure about 768 pixels tall, with the horns completely inside the picture.
-```
-
-**`horned/xg_bookie.png`** · **Yuxx'pukk**, the bookmaker (small horns he's vain about) · Attach `sprites/arena/xg_bookie.png` · Save as `sprites/arena/source/horned/xg_bookie.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale and level of detail as the attached orc:
-three-quarter view facing right, feet flat at the bottom of the image. He is a man of the Xangar, the
-red orcs: deep brick-red skin (the same red as the attached orc), black hair, fierce red eyes, big
-tusks, pointed ears, and two small, neat horns poking up through his hair, burnt orange, polished, with a
-thin gold ring round each.
-This is a sly orc bookmaker at a fighting pit: small and wiry for an orc, sharp-eyed, forty, with
-oiled black hair and a gold ring in one ear. A black waistcoat embroidered in gold over a bare chest,
-black trousers patched at both knees, a strongbox on a strap, a chalk behind his ear between ear and
-horn. He holds a slate of tallied wagers up in one hand for you to read and rubs the finger and thumb
-of the other together. A salesman's smile with too many teeth in it.
-His cloth is charcoal black, his leather dark brown, his war-paint black: no red cloth
-anywhere. This is a new figure, not a copy of the attached orc: a different pose, face and outfit.
-Hard pixel edges, no glow halo around the figure. Plain flat pure green (#00FF00) background, nothing
-else in the picture, no text, no shadow on the ground. No green anywhere on the figure. Portrait
-image, the figure about 768 pixels tall, with the horns completely inside the picture.
-```
+The Xangar fighting pit's figures, backdrop and tileset are all in (prompts in the archive), and the five men have
+been repainted with horns. This is what's left.
 
 ### The Xangar's women repainted (wanted)
 
-The same again for the three women, without horns, so that their first pictures can be spare for generic orcs too.
+The men's repaint again for the three women, without horns (only the men have them), so that their first pictures
+can be spare for generic orcs too.
 Attach the file named and save to `sprites/arena/source/horned/<id>.png`; then add each to `HORNED` in
 `tools/cut_arena.py` with its face box.
 
@@ -1690,6 +1415,7 @@ Ordinary townsfolk of a muddy market boom town, not a wizard: no staff, no magic
 glow halo around the figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
 no text, no shadow on the ground. No green anywhere on the figure except a dark, desaturated one
 clearly different from the background. Portrait image, the figure about 768 pixels tall.
+```
 
 ## 1o. The Brazen Dominion's people (Brassmouth)
 
@@ -5248,13 +4974,6 @@ else in the picture, no text, no shadow on the ground. No pure bright green anyw
 Portrait image, the figure about 768 pixels tall.
 ```
 
-## 1s. The Stoneheart Delve's painted graphics (the minigame)
-
-All in: the crew, the warriors, the goods (sheet 56) and the diggings (sheet 57). Their prompts are in the archive
-(`docs/art-prompts-archive.md`).
-
----
-
 ## 1t. Galewood and Briar (Sylvara's quest)
 
 Four people and one staff topper for `js/explore_sylvara.js` (ids in `js/placeholders.js`). People go to
@@ -5400,8 +5119,6 @@ flat #101217 background, 16 px gaps between pieces, no labels, no grid lines, no
 no shadows touching other pieces. The pieces: [PIECES]
 ```
 
-The walkable Delve's stone and furniture (sheets 52 and 53) arrived and are in (prompts in the archive).
-
 **The walkable Moriquende** (sheet 54, pieces `wdTree1`–`4`, `wdDen`, `wdWarren`, `wdFetish`, `wdTent`,
 `wdTotem`, `wdThorns`; `js/wood_map.js` uses each as soon as it's cut) · today: Elfhome's Heart Tree for all four
 ancient trees, boulders for the den and the warren, the Tuskholders' tent, totem and way-marker for the roving orcs
@@ -5431,6 +5148,7 @@ a roving orc band's war-totem, about 130 × 230 px: a rough pole of skulls, horn
 a hide drum at its foot;
 a section of living thorn hedge, about 170 × 130 px, dense dark brambles with long pale thorns and a
 few small white flowers, both ends ragged so sections can overlap in a row, in three variations.
+```
 
 **The Brazen Dominion's kit (sheets 55, 56 and 117)** · for Brassmouth and then the country's other towns
 (`docs/dominion-design.md`). Nothing uses them yet. **Attach** `sprites/ruins/tileset33_source.png` and
@@ -7784,10 +7502,6 @@ shadow touching the edges. Portrait image, the figure about 768 pixels tall.
 
 ### 5. More prompts (round 2)
 
-#### 5a. Arena backdrops for Explore fights
-
-Every place's backdrop is done but `wound`: its prompt is in Part 1, "Battle backdrops".
-
 #### 5c. The introduction scroll's drawings (replacing the SVG line art)
 
 `js/explore_intro.js` draws them in code (`INK`) until these arrive. Landscape 3:2; **save as** `sprites/intro/<name>.png`.
@@ -8031,11 +7745,6 @@ bright glyphs drawn over it stand out, no text, no figures: a dark rippling pool
 A very dark, painterly 9:16 portrait background for a spell-casting minigame, dark enough that
 bright glyphs drawn over it stand out, no text, no figures: an unravelling violet veil.
 ```
-
-#### 5g. The Stoneheart Delve (Durin's mine, `js/mine.js`)
-
-Replaced by **1s** in Part 1: the Delve now has a painted look in Explore's style, so the old straight-overhead
-sheets asked for here no longer fit.
 
 #### 5h. Stonedeep's gatehouse (planned walkable map)
 

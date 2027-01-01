@@ -310,7 +310,7 @@ Targets get written here once the first numbers are in.
 5. **Grudges, renown, caravans, the Assay.**
 6. **The story:** Torvi's letter, the hold on the world map (gatehouse map), Durin, the Heart, the
    endings; one HP pool and gold with Explore (`quests.mine`).
-7. Art, sound. (Music is done: see "Music" under As built; sound effects too, "As built (step 7)"; the art is briefed in `docs/art-prompts.md` 1c, 5g and 5h, waiting on the user's sheets.)
+7. Art, sound. (Music is done: see "Music" under As built; sound effects too, "As built (step 7)"; the art is in too, its prompts in `docs/art-prompts-archive.md`; only Stonedeep's gatehouse is left, `docs/art-prompts.md` 5h.)
 
 Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_sim.js`; a gatehouse map
 `tools/mapgen/hammerhall.js` later.
@@ -318,7 +318,7 @@ Files (planned): `js/mine_engine.js`, `js/mine.js`, `css/mine.css`, `tools/mine_
 ## Art needed (later, briefs to `docs/art-prompts.md`)
 
 Until then the map is drawn in canvas (as the forest was at first).
-Prompts for the two tile sheets (stone and floor, furniture): `docs/art-prompts.md`, 1s. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
+Prompts for the two tile sheets (stone and floor, furniture), now in: `docs/art-prompts-archive.md`. Performance is no reason to hold back: the layer's tiles are drawn once into a cached canvas and only changed tiles are repainted (`drawTerrain` in `js/mine.js`), so tile art costs nothing per frame.
 - **Tiles (top-down, the Explore tilesets' scale):** raw stone in five colours, ore veins (copper,
   tin, coal, iron, silver, gems, galestone, gold, heartsilver), dug floor, smoothed and engraved
   walls, pillars, water, magma, soil, mushroom farm, doors, the stair.
@@ -814,7 +814,7 @@ now, so the traders come from **Anvilmoot**.
 - **How they play:** the engine queues them (`sound(S, name, tile)` → `S.snd`, capped at 24) where things happen: `dig`, `build` (walls, pillars, doors, wells), a roof span starting to crack (15% of new cracks, so a long gallery doesn't groan at every tile), `caveIn`, tremors (hollows and wanderers), a hollow waking or an elemental breaking into the quarters, a warrior's blow, Durin's chant beginning and a binding (`boundNow`), a death (`killDwarf`), each letter, arrivals and the Thane's soldiers, a caravan, a stair finished, a pattern named, the Heart roused. `drainSfx` in `js/mine.js` plays each frame's queue: a sound at a tile only if it's on the layer you're looking at, news (a tile of null) wherever you are. `MINE_SFX` gives each a volume and a least gap between two (picks 260 ms, a cave-in 1.5 s, a creak 6 s); picks, digs and clashes vary their pitch a little. Picks, the mason's chisel and the forge are ambience (`ambience`): from what the crew on this layer are doing (their `act`), more hands more often, held back at ×3 speed. The screen plays `coins` on a trade, `assay` with the Assay's scroll (after the stair's horn) and the ending. 🔊 in the top bar turns them off (`wd-mine-sfx`); `S.snd` is cleared on opening and after a led fight, so nothing stale plays.
 - **Music in a led fight:** the Delve's music stops for the battle (which has its own) and comes back after.
 - Checked by spectrogram and loudness, not by ear (as the forest's were): listen before trusting a change.
-- **Art:** briefs only, waiting on the user's sheets: the battle figures and backdrop (`docs/art-prompts.md` 1c), the tile, furniture and map-figure sheets (now 1s; was 5g, with the rune anvil, engraved walls and the Heart's ring stones added) and Stonedeep's gatehouse as a walkable map (5h).
+- **Art:** only briefs at this step; the battle figures, backdrop, tiles, furniture and crew have all arrived since (prompts in `docs/art-prompts-archive.md`). Stonedeep's gatehouse as a walkable map is still wanted (`docs/art-prompts.md` 5h).
 
 ## As built (timber, floods and magma, the relief party)
 

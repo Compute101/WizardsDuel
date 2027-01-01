@@ -88,7 +88,7 @@ rooms with their type, stars and furniture (`t.fu`), stockpiles, the stair (`S.l
   the Ledger or something they liked. The dead are on the Wall of Remembrance, by name.
 - Footprints come from tiles, not pieces, so collision is exact; every floor the crew could walk you can walk.
 
-**What makes it tricky:** art. The Delve is drawn in canvas until tile art arrives (`docs/art-prompts.md`, 5g),
+**What makes it tricky:** art. The Delve is drawn in canvas until tile art arrives (it has since: `docs/art-prompts-archive.md`),
 so a walkable Delve needs rock walls seen from above in the Explore style (a wall edge set like the quay's
 `tr_*_rc`, in granite, basalt, glimmering, ember and heartstone versions), a few cave pieces (stalagmites,
 ore glints, a dug-face) and dwarf furniture. Until then: Anvilmoot's ground, the Undercroft's brick walls
