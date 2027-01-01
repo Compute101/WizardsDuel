@@ -2424,3 +2424,40 @@ ash staff with a little brass propeller at its tip, a pale gust of wind curling 
 green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
 anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
+
+## Done in January 2027: Gilden's householders
+
+Cut by `python3 tools/cut_townsfolk.py <id>` into `sprites/folk/<id>.png` and `portraits/small/<id>.jpg`.
+
+**Barnabas Gavell, the auctioneer** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_gavell.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a long, thin man of fifty with a silver beard and a violet tailcoat with too many pockets, a small wooden gavel raised in one hand and the other hand cupped to his ear, listening. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**Mrs Fipps, the landlady** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_fipps.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a stout, elderly landlady in a brown dress and a white apron, a ring of keys at her belt and a feather duster held like a sword, disapproving. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```
+
+**Ambrose Tallow, the late** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_tallow.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a thin, polite clerk of forty in an old-fashioned black coat and a high white collar, a quill behind his ear and a ledger under his arm, painted all in pale grey-blue as a ghost (the game makes him see-through). Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```
