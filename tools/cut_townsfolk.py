@@ -71,6 +71,7 @@ FACES = {
     'gd_h_penn': (73, 0, 172),
     'gd_h_boy': (93, 0, 155),
     'gd_h_annis': (70, 0, 184),
+    'gd_h_noll': (176, 0, 199),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -97,7 +98,7 @@ STRAYS = {
 }
 
 
-WHITE_STRAYS = {'gd_h_quibley'}  # the same for white hair, back to the cream of the rest
+WHITE_STRAYS = {'gd_h_quibley', 'gd_h_noll'}  # the same for white hair, back to the cream of the rest
 
 
 def white_strays(im):
