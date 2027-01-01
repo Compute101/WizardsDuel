@@ -492,7 +492,7 @@ _the companions' lines_
 
 ## DEEDS
 
-_what each companion says about the last big thing you did (deeds noted by js/explore.js). Only deeds that can come after they join._
+_what each companion says about the last big thing you did (deeds noted by js/explore/). Only deeds that can come after they join._
 
 ### sylvara
 
@@ -781,7 +781,7 @@ _a line for this ally. ctx: {map, name, deeds (newest last), isCompanion}. Marks
 
 ## GUARD_LINES
 
-_Thessaly's bodyguards (they follow her everywhere and fight as her bodyguards; js/explore.js draws them behind her and calls guardTalk when you tap one). They're paid late, docked for everything, and grumble._
+_Thessaly's bodyguards (they follow her everywhere and fight as her bodyguards; js/explore/ draws them behind her and calls guardTalk when you tap one). They're paid late, docked for everything, and grumble._
 
 **Brask** `brask`
 - Brask. I watch the lady’s left. Nobody gets behind her. I’d like to, some days. Just for a minute.

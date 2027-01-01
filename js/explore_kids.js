@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// LITTLE EXPLORER: things to do for a profile under 8 (isKid() in js/explore.js). Two buttons in the top bar:
+// LITTLE EXPLORER: things to do for a profile under 8 (isKid() in js/explore/map/little_explorer.js). Two buttons in the top bar:
 //   🎮 every mini game in the game, from anywhere (menu), and 🃏 their trading cards (js/cards.js)
 // and everybody they talk to has cards to swap and will play Card Clash; some keep a shop (spill for booster
 // packs), and some are the person whose game it is (talk). Nothing here costs anything or can be lost: the first
@@ -32,7 +32,7 @@
     }
     api.save();
   }
-  // a fight won on the streets (fieldEnd in js/explore.js)
+  // a fight won on the streets (fieldEnd in js/explore/fights/field_fights.js)
   function fought(api) {
     const q = api.quest('cards');
     q.fights = (q.fights || 0) + 1;
@@ -326,7 +326,7 @@
   }
 
   // ── talking to people ──
-  // the card choices' pictures, for somebody who can't read yet (`pic` on a choice, showDialog in js/explore.js)
+  // the card choices' pictures, for somebody who can't read yet (`pic` on a choice, showDialog in js/explore/ui/dialog.js)
   const oneCard = (x, y, turn, col, mark) =>
     `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-11" y="-15" width="22" height="30" rx="3.5" fill="${col}" stroke="#fff6dc" stroke-width="2.5"/><path d="${mark}" fill="#ffe08a"/></g>`;
   const STAR = 'M0-8l2.4 5 5.4.7-4 3.8 1 5.500L0 4.3-4.8 7l1-5.5-4-3.8 5.4-.7z',

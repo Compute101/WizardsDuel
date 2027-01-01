@@ -18,7 +18,7 @@ for (const f of fs
   Object.assign(rects, JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/ruins', f))));
 const G = 16; // the flood fill's step, px
 
-// what js/explore.js calls blocked: the feet box against footprints, blocks, the map's rim and water
+// what js/explore/ calls blocked: the feet box against footprints, blocks, the map's rim and water
 function walker(m) {
   const w = m.cols * T,
     h = m.rows * T,

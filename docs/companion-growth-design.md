@@ -14,7 +14,7 @@ so there's more to learn: **a companion starts knowing a couple of elements and 
 ## What's built already (companions step 4)
 
 - **Levels from wins:** `COMPANION_WINS` (Veteran 3, Elite 8, Champion 15 fights won together), `growAllies` in
-  `js/explore.js`. A level adds HP like a fighter's (`grow` on the seat). Hirelings don't level.
+  `js/explore/party/growth.js`. A level adds HP like a fighter's (`grow` on the seat). Hirelings don't level.
 - **A led companion's reliability:** `LEAD` in `js/field_battle.js`: inner 72%, middle 58%, outer 42%, +5% a level,
   at most 98% (`leadRoll`); a miss tries the ring below (Partly woven), then fizzles. A trusted companion's casts
   don't roll.
@@ -209,7 +209,7 @@ carried in the pack.
 
 ## As built
 
-**Step 1 (December 2026): starting kits.** `COMP_KITS` in `js/explore.js`: Sylvara Earth and Air with Regen
+**Step 1 (December 2026): starting kits.** `COMP_KITS` in `js/explore/party/companions.js`: Sylvara Earth and Air with Regen
 (`heal`), Durin Earth and Fire with Bedrock, Wil / Nell their own element and one elective from the Year's finale
 (`Year.allyKnown`, the first two elements). What a companion knows is `magic` on its party entry (saved:
 `{elems, rings, sigs, skin, cleanse}`), made from the kit the first time it's needed (`compMagic`), so companions
@@ -231,7 +231,7 @@ learnt. Reaching it toasts "ready to learn something new" once, the satchel's Pa
 Champion 6; `lessonLevel`, for step 3 to call); fights won still count (`wins`) but no longer level them. The
 Mainland's companions keep `COMPANION_WINS`.
 
-**Step 3 (December 2026): taking lessons.** In `js/explore.js` ("Lessons"). Each companion's path is `PATHS`
+**Step 3 (December 2026): taking lessons.** In `js/explore/party/growth.js` ("Lessons"). Each companion's path is `PATHS`
 (Sylvara, Durin, Wil / Nell as decided; **Thessaly** as agreed with the user: 1 Timberhide, 2 Siren's Song, 3 Enthral, 4 Cleanse,
 5 Dark, 6 Spellbind, and never the outer rings, `maxRings` 2, which `lessonOk` honours); a step with more than one lesson is the
 player's choice, and a step whose spell isn't built yet is passed over until it is, and a step a quest teaches (Clemency's Tide) is never
@@ -266,7 +266,7 @@ nothing to teach her until he learns the outer rings, the hide or Cleanse.
 ring's base (inner 72%, middle 58%, outer 42%; was 92 / 80 / 64, which the user found left nothing to grow into), +5% a level (`LEAD.perLevel`), +8% in a preferred element
 or −5% in any other (`REL`; cleanse, seal and the hide have no element), and the spell's mastery (Fresh −10%,
 Practised 0, Drilled +8%, Mastered +16%), kept between 20% and 97%. Preferred elements (`COMP_PREFER` in
-`js/explore.js`): Sylvara Earth and Air, Durin Earth, Thessaly Arcane and Water, Wil / Nell their own element. A
+`js/explore/party/mastery.js`): Sylvara Earth and Air, Durin Earth, Thessaly Arcane and Water, Wil / Nell their own element. A
 "spell" for mastery is an element's magic (all three wheels), a signature, the hide or Cleanse (`knownSpells`;
 mastery `{lv, n}` per spell in `magic.mastery`, `masteryOf`): of what's already known when it's first asked for,
 the preferred elements are Practised and the rest Fresh, a lesson learnt after is Fresh. **By use:** every landed cast in a field battle is tallied
@@ -311,7 +311,7 @@ against two wizards 16% (57%, 46%). In Mid she casts Timberhide about 3 times a 
 1.5 times. Enthral's read called the foe's pick 69% of the time against wizards (63% without it) and 35% against
 Echoes (30%). Siren's Song is seen through about 1 time in 3 against Echoes and wizards.
 
-**More teachers (December 2026).** `teachChoices` in `js/explore.js` takes a list of lessons (`teaches: [{kind,
+**More teachers (December 2026).** `teachChoices` in `js/explore/party/lessons.js` takes a list of lessons (`teaches: [{kind,
 id}…]`) and where the lesson's taken (`at`, a `HOMES` key, default Wrenford): the companion waits there till it's
 done, like any lesson. **Essyllt** at Elfhome's Healing House (`elf_healer` in `js/explore_elfhome.js`) teaches
 **Cleanse and Water magic** (the healers' waters), taken at Elfhome. **Airkead Innal, the runesmith of Anvilmoot**

@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════════════
 // THE ROADS OF ALBRA: what can happen between towns, and the wayside inns.
-// js/explore.js plays a journey leg by leg on the world map (`trip`, `tripStep`). Each leg asks
+// js/explore/ plays a journey leg by leg on the world map (`trip`, `tripStep`). Each leg asks
 // roll(ctx) whether anything happens on it (odds from the road's danger, the hours on it, the dark,
 // a little explorer never meets a fight); if so the journey stops partway along the road and
 // present(api, ctx, ev, cb) plays it: highwaymen, wild Varg, goblins, a stray Echo, a stone-wight on the
 // mountain path, or a pedlar, a wayside shrine, news, weather, a lame horse, a find, or a stranger (a
 // one-time meeting, the start of a quest hook: STRANGERS, recorded in quests.road.met). cb.done(hours)
-// goes on with the journey; cb.lost({rob}) is a lost fight: explore.js robs you if they were robbers and
+// goes on with the journey; cb.lost({rob}) is a lost fight: js/explore/ robs you if they were robbers and
 // carries you to the nearer end of the road.
 // The four wayside inns (Eynham's Swan, the Last Lantern, the Smelter's Arms at Copperhythe, the
 // Wheatsheaf at Chepstead) are walkable maps from one generator (tools/mapgen/wayside.js); their

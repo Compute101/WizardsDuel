@@ -137,7 +137,7 @@
   const LOW_EACH = 1;
 
   // ── Save ──
-  // ctx: opened from Explore (openMine in js/explore.js): its save, its wizard and its HP, not the Test menu's
+  // ctx: opened from Explore (openMine in js/explore/world/minigames.js): its save, its wizard and its HP, not the Test menu's
   let ctx = null;
   function save() {
     if (ctx) {

@@ -39,7 +39,7 @@ design docs do.
 
 | Fight | Starts in | Today | Goes to |
 |---|---|---|---|
-| Echoes you walk into | `fight(a)` in `js/explore.js` | battle screen (field only in Test → Battle in the Streets, `fieldMode`) | **map**, phase 1 |
+| Echoes you walk into | `fight(a)` in `js/explore/fights/fights.js` | battle screen (field only in Test → Battle in the Streets, `fieldMode`) | **map**, phase 1 |
 | Warband crews (toll "Fight", hostile attacks) | `meetBand` / `bandFight` → `fight` | battle screen (field excludes `a.e.band`) | **map**, phase 1 |
 | Kid mode's "evil boxers" | `fight` | battle screen, `easy` | **map**, phase 1 (Quick cast always on) |
 | Story fights with more than one foe: the Bulldogs, Town v Gown, the finale, Gilden's bravos | `battle()` (`api.battle`) | battle screen | **map**, phase 2 |
@@ -304,7 +304,7 @@ they stay on the battle screen. The notes below are kept in case that changes.
   pillars standing in the open, ore carts, crystal seams that glow) for the Delve; `bt_deck` (two ships' decks
   grappled on open water, masts for cover) for the Narrows. A map's new `dark` field (0–1, `toJSON`) is the least
   darkness it ever has; the cavern's is 0.7, so it's dim even at noon, lit by its crystals.
-- **Explore's away fight** (`fightAway(spec)` in `js/explore.js`, public as `Explore.fightAway`; not the
+- **Explore's away fight** (`fightAway(spec)` in `js/explore/fights/away_fights.js`, public as `Explore.fightAway`; not the
   separate `Explore.open({battle})` first planned: one function serves every caller): `spec` is
   `startExploreBattle`'s, so the callers barely change, plus `map` (an id or a list), `title`, `companions` and
   `guest`. It remembers where you are, enters the battle map, places you, the caller's allies (tag `with:i`,

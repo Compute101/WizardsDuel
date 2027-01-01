@@ -1,5 +1,5 @@
 // What your companions think of you, and what they say to each other (docs/companions-design.md, steps 6 and 7).
-// Data, not code: js/explore.js asks this file who minds what you did (taste), what they say about it (react),
+// Data, not code: js/explore/ asks this file who minds what you did (taste), what they say about it (react),
 // what gifts they like, and which exchange of banter comes next (next). Writing more is adding entries.
 //
 // Regard (step 6): each companion's regard for you runs −5..5 and shows as a word (word). A big choice is a
@@ -659,7 +659,7 @@
       ]
     },
     // Thessaly and her bodyguards: she treats them badly and they grumble (the user's idea). Brask and Oddny
-    // count as present whenever she's in your party (js/explore.js), so these play with her alone too.
+    // count as present whenever she's in your party (js/explore/), so these play with her alone too.
     {
       a: 'brask',
       b: 'thessaly',

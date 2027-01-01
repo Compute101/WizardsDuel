@@ -364,7 +364,7 @@ Delve's own fights), a seat for your hold on Anvilmoot's Moot, and a topper (a r
   rock keeps its ore, worked walls, engraving, pillars and rubble), the gate, the stair links and deep spots, the rooms with their stars, the crew living (name,
   sex, trade, bed, a few grudges), the dead, the Heart's centre and how it ended, and the ending. A 20-day sim hold
   is 24 KB against its 865 KB live save (`node tools/mine_sim.js 20 7 --canon <file>` writes one). `mineEnd` in
-  `js/explore.js` keeps the first finished Delve as `quests.mine.canon` (`keepCanon`); a later one the Thane names
+  `js/explore/world/minigames.js` keeps the first finished Delve as `quests.mine.canon` (`keepCanon`); a later one the Thane names
   higher is held as `quests.mine.canonOffer`, and Stonedeep's panel gets a third button, 📜 Let this be the hold
   that was (`#ex-wp-more`, `holdMore` / `worldMore` / `takeCanonOffer`), until Durin's quest has started
   (`canonFixed`: `quests.durin.started`). A worse finish is ignored. The Delve's ↺ says "Durin's next seam?" once a
@@ -405,14 +405,14 @@ they hurry off: to bed, where they lie down on it and sleep (drawn lying, z z z)
 their other layer, while those coming the other way walk in from it. A jump in the clock (sleep, a load) puts
 everyone straight where they'd be (`settle`). Talking to one gives their name and trade and a line from the
 Ledger: one of their grudges in their own words (`GRUDGE`), or a line of their trade (`SAY`); asleep, a snore. Their
-faces are Anvilmoot's crowd (`dwarfSprite` in `js/explore.js`: by sex, the same one for a name, soldiers in the
+faces are Anvilmoot's crowd (`dwarfSprite` in `js/explore/people/strollers.js`: by sex, the same one for a name, soldiers in the
 guard's armour), so they use that crowd's art once it's drawn. `node tools/qa/delve.js` now also counts who's out
 and moving by day, puts the clock over the end of the shift and checks everyone gets to bed, and talks to one
 (sim holds: 15–16 of 16–19 out by day, all in bed by night).
 
 **The walkable Delve, job 5 (December 2026): the way in.** At Stonedeep on the world map, once there's a hold
 that was (`quests.mine.canon`), the panel has ⛏ Walk your hold beside the Delve and the guest-hall (`#ex-wp-walk`,
-`canWalkHold` / `walkHold` in `js/explore.js`): it enters `delve:0` at its gate. The gate's way out (`to:'world'`)
+`canWalkHold` / `walkHold` in `js/explore/world/travel.js`): it enters `delve:0` at its gate. The gate's way out (`to:'world'`)
 leaves you standing at Stonedeep on the world map (`roadAt`, as if you'd come by road), from where you can walk
 in again, go down into the Delve or travel on. While you're inside, `hereLoc` is Stonedeep (`locationOfMap` maps
 every `delve:` map to it), so a save there is at Stonedeep and loads back into the hold; the hold's buttons only
@@ -443,7 +443,7 @@ and a made-up five-layer one using all 50 pieces: no errors, every exit and floo
 
 **The Delve's goods and diggings on foot (December 2026).** The Delve screen's sheets 56 and 57 now draw the
 walkable Delve and the First Delve too (`ruins56` / `ruins57` in `ATLAS_NAMES`). New ground letters: `r` rough rock,
-`s` soil, `t` standing water, `x` magma (`delveTile` / `drawDelveTile` in `js/explore.js`). The one rock, soil or water
+`s` soil, `t` standing water, `x` magma (`delveTile` / `drawDelveTile` in `js/explore/map/ground.js`). The one rock, soil or water
 square repeated showed as wallpaper, and turned over on every other tile it made ink-blot patterns, so each is laid
 as feathered patches over 8 × 8 tiles (`delvePatch`); a pool has round banks you can stand on (`POOL_RIM`), the rock
 throws a shadow on the floor, and a map's `wash` tints the rock to its layer. The rock shows its real ore veins
@@ -529,7 +529,7 @@ words in `dialogue/durin.md`. What differs from the plan above, or was settled i
   Oakhand, Maddoc Reed-of-Iron, Ottla and Perrin Quernfoot, Stodd Lanternjaw, Vesna Underhay, Yrla Brightpick and Kael
   Ironvein; Durin's grandfather is Hadrin.
 - **Gates:** Act I needs Rockfall, the Great Gate open (Welcome) and Durin with you; Act II needs Stonesoul. Once it
-  has started, the hold you built is fixed (`canonFixed` in `js/explore.js`).
+  has started, the hold you built is fixed (`canonFixed` in `js/explore/world/minigames.js`).
 - **Act I:** Dagna at your gate, then her list: the mug (two of your own crew, by name, on the layers they work by day;
   it's Durin's), a drain (3 HP or a cast) and a stonewake on the second layer.
 - **The door** (`dq:dur_door`) stands near the Heart if it was bound or slain, by your gate if it was sealed

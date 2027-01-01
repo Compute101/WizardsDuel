@@ -1,6 +1,6 @@
 // Hired help (docs/companions-design.md, "Hired help"): sellswords drinking at the inns, whom you pay by the
 // week to fight beside you. The user's: Albra has only four companions and an injury can keep one away for weeks,
-// so there must be someone else to call on. js/explore.js puts them in an inn's taproom as you come in (place),
+// so there must be someone else to call on. js/explore/ puts them in an inn's taproom as you come in (place),
 // draws them, and passes on the talk (talk: one still for hire; allyTalk: one of yours) and the wages (tick).
 // They're hirelings: ordinary party entries with `hire`, played by the AI, who die for good if they fall.
 // Who's drinking where comes from the place and the date, so it's the same however often you walk in; the faces

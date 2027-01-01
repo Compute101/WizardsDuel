@@ -23,7 +23,7 @@ atlas and quantised to 256 colours.
     python3 tools/cut_ruins_tileset.py --sheet 2 --preview out.png
     python3 tools/cut_ruins_tileset.py --sheet sectors   # just the sector palettes (PALETTES)
 
-js/explore.js loads ruins.json at runtime; window and lantern light spots
+js/explore/ loads ruins.json at runtime; window and lantern light spots
 (LIGHTS there) are in each piece's trimmed-crop pixels. Needs Pillow, numpy
 and scipy.
 """

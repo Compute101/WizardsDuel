@@ -11,7 +11,7 @@
 //   so they never stall in irons. Alongside long enough, they grapple and board: fight them off (a real
 //   battle through startExploreBattle) or let the captain pay the toll, which ends the run.
 // - Deck magic (cooldowns): Fill the Sails, a strike that cripples a raider's rigging, and a sea-mist.
-// Open with Sailing.open({explore, onEnd}) (js/explore.js openSailing, from Captain Crake in Gilden), or
+// Open with Sailing.open({explore, onEnd}) (js/explore/world/minigames.js openSailing, from Captain Crake in Gilden), or
 // standalone from the title screen's Test menu.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {

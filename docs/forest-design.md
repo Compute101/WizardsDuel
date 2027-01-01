@@ -365,7 +365,7 @@ tuned until these hold:
   answers your ending. Playing as Sylvara, she just tells you to go home.
 - **The journey:** the Moriquende is a world-map place with no map (`maps/world.json`: `forest:true`,
   `kind:'forest'`, drawn as a stand of trees; a road from Wrenford). Travelling there from the West Road
-  (`worldGo` → `openForest` in `js/explore.js`) hides Explore and opens the forest screen with
+  (`worldGo` → `openForest` in `js/explore/world/minigames.js`) hides Explore and opens the forest screen with
   `Forest.open({explore:{…}})`: your Explore wizard (the hero's element, or a roster wizard's first
   signature element), the year from `quests.forest.S`, fights offered by default. A wizard still at the
   University casts only the spell categories and rings it has learnt (`cats` / `rings`). The first visit

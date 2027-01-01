@@ -11,7 +11,7 @@
 //   Two of them in the same town have something to say to each other, once (PAIRS).
 //   The Visitors' Book (`book`) is their page in the satchel's Journal.
 // Words: dialogue/travellers.md. State: quests.travellers. Hooked into js/explore_folk.js's dispatcher, and
-// into js/explore.js (prep / onMap, the Journal) and js/explore_road.js (met between towns).
+// into js/explore/ (prep / onMap, the Journal) and js/explore_road.js (met between towns).
 // A little explorer sees them about and can say hello; no stories. Mr Crale is for 8 and over.
 // ═══════════════════════════════════════════════════════════════════════
 (function () {

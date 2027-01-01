@@ -364,7 +364,7 @@ Where are the lecturers' rooms?
 
 ## FOREST_ENDS
 
-_Mother Agathe's errand: the Moriquende (js/forest.js, opened from the world map by js/explore.js) She buys her best herbs from Elfhome's healers; their last bundle came with Sylvara's letter asking for a wizard._
+_Mother Agathe's errand: the Moriquende (js/forest.js, opened from the world map by js/explore/) She buys her best herbs from Elfhome's healers; their last bundle came with Sylvara's letter asking for a wizard._
 
 `song`
 The Wood in Song
@@ -444,7 +444,7 @@ Agathe takes a folded letter from under the comfrey, sealed in green wax with a 
 
 ## SHOPS
 
-_staff toppers for sale (js/explore.js earnTopper fits them): Dr Wrexley's glyphs, Widow Coyle's curiosities_
+_staff toppers for sale (js/explore/hero/hero.js earnTopper fits them): Dr Wrexley's glyphs, Widow Coyle's curiosities_
 
 ### glyphs
 

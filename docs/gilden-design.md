@@ -378,7 +378,7 @@ Code: `js/explore_thessaly.js` (`ThessalyQuest`, loaded after `js/explore_gilden
 Pollock writes it, then `true`), `ending`, `rebuilt`, `wages`, `share`, `owed`, `vellRuns`). Hooked in by
 `js/explore_gilden.js`: `talk` asks `ThessalyQuest.talk(n, api, base)` first (true if it took the
 conversation; "Something else" falls back to the usual talk), `allyChoices` (her own choices when you talk to
-her in your party, from `talkAlly` in `js/explore.js`), `onMap` and `journal`. `ExploreGilden._core` gives
+her in your party, from `talkAlly` in `js/explore/party/talking.js`), `onMap` and `journal`. `ExploreGilden._core` gives
 the quest what it needs from inside Gilden.
 - **Gates** as designed: Act I once she knows Siren's Song, Act II once she knows Enthral (both through the
   new **lessons**, `docs/companion-growth-design.md` step 3), Act III once two great houses are Trusted
@@ -464,7 +464,7 @@ too, which sails as Nerissa):
   costs a quarter of your HP. Saved in `quests.gilden.narrows` (`runs`, `won`, `lost`, `met`); the journal
   says how many runs.
 - Music: Gilden's theme under sail, the battle theme while a raider chases.
-- Explore side: `folkApi.sail(o)` → `openSailing` in `js/explore.js` (steps aside like the Moriquende).
+- Explore side: `folkApi.sail(o)` → `openSailing` in `js/explore/world/minigames.js` (steps aside like the Moriquende).
 - Tested (Playwright, page.route, no server): an autopilot that follows the safe lane wins every course in
   about 95 s with the hull untouched; with the raiders in and no dodging or magic it's boarded in about 4
   runs in 10. From Gilden: talk to Crake, sail, paid 60 on a clean first run, Varenne −1.
@@ -514,10 +514,10 @@ a gnome (a dwarf figure drawn small stands in for the Sky Office clerk), and The
 
 - Code: `js/explore_gilden.js` (`ExploreGilden`: `HOUSES`, `TIERS`, `CHARTER`, `PEOPLE`, `offers`,
   `runLeg`, `ambushFor`, `finishCharter`, `onMap`, `journal`), hooked into `js/explore_folk.js` like
-  Elfhome (a shared dispatcher, `Elf()`, now asks both), `prep` and `onMap` from `enterMap` in `js/explore.js`.
+  Elfhome (a shared dispatcher, `Elf()`, now asks both), `prep` and `onMap` from `enterMap` in `js/explore/map/enter_map.js`.
   State in `quests.gilden` (`st`, `done`, `lost`, `sponsors`, `offers`, `run`, `bravoAt`, `metThess`).
   A run in progress survives a reload: arriving in Gilden with `run` set offers "On the road" again.
-- `battle()` in `js/explore.js` takes an `arena` (charters fight on `road`).
+- `battle()` in `js/explore/fights/story_fights.js` takes an `arena` (charters fight on `road`).
 - A map NPC may carry `scale` (the gnome clerk: 0.6), read by `drawNpc` after `FOLK[role].scale`.
 - `REST.gilden.saltpurse` (sleep to full at the Salt Purse); fights in Gilden use the user's painting of the
   Long Quay at dusk (`backgrounds/gilden.jpg`, `ARENA_MAPS.gilden`); the loading screen shows `tabletop` or `duel`.

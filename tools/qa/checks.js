@@ -100,19 +100,24 @@ check('every file index.html loads is there, with a ?v= number', () =>
   )
 );
 
-check('the duel (js/duel): every file is loaded, and no name is defined in two places', () => {
-  // its files share their top-level names, so a second `function x` would quietly replace the first
-  const bad = [],
-    owner = {};
-  for (const f of files.filter(f => f.startsWith('js/duel/') && f.endsWith('.js'))) {
-    if (!now[f]) bad.push(`${f} isn't in index.html`);
-    for (const m of read(f).matchAll(/^(?:async )?(?:function\*?|const|let|class) (\w+)/gm)) {
-      if (owner[m[1]]) bad.push(`${m[1]} is defined in ${owner[m[1]]} and ${f}`);
-      owner[m[1]] = f;
+check(
+  'the duel and Explore (js/duel, js/explore): every file is loaded, and no name is defined in two places',
+  () => {
+    // their files share their top-level names, with each other and with every other plain script, so a second
+    // `function x` would quietly replace the first
+    const bad = [],
+      owner = {};
+    for (const f of files.filter(f => now[f] || /^js\/(duel|explore)\//.test(f))) {
+      if (!f.endsWith('.js')) continue;
+      if (!now[f]) bad.push(`${f} isn't in index.html`);
+      for (const m of read(f).matchAll(/^(?:async )?(?:function\*?|const|let|class) (\w+)/gm)) {
+        if (owner[m[1]]) bad.push(`${m[1]} is defined in ${owner[m[1]]} and ${f}`);
+        owner[m[1]] = f;
+      }
     }
+    return bad;
   }
-  return bad;
-});
+);
 
 if (base)
   check(`changed files have a higher ?v= than in ${base}`, () => {
@@ -168,8 +173,8 @@ check('maps match their generators', () => {
 });
 
 check('every map piece is in a tileset the game loads', () => {
-  const list = read('js/explore.js').match(/const ATLAS_NAMES = \[([\s\S]*?)\]/);
-  if (!list) return ['ATLAS_NAMES not found in js/explore.js: update this check'];
+  const list = read('js/explore/core/assets.js').match(/const ATLAS_NAMES = \[([\s\S]*?)\]/);
+  if (!list) return ['ATLAS_NAMES not found in js/explore/core/assets.js: update this check'];
   const names = [...list[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
   const bad = names.filter((n, i) => names.indexOf(n) !== i).map(n => `${n} is in ATLAS_NAMES twice`);
   const owner = {};

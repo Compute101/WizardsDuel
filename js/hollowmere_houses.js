@@ -1278,7 +1278,7 @@
   }
   const pillow = q =>
     q.beds === 'met' ? dlg('beds.pillow-after') : dlg('beds.pillow-one') + '\n\n' + dlg('beds.pillow-two');
-  // his letter, among the Lamplighter's own choices (js/explore.js); asking him about the lanterns is lampsAsked
+  // his letter, among the Lamplighter's own choices (js/explore/); asking him about the lanterns is lampsAsked
   function extra(role, api) {
     const q = Q(api);
     if (role !== 'lamplighter' || q.lamps !== 'letter') return [];

@@ -11,7 +11,7 @@
 //   - The lecturers' rooms (DONS): once you've graduated, each of the eight lecturers of the Year is in
 //     their rooms in their college (room type donRooms, role don_<element>): talk about their element's
 //     district of Corvanthe, and a commission (bring them spill of their element, once, for a fee).
-//  Hooked into ExploreFolk's people (knows / title / sprite / face / talk / absent), explore.js's doors
+//  Hooked into ExploreFolk's people (knows / title / sprite / face / talk / absent), js/explore/'s doors
 //  (doors) and the guides (fellows).
 // ═══════════════════════════════════════════════════════════════════
 (function () {
@@ -1473,7 +1473,7 @@
     return true;
   }
 
-  // a choice for someone another module owns (js/explore.js asks for the Lamplighter's)
+  // a choice for someone another module owns (js/explore/ asks for the Lamplighter's)
   function extra(role, api) {
     if (role !== 'lamplighter') return [];
     const st = ST(api, 'dark');
@@ -1591,7 +1591,7 @@
   }
 
   // Test → 🎬 Cutscenes: play one second errand's cutscene without doing the errand. `go` is the
-  // viewer's helpers in js/explore.js (enter a map and wait, clear the street, stand the hero, enter a
+  // viewer's helpers in js/explore/ (enter a map and wait, clear the street, stand the hero, enter a
   // door); kind is 'intro', 'payoff', 'stolen' (Rime's shawl taken) or 'handin'. Resolves when it's over.
   async function preview(api, go, el, kind) {
     const R = ERRANDS2[el],

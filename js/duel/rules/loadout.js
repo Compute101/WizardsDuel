@@ -95,7 +95,7 @@ function spellbookSet(owner, key, lo) {
 // The layout a seat plays with: a person's own (from their spell book), the AI's default
 function spellbookFor(who) {
   if (simMode) return null;
-  const own = seatCfg(who).book; // Explore's own wizard keeps its layout in its save (set by js/explore.js)
+  const own = seatCfg(who).book; // Explore's own wizard keeps its layout in its save (set by js/explore/)
   if (own !== undefined) return own;
   let human = false;
   try {

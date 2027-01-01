@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Townsfolk who walk Wrenford's streets by day (`STROLLERS` in js/explore.js): the user's peasant
+"""Townsfolk who walk Wrenford's streets by day (`STROLLERS` in js/explore/): the user's peasant
 sprites on flat green (sprites/folk/source/peasant_man.png, peasant_woman.png), keyed out like the
 hero figures (tools/cut_hero_figures.py's key_out / drop_specks), cropped, 768 px tall, facing right,
 feet on the bottom edge. Each also gets a few recolours so a street of them isn't all twins

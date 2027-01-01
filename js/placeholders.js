@@ -175,8 +175,8 @@
       name: 'gilden',
       what: "Gilden's battle backdrop (1672×941 JPEG)",
       file: 'backgrounds/gilden.jpg',
-      standIn: "Hollowmere's painting (ARENA_MAPS.gilden in js/explore.js)",
-      usedBy: 'arenaHere() in js/explore.js'
+      standIn: "Hollowmere's painting (ARENA_MAPS.gilden in js/explore/fights/where.js)",
+      usedBy: 'arenaHere() in js/explore/fights/where.js'
     },
     // ── The Ossuary Crusade? (docs/catacomb-design.md; js/catacomb.js draws a canvas stand-in for each) ──
     // top-down figures: seen from straight above, facing UP (north), transparent background, about 256 px
@@ -947,7 +947,7 @@
       standIn: 'the Delve crew’s runesmith, white-haired (js/crew_looks.js)',
       usedBy: 'FOLK in js/explore_folk.js, tools/mapgen/anvilmoot.js'
     },
-    // the Varg in Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore.js; its dwarves are the Delve crew's figures,
+    // the Varg in Anvilmoot's crowd (STROLL_FOLK.dwarf in js/explore/people/strollers.js; its dwarves are the Delve crew's figures,
     // for good): walkers on its streets, no face needed
     ...[
       ['am_walk_varg_miner', "a Varg miner up from Varg's Delve"],
@@ -958,7 +958,7 @@
       what: 'Anvilmoot: ' + what,
       file: 'sprites/folk/' + id + '.png',
       standIn: "Hollowmere's Varg traders (sprites/folk/hm_furs.png / hm_fish.png)",
-      usedBy: 'STROLL_FOLK.dwarf in js/explore.js'
+      usedBy: 'STROLL_FOLK.dwarf in js/explore/people/strollers.js'
     })),
     // Anvilmoot's householders (js/anvilmoot_houses.js, docs/art-prompts.md 1o)
     ...[

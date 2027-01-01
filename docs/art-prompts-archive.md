@@ -39,7 +39,7 @@ A second pose of each (writing, head down) would let them take notes for real; t
 **Fat Bulldogs** (requested by the user's son): ~~done~~, the art arrived. About half the Bulldogs,
 picked at random, are the fat halberdier (`sprites/halberdier_fat.png`, cut by `tools/cut_fighters.py`
 from `sprites/fighters/source/halberdier_fat.png`, HUD face `portraits/small/halberdier_fat.jpg`):
-`fatBulldog` / `FAT_BULLDOG` in `js/explore.js` on the map, and in `startExploreBattle` in `js/duel/modes/explore_battle.js`
+`fatBulldog` / `FAT_BULLDOG` in `js/explore/people/townsfolk.js` on the map, and in `startExploreBattle` in `js/duel/modes/explore_battle.js`
 (a halberdier named "Bulldog …"; a soldier Bulldog such as Hobbes is stretched at most 1.3× instead).
 The prompt that made it, for more variants. Attach `sprites/fighters/source/halberdier.png` as the reference:
 
@@ -549,7 +549,7 @@ Hero figure rules. The sexes must stay even (one of each per prompt). The slots 
 
 ### Loading screens (`backgrounds/loading_<name>.jpg`)
 
-**Done:** all seven arrived (one 3:4 portrait shape each, 1086×1448) and are in as `backgrounds/loading_<name>.jpg`, shrunk to 600×800 (about 125 KB each, so they show at once). Explore shows one (`showLoading` / `hideLoading`, `loadingPicFor`, `TIPS` in `js/explore.js`) when it opens and when a map isn't cached yet or is slow. The original brief follows.
+**Done:** all seven arrived (one 3:4 portrait shape each, 1086×1448) and are in as `backgrounds/loading_<name>.jpg`, shrunk to 600×800 (about 125 KB each, so they show at once). Explore shows one (`showLoading` / `hideLoading`, `loadingPicFor`, `TIPS` in `js/explore/core/loading.js`) when it opens and when a map isn't cached yet or is slow. The original brief follows.
 
 Before, Explore showed a plain "Loading…" (`#ex-loading` in `js/explore.js`) while a map's sheets loaded, and the game has only the splash (`backgrounds/splash.jpg` / `splash_portrait.jpg`). A few loading paintings, one picked at random (or one per region), with a progress bar and a tip drawn on top by the code. Make each in **two shapes**, landscape 16:9 (1920×1080) and portrait 9:16 (1080×1920) for phones, saved as `loading_<name>.jpg` and `loading_<name>_portrait.jpg`. Attach `backgrounds/splash.jpg` as the style reference.
 
@@ -565,7 +565,7 @@ Before, Explore showed a plain "Loading…" (`#ex-loading` in `js/explore.js`) w
 | `library` | a gothic library at night, a lone young wizard reading by a floating light, books drifting off the shelves, glyphs glowing on the open page |
 | `tabletop` | a pub table seen from above at a slant: tiddlywinks, spell cards, a tankard, a candle, two players' hands mid-flick (warm, cosy, lighter in mood) |
 
-The tip under the bar comes from `TIPS` in `js/explore.js` (rules, lore, controls).
+The tip under the bar comes from `TIPS` in `js/explore/core/loading.js` (rules, lore, controls).
 
 ---
 
@@ -1861,7 +1861,7 @@ Each icon is a single bold emblem with a strong, simple silhouette that still re
 
 ## Not needed: Anvilmoot's crowd (dwarves on the streets)
 
-The Delve crew's figures walk its streets instead (`STROLL_FOLK.dwarf` in `js/explore.js`), for good.
+The Delve crew's figures walk its streets instead (`STROLL_FOLK.dwarf` in `js/explore/people/strollers.js`), for good.
 
 **A hold miner coming off shift** · Attach `sprites/folk/hm_smith.png` and `sprites/folk/am_rider.png` as style references · Save as `sprites/folk/source/am_walk_miner.png`
 

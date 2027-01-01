@@ -1,6 +1,6 @@
 // Fights that start in Explore, fought on the battle screen: their seats, and wounds that carry.
 
-// ── EXPLORE BATTLES: a fight on the map (js/explore.js) played here, then back to the map ──
+// ── EXPLORE BATTLES: a fight on the map (js/explore/) played here, then back to the map ──
 // foes: [{key, level}] fighters (Echoes); hp: the wizard's HP coming in (wounds carry between fights);
 // onEnd(won, lowestHp) is called when the player leaves the result screen.
 let exploreFight = null;

@@ -3,7 +3,7 @@
 // at the faces, the mason at the bench, the brewer at the still…) with now and then a walk to the dining hall;
 // from SHIFT.end to SHIFT.start they go to bed and sleep there (a dwarf with no bed curls up by their work).
 // One whose shift is on another layer walks to the stair and goes; one coming the other way walks in from it.
-// Each is a map person (role 'delve_crew', `dw` the crew entry) that js/explore.js draws and talks to; this
+// Each is a map person (role 'delve_crew', `dw` the crew entry) that js/explore/ draws and talks to; this
 // file moves them and gives them a line from the Ledger: their newest grudge, else something of their trade.
 (function (root) {
   'use strict';
@@ -152,7 +152,7 @@
       if (at) [n.x, n.y] = at;
     }
   }
-  // move everyone: called every frame by js/explore.js with this layer's people
+  // move everyone: called every frame by js/explore/ with this layer's people
   function tick(dt, npcs, map, api) {
     if (!map || !map.delve) return;
     const z = map.delve.z,

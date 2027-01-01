@@ -405,7 +405,7 @@ device in `localStorage` `wd-mine-save`; not joined to Explore yet.
   an E♭ major horn tune, the choir over tremolo strings and a timpani roll, the theme tutti). `Music` in
   `js/mine.js` plays each twice round (a gapless Web Audio loop), then crossfades into the next, in that
   order, while the Delve is open; ♪ in the top bar turns it off (`localStorage` `wd-mine-music`), and the
-  title theme makes way (`titleMusic` in `js/explore.js` checks `#mn-screen`). Each builds from a quiet
+  title theme makes way (`titleMusic` in `js/explore/core/music.js` checks `#mn-screen`). Each builds from a quiet
   start to a loud end, so the loop point drops back down by about 7 dB. Not heard yet: listen before
   trusting it.
   Three more, original (the user asked for tunes without the Corvanthe theme, upbeat, with dwarves
@@ -798,7 +798,7 @@ now, so the traders come from **Anvilmoot**.
   (an inn stop, a copper town) and **Stonedeep** (`kind:'hold'`, drawn as a door in the mountain's flank)
   on the world map, up the Ore Road from Hollowmere. Stonedeep has no walkable map yet (no gatehouse art):
   arriving keeps the world map open like an inn, with ⛏ Go down into the Delve and 🛏 Sleep in the
-  guest-hall. The Delve opens with your own wizard (`openMine` in `js/explore.js` → `Mine.open({explore})`,
+  guest-hall. The Delve opens with your own wizard (`openMine` in `js/explore/world/minigames.js` → `Mine.open({explore})`,
   `ctx` in `js/mine.js`): its save is `quests.mine.S`, its duels are fought by your wizard from your Explore
   HP and write wounds back (one HP pool; no roster picker), and closing it leaves you at Stonedeep on the map.
   An ending pays once, only when it beats your best (`MINE_PRIZE`: 10 / 30 / 60 / 100 gold, 0–8 earth

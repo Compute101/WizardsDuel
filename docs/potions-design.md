@@ -13,7 +13,7 @@ Mostly not built yet: what is built is under "Built so far". Numbers are first g
 
 The user's rules for rest and where healing comes from:
 
-- **A night's sleep mends about a tenth** of your max HP (`SLEEP_HEAL` in `js/explore.js`: a bed 10%, a camp
+- **A night's sleep mends about a tenth** of your max HP (`SLEEP_HEAL` in `js/explore/health/wounds.js`: a bed 10%, a camp
   5%; allies too). It used to heal you to full at an inn, 60% at a camp. Every bed works this way: the inns, the
   wayside inns, Marda's hearth, Stonedeep's guest-hall, the Thane's alcoves, the badger lodge, Gilden's caravan
   stops.
@@ -23,7 +23,7 @@ The user's rules for rest and where healing comes from:
   `js/explore_gilden.js`, 10 shillings; stand-in art, `js/placeholders.js`). No stock limit yet (build step 1).
 - **Corvanthe sells none:** you prepare and bring your healing, except what you find as loot. Marda no longer
   sells potions; a fled shop's honesty box in Corvanthe is a one-off find of one potion, not a sale
-  (`inCorvanthe` in `js/explore.js`; rooms there carry `city`). Wenna's loaf and the Lamplighter's brew (both
+  (`inCorvanthe` in `js/explore/map/doors.js`; rooms there carry `city`). Wenna's loaf and the Lamplighter's brew (both
   traded for the sector's spill) stay, as they're loot turned into healing.
 - **Carrying and the inventory screen** are built: one shared backpack, a belt of 4 for you and each
   companion, drunk from in a fight (see "The inventory screen").
@@ -114,7 +114,7 @@ has to mend. The satchel lists what's working and for how long.
 
 ### As built: remedies (December 2026)
 
-- **Three strengths** (`ITEMS` in `js/explore.js`: `remedyLesser` 20% over 4 h, `remedy` 40% over 6 h,
+- **Three strengths** (`ITEMS` in `js/explore/items/items.js`: `remedyLesser` 20% over 4 h, `remedy` 40% over 6 h,
   `remedyGreater` 70% over 8 h; `mend` and `hours` on the item), drawn as the blue loot-sheet bottle. They don't
   go on a belt: no use in a fight.
 - **Drinking** (the Backpack tab's card: Drink it now, or a hurt companion drinks it; `drinkRemedy`) starts a
@@ -161,7 +161,7 @@ refilled at dawn on its day by the day counter). What they stock says who they a
 
 ### As built: the dealers' shelves (December 2026)
 
-- **Three licensed dealers** keep a shelf (`DEALERS` in `js/explore.js`), each item's stock full again at dawn
+- **Three licensed dealers** keep a shelf (`DEALERS` in `js/explore/items/dealers.js`), each item's stock full again at dawn
   (06:00) every few days, counted on the game's own day counter (`days` / `gameMin`, `dawnDay`); the shelves are
   saved as `stock` (dealer → `{day, left}`); a dealer's first visit finds a full shelf, and a thing added to a
   dealer later starts full.
@@ -301,7 +301,7 @@ table from `S.rows`.
   brings the last out. A slider sets the bath from warm sand (55°) to ice (0°). 50 s, then Fizzwick filters it.
   Score from yield × purity². Bots: seed at 69° on a moderate bath then ice about 98, no seed about 48, straight
   onto ice about 16.
-- **Herbs** (`HERB_ITEMS` in `js/explore.js`, items `herb_<feverfew|mint|comfrey>`, a drawn icon): a draught takes
+- **Herbs** (`HERB_ITEMS` in `js/explore/items/items.js`, items `herb_<feverfew|mint|comfrey>`, a drawn icon): a draught takes
   one bunch of its herb (`HERB_OF` in Fizzwick's bench, `js/explore_folk.js`; without it the draught is greyed
   out). Fizzwick gives two of each the first time you open the bench (`quests.wren.herbGift`); Mother Agathe
   sells them at 4 pennies a bunch (`herbStall`, `HERB_PRICE`). Remedies and elixirs need no herb.
@@ -337,7 +337,7 @@ a set time; a few are drunk **in** a fight as your turn. Each uses an effect the
 
 ### As built: elixirs (December 2026)
 
-Eight, one per spill (`ELIXIRS` in `js/explore.js`, items with `elixir:true`; `ELIXIR_OF` maps a spill to its
+Eight, one per spill (`ELIXIRS` in `js/explore/items/items.js`, items with `elixir:true`; `ELIXIR_OF` maps a spill to its
 elixir). Brewed at the Laboratory bench (Fizzwick asks which brew: the healing one or the spill's elixir;
 `recipeFor` / `brewWith` in `js/explore_folk.js`, `elixir` passed to `ExploreLab.brew`): any passing grade gives
 one bottle, a Greater grade two (`ELIXIR_GREATER`), a fail a muddle as before. Quarle in Gilden sells four
@@ -399,7 +399,7 @@ and a Proctor who finds them on you fines you (an idea).
   goblins' knives: soldier, halberdier, knight, goblin, the orcs, the Tuskhold warriors and spears, the Stillmark
   captain, the Xangar berserker and champion) or `'arrow'` (archer, elf Talon, Tuskhold hunter, Stillmark
   crossbow, deep bolter; bolts count). Not a wizard, a staff, fists, a hammer, a trident or claws.
-  `edgeOf` in `js/duel/fighters/gear.js`, `edgeOfAlly` in `js/explore.js`. An old save with venom primed on the hero gets the
+  `edgeOf` in `js/duel/fighters/gear.js`, `edgeOfAlly` in `js/explore/items/using.js`. An old save with venom primed on the hero gets the
   bottle back.
 - **Engine** (`js/duel/fighters/gear.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack, or a Grapple with a
   blade (the seat has an edge, and a `venom` buff or `venom` on its cfg); a vial is an Attack in form (`vialPick`: `act:'attack'`,
@@ -409,7 +409,7 @@ and a Proctor who finds them on you fines you (an idea).
   panel (`reachOf` gives a vial `BOW_R`). Companions carry vials on their belts but their AI never throws them.
 - **Poisoned foes:** goblins on the roads always, a highwayman leader 40% of the time (`ROAD.venomRobbers`;
   `venom` on the foe, copied to its cfg by `exploreFighterCfg`).
-- **A poisoned wound** (`POISONED` in `js/explore.js`): a venom bleed landing on a seat that carries
+- **A poisoned wound** (`POISONED` in `js/explore/health/slow_effects.js`): a venom bleed landing on a seat that carries
   `onPoison` (you and companions, in fights whose wounds carry) marks them poisoned (`poisoned[key]`,
   `a.poison`; saved). It stops a night's sleep mending them and drains 2% of max HP an hour, awake or asleep,
   never below 1 (`poisonTick`). Cured by an antidote (the satchel's item card: Drink it / a companion drinks
@@ -451,7 +451,7 @@ remedies take hours.
 
 The user's idea: an inventory screen **laid out like Baldur's Gate's** (the 1998 game): a party screen with a
 paper doll in the middle. Our own art and names; only the layout is borrowed. The satchel has three tabs (the
-user's split, so each has room, on a phone above all): **Party** (`renderInventory` in `js/explore.js`: the
+user's split, so each has room, on a phone above all): **Party** (`renderInventory` in `js/explore/ui/party_page.js`: the
 party, the chosen person's figure, gear and belt), **Backpack** (`renderPack`: the shared backpack, purse and
 spill) and **Journal**. The mockups the user saw were made from the game's art; the built screen follows them.
 
@@ -512,4 +512,4 @@ The user's: a cheap restorative for between fights, so potions keep their job in
 pennies, sold in threes by Mother Agathe, Quarle and the wayside inns) mends a flat 5 HP for anyone, you, a
 companion or a companion's guard, from their page in the satchel, never in a fight. It only reaches fresh wounds:
 once someone is dressed, a second dressing does nothing for what they'd already lost until they rest, but wounds
-taken after it can be dressed. Code: `DRESSING`, `dressPerson`, `dressBtn` in `js/explore.js`.
+taken after it can be dressed. Code: `DRESSING`, `dressPerson`, `dressBtn` in `js/explore/health/dressings.js`.

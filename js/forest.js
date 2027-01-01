@@ -130,7 +130,7 @@
     raf = 0;
 
   // ── Save ─────────────────────────────────────────────────────────────
-  // ctx: opened from Explore (Mother Agathe's errand, js/explore.js openForest): the year lives in the Explore
+  // ctx: opened from Explore (Mother Agathe's errand, js/explore/world/minigames.js openForest): the year lives in the Explore
   // save, your wizard is Explore's own, and closing goes back to Wrenford's West Road
   let ctx = null;
   function save() {
@@ -495,7 +495,7 @@
         beginStory();
       }; // (another year, the same way Sylvara offers it)
   }
-  // the year's end pays out once (Explore decides what: js/explore.js forestEnd)
+  // the year's end pays out once (Explore decides what: js/explore/world/minigames.js forestEnd)
   function settleYear() {
     if (!ctx || !S.over || S.rewarded) return;
     S.rewarded = true;

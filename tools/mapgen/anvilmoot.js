@@ -366,7 +366,7 @@ module.exports = function anvilmoot(rects) {
     { role: 'am_runesmith', x: 32.2 * T, y: 22.8 * T }
   ];
   m.safe = 1;
-  // hold-folk on the streets for bustle (STROLL_FOLK.dwarf in js/explore.js): miners, guards, merchants…
+  // hold-folk on the streets for bustle (STROLL_FOLK.dwarf in js/explore/people/strollers.js): miners, guards, merchants…
   m.stroll = { n: 14, folk: 'dwarf' };
   m.greet = [
     'Stone keep you.',

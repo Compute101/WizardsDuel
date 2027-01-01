@@ -1,6 +1,6 @@
 # Everyone else in Explore
 
-Companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by. Used by `js/explore.js`; how to read and edit this file: [README.md](README.md).
+Companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by. Used by `js/explore/`; how to read and edit this file: [README.md](README.md).
 
 ## KID_HELLO
 

@@ -38,7 +38,7 @@ words here is a change to the game: no code to touch.
 | [front-lines.md](front-lines.md) | The Front Lines: briefings, choices, endings and the camp, Acts I to III | `js/front_lines.js` |
 | [introduction.md](introduction.md) | The introduction scroll: what a new wizard reads before the game begins | `js/explore_intro.js` |
 | [little-explorer.md](little-explorer.md) | Little explorer (a player under 8): what people say, the games and the trading cards | `js/explore_kids.js`, `js/cards.js` |
-| [explore.md](explore.md) | Everyone else in Explore: companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by | `js/explore.js` |
+| [explore.md](explore.md) | Everyone else in Explore: companions waiting at home, lessons, wounded gleaners, Wenna, the Lamplighter, toll crews and passers-by | `js/explore/` |
 
 ## How to read one
 

@@ -199,7 +199,7 @@ explorer's foes never use them.
 own ability in the panel, and any technique they've learnt. There's no roll to land them, as nothing is being cast.
 
 **Their page in the satchel:** a fighter (hirelings too) has Weapon, Armour and Shield slots where a wizard has a staff and
-robes, with a line for what each does (`armsOf` in `js/explore.js`; Attack, piercing and armour are the numbers they
+robes, with a line for what each does (`armsOf` in `js/explore/ui/party_page.js`; Attack, piercing and armour are the numbers they
 fight with). The names are `weapon` {name, icon} and `shield` in `fighters.json`; the icons are in `js/wheel_art.js`. Give a
 new fighter who can join you both. No Familiar slot.
 

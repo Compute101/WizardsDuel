@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 //  EXPLORE PIECES — what every map piece is, shared by the game
-//  (js/explore.js) and the map generators (tools/mapgen/, run by
+//  (js/explore/) and the map generators (tools/mapgen/, run by
 //  tools/build_maps.js in Node). Footprints, light spots, bridge decks,
 //  the tile size and prop scale, and a seeded random.
 //  Piece sizes come from the atlases' .json (sprites/ruins/ruins*.json).
@@ -1646,7 +1646,7 @@
   // recoloured pieces ('house1_slate') share their base piece's lights and footprint
   const baseKind = k => k.split('_')[0];
   // which kind of building a door opens into, for pieces drawn on later sheets that stand in for an older kind
-  // (js/explore.js findDoors, js/explore_rooms.js typeFor): Wrenford's own buildings, Gilden's third pass
+  // (js/explore/map/doors.js findDoors, js/explore_rooms.js typeFor): Wrenford's own buildings, Gilden's third pass
   const DOOR_AS = {
     wrLibrary: 'hall',
     wrChurch: 'temple',

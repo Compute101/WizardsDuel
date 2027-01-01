@@ -103,7 +103,7 @@
       { label: dlg('ponn.no') }
     ]);
   }
-  // she's with you and hasn't had today's wage: she stands and watches (fitAllies in js/explore.js)
+  // she's with you and hasn't had today's wage: she stands and watches (fitAllies in js/explore/party/companions.js)
   const unpaid = al => al.key === 'ponn' && !!al.unpaid;
   // at dawn she takes her wage; if you can't cover it she says so once, and you can pay her later
   function wages(api) {

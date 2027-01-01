@@ -6,9 +6,9 @@
 //   lantern      the Last Lantern: deep woods on every side, the great lantern by the door, a dirt road
 //   copperhythe  the Smelter's Arms: slag heaps and ore carts, smelter glow, ash-grey ground
 //   chepstead    the Wheatsheaf: a market town's yard full of other people's wagons, a stall, cobbles
-// Exits at both ends of the road open the world map (to:'world'); spawns west / east (js/explore.js
+// Exits at both ends of the road open the world map (to:'world'); spawns west / east (js/explore/
 // tripArrive picks the side you came from). The map is `safe` (no Echoes, no fights in its rooms) with a
-// few strollers, and `wayside` names the inn, so js/explore.js makes its tavern's door the taproom
+// few strollers, and `wayside` names the inn, so js/explore/ makes its tavern's door the taproom
 // (the fixed room 'wayInn').
 'use strict';
 const { MapBuilder, T, P } = require('./builder');

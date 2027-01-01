@@ -1112,7 +1112,7 @@
     });
   }
   // a whole random new wizard, as 🎲 Random makes one in the creator (the Test menu's random graduate,
-  // js/explore.js open({random:true}))
+  // js/explore/ open({random:true}))
   // o: {race, sex} to fix either (Anvilmoot's crowd paints dwarves)
   async function randomHero(o = {}) {
     await loadBases();

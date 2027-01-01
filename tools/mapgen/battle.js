@@ -1,5 +1,5 @@
 // Battle maps: small battlescape maps for fights with no Explore map under them (rollout phase 4,
-// docs/field-rollout-plan.md). js/explore.js fights on one (fightAway) and puts you back where you were.
+// docs/field-rollout-plan.md). js/explore/ fights on one (fightAway) and puts you back where you were.
 //   bt_road     — the Ore Road in open country (Gilden's charter ambushes)
 //   bt_woodroad — the road through a wooded bend (the same, half the time; the wild's roads)
 //   bt_pass     — a mountain road among boulders and rock spires (the roads through the mountains)

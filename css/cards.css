@@ -482,7 +482,7 @@
   }
 }
 
-/* a little explorer's choices when talking to somebody: a big picture over the word (showDialog, js/explore.js) */
+/* a little explorer's choices when talking to somebody: a big picture over the word (showDialog, js/explore/ui/dialog.js) */
 #explore-screen .ex-btn.ex-pic {
   display: inline-flex;
   flex-direction: column;

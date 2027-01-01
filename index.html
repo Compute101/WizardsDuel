@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wizard's Duel</title>
-<link rel="stylesheet" href="css/style.css?v=1.94">
+<link rel="stylesheet" href="css/style.css?v=1.95">
 <link rel="stylesheet" href="css/winks.css?v=6">
 <link rel="stylesheet" href="css/forest.css?v=7">
 <link rel="stylesheet" href="css/mine.css?v=11">
 <link rel="stylesheet" href="css/catacomb.css?v=1">
 <link rel="stylesheet" href="css/sailing.css?v=2">
-<link rel="stylesheet" href="css/cards.css?v=3">
+<link rel="stylesheet" href="css/cards.css?v=4">
 <link rel="stylesheet" href="css/lab.css?v=7">
 <link rel="stylesheet" href="css/lead_soldiers.css?v=1">
 <link rel="stylesheet" href="css/blind_auction.css?v=1">
@@ -510,8 +510,8 @@ Dialogue.load([
 ]);
 </script>
 <script src="js/money.js?v=1"></script>
-<script src="js/profiles.js?v=16"></script>
-<script src="js/staff_glow.js?v=4"></script>
+<script src="js/profiles.js?v=17"></script>
+<script src="js/staff_glow.js?v=5"></script>
 <script src="js/cast_sounds.js?v=3"></script>
 <script src="js/wheel_art.js?v=11"></script>
 <!-- The duel (js/duel, was js/game.js): plain scripts sharing their top-level names, in this order. Anything a file
@@ -564,7 +564,7 @@ Dialogue.load([
 <script src="js/duel/rules/actions.js?v=1"></script>
 <script src="js/duel/rules/effects.js?v=1"></script>
 <script src="js/duel/rules/signatures.js?v=1"></script>
-<script src="js/duel/rules/loadout.js?v=1"></script>
+<script src="js/duel/rules/loadout.js?v=2"></script>
 <script src="js/duel/rules/unseen.js?v=1"></script>
 <script src="js/duel/rules/targeting.js?v=1"></script>
 <script src="js/duel/rules/minions.js?v=1"></script>
@@ -580,7 +580,7 @@ Dialogue.load([
 <script src="js/duel/fighters/gear.js?v=1"></script>
 <script src="js/duel/fighters/creatures.js?v=1"></script>
 <script src="js/duel/fighters/fighters.js?v=1"></script>
-<script src="js/duel/fighters/techniques.js?v=1"></script>
+<script src="js/duel/fighters/techniques.js?v=2"></script>
 <script src="js/duel/fighters/spelljacks.js?v=1"></script>
 <script src="js/duel/fighters/perks.js?v=1"></script>
 <!-- The AI -->
@@ -606,7 +606,7 @@ Dialogue.load([
 <script src="js/duel/modes/two_player.js?v=1"></script>
 <script src="js/duel/modes/multi.js?v=1"></script>
 <script src="js/duel/modes/survival.js?v=1"></script>
-<script src="js/duel/modes/explore_battle.js?v=1"></script>
+<script src="js/duel/modes/explore_battle.js?v=2"></script>
 <script src="js/duel/modes/simulator.js?v=1"></script>
 <!-- Wiring it up -->
 <script src="js/duel/main.js?v=1"></script>
@@ -616,78 +616,152 @@ Dialogue.load([
 <script src="js/tabletop_ui.js?v=4"></script>
 <script src="js/winks_table.js?v=12"></script>
 <script src="js/forest_engine.js?v=8"></script>
-<script src="js/forest.js?v=21"></script>
+<script src="js/forest.js?v=22"></script>
 <script src="js/mine_engine.js?v=30"></script>
 <script src="js/mine_pedia.js?v=1"></script>
-<script src="js/crew_looks.js?v=3"></script>
+<script src="js/crew_looks.js?v=4"></script>
 <script src="js/mine_art.js?v=6"></script>
-<script src="js/mine.js?v=38"></script>
+<script src="js/mine.js?v=39"></script>
 <script src="js/catacomb_engine.js?v=3"></script>
 <script src="js/catacomb.js?v=5"></script>
-<script src="js/sailing.js?v=7"></script>
+<script src="js/sailing.js?v=8"></script>
 <script src="js/trade_engine.js?v=2"></script>
 <script src="js/house_chart.js?v=1"></script>
 <script src="js/portraits.js?v=6"></script>
 <script src="js/house_art.js?v=3"></script>
-<script src="js/explore_pieces.js?v=34"></script>
-<script src="tools/mapgen/builder.js?v=5"></script>
+<script src="js/explore_pieces.js?v=35"></script>
+<script src="tools/mapgen/builder.js?v=6"></script>
 <script src="js/briar.js?v=2"></script>
-<script src="js/wood_map.js?v=3"></script>
-<script src="js/delve_map.js?v=6"></script>
+<script src="js/wood_map.js?v=4"></script>
+<script src="js/delve_map.js?v=7"></script>
 <!-- The story's scripts: run in this order once the dialogue files (dialogue/*.md, js/dialogue.js) are in -->
 <script>
 Dialogue.then([
   'js/ship_log.js?v=2',
   'js/counting_house.js?v=3',
-  'js/delve_crew.js?v=4',
-  'js/explore_rooms.js?v=43',
+  'js/delve_crew.js?v=5',
+  'js/explore_rooms.js?v=44',
   'js/explore_study.js?v=5',
   'js/explore_elfhome.js?v=16',
-  'js/explore_wood.js?v=3',
-  'js/explore_briar.js?v=2',
-  'js/explore_sylvara.js?v=2',
-  'js/explore_durin.js?v=3',
-  'js/placeholders.js?v=55',
-  'js/explore_gilden.js?v=33',
+  'js/explore_wood.js?v=4',
+  'js/explore_briar.js?v=3',
+  'js/explore_sylvara.js?v=3',
+  'js/explore_durin.js?v=4',
+  'js/placeholders.js?v=56',
+  'js/explore_gilden.js?v=34',
   'js/explore_thessaly.js?v=2',
-  'js/explore_road.js?v=16',
+  'js/explore_road.js?v=17',
   'js/badger_engine.js?v=7',
   'js/explore_badgers.js?v=12',
   'js/lead_soldiers.js?v=1',
-  'js/home_art.js?v=5',
-  'js/town_houses.js?v=2',
+  'js/home_art.js?v=6',
+  'js/town_houses.js?v=3',
   'js/anvilmoot_houses.js?v=3',
   'js/blind_auction.js?v=1',
   'js/gilden_houses.js?v=2',
   'js/wrenford_houses.js?v=2',
-  'js/hollowmere_houses.js?v=2',
-  'js/explore_fighters.js?v=2',
-  'js/explore_pit.js?v=5',
-  'js/explore_travellers.js?v=1',
-  'js/explore_cutscene.js?v=1',
+  'js/hollowmere_houses.js?v=3',
+  'js/explore_fighters.js?v=3',
+  'js/explore_pit.js?v=6',
+  'js/explore_travellers.js?v=2',
+  'js/explore_cutscene.js?v=2',
   'js/explore_errand_scenes.js?v=3',
   'js/explore_clemency.js?v=2',
-  'js/explore_colleges.js?v=11',
-  'js/explore_folk.js?v=64',
-  'js/explore_year.js?v=34',
+  'js/explore_colleges.js?v=12',
+  'js/explore_folk.js?v=65',
+  'js/explore_year.js?v=35',
   'js/explore_lab.js?v=7',
-  'js/explore_party.js?v=17',
-  'js/companion_talk.js?v=12',
-  'js/explore_lecture.js?v=17',
+  'js/explore_party.js?v=18',
+  'js/companion_talk.js?v=13',
+  'js/explore_lecture.js?v=18',
   'js/explore_pub.js?v=7',
-  'js/explore_bands.js?v=8',
+  'js/explore_bands.js?v=9',
   'js/load_bar.js?v=3',
-  'js/explore_hero.js?v=36',
+  'js/explore_hero.js?v=37',
   'js/explore_intro.js?v=6',
   'js/world_ink.js?v=5',
-  'js/field_battle.js?v=53',
+  'js/field_battle.js?v=54',
   'js/names.js?v=1',
-  'js/tech_path.js?v=2',
-  'js/front_lines.js?v=28',
+  'js/tech_path.js?v=3',
+  'js/front_lines.js?v=29',
   'js/cards.js?v=2',
-  'js/explore_hire.js?v=1',
-  'js/explore_kids.js?v=5',
-  'js/explore.js?v=185'
+  'js/explore_hire.js?v=2',
+  'js/explore_kids.js?v=6',
+  // Explore itself (CLAUDE.md, "How Explore's code is laid out")
+  'js/explore/core/basics.js?v=1',
+  'js/explore/core/state.js?v=1',
+  'js/explore/core/clock.js?v=1',
+  'js/explore/core/save.js?v=1',
+  'js/explore/core/assets.js?v=1',
+  'js/explore/core/loading.js?v=1',
+  'js/explore/core/music.js?v=1',
+  'js/explore/core/scene.js?v=1',
+  'js/explore/map/little_explorer.js?v=1',
+  'js/explore/map/ground.js?v=1',
+  'js/explore/map/setup.js?v=1',
+  'js/explore/map/echoes.js?v=1',
+  'js/explore/map/crews.js?v=1',
+  'js/explore/map/walking.js?v=1',
+  'js/explore/map/doors.js?v=1',
+  'js/explore/map/rooms.js?v=1',
+  'js/explore/map/enter_map.js?v=1',
+  'js/explore/map/camera.js?v=1',
+  'js/explore/map/draw_map.js?v=1',
+  'js/explore/map/night.js?v=1',
+  'js/explore/map/weather.js?v=1',
+  'js/explore/map/minimap.js?v=1',
+  'js/explore/people/townsfolk.js?v=1',
+  'js/explore/people/painted_people.js?v=1',
+  'js/explore/people/strollers.js?v=1',
+  'js/explore/people/directions.js?v=1',
+  'js/explore/items/items.js?v=1',
+  'js/explore/items/backpack.js?v=1',
+  'js/explore/items/using.js?v=1',
+  'js/explore/items/dealers.js?v=1',
+  'js/explore/health/wounds.js?v=1',
+  'js/explore/health/tiredness.js?v=1',
+  'js/explore/health/guards_and_armour.js?v=1',
+  'js/explore/health/dressings.js?v=1',
+  'js/explore/health/slow_effects.js?v=1',
+  'js/explore/party/companions.js?v=1',
+  'js/explore/party/injuries.js?v=1',
+  'js/explore/party/hired_help.js?v=1',
+  'js/explore/party/growth.js?v=1',
+  'js/explore/party/lessons.js?v=1',
+  'js/explore/party/mastery.js?v=1',
+  'js/explore/party/regard.js?v=1',
+  'js/explore/party/banter.js?v=1',
+  'js/explore/party/following.js?v=1',
+  'js/explore/party/talking.js?v=1',
+  'js/explore/fights/where.js?v=1',
+  'js/explore/fights/field_api.js?v=1',
+  'js/explore/fights/field_fights.js?v=1',
+  'js/explore/fights/fights.js?v=1',
+  'js/explore/fights/story_fights.js?v=1',
+  'js/explore/fights/away_fights.js?v=1',
+  'js/explore/hero/magic.js?v=1',
+  'js/explore/hero/hero.js?v=1',
+  'js/explore/ui/hud.js?v=1',
+  'js/explore/ui/dialog.js?v=1',
+  'js/explore/ui/toasts.js?v=1',
+  'js/explore/ui/charts.js?v=1',
+  'js/explore/ui/satchel.js?v=1',
+  'js/explore/ui/party_page.js?v=1',
+  'js/explore/ui/pack_page.js?v=1',
+  'js/explore/ui/techniques_page.js?v=1',
+  'js/explore/ui/build_screen.js?v=1',
+  'js/explore/ui/controls.js?v=1',
+  'js/explore/world/travel.js?v=1',
+  'js/explore/world/on_the_road.js?v=1',
+  'js/explore/world/minigames.js?v=1',
+  'js/explore/world/world_view.js?v=1',
+  'js/explore/world/draw_world.js?v=1',
+  'js/explore/folk_api.js?v=1',
+  'js/explore/trials.js?v=1',
+  'js/explore/loop.js?v=1',
+  'js/explore/open.js?v=1',
+  'js/explore/title.js?v=1',
+  'js/explore/main.js?v=1'
 ]);
 </script>
 </body>
