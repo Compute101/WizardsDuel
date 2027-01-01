@@ -2031,7 +2031,7 @@
 
   // Winks: the user's real games, 12 rounds each (winks potted out of 6 per round). Kept game by game:
   // a simulated match plays one of them, its rounds shuffled (sixPots). 'daddy': four solo practice games
-  // and two matches against 'b' (B won them 5–4 and 12–0 on rounds).
+  // and four matches against 'b' (on rounds: B won 5–4 and 12–0, Daddy 5–4, B 4–3).
   const WINK_SCORES = {
     daddy: [
       [1, 0, 1, 2, 0, 1, 2, 1, 2, 2, 2, 3],
@@ -2039,11 +2039,15 @@
       [3, 3, 1, 1, 3, 3, 4, 2, 4, 1, 1, 2],
       [2, 0, 2, 1, 3, 1, 2, 0, 3, 1, 4, 2],
       [1, 1, 4, 0, 3, 1, 4, 3, 1, 3, 4, 3],
-      [1, 1, 1, 1, 2, 3, 1, 3, 2, 2, 3, 0]
+      [1, 1, 1, 1, 2, 3, 1, 3, 2, 2, 3, 0],
+      [2, 1, 3, 4, 1, 3, 3, 0, 1, 0, 5, 3],
+      [1, 1, 4, 1, 4, 1, 4, 3, 1, 1, 2, 0]
     ],
     b: [
       [1, 3, 3, 2, 3, 1, 2, 4, 4, 4, 3, 2],
-      [3, 2, 3, 4, 4, 4, 3, 4, 4, 6, 4, 2]
+      [3, 2, 3, 4, 4, 4, 3, 4, 4, 6, 4, 2],
+      [4, 1, 2, 4, 1, 1, 1, 3, 2, 2, 3, 2],
+      [1, 2, 3, 2, 3, 4, 1, 3, 3, 1, 2, 0]
     ]
   };
 

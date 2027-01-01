@@ -84,7 +84,7 @@
   // How the AI player flicks: one of the user's real 12-round games (rounds shuffled), or a steady rate
   const FOE_SKILL = {
     daddy: { label: "Daddy's games (about 2 a round)" },
-    b: { label: "B's games (about 3 a round)" },
+    b: { label: "B's games (about 2½ a round)" },
     steady: { label: 'A steady 40% flicker', rate: 0.4 }
   };
   // On-screen flick: how far a wink strays (scatter, design px) by difficulty

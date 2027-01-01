@@ -155,10 +155,14 @@ The Winks rules are a rule set in the tabletop engine: `TT.useRules('winks')` in
 
 | Player | Rounds | 0 | 1 | 2 | 3 | 4 | 5 | 6 | Average | Pot rate |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Daddy (practice and both matches) | 72 | 7 | 25 | 17 | 16 | 6 | 1 | 0 | 1.9 | 31% |
-| B (both matches) | 24 | 0 | 2 | 5 | 7 | 9 | 0 | 1 | 3.1 | 52% |
+| Daddy (four practice games, four matches) | 96 | 10 | 34 | 19 | 21 | 10 | 2 | 0 | 1.9 | 32% |
+| B (four matches) | 48 | 1 | 9 | 12 | 13 | 12 | 0 | 1 | 2.6 | 44% |
 
-**Results** (the starting six, 200 games a matchup, both sides drawing from the same player's games, 12-round limit):
+**The matches** (rounds won, level rounds left out): B 5–4, B 12–0, Daddy 5–4, B 4–3. The last two are much closer than the first two: B potted 26 and 25 winks (32 and 43 before), Daddy 26 and 23.
+
+**Last run, with all four matches** (the starting eight, 400 games a matchup): Daddy's games 48.0–52.4% (Sylvara top, Valdris bottom), 9.9 rounds, 51% decided on HP; B's games 43.1–53.5% (Eldrin top, Mary bottom), 9.2 rounds, 37% on HP. Daddy's games against B's (`node tools/winks_vs.js 300 daddy b`): Daddy wins **about 29%** (was 19%), from 20% to 42% by pairing.
+
+**First results** (two matches in, the starting six, 200 games a matchup, both sides drawing from the same player's games, 12-round limit):
 
 | Scores | Win rates | Rounds | Knockouts | On HP after 12 | Draws |
 |---|---|---|---|---|---|
@@ -167,7 +171,7 @@ The Winks rules are a rule set in the tabletop engine: `TT.useRules('winks')` in
 
 - **Game length:** about half of Daddy-level games reach round 12 and go to HP; B-level games end in a knockout more often.
 - **Picks** (Daddy's scores): Damage 22%, Protection 21%, Meditate 18%, Dispel 13%, abilities about 16% in all, Attack 5%, Guard 2%.
-- **Skill matters a lot** (and B is the better flicker): with Daddy's games against B's, Daddy wins **about 19%**. That's what the handicap line is for: B flicks from further back until it's near 50%.
+- **Skill matters a lot** (and B is the better flicker): with Daddy's games against B's, Daddy won **about 19%** after two matches, about 29% after four. That's what the handicap line is for: B flicks from further back until it's near 50%.
 - **Changes the simulator needed:** Meditate is allowed at full mana (it's how you draw; with income 4 and cost 3 mana was always full, hands ran dry and the AI just Attacked); Valdris HP 7 → **11** (his skeletons need Dark cards now), Skadi 11 → **10** (`"rules":{"winks":{"hp":n}}` in `tabletop.json`).
 - **Swaps with the other player** are simulated (`cards.swap`, `trySwap`): the Meditating AI offers its least useful card for the element it wants most (`cardWorth`: nothing for a barred element, more for its abilities' elements, less for each it already holds); the other side agrees only if the card it gets is worth more to it than the one it gives, counting a little for helping its foe. About 1 ask a game (Daddy's games), 0.4 agreed; pile trades 1.1 a game.
 - **The ward's card stays under its pile** until the pile is gone (`cards.wardCard`, `st.wardCards`, `syncWardCards`), so those cards are out of the pile meanwhile.
