@@ -61,6 +61,8 @@ FACES = {
     'gd_h_fipps': (128, 0, 155),
     'gd_h_tallow': (80, 0, 150),
     'gd_h_bell': (70, 0, 150),
+    'gd_h_tench': (162, 0, 152),
+    'gd_h_nance': (92, 0, 168),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
