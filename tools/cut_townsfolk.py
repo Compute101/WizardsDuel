@@ -67,6 +67,7 @@ FACES = {
     'gd_h_love': (120, 0, 156),
     'gd_h_daube': (96, 0, 190),
     'gd_h_tansy': (112, 0, 190),
+    'gd_h_quibley': (92, 0, 196),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -82,6 +83,21 @@ def ungreen(im):
 # loose curls and stray hairs, a pixel or two wide, take up the green behind them: near the outline, olive
 # there is brought back to brown
 STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love', 'gd_h_daube', 'gd_h_tansy'}
+
+
+WHITE_STRAYS = {'gd_h_quibley'}  # the same for white hair, back to the cream of the rest
+
+
+def white_strays(im):
+    near = im.getchannel('A').filter(ImageFilter.MinFilter(9)).load()
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and not near[x, y] and g > 0.93 * r and g > 1.25 * b and g > 30:
+                v = max(r, g)
+                px[x, y] = (v, round(v * 0.91), round(v * 0.77), a)
+    return im
 
 
 def brown_strays(im):
@@ -146,6 +162,8 @@ def cut(name):
     im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
     if name in STRAYS:
         im = brown_strays(im)
+    if name in WHITE_STRAYS:
+        im = white_strays(im)
     return im
 
 
