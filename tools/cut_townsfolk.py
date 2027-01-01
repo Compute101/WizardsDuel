@@ -13,7 +13,7 @@ feet on the bottom edge, into sprites/folk/<id>.png; plus each one's face for th
 """
 
 import os, sys
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(__file__))
 from cut_hero_figures import key_out, drop_specks
@@ -63,6 +63,7 @@ FACES = {
     'gd_h_bell': (70, 0, 150),
     'gd_h_tench': (162, 0, 152),
     'gd_h_nance': (92, 0, 168),
+    'gd_h_kit': (178, 0, 152),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -75,6 +76,23 @@ def ungreen(im):
     return Image.merge('RGBA', (r, ImageChops.darker(g, b), b, a))
 
 
+# loose curls and stray hairs, a pixel or two wide, take up the green behind them: near the outline, olive
+# there is brought back to brown
+STRAYS = {'gd_h_kit', 'gd_h_nance'}
+
+
+def brown_strays(im):
+    near = im.getchannel('A').filter(ImageFilter.MinFilter(9)).load()  # 0 within 4 px of the outline
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and not near[x, y] and g > 0.8 * r and g > 1.5 * b and g > 30:
+                r = max(r, g)
+                px[x, y] = (r, round(r * 0.6), min(b, round(r * 0.4)), a)
+    return im
+
+
 def cut(name):
     im = drop_specks(key_out(Image.open(os.path.join(SRC, name + '.png'))))
     if name in GHOSTS:
@@ -82,6 +100,8 @@ def cut(name):
     im = im.crop(im.getbbox())
     im = im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS)
     im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+    if name in STRAYS:
+        im = brown_strays(im)
     return im
 
 
