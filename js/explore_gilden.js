@@ -94,6 +94,8 @@
       trade: dlg('HOUSES.quarrender.trade'),
       rival: 'ashcombe',
       colour: 'purple',
+      hireCol: '#b98fe0', // brighter than his robe's purple, so his name can be read on the dark
+      hireGlow: { x: 0.874, y: 0.12, r: 0.045 }, // the wind in his hand: his staff's head is a brass propeller
       hire: {
         name: 'Quarrender Hireling',
         sex: 'm',

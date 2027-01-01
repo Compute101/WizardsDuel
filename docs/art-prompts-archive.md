@@ -2365,8 +2365,7 @@ No green anywhere on the figure. Portrait image, the figure about 768 pixels tal
 House Vellacourt's hired mage (`gd_hire_vellacourt`): cut by the same tool from
 `sprites/gilden/source/gd_hire_vellacourt.png` into `sprites/gilden/gd_hire_vellacourt.png` and
 `portraits/small/gd_hire_vellacourt.jpg`. Her hand's painted glow blends into the green, so it has a box in the
-tool's `MAGIC`, which strips the teal fringe; where the live staff glow sits is `hireGlow` in `HOUSES`. The other
-houses' mages will need both.
+tool's `MAGIC`, which strips the teal fringe; where the live staff glow sits is `hireGlow` in `HOUSES`.
 
 **Vellacourt's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_vellacourt.png`
 
@@ -2407,6 +2406,21 @@ the attached two wizards: three-quarter view facing right, feet flat at the bott
 This is a young mercenary sea-witch in the pay of a shipping house: a teal coat with silver buttons, a silver
 anchor badge at her collar (the house's mark), salt-bleached hair tied back, a driftwood staff topped with a
 blue-green glass float, a twist of water swirling round her free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Quarrender's hired mage (`gd_hire_quarrender`), cut the same way; his glow is on the wind in his hand, as his
+staff has a brass propeller for a head. The wind has a box in the tool's `COOL`, which turns its greened edges blue.
+
+**Quarrender's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_quarrender.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young mercenary air mage in the pay of a house that runs airships: a violet coat with brass buckles,
+flying goggles pushed up on his head, a gold winged-scale badge at his collar (the house's mark), a slim
+ash staff with a little brass propeller at its tip, a pale gust of wind curling round his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
 green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
 anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```

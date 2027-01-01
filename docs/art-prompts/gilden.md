@@ -4,24 +4,6 @@
 
 ## Thessaly's quest (The Gilded Daughter)
 
-**House Quarrender's hired mage** (the other three houses' are in), who fights for it in charter ambushes and as
-a bravo (`gd_hire_quarrender`, `HOUSES.quarrender.hire` in `js/explore_gilden.js`). **Standing in now:** a hero
-figure painted in the house colours. **Real art goes to:** `sprites/gilden/gd_hire_quarrender.png` and
-`portraits/small/gd_hire_quarrender.jpg` (cut by `python3 tools/cut_gilden_people.py` from
-`sprites/gilden/source/`, adding a face square to its `FACES`; then set the house's `hireGlow` and `hireCol`).
-
-**Quarrender's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_quarrender.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a young mercenary air mage in the pay of a house that runs airships: a violet coat with brass buckles,
-flying goggles pushed up on his head, a gold winged-scale badge at his collar (the house's mark), a slim
-ash staff with a little brass propeller at its tip, a pale gust of wind curling round his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
-green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
-anywhere on the figure. Portrait image, the figure about 768 pixels tall.
-```
-
 Also wanted for the quest, no stand-in yet: a **gold-coin staff topper** (the Vellacourt mark, Thessaly's gift
 at the end; for the toppers sheet, `tools/cut_toppers.py`), and Severin Vellacourt's portrait for a
 counting-room when the palaces get rooms.

@@ -38,6 +38,7 @@ PEOPLE = {
     'gd_hire_vellacourt': ('sprites/gilden/source/gd_hire_vellacourt.png', None, 'sprites/gilden/gd_hire_vellacourt.png'),
     'gd_hire_ashcombe': ('sprites/gilden/source/gd_hire_ashcombe.png', None, 'sprites/gilden/gd_hire_ashcombe.png'),
     'gd_hire_varenne': ('sprites/gilden/source/gd_hire_varenne.png', None, 'sprites/gilden/gd_hire_varenne.png'),
+    'gd_hire_quarrender': ('sprites/gilden/source/gd_hire_quarrender.png', None, 'sprites/gilden/gd_hire_quarrender.png'),
     'bedel': ('sprites/folk/source/bedel.png', None, 'sprites/folk/bedel.png'),
 }
 FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep their faces by their sprites
@@ -61,10 +62,24 @@ FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_hire_vellacourt': (110, 0, 140),
     'gd_hire_ashcombe': (112, 0, 135),
     'gd_hire_varenne': (125, 0, 140),
+    'gd_hire_quarrender': (128, 0, 140),
 }
 # painted magic glowing in a hand: (x, y, x2, y2) in the source picture. Its soft edge blends into the green
 # background and comes out teal, so there anything greener than it is red goes
 MAGIC = {'gd_hire_vellacourt': (690, 95, 950, 345)}
+
+# the same for pale blue magic, whose wisps are too thin to trim: its edges are turned back from green to blue
+COOL = {'gd_hire_quarrender': (690, 50, 965, 320)}
+
+
+def cool_edges(im, box):
+    px = im.load()
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            r, g, b, a = px[x, y]
+            if a and b >= r and g > (r + b) // 2:
+                px[x, y] = (r, (r + b) // 2, b, a)
+    return im
 
 
 def strip_halo(im, box):
@@ -85,6 +100,8 @@ def cut(name):
     im = drop_specks(key_out(im))
     if name in MAGIC:
         im = drop_specks(strip_halo(im, MAGIC[name]))
+    if name in COOL:
+        im = cool_edges(im, COOL[name])
     im = im.crop(im.getbbox())
     im = im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS)
     im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
