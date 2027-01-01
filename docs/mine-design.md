@@ -941,6 +941,15 @@ kinds) and the diggings (sheet 57) are the user's. Squares of ground, water and 
 tile (`ground`), so their edges always meet; the floors are calmed by the cutter (`CALM`), as the rough one was painted
 as boldly as the rock and dug ground didn't read as ground. Magma breathes between its two pictures.
 
+**Craft rooms, dressed** (the user's: Dwarf Fortress's workshops are one bench in a bare 3 × 3, and look boring): once
+its bench is built, a mason's workshop, carpenter's shop, brewery, kitchen, forge or runesmith's hall is filled with
+props of its trade round the walls, and chips, sawdust or soot on the floor (`DRESS`, `dressRoom`, `dress` in
+`js/mine_art.js`; `dressLayer` in `js/mine.js`). Only for show: the engine knows nothing of them. The way from every
+opening to the bench stays clear, and a tile with a crack, damp, a flood, a well or a build on it is left bare. Don't
+use the loose goods' pictures (`dvItem*`) or a second bench as props: they'd read as real ones. The pictures are
+copied from Explore's sheets into `sprites/mine/dressing.png` by `python3 tools/pack_mine_dressing.py`. Painted
+graphics only; the walkable Delve doesn't have them yet.
+
 **Every dwarf their own hair and skin** (`js/crew_looks.js`, `CrewLooks`; the user wanted brown dwarves too, and
 no more twins): one of six skins (pale, fair, olive, tan, brown, deep) and seven hair colours, drawn from the
 dwarf's name (`lookOf`), so a dwarf looks the same in the Delve, in the walkable hold and in every later visit.

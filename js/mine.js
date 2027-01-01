@@ -2517,6 +2517,8 @@
     }
     if (t.sr && t.k === 'f' && !(A && artStair(A, c, t, X, Y, s, x, y))) drawStair(c, t, X, Y, s, x, y);
     if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
+    const dr = A && dressing.get(x + ',' + y);
+    if (dr) A.dress(c, dr, X, Y, s, x, y);
     drawMarks(c, t, X, Y, s);
     if (t.fu && !(A && A.furn(c, t, X, Y, s))) drawFurn(c, t, X, Y, s);
     if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
@@ -2542,6 +2544,29 @@
   const TILE_CAP = 48,
     ART_CAP = 84; // painted tiles cost more to draw, so they're cached further in
   const tc = { cv: null, g: null, gkey: '', keys: [], live: [], glow: [], full: 0, painted: 0, direct: 0 };
+  // the craft rooms' props on the layer in view ('x,y' → what, MineArt.dressRoom), worked out afresh a few
+  // times a second: a tile's share of it is part of its key, so a change repaints it
+  let dressing = new Map(),
+    dressedAt = null;
+  function dressLayer(A, y0) {
+    const now = performance.now(),
+      was = dressedAt;
+    if (was && was.S === S && was.y0 === y0 && was.A === A && now - was.t < 300) return;
+    dressedAt = { S, y0, A, t: now };
+    dressing = new Map();
+    if (!A) return;
+    const craft = new Map();
+    for (const r of S.rooms) if (A.dresses(r.type)) craft.set(r.id, { r, tiles: [] });
+    if (!craft.size) return;
+    for (let y = y0; y < y0 + LH; y++)
+      for (let x = 0; x < W; x++) {
+        const q = craft.get(S.tiles[M.idx(x, y)].r);
+        if (q) q.tiles.push([x, y]);
+      }
+    const at = (x, y) => (x < 0 || x >= W || y < y0 || y >= y0 + LH ? null : S.tiles[M.idx(x, y)]);
+    for (const { r, tiles } of craft.values())
+      if (tiles.length) A.dressRoom(r.type, r.id, tiles, at, dressing);
+  }
   function tileKey(t) {
     return (
       t.k +
@@ -2605,6 +2630,7 @@
     c.restore();
   }
   function drawTerrain(c, s, y0, gate) {
+    dressLayer(Art(), y0);
     const cs = Math.round(s * dpr);
     if (cs > (Art() ? ART_CAP : TILE_CAP)) {
       // zoomed right in: draw only what's on screen
@@ -2645,7 +2671,7 @@
       for (let x = 0; x < W; x++) {
         const t = S.tiles[M.idx(x, y)],
           j = (y - y0) * W + x,
-          k = tileKey(t);
+          k = tileKey(t) + (dressing.get(x + ',' + y) || '');
         if (isLive(t)) tc.live.push([x, y]);
         if (A && t.s && A.glows(t)) tc.glow.push([x, y]);
         if (tc.keys[j] === k) continue;

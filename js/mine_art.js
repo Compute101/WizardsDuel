@@ -46,11 +46,27 @@ window.MineArt = (function () {
         })
       );
       state = 2;
+      loadDress();
     } catch (e) {
       console.warn('the Delve’s sprites', e);
       state = 0;
     }
   }
+
+  // the craft rooms' props come after, in a small sheet of their own: the Delve is playable without them
+  async function loadDress() {
+    try {
+      const [r, img] = await Promise.all([
+        fetch('sprites/mine/dressing.json', { cache: 'no-cache' }).then(q => q.json()),
+        image('sprites/mine/dressing.png')
+      ]);
+      for (const k in r) if (!rects[k]) rects[k] = [r[k][0], r[k][1], r[k][2], r[k][3], img];
+      dressed = true;
+    } catch (e) {
+      console.warn('the Delve’s props', e);
+    }
+  }
+  let dressed = false;
 
   // ── stamps: a piece at the size it's drawn, scaled down well once and copied after that ──
   function shrink(src, sx, sy, sw, sh, w, h) {
@@ -224,6 +240,158 @@ window.MineArt = (function () {
       c.restore();
     }
     return true;
+  }
+  // ── craft rooms, dressed: props round the walls of a room whose bench is built (tools/pack_mine_dressing.py
+  // packs their pictures). Only for show: the engine knows nothing of them and dwarves walk past.
+  // back: stood against a wall behind; side: anywhere else beside a wall; bits: what litters the floor.
+  // Each is [piece, how much of the tile's width]. Nothing here looks like loose goods waiting to be hauled
+  const DRESS = {
+    workshop: {
+      back: [
+        ['chainHoist', 1],
+        ['amWeaponRack', 0.94]
+      ],
+      side: [
+        ['blocks1', 0.92],
+        ['crate5', 0.66],
+        ['ropeCoils', 0.78],
+        ['blocks1', 0.8],
+        ['barrel3', 0.58]
+      ],
+      bits: ['#b9b0a4', '#8f867b']
+    },
+    carpentry: {
+      back: [
+        ['timberStack', 1],
+        ['amWeaponRack', 0.94]
+      ],
+      side: [
+        ['timberStack', 1],
+        ['planksPile', 0.9],
+        ['barrel3', 0.58],
+        ['ropeCoils', 0.78],
+        ['crate5', 0.66]
+      ],
+      bits: ['#d9a866', '#b8864a']
+    },
+    brewery: {
+      back: [
+        ['amAleTap', 0.86],
+        ['jarShelf', 1],
+        ['amAleBarrels', 0.98]
+      ],
+      side: [
+        ['amAleBarrels', 0.98],
+        ['sacks', 0.9],
+        ['washtub', 0.88],
+        ['barrel3', 0.6]
+      ],
+      bits: ['#cfa94e']
+    },
+    kitchen: {
+      back: [
+        ['cupboard', 0.86],
+        ['herbs', 0.98],
+        ['jarShelf', 1]
+      ],
+      side: [
+        ['pantry', 1],
+        ['washtub', 0.86],
+        ['sacks', 0.88],
+        ['barrel3', 0.58]
+      ]
+    },
+    forge: {
+      back: [
+        ['bellowsGreat', 1],
+        ['amWeaponRack', 0.96],
+        ['crucibleHoist', 1]
+      ],
+      side: [
+        ['amCartCoal', 0.94],
+        ['slagHeap3', 0.9],
+        ['amOreCrates', 0.84],
+        ['barrel3', 0.58]
+      ],
+      bits: ['#1d1917', '#3a2a22']
+    },
+    runehall: {
+      back: [
+        ['amOreCabinet', 0.9],
+        ['crystalDisplay', 1]
+      ],
+      side: [
+        ['lectern', 0.72],
+        ['bookPile', 0.7],
+        ['strongbox', 0.8],
+        ['readingDesk', 0.96]
+      ]
+    }
+  };
+  const ROUND = [
+    [0, -1],
+    [-1, 0],
+    [1, 0],
+    [0, 1]
+  ];
+  // what stands on each tile of one craft room: tile → [list, which] or 'bits'. tiles: its [x, y]s; at(x, y):
+  // any tile, or null. The way from every opening to the bench is left clear
+  function dressRoom(type, id, tiles, at, out) {
+    const D = DRESS[type];
+    if (!D || !dressed || !tiles.some(([x, y]) => at(x, y).fb)) return;
+    const key = (x, y) => x + ',' + y,
+      mine = new Set(tiles.map(([x, y]) => key(x, y))),
+      isFloor = (x, y) => !!at(x, y) && at(x, y).k === 'f',
+      from = new Map(),
+      clear = new Set();
+    // steps from the bench to everywhere in the room
+    const q = tiles.filter(([x, y]) => at(x, y).fu);
+    for (const [x, y] of q) from.set(key(x, y), null);
+    for (let i = 0; i < q.length; i++)
+      for (const [dx, dy] of ROUND) {
+        const k = key(q[i][0] + dx, q[i][1] + dy);
+        if (!mine.has(k) || from.has(k) || !isFloor(q[i][0] + dx, q[i][1] + dy)) continue;
+        from.set(k, key(q[i][0], q[i][1]));
+        q.push([q[i][0] + dx, q[i][1] + dy]);
+      }
+    for (const [x, y] of tiles)
+      if (at(x, y).dr || ROUND.some(([dx, dy]) => isFloor(x + dx, y + dy) && !mine.has(key(x + dx, y + dy))))
+        for (let k = key(x, y); k; k = from.get(k)) clear.add(k);
+    let back = Math.floor(hash(id, 7, 1) * 97),
+      side = Math.floor(hash(id, 7, 2) * 97);
+    for (const [x, y] of tiles) {
+      const t = at(x, y),
+        k = key(x, y);
+      // nothing over what the player needs to see or is about to build
+      if (t.k !== 'f' || t.fu || t.b || t.dr || t.wl || t.dn || t.pr || t.p || t.sr || t.cr || t.dm || t.lv)
+        continue;
+      if (t.wa >= 0.05 || t.g) continue;
+      const wall = ROUND.map(([dx, dy]) => !isFloor(x + dx, y + dy));
+      if (clear.has(k) || !wall.includes(true)) out.set(k, type + ':bits');
+      else if (wall[0]) out.set(k, type + ':back:' + (back++ % D.back.length));
+      else out.set(k, type + ':side:' + (side++ % D.side.length));
+    }
+  }
+  function dress(c, what, X, Y, s, x, y) {
+    const [type, list, n] = what.split(':'),
+      D = DRESS[type];
+    if (list === 'bits') {
+      for (let k = 0; D.bits && k < 7; k++) {
+        c.fillStyle = D.bits[k % D.bits.length];
+        c.save();
+        c.translate(X + (0.1 + hash(x, y, k + 20) * 0.8) * s, Y + (0.1 + hash(x, y, k + 40) * 0.8) * s);
+        c.rotate(hash(x, y, k + 60) * 3);
+        c.fillRect(0, 0, s * (0.04 + hash(x, y, k + 80) * 0.07), s * 0.035);
+        c.restore();
+      }
+      return;
+    }
+    const [id, w] = D[list][n];
+    c.fillStyle = 'rgba(0,0,0,.3)';
+    c.beginPath();
+    c.ellipse(X + s / 2, Y + s * 0.91, s * w * 0.46, s * 0.09, 0, 0, 7);
+    c.fill();
+    put(c, id, X + s / 2, Y + s * 0.95, s * w);
   }
   const GLOW = { hearth: 1.5, anvil: 1.4, still: 0.9, plaque: 1, runeanvil: 1 };
   const glows = t => !!(t.fb && GLOW[t.fu]);
@@ -425,6 +593,9 @@ window.MineArt = (function () {
     stair,
     door,
     furn,
+    dresses: type => dressed && !!DRESS[type],
+    dressRoom,
+    dress,
     glows,
     glow,
     well,
