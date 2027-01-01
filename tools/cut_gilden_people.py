@@ -35,6 +35,7 @@ PEOPLE = {
     'gd_crake': ('sprites/gilden/source/gd_crake.png', None, 'sprites/gilden/gd_crake.png'),
     'gd_apothecary': ('sprites/gilden/source/gd_apothecary.png', None, 'sprites/gilden/gd_apothecary.png'),
     'gd_clerk': ('sprites/gilden/source/gd_clerk.png', None, 'sprites/gilden/gd_clerk.png'),
+    'gd_hire_vellacourt': ('sprites/gilden/source/gd_hire_vellacourt.png', None, 'sprites/gilden/gd_hire_vellacourt.png'),
     'bedel': ('sprites/folk/source/bedel.png', None, 'sprites/folk/bedel.png'),
 }
 FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep their faces by their sprites
@@ -55,7 +56,21 @@ FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_crake': (130, 8, 120),
     'gd_apothecary': (86, 5, 130),
     'gd_clerk': (152, 0, 140),
+    'gd_hire_vellacourt': (110, 0, 140),
 }
+# painted magic glowing in a hand: (x, y, x2, y2) in the source picture. Its soft edge blends into the green
+# background and comes out teal, so there anything greener than it is red goes
+MAGIC = {'gd_hire_vellacourt': (690, 95, 950, 345)}
+
+
+def strip_halo(im, box):
+    px = im.load()
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            r, g, b, a = px[x, y]
+            if a and g > r + 4 and max(r, g, b) > 60:
+                px[x, y] = (0, 0, 0, 0)
+    return im
 
 
 def cut(name):
@@ -64,6 +79,8 @@ def cut(name):
     if xr:
         im = im.crop((xr[0], 0, xr[1], im.height))
     im = drop_specks(key_out(im))
+    if name in MAGIC:
+        im = drop_specks(strip_halo(im, MAGIC[name]))
     im = im.crop(im.getbbox())
     im = im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS)
     im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))

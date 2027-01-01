@@ -2326,7 +2326,7 @@ ground, and no large pure black areas on the figure itself. Portrait image, the 
 the picture, about 768 pixels tall.
 ```
 
-## Done in January 2027: Gilden's apothecary and the Keeper of the Golden Ledger
+## Done in January 2027: Gilden's apothecary, the Keeper of the Golden Ledger and Vellacourt's hired mage
 
 Ebenezer Quarle (`gd_apothecary` in `js/explore_gilden.js`): cut by `python3 tools/cut_gilden_people.py gd_apothecary`
 from `sprites/gilden/source/gd_apothecary.png` into `sprites/gilden/gd_apothecary.png`, with his face in
@@ -2360,4 +2360,23 @@ round his neck that he keeps one hand closed over, and a small brass-bound ledge
 Suspicious, guarded expression. Ordinary proportions. Hard pixel edges, no glow halo around the figure.
 Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground.
 No green anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Vellacourt's hired mage (`gd_hire_vellacourt`): cut by the same tool from
+`sprites/gilden/source/gd_hire_vellacourt.png` into `sprites/gilden/gd_hire_vellacourt.png` and
+`portraits/small/gd_hire_vellacourt.jpg`. Her hand's painted glow blends into the green, so it has a box in the
+tool's `MAGIC`, which strips the teal fringe; where the live staff glow sits is `hireGlow` in `HOUSES`. The other
+houses' mages will need both.
+
+**Vellacourt's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_vellacourt.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a sharp-eyed mercenary witch in the pay of a merchant house: a midnight-blue coat cut like a
+duellist's, gold buttons, a gold coin badge pinned at her collar (the house's mark), black hair in a tight
+braid, a short ebony staff topped with a violet crystal held ready, a faint violet arcane glow in her other
+hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
+(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on
+the figure. Portrait image, the figure about 768 pixels tall.
 ```

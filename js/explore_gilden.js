@@ -131,7 +131,9 @@
       hair: 'Black',
       skin: 'Fair',
       eyes: 'Brown'
-    }
+    },
+    hireCol: '#a58be0', // her name and panel: her robe's midnight blue can't be read on the dark
+    hireGlow: { x: 0.098, y: 0.09, r: 0.04, col: '#b066ff' } // her own art's crystal (the stand-in's staff is elsewhere)
   };
   const HKEYS = Object.keys(HOUSES).filter(h => h !== 'vellacourt');
   function syncHouses(s) {
@@ -681,8 +683,10 @@
   // Every stand-in here is listed in js/placeholders.js under its role's id; when the real file is at the
   // path it names, it's used instead of the painted look (and the face crop likewise).
   async function prep(api) {
+    // all four, whether or not House Vellacourt stands yet: it can be restored after this has run
+    const hires = Object.keys(HOUSES);
     await PH().probe(
-      Object.keys(PEOPLE).concat(HKEYS.map(hireKey), Object.keys(MAGI), ['arena_gilden', 'arena_deck'])
+      Object.keys(PEOPLE).concat(hires.map(hireKey), Object.keys(MAGI), ['arena_gilden', 'arena_deck'])
     );
     const jobs = Object.entries(PEOPLE)
       .filter(([, P]) => P.look && !P._sprite)
@@ -702,7 +706,7 @@
           }
         } catch (e) {}
       });
-    for (const h of HKEYS)
+    for (const h of hires)
       if (!api.chars[hireKey(h)])
         jobs.push(
           (async () => {
@@ -717,6 +721,10 @@
                     d,
                     PH().real(hireKey(h)) ? { sprite: PH().real(hireKey(h)) } : {},
                     PH().realFace(hireKey(h)) ? { face: PH().realFace(hireKey(h)) } : {},
+                    PH().real(hireKey(h)) && H.hireGlow && d.glow
+                      ? { glow: Object.assign({}, d.glow, H.hireGlow) }
+                      : {},
+                    H.hireCol ? { col: H.hireCol } : {},
                     {
                       name: H.hire.name.toUpperCase(),
                       title: 'Hired Mage of ' + H.name,

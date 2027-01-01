@@ -4,25 +4,7 @@
 
 ## Thessaly's quest (The Gilded Daughter)
 
-**House Vellacourt's hired mage**, who fights for the restored house in charter ambushes and as its bravos
-(`gd_hire_vellacourt`, `HOUSES.vellacourt.hire`). **Standing in now:** a hero figure (middle-aged woman 4)
-painted in midnight blue and gold. **Real art goes to:** `sprites/gilden/gd_hire_vellacourt.png` and
-`portraits/small/gd_hire_vellacourt.jpg` (facing right, feet on the bottom edge, like the roster's stills).
-
-**Vellacourt's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_vellacourt.png`
-
-```text
-Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
-the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
-This is a sharp-eyed mercenary witch in the pay of a merchant house: a midnight-blue coat cut like a
-duellist's, gold buttons, a gold coin badge pinned at her collar (the house's mark), black hair in a tight
-braid, a short ebony staff topped with a violet crystal held ready, a faint violet arcane glow in her other
-hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure green
-(#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green anywhere on
-the figure. Portrait image, the figure about 768 pixels tall.
-```
-
-**Gilden's other three hired mages**, who fight for their houses in charter ambushes and as bravos (`gd_hire_<house>`,
+**Gilden's other three hired mages** (Vellacourt's is in), who fight for their houses in charter ambushes and as bravos (`gd_hire_<house>`,
 `HOUSES.<house>.hire` in `js/explore_gilden.js`). **Standing in now:** hero figures painted in the house colours.
 **Real art goes to:** `sprites/gilden/gd_hire_<house>.png` and `portraits/small/gd_hire_<house>.jpg` (cut by
 `python3 tools/cut_gilden_people.py` from `sprites/gilden/source/`, adding a face square to its `FACES`).
