@@ -10,7 +10,7 @@ Each name (the Wrenford primers' names: Bolt, Peak, Well, ...) is read by a Pipe
           a bright shimmering reverb
 
 Out: audio/glyphs/<voice>/<n>.mp3 (n = the glyph's index 0-11, MG_SYMS order), mono, ~1.6 s each.
-Played by the "GLYPH SOUNDS" section of js/game.js (mgVoiceBuf / mgHear).
+Played by js/duel/minigames/glyph_sounds.js (mgVoiceBuf / mgHear).
 
 Usage:
   python tools/sfx/glyph_voices.py [wizard|witch] [--wav] [--models DIR]

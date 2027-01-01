@@ -2,7 +2,7 @@
 // own hand-laid streets). Each sector is an old district steeped in one element since the
 // Unweaving: its palette (a recoloured atlas, sprites/ruins/sector_<palette>), weather, light,
 // landmarks, Echoes, and a barrier along its north edge where the inner rings begin.
-// The sectors stand round the Wound in the spell wheel's order (ELEMENTS in js/game.js), so an
+// The sectors stand round the Wound in the spell wheel's order (ELEMENTS in js/duel/rules/elements.js), so an
 // element's opposite is across the city; Wallside, the street inside the wall, runs west–east
 // through each and leads on to its neighbours (RING).
 'use strict';

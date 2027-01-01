@@ -856,7 +856,7 @@
   }
 
   // ── Durin's binding, for any field fight (js/explore.js puts it on the fight's `bind`; exploreBind in
-  // js/game.js does it): one a fight while he's about his errand underground, two anywhere with the Old Binding ──
+  // js/duel/modes/explore_battle.js does it): one a fight while he's about his errand underground, two anywhere with the Old Binding ──
   const RUNES = { quest: 1, old: 2 };
   // a strong Echo takes both runes: two weak ones a fight, or one of those (tools/qa/durin.js sim binding)
   const STRONG = Object.fromEntries(

@@ -291,7 +291,7 @@
       ]
     }
   };
-  // a wizard's HP in the main game: MAIN_WIZ_HP of their duel HP (mainWizHp in js/game.js), as their seat has it
+  // a wizard's HP in the main game: MAIN_WIZ_HP of their duel HP (mainWizHp in js/duel/modes/explore_battle.js), as their seat has it
   const wizHpOf = hp => (window.mainWizHp ? window.mainWizHp(hp) : hp);
   function maxHp(key) {
     return wizHpOf((chars[key] && chars[key].hp) || 50);
@@ -558,7 +558,7 @@
   let primed = [],
     elixirFx = {};
   let stock = {}; // licensed dealers' shelves (saved): dealer → {day, left: {item: n}}
-  // A poisoned wound (docs/potions-design.md, "Poisons"): a venomous blade's bleed (js/game.js POISON) leaves it
+  // A poisoned wound (docs/potions-design.md, "Poisons"): a venomous blade's bleed (js/duel/fighters/gear.js POISON) leaves it
   // after the fight. It stops a night's sleep mending you and drains POISONED.drain of max HP an hour, awake or
   // asleep, never below 1 HP, until an antidote, a Greater Remedy or a healer cures it. Yours in `poisoned`
   // (wizard key → {acc}), a companion's as `a.poison` on their party entry. A little explorer is never poisoned.
@@ -827,7 +827,7 @@
     });
     return al.magic;
   }
-  // the `known` a companion's seat fights with (js/game.js gates the wheel and the AI by it); Seal Ward comes
+  // the `known` a companion's seat fights with (js/duel gates the wheel and the AI by it); Seal Ward comes
   // free with any Protection element, as it's part of how wards work
   function allyKnownFor(al) {
     if (!al.wizard) return undefined;
@@ -1213,7 +1213,7 @@
   };
   const nextLesson = al => Math.round(lessonCost(lessonsOf(al)) * (halfLesson(al) ? 0.5 : 1));
   const readyToLearn = al => growsByLessons(al) && (al.xp || 0) >= nextLesson(al);
-  // a fighter's physical techniques (BASICS in js/game.js): rolled the first time they're asked for, theirs for good
+  // a fighter's physical techniques (BASICS in js/duel/fighters/techniques.js): rolled the first time they're asked for, theirs for good
   // a named companion's are set, not rolled (the user's rule: GIFTS)
   const GIFTS = {
     kazt: ['steady', 'riposte'], // nobody shifts him; and he Guards for a living
@@ -1236,7 +1236,7 @@
     al.level = lv;
     if (al.hp != null) al.hp += allyMax(al) - mxWas;
     toast(`${al.name} is now ${/^[AEIOU]/.test(levelName(lv)) ? 'an' : 'a'} ${levelName(lv)}.`);
-    // what a fighter has learnt with it (PERKS and TECHS in js/game.js)
+    // what a fighter has learnt with it (PERKS and TECHS in js/duel/fighters/techniques.js)
     if (!al.wizard && typeof fighterGrowth === 'function')
       fighterGrowth(bodyKey(al), basicsOf(al), lv, al.tech)
         .filter(([at]) => at > was && at <= lv)
@@ -4824,7 +4824,7 @@
   };
   // ── the backpack and the belts (docs/potions-design.md, "Carrying" and "The inventory screen") ──
   // ITEMS: what can be carried. `belt`: it can go on a belt and be drunk in a fight (a Guard and a drink,
-  // js/game.js BELT); `piece`: its picture on the loot sheet.
+  // js/duel/fighters/gear.js BELT); `piece`: its picture on the loot sheet.
   // A draught carries `heal` (a share of max HP); brewed ones come in three strengths (the Laboratory's bench,
   // js/explore_lab.js). A brew that goes wrong is a muddled mixture of its spill (`muddle_<element>`): no use
   // to anyone, but Fizzwick can unweave it back into the spill it was (docs/potions-design.md, "As built").
@@ -4891,7 +4891,7 @@
   // isn't drunk: it coats a blade or arrows (`coat`; the user's rule: only an edge takes venom, `phys.edge` in
   // fighters.json, so a wizard's staff and fists never do). A companion who carries one is coated from the
   // satchel (`a.venom` on their party entry), and for their next fight their Attacks (and, with a blade,
-  // Grapples) bleed (fx 'venom', js/game.js POISON). The vials go on your belt and are thrown in a fight. An antidote cures a
+  // Grapples) bleed (fx 'venom', js/duel/fighters/gear.js POISON). The vials go on your belt and are thrown in a fight. An antidote cures a
   // poisoned wound (POISONED, below).
   ITEMS.bladeVenom = {
     name: 'Blade Venom',
@@ -4997,7 +4997,7 @@
     };
   });
   // elixirs (docs/potions-design.md, "Elixirs"): brewed at the bench, one from each spill, or bought. Three
-  // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/game.js
+  // kinds: `fight` ones are drunk beforehand and are on you when your next fight starts (js/duel/fighters/gear.js
   // applyElixirs: the key in `fx`); the Mana Draught goes on a belt and is drunk in the fight; `now` ones work
   // on the map for `mins` game minutes (elixirFx). Wakefulness owes `crash` hours of tiredness when it wears off.
   const ELIXIRS = {
@@ -5179,8 +5179,8 @@
     (a.belt || []).forEach(id => id && addItem(id));
     a.belt = emptySlots(BELT_SLOTS);
   }
-  // a seat's belt for a fight (js/game.js newState): how many draughts, and what to do when one is drunk
-  // heals: each draught's share of HP, strongest first (js/game.js drinks the strongest); onDrink(h) takes
+  // a seat's belt for a fight (js/duel/core/state.js newState): how many draughts, and what to do when one is drunk
+  // heals: each draught's share of HP, strongest first (js/duel drinks the strongest); onDrink(h) takes
   // one of that strength off the belt
   function beltSeat(a) {
     const b = beltOf(a),
@@ -5225,7 +5225,7 @@
   const edgeOfAlly = a =>
     (a && !a.wizard && !a.guard && ((fighters[bodyKey(a)] || {}).phys || {}).edge) || null;
   const EDGE_WORD = { blade: 'blade', arrow: 'arrows' };
-  // a companion whose blade or arrows were coated before this fight: js/game.js applyElixirs puts the venom on
+  // a companion whose blade or arrows were coated before this fight: js/duel/fighters/gear.js applyElixirs puts the venom on
   // their seat, and it's spent with the fight
   const coatedSeat = a =>
     a.venom && edgeOfAlly(a)
@@ -5275,7 +5275,7 @@
     const edged = allies.filter(edgeOfAlly);
     return edged.length ? edged.map(one).join('') : btn(-1, 'No blade or bow in your party', false);
   }
-  // a venomous blade's bleed landed on you or a companion (js/game.js venomHit): the wound stays poisoned
+  // a venomous blade's bleed landed on you or a companion (js/duel/fighters/gear.js venomHit): the wound stays poisoned
   function envenomed(a) {
     if (a) {
       if (!a.poison) a.poison = { acc: 0 };
@@ -5286,7 +5286,7 @@
     poisoned[key] = { acc: 0 };
     toast(dlg('poison.your-wound-is-poisoned'));
   }
-  // the elixirs you drank before this fight (and a Shade Elixir still working): js/game.js applyElixirs puts
+  // the elixirs you drank before this fight (and a Shade Elixir still working): js/duel/fighters/gear.js applyElixirs puts
   // them on you when it starts, then onElixirs spends them (a spar never uses them: its seat doesn't carry)
   function elixirSeat() {
     const list = primed.slice();
@@ -6155,7 +6155,7 @@
       last = performance.now();
     }
   }
-  // a Laboratory practical: one cast's minigame, outside any battle (game.js practiseCast); resolves ok
+  // a Laboratory practical: one cast's minigame, outside any battle (practiseCast in js/duel/minigames/shared.js); resolves ok
   function practise(o) {
     if (busy || typeof window.practiseCast !== 'function') return Promise.resolve(false);
     if (tired()) {
@@ -7174,7 +7174,7 @@
       const lv =
         isCompanion(a) && a.level && typeof SURVIVAL_LEVELS !== 'undefined' && SURVIVAL_LEVELS[a.level];
       const base = chars[a.key].hp,
-        g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/game.js)
+        g = chars[a.key].compGrow == null ? 1 : chars[a.key].compGrow; // as exploreWizardCfg (js/duel/modes/explore_battle.js)
       return wizHpOf(lv ? Math.round(base * (1 + (lv.hp - 1) * g)) : base);
     }
     const k = bodyKey(a),
@@ -10682,7 +10682,7 @@
   // ── what your wizard knows (the University Year, docs/world-design.md) ──
   // `magic` (saved): {glyphs (indices into the 12), elems, cats, rings, skin, grad}. A new wizard knows
   // nothing but the Actions; the Library, Laboratory, lectures and exams teach the rest. It goes into
-  // battle as chars.hero.known (game.js: elemUnlearnt / ringUnlearnt / mgKnows), with the home element's
+  // battle as chars.hero.known (js/duel/rules/known.js: elemUnlearnt / ringUnlearnt / mgKnows), with the home element's
   // opposite barred for good. Saves from before the Year know everything but the barred element.
   const ELEM_IDS = ['fire', 'air', 'lightning', 'arcane', 'water', 'earth', 'ice', 'dark']; // the wheel's order
   const oppOf = e => ELEM_IDS[(ELEM_IDS.indexOf(e) + 4) % 8];
@@ -10696,7 +10696,7 @@
     air: [1, 0, 7, 11],
     water: [2, 5, 4, 11],
     dispel: [5, 8, 2, 10]
-  }; // as in game.js
+  }; // as in js/duel/rules/known.js
   const GLYPHS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
   function freshMagic() {
     return { glyphs: [], elems: [], cats: [], rings: 1, skin: false };
@@ -10823,7 +10823,7 @@
   // ── your own wizard (js/explore_hero.js) ──
   // hero (saved) is the record from the creator; its character entry goes in as 'hero' here and in the
   // duel engine's CHAR_DEFS, first in wizKeys. While you have one, the roster switcher is hidden.
-  // the duel's spell book (js/game.js), for your own wizard only, kept in this save
+  // the duel's spell book (js/duel/ui/spellbook.js), for your own wizard only, kept in this save
   function openBook() {
     if (!hero || !chars.hero || typeof openSpellbook !== 'function') return;
     openSpellbook('hero', {
@@ -11038,7 +11038,7 @@
     musicFade = 0;
   function mapMusic() {
     if (!MAP) return null;
-    if (FieldB && FieldB.active()) return null; // a field battle: js/game.js plays the battle theme (it used to play here too, twice over)
+    if (FieldB && FieldB.active()) return null; // a field battle: js/duel plays the battle theme (it used to play here too, twice over)
     if (MAP.interior) {
       const o = roomSpec && roomSpec.outside,
         d = o && mapCache[o.map] && kidMap(mapCache[o.map]);
@@ -12803,7 +12803,7 @@
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireTitle);
   else queueMicrotask(wireTitle); // once this script has finished
   window.Explore = {
-    kid: () => isKid(), // js/game.js: a little explorer's fights are easy ones
+    kid: () => isKid(), // js/duel: a little explorer's fights are easy ones
     open,
     close,
     refreshTitle,

@@ -2,7 +2,7 @@
 // NOT LOADED BY THE GAME. This is the per-character spell code from the original "Classic" rules
 // (removed when the game moved to Damage / Protection / Dispel), kept as a reference.
 //
-// Its visual effects have been ported into the VFX LIBRARY section of js/game.js (SPELL_VFX,
+// Its visual effects have been ported into js/duel/vfx/spell_vfx.js (SPELL_VFX,
 // VFX, ELEM_IMPACT_VFX, TICK_VFX, MINION_VFX), which the current rules play. Look here when you
 // want an effect in its original context — e.g. how Frenzy chained three lunging hits, how
 // Rockfall timed its boulders, or the original Classic numbers and AI heuristics.

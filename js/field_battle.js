@@ -10,7 +10,7 @@
 //   • A Greater strike bursts round its target: it catches every foe within AOE_R tiles of them, not the
 //     whole field (in the duel it hits every foe).
 //   • More than two sides: three-way fights (you, Echoes, a gleaner crew) work, everyone a foe of everyone else.
-// The rules engine is js/game.js's own, and so is everything you see: each round is played live by the
+// The rules engine is the duel's own (js/duel), and so is everything you see: each round is played live by the
 // duel engine (resolveSimRound, with its own timing), and the duel's drawing is pointed at the map. Its
 // canvas context (bx) forwards to Explore's while a field battle runs (redirectBx), the duel's geometry
 // (seatX, wizFeetY, wizMidY, seatOf) answers with each fighter's place on the map, and its scene size
@@ -292,7 +292,7 @@
     // o.easy (a little explorer): foes at half strength, the easy AI, and every cast a tap (as on the battle screen)
     const easyHp = o.easy && typeof EASY_FOE_HP !== 'undefined' ? EASY_FOE_HP : 1;
     // a seat's character is built as the battle screen builds it (exploreFighterCfg / exploreWizardCfg in
-    // js/game.js), so a fighter in someone else's clothes, a fat Bulldog or a wizard holding back look the same.
+    // js/duel/modes/explore_battle.js), so a fighter in someone else's clothes, a fat Bulldog or a wizard holding back look the same.
     // carry: whose wounds outlast the fight (the hero and those with a `tag` the caller settles), so their
     // healing in it is temporary (trackLows / tempHp)
     const seats = list.map(u => {
@@ -347,7 +347,7 @@
     B.bWas = [bW, bH];
     multiMode = true;
     // ⚡ Quick cast: the wheel's spells go off with a tap (kidCast); `bind`: Durin binds Echoes worn below half
-    // (the Stoneheart Delve; exploreBind in js/game.js, as on the battle screen)
+    // (the Stoneheart Delve; exploreBind in js/duel/modes/explore_battle.js, as on the battle screen)
     exploreFight = {
       easy: B.quick,
       field: true,
@@ -455,7 +455,7 @@
     bH *= k;
     bW *= k; // wide enough that the height decides wizSize; lunges use bW, so not much wider
   }
-  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/game.js)
+  // the duel draws on the map's canvas while a field battle runs (useBattleCtx in js/duel/art/canvas.js)
   function redirectBx() {
     useBattleCtx(api.ctx());
   }
@@ -513,7 +513,7 @@
     lastSeat = best;
     return best;
   }
-  // the duel's fieldHooks (js/game.js): set for the battle, cleared when it closes
+  // the duel's fieldHooks (js/duel/art/canvas.js): set for the battle, cleared when it closes
   function installWrappers() {
     fieldHooks = {
       // where each fighter stands: their place on the map
@@ -522,7 +522,7 @@
         return baseX(w);
       },
       seatOf: seatOfAt,
-      // Stand By Me only guards a friend you're standing next to (guardianOf in js/game.js)
+      // Stand By Me only guards a friend you're standing next to (guardianOf in js/duel/rules/actions.js)
       near: (a, b) => {
         const p = unitOf(a),
           q = unitOf(b);
@@ -615,7 +615,7 @@
         if (quiet) u.offRound = B.round; // off balance: one tile next round (moveOf)
         return true;
       },
-      // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/game.js)
+      // a companion you lead casts with no minigame: their level and the ring decide it (ledCast in js/duel/modes/explore_battle.js)
       ledCast: (who, tier, info) => {
         const u = B && B.plan && planner();
         if (!u || u.who !== who || u.hero) return null;
@@ -844,7 +844,7 @@
     renderPanel();
     commitAll(B.led);
   }
-  // the named fighters' own picks (PERKS in js/game.js)
+  // the named fighters' own picks (PERKS in js/duel/fighters/perks.js)
   const linePick = () => ({ type: 'el', cat: 'protect', act: 'guard', line: true, ok: true });
   // Overwatch: stand still, aim at `aim` (null: at nobody), and shoot whoever comes at a friend first instead
   const overPick = (w, aim) => ({
@@ -1175,7 +1175,7 @@
     }
     return a;
   }
-  // a trained fighter's Attack may become one of their techniques (TECHS in js/game.js), whichever side they're on
+  // a trained fighter's Attack may become one of their techniques (TECHS in js/duel/fighters/techniques.js), whichever side they're on
   function techPick(u, a, taken) {
     if (B.easy || a.over || a.burrow || a.controlled || a.minion != null) return;
     const techs = techsOf(u.who);

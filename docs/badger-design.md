@@ -149,7 +149,7 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
   `startExploreBattle` with `calm: {fav, seen}` and the badger as a fighter (`badger_cub` / `king_badger` in
   `fighters.json`, `trait:'badger'`, its coat painted at runtime and passed as `sprite` / `face`, cubs sized by
   growth), on the Anvilmoot backdrop. Too tired to cast, and you can't try (fists won't calm a badger).
-- **The rules** (`BADGER_CALM` in `js/game.js`, "CALMING A KING BADGER"): its HP bar is its **fury**, and the fight
+- **The rules** (`BADGER_CALM` in `js/duel/fighters/creatures.js`, "CALMING A KING BADGER"): its HP bar is its **fury**, and the fight
   is won when it's gone (`st.calmed`: "settles down", no death pose, a ring of calm light). Any spell of its
   favourite element, whatever the category (a ward on yourself counts), soothes it 10 / 15 / 22 by ring; any other
   element 3 (it watches the magic); Meditate hums 2. Its favourite's **opposite** riles it: fury +8 and it goes for
@@ -180,7 +180,7 @@ The user's King Badgers from their old game *Moriquende Mardi* (`Compute101/mori
 - **The Spine expedition** (8+: `spineWhy`; a little explorer is told the Spine is no place for little ones; not
   when too tired to cast): told in a page, then a real fight (`spineFight`, `api.battle`): you, Rubi (archer numbers
   in her own art) and her badger Hearthguard against **the Spine Sow** (`spine_king`: the wild sprite, HP 230,
-  atk 11, trait `spine`, `SPINE_KING` in `js/game.js`): a thick hide takes a third off every blow; she has a
+  atk 11, trait `spine`, `SPINE_KING` in `js/duel/fighters/creatures.js`): a thick hide takes a third off every blow; she has a
   favourite element rolled per fight (fighters' `fav`) that she shrugs off (×0.5), its opposite gets under her
   hide (×1.5); she goes for a wizard 60% of the time; below half HP she rears up and bellows once and her blows
   land 3 harder. Tuned with an AI-played graduate (HP 48, the plain wheel; 15 fights per element): about 83% won,

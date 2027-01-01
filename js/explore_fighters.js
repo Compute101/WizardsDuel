@@ -3,7 +3,7 @@
 //   ponn    Ponn'kupp'xogga on Gilden's quay: a fee, then a wage every dawn; unpaid, she stands and watches
 //   iestyn  Iestyn Hebog, a Talon, at Elfhome once you've seen a year of the Moriquende out
 //   my_badger  a King Badger you reared to Steady at Anvilmoot, kept (js/explore_badgers.js asks `badgerChoices`)
-// Their fighters (HP, armour, ability) are in fighters.json (`perk`; PERKS in js/game.js); what they say walking with
+// Their fighters (HP, armour, ability) are in fighters.json (`perk`; PERKS in js/duel/fighters/perks.js); what they say walking with
 // you is in js/explore_party.js and js/companion_talk.js like any companion's. State: quests.fighters.
 (function () {
   'use strict';

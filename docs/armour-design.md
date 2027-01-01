@@ -65,7 +65,7 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
 
 ## As built
 
-- `js/game.js`, "ARMOUR": `ARMOUR`, `ARMOUR_QUALITY`, `armourTakes` (in `elemIncoming`, before `soakSkin`), `swingsWide`,
+- `js/duel/fighters/armour.js`, "ARMOUR": `ARMOUR`, `ARMOUR_QUALITY`, `armourTakes` (in `elemIncoming`, before `soakSkin`), `swingsWide`,
   `addStartingArmour` (a `gear` effect, so no dispel strips it). Who wears what: `armour: {kind, quality}`, `phys.pierce`
   and `phys.unwieldy` in `fighters.json`. HP wasn't changed.
 - **Mending (Explore):** `armourBroken` on a party entry, saved. **Every town has a smith** (the user's) who mends it

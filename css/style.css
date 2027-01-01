@@ -5903,7 +5903,7 @@ body.fb-on #puzzle-screen.active {
   }
 }
 
-/* ── Spell book (renderSpellbook in js/game.js) ── */
+/* ── Spell book (renderSpellbook in js/duel/ui/spellbook.js) ── */
 #spellbook-overlay {
   display: none;
   position: fixed;

@@ -39,7 +39,7 @@ A second pose of each (writing, head down) would let them take notes for real; t
 **Fat Bulldogs** (requested by the user's son): ~~done~~, the art arrived. About half the Bulldogs,
 picked at random, are the fat halberdier (`sprites/halberdier_fat.png`, cut by `tools/cut_fighters.py`
 from `sprites/fighters/source/halberdier_fat.png`, HUD face `portraits/small/halberdier_fat.jpg`):
-`fatBulldog` / `FAT_BULLDOG` in `js/explore.js` on the map, and in `startExploreBattle` in `js/game.js`
+`fatBulldog` / `FAT_BULLDOG` in `js/explore.js` on the map, and in `startExploreBattle` in `js/duel/modes/explore_battle.js`
 (a halberdier named "Bulldog …"; a soldier Bulldog such as Hobbes is stretched at most 1.3× instead).
 The prompt that made it, for more variants. Attach `sprites/fighters/source/halberdier.png` as the reference:
 

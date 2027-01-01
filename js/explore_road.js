@@ -113,7 +113,7 @@
       for (let i = 0; i < n; i++)
         f.push(i === 0 && danger >= 2 ? { key: 'varg_alpha', level: 0 } : { key: 'varg', level: 0 });
     } else if (kind === 'goblins') {
-      // goblins' blades are always dirty: their blows can leave a poisoned wound (js/game.js POISON)
+      // goblins' blades are always dirty: their blows can leave a poisoned wound (js/duel/fighters/gear.js POISON)
       for (let i = 0; i < n + 1; i++) f.push({ key: 'goblin', level: Math.max(0, lvl - 1), venom: true });
     } else if (kind === 'wight') {
       f.push({ key: 'mine_wight', level: 0 });

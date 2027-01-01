@@ -100,6 +100,20 @@ check('every file index.html loads is there, with a ?v= number', () =>
   )
 );
 
+check('the duel (js/duel): every file is loaded, and no name is defined in two places', () => {
+  // its files share their top-level names, so a second `function x` would quietly replace the first
+  const bad = [],
+    owner = {};
+  for (const f of files.filter(f => f.startsWith('js/duel/') && f.endsWith('.js'))) {
+    if (!now[f]) bad.push(`${f} isn't in index.html`);
+    for (const m of read(f).matchAll(/^(?:async )?(?:function\*?|const|let|class) (\w+)/gm)) {
+      if (owner[m[1]]) bad.push(`${m[1]} is defined in ${owner[m[1]]} and ${f}`);
+      owner[m[1]] = f;
+    }
+  }
+  return bad;
+});
+
 if (base)
   check(`changed files have a higher ?v= than in ${base}`, () => {
     const was = versions(git('show', base + ':index.html'));

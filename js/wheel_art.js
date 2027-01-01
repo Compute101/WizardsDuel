@@ -1,5 +1,5 @@
 // ── Wheel art: the spell wheel's frame and its icon set, drawn as SVG (no emoji) ──
-// WheelArt.defs are put once into a hidden <svg> in the page, so any wheel (the battle wheel in js/game.js,
+// WheelArt.defs are put once into a hidden <svg> in the page, so any wheel (the battle wheel in js/duel,
 // the spell book's three) can <use> its icons and fill with its gradients. Icons are line art on a 24-unit
 // grid in currentColor, so a <use> takes its colour from `color`. Signature abilities have no art of their
 // own yet: they show their element's icon with a gold star (WheelArt.icon(..., {star:true})).
@@ -111,7 +111,7 @@ const WheelArt = (() => {
       '<path d="M3.5 9.5v5l3 .5 11 4.5V4.5l-11 4.5z" fill="currentColor" fill-opacity=".2"/><path d="M7 15.2l1.3 4.8h2.5l-1-4.2M20 10v4"/>',
     ally: '<circle cx="12" cy="7.5" r="3.5" fill="currentColor" fill-opacity=".3"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     leave: '<path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/>',
-    // fighters' techniques and named fighters' own abilities (js/tech_path.js, TECHS / BASICS / PERKS in js/game.js)
+    // fighters' techniques and named fighters' own abilities (js/tech_path.js, TECHS / BASICS / PERKS in js/duel/fighters/perks.js)
     tech_bash:
       '<path d="M9.5 3.5 16 6v5c0 4-2.700 7.2-6.500 8.700C5.700 18.200 3 15 3 11V6z" fill="currentColor" fill-opacity=".25"/><path d="M18.500 8.500 21.500 7M19 12h3M18.500 15.500l3 1.500"/>',
     tech_protect:

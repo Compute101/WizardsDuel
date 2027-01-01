@@ -1,6 +1,6 @@
 // ── PLAYER PROFILES ────────────────────────────────────────
 // Named player profiles saved on this device (localStorage 'wd-profiles'): win rates, who you've
-// beaten, favourite wizards, rank/XP progression and recent matches. game.js reports results through
+// beaten, favourite wizards, rank/XP progression and recent matches. js/duel reports results through
 // Profiles.record*() and maps seats to profiles with Profiles.seats; training and the balance sim never record.
 // Each profile can carry a date of birth (month and year, `born: {y, m}`) for age-restricted content:
 // Profiles.ageOk(minAge, who) is false when the age isn't known, so guests and older profiles are kept out.
@@ -8,7 +8,7 @@
 // and playing as a 15+ profile (PIN_AGE), so a child can't borrow an older player's age.
 // Content ratings: RATINGS.all (everyone, guests too), RATINGS.age8 (8+), RATINGS.age15 (15+);
 // gate content with Profiles.canSee(rating[, who]) or, for a shared screen, everyoneCanSee(rating).
-// Uses game.js globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before game.js.
+// Uses js/duel globals (CHAR_DEFS, SURVIVAL_WAVES) only at call time, so it can load before js/duel.
 const Profiles = (() => {
   const KEY = 'wd-profiles',
     HISTORY = 25,
@@ -250,7 +250,7 @@ const Profiles = (() => {
     else p = who === 'p1' ? active() : null;
     return diffOfProfile(p, fallback);
   }
-  // The device's own setting (Options, for guests); game.js defines it after this file loads
+  // The device's own setting (Options, for guests); js/duel/core/options.js defines it after this file loads
   const deviceDiff = () => (typeof GAME_OPTIONS !== 'undefined' && GAME_OPTIONS.diff) || 'normal';
   function setDiff(id, d) {
     const p = db.list[id];

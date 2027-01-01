@@ -37,7 +37,7 @@ The user's rules for rest and where healing comes from:
 
 - One potion: drink it from the satchel, +30% of max HP at once (`POTION_HEAL`). It can't be drunk in a fight.
   (Only Hallowmark's soldiers drink in battle, through their gear: `HALLOW_GEAR`, `action.potion` in
-  `js/game.js`.)
+  `js/duel`.)
 - Bought for 8–10 shillings from Widow Coyle, Master Orme, Quarle in Gilden, honesty boxes outside Corvanthe,
   the wayside innkeepers and road pedlars; brewed at the Laboratory bench (2 spill, see section 3) and distilled by the Lamplighter (2 nightglass); handed out freely (the Year alone
   gives about 15).
@@ -254,7 +254,7 @@ The page round it is parchment and gilt in Cinzel and IM Fell English (`css/lab.
   back the 2 spill; less, or abandoning, leaves the muddle as it was, and Try again goes straight back in.
   Each try passes 40 game minutes (`UNWEAVE_MIN`).
 - **Three strengths on a belt:** `ITEMS` carry `heal`; a fight's belt (`beltSeat` → `heals`, `beltUp` in
-  `js/game.js`) drinks the strongest first, and `onDrink(heal)` takes that one off.
+  `js/duel`) drinks the strongest first, and `onDrink(heal)` takes that one off.
 - Tuned with a bot playing the alembic (a steady 60% flame, cut on the climb: about 87; collecting everything:
   about 26; a fierce 78%: 50–75).
 - Water and Earth brew **remedies** (see "As built: remedies").
@@ -399,9 +399,9 @@ and a Proctor who finds them on you fines you (an idea).
   goblins' knives: soldier, halberdier, knight, goblin, the orcs, the Tuskhold warriors and spears, the Stillmark
   captain, the Xangar berserker and champion) or `'arrow'` (archer, elf Talon, Tuskhold hunter, Stillmark
   crossbow, deep bolter; bolts count). Not a wizard, a staff, fists, a hammer, a trident or claws.
-  `edgeOf` in `js/game.js`, `edgeOfAlly` in `js/explore.js`. An old save with venom primed on the hero gets the
+  `edgeOf` in `js/duel/fighters/gear.js`, `edgeOfAlly` in `js/explore.js`. An old save with venom primed on the hero gets the
   bottle back.
-- **Engine** (`js/game.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack, or a Grapple with a
+- **Engine** (`js/duel/fighters/gear.js`, "Poisons", `POISON` / `VIALS`): `venomHit` after a landed Attack, or a Grapple with a
   blade (the seat has an edge, and a `venom` buff or `venom` on its cfg); a vial is an Attack in form (`vialPick`: `act:'attack'`,
   `vial`), so it's free and aimed, and `executeAction` hands it to `throwVial`; `weak` is read in `strikePrep`,
   `sap` in `payForAction` (outcome `sapped`, "💤 Nods off"). Both are curses, so Cleanse and dispels clear them.
@@ -485,7 +485,7 @@ Party                                                   Backpack
   one to put it on their belt (the stack stays in hand for the next face). A face tapped with nothing in hand
   opens them on the Party tab. A belt slot takes one from a stack. Drinking outside a fight heals whoever you're
   looking at for good. Dragging, and ailment icons by the HP bar, come with the potions that need them.
-- **In a fight** (`BELT` in `js/game.js`): a seat whose wounds carry has its belt's draughts. Drinking is
+- **In a fight** (`BELT` in `js/duel/modes/explore_battle.js`): a seat whose wounds carry has its belt's draughts. Drinking is
   the round's pick, a Guard and a drink (the Hallowmark potion's mechanics), mending 30% of max HP, which in
   such a fight is temporary healing like any. You drink with the 🧪 **Drink** button (the battle screen's
   action bar and the battlescape's panel, with how many are left); a companion's AI drinks below 45% HP, 80%

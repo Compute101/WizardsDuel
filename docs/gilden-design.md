@@ -70,7 +70,7 @@ the roster's ±8%.
 | Varenne | **Vigdis Tidegrim**, the Sea-Witch | a Varg pirate witch who came over to Varenne: she collects her own people's sea-toll now, and keeps a share | **Drown** (her own: a Dispel curse, 4 water a round × 3 and a silence, half the foe's spells fail × 2); Rogue Wave (Water strike 16); Sea-Fog (Water ward 30) | 72 / 5 | Fire |
 | Ashcombe | **Grozdak Emberfist**, the Forge-Mage | an orc forge mage, a warrior wizard: strong and tough. He weathers your magic and blows and beats you hand to hand | **Forge-Fists** (a Protection buff: every Attack also burns for 6 fire, magic so a ward stops it, until dispelled); **Forged Hide** (his Steelhide: 2 mana, soaks 25); the usual wheel wards; the **brawler** AI | 80 / 6 | Water |
 
-New in the battle engine for them (`js/game.js`): a curse can carry more effects (`also` on a signature's `el`,
+New in the battle engine for them (`js/duel/modes/explore_battle.js`): a curse can carry more effects (`also` on a signature's `el`,
 each added with its own id and scaled by ring: Drown's silence); the `forgefist` buff (`fire` added to every plain
 Attack that isn't Guarded or Vanished, after the blow, as magic fire; in `executeAction`); and `aiBrawler` on a
 character (`AI_BRAWLER`: more Damage and Protection picks, Attacks 55% of his Damage picks and 85% with Forge-Fists

@@ -345,7 +345,7 @@
     ch.push({ label: dlg('badgerTalk.leave') });
     api.dialog(title(n, api), (msg ? msg + '\n\n' : '') + card(api, b) + '\n' + carrying(S), ch);
   }
-  // ── a wild cub: calm it on the battlescape (js/game.js, BADGER_CALM) ──
+  // ── a wild cub: calm it on the battlescape (js/duel/fighters/creatures.js, BADGER_CALM) ──
   function wildTalk(n, api, b) {
     const S = state(api);
     api.dialog(

@@ -234,7 +234,7 @@ answered her as usual, hiding was worth nothing. At Attack 5 she won about 70%; 
 So she's an even trade for a soldier, and **she doesn't beat knights yet**, as the plan hoped: 6 damage every third round is too
 slow for 44 HP. That's for Hexing, or a friend's Shield Bash, to help with.
 
-**In the code:** `SPELLJACK`, `CRAFTS`, `GIFTS`, `openingOn`, `takeOpening`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
+**In the code:** `SPELLJACK`, `CRAFTS`, `GIFTS`, `openingOn`, `takeOpening`, `hideOne` in `js/duel/fighters/spelljacks.js`; `mavPlan` / `MAV_AI` in
 `js/field_battle.js` (the AI: who's worth it, hide on the way, strike from there); `strikesUnseen` for the Guard. Tests:
 `node tools/qa/spelljack.js`; strength: `node tools/qa/tech_trials.js level <team>/<team> <n> <level>` (`LOG=1` prints a fight).
 

@@ -1,6 +1,6 @@
 // ── CASTING SOUNDS ─────────────────────────────────────────
 // A soundscape for each element while its casting minigame is up: the battle music fades down
-// (js/game.js, battleMusicLevel) and this plays instead. Fire crackles and roars, Ice twinkles,
+// (js/duel/core/battle_music.js, battleMusicLevel) and this plays instead. Fire crackles and roars, Ice twinkles,
 // Lightning hums and zaps under far-off thunder, Air gusts, Water washes and bubbles, Earth rumbles
 // and knocks, Dark drones and whispers, Arcane shimmers with chimes, Dispel unravels in falling glass.
 // Everything is synthesised live with Web Audio (no sound files): each element is a bed (looped
@@ -640,7 +640,7 @@ const CastSounds = (() => {
     schedule(S, secs);
     return ctx.startRendering();
   }
-  // dip under a glyph's own sound (game.js mgHear) so its chime or name is heard clearly
+  // dip under a glyph's own sound (mgHear in js/duel/minigames/glyph_sounds.js) so its chime or name is heard clearly
   function dip(secs = 1) {
     if (!cur) return;
     try {

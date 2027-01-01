@@ -137,6 +137,12 @@ const waitPlan = page =>
     }
   }
   if (want('crew')) {
+    // the broken scene leaves Explore closed, and only the echo scene opens it again
+    if (want('broken') && !want('echo')) {
+      await page.evaluate(() => Explore.open({ field: true }));
+      await waitPlan(page).catch(() => {});
+      if (await page.evaluate(() => FieldBattle.active())) await play(page, [3]);
+    }
     // a crew on the Corvanthe Road charges: its members fight where they walked, its purse is yours if it breaks
     await page.evaluate(() => Explore.enterMap('corvanthe_road'));
     await page.waitForTimeout(3000);

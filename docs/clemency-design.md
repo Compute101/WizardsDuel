@@ -119,7 +119,7 @@ in banter.
   a laid table; the landlady's Echo a recoloured weak Water Echo); the Collegium Library's register (lore on an object).
 - **Code:** `js/explore_clemency.js` (`ClemencyQuest`, state `quests.clem`), hooked into `ExploreFolk` like
   `ThessalyQuest` (talk, `onMap`, `tick` for the dusk walk), Wil / Nell's talk choices through `talkAlly`, and the
-  spell in `js/game.js`.
+  spell in `js/duel`.
 - **Tests:** a script that starts a Random Graduate with Wil / Nell, sets the regard and lessons, and walks the beats
   (`Explore._clem(stage)` to jump between them).
 
@@ -137,7 +137,7 @@ The landlady is Mrs Ottery (checked against `NAMES` and the townsfolk).
 
 ## As built (December 2026)
 
-**The spell** (`js/game.js`, after `executeSpellfist`; the entry is in Wil / Nell's `compSpells`, registered in
+**The spell** (`js/duel/rules/resolve.js`, after `executeSpellfist`; the entry is in Wil / Nell's `compSpells`, registered in
 `js/explore_year.js`):
 
 - `kind:'tide'`, `cat:'dispel'`, `elem:'water'`, `spare:true` (a spare Dispel sector, so their own element keeps

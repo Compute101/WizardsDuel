@@ -115,7 +115,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
   `act1`, the squad comes with you healed, and zeal, mercy and notes start again (`act: 2`; `list(s)` gives the
   act's skirmishes, `MISSIONS2`). The Truce and the Turned Coat don't lead there: the Dominion never won.
 - **Stillmark's gear** (`gear` on a fighter in `fighters.json`, read by `gearOf`; `HALLOW_GEAR`,
-  `addStartingGear`, `silenceStaffHit` in `js/game.js`):
+  `addStartingGear`, `silenceStaffHit` in `js/duel/fighters/gear.js`):
   - **Silence staff** (`silence {pct, rounds}`): an Attack of his that lands Silences a wizard (Mordant's curse:
     their spells fail `pct` of the time). 35% until the next round's end (`rounds` 2, as effects tick at round end):
     at Mordant's 50%, a lone wizard beat a warden, a crossbowman and a captain only 45% of the time (against 91% for
@@ -125,7 +125,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
   - **Enchanted bolts** (`unravel n`): a bolt that lands also unravels n from a magic ward (`elemWardDispel`; a seal
     takes it). Silence and bolts work on any landed blow, melee or shot.
   - **Warded plate** (`magicResist pct`): a `resist` effect, `magicOnly`, of kind `gear` so no dispel strips it.
-  - **Runed blade** (`blade {dmg, elem}`, the captain's: 2 Arcane; `runedBladeHit` in `js/game.js`): every swing
+  - **Runed blade** (`blade {dmg, elem}`, the captain's: 2 Arcane; `runedBladeHit` in `js/duel/fighters/gear.js`): every swing
     that reaches also cuts `dmg` magic that only a ward stops: a Guard turns the steel but not the runes, a skin
     soaks only the blow, and a dodge, Vanish or Foresight means the swing never reached. The AI wards against it
     in a fight of all blows (`aiBladeWard`, `AI_ENCOUNTER.bladeWard` / `bladeWardHp`). A lone wizard is meant to

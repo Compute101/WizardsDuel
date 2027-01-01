@@ -6,7 +6,7 @@
 // Every result goes into a ledger (localStorage wd-arena-ledger) per matchup.
 // A live bout takes up to eight (the battle screen's fallback only four); to fight or watch, side A's first seat
 // must be a wizard (it's your seat). Simulations take four at most, side B three (the duel engine's seats).
-// Uses js/game.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
+// Uses js/duel/modes/explore_battle.js: startExploreBattle (its onEnd brings you back here), exploreSeats, exploreFighterCfg,
 // simMatchN, CHAR_DEFS, FIGHTER_DEFS, SURVIVAL_LEVELS. Styles: #arena-overlay in css/style.css.
 // ═══════════════════════════════════════════════════════════════════════
 const Arena = (() => {

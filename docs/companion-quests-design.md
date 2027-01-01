@@ -474,7 +474,7 @@ days after the Briar came, with Sylvara and Durin, and a menu: a hex at each sta
   and costs one regard with Sylvara, once.
 - **Holding a front** (🛡 on any thorns at stage 1 or 2): two waves at stage 1, three at stage 2, out of the briar's side,
   with a breath between to fall back. AI-played, a graduate with Sylvara and Durin: stage 1 won 4 of 4, stage 2 2 of 3.
-- **Creatures** (`BRIAR_RULES` in `js/game.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
+- **Creatures** (`BRIAR_RULES` in `js/duel/fighters/creatures.js`, `kin:'briar'`): fire ×1.5, earth ×0.5, an orc's axe ×1.5 (`axe` on the
   Harrow's fighters). Thornlings move 4 tiles, hulks 2 (`move` in `fighters.json`); a hulk's blow roots 60% of the time,
   never two rounds running.
 - **Ysbail** (`YSBAIL` in `js/explore_briar.js`): Strangleroot holds two who stand together, thornlings rise as her
@@ -513,7 +513,7 @@ Oakhide; the camp needs her Vine Whip and the last march her outer rings.
   learns Rootsong.
 - **Scars** (`Briar.end`, `weeks`, `scarOf`): the briar withers everywhere at once. Hexes it held stay dead trees and
   bare ground: after the Unbinding they grow back week by week, after the fire or the binding they don't.
-- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/game.js`): Earth, Protection, 4 mana and
+- **Rootsong** (`compSpells` in `characters.json`, `aiRootsong` in `js/duel/ai/signatures.js`): Earth, Protection, 4 mana and
   upkeep: everyone on her side heals 4 a round (by ring) for three rounds, and she can't move meanwhile.
 - **The Deadfall Licence:** afterwards (not if it burned) the Charterhouse in Gilden will strike an honest licence for
   fallen galewood: 3 crowns from Quarrender and a point of standing.

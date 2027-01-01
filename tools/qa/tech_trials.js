@@ -1,4 +1,4 @@
-// What each technique (TECHS in js/game.js) is worth: the same two teams on the Arena's battle map, the AI playing
+// What each technique (TECHS in js/duel/fighters/techniques.js) is worth: the same two teams on the Arena's battle map, the AI playing
 // every seat, one side knowing the technique and the other not. Sides swap every fight, so 50% means it's worth nothing.
 //   node tools/qa/tech_trials.js <technique|all|+<techs,…>> <team> [n=100] [level=2] [set …]
 //     <technique>  only that one on one side, none on the other

@@ -689,7 +689,7 @@ The user asked to skip dead dwarves' replacements for now (they come with step 5
   so Air tears them apart): `mine_wight` 26 / 4, `mine_stonewake` 58 / 8, `mine_crystal` 46 / 7,
   `mine_ember` 54 / 9 (a Fire echo), and `mine_warrior` 40 / 6 (Shield Wall, a dwarf's height). Their HP in
   the duel is their share left on the map. **Durin binds in the duel too** (`bind` option of
-  `startExploreBattle`, `exploreBind` in `js/game.js` at the top of `eliminateSeats`): while he stands on
+  `startExploreBattle`, `exploreBind` in `js/duel/modes/explore_battle.js` at the top of `eliminateSeats`): while he stands on
   your side, an Echo foe at half its HP or less is bound, one a round, a rune each (silver for
   `mine_crystal` / `mine_ember`), "✨ Bound by Durin!"; the result's `info.bound`, `foeHp` and
   `runesUsed` come back, and `resolvePending` binds those on the map, sets the rest's strength, spends the

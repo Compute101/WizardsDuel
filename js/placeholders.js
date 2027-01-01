@@ -1348,7 +1348,8 @@
       file: 'sprites/fighters/source/thornling.png',
       face: 'portraits/small/thornling.jpg',
       standIn: 'the goblin sprite recoloured and wound in thorns (sprites/briar/thornling.png)',
-      usedBy: 'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/game.js)'
+      usedBy:
+        'fighters.json (thornling), and the thornlings Ysbail raises (SKELETON_SPRITES in js/duel/art/minions.js)'
     },
     {
       id: 'briar_hulk',

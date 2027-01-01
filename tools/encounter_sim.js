@@ -1,4 +1,4 @@
-// Survival balance: every wizard runs the wave ladder (SURVIVAL_WAVES in js/game.js) `runs` times, AI on
+// Survival balance: every wizard runs the wave ladder (SURVIVAL_WAVES in js/duel/modes/survival.js) `runs` times, AI on
 // both sides. There's no 50% target: a wizard should swat the early waves, most runs should end somewhere
 // in the second half, and a full clear should be an achievement.
 //

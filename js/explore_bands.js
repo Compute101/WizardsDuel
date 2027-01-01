@@ -325,7 +325,7 @@
     { hp: 1.2, atk: 0 },
     { hp: 1.45, atk: 1 },
     { hp: 1.75, atk: 2 }
-  ]; // SURVIVAL_LEVELS in js/game.js
+  ]; // SURVIVAL_LEVELS in js/duel/fighters/fighters.js
   function weight(fighters, key, level, chars) {
     if (chars && chars[key] && !fighters[key]) return (chars[key].hp || 50) * 9; // a hired wizard: worth a lot
     const f = fighters[key];

@@ -81,7 +81,7 @@ One of the cub stalls' badgers. It eyes you over the half-door. The Badgermaster
 
 ## wildTalk
 
-_a wild cub: calm it on the battlescape (js/game.js, BADGER\_CALM)_
+_a wild cub: calm it on the battlescape (js/duel, BADGER\_CALM)_
 
 **(loose!)** `has-broken-out-and-is`
 {B} has broken out and is tearing up the paddock, hackles up, snapping at anyone who comes near. Calm it before the day is out, or the grooms will net it, and it will trust nobody.
