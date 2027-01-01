@@ -1169,9 +1169,9 @@
       interior: true,
       type: 'home',
       ev: { type: 'empty' },
-      npcs: L.who.map(([role, x, y]) => {
+      npcs: L.who.map(([role, x, y, more]) => {
         const [nx, ny] = px(x, y);
-        return { role, x: nx, y: ny, scale: L.scaleOf(role) };
+        return { role, x: nx, y: ny, scale: L.scaleOf(role), ...more };
       }),
       flow: 'S'
     };
