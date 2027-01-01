@@ -57,9 +57,57 @@ function setDpadVisible(v) {
   document.getElementById('dpad').style.display = v ? '' : 'none';
 }
 
+// Open the puzzle screen's canvas at w × h for a cast, with its title and a clock not yet running
+function mgOpen(spell, title, w, h) {
+  document.getElementById('pztitle').textContent = title;
+  document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
+  setDpadVisible(false);
+  mc.width = w;
+  mc.height = h;
+  mc.style.width = Math.min(w, (window.innerWidth || 360) - 32) + 'px';
+  mc.style.height = 'auto';
+  const clock = document.getElementById('pztimer');
+  clock.textContent = '—';
+  clock.classList.remove('urgent');
+}
+
+// Start the clock: MG_INPUT_S seconds to enter the spell, then onTimeout()
+function mgCountdown(onTimeout) {
+  const clock = document.getElementById('pztimer');
+  let left = MG_INPUT_S;
+  clock.textContent = left;
+  if (mazeTid) clearInterval(mazeTid);
+  mazeTid = setInterval(() => {
+    left--;
+    clock.textContent = left;
+    if (left <= 2) clock.classList.add('urgent');
+    if (left <= 0) onTimeout();
+  }, 1000);
+}
+
+// Stop a minigame's clock, drawing and taps (mgEnd then plays its ending)
+function mgClose(onPointer) {
+  mc.removeEventListener('pointerdown', onPointer);
+  setDpadVisible(true);
+  if (mazeTid) {
+    clearInterval(mazeTid);
+    mazeTid = null;
+  }
+  if (mazeRAF) {
+    cancelAnimationFrame(mazeRAF);
+    mazeRAF = null;
+  }
+}
+
+// Where on the canvas a tap landed
+function mgPoint(e) {
+  const r = mc.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) * mc.width) / r.width, y: ((e.clientY - r.top) * mc.height) / r.height };
+}
+
 // ── Pacing ──
 // Every casting minigame: MG_WATCH_MS to study the glyphs, then MG_INPUT_S to enter them.
-// They're set per cast by mgPace (the first line of every glyph launcher): 5 s and 5 s for up to
+// They're set per cast by mgPace (mgGlyphGame calls it first): 5 s and 5 s for up to
 // four glyphs; a longer hard-mode sequence gets more of both (MG_STEP_MS a glyph, MG_CHUNK_GAP_MS
 // between chunks, a second to enter each glyph and two to spare).
 let MG_WATCH_MS = 5000,
@@ -157,6 +205,13 @@ function mgSpawnInterval(n, delay, tail) {
   return n > 1 ? (MG_WATCH_MS - delay - tail - gaps) / (n - 1) : 0;
 }
 
+// When each of n glyphs appears (ms into the watch): spread evenly, the last with MG_GLYPH_MS left to study
+function mgSpawnTimes(n) {
+  const delay = 300,
+    step = mgSpawnInterval(n, delay, MG_GLYPH_MS);
+  return Array.from({ length: n }, (_, i) => delay + i * step + mgGapBefore(i));
+}
+
 // Partial credit (glyph games, every difficulty): a broken sequence still goes off at the strongest
 // lower ring whose whole length was entered (Hard outer: 5-6 right is the middle ring, 4 the inner;
 // Easy / Normal outer: 3 is the middle, 2 the inner).
@@ -175,3 +230,19 @@ function mgTakeTier(tier) {
 
 // The twelve Arcana glyphs, in the order every glyph index counts
 const MG_SYMS = ['ϟ', 'Δ', '∇', 'Ψ', 'Ω', '∞', '☽', '✸', '⊕', '⊗', 'θ', 'Φ'];
+
+// Each glyph's own glow, so it's told apart by colour as well as shape
+const MG_ALPHA_GLOW = [
+  '#ccffff',
+  '#ff9944',
+  '#44aaff',
+  '#aaff88',
+  '#ff4444',
+  '#44ffcc',
+  '#aaddff',
+  '#ffff55',
+  '#ffee77',
+  '#ff44aa',
+  '#88ff88',
+  '#dd88ff'
+];

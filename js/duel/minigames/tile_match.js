@@ -49,6 +49,64 @@ function mgTilePace(spell) {
   return { pairs, odd, look, strikes: T.strikes[k], swaps: T.swaps, tier: k + 1, ringPairs: T.pairs };
 }
 
+// The ring's look for each ward (rgb: the accent again; back: a face-down tile)
+const TILE_THEMES = {
+  shield: {
+    title: 'Ward Rune Trial',
+    bg1: '#001a33',
+    bg2: '#000810',
+    accent: '#4af0ff',
+    rgb: '74,240,255',
+    tile: '#001833',
+    back: '0,28,56'
+  },
+  foresight: {
+    title: "Seer's Rune Trial",
+    bg1: '#201400',
+    bg2: '#0a0600',
+    accent: '#ffcc44',
+    rgb: '255,204,68',
+    tile: '#1a1000',
+    back: '38,24,0'
+  },
+  flameshield: {
+    title: 'Pyre Seal Trial',
+    bg1: '#2a0a00',
+    bg2: '#100200',
+    accent: '#ff6622',
+    rgb: '255,102,34',
+    tile: '#1e0800',
+    back: '42,12,0'
+  },
+  frostarmor: {
+    title: 'Permafrost Trial',
+    bg1: '#001828',
+    bg2: '#000a12',
+    accent: '#88ddff',
+    rgb: '136,221,255',
+    tile: '#001020',
+    back: '0,22,38'
+  },
+  stoneskin: {
+    title: 'Stone Rite Trial',
+    bg1: '#1a1200',
+    bg2: '#080600',
+    accent: '#c09050',
+    rgb: '192,144,80',
+    tile: '#140e00',
+    back: '26,18,0'
+  },
+  warpaint: {
+    title: 'Blood Rite Trial',
+    bg1: '#200a00',
+    bg2: '#0a0300',
+    accent: '#dd8822',
+    rgb: '221,136,34',
+    tile: '#180800',
+    back: '32,12,0'
+  }
+};
+
 // Circular memory-match minigame for protective buff spells (Shield, Foresight).
 // 8 tiles (4 glyph pairs) arranged in a ring. 3 strikes before failure.
 function launchBuffTileMatch(spell, spellId, who, cb) {
@@ -56,84 +114,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   castSoundsStart(WARD_THEME_ELEM[spellId] || spell.element);
   let done = false;
 
-  const SPELL_THEMES = {
-    //                                                                         back RGB (for closed tile face)
-    shield: {
-      title: 'Ward Rune Trial',
-      bg1: '#001a33',
-      bg2: '#000810',
-      accent: '#4af0ff',
-      rgb: '74,240,255',
-      tile: '#001833',
-      back: '0,28,56'
-    },
-    foresight: {
-      title: "Seer's Rune Trial",
-      bg1: '#201400',
-      bg2: '#0a0600',
-      accent: '#ffcc44',
-      rgb: '255,204,68',
-      tile: '#1a1000',
-      back: '38,24,0'
-    },
-    flameshield: {
-      title: 'Pyre Seal Trial',
-      bg1: '#2a0a00',
-      bg2: '#100200',
-      accent: '#ff6622',
-      rgb: '255,102,34',
-      tile: '#1e0800',
-      back: '42,12,0'
-    },
-    frostarmor: {
-      title: 'Permafrost Trial',
-      bg1: '#001828',
-      bg2: '#000a12',
-      accent: '#88ddff',
-      rgb: '136,221,255',
-      tile: '#001020',
-      back: '0,22,38'
-    },
-    stoneskin: {
-      title: 'Stone Rite Trial',
-      bg1: '#1a1200',
-      bg2: '#080600',
-      accent: '#c09050',
-      rgb: '192,144,80',
-      tile: '#140e00',
-      back: '26,18,0'
-    },
-    warpaint: {
-      title: 'Blood Rite Trial',
-      bg1: '#200a00',
-      bg2: '#0a0300',
-      accent: '#dd8822',
-      rgb: '221,136,34',
-      tile: '#180800',
-      back: '32,12,0'
-    }
-  };
-  const th = SPELL_THEMES[spellId] || SPELL_THEMES.shield;
-
-  document.getElementById('pztitle').textContent = th.title;
-  document.getElementById('pzspell').textContent = spell.icon + ' Casting: ' + spell.name;
-  setDpadVisible(false);
-
-  // Full 12-glyph alphabet (sym + glow colour per CLAUDE.md)
-  const ALPHABET = [
-    { sym: 'ϟ', glowCol: '#ccffff' },
-    { sym: 'Δ', glowCol: '#ff9944' },
-    { sym: '∇', glowCol: '#44aaff' },
-    { sym: 'Ψ', glowCol: '#aaff88' },
-    { sym: 'Ω', glowCol: '#ff4444' },
-    { sym: '∞', glowCol: '#44ffcc' },
-    { sym: '☽', glowCol: '#aaddff' },
-    { sym: '✸', glowCol: '#ffff55' },
-    { sym: '⊕', glowCol: '#ffee77' },
-    { sym: '⊗', glowCol: '#ff44aa' },
-    { sym: 'θ', glowCol: '#88ff88' },
-    { sym: 'Φ', glowCol: '#dd88ff' }
-  ];
+  const th = TILE_THEMES[spellId] || TILE_THEMES.shield;
 
   // One pair per glyph: the spell's own 4 first, then other glyphs; odd tiles are glyphs used nowhere else
   const own = BUFF_TILE_GLYPHS[spellId],
@@ -154,11 +135,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   const CX = cw / 2,
     CY = ch * 0.56;
 
-  mc.width = cw;
-  mc.height = ch;
-  const mw = Math.min(cw, (window.innerWidth || 360) - 32);
-  mc.style.width = mw + 'px';
-  mc.style.height = 'auto';
+  mgOpen(spell, th.title, cw, ch);
 
   // Place tiles evenly in a ring, starting at the top
   const tiles = deck.map((gIdx, i) => {
@@ -180,7 +157,6 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   let locked = false;
   let strikes = 0;
   launchBuffTileMatch._tiles = tiles; // for tests
-  const MAX_STRIKES = TM.strikes;
   // Hard: two face-down tiles of different glyphs slide across and trade places (swap = {a, b, t0})
   let swap = null;
   function startSwap() {
@@ -206,10 +182,6 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   }
 
   // Face-up study window, then MG_INPUT_S to match every pair
-  const timerEl = document.getElementById('pztimer');
-  timerEl.textContent = '—';
-  timerEl.classList.remove('urgent');
-  let timeLeft = MG_INPUT_S;
   let previewActive = true;
   tiles.forEach(t => (t.flipped = true));
   setTimeout(() => {
@@ -229,15 +201,7 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
       swap = null;
     }
     previewActive = false;
-    timerEl.textContent = timeLeft;
-    if (mazeTid) clearInterval(mazeTid);
-    mazeTid = setInterval(() => {
-      if (done) return;
-      timeLeft--;
-      timerEl.textContent = timeLeft;
-      if (timeLeft <= 2) timerEl.classList.add('urgent');
-      if (timeLeft <= 0) finish(false, 'timeout');
-    }, 1000);
+    mgCountdown(() => finish(false, 'timeout'));
   }
 
   const sparks = Array.from({ length: 20 }, () => ({
@@ -260,12 +224,8 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
   function onPointer(e) {
     if (done || locked || previewActive) return;
     e.preventDefault();
-    const rect = mc.getBoundingClientRect();
-    const sx = mc.width / rect.width,
-      sy = mc.height / rect.height;
-    const px = (e.clientX - rect.left) * sx,
-      py = (e.clientY - rect.top) * sy;
-    const tile = tileAt(px, py);
+    const p = mgPoint(e),
+      tile = tileAt(p.x, p.y);
     if (!tile || tile.flipped || tile.matched) return;
     tile.flipped = true;
     mgTapSound(tile.gIdx);
@@ -291,212 +251,172 @@ function launchBuffTileMatch(spell, spellId, who, cb) {
           });
           revealed = [];
           locked = false;
-          if (strikes >= MAX_STRIKES) finish(false, 'strikes');
+          if (strikes >= TM.strikes) finish(false, 'strikes');
         }, 550);
       }
     }
   }
   mc.addEventListener('pointerdown', onPointer);
 
-  function cleanup() {
-    mc.removeEventListener('pointerdown', onPointer);
-    setDpadVisible(true);
-    if (mazeTid) {
-      clearInterval(mazeTid);
-      mazeTid = null;
-    }
-    if (mazeRAF) {
-      cancelAnimationFrame(mazeRAF);
-      mazeRAF = null;
-    }
-  }
   function finish(ok, reason) {
     if (done) return;
     done = true;
-    cleanup();
+    mgClose(onPointer);
     const perf = strikes === 0;
     const partialTier = ok ? 0 : mgTilePartial(TM, tiles.filter(t => t.matched).length / 2);
     mgEnd(ok, { cw, ch, reason, bannerY: CY, partialTier }, r => cb(r, perf));
   }
 
-  function draw(ts) {
-    if (done) return;
-    const W = cw,
-      H = ch;
-
-    // Radial background
-    const bg = mx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.72);
-    bg.addColorStop(0, th.bg1);
-    bg.addColorStop(1, th.bg2);
-    mx.fillStyle = bg;
-    mx.fillRect(0, 0, W, H);
-
-    const accentCol = th.accent;
-    const accentRgb = th.rgb;
-
-    // Ritual ring guides + spokes
+  // The ritual circle the tiles sit on, with slow spokes turning at its heart
+  function drawRing(ts) {
+    const line = (r0, a0, r1, a1) => {
+      mx.beginPath();
+      mx.moveTo(CX + Math.cos(a0) * r0, CY + Math.sin(a0) * r0);
+      mx.lineTo(CX + Math.cos(a1) * r1, CY + Math.sin(a1) * r1);
+      mx.stroke();
+    };
     mx.save();
-    mx.strokeStyle = `rgba(${accentRgb},0.18)`;
+    mx.strokeStyle = `rgba(${th.rgb},0.18)`;
     mx.lineWidth = 1.5;
-    mx.beginPath();
-    mx.arc(CX, CY, R + TS * 0.6, 0, Math.PI * 2);
-    mx.stroke();
-    mx.beginPath();
-    mx.arc(CX, CY, R - TS * 0.6, 0, Math.PI * 2);
-    mx.stroke();
+    for (const r of [R + TS * 0.6, R - TS * 0.6]) {
+      mx.beginPath();
+      mx.arc(CX, CY, r, 0, Math.PI * 2);
+      mx.stroke();
+    }
     mx.lineWidth = 0.8;
     for (let i = 0; i < TILE_N; i++) {
       const a = (i / TILE_N) * Math.PI * 2;
-      mx.beginPath();
-      mx.moveTo(CX + Math.cos(a) * (R - TS * 0.52), CY + Math.sin(a) * (R - TS * 0.52));
-      mx.lineTo(CX + Math.cos(a) * (R + TS * 0.52), CY + Math.sin(a) * (R + TS * 0.52));
-      mx.stroke();
+      line(R - TS * 0.52, a, R + TS * 0.52, a);
     }
-    // Slow rotating inner glyph
-    const rotA = ts / 12000;
-    mx.strokeStyle = `rgba(${accentRgb},0.12)`;
+    mx.strokeStyle = `rgba(${th.rgb},0.12)`;
     mx.lineWidth = 1.2;
     for (let k = 0; k < 4; k++) {
-      const a = (k / 4) * Math.PI + rotA;
-      mx.beginPath();
-      mx.moveTo(CX + Math.cos(a) * (R - TS * 0.55), CY + Math.sin(a) * (R - TS * 0.55));
-      mx.lineTo(CX + Math.cos(a + Math.PI) * (R - TS * 0.55), CY + Math.sin(a + Math.PI) * (R - TS * 0.55));
-      mx.stroke();
+      const a = (k / 4) * Math.PI + ts / 12000;
+      line(R - TS * 0.55, a, R - TS * 0.55, a + Math.PI);
     }
     mx.restore();
+  }
 
-    // Ambient sparks
+  function drawSparks(ts) {
     mx.save();
+    mx.fillStyle = th.accent;
+    mx.shadowColor = th.accent;
+    mx.shadowBlur = 4;
     sparks.forEach(s => {
       s.y -= s.speed;
       if (s.y < -4) {
-        s.y = H + 4;
-        s.x = _rng() * W;
+        s.y = ch + 4;
+        s.x = _rng() * cw;
       }
       mx.globalAlpha = 0.07 + 0.18 * Math.abs(Math.sin(ts / 900 + s.phase));
-      mx.fillStyle = accentCol;
-      mx.shadowColor = accentCol;
-      mx.shadowBlur = 4;
       mx.beginPath();
       mx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
       mx.fill();
     });
-    mx.globalAlpha = 1;
-    mx.shadowBlur = 0;
     mx.restore();
+  }
 
-    // Strike indicator dots
-    const dotR = 7,
-      dotSpacing = 22;
-    const dotsLeft = W / 2 - ((MAX_STRIKES - 1) * dotSpacing) / 2;
-    for (let i = 0; i < MAX_STRIKES; i++) {
-      const sdx = dotsLeft + i * dotSpacing,
-        sdy = 18;
+  // A dot for each mistake allowed, red once made; then the pairs found, and what to do
+  function drawProgress() {
+    const gap = 22,
+      left = cw / 2 - ((TM.strikes - 1) * gap) / 2;
+    mx.lineWidth = 1.5;
+    for (let i = 0; i < TM.strikes; i++) {
       mx.beginPath();
-      mx.arc(sdx, sdy, dotR, 0, Math.PI * 2);
+      mx.arc(left + i * gap, 18, 7, 0, Math.PI * 2);
       mx.fillStyle = i < strikes ? '#ff3333' : 'rgba(255,255,255,0.08)';
       mx.fill();
-      mx.strokeStyle = i < strikes ? '#ff8888' : accentCol;
-      mx.lineWidth = 1.5;
+      mx.strokeStyle = i < strikes ? '#ff8888' : th.accent;
       mx.stroke();
     }
-
-    // Pairs counter
-    swapStep(performance.now());
-    const matchedPairs = tiles.filter(t => t.matched).length / 2;
-    mx.fillStyle = accentCol;
+    const matched = tiles.filter(t => t.matched).length / 2,
+      odd = TM.odd ? `  ·  ${TM.odd} odd rune${TM.odd > 1 ? 's' : ''}` : '';
+    mx.fillStyle = th.accent;
     mx.font = 'bold 11px Cinzel,serif';
     mx.textAlign = 'center';
     mx.textBaseline = 'top';
-    mx.fillText(
-      'Pairs: ' +
-        matchedPairs +
-        ' / ' +
-        TM.pairs +
-        (TM.odd ? '  ·  ' + TM.odd + ' odd rune' + (TM.odd > 1 ? 's' : '') : ''),
-      W / 2,
-      34
-    );
+    mx.fillText(`Pairs: ${matched} / ${TM.pairs}${odd}`, cw / 2, 34);
+    if (!previewActive) return;
+    mx.fillStyle = 'rgba(255,255,255,0.55)';
+    mx.font = '10px Cinzel,serif';
+    mx.fillText(swap ? 'Watch them move…' : 'Memorise the runes…', cw / 2, 52);
+  }
 
-    if (previewActive) {
-      mx.fillStyle = 'rgba(255,255,255,0.55)';
-      mx.font = '10px Cinzel,serif';
-      mx.fillText(swap ? 'Watch them move…' : 'Memorise the runes…', W / 2, 52);
+  function drawTileGlyph(t) {
+    mx.font = `${TS * 0.52}px serif`;
+    mx.textAlign = 'center';
+    mx.textBaseline = 'middle';
+    mx.fillText(MG_SYMS[t.gIdx], t.x, t.y);
+  }
+
+  function drawTileFace(t, fill, edge, lineWidth, glow, glowCol) {
+    mx.fillStyle = fill;
+    mx.shadowColor = glowCol;
+    mx.shadowBlur = glow;
+    mx.beginPath();
+    mx.roundRect(t.x - TS / 2, t.y - TS / 2, TS, TS, 7);
+    mx.fill();
+    mx.strokeStyle = edge;
+    mx.lineWidth = lineWidth;
+    mx.stroke();
+    mx.shadowBlur = 0;
+  }
+
+  // A pair already found lingers as a ghost
+  function drawFoundTile(t, ts) {
+    mx.globalAlpha = 0.18 + 0.07 * Math.sin(ts / 700 + t.i * 0.9);
+    mx.fillStyle = MG_ALPHA_GLOW[t.gIdx];
+    mx.shadowColor = MG_ALPHA_GLOW[t.gIdx];
+    mx.shadowBlur = 6;
+    drawTileGlyph(t);
+  }
+
+  function drawOpenTile(t) {
+    const edge = t.mismatch ? '#ff4444' : MG_ALPHA_GLOW[t.gIdx];
+    drawTileFace(t, th.tile, edge, t.mismatch ? 2.5 : 2, 16, edge);
+    mx.fillStyle = t.mismatch ? '#ff9999' : '#ffffff';
+    drawTileGlyph(t);
+  }
+
+  function drawClosedTile(t, ts) {
+    const pulse = 0.35 + 0.12 * Math.sin(ts / 700 + t.i * 0.6),
+      r0 = TS * 0.1,
+      r1 = TS * 0.22;
+    drawTileFace(t, `rgba(${th.back},${pulse + 0.22})`, `rgba(${th.rgb},0.6)`, 1.5, 5, `rgba(${th.rgb},0.3)`);
+    mx.strokeStyle = `rgba(${th.rgb},0.22)`; // the wheel on its back
+    mx.lineWidth = 0.8;
+    for (const r of [r1, r0]) {
+      mx.beginPath();
+      mx.arc(t.x, t.y, r, 0, Math.PI * 2);
+      mx.stroke();
     }
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + ts / 5000;
+      mx.beginPath();
+      mx.moveTo(t.x + Math.cos(a) * r0, t.y + Math.sin(a) * r0);
+      mx.lineTo(t.x + Math.cos(a) * r1, t.y + Math.sin(a) * r1);
+      mx.stroke();
+    }
+  }
 
-    // Tiles
-    const hs = TS / 2;
+  function draw(ts) {
+    if (done) return;
+    const bg = mx.createRadialGradient(cw / 2, ch / 2, 0, cw / 2, ch / 2, cw * 0.72);
+    bg.addColorStop(0, th.bg1);
+    bg.addColorStop(1, th.bg2);
+    mx.fillStyle = bg;
+    mx.fillRect(0, 0, cw, ch);
+    drawRing(ts);
+    drawSparks(ts);
+    swapStep(performance.now());
+    drawProgress();
     tiles.forEach(t => {
-      const tx = t.x,
-        ty = t.y;
-      if (t.matched) {
-        // Ghost form — matched glyph lingers faintly
-        const gl = ALPHABET[t.gIdx];
-        mx.save();
-        mx.globalAlpha = 0.18 + 0.07 * Math.sin(ts / 700 + t.i * 0.9);
-        mx.fillStyle = gl.glowCol;
-        mx.shadowColor = gl.glowCol;
-        mx.shadowBlur = 6;
-        mx.font = `${TS * 0.52}px serif`;
-        mx.textAlign = 'center';
-        mx.textBaseline = 'middle';
-        mx.fillText(gl.sym, tx, ty);
-        mx.restore();
-      } else if (t.flipped) {
-        // Front face — show the glyph
-        const gl = ALPHABET[t.gIdx];
-        const bc = t.mismatch ? '#ff4444' : gl.glowCol;
-        mx.fillStyle = th.tile;
-        mx.shadowColor = bc;
-        mx.shadowBlur = 16;
-        mx.beginPath();
-        mx.roundRect(tx - hs, ty - hs, TS, TS, 7);
-        mx.fill();
-        mx.strokeStyle = bc;
-        mx.lineWidth = t.mismatch ? 2.5 : 2;
-        mx.beginPath();
-        mx.roundRect(tx - hs, ty - hs, TS, TS, 7);
-        mx.stroke();
-        mx.shadowBlur = 0;
-        mx.fillStyle = t.mismatch ? '#ff9999' : '#ffffff';
-        mx.font = `${TS * 0.52}px serif`;
-        mx.textAlign = 'center';
-        mx.textBaseline = 'middle';
-        mx.fillText(gl.sym, tx, ty);
-      } else {
-        // Back face — decorated with a small concentric pattern
-        const pulse = 0.35 + 0.12 * Math.sin(ts / 700 + t.i * 0.6);
-        mx.fillStyle = `rgba(${th.back},${pulse + 0.22})`;
-        mx.shadowColor = `rgba(${accentRgb},0.3)`;
-        mx.shadowBlur = 5;
-        mx.beginPath();
-        mx.roundRect(tx - hs, ty - hs, TS, TS, 7);
-        mx.fill();
-        mx.strokeStyle = `rgba(${accentRgb},0.6)`;
-        mx.lineWidth = 1.5;
-        mx.beginPath();
-        mx.roundRect(tx - hs, ty - hs, TS, TS, 7);
-        mx.stroke();
-        mx.shadowBlur = 0;
-        // Inner circle + spokes pattern on back
-        mx.strokeStyle = `rgba(${accentRgb},0.22)`;
-        mx.lineWidth = 0.8;
-        mx.beginPath();
-        mx.arc(tx, ty, TS * 0.22, 0, Math.PI * 2);
-        mx.stroke();
-        mx.beginPath();
-        mx.arc(tx, ty, TS * 0.1, 0, Math.PI * 2);
-        mx.stroke();
-        for (let k = 0; k < 4; k++) {
-          const a = (k / 4) * Math.PI * 2 + ts / 5000;
-          mx.beginPath();
-          mx.moveTo(tx + Math.cos(a) * TS * 0.1, ty + Math.sin(a) * TS * 0.1);
-          mx.lineTo(tx + Math.cos(a) * TS * 0.22, ty + Math.sin(a) * TS * 0.22);
-          mx.stroke();
-        }
-      }
+      mx.save();
+      if (t.matched) drawFoundTile(t, ts);
+      else if (t.flipped) drawOpenTile(t);
+      else drawClosedTile(t, ts);
+      mx.restore();
     });
-
     mazeRAF = requestAnimationFrame(draw);
   }
 
