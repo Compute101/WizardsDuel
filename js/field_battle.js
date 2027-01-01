@@ -79,7 +79,9 @@
   // Zone of control (the user's call): stepping next to a foe ends your move there. You may step away
   // from a foe you start beside, but not past one.
   const nextToFoe = (u, x, y) =>
-    B.units.some(f => !f.out && f.team !== u.team && cheb(x, y, f.tx, f.ty) <= 1);
+    // nobody hidden (a maverick's Hide) stands in anyone's way, or is stood in the way of
+    !isHid(u.who) &&
+    B.units.some(f => !f.out && f.team !== u.team && !isHid(f.who) && cheb(x, y, f.tx, f.ty) <= 1);
   // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
   const rooted = u => !u.out && (gs[u.who].effects || []).some(e => e.root);
   // what holds them, in words: Entangled, Snared, Pinned (a Pinning Shot)
@@ -802,7 +804,9 @@
       return friends().concat(
         B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y))
       );
-    return B.units.filter(u => !u.out && u.team !== h.team && canHit(h, a, u, P.dest.x, P.dest.y));
+    return B.units.filter(
+      u => !u.out && u.team !== h.team && !unseen(h, u) && canHit(h, a, u, P.dest.x, P.dest.y)
+    );
   }
   // back from the wheel and the minigame: the duel would show its battle screen now (puzzleFinish); the
   // map is the battle, so put back whatever screen was under Explore and stop the duel's draw loop
@@ -859,6 +863,8 @@
     !rooted(u) &&
     !catLocked(u.who, 'damage') &&
     u.dugRound !== B.round - 1;
+  // hidden from them by a maverick's Hide (a mage may see all the same)
+  const unseen = (u, f) => isHid(f.who) && !seesThrough(u.who, f.who);
   const placeOf = f => f.planTile || { x: f.tx, y: f.ty }; // where they'll be, if they've planned
   const bladeFoes = u =>
     B.units.filter(f => !f.out && f.team !== u.team && f.cfg.fighter && !isRangedFighter(f.cfg));
@@ -1036,6 +1042,74 @@
     }
     return null;
   }
+  // A maverick thinks a round ahead: hide on the way to somebody worth it, then strike from there. `prey` is who
+  // they're making for, which planAI walks toward.
+  const MAV_AI = { hide: 0.95, blind: 0.5, grip: 0.4, worth: 0.25, soft: 2, friend: 0.5 };
+  function mavPlan(u, a, taken) {
+    const w = u.who,
+      tiles = reach(u, taken),
+      hid = isHid(w),
+      foes = B.units.filter(f => !f.out && f.team !== u.team && !unseen(u, f));
+    if (!foes.length) return { type: 'el', cat: 'protect', act: 'guard', target: a.target, ok: true };
+    const att = { type: 'el', cat: 'damage', act: 'attack', ok: true },
+      now = f => [...tiles.values()].some(t => canHit(u, att, f, t.x, t.y)),
+      hit = f => nowhereWorth(w, f.who);
+    if (!catLocked(w, 'damage')) {
+      const open = foes.filter(f => now(f) && openingOn(w, f.who));
+      if (open.length) {
+        const t = teamTarget(u, att, tiles);
+        // whoever Guards when they can't see them gets Grappled instead
+        const on = open.includes(t) ? t : open[0],
+          was = gs[on.who].lastPick;
+        if (
+          was &&
+          was.act === 'guard' &&
+          !isRangedFighter(u.cfg) &&
+          !catLocked(w, 'dispel') &&
+          Math.random() < MAV_AI.grip
+        )
+          return Object.assign(att, { cat: 'dispel', act: 'grapple', target: on.who });
+        return Object.assign(att, { target: (open.includes(t) ? t : open[0]).who });
+      }
+    }
+    // somebody to make for: the one a blow from nowhere would do most to, caster and archer first, and not far
+    const walk = walkField(u.tx, u.ty),
+      steps = f =>
+        Math.min(
+          ...[-1, 0, 1].flatMap(dx => [-1, 0, 1].map(dy => walk.get(key(f.tx + dx, f.ty + dy)) ?? 99))
+        );
+    const far = f => (isRangedFighter(u.cfg) ? Math.max(0, dist(u.tx, u.ty, f.tx, f.ty) - BOW_R) : steps(f));
+    const score = f =>
+      Math.min(gs[f.who].hp, hit(f)) / 3 +
+      (hit(f) >= gs[f.who].hp ? 3 : 0) +
+      (f.cfg.fighter && !isRangedFighter(f.cfg) ? 0 : MAV_AI.soft) -
+      far(f) * 0.8 +
+      (gs[w].prey === f.who ? 1 : 0);
+    const prey = foes.slice().sort((p, q) => score(q) - score(p))[0];
+    const wait = { type: 'el', cat: 'protect', act: 'guard', target: prey.who, prey: prey.who, ok: true };
+    gs[w].prey = prey.who;
+    if (hid) return wait;
+    if (canHide(w)) {
+      // a friend in trouble, from the third step
+      const mate =
+        mavStep(w, 'shadow') >= GIFTS.shadow.friend &&
+        B.units.find(
+          f =>
+            f !== u &&
+            !f.out &&
+            f.team === u.team &&
+            !isHid(f.who) &&
+            gs[f.who].hp < gs[f.who].maxHp * 0.35 &&
+            dist(u.tx, u.ty, f.tx, f.ty) <= SPELL_R - 2 &&
+            bladeFoes(u).some(b => cheb(b.tx, b.ty, f.tx, f.ty) <= moveOf(b) + 1)
+        );
+      if (mate && Math.random() < MAV_AI.friend) return Object.assign(hidePick(w), { ally: mate.who });
+      // hidden now, there next round
+      if (far(prey) <= moveOf(u) * 2 && Math.random() < MAV_AI.hide)
+        return Object.assign(hidePick(w), { prey: prey.who });
+    }
+    return a;
+  }
   // a trained fighter's Attack may become one of their techniques (TECHS in js/game.js), whichever side they're on
   function techPick(u, a, taken) {
     if (B.easy || a.over || a.burrow || a.controlled || a.minion != null) return;
@@ -1196,6 +1270,7 @@
           if (u.cfg.perk && !a.controlled && !a.potion) a = perkPick(u, taken) || a;
           if (!a.line && !a.over && !a.burrow) a = standPick(u, a) || a;
           techPick(u, a, taken);
+          if (isMaverick(u.who) && !B.easy && !a.controlled && !a.potion) a = mavPlan(u, a, taken);
           const m = a.cover && unitOf(a.ally);
           if (m && !m.planTile) {
             waits.set(u, a);
@@ -1215,8 +1290,12 @@
   function planAI(u, a, taken) {
     // under Thessaly's Control its own side are the ones it goes for this round
     const r = reach(u, taken),
-      foes = B.units.filter(f => !f.out && f !== u && (a.controlled ? f.team === u.team : f.team !== u.team)),
       ord = orderFor(u);
+    let foes = B.units.filter(
+      f => !f.out && f !== u && (a.controlled ? f.team === u.team : f.team !== u.team)
+    );
+    const seen = foes.filter(f => !unseen(u, f));
+    if (seen.length) foes = seen;
     let tiles = [...r.values()];
     const nearFoe = t => Math.min(99, ...foes.map(f => dist(t.x, t.y, f.tx, f.ty)));
     if (ord === 'hold' || standsStill(a))
@@ -1317,9 +1396,9 @@
       }
     } else {
       // a ward, a Guard, Meditate: casters step back from blades; fighters step up
-      const near = foes
-        .slice()
-        .sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
+      const near =
+        unitOf(a.prey) ||
+        foes.slice().sort((p, q) => dist(u.tx, u.ty, p.tx, p.ty) - dist(u.tx, u.ty, q.tx, q.ty))[0];
       if (keepsAway) pick = best(tiles, t => threat(t) * 3 + t.d * 0.3);
       else if (near) {
         const steps = walkField(near.tx, near.ty),
@@ -1428,6 +1507,15 @@
       const sup = supportPick(u, a);
       if (sup) a = sup;
     }
+    // everyone they could see has gone into hiding: no use swinging at the air
+    if (
+      !isMaverick(u.who) &&
+      mustAim(u.who, a) &&
+      B.units.every(f => f.out || f.team === u.team || unseen(u, f)) &&
+      Math.random() < MAV_AI.blind
+    )
+      if (u.cfg.fighter) a = { type: 'el', cat: 'protect', act: 'guard', target: a.target, ok: true };
+      else if (canMeditate(u.who)) a = { type: 'el', cat: 'meditate', target: a.target, ok: true };
     if (mustAim(u.who, a)) {
       const t = teamTarget(u, a, r);
       if (t && t.who !== a.target) {
@@ -1555,9 +1643,10 @@
     // Thessaly's Siren's Veil: look past her while anyone else in reach will do, unless mage sight sees through
     const plain = cands.filter(f => !hiddenFrom(w, f.who));
     if (plain.length) cands = plain;
+    const opens = f => mavStep(w, 'ambush') && openingOn(w, f.who);
     const mine = (B.teamAim && B.teamAim[u.team]) || {};
     const casters = B.units.filter(f => !f.out && f.team === u.team && !f.cfg.fighter);
-    const est = a.act
+    const est0 = a.act
       ? physOf(w).atk
       : a.cat === 'damage'
         ? ELEM_CATS.damage.power[(a.tier || 2) - 1] || 15
@@ -1571,6 +1660,14 @@
       const on = mine[f.who] || 0,
         before = ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length;
       let sc = 0;
+      // a maverick's blow: what it's worth through their armour, with the opening or without
+      const est =
+        mavStep(w, 'ambush') && a.act
+          ? opens(f)
+            ? nowhereWorth(w, f.who)
+            : est0 - armourAgainst(f.who, w)
+          : est0;
+      if (est !== est0 || opens(f)) sc += est * MAV_AI.worth;
       if (theirs) sc += Math.random() * TEAM_AI.whim - on * TEAM_AI.spread - before * TEAM_AI.spreadLast;
       else sc += (1 - fs.hp / fs.maxHp) * 2 + on * TEAM_AI.focus + before * TEAM_AI.lastFocus;
       if (est && fs.hp + (a.act ? 0 : ward) <= est) sc += TEAM_AI.finish;
@@ -1699,6 +1796,10 @@
           if (f.team === u.team || f === u) continue;
           const q = pos.get(f);
           if (cheb(p.x, p.y, q.x, q.y) > 1) continue;
+          // (someone hidden stops nobody but the one they've come for)
+          const comesFor = (m, o) =>
+            mustAim(m.who, gs.pending[m.who] || {}) && gs.pending[m.who].target === o.who;
+          if ((isHid(u.who) && !comesFor(u, f)) || (isHid(f.who) && !comesFor(f, u))) continue;
           u.engaged = u.engaged || f;
           f.engaged = f.engaged || u;
           for (const m of [u, f]) if (path.has(m)) path.set(m, path.get(m).slice(0, step + 1));
@@ -2793,7 +2894,7 @@
     return (
       (tmp > 0 ? hp - tmp + '+' + tmp : hp) +
       (ward > 0 ? ' 🛡' + ward : '') +
-      (u.cfg.fighter ? '' : ' ✦' + st.mana)
+      (u.cfg.fighter && !isMaverick(u.who) ? '' : ' ✦' + st.mana)
     );
   }
   function layoutBars(c, s) {
@@ -2933,7 +3034,7 @@
     say(
       `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
         (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
-        (u.cfg.fighter ? '' : ` · ✦ ${st.mana} mana`) +
+        (u.cfg.fighter && !isMaverick(u.who) ? '' : ` · ✦ ${st.mana} mana`) +
         (bodies ? ` · ${bodies} minion${bodies > 1 ? 's' : ''}` : '') +
         (eff ? ` · ${eff}` : '') +
         (kept
@@ -3042,6 +3143,12 @@
         ['dispel', 'grapple']
       ])
         s += btn('act:' + c, ico(d) + ACTIONS[c].name, { cls: 'fb-cat fb-' + c, dis: catLocked(w, c) });
+      if (mavStep(w, 'shadow'))
+        s += btn('act:hide', ico('gift_shadow') + 'Hide ✦' + GIFTS.shadow.cost, {
+          cls: 'fb-cat',
+          dis: isHid(w) || !canHide(w),
+          title: GIFTS.shadow.steps.slice(0, mavStep(w, 'shadow')).join('; ')
+        });
       const pk = h.cfg.perk,
         lv = fighterLevel(w),
         tip = PERKS[pk] && PERKS[pk].grows.slice(0, lv + 1).join(' ');
@@ -3118,6 +3225,18 @@
     return s;
   }
   const TECH_CAT = { protect: 'protect', taunt: 'protect', takedown: 'dispel' };
+  // … and on a maverick's craft and gift, if there's one here
+  function mavHelp() {
+    const t = B.units.find(u => isMaverick(u.who));
+    if (!t) return '';
+    const line = x => `\n   ${x.icon} ${x.name}: ${x.steps[0]}.`;
+    return (
+      '• A maverick is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance or held, has an opening. Guard when you can’t see one: it stops the blow.' +
+      line(CRAFTS.ambush) +
+      line(GIFTS.shadow) +
+      '\n\n'
+    );
+  }
   // the help's words on techniques: the ones somebody here knows
   function techHelp() {
     const known = [...new Set(B.units.flatMap(learntBy))].map(basicInfo);
@@ -3146,7 +3265,7 @@
   }
   function setLead(u, on) {
     u.lead = on;
-    if (api.setLead) api.setLead(u.ck, on);
+    if (api.setLead && !/^with:/.test(u.tag || '')) api.setLead(u.ck, on); // (an Arena fighter isn't anyone to remember)
   }
   // 📣 the captain's orders, under the move and the pick
   function orderRow() {
@@ -3207,6 +3326,7 @@
           '• 📣 With a side to lead, give them an order each round: ⚔ Advance (close in and take the shot), 🛡 Hold (nobody moves), ↩ Fall back (step away and keep their distance) or 🎯 Focus (everyone who can reach them goes for the foe you aim at).\n\n' +
           '• Your companions: Trust lets the AI play them (with your orders); Lead gives you their move and pick after yours, off their own wheel. They cast without the glyphs: their level and the ring decide whether it lands, a ring lower, or fizzles. A fighter you lead just does it.\n\n' +
           techHelp() +
+          mavHelp() +
           '• Tap anyone to see their HP, ward and what is on them, and blue threads to every spell they keep up. ⏩ hurries the playback.'
       );
       return;
@@ -3250,6 +3370,7 @@
     } else if (id.startsWith('act:')) {
       const c = id.slice(4);
       if (c === 'line') commitHero(linePick());
+      else if (c === 'hide') heroPick(hidePick(h.who));
       else if (c === 'over' || c === 'burrow') {
         // from where he stands; an Overwatch with nobody to aim at just waits for them to come
         P.dest = { x: h.tx, y: h.ty };
@@ -3307,10 +3428,13 @@
         out: u.out,
         rooted: rooted(u),
         level: fighterLevel(u.who),
-        techs: techsOf(u.who)
+        techs: techsOf(u.who),
+        mana: gs[u.who].mana,
+        hid: isHid(u.who)
       }))
     };
   FB._brace = BRACE;
+  FB._mavAI = MAV_AI;
   FB._techAI = TECH_AI; // how often the AI uses each technique (tools/qa/tech_trials.js)
   FB._speed = s => B && (B.speed = s);
   FB._skip = skipRound;

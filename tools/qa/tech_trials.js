@@ -4,6 +4,7 @@
 //     <technique>  only that one on one side, none on the other
 //                  (a physical one too, BASICS: tough, grit …)
 //     both         the two that go with each fighter's weapon, none of the physical ones
+//     level        everyone on both sides has all they'd know at that level (for weighing a fighter, not a technique)
 //     all          everything each fighter would know at that level, physical ones rolled afresh, against none
 //   team: fighters or wizards, a comma between them (halberdier*2,archer,cinder), or two teams with a `/`: the
 //         first has the techniques, the second hasn't (its own win rate without them is printed too)
@@ -104,6 +105,11 @@ const n = +nArg || 100,
         if (t === 'ai') FieldBattle._techAI[k] = +v;
         else if (t === 'br')
           FieldBattle._brace[k] = +v; // braceWorth's
+        else if (t === 'mav') FieldBattle._mavAI[k] = +v;
+        else if (t === 'mana') MAVERICK[k] = +v;
+        else if (t === 'f') FIGHTER_DEFS.quietblade[k] = +v;
+        else if (t === 'atk') FIGHTER_DEFS.quietblade.phys.atk = +k;
+        else if (CRAFTS[t] || GIFTS[t]) (CRAFTS[t] || GIFTS[t])[k] = +v;
         else TECHS[t][k] = +v;
       }
       const shared = (set.find(s => s.startsWith('with=')) || 'with=').slice(5).split(',');
@@ -125,6 +131,7 @@ const n = +nArg || 100,
           knows = swap ? 'B' : 'A';
         // the physical techniques: rolled (all), the one on trial, or none
         const basics = (k, t) => {
+          if (tech === 'level') return {};
           if (!withTech || t !== knows) return { basics: [] };
           if (tech === 'all') return {};
           const b = BASICS[tech],
@@ -150,7 +157,7 @@ const n = +nArg || 100,
               o.onEnd({ ...x, heroHp: 1, won: true });
             }
           });
-          for (const w of PLAYERS) {
+          for (const w of tech === 'level' ? [] : PLAYERS) {
             const c = seatCfg(w),
               all = c.techs || {};
             const both = c.fighter ? shared.filter(t => all[t] != null) : [];
@@ -214,6 +221,7 @@ const n = +nArg || 100,
           }
           t[x.win > 0 ? 'won' : x.win ? 'lost' : 'drawn']++;
           t.rounds += x.rounds;
+          if (!i && withTech) res.log = x.log;
           if (withTech)
             for (const p of x.log.flat()) {
               res.picks++;
@@ -226,7 +234,7 @@ const n = +nArg || 100,
         return t;
       };
       const w = await tally(true, n);
-      return { w, plain: Bt ? await tally(false, n) : null, used };
+      return { w, plain: Bt ? await tally(false, n) : null, used, log: res.log };
     },
     [tech, A, Bt || null, n, level, set]
   );
@@ -235,6 +243,12 @@ const n = +nArg || 100,
       p = (t.won + t.drawn / 2) / (N || 1);
     return `${(100 * p).toFixed(0)}% ±${(100 * Math.sqrt((p * (1 - p)) / (N || 1))).toFixed(0)}`;
   };
+  // LOG=1: every pick of the first fight
+  if (process.env.LOG)
+    for (const r of out.log)
+      console.log(
+        r.map(p => `${p.r} ${p.key} ✦${p.mana} ${p.pick}${p.at ? ' → ' + p.at : ''}`).join('   |   ')
+      );
   const f = out.w.won + out.w.lost + out.w.drawn;
   console.log(
     `${techArg} ${team} L${level}${set.length ? ' ' + set.join(' ') : ''}: ${pc(out.w)}` +

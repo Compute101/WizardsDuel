@@ -1845,5 +1845,44 @@
     ],
     "desc": "Slow, and as big as a hayrick. Root and Thorn: its blows can hold you where you stand. Fire takes to it, and it fears an orc's axe and no other blade.",
     "arena": "forest"
+  },
+  "quietblade": {
+    "name": "QUIETBLADE",
+    "title": "A maverick: knives, and a little shadow",
+    "fighter": true,
+    "pool": false,
+    "mav": [
+      "ambush",
+      "shadow",
+      "shadow",
+      "ambush",
+      "ambush",
+      "shadow"
+    ],
+    "explore": true,
+    "arena": "ruins",
+    "sprite": "sprites/folk/townie.png",
+    "face": "portraits/small/townie.jpg",
+    "col": "#7a68b0",
+    "hp": 26,
+    "phys": {
+      "atk": 4,
+      "edge": "blade"
+    },
+    "weapon": {
+      "name": "Pair of knives",
+      "icon": "axe"
+    },
+    "armour": {
+      "kind": "leather",
+      "quality": "fine"
+    },
+    "spells": [],
+    "taunts": [
+      "Don't get up.",
+      "You didn't see me. That's the idea.",
+      "Mind your back. Somebody should."
+    ],
+    "desc": "Quick, light and hard to find. Hides for a round, then strikes from nowhere, twice as hard. Guard when you can't see them."
   }
 }

@@ -184,6 +184,10 @@ const WheelArt = (() => {
       '<path d="M4 17A9 9 0 1 1 20 15"/><path d="M20 15l1.800-4M20 15l-4-1.500"/><path d="M12 13v8M8.500 9.500h7v4h-7z" fill="currentColor" fill-opacity=".25"/>',
     tech_first:
       '<path d="M13.500 2.500 5 13.500h6l-1 8 8.500-11h-6z" fill="currentColor" fill-opacity=".25"/><path d="M20 4v5M18.500 5 20 4"/>',
+    gift_shadow:
+      '<path d="M12 3c-5 0-7 4-7 8.500C5 16 3.500 18 2.500 20.500h19C20.500 18 19 16 19 11.500 19 7 17 3 12 3z" fill="currentColor" fill-opacity=".25"/><path d="M8.500 13c0-3 1.500-5 3.500-5s3.500 2 3.500 5-1.500 4-3.500 4-3.500-1-3.500-4z"/>',
+    craft_ambush:
+      '<path d="M20.500 3.500 10 14l-2-2z" fill="currentColor" fill-opacity=".25"/><path d="M6 10l6 6M8 15l-3.500 3.500M3 13v-3M3 7V5M8 7V4"/>',
     perk_line:
       '<path d="M3 6.500 7 5l4 1.500V12c0 3-1.700 4.700-4 6-2.300-1.300-4-3-4-6z" fill="currentColor" fill-opacity=".25"/><path d="M13 6.500 17 5l4 1.500V12c0 3-1.700 4.700-4 6-2.300-1.300-4-3-4-6z" fill="currentColor" fill-opacity=".25"/><path d="M2 21h20"/>',
     perk_bodyguard:

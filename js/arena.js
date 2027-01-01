@@ -138,7 +138,10 @@ const Arena = (() => {
             intro: 'The gong sounds. Move, then pick: the picks play out together.',
             wizKey: sides.A[0].key,
             foes: sides.B.map(toFoe),
-            allies: sides.A.slice(1).map(toFoe),
+            // fighters on your side can be led (a maverick is, to start with: they're no use without a plan)
+            allies: sides.A.slice(1).map(e =>
+              isWiz(e.key) ? toFoe(e) : { ...toFoe(e), comp: true, lead: !watch && !!FIGHTER_DEFS[e.key].mav }
+            ),
             spar: true,
             auto: !!watch,
             guest: !ctx,

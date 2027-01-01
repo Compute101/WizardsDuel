@@ -128,7 +128,7 @@ function newSeat(cfg, key) {
     cfg,
     hp: cfg.hp,
     maxHp: cfg.hp,
-    mana: ELEM_START_MANA,
+    mana: cfg.tracks ? MAVERICK.mana : ELEM_START_MANA,
     shield: 0,
     shieldHp: 0,
     shieldType: null,
@@ -3741,6 +3741,7 @@ const WIZ_VISUAL_BY_ID = {
   silence: 'silence',
   corruption: 'corruption',
   vanish: 'invisible',
+  hide: 'invisible',
   blink: 'blink',
   infernalmantle: 'infernalGate',
   plague: 'plague',
@@ -6941,6 +6942,7 @@ function needsTarget(who, action) {
 function canShareProtection(who, action) {
   if (action.cat !== 'protect' || action.self) return false;
   if (action.act) return false; // a Guard is your own
+  if (action.hide) return mavStep(who, 'shadow') >= GIFTS.shadow.friend;
   if (action.skin) return skinOf(who).share !== 'self'; // Stonehide is his own; Steelhide and Oakhide aren't
   const sp = action.sig && sigById(who, action.sig);
   if (!sp) return true;
@@ -7152,7 +7154,16 @@ function resolveSimRound() {
   });
   // No striking from hiding: a Vanished wizard who picks Damage is revealed for the whole round
   seatsIn.forEach(w => {
-    if (acts[w].cat === 'damage') revealVanished(w);
+    // (a maverick's Hide: an Attack or a Grapple shows them, and what it was worth is settled here, before anyone moves
+    // on: an opening they have as the round starts can let the blow land first)
+    if (isHid(w)) {
+      if (acts[w].act === 'attack' || acts[w].act === 'grapple') {
+        gs[w].fromHide = gs.round;
+        gs[w].effects = gs[w].effects.filter(e => e.id !== 'hide');
+      }
+    } else if (acts[w].cat === 'damage') revealVanished(w);
+    if (acts[w].act === 'attack' && mavStep(w, 'ambush') >= 2 && openingOn(w, acts[w].target))
+      acts[w].swift = true;
   });
   // Who aims at whom this round (a Greater strike at every foe isn't focusing on anyone); the AI reads it next round
   gs.focus = {};
@@ -7241,7 +7252,9 @@ function tickRound(who) {
   const g = gs[who].gate;
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   secondWind(who);
-  gs[who].mana = Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
+  gs[who].mana = isMaverick(who)
+    ? Math.min(MAVERICK.cap, gs[who].mana + Math.max(0, MAVERICK.income - incomeDrainOf(who)))
+    : Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
   briarRegrow(who);
   skinUpkeep(who);
   spellUpkeep(who);
@@ -7800,7 +7813,8 @@ function armourBrokeFor(who) {
 function armourAgainst(tgt, by) {
   const a = armourOn(gs[tgt]);
   if (by && gs[by] && gs[by].keen) return 0; // Steady Aim found the gap
-  return a ? Math.max(0, a.soak - ((by && physOf(by).pierce) || 0)) : 0;
+  const gap = by && gs[by] && gs[by].gapRound === gs.round ? CRAFTS.ambush.gap : 0; // From Nowhere, this blow
+  return a ? Math.max(0, a.soak - ((by && physOf(by).pierce) || 0) - gap) : 0;
 }
 // a blow of `dmg` meets the armour: what gets through, and perhaps it breaks
 function armourTakes(tgt, dmg) {
@@ -8078,7 +8092,8 @@ function addStartingGear(who) {
 // A landed blow from a silence staff: Mordant's Silence on whoever it struck
 function silenceStaffHit(who, hit) {
   const g = gearOf(who);
-  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || isFighter(hit)) return;
+  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || (isFighter(hit) && !isMaverick(hit)))
+    return;
   addEffect(
     hit,
     {
@@ -8390,6 +8405,7 @@ function fighterCfg(key, level) {
   if (d.traitAt > (level || 0)) delete cfg.trait; // a companion's, learnt later (Ponn's Grapple)
   cfg.name = (L.name ? L.name.toUpperCase() + ' ' : '') + d.name;
   cfg.level = level || 0; // Thessaly's Control reads it (controlResist)
+  if (d.mav) cfg.tracks = mavTracks(d.mav, cfg.level);
   return cfg;
 }
 // Seats for one wave: the wizard (p1) on team A, the wave on team B
@@ -8862,6 +8878,9 @@ function fighterAIChoose(who) {
     return Object.assign(act('protect'), { potion: true });
   if (isCalmFoe(who)) return badgerPick(who, tgt, act);
   if (traitOf(who) === 'spine') return spinePick(who, tgt, act);
+  if (isMaverick(who)) return maverickPick(who, tgt, act);
+  // nobody left in sight: half the time, a Guard (on the map js/field_battle.js sees to this, MAV_AI.blind)
+  if (!fieldHooks && isHid(tgt) && !seesThrough(who, tgt) && _rng() < 0.5) return act('protect');
   const pat = seatCfg(who).pattern;
   if (pat) return act(patternPick(who, pat, last));
   const smart = aiDifficulty === 'normal',
@@ -9534,6 +9553,111 @@ function shieldBash(who, tgt) {
   addFloat(seatX(tgt), bH * 0.36, '🛡 Slammed!', '#ffd75a', 13);
   elemIncoming(tgt, TECHS.bash.slam, 'earth', '🛡', '#e8e8f0', true, null, true, 0, 'physical');
 }
+// ── Mavericks: part fighter, part mage (docs/mavericks-design.md) ──
+// A fighter with `mav` in fighters.json: the tracks it takes a step in, in order, and how many of those steps it has at
+// each level (MAV_STEPS). A track is a craft (a trick of the body, free) or a gift (a small magic, costs mana, can be
+// dispelled, silenced or seen through). Gifts make openings and crafts use them: `openingOn` is that rule, so any
+// gift works with any craft. Only the first pair is built: Ambush and Shadow.
+const MAVERICK = { mana: 4, cap: 8, income: 2 };
+const MAV_STEPS = [2, 3, 4, 6];
+const CRAFTS = {
+  ambush: {
+    icon: '🗡',
+    name: 'From Nowhere',
+    mult: 2,
+    gap: 3, // … and this much of their armour doesn't count
+    bow: 1.5,
+    steps: [
+      'an Attack into an opening hits twice as hard (half as hard again with a bow) and finds the gaps in their armour; not the same foe two rounds running',
+      'that blow lands before anyone else’s',
+      'a foe it knocks out puts them back in hiding, for nothing'
+    ]
+  }
+};
+const GIFTS = {
+  shadow: {
+    icon: '🌑',
+    name: 'Hide',
+    cost: 4, // with 2 mana a round, a round in the open between one Hide and the next
+    rounds: [2, 3, 3], // this round and the next; a round longer from the second step
+    friend: 3, // the step from which a friend can be hidden instead
+    steps: [
+      'nobody can hit them or stand in their way, this round and the next; their first blow shows them, and it’s an opening',
+      'they can wait a round longer',
+      'they can hide a friend instead'
+    ]
+  }
+};
+function mavTracks(path, level) {
+  const t = {};
+  path.slice(0, MAV_STEPS[level || 0]).forEach(id => (t[id] = (t[id] || 0) + 1));
+  return t;
+}
+const isMaverick = w => !!(gs && gs[w] && seatCfg(w).tracks);
+const mavStep = (w, id) => (isMaverick(w) && seatCfg(w).tracks[id]) || 0;
+const hideOf = w => effectsOf(gs[w], 'absorbNext').find(e => e.id === 'hide');
+// what a blow into an opening would do to this foe, their armour counted
+const nowhereWorth = (who, tgt) =>
+  physOf(who).atk * CRAFTS.ambush[traitOf(who) === 'ranged' ? 'bow' : 'mult'] -
+  Math.max(0, armourAgainst(tgt, who) - CRAFTS.ambush.gap);
+const isHid = w => !!(gs && gs[w] && hideOf(w));
+function hideOne(w, by) {
+  addEffect(
+    w,
+    {
+      id: 'hide',
+      type: 'absorbNext',
+      kind: 'buff',
+      keep: true,
+      timed: true,
+      upkeep: true,
+      rounds: GIFTS.shadow.rounds[Math.max(1, mavStep(by, 'shadow')) - 1],
+      name: 'Hidden',
+      icon: GIFTS.shadow.icon
+    },
+    by
+  );
+  if (!simMode) vfxPhaseIn(seatX(w), wizMidY(w), ['#5a4a88', '#8a78c0', '#20183a'], 18);
+}
+const canHide = w => mavStep(w, 'shadow') > 0 && !catLocked(w, 'protect') && gs[w].mana >= GIFTS.shadow.cost;
+const hidePick = w => ({ type: 'el', cat: 'protect', hide: true, target: foesOf(w)[0], ok: true });
+// they've struck out of hiding this round, at somebody who never saw them
+const strikesUnseen = (who, tgt) => gs[who].fromHide === gs.round && !seesThrough(tgt, who);
+// has this foe an opening for them? They can't see it coming, or they're off balance or held where they stand
+function openingOn(who, tgt) {
+  const ts = gs[tgt];
+  if (!ts || ts.out || gs.round - ((gs[who].openedAt || {})[tgt] || -9) < 2) return false;
+  return (
+    (isHid(who) && !seesThrough(tgt, who)) ||
+    strikesUnseen(who, tgt) ||
+    effectsOf(ts, 'offbalance').length > 0 ||
+    ts.effects.some(e => e.root)
+  );
+}
+// what their blow is multiplied by; taking an opening uses it up
+function fromNowhere(who, tgt, ranged) {
+  if (!mavStep(who, 'ambush') || !openingOn(who, tgt)) return 1;
+  (gs[who].openedAt || (gs[who].openedAt = {}))[tgt] = gs.round;
+  gs[who].gapRound = gs.round;
+  if (!simMode) addFloat(seatX(tgt), bH * 0.42, CRAFTS.ambush.icon + ' From nowhere!', '#c8b0ff', 14);
+  return ranged ? CRAFTS.ambush.bow : CRAFTS.ambush.mult;
+}
+function slipAway(who, hit) {
+  if (mavStep(who, 'ambush') < 3 || (gs[hit].hp > 0 && !gs[hit].out)) return;
+  if ((gs[who].openedAt || {})[hit] === gs.round && standing(who)) hideOne(who, who);
+}
+// The battle screen's AI, where everyone is always in reach: hide, then strike. (On the map: mavPlan in
+// js/field_battle.js, which has to think about getting there too.)
+function maverickPick(who, tgt, act) {
+  const open = aimableFoes(who).filter(f => openingOn(who, f));
+  if (open.length && mavStep(who, 'ambush')) {
+    const a = act('damage');
+    a.target = open.reduce((m, f) => (gs[f].hp < gs[m].hp ? f : m));
+    return a;
+  }
+  if (!isHid(who) && canHide(who) && _rng() < 0.85) return hidePick(who);
+  return act(_rng() < 0.75 ? 'damage' : 'protect');
+}
 // ── Named companion fighters' abilities (`perk` in fighters.json; docs/companion-fighters-design.md) ──
 // Each starts plain and grows a step a level (`grows`: what the ability is at Recruit, then what Veteran, Elite
 // and Champion add; the numbers per level are the lists, read by perkAt).
@@ -10158,7 +10282,7 @@ function seesThrough(viewer, w) {
 }
 // veiled from this viewer (no viewer: veiled from everyone)
 function hiddenFrom(viewer, w) {
-  return isVeiled(w) && !seesThrough(viewer, w);
+  return (isVeiled(w) || isHid(w)) && !seesThrough(viewer, w);
 }
 function unveiled(list, viewer) {
   const rest = list.filter(w => !hiddenFrom(viewer, w));
@@ -10218,6 +10342,7 @@ function canMeditate(who) {
   return st.meditatedRound !== gs.round - 1 && st.mana < MAX_MANA && !hasFreeSpell(who);
 }
 function actionPriority(action) {
+  if (action.swift) return ELEM_CATS.damage.stage - 0.6; // From Nowhere, from its second step: before every other blow
   if (action.tech === 'brace') return ELEM_CATS.damage.stage - 0.5; // Set Spear: before anyone else's blow
   return action.cat === 'phase' ? 0 : ELEM_CATS[action.cat] ? ELEM_CATS[action.cat].stage : 4;
 }
@@ -10239,6 +10364,7 @@ function describeElemAction(action, who) {
               : TECHS[action.tech] || ACTIONS[action.cat];
     return { icon: a.icon, name: a.name };
   }
+  if (action.hide) return { icon: GIFTS.shadow.icon, name: GIFTS.shadow.name };
   if (action.skin) {
     const sk = skinOf(who);
     return { icon: sk.icon, name: sk.name };
@@ -10871,15 +10997,17 @@ function payForAction(who, action) {
   const sp = action.sig ? sigById(who, action.sig) : null;
   const cost = action.act
     ? 0
-    : action.skin
-      ? skinOf(who).cost
-      : action.cat === 'phase'
-        ? PHASE.cost
-        : isSeal(action)
-          ? sealCost(who)
-          : sp
-            ? sigCost(who, sp, action.tier)
-            : elemCost(who, action.cat, action.tier, action.self ? null : action.elem);
+    : action.hide
+      ? GIFTS.shadow.cost
+      : action.skin
+        ? skinOf(who).cost
+        : action.cat === 'phase'
+          ? PHASE.cost
+          : isSeal(action)
+            ? sealCost(who)
+            : sp
+              ? sigCost(who, sp, action.tier)
+              : elemCost(who, action.cat, action.tier, action.self ? null : action.elem);
   const silence = effectsOf(st, 'silence')[0];
   const risk = action.act ? null : effectsOf(st, 'risk').find(e => e.cat === action.cat); // Frostbite / Dread (spells only)
   if (risk) st.effects = st.effects.filter(e => e !== risk); // one roll, on the next pick it covers
@@ -11173,6 +11301,11 @@ function executeElemental(who, action, cb) {
     executeAction(who, action, cb);
     return;
   }
+  if (action.hide) {
+    hideOne(protectTarget(who, action), who);
+    combatTimeout(cb, 900);
+    return;
+  }
   if (action.skin) {
     executeSkin(who, action);
     combatTimeout(cb, 900);
@@ -11349,6 +11482,7 @@ function executeAction(who, action, cb) {
             dmgKind: 'physical',
             ranged: true,
             name: 'Shot',
+            mine: true,
             noRiders: true,
             vfx: c => {
               spawnParts(c.tx, c.ty, '#d8c8a0', 8);
@@ -11364,6 +11498,7 @@ function executeAction(who, action, cb) {
             elemWardDispel(hit, 'arcane', g.unravel, 1);
           }
           if (hit) silenceStaffHit(who, hit);
+          if (hit) slipAway(who, hit);
           if (hit && action.tech === 'pin') pinDown(who, hit);
           if (hit && action.tech === 'suppress')
             techMark(who, hit, {
@@ -11397,6 +11532,7 @@ function executeAction(who, action, cb) {
       crush: action.tech === 'crush',
       hafted: true,
       name: tech ? tech.name : 'Attack',
+      mine: true,
       noRiders: true,
       vfx: c => {
         spawnParts(c.tx, c.ty, '#e8e8f0', 12);
@@ -11410,9 +11546,10 @@ function executeAction(who, action, cb) {
     if (hit) briarRootHit(who, hit);
     if (hit && action.tech === 'brace') offBalance(who, hit, TECHS.brace.open);
     if (hit && action.tech === 'bash') shieldBash(who, hit);
+    if (hit) slipAway(who, hit);
     if (hit && action.tech === 'stagger')
       techMark(who, hit, { id: 'stagger', type: 'stagger', name: 'Staggered', icon: '🔨' });
-    if (hit && action.tech === 'harry' && !seatCfg(hit).fighter)
+    if (hit && action.tech === 'harry' && (!seatCfg(hit).fighter || isMaverick(hit)))
       techMark(who, hit, {
         id: 'harry',
         type: 'harry',
@@ -12283,7 +12420,7 @@ function elemDispelHit(tgt, elem, power, tier) {
   const veil = VANISH_TAKES_DISPEL && effectsOf(ts, 'absorbNext').filter(e => e.keep);
   if (veil && veil.length) {
     VFX.dispelHit(tx);
-    removeEffects(tgt, veil, '✦ Vanish takes the dispel');
+    removeEffects(tgt, veil, veil[0].id === 'hide' ? '✦ Found!' : '✦ Vanish takes the dispel');
     return;
   }
   if (hasWardOfKind(ts, 'magic')) {
@@ -12689,7 +12826,9 @@ function strikeResolve(who, tgt, o, b, moved) {
   let dmg = (base * b.mult + b.bonus) * suddenDeathMult();
   if (tgt !== who) {
     // Vanish (keep:true): every strike misses while it lasts, and none uses it up
-    if (effectsOf(ts, 'absorbNext').some(e => e.keep)) return { tgt, miss: 'vanish' };
+    // (mage sight finds someone hidden, though never a Vanished wizard)
+    if (effectsOf(ts, 'absorbNext').some(e => e.keep && !(e.id === 'hide' && seesThrough(who, tgt))))
+      return { tgt, miss: 'vanish' };
     // Dodge rolls first, so a dodged strike leaves Foresight waiting for the next one
     const dodge = effectsOf(ts, 'dodge')[0];
     if (dodge && _rng() < dodge.pct) return { tgt, miss: 'dodge' };
@@ -12738,7 +12877,9 @@ function strikeResolve(who, tgt, o, b, moved) {
     if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= TECHS.retreat.take;
     // Off balance: bashed, pinned or taken down, by anyone
     const off = effectsOf(ts, 'offbalance')[0];
-    if (off) dmg *= off.open;
+    // From Nowhere: a maverick's blow into an opening (instead of that, where it's better)
+    const nowhere = o.mine ? fromNowhere(who, tgt, o.ranged) : 1;
+    dmg *= Math.max(off ? off.open : 1, nowhere);
   }
   // Covering Shot: someone keeping their head down shoots and casts at half
   if (tgt !== who && (strikeKind(o) !== 'physical' || o.ranged) && effectsOf(gs[who], 'suppressed').length) {
@@ -12821,7 +12962,8 @@ function strikeMiss(who, r, o) {
     spawnParts(tx, wizMidY(r.tgt), '#e8e8f0', 10);
     const g = r.by || r.tgt; // Stand By Me: the friend who stood by them
     if (r.by) addFloat(seatX(g), bH * 0.36, '🤝 Stands by them', '#ffd75a', 13);
-    if (o.melee) {
+    // (there's nobody to answer when the blow came out of hiding)
+    if (o.melee && !strikesUnseen(who, g)) {
       // the guard ripostes
       const mult = ACT_RULES.counterMult * (knows(g, 'riposte') ? BASICS.riposte.mult : 1);
       riposte(g, who, Math.round(physOf(g).atk * mult), '⚔️ Counter!');

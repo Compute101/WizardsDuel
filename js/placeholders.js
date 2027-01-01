@@ -1104,6 +1104,15 @@
         'the Arena (js/arena.js): fighters.json (xg_brawler, xg_berserker, xg_gladiator, xg_champion), the Pit tab (faces)'
     })),
     {
+      id: 'quietblade',
+      kind: 'person',
+      what: 'the Quietblade, a maverick with knives (a fighter in the Arena)',
+      file: 'sprites/fighters/quietblade.png',
+      face: 'portraits/small/quietblade.jpg',
+      standIn: 'the townie (sprites/folk/townie.png)',
+      usedBy: 'fighters.json (point `sprite` and `face` at the files once they are cut)'
+    },
+    {
       id: 'kazt',
       kind: 'person',
       what: 'Kazt Zgiath, the dwarf wagon guard (companion fighter)',

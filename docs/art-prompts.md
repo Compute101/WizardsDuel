@@ -264,6 +264,27 @@ no text, no shadow on the ground. No green anywhere on the figure. Portrait imag
 768 pixels tall.
 ```
 
+## 1i2b. Mavericks
+
+Part fighter, part mage (`docs/mavericks-design.md`). **Standing in now:** the townie. **Real art goes to:** the path on the
+line; Claude cuts it (`python3 tools/cut_fighters.py`) and points `fighters.json` at it.
+
+**The Quietblade** · Attach `sprites/soldier.png` and `sprites/forest/elf_talon.png` as style references · Save as `sprites/fighters/source/quietblade.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two fighters: three-quarter view facing right, feet flat at the bottom of the image.
+This is a slim, neat woman of about thirty, light on her feet and quietly amused. She wears fitted
+dark plum leather over a charcoal shirt, soft grey boots, close gloves and a short hooded cape in
+dusty violet with the hood up, her face clearly visible under it. A plain straight knife in each
+hand, held low and relaxed, points down. A few small wisps of soft violet shadow curl from the hem
+of the cape. Tidy, polite and hard to notice; not frightening. No blood, no skulls, no mask.
+Hard pixel edges, no glow halo around the figure. A clean black outline round the figure. Plain flat
+pure black background, nothing else in the picture, no text, no shadow on the ground, and no large
+pure black areas on the figure itself. Portrait image, the whole figure in the picture, about 768
+pixels tall.
+```
+
 ## 1i3. Albra's companion fighters
 
 Kazt, Ponn and Iestyn (`docs/companion-fighters-design.md`). **Standing in now:** the Delve's dwarf warrior, a forest orc

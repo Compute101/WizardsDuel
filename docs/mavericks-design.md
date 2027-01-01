@@ -1,7 +1,7 @@
 # Mavericks: part fighter, part mage
 
-A plan (December 2026). **Nothing here is built.** ❓ marks what's for the user to decide, with a suggestion. Every number is
-a first guess for the team trials (`tools/qa/tech_trials.js`) to correct.
+A plan (December 2026). **Built so far: Ambush and Shadow, in the Arena** ("As built", at the end). Every other number is a
+first guess for the team trials (`tools/qa/tech_trials.js`) to correct.
 
 **The user's brief:** rogues and hybrid mages: weaker fighters with some magic. Ten examples (below), made from upgrades
 that can be mixed and matched, so that you can also make kinds nobody listed. Leather armour is what allows rogue
@@ -51,7 +51,7 @@ So a rogue is a good answer to a knight and an ordinary one to a goblin. Plate s
 | Craft | Step 1 | Step 2 | Step 3 (from Elite) | On the map |
 |---|---|---|---|---|
 | **Fencing** (sword and dagger) | **Parry:** Attack, and the first blow at you that round does half | the parried blow is answered for half your Attack | **Flourish:** strike an opening twice, ×0.75 each | wins a duel of honour without a death |
-| **Ambush** | **Backstab:** ×2 into an opening (bows ×1.5) | that blow lands before anyone else's | a kill puts you back in hiding, free | first strike when you start the fight |
+| **Ambush** | **From Nowhere:** ×2 into an opening (bows ×1.5) | that blow lands before anyone else's | a kill puts you back in hiding, free | first strike when you start the fight |
 | **Footwork** | **Slip:** foes beside you don't stop your move | **Dart:** a step away after your blow | **Dodge:** move two tiles or more and the first blow at you misses | always gets away on the road |
 | **Thievery** | **Light Fingers:** a Grapple takes a potion or coins | **Dirt in the Eyes:** makes an opening, no mana, once a fight | **Tangle:** a foe with an opening loses their next Attack | locks, traps, pockets, better odds when stealing |
 | **Hunting** | **Quarry:** mark one foe; +2 to your blows at them, and they can't hide | an opening on your quarry also pins them | friends get +1 at your quarry | tracks: what's ahead, and who |
@@ -84,7 +84,7 @@ Imbuing makes a blow magic, so an imbued bow answers plate and a warded wizard a
 | Assassin | knives | Ambush | Shadow | hide, wait, one blow at the knight |
 | Bard | crossbow | Hunting | Song | a song kept up, bolts between verses |
 | Ranger | bow | Hunting | The Wild | snare the quarry, then shoot it |
-| Warrior of light | sword, mail and up | The Oath | Light | stands by the hurt and mends them |
+| Beacon (warrior of light) | sword, mail and up | The Oath | Light | stands by the hurt and mends them |
 | Trickster | knives | Footwork | Illusion | they hit the double; she's been and gone |
 | Brigand | bow | Ambush | Hexing | a hex, then an arrow into the bad luck |
 | Elemental monk | fists | Open Hand | Imbuing | burning hands, and arrows turned aside |
@@ -171,18 +171,22 @@ AI is the hard part:** it has to plan two rounds ahead (open, then strike), and 
 Companions first, then foes (crews' leaders and hired blades, from Veteran up) and hirelings. **Your own character is always a
 wizard:** it's the story the user wants.
 
-## The first three ❓
+## The first three (agreed)
 
-The assassin, the bard and the warrior of light (agreed). Who they are is only suggested. The names clash with nobody in the game.
+**Keep Verity's trade coy** (the user's rule: children play this). Nobody in the game says assassin, kill or murder about her
+work. She "makes arrangements", "keeps appointments" and "closes accounts"; her card says *V. Sloe, Discreet Arrangements*.
+Grown-ups will work it out. "Assassin" is only this page's word for it.
 
-| | **Verity Sloe**, assassin | **Ludo Merriman**, bard | **Garrick Fitch**, warrior of light |
+**The warrior of light is called a Beacon** (suggested; "warrior of light" was a mouthful).
+
+| | **Verity Sloe**, discreet arrangements | **Ludo Merriman**, bard | **Garrick Fitch**, Beacon |
 |---|---|---|---|
 | Starts with | knives, Ambush, Shadow | crossbow, Hunting, Song | sword and mail, the Oath, Light |
 | Could also learn | Footwork, Hexing | Footwork, Illusion | Fencing, Spellcraft |
 | Refuses | Light ("People would see me"), Song | Ambush ("Nobody claps"), Hexing | Shadow, Thievery |
-| Their own ability | **The Contract:** names one foe as a fight starts; her first blow at them goes through armour | **Encore:** once a fight, a friend's last pick happens again, weaker | **Not Today:** once a rest, a friend who'd fall beside him doesn't |
-| Who | Killed for the great houses of Gilden, one to a customer. Very polite. Keeps receipts | Writes ballads about people he travels with. They're good. They aren't accurate | A gleaner who lost his crew in Corvanthe and goes back in for other people's. The light came the first time he carried somebody out. He doesn't know why, and would rather not be asked |
-| How you meet | A house has paid her for you. She introduces herself first, as she thinks the fee was insulting | Singing about you in an inn, before you've met, and getting it wrong | In Cindergate, with a wounded stranger on his back and Echoes behind him |
+| Their own ability | **The Appointment:** names one foe as a fight starts; her first blow at them goes through armour | **Encore:** once a fight, a friend's last pick happens again, weaker | **Not Today:** once a rest, a friend who'd fall beside him doesn't |
+| Who | Made arrangements for the great houses of Gilden. Very polite. Keeps receipts. Nobody will quite say what for | Writes ballads about people he travels with. They're good. They aren't accurate | A gleaner who lost his crew in Corvanthe and goes back in for other people's. The light came the first time he carried somebody out. He doesn't know why, and would rather not be asked |
+| How you meet | A house has paid her to see to you. She introduces herself first, as she thinks the fee was insulting | Singing about you in an inn, before you've met, and getting it wrong | In Cindergate, with a wounded stranger on his back and Echoes behind him |
 | Home | Gilden, the Salt Purse | the Drowned Crow, Hollowmere | the Gleaners' Rest, Cindergate |
 | Likes | punctuality, being paid, Kazt's worrying | an audience, trouble, Ponn | people who go back for people |
 | Doesn't like | mess, Thessaly (an old client) | being corrected | leaving anybody behind |
@@ -191,13 +195,44 @@ The assassin, the bard and the warrior of light (agreed). Who they are is only s
 
 1. **The assassin, in the Arena:** openings, Ambush and Shadow, mana for a fighter, the AI's two-round plan. If this isn't fun or
    won't balance, we find out before the other thirteen tracks exist.
-2. **The bard and the warrior of light:** Hunting, Song, the Oath, Light; then the tracks the three can also learn.
+2. **The bard and the Beacon:** Hunting, Song, the Oath, Light; then the tracks the three can also learn.
 3. **The rest of the tracks**, and the steps on the Techniques tab.
 4. **Trials:** each pair against a plain fighter of the same level, aiming for 45 to 55%, then every craft with every gift to
    find the pair that's too good.
 5. **The three companions**, their joining, lines and art; then what crafts and gifts do on the map.
 
-## Questions
+## As built: Ambush and Shadow (January 2027)
 
-1. Are Verity, Ludo and Garrick the right three people, and the right names?
-2. Is two extra tracks each enough choice?
+**The Quietblade** (`quietblade` in `fighters.json`; HP 26, Attack 4, leather, a pair of knives) is a fighter for the Arena's
+test bouts, either side. Put one behind your wizard and press Fight: **fighters on your side in the Arena can now be led**, and
+a maverick starts that way. Her path is fixed for now (`mav`): Recruit Ambush 1, Shadow 1; Veteran Shadow 2; Elite Ambush 2;
+Champion both at 3. Choosing steps comes with the Techniques tab.
+
+| Rule | Now |
+|---|---|
+| **Mana** | starts at 4, +2 a round, 8 at most |
+| **Hide** | 4 mana and 1 a round, so there's a round in the open between one and the next. Blows and curses miss, nobody stops her moving, foes pick somebody else. Attacking or Grappling shows her |
+| **Seeing her** | mages and Echoes may (mage sight, as with Thessaly's Veil); a dispel finds her; a silence staff stops her casting |
+| **From Nowhere** | ×2 into an opening, and 3 points of their armour don't count; not the same foe two rounds running |
+| **Openings so far** | she's hidden; they're off balance, or rooted |
+| **The answer to her** | Guard when you can't see her. It stops the blow, though there's nobody to answer. So she Grapples foes who keep Guarding |
+
+**What the trials changed.** At 3 mana she hid every other round and was never in sight: she won every fight. When a Guard
+answered her as usual, hiding was worth nothing. At Attack 5 she won about 70%; at 4, with HP 26, she's about even.
+
+| Trial | She wins |
+|---|---|
+| In a halberdier's place beside a halberdier and an archer: Recruit / Veteran / Elite / Champion | 52 / 45 / 63 / 49% (30 to 80 fights each, so give or take 6 to 9) |
+| Alone against a soldier, recruits | 60% |
+| Beside Cinder, against a soldier and Cinder, Veterans | 43% |
+| The first team against one with a knight, Elite | 12% (a halberdier in her place: 7%) |
+| Alone against a weak Fire Echo, Veteran | 3%: it may see her, and its blast can't be Guarded |
+
+So she's an even trade for a soldier, and **she doesn't beat knights yet**, as the plan hoped: 6 damage every third round is too
+slow for 44 HP. That's for Hexing, or a friend's Shield Bash, to help with.
+
+**In the code:** `MAVERICK`, `CRAFTS`, `GIFTS`, `openingOn`, `fromNowhere`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
+`js/field_battle.js` (the AI: who's worth it, hide on the way, strike from there); `strikesUnseen` for the Guard. Tests:
+`node tools/qa/maverick.js`; strength: `node tools/qa/tech_trials.js level <team>/<team> <n> <level>` (`LOG=1` prints a fight).
+
+**Not yet:** companions' odds of a Hide failing (hers always work), a wizard's Dispel chosen on purpose to find her, her own art.
