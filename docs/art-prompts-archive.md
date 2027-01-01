@@ -2516,3 +2516,14 @@ figure. Plain flat pure green (#00FF00) background, nothing else in the picture,
 on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
 the background. Portrait image, the figure about 768 pixels tall.
 ```
+
+**Ottoline Daube, the painter** · Attach `sprites/folk/hm_pies.png` and `sprites/folk/hm_carter.png` as style references · Save as `sprites/folk/source/gd_h_daube.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two townsfolk: three-quarter view facing right, feet flat at the bottom of the image.
+This is a cheerful woman of forty with auburn hair and a brush stuck in it, an ochre smock covered in paint, a palette on one arm, squinting along her raised thumb. Ordinary townsfolk of a rich merchant port, not a wizard: no staff, no magic. Hard pixel edges, no glow halo around the
+figure. Plain flat pure green (#00FF00) background, nothing else in the picture, no text, no shadow
+on the ground. No green anywhere on the figure except a dark, desaturated one clearly different from
+the background. Portrait image, the figure about 768 pixels tall.
+```

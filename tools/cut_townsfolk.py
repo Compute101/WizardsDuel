@@ -65,6 +65,7 @@ FACES = {
     'gd_h_nance': (92, 0, 168),
     'gd_h_kit': (178, 0, 152),
     'gd_h_love': (120, 0, 156),
+    'gd_h_daube': (96, 0, 190),
 }
 
 # a ghost painted see-through lets the green background show in him: there green is brought down to the
@@ -79,7 +80,7 @@ def ungreen(im):
 
 # loose curls and stray hairs, a pixel or two wide, take up the green behind them: near the outline, olive
 # there is brought back to brown
-STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love'}
+STRAYS = {'gd_h_kit', 'gd_h_nance', 'gd_h_love', 'gd_h_daube'}
 
 
 def brown_strays(im):
@@ -94,8 +95,31 @@ def brown_strays(im):
     return im
 
 
+# pale cloth the background has soaked into, which keying out would eat holes in: its outline on the source
+# picture, inside which green is painted back to cream first (the end of Ottoline's headscarf)
+GREENED = {'gd_h_daube': [(287, 259), (315, 257), (307, 269), (313, 273), (303, 283), (273, 292), (277, 282)]}
+
+
+def cream(im, outline):
+    im = im.convert('RGBA')
+    inside = Image.new('L', im.size)
+    ImageDraw.Draw(inside).polygon(outline, fill=255)
+    x0, y0, x1, y1 = inside.getbbox()
+    px, within = im.load(), inside.load()
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b, a = px[x, y]
+            if within[x, y] and g > 0.9 * r and g > 1.2 * b:
+                v = max(r, g)
+                px[x, y] = (v, round(v * 0.84), round(v * 0.68), a)
+    return im
+
+
 def cut(name):
-    im = drop_specks(key_out(Image.open(os.path.join(SRC, name + '.png'))))
+    im = Image.open(os.path.join(SRC, name + '.png'))
+    if name in GREENED:
+        im = cream(im, GREENED[name])
+    im = drop_specks(key_out(im))
     if name in GHOSTS:
         im = ungreen(im)
     im = im.crop(im.getbbox())
