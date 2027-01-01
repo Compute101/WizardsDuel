@@ -1106,7 +1106,7 @@
     {
       id: 'quietblade',
       kind: 'person',
-      what: 'the Quietblade, a maverick with knives (a fighter in the Arena)',
+      what: 'the Quietblade, a spelljack with knives (a fighter in the Arena)',
       file: 'sprites/fighters/quietblade.png',
       face: 'portraits/small/quietblade.jpg',
       standIn: 'the townie (sprites/folk/townie.png)',
@@ -1115,7 +1115,7 @@
     {
       id: 'balladeer',
       kind: 'person',
-      what: 'the Balladeer, a maverick with a crossbow and a song (a fighter in the Arena)',
+      what: 'the Balladeer, a spelljack with a crossbow and a song (a fighter in the Arena)',
       file: 'sprites/fighters/balladeer.png',
       face: 'portraits/small/balladeer.jpg',
       standIn: "Stillmark's crossbow (sprites/frontline/hm_crossbow.png)",
@@ -1124,7 +1124,7 @@
     {
       id: 'beacon',
       kind: 'person',
-      what: 'the Beacon, a maverick in mail with a little healing light (a fighter in the Arena)',
+      what: 'the Beacon, a spelljack in mail with a little healing light (a fighter in the Arena)',
       file: 'sprites/fighters/beacon.png',
       face: 'portraits/small/beacon.jpg',
       standIn: "Thessaly's guard Brask (sprites/gilden/gd_guard1.png)",

@@ -1848,7 +1848,7 @@
   },
   "quietblade": {
     "name": "QUIETBLADE",
-    "title": "A maverick: knives, and a little shadow",
+    "title": "A spelljack: knives, and a little shadow",
     "fighter": true,
     "pool": false,
     "mav": [
@@ -1887,7 +1887,7 @@
   },
   "balladeer": {
     "name": "BALLADEER",
-    "title": "A maverick: a crossbow and a song",
+    "title": "A spelljack: a crossbow and a song",
     "fighter": true,
     "trait": "ranged",
     "pool": false,
@@ -1928,7 +1928,7 @@
   },
   "beacon": {
     "name": "BEACON",
-    "title": "A maverick: sword, mail and a little light",
+    "title": "A spelljack: sword, mail and a little light",
     "fighter": true,
     "pool": false,
     "mav": [
@@ -1968,6 +1968,6 @@
       "Nobody's left here. Nobody.",
       "Up you get. There."
     ],
-    "desc": "Stands by whoever is hurt, and mends them with a touch. Casts in armour, as no other maverick can."
+    "desc": "Stands by whoever is hurt, and mends them with a touch. Casts in armour, as no other spelljack can."
   }
 }

@@ -1,4 +1,4 @@
-# Mavericks: part fighter, part mage
+# Spelljacks: part fighter, part mage
 
 A plan (December 2026). **Built so far, in the Arena: Ambush, Hunting and the Oath; Shadow, Song and
 Light** ("As built", at the end). Every other number is a
@@ -10,8 +10,10 @@ abilities; moving and dodging were kept back for them (`docs/companion-fighters-
 
 ## The name (decided)
 
-They're **mavericks**. **Half-gown** is what the University calls them: anybody who does magic without a degree. It's an
-insult, so it's for dons, Proctors and the occasional snob to say, never a maverick of themselves and never the game's menus.
+They're **spelljacks**. The user's word: jack of all trades, a working jack (a steeplejack, a lumberjack) whose trade
+happens to be magic, and a hint that they pinched it. ("Wizards study it. I just work here.") They were called mavericks
+at first, and the code still shortens that to `mav` (`mavStep`, `mavPlan`, `MAV_AI`, `mav` in `fighters.json`). **Half-gown** is what the University calls them: anybody who does magic without a degree. It's an
+insult, so it's for dons, Proctors and the occasional snob to say, never a spelljack of themselves and never the game's menus.
 
 ## The idea: a weapon, a craft and a gift
 
@@ -31,7 +33,7 @@ A foe has an **opening** when they can't see you (hidden, or fooled by an illusi
 off balance. Every gift makes one in its own way, and every craft has something extra to do with one. So a new gift works
 with all the crafts at once, and the other way round.
 
-- **An opening is used up** by the maverick's blow that takes it, and one maverick can't open the same foe two rounds running.
+- **An opening is used up** by the spelljack's blow that takes it, and one spelljack can't open the same foe two rounds running.
 - **It doesn't stack** with off balance's ×1.5: the better one counts.
 - **Friends can make them too.** Kazt's Shield Bash puts a foe off balance, which is an opening for your assassin.
 
@@ -124,11 +126,11 @@ are theirs:
 - **Step 3 only in their own pair.** Others stop at step 2. So a master is always a master of their own trade.
 - **One ability nobody else has** (a perk, like Hold the Line), which grows with their level whatever you pick.
 
-Ordinary mavericks (hirelings, foes) have no list and can be any mix, so the odd combinations are met there.
+Ordinary spelljacks (hirelings, foes) have no list and can be any mix, so the odd combinations are met there.
 
 ## The numbers to start from
 
-| | Soldier | Maverick | Wizard |
+| | Soldier | Spelljack | Wizard |
 |---|---|---|---|
 | HP | 30 | 24 to 28 | 29 to 52, most about 40 |
 | Attack | 5, in mail | 4 to 5, in leather | 3 to 6, no armour |
@@ -136,7 +138,7 @@ Ordinary mavericks (hirelings, foes) have no list and can be any mix, so the odd
 | Magic | none | gifts, inner ring | the whole wheel, every ring |
 
 - **Casting:** yours is the usual minigame at the inner ring (two glyphs, three on Hard). A companion's rolls to land, as companions' spells do now.
-- **Upkeep:** hiding, songs and an imbued weapon cost 1 mana a round, half a maverick's income. Two at once and nothing comes in.
+- **Upkeep:** hiding, songs and an imbued weapon cost 1 mana a round, half a spelljack's income. Two at once and nothing comes in.
 - **What beats them:** a wizard with a big burst, mage sight (it already sees through Thessaly's Veil), a dispel, and being caught in a Grapple.
 - **Where:** the battlescape and Explore only. Duels, tabletop and Winks don't change.
 
@@ -163,7 +165,7 @@ AI is the hard part:** it has to plan two rounds ahead (open, then strike), and 
 - **Unlock is Ponder's.** Thievery opens ordinary locks and small wards; the great ones still need him.
 - **Fly is Tuppence's**, so no gift flies.
 - **Music was kept for a future bard.** Song is that, using the ideas noted then (Courage, Lullaby, Dirge).
-- **Stillmark:** a gift is casting, so it brings the witch-finders. A craft isn't, so a maverick is a good friend to have there.
+- **Stillmark:** a gift is casting, so it brings the witch-finders. A craft isn't, so a spelljack is a good friend to have there.
 - **Jago Nightjar** (Velumbra), a bowman who throws lantern oil, would suit Hunting and Shadow.
 - **Little explorers** don't meet them, except perhaps a bard.
 
@@ -206,7 +208,7 @@ Grown-ups will work it out. "Assassin" is only this page's word for it.
 
 **The Quietblade** (`quietblade` in `fighters.json`; HP 26, Attack 4, leather, a pair of knives) is a fighter for the Arena's
 test bouts, either side. Put one behind your wizard and press Fight: **fighters on your side in the Arena can now be led**, and
-a maverick starts that way. Her path is fixed for now (`mav`): Recruit Ambush 1, Shadow 1; Veteran Shadow 2; Elite Ambush 2;
+a spelljack starts that way. Her path is fixed for now (`mav`): Recruit Ambush 1, Shadow 1; Veteran Shadow 2; Elite Ambush 2;
 Champion both at 3. Choosing steps comes with the Techniques tab.
 
 | Rule | Now |
@@ -232,9 +234,9 @@ answered her as usual, hiding was worth nothing. At Attack 5 she won about 70%; 
 So she's an even trade for a soldier, and **she doesn't beat knights yet**, as the plan hoped: 6 damage every third round is too
 slow for 44 HP. That's for Hexing, or a friend's Shield Bash, to help with.
 
-**In the code:** `MAVERICK`, `CRAFTS`, `GIFTS`, `openingOn`, `takeOpening`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
+**In the code:** `SPELLJACK`, `CRAFTS`, `GIFTS`, `openingOn`, `takeOpening`, `hideOne` in `js/game.js`; `mavPlan` / `MAV_AI` in
 `js/field_battle.js` (the AI: who's worth it, hide on the way, strike from there); `strikesUnseen` for the Guard. Tests:
-`node tools/qa/maverick.js`; strength: `node tools/qa/tech_trials.js level <team>/<team> <n> <level>` (`LOG=1` prints a fight).
+`node tools/qa/spelljack.js`; strength: `node tools/qa/tech_trials.js level <team>/<team> <n> <level>` (`LOG=1` prints a fight).
 
 **Not yet:** companions' odds of a Hide failing (hers always work), a wizard's Dispel chosen on purpose to find her, her own art.
 
@@ -250,7 +252,7 @@ HP 28, Attack 4, a sword, mail), for the Arena like the Quietblade. Mana and lev
 | **The Oath** | casts in mail | **Interpose:** the first blow each round at a friend beside them lands on them, a quarter softer; up to half plate | a blow into an opening mends whoever needs it most beside them, for 4; plate |
 | **Light** | **Lay on Hands** (3 mana): mends 5, yourself or a friend beside you | **Dazzle** (3 mana, 4 tiles): an opening till the end of next round, and a third of their blows go wide; Hands mend 6 | Hands lift their worst curse too |
 
-| By level, a maverick in a halberdier's place beside a halberdier and an archer | Recruit | Veteran | Elite | Champion |
+| By level, a spelljack in a halberdier's place beside a halberdier and an archer | Recruit | Veteran | Elite | Champion |
 |---|---|---|---|---|
 | Balladeer wins | 63% | 43% | 59% | 63% |
 | Beacon wins | 61% | 44% | 58% | 62% |

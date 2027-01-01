@@ -264,9 +264,9 @@ no text, no shadow on the ground. No green anywhere on the figure. Portrait imag
 768 pixels tall.
 ```
 
-## 1i2b. Mavericks
+## 1i2b. Spelljacks
 
-Part fighter, part mage (`docs/mavericks-design.md`). **Standing in now:** the townie, Stillmark's crossbow and Thessaly's guard. **Real art goes to:** the path on the
+Part fighter, part mage (`docs/spelljacks-design.md`). **Standing in now:** the townie, Stillmark's crossbow and Thessaly's guard. **Real art goes to:** the path on the
 line; Claude cuts it (`python3 tools/cut_fighters.py`) and points `fighters.json` at it.
 
 **The Quietblade** · Attach `sprites/soldier.png` and `sprites/forest/elf_talon.png` as style references · Save as `sprites/fighters/source/quietblade.png`

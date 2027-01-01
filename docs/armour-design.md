@@ -96,7 +96,7 @@ that to a lone hireling only. Counted on the battlescape (`node tools/qa/armour_
 
 - Armour for Thessaly's guards and other minions (they're bodies, not fighters of their own).
 - Buying, finding or changing armour; quality shows only in the name.
-- Rogues, and what leather lets them do: planned in `docs/mavericks-design.md`.
+- Rogues, and what leather lets them do: planned in `docs/spelljacks-design.md`.
 - The Ossuary Crusade's knights, who cast in plate "warded by prayer": its own game with its own rules, but they would be
   the first `caster` armour.
 - Tabletop and Winks: separate games, without it.

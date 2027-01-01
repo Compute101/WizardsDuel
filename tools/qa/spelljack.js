@@ -1,5 +1,5 @@
-// Mavericks (docs/mavericks-design.md): the Quietblade in the Arena, led by hand, and the rules of hiding, openings and every gift and craft.
-//   node tools/qa/maverick.js            (QA_PHONE=1: on a phone)      screenshots in QA_OUT/maverick_*.png
+// Spelljacks (docs/spelljacks-design.md): the Quietblade in the Arena, led by hand, and the rules of hiding, openings and every gift and craft.
+//   node tools/qa/spelljack.js            (QA_PHONE=1: on a phone)      screenshots in QA_OUT/spelljack_*.png
 // For how strong they are: node tools/qa/tech_trials.js level quietblade,halberdier,archer/halberdier,halberdier,archer 50 2
 const { launch, boot, OUT } = require('./serve');
 (async () => {
@@ -49,19 +49,19 @@ const { launch, boot, OUT } = require('./serve');
     window._k = k;
     gs[k].hp = gs[k].maxHp = 400; // he has to last
   });
-  check((await me()).mana === 4, 'a maverick starts with 4 mana');
+  check((await me()).mana === 4, 'a spelljack starts with 4 mana');
   check(await press('meditate'), 'you Meditate');
   await page.waitForTimeout(300);
   check(
     !!(await page.$('#fb-panel [data-b="act:gift:hide"]')),
     'then the Quietblade is led, with a Hide button'
   );
-  await page.screenshot({ path: OUT + '/maverick_pick.png' });
+  await page.screenshot({ path: OUT + '/spelljack_pick.png' });
   check(await press('act:gift:hide'), 'she Hides');
   await plan(2);
   check((await me()).hid, 'hidden in round 2');
   check((await me()).mana === 1, 'mana 1: 4 spent, 2 back, 1 to keep it up');
-  await page.screenshot({ path: OUT + '/maverick_hidden.png' });
+  await page.screenshot({ path: OUT + '/spelljack_hidden.png' });
   const sight = await page.evaluate(() => ({
     foe: hiddenFrom(_k, _q),
     open: openingOn(_q, _k),

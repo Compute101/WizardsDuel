@@ -79,7 +79,7 @@
   // Zone of control (the user's call): stepping next to a foe ends your move there. You may step away
   // from a foe you start beside, but not past one.
   const nextToFoe = (u, x, y) =>
-    // nobody hidden (a maverick's Hide) stands in anyone's way, or is stood in the way of
+    // nobody hidden (a spelljack's Hide) stands in anyone's way, or is stood in the way of
     !isHid(u.who) &&
     B.units.some(f => !f.out && f.team !== u.team && !isHid(f.who) && cheb(x, y, f.tx, f.ty) <= 1);
   // Entangled (an effect with `root`, Sylvara's Entangle): the vines hold their feet, so no move this round
@@ -866,7 +866,7 @@
     !rooted(u) &&
     !catLocked(u.who, 'damage') &&
     u.dugRound !== B.round - 1;
-  // hidden from them by a maverick's Hide (a mage may see all the same)
+  // hidden from them by a spelljack's Hide (a mage may see all the same)
   const unseen = (u, f) => isHid(f.who) && !seesThrough(u.who, f.who);
   const placeOf = f => f.planTile || { x: f.tx, y: f.ty }; // where they'll be, if they've planned
   const bladeFoes = u =>
@@ -1045,7 +1045,7 @@
     }
     return null;
   }
-  // A maverick thinks a round ahead: hide on the way to somebody worth it, then strike from there. `prey` is who
+  // A spelljack thinks a round ahead: hide on the way to somebody worth it, then strike from there. `prey` is who
   // they're making for, which planAI walks toward.
   const MAV_AI = {
     hide: 0.95,
@@ -1335,7 +1335,7 @@
           if (u.cfg.perk && !a.controlled && !a.potion) a = perkPick(u, taken) || a;
           if (!a.line && !a.over && !a.burrow) a = standPick(u, a) || a;
           techPick(u, a, taken);
-          if (isMaverick(u.who) && !B.easy && !a.controlled && !a.potion) a = mavPlan(u, a, taken);
+          if (isSpelljack(u.who) && !B.easy && !a.controlled && !a.potion) a = mavPlan(u, a, taken);
           const m = (a.cover || a.gift === 'hands') && a.ally !== u.who && unitOf(a.ally);
           if (m && !m.planTile && !waits.has(u)) {
             waits.set(u, a);
@@ -1574,7 +1574,7 @@
     }
     // everyone they could see has gone into hiding: no use swinging at the air
     if (
-      !isMaverick(u.who) &&
+      !isSpelljack(u.who) &&
       mustAim(u.who, a) &&
       B.units.every(f => f.out || f.team === u.team || unseen(u, f)) &&
       Math.random() < MAV_AI.blind
@@ -1725,7 +1725,7 @@
       const on = mine[f.who] || 0,
         before = ((gs.focus && gs.focus[f.who]) || []).filter(x => (unitOf(x) || {}).team === u.team).length;
       let sc = 0;
-      // a maverick's blow: what it's worth through their armour, with the opening or without
+      // a spelljack's blow: what it's worth through their armour, with the opening or without
       const est =
         mavStep(w, 'ambush') && a.act
           ? opens(f)
@@ -2651,7 +2651,7 @@
       h = planner(),
       Tw = T();
     senseTraps();
-    // how far a maverick's song carries
+    // how far a spelljack's song carries
     for (const u of B.units) {
       if (u.out || !effectsOf(gs[u.who], 'song').length) continue;
       c.save();
@@ -2979,7 +2979,7 @@
     return (
       (tmp > 0 ? hp - tmp + '+' + tmp : hp) +
       (ward > 0 ? ' 🛡' + ward : '') +
-      (u.cfg.fighter && !isMaverick(u.who) ? '' : ' ✦' + st.mana)
+      (u.cfg.fighter && !isSpelljack(u.who) ? '' : ' ✦' + st.mana)
     );
   }
   function layoutBars(c, s) {
@@ -3119,7 +3119,7 @@
     say(
       `${u.name} (${team}): ❤ ${st.hp}/${st.maxHp}` +
         (hasWard(st) ? ` · 🛡 ${wardLabel(st)}` : '') +
-        (u.cfg.fighter && !isMaverick(u.who) ? '' : ` · ✦ ${st.mana} mana`) +
+        (u.cfg.fighter && !isSpelljack(u.who) ? '' : ` · ✦ ${st.mana} mana`) +
         (bodies ? ` · ${bodies} minion${bodies > 1 ? 's' : ''}` : '') +
         (eff ? ` · ${eff}` : '') +
         (kept
@@ -3315,14 +3315,14 @@
     return s;
   }
   const TECH_CAT = { protect: 'protect', taunt: 'protect', takedown: 'dispel' };
-  // … and on a maverick's craft and gift, if there's one here
+  // … and on a spelljack's craft and gift, if there's one here
   function mavHelp() {
     const all = { ...CRAFTS, ...GIFTS },
-      here = [...new Set(B.units.flatMap(u => (isMaverick(u.who) ? Object.keys(u.cfg.tracks) : [])))];
+      here = [...new Set(B.units.flatMap(u => (isSpelljack(u.who) ? Object.keys(u.cfg.tracks) : [])))];
     if (!here.length) return '';
     const most = id => Math.max(...B.units.map(u => mavStep(u.who, id)));
     return (
-      '• A maverick is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance, held, dazzled or nodding off, has an opening. Guard when you can’t see one: it stops the blow.' +
+      '• A spelljack is part fighter, part mage: little mana, and a trick or two. A foe who can’t see them, or is off balance, held, dazzled or nodding off, has an opening. Guard when you can’t see one: it stops the blow.' +
       here
         .map(id => `\n   ${all[id].icon} ${all[id].name}: ${all[id].steps.slice(0, most(id)).join('. ')}.`)
         .join('') +

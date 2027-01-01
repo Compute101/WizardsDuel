@@ -106,7 +106,7 @@ const n = +nArg || 100,
         else if (t === 'br')
           FieldBattle._brace[k] = +v; // braceWorth's
         else if (t === 'mav') FieldBattle._mavAI[k] = +v;
-        else if (t === 'mana') MAVERICK[k] = +v;
+        else if (t === 'mana') SPELLJACK[k] = +v;
         else if (t === 'f') A.filter(x => FIGHTER_DEFS[x]?.mav).forEach(x => (FIGHTER_DEFS[x][k] = +v));
         else if (t === 'atk')
           A.filter(x => FIGHTER_DEFS[x]?.mav).forEach(x => (FIGHTER_DEFS[x].phys.atk = +k));

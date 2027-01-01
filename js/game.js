@@ -128,7 +128,7 @@ function newSeat(cfg, key) {
     cfg,
     hp: cfg.hp,
     maxHp: cfg.hp,
-    mana: cfg.tracks ? MAVERICK.mana : ELEM_START_MANA,
+    mana: cfg.tracks ? SPELLJACK.mana : ELEM_START_MANA,
     shield: 0,
     shieldHp: 0,
     shieldType: null,
@@ -7158,7 +7158,7 @@ function resolveSimRound() {
   });
   // No striking from hiding: a Vanished wizard who picks Damage is revealed for the whole round
   seatsIn.forEach(w => {
-    // (a maverick's Hide: an Attack or a Grapple shows them, and what it was worth is settled here, before anyone moves
+    // (a spelljack's Hide: an Attack or a Grapple shows them, and what it was worth is settled here, before anyone moves
     // on: an opening they have as the round starts can let the blow land first)
     if (isHid(w)) {
       if (acts[w].act === 'attack' || acts[w].act === 'grapple') {
@@ -7257,8 +7257,8 @@ function tickRound(who) {
   if (!(g && g.until >= gs.round - 1)) elemTickEffects(who);
   secondWind(who);
   easeOf(who);
-  gs[who].mana = isMaverick(who)
-    ? Math.min(MAVERICK.cap, gs[who].mana + Math.max(0, MAVERICK.income - incomeDrainOf(who)))
+  gs[who].mana = isSpelljack(who)
+    ? Math.min(SPELLJACK.cap, gs[who].mana + Math.max(0, SPELLJACK.income - incomeDrainOf(who)))
     : Math.min(MAX_MANA, gs[who].mana + elemIncome(who));
   briarRegrow(who);
   skinUpkeep(who);
@@ -8097,7 +8097,7 @@ function addStartingGear(who) {
 // A landed blow from a silence staff: Mordant's Silence on whoever it struck
 function silenceStaffHit(who, hit) {
   const g = gearOf(who);
-  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || (isFighter(hit) && !isMaverick(hit)))
+  if (!g || !g.silence || !hit || gs[hit].out || gs[hit].hp <= 0 || (isFighter(hit) && !isSpelljack(hit)))
     return;
   addEffect(
     hit,
@@ -8411,7 +8411,7 @@ function fighterCfg(key, level) {
   cfg.name = (L.name ? L.name.toUpperCase() + ' ' : '') + d.name;
   cfg.level = level || 0; // Thessaly's Control reads it (controlResist)
   if (d.mav) cfg.tracks = mavTracks(d.mav, cfg.level);
-  // the Oath: heavier armour a step (no other maverick wears more than leather)
+  // the Oath: heavier armour a step (no other spelljack wears more than leather)
   if (d.oathArmour) cfg.armour = Object.assign({}, d.armour, { kind: d.oathArmour[cfg.tracks.oath - 1] });
   return cfg;
 }
@@ -8885,7 +8885,7 @@ function fighterAIChoose(who) {
     return Object.assign(act('protect'), { potion: true });
   if (isCalmFoe(who)) return badgerPick(who, tgt, act);
   if (traitOf(who) === 'spine') return spinePick(who, tgt, act);
-  if (isMaverick(who)) return maverickPick(who, tgt, act);
+  if (isSpelljack(who)) return spelljackPick(who, tgt, act);
   // nobody left in sight: half the time, a Guard (on the map js/field_battle.js sees to this, MAV_AI.blind)
   if (!fieldHooks && isHid(tgt) && !seesThrough(who, tgt) && _rng() < 0.5) return act('protect');
   const pat = seatCfg(who).pattern;
@@ -9560,12 +9560,12 @@ function shieldBash(who, tgt) {
   addFloat(seatX(tgt), bH * 0.36, '🛡 Slammed!', '#ffd75a', 13);
   elemIncoming(tgt, TECHS.bash.slam, 'earth', '🛡', '#e8e8f0', true, null, true, 0, 'physical');
 }
-// ── Mavericks: part fighter, part mage (docs/mavericks-design.md) ──
+// ── Spelljacks: part fighter, part mage (docs/spelljacks-design.md) ──
 // A fighter with `mav` in fighters.json: the tracks it takes a step in, in order, and how many of those steps it has at
 // each level (MAV_STEPS). A track is a craft (a trick of the body, free) or a gift (a small magic, costs mana, can be
 // dispelled, silenced or seen through). Gifts make openings and crafts use them: `openingOn` is that rule, so any
 // gift works with any craft. Built so far: Ambush, Hunting and the Oath; Shadow, Song and Light.
-const MAVERICK = { mana: 4, cap: 8, income: 2 };
+const SPELLJACK = { mana: 4, cap: 8, income: 2 };
 const MAV_STEPS = [2, 3, 4, 6];
 const CRAFTS = {
   hunting: {
@@ -9585,7 +9585,7 @@ const CRAFTS = {
     take: 0.75, // what an Interposed blow does
     mend: 4,
     steps: [
-      'they cast in mail, which no other maverick can',
+      'they cast in mail, which no other spelljack can',
       'Interpose: the first blow each round at a friend beside them lands on them instead, a quarter softer; and they may wear up to half plate',
       'a blow into an opening mends whoever beside them needs it most, for 4; and they may wear plate'
     ]
@@ -9698,8 +9698,8 @@ function mavTracks(path, level) {
   path.slice(0, MAV_STEPS[level || 0]).forEach(id => (t[id] = (t[id] || 0) + 1));
   return t;
 }
-const isMaverick = w => !!(gs && gs[w] && seatCfg(w).tracks);
-const mavStep = (w, id) => (isMaverick(w) && seatCfg(w).tracks[id]) || 0;
+const isSpelljack = w => !!(gs && gs[w] && seatCfg(w).tracks);
+const mavStep = (w, id) => (isSpelljack(w) && seatCfg(w).tracks[id]) || 0;
 const hideOf = w => effectsOf(gs[w], 'absorbNext').find(e => e.id === 'hide');
 // what a blow into an opening would do to this foe, their armour counted
 const nowhereWorth = (who, tgt) =>
@@ -9793,7 +9793,7 @@ function castGift(who, action) {
 }
 // what a song and a hunter's quarry add to an Attack
 function mavBonus(who, tgt) {
-  const team = PLAYERS.filter(w => isMaverick(w) && standing(w) && seatTeam(w) === seatTeam(who)),
+  const team = PLAYERS.filter(w => isSpelljack(w) && standing(w) && seatTeam(w) === seatTeam(who)),
     H = CRAFTS.hunting;
   let n = 0;
   if (team.some(w => songOn(w, 'courage') && (w === who || seatGap(w, who) <= GIFTS.song.near)))
@@ -9843,16 +9843,16 @@ function openingOn(who, tgt) {
 // Their blow takes the opening, if there is one: every craft's use of it follows from openedAt. What the blow is
 // multiplied by (1 but for From Nowhere).
 function takeOpening(who, tgt, ranged) {
-  if (!isMaverick(who) || !openingOn(who, tgt)) return 1;
+  if (!isSpelljack(who) || !openingOn(who, tgt)) return 1;
   (gs[who].openedAt || (gs[who].openedAt = {}))[tgt] = gs.round;
   if (!mavStep(who, 'ambush')) return 1;
   gs[who].gapRound = gs.round;
   if (!simMode) addFloat(seatX(tgt), bH * 0.42, CRAFTS.ambush.icon + ' From nowhere!', '#c8b0ff', 14);
   return ranged ? CRAFTS.ambush.bow : CRAFTS.ambush.mult;
 }
-// … and what else a maverick's blow does once it's landed
+// … and what else a spelljack's blow does once it's landed
 function blowLanded(who, hit) {
-  if (!isMaverick(who)) return;
+  if (!isSpelljack(who)) return;
   const down = gs[hit].hp <= 0 || gs[hit].out,
     opened = (gs[who].openedAt || {})[hit] === gs.round && standing(who);
   if (opened && down && mavStep(who, 'ambush') >= 3) hideOne(who, who);
@@ -9871,7 +9871,7 @@ function blowLanded(who, hit) {
 }
 // The battle screen's AI, where everyone is always in reach: hide, then strike. (On the map: mavPlan in
 // js/field_battle.js, which has to think about getting there too.)
-function maverickPick(who, tgt, act) {
+function spelljackPick(who, tgt, act) {
   const open = aimableFoes(who).filter(f => openingOn(who, f)),
     hurt = w => gs[w].hp / gs[w].maxHp,
     mate = [who, ...alliesOf(who)].sort((a, b) => hurt(a) - hurt(b))[0];
@@ -11222,7 +11222,7 @@ function payForAction(who, action) {
   const sap = takeEffect(st, 'sap');
   if (sap && _rng() < sap.pct) {
     action.outcome = 'sapped';
-    st.noddedRound = gs.round; // an opening, for a maverick
+    st.noddedRound = gs.round; // an opening, for a spelljack
     action.paid = 0;
     st.lastPick = { act: action.act || null, cat: action.cat, target: action.target };
     return;
@@ -11782,7 +11782,7 @@ function executeAction(who, action, cb) {
     if (hit) blowLanded(who, hit);
     if (hit && action.tech === 'stagger')
       techMark(who, hit, { id: 'stagger', type: 'stagger', name: 'Staggered', icon: '🔨' });
-    if (hit && action.tech === 'harry' && (!seatCfg(hit).fighter || isMaverick(hit)))
+    if (hit && action.tech === 'harry' && (!seatCfg(hit).fighter || isSpelljack(hit)))
       techMark(who, hit, {
         id: 'harry',
         type: 'harry',
@@ -13128,7 +13128,7 @@ function strikeResolve(who, tgt, o, b, moved) {
     if ((roundAct(tgt) || {}).tech === 'retreat') dmg *= TECHS.retreat.take;
     // Off balance: bashed, pinned or taken down, by anyone
     const off = effectsOf(ts, 'offbalance')[0];
-    // From Nowhere: a maverick's blow into an opening (instead of that, where it's better)
+    // From Nowhere: a spelljack's blow into an opening (instead of that, where it's better)
     const nowhere = o.mine ? takeOpening(who, tgt, o.ranged) : 1;
     dmg *= Math.max(off ? off.open : 1, nowhere);
   }
