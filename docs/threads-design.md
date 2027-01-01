@@ -303,8 +303,8 @@ something. If any one of them's a favourite, he or she can have more to do. If a
   tell) and they let you see them.
 - **On the road:** a traveller between towns can be who you meet on a journey.
 - Mr Crale needs an age of 8 or over. A little explorer sees the rest, who only say hello.
-- All twelve use stand-ins (`tr_*` in `js/placeholders.js`; prompts in `docs/art-prompts.md`, 1z2).
+- All twelve use stand-ins (`tr_*` in `js/placeholders.js`; prompts in `docs/art-prompts/travellers.md`).
 - QA: `node tools/qa/travellers.js [words|places|talk|rest|kid] [phone]`.
 
 Little explorers (under 8) get the travellers as people to wave to, and none of the story. Mr Crale and Keziah are 8+.
-Art prompts for the first dozen are in `docs/art-prompts.md`, 1z2. Voigt, the Rim, the realms and the second dozen come later.
+Art prompts for the first dozen are in `docs/art-prompts/travellers.md`. Voigt, the Rim, the realms and the second dozen come later.

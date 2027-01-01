@@ -44,7 +44,7 @@ has reached. State is the save's `quests.front` (`v: 2`; a first-version campaig
   (`tusk_guard`, veterans in boar-bone plate and bear fur; Shield Wall, HP 40, atk 6), **smallholders**
   (`tusk_militia`, pig-farmers with boar-spears; Long Reach, HP 28, atk 4) and **war-boars** (`tusk_boar`, Brute,
   HP 24, atk 6), who only join a fight once their art exists (`needsArt` on a mission's foe). All but Urzog stand
-  in with the Moriquende's raider orcs until their art arrives (`js/placeholders.js`, docs/art-prompts.md 1d).
+  in with the Moriquende's raider orcs until their art arrives (`js/placeholders.js`, docs/art-prompts-archive.md).
   Their captain is **Urzog Furrowkeeper, Spirit-Speaker of Hollin Hold** (the user's art:
   `sprites/frontline/urzog.png`, `portraits/urzog.png`), a wizard registered at runtime (`URZOG`, off the duel
   roster): Blessing of the Furrow (Regen 4 × 4, on him or a warden; the healer AI casts it on hurt allies), Grudge
@@ -133,7 +133,7 @@ crossbow bolts. Its squads have **soldiers with silence staffs and potions**, an
     about 33% (without the blade about 55%).
 - **Fighters:** `hm_warden` (Long Reach, HP 30, atk 4, silence staff, 1 potion), `hm_crossbow` (At Range, HP 22,
   atk 5, bolts unravel 8, 1 potion), `hm_captain` (Shield Wall, HP 46, atk 6, runed blade 2 Arcane, warded plate 40%, 2 potions). They
-  stand in with the halberdier, archer and knight (`js/placeholders.js`, docs/art-prompts.md 1e).
+  stand in with the halberdier, archer and knight (`js/placeholders.js`, docs/art-prompts-archive.md).
 - **Two maps:** **the Hale Marches** (`tools/mapgen/hallow_march.js`, 54 × 38): Sedgecombe, a tidy, pious border
   village on the Hale Road (slate houses, the green and its well, the Chapel of the Still Flame, the witch-finders'
   gallows and notice board), barley fields, woods, and the Dominion's camp in the east. **The Stillwater Gaol**
@@ -185,7 +185,7 @@ and **you escape through the mountains to the Concord**.
 - **The deep dwarves' look** (the user: "the pale hooded ones" of the old Moriquende Mardi, its **Mole** faction): pale lilac-white skin, pink eyes, black or grey hair, pointed hoods (the men's drab grey or brown, the women's bright; the old game recoloured a white template, so white is rare), nobles black with a jewelled clasp and the hood's top stiffened into a tricorn (the user's favourite), the king a gold circlet as well, often a cloth face-mask. The Thane-Warden wears a noble's black hood; Corra a bright blue-green one.
 - **Fighters:** `deep_warden` (Shield Wall, rune-mail 25% off magic), `deep_bolter` (At Range, rune bolts unravel 6),
   `deep_delver` (Long Reach, a war-mattock), all drawn dwarf-height; `prefect` (Long Reach, HP 56, a Stillwater
-  silence staff, a warded vest 30%, 2 potions). Stand-in art (`js/placeholders.js`, docs/art-prompts.md 1f). The
+  silence staff, a warded vest 30%, 2 potions). Stand-in art (`js/placeholders.js`, docs/art-prompts-archive.md). The
   monsters are the Delve's stonewakes and wights (`mine_*`) and the Moriquende's goblins.
 - **Choices:** at the Rune Stair's warning stone, say nothing or tell the Prefect to his face it's a trap; after
   the ambush, **Corra**, a young deep-dwarf trap-warden with a broken leg: hang her as the Prefect wants, or splint

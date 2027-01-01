@@ -422,7 +422,7 @@ show when you stand at its gate (`atHold`), not on a look at the map from inside
 registered in `js/placeholders.js` (`piece_dv*`: a rock face per layer's stone in two variants, `dvFace<Stone>1/2`,
 the worked wall and its engraved version, the pillar, the stairs down and up, stone and wooden doors on sheet 52;
 the beds, bunks, tables, benches, still, hearth, forge, kegs, cot, rack, rune anvil, the memorial plaque,
-timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts.md` ("The walkable Delve
+timbercaps and deepcaps on sheet 53), with ready-to-paste prompts in `docs/art-prompts-archive.md` ("The walkable Delve
 (sheets 52–53)"). `DelveMap.build` asks for each real piece first (`ART`, `STONES`, `art(id, standIn)`) and uses
 the stand-in until it's in the atlases, so swapping in the art is cutting the sheets (`tools/cut_ruins_tileset.py`,
 `ATLAS_NAMES`) and giving the pieces footprints in `js/explore_pieces.js`. Rock faces are drawn a whole Delve tile
@@ -548,7 +548,7 @@ words in `dialogue/durin.md`. What differs from the plan above, or was settled i
   Echoes against you and Durin from 28% to 93% won; as adopted, about 30% to 66% (`node tools/qa/durin.js sim binding`).
 - **Each other's quests:** Sylvara speaks in the First Delve, Durin at the felling camp and the Briar's heart; both have
   lines about the other's endings, and two more banter threads.
-- **Art:** Dagna (the crew's mason), Kael (their miner, half turned to stone) and the topper are stand-ins (prompts `docs/art-prompts.md` 1u).
+- **Art:** Dagna (the crew's mason), Kael (their miner, half turned to stone) and the topper are stand-ins (prompts `docs/art-prompts/durin.md`).
 - 🧪 Test → 📕 The Ledger of Grudges (`maps/trial/hold.json`, a finished hold) starts any act. QA:
   `node tools/qa/durin.js [one|two|kael|ends|bind]`, `sim wake|kael|echo|duel|binding <n>`.
 
@@ -615,4 +615,4 @@ minutes) and reports who is. That completes the walkable Delve.
   lairs reachable); `node tools/qa/wood_walk.js <canon> [part/of]` does it in the game. Both take a year from
   `node tools/forest_sim.js --canon <file> [seed]`. Three years, 263 hexes: no problems; one year walked in the
   browser: 87 hexes, no errors.
-- **Not done yet:** the wood's own art (sheet 54, `docs/art-prompts.md`).
+- **Not done yet:** the wood's own art (sheet 54, `docs/art-prompts/sylvara.md`).

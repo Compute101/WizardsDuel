@@ -381,7 +381,7 @@ and the duck.
 6. **Stage 4,** the three matters, the houseboat, the endings, Sundry.
 7. The other towns, barges, the Workshops.
 
-**Art** (`docs/art-prompts.md`, 1u and 2): sheets 82 (houses), 83 (Brassgate's landmarks), 84 (canals, mills and
+**Art** (`docs/art-prompts/concord.md`): sheets 82 (houses), 83 (Brassgate's landmarks), 84 (canals, mills and
 polder), 85 (the golem years: what's added and taken away), 86 (the workshop and the boardroom, inside), 87 (the
 borders: the Inner Sea and Stonefoot), two backdrops, twelve people and six golems. The stages use the same houses,
 so the changing country costs one extra sheet, not three more sets.

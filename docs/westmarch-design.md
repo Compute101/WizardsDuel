@@ -401,7 +401,7 @@ Mabel, the toad that spits people out, and junior patients: match the bottle to 
 
 **Build it last.** The Tidy is worth more the more countries you've been to.
 
-**Art** (`docs/art-prompts.md`, 1z and 2): sheets 111 (houses), 112 (the towns' landmarks), 113 (forest, bog and
+**Art** (`docs/art-prompts/westmarch.md`): sheets 111 (houses), 112 (the towns' landmarks), 113 (forest, bog and
 coast), 114 (the borders), 115 (rat ends and the Heap), 116 (indoors and the physic case), two backdrops, people and
 creatures. The three ordinary ratmen are already asked for in 1w.
 

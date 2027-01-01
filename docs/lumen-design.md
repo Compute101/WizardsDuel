@@ -279,7 +279,7 @@ the tea. They get no crusade, no Followers and no Kept Saint, and their Meetings
 6. The other six towns and the rest of the Round.
 7. In the library, add a line to the *Psalter*, in a third hand: *Why do the eight never go out?* Then a gap, then, in the same hand: *Ask.*
 
-**Art** (`docs/art-prompts.md`, 1s and 2): sheets 72 (houses), 73 (Lumen's landmarks), 74 (streets, wheels and land), 75
+**Art** (`docs/art-prompts/lumen.md`): sheets 72 (houses), 73 (Lumen's landmarks), 74 (streets, wheels and land), 75
 (indoors: the Lamp House and the Font), 76 (Underfell, Kestrel, Saltmere, Seaward and Lastlight), two backdrops, sixteen people and a Follower. Mary's own
 art is in the game, and the Order's knights are prompted in section 3.
 

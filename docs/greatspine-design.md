@@ -358,7 +358,7 @@ walk the passes and meet a beast or two, without the story (`docs/mainland-desig
 5. **The Nine Doors:** the grilles, the jobs, the Handshake.
 6. **The low way,** the box, the Ninth Door, the battle, the endings, Gabbro.
 
-**Art** (`docs/art-prompts.md`, 1w and 2): sheets 94 (the cliff and the Long Sill), 95 (market night), 96 (the White
+**Art** (`docs/art-prompts/greatspine.md`): sheets 94 (the cliff and the Long Sill), 95 (market night), 96 (the White
 Room and the halls), 97 (Lowsong), 98 (the passes and Highwatch), 99 (the low way), three backdrops, and people,
 goblins, ratmen and beasts. Already here: the four deep dwarf fighters, stonewakes, the king badger, the giant mole,
 and sheet 41 for the pass.

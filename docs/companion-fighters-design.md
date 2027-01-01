@@ -229,7 +229,7 @@ Little explorers meet none of them.
   earlier run); Kazt 4 of 4, Ponn 5 of 5, Iestyn 5 of 5 and 4 of 4 (4 of 5 without Overwatch), the badger 3 of 5. Against
   the same four at Elite, techniques and all, with a Champion: alone 0 of 7; Kazt 8 of 9, Ponn 3 of 5, Iestyn 4 of 5, the
   badger 3 of 5.
-- Art is still stand-ins (`js/placeholders.js`, `docs/art-prompts.md` 1i3): Kazt is the Delve's warrior, Ponn a forest
+- Art is still stand-ins (`js/placeholders.js`, `docs/art-prompts/companions.md`): Kazt is the Delve's warrior, Ponn a forest
   orc, Iestyn a Talon. The badger needs none.
 
 ## Later

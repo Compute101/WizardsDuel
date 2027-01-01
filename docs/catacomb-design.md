@@ -415,7 +415,7 @@ its art (the user's call: "make it with placeholders for the time being").
   careless 70%, careful 92% (a tutorial); Consecrate the Crossing careless 0%, careful 73% with 0.3
   knights lost a win (target 60–70%).
 - **Art:** every piece is a stand-in, registered in `js/placeholders.js` (ids `cc_*`) and prompted in
-  `docs/art-prompts.md`, section 3 (also an Artifact page with copy buttons, "Ossuary Crusade art").
+  `docs/art-prompts/ossuary-crusade.md` (also an Artifact page with copy buttons, "Ossuary Crusade art").
   Figures come on flat green or black into `sprites/catacomb/source/`; the cutter that makes
   `sprites/catacomb/<name>.png` is written when the first arrive.
 
