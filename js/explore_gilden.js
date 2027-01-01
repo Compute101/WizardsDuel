@@ -68,6 +68,8 @@
       trade: dlg('HOUSES.varenne.trade'),
       rival: 'quarrender',
       colour: 'blue',
+      hireCol: '#62c6c8', // brighter than her robe's teal, so her name can be read on the dark
+      hireGlow: { x: 0.132, y: 0.087, r: 0.055, col: '#4fd6dc' }, // the netted glass float on her staff
       hire: {
         name: 'Varenne Hireling',
         sex: 'f',

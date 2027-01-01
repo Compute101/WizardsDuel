@@ -37,6 +37,7 @@ PEOPLE = {
     'gd_clerk': ('sprites/gilden/source/gd_clerk.png', None, 'sprites/gilden/gd_clerk.png'),
     'gd_hire_vellacourt': ('sprites/gilden/source/gd_hire_vellacourt.png', None, 'sprites/gilden/gd_hire_vellacourt.png'),
     'gd_hire_ashcombe': ('sprites/gilden/source/gd_hire_ashcombe.png', None, 'sprites/gilden/gd_hire_ashcombe.png'),
+    'gd_hire_varenne': ('sprites/gilden/source/gd_hire_varenne.png', None, 'sprites/gilden/gd_hire_varenne.png'),
     'bedel': ('sprites/folk/source/bedel.png', None, 'sprites/folk/bedel.png'),
 }
 FACE_PATH = {'bedel': 'sprites/folk/bedel_face.png'}  # the Year's people keep their faces by their sprites
@@ -59,6 +60,7 @@ FACES = {  # (x, y, size) on the 768-tall cut-out
     'gd_clerk': (152, 0, 140),
     'gd_hire_vellacourt': (110, 0, 140),
     'gd_hire_ashcombe': (112, 0, 135),
+    'gd_hire_varenne': (125, 0, 140),
 }
 # painted magic glowing in a hand: (x, y, x2, y2) in the source picture. Its soft edge blends into the green
 # background and comes out teal, so there anything greener than it is red goes

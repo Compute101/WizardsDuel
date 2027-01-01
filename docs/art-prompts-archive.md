@@ -2326,7 +2326,7 @@ ground, and no large pure black areas on the figure itself. Portrait image, the 
 the picture, about 768 pixels tall.
 ```
 
-## Done in January 2027: Gilden's apothecary, the Keeper of the Golden Ledger and two hired mages
+## Done in January 2027: Gilden's apothecary, the Keeper of the Golden Ledger and the houses' hired mages
 
 Ebenezer Quarle (`gd_apothecary` in `js/explore_gilden.js`): cut by `python3 tools/cut_gilden_people.py gd_apothecary`
 from `sprites/gilden/source/gd_apothecary.png` into `sprites/gilden/gd_apothecary.png`, with his face in
@@ -2392,6 +2392,21 @@ the attached two wizards: three-quarter view facing right, feet flat at the bott
 This is a middle-aged mercenary fire mage in the pay of a merchant house of smiths and foundries: a crimson
 coat over a leather jerkin, a brass flame badge pinned at his collar (the house's mark), a short dark beard, scarred
 forearms, an iron-shod oak staff, a small flame curling over his free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
+green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
+anywhere on the figure. Portrait image, the figure about 768 pixels tall.
+```
+
+House Varenne's hired mage (`gd_hire_varenne`), cut the same way; her glow is on the glass float on her staff.
+(Never give her a `MAGIC` box: her water is greener than it is red, so the tool would strip it.)
+
+**Varenne's hired mage** · Attach `sprites/folk/source/old_eldrin.png` and `sprites/folk/source/old_witch.png` as style references · Save as `sprites/gilden/source/gd_hire_varenne.png`
+
+```text
+Pixel-art full-body sprite in exactly the same style, scale, pose conventions and level of detail as
+the attached two wizards: three-quarter view facing right, feet flat at the bottom of the image.
+This is a young mercenary sea-witch in the pay of a shipping house: a teal coat with silver buttons, a silver
+anchor badge at her collar (the house's mark), salt-bleached hair tied back, a driftwood staff topped with a
+blue-green glass float, a twist of water swirling round her free hand. Ordinary proportions. Hard pixel edges, no glow halo around the figure. Plain flat pure
 green (#00FF00) background, nothing else in the picture, no text, no shadow on the ground. No green
 anywhere on the figure. Portrait image, the figure about 768 pixels tall.
 ```
