@@ -561,7 +561,7 @@
       me = api.wizName();
     switch (n.role) {
       case 'lecturer': {
-        if (!(W(api).stage >= 1)) {
+        if (!(W(api).stage >= 2)) {
           say(null, dlg('talk.lecturer.a-board-of-lecture-notices'));
           return true;
         }
@@ -2456,18 +2456,24 @@
   }
 
   // ── each step's hooks ──
+  // Michaelmas begins once you've matriculated (or you're past it all, by Finals). Its doors open at once:
+  // Dr Penhallow has just told you to come up Staircase III, and you're standing in front of it
+  function beginTerm(api) {
+    const y = Y(api),
+      w = W(api);
+    if (y.term || !(w.stage >= 2)) return false;
+    y.term = w.finals || !learning(api) ? 4 : 1;
+    api.save();
+    api.refreshDoors();
+    return true;
+  }
   function onMap(api) {
     if (!api.hero()) {
       api.setEscort(null);
       return;
     }
     ensureChars(api);
-    const y = Y(api),
-      w = W(api);
-    if (!y.term && w.stage >= 2) {
-      y.term = w.finals || !learning(api) ? 4 : 1;
-      api.save();
-    }
+    beginTerm(api);
     if (api.mapId() === 'wrenford') {
       plotNpcs(api);
       showIncident(api);
@@ -2484,13 +2490,8 @@
     if (!api.hero() || api.mapId() !== 'wrenford') return;
     ensureChars(api); // a new game's first map loads before the wizard is made
     const y = Y(api),
-      w = W(api),
       m = mg(api);
-    if (!y.term && w.stage >= 2) {
-      y.term = w.finals || !learning(api) ? 4 : 1;
-      api.save();
-      if (y.term === 1) api.toast(dlg('tick.michaelmas-term-begins-lectures-in'));
-    }
+    if (beginTerm(api) && y.term === 1) api.toast(dlg('tick.michaelmas-term-begins-lectures-in'));
     const t = term(api);
     if (!learning(api)) return;
     // beat 1 starts a while after Matriculation
