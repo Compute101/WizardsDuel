@@ -941,6 +941,10 @@ kinds) and the diggings (sheet 57) are the user's. Squares of ground, water and 
 tile (`ground`), so their edges always meet; the floors are calmed by the cutter (`CALM`), as the rough one was painted
 as boldly as the rock and dug ground didn't read as ground. Magma breathes between its two pictures.
 
+**The stone door** was painted on the sheet with brown planks (the user spotted it): `stone_leaf` in
+`tools/cut_ruins_tileset.py` makes its leaf one slab of the sheet's own stone, with its iron kept and the post's gold
+knotwork set into it, for the Delve's screen and the walkable hold alike. The wooden door is as painted.
+
 **Craft rooms, dressed** (the user's: Dwarf Fortress's workshops are one bench in a bare 3 × 3, and look boring): once
 its bench is built, a mason's workshop, carpenter's shop, brewery, kitchen, forge or runesmith's hall is filled with
 props of its trade round the walls, and chips, sawdust or soot on the floor (`DRESS`, `room` in
