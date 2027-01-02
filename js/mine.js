@@ -59,6 +59,7 @@
     ch = 0,
     dpr = 1,
     base = 20;
+  const CLOSE_TILE = 150;
   const MIN_TILE = 22; // on a small screen the map opens zoomed in on the gate, at least this many px a tile
 
   // the tools: id, icon, name, and a short line shown when it's picked up (the rest is in the Delvepedia)
@@ -209,8 +210,8 @@
     $('mn-side').addEventListener('pointerdown', () => (sideHeld = performance.now()));
     for (const n of ['pointerup', 'pointercancel'])
       window.addEventListener(n, () => sideHeld && setTimeout(() => (sideHeld = 0), 60));
-    $('mn-zin').onclick = () => zoomBy(1.4);
-    $('mn-zout').onclick = () => zoomBy(1 / 1.4);
+    $('mn-zin').onclick = () => zoomBy(1.6);
+    $('mn-zout').onclick = () => zoomBy(1 / 1.6);
     $('mn-toast').onclick = dismissToast;
     $('mn-up').onclick = () => showLayer(ui.lz - 1);
     $('mn-down').onclick = () => showLayer(ui.lz + 1);
@@ -1179,7 +1180,7 @@
       if (open.length) tips.push(open.length + (open.length > 1 ? ' doors' : ' door') + ' wanted, in red');
       if (walls.length && wk / walls.length < 0.8) tips.push(`smooth walls: ${wk} / ${walls.length}`);
       if (ts.some(t => t.fw && t.fb)) tips.push('stone furniture, for a third star');
-      const canWood = R.furn && R.furn !== 'bench' && R.furn !== 'sawbench';
+      const canWood = M.canWood(r.type);
       return `${x}<b>${R.icon} ${R.name}</b> ${info('room:' + r.type)}<br><small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + (R.furn === 'sawbench' ? 'bench' : R.furn) + 's' : ''}</small>
       ${tips.length ? '<ul class="mn-todo">' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : ''}
       ${canWood ? `<button class="mn-btn sm" id="mn-wood" data-id="${r.id}" data-on="${r.wood ? 0 : 1}" type="button" title="${r.wood ? 'Stone is slower, but a room furnished in stone can earn its third star' : 'Wood is quick (anyone builds it, a plank each) but a wooden room tops out at 2 stars'}">${r.wood ? '🧱 Furnish in stone' : '🪵 Furnish in wood'}</button> ` : ''}<button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
@@ -1998,7 +1999,7 @@
     cv.style.height = h + 'px';
     base = Math.min(w / W, (h - 8 - barInset()) / LH);
     if (reset) {
-      view.zoom = Math.max(1, Math.min(4, MIN_TILE / base));
+      view.zoom = Math.max(1, Math.min(maxZoom(), MIN_TILE / base));
       const s = ts(),
         gy = Math.floor(LH / 2);
       view.ox = (w - W * s) / 2;
@@ -2012,6 +2013,8 @@
     placeOverBar();
   }
   const ts = () => base * view.zoom;
+  // right up close: a tile CLOSE_TILE px across, whatever the screen (it was 4 times the whole layer, 40 px on a phone)
+  const maxZoom = () => Math.max(4, CLOSE_TILE / base);
   function clampView() {
     const s = ts(),
       mw = W * s,
@@ -2025,7 +2028,7 @@
       px = cw / 2;
       py = ch / 2;
     }
-    const z = Math.max(1, Math.min(4, view.zoom * f)),
+    const z = Math.max(1, Math.min(maxZoom(), view.zoom * f)),
       k = z / view.zoom;
     view.ox = px - (px - view.ox) * k;
     view.oy = py - (py - view.oy) * k;
@@ -2517,6 +2520,8 @@
     }
     if (t.sr && t.k === 'f' && !(A && artStair(A, c, t, X, Y, s, x, y))) drawStair(c, t, X, Y, s, x, y);
     if (t.cr && t.k === 'f') drawCrack(c, t, X, Y, s, x, y);
+    const dr = A && dressing.get(x + ',' + y);
+    if (dr) A.dress(c, dr, X, Y, s, x, y);
     drawMarks(c, t, X, Y, s);
     if (t.fu && !(A && A.furn(c, t, X, Y, s))) drawFurn(c, t, X, Y, s);
     if (t.dm && !t.wl) drawDamp(c, t, X, Y, s, x, y);
@@ -2542,6 +2547,29 @@
   const TILE_CAP = 48,
     ART_CAP = 84; // painted tiles cost more to draw, so they're cached further in
   const tc = { cv: null, g: null, gkey: '', keys: [], live: [], glow: [], full: 0, painted: 0, direct: 0 };
+  // the craft rooms' props on the layer in view ('x,y' → what, MineArt.dressRoom), worked out afresh a few
+  // times a second: a tile's share of it is part of its key, so a change repaints it
+  let dressing = new Map(),
+    dressedAt = null;
+  function dressLayer(A, y0) {
+    const now = performance.now(),
+      was = dressedAt;
+    if (was && was.S === S && was.y0 === y0 && was.A === A && now - was.t < 300) return;
+    dressedAt = { S, y0, A, t: now };
+    dressing = new Map();
+    if (!A) return;
+    const craft = new Map();
+    for (const r of S.rooms) if (A.dresses(r.type)) craft.set(r.id, { r, tiles: [] });
+    if (!craft.size) return;
+    for (let y = y0; y < y0 + LH; y++)
+      for (let x = 0; x < W; x++) {
+        const q = craft.get(S.tiles[M.idx(x, y)].r);
+        if (q) q.tiles.push([x, y]);
+      }
+    const at = (x, y) => (x < 0 || x >= W || y < y0 || y >= y0 + LH ? null : S.tiles[M.idx(x, y)]);
+    for (const { r, tiles } of craft.values())
+      if (tiles.length) A.dressRoom(r.type, r.id, tiles, at, dressing);
+  }
   function tileKey(t) {
     return (
       t.k +
@@ -2605,6 +2633,7 @@
     c.restore();
   }
   function drawTerrain(c, s, y0, gate) {
+    dressLayer(Art(), y0);
     const cs = Math.round(s * dpr);
     if (cs > (Art() ? ART_CAP : TILE_CAP)) {
       // zoomed right in: draw only what's on screen
@@ -2645,7 +2674,7 @@
       for (let x = 0; x < W; x++) {
         const t = S.tiles[M.idx(x, y)],
           j = (y - y0) * W + x,
-          k = tileKey(t);
+          k = tileKey(t) + (dressing.get(x + ',' + y) || '');
         if (isLive(t)) tc.live.push([x, y]);
         if (A && t.s && A.glows(t)) tc.glow.push([x, y]);
         if (tc.keys[j] === k) continue;
@@ -2760,7 +2789,7 @@
         // icon, name and stars where they fit; else icon and stars; else the icon alone.
         // Written on the wall just above the room, so it never covers the furniture in its top corner
         // (inside the room only when it's against the top of the map).
-        const fh = Math.max(9, Math.floor(s * 0.42)),
+        const fh = Math.min(20, Math.max(9, Math.floor(s * 0.42))),
           ip = Math.round(fh * 1.15);
         c.font = `bold ${fh}px Georgia,serif`;
         c.textAlign = 'left';

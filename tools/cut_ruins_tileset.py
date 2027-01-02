@@ -1402,18 +1402,82 @@ RECTS52.update(
 )
 # solid pieces whose dark joints and insides are background-coloured: anything enclosed by their outline (small
 # gaps in it closed first) stays opaque
-OUTLINED = {'dvWall', 'dvWallEngraved', 'dvPillar', 'dvStairDown', 'dvStairUp', 'dvDoor', 'dvDoorWood', 'dvDoorSide'}
+OUTLINED = {
+    'dvWall',
+    'dvWallEngraved',
+    'dvPillar',
+    'dvStairDown',
+    'dvStairUp',
+    'dvDoor',
+    'dvDoorWood',
+    'dvDoorSide',
+}
 OUTLINED |= {'dvDoorWoodSide', 'dvBunk', 'dvHearth', 'dvAnvil', 'dvPlaque'}
 # the doors, in px from their rect's corner. A doorway you walk through north–south is the arch with its opening
 # (OPENING) and step (STEP) cut out, so people show through it; one you walk through east–west has the same door
 # folded back against its north wall: the left post and the leaf alone (KEEP)
-OPENING = [(105, 66), (140, 60), (183, 60), (208, 70), (226, 88), (233, 105), (232, 238), (229, 245), (229, 281)]
+OPENING = [
+    (105, 66),
+    (140, 60),
+    (183, 60),
+    (208, 70),
+    (226, 88),
+    (233, 105),
+    (232, 238),
+    (229, 245),
+    (229, 281),
+]
 OPENING += [(163, 281), (163, 98), (155, 86), (140, 79)]
 STEP = [(75, 281), (80, 282), (160, 299), (164, 299), (164, 279), (247, 279), (250, 300), (262, 300)]
 STEP += [(262, 330), (58, 330), (58, 300), (74, 300)]
 CUT_OUT = {'dvDoor': [OPENING, STEP], 'dvDoorWood': [OPENING, STEP]}
 POST = [(0, 36), (60, 36), (72, 52), (76, 84), (76, 300), (0, 300)]
 LEAF = [(74, 82), (90, 64), (105, 64), (150, 79), (163, 96), (163, 299), (78, 281), (74, 281)]
+# the sheet's "stone" door was painted with a leaf of brown planks; stone_leaf() gives it one of the post's own stone,
+# keeping its iron straps and ring, with the post's gold knotwork set into it. SLAB: a clean block of the sheet's
+# worked wall to take the stone from; KNOT: the post's gold panel (from the rect's corner), KNOT_AT: where it goes
+STONE_LEAF = {'dvDoor', 'dvDoorSide'}
+SLAB = (994, 418, 1058, 444)
+KNOT = (23, 114, 50, 187)
+KNOT_AT = (95, 142)
+
+
+def stone_leaf(c, sheet):
+    a = np.array(c).astype(float)
+    leaf = Image.new('L', c.size, 0)
+    ImageDraw.Draw(leaf).polygon([(px + 4, py + 4) for px, py in LEAF], fill=255)
+    leaf = ndimage.binary_dilation(np.array(leaf) > 0, iterations=2)
+    r, b = a[..., 0], a[..., 2]
+    lum = a[..., :3].mean(2)
+    brown = r > b + 14
+    # iron is the thick grey-blue parts; the thin dark lines left over are the gaps between planks
+    iron = leaf & ~brown & (a[..., 3] > 0)
+    inner = ndimage.binary_erosion(ndimage.binary_closing(leaf & brown, iterations=6), iterations=3)
+    iron = ndimage.binary_dilation(ndimage.binary_opening(iron, iterations=2)) & iron
+    face = leaf & (brown | (inner & ~iron)) & (np.arange(c.size[0])[None, :] > LEAF[0][0] + 4)
+    # the stone, turned over at each join, so that none shows
+    slab = np.array(sheet.crop(SLAB).convert('RGB')).astype(float)
+    slab = np.concatenate([slab, slab[:, ::-1]], 1)
+    slab = np.concatenate([slab, slab[::-1]], 0)
+    h, w = face.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    lean = ((xx - LEAF[0][0]) * 0.22).astype(int)  # the leaf leans away from you
+    stone = slab[(yy - lean) % slab.shape[0], xx % slab.shape[1]]
+    # lit as the planks were: dark at the hinge, bright along the top and the near edge
+    f = face.astype(float)
+    soft = ndimage.gaussian_filter(lum * f, 5) / np.maximum(ndimage.gaussian_filter(f, 5), 1e-3)
+    light = np.clip(soft / np.median(lum[face]), 0.45, 1.25)
+    edge = face & (lum > 125)
+    light = np.where(edge, 1.5, light)
+    a[..., :3] = np.where(face[..., None], np.clip(stone * light[..., None], 0, 255), a[..., :3])
+    knot = c.crop((KNOT[0] + 4, KNOT[1] + 4, KNOT[2] + 4, KNOT[3] + 4))
+    k = np.array(knot).astype(float)
+    for i in range(k.shape[1]):
+        top = KNOT_AT[1] + 4 + int(i * 0.25)
+        a[top : top + k.shape[0], KNOT_AT[0] + 4 + i, :3] = k[:, i, :3]
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
 # walls made as tall as they're wide, to fill their tile: the top course again, laid flat above it and darker, as the
 # wall's top (its rows of the crop, 0 to this)
 CAPPED = {'dvWall': 24, 'dvWallEngraved': 24}
@@ -1560,15 +1624,43 @@ MASK = {
 TURN = {'grapple1', 'grapple2', 'grapple3'}  # turned end for end: the hooks up, on the other ship's rail
 
 # pieces whose dark insides (an open stall, a shed's shadowed back) must stay: no hole-punching for them
-NO_HOLES = {'amStable', 'amStallOpen', 'amWormShed', 'amCartShed', 'spHoldDoor', 'spWarnStone', 'wrArch', 'wrInn', 'wrPub', 'wrChapel', 'wrTower', 'wrTowerLantern', 'quintBox', 'oreWagon', 'charterBoard', 'deckMerchant', 'deckRaider'} | set(RECTS49)
+NO_HOLES = {
+    'amStable',
+    'amStallOpen',
+    'amWormShed',
+    'amCartShed',
+    'spHoldDoor',
+    'spWarnStone',
+    'wrArch',
+    'wrInn',
+    'wrPub',
+    'wrChapel',
+    'wrTower',
+    'wrTowerLantern',
+    'quintBox',
+    'oreWagon',
+    'charterBoard',
+    'deckMerchant',
+    'deckRaider',
+} | set(RECTS49)
 # a candle's soft glow painted onto the dark background: inside these boxes (sheet coords) pixels near the
 # background fade to transparent by how dark they are, so the halo isn't a dark disc
-SOFT_GLOW = {'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)], 'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)], 'deckLantern': [(1535, 745, 1625, 850)], 'ropeSmoking': [(1240, 530, 1400, 616)], 'dvLongTable': [(1380, 5, 1465, 78)], 'dvStairDown': [(186, 560, 220, 634), (120, 572, 146, 634)], 'dvItemHeartsilver': [(865, 253, 1068, 445)], 'dvOreHeartsilver': [(1270, 736, 1504, 970)]}
+SOFT_GLOW = {
+    'amFeastTable': [(330, 78, 420, 150), (480, 78, 575, 150)],
+    'charterBoard': [(20, 660, 87, 760), (462, 660, 532, 760)],
+    'deckLantern': [(1535, 745, 1625, 850)],
+    'ropeSmoking': [(1240, 530, 1400, 616)],
+    'dvLongTable': [(1380, 5, 1465, 78)],
+    'dvStairDown': [(186, 560, 220, 634), (120, 572, 146, 634)],
+    'dvItemHeartsilver': [(865, 253, 1068, 445)],
+    'dvOreHeartsilver': [(1270, 736, 1504, 970)],
+}
 # near-black sides of a piece that run out to the background and get cleared with it: kept solid (sheet coords)
 SOLID = {
     'deckMerchant': [(320, 100, 920, 360)],
     'deckRaider': [(270, 522, 900, 800), (900, 550, 958, 760), (300, 800, 900, 838)],
-    'quintBox': [(1350, 392, 1384, 444)], 'oreWagon': [(1494, 709, 1534, 768)],
+    'quintBox': [(1350, 392, 1384, 444)],
+    'oreWagon': [(1494, 709, 1534, 768)],
     'dvWell': [(1366, 138, 1484, 176)],
 }
 # a neighbour inside a crop, blanked before the crop is cleaned (sheet coords)
@@ -2271,6 +2363,8 @@ def cut(sh, write=True):
             c = sheet.crop((x, y, x + w, y + h))
         if k in STAIR_BOARDS:
             c = repaint_board(c, k, x, y)
+        if k in STONE_LEAF:
+            c = stone_leaf(c, sheet)
         for sx0, sy0, sx1, sy1 in SOLID.get(k, []):
             a = np.array(c)
             a[sy0 - y : sy1 - y, sx0 - x : sx1 - x, 3] = 255
@@ -2334,13 +2428,17 @@ def cut(sh, write=True):
         if sh.get('clean'):
             c = drop_edge_scraps(c, 1.0 if sh['clean'] == 'strict' else 0.15)
         if k not in sh['ground']:
-            if '--where' in sys.argv:  # where each piece sits on its sheet once trimmed: left, top, right, bottom
+            if (
+                '--where' in sys.argv
+            ):  # where each piece sits on its sheet once trimmed: left, top, right, bottom
                 bx = c.getbbox()
                 print(k, (x + bx[0], y + bx[1], x + bx[2], y + bx[3]))
             c = c.crop(c.getbbox())
             if k in CAPPED and c.size[0] > c.size[1]:
                 w0, h0 = c.size
-                cap = np.array(c.crop((0, 0, w0, CAPPED[k])).resize((w0, w0 - h0), Image.LANCZOS)).astype(float)
+                cap = np.array(c.crop((0, 0, w0, CAPPED[k])).resize((w0, w0 - h0), Image.LANCZOS)).astype(
+                    float
+                )
                 cap[..., :3] = np.clip(cap[..., :3] * 0.72, 0, 255)
                 tall = Image.new('RGBA', (w0, w0))
                 tall.paste(Image.fromarray(cap.astype(np.uint8), 'RGBA'), (0, 0))

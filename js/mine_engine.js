@@ -990,13 +990,23 @@
         }
     }
   }
-  // a layer's deep spot: a 3 × 3 of undug rock, away from the gate, where the stone thins
+  // How far apart (king's moves, middle to middle) a layer's deep spot and the stair that comes down into it are:
+  // new ones at least DEEP_GAP; an older save's are moved apart under DEEP_CLEAR (deepApart), where the two 3 × 3s
+  // overlap or the landing lies in the ring round the Mountain's Heart, which could then never be sealed
+  const DEEP_GAP = 6,
+    DEEP_CLEAR = 4;
+  const overStair = (S, z, c) => {
+    const a = z ? S.deep[z - 1] : null;
+    if (a == null) return Infinity;
+    return Math.max(Math.abs((a % W) - (c % W)), Math.abs(((a / W) | 0) + STRIDE - ((c / W) | 0)));
+  };
+  // a layer's deep spot: a 3 × 3 of undug rock, away from the gate and the stair in, where the stone thins
   function placeDeep(S, z) {
     const y0 = topOf(z);
     for (let tries = 0; tries < 400; tries++) {
       const cx = ri(S, z ? 6 : 14, W - 4),
         cy = ri(S, 3, LH - 4);
-      let ok = true;
+      let ok = overStair(S, z, idx(cx, y0 + cy)) >= DEEP_GAP;
       for (let dy = -1; dy <= 1 && ok; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           const t = S.tiles[idx(cx + dx, y0 + cy + dy)];
@@ -1090,24 +1100,25 @@
         }
       }
       // a stair: one step down (or up) to the layer beyond
-      const o = lm.get(c);
-      if (o !== undefined && dist[o] < 0 && S.tiles[o].k === 'f') {
-        dist[o] = dist[c] + STAIR_STEPS;
-        prev[o] = c;
-        q[tl++] = o;
-      }
+      for (const o of lm.get(c) || [])
+        if (dist[o] < 0 && S.tiles[o].k === 'f') {
+          dist[o] = dist[c] + STAIR_STEPS;
+          prev[o] = c;
+          q[tl++] = o;
+        }
     }
     return { dist, prev };
   }
-  // the stairs as a map from each end to the other (rebuilt only when a stair is added)
+  // the stairs as a map from each end to the ends it leads to: two, where an old save's stair down was cut in the
+  // very tiles of the stair in (rebuilt only when a stair is added)
   const LINKS = new WeakMap();
   function linkMap(S) {
     let m = LINKS.get(S);
     if (!m || m.n !== S.links.length) {
       m = new Map();
       for (const [a, b] of S.links) {
-        m.set(a, b);
-        m.set(b, a);
+        m.set(a, (m.get(a) || []).concat(b));
+        m.set(b, (m.get(b) || []).concat(a));
       }
       m.n = S.links.length;
       LINKS.set(S, m);
@@ -1203,6 +1214,7 @@
         .forEach(i => {
           S.tiles[i].fu = R.furn;
           S.tiles[i].fb = false;
+          S.tiles[i].fw = false; // stone, whatever stood here before
         });
     }
     S.rooms.push(r);
@@ -1945,6 +1957,10 @@
   // (a carpenter's bench is knocked together from capwood; furniture in a room furnished in wood, `fw`, from planks)
   const matOf = t =>
     t.fu === 'bench' ? 'stone' : t.fu === 'sawbench' ? 'capwood' : t.fw ? 'plank' : 'block';
+  // what a room can be furnished with in wood. The rest is stone only: an anvil, a rune anvil, a hearth and a
+  // still stand in fire or under a hammer, and a carved plaque is stone
+  const WOOD_FURN = new Set(['bed', 'table', 'keg', 'cot', 'rack']);
+  const canWood = type => WOOD_FURN.has(ROOMS[type].furn);
   const woodMat = m => m === 'plank' || m === 'capwood';
   const have = (S, k) => S.stock[k] || 0;
   const stockOf = have;
@@ -2004,11 +2020,11 @@
   // furnish a room in wood (on) or stone: the furniture not yet built changes; what's built stays as it is
   function woodRoom(S, id, on) {
     const r = roomById(S, id);
-    if (!r) return { ok: false };
+    if (!r || !canWood(r.type)) return { ok: false };
     r.wood = !!on;
     for (const i of roomTiles(S, r)) {
       const t = S.tiles[i];
-      if (t.fu && !t.fb && t.fu !== 'bench' && t.fu !== 'sawbench') t.fw = !!on;
+      if (t.fu && !t.fb) t.fw = !!on;
     }
     return { ok: true };
   }
@@ -4291,6 +4307,65 @@
     f.home = c;
     S.heart = { foe: f.id, chamber: ch.id, c, state: 'sleep' };
   }
+  // an older save's deep spot that lies under the stair coming in moves to the nearest whole rock clear of it. One
+  // whose stair down is already marked stays (the way through works), and so does a Heart that's awake or settled
+  function deepApart(S) {
+    const last = LAYERS.length - 1;
+    for (let z = 1; z <= last; z++) {
+      const c = S.deep[z];
+      if (c == null || overStair(S, z, c) >= DEEP_CLEAR || stairOf(S, z)) continue;
+      const ch = z === last && S.heart ? S.chambers.find(q => q.id === S.heart.chamber) : null,
+        f = ch && heartFoe(S);
+      if (z === last && S.heart && (!f || ch.woke || f.state !== 'sleep' || S.heart.state !== 'sleep'))
+        continue;
+      const R = z === last ? HEART.ring + 1 : 1, // the Heart's ring wants whole rock too
+        own = new Set(ch ? ch.cells : []),
+        whole = i => {
+          const t = S.tiles[i];
+          return (
+            own.has(i) || (t.k === 'r' && !t.r && !t.p && !t.bt && !t.w && !t.vd && !t.pk && !t.b && !t.lv)
+          );
+        };
+      let best = -1,
+        bd = 1e9;
+      for (let y = 3; y < LH - 3; y++)
+        for (let x = 6; x < W - 3; x++) {
+          const i = idx(x, topOf(z) + y),
+            d = Math.hypot(x - (c % W), topOf(z) + y - ((c / W) | 0));
+          if (d >= bd || overStair(S, z, i) < DEEP_GAP) continue;
+          let ok = true;
+          for (let dy = -R; dy <= R && ok; dy++)
+            for (let dx = -R; dx <= R && ok; dx++)
+              ok = inB(x + dx, topOf(z) + y + dy) && whole(idx(x + dx, topOf(z) + y + dy));
+          if (ok) {
+            bd = d;
+            best = i;
+          }
+        }
+      if (best < 0) continue;
+      const known = deepKnown(S, z);
+      S.deep[z] = best;
+      if (known) S.deepSeen[z] = true;
+      if (ch) {
+        // the Heart goes with it: its old hollow is rock again
+        for (const i of ch.cells)
+          if (!S.tiles[i].sr) Object.assign(S.tiles[i], { k: 'r', o: '', vd: false, d: false, m: false });
+        ch.cells = deepTiles(S, z);
+        for (const i of ch.cells) Object.assign(S.tiles[i], { k: 'f', o: '', vd: true, d: false, m: false });
+        S.heart.c = f.home = best;
+        f.x = best % W;
+        f.y = (best / W) | 0;
+        f.path = [];
+      }
+      if (known && z <= S.depth)
+        logMsg(
+          S,
+          "Durin: \"I misread the stone. The deep spot's not under the stair at all: it's " +
+            Math.round(Math.hypot((best % W) - (c % W), ((best / W) | 0) - ((c / W) | 0))) +
+            ' tiles off. I\'ve marked it."'
+        );
+    }
+  }
   // the ring of tiles round a hollow centred on c (also kept clear of other hollows when they're placed)
   function heartRingAt(c) {
     const out = [],
@@ -5148,8 +5223,18 @@
   }
 
   // an older save: the new stock, picks and wounds, and the smith who came with the new rooms
+  // a save from when any room could be furnished in wood: its wooden anvils, hearths and so on are stone now
+  function stoneOnly(S) {
+    for (const r of S.rooms) if (r.wood && !canWood(r.type)) r.wood = false;
+    for (const t of S.tiles) if (t.fw && !WOOD_FURN.has(t.fu)) t.fw = false;
+  }
   function migrate(S) {
-    if (!S || S.v >= 13) return S;
+    if (S) stoneOnly(S);
+    if (!S) return S;
+    if (S.v >= 13) {
+      deepApart(S);
+      return S;
+    }
     if (S.v === 12) {
       // timber, water and magma: the wagon's capwood, and the pockets in rock nobody has seen yet
       S.stock.capwood = have(S, 'capwood') + 6;
@@ -5159,7 +5244,7 @@
       S.alert = null;
       for (let z = 0; z < LAYERS.length; z++) placePockets(S, z);
       S.v = 13;
-      return S;
+      return migrate(S);
     }
     if (S.v === 11) {
       // the Mountain's Heart: an older save gets its hollow (if the Heartstone's deep spot is still raw rock)
@@ -5363,6 +5448,7 @@
     leadSetup,
     resolvePending,
     woodRoom,
+    canWood,
     BUILDS,
     durinSays,
     _breach: (S, pid, at) => breach(S, pocketById(S, pid), at),

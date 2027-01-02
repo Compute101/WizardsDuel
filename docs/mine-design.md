@@ -833,7 +833,9 @@ drain is the sump, Durin says what to do and a button does it for you.
   timber work is `CARPENTRY` (`buildwood`, `constructwood`, `saw`, `bucket`) at the end of every trade's list, so
   it takes load off the mason. Planks make **wooden doors** (`BUILDS.wooddoor`, `t.wd`), **props** and **wooden
   furniture**: tap a room, 🪵 Furnish in wood (`woodRoom`, `r.wood`, `t.fw`; `matOf` gives plank): quick, but a
-  room with wooden furniture tops out at 2 stars (`roomStars`). An ember-wake burns a wooden door at once and other
+  room with wooden furniture tops out at 2 stars (`roomStars`). Only beds, tables, kegs, cots and racks can be
+  wood (`WOOD_FURN`, `canWood`; the user spotted a wooden anvil): forge, runesmith's hall, kitchen, brewery and
+  Wall of Remembrance are always stone, and an older save's wooden ones turn to stone on loading (`stoneOnly`). An ember-wake burns a wooden door at once and other
   elementals smash through one in `TIMBER.bash` (15 s) (`foePass` lets them path through, `f.bash`); stone doors
   hold. The smith burns capwood into charcoal (coal) when there's none (`RECIPES.charcoal`), and every new pick takes
   a capwood haft (`RECIPES.forge`). The wagon brings 6 capwood and 2 planks; the caravan sells both. "Wood is fast,
@@ -938,6 +940,25 @@ terrain cache runs to `ART_CAP` device px a tile. The goods (sheet 56, `dvItem<K
 kinds) and the diggings (sheet 57) are the user's. Squares of ground, water and magma are turned over on every other
 tile (`ground`), so their edges always meet; the floors are calmed by the cutter (`CALM`), as the rough one was painted
 as boldly as the rock and dug ground didn't read as ground. Magma breathes between its two pictures.
+
+**The deep spot and the stair in** (the user's save had one under the other; about a third of Delves did): a layer's
+deep spot is now at least `DEEP_GAP` (6) from where the stair lands, so the landing never lies in the ring round the
+Mountain's Heart, which could then be neither sealed nor bound. An older save's moves to the nearest whole rock on
+loading (`deepApart`, from `migrate`), unless its stair down is already marked, or the Heart is awake.
+
+**The stone door** was painted on the sheet with brown planks (the user spotted it): `stone_leaf` in
+`tools/cut_ruins_tileset.py` makes its leaf one slab of the sheet's own stone, with its iron kept and the post's gold
+knotwork set into it, for the Delve's screen and the walkable hold alike. The wooden door is as painted.
+
+**Craft rooms, dressed** (the user's: Dwarf Fortress's workshops are one bench in a bare 3 × 3, and look boring): once
+its bench is built, a mason's workshop, carpenter's shop, brewery, kitchen, forge or runesmith's hall is filled with
+props of its trade round the walls, and chips, sawdust or soot on the floor (`DRESS`, `room` in
+`js/delve_dressing.js`, drawn by `js/mine_art.js`; `dressLayer` in `js/mine.js`). Only for show: the engine knows nothing of them. Every way in and the
+bench stay joined up on foot, and a tile with a crack, damp, a flood, a well or a build on it is left bare. Don't
+use the loose goods' pictures (`dvItem*`) or a second bench as props: they'd read as real ones. The pictures are
+copied from Explore's sheets into `sprites/mine/dressing.png` by `python3 tools/pack_mine_dressing.py`. Painted
+graphics only. The finished hold you walk has the same props in the same places (`js/delve_map.js`; solid there, and
+the room's lantern stands on a free tile). The map zooms in to `CLOSE_TILE` (150 px a tile) on any screen (`maxZoom`).
 
 **Every dwarf their own hair and skin** (`js/crew_looks.js`, `CrewLooks`; the user wanted brown dwarves too, and
 no more twins): one of six skins (pale, fair, olive, tan, brown, deep) and seven hair colours, drawn from the

@@ -46,11 +46,27 @@ window.MineArt = (function () {
         })
       );
       state = 2;
+      loadDress();
     } catch (e) {
       console.warn('the Delve’s sprites', e);
       state = 0;
     }
   }
+
+  // the craft rooms' props come after, in a small sheet of their own: the Delve is playable without them
+  async function loadDress() {
+    try {
+      const [r, img] = await Promise.all([
+        fetch('sprites/mine/dressing.json', { cache: 'no-cache' }).then(q => q.json()),
+        image('sprites/mine/dressing.png')
+      ]);
+      for (const k in r) if (!rects[k]) rects[k] = [r[k][0], r[k][1], r[k][2], r[k][3], img];
+      dressed = true;
+    } catch (e) {
+      console.warn('the Delve’s props', e);
+    }
+  }
+  let dressed = false;
 
   // ── stamps: a piece at the size it's drawn, scaled down well once and copied after that ──
   function shrink(src, sx, sy, sw, sh, w, h) {
@@ -65,6 +81,8 @@ window.MineArt = (function () {
   const EDGE = { amFloor: 9, dvFaceGranite: 4, dvFaceBasalt: 4 };
   EDGE.dvFaceQuartz = EDGE.dvFaceHot = EDGE.dvFaceLiving = 4;
   const px = () => Math.min(2, window.devicePixelRatio || 1);
+  const HELD_MAX = 2e7; // pixels kept (80 MB): zoomed right in, each stamp is a big one
+  let held = 0;
   function stamp(id, w, h) {
     const q = rects[id],
       W = Math.round(w * px()),
@@ -72,7 +90,11 @@ window.MineArt = (function () {
       k = id + '/' + W + '/' + H;
     let cv = stamped.get(k);
     if (!cv) {
-      if (stamped.size > 500) stamped.clear();
+      if (stamped.size > 500 || held > HELD_MAX) {
+        stamped.clear();
+        held = 0;
+      }
+      held += W * H;
       const m = EDGE[id.replace(/\d+$/, '')] || 0; // ground tiles lose their pale or dark rim, so they join up
       cv = q
         ? shrink(q[4], q[0] + m, q[1] + m, q[2] - m * 2, q[3] - m * 2, W, H)
@@ -224,6 +246,31 @@ window.MineArt = (function () {
       c.restore();
     }
     return true;
+  }
+  // ── craft rooms, dressed: props round the walls of a room whose bench is built (js/delve_dressing.js says what
+  // goes where; tools/pack_mine_dressing.py packs the pictures)
+  const DRESS = DelveDressing.DRESS;
+  const dressRoom = (type, id, tiles, at, out) => dressed && DelveDressing.room(type, id, tiles, at, out);
+  function dress(c, what, X, Y, s, x, y) {
+    const [type, list, n] = what.split(':'),
+      D = DRESS[type];
+    if (list === 'bits') {
+      for (let k = 0; D.bits && k < 7; k++) {
+        c.fillStyle = D.bits[k % D.bits.length];
+        c.save();
+        c.translate(X + (0.1 + hash(x, y, k + 20) * 0.8) * s, Y + (0.1 + hash(x, y, k + 40) * 0.8) * s);
+        c.rotate(hash(x, y, k + 60) * 3);
+        c.fillRect(0, 0, s * (0.04 + hash(x, y, k + 80) * 0.07), s * 0.035);
+        c.restore();
+      }
+      return;
+    }
+    const [id, w] = D[list][n];
+    c.fillStyle = 'rgba(0,0,0,.3)';
+    c.beginPath();
+    c.ellipse(X + s / 2, Y + s * 0.91, s * w * 0.46, s * 0.09, 0, 0, 7);
+    c.fill();
+    put(c, id, X + s / 2, Y + s * 0.95, s * w);
   }
   const GLOW = { hearth: 1.5, anvil: 1.4, still: 0.9, plaque: 1, runeanvil: 1 };
   const glows = t => !!(t.fb && GLOW[t.fu]);
@@ -425,6 +472,9 @@ window.MineArt = (function () {
     stair,
     door,
     furn,
+    dresses: type => dressed && !!DRESS[type],
+    dressRoom,
+    dress,
     glows,
     glow,
     well,
