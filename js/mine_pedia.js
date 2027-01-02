@@ -18,7 +18,10 @@
   // each room's page; the first line of each is what it's for
   const ROOM_HELP = {
     stockpile: p('Hauls go here. The gate counts as one, but a stockpile nearer the work saves walking.'),
-    bedroom: p('One bed. A dwarf with a fine bedroom (2★) sleeps off a grudge.'),
+    bedroom: p(
+      'One bed. A dwarf with a fine bedroom (2★) sleeps off a grudge.',
+      'Dwarves pick the best free bed at bedtime, a bedroom over a dormitory. The Crew tab shows who has which; tap a dwarf or a room for more.'
+    ),
     dorm: p('A bed for every 3 tiles. Cheaper than bedrooms, never as good.'),
     dining: p('A table for every 6 tiles. Eating anywhere else is a grudge after the first day and a half.'),
     farm: p(

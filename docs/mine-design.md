@@ -944,6 +944,10 @@ as boldly as the rock and dug ground didn't read as ground. Magma breathes betwe
 **The flood and magma box** has a ✕ (the user couldn't put it away): it shrinks to a tag under the zoom
 buttons (`A.shut`, kept in the save) till it's tapped or something new breaks in.
 
+**Who sleeps where** (the user's request): `bedOf` in `js/mine.js`. A bedroom's or dormitory's card names its sleepers
+and the beds free, a dwarf's card their bed (each a tap to the other), the Crew tab says Bedroom, Dorm or No bed for
+everyone with a count over the list, and a bedroom's label on the map is its dwarf's name (`shortName`).
+
 **The deep spot and the stair in** (the user's save had one under the other; about a third of Delves did): a layer's
 deep spot is now at least `DEEP_GAP` (6) from where the stair lands, so the landing never lies in the ring round the
 Mountain's Heart, which could then be neither sealed nor bound. An older save's moves to the nearest whole rock on

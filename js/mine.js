@@ -975,7 +975,10 @@
             renderSide(true);
           })
       );
-    $('mn-panel')
+    $('mn-side')
+      .querySelectorAll('[data-bedroom]')
+      .forEach(b => (b.onclick = () => showBed(+b.dataset.bedroom)));
+    $('mn-side')
       .querySelectorAll('[data-dw]')
       .forEach(
         b =>
@@ -1096,6 +1099,51 @@
         renderSide(true);
       };
   }
+  // ── who sleeps where ──
+  // a dwarf's bed: {r: its room, icon, stars}, or null. They take one the first time they go to bed, and move to a
+  // better one when it's free (chooseJob in js/mine_engine.js)
+  function bedOf(d) {
+    const t = d.bed >= 0 && S.tiles[d.bed];
+    if (!t || t.fu !== 'bed' || !t.fb) return null;
+    const r = S.rooms.find(q => q.id === t.r);
+    return r ? { r, icon: M.ROOMS[r.type].icon, stars: '★'.repeat(M.roomStars(S, r)) } : null;
+  }
+  const sleepersOf = r => S.dwarves.filter(d => d.bed >= 0 && S.tiles[d.bed].r === r.id && S.tiles[d.bed].fb);
+  // a first name, with the surname's initial when another of the crew shares it
+  const shortName = d => {
+    const [a, b] = d.name.split(' ');
+    return b && S.dwarves.some(w => w !== d && w.name.split(' ')[0] === a) ? a + ' ' + b[0] + '.' : a;
+  };
+  // who sleeps in a bedroom or a dormitory, each a tap to their own card, and the beds still free
+  function sleepersHtml(r, beds) {
+    if (M.ROOMS[r.type].furn !== 'bed' || !beds) return '';
+    const L = sleepersOf(r),
+      free = beds - L.length;
+    return `<div class="mn-beds"><span>💤 ${L.length ? 'Sleeping here:' : 'Nobody sleeps here yet.'}</span>${L.map(
+      d =>
+        `<button class="mn-btn sm" data-dw="${d.id}" type="button">${M.TRADES[d.trade].icon} ${d.name}</button>`
+    ).join('')}${L.length && free > 0 ? `<span>${free} free</span>` : ''}</div>`;
+  }
+  // a dwarf's bed, a tap to its room
+  function bedHtml(d) {
+    const b = bedOf(d);
+    if (!b)
+      return '<div class="mn-beds"><span>💤 No bed yet: they take one at bedtime, if one is free.</span></div>';
+    const z = S.depth ? ' · layer ' + (M.layerOf(b.r.y0) + 1) : '';
+    return `<div class="mn-beds"><span>💤 Sleeps in</span><button class="mn-btn sm" data-bedroom="${d.id}" type="button">${b.icon} ${b.r.type === 'bedroom' ? 'their own bedroom' : 'the dormitory'} ${b.stars}${z}</button></div>`;
+  }
+  function showBed(id) {
+    const d = S.dwarves.find(w => w.id === id),
+      b = d && bedOf(d);
+    if (!b) return;
+    ui.sel = { kind: 'room', id: b.r.id };
+    showLayer(M.layerOf(b.r.y0));
+    const s = ts();
+    view.ox = cw / 2 - ((d.bed % W) + 0.5) * s;
+    view.oy = ch / 2 - (((d.bed / W) | 0) - Y0() + 0.5) * s;
+    clampView();
+    renderSide(true);
+  }
   // what the Mason's Eye dislikes, in red on the map; while it's on, 👁 by the map turns it off
   function showEye(on) {
     ui.overlay = on;
@@ -1155,7 +1203,7 @@
         ? '<p class="mn-note">🍻 Merry from the tavern: working faster, and they\'ll shrug off the next everyday grudge.</p>'
         : '';
       const where = S.depth ? ' <small>(layer ' + (M.layerOf(Math.round(d.y)) + 1) + ')</small>' : '';
-      return `${x}<b>${d.name}</b> <small>${T.icon} ${M.levelOf(d).name} ${T.name.toLowerCase()}</small>${where}<p>${d.act}${d.act.endsWith('…') ? '' : '.'} Mood: ${mood}.</p>${cheer}${kit}${hurt}${warHtml(d)}
+      return `${x}<b>${d.name}</b> <small>${T.icon} ${M.levelOf(d).name} ${T.name.toLowerCase()}</small>${where}<p>${d.act}${d.act.endsWith('…') ? '' : '.'} Mood: ${mood}.</p>${bedHtml(d)}${cheer}${kit}${hurt}${warHtml(d)}
       <div class="mn-needs"><span>❤ Health</span>${bar((d.hp / M.maxHp(d)) * 100, needCol((d.hp / M.maxHp(d)) * 100))}<span>🍄 Food</span>${bar(d.needs.food, needCol(d.needs.food))}<span>🍺 Ale</span>${bar(d.needs.ale, needCol(d.needs.ale))}<span>💤 Sleep</span>${bar(d.needs.sleep, needCol(d.needs.sleep))}</div>
       ${g ? '<p class="mn-note">📕 ' + d.grudges.map(x => x.why).join('; ') + '</p>' : ''}`;
     }
@@ -1194,7 +1242,7 @@
       if (ts.some(t => t.fw && t.fb)) tips.push('stone furniture, for a third star');
       const canWood = M.canWood(r.type);
       return `${x}<b>${R.icon} ${R.name}</b> ${info('room:' + r.type)}<br><small>${'★'.repeat(st)}${'☆'.repeat(3 - st)} · ${M.roomArea(S, r)} tiles${fu.length ? ' · ' + done + '/' + fu.length + ' ' + (R.furn === 'sawbench' ? 'bench' : R.furn) + 's' : ''}</small>
-      ${tips.length ? '<ul class="mn-todo">' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : ''}
+      ${sleepersHtml(r, done)}${tips.length ? '<ul class="mn-todo">' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : ''}
       ${canWood ? `<button class="mn-btn sm" id="mn-wood" data-id="${r.id}" data-on="${r.wood ? 0 : 1}" type="button" title="${r.wood ? 'Stone is slower, but a room furnished in stone can earn its third star' : 'Wood is quick (anyone builds it, a plank each) but a wooden room tops out at 2 stars'}">${r.wood ? '🧱 Furnish in stone' : '🪵 Furnish in wood'}</button> ` : ''}<button class="mn-btn sm" id="mn-rmroom" data-id="${r.id}" type="button">Remove room</button>`;
     }
     if (s.kind === 'tile') {
@@ -1313,13 +1361,19 @@
     <p class="mn-note">Hits for ${K.atk}${f.rage > S.t ? ' (half again while enraged)' : ''}. Worked stone and doors stop it. ${info('elementals')}</p>${bindLine}`;
   }
   function crewHtml() {
+    const beds = S.dwarves.map(bedOf),
+      own = beds.filter(b => b && b.r.type === 'bedroom').length,
+      shared = beds.filter(b => b && b.r.type !== 'bedroom').length,
+      none = beds.length - own - shared;
     return (
+      `<div class="mn-beds"><span>${M.ROOMS.bedroom.icon} ${own} in bedrooms</span><span>${M.ROOMS.dorm.icon} ${shared} in the dorm</span>${none ? `<span class="mn-warn">${none} without a bed</span>` : ''}</div>` +
       '<div class="mn-list">' +
       S.dwarves
         .map(d => {
           const T = M.TRADES[d.trade],
-            g = d.grudges.length;
-          return `<button class="mn-item${ui.sel && ui.sel.id === d.id ? ' on' : ''}" data-dw="${d.id}" type="button">${T.icon} <b>${d.name}</b> <small>${M.levelOf(d).name} ${T.name.toLowerCase()}</small><br><small>${S.depth ? 'L' + (M.layerOf(Math.round(d.y)) + 1) + ' · ' : ''}${d.drafted ? '⚔ ' : ''}${d.act}${M.merry(S, d) ? ' · 🍻' : ''}${d.hp < M.maxHp(d) * 0.6 ? ' · ❤' + Math.round(d.hp) : ''}${g ? ' · 📕' + g : ''}</small></button>`;
+            g = d.grudges.length,
+            b = bedOf(d);
+          return `<button class="mn-item${ui.sel && ui.sel.id === d.id ? ' on' : ''}" data-dw="${d.id}" type="button">${T.icon} <b>${d.name}</b> <small>${M.levelOf(d).name} ${T.name.toLowerCase()}</small><br><small>${b ? (b.r.type === 'bedroom' ? '<b>Bedroom</b> · ' : 'Dorm · ') : '<span class="mn-warn">No bed</span> · '}</small><small>${S.depth ? 'L' + (M.layerOf(Math.round(d.y)) + 1) + ' · ' : ''}${d.drafted ? '⚔ ' : ''}${d.act}${M.merry(S, d) ? ' · 🍻' : ''}${d.hp < M.maxHp(d) * 0.6 ? ' · ❤' + Math.round(d.hp) : ''}${g ? ' · 📕' + g : ''}</small></button>`;
         })
         .join('') +
       '</div>'
@@ -2808,8 +2862,12 @@
         c.textBaseline = 'middle';
         const st = '★'.repeat(M.roomStars(S, r)),
           room = w - 6 - ip - 3;
-        let lab = s >= 14 ? R.name + ' ' + st : st;
-        if (c.measureText(lab).width > room) lab = c.measureText(st).width <= room ? st : '';
+        // a bedroom goes by its dwarf's name
+        const who = r.type === 'bedroom' && sleepersOf(r)[0];
+        // the longest that fits: the name and stars, a sleeper's name alone, the stars alone
+        const name = who ? shortName(who) : R.name,
+          fits = l => c.measureText(l).width <= room;
+        const lab = (s >= 14 ? [name + ' ' + st, who ? name : st, st] : [st]).find(fits) || '';
         if (ip <= w - 4) {
           const ly = r.y0 > 0 ? Y - fh * 0.62 : Y + fh * 0.7,
             lw = ip + (lab ? 3 + c.measureText(lab).width : 0);

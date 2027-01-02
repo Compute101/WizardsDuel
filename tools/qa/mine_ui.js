@@ -150,6 +150,31 @@ let bad = 0;
   }
   await shot('patterns');
   await c('#mn-pedia-x');
+  // who sleeps where: from a dwarf's card to their room's, and back
+  const name = await page.evaluate(() => {
+    const S = Mine._state(),
+      r = S.rooms.find(q => q.type === 'bedroom'),
+      i = S.tiles.findIndex(t => t.r === r.id && t.fu === 'bed'),
+      d = S.dwarves[1];
+    S.tiles[i].fb = true;
+    d.bed = i;
+    Mine._select({ kind: 'dwarf', id: d.id });
+    return d.name;
+  });
+  await shot('bed_dwarf');
+  await c('#mn-sel [data-bedroom]');
+  await shot('bed_room');
+  const inRoom = await page.textContent('#mn-sel .mn-beds');
+  await c('#mn-sel [data-dw]');
+  if (!inRoom.includes(name) || !(await page.textContent('#mn-sel')).includes('their own bedroom')) {
+    bad++;
+    console.log('BEDS', name, inRoom);
+  }
+  await c('#mn-selx');
+  const crewUp = () => page.evaluate(() => !!document.querySelector('#mn-panel .mn-list')?.offsetHeight);
+  if (!(await crewUp())) await c('[data-tab=crew]');
+  await shot('bed_crew');
+  if (ph) await c('[data-tab=crew]');
   // the flood's box can be put aside and opened again
   await page.evaluate(() => {
     const S = Mine._state();

@@ -656,6 +656,16 @@
   margin: 0;
 }
 /* what a room lacks for its next star */
+/* who sleeps where */
+.mn-beds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #d8ccb0;
+}
 .mn-todo {
   list-style: none;
   margin: 5px 0 7px;
