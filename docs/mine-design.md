@@ -941,6 +941,9 @@ kinds) and the diggings (sheet 57) are the user's. Squares of ground, water and 
 tile (`ground`), so their edges always meet; the floors are calmed by the cutter (`CALM`), as the rough one was painted
 as boldly as the rock and dug ground didn't read as ground. Magma breathes between its two pictures.
 
+**The flood and magma box** has a ✕ (the user couldn't put it away): it shrinks to a tag under the zoom
+buttons (`A.shut`, kept in the save) till it's tapped or something new breaks in.
+
 **The deep spot and the stair in** (the user's save had one under the other; about a third of Delves did): a layer's
 deep spot is now at least `DEEP_GAP` (6) from where the stair lands, so the landing never lies in the ring round the
 Mountain's Heart, which could then be neither sealed nor bound. An older save's moves to the nearest whole rock on

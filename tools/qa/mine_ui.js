@@ -150,6 +150,26 @@ let bad = 0;
   }
   await shot('patterns');
   await c('#mn-pedia-x');
+  // the flood's box can be put aside and opened again
+  await page.evaluate(() => {
+    const S = Mine._state();
+    MineEngine._breach(S, S.pockets[0].id, S.pockets[0].cells[0]);
+  });
+  await page.waitForTimeout(700);
+  await shot('flood');
+  const openOf = () =>
+    page.evaluate(() => !!document.querySelector('#mn-alert:not([hidden]) #mn-durin-says'));
+  const was = await openOf();
+  await page.evaluate(() => document.querySelector('#mn-alert-x').click());
+  await page.waitForTimeout(500);
+  await shot('flood_shut');
+  const shut = !(await openOf());
+  await page.evaluate(() => document.querySelector('#mn-alert-open').click());
+  if (!was || !shut || !(await openOf())) {
+    bad++;
+    console.log('THE FLOOD BOX', { was, shut });
+  }
+  await page.evaluate(() => document.querySelector('#mn-alert-x').click());
   await b.close();
   console.log(
     `${w}x${h}: ${n} screens, ${pages} Delvepedia pages, ${bad} problems, ${errs.length} errors`,

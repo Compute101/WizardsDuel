@@ -701,20 +701,32 @@
   function renderAlert() {
     const el = $('mn-alert'),
       A = S.alert;
-    const key = A ? [A.kind, A.z, A.asked, (A.walls || []).length, A.drain].join('/') : '';
+    const key = A ? [A.pid, A.kind, A.z, A.asked, !!A.shut, (A.walls || []).length, A.drain].join('/') : '';
     if (key === alertLast) return;
     alertLast = key;
     el.hidden = !A;
     if (!A) return;
     const L = M.LAYERS[A.z].name,
       n = (A.walls || []).length;
+    // put aside (kept in the save): a small tag, a tap opens it again. A new flood or breach opens its own
+    el.classList.toggle('shut', !!A.shut);
+    const shut = on => {
+      A.shut = on;
+      renderAlert();
+    };
+    if (A.shut) {
+      el.innerHTML = `<button class="mn-btn" id="mn-alert-open" type="button">${A.kind === 'water' ? '🌊 Flood' : '🌋 Magma'} · ${L}</button>`;
+      $('mn-alert-open').onclick = () => shut(false);
+      return;
+    }
     const msg =
       A.kind === 'water'
         ? `🌊 <b>Flood on ${L}!</b> Durin: "${A.drain >= 0 ? 'A drain where it comes in' : 'Let the drain do its work'}${n ? ', and ' + (n > 1 ? n + ' doors' : 'a door') + ' across the tunnels to hold it' : ''}. The lads will bail meanwhile."`
         : `🌋 <b>Magma on ${L}!</b> Durin: "${n ? (n > 1 ? n + ' stone doors' : 'A stone door') + ' across its path, before it reaches anything that burns.' : 'Too wide to close off yet: keep the crew clear. It stops soon, and sets hard by tomorrow.'}"`;
-    el.innerHTML = `<div>${msg}</div>${
+    el.innerHTML = `<button class="mn-alert-x" id="mn-alert-x" type="button" aria-label="Put aside">✕</button><div>${msg}</div>${
       A.asked ? '<div class="mn-note">Durin\'s marks are down: the crew are on it.</div>' : ''
     }<div class="mn-row">${!A.asked && (n || A.drain >= 0) ? '<button class="mn-btn" id="mn-durin-says" type="button">⛏ Do what Durin says</button>' : ''}<button class="mn-btn" id="mn-alert-show" type="button">👁 Show me</button></div>`;
+    $('mn-alert-x').onclick = () => shut(true);
     const ds = $('mn-durin-says');
     if (ds)
       ds.onclick = () => {
