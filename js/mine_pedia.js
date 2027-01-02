@@ -298,9 +298,22 @@
         html: p(
           'Once you’ve sown a farm, sunk a well and set up a brewery, the Thane sends two soldiers. The elementals start rising a day after they come. The Quota tab keeps the list.',
           'For more, tap a dwarf and ⚔ Draft them. A warrior keeps their trade, goes after elementals on their layer, falls back when badly hurt, and trains at a barracks when idle. Training and fighting toughen them.',
-          'The smith forges their hammers (bronze, then iron) and iron mail.'
+          'The smith forges their hammers (bronze, then iron) and iron mail.',
+          '<b>🚩 Guard posts</b>: tap a warrior (or use the Crew tab for all of them), then the floor they should guard, on any layer. They stay, leaving only to eat and sleep, and go for anything that comes near. Good for a tremor, or the gate.'
         ),
-        see: ['room:barracks', 'room:forge', 'elementals']
+        see: ['room:barracks', 'room:forge', 'elementals', 'goblins']
+      },
+      {
+        id: 'goblins',
+        cat: 'danger',
+        icon: '👺',
+        name: 'Goblin thieves',
+        html: p(
+          '<b>On hard only.</b> Once the soldiers have come, bands of goblins slip in at the gate now and then, more of them the better the Delve is doing.',
+          'They make for your nearest stockpile, grab something worth having and run. Cut one down before it’s out of the gate and you get it back.',
+          `Each door holds them up for ${M.THIEVES.lock} seconds. A warrior posted at the gate does the rest.`
+        ),
+        see: ['soldiers', 'door', 'hard']
       },
       {
         id: 'binding',
@@ -372,7 +385,8 @@
           'No one comes to the Delve unasked. Every two days from day 3, a letter from Stonedeep brings those who’d join. Take each on or turn them away before the next one.',
           '<b>Renown</b> draws more of them: the Mason’s Eye, named patterns, fine rooms, new layers, elementals bound and slain, engraved walls. Every death lowers it. Kin of the dead ask to take their place.',
           'Some trades only come this way: <b>soldiers</b>, a <b>bonesetter</b>, a <b>runesmith</b> and <b>engravers</b>, who carve your smoothed walls.',
-          `Those you take on walk up in a few hours with a little food and ale, but wait while the road in isn’t safe. ${M.LETTERS.max} dwarves at most.`
+          `Those you take on walk up in a few hours with a little food and ale, but wait while the road in isn’t safe. There’s room for ${M.LETTERS.max} dwarves, and ${M.LETTERS.deeper} more for every stair cut.`,
+          'To make room, tap a dwarf and <b>🎒 Send home</b>. Even when the Delve is full, a trade you have none of may still write.'
         ),
         see: ['relief', 'eye', 'room:infirmary', 'room:runehall']
       },
@@ -385,6 +399,38 @@
           'Every three days from day 4 a trader comes up from Anvilmoot, and stays half a day at the gate. Trade on the Letters tab, which glows gold.',
           'They pay what a thing is worth and sell at twice that, on a running account. Forged gear and gems fetch most.'
         )
+      },
+      {
+        id: 'levy',
+        cat: 'thane',
+        icon: '📜',
+        name: 'The Thane’s levy',
+        html: p(
+          '<b>On hard only.</b> From the second layer down, every four days the Thane asks for some of your stores and some ore: the more you have, the more he wants. Send it from the Quota tab within three days.',
+          'Sent, your renown goes up. Missed, it falls, and the next letter brings no applicants. Sending the next levy makes up for a missed one. He asks nothing of a hungry hold.'
+        ),
+        see: ['goal', 'letters', 'hard']
+      },
+      {
+        id: 'hard',
+        cat: 'start',
+        icon: '⚖',
+        name: 'Hard and gentle',
+        html:
+          p(
+            'Players under 15 start on gentle, everyone else on hard. ☰ → Difficulty changes it at any time. On hard:'
+          ) +
+          ul([
+            'the Thane’s quotas are bigger, and he takes every second piece of their ore;',
+            'he also asks for a <b>levy</b>;',
+            `the brewery and kitchen burn a capwood (or spare coal) a batch. With none, each batch makes ${M.RECIPES.brew.cold.ale} instead of ${M.RECIPES.brew.makes.ale};`,
+            'the smith burns spare capwood into charcoal;',
+            'the farmer stops sowing what you have plenty of;',
+            'a caravan only buys so much of each thing;',
+            'elementals rise where the crew are, and more of them the better you’re doing;',
+            'goblin thieves come in at the gate.'
+          ]),
+        see: ['levy', 'goblins', 'timber']
       },
       {
         id: 'assay',

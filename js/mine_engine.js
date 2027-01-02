@@ -22,6 +22,7 @@
       roof: 3,
       hard: 0,
       quota: { copper: 8, tin: 6 },
+      stern: { copper: 14, tin: 10 },
       gen: [
         ['blob', 'soil', 3, 1.8, 2.8, true],
         ['vein', 'cu', 4, 10, 16],
@@ -35,6 +36,7 @@
       roof: 4,
       hard: 0.15,
       quota: { iron: 10 },
+      stern: { iron: 16 },
       gen: [
         ['blob', 'soil', 2, 1.5, 2.4],
         ['vein', 'fe', 4, 10, 16],
@@ -48,6 +50,7 @@
       roof: 2,
       hard: 0.25,
       quota: { silver: 6, gems: 3 },
+      stern: { silver: 10, gems: 4 },
       gen: [
         ['vein', 'ag', 3, 8, 12],
         ['blob', 'gm', 3, 0.9, 1.5],
@@ -60,6 +63,7 @@
       roof: 2,
       hard: 0.35,
       quota: { gold: 6 },
+      stern: { gold: 10 },
       gen: [
         ['vein', 'au', 3, 8, 12],
         ['blob', 'c', 2, 1.2, 2.0]
@@ -71,6 +75,7 @@
       roof: 3,
       hard: 0.45,
       quota: { heartsilver: 3 },
+      stern: { heartsilver: 3 },
       gen: [
         ['blob', 'hs', 2, 1.0, 1.6],
         ['vein', 'au', 1, 8, 8]
@@ -180,6 +185,7 @@
       at: 'still',
       takes: { barley: 1, water: 1 },
       makes: { ale: 3 },
+      cold: { ale: 2 },
       s: 6,
       act: 'Brewing',
       want: () => true
@@ -207,6 +213,7 @@
       at: 'hearth',
       takes: { food: 2 },
       makes: { meal: 3 },
+      cold: { meal: 2 },
       s: 5,
       act: 'Cooking',
       want: S => stockOf(S, 'meal') < S.dwarves.length * 2
@@ -276,8 +283,10 @@
       s: 6,
       act: 'Burning charcoal',
       want: S =>
-        stockOf(S, 'coal') < 1 &&
-        ((stockOf(S, 'copper') >= 1 && stockOf(S, 'tin') >= 1) || stockOf(S, 'iron') >= 2)
+        (stockOf(S, 'coal') < 1 &&
+          ((stockOf(S, 'copper') >= 1 && stockOf(S, 'tin') >= 1) || stockOf(S, 'iron') >= 2)) ||
+        // the stern Delve banks some while there's wood to spare
+        (S.hard && stockOf(S, 'coal') < FIRE.coal && stockOf(S, 'capwood') >= FIRE.spare)
     },
     // the carpenter's bench: anyone with a spare moment saws capwood into planks, and makes buckets
     saw: {
@@ -331,6 +340,8 @@
     stonewake: { name: 'stonewake', hp: 80, atk: 9, speed: 1.2, col: '#8a7a68' },
     crystal: { name: 'crystal wight', hp: 55, atk: 7, speed: 1.5, col: '#c8a0ff' },
     ember: { name: 'ember-wake', hp: 70, atk: 10, speed: 1.4, col: '#ff8a40' },
+    // goblin thieves: they walk the floor like anyone, and can't be bound (THIEVES, goblinStep)
+    goblin: { name: 'goblin thief', hp: 20, atk: 3, speed: 2.4, col: '#7a9a4a' },
     // the great elemental asleep at the bottom of the Heartstone: it never strays from its hollow
     heart: { name: "Mountain's Heart", proper: true, hp: 260, atk: 10, speed: 0.6, col: '#b890e8' }
   };
@@ -371,7 +382,46 @@
     ['stonewake', 'ember']
   ];
   // the first wanderer `first` after the soldiers come, then one every `every`, sooner the deeper
-  const WANDER = { first: DAY, every: DAY * 2, deeper: 0.25 };
+  const WANDER = { first: DAY, every: DAY * 2, deeper: 0.25, doing: 0.2, more: 0.12 };
+  // ── The stern Delve (S.hard; js/mine.js sets it from the player's age, or the ☰ menu): the gentle one, for
+  // younger players, has none of this. Bigger quotas (each layer's `stern`) with every second piece of a quota's
+  // ore going to the Thane (addStock), fires to feed (FIRE), a levy on the stores (LEVY), a caravan that buys only
+  // so much of a thing (CARAVAN.wants), and more trouble the better the Delve is doing (`threat`): more wanderers,
+  // which rise where the crew are, and goblin thieves at the gate (THIEVES).
+  const FIRE = { keep: 4, coal: 4, spare: 20 }; // capwood kept for pick hafts, coal banked, capwood to spare for it
+  // the farmer leaves ground fallow past this much in the stores: so much a dwarf, and some over
+  const PLENTY = { food: [8, 20], barley: [3, 10], capwood: [4, 40] };
+  // from the Ironroots down: `every` a fresh demand, `days` to send it. A staple (at least `base` + `deeper` a layer,
+  // and `cut` of the store if that's more) and some ore worth about `ore` + `oreDeeper` a layer. Sent, renown goes
+  // up, and a missed one is forgiven; missed, renown falls and the next letter brings no applicants.
+  const LEVY = {
+    first: DAY,
+    every: DAY * 4,
+    days: DAY * 3,
+    base: 10,
+    deeper: 4,
+    cut: 0.25,
+    ore: 8,
+    oreDeeper: 4,
+    paid: 2,
+    paidCap: 12,
+    missed: -3,
+    staples: ['food', 'ale', 'capwood', 'block'],
+    ores: ['copper', 'tin', 'coal', 'iron', 'silver', 'galestone', 'gold']
+  };
+  // a band comes in at the gate, makes for the stockpile and runs off with what's worth most. They only fight a
+  // warrior who catches them; a door holds each up for `lock` seconds; struck down, they drop what they took
+  const THIEVES = {
+    first: DAY * 2,
+    every: DAY * 2.5,
+    n: 2,
+    max: 5,
+    lock: 8,
+    grab: 5,
+    worth: 15, // what one can carry
+    run: 0.4, // below this much of its strength it runs for it empty-handed
+    give: 60 // seconds with nothing it can reach before it goes home
+  };
   const TREMOR = { r: 3, again: DAY * 0.4, show: 25 }; // dig within r of a hollow and it trembles
   const FOE_ROCK = 0.6; // an elemental swims through rock at this fraction of its speed
   const FOE_SIGHT = 40; // how far (in tiles of its own path) an elemental looks for prey
@@ -551,7 +601,8 @@
     safe: 14, // no one walks in while an awake elemental is this close to the gate
     kinMax: 2, // kin of the dead in a letter at most
     mourn: DAY,
-    max: 20,
+    max: 20, // dwarves in all, and `deeper` more for each stair cut (crewMax)
+    deeper: 3,
     bring: { food: 4, ale: 3 }
   };
   const ORDINARY = ['miner', 'miner', 'mason', 'farmer', 'brewer', 'smith'];
@@ -565,9 +616,17 @@
       lacks: 'an infirmary'
     },
     runesmith: { renown: 20, max: 1, needs: S => S.depth >= 2, lacks: 'the Glimmerdark opened' },
-    engraver: { renown: 28, max: 2 }
+    engraver: { renown: 28, max: 2 },
+    // a new one, if the tavern's has died or been sent home
+    keeper: {
+      renown: 0,
+      max: 1,
+      needs: S => S.keeperHired && S.rooms.some(r => r.type === 'tavern'),
+      lacks: 'a tavern'
+    }
   };
   const PITCH = {
+    keeper: ['I hear there is a bar with nobody behind it.', 'I water nothing, and I remember every face.'],
     miner: [
       'I can follow a vein by the sound of it.',
       'Twenty years at the face, and both hands still.',
@@ -632,7 +691,7 @@
   // ── Caravans: a trader's cart from Anvilmoot every CARAVAN.every from CARAVAN.first, half a day at the gate
   // (not while the road in isn't safe). They buy the Delve's goods at their worth (VALUE) and sell at twice
   // it (SELLS), on a running account with Stonedeep (S.credit) that carries over between caravans.
-  const CARAVAN = { first: DAY * 4, every: DAY * 3, stay: DAY * 0.5, markup: 2 };
+  const CARAVAN = { first: DAY * 4, every: DAY * 3, stay: DAY * 0.5, markup: 2, wants: 12 }; // wants: a stern Delve's caravan buys this much worth of each thing
   const VALUE = {
     block: 1,
     copper: 1,
@@ -1443,6 +1502,12 @@
         S.selfFix + ' flood' + (S.selfFix > 1 ? 's or breaches' : ' or breach') + ' set right unaided',
         S.selfFix * SELF_FIX
       ]);
+    if (S.levies)
+      parts.push([
+        S.levies + " of the Thane's lev" + (S.levies > 1 ? 'ies' : 'y') + ' sent',
+        Math.min(LEVY.paidCap, S.levies * LEVY.paid)
+      ]);
+    if (S.levyMiss) parts.push([S.levyMiss + ' missed', S.levyMiss * LEVY.missed]);
     if (S.dead.length) parts.push([S.dead.length + ' of the crew lost', S.dead.length * R.dead]);
     const total = Math.max(0, Math.round(parts.reduce((n, p) => n + p[1], 0)));
     let tier = 0;
@@ -1477,6 +1542,7 @@
       f =>
         f.state === 'awake' &&
         f.hp > 0 &&
+        f.kind !== 'goblin' &&
         (Math.hypot(f.x - (g0 % W), f.y - ((g0 / W) | 0)) < LETTERS.safe || S.t - (f.killT || -1e9) < DAY)
     );
   }
@@ -1484,6 +1550,7 @@
     S.dwarves.filter(d => d.trade === tr).length +
     (S.coming || []).filter(a => a.trade === tr).length +
     (S.apps || []).filter(a => a.trade === tr).length;
+  const crewMax = S => LETTERS.max + LETTERS.deeper * S.depth;
   // why a specialist trade can't apply yet ('' if it can)
   function specialWhy(S, tr) {
     const X = SPECIAL[tr];
@@ -1563,7 +1630,21 @@
     S.apps = [];
     sound(S, 'letter', null);
     relief(S);
-    const room = LETTERS.max - S.dwarves.length - (S.coming || []).length;
+    const room = crewMax(S) - S.dwarves.length - (S.coming || []).length,
+      open = Object.keys(SPECIAL).filter(tr => !specialWhy(S, tr)),
+      // trades the hold has none of come first, and write even when it's full (send someone home to make room)
+      lack = open.filter(tr => !S.dwarves.some(d => d.trade === tr));
+    if (room <= 0 && lack.length) {
+      const a = applicant(S, pick(S, lack));
+      S.apps.push(a);
+      logMsg(
+        S,
+        '📜 A letter from Stonedeep: the Delve is full, but a ' +
+          TRADES[a.trade].name.toLowerCase() +
+          ' asks for a place. Send someone home to make room.'
+      );
+      return;
+    }
     if (room <= 0) {
       logMsg(S, '📜 A letter from Stonedeep: they know the Delve is full, and send no one.');
       return;
@@ -1577,7 +1658,8 @@
       S.apps.push(applicant(S, o.trade, { for: o.for, name: dead.name }));
     }
     // ordinary applicants, one a renown tier: the trade most needed first, then a spread to choose from
-    const tier = renown(S).tier;
+    // (the Thane sends nobody the letter after a levy he never got)
+    const tier = S.levySnub ? 0 : renown(S).tier;
     for (let k = 0; k < tier && S.apps.length < room; k++) {
       let tr = k === 0 ? neededTrade(S) : pick(S, ORDINARY);
       if (k > 0 && S.apps.some(a => a.trade === tr)) tr = pick(S, ORDINARY);
@@ -1585,9 +1667,10 @@
     }
     // and one specialist, once their trade is open to the Delve
     if (S.apps.length < room) {
-      const open = Object.keys(SPECIAL).filter(tr => !specialWhy(S, tr));
-      if (open.length) S.apps.push(applicant(S, pick(S, open)));
+      if (open.length && !S.levySnub) S.apps.push(applicant(S, pick(S, lack.length ? lack : open)));
     }
+    const snub = S.levySnub;
+    S.levySnub = false;
     if (S.apps.length)
       logMsg(
         S,
@@ -1597,6 +1680,8 @@
           (S.apps.length > 1 ? 's ask' : ' asks') +
           ' to join the Delve. Read it on the Letters tab, and answer before the next one comes.'
       );
+    else if (snub)
+      logMsg(S, '📜 A letter from Stonedeep: no one is sent. The Thane is still waiting on his last levy.');
     else
       logMsg(
         S,
@@ -1617,7 +1702,7 @@
     addStock(S, 'food', RELIEF.food);
     addStock(S, 'ale', RELIEF.ale);
     const names = [];
-    const n = Math.min(RELIEF.send, Math.max(0, RELIEF.crew + 1 - crew), LETTERS.max - S.dwarves.length);
+    const n = Math.min(RELIEF.send, Math.max(0, RELIEF.crew + 1 - crew), crewMax(S) - S.dwarves.length);
     for (let k = 0; k < n; k++) {
       const a = applicant(S, k === 0 ? neededTrade(S) : pick(S, ['miner', 'mason', 'farmer', 'brewer']));
       (S.coming = S.coming || []).push(Object.assign(a, { at: S.t + LETTERS.road }));
@@ -1636,8 +1721,11 @@
   function acceptApp(S, id) {
     const a = (S.apps || []).find(x => x.id === id);
     if (!a) return { ok: false, why: 'That applicant has gone.' };
-    if (S.dwarves.length + (S.coming || []).length >= LETTERS.max)
-      return { ok: false, why: 'The Delve is full: ' + LETTERS.max + ' dwarves.' };
+    if (S.dwarves.length + (S.coming || []).length >= crewMax(S))
+      return {
+        ok: false,
+        why: 'The Delve is full at ' + crewMax(S) + '. Send someone home first (tap a dwarf), or cut deeper.'
+      };
     S.apps.splice(S.apps.indexOf(a), 1);
     if (a.kin) S.owed = (S.owed || []).filter(o => o.for !== a.kin);
     (S.coming = S.coming || []).push(Object.assign(a, { at: S.t + LETTERS.road }));
@@ -1657,6 +1745,54 @@
     S.apps.splice(S.apps.indexOf(a), 1);
     if (a.kin) S.owed = (S.owed || []).filter(o => o.for !== a.kin);
   }
+  // ── Sending a dwarf home: they walk out of the gate, leaving their gear and pick. HOME.crew keeps enough hands to
+  // work the Delve (and nobody gets a relief party by emptying it), HOME.soldiers the Thane's two
+  const HOME = { crew: 7, soldiers: 2 };
+  function homeWhy(S, d) {
+    const sol = d.trade === 'soldier',
+      left = S.dwarves.filter(o => !o.leaving && (o.trade === 'soldier') === sol).length;
+    return left > (sol ? HOME.soldiers : HOME.crew)
+      ? ''
+      : sol
+        ? "The Thane's two soldiers stay."
+        : 'The Delve needs every hand it has.';
+  }
+  function sendHome(S, id, on) {
+    const d = S.dwarves.find(w => w.id === id);
+    if (!d) return { ok: false };
+    if (!on) {
+      d.leaving = false;
+      if (d.job && d.job.type === 'leave') drop(S, d);
+      return { ok: true };
+    }
+    const why = homeWhy(S, d);
+    if (why) return { ok: false, why };
+    d.leaving = true;
+    drop(S, d);
+    return { ok: true };
+  }
+  function goneHome(S, d) {
+    drop(S, d);
+    for (const k of ['w', 'a']) if (d.gear && d.gear[k]) S.stock[d.gear[k]] = have(S, d.gear[k]) + 1;
+    if (d.pick && d.pick.kind === 'bronze') S.stock.pick = have(S, 'pick') + 1;
+    S.dwarves = S.dwarves.filter(w => w !== d);
+    logMsg(S, '🎒 ' + d.name + ' goes home to Stonedeep, with your thanks.');
+  }
+  // ── Guard posts: a warrior told to stand somewhere stays there, seeing only to their own needs, and goes for
+  // whatever comes within WAR_R of them. `i` a floor tile, or -1 to let them go back to their usual round
+  function post(S, id, i) {
+    const d = S.dwarves.find(w => w.id === id);
+    if (!d || !d.drafted) return { ok: false, why: 'Only soldiers and warriors stand guard.' };
+    if (i >= 0) {
+      if (!S.tiles[i] || S.tiles[i].k !== 'f') return { ok: false, why: 'Pick dug floor.' };
+      if (distMap(S, d.x, d.y).dist[i] < 0) return { ok: false, why: "There's no way there yet." };
+    }
+    d.post = i;
+    // off at once, unless they're in a fight, asleep or eating
+    if (!d.job || !/^(hunt|sleep|eat|drink|heal|flee)$/.test(d.job.type)) drop(S, d);
+    return { ok: true };
+  }
+  const posted = d => d.drafted && d.post != null && d.post >= 0;
   // what the Thane wants to see before sending soldiers; each is remembered once done
   function soldiersReady(S) {
     const R = (S.ready = S.ready || {});
@@ -1849,6 +1985,10 @@
       if (best >= 0 && go({ type: 'hunt', tile: -1, foe: foe.id, ph: 1, w: 2 }, best)) return;
       d.huntFail = S.t; // no way to it: back to work for a few seconds
     }
+    if (d.leaving) {
+      const g = nearest(dm, S.gate);
+      if (g >= 0 && go({ type: 'leave', tile: -1, ph: 1, w: 0 }, g)) return;
+    }
     // needs first
     if (d.needs.sleep < LOW.sleep) {
       // the best free bed: a bedroom of their own over a dormitory, more stars over fewer, nearer as a
@@ -1941,8 +2081,9 @@
     }[d.trade] || ['haul'];
     // a warrior arms first, keeps to their trade, and trains when there's nothing else; a soldier only
     // trains and guards, turn about
-    const all =
-      d.trade === 'soldier'
+    const all = posted(d)
+      ? ['arm', 'post'].concat(d.trade === 'soldier' ? ['guard'] : order)
+      : d.trade === 'soldier'
         ? ['arm'].concat(rnd(S) < 0.5 ? ['train', 'guard'] : ['guard', 'train'])
         : d.drafted
           ? ['arm'].concat(order, ['train'])
@@ -2016,6 +2157,16 @@
     if (r.type === 'farm' && t.o === 'soil') return 'farm';
     if (r.type === 'grove' && t.dm) return 'grove';
     return '';
+  }
+  // what a growing tile would be sown with, or '' to leave it fallow: the stern Delve's farmer stops at plenty
+  const plentyOf = (S, k) => PLENTY[k][0] * S.dwarves.length + PLENTY[k][1];
+  function cropFor(S, t) {
+    const turn = growTile(S, t) === 'grove' ? 'timber' : t.crop === 'cap' ? 'barley' : 'cap';
+    if (!S.hard) return turn;
+    const full = c => have(S, CROP_ITEM[c]) >= plentyOf(S, CROP_ITEM[c]);
+    if (!full(turn)) return turn;
+    const other = { cap: 'barley', barley: 'cap' }[turn];
+    return other && !full(other) ? other : '';
   }
   // furnish a room in wood (on) or stone: the furniture not yet built changes; what's built stays as it is
   function woodRoom(S, id, on) {
@@ -2200,6 +2351,25 @@
       T[best].cl = d.id;
       return true;
     }
+    if (kind === 'post') {
+      // at their post, or the nearest free floor to it: two don't stand on one tile
+      const px = d.post % W,
+        py = (d.post / W) | 0,
+        taken = new Set(S.dwarves.filter(o => o !== d && o.job && o.job.post).map(o => o.job.at));
+      let best = -1,
+        bd = 1e9;
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          if (!inB(px + dx, py + dy)) continue;
+          const i = idx(px + dx, py + dy),
+            dd = Math.hypot(dx, dy);
+          if (T[i].k !== 'f' || taken.has(i) || dm.dist[i] < 0 || (i !== d.post && T[i].fu) || dd >= bd)
+            continue;
+          bd = dd;
+          best = i;
+        }
+      return best >= 0 && go({ type: 'guard', post: true, tile: -1, at: best, ph: 1, w: GUARD_S }, best);
+    }
     if (kind === 'guard') {
       // stand watch near one of the crew, the ones furthest out first (they dig into the unknown)
       const crew = S.dwarves.filter(o => o.trade !== 'soldier' && !(o.job && o.job.type === 'sleep'));
@@ -2302,7 +2472,7 @@
         bd = 1e9;
       T.forEach((t, i) => {
         if (t.cl || !growTile(S, t)) return;
-        if (kind === 'harvest' ? t.g !== 2 : t.g !== 0) return;
+        if (kind === 'harvest' ? t.g !== 2 : t.g !== 0 || !cropFor(S, t)) return;
         const c = dm.dist[i];
         if (c >= 0 && c < bd) {
           bd = c;
@@ -2375,13 +2545,14 @@
     serve: 'Serving behind the bar',
     tend: 'Tending the infirmary',
     engrave: 'Engraving a wall',
-    flee: 'Running from an elemental!',
+    flee: 'Running from danger!',
     hunt: 'Going after an elemental',
     arm: 'Taking up arms',
     train: 'Training at the barracks',
     guard: 'Standing guard',
     heal: 'Abed in the infirmary',
-    bail: 'Bailing water'
+    bail: 'Bailing water',
+    leave: 'Going home'
   };
   const actOf = j => (j.type === 'craft' ? RECIPES[j.rec].act : ACT[j.type]);
   function work(S, d, dt) {
@@ -2564,8 +2735,13 @@
               drop(S, d);
               return;
             }
-          for (const k in takes) S.stock[k] -= takes[k];
           j.took = Object.assign({}, takes);
+          if (S.hard && R.cold) {
+            const f = fireFor(S);
+            if (f) j.took[f] = 1;
+            else j.cold = true;
+          }
+          for (const k in j.took) S.stock[k] -= j.took[k];
           d.carry = { kind: Object.keys(takes)[0], n: 1 };
           j.ph = 1;
           j.w = R.s;
@@ -2580,7 +2756,8 @@
         t.cl = 0;
         d.job = null;
         d.xp += 3;
-        for (const k in R.makes) addItem(S, j.tile, k, R.makes[k]);
+        const made = j.cold ? R.cold : R.makes;
+        for (const k in made) addItem(S, j.tile, k, made[k]);
         return;
       }
       case 'getpick': {
@@ -2597,6 +2774,9 @@
         );
         return;
       }
+      case 'leave':
+        goneHome(S, d);
+        return;
       case 'flee':
         d.act = ACT.flee;
         j.w -= dt;
@@ -2631,6 +2811,12 @@
         return;
       }
       case 'guard': {
+        if (j.post) {
+          d.act = 'Standing guard at their post';
+          j.w -= dt;
+          if (j.w <= 0 || !posted(d)) d.job = null;
+          return;
+        }
         const o = S.dwarves.find(w => w.id === j.who);
         d.act = o ? 'Standing guard over ' + o.name.split(' ')[0] : ACT.guard;
         j.w -= dt;
@@ -2721,9 +2907,11 @@
         d.job = null;
         d.xp += 2;
         if (j.type === 'plant') {
+          const c = cropFor(S, t);
+          if (!c) return;
           t.g = 1;
           t.gt = 0;
-          t.crop = growTile(S, t) === 'grove' ? 'timber' : t.crop === 'cap' ? 'barley' : 'cap';
+          t.crop = c;
         } else {
           const c = t.crop || 'cap';
           addItem(S, j.tile, CROP_ITEM[c], HARVEST[c]);
@@ -2919,9 +3107,19 @@
   // ── stock, the Thane's quota and the stair down ──────────────────
   // anything carried into the stock; ore also counts toward the quota
   function addStock(S, kind, n) {
-    S.stock[kind] = have(S, kind) + n;
+    let keep = n;
     if (ORE_ITEMS.has(kind)) {
-      S.got[kind] = (S.got[kind] || 0) + n;
+      const was = S.got[kind] || 0;
+      // the stern Delve: until the layer's quota is met, every second piece goes on the Thane's cart
+      if (S.hard && !S.quotaDone[S.depth] && quotaFor(S, S.depth)[kind]) {
+        const sent = Math.floor((was + n) / 2) - Math.floor(was / 2);
+        keep -= sent;
+        S.sent = (S.sent || 0) + sent;
+      }
+      S.got[kind] = was + n;
+    }
+    S.stock[kind] = have(S, kind) + keep;
+    if (ORE_ITEMS.has(kind)) {
       quotaCheck(S);
     }
   }
@@ -2930,13 +3128,18 @@
     if ((S.assays = S.assays || {})[z]) return;
     const mk = S.mark || { dead: 0, caveIns: 0 };
     const tier = (v, steps) => (v >= steps[2] ? 3 : v >= steps[1] ? 2 : 1);
-    const q = LAYERS[z].quota,
-      oreRatio = Math.min(...Object.keys(q).map(k => (S.got[k] || 0) / q[k]));
+    // (a layer mined clean of an ore has given all it could)
+    const q = quotaFor(S, z),
+      oreRatio = Math.min(
+        ...Object.keys(q).map(k => Math.max((S.got[k] || 0) / q[k], oreLeft(S, z, k) ? 0 : ASSAY.ore[2]))
+      );
     const eye = masonEye(S, z).score || 0;
     const dead = S.dead.length - mk.dead,
       grudges = S.dwarves.length ? S.dwarves.reduce((n, d) => n + d.grudges.length, 0) / S.dwarves.length : 0;
     const caves = (S.caveIns || 0) - mk.caveIns,
-      loose = S.foes.filter(f => f.state === 'awake' && f.hp > 0 && layerOf(Math.round(f.y)) === z).length;
+      loose = S.foes.filter(
+        f => f.state === 'awake' && f.kind !== 'goblin' && f.hp > 0 && layerOf(Math.round(f.y)) === z
+      ).length;
     const stars = {
       ore: tier(oreRatio, ASSAY.ore),
       eye: tier(eye, ASSAY.eye),
@@ -2991,18 +3194,23 @@
       return;
     }
     S.caravanT = S.t + CARAVAN.every;
-    S.caravan = { leave: S.t + CARAVAN.stay };
+    S.caravan = { leave: S.t + CARAVAN.stay, took: {} };
     sound(S, 'caravan', null);
     logMsg(
       S,
       "🐴 A trader's caravan from Anvilmoot is at the gate for half a day: trade on the Letters tab."
     );
   }
+  // how many more of a thing this caravan will take (no end of it, in the gentle Delve)
+  const caravanWants = (S, k) =>
+    S.hard && S.caravan
+      ? Math.max(0, Math.ceil(CARAVAN.wants / VALUE[k]) - ((S.caravan.took || {})[k] || 0))
+      : Infinity;
   // what the caravan buys and sells now (only what's in the stock)
   function tradeList(S) {
     const sell = Object.keys(VALUE)
       .filter(k => have(S, k) > 0 && k !== 'water')
-      .map(k => ({ kind: k, have: have(S, k), worth: VALUE[k] }));
+      .map(k => ({ kind: k, have: have(S, k), worth: VALUE[k], wants: caravanWants(S, k) }));
     const buy = SELLS.map(k => ({ kind: k, price: VALUE[k] * CARAVAN.markup }));
     return { sell, buy, credit: S.credit || 0 };
   }
@@ -3019,16 +3227,95 @@
       return { ok: true };
     }
     if (!VALUE[kind] || have(S, kind) < n) return { ok: false, why: 'Not enough in the stock.' };
+    if (caravanWants(S, kind) < n) return { ok: false, why: "They've no room for more of that this trip." };
+    const took = (S.caravan.took = S.caravan.took || {});
+    took[kind] = (took[kind] || 0) + n;
     S.stock[kind] -= n;
     S.credit = (S.credit || 0) + VALUE[kind] * n;
     S.traded = (S.traded || 0) + VALUE[kind] * n;
     return { ok: true };
   }
-  function quotaOf(S, z) {
-    const q = LAYERS[z].quota;
-    return Object.keys(q).map(k => ({ kind: k, need: q[k], got: Math.min(q[k], S.got[k] || 0) }));
+  // ── The Thane's levy (LEVY) ──
+  function levyStep(S) {
+    if (!S.hard || S.depth < 1) return;
+    if (S.levyT == null) S.levyT = S.t + LEVY.first;
+    const L = S.levy;
+    if (L && S.t >= L.due) {
+      S.levy = null;
+      S.levyMiss = (S.levyMiss || 0) + 1;
+      S.levySnub = true;
+      logMsg(
+        S,
+        "📜 The Thane's levy never came. He sends no one with the next letter, and the Delve's name suffers. (Send the next one and he'll forget it.)"
+      );
+    }
+    if (S.levy || S.t < S.levyT) return;
+    const crew = S.dwarves.length;
+    // nothing's asked of a hold that's struggling
+    if (crew < HOME.crew || have(S, 'food') + have(S, 'meal') < crew || have(S, 'ale') < crew / 2) {
+      S.levyT = S.t + DAY / 2;
+      return;
+    }
+    S.levyT = S.t + LEVY.every;
+    const want = {},
+      staple = LEVY.staples.reduce((a, b) => (have(S, b) > have(S, a) ? b : a));
+    want[staple] = Math.max(LEVY.base + LEVY.deeper * S.depth, Math.round(have(S, staple) * LEVY.cut));
+    const many = k => Math.ceil((LEVY.ore + LEVY.oreDeeper * S.depth) / VALUE[k]);
+    const ores = LEVY.ores.filter(k => {
+      let n = have(S, k);
+      for (let z = 0; z <= S.depth; z++) n += oreLeft(S, z, k);
+      return (S.got[k] || 0) > 0 && n >= many(k) * 1.5;
+    });
+    if (ores.length) {
+      const k = pick(S, ores);
+      want[k] = many(k);
+    }
+    S.levy = { want, due: S.t + LEVY.days };
+    sound(S, 'letter', null);
+    logMsg(
+      S,
+      "📜 The Thane's levy: " +
+        Object.keys(want)
+          .map(k => want[k] + ' ' + k)
+          .join(' and ') +
+        ', within ' +
+        Math.round(LEVY.days / DAY) +
+        ' days. Send it from the Quota tab.'
+    );
   }
-  const quotaMet = (S, z) => quotaOf(S, z).every(q => q.got >= q.need);
+  const levyReady = S => !!S.levy && Object.keys(S.levy.want).every(k => have(S, k) >= S.levy.want[k]);
+  function payLevy(S) {
+    if (!S.levy) return { ok: false, why: 'The Thane asks for nothing just now.' };
+    if (!levyReady(S)) return { ok: false, why: 'Not enough in the stock yet.' };
+    for (const k in S.levy.want) S.stock[k] -= S.levy.want[k];
+    S.levy = null;
+    S.levies = (S.levies || 0) + 1;
+    S.levySnub = false;
+    if (S.levyMiss) S.levyMiss--;
+    logMsg(S, '📜 The levy goes down to Anvilmoot, and the Thane is well pleased.');
+    return { ok: true };
+  }
+  function quotaOf(S, z) {
+    const q = quotaFor(S, z);
+    return Object.keys(q).map(k => {
+      // never more than the mountain has: a few layers hold fewer gems than the Thane asks for
+      const need = Math.min(q[k], (S.got[k] || 0) + oreLeft(S, z, k));
+      return { kind: k, need, got: Math.min(need, S.got[k] || 0) };
+    });
+  }
+  const quotaFor = (S, z) => (S.hard ? LAYERS[z].stern : LAYERS[z].quota);
+  // an ore still in layer z's rock, or dug and not yet hauled
+  function oreLeft(S, z, kind) {
+    let n = 0;
+    for (let i = topOf(z) * W; i < (topOf(z) + LH) * W; i++) {
+      const t = S.tiles[i];
+      if (t.k === 'r' && t.o && ORES[t.o] && ORES[t.o].name === kind) n++;
+    }
+    for (const it of S.items) if (it.kind === kind) n += it.n;
+    for (const d of S.dwarves) if (d.carry && d.carry.kind === kind) n += d.carry.n;
+    return n;
+  }
+  const quotaMet = (S, z) => !!S.quotaDone[z] || quotaOf(S, z).every(q => q.got >= q.need);
   function quotaCheck(S) {
     const z = S.depth;
     if (S.quotaDone[z] || !quotaMet(S, z)) return;
@@ -3450,6 +3737,7 @@
   // why Durin can't bind this one now (or '' if he can set out to)
   function bindWhy(S, f) {
     if (!f || f.hp <= 0) return 'There is nothing there to bind.';
+    if (f.kind === 'goblin') return "A goblin can't be bound: that's work for the soldiers.";
     if (f.state === 'servant') return 'It is already bound, and serving the hold.';
     if (f.state !== 'awake') return 'It sleeps in its hollow. Wake it, wear it down, then bind it.';
     if (S.durin.down) return 'Durin is mending at Stonedeep.';
@@ -4293,6 +4581,10 @@
     delete t.coal;
     return t;
   }
+  // in the stern Delve the still and the hearth burn a capwood a batch (or a coal, if the forge can spare it).
+  // With neither the fire's low, and the batch comes out smaller (the recipe's `cold`): never nothing
+  const fireFor = S =>
+    have(S, 'capwood') > FIRE.keep ? 'capwood' : have(S, 'coal') > FIRE.coal ? 'coal' : '';
   // ── The Mountain's Heart ──
   function placeHeart(S) {
     const z = LAYERS.length - 1;
@@ -4518,6 +4810,7 @@
       sealed: 'The Heart is walled in, worked stone all round, and left to sleep. The mountain is quiet.'
     }[kind];
     logMsg(S, '🫀 ' + how + ' The Thane names the Delve ' + name + '.');
+    S.foes = S.foes.filter(f => f.kind !== 'goblin');
     if (kind === 'bound')
       for (const f of S.foes)
         if (f.state === 'awake' && f.hp > 0) Object.assign(f, { state: 'sleep', path: [] });
@@ -4559,8 +4852,21 @@
     }
   }
   // a wanderer rises through the rock on one of the layers reached, near the workings
+  // how well it's going, 0 to 4, and so how much trouble the stern Delve draws: its renown's tier, or nothing extra
+  // while the crew are burying someone or there aren't two warriors fit to fight
+  function threat(S) {
+    if (!S.hard) return 0;
+    if (S.dead.some(d => dayOf(S) - d.day < 2)) return 0;
+    if (S.dwarves.filter(d => d.drafted && d.hp > maxHp(d) * FIGHT.retreat).length < 2) return 0;
+    if (S.threatT == null || S.t - S.threatT > 30 || S.t < S.threatT) {
+      S.threatT = S.t;
+      S.threatV = renown(S).tier;
+    }
+    return S.threatV;
+  }
   function wanderer(S) {
-    const z = ri(S, 0, S.depth),
+    // in the stern Delve, where someone's at work; else any layer reached (and it may find nobody there)
+    const z = S.hard && S.dwarves.length ? layerOf(Math.round(pick(S, S.dwarves).y)) : ri(S, 0, S.depth),
       y0 = topOf(z),
       T = S.tiles;
     const spots = [];
@@ -4622,6 +4928,10 @@
       if (f.hp <= 0 || f.state !== 'awake') continue;
       if (heldBy(S, f)) continue; // held fast by Durin's chant
       const K = FOES[f.kind];
+      if (f.kind === 'goblin') {
+        goblinStep(S, f, dt);
+        continue;
+      }
       f.repath -= dt;
       if (f.repath <= 0) {
         f.repath = 2;
@@ -4712,6 +5022,112 @@
       }
     }
   }
+  // ── Goblin thieves (THIEVES) ──
+  function thievesStep(S) {
+    if (!S.soldiersCame) return;
+    if (S.thiefT == null) S.thiefT = Math.max(S.t, S.soldiersT || 0) + THIEVES.first;
+    if (S.t < S.thiefT) return;
+    const h = threat(S);
+    S.thiefT = S.t + (THIEVES.every / (1 + WANDER.doing * h)) * (0.7 + rnd(S) * 0.6);
+    const n = Math.min(THIEVES.max, THIEVES.n + Math.floor(rnd(S) * (h + 1)));
+    for (let k = 0; k < n; k++) {
+      const g = S.gate[k % S.gate.length];
+      newFoe(S, 'goblin', g % W, (g / W) | 0, false).wait = k * 1.5;
+    }
+    sound(S, 'clash', S.gate[0]);
+    logMsg(S, '👺 Goblins at the gate! ' + n + " thieves slip in, after what's in your stores.");
+  }
+  // what a thief takes: one of the things worth most, as much as it can carry, never over half of it
+  function lootOf(S) {
+    const worth = k => VALUE[k] * Math.min(have(S, k), THIEVES.worth / VALUE[k]);
+    const best = Object.keys(VALUE)
+      .filter(k => k !== 'water' && have(S, k) >= 2)
+      .sort((a, b) => worth(b) - worth(a) || VALUE[b] - VALUE[a])
+      .slice(0, 3);
+    if (!best.length) return null;
+    const kind = pick(S, best);
+    return {
+      kind,
+      n: Math.max(1, Math.min(Math.floor(have(S, kind) / 2), Math.round(THIEVES.worth / VALUE[kind])))
+    };
+  }
+  function goblinStep(S, f, dt) {
+    if (f.wait > 0) {
+      f.wait -= dt;
+      return;
+    }
+    const here = idx(Math.round(f.x), Math.round(f.y)),
+      off = f.loot || f.quit || f.hp < f.max * THIEVES.run;
+    const gone = () => {
+      f.hp = 0;
+      f.gone = true;
+    };
+    if (off && S.gate.includes(here)) {
+      if (f.loot) {
+        S.stolen = (S.stolen || 0) + 1;
+        logMsg(S, '👺 A goblin gets away with ' + f.loot.n + ' ' + f.loot.kind + '.');
+      }
+      return gone();
+    }
+    f.repath -= dt;
+    if (f.repath <= 0) {
+      f.repath = 3;
+      const dm = distMap(S, f.x, f.y);
+      // the nearest stockpile it can walk to; with none, what's stacked at the gate
+      const piles = stockTiles(S).filter(i => !S.gate.includes(i)),
+        goal = off ? nearest(dm, S.gate) : nearest(dm, piles);
+      f.goal = goal >= 0 ? goal : off ? -1 : nearest(dm, S.gate);
+      f.path = f.goal >= 0 ? pathTo(dm, f.goal) || [] : [];
+      f.idleT = f.goal >= 0 ? 0 : f.idleT + 3;
+      if (f.idleT > THIEVES.give) return gone(); // walled in, or out: it digs its own way home
+    }
+    if (f.path.length) return thiefWalk(S, f, dt);
+    if (off || f.goal !== here) return;
+    f.grab = (f.grab || 0) + dt;
+    if (f.grab < THIEVES.grab) return;
+    f.loot = lootOf(S);
+    f.repath = 0;
+    if (!f.loot) {
+      f.quit = true;
+      return;
+    }
+    S.stock[f.loot.kind] -= f.loot.n;
+    logMsg(S, '👺 A goblin has ' + f.loot.n + ' ' + f.loot.kind + ', and runs for the gate!');
+  }
+  // along the floor and the stairs as a dwarf goes, stopping to pick the lock of every door
+  function thiefWalk(S, f, dt) {
+    let left = dt * FOES.goblin.speed * (f.loot ? 0.85 : 1);
+    while (f.path.length && left > 0) {
+      const n = f.path[0],
+        nx = n % W,
+        ny = (n / W) | 0,
+        t = S.tiles[n];
+      if (!isFloor(S, nx, ny) || t.lv) {
+        f.path = [];
+        f.repath = 0;
+        return;
+      }
+      if (t.dr && f.open !== n) {
+        f.lock = (f.lock || 0) + dt;
+        if (f.lock < THIEVES.lock) return;
+        f.lock = 0;
+        f.open = n;
+      }
+      const dx = nx - f.x,
+        dy = ny - f.y,
+        dist = Math.hypot(dx, dy);
+      if (Math.abs(dy) > 2 || dist <= left) {
+        f.x = nx;
+        f.y = ny;
+        left -= Math.abs(dy) > 2 ? left : dist;
+        f.path.shift();
+      } else {
+        f.x += (dx / dist) * left;
+        f.y += (dy / dist) * left;
+        left = 0;
+      }
+    }
+  }
   // how hard a dwarf hits: a warrior's hammer, a miner's pick, or bare fists; better with practice
   function hitOf(d) {
     let h = FIGHT.base;
@@ -4725,7 +5141,9 @@
     for (const f of S.foes) {
       if (f.hp <= 0 || f.state !== 'awake') continue;
       const K = FOES[f.kind];
-      const close = S.dwarves.filter(d => Math.hypot(d.x - f.x, d.y - f.y) < 1.6);
+      const close = S.dwarves.filter(
+        d => Math.hypot(d.x - f.x, d.y - f.y) < 1.6 && (d.drafted || f.kind !== 'goblin')
+      );
       const D = S.durin,
         durinNear = !D.down && Math.hypot(D.x - f.x, D.y - f.y) < 1.6;
       if (!close.length && !durinNear) continue;
@@ -4773,6 +5191,22 @@
       endDelve(S, 'slain');
       return;
     }
+    if (f.kind === 'goblin') {
+      f.hp = 0;
+      S.thieves = (S.thieves || 0) + 1;
+      if (f.loot) addItem(S, idx(Math.round(f.x), Math.round(f.y)), f.loot.kind, f.loot.n);
+      const who = by.filter(d => S.dwarves.includes(d)).map(d => d.name.split(' ')[0]);
+      logMsg(
+        S,
+        '⚔ ' +
+          (who.length ? who.join(' and ') : 'Durin') +
+          ' cut' +
+          (who.length > 1 ? '' : 's') +
+          ' down a goblin thief' +
+          (f.loot ? ', and ' + f.loot.n + ' ' + f.loot.kind + ' come back.' : '.')
+      );
+      return;
+    }
     if (S.durin.bind && S.durin.bind.foe === f.id) {
       S.durin.bind = null;
       S.durin.act = 'Watching the work';
@@ -4808,7 +5242,9 @@
     let best = null,
       bd = r;
     for (const f of S.foes) {
-      if (f.hp <= 0 || f.state !== 'awake' || (!f.path.length && f.home == null)) continue;
+      if (f.hp <= 0 || f.state !== 'awake' || (!f.path.length && f.home == null && f.kind !== 'goblin'))
+        continue;
+      if (f.kind === 'goblin' && !d.drafted) continue; // thieves: the crew shout, and get on with it
       if (layerOf(Math.round(f.y)) !== layerOf(Math.round(d.y))) continue;
       const dd = Math.hypot(f.x - d.x, f.y - d.y);
       if (dd < bd) {
@@ -4822,6 +5258,7 @@
     const d = S.dwarves.find(w => w.id === id);
     if (!d || d.trade === 'soldier') return;
     d.drafted = !!on;
+    d.post = -1;
     d.fx = d.fx || 0;
     if (d.job && (d.job.type === 'hunt' || d.job.type === 'train')) drop(S, d);
     logMsg(
@@ -4832,6 +5269,21 @@
             " takes up arms: they'll go out against any elemental that wakes, and train at the barracks when idle."
         : '⚔ ' + d.name.split(' ')[0] + ' stands down and goes back to their trade.'
     );
+  }
+
+  // stern or gentle (the screen says which). Turned on in a Delve already under way, Durin says so, and the first
+  // levy and thieves are still a day or two off
+  function setHard(S, on) {
+    if (!!S.hard === !!on) return;
+    S.hard = !!on;
+    S.levyT = S.thiefT = null;
+    if (!on) S.levy = null;
+    if (!on) S.foes = S.foes.filter(f => f.kind !== 'goblin');
+    if (on && S.t > DAY)
+      logMsg(
+        S,
+        'Durin: "The Thane expects more of us now: fuller quotas, and a share of them. The still and the hearth want wood to burn. And there\'s goblins on the road with an eye on our stores."'
+      );
   }
 
   // ── a tick ───────────────────────────────────────────────────────
@@ -4899,10 +5351,16 @@
     if (
       S.soldiersCame &&
       S.t - S.soldiersT > WANDER.first &&
-      S.wanderT >= WANDER.every / (1 + WANDER.deeper * S.depth)
+      S.wanderT >= WANDER.every / (1 + WANDER.deeper * S.depth + WANDER.doing * threat(S))
     ) {
       S.wanderT = 0;
       wanderer(S);
+      // doing really well, they come in company
+      if (S.hard) for (let k = threat(S); k >= 2; k -= 2) if (rnd(S) < WANDER.more * k) wanderer(S);
+    }
+    if (S.hard) {
+      levyStep(S);
+      thievesStep(S);
     }
     foesStep(S, dt);
     S.fightT += dt;
@@ -5480,7 +5938,23 @@
     inB,
     isFloor,
     distMap,
-    stockTiles
+    stockTiles,
+    crewMax,
+    sendHome,
+    homeWhy,
+    post,
+    posted,
+    payLevy,
+    levyReady,
+    LEVY,
+    THIEVES,
+    FIRE,
+    threat,
+    setHard,
+    _thieves: S => {
+      S.thiefT = S.t;
+      thievesStep(S);
+    }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.MineEngine = API;

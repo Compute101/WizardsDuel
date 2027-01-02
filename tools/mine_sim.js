@@ -5,6 +5,9 @@ const days = +process.argv[2] || 6,
   seed = +process.argv[3] || 7;
 const S = M.newGame(seed),
   gy = Math.floor(M.LH / 2);
+// HARD=1: the stern Delve (adults); the crew is let grow, the levy paid, and a warrior posted at the gate
+const HARD = process.env.HARD === '1';
+M.setHard(S, HARD);
 // A main gallery east from the gate, with every room set back from it behind a one-tile doorway (where the
 // script hangs its doors): north, a pillared dining hall, a kitchen, a forge and a tavern, the Great Hall and
 // the barracks behind them; south, four bedrooms and a dormitory, a stockpile, a brewery, the mason's
@@ -200,12 +203,22 @@ for (let s = 0; s < days * M.DAY; s += 1) {
   // answer the letters: take every specialist and kin, and others while the crew is under 16 (NOAPPS=1: none)
   if (process.env.NOAPPS !== '1' && S.apps && S.apps.length && s % 20 === 10)
     for (const a of S.apps.slice())
-      if (a.kin || M.SPECIAL[a.trade] || S.dwarves.length + (S.coming || []).length < 16)
+      if (
+        a.kin ||
+        M.SPECIAL[a.trade] ||
+        S.dwarves.length + (S.coming || []).length < (HARD ? M.crewMax(S) : 16)
+      )
         M.acceptApp(S, a.id);
+  if (HARD && s % 60 === 30) {
+    if (M.levyReady(S)) M.payLevy(S);
+    const w = S.dwarves.filter(d => d.drafted);
+    if (w.length > 2 && !w.some(M.posted)) M.post(S, w[0].id, S.gate[0]);
+  }
   // trade with a caravan: sell gems, gold, silver and spare gear; buy food and ale when short
   if (S.caravan && s % 30 === 20) {
-    for (const k of ['gems', 'gold', 'silver', 'heartsilver']) while ((S.stock[k] || 0) > 2) M.trade(S, k, 1);
-    for (const k of ['copper', 'tin']) while ((S.stock[k] || 0) > 12) M.trade(S, k, 1);
+    for (const k of ['gems', 'gold', 'silver', 'heartsilver'])
+      while ((S.stock[k] || 0) > 2 && M.trade(S, k, 1).ok);
+    for (const k of ['copper', 'tin']) while ((S.stock[k] || 0) > 12 && M.trade(S, k, 1).ok);
     const crew = S.dwarves.length;
     while ((S.stock.food || 0) < crew * 3 && M.trade(S, 'food', 1, true).ok);
     while ((S.stock.ale || 0) < crew * 2 && M.trade(S, 'ale', 1, true).ok);
@@ -378,3 +391,22 @@ if (ci > 0) {
     'KB)'
   );
 }
+if (HARD)
+  console.log(
+    'hard: crew',
+    S.dwarves.length + '/' + M.crewMax(S),
+    'renown',
+    M.renown(S).total,
+    'threat',
+    M.threat(S),
+    'sent',
+    S.sent || 0,
+    'levies',
+    S.levies || 0,
+    'missed',
+    S.levyMiss || 0,
+    'thieves slain',
+    S.thieves || 0,
+    'got away',
+    S.stolen || 0
+  );

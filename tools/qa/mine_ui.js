@@ -175,6 +175,68 @@ let bad = 0;
   if (!(await crewUp())) await c('[data-tab=crew]');
   await shot('bed_crew');
   if (ph) await c('[data-tab=crew]');
+  // a guard post: from the warrior's card to a tap on the map; the levy; a thief; the difficulty by age
+  const at = await page.evaluate(() => {
+    const S = Mine._state(),
+      w = S.dwarves[1];
+    for (let x = 3; x < 12; x++) Object.assign(S.tiles[12 * 36 + x], { k: 'f', s: true, o: '', d: false }); // a way in
+    MineEngine.draft(S, w.id, true);
+    S.levy = { want: { capwood: 4, copper: 12 }, due: S.t + 300 };
+    Mine._select({ kind: 'dwarf', id: w.id });
+    return { hard: S.hard, id: w.id };
+  });
+  await shot('warrior');
+  await c('#mn-sel [data-post]');
+  await shot('posting');
+  // a tool calls it off; then again, and a tap on floor that's in sight
+  await c('[data-tool=look]');
+  const off = await page.evaluate(() => !document.querySelector('#mn-hint').textContent.includes('guard'));
+  await page.evaluate(id => Mine._select({ kind: 'dwarf', id }), at.id);
+  await c('#mn-sel [data-post]');
+  await page.waitForTimeout(300);
+  const spot = await page.evaluate(() => {
+    const v = Mine._view(),
+      cv = document.querySelector('#mn-map canvas'),
+      r = cv.getBoundingClientRect();
+    for (let y = 11; y >= 8; y--)
+      for (let x = 6; x < 12; x++) {
+        const p = { x: r.left + v.ox + (x + 0.5) * v.ts, y: r.top + v.oy + (y + 0.5) * v.ts, i: y * 36 + x };
+        if (document.elementFromPoint(p.x, p.y) === cv) return p;
+      }
+  });
+  await page.mouse.click(spot.x, spot.y);
+  await page.evaluate(() => {
+    const S = Mine._state(),
+      g = S.gate[0];
+    S.foes.push({ id: 9999, kind: 'goblin', x: 2, y: (g / 36) | 0, hp: 14, max: 20, path: [], state: 'awake', victims: [], repath: 9, idleT: 0, loot: { kind: 'gems', n: 3 } }); // prettier-ignore
+    Mine._select({ kind: 'foe', id: 9999 });
+  });
+  await shot('goblin');
+  await c('#mn-selx');
+  const quotaUp = () => page.evaluate(() => !!document.querySelector('#mn-levy')?.offsetHeight);
+  if (!(await quotaUp())) await c('[data-tab=quota]');
+  await shot('levy');
+  if (ph) await c('[data-tab=quota]');
+  const rules = await page.evaluate(i => {
+    const S = Mine._state();
+    S.foes = S.foes.filter(f => f.id !== 9999);
+    S.levy = null;
+    const posted = S.dwarves.some(d => d.post === i);
+    const was = Profiles.ageOf;
+    Profiles.ageOf = () => 9;
+    const child = Mine._hardNow();
+    Profiles.ageOf = () => 40;
+    const adult = Mine._hardNow();
+    Profiles.ageOf = was;
+    return { posted, child, adult };
+  }, spot.i);
+  if (!at.hard || !off || !rules.posted || rules.child || !rules.adult) {
+    bad++;
+    console.log('HARD', at, rules);
+  }
+  await c('#mn-more');
+  await shot('difficulty');
+  await c('#mn-ok');
   // the flood's box can be put aside and opened again
   await page.evaluate(() => {
     const S = Mine._state();

@@ -28,7 +28,8 @@
     group: 'work',
     panel: false,
     drag: null,
-    lz: 0
+    lz: 0,
+    posting: null // choosing a guard post: the ids of the warriors to send
   };
   // ui.panel: on a phone the tabs' panel is shut until a tab is tapped, so the map has the room
   const Y0 = () => M.topOf(ui.lz); // the first row of the layer on screen
@@ -200,6 +201,12 @@
     document.body.appendChild(d);
     $('mn-close').onclick = close;
     $('mn-more').onclick = moreMenu;
+    // any tool calls off choosing a guard post
+    $('mn-tools').addEventListener('click', () => {
+      if (!ui.posting) return;
+      ui.posting = null;
+      renderHint();
+    });
     // every 📖 and ⓘ on the screen opens its page of the Delvepedia
     d.addEventListener('click', e => {
       const b = e.target.closest('[data-pedia]');
@@ -252,6 +259,7 @@
         ui.tool = 'look';
         ui.menu = null;
         ui.sel = null;
+        ui.posting = null;
         renderTools();
         renderSide(true);
       } else if (e.key === '[' || e.key === 'PageUp') showLayer(ui.lz - 1);
@@ -515,6 +523,14 @@
       return true;
     }
   };
+  // hard or gentle: a player whose profile says they're under HARD_AGE gets the gentle Delve, everyone else the hard
+  // one, unless the ☰ menu has said otherwise for this Delve (S.hardSet)
+  const HARD_AGE = 15;
+  function hardNow() {
+    if (S.hardSet != null) return S.hardSet;
+    const age = typeof Profiles !== 'undefined' ? Profiles.ageOf() : null;
+    return !(age != null && age < HARD_AGE);
+  }
   // ☰: what isn't needed while you play
   function moreMenu() {
     modal(
@@ -522,6 +538,7 @@
       <button class="mn-btn" id="mn-music" type="button">♪\uFE0E Music: ${musicOn() ? 'on' : 'off'}</button>
       <button class="mn-btn" id="mn-sfx" type="button">${sfxOn() ? '🔊' : '🔇'} Sounds: ${sfxOn() ? 'on' : 'off'}</button>
       <button class="mn-btn" id="mn-art" type="button">🖼 Graphics: ${window.MineArt && MineArt.wanted() ? 'painted' : 'plain'}</button>
+      <button class="mn-btn" id="mn-hard" type="button">⚖ Difficulty: ${S.hard ? 'hard' : 'gentle'}</button>
       <button class="mn-btn" data-pedia="" type="button">📖 Delvepedia</button>
       <button class="mn-btn" id="mn-new" type="button">↺ A new Delve</button>
       <button class="mn-btn on" id="mn-ok" type="button">Back to work</button></div>`,
@@ -536,6 +553,12 @@
           if (on) Music.play();
           else Music.stop();
           moreMenu();
+        };
+        $('mn-hard').onclick = () => {
+          S.hardSet = !S.hard;
+          M.setHard(S, S.hardSet);
+          moreMenu();
+          renderSide(true);
         };
         $('mn-art').onclick = () => {
           if (window.MineArt) MineArt.set(!MineArt.wanted());
@@ -605,6 +628,8 @@
   }
   function start(fresh) {
     S = (!fresh && loadSave()) || M.newGame();
+    M.setHard(S, hardNow());
+    ui.posting = null;
     logSeen = S.log.length;
     toastQ = [];
     showToast();
@@ -828,7 +853,8 @@
     hintLast = '';
   function renderHint() {
     let text = '';
-    if (ui.menu) text = '';
+    if (ui.posting) text = '🚩 Tap the floor to guard, on any layer.';
+    else if (ui.menu) text = '';
     else if (ui.tool.startsWith('room:')) {
       const k = ui.tool.slice(5);
       text = 'Drag over dug floor. ' + (ROOM_NEEDS[k] || '');
@@ -923,7 +949,7 @@
       tabs = [
         ['crew', '👥', 'Crew'],
         ['ledger', '📕', 'Ledger'],
-        ['quota', '🪜', 'Quota'],
+        ['quota', '🪜', 'Quota' + (S.levy ? '<span class="mn-badge">!</span>' : '')],
         [
           'letters',
           '📜',
@@ -978,6 +1004,34 @@
     $('mn-side')
       .querySelectorAll('[data-bedroom]')
       .forEach(b => (b.onclick = () => showBed(+b.dataset.bedroom)));
+    const each = (sel, f) =>
+      $('mn-side')
+        .querySelectorAll(sel)
+        .forEach(b => (b.onclick = () => f(b)));
+    each('[data-post]', b => choosePost([+b.dataset.post]));
+    each('[data-postall]', () => choosePost(S.dwarves.filter(d => d.drafted && !d.leaving).map(d => d.id)));
+    each('[data-unpost]', b => {
+      const all = b.dataset.unpost === 'all';
+      for (const d of S.dwarves) if (M.posted(d) && (all || d.id === +b.dataset.unpost)) M.post(S, d.id, -1);
+      renderSide(true);
+    });
+    each('[data-home]', b => {
+      const id = +b.dataset.home,
+        on = b.dataset.on === '1';
+      if (on && homeSure !== id) homeSure = id;
+      else {
+        homeSure = 0;
+        const r = M.sendHome(S, id, on);
+        if (r.why) say(r.why);
+      }
+      renderSide(true);
+    });
+    each('#mn-levy', () => {
+      const r = M.payLevy(S);
+      if (r.ok) sfx('coins');
+      else say(r.why);
+      renderSide(true);
+    });
     $('mn-side')
       .querySelectorAll('[data-dw]')
       .forEach(
@@ -1203,9 +1257,9 @@
         ? '<p class="mn-note">🍻 Merry from the tavern: working faster, and they\'ll shrug off the next everyday grudge.</p>'
         : '';
       const where = S.depth ? ' <small>(layer ' + (M.layerOf(Math.round(d.y)) + 1) + ')</small>' : '';
-      return `${x}<b>${d.name}</b> <small>${T.icon} ${M.levelOf(d).name} ${T.name.toLowerCase()}</small>${where}<p>${d.act}${d.act.endsWith('…') ? '' : '.'} Mood: ${mood}.</p>${bedHtml(d)}${cheer}${kit}${hurt}${warHtml(d)}
+      return `${x}<b>${d.name}</b> <small>${T.icon} ${M.levelOf(d).name} ${T.name.toLowerCase()}</small>${where}<p>${d.act}${d.act.endsWith('…') ? '' : '.'} Mood: ${mood}.</p>${bedHtml(d)}${cheer}${kit}${hurt}${warHtml(d)}${postHtml(d)}
       <div class="mn-needs"><span>❤ Health</span>${bar((d.hp / M.maxHp(d)) * 100, needCol((d.hp / M.maxHp(d)) * 100))}<span>🍄 Food</span>${bar(d.needs.food, needCol(d.needs.food))}<span>🍺 Ale</span>${bar(d.needs.ale, needCol(d.needs.ale))}<span>💤 Sleep</span>${bar(d.needs.sleep, needCol(d.needs.sleep))}</div>
-      ${g ? '<p class="mn-note">📕 ' + d.grudges.map(x => x.why).join('; ') + '</p>' : ''}`;
+      ${g ? '<p class="mn-note">📕 ' + d.grudges.map(x => x.why).join('; ') + '</p>' : ''}${homeHtml(d)}`;
     }
     if (s.kind === 'foe') {
       const f = S.foes.find(q => q.id === s.id && q.hp > 0);
@@ -1338,9 +1392,38 @@
       <button class="mn-btn sm" id="mn-draft" data-id="${d.id}" data-on="0" type="button">Stand down</button>`
       : `<button class="mn-btn sm" id="mn-draft" data-id="${d.id}" data-on="1" type="button">⚔ Draft as a warrior</button>`;
   }
+  // ── guard posts: a warrior's buttons, and choosing the floor (the next tap on the map) ──
+  function postHtml(d) {
+    if (!d.drafted) return '';
+    const on = M.posted(d);
+    return `<div class="mn-beds"><button class="mn-btn sm" data-post="${d.id}" type="button">🚩 ${on ? 'Move their post' : 'Set a guard post'}</button>${on ? `<button class="mn-btn sm" data-unpost="${d.id}" type="button">Stand easy</button>` : ''}</div>`;
+  }
+  function choosePost(ids) {
+    ui.posting = ids;
+    ui.sel = null;
+    ui.tool = 'look';
+    ui.menu = null;
+    if (narrow()) ui.panel = false;
+    hintFresh = true;
+    renderTools();
+    renderHint();
+    renderSide(true);
+  }
+  // sending a dwarf home (a second tap to be sure)
+  let homeSure = 0;
+  function homeHtml(d) {
+    if (d.leaving)
+      return `<div class="mn-beds"><span class="mn-note">🎒 On the way home.</span><button class="mn-btn sm" data-home="${d.id}" data-on="0" type="button">Ask them to stay</button></div>`;
+    const why = M.homeWhy(S, d);
+    return `<div class="mn-beds"><button class="mn-btn sm" data-home="${d.id}" data-on="1" type="button"${why ? ' disabled' : ''}>🎒 ${homeSure === d.id ? 'Send home for good?' : 'Send home'}</button>${why ? `<span class="mn-note">${why}</span>` : ''}</div>`;
+  }
   // an elemental's panel
   function foeHtml(f, x) {
     const K = M.FOES[f.kind];
+    if (f.kind === 'goblin')
+      return `${x}<b>A goblin thief</b> <small>${f.loot ? 'making off with ' + f.loot.n + ' ' + f.loot.kind : 'after your stores'}</small>
+      <div class="mn-needs"><span>Strength</span>${bar((f.hp / f.max) * 100, '#c86a50')}</div>
+      <p class="mn-note">${f.loot ? 'Cut it down before the gate and you get it back.' : 'Doors slow it down.'} ${info('goblins')}</p>`;
     if (f.state === 'servant')
       return `${x}<b>A bound ${K.name}</b> <small>a stone-servant</small>
       <p class="mn-note">✨ It digs whatever you've marked, and goes back to the mountain in ${Math.max(1, Math.round((f.until - S.t) / (M.DAY / 24)))} hours.</p>`;
@@ -1367,6 +1450,9 @@
       none = beds.length - own - shared;
     return (
       `<div class="mn-beds"><span>${M.ROOMS.bedroom.icon} ${own} in bedrooms</span><span>${M.ROOMS.dorm.icon} ${shared} in the dorm</span>${none ? `<span class="mn-warn">${none} without a bed</span>` : ''}</div>` +
+      (S.dwarves.some(d => d.drafted)
+        ? `<div class="mn-row"><button class="mn-btn sm" data-postall="1" type="button">🚩 Post every warrior</button>${S.dwarves.some(M.posted) ? '<button class="mn-btn sm" data-unpost="all" type="button">All stand easy</button>' : ''}</div>`
+        : '') +
       '<div class="mn-list">' +
       S.dwarves
         .map(d => {
@@ -1416,7 +1502,7 @@
     const bars = M.quotaOf(S, z)
       .map(q => {
         const ic = (STOCK_ICON.find(r => r[0] === q.kind) || [0, ''])[1];
-        return `<span>${ic} ${q.kind}</span><span>${bar((q.got / q.need) * 100, q.got >= q.need ? '#7cc060' : '#e2b84c')} <small>${q.got} / ${q.need}</small></span>`;
+        return `<span>${ic} ${q.kind}</span><span>${bar(q.need ? (q.got / q.need) * 100 : 100, q.got >= q.need ? '#7cc060' : '#e2b84c')} <small>${q.got} / ${q.need}</small></span>`;
       })
       .join('');
     const st = M.stairOf(S, z),
@@ -1445,10 +1531,24 @@
       <p class="mn-note">Two will come once you have these, or on day ${Math.round(M.SOLDIERS.late / M.DAY) + 1}.</p>
       <ul class="mn-ledger">${tick(R.farm, 'A farm sown')}${tick(R.well, 'A well sunk on damp stone')}${tick(R.brewery, 'A brewery with its still')}</ul>`;
     }
-    return `<p><b>Layer ${z + 1}: ${L.name}</b> ${info('goal')}</p>
-    <p class="mn-note">Carry this much ore to the stockpile for the Thane. The roof here holds ${L.roof} tiles from rock or a pillar. ${info('roof')}</p>
+    return `${levyHtml()}<p><b>Layer ${z + 1}: ${L.name}</b> ${info('goal')}</p>
+    <p class="mn-note">Carry this much ore to the stockpile for the Thane.${S.hard && !M.quotaMet(S, z) ? ' Every second piece goes to him, and you keep the rest.' : ''} The roof here holds ${L.roof} tiles from rock or a pillar. ${info('roof')}</p>
     <div class="mn-needs">${bars}</div>${deep}${stair}
     ${thane}${assaysHtml()}`;
+  }
+  // the Thane's levy: what he wants, by when, and the button to send it
+  function levyHtml() {
+    const L = S.levy;
+    if (!L) return '';
+    const hrs = Math.max(1, Math.round((L.due - S.t) / (M.DAY / 24)));
+    return `<div class="mn-app"><b>📜 The Thane's levy</b> ${info('levy')} <small>due in ${hrs > 36 ? Math.round(hrs / 24) + ' days' : hrs + ' hours'}</small>
+    <div class="mn-needs">${Object.keys(L.want)
+      .map(k => {
+        const have = Math.min(L.want[k], S.stock[k] || 0);
+        return `<span>${GOOD_NAME(k)}</span><span>${bar((have / L.want[k]) * 100, have >= L.want[k] ? '#7cc060' : '#e2b84c')} <small>${have} / ${L.want[k]}</small></span>`;
+      })
+      .join('')}</div>
+    <button class="mn-btn" id="mn-levy" type="button"${M.levyReady(S) ? '' : ' disabled'}>Send it to the Thane</button></div>`;
   }
   // applications: who asks to join, who's on the road, the next letter, and the renown that draws them
   // ── The Mountain's Heart: the ring round its hollow, the three ends, and the Delve's name ──
@@ -1557,7 +1657,7 @@
     const sell = T.sell
       .map(
         g =>
-          `<button class="mn-btn sm" data-trade="${g.kind}" data-buy="0" type="button">${GOOD_NAME(g.kind)} <small>×${g.have} · +${g.worth}</small></button>`
+          `<button class="mn-btn sm" data-trade="${g.kind}" data-buy="0" type="button"${g.wants ? '' : ' disabled'}>${GOOD_NAME(g.kind)} <small>×${g.have} · +${g.worth}${g.wants < 1e9 ? (g.wants ? ' · wants ' + g.wants : ' · no more') : ''}</small></button>`
       )
       .join('');
     const buy = T.buy
@@ -1574,7 +1674,8 @@
   function lettersHtml() {
     const ren = M.renown(S),
       L = M.LETTERS,
-      full = S.dwarves.length + (S.coming || []).length >= L.max;
+      max = M.crewMax(S),
+      full = S.dwarves.length + (S.coming || []).length >= max;
     const hrs = Math.max(0, Math.round(((S.letterT == null ? L.first : S.letterT) - S.t) / (M.DAY / 24)));
     const apps = (S.apps || [])
       .map(a => {
@@ -1597,8 +1698,8 @@
         return `<li>${M.TRADES[tr].icon} ${M.TRADES[tr].name}: ${why ? '<small>needs ' + why + '</small>' : '<small>may apply</small>'}</li>`;
       })
       .join('');
-    return `${caravanHtml()}<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${L.max} dwarves</small> ${info('letters')}</p>
-    <p class="mn-note">The next letter comes in about ${hrs} hours.</p>
+    return `${caravanHtml()}<p><b>📜 Letters from Stonedeep</b> <small>${S.dwarves.length} / ${max} dwarves</small> ${info('letters')}</p>
+    <p class="mn-note">The next letter comes in about ${hrs} hours.${full ? ' The Delve is full: to make room, tap a dwarf and send them home.' : ''}</p>
     ${apps || '<p class="mn-note">No applications waiting.</p>'}
     ${road ? `<p><b>On the road</b></p><ul class="mn-ledger">${road}</ul>` : ''}
     <p><b>Renown ${ren.total}</b></p>
@@ -2223,6 +2324,17 @@
   }
   function tap(x, y, px, py) {
     if (!M.inB(x, y)) return;
+    if (ui.posting) {
+      const at = M.idx(x, y),
+        R = ui.posting.map(id => M.post(S, id, at)),
+        n = R.filter(r => r.ok).length;
+      if (!n) return say((R[0] && R[0].why) || 'Nobody to send.'); // still choosing: tap somewhere else
+      ui.posting = null;
+      say(`🚩 ${n > 1 ? n + ' warriors go' : 'They go'} to stand guard there.`);
+      renderHint();
+      renderSide(true);
+      return;
+    }
     const fx = (px - view.ox) / ts() - 0.5,
       fy = (py - view.oy) / ts() - 0.5 + Y0();
     // Durin selected: a tap on an awake elemental sets him to bind it; a tap on floor sends him
@@ -2947,6 +3059,12 @@
       )
         drawFoe(c, f, s);
     for (const m of S.tremors) if (onView(m.y)) drawTremor(c, m, s);
+    // guard posts: a flag each
+    for (const i of new Set(S.dwarves.filter(M.posted).map(d => d.post))) {
+      const y = (i / W) | 0,
+        px = Math.round(Math.max(12, s * 0.6));
+      if (onView(y)) c.drawImage(roomIcon('🚩', px), (i % W) * s + s * 0.45, y * s - px * 0.35, px, px);
+    }
     if (onView(S.durin.y)) drawDurin(c, s);
     // the rectangle being dragged
     const g = ui.drag;
@@ -3761,7 +3879,14 @@
       c.fillStyle = '#e05a3a';
       c.fillRect(X - r, top, r * 2 * (f.hp / f.max), Math.max(2, s * 0.08));
       c.fillStyle = '#ffe28a';
-      c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, top - 2, 1.5, Math.max(2, s * 0.08) + 4);
+      if (f.kind !== 'goblin')
+        c.fillRect(X - r + r * 2 * M.BIND.at - 0.5, top - 2, 1.5, Math.max(2, s * 0.08) + 4);
+    }
+    // a thief with its loot: the thing it's carrying, over its head
+    if (f.loot) {
+      const ic = (STOCK_ICON.find(q => q[0] === f.loot.kind) || [0, '💰'])[1],
+        px = Math.round(Math.max(11, s * 0.5));
+      c.drawImage(roomIcon(ic, px), X - px / 2, Y - s * 1.15, px, px);
     }
     if (ui.sel && ui.sel.kind === 'foe' && ui.sel.id === f.id) {
       c.strokeStyle = '#ff8a6a';
@@ -3882,6 +4007,8 @@
     _pedia: openPedia,
     close,
     _state: () => S,
+    _hardNow: hardNow,
+    _view: () => ({ ox: view.ox, oy: view.oy, ts: ts(), lz: ui.lz }),
     // _terrain(true) throws the terrain cache away, so the next frame redraws it whole
     _terrain: reset => (
       reset && (tc.gkey = ''),

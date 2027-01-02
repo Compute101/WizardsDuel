@@ -944,6 +944,33 @@ as boldly as the rock and dug ground didn't read as ground. Magma breathes betwe
 **The flood and magma box** has a ✕ (the user couldn't put it away): it shrinks to a tag under the zoom
 buttons (`A.shut`, kept in the save) till it's tapped or something new breaks in.
 
+**Hard and gentle** (the user, on layer 3 with 1,000 capwood and 400 food: "it's not difficult enough"; then "keep the
+current setting for junior players"). `S.hard` (`setHard`), set by `hardNow` in `js/mine.js`: a profile under 15 plays
+gentle (the numbers as they were), everyone else, guests included, plays hard; ☰ → Difficulty overrides it for that Delve
+(`S.hardSet`). On hard:
+- **Quotas** are each layer's `stern` (copper 14 + tin 10, iron 16, silver 10 + gems 4, gold 10), and until one is met every
+  second piece of its ore goes to the Thane (`addStock`, `S.sent`).
+- **The levy** (`LEVY`, `levyStep`, `payLevy`): from the second layer, every 4 days, a quarter of the biggest store (at
+  least 10 + 4 a layer) and some ore, sent from the Quota tab within 3 days. Sent +2 renown; missed −3 and no applicants
+  in the next letter, and the next one sent makes up for it. Nothing is asked of a hungry hold.
+- **Fires** (`FIRE`, a recipe's `cold`): the still and the hearth burn a capwood (or spare coal) a batch; with none the batch
+  is 2, not 3. The smith banks up to 4 coal as charcoal while there's capwood to spare.
+- **Plenty** (`PLENTY`, `cropFor`): the farmer leaves ground fallow past so much a dwarf.
+- **Caravans** buy only `CARAVAN.wants` (12) worth of each thing a visit.
+- **More trouble the better it goes** (`threat`: renown's tier, or 0 for two days after a death or with fewer than two fit
+  warriors): wanderers come sooner and sometimes in company, and rise on a layer where someone is (they used to pick any
+  layer reached, often an empty one, and sink back unseen; gentle still does).
+- **Goblin thieves** (`THIEVES`, `goblinStep`): 2 to 5 at the gate about every 2½ days or sooner, to the nearest stockpile and
+  out again with about 15 worth of something (never over half of it); each door holds one up for 8 s, they fight only
+  warriors, and drop what they took when struck down. Their picture is the forest's goblin.
+
+For everyone: **guard posts** (`post`, `d.post`; 🚩 on a warrior's card or the Crew tab, then a tap on any layer's floor),
+**sending a dwarf home** (`sendHome`; never below 7 working dwarves or the Thane's two soldiers), **room for 20 dwarves
+and 3 more a stair** (`crewMax`), a full Delve still gets a letter from a trade it has none of (and those come first), a
+lost tavern keeper can be replaced, and **no quota asks for more than the mountain holds** (`quotaOf`, `oreLeft`: some
+Glimmerdarks had fewer than 3 gems and could never be finished). Tests: `node tools/qa/mine_hard.js`; the sim plays it with
+`HARD=1 node tools/mine_sim.js 20 1`.
+
 **Who sleeps where** (the user's request): `bedOf` in `js/mine.js`. A bedroom's or dormitory's card names its sleepers
 and the beds free, a dwarf's card their bed (each a tap to the other), the Crew tab says Bedroom, Dorm or No bed for
 everyone with a count over the list, and a bedroom's label on the map is its dwarf's name (`shortName`).

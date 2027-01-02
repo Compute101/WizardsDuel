@@ -447,14 +447,15 @@ window.MineArt = (function () {
     stonewake: ['mine_stonewake', 1.7],
     crystal: ['mine_crystal', 1.5],
     ember: ['mine_ember', 1.7],
+    goblin: ['goblin', 0.95, 'sprites/forest/goblin.png'],
     heart: ['mine_heart', 2.6]
   };
   function foe(c, f, X, Y, s, inRock) {
     const q = FOE[f.kind];
-    if (!q || !figure(q[0], 'sprites/mine/' + q[0] + '.png')) return false;
+    if (!q || !figure(q[0], q[2] || 'sprites/mine/' + q[0] + '.png')) return false;
     const w = facing('f' + f.id, f.x);
     stand(c, q[0], X, Y + s * 0.45, s * q[1] * (1 + 0.02 * Math.sin(performance.now() / 300 + f.id)), {
-      flip: !w.flip,
+      flip: w.flip, // (the art faces right, like the crew's)
       sink: inRock ? 0.35 : 0
     });
     return true;
